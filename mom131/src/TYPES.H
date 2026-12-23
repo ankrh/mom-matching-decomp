@@ -1,4 +1,4 @@
-/* MoM 1.31's record layouts, which MOM.H includes first. A table's struct is named for its
+/* MoM 1.31's record layouts, which GLOBALS.H includes first. A table's struct is named for its
    lowest known DS offset; fields are named for their offsets and keep one type throughout. */
 #ifndef TYPES_H
 #define TYPES_H

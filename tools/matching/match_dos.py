@@ -39,9 +39,9 @@ call's target as a file offset, a data offset, a segment word. A name must bind 
 throughout and two names may not bind one value. Where the symbols file names a value, the
 candidate must use that name, and a name the symbols file gives a value must bind that value;
 a C name bound to an address the symbols do not name must be FUN_<file offset> or g_<ds offset>,
-and no name may bind an address inside another global that MOM.H declares (its extent is BCC's
+and no name may bind an address inside another global that GLOBALS.H declares (its extent is BCC's
 sizeof of it, one element of an array declared with []): such an address is that global's field.
-The version check also reports each global MOM.H declares inside another (INSIDE), and compares
+The version check also reports each global GLOBALS.H declares inside another (INSIDE), and compares
 the bytes of each .ASM segment outside its matched routines, its data and labels (GAP MISMATCH).
 The compared length is the candidate routine's (it runs to the next public in its segment, or the
 segment's end, so a jump table after the code is compared too), and must cover the executable
@@ -54,8 +54,9 @@ they point into that data or at a named global (pointers to code are not checked
 public g_XXXX in it lies at ds:XXXX. verify also requires the routines of one file to agree on
 where its data starts.
 
-verify also checks each file against its code segment, which the file's name gives (S07240.C:
-the segment at file offset 0x7240), as the inventory finds it: each listed routine must lie as
+verify also checks each file against its code segment, the one its matched routines lie in, or
+that its name gives where it is named for one (S07240.C: the segment at file offset 0x7240), as
+the inventory finds it: each listed routine must lie as
 far into the file's code as its target into the segment, and the file's code must be as long as
 the segment. With every routine of a file matched, that compares the whole segment.
 
@@ -861,7 +862,7 @@ def extern_names(text):
 
 
 def table_extents(header, cfg, symbols):
-    """[(start, end, name)]: the ds bytes each global MOM.H, and the headers beside it, declare
+    """[(start, end, name)]: the ds bytes each global GLOBALS.H, and the headers beside it, declare
     takes in the executable whose symbols ({(kind, address): name}, Symbols.of) are given, as BCC's
     sizeof gives them; a global the executable lacks is left out. An array declared with [] counts
     as one element long."""
@@ -884,7 +885,7 @@ def table_extents(header, cfg, symbols):
                 f'sizeof({n}[0])' if b else f'sizeof({n})' for n, _a, b in decls) + '\n};\n')
         built, err = compile_candidate({k: v for k, v in cfg.items() if k not in ('src', 'build')}, tmp)
         if err:
-            return Extents()                 # MOM.H does not compile: the build says so itself
+            return Extents()                 # GLOBALS.H does not compile: the build says so itself
         obj = Obj(built[0][0])
         data = next(sg['data'] for sg in obj.segs[1:] if sg and sg['name'] == '_DATA')
     return Extents((a, a + int.from_bytes(data[2 * k:2 * k + 2], 'little'), n)
@@ -998,7 +999,7 @@ def prototype(name, mom_h, pattern, flags=0):
 
 
 def signature(name, mom_h):
-    """The placeholder's definition line, from its prototype in MOM.H if it has one."""
+    """The placeholder's definition line, from its prototype in GLOBALS.H if it has one."""
     m = prototype(name, mom_h, r'^([^\n;]*?)\b{name}\s*\(([^;]*)\)\s*;', re.M)
     if not m:
         return f'void far {name}(void)'
@@ -1046,9 +1047,9 @@ def types(definition):
 
 
 def follow_prototypes(text, mom_h):
-    """text with each placeholder (a routine whose body only pads, FILL lines) that MOM.H declares
-    defined as MOM.H declares it (signature()), as layout_dos lays it out when a match is merged:
-    a run may declare a routine of another file in MOM.H as its code shows it, though that file's
+    """text with each placeholder (a routine whose body only pads, FILL lines) that GLOBALS.H declares
+    defined as GLOBALS.H declares it (signature()), as layout_dos lays it out when a match is merged:
+    a run may declare a routine of another file in GLOBALS.H as its code shows it, though that file's
     placeholder, which the run may not edit, still has the old definition line. The padding
     compiles to the same bytes either way."""
     nl = '\r\n' if '\r\n' in text else '\n'
@@ -1099,7 +1100,7 @@ def compile_candidate(cfg, root, cache=True):
     os.makedirs(build)
     data = {f: open(paths[f], 'rb').read() for f in files}
     mom_h = next((data[f].decode('latin1') for f in files if f.upper() == HEADER), None)
-    if mom_h:                           # placeholders built as MOM.H declares them
+    if mom_h:                           # placeholders built as GLOBALS.H declares them
         for f in units:
             if f.lower().endswith('.c'):
                 data[f] = follow_prototypes(data[f].decode('latin1'), mom_h).encode('latin1')
@@ -1378,7 +1379,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     for a, _e, name in tables:                          # one address, one global
         t = inside(tables, a, name)
         if t:
-            print(f'INSIDE: MOM.H declares {name} 0x{a - t[0]:X} bytes into {t[2]} (ds:0x{t[0]:04X}, '
+            print(f'INSIDE: GLOBALS.H declares {name} 0x{a - t[0]:X} bytes into {t[2]} (ds:0x{t[0]:04X}, '
                   f'0x{t[1] - t[0]:X} bytes per record): it is a field of {t[2]}')
             bad_inside.append(name)
 

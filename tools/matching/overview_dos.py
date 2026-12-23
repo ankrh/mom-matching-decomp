@@ -242,7 +242,7 @@ def build(d, parts=None):
             callers[c].append(n)
     man, src = Manifest(d), os.path.join(d, SOURCE_DIR)
     data = []
-    for f in files:
+    for f in sorted(files, key=lambda f: os.path.relpath(version_path(d, f), src).replace(os.sep, '/').lower()):
         bugs = {}
         for n, latent, text in marks[f]:
             if not n or homes.get(n, [f])[0] == f:      # a copy's note is listed at its home
@@ -255,7 +255,8 @@ def build(d, parts=None):
                 rs.append({'n': n, 'd': info.get(n, ('', '', ''))[1], 'b': bugs.get(n, []),
                            'c': calls.get(n, []), 'k': callers.get(n, [])})
         head = SEGMENT.sub('', heads[f] or '')
-        data.append({'f': f, 'folder': os.path.relpath(version_path(d, f), src).replace(os.sep, '/').split('/')[0],
+        where = os.path.relpath(version_path(d, f), src).replace(os.sep, '/').split('/')[:-1] or ['']
+        data.append({'f': f, 'folder': where[0], 'sub': '/'.join(where[1:]),
                      'progs': [e.split('.')[0].title() for e in EXES if f in man.files(e)],
                      'head': head[:1].upper() + head[1:], 'b': bugs.get(None, []) + bugs.get('', []), 'r': rs})
     groups = [[SHARED_DIR, 'Shared']] + [[os.path.splitext(e)[0].lower(), e] for e in EXES]

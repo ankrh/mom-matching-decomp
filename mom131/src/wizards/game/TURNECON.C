@@ -1,0 +1,1411 @@
+#include "GLOBALS.H"
+char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city, 6 with an Animists' Guild); 0x42 once a Healer healed it */
+char g_CA6A[10];
+char unit_limit_message_lbx[8] = "message";
+char must_disband_units_text[74] = ". You must disband some units if you wish to build or summon any more.\000\000\000";
+
+/* Recomputes the economy of every city (Update_City_Economy): when a game is loaded, when the human
+   chooses a tax rate, and at the start and end of each turn. */
+void far Update_All_City_Economies(void)
+{
+    int city;
+
+    for (city = 0; city < city_count; city++) {
+        Update_City_Economy(city);
+    }
+}
+
+/* Empties the End of Turn Summary's logs, ready for the events of a new game or a new turn. */
+void far Clear_End_Of_Turn_Summary(void)
+{
+    num_disbanded_units = 0;
+    num_killed_units = 0;
+    num_unit_spells_dissipated = 0;
+    num_city_spells_dissipated = 0;
+    global_spells_dissipated = 0;
+    num_grown_cities = 0;
+    num_city_deaths = 0;
+    destroyed_buildings_count = 0;
+    num_deserted_outposts = 0;
+    num_grown_outposts = 0;
+}
+
+/*
+ * Adds a city's production for the turn to what it is producing and, once that reaches its cost,
+ * finishes the building or unit and sets the next (-4: the computer or Grand Vizier chooses).
+ */
+void far Advance_City_Production(int city)
+{
+    int garrison[9];
+    char city_name[20];
+    int garrison_count;
+    int cost;
+
+    cost = City_Production_Cost(city);
+    if (city_list[city].population <= 0) {
+        return;
+    }
+    if (city_list[city].producing < 100) {
+        if (city_list[city].producing < 3) {
+            /* Trade Goods and Housing (or nothing) never finish; a computer wizard chooses again */
+            if (city_list[city].owner != 0) {
+                city_list[city].producing = -4;
+            }
+        } else {
+            /* the neutral player (5) builds buildings at half speed */
+            city_list[city].production_accumulated = city_list[city].production_accumulated +
+                (city_list[city].owner == 5 ? city_list[city].production / 2 : city_list[city].production);
+            if (city_list[city].production_accumulated >= cost) {
+                if (city_list[city].buildings[city_list[city].producing] < 0) {
+                    city_list[city].buildings[city_list[city].producing] = 1;
+                    if (building_data[city_list[city].producing].replaces != -1) {
+                        city_list[city].buildings[building_data[city_list[city].producing].replaces] = 0;
+                    }
+                } else {
+                    /* += 1, not ++: ++ compiles to other bytes */
+                    city_list[city].buildings[city_list[city].producing] += 1;
+                }
+                if (city_list[city].producing == 18 && city_list[city].owner == 0) {  /* Oracle */
+                    Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 6);
+                }
+                city_list[city].num_buildings++;
+                city_list[city].production_accumulated = 0;
+                if (city_list[city].owner == 0) {
+                    if (num_production_reports < 20) {
+                        production_reports[num_production_reports].city = city;
+                        production_reports[num_production_reports].producing = city_list[city].producing;
+                        num_production_reports++;
+                    }
+                    if (grand_vizier == 1) {
+                        city_list[city].producing = -4;
+                    } else {
+                        city_list[city].producing = 2;  /* Housing */
+                    }
+                } else {
+                    city_list[city].producing = -4;
+                }
+            }
+        }
+    } else {
+        /* written out, not +=, as the original compiles (so too above) */
+        city_list[city].production_accumulated = city_list[city].production_accumulated + city_list[city].production;
+        if (city_list[city].production_accumulated >= cost) {
+            if (unit_count + 1 < 1000) {
+                /* BUG: Add_Unit refuses a unit once there are more than 950 units for a computer
+                   wizard and more than 980 for anyone, but the city's production is spent all the
+                   same: the unit is lost without the warning below, and Make_Room_In_Group works on
+                   the last unit already there. */
+                Add_Unit(city_list[city].producing - 100, city_list[city].owner,
+                         city_list[city].x, city_list[city].y, city_list[city].plane, city);
+                Make_Room_In_Group(unit_count - 1);
+                List_City_Garrison(city, &garrison_count, garrison);
+                if (city_list[city].owner != 0 || grand_vizier == 1) {
+                    city_list[city].producing = -4;
+                }
+            } else if (city_list[city].owner == 0) {
+                Load_LBX_Records_To_Buffer(unit_limit_message_lbx, 0, message_buffer, 0x42, 1, 0x96);
+                Far_String_Copy(city_name, 0, &city_list[city]);
+                strcat(message_buffer, city_name);
+                strcat(message_buffer, must_disband_units_text);
+                Show_Warning(message_buffer);
+                if (city_list[city].owner == 0 && grand_vizier == 0) {
+                    city_list[city].producing = 1;  /* Trade Goods */
+                } else {
+                    city_list[city].producing = -4;
+                }
+            } else {
+                city_list[city].producing = -4;
+            }
+            city_list[city].production_accumulated = 0;
+        }
+    }
+    if (city_list[city].owner == 0 && grand_vizier == 1 && city_list[city].producing == -4) {
+        Grand_Vizier_Choose_Production(city);
+    }
+}
+
+/* Adds each wizard's gold income for the turn to its gold (0 to 32000): 10 per Noble hero, its
+   cities' gold less maintenance, and half the surplus food its units do not eat. */
+void far Collect_Gold_Income(void)
+{
+    int surplus;
+    int gold[6];
+    int food[6];
+    int food_upkeep[6];
+    int i;
+    int j;
+
+    for (i = 0; i < num_players; i++) {
+        gold[i] = 0;
+        food[i] = 0;
+        for (j = 0; j < 6; j++) {
+            if (wizard_records[i].heroes[j].unit_idx > -1 &&
+                (hero_stats[i][unit_list[wizard_records[i].heroes[j].unit_idx].unit_type].abilities &
+                 HERO_NOBLE) > 0) {
+                gold[i] += 10;
+            }
+        }
+    }
+    for (i = 0; i < city_count; i++) {
+        if (city_list[i].owner > -1) {
+            gold[city_list[i].owner] = gold[city_list[i].owner] + city_list[i].gold -
+                city_list[i].maintenance;
+            surplus = city_list[i].food - city_list[i].population;
+            if (surplus < 0) {
+                surplus = 0;
+            }
+            food[city_list[i].owner] = food[city_list[i].owner] + surplus;
+        }
+    }
+    All_Armies_Food_Upkeep(food_upkeep);
+    for (i = 0; i < num_players; i++) {
+        food[i] = (food[i] - food_upkeep[i]) / 2;
+        if (food[i] < 0) {
+            food[i] = 0;
+        }
+        if (gold[i] + food[i] > 32000 - wizard_records[i].gold) {
+            wizard_records[i].gold = 32000;
+        } else {
+            wizard_records[i].gold += gold[i] + food[i];
+        }
+        if (wizard_records[i].gold < 0) {
+            wizard_records[i].gold = 0;
+        }
+    }
+}
+
+/* Gives each wizard not banished (casting Spell of Return, 0xD6) its turn's power income:
+   research toward its spell, mana (up to 32000) and casting skill points, half again for Archmage. */
+void far Collect_Mana_Research_Skill(void)
+{
+    int skill;
+    int mana;
+    int research;
+    int i;
+
+    for (i = 0; i < num_players; i++) {
+        if (wizard_records[i].casting_spell == 0xD6) {
+            continue;
+        }
+        Mana_Research_Skill_Income(&mana, &research, &skill, i);
+        if (wizard_records[i].research_left > research) {
+            wizard_records[i].research_left = wizard_records[i].research_left - research;
+        } else {
+            wizard_records[i].research_left = 0;
+        }
+        if (32000 - wizard_records[i].mana < mana) {
+            wizard_records[i].mana = 32000;
+        } else {
+            wizard_records[i].mana += mana;
+        }
+        wizard_records[i].skill_points = wizard_records[i].skill_points +
+            (wizard_records[i].archmage > 0 ? (long)skill * 3 / 2 : (long)skill);
+    }
+}
+
+/* Pays each wizard's gold and mana upkeep for the turn (down to 0); the human wizard first disbands
+   the units it cannot feed or pay, and dissipates the spells and fantastic units it cannot sustain. */
+void far Pay_Upkeep(void)
+{
+    int food_upkeep;
+    int gold_upkeep[6];
+    int mana_upkeep[6];
+    int food_surplus[6];
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        food_surplus[i] = 0;
+    }
+    for (i = 0; i < city_count; i++) {
+        if (city_list[i].owner > -1 && city_list[i].food > city_list[i].population) {
+            food_surplus[city_list[i].owner] += city_list[i].food - city_list[i].population;
+        }
+    }
+    for (i = 0; i < num_players; i++) {
+        food_upkeep = Army_Food_Upkeep(i);
+        if (food_surplus[i] < food_upkeep && i == 0) {
+            Disband_Units_For_Food(i, food_surplus[i], food_upkeep);
+        }
+        gold_upkeep[i] = Army_Gold_Upkeep(i);
+        if (gold_upkeep[i] > wizard_records[i].gold && i == 0) {
+            gold_upkeep[i] = Disband_Units_For_Gold(i, gold_upkeep[i]);
+        }
+        /* written out, not -=, here and for mana below: -= compiles to other bytes */
+        wizard_records[i].gold = wizard_records[i].gold - gold_upkeep[i];
+        if (wizard_records[i].gold < 0) {
+            wizard_records[i].gold = 0;
+        }
+        mana_upkeep[i] = Total_Mana_Upkeep(i);
+        if (mana_upkeep[i] > wizard_records[i].mana && i == 0) {
+            mana_upkeep[i] = Dissipate_For_Mana_Upkeep(i, mana_upkeep[i]);
+        }
+        wizard_records[i].mana = wizard_records[i].mana - mana_upkeep[i];
+        if (wizard_records[i].mana < 0) {
+            wizard_records[i].mana = 0;
+        }
+    }
+}
+/* Disbands a wizard's normal units (not fantastic, heroes or ships), newest first, until its
+   cities' food surplus feeds the rest; a Wind Walking unit's passengers drown with it. */
+void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
+{
+    int passengers[9];
+    int passenger_count;
+    int j;
+    int i;
+
+    for (i = unit_count - 1; i > -1 && food_upkeep > food_surplus; i--) {
+        if (unit_list[i].owner != player) {
+            continue;
+        }
+        /* BUG: an undead unit eats no food (Army_Food_Upkeep) but is not passed over here: it is
+           disbanded for lack of food all the same, and counted as one food saved. */
+        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) {
+            continue;
+        }
+        if (unit_list[i].unit_type <= 0x22) {  /* a hero */
+            continue;
+        }
+        if (unit_types[unit_list[i].unit_type].transport_capacity != 0) {
+            continue;
+        }
+        food_upkeep--;
+        List_Wind_Walking_Passengers(i, &passenger_count, passengers);
+        if (passenger_count > 0) {
+            for (j = 0; j < passenger_count; j++) {
+                /* BUG: tests and logs the disbanded unit i, not the passenger: every passenger counts as a
+                   food eater, fantastic or not, and the report lists the disbanded unit's type once for
+                   each passenger drowned */
+                if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > 0x22) {
+                    food_upkeep--;
+                }
+                if (num_disbanded_units < 20 && player == 0) {
+                    disbanded_units[num_disbanded_units].unit_type = unit_list[i].unit_type;
+                    disbanded_units[num_disbanded_units].reason = 4;
+                    num_disbanded_units++;
+                }
+                Remove_Unit(passengers[j], 0);
+            }
+        }
+        if (num_disbanded_units < 20 && player == 0) {
+            disbanded_units[num_disbanded_units].unit_type = unit_list[i].unit_type;
+            disbanded_units[num_disbanded_units].reason = 0;
+            num_disbanded_units++;
+        }
+        Remove_Unit(i, 1);
+    }
+}
+
+/* Disbands a wizard's units that cost gold (not fantastic units or ships), newest first, while
+   its gold falls short of gold_upkeep; returns the gold upkeep still owed. */
+int far Disband_Units_For_Gold(int player, int gold_upkeep)
+{
+    int passengers[9];
+    int unit_upkeep;
+    int passenger_count;
+    int j;
+    int i;
+
+    for (i = unit_count - 1; i > -1 && wizard_records[player].gold < gold_upkeep; i--) {
+        if (unit_list[i].owner != player) {
+            continue;
+        }
+        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) {
+            continue;
+        }
+        if (unit_types[unit_list[i].unit_type].transport_capacity != 0) {
+            continue;
+        }
+        unit_upkeep = Unit_Gold_Upkeep(i);
+        if (unit_upkeep <= 0) {
+            continue;
+        }
+        gold_upkeep -= unit_upkeep;
+        List_Wind_Walking_Passengers(i, &passenger_count, passengers);
+        if (passenger_count > 0) {
+            for (j = 0; j < passenger_count; j++) {
+                gold_upkeep -= Unit_Gold_Upkeep(passengers[j]);
+                if (num_disbanded_units < 20 && player == 0) {
+                    disbanded_units[num_disbanded_units].unit_type = unit_list[passengers[j]].unit_type;
+                    disbanded_units[num_disbanded_units].reason = 4;
+                    num_disbanded_units++;
+                }
+                Remove_Unit(passengers[j], 0);
+            }
+        }
+        if (num_disbanded_units < 20 && unit_list[i].owner == 0) {
+            disbanded_units[num_disbanded_units].unit_type = unit_list[i].unit_type;
+            disbanded_units[num_disbanded_units].reason = 1;
+            num_disbanded_units++;
+        }
+        Remove_Unit(i, 1);
+    }
+    return gold_upkeep;
+}
+
+/* While a wizard's mana falls short of mana_upkeep, dissipates in random order its unit spells,
+   city spells, enchantments and fantastic units, each kind once; returns the mana upkeep still owed. */
+int far Dissipate_For_Mana_Upkeep(int player, int mana_upkeep)
+{
+    int i;
+    int done[4];
+    int tries;
+    int kind;
+
+    tries = 0;
+    for (i = 0; i < 4; i++) {
+        done[i] = 0;
+    }
+    while (wizard_records[player].mana < mana_upkeep && tries < 4) {
+        tries++;
+        /* a random kind, or the next one not yet dissipated */
+        for (kind = Roll_Die(4) - 1; done[kind] > 0; kind = (kind + 1) % 4) {
+        }
+        switch (kind) {
+        case 0:
+            mana_upkeep = Dissipate_Unit_Spells(player, mana_upkeep);
+            done[0] = 1;
+            break;
+        case 1:
+            mana_upkeep = Dissipate_City_Spells(player, mana_upkeep);
+            done[1] = 1;
+            break;
+        case 2:
+            mana_upkeep = Dissipate_Enchantments(player, mana_upkeep);
+            done[2] = 1;
+            break;
+        case 3:
+            mana_upkeep = Dissipate_Fantastic_Units(player, mana_upkeep);
+            done[3] = 1;
+            break;
+        }
+    }
+    return mana_upkeep;
+}
+
+/* Dissipates a wizard's fantastic units, newest first, while its mana falls short of mana_upkeep
+   (their upkeep halved for Channeler); returns the mana upkeep still owed. */
+int far Dissipate_Fantastic_Units(int player, int mana_upkeep)
+{
+    int passengers[9];
+    int passenger_count;
+    int j;
+    int divisor;
+    int i;
+
+    if (wizard_records[player].channeler > 0) {
+        divisor = 2;
+    } else {
+        divisor = 1;
+    }
+    /* BUG: starts at unit_count, one past the last unit. Deleting a unit leaves the old last record
+       there, a copy of the unit now below it: if that is one of the wizard's fantastic units, its
+       upkeep is struck from what is owed though nothing is lost, and the End of Turn Summary lists
+       it as dissipated, perhaps twice. */
+    for (i = unit_count; i > -1 && wizard_records[player].mana < mana_upkeep; i--) {
+        if (unit_list[i].owner != player) {
+            continue;
+        }
+        if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC)) {
+            continue;
+        }
+        mana_upkeep -= Unit_Mana_Upkeep(i) / divisor;
+        List_Wind_Walking_Passengers(i, &passenger_count, passengers);
+        if (passenger_count > 0) {
+            for (j = 0; j < passenger_count; j++) {
+                mana_upkeep -= Unit_Mana_Upkeep(passengers[j]) / divisor;
+                if (num_disbanded_units < 20 && player == 0) {
+                    disbanded_units[num_disbanded_units].unit_type = unit_list[passengers[j]].unit_type;
+                    disbanded_units[num_disbanded_units].reason = 4;
+                    num_disbanded_units++;
+                }
+                Remove_Unit(passengers[j], 0);
+            }
+        }
+        if (num_disbanded_units < 20 && player == 0) {
+            disbanded_units[num_disbanded_units].unit_type = unit_list[i].unit_type;
+            disbanded_units[num_disbanded_units].reason = 2;
+            num_disbanded_units++;
+        }
+        Remove_Unit(i, 1);
+    }
+    return mana_upkeep;
+}
+/* While a wizard lacks the mana for upkeep, dissipates its city spells city by city, logging
+   the cities for the End of Turn Summary; returns the mana upkeep still owed. */
+int far Dissipate_City_Spells(int player, int mana_upkeep)
+{
+    int city;
+    int spells_upkeep;
+    char far *spells;
+    int divisor;
+    int i;
+
+    if (wizard_records[player].channeler > 0) {
+        divisor = 2;
+    } else {
+        divisor = 1;
+    }
+    for (city = 0; city < city_count && wizard_records[player].mana < mana_upkeep; city++) {
+        spells_upkeep = City_Spells_Upkeep(city, player) / divisor;
+        if (spells_upkeep > 0) {
+            mana_upkeep -= spells_upkeep;
+            spells = (char far *)city_list[city].city_spells;
+            for (i = 0; i < 26; i++) {
+                if (spells[i] == player + 1) {
+                    spells[i] = 0;
+                }
+            }
+            if (player == 0 && num_city_spells_dissipated < 20) {
+                city_spells_dissipated[num_city_spells_dissipated] = city;
+                num_city_spells_dissipated += 1;  /* not ++: ++ compiles to other bytes */
+            }
+        }
+    }
+    return mana_upkeep;
+}
+
+/* Dissipates all of a wizard's global enchantments for lack of mana for upkeep (logged for the
+   End of Turn Summary); returns the mana upkeep still owed. */
+int far Dissipate_Enchantments(int player, int mana_upkeep)
+{
+    int enchantments_upkeep;
+    signed char *enchantments;
+    int divisor;
+    int i;
+
+    if (wizard_records[player].channeler > 0) {
+        divisor = 2;
+    } else {
+        divisor = 1;
+    }
+    enchantments_upkeep = Enchantments_Upkeep(player) / divisor;
+    if (enchantments_upkeep > 0) {
+        mana_upkeep -= enchantments_upkeep;
+        enchantments = wizard_records[player].enchantments;
+        for (i = 0; i < 24; i++) {
+            if ((int)enchantments[i] > 0) {  /* without the cast Borland compares a byte, not the original's word */
+                enchantments[i] = 0;
+            }
+        }
+        if (player == 0) {
+            global_spells_dissipated = 1;
+        }
+    }
+    return mana_upkeep;
+}
+
+
+/* While a wizard lacks the mana for upkeep, dissipates its units' enchantments unit by unit,
+   logging the units for the End of Turn Summary; returns the mana upkeep still owed. */
+int far Dissipate_Unit_Spells(int player, int mana_upkeep)
+{
+    int unit;
+    int spells_upkeep;
+    int unused;
+    int divisor;
+
+    if (wizard_records[player].channeler > 0) {
+        divisor = 2;
+    } else {
+        divisor = 1;
+    }
+    unused = 0x95D0;  /* a store the original made and never read */
+    for (unit = 0; unit < unit_count && wizard_records[player].mana < mana_upkeep; unit++) {
+        if (unit_list[unit].owner != player) {
+            continue;
+        }
+        /* a fantastic unit's own upkeep stays; only its enchantments' goes */
+        /* BUG: only a fantastic unit's own upkeep is taken back out, and at its plain rate: the
+           Chosen's upkeep, and the half again an undead fantastic unit costs, count as enchantments',
+           so such a unit with none is listed as dissipated and mana it goes on costing is struck
+           from what is owed. */
+        spells_upkeep = Unit_Mana_Upkeep(unit) / divisor;
+        if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) {
+            spells_upkeep -= unit_types[unit_list[unit].unit_type].upkeep / divisor;
+        }
+        if (spells_upkeep > 0) {
+            mana_upkeep -= spells_upkeep;
+            unit_list[unit].enchantments = 0;
+            /* the original's test: the widened char has bit 0x4000 only when stasis bit 0x80 is set,
+               and the byte stored back is unchanged */
+            if ((char)unit_list[unit].mutations & 0x4000) {
+                unit_list[unit].mutations = unit_list[unit].mutations ^ 0x4000;
+            }
+            if (player == 0 && num_unit_spells_dissipated < 20) {
+                unit_spells_dissipated[num_unit_spells_dissipated] = unit;
+                num_unit_spells_dissipated += 1;  /* not ++: ++ compiles to other bytes */
+            }
+        }
+    }
+    return mana_upkeep;
+}
+
+/* How much gold the human player lacks for its units' upkeep, counting its treasury and its
+   cities' gold (before maintenance); 0 if none. Nothing calls it. */
+int far Unused_Gold_Upkeep_Shortfall(void)
+{
+    int upkeep;
+    int city_gold;
+    int i;
+
+    city_gold = 0;
+    for (i = 0; i < city_count; i++) {
+        if (city_list[i].owner == 0) {
+            city_gold += city_list[i].gold;
+        }
+    }
+    upkeep = Army_Gold_Upkeep(0);
+    if (city_gold + wizard_records[0].gold < upkeep) {
+        return upkeep - city_gold - wizard_records[0].gold;
+    } else {
+        return 0;
+    }
+}
+
+/* How much mana the human player lacks for its mana upkeep, counting its mana reserve and its
+   power's mana share this turn; 0 if none. Nothing calls it. */
+int far Unused_Mana_Upkeep_Shortfall(void)
+{
+    int mana_income;
+    int upkeep;
+
+    Compute_Wizards_Power();
+    mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100;
+    upkeep = Total_Mana_Upkeep(0);
+    if (mana_income + wizard_records[0].mana < upkeep) {
+        return upkeep - mana_income - wizard_records[0].mana;
+    } else {
+        return 0;
+    }
+}
+
+/*
+ * At turn's end each city grows or shrinks (an outpost becomes a hamlet or is deserted), Pestilence
+ * kills, it produces, and its Consecration, Stream of Life, Chaos Rift, Gaia's Blessing and
+ * Nightshade act; the human's changes go to the End of Turn Summary.
+ */
+void far Advance_Cities(void)
+{
+    int city;
+    int growth;
+    int min_farmers;
+    int extra_farmers;  /* farmers beyond the minimum, kept as the city grows */
+
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].population == 0) {  /* an outpost */
+            if (city_list[city].population_tens <= 0) {
+                if (city_list[city].owner == 0 && num_deserted_outposts < 20) {
+                    Far_String_Copy(deserted_outpost_names[num_deserted_outposts], 0, &city_list[city]);
+                    /* += 1 and -= 1, here and below, not ++ and --: those compile to other bytes */
+                    num_deserted_outposts += 1;
+                }
+                Remove_City(city);
+                /* BUG: the next city has moved down into this slot: it is tested below as an outpost
+                   (if it has 100 or more people beyond its thousands it drops to population 1, a
+                   hamlet, and the human's shows as a grown outpost) and then skips this turn's growth,
+                   Pestilence and production. */
+            }
+            if (city_list[city].population_tens >= 10) {
+                city_list[city].population = 1;
+                city_list[city].size = 1;
+                city_list[city].farmers = City_Minimum_Farmers(city);
+                Update_City_Economy(city);
+                if (city_list[city].owner == 0 && num_grown_outposts < 20) {
+                    grown_outposts[num_grown_outposts] = city;
+                    num_grown_outposts += 1;
+                }
+            }
+        } else {
+            growth = City_Population_Growth(city);
+            city_list[city].population_tens += growth;
+            if (city_list[city].population_tens >= 100 && city_list[city].population < 25) {
+                extra_farmers = City_Minimum_Farmers(city);  /* in two steps, as the bytes need */
+                extra_farmers = city_list[city].farmers - extra_farmers;
+                city_list[city].population += 1;
+                city_list[city].population_tens = 0;
+                min_farmers = City_Minimum_Farmers(city);
+                city_list[city].farmers = min_farmers + extra_farmers;
+                if (city_list[city].farmers > city_list[city].population) {
+                    city_list[city].farmers = city_list[city].population;
+                }
+                city_list[city].size = (city_list[city].population + 3) / 4;
+                if (city_list[city].size > 5) {
+                    city_list[city].size = 5;
+                }
+                /* BUG: the size was set from the population of 9 before this cap, so a neutral
+                   village of 8 that grows (only on Impossible) shows as a town of 8. */
+                if (city_list[city].owner == 5 && city_list[city].population > 8) {
+                    city_list[city].population = 8;
+                }
+                if (city_list[city].owner == 0 && num_grown_cities < 20) {
+                    grown_cities[num_grown_cities] = city;
+                    num_grown_cities += 1;
+                }
+            }
+            if (city_list[city].population_tens < 0) {
+                if (city_list[city].population > 1) {
+                    city_list[city].population -= 1;
+                    /* BUG: not capped at 5 as on growth above: a city that starves down to 21 to 24
+                       gets size 6, past a capital, and is named a Summoning Circle. */
+                    city_list[city].size = (city_list[city].population + 3) / 4;
+                    if (city_list[city].owner == 0 && num_city_deaths < 20) {
+                        city_deaths[num_city_deaths] = city;
+                        num_city_deaths++;
+                    }
+                    city_list[city].population_tens = city_list[city].population_tens + 100;
+                } else {
+                    city_list[city].population_tens = 5;
+                }
+            }
+            if ((signed char)city_list[city].city_spells[0x05] > 0 &&  /* Pestilence */
+                city_list[city].population > Roll_Die(10)) {
+                /* BUG: unlike a death from hunger, the size is not set anew, so a city that
+                   Pestilence shrinks below its size (a village of 5 to 4) keeps the larger name. */
+                city_list[city].population -= 1;
+                if (city_list[city].owner == 0 && num_city_deaths < 20) {
+                    city_deaths[num_city_deaths] = city;
+                    num_city_deaths++;
+                }
+            }
+            Advance_City_Production(city);
+        }
+        if ((signed char)city_list[city].city_spells[0x16] > 0) {  /* Consecration */
+            Apply_Consecration(city);
+        }
+        if ((signed char)city_list[city].city_spells[0x10] > 0) {  /* Stream of Life */
+            Stream_Of_Life_Heal_Garrison(city);
+        }
+        if ((signed char)city_list[city].city_spells[0x01] > 0) {  /* Chaos Rift */
+            Chaos_Rift_Strike_City(city);
+        }
+        if ((signed char)city_list[city].city_spells[0x11] > 0) {  /* Gaia's Blessing */
+            Gaias_Blessing_Restore_Land(city);
+        }
+        if ((signed char)city_list[city].city_spells[0x19] > 0) {  /* Nightshade */
+            Nightshade_Dispel_City_Spells(city);
+        }
+    }
+    Count_Volcanoes();
+}
+
+/*
+ * Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero
+ * standing at the player's fortress.
+ */
+int far Hero_Caster_Skill_Bonus(int player)
+{
+    int bonus;
+    int total;
+    int slot;
+
+    bonus = 0;  /* never read before it is set again, but the bytes keep this store */
+    total = 0;
+    for (slot = 0; slot < 6; slot++) {
+        if (wizard_records[player].heroes[slot].unit_idx > -1 &&
+            unit_list[wizard_records[player].heroes[slot].unit_idx].x == wizard_fortresses[player].x &&
+            unit_list[wizard_records[player].heroes[slot].unit_idx].y == wizard_fortresses[player].y &&
+            unit_list[wizard_records[player].heroes[slot].unit_idx].plane == wizard_fortresses[player].plane) {
+            Load_Battle_Unit(wizard_records[player].heroes[slot].unit_idx, battle_unit);
+            bonus = battle_unit->caster / 2;
+            total += bonus;
+        }
+    }
+    return total;
+}
+
+/*
+ * At turn's end puts each wizard's unspent casting skill, with its heroes' Caster bonus, and mana into
+ * the spell being cast (only the Time Stop caster's while it lasts), finishing it early from next
+ * turn's skill, then refills skill.
+ */
+void far Advance_Spell_Casting(void)
+{
+    int i;
+    int spent;
+
+    for (i = 0; i < num_players; i++) {
+        if (time_stop_player != 0 && i + 1 != time_stop_player) {
+            continue;
+        }
+        wizard_records[i].skill_left += Hero_Caster_Skill_Bonus(i);
+        wizard_records[i].skill = Calculate_Wizard_Skill(i);
+        if (wizard_records[i].casting_spell > 0) {
+            if (wizard_records[i].skill_left > wizard_records[i].mana) {
+                spent = wizard_records[i].mana;
+            } else {
+                spent = wizard_records[i].skill_left;
+            }
+            if (wizard_records[i].casting_cost_left < spent) {
+                spent = wizard_records[i].casting_cost_left;
+            }
+            if (i == 0 || wizard_records[i].casting_spell != 0xD6) {
+                wizard_records[i].casting_cost_left -= spent;
+                wizard_records[i].mana -= spent;
+            } else {
+                /* a rival's Spell of Return (0xD6) takes its whole skill, whatever mana it has */
+                wizard_records[i].casting_cost_left -= wizard_records[i].skill;
+                if (wizard_records[i].casting_cost_left < 0) {
+                    wizard_records[i].casting_cost_left = 0;
+                }
+                wizard_records[i].mana -= wizard_records[i].skill;
+                if (wizard_records[i].mana < 0) {
+                    wizard_records[i].mana = 0;
+                }
+            }
+            spent = 0;
+            wizard_records[i].skill_left = 0;
+            if (wizard_records[i].casting_cost_left > 0) {
+                /* if next turn's skill would finish the spell, finish it now on that skill */
+                if (wizard_records[i].skill > wizard_records[i].mana) {
+                    spent = wizard_records[i].mana;
+                } else {
+                    spent = wizard_records[i].skill;
+                }
+                if (wizard_records[i].casting_cost_left < spent) {
+                    spent = wizard_records[i].casting_cost_left;
+                }
+                if (wizard_records[i].casting_cost_left - spent == 0) {  /* a difference, not a == b: the bytes need it */
+                    wizard_records[i].casting_cost_left -= spent;
+                    wizard_records[i].mana -= spent;
+                    wizard_records[i].skill_left = -spent;
+                }
+            }
+        }
+        if (wizard_records[i].skill_left < 0) {
+            wizard_records[i].skill_left += wizard_records[i].skill;
+        } else {
+            wizard_records[i].skill_left = wizard_records[i].skill;
+        }
+    }
+}
+
+/*
+ * At turn's end rolls, by Fame, each wizard with a fortress and not banished for the merchant's item
+ * (the human only), for mercenaries to hire and for a hero to hire; computer wizards decide themselves.
+ */
+void far Roll_Merchant_And_Hire_Offers(void)
+{
+    int k;
+    int fame;
+    int unit_type;
+    int hero_slot;
+    int x;
+    int y;
+    int plane;
+    int count;
+    int cost;
+    int level;
+    int hired;
+    int price;
+    int spell_books[5];
+    int chance;
+    int i;
+
+    /* the merchant's item may be of any realm */
+    for (k = 0; k < 5; k++) {
+        spell_books[k] = 12;
+    }
+    for (i = 0; i < num_players; i++) {
+        if (wizard_records[i].casting_spell == 0xD6 || wizard_fortresses[i].active == 0) {
+            continue;
+        }
+        if (i == 0) {
+            /* BUG: fame is only taken here, for the human, so the computer wizards' mercenary and hero
+               chances below go by the human's Fame, or by a value never set while the human is banished */
+            fame = Wizard_Fame(i);
+            chance = fame / 25 + 2;
+            if (wizard_records[i].famous > 0) {
+                chance *= 2;
+            }
+            if (chance > 10) {
+                chance = 10;
+            }
+            if (Roll_Die(100) <= chance) {
+                merchant_item = Create_Random_Item(0, spell_books, 0);
+                /* the merchant comes only to a wizard with thrice the item's cost; Show_Merchant_Offer
+                   works out the price again, so the halved price here is never used */
+                price = item_list[merchant_item].cost * 3;
+                if (wizard_records[0].gold >= price) {
+                    if (wizard_records[0].charismatic > 0) {
+                        price /= 2;
+                    }
+                    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                    Show_Merchant_Offer();
+                    Set_Mouse_Regions(1, &standard_mouse_regions[2]);
+                } else {
+                    Destroy_Item(merchant_item);
+                }
+            }
+        }
+        if (unit_count >= 947) {
+            continue;
+        }
+        chance = fame / 20 + 1;
+        if (wizard_records[i].famous > 0) {
+            chance *= 2;
+        }
+        if (chance > 10) {
+            chance = 10;
+        }
+        if (i > 0) {
+            chance += 10;
+        }
+        if (Roll_Die(100) <= chance) {
+            unit_type = 0;
+            Pick_Mercenary_Offer(i, (int)&x, (int)&y, (int)&plane, &count, &unit_type, &cost, &level);
+            /* the mercenaries arrive at the wizard's fortress */
+            x = wizard_fortresses[i].x;
+            y = wizard_fortresses[i].y;
+            plane = wizard_fortresses[i].plane;
+            if (count > 0 && unit_count + count < 1000 && wizard_records[i].gold >= cost) {
+                hired = 1;
+                if (i == 0) {
+                    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                    hired = Show_Mercenary_Offer(unit_type, count, level, cost);
+                    Set_Mouse_Regions(1, &standard_mouse_regions[2]);
+                }
+                if (hired == 1) {
+                    wizard_records[i].gold -= cost;
+                    for (k = 0; k < count; k++) {
+                        Add_Unit(unit_type, i, x, y, plane, -1);
+                        unit_list[unit_count - 1].level = level;
+                        unit_list[unit_count - 1].experience = level_experience[level];
+                        unit_list[unit_count - 1].finished = 0;
+                        unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
+                        Make_Room_In_Group(unit_count - 1);
+                    }
+                    if (i == 0) {
+                        map_focus_x = x;
+                        map_focus_y = y;
+                        map_plane = plane;
+                        Empty_Player_Group_Hook(i);
+                    }
+                }
+            }
+        }
+        /* a hero is offered less often the more heroes the wizard has */
+        chance = fame / 25 + 3;
+        if (wizard_records[i].famous > 0) {
+            chance *= 2;
+        }
+        if (chance > 10) {
+            chance = 10;
+        }
+        if (i > 0) {
+            chance += 10;
+        }
+        chance = chance / ((Count_Wizard_Heroes(i) + 1) / 2 + 1);
+        if (Roll_Die(100) <= chance && unit_count + 1 < 1000) {
+            hero_slot = First_Empty_Hero_Slot(i);
+            unit_type = Pick_Random_Hero(i, 0, 0);
+            if (hero_slot > -1 && unit_type > -1) {
+                if (i == 0) {
+                    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                    Show_Hero_Offer(hero_slot, unit_type, 0);
+                    Set_Mouse_Regions(1, &standard_mouse_regions[2]);
+                } else {
+                    AI_Hire_Hero(i, hero_slot, unit_type);
+                }
+            }
+        }
+    }
+}
+
+/*
+ * Each wizard learns the spell it has finished researching and then, or at the game's start, chooses
+ * the next spell to research (the human on the research screen), owing its research cost.
+ */
+void far Learn_Researched_Spells(void)
+{
+    int learned;
+    int i;
+
+    learned = 0;
+    for (i = 0; i < num_players; i++) {
+        if (wizard_records[i].research_left == 0 && wizard_records[i].researching_spell > 0) {
+            Learn_Spell(i, wizard_records[i].researching_spell, 1);
+            learned = 1;
+        }
+        if (wizard_records[i].researching_spell < 0 || (wizard_records[i].researching_spell == 0 && game_turn < 2)) {
+            if (i == 0) {
+                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                Choose_Research_Spell();
+                Set_Mouse_Regions(1, &standard_mouse_regions[2]);
+                if (learned == 1) {
+                    Fade_Music_And_Stop_Sound();
+                    Play_Background_Music();
+                }
+            } else {
+                AI_Pick_Research_Spell(i);
+            }
+            wizard_records[i].research_left = wizard_records[i].researching_spell == 0xD5 /* Spell of Mastery */ ?
+                wizard_records[i].spell_of_mastery_research : spell_data[wizard_records[i].researching_spell].research_cost;
+        }
+    }
+}
+/*
+ * The wizard learns a spell (researched, found as treasure, given in diplomacy or taken from a fallen
+ * wizard's fortress), which takes half its research cost off the Spell of Mastery's and leaves the
+ * research choices. With notify the human is shown it.
+ */
+void far Learn_Spell(int player, int spell, int notify)
+{
+    int realm;
+    int realm_spell;
+    int was_researched;
+    int choices_left;
+    int i;
+
+    was_researched = 0;
+    if (wizard_records[player].spell_of_mastery_research > spell_data[spell].research_cost / 2) {
+        wizard_records[player].spell_of_mastery_research -= (int)(spell_data[spell].research_cost / 2);
+    } else {
+        wizard_records[player].spell_of_mastery_research = 0;
+    }
+    realm = (spell - 1) / 40;
+    realm_spell = (spell - 1) % 40;
+    wizard_records[player].spell_status[realm][realm_spell] = 2;
+    if (wizard_records[player].researching_spell == spell) {
+        was_researched = 1;
+        for (i = 0; i < 8; i++) {
+            if (wizard_records[player].research_spells[i] == wizard_records[player].researching_spell) {
+                Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
+                wizard_records[player].research_spells[7] = 0;
+            }
+        }
+        choices_left = Update_Research_Spells(player);
+        wizard_records[player].research_left = 0;
+        /* negative: learned, a new one to be chosen; 0 when nothing is left to research */
+        if (choices_left == 0) {
+            wizard_records[player].researching_spell = 0;
+        } else {
+            wizard_records[player].researching_spell = -wizard_records[player].researching_spell;
+        }
+    } else {
+        for (i = 0; i < 8; i++) {
+            if (wizard_records[player].research_spells[i] == spell) {
+                Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
+                wizard_records[player].research_spells[7] = 0;
+                Update_Research_Spells(player);
+            }
+        }
+    }
+    if (player == 0 && notify == 1) {
+        Show_Learned_Spell(spell, was_researched);
+        if (was_researched == 0) {
+            Fade_Music_And_Stop_Sound();
+            Play_Background_Music();
+        }
+    } else if (was_researched == 1 && player != 0) {
+        /* a computer wizard chooses its next research at once */
+        AI_Pick_Research_Spell(player);
+        wizard_records[player].research_left = wizard_records[player].researching_spell == 0xD5 /* Spell of Mastery */ ?
+            wizard_records[player].spell_of_mastery_research : spell_data[wizard_records[player].researching_spell].research_cost;
+    }
+}
+
+/* Heals a unit for the turn: a fifth of its figures' hit points when a Healer tends it (marking it
+   healed in unit_heal_divisors), else 1/divisor of them, the fraction left over by chance. */
+void far Heal_Unit(int unit, int divisor, int by_healer)
+{
+    int hit_points;
+
+    hit_points = Unit_Hit_Points(unit) * unit_types[unit_list[unit].unit_type].figures;
+    if (by_healer != 0) {
+        unit_list[unit].damage = unit_list[unit].damage - hit_points / 5;
+        if (unit_list[unit].damage < 0) {
+            unit_list[unit].damage = 0;
+        }
+        unit_heal_divisors[unit] = 0x42;
+    } else if (unit_list[unit].damage < hit_points && unit_list[unit].damage > 0) {
+        /* one hit point healed per divisor hit points */
+        while (hit_points > divisor) {
+            unit_list[unit].damage--;
+            hit_points -= divisor;
+        }
+        if (Roll_Die(divisor) <= hit_points) {
+            unit_list[unit].damage--;
+        }
+        if (unit_list[unit].damage < 0) {
+            unit_list[unit].damage = 0;
+        }
+    }
+}
+
+/* Heals the units at turn's end (only the Time Stop caster's while it lasts), all but Death and
+   undead ones: faster in a city or with an Animists Guild, and a fifth of their hit points beside a Healer. */
+void far Heal_All_Units(void)
+{
+    int units[18];
+    int num_units;
+    int human_present;
+    int k;
+    int i;
+
+    unit_heal_divisors = (char far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, ((unsigned)unit_count >> 4) + 4));
+    for (i = 0; i < unit_count; i++) {
+        unit_heal_divisors[i] = 20;
+    }
+    for (i = 0; i < city_count; i++) {
+        List_City_Garrison(i, &num_units, units);
+        /* another wizard's units in the city would go, but List_City_Garrison lists only the
+           city owner's, so none ever does */
+        for (k = 0; k < num_units; k++) {
+            if (unit_list[units[k]].owner != city_list[i].owner) {
+                Remove_Unit(units[k], 2);
+            }
+        }
+        for (k = 0; k < num_units; k++) {
+            unit_heal_divisors[units[k]] = 10;
+        }
+        if (city_list[i].buildings[10] > 0) {  /* Animists Guild */
+            for (k = 0; k < num_units; k++) {
+                unit_heal_divisors[units[k]] = 6;
+            }
+        }
+    }
+    for (i = 0; i < unit_count; i++) {
+        if (time_stop_player != 0 && unit_list[i].owner != time_stop_player - 1) {
+            continue;
+        }
+        if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {  /* not Death */
+            /* BUG: a unit a Healer earlier in unit_list has already healed has the mark 0x42 here,
+               which is taken as its divisor: it heals a 66th of its hit points instead of a 20th,
+               10th or 6th, while a unit the Healer comes after gets both healings in full */
+            Heal_Unit(i, unit_heal_divisors[i], 0);
+        }
+        if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_HEALER)) {
+            continue;
+        }
+        List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &num_units, units);
+        if (num_units > 9) {
+            /* more than a square holds: the neutral units go, and the others' too if the human's are there */
+            human_present = 0;
+            for (k = 0; k < num_units; k++) {
+                if (unit_list[units[k]].owner == 5) {
+                    Remove_Unit(units[k], 2);
+                }
+                if (unit_list[units[k]].owner == 0) {
+                    human_present = 1;
+                }
+            }
+            if (human_present == 1) {
+                for (k = 0; k < num_units; k++) {
+                    if (unit_list[units[k]].owner != 0) {
+                        Remove_Unit(units[k], 2);
+                    }
+                }
+            }
+            List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &num_units, units);
+        }
+        for (k = 0; k < num_units; k++) {
+            if (unit_types[unit_list[units[k]].unit_type].race != 20 &&
+                (unit_list[units[k]].mutations & MUTATION_UNDEAD) == 0 && unit_heal_divisors[units[k]] != 0x42) {
+                Heal_Unit(units[k], 0, 1);
+            }
+        }
+    }
+}
+
+/*
+ * At turn's end each wizard's Enchantments, and a Spell of Mastery under way, change the other
+ * wizards' relations toward it, and Great Wasting, Meteor Storm and Armageddon strike; a wizard
+ * casting nothing has its casting cost cleared.
+ */
+void far Apply_Enchantment_Turn_Effects(void)
+{
+    int player;
+
+    for (player = 0; player < num_players; player++) {
+        if (wizard_records[player].casting_spell == 0) {
+            wizard_records[player].casting_cost = 0;
+        }
+        if (wizard_records[player].casting_spell == 0xD5) {  /* Spell of Mastery */
+            Enchantment_Spell_Relations(player, 0xD5, 2);
+        }
+        if (wizard_records[player].enchantments[0] > 0) {
+            Enchantment_Spell_Relations(player, 0xC5, 10);  /* Eternal Night */
+        }
+        if (wizard_records[player].enchantments[1] > 0) {
+            Enchantment_Spell_Relations(player, 0xC6, 10);  /* Evil Omens */
+        }
+        if (wizard_records[player].enchantments[2] > 0) {
+            Enchantment_Spell_Relations(player, 0xBC, 10);  /* Zombie Mastery */
+        }
+        if (wizard_records[player].enchantments[3] > 0) {
+            Enchantment_Spell_Relations(player, 0x3B, 10);  /* Aura of Majesty */
+        }
+        if (wizard_records[player].enchantments[4] > 0) {
+            Enchantment_Spell_Relations(player, 0x39, 10);  /* Wind Mastery */
+        }
+        if (wizard_records[player].enchantments[5] > 0) {
+            Enchantment_Spell_Relations(player, 0x4F, 10);  /* Suppress Magic */
+        }
+        if (wizard_records[player].enchantments[6] > 0) {
+            Enchantment_Spell_Relations(player, 0x50, 10);  /* Time Stop */
+        }
+        if (wizard_records[player].enchantments[7] > 0) {
+            Enchantment_Spell_Relations(player, 0x22, 10);  /* Nature Awareness */
+        }
+        if (wizard_records[player].enchantments[8] > 0) {
+            Enchantment_Spell_Relations(player, 0x28, 10);  /* Nature's Wrath */
+        }
+        if (wizard_records[player].enchantments[9] > 0) {
+            Enchantment_Spell_Relations(player, 0x26, 10);  /* Herb Mastery */
+        }
+        if (wizard_records[player].enchantments[10] > 0) {
+            Enchantment_Spell_Relations(player, 0x74, 10);  /* Chaos Surge */
+        }
+        if (wizard_records[player].enchantments[11] > 0) {
+            Enchantment_Spell_Relations(player, 0x75, 10);  /* Doom Mastery */
+        }
+        if (wizard_records[player].enchantments[12] > 0) {
+            Great_Wasting_Corrupt_Land(player);
+            Enchantment_Spell_Relations(player, 0x72, 10);
+        }
+        if (wizard_records[player].enchantments[13] > 0) {
+            Meteor_Storm_Strike(player);
+            Enchantment_Spell_Relations(player, 0x71, 10);
+        }
+        if (wizard_records[player].enchantments[14] > 0) {
+            Armageddon_Raise_Volcanoes(player);
+            Enchantment_Spell_Relations(player, 0x78, 10);
+        }
+        if (wizard_records[player].enchantments[15] > 0) {
+            Enchantment_Spell_Relations(player, 0x9D, 10);  /* Tranquility */
+        }
+        if (wizard_records[player].enchantments[16] > 0) {
+            Enchantment_Spell_Relations(player, 0x9C, 10);  /* Life Force */
+        }
+        if (wizard_records[player].enchantments[17] > 0) {
+            Enchantment_Spell_Relations(player, 0x9E, 10);  /* Crusade */
+        }
+        if (wizard_records[player].enchantments[18] > 0) {
+            Enchantment_Spell_Relations(player, 0x7F, 10);  /* Just Cause */
+        }
+        if (wizard_records[player].enchantments[19] > 0) {
+            Enchantment_Spell_Relations(player, 0x9A, 10);  /* Holy Arms */
+        }
+    }
+}
+
+/*
+ * At turn's end Herb Mastery heals its wizard's units, units in Stasis try to break free, every unit
+ * but fantastic and undead ones gains a point of experience, and units grouped with an Armsmaster
+ * more; under Time Stop only its caster's units gain experience.
+ */
+void far End_Of_Turn_Unit_Effects(void)
+{
+    int j;
+    int bonus;
+    int best;
+    int num_units;
+    int hero_unit;
+    int new_level;
+    int units[9];
+    int slot_done[6];
+    struct Battle_Unit stats;
+    int i;
+    int k;
+
+    for (i = 0; i < unit_count; i++) {
+        /* Herb Mastery (global enchantment 9) heals all but Death and undead units fully */
+        if (wizard_records[unit_list[i].owner].enchantments[9] > 0 && unit_types[unit_list[i].unit_type].race != 20 &&
+            (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {
+            unit_list[i].damage = 0;
+        }
+        /* Stasis: past its first turn the unit rolls each turn to resist (Sorcery) at -5 and go free */
+        if (unit_list[i].mutations & MUTATION_STASIS) {
+            Load_Battle_Unit(i, &stats);
+            if (Roll_Resist(stats, -5, 1) == 0) {
+                unit_list[i].mutations = unit_list[i].mutations ^ MUTATION_STASIS;
+            }
+        }
+        if (unit_list[i].mutations & MUTATION_STASIS_FIRST_TURN) {
+            unit_list[i].mutations = unit_list[i].mutations | MUTATION_STASIS;
+            unit_list[i].mutations = unit_list[i].mutations ^ MUTATION_STASIS_FIRST_TURN;
+        }
+        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) {
+            continue;
+        }
+        if (unit_list[i].mutations & MUTATION_UNDEAD) {
+            continue;
+        }
+        if (time_stop_player == 0 || unit_list[i].owner == time_stop_player - 1) {
+            unit_list[i].experience++;
+            new_level = Calc_Unit_Level(i);
+            if (unit_list[i].hero_idx > -1 && unit_list[i].owner == 0 && unit_list[i].level < new_level) {
+                Show_Hero_Level_Up(i);
+            }
+            unit_list[i].level = Calc_Unit_Level(i);
+        }
+    }
+    /* each group of a wizard's heroes once: its units that are no heroes gain its best Armsmaster's
+       experience, (level + 1) * 2, or * 3 for Super Armsmaster */
+    for (i = 0; i < num_players; i++) {
+        for (j = 0; j < 6; j++) {
+            slot_done[j] = 0;
+        }
+        if (time_stop_player != 0 && time_stop_player - 1 != i) {
+            continue;
+        }
+        for (j = 0; j < 6; j++) {
+            if (wizard_records[i].heroes[j].unit_idx <= -1) {
+                continue;
+            }
+            if (slot_done[j] != 0) {
+                continue;
+            }
+            hero_unit = wizard_records[i].heroes[j].unit_idx;
+            best = 0;
+            List_Square_Units(unit_list[hero_unit].x, unit_list[hero_unit].y, unit_list[hero_unit].plane, &num_units, units);
+            slot_done[j] = 1;
+            for (k = 0; k < num_units; k++) {
+                bonus = 0;
+                /* LATENT BUG: for a unit that is no hero (hero_idx -1) this sets slot_done[-1], the stack
+                   word below the array, the top of stats, which is not read again after the first loop */
+                slot_done[unit_list[units[k]].hero_idx] = 1;
+                if (unit_list[units[k]].hero_idx > -1) {
+                    if (hero_stats[i][unit_list[units[k]].unit_type].abilities & HERO_ARMSMASTER) {
+                        bonus = (unit_list[units[k]].level + 1) * 2;
+                    } else if (hero_stats[i][unit_list[units[k]].unit_type].abilities & HERO_SUPER_ARMSMASTER) {
+                        bonus = (unit_list[units[k]].level + 1) * 3;
+                    }
+                    if (bonus > best) {
+                        best = bonus;
+                    }
+                }
+            }
+            if (best > 0) {
+                for (k = 0; k < num_units; k++) {
+                    if (unit_list[units[k]].hero_idx == -1) {
+                        unit_list[units[k]].experience += best;
+                        unit_list[units[k]].level = Calc_Unit_Level(units[k]);
+                    }
+                }
+            }
+        }
+    }
+}
+/* At the end of a turn each Volcano on both planes has a 2-in-100 chance (Roll_Die(100) below 3)
+   of cooling into a Mountain; the wizards' volcano counts are then taken again. */
+void far Volcanoes_To_Mountains(void)
+{
+    int x;
+    int y;
+    int plane;
+    unsigned terrain;
+
+    for (plane = 0; plane < 2; plane++) {
+        for (x = 0; x < 60; x++) {
+            for (y = 0; y < 40; y++) {
+                terrain = square_terrain[plane][y][x] % 0x2FA;    /* Myrror's tiles are Arcanus's + 0x2FA */
+                if (terrain == 0xB3 /* Volcano */ && Roll_Die(100) < 3) {
+                    Change_Square_To_Mountain(x, y, plane);
+                }
+            }
+        }
+    }
+    Count_Volcanoes();
+}
+
+/* From turn 100 disbands the computer wizards' units costing under half their average_unit_cost
+   (taken again every 25th turn), sparing their garrisons, though every 25th turn each of their
+   cities disbands the first such unit of its garrison, whatever kind it is. */
+int far Disband_Cheap_Units(void)
+{
+    int type;
+    int owner;
+    char *in_garrison;
+    int num_units;
+    int disbanded;
+    int units[9];
+    int k;
+    int i;
+
+    if (game_turn < 100) {
+        return 0;
+    }
+    in_garrison = Near_Allocate_First(unit_count);
+    for (i = 0; i < unit_count; i++) {
+        in_garrison[i] = 0;
+    }
+    if (game_turn % 25 == 0) {
+        Compute_Average_Unit_Costs();
+        for (i = 0; i < city_count; i++) {
+            if (city_list[i].owner != 5 /* neutral */ && city_list[i].owner != 0 /* human */) {
+                List_City_Garrison(i, &num_units, units);
+                for (k = 0; k < num_units; k++) {
+                    in_garrison[units[k]] = 1;
+                }
+                disbanded = 0;
+                for (k = 0; k < num_units && disbanded == 0; k++) {
+                    if (unit_types[unit_list[units[k]].unit_type].cost <
+                        wizard_records[city_list[i].owner].average_unit_cost / 2) {
+                        Remove_Unit(units[k], 0);
+                        disbanded = 1;
+                    }
+                }
+            }
+        }
+    } else {
+        for (i = 0; i < city_count; i++) {
+            if (city_list[i].owner != 5 && city_list[i].owner != 0) {
+                List_City_Garrison(i, &num_units, units);
+                for (k = 0; k < num_units; k++) {
+                    in_garrison[units[k]] = 1;
+                }
+            }
+        }
+    }
+    /* not Create Outpost or Meld With Node units, Construction units, ships or heroes (unit types
+       up to 0x23, the Trireme); g_C926 counts those disbanded */
+    g_C926 = 0;
+    for (i = 0; i < unit_count; i++) {
+        owner = unit_list[i].owner;
+        type = unit_list[i].unit_type;
+        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
+            !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) && unit_types[type].construction == 0 &&
+            unit_types[type].transport_capacity == 0 && type > 0x23 &&
+            unit_types[type].cost < wizard_records[owner].average_unit_cost / 2 && in_garrison[i] == 0) {
+            Remove_Unit(i, 0);
+            g_C926++;
+        }
+    }
+    /* the original returns no value here */
+}
+/* Sets each computer wizard's average_unit_cost to the mean cost of its units, heroes included,
+   leaving out Create Outpost, Meld With Node and Construction units and ships; Disband_Cheap_Units
+   disbands those costing under half of it. */
+void far Compute_Average_Unit_Costs(void)
+{
+    int owner;
+    long cost_sum[6];
+    int num_units[6];
+    int i;
+    int type;
+
+    for (i = 0; i < 6; i++) {
+        cost_sum[i] = 0;
+        num_units[i] = 0;
+    }
+    for (i = 0; i < unit_count; i++) {
+        owner = unit_list[i].owner;
+        type = unit_list[i].unit_type;
+        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
+            !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) && unit_types[type].construction == 0 &&
+            unit_types[type].transport_capacity == 0) {
+            cost_sum[owner] += unit_types[type].cost;
+            num_units[owner]++;
+        }
+    }
+    for (i = 1; i < num_players; i++) {
+        if (num_units[i] != 0) {
+            wizard_records[i].average_unit_cost = cost_sum[i] / num_units[i];
+        }
+    }
+}
+
+
+

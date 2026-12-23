@@ -15,12 +15,12 @@ This directory holds everything you need:
   loader relocates. `[0x1234]` with no segment register is an offset in the data group (DS).
 - `src/`: the whole of this version's source, which you build and check as one, with its
   `matches.json` (the routines matched so far) and `symbols.json` (the names of known
-  addresses: where it names an address, use that name). An address inside a global that MOM.H
+  addresses: where it names an address, use that name). An address inside a global that GLOBALS.H
   declares, which `target.txt` shows as `g_9ECA +0x2E`, is a field of that global: write it as
   one (`g_9ECA[i].f_2E`), never as a new global. Edit only `src/{segfile}`,
-  `src/MOM.H` and `src/TYPES.H`; the other files are there so that the check covers every file your changes reach.
+  `src/GLOBALS.H` and `src/TYPES.H`; the other files are there so that the check covers every file your changes reach.
 - `src/{segfile}`: the segment's source so far: every routine of the segment in address order,
-  matched or a placeholder. A placeholder ends in `__emit__` statements of zero bytes (MOM.H's
+  matched or a placeholder. A placeholder ends in `__emit__` statements of zero bytes (GLOBALS.H's
   PAD16 and PAD256) that make it exactly as long as its routine, so that every routine compiles at
   its address: word alignment (-a) puts a pad byte before a switch table or not by where the table
   falls. Replace `{routine}`'s placeholder, filler included, with `{routine}` as a public far
@@ -29,14 +29,14 @@ This directory holds everything you need:
   reason alone. A call written `push cs; call` (no `nop` before it) reaches a routine defined
   earlier in this file; `nop; push cs; call` is a far call the linker shortened, to a routine
   defined later in this file or in another file.
-- `src/MOM.H`: the declarations every file shares, after the record layouts of `src/TYPES.H`,
+- `src/GLOBALS.H`: the declarations every file shares, after the record layouts of `src/TYPES.H`,
   which it includes first. Add what `{routine}` needs there, reusing what is already declared:
   prototypes, `extern` globals, struct fields in `TYPES.H` (split a padding array to add one). A field keeps one type in every routine, and a struct keeps its size: it is the size of
   one record of its table, so an offset past it is a field of a later record (`g_912C[n].f_X`).
-  Every other file uses MOM.H too, so a change to a declaration they use must still suit them.
+  Every other file uses GLOBALS.H too, so a change to a declaration they use must still suit them.
   Declare a routine there as its code shows it (parameters read at `[bp+6]` on, a value left in
   AX), never in `{segfile}`, even when it is still a placeholder in another file: the check builds
-  every placeholder as MOM.H declares it, as the version will once your routine is merged.
+  every placeholder as GLOBALS.H declares it, as the version will once your routine is merged.
 - `match.py`: `python match.py` builds `src/` (only the files that changed since the last build
   are compiled again) and checks it in one go. First `{routine}`, in full: `MATCH`,
   `COMPILE ERROR` with the compiler's messages, `MISSING`, `MISPLACED` (it compiles at another

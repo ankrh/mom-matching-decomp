@@ -1,0 +1,582 @@
+/*
+ * The Surveyor advisor's screen: the map with a panel describing the square under the mouse (its
+ * terrain, special, site or city, and whether and how well a city could be built there).
+ */
+#include "GLOBALS.H"
+char *surveyor_guard2_name;   /* second guard unit type's name, or "" */
+char *surveyor_guard1_text;   /* first guard unit type's name, "Unexplored", or a node's "Warped"/spirit */
+char *surveyor_site_name;   /* lair or node name, e.g. "Cave", "Chaos Node" */
+/* Runs the Surveyor advisor's screen: the map, scrolled by right-click or the minimap, with a panel on
+   the square under the mouse, until Cancel or Esc; the plane switch lasts only while it is open. */
+void far Run_Surveyor_Screen(void)
+{
+    int hovered;    /* set but never read */
+    int origin_x;   /* the minimap's top-left square */
+    int origin_y;
+    int saved_plane;
+    int esc_hotkey;
+    register int input;
+    register int done;
+
+    Stop_Group_Blink();
+    Set_Text_Shadow_Color(0);
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(Draw_Surveyor_Screen, 1);
+    saved_plane = map_plane;
+    minimap_picture = Allocate_First_Space_Block(screen_space, 153);
+    text_buf = Near_Allocate_First(100);
+    text_part_buf = Near_Allocate_Next(100);
+    surveyor_site_name = Near_Allocate_Next(100);
+    surveyor_guard1_text = Near_Allocate_Next(50);
+    surveyor_guard2_name = Near_Allocate_Next(50);
+    Set_Unit_Draw_Priorities();
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
+    Reset_Map_Draw();
+    Build_Main_Screen_Minimap();
+    Set_Input_Delay(1);
+    Clear_Help_Regions();
+    Set_Surveyor_Help();
+    done = 0;
+    while (done == 0) {
+        Mark_Time();
+        Clear_Controls();
+        Add_Surveyor_Controls();
+        esc_hotkey = Add_Hotkey("\033");
+        input = Get_Input();
+        hovered = Get_Hovered_Control();
+        if (input == map_cancel_control || input == esc_hotkey) {
+            Play_Click_Sound();
+            cur_screen = 5;     /* back to the main screen */
+            done = -1;
+        }
+        if (input == plane_control) {
+            Play_Click_Sound();
+            /* BUG: this is the main screen's Plane button, so selected units that can change planes
+               go to the other plane with the view; but map_plane is put back on leaving, and the main
+               screen then shows the plane they have left */
+            Change_Planes(human_player, &map_view_x, &map_view_y, &map_plane);
+            Reset_Map_Draw();
+            Build_Main_Screen_Minimap();
+            Disable_Redraw_Routine();
+            Set_Redraw_Routine(Draw_Surveyor_Screen, 1);
+        }
+        if (input == minimap_control) {
+            Play_Click_Sound();
+            Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
+            map_view_target_x = minimap_grid_col + origin_x;
+            map_view_target_y = minimap_grid_row + origin_y;
+            map_view_x = map_view_target_x;
+            map_view_y = map_view_target_y;
+            Center_Map_View(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
+            Build_Main_Screen_Minimap();
+            Set_Standard_Cursor();
+            Reset_Map_Draw();
+        }
+        if (-map_grid_control == input) {   /* a right-click on the map scrolls it there */
+            map_view_target_x += map_grid_col - 6;
+            map_view_target_y += map_grid_row - 5;
+            Clamp_Map_View_Target();
+        }
+        if (done == 0) {
+            Draw_Surveyor_Screen();
+            Show_Back_Page();
+            Wait_Ticks_After_Mark(1);
+        }
+    }
+    Clear_Controls();
+    Disable_Redraw_Routine();
+    Clear_Help_Regions();
+    Reset_Window();
+    map_plane = saved_plane;
+}
+
+/* Adds the surveyor screen's controls: the menu bar buttons, the map and minimap click grids while
+   the view is not scrolling, and the Cancel (C) button. */
+void far Add_Surveyor_Controls(void)
+{
+    map_grid_control = -1000;
+    minimap_control = -1000;
+    Add_Menu_Bar_Buttons();
+    /* the same view test twice: one if around both calls compiles differently */
+    if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
+        map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
+    if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
+        minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
+    map_cancel_control = Add_Button(263, 181, "", panel_cancel_button_picture, "C", -1);
+}
+
+/* Draws the surveyor screen to the back page: the map view scrolled toward its target, the main screen's
+   frame, minimap, menu bar buttons, gold and mana, and the surveyor panel with Cancel. */
+void far Draw_Surveyor_Screen(void)
+{
+    Reset_Window();
+    Set_Draw_To_Back_Page();
+    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
+    Draw_Picture(0, 0, main_screen_background_picture);
+    Draw_Minimap(251, 21, 58, 30);
+    Draw_Menu_Bar_Buttons();
+    Draw_Gold_And_Mana();
+    Draw_Picture(242, 173, bottom_panel_backdrop_picture);
+    Draw_Picture(240, 76, surveyor_panel_picture);
+    Draw_Picture(240, 173, cancel_panel_picture);
+    Draw_Surveyor_Panel();
+    Reset_Map_Draw();
+}
+
+/* Draws the Surveyor panel for the map square under the mouse: the city resources a city there would
+   have, or why a city cannot be built there, then the square's terrain and its special, site or city.
+   special codes the latter for Draw_Surveyor_Square: SQUARE_CORRUPTION (32) for corruption, the
+   terrain special's mineral or its SPECIAL_WILD_GAME or SPECIAL_NIGHTSHADE bit, a lair's type + 100,
+   a node's index + 200, a city's index + 300 (+ 1032 if corrupted). */
+void far Draw_Surveyor_Panel(void)
+{
+    int y;
+    int site_problem;
+    int max_population;
+    int production_bonus;
+    int gold_bonus;
+    int unit_cost_reduction, terrain_special_gold, terrain_special_power, nightshade;
+    int mithril_ore, adamantium_ore, sailable_nearby, unexplored;
+    register int x;
+    register int special;
+
+    /* x, y: the mouse's screen position, then the map square under it */
+    x = Get_Pointer_X();
+    y = Get_Pointer_Y();
+    Set_Font_Style_Shadow_Down(4, 0, 0, 0);
+    Set_Text_Shadow_Color(0x94);
+    Draw_String_Centered(280, 80, "Surveyor");
+    if (x < 240 && y > 20) {
+        x = (x / 20 + map_view_x) % 60;
+        /* BUG: y / 18 - 1 takes the map view's squares to start at screen row 18, not 20, so over
+           the bottom two pixel lines of each square the panel describes the square below it */
+        y = y / 18 + map_view_y - 1;
+        max_population = 0;
+        production_bonus = 0;
+        gold_bonus = 0;
+        if (square_explored[map_plane][y][x] != 0) {
+            Set_Surveyor_Title_Font();
+            site_problem = City_Site_Problem(x, y, map_plane);
+            if (site_problem == 5) {    /* too near a city: fine if it is that city's own square */
+                special = Surveyor_City_At(x, y, map_plane);
+                if (special > 0)
+                    site_problem = 0;
+            }
+            switch (site_problem) {
+            case 0:
+                Survey_City_Site(x, y, map_plane, &max_population, &production_bonus, &gold_bonus,
+                    &unit_cost_reduction, &terrain_special_gold, &terrain_special_power, &nightshade,
+                    &mithril_ore, &adamantium_ore, &sailable_nearby, &unexplored);
+                Set_Surveyor_Title_Font();
+                Draw_String_Centered(280, 143, "City Resources");
+                Set_Surveyor_Detail_Font();
+                Draw_String(245, 151, "Maximum Pop");
+                Draw_Number_Right(306, 151, max_population);
+                Draw_String(245, 158, "Prod Bonus");
+                itoa(production_bonus, text_buf, 10);
+                strcpy(text_part_buf, "+");
+                strcat(text_part_buf, text_buf);
+                strcat(text_part_buf, "%");
+                Draw_String_Right(312, 158, text_part_buf);
+                Draw_String(245, 165, "Gold Bonus");
+                itoa(gold_bonus, text_buf, 10);
+                strcpy(text_part_buf, "+");
+                strcat(text_part_buf, text_buf);
+                strcat(text_part_buf, "%");
+                Draw_String_Right(312, 165, text_part_buf);
+                break;
+            case 1:
+                strcpy(text_buf, "on water.");
+                break;
+            case 2:
+                strcpy(text_buf, "on lairs.");
+                break;
+            case 3:
+                strcpy(text_buf, "on towers.");
+                break;
+            case 4:
+                strcpy(text_buf, "on magic nodes.");
+                break;
+            case 5:
+                strcpy(text_buf, "less than 3 squares from any other city.");
+                break;
+            }
+            if (site_problem > 0) {
+                strcpy(text_part_buf, "Cities cannot be built ");
+                strcat(text_part_buf, text_buf);
+                Draw_Wrapped_Text(246, 143, 67, text_part_buf, 0);
+            }
+        }
+        if (square_explored[map_plane][y][x] != 0) {
+            /* the first of: city, corruption, mineral, wild game, nightshade, lair, node */
+            special = Surveyor_City_At(x, y, map_plane);
+            if (special == 0)
+                special = (unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION;
+            else if (square_flags[map_plane][y][x] & SQUARE_CORRUPTION)
+                special = special + ((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) + 1000;
+            if (special == 0)
+                special = square_terrain_specials[map_plane][y][x] & 0x0F;     /* its mineral */
+            if (special == 0)
+                special = square_terrain_specials[map_plane][y][x] & SPECIAL_WILD_GAME;
+            if (special == 0)
+                special = square_terrain_specials[map_plane][y][x] & SPECIAL_NIGHTSHADE;
+            if (special == 0)
+                special = Surveyor_Lair_At(x, y, map_plane);
+            if (special == 0)
+                special = Surveyor_Node_At(x, y, map_plane);
+            if (Square_Is_Forest(x, y, map_plane) == 1)
+                Draw_Surveyor_Square(2, special);
+            else if (Square_Is_Volcano(x, y, map_plane) == 1)
+                Draw_Surveyor_Square(13, special);
+            else if (Square_Is_Mountain(x, y, map_plane) == 1)
+                Draw_Surveyor_Square(3, special);
+            else if (Square_Is_Hills(x, y, map_plane) == 1)
+                Draw_Surveyor_Square(10, special);
+            else if (Square_Is_Desert(x, y, map_plane) == 1)
+                Draw_Surveyor_Square(4, special);
+            else if (Square_Is_Swamp(x, y, map_plane) == 1)
+                Draw_Surveyor_Square(5, special);
+            else if (Square_Is_Grasslands(x, y, map_plane) == 1)
+                Draw_Surveyor_Square(1, special);
+            else if (Square_Is_Tundra(x, y, map_plane) == 1)
+                Draw_Surveyor_Square(6, special);
+            else if (Square_Is_River(x, y, map_plane) == 1) {
+                if (Square_Next_To_Ocean_Or_Shore(x, y, map_plane) == 1)
+                    Draw_Surveyor_Square(8, special);
+                else
+                    Draw_Surveyor_Square(12, special);
+            } else if (Square_Is_Sailable(x, y, map_plane) == 1) {
+                if (Square_Is_Ocean(x, y, map_plane) == 1)
+                    Draw_Surveyor_Square(0, special);
+                else
+                    Draw_Surveyor_Square(7, special);
+            } else if (special == 201)
+                Draw_Surveyor_Square(2, special);
+        }
+    }
+}
+
+/* Draws the surveyor panel's terrain name and its food/gold/production bonuses, then Corruption, the
+   city (special >= 300), the terrain special, lair or node (terrain and special as Draw_Surveyor_Panel codes them). */
+void far Draw_Surveyor_Square(int terrain, int special)
+{
+    Set_Surveyor_Title_Font();
+    strcpy(text_buf, "");
+    strcpy(text_part_buf, "");
+    switch (terrain) {
+    case 12:
+        Draw_String_Centered(280, 91, "River");
+        strcpy(text_buf, "2 food");
+        strcpy(text_part_buf, "+20% gold");
+        break;
+    case 8:
+        Draw_String_Centered(280, 91, "River Mouth");
+        strcpy(text_buf, "1/2 food");
+        strcpy(text_part_buf, "+30% gold");
+        break;
+    case 1:
+        Draw_String_Centered(280, 91, "Grasslands");
+        strcpy(text_buf, "1   1/2 food");
+        break;
+    case 2:
+        Draw_String_Centered(280, 91, "Forest");
+        strcpy(text_buf, "1/2 food");
+        strcpy(text_part_buf, "+3% production");
+        break;
+    case 3:
+        Draw_String_Centered(280, 91, "Mountain");
+        strcpy(text_buf, "+5% production");
+        break;
+    case 4:
+        Draw_String_Centered(280, 91, "Desert");
+        strcpy(text_buf, "+3% production");
+        break;
+    case 5:
+        Draw_String_Centered(280, 91, "Swamp");
+        strcpy(text_buf, "1/2 food");
+        break;
+    case 6:
+        Draw_String_Centered(280, 91, "Tundra");
+        strcpy(text_buf, "");
+        break;
+    case 10:
+        Draw_String_Centered(280, 91, "Hills");
+        strcpy(text_buf, "1/2 food");
+        strcpy(text_part_buf, "+3% production");
+        break;
+    case 11:
+        Draw_String_Centered(280, 91, "Plains");
+        strcpy(text_buf, "1 food");
+        break;
+    case 0:
+        Draw_String_Centered(280, 91, "Ocean");
+        strcpy(text_buf, "");
+        strcpy(text_part_buf, "");
+        break;
+    case 7:
+        Draw_String_Centered(280, 91, "Shore");
+        strcpy(text_buf, "1/2 food");
+        strcpy(text_part_buf, "+10% gold");
+        break;
+    case 13:
+        Draw_String_Centered(280, 91, "Volcano");
+        strcpy(text_buf, "");
+        break;
+    }
+    Set_Surveyor_Detail_Font();
+    if (special == SQUARE_CORRUPTION || special > 1000) {
+        strcpy(text_buf, "Corruption");
+        strcpy(text_part_buf, "");
+        if (special > 1000)     /* a city on corrupted land: city code + 32 + 1000 */
+            special = special - 1032;   /* not -=, which compiles differently */
+    }
+    Draw_String_Centered(280, 98, text_buf);
+    Draw_String_Centered(280, 105, text_part_buf);
+    Set_Surveyor_Title_Font();
+    if (special >= 300) {
+        special -= 300;
+        strcpy(text_buf, city_size_names[city_list[special].size]);
+        strcat(text_buf, " of");
+        Draw_String_Centered(280, 114, text_buf);
+        Far_String_Copy(text_buf, 0, &city_list[special]);
+        Draw_String_Centered(280, 121, text_buf);
+        return;
+    }
+    strcpy(text_buf, "");
+    switch (special) {
+    case 4:
+        Draw_String_Centered(280, 114, "Gold Ore");
+        strcpy(text_buf, "+3 gold");
+        break;
+    case 3:
+        Draw_String_Centered(280, 114, "Silver Ore");
+        strcpy(text_buf, "+2 gold");
+        break;
+    case 5:
+        Draw_String_Centered(280, 114, "Gems");
+        strcpy(text_buf, "+5 gold");
+        break;
+    case 6:
+        Draw_String_Centered(280, 114, "Mithril Ore");
+        strcpy(text_buf, "+1 power");
+        break;
+    case 7:
+        Draw_String_Centered(280, 114, "Adamantium Ore");
+        strcpy(text_buf, "+2 power");
+        break;
+    case 8:
+        Draw_String_Centered(280, 114, "Quork Crystals");
+        strcpy(text_buf, "+3 power");
+        break;
+    case 9:
+        Draw_String_Centered(280, 114, "Crysx Crystals");
+        strcpy(text_buf, "+5 power");
+        break;
+    case 1:
+        Draw_String_Centered(280, 114, "Iron Ore");
+        strcpy(text_buf, "Reduces normal unit cost by 5%");
+        break;
+    case 2:
+        Draw_String_Centered(280, 114, "Coal");
+        strcpy(text_buf, "Reduces normal unit cost by 10%");
+        break;
+    case SPECIAL_WILD_GAME:
+        Draw_String_Centered(280, 114, "Wild Game");
+        strcpy(text_buf, "+2 food");
+        break;
+    case SPECIAL_NIGHTSHADE:
+        Draw_String_Centered(280, 114, "Nightshade");
+        strcpy(text_buf, "Protects city from spells");
+        break;
+    case 100:
+    case 104:
+    case 105:
+    case 106:
+    case 107:
+    case 108:
+    case 109:
+    case 110:
+        Draw_String_Centered(280, 114, surveyor_site_name);
+        Set_Surveyor_Detail_Font();
+        Draw_String_Centered(280, 121, surveyor_guard1_text);
+        Draw_String_Centered(280, 128, surveyor_guard2_name);
+        Set_Surveyor_Title_Font();
+        break;
+    }
+    if (special >= 200) {
+        Draw_String_Centered(280, 114, surveyor_site_name);
+        Set_Surveyor_Detail_Font();
+        Draw_String_Centered(280, 121, surveyor_guard1_text);
+        Draw_String_Centered(280, 128, surveyor_guard2_name);
+    }
+    Set_Surveyor_Detail_Font();
+    Draw_Wrapped_Text(247, 121, 66, text_buf, 2);
+}
+
+/* Finds the standing tower or lair (not a node) at x, y on plane, puts its name and its scouted
+   guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0. */
+int far Surveyor_Lair_At(int x, int y, int plane)
+{
+    register int i;
+    register int special;
+
+    special = 0;
+    for (i = 0; i < 0x66 && special == 0; i++) {
+        if (lair_sites[i].plane == plane && lair_sites[i].active == 1 &&
+            (lair_sites[i].type == 0 || lair_sites[i].type > 3) &&
+            lair_sites[i].x == x && lair_sites[i].y == y) {
+            switch (lair_sites[i].type) {
+            case 0:
+                strcpy(surveyor_site_name, "Tower");
+                break;
+            case 4:
+                strcpy(surveyor_site_name, "Cave");
+                break;
+            case 5:
+                strcpy(surveyor_site_name, "Dungeon");
+                break;
+            case 6:
+                strcpy(surveyor_site_name, "Temple");
+                break;
+            case 7:
+                strcpy(surveyor_site_name, "Keep");
+                break;
+            case 8:
+                strcpy(surveyor_site_name, "Lair");
+                break;
+            case 9:
+                strcpy(surveyor_site_name, "Ruins");
+                break;
+            case 10:
+                strcpy(surveyor_site_name, "Temple");
+                break;
+            }
+            strcpy(surveyor_guard2_name, "");
+            if (Far_Test_Bit(1, &lair_sites[i].flags)) {
+                strcpy(surveyor_guard1_text, unit_types[lair_sites[i].guard1_unit_type].name);
+                if (Far_Test_Bit(2, &lair_sites[i].flags) && (lair_sites[i].guard2_count & 0xF) > 0)
+                    strcpy(surveyor_guard2_name, unit_types[lair_sites[i].guard2_unit_type].name);
+            } else {
+                strcpy(surveyor_guard1_text, "Unexplored");
+            }
+            special = lair_sites[i].type + 100;
+        }
+    }
+    return special;
+}
+
+/* Finds the node at x, y on plane, puts its name and, if owned, "Warped" or its spirit, else its
+   lair's scouted guards' names (or "Unexplored"), in the surveyor's texts; returns its index + 200, or 0. */
+int far Surveyor_Node_At(int x, int y, int plane)
+{
+    int special;
+    int found;
+    register int j;
+    register int i;
+
+    special = 0;
+    for (i = 0; i < 30 && special == 0; i++) {
+        if (magic_nodes[i].plane == plane && magic_nodes[i].x == x && magic_nodes[i].y == y) {
+            switch (magic_nodes[i].type) {
+            case 0:
+                strcpy(surveyor_site_name, "Sorcery Node");
+                break;
+            case 1:
+                strcpy(surveyor_site_name, "Nature Node");
+                break;
+            case 2:
+                strcpy(surveyor_site_name, "Chaos Node");
+                break;
+            }
+            strcpy(surveyor_guard1_text, "");
+            strcpy(surveyor_guard2_name, "");
+            if (magic_nodes[i].owner != -1) {
+                if (magic_nodes[i].flags & NODE_WARPED)
+                    strcpy(surveyor_guard1_text, "Warped");
+                else if (magic_nodes[i].flags & NODE_GUARDIAN_SPIRIT)
+                    strcpy(surveyor_guard1_text, "Guardian Spirit");
+                else
+                    strcpy(surveyor_guard1_text, "Magic Spirit");
+            } else {
+                found = 0;
+                for (j = 0; j < 0x66 && found == 0; j++) {
+                    if (lair_sites[j].plane == plane && lair_sites[j].active == 1 &&
+                        lair_sites[j].x == x && lair_sites[j].y == y) {
+                        found = 1;
+                        strcpy(surveyor_guard2_name, "");
+                        if (Far_Test_Bit(1, &lair_sites[j].flags)) {
+                            strcpy(surveyor_guard1_text, unit_types[lair_sites[j].guard1_unit_type].name);
+                            if (Far_Test_Bit(2, &lair_sites[j].flags) && (lair_sites[j].guard2_count & 0xF) > 0)
+                                strcpy(surveyor_guard2_name, unit_types[lair_sites[j].guard2_unit_type].name);
+                        } else {
+                            strcpy(surveyor_guard1_text, "Unexplored");
+                        }
+                    }
+                }
+            }
+            special = i + 200;
+        }
+    }
+    return special;
+}
+
+/* Returns the city_list index + 300 of the city at x, y on plane (the surveyor's special code for a city), or 0 if there is none. */
+int far Surveyor_City_At(int x, int y, int plane)
+{
+    int result = 0;
+    int i;
+
+    for (i = 0; i < city_count && result == 0; i++)
+        if (city_list[i].plane == plane && city_list[i].x == x && city_list[i].y == y)
+            result = i + 300;
+    return result;
+}
+
+/* Sets the surveyor panel's title font: font 1 in colours 8 and A1h (colour set 15) with a
+   shadow down-right. Set_Font_Colors reads sixteen colours; only the first three are set here. */
+void far Set_Surveyor_Title_Font(void)
+{
+    char colors[4];
+
+    colors[0] = 8;
+    colors[1] = 0xa1;
+    colors[2] = 0xa1;
+    Set_Font_Colors(1, colors);
+    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+    Set_Text_Shadow_Color(0x94);
+    Set_Font_Space_Width(1);
+    Set_Font_Line_Spacing(1);
+}
+
+/* Sets the surveyor panel's detail font: font 1 in colour set 0 with a shadow down-right. */
+void far Set_Surveyor_Detail_Font(void)
+{
+    Set_Font_Style_Shadow_Down(1, 0, 0, 0);
+    Set_Text_Shadow_Color(0x94);
+    Set_Font_Space_Width(1);
+    Set_Font_Line_Spacing(1);
+}
+
+/* Returns 1 if a square north, south, east or west of x, y (wrapping east-west) is ocean or shore,
+   else 0: the surveyor's test for a river mouth. */
+int far Square_Next_To_Ocean_Or_Shore(int x, int y, int plane)
+{
+    int neighbor_x;
+
+    /* LATENT BUG: y - 1 > 0 never checks row 0, the square north of a row 1 river; but the map's
+       top row is all Tundra, never ocean or shore */
+    if (y - 1 > 0 && Wrapped_Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1)
+        return 1;
+    if (y + 1 < 40 && Wrapped_Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1)
+        return 1;
+    neighbor_x = (x + 1) % 60;
+    if (Wrapped_Square_Is_Ocean_Or_Shore(neighbor_x, y, plane) == 1)
+        return 1;
+    neighbor_x = x - 1;
+    if (neighbor_x < 0)
+        neighbor_x = 59;
+    if (Wrapped_Square_Is_Ocean_Or_Shore(neighbor_x, y, plane) == 1)
+        return 1;
+    return 0;
+}
+

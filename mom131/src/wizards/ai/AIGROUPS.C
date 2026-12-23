@@ -1,0 +1,1538 @@
+#include "GLOBALS.H"
+/* Orders the Create Outpost units of AI group `group` to settle (order 10) and its other units to
+   patrol (1), and marks the group as given orders (strength -1). */
+void far Unused_AI_Group_Settle(int group)
+{
+    int i;
+    int x, y, plane;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) {
+                unit_list[i].order = 10;
+            } else {
+                unit_list[i].order = 1;
+            }
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Orders every unit of AI group `group` to purify its square (order 8) and marks the group as
+   given orders. */
+void far Unused_AI_Group_Purify(int group)
+{
+    int i;
+    int x, y, plane;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            unit_list[i].order = 8;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Orders every unit of AI group `group` to wait for 10 turns (AI order 11, counted in dest_x), as
+   the group's order too. Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Group_Wait(register int group)
+{
+    register int i;
+    int x, y, plane;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            unit_list[i].order = 11;
+            unit_list[i].dest_x = 10;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+    ai_own_groups[group].group_order = 11;
+}
+
+/* Orders the Meld With Node units of AI group `group` to meld with the node they stand on
+   (order 9) and its other units to patrol (1), and marks the group as given orders. */
+void far Unused_AI_Group_Meld(int group)
+{
+    int i;
+    int x, y, plane;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE) {
+                unit_list[i].order = 9;
+            } else {
+                unit_list[i].order = 1;
+            }
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Orders every unit of AI group `group` to patrol (order 1). Unlike the others here, it does not
+   mark the group as given orders. */
+void far Unused_AI_Group_Patrol(int group)
+{
+    int i;
+    int x, y, plane;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            unit_list[i].order = 1;
+        }
+    }
+}
+
+/* Moves every unit of AI group `group` to the same square of the other plane, clearing its order
+   (0), and marks the group as given orders; does nothing if Group_Can_Change_Planes_At forbids it. */
+void far Unused_AI_Group_Change_Planes(register int group)
+{
+    int x, y, plane;
+    register int i;
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (Group_Can_Change_Planes_At(x, y, plane) == 1) {
+        for (i = 0; i < unit_count; i++) {
+            if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+                unit_list[i].order = 0;
+                unit_list[i].plane = 1 - unit_list[i].plane;
+            }
+        }
+        ai_own_groups[group].strength = -1;
+    }
+}
+
+/* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), while two
+   limits last, and orders those beyond them to patrol. Returns 0, ordering nothing, if
+   AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_Settlers(int group, int dest_x, int dest_y, int limit1, int limit2)
+{
+    int x;
+    int y;
+    int plane;
+    int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    /* LATENT BUG: both passes test for Create Outpost, so this one sends every settler and spends
+       the limits on them, and the second then calls back to patrol all but as many as the smaller
+       limit exceeds their number: with as many settlers as that limit or more, none goes */
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
+            unit_list[i].order = 3;
+            unit_list[i].dest_x = dest_x;
+            unit_list[i].dest_y = dest_y;
+            limit1--;
+            limit2--;
+        }
+    }
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
+            if (limit1 > 0 && limit2 > 0) {
+                unit_list[i].order = 3;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
+                limit1--;
+                limit2--;
+            } else {
+                unit_list[i].order = 1;
+            }
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends units of AI group `group` to dest_x, dest_y (order 3) while both limits stay positive,
+   each unit spending one of each, and orders the rest to patrol. Returns 0, ordering nothing, if
+   AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_Some_Patrol_Rest(register int group, int dest_x, int dest_y, int limit1, int limit2)
+{
+    int x, y, plane;
+    register int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            if (limit1 > 0 && limit2 > 0) {
+                unit_list[i].order = 3;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
+                limit1--;
+                limit2--;
+            } else {
+                unit_list[i].order = 1;
+            }
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends the units of AI group `group` that can cross water (flying or Unit_Can_Cross_Water, or all
+   of them when a Wind Walking unit carries the group) to dest_x, dest_y (order 3) and
+   orders the rest to patrol. Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the
+   group in its city. */
+int far Unused_AI_Send_Water_Crossers(register int group, int dest_x, int dest_y)
+{
+    int x, y, plane;
+    register int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            if ((ai_own_groups[group].flags & AI_GROUP_WIND_WALKING) || Unit_Is_Flying(i) || Unit_Can_Cross_Water(i)) {
+                unit_list[i].order = 3;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
+            } else {
+                unit_list[i].order = 1;
+            }
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), escorted by up
+   to a third of the group's units that are no transport. Returns 0, ordering nothing, if
+   AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_Escorted_Settlers(int group, int dest_x, int dest_y)
+{
+    int x;
+    int y;
+    int plane;
+    int escorts;
+    int max_escorts;
+    register int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    max_escorts = AI_Count_Group_Units(group) / 3;
+    escorts = 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) {
+                unit_list[i].order = 3;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
+            } else if (unit_types[unit_list[i].unit_type].transport_capacity == 0 && escorts < max_escorts) {
+                unit_list[i].order = 3;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
+                escorts++;
+            }
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends up to `count` units of AI group `group` to dest_x, dest_y (order 3): those without Create
+   Outpost or Meld With Node that are no engineer or transport. Returns 0, ordering nothing, if
+   AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_Combat_Units(int group, int dest_x, int dest_y, int count)
+{
+    int i;
+    int x, y, plane;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (!AI_Group_May_Leave_City(group, x, y, plane))
+        return 0;
+    for (i = 0; i < unit_count && count > 0; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) &&
+            unit_types[unit_list[i].unit_type].construction == 0 &&
+            unit_types[unit_list[i].unit_type].transport_capacity == 0 &&
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE)) {
+            unit_list[i].order = 3;
+            unit_list[i].dest_x = dest_x;
+            unit_list[i].dest_y = dest_y;
+            count--;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends the units of AI group `group` of `player` (the neutral player 5, for AI_Send_Neutral_Groups)
+   but its Create Outpost ones to attack dest_x, dest_y on its plane (order 3). Returns 0,
+   ordering nothing, if the first unit there belongs to a wizard (not the neutral player) that
+   `player` has a wizard pact, alliance or peace with, or if AI_Group_May_Leave_City keeps the group
+   in its city. */
+int far AI_Group_Attack(int group, int dest_x, int dest_y, int player)
+{
+    int x;
+    int y;
+    int plane;
+    int found;
+    int owner;
+    int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    found = 0;
+    for (i = 0; i < unit_count && found == 0; i++) {
+        if (unit_list[i].x == dest_x && unit_list[i].y == dest_y && unit_list[i].plane == plane) {
+            found = 1;
+            owner = unit_list[i].owner;
+        }
+    }
+    if (found == 1 && owner != player && owner != 5 &&
+        (wizard_records[player].peace_turns[owner] != 0 || wizard_records[player].treaty[owner] == 1 ||
+         wizard_records[player].treaty[owner] == 2)) {
+        return 0;
+    }
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
+            unit_list[i].order = 3;
+            unit_list[i].dest_x = dest_x;
+            unit_list[i].dest_y = dest_y;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends the engineers (construction > 0) of AI group `group` to dest_x, dest_y (order 3).
+   Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_Engineers(register int group, int dest_x, int dest_y)
+{
+    int x, y, plane;
+    register int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            unit_types[unit_list[i].unit_type].construction > 0) {
+            unit_list[i].order = 3;
+            unit_list[i].dest_x = dest_x;
+            unit_list[i].dest_y = dest_y;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends the units of AI group `group` that are no transport to dest_x, dest_y (order 3), without
+   asking AI_Group_May_Leave_City about the city's garrison. */
+void far Unused_AI_Send_Non_Transports(register int group, int dest_x, int dest_y)
+{
+    int x, y, plane;
+    register int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            unit_types[unit_list[i].unit_type].transport_capacity == 0) {
+            unit_list[i].order = 3;
+            unit_list[i].dest_x = dest_x;
+            unit_list[i].dest_y = dest_y;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends units of AI group `group` but its Create Outpost ones to dest_x, dest_y (order 3), as many
+   as the 9 places of a square leave after the AI groups already there. Returns 0, ordering
+   nothing, if AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_To_Join(register int group, int dest_x, int dest_y)
+{
+    int x, y, plane, room;
+    register int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    room = 9;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    /* LATENT BUG: the groups are counted to unit_count, not ai_num_own_groups, so the stale records
+       past the last group, and the memory past the table's 80, take room at dest_x, dest_y too */
+    for (i = 0; i < unit_count; i++) {
+        if (ai_own_groups[i].x == dest_x && ai_own_groups[i].y == dest_y)
+            room -= ai_own_groups[i].num_units;
+    }
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) && room > 0) {
+            unit_list[i].order = 3;
+            unit_list[i].dest_x = dest_x;
+            unit_list[i].dest_y = dest_y;
+            room--;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends the Meld With Node units of AI group `group` to dest_x, dest_y (order 3) with one unit
+   that is no transport as escort, unless the group stands in a city with fewer than 3 units.
+   Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_Melders(int group, int dest_x, int dest_y)
+{
+    int x, y, plane;
+    int escort_sent;
+    int num_units;
+    int in_city;
+    int j;
+    int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    num_units = ai_own_groups[group].num_units;
+    in_city = 0;
+    for (j = 0; j < city_count; j++) {
+        if (city_list[j].x == x && city_list[j].y == y && city_list[j].plane == plane) {
+            in_city = 1;
+        }
+    }
+    escort_sent = 0;
+    if (in_city == 1 && num_units < 3) escort_sent = 1;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE) {
+                unit_list[i].order = 3;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
+            } else if (unit_types[unit_list[i].unit_type].transport_capacity == 0 && escort_sent == 0) {
+                unit_list[i].order = 3;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
+                escort_sent = 1;
+            }
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Orders the engineers (construction > 0) of AI group `group` to build a road from the group's
+   square to dest_x, dest_y (order 2). Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group
+   in its city. */
+int far Unused_AI_Group_Build_Road(register int group, int dest_x, int dest_y)
+{
+    int x, y, plane;
+    register int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            unit_types[unit_list[i].unit_type].construction > 0) {
+            unit_list[i].order = 2;
+            unit_list[i].road_from_x = x;
+            unit_list[i].road_from_y = y;
+            unit_list[i].dest_x = dest_x;
+            unit_list[i].dest_y = dest_y;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends up to `count` units of AI group `group` but its Create Outpost ones to dest_x, dest_y
+   (order 3). Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_Non_Settlers(register int group, int dest_x, int dest_y, int count)
+{
+    int x, y, plane;
+    register int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) && count > 0) {
+            unit_list[i].order = 3;
+            unit_list[i].dest_x = dest_x;
+            unit_list[i].dest_y = dest_y;
+            count--;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Sends the transports (transport_capacity > 0) of AI group `group` to dest_x, dest_y
+   (order 3). */
+void far AI_Group_Send_Transports(register int group, int dest_x, int dest_y)
+{
+    int x, y, plane;
+    register int i;
+
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
+            unit_types[unit_list[i].unit_type].transport_capacity > 0) {
+            unit_list[i].order = 3;
+            unit_list[i].dest_x = dest_x;
+            unit_list[i].dest_y = dest_y;
+        }
+    }
+    ai_own_groups[group].strength = -1;
+}
+
+/* Returns the distance from x, y to the nearest unit of the human player (wizard 0) on `plane`,
+   the larger of the column and row differences without wrapping, at most 100. */
+int far Unused_Nearest_Human_Distance(int x, int y, int plane)
+{
+    int nearest, distance, dy;
+    register int i, dx;
+    nearest = 100;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].owner == 0 && unit_list[i].plane == plane) {
+            dx = x - unit_list[i].x;
+            if (dx < 0) dx = -dx;
+            dy = y - unit_list[i].y;
+            if (dy < 0) dy = -dy;
+            if (dx < dy) distance = dy;
+            else distance = dx;
+            if (distance < nearest) nearest = distance;
+        }
+    }
+    return nearest;
+}
+
+/* Finds the coastal square of the landmass of (x, y) nearest to it, by Wrapped_Distance, that has
+   a land square free of threats (ai_square_threats 0) among its own and the eight around it, and
+   stores it in *out_x, *out_y; with none, stores x, y. The neighbours do not wrap. */
+void far AI_Nearest_Coastal_Square(int x, int y, int plane_arg, int *out_x, int *out_y)
+{
+    int dy, best_x, best_y, coast_x, coast_y, distance, best, entry, landmass, found;
+    register int plane = plane_arg, dx;  /* a register copy, not a register parameter, for the bytes */
+    landmass = square_landmass[plane][y][x];
+    best = 2000;
+    for (entry = coastal_square_heads[plane][landmass]; entry != -1; entry = coastal_square_next[plane][entry]) {
+        coast_x = coastal_square_x[plane][entry];
+        coast_y = coastal_square_y[plane][entry];
+        found = 0;
+        for (dy = -1; dy < 2 && found == 0; dy++) {
+            for (dx = -1; dx < 2 && found == 0; dx++) {
+                if (square_landmass[plane][dy + coast_y][dx + coast_x] != 0 &&
+                    ai_square_threats[plane][(dy + coast_y) * 60 + dx + coast_x] == 0)
+                    found = 1;
+            }
+        }
+        if (found == 1) {
+            distance = Wrapped_Distance(coast_x, coast_y, x, y, 60);
+            if (distance < best) {
+                best = distance;
+                best_x = coast_x;
+                best_y = coast_y;
+            }
+        }
+    }
+    if (best != 2000) {
+        *out_x = best_x;
+        *out_y = best_y;
+    } else {
+        *out_x = x;
+        *out_y = y;
+    }
+}
+
+/* Finds the land square of `landmass` nearest to (x, y) within 10 squares (the larger of the
+   column and row differences, x wrapping round the map but the distance not), and stores it in
+   *out_x, *out_y and returns 1; with none, stores x, y and returns 0. */
+int far Unused_Nearest_Landmass_Square(int x, int y, int plane, int landmass, int *out_x, int *out_y)
+{
+    int best_x, best_y, distance, best, dx, dy, col;
+    register int sx, sy;
+    best = 2000;
+    for (sy = y - 10; sy < y + 11; sy++) {
+        if (sy > 0 && sy < 40) {
+            for (col = x - 10; col < x + 11; col++) {
+                sx = col;
+                if (sx < 0) sx += 60;
+                if (sx >= 60) sx -= 60;
+                if (Square_Is_Land(sx, sy, plane) == 1 && square_landmass[plane][sy][sx] == landmass) {
+                    dx = abs(sx - x);
+                    dy = abs(sy - y);
+                    distance = dx > dy ? dx : dy;
+                    if (distance < best) {
+                        best = distance;
+                        best_x = sx;
+                        best_y = sy;
+                    }
+                }
+            }
+        }
+    }
+    if (best != 2000) {
+        *out_x = best_x;
+        *out_y = best_y;
+        return 1;
+    } else {
+        *out_x = x;
+        *out_y = y;
+        return 0;
+    }
+}
+
+/* Finds the first land square free of threats (ai_square_threats 0) among (x, y) and the eight
+   around it, x wrapping round the map, and stores it in *out_x, *out_y and returns 1, else 0. */
+int far AI_Free_Land_Square_Near(int x, int y, int plane, int *out_x, int *out_y)
+{
+    int col;
+    register int sx, sy;
+    for (sy = y - 1; sy < y + 2; sy++) {
+        if (sy > 0 && sy < 40) {
+            for (col = x - 1; col < x + 2; col++) {
+                sx = col;
+                if (sx < 0) sx += 60;
+                if (sx >= 60) sx -= 60;
+                if (Square_Is_Land(sx, sy, plane) == 1 && ai_square_threats[plane][sy * 60 + sx] == 0) {
+                    *out_x = sx;
+                    *out_y = sy;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* Finds the square free of threats (ai_square_threats 0) nearest to (x, y) on `plane`, away from
+   the map's edge, on a landmass that holds no Create Outpost group of the AI, no enemy group and
+   no city of `player`, nor is marked in g_8FB4 (a bit per landmass, which nothing sets); stores it
+   in *out_x, *out_y and returns 1, else stores x, y and returns 0. */
+int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *out_x, int *out_y)
+{
+    int landmass, best, best_x, best_y, distance, dx, dy, sx, sy;
+    char claimed[60];  /* by landmass; landmass 0 is the sea */
+    register int i;
+
+    for (i = 0; i < 60; i++) {
+        /* LATENT BUG: bit i is counted from byte i, not from the plane's first byte, so the test
+           reads past the plane's 8 bytes of g_8FB4, as far as g_8FC4, g_8FC6 and the AI's target
+           values and strengths, and a landmass is counted claimed whenever the bit it lands on is set */
+        if (Near_Test_Bit(i, &g_8FB4[plane][i]))
+            claimed[i] = 1;
+        else
+            claimed[i] = 0;
+    }
+    for (i = 0; i < ai_num_own_groups; i++) {
+        if ((ai_own_groups[i].flags & AI_GROUP_CREATE_OUTPOST) && (int)ai_own_groups[i].landmass < 60)
+            claimed[ai_own_groups[i].landmass] = 1;
+    }
+    /* LATENT BUG: nothing sets enemy_groups' f_03, so the landmass each marks is whatever its
+       record's byte last held */
+    for (i = 0; i < ai_num_enemy_groups; i++) {
+        if ((int)enemy_groups[i].landmass < 60)
+            claimed[enemy_groups[i].landmass] = 1;
+    }
+    for (i = 0; i < city_count; i++) {
+        if (city_list[i].owner == player && city_list[i].plane == plane) {
+            landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
+            if (landmass < 60)
+                claimed[landmass] = 1;
+        }
+    }
+    claimed[0] = 1;
+    best = 1000;
+    for (sy = 2; sy < 38; sy++) {
+        for (sx = 2; sx < 58; sx++) {
+            landmass = square_landmass[plane][sy][sx];
+            if (claimed[landmass] == 0 && ai_square_threats[plane][sy * 60 + sx] == 0) {
+                dx = abs(x - sx);
+                dy = abs(y - sy);
+                distance = (dx > dy) ? dx : dy;
+                if (distance < best) {
+                    best = distance;
+                    best_x = sx;
+                    best_y = sy;
+                }
+            }
+        }
+    }
+    if (best != 1000) {
+        *out_x = best_x;
+        *out_y = best_y;
+        return 1;
+    } else {
+        *out_x = x;
+        *out_y = y;
+        return 0;
+    }
+}
+
+/* Returns the strength that `player` faces on square (x, y) of `plane`, as ai_square_threats
+   rates it: a tenth of the rating of each unit there not the player's, and of each guard left in
+   a standing lair there. */
+int far Unused_AI_Square_Threat(int player, int x, int y, int plane)
+{
+    int strength;
+    int i;
+    strength = 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].owner != player && unit_list[i].x == x && unit_list[i].y == y
+            && unit_list[i].plane == plane) {
+            /* LATENT BUG: Unit_Rating is passed the unit's type, not the unit, so each unit counts
+               with the rating of whichever unit has its type's number in unit_list */
+            strength += Unit_Rating(unit_list[i].unit_type) / 10;
+        }
+    }
+    for (i = 0; i < 102; i++) {
+        if (lair_sites[i].active == 1 && lair_sites[i].x == x && lair_sites[i].y == y
+            && lair_sites[i].plane == plane) {
+            strength += Unit_Type_Rating(lair_sites[i].guard1_unit_type) / 10 * (lair_sites[i].guard1_count & 15);
+            strength += Unit_Type_Rating(lair_sites[i].guard2_unit_type) / 10 * (lair_sites[i].guard2_count & 15);
+        }
+    }
+    return strength;
+}
+
+/* Returns 1 if an enemy group stands on `landmass`, a square_landmass land region, else 0. */
+int far Unused_Enemy_Group_On_Landmass(int landmass)
+{
+    int i;
+    for (i = 0; i < ai_num_enemy_groups; i++) {
+        /* LATENT BUG: nothing sets enemy_groups' f_03, so this compares with whatever that byte of
+           the group's record last held */
+        if (enemy_groups[i].landmass == landmass)
+            return 1;
+    }
+    return 0;
+}
+
+/* Looks for a city of `player` on whose landmass AI_Landmass_Has_Node_To_Meld finds a node to
+   meld with: the city of the summoning circle first, then the player's others. Returns 1 and the
+   city in *city_out, else 0. */
+int far Unused_AI_Find_Free_Node_City(int player, int *city_out)
+{
+    int city, i;
+    /* LATENT BUG: with no city at the summoning circle, the city numbered as `player` is tried */
+    city = player;
+    for (i = 0; i < city_count; i++) {
+        if (city_list[i].x == wizard_records[player].summoning_circle_x &&
+            city_list[i].y == wizard_records[player].summoning_circle_y &&
+            city_list[i].plane == wizard_records[player].summoning_circle_plane)
+            city = i;
+    }
+    if (AI_Landmass_Has_Node_To_Meld(player, city) == 1) {
+        *city_out = city;
+        return 1;
+    }
+    for (i = 0; i < city_count; i++) {
+        if (city_list[i].owner == player && AI_Landmass_Has_Node_To_Meld(player, i) == 1) {
+            /* LATENT BUG: `city`, not i: the city given back is the one tried above, not this one */
+            *city_out = city;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Returns 1 if the landmass of `city` holds a node not `player`'s, with no standing lair or enemy
+   group on it, while the player has no Meld With Node unit on that landmass yet, else 0. */
+int far AI_Landmass_Has_Node_To_Meld(int player, int city)
+{
+    int unused;  /* set and never read, but the original's code stores to it */
+    int blocked;
+    int group;
+    int plane;
+    int landmass;
+    int lair;
+    int unit;
+    int node;
+
+    plane = city_list[city].plane;
+    landmass = square_landmass[plane][city_list[city].y][city_list[city].x];
+    unused = 0;
+    for (node = 0; node < 30; node++) {
+        if (magic_nodes[node].plane != plane) continue;
+        if (magic_nodes[node].owner == player) continue;
+        if (square_landmass[plane][magic_nodes[node].y][magic_nodes[node].x] != landmass) continue;
+        blocked = 0;
+        for (lair = 0; lair < 102; lair++) {
+            if (lair_sites[lair].x == magic_nodes[node].x &&
+                lair_sites[lair].y == magic_nodes[node].y &&
+                lair_sites[lair].plane == magic_nodes[node].plane &&
+                lair_sites[lair].active == 1)
+                blocked = 1;
+        }
+        for (group = 0; group < ai_num_enemy_groups && blocked == 0; group++) {
+            if (enemy_groups[group].x == magic_nodes[node].x &&
+                enemy_groups[group].y == magic_nodes[node].y &&
+                enemy_groups[group].plane == magic_nodes[node].plane)
+                blocked = 1;
+        }
+        if (blocked != 0) continue;
+        for (unit = 0; unit < unit_count; unit++) {
+            if (unit_list[unit].owner == player && unit_list[unit].plane == plane &&
+                (unit_types[unit_list[unit].unit_type].abilities & ABILITY_MELD_WITH_NODE) &&
+                square_landmass[plane][unit_list[unit].y][unit_list[unit].x] == landmass)
+                blocked = 1;
+        }
+        if (blocked == 0) return 1;
+    }
+    return 0;
+}
+
+/* Finds the first square free of threats (ai_square_threats 0) among (x, y) and the eight around
+   it, not wrapping, on a landmass where no AI group stands with a positive ai_landmass_surplus
+   and, when AI group `group` can Create Outpost, one marked in g_8FB4 (which nothing sets);
+   stores it in *out_x, *out_y and returns 1, else 0. */
+int far Unused_AI_Weak_Landmass_Square(int group, int unused, int x, int y, int plane, int *out_x, int *out_y)
+{
+    int sy, has_settlers, group_landmass, landmass;
+    char held[60];  /* by landmass; landmass 0 is the sea */
+    register int i;
+    register int sx;
+
+    if (ai_own_groups[group].flags & AI_GROUP_CREATE_OUTPOST)
+        has_settlers = 1;
+    else
+        has_settlers = 0;
+    for (i = 0; i < 60; i++)
+        held[i] = 0;
+    /* LATENT BUG: the loop reuses `plane` for each group's, so the squares are then looked for on
+       the plane of the last group, not the one asked */
+    for (i = 0; i < ai_num_own_groups; i++) {
+        plane = ai_own_groups[i].plane;
+        group_landmass = ai_own_groups[i].landmass;
+        if (group_landmass < 60 && ai_landmass_surplus[plane][group_landmass] > 0)
+            held[group_landmass] = 1;
+    }
+    held[0] = 1;
+    for (sy = y - 1; sy < y + 2; sy++) {
+        if (sy >= 0 && sy < 40) {
+            for (sx = x - 1; sx < x + 2; sx++) {
+                if (sx >= 0 && sx < 60) {
+                    landmass = square_landmass[plane][sy][sx];
+                    if (held[landmass] == 0 &&
+                        (has_settlers == 0 || Near_Test_Bit(landmass, g_8FB4[plane]) != 0) &&
+                        ai_square_threats[plane][sy * 60 + sx] == 0) {
+                        *out_x = sx;
+                        *out_y = sy;
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* Returns the number of units on the square of AI group `group`. */
+int far AI_Count_Group_Units(register int group)
+{
+    int x, y, plane, count;
+    register int unit;
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    count = 0;
+    for (unit = 0; unit < unit_count; unit++) {
+        if (unit_list[unit].plane == plane && unit_list[unit].x == x && unit_list[unit].y == y)
+            count++;
+    }
+    return count;
+}
+
+/* Returns the number of units on (x, y) and the eight squares around it on the plane
+   (no wrapping at the map's edge). */
+int far Unused_Count_Units_Near_Square(int x, int y, int plane)
+{
+    int count;
+    register int dx, dy, unit;
+    count = 0;
+    for (unit = 0; unit < unit_count; unit++) {
+        for (dx = -1; dx < 2; dx++) {
+            for (dy = -1; dy < 2; dy++) {
+                if (unit_list[unit].plane == plane && unit_list[unit].x + dx == x &&
+                    unit_list[unit].y + dy == y)
+                    count++;
+            }
+        }
+    }
+    return count;
+}
+
+/* Finds the first of the eight land squares around (x, y), not wrapping, with no unit, active
+   lair or city on it, and stores it in *out_x, *out_y and returns 1, else 0. */
+int far Find_Empty_Adjacent_Land_Square(int x, int y, int plane, int *out_x, int *out_y)
+{
+    int sx, sy;
+    int empty[3][3];  /* [row i][column j] around (x, y) */
+    register int i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            if (Square_Is_Land(x + j - 1, y + i - 1, plane) == 0) {
+                empty[i][j] = 0;
+            } else {
+                empty[i][j] = 1;
+            }
+        }
+    }
+    empty[1][1] = 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].plane == plane) {
+            sx = unit_list[i].x;
+            sy = unit_list[i].y;
+            if (abs(sx - x) < 2 && abs(sy - y) < 2) {
+                empty[sy - y + 1][sx - x + 1] = 0;
+            }
+        }
+    }
+    for (i = 0; i < 102; i++) {
+        if (lair_sites[i].active == 1 && lair_sites[i].plane == plane) {
+            sx = lair_sites[i].x;
+            sy = lair_sites[i].y;
+            if (abs(sx - x) < 2 && abs(sy - y) < 2) {
+                empty[sy - y + 1][sx - x + 1] = 0;
+            }
+        }
+    }
+    for (i = 0; i < city_count; i++) {
+        if (city_list[i].plane == plane) {
+            sx = city_list[i].x;
+            sy = city_list[i].y;
+            if (abs(sx - x) < 2 && abs(sy - y) < 2) {
+                empty[sy - y + 1][sx - x + 1] = 0;
+            }
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            if (empty[i][j] == 1) {
+                *out_x = x + j - 1;
+                *out_y = y + i - 1;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Picks up to nine random monsters (unit types 151-197, no transports) of race `race` whose costs
+   fit in `strength`, stores their unit types in unit_types_out and returns how many. */
+int far Pick_Random_Monsters(int strength, int race, int *unit_types_out)
+{
+    int tries, unit_type;
+    register int budget, count;
+    budget = strength;
+    if (budget < 0) budget = 0;
+    count = 0;
+    for (tries = 0; budget >= 25 && tries < 2000; tries++) {
+        unit_type = Roll_Die(47) + 150;
+        if (unit_types[unit_type].race == race && unit_types[unit_type].cost <= budget &&
+            unit_types[unit_type].transport_capacity == 0 && count < 9) {
+            budget -= unit_types[unit_type].cost;
+            unit_types_out[count++] = unit_type;
+        }
+    }
+    return count;
+}
+
+/* Returns 1 if units may leave the AI group's square (x, y, plane): it holds no city, or the
+   city has 1-3 fighting units there (by game_difficulty, the group's own counted) and is not
+   their wizard's fortress after turn 120. Else 0, and the group stays to guard the city.
+   The group is not used. */
+int far AI_Group_May_Leave_City(int group, int x, int y, int plane)
+{
+    int is_city;
+    int unit_type;
+    int owner;  /* of the last unit counted; never set if none is there */
+    int i;
+    int needed;
+
+    is_city = 0;
+    for (i = 0; i < city_count && !is_city; i++) {
+        if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
+            is_city = 1;
+        }
+    }
+    if (!is_city) {
+        return 1;
+    }
+    if (game_difficulty < 2) {
+        needed = 1;
+    } else if (game_difficulty == 2) {
+        needed = 2;
+    } else {
+        needed = 3;
+    }
+    /* fighting units: none with Create Outpost (Settlers) or Construction (Engineers), no transports */
+    for (i = 0; i < unit_count && needed > 0; i++) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            owner = unit_list[i].owner;
+            unit_type = unit_list[i].unit_type;
+            if (!(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) && unit_types[unit_type].construction == 0 && unit_types[unit_type].transport_capacity == 0) {
+                needed--;
+            }
+        }
+    }
+    if (owner != 5 && wizard_fortresses[owner].plane == plane && wizard_fortresses[owner].x == x && wizard_fortresses[owner].y == y && game_turn > 120) {
+        return 0;
+    }
+    if (needed > 0) {
+        return 0;
+    }
+    return 1;
+}
+
+/* Every 27-45 turns, or at once when a landmass it means to settle is threatened, rebuilds AI
+   wizard `player`'s landmass plans on both planes: each landmass's status and target square, and
+   the free landmass to settle. Returns 0 when it is not yet time; else nothing meaningful. */
+int far AI_Update_Landmass_Plans(int player)
+{
+    int landmass;
+    int i;
+    int sx;
+    int sy;
+    int num_cities;
+    int square;
+    int center_x;
+    int center_y;
+    int unit_type;
+    int best_distance;
+    int x;
+    int best_x;
+    int best_y;
+    int distance;
+    int best_landmass;
+    int y;
+    int threatened;
+    int square_index;
+    unsigned own_total[2][60];    /* by plane and landmass: first the sum of the player's cities' x, then the player's unit cost */
+    unsigned enemy_total[2][60];  /* first the sum of the player's cities' y, then the other wizards' and neutrals' unit cost */
+    register int plane;
+
+    Map_AI_Tables();
+    threatened = 0;
+    for (plane = 0; plane < 2; plane++) {
+        for (landmass = 0; landmass < 60 && threatened == 0; landmass++) {
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3 &&
+                ai_square_threats[plane][ai_landmass_plans[plane].target_y[player * 180 + landmass] * 60 + ai_landmass_plans[plane].target_x[player * 180 + landmass]] != 0)
+                threatened = 1;
+        }
+    }
+    if (threatened == 1)
+        ai_landmass_plan_countdown[player] = 0;
+    ai_landmass_plan_countdown[player]--;
+    if (ai_landmass_plan_countdown[player] > 0)
+        return 0;
+    ai_landmass_plan_countdown[player] = Roll_Die(10) + Roll_Die(10) + 25;
+    /* the player's units but Engineers forget their orders unless they are headed for a threatened square */
+    for (i = 0; i < unit_count; i++) {
+        /* BUG: plane is 2 here, left over from the loop above, so this reads past the two planes'
+           ai_square_threats into city_area_squares: which units keep their orders depends on
+           unrelated bytes, not on the threat at their destination. */
+        if (unit_list[i].owner == player && unit_types[unit_list[i].unit_type].construction == 0 &&
+            ai_square_threats[plane][unit_list[i].dest_y * 60 + unit_list[i].dest_x] == 0)
+            unit_list[i].order = 0;
+    }
+    for (plane = 0; plane < 2; plane++) {
+        for (landmass = 0; landmass < 60; landmass++) {
+            ai_landmass_plans[plane].status[player * 180 + landmass] = 0;
+            own_total[plane][landmass] = 0;
+            enemy_total[plane][landmass] = 0;
+        }
+    }
+    /* status counts the player's cities on each landmass for now; target is their middle */
+    for (i = 0; i < city_count; i++) {
+        if (city_list[i].owner == player) {
+            plane = city_list[i].plane;
+            landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
+            if (landmass < 60) {
+                own_total[plane][landmass] += city_list[i].x;
+                enemy_total[plane][landmass] += city_list[i].y;
+                ai_landmass_plans[plane].status[player * 180 + landmass] = ai_landmass_plans[plane].status[player * 180 + landmass] + 1;
+            }
+        }
+    }
+    for (plane = 0; plane < 2; plane++) {
+        for (landmass = 0; landmass < 60; landmass++) {
+            num_cities = ai_landmass_plans[plane].status[player * 180 + landmass];
+            if (num_cities > 0) {
+                ai_landmass_plans[plane].target_x[player * 180 + landmass] = own_total[plane][landmass] / num_cities;
+                ai_landmass_plans[plane].target_y[player * 180 + landmass] = enemy_total[plane][landmass] / num_cities;
+            }
+        }
+    }
+    for (i = 0; i < 60; i++) {
+        own_total[0][i] = 0;
+        own_total[1][i] = 0;
+        enemy_total[0][i] = 0;
+        enemy_total[1][i] = 0;
+    }
+    /* the cost of the units on each landmass, those with Create Outpost (Settlers) left out */
+    for (i = 0; i < unit_count; i++) {
+        unit_type = unit_list[i].unit_type;
+        if (!(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
+            plane = unit_list[i].plane;
+            landmass = square_landmass[plane][unit_list[i].y][unit_list[i].x];
+            if (landmass < 60) {
+                if (unit_list[i].owner == player)
+                    own_total[plane][landmass] += unit_types[unit_type].cost;
+                else
+                    enemy_total[plane][landmass] += unit_types[unit_type].cost;
+            }
+        }
+    }
+    /* with cities: held if the player's units cost over ten times the others', else contested;
+       without: to settle */
+    for (plane = 0; plane < 2; plane++) {
+        for (i = 0; i < 60; i++) {
+            /* BUG: status was cleared above and now counts the player's cities, so this test for
+               6 (no targets) only catches a landmass with exactly six of the player's cities and no
+               other wizard's or neutral units, which then stays 6, no targets, instead of being
+               rated held or contested. */
+            if (ai_landmass_plans[plane].status[player * 180 + i] == 6 && enemy_total[plane][i] == 0)
+                continue;
+            if (ai_landmass_plans[plane].status[player * 180 + i] > 0) {
+                if (own_total[plane][i] > enemy_total[plane][i] * 10)
+                    ai_landmass_plans[plane].status[player * 180 + i] = 1;
+                else
+                    ai_landmass_plans[plane].status[player * 180 + i] = 2;
+            } else {
+                ai_landmass_plans[plane].status[player * 180 + i] = 3;
+            }
+        }
+    }
+    /* a landmass to settle with an ally's city on it is avoided */
+    for (i = 0; i < city_count; i++) {
+        if (city_list[i].owner != player && city_list[i].owner != 5 &&
+            wizard_records[player].treaty[city_list[i].owner] == 2) {
+            plane = city_list[i].plane;
+            landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3)
+                ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
+        }
+    }
+    ai_landmass_plans[0].status[player * 180] = 4;  /* landmass 0: none (water) */
+    ai_landmass_plans[1].status[player * 180] = 4;
+    /* the new landmass to settle, with no other units on it: its unthreatened square nearest
+       (center_x, center_y), give or take a random margin */
+    for (plane = 0; plane < 2; plane++) {
+        best_distance = 1000;
+        for (landmass = 1; landmass < 60; landmass++) {
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3 && enemy_total[plane][landmass] == 0) {
+                /* BUG: threatened is still 1 when a threatened landmass forced this rebuild, and
+                   then no square is looked at: the wizard is left with no new landmass to settle. */
+                for (square = landmass_square_heads[plane][landmass]; square != -1 && threatened == 0; square = landmass_square_next[plane][square]) {
+                    sx = landmass_square_x[plane][square];
+                    sy = landmass_square_y[plane][square];
+                    square_index = sy * 60 + sx;
+                    if (ai_square_threats[plane][square_index] == 0) {
+                        /* BUG: center_x, center_y are not set yet (they hold whatever the stack
+                           held), so the landmass chosen is nearest no square in particular. */
+                        distance = Wrapped_Distance(sx, sy, center_x, center_y, 60) + Roll_Die(20);
+                        if (distance < best_distance) {
+                            best_distance = distance;
+                            best_x = landmass_square_x[plane][square];
+                            best_y = landmass_square_y[plane][square];
+                            best_landmass = landmass;
+                        }
+                    }
+                }
+            }
+        }
+        if (best_distance < 1000) {
+            (&ai_new_landmass_arcanus)[plane][player] = best_landmass;
+            (&ai_new_landmass_x_arcanus)[plane][player] = best_x;
+            (&ai_new_landmass_y_arcanus)[plane][player] = best_y;
+        } else {
+            (&ai_new_landmass_arcanus)[plane][player] = 0;
+        }
+    }
+    /* a landmass held, contested or avoided whose target is threatened or off it gets the
+       unthreatened square nearest the old target, or is avoided */
+    for (plane = 0; plane < 2; plane++) {
+        for (landmass = 1; landmass < 60; landmass++) {
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 2 || ai_landmass_plans[plane].status[player * 180 + landmass] == 1 ||
+                ai_landmass_plans[plane].status[player * 180 + landmass] == 4) {
+                x = ai_landmass_plans[plane].target_x[player * 180 + landmass];
+                y = ai_landmass_plans[plane].target_y[player * 180 + landmass];
+                if (ai_square_threats[plane][y * 60 + x] == 0 && square_landmass[plane][y][x] == landmass)
+                    continue;
+                best_distance = 1000;
+                for (square = landmass_square_heads[plane][landmass]; square != -1; square = landmass_square_next[plane][square]) {
+                    distance = Wrapped_Distance(landmass_square_x[plane][square], landmass_square_y[plane][square], x, y, 60);
+                    if (distance < best_distance) {
+                        sx = landmass_square_x[plane][square];
+                        sy = landmass_square_y[plane][square];
+                        threatened = ai_square_threats[plane][sy * 60 + sx];
+                        if (threatened == 0) {
+                            best_distance = distance;
+                            best_x = landmass_square_x[plane][square];
+                            best_y = landmass_square_y[plane][square];
+                            best_landmass = landmass;
+                        }
+                    }
+                }
+                if (best_distance < 1000) {
+                    ai_landmass_plans[plane].target_x[player * 180 + landmass] = best_x;
+                    ai_landmass_plans[plane].target_y[player * 180 + landmass] = best_y;
+                } else {
+                    ai_landmass_plans[plane].target_x[player * 180 + landmass] = 0;
+                    ai_landmass_plans[plane].target_y[player * 180 + landmass] = 0;
+                    ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
+                }
+            }
+        }
+    }
+    /* a landmass to settle gets an unthreatened coastal square, by a random margin nearest its
+       old target, or is avoided */
+    for (plane = 0; plane < 2; plane++) {
+        for (landmass = 1; landmass < 60; landmass++) {
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3) {
+                x = ai_landmass_plans[plane].target_x[player * 180 + landmass];
+                y = ai_landmass_plans[plane].target_y[player * 180 + landmass];
+                best_distance = 1000;
+                for (square = coastal_square_heads[plane][landmass]; square != -1; square = coastal_square_next[plane][square]) {
+                    sx = coastal_square_x[plane][square];
+                    sy = coastal_square_y[plane][square];
+                    if (ai_square_threats[plane][sy * 60 + sx] == 0) {
+                        distance = Wrapped_Distance(sx, sy, x, y, 60) + Roll_Die(20);
+                        if (distance < best_distance) {
+                            best_distance = distance;
+                            best_x = coastal_square_x[plane][square];
+                            best_y = coastal_square_y[plane][square];
+                            best_landmass = landmass;
+                        }
+                    }
+                }
+                if (best_distance < 1000) {
+                    ai_landmass_plans[plane].target_x[player * 180 + landmass] = best_x;
+                    ai_landmass_plans[plane].target_y[player * 180 + landmass] = best_y;
+                } else {
+                    ai_landmass_plans[plane].target_x[player * 180 + landmass] = 0;
+                    ai_landmass_plans[plane].target_y[player * 180 + landmass] = 0;
+                    ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
+                }
+            }
+        }
+    }
+    /* with a landmass to attack, a held landmass's target is its unthreatened coastal square
+       nearest the middle of the attacked landmass's coast */
+    for (plane = 0; plane < 2; plane++) {
+        if ((&ai_target_landmass_arcanus)[plane][player] == 0)
+            continue;
+        for (landmass = 1; landmass < 60; landmass++) {
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 1) {
+                center_x = 0;
+                center_y = 0;
+                square_index = 0;  /* here the count of coastal squares */
+                for (square = coastal_square_heads[plane][(&ai_target_landmass_arcanus)[plane][player]]; square != -1; square = coastal_square_next[plane][square]) {
+                    center_x += coastal_square_x[plane][square];
+                    center_y += coastal_square_y[plane][square];
+                    square_index++;
+                }
+                center_x /= square_index;
+                center_y /= square_index;
+                best_distance = 1000;
+                for (square = coastal_square_heads[plane][landmass]; square != -1; square = coastal_square_next[plane][square]) {
+                    distance = Wrapped_Distance(coastal_square_x[plane][square], coastal_square_y[plane][square], center_x, center_y, 60);
+                    if (distance < best_distance) {
+                        sx = coastal_square_x[plane][square];
+                        sy = coastal_square_y[plane][square];
+                        if (ai_square_threats[plane][sy * 60 + sx] == 0) {
+                            best_distance = distance;
+                            best_x = sx;
+                            best_y = sy;
+                        }
+                    }
+                }
+                if (best_distance < 1000) {
+                    ai_landmass_plans[plane].target_x[player * 180 + landmass] = best_x;
+                    ai_landmass_plans[plane].target_y[player * 180 + landmass] = best_y;
+                }
+            }
+        }
+    }
+    Map_EMM_Data();
+}
+
+/* Rebuilds ai_square_threats on both planes for wizard `player`: a tenth of the rating of each
+   unit not the player's (AI_THREAT_AT_PEACE where its owner is not hostile to the player) and of
+   each standing lair's guards, AI_THREAT_SITE on each city, lair and node, 1 more for a city not
+   the player's. */
+void far AI_Build_Square_Threats(int player)
+{
+    int num_squares;
+    int owner;
+    int square;
+    int at_peace[6];  /* by wizard: wizard pact, alliance, peace treaty or hostility below 2 */
+    register int i;
+    register int plane;
+
+    Map_AI_Tables();
+    for (i = 0; i < 6; i++) {
+        if (wizard_records[player].treaty[i] == 1 || wizard_records[player].treaty[i] == 2 ||
+            wizard_records[player].peace_turns[i] > 0 || wizard_records[player].hostility[i] < 2)
+            at_peace[i] = 1;
+        else
+            at_peace[i] = 0;
+    }
+    num_squares = 2400;  /* 60 by 40 */
+    for (plane = 0; plane < 2; plane++)
+        for (i = 0; i < num_squares; i++)
+            ai_square_threats[plane][i] = 0;
+    for (i = 0; i < unit_count; i++) {
+        owner = unit_list[i].owner;
+        if (owner == player)
+            continue;
+        if (unit_list[i].owner == player)  /* tested twice, as in the original */
+            continue;
+        plane = unit_list[i].plane;
+        square = unit_list[i].y * 60 + unit_list[i].x;
+        ai_square_threats[plane][square] += Unit_Rating(i) / 10;
+        if (at_peace[owner] == 1)  /* written out, not |=, here and below: the bytes need it */
+            ai_square_threats[plane][square] = ai_square_threats[plane][square] | AI_THREAT_AT_PEACE;
+    }
+    for (i = 0; i < 102; i++) {
+        if (lair_sites[i].active == 1 && lair_sites[i].guard1_count > 0) {
+            plane = lair_sites[i].plane;
+            square = lair_sites[i].y * 60 + lair_sites[i].x;
+            ai_square_threats[plane][square] += Unit_Type_Rating(lair_sites[i].guard1_unit_type) / 10 * (lair_sites[i].guard1_count & 15);
+            ai_square_threats[plane][square] += Unit_Type_Rating(lair_sites[i].guard2_unit_type) / 10 * (lair_sites[i].guard2_count & 15);
+        }
+    }
+    for (i = 0; i < city_count; i++) {
+        plane = city_list[i].plane;
+        square = city_list[i].y * 60 + city_list[i].x;
+        ai_square_threats[plane][square] = ai_square_threats[plane][square] | AI_THREAT_SITE;
+        if (city_list[i].owner != player)
+            ai_square_threats[plane][square]++;
+    }
+    for (i = 0; i < 102; i++) {
+        if (lair_sites[i].active != 0) {
+            plane = lair_sites[i].plane;
+            square = lair_sites[i].y * 60 + lair_sites[i].x;
+            ai_square_threats[plane][square] = ai_square_threats[plane][square] | AI_THREAT_SITE;
+        }
+    }
+    for (i = 0; i < 30; i++) {
+        plane = magic_nodes[i].plane;
+        square = magic_nodes[i].y * 60 + magic_nodes[i].x;
+        ai_square_threats[plane][square] = ai_square_threats[plane][square] | AI_THREAT_SITE;
+    }
+}
+
+/* Chooses, on each plane, the landmass AI wizard `player` attacks (ai_target_landmass_arcanus,
+   _myrror) when it has none or the old one no longer serves: at random, weighted toward near ones
+   with cities of its war enemy (else neutral cities), failing that toward large landmasses. */
+void far AI_Choose_Target_Landmass(int player)
+{
+    int center_x;
+    int center_y;
+    int plane;
+    int nearest;
+    int landmass;
+    int square;          /* also the weights' total */
+    int x;
+    int y;
+    int distance;        /* first the count of the player's cities on the plane */
+    int target_landmass;
+    int rechoose;
+    int enemy;           /* the first wizard the player is at war with or that casts Fire Elemental (90), perhaps the player itself; -1 none */
+    int owner;
+    int cities[60];      /* by owner the cities on target_landmass; then by landmass, 10 for each of enemy's cities, 1 for each neutral one */
+    int weights[60];     /* by landmass */
+    register int i;
+
+    enemy = -1;
+    Map_AI_Tables();
+    for (i = 0; i < num_players && enemy == -1; i++) {
+        if (wizard_records[player].treaty[i] >= 3 || wizard_records[i].casting_spell == 90)
+            enemy = i;
+    }
+    for (plane = 0; plane < 2; plane++) {
+        rechoose = 0;
+        target_landmass = (&ai_target_landmass_arcanus)[plane][player];
+        if (target_landmass == 0) {
+            rechoose = 1;
+        } else {
+            switch (ai_landmass_plans[plane].status[player * 180 + target_landmass]) {
+            case 2:
+            case 3:
+                rechoose = 0;
+                break;
+            case 6:
+                rechoose = 1;
+                break;
+            case 1:
+            case 4:
+            case 5:
+                /* kept while it holds a city of the enemy, else of the neutrals or a hostile wizard */
+                for (i = 0; i < 6; i++)
+                    cities[i] = 0;
+                for (i = 0; i < city_count; i++) {
+                    /* BUG: the city's plane is not tested, so a city on the other plane under a
+                       square of the target landmass counts as on it and can keep the target. */
+                    if (square_landmass[plane][city_list[i].y][city_list[i].x] == target_landmass &&
+                        city_list[i].owner != player) {
+                        owner = city_list[i].owner;
+                        cities[owner]++;
+                    }
+                }
+                if (enemy > -1) {
+                    if (cities[enemy] == 0)
+                        rechoose = 1;
+                    else
+                        rechoose = 0;
+                } else {
+                    rechoose = 1;
+                    if (cities[5] > 0) {
+                        rechoose = 0;
+                    } else {
+                        for (i = 0; i < num_players && rechoose == 1; i++) {
+                            if (wizard_records[player].hostility[i] >= 2 && cities[i] > 0)
+                                rechoose = 0;
+                        }
+                    }
+                }
+                break;
+            }
+        }
+        if (rechoose == 1) {
+            for (i = 0; i < 60; i++) {
+                weights[i] = 0;
+                cities[i] = 0;
+            }
+            /* the middle of the player's cities on the plane, else its fortress */
+            center_x = 0;
+            center_y = 0;
+            distance = 0;
+            for (i = 0; i < city_count; i++) {
+                if (city_list[i].plane == plane) {
+                    owner = city_list[i].owner;
+                    /* BUG: unlike elsewhere in the AI, the landmass is not checked to be below 60:
+                       a city on a landmass numbered 60 or more (numbers are not reused when landmasses
+                       merge) adds to a count past the end of cities[], into this routine's other locals. */
+                    if (owner == player) {
+                        center_x += city_list[i].x;
+                        center_y += city_list[i].y;
+                        distance++;
+                    } else if (enemy > -1) {
+                        if (owner == enemy)
+                            cities[square_landmass[plane][city_list[i].y][city_list[i].x]] += 10;
+                        else if (owner == 5)
+                            cities[square_landmass[plane][city_list[i].y][city_list[i].x]]++;
+                    } else if (owner == 5) {
+                        cities[square_landmass[plane][city_list[i].y][city_list[i].x]]++;
+                    }
+                }
+            }
+            if (distance == 0) {
+                center_x = wizard_fortresses[player].x;
+                center_y = wizard_fortresses[player].y;
+            } else {
+                center_x /= distance;
+                center_y /= distance;
+            }
+            for (landmass = 1; landmass < 60; landmass++) {
+                square = coastal_square_heads[plane][landmass];
+                nearest = 1000;
+                while (square != -1) {
+                    x = coastal_square_x[plane][square];
+                    y = coastal_square_y[plane][square];
+                    /* BUG: only an unthreatened square's distance is measured, but the test below is
+                       made for every square: a threatened one counts at the last distance measured
+                       (at first the player's city count), so a guarded coast can seem next door. */
+                    if (ai_square_threats[plane][y * 60 + x] == 0)
+                        distance = Wrapped_Distance(x, y, center_x, center_y, 60);
+                    if (distance < nearest)
+                        nearest = distance;
+                    square = coastal_square_next[plane][square];
+                }
+                if (nearest == 0)
+                    nearest = 1;
+                if (enemy > -1) {
+                    if (cities[landmass] > 0) {
+                        weights[landmass] = (2000 - cities[landmass] * 10) / nearest;
+                        if (weights[landmass] < 10)
+                            weights[landmass] = 10;
+                    }
+                    if (wizard_records[player].hostility[enemy] == 4 && wizard_fortresses[enemy].plane == plane &&
+                        square_landmass[plane][wizard_fortresses[enemy].y][wizard_fortresses[enemy].x] == landmass)
+                        weights[landmass] += 1000;
+                } else {
+                    weights[landmass] = cities[landmass] * 1000 / nearest;
+                    if (cities[landmass] > 0 && weights[landmass] < 10)
+                        weights[landmass] = 10;
+                }
+            }
+            square = 0;
+            for (i = 0; i < 60; i++)
+                square += weights[i];
+            if (square == 0) {
+                /* no city to attack: any landmass of 10 squares or more not held, without targets
+                   or the player's fortress, by its size */
+                for (i = 0; i < 60; i++) {
+                    /* BUG: the fortress's plane is not tested, so on the plane without it the
+                       landmass under the fortress's square is never chosen. */
+                    if (ai_landmass_plans[plane].status[player * 180 + i] != 1 &&
+                        ai_landmass_plans[plane].status[player * 180 + i] != 6 &&
+                        (wizard_fortresses[player].active == 0 ||
+                         square_landmass[plane][wizard_fortresses[player].y][wizard_fortresses[player].x] != i)) {
+                        for (square = landmass_square_heads[plane][i]; square != -1; square = landmass_square_next[plane][square])
+                            weights[i]++;
+                        if (weights[i] < 10)
+                            weights[i] = 0;
+                    }
+                }
+            }
+            square = 0;
+            for (i = 0; i < 60; i++)
+                square += weights[i];
+            if (square == 0)
+                (&ai_target_landmass_arcanus)[plane][player] = 0;
+            else
+                (&ai_target_landmass_arcanus)[plane][player] = Pick_By_Weight(weights, 60);
+        }
+    }
+}
+
+/* Clears the orders of every unit of computer wizard `player` but those with Construction
+   (Engineers), so that it gives them new ones after a treaty or peace treaty with the human player
+   (Set_Treaty, Make_Peace_Treaty); does nothing for the human player (0).
+   Declared int with only the early return 0, as the bytes need. */
+int far AI_Clear_Unit_Orders(register int player)
+{
+    register int i;
+    if (player == 0)
+        return 0;
+    for (i = 0; i < unit_count; i++) {
+        if (unit_list[i].owner == player && unit_types[unit_list[i].unit_type].construction == 0)
+            unit_list[i].order = 0;
+    }
+}
+

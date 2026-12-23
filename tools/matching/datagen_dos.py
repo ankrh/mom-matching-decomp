@@ -13,25 +13,25 @@ address of their code there, the first resident file (WIZARDS.EXE's S068C0), the
 then the other resident files.
 
 try writes each owning C file's data (or each FILE's) in memory, compiles it and checks it
-against the executable; apply also writes the files that match, with MOM.H and symbols.json.
+against the executable; apply also writes the files that match, with GLOBALS.H and symbols.json.
 Borland C++ 3.1 (-d) puts a file's initialized variables in definition order, then its string
 literals in the order it meets them, a literal that is the tail of one before it sharing that
 one's bytes. So a file's data is its variables, then a tail of strings: the strings its code
 names through a global only it names become literals there (the global goes), those its tables
 point to become literals in the tables' initializers, each table defined where the compiler
 meets its strings in the executable's order; the rest become definitions with initializers
-from the executable's bytes, typed as MOM.H declares them, and bytes no global names get one.
+from the executable's bytes, typed as GLOBALS.H declares them, and bytes no global names get one.
 An assembly file's data is written as it lies, a
 PUBLIC label for each named global.
 
 With --bss the same is done for the uninitialized data, which no file had defined: it is given
 to the files in link order between the files whose data lies around it, each taking the globals
 it references, and each file defines its part. Borland lays a file's uninitialized data out in
-the reverse of the order its names first appear in, which is MOM.H's order, so MOM.H declares
+the reverse of the order its names first appear in, which is GLOBALS.H's order, so GLOBALS.H declares
 every executable's in a section of its own, at its end: each file's in descending address order
-in every executable that holds it, and otherwise in the order MOM.H had. Where no one order does
+in every executable that holds it, and otherwise in the order GLOBALS.H had. Where no one order does
 that, a file on the conflict that one executable builds defines its uninitialized globals
-before it includes MOM.H, after TYPES.H, in descending address order (bss_order, arranged);
+before it includes GLOBALS.H, after TYPES.H, in descending address order (bss_order, arranged);
 apply writes only when every file matches.
 """
 import argparse
@@ -62,7 +62,7 @@ def is_global(name):
     return name in KNOWN or bool(GLOBAL.fullmatch(name))
 
 
-# Types, as MOM.H declares them: ('int', size, signed), ('ptr', size, target text),
+# Types, as GLOBALS.H declares them: ('int', size, signed), ('ptr', size, target text),
 # ('struct', name), ('array', element type, count or None).
 BASE_SIZE = {'char': 1, 'int': 2, 'short': 2, 'long': 4, 'unsigned': 2, 'void': 1}
 
@@ -738,7 +738,7 @@ def asm_values(bs, unit):
 
 def write_asm(v, stem, runs, _refs):
     """Edit the assembly file stem (in v) to define its data runs, laid out as written: a
-    PUBLIC label for each named global, as long as the type its EXTRN gave it or MOM.H's (an
+    PUBLIC label for each named global, as long as the type its EXTRN gave it or GLOBALS.H's (an
     array of unknown length reaching the next name), the bytes after it unlabeled; returns
     (lo, hi)."""
     runs = sorted(runs)
@@ -903,7 +903,7 @@ def place_definitions(v, text, defs, p, hi):
 
 def write_bss(v, stem, lo, hi):
     """Edit stem's source (in v) to define the uninitialized globals ds:lo..hi; returns their
-    names. Their layout follows MOM.H's order (header_text())."""
+    names. Their layout follows GLOBALS.H's order (header_text())."""
     named = v.named()
     inside = sorted((a, n) for a, n in named.items() if lo <= a < hi)
     if not inside or inside[0][0] > lo:
@@ -1028,7 +1028,7 @@ def uninitialized(text):
 
 def bss_chains(v):
     """{file: {exe: [names]}}: for each C file, in each executable that holds it, the globals it
-    defines uninitialized, in descending address order there: the order in which MOM.H must
+    defines uninitialized, in descending address order there: the order in which GLOBALS.H must
     first declare them."""
     man, out = Manifest(v.dir), {}
     for exe in man.exes():
@@ -1059,9 +1059,9 @@ def first_declared(text):
 def bss_order(chains, text):
     """(order, first): the names of chains ({file: {exe: [names]}}) in an order every chain keeps,
     each as near its first appearance in text as that allows, and {file: chain} of the files that
-    define their uninitialized globals before MOM.H, in their chain's order, where no order of
-    MOM.H keeps every chain: such a file is one on a cycle of the chains' constraints that one
-    executable builds, the first by name, and MOM.H declares its globals free of its chain."""
+    define their uninitialized globals before GLOBALS.H, in their chain's order, where no order of
+    GLOBALS.H keeps every chain: such a file is one on a cycle of the chains' constraints that one
+    executable builds, the first by name, and GLOBALS.H declares its globals free of its chain."""
     first, moved = first_declared(text), {}
     while True:
         eff = {f: ({(e, k): [n] for e, c in cs.items() for k, n in enumerate(c)} if f in moved
@@ -1077,7 +1077,7 @@ def bss_order(chains, text):
                 moved[f] = True
                 break
         else:
-            raise Unwritable('no order of MOM.H lays out every executable\'s uninitialized data: '
+            raise Unwritable('no order of GLOBALS.H lays out every executable\'s uninitialized data: '
                              + '; '.join(f'{a} before {b} ({f} in {e})' for a, b, f, e in loop))
 
 
@@ -1139,7 +1139,7 @@ HEADER_INCLUDE = re.compile(r'^#include\s+"' + re.escape(HEADER) + r'"[^\S\n]*\r
 
 
 def arranged(text, chain):
-    """A C file's text with its uninitialized globals of chain defined before MOM.H, after
+    """A C file's text with its uninitialized globals of chain defined before GLOBALS.H, after
     TYPES.H, in chain's order; with chain None, those it defines there defined after its
     includes instead."""
     nl = '\r\n' if '\r\n' in text else '\n'
@@ -1171,7 +1171,7 @@ def arranged(text, chain):
 
 
 def write_headers(v):
-    """Write MOM.H and v's edited sources, each C file arranged() as header_text() found its
+    """Write GLOBALS.H and v's edited sources, each C file arranged() as header_text() found its
     order, where it did."""
     text = header_text(v)
     open(v.paths[HEADER], 'w', encoding='latin1', newline='').write(text)
@@ -1185,7 +1185,7 @@ def write_headers(v):
 
 
 def header_text(v):
-    """MOM.H without the extern declarations of v.drop, with those of v.new; with v.bss, the
+    """GLOBALS.H without the extern declarations of v.drop, with those of v.new; with v.bss, the
     uninitialized globals of every executable's files declared in a section of their own, at its
     end, in groups by the file that defines them, the first executable's where two do (bss_chains(),
     bss_order())."""
@@ -1260,7 +1260,7 @@ def check(v, stem, lo, hi, cfg):
 
 
 def save(v):
-    """Write v's edited sources, MOM.H and symbols.json."""
+    """Write v's edited sources, GLOBALS.H and symbols.json."""
     write_headers(v)
     exe = v.got['exe'].name
     for n in v.drop:

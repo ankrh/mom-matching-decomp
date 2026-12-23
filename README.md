@@ -32,8 +32,9 @@ bugs.
 ## What is here
 
 - `mom131/src/`: the source of version 1.31, one file per code segment of the programs, in a
-  folder by the programs that build it: `engine/` for code that two or three share, else
-  `wizards/`, `magic/` or `itemmake/`. `MOM.H` declares the globals and routines, `TYPES.H` the
+  folder by the programs that build it (`engine/` for code that two or three share, else
+  `wizards/`, `magic/` or `itemmake/`) and within it by subsystem, such as `wizards/combat/`, each
+  named for what its routines do. `GLOBALS.H` declares the globals and routines, `TYPES.H` the
   game's records (units, cities, wizards, spells and so on). `mom131/ASSEMBLY.md` gives the
   evidence for each piece of assembly.
 - `GLOSSARY.md`: the game's terms, from the game's own text and MoMwiki, and the names they

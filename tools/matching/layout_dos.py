@@ -1,6 +1,6 @@
 """Lays out a version's segment files so that every routine compiles at its address: each file
 defines every routine of its segment in address order, and a placeholder (a routine not yet
-matched) is padded with zero bytes (`__emit__` of MOM.H's PAD16 and PAD256) to its routine's
+matched) is padded with zero bytes (`__emit__` of GLOBALS.H's PAD16 and PAD256) to its routine's
 exact length. Word alignment (-a) pads a switch table by where it falls, so a routine can match
 only at its own address.
 
@@ -99,7 +99,7 @@ class LayoutError(Exception):
 
 def build(text, mom_h, name, bcc, headers=None):
     """Compile one segment file; {public: (offset, length)} of its code, in offset order.
-    headers: {file name: text} of the headers beside MOM.H."""
+    headers: {file name: text} of the headers beside GLOBALS.H."""
     with tempfile.TemporaryDirectory() as tmp:
         os.makedirs(os.path.join(tmp, 'src'))
         open(os.path.join(tmp, 'src', name), 'w', encoding='latin1', newline='\n').write(text)
@@ -126,7 +126,7 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc, exe, where, ex
     name; where: {routine name: file offset} there (Symbols). Without exact_end (no segment
     table), the last routine may run up to 15 bytes past `end`, the next frame."""
     lines = [l for l in text.split('\n') if not FILL.match(l)]
-    for n, _at, i, j in definitions(lines, where):     # a placeholder is defined as MOM.H declares it
+    for n, _at, i, j in definitions(lines, where):     # a placeholder is defined as GLOBALS.H declares it
         if n not in matched and [l.strip() for l in lines[i + 1:j + 1]] == ['{', '}'] \
                 and types(lines[i]) != types(signature(n, mom_h)):
             lines[i] = signature(n, mom_h)
@@ -234,7 +234,7 @@ def segment_spans(exe):
 
 def lay_out_file(name, text, version, exe):
     """lay_out() for segment file `name` of `version` in exe (a path), with `text` as its source
-    (LF line ends) and the version's MOM.H and matches.json. The file's segment is the one its
+    (LF line ends) and the version's GLOBALS.H and matches.json. The file's segment is the one its
     matched routines lie in, else the one its name gives (a file nothing of is matched yet)."""
     man, x = Manifest(version), exe_name(exe)
     syms = Symbols(os.path.join(version, 'symbols.json'))

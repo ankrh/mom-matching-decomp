@@ -1,0 +1,668 @@
+#include "GLOBALS.H"
+int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbour mask; 0 desert/tundra, 1 mountain/hills */
+int grasslands_terrains[3] = {75, 162, 172};    /* read at 1-2 by a Roll_Die(2) roll */
+int forest_terrains[3] = {173, 163, 183};    /* read at 1-3 by a Roll_Die(3) roll; [3] is the next array's 184 */
+int desert_terrains[4] = {184, 174, 175, 175};    /* read at 1-3 by a Roll_Die(3) roll */
+
+/*
+ * Turns a square into a Volcano (Raise Volcano, Armageddon) owned by `player`, whose number + 1
+ * goes in the low three bits of square_flags; clears its terrain special and lets Add_Random_Terrain_Special roll one.
+ */
+void far Change_Square_To_Volcano(int x, int y, int plane, int player)
+{
+    square_terrain[plane][y][x] = 0xB3;    /* Volcano */
+    square_flags[plane][y][x] = square_flags[plane][y][x] | (player + 1);
+    Fit_Terrain_Around_Square(x, y, plane);
+    square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0x2F;    /* as written: overwritten at once */
+    square_terrain_specials[plane][y][x] = 0;
+    Add_Random_Terrain_Special(x, y, plane);
+}
+
+/* Recounts each wizard's volcanoes from the owners (player + 1) in square_flags' low three bits. */
+void far Count_Volcanoes(void)
+{
+    int y;
+    int owner;
+    int volcanoes[10];
+    register int player;
+    register int plane;
+    register int x;
+
+    for (player = 0; player < num_players; player++) {
+        volcanoes[player] = 0;
+    }
+    for (plane = 0; plane < 2; plane++) {
+        for (y = 0; y < 40; y++) {
+            for (x = 0; x < 60; x++) {
+                owner = (unsigned char)square_flags[plane][y][x] & 7;
+                if (owner > 0) {
+                    volcanoes[owner - 1]++;
+                }
+            }
+        }
+    }
+    for (player = 0; player < num_players; player++) {
+        wizard_records[player].volcanoes = volcanoes[player];
+    }
+}
+/*
+ * Turns a square into Grasslands (Change Terrain, Gaia's Blessing), a tile of grasslands_terrains
+ * at random, and clears the Volcano owner in the low three bits of its square_flags.
+ */
+void far Change_Square_To_Grasslands(int x, int y, int plane)
+{
+    square_terrain[plane][y][x] = grasslands_terrains[Roll_Die(2)];
+    Fit_Terrain_Around_Square(x, y, plane);
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
+}
+/* Turns a square into Forest (Change Terrain), a tile of forest_terrains at random, as
+   Change_Square_To_Grasslands does. */
+void far Change_Square_To_Forest(int x, int y, int plane)
+{
+    /* LATENT BUG: a roll of 3 reads forest_terrains[3], past the array's end; the word there,
+       desert_terrains[0], 184, happens to be a Forest tile */
+    square_terrain[plane][y][x] = forest_terrains[Roll_Die(3)];
+    Fit_Terrain_Around_Square(x, y, plane);
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
+}
+/* Turns a square into Desert, a tile of desert_terrains at random, as Change_Square_To_Grasslands does. */
+void far Unused_Change_Square_To_Desert(int x, int y, int plane)
+{
+    square_terrain[plane][y][x] = desert_terrains[Roll_Die(3)];
+    Fit_Terrain_Around_Square(x, y, plane);
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
+}
+/* Turns a square into Mountain (Change Terrain on a Volcano, a Volcano dying out), as
+   Change_Square_To_Grasslands does. */
+void far Change_Square_To_Mountain(int x, int y, int plane)
+{
+    square_terrain[plane][y][x] = 0xA4;    /* Mountain */
+    Fit_Terrain_Around_Square(x, y, plane);
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
+}
+/* Turns a square into Hills (Change Terrain on a Mountain, Gaia's Blessing on a Volcano), as
+   Change_Square_To_Grasslands does. */
+void far Change_Square_To_Hills(int x, int y, int plane)
+{
+    square_terrain[plane][y][x] = 0xAB;    /* Hills */
+    Fit_Terrain_Around_Square(x, y, plane);
+    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
+}
+/*
+ * Re-fits the tiles of a changed square and its eight neighbours to their neighbours, first loading
+ * the "TERRTYPE" tables (terrain_type_tables) that Fit_Terrain_To_Neighbors reads.
+ */
+void far Fit_Terrain_Around_Square(int x, int y, int plane)
+{
+    terrain_type_tables = Near_Allocate_First(0xA00);
+    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_type_tables, 0, 5, 0x200);
+    Fit_Terrain_To_Neighbors(x, y, plane);
+    Fit_Terrain_To_Neighbors(x - 1, y - 1, plane);
+    Fit_Terrain_To_Neighbors(x, y - 1, plane);
+    Fit_Terrain_To_Neighbors(x + 1, y - 1, plane);
+    Fit_Terrain_To_Neighbors(x - 1, y, plane);
+    Fit_Terrain_To_Neighbors(x + 1, y, plane);
+    Fit_Terrain_To_Neighbors(x - 1, y + 1, plane);
+    Fit_Terrain_To_Neighbors(x, y + 1, plane);
+    Fit_Terrain_To_Neighbors(x + 1, y + 1, plane);
+}
+/*
+ * Gives a Desert, Tundra, Mountain or Hills square the tile that joins it to the like squares among
+ * its eight neighbours; other terrain stays. The return value means nothing.
+ */
+int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
+{
+    register int mask;    /* one bit per neighbour, clockwise from the northwest */
+
+    /* BUG: only Terrain_Class wraps x: when a square at x 0 or 59 changes, the tile fitted to the
+       square across the map's east or west edge is stored one row off, at x 59 of the row above
+       or x 0 of the row below, which can turn into Desert, Tundra, Mountain or Hills */
+    if (y < 0) {    /* two tests, not one with ||, which compiles differently */
+        return 0;
+    }
+    if (y >= 40) {
+        return 0;
+    }
+    if (Terrain_Class(x, y, plane) == 3) {    /* Desert: the mask is of the unlike neighbours */
+        mask = 0;
+        if (Terrain_Class(x - 1, y - 1, plane) != 3) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) != 3) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) != 3) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) != 3) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) != 3) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) != 3) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) != 3) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) != 3) mask += 0x80;
+        if (mask > 0) {
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + 0x122;
+        } else {
+            square_terrain[plane][y][x] = 0xA5;
+        }
+    }
+    if (Terrain_Class(x, y, plane) == 6) {    /* Tundra: likewise */
+        mask = 0;
+        if (Terrain_Class(x - 1, y - 1, plane) != 6) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) != 6) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) != 6) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) != 6) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) != 6) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) != 6) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) != 6) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) != 6) mask += 0x80;
+        if (mask > 0) {
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + 0x258;
+        } else {
+            square_terrain[plane][y][x] = 0xB5;
+        }
+    }
+    if (Terrain_Class(x, y, plane) == 5) {    /* Mountain: the mask is of the like neighbours */
+        mask = 0;
+        if (Terrain_Class(x - 1, y - 1, plane) == 5) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) == 5) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) == 5) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) == 5) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) == 5) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) == 5) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) == 5) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) == 5) mask += 0x80;
+        if (mask > 0) {
+            square_terrain[plane][y][x] = terrain_type_tables[1][mask];
+        } else {
+            square_terrain[plane][y][x] = 0xA4;
+        }
+    }
+    Map_EMM_Data();
+    if (Terrain_Class(x, y, plane) == 4) {    /* Hills: likewise, each tile 0x10 past the Mountain one */
+        mask = 0;
+        if (Terrain_Class(x - 1, y - 1, plane) == 4) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) == 4) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) == 4) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) == 4) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) == 4) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) == 4) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) == 4) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) == 4) mask += 0x80;
+        if (mask > 0) {
+            if (terrain_type_tables[1][mask] >= 0x103) {
+                square_terrain[plane][y][x] = terrain_type_tables[1][mask] + 0x10;
+            } else {    /* apart from the else below, as written: merged, the code differs */
+                square_terrain[plane][y][x] = 0xAB;
+            }
+        } else {
+            square_terrain[plane][y][x] = 0xAB;
+        }
+    }
+}
+
+
+
+
+
+/* The terrain class Fit_Terrain_To_Neighbors matches neighbours by: 0 node or volcano, 1 ocean or shore,
+   2 other land (rivers too), 3 desert, 4 hills, 5 mountain, 6 tundra; x wraps, off the top or bottom is 0. */
+int far Terrain_Class(int x, int y, int plane)
+{
+    int terrain;
+
+    if (x >= 60) {
+        x -= 60;
+    }
+    if (x < 0) {
+        x += 60;
+    }
+    if (y < 0) {
+        return 0;
+    }
+    if (y >= 40) {
+        return 0;
+    }
+    terrain = square_terrain[plane][y][x] % 762;
+    if (terrain >= 0x25A) return 6;
+    if (terrain == 1) return 2;
+    if (terrain >= 0x1D9) return 1;
+    if (terrain >= 0x1D4) return 2;
+    if (terrain >= 0x1C4) return 1;
+    if (terrain >= 0x124) return 3;
+    if (terrain >= 0x113) return 4;
+    if (terrain >= 0x103) return 5;
+    if (terrain >= 0xE9) return 2;
+    if (terrain >= 0xC5) return 1;
+    if (terrain >= 0xB9) return 2;
+    if (terrain < 0xA2) return 1;
+    switch (terrain) {
+    case 0xA2: case 0xAC: case 0xAD: case 0xB4:
+        return 2;
+    case 0xA3: case 0xB7: case 0xB8:
+        return 2;
+    case 0xA4:
+        return 5;
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0:
+        return 3;
+    case 0xA6: case 0xB1: case 0xB2:
+        return 2;
+    case 0xA7: case 0xB5: case 0xB6:
+        return 6;
+    case 0xA8:    /* cases of one class return apart, as written: merged, the code differs */
+        return 0;
+    case 0xA9:
+        return 0;
+    case 0xAA:
+        return 0;
+    case 0xB3:
+        return 0;
+    case 0xAB:
+        return 4;
+    }
+    return 0;
+}
+/*
+ * Gives a square a 1 in 5 chance of a mineral terrain special, 1 Iron Ore to 7 Adamantium Ore (but
+ * see the BUG below). The return value means nothing.
+ */
+int far Add_Random_Terrain_Special(int x, int y, int plane)
+{
+    int special;
+    int roll;
+
+    if (Roll_Die(5) > 1) {
+        return 0;
+    }
+    roll = Roll_Die(20);
+    special = 0;
+    switch (roll) {
+    case 1: case 2: case 3: case 4: case 5:
+        special = 1;    /* Iron Ore */
+        break;
+    case 6: case 7: case 8:
+        special = 2;    /* Coal */
+        break;
+    case 9: case 10: case 11:
+        special = 3;    /* Silver Ore */
+        break;
+    case 12: case 13: case 14:
+        special = 4;    /* Gold Ore */
+        break;
+    case 15: case 16:
+        special = 5;    /* Gems */
+        break;
+    case 17: case 18:
+        special = 6;    /* Mithril Ore */
+        break;
+    case 19: case 20:
+        special = 7;    /* Adamantium Ore */
+        break;
+    }
+    /* BUG: & 0xE0 keeps only the top three bits, dropping the special: on the byte its one caller,
+       Change_Square_To_Volcano, has cleared, a new Volcano never gets its mineral */
+    square_terrain_specials[plane][y][x] = (special + square_terrain_specials[plane][y][x]) & 0xE0;
+}
+/*
+ * Names a new city: copies to city_name one of the 20 names of the race's "CITYNAME" record, picked
+ * at random until no city has it; after 200 tries a random race's record is taken instead.
+ */
+void far Pick_City_Name(int race, char far *city_name)
+{
+    int tries;
+    int pick;
+    char other_name[20];
+    register int city;
+    register char *names;    /* 20 names of 14 bytes */
+
+    names = Near_Allocate_First(0x118);
+    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, race, 1, 0x118);
+    tries = 0;
+retry:
+    tries++;
+    pick = Roll_Die(20) - 1;
+    for (city = 0; city < city_count; city++) {
+        Far_String_Copy(other_name, 0, city_list[city].name);    /* segment 0: DS */
+        if (stricmp(other_name, names + pick * 14) == 0) {
+            if (tries < 200) {
+                goto retry;
+            } else {    /* the cities already passed are not checked again */
+                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(14) - 1, 1, 0x118);
+            }
+        }
+    }
+    /* a far pointer of segment 0, which Far_String_Copy takes for DS */
+    Far_String_Copy(city_name, (char _seg *)0 + (char near *)(names + pick * 14));
+}
+/*
+ * Finds the square of the Depletion event: a mineral (terrain special 1-7) in the city area of a
+ * random city of `player`; returns the city, or -1, and sets x, y, plane and the mineral in special.
+ */
+int far Find_Depletion_Square(int player, register int *x, register int *y, int *plane, int *special)
+{
+    int city_tries;
+    int city_found;
+    int city;
+    int square_tries;
+
+    city_found = -1;
+    /* BUG: city_found == 0 where -1 is meant: the loop never runs and -1 is returned at once,
+       so the Depletion event never strikes */
+    for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {
+        city = Roll_Die(city_count) - 1;
+        if (city_list[city].owner == player) {
+            for (square_tries = 0; square_tries < 50 && city_found == -1; square_tries++) {
+                *x = Roll_Die(5) - 3;
+                *y = Roll_Die(5) - 3;
+                if ((*x == -2 && *y == -2) || (*x == 2 && *y == -2)
+                    || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
+                    continue;    /* the corners are outside the city area */
+                }
+                *x += city_list[city].x;
+                *y += city_list[city].y;
+                if (*x < 0) {
+                    *x += 60;
+                }
+                if (*x >= 60) {
+                    *x -= 60;
+                }
+                if (*y <= 0) {    /* row 0 too, as written; two tests, as || compiles differently */
+                    continue;
+                }
+                if (*y >= 40) {
+                    continue;
+                }
+                *plane = city_list[city].plane;
+                if ((square_terrain_specials[*plane][*y][*x] & 0xF) != 0
+                    && (square_terrain_specials[*plane][*y][*x] & 0xF) < 8) {
+                    city_found = city;
+                    *special = square_terrain_specials[*plane][*y][*x] & 0xF;
+                }
+            }
+        }
+    }
+    return city_found;
+}
+/*
+ * Finds the square of the New Mine event as Find_Depletion_Square does: a Hills or Mountain square with no
+ * mineral, and rolls the new one into special: 2 Coal (1 in 4), else 4 Gold Ore to 7 Adamantium Ore.
+ */
+int far Find_New_Mine_Square(int player, register int *x, register int *y, int *plane, int *special)
+{
+    int city_tries;
+    int city_found;
+    int city;
+    int square_tries;
+
+    city_found = -1;
+    /* BUG: as in Find_Depletion_Square, the loop never runs, so the New Mine event never strikes */
+    for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {
+        city = Roll_Die(city_count) - 1;
+        if (city_list[city].owner == player) {
+            for (square_tries = 0; square_tries < 50 && city_found == -1; square_tries++) {
+                *x = Roll_Die(5) - 3;
+                *y = Roll_Die(5) - 3;
+                if ((*x == -2 && *y == -2) || (*x == 2 && *y == -2)
+                    || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
+                    continue;
+                }
+                *x += city_list[city].x;
+                *y += city_list[city].y;
+                if (*x < 0) {
+                    *x += 60;
+                }
+                if (*x >= 60) {
+                    *x -= 60;
+                }
+                if (*y <= 0) {
+                    continue;
+                }
+                if (*y >= 40) {
+                    continue;
+                }
+                *plane = city_list[city].plane;
+                if ((Terrain_Class(*x, *y, *plane) == 4 || Terrain_Class(*x, *y, *plane) == 5)    /* Hills, Mountain */
+                    && (square_terrain_specials[*plane][*y][*x] & 0xF) == 0) {
+                    city_found = city;
+                    if (Roll_Die(4) == 1) {
+                        *special = 2;
+                    } else {
+                        *special = Roll_Die(4) + 3;
+                    }
+                }
+            }
+        }
+    }
+    return city_found;
+}
+/* Puts terrain special `special` on a square (New Mine), keeping the top four bits of its byte. */
+void far Set_Terrain_Special(int x, int y, int plane, int special)
+{
+    square_terrain_specials[plane][y][x] = (square_terrain_specials[plane][y][x] & 0xF0) | special;
+}
+/* Removes a square's terrain special (Depletion), keeping the top four bits of its byte. */
+void far Remove_Terrain_Special(int x, int y, int plane)
+{
+    square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0xF0;
+}
+/*
+ * Works out anew which cities are joined by road (road_connections): those on one landmass that a
+ * line of road squares links.
+ */
+void far Update_Road_Connections(void)
+{
+    int other_city;
+    int landmass;
+    int plane;
+    int city_x;
+    int city_y;
+    int x;    /* of a map square, or relative to the city's */
+    int y;
+    int plane_size;    /* set, never used */
+    int num_others;
+    int i;
+    int square;
+    int road_nearby;
+    int unused;
+    int other_cities[100];    /* the later cities on the city's landmass */
+    register int city;
+
+    Map_EMM_Data();
+    unused = 0;
+    plane_size = 60 * 40;
+    for (city = 0; city < city_count; city++) {
+        for (i = 0; i < city_count / 8 + 1; i++) {
+            city_list[city].road_connections[i] = 0;
+        }
+    }
+    for (city = 0; city < city_count; city++) {
+        plane = city_list[city].plane;
+        city_x = city_list[city].x;
+        city_y = city_list[city].y;
+        landmass = square_landmass[plane][city_y][city_x];
+        road_nearby = 0;
+        /* BUG: x is not wrapped: for a city at x 0 or 59, a road across the map's east or west
+           edge is missed (a square of the row above or below is read instead), so the city can
+           lose road connections and their gold bonus */
+        for (y = -1; y < 2; y++) {
+            for (x = -1; x < 2; x++) {
+                if ((x != 0 || y != 0) && (square_flags[plane][y + city_y][x + city_x] & SQUARE_ROAD)) {
+                    road_nearby = 1;
+                }
+            }
+        }
+        if (road_nearby != 1) {
+            continue;
+        }
+        num_others = 0;
+        for (other_city = city + 1; other_city < city_count; other_city++) {
+            if (city_list[city].plane == city_list[other_city].plane
+                && square_landmass[city_list[other_city].plane][city_list[other_city].y]
+                                  [city_list[other_city].x] == landmass) {
+                other_cities[num_others] = other_city;
+                num_others++;
+            }
+        }
+        if (num_others <= 0) {
+            continue;
+        }
+        for (y = 0; y < 40; y++) {
+            for (x = 0; x < 60; x++) {
+                if (square_flags[plane][y][x] & SQUARE_ROAD) {    /* another landmass's keeps its old cost */
+                    if (square_landmass[plane][y][x] == landmass) {
+                        path_map->move_cost[y][x] = 1;
+                    }
+                } else {
+                    path_map->move_cost[y][x] = -1;
+                }
+            }
+        }
+        Find_Cheapest_Paths(city_x, city_y, path_map);
+        for (i = 0; i < num_others; i++) {
+            square = city_list[other_cities[i]].x + city_list[other_cities[i]].y * 60;
+            if (path_map->prev_square[square] != square) {    /* a path reaches it */
+                Far_Set_Bit(other_cities[i], city_list[city].road_connections);
+                Far_Set_Bit(city, city_list[other_cities[i]].road_connections);
+            }
+        }
+    }
+}
+/*
+ * As Update_Road_Connections, but only for the cities on the landmass of square (x, y), where a road has just been
+ * built, and, as planes are not compared, on the other plane's landmass of the same number.
+ */
+void far Update_Landmass_Road_Connections(int x, int y, int plane)
+{
+    int other_city;
+    int city_landmass;
+    int city_plane;
+    int city_x;
+    int city_y;
+    int col;    /* of a map square, or relative to the city's */
+    int row;
+    int plane_size;    /* set, never used */
+    int num_others;
+    int i;
+    int square;
+    int road_nearby;
+    int landmass;
+    int other_cities[100];    /* the later cities on the landmass */
+    register int city;
+
+    Map_EMM_Data();
+    plane_size = 60 * 40;
+    landmass = square_landmass[plane][y][x];
+    for (city = 0; city < city_count; city++) {
+        city_plane = city_list[city].plane;
+        city_x = city_list[city].x;
+        city_y = city_list[city].y;
+        city_landmass = square_landmass[city_plane][city_y][city_x];
+        if (city_landmass == landmass) {
+            for (i = 0; i < 13; i++) {
+                city_list[city].road_connections[i] = 0;
+            }
+        }
+    }
+    for (city = 0; city < city_count; city++) {
+        city_plane = city_list[city].plane;
+        city_x = city_list[city].x;
+        city_y = city_list[city].y;
+        city_landmass = square_landmass[city_plane][city_y][city_x];
+        if (city_landmass != landmass) {
+            continue;
+        }
+        road_nearby = 0;
+        /* BUG: as in Update_Road_Connections, col is not wrapped for a city at x 0 or 59 */
+        for (row = -1; row < 2; row++) {
+            for (col = -1; col < 2; col++) {
+                if ((col != 0 || row != 0)
+                    && (square_flags[city_plane][row + city_y][col + city_x] & SQUARE_ROAD)) {
+                    road_nearby = 1;
+                }
+            }
+        }
+        if (road_nearby != 1) {
+            continue;
+        }
+        num_others = 0;
+        for (other_city = city + 1; other_city < city_count; other_city++) {
+            if (city_list[city].plane == city_list[other_city].plane
+                && square_landmass[city_list[other_city].plane][city_list[other_city].y]
+                                  [city_list[other_city].x] == city_landmass) {
+                other_cities[num_others] = other_city;
+                num_others++;
+            }
+        }
+        if (num_others <= 0) {
+            continue;
+        }
+        for (row = 0; row < 40; row++) {
+            for (col = 0; col < 60; col++) {
+                if (square_flags[city_plane][row][col] & SQUARE_ROAD) {    /* as in Update_Road_Connections */
+                    if (square_landmass[city_plane][row][col] == city_landmass) {
+                        path_map->move_cost[row][col] = 1;
+                    }
+                } else {
+                    path_map->move_cost[row][col] = -1;
+                }
+            }
+        }
+        Find_Cheapest_Paths(city_x, city_y, path_map);
+        for (i = 0; i < num_others; i++) {
+            square = city_list[other_cities[i]].x + city_list[other_cities[i]].y * 60;
+            if (path_map->prev_square[square] != square) {    /* a path reaches it */
+                Far_Set_Bit(other_cities[i], city_list[city].road_connections);
+                Far_Set_Bit(city, city_list[other_cities[i]].road_connections);
+            }
+        }
+    }
+}
+/*
+ * Finds the path along which a computer player's units build a road from one square to another of the
+ * same landmass, a square with a road costing half as much as one without. Puts the squares after
+ * the first in path_xs, path_ys and returns their number, 0 if there is no path.
+ */
+int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int plane, signed char *path_xs,
+                  signed char *path_ys)
+{
+    int landmass;
+    int x;
+    int y;
+    int square;
+    register int i;
+    register int path_length;
+
+    Map_EMM_Data();
+    landmass = square_landmass[plane][from_y][from_x];
+    if (landmass == 0) {
+        return 0;
+    }
+    if (square_landmass[plane][to_y][to_x] != landmass) {
+        return 0;
+    }
+    for (y = 0; y < 40; y++) {
+        for (x = 0; x < 60; x++) {
+            if (square_landmass[plane][y][x] == landmass) {
+                if (square_flags[plane][y][x] & SQUARE_ROAD) {
+                    path_map->move_cost[y][x] = 1;
+                } else {
+                    path_map->move_cost[y][x] = 2;
+                }
+            } else {
+                path_map->move_cost[y][x] = -1;
+            }
+        }
+    }
+    if (path_map->move_cost[to_y][to_x] == -1) {
+        return 0;
+    }
+    Find_Cheapest_Paths(from_x, from_y, path_map);
+    /* The path is followed back from its end, its squares listed in the space after path_map. */
+    path_length = 0;
+    square = to_x + to_y * 60;
+    while (path_map->prev_square[square] != square) {
+        ((int far *)(path_map + 1))[path_length] = square;
+        square = path_map->prev_square[square];
+        path_length++;
+    }
+    for (i = 0; i < path_length; i++) {
+        x = ((int far *)(path_map + 1))[path_length - 1 - i] % 60;
+        y = ((int far *)(path_map + 1))[path_length - 1 - i] / 60;
+        path_xs[i] = x;
+        path_ys[i] = y;
+    }
+    return path_length;
+}

@@ -364,7 +364,7 @@ def tools_sentence(agent):
 
 def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence='', agent=AGENT):
     """Make a task directory for the routine at `at`: the whole version, with the segment's file
-    (laid out with placeholders if it has none yet) and MOM.H to edit, and the best earlier
+    (laid out with placeholders if it has none yet) and GLOBALS.H to edit, and the best earlier
     attempt in runs_dir as a seed. Returns the prompt."""
     man = manifest()
     sf = segfile(base)

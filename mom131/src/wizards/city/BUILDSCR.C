@@ -1,0 +1,619 @@
+/*
+   The city's build screen, where the player chooses what a city is producing, and what a city
+   may build: the choices it lists, the terrain and race a building needs, and the production
+   and turns left to finish it.
+ */
+#include "GLOBALS.H"
+char *building_description;  /* the BUILDESC record of the chosen building, 200 bytes */
+void *g_BFF4;
+struct Ability_List *build_abilities;
+int *build_choices;  /* 20 entries: a building index, or a unit type + 100 */
+int city_garrison_full;  /* 1 when the city already holds 9 units */
+int num_unit_choices;  /* units come first in build_choices */
+int num_supported_choices;  /* choices from here on are refused for lack of population */
+int num_build_choices;
+int build_item_picture_buf;  /* segment of a 30-paragraph block of screen_space that item pictures are drawn in */
+int g_C004;
+int build_ok_control;
+int build_cancel_control;
+char g_C00A[4];
+int group_list_control;
+int group_list_escape_control;
+int *build_choice_controls;  /* one per entry of build_choices */
+int building_column_y;
+int building_column_x;
+int build_row_spacing;  /* pixels from one row to the next */
+int unit_column_y;
+int unit_column_x;
+int g_C01E;
+int g_C020;
+int g_C022;
+int g_C024;
+int build_row_height;  /* pixels */
+int build_row_width;  /* pixels */
+char g_C02A[2];
+int build_choice_idx;  /* index into build_choices */
+char g_C02E[12];
+int build_screen_y;
+int build_screen_x;
+/* Runs the build screen for city cur_city: lists what it can build, shows the chosen choice, and
+   sets the city's producing on Ok or on a second click of the chosen choice. */
+void far Run_Build_Screen(void)
+{
+    int hovered, input, skip_draw, choice, chosen, num_shown, first_frame, escape_control;
+    int num_garrison, garrison[9];
+    register int i, done;
+
+    Load_Pictures_For_Unit_View();
+    Clear_Help_Regions();
+    build_screen_x = 0;
+    build_screen_y = 0;
+    build_row_width = 0x4a;
+    build_row_height = 0xb;
+    build_row_spacing = 0xe;
+    g_C024 = 0x5a;
+    g_C022 = 0x1c;
+    g_C020 = 0x66;
+    g_C01E = 0x37;
+    unit_column_x = build_screen_x + 0xf0;
+    unit_column_y = build_screen_y + 4;
+    building_column_x = build_screen_x;
+    building_column_y = build_screen_y + 4;
+    Set_Build_Screen_Help();
+    Allocate_Build_Screen_Buffers();
+    List_Build_Choices(cur_city, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
+    List_City_Garrison(cur_city, &num_garrison, garrison);
+    city_garrison_full = 0;
+    if (num_garrison == 9)
+        city_garrison_full = 1;
+    choice = city_list[cur_city].producing;
+    /* BUG: when what the city is producing is not listed (Spearmen dropped from 12 or more units,
+       or a building whose needed building was sold this turn), build_choice_idx keeps the last
+       build screen's choice, so another entry, perhaps one past this city's list, is shown
+       chosen and Ok sets it */
+    for (i = 0; i < num_build_choices; i++) {
+        if (build_choices[i] == choice) {
+            build_choice_idx = i;
+            break;
+        }
+    }
+    chosen = build_choices[build_choice_idx];
+    num_abilities = 0;
+    if (build_choices[build_choice_idx] >= 100) {
+        choice = build_choices[build_choice_idx] - 100;  /* now the unit type */
+        Load_Battle_Unit_From_Unit_Type(choice, battle_unit);
+        List_Unit_Type_Abilities(choice, build_abilities, &num_abilities);
+    } else {
+        Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, build_choices[build_choice_idx], 1, 200);
+    }
+    first_shown_ability = 0;
+    abilities_scroll = 0;
+    if (num_abilities > 9)
+        abilities_scroll = 1;
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(Draw_Build_Screen, 1);
+    Load_Build_Choice_Figure();
+    g_C004 = 0;
+    skip_draw = 0;
+    first_frame = 1;  /* never read, but in the original */
+    Clear_Controls();
+    Set_Draw_To_Back_Page();
+    Copy_Shown_Page_To_Back_Page();
+    Load_Picture_Base_Palette(build_view_background_picture);
+    Apply_Palette();
+    Unflag_Palette_Range(0, 0xff);
+    Flag_Palette_Range(0, 0xff);
+    Build_Remap_Table_Range(0, 1);
+    Draw_Rectangle_Effect(0, 0, 0x13f, 0xc7, 3);
+    Save_Back_Page_To_Page_2();
+    Set_Input_Delay(1);
+    done = 0;
+    while (done == 0) {
+        Mark_Time();
+        Clear_Controls();
+        Add_Build_Screen_Controls();
+        escape_control = Add_Hotkey("\033");
+        input = Get_Input();
+        hovered = Get_Hovered_Control();  /* never read */
+        if (input == build_cancel_control || input == escape_control) {
+            Play_Click_Sound();
+            done = 1;
+            cur_screen = 0;
+        }
+        for (i = 0; i < num_build_choices; i++) {
+            if (build_choice_controls[i] == input) {
+                Play_Click_Sound();
+                Clear_Help_Regions();
+                if (i < num_supported_choices) {
+                    if (city_garrison_full == 1 && i < num_unit_choices) {
+                        strcpy(text_buf, "There are already too many units currently in the city.");
+                        Show_Alt_Warning(text_buf);
+                        Set_Redraw_Routine(Draw_Build_Screen, 1);
+                        skip_draw = 1;
+                    } else if (build_choice_idx == i) {
+                        city_list[cur_city].producing = build_choices[build_choice_idx];
+                        done = 1;
+                        cur_screen = 0;
+                        Update_City_Economy(cur_city);
+                    } else {
+                        build_choice_idx = i;
+                        chosen = build_choices[build_choice_idx];
+                        skip_draw = 1;
+                        Load_Build_Choice_Figure();
+                        if (chosen < 100)
+                            Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, build_choices[build_choice_idx], 1, 200);
+                    }
+                } else {
+                    strcpy(text_buf, "There is not enough population to support new construction.");
+                    Show_Alt_Warning(text_buf);
+                    Set_Redraw_Routine(Draw_Build_Screen, 1);
+                    skip_draw = 1;
+                }
+                Set_Build_Screen_Help();
+                break;
+            }
+        }
+        if (input == build_ok_control) {
+            Play_Click_Sound();
+            city_list[cur_city].producing = build_choices[build_choice_idx];
+            done = 1;
+            cur_screen = 0;
+            Update_City_Economy(cur_city);
+        }
+        Scroll_Unit_Abilities(input, &num_shown);
+        if (done == 0 && skip_draw == 0) {
+            Restore_Back_Page_From_Page_2();
+            Draw_Build_Screen();
+            Show_Back_Page();
+            first_frame = 0;
+            Wait_Ticks_After_Mark(2);
+        }
+        skip_draw = 0;
+    }
+    Disable_Redraw_Routine();
+    Clear_Help_Regions();
+    Clear_Controls();
+    Reset_Window();
+    if (build_screen_caller == 1)
+        cur_screen = 3;
+    if (build_screen_caller == 2)
+        cur_screen = 0;
+    screen_transition = 3;
+    Unflag_Palette_Range(0, 0xff);
+    Flag_Palette_Range(0, 0xdf);
+    Build_Shade_Remap_Table();
+    Load_Pictures_For_Overland();
+}
+
+/* Allocates the build screen's buffers from the near heap: text_buf, the chosen unit's abilities,
+   g_BFF4, the choices and their controls, and the chosen building's BUILDESC record. */
+void far Allocate_Build_Screen_Buffers(void)
+{
+    text_buf = Near_Allocate_First(80);
+    build_abilities = Near_Allocate_Next(1520);
+    g_BFF4 = Near_Allocate_Next(110);
+    build_choices = Near_Allocate_Next(40);
+    build_choice_controls = Near_Allocate_Next(50);
+    building_description = Near_Allocate_Next(200);
+}
+
+/* Empties screen_space down to a fresh build_item_picture_buf block and, when the build screen's
+   chosen choice is a unit, loads that unit type's figure picture for the unit view to show. */
+void far Load_Build_Choice_Figure(void)
+{
+    int unit_type;
+
+    build_item_picture_buf = Allocate_First_Space_Block(screen_space, 30);
+    if (build_choices[build_choice_idx] >= 100) {
+        unit_type = build_choices[build_choice_idx] - 100;
+        Load_Unit_Figure_Picture(unit_type, 1);
+    }
+}
+
+/* Adds the build screen's controls: a click area and help for each choice's row (buildings in the
+   left column, units in the right), the chosen unit's ability icons, and the Cancel and Ok buttons. */
+void far Add_Build_Screen_Controls(void)
+{
+    int x, y, right, bottom, unused, unit_row;
+    register int i, building_row;
+    unused = 0;  /* never read, but in the original */
+    building_row = 0;
+    unit_row = 0;
+    for (i = 0; i < num_build_choices; i++) {
+        if (build_choices[i] < 100) {
+            x = building_column_x;
+            y = building_column_y + building_row * build_row_spacing;
+            help_regions[building_row].help_entry = 0x176;
+            building_row++;
+        } else {
+            x = unit_column_x;
+            y = unit_column_y + unit_row * build_row_spacing;
+            help_regions[unit_row + 13].help_entry = 0x177;
+            unit_row++;
+        }
+        right = build_row_width + x - 1;
+        bottom = build_row_height + y - 1;
+        build_choice_controls[i] = Add_Click_Area(x, y, right, bottom, "", -1);
+    }
+    Clear_Ability_Controls();
+    if (build_choices[build_choice_idx] >= 100) {
+        Add_Ability_Controls(build_screen_x + 0x55, build_screen_y + 0x6c, build_abilities, num_abilities, first_shown_ability);
+        help_regions[38].help_entry = -1;
+        help_regions[39].help_entry = -1;
+        help_regions[40].help_entry = -1;
+        help_regions[41].help_entry = -1;
+        /* BUG: runs on past the four ability regions 38-41 for a unit with more than four
+           abilities: while that unit is chosen, region 42 gives the fifth's help instead of its
+           own (0x1F0), and the rest fill regions past the 43 in use */
+        for (i = 0; i < num_abilities; i++)
+            help_regions[i + 38].help_entry = build_abilities->help_entries[i];
+    }
+    Set_Font(4, 4, 0, 0);
+    Set_Text_Background_Color(0xcb);
+    build_cancel_control = Add_Button(build_screen_x + 0x63, build_screen_y + 0xb5, "Cancel", blank_button_picture, "C", -1);
+    build_ok_control = -1000;  /* at once overwritten, as in the original */
+    build_ok_control = Add_Button(build_screen_x + 0xac, build_screen_y + 0xb5, "Ok", blank_button_picture, "O", -1);
+}
+
+/* The build screen's redraw routine: draws the build screen on the back page. */
+void far Draw_Build_Screen(void)
+{
+    Set_Draw_To_Back_Page();
+    Draw_Build_Screen_Contents();
+}
+
+/* Draws the build screen: the chosen choice in the unit view (with its help), then each choice's row,
+   buildings in the left column and units in the right, its name colored by whether it can be built. */
+void far Draw_Build_Screen_Contents(void)
+{
+    int y, unused_x1, unused_y1, unused_x2, unused_y2, choice, unit_type, unit_row, building_row;
+    char colors[6];
+    register int i, x;
+
+    x = build_screen_x;
+    y = build_screen_y;
+    g_C004 = 0;
+    unused_x1 = x + g_C024;  /* the four unused_ are never read, but in the original */
+    unused_y1 = y + g_C022;
+    Set_Font(2, 1, 0, 0);
+    unused_x2 = x + g_C020;
+    unused_y2 = y + g_C01E;
+    choice = build_choices[build_choice_idx];
+    /* help for the unit view's parts: 28-30 a building's, 31-42 a unit's; 32 keeps what
+       Set_Build_Screen_Help loaded, for both */
+    if (choice >= 100) {
+        help_regions[28].help_entry = -1;
+        help_regions[29].help_entry = -1;
+        help_regions[30].help_entry = -1;
+        help_regions[31].help_entry = 0x17e;
+        help_regions[33].help_entry = 0x17f;
+        help_regions[34].help_entry = 0x183;
+        help_regions[35].help_entry = 0x189;
+        help_regions[36].help_entry = 0x18a;
+        help_regions[37].help_entry = 0x18b;
+        help_regions[38].help_entry = -1;
+        help_regions[39].help_entry = -1;
+        help_regions[40].help_entry = -1;
+        help_regions[41].help_entry = -1;
+        help_regions[42].help_entry = 0x1f0;
+        unit_type = choice - 100;
+        Load_Battle_Unit_From_Unit_Type(unit_type, battle_unit);
+        List_Unit_Type_Abilities(unit_type, build_abilities, &num_abilities);
+        Init_Build_View_Abilities(num_abilities);
+    } else {
+        help_regions[28].help_entry = 0x17a;
+        help_regions[29].help_entry = 0x17b;
+        help_regions[30].help_entry = 0x17c;
+        help_regions[31].help_entry = -1;
+        help_regions[33].help_entry = -1;
+        help_regions[34].help_entry = -1;
+        help_regions[35].help_entry = -1;
+        help_regions[36].help_entry = -1;
+        help_regions[37].help_entry = -1;
+        help_regions[38].help_entry = -1;
+        help_regions[39].help_entry = -1;
+        help_regions[40].help_entry = -1;
+        help_regions[41].help_entry = -1;
+        help_regions[42].help_entry = -1;
+        Init_Build_View_Abilities(0);
+    }
+    Draw_Unit_View(build_screen_x + build_row_width, build_screen_y, 0, choice, build_abilities, num_abilities, build_item_picture_buf);
+    unit_row = 0;
+    building_row = 0;
+    for (i = 0; i < num_build_choices; i++) {
+        if (build_choices[i] < 100) {
+            x = building_column_x;
+            y = building_column_y + building_row * build_row_spacing;
+            Draw_Picture(x, y, build_building_row_picture);
+            building_row++;
+        } else {
+            x = unit_column_x;
+            y = unit_column_y + unit_row * build_row_spacing;
+            Draw_Picture(x, y, build_unit_row_picture);
+            unit_row++;
+        }
+        /* supported: the chosen one highlighted, units grayed while the city is full; else grayed */
+        if (i < num_supported_choices) {
+            colors[0] = 0xfb;
+            colors[1] = 1;
+            Set_Text_Shadow_Color(0xf4);
+            if (i == build_choice_idx) {
+                colors[0] = 0xf4;
+                colors[1] = 0xff;
+                Set_Text_Shadow_Color(0xf8);
+            }
+            if (city_garrison_full == 1 && i < num_unit_choices) {
+                colors[0] = 4;
+                colors[1] = 5;
+            }
+        } else {
+            colors[0] = 0xfb;
+            colors[1] = 5;
+            Set_Text_Shadow_Color(0xf4);
+        }
+        Set_Font_Colors(2, colors);
+        Set_Font_Style_Shadow_Down(2, 0xf, 0, 0);
+        Set_Font_Space_Width(1);
+        if (build_choices[i] >= 100) {
+            unit_type = build_choices[i] - 100;
+            Draw_String(x + 3, y + 1, unit_types[unit_type].name);
+        } else {
+            Draw_Far_String(x + 2, y + 1, &building_data[build_choices[i]]);  /* its name, the record's first bytes */
+        }
+    }
+}
+
+/* Lists in `list` (*count entries) what `building` allows in city cur_city, for the building view's
+   "Allows": buildings needing it that the city's race may build, then normal unit types (+ 100) of
+   its race or of none (race 14: ships and catapults). */
+void far List_Building_Allows(int building, register int *count, int *list)
+{
+    int k, race, forbidden, terrain, allowed;
+    register int i;
+
+    *count = 0;
+    race = city_list[cur_city].race;
+    for (i = 0; i < 0x24; i++) {
+        forbidden = 0;
+        if (building_data[i].building_1_or_terrain == building || building_data[i].building_2 == building) {
+            for (k = 0; k < race_types[race].num_forbidden_buildings; k++) {
+                if (race_types[race].forbidden_buildings[k] == i) {
+                    forbidden = 1;
+                    break;
+                }
+            }
+            if (forbidden == 0) {
+                if (building_data[i].building_1_or_terrain > 100) {
+                    /* needs a terrain: listed if the city has it and has not built `building` */
+                    terrain = building_data[i].building_1_or_terrain;
+                    if (City_Has_Building_Terrain(cur_city, terrain) == 1
+                        && city_list[cur_city].buildings[building_data[i].building_2] != 1) {
+                        list[*count] = i;
+                        *count = *count + 1;  /* (*count)++ compiles differently */
+                    }
+                } else {
+                    allowed = Race_May_Build(building, i);
+                    if (allowed != -1) {
+                        list[*count] = allowed;
+                        *count = *count + 1;
+                    }
+                }
+            }
+        }
+    }
+    /* units needing it, if the city has (in any state) one of the two buildings they need */
+    for (i = 0x23; i < 0xc6; i++) {
+        if ((unit_types[i].race == race || unit_types[i].race == 14)
+            && (unit_types[i].building_1_or_portrait == building || unit_types[i].building_2_or_slots == building)
+            && (city_list[cur_city].buildings[unit_types[i].building_1_or_portrait] != -1
+                || city_list[cur_city].buildings[unit_types[i].building_2_or_slots] != -1)) {
+            list[*count] = i + 100;
+            *count = *count + 1;
+        }
+    }
+}
+
+/* Lists in `list` what the city may build: up to 12 normal unit types (+ 100) of its race or of none
+   (race 14: ships and catapults) whose two buildings it has, neither sold nor destroyed this turn,
+   then up to 12 buildings it lacks (or lost this turn) that its race may build and whose needs it
+   meets, at most 20 choices in all. Recounts num_buildings. */
+void far List_Build_Choices(int city, int *num_choices, int *num_supported, int *num_units, int *list)
+{
+    int k, terrain, forbidden, race, num_built, first_building;
+    register int i, n;
+
+    race = city_list[city].race;
+    n = 0;
+    city_list[city].num_buildings = 0;
+    num_built = 0;  /* counted but not used */
+    /* a building's state: -1 not built, 0 replaced, 1 built, 2 sold or destroyed this turn */
+    for (i = 1; i < 0x24; i++) {
+        if (city_list[city].buildings[i] != -1)
+            city_list[city].num_buildings += 1;  /* ++ compiles differently */
+        if (city_list[city].buildings[i] == 1)
+            num_built++;
+    }
+    for (i = 0x23; i < 0xc6 && n < 12; i++) {
+        if ((unit_types[i].race == race || unit_types[i].race == 14)
+            && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
+            && city_list[city].buildings[unit_types[i].building_1_or_portrait] != -1
+            && city_list[city].buildings[unit_types[i].building_1_or_portrait] != 2
+            && city_list[city].buildings[unit_types[i].building_2_or_slots] != -1
+            && city_list[city].buildings[unit_types[i].building_2_or_slots] != 2) {
+            list[n] = i + 100;
+            n = n + 1;  /* n++ compiles differently */
+        }
+    }
+    if (n > 11) {  /* 12 or more: list them again without Spearmen and Swordsmen */
+        for (i = 0; i < n; i++)
+            list[i] = 0;
+        n = 0;
+        for (i = 0x23; i < 0xc6 && n < 12; i++) {
+            if ((unit_types[i].race == race || unit_types[i].race == 14)
+                && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
+                && city_list[city].buildings[unit_types[i].building_1_or_portrait] != -1
+                && city_list[city].buildings[unit_types[i].building_1_or_portrait] != 2
+                && city_list[city].buildings[unit_types[i].building_2_or_slots] != -1
+                && city_list[city].buildings[unit_types[i].building_2_or_slots] != 2) {
+                if (stricmp(unit_types[i].name, "Spearmen") == 0
+                    || stricmp(unit_types[i].name, "Swordsmen") == 0)
+                    continue;
+                list[n] = i + 100;
+                n = n + 1;
+            }
+        }
+    }
+    *num_supported = n;
+    *num_units = n;
+    first_building = n;
+    for (i = 1; i < 0x24 && n < 20; i++) {
+        forbidden = 0;
+        if (city_list[city].buildings[i] == -1 || city_list[city].buildings[i] == 2) {
+            for (k = 0; k < race_types[race].num_forbidden_buildings; k++) {
+                if (race_types[race].forbidden_buildings[k] == i) {
+                    forbidden = 1;
+                    break;
+                }
+            }
+            if (forbidden == 0) {
+                if (building_data[i].building_1_or_terrain > 100) {
+                    terrain = building_data[i].building_1_or_terrain;
+                    if (City_Has_Building_Terrain(city, terrain) == 1
+                        && city_list[city].buildings[building_data[i].building_2] != -1
+                        && city_list[city].buildings[building_data[i].building_2] != 2) {
+                        list[n] = i;
+                        n = n + 1;
+                    }
+                } else {
+                    if (city_list[city].buildings[building_data[i].building_1_or_terrain] != -1
+                        && city_list[city].buildings[building_data[i].building_1_or_terrain] != 2
+                        && city_list[city].buildings[building_data[i].building_2] != -1
+                        && city_list[city].buildings[building_data[i].building_2] != 2) {
+                        list[n] = i;
+                        n = n + 1;
+                    }
+                }
+            }
+        }
+    }
+    *num_supported = *num_supported + 2;  /* overwritten below: every choice is supported */
+    first_building = n - first_building;  /* now the number of buildings listed */
+    if (first_building > 12) {
+        first_building = first_building - 12;
+        n = n - first_building;
+    }
+    *num_supported = n;
+    *num_choices = n;
+}
+
+/* Returns 1 if the city has the terrain a building needs (building_1_or_terrain over 100): for 110,
+   ocean or shore on or next to its square; else that terrain on an uncorrupted square of its area. */
+int far City_Has_Building_Terrain(register int city, int terrain)
+{
+    int y, square_terrain, x, found, square_x, square_y, num_squares, first_x, first_y;
+    int xs[25], ys[25];
+    register int i;
+
+    found = 0;
+    if (terrain == 110) {
+        first_y = city_list[city].y - 1;
+        if (first_y < 0) first_y = 0;
+        first_x = city_list[city].x - 1;
+        if (first_x < 0) first_x = first_x + 60;
+        for (y = first_y; y < first_y + 3; y++) {
+            if (y < 40) {
+                for (i = first_x; i < first_x + 3; i++) {
+                    if (i >= 60) x = i - 60;
+                    else x = i;
+                    if (Wrapped_Square_Is_Ocean_Or_Shore(x, y, city_list[city].plane) == 1) {
+                        found = 1;
+                        break;  /* leaves only this row's loop */
+                    }
+                }
+            }
+        }
+    } else {
+        num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_list[city].plane, xs, ys);
+        for (i = 0; i < num_squares && found == 0; i++) {
+            square_x = xs[i];
+            square_y = ys[i];
+            square_terrain = Square_Building_Terrain(square_x, square_y, city_list[city].plane);
+            if (square_terrain == terrain) found = 1;
+        }
+    }
+    return found;
+}
+
+/* Returns the production the city still needs to finish `producing` (a building, or a unit type
+   + 100), counting what it has accumulated toward what it is producing now; 0 if that is enough. */
+int far City_Production_Left(int producing, register int city)
+{
+    int saved_producing;
+    register int left;
+    left = 0;  /* never read, but in the original */
+    saved_producing = city_list[city].producing;
+    city_list[city].producing = producing;
+    left = City_Production_Cost(city);
+    left = left - city_list[city].production_accumulated;  /* two statements: as one, the bytes differ */
+    if (left < 0)
+        left = 0;
+    city_list[city].producing = saved_producing;
+    return left;
+}
+
+/* Returns the turns the city needs to produce `left` more production, rounded up and at least 1;
+   with no production, 1 if what it is producing is finished, else 999 (never). */
+int far City_Production_Turns(int left, register int city)
+{
+    register int turns;
+    turns = 0;  /* never read, but in the original */
+    if (city_list[city].production > 0) {
+        turns = left / city_list[city].production;
+        if (left % city_list[city].production)
+            turns++;
+        if (turns == 0)
+            turns = 1;
+    } else if (City_Production_Left(city_list[city].producing, city) == 0) {
+        turns = 1;
+    } else {
+        turns = 999;
+    }
+    return turns;
+}
+
+/* Returns `building` if the race of city cur_city may build it: neither it nor any building it
+   needs, however indirectly, is forbidden to that race. Else -1, also when the city has already
+   built both buildings it needs. `need_of` is not used. */
+int far Race_May_Build(int need_of, register int building)
+{
+    int result, race, allowed[36];  /* allowed: per building, 1 while the race may build it */
+    register int i, j;
+
+    for (i = 0; i < 36; i++)
+        allowed[i] = 1;
+    race = city_list[cur_city].race;
+    result = -1;
+    if (city_list[cur_city].buildings[building_data[building].building_1_or_terrain] != 1
+        || city_list[cur_city].buildings[building_data[building].building_2] != 1) {
+        for (j = 0; j < race_types[race].num_forbidden_buildings; j++)
+            allowed[race_types[race].forbidden_buildings[j]] = 0;
+        /* 50 passes carry a forbidden building on to every building that needs it */
+        for (i = 0; i < 50; i++) {
+            for (j = 0; j < 36; j++) {
+                if (building_data[j].building_1_or_terrain > 100) {
+                    if (allowed[building_data[j].building_2] == 0)
+                        allowed[j] = 0;
+                } else {
+                    if (allowed[building_data[j].building_1_or_terrain] == 0)
+                        allowed[j] = 0;
+                    if (allowed[building_data[j].building_2] == 0)
+                        allowed[j] = 0;
+                }
+            }
+        }
+        if (allowed[building] == 1)
+            result = building;
+    }
+    return result;
+}
+

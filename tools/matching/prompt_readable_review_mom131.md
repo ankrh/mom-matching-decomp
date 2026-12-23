@@ -7,7 +7,7 @@ Check:
 - **Each rename** in `names.txt`: does the evidence support it, for every use of the name in `src/`, does it say what the routine does or the variable holds in the game's words (`GLOSSARY.md`), and is it no wider or narrower than that? Change a name that is wrong or misleading. Remove one the evidence does not support.
 - **Each comment** changed or added: is it true, in game terms, and short?
 - **Each flag** added to `TYPES.H`: does the code show that meaning for that bit, is its name in the form `GLOSSARY.md` gives, and does `TYPES.H` not already name that bit?
-- **Each cast removed:** does the prototype in `MOM.H` now say what the routine takes and returns?
+- **Each cast removed:** does the prototype in `GLOBALS.H` now say what the routine takes and returns?
 - **Bugs:** is each `BUG: ` and `LATENT BUG: ` comment a fault of the original, of the right kind, and true about what goes wrong?
 - **Each other change:** does it read better than `_base/` did? Undo one that does not.
 - **The rules** in `TASK.md`: only {files} and the routines given, no new assembly, no new globals, routines, or macros but flags, and no change to the control flow.

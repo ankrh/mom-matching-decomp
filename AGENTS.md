@@ -68,13 +68,13 @@ A version's source lies in `src/` of its directory, beside its documents and dat
 its top, each .C and .ASM file in a folder by the programs that build it, `engine/` for two or
 three, else `wizards/`, `magic/` or `itemmake/` (user, 2026-12-22). Its file names are unique in
 the version.
-Global declarations and routine prototypes live in `MOM.H`, record layouts in `TYPES.H`, which
-`MOM.H` includes first: one of each per version, and every file includes `MOM.H`; each field
+Global declarations and routine prototypes live in `GLOBALS.H`, record layouts in `TYPES.H`, which
+`GLOBALS.H` includes first: one of each per version, and every file includes `GLOBALS.H`; each field
 keeps one type throughout (user, 2026-12-18). Where a file's uninitialized data shows its globals
-first declared in an order that one order of `MOM.H` cannot give together with the other files'
+first declared in an order that one order of `GLOBALS.H` cannot give together with the other files'
 (Borland lays a file's uninitialized data out in the reverse of the order its globals first
 appear), that file includes `TYPES.H`, defines its uninitialized globals in the order the data
-shows, and then includes `MOM.H` (user, 2026-12-21).
+shows, and then includes `GLOBALS.H` (user, 2026-12-21).
 The hardware's and DOS's numbers (ports, interrupts and their functions) have their names in
 `HARDWARE.INC`, which the assembly files include; those that inline assembly in C uses are
 also in `HARDWARE.H` under the same names, since Borland's inline assembler cannot read a TASM

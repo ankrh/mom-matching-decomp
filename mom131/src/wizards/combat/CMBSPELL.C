@@ -1,0 +1,885 @@
+/* Casting spells in combat: the combat spell book the player picks from and the checks on the pick, the casting
+   itself with its cost, Counter Magic and node fizzles, the wizard's cost by distance from the fortress, and the
+   computer's targets for some special spells. */
+#include "GLOBALS.H"
+
+/* Draws the battlefield with the open spell book over it on the back page and saves it in page 2,
+   for Draw_Combat_Spell_Book_Screen to restore while the combat spell book is open. */
+void far Save_Combat_Spell_Book_Screen(void)
+{
+    Draw_Combat_Background();
+    Set_Draw_To_Back_Page();
+    Draw_Combat_Screen();
+    Draw_Picture(16, 10, spell_book_picture);
+    Save_Back_Page_To_Page_2();
+}
+
+/* Redraws the combat spell book screen: the battlefield Save_Combat_Spell_Book_Screen saved in page 2, under the open
+   spell book of combat_caster; the spell book's redraw routine. */
+void far Draw_Combat_Spell_Book_Screen(void)
+{
+    Restore_Back_Page_From_Page_2();
+    Draw_Combat_Spell_Book(16, 10, combat_caster);
+}
+/* Casts a combat spell for caster (a battle unit below 20, else wizard caster - 20): the player's from the
+   spell book, or the computer's choice; prices it with any additional power, lets Counter Magic and a node try to
+   fizzle it, then aims and casts it and charges its mana; the player's unit with Summon Demons summons instead.
+   Returns 0 if caster can cast nothing (or the unit list is full), 2 if a spell was cast or fizzled, else 1. */
+int far Cast_Combat_Spell(int caster)
+{
+    int spell, strength;            /* strength: the spell's base cost plus its additional power */
+    int saved, saved_casting_spell, cost, slot, target, n, target_y, player, extra_power, base_cost,
+        counter_player, result, ability_spell, mana;
+    /* cost: the mana caster pays, strength less the wizard's cost reduction; mana: a battle unit's own.
+       ability_spell: 1 when a unit casts its own spell ability. Variables reused as the bytes need:
+       saved is Build_Combat_Spell_Book's result, then the wizard's casting_cost_left; extra_power is
+       first the cost multiplier; n is in turn the Counter Magic slot, the cost multiplier, the node's
+       realm and the target's x. */
+
+    result = 1;
+    ability_spell = 0;
+    combat_caster = caster;
+    if (caster > 19) {
+        player = caster - 20;
+    } else {
+        player = battle_units[caster].owner;
+        mana = battle_units[caster].mana;
+    }
+    if (caster == 25)                       /* the neutral player casts nothing */
+        return result;
+
+    if (player == 0 && auto_combat == 0) {
+        spell = 0;
+        ability_spell = 0;
+        if (caster < 20) {
+            /* a unit's own spell ability is cast instead of the spell book */
+            if (battle_units[caster].spell_abilities & ABILITY_DOOM_BOLT_SPELL) { spell = 0x68; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_FIREBALL_SPELL) { spell = 0x60; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_WEB_SPELL) { spell = 5; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_HEALING_SPELL) { spell = 0x7d; ability_spell = 1; }
+            /* Summon Demons: immunities 0x1800 holds its uses left, 0x800 each */
+            if (battle_units[caster].immunities & 0x1800) {
+                if (unit_count < 1000) {
+                    Use_Summon_Demons(caster);
+                    battle_units[caster].moves = 0;
+                    return 1;
+                } else {            /* the else is as the bytes need */
+                    return 0;       /* the unit list is full */
+                }
+            }
+        }
+        if (spell == 0) {
+            saved = Build_Combat_Spell_Book(caster);
+            if (saved == 0)
+                return 0;
+            do {
+                Save_Combat_Spell_Book_Screen();
+                spell = Run_Combat_Spell_Book(caster, &slot);
+                if (spell <= 0 || spell_data[spell].type < 0x11) {
+                    screen_transition = 3;
+                    Save_Combat_Spell_Book_Screen();
+                }
+            } while (Warn_Combat_Spell_Not_Castable(spell) != 0);
+            if (spell_data[spell].type < 0x11 || ability_spell == 1) {
+                Draw_Combat_Background();
+                Set_Draw_To_Back_Page();
+                Draw_Combat_Screen();
+                Show_Back_Page();
+            }
+        }
+    } else {
+        Calculate_Realm_Threats();
+        /* a hero told to use its item casts the item's spell */
+        if (caster < 20 && battle_units[caster].charges > 0 && battle_units[caster].action == 0x6b)
+            spell = item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell;
+        else
+            spell = AI_Choose_Combat_Spell(caster);
+        if (spell > 0 && caster < 20) {
+            battle_units[caster].target_idx = caster;
+            if (battle_units[caster].owner != 0)
+                ai_idle_turns = -1;
+        }
+    }
+
+    if (spell != 0) {
+        if (spell_data[spell].type >= 0x11 && ability_spell == 0) {    /* takes additional power */
+            if (player == 0 && auto_combat == 0) {
+                saved = wizard_records[0].casting_cost_left;
+                saved_casting_spell = wizard_records[0].casting_spell;
+                wizard_records[0].casting_spell = spell;
+                if (caster > 19)
+                    wizard_records[0].casting_cost_left = Calculate_Spell_Cost(0, spell, 1);
+                else
+                    wizard_records[0].casting_cost_left = spell_data[spell].cost;
+                strength = Run_Combat_Additional_Power(spell, slot, caster);
+                if (caster > 19)
+                    cost = strength - (int)(strength * (long)Spell_Cost_Reduction(player, spell) / 100);
+                else
+                    cost = strength;
+                wizard_records[0].casting_cost_left = saved;
+                wizard_records[0].casting_spell = saved_casting_spell;
+                Draw_Combat_Background();
+                Set_Draw_To_Back_Page();
+                Draw_Combat_Screen();
+                Show_Back_Page();
+            } else {
+                /* the computer's additional power: up to 4 times the cost, as far as skill and mana go */
+                if (caster > 19) {
+                    /* BUG: the base cost is not taken off the casting skill left, as it is off the mana
+                       just below, so a computer wizard may spend up to the spell's cost beyond its skill */
+                    strength = wizard_records[player].combat_skill_left;
+                    if (spell_data[spell].cost << 2 < strength)
+                        strength = spell_data[spell].cost << 2;
+                    extra_power = Combat_Cost_Multiplier(player);
+                    if ((int)(10L * wizard_records[player].mana / extra_power) < strength + spell_data[spell].cost)
+                        strength = (int)(10L * wizard_records[player].mana / extra_power) - spell_data[spell].cost;
+                } else {
+                    strength = mana - spell_data[spell].cost;
+                    if (spell_data[spell].cost << 2 < strength)
+                        strength = spell_data[spell].cost << 2;
+                }
+                base_cost = spell_data[spell].cost;
+                extra_power = 0;
+                /* Life Drain, Banish and Counter Magic get a random part of it, in fives; the bytes
+                   need Counter Magic's own branch */
+                if (spell == 0xa7 || spell == 0x40)
+                    extra_power = (Roll_Die(strength / 5 + 1) - 1) * 5;
+                else if (spell == 0x30)
+                    extra_power = (Roll_Die(strength / 5 + 1) - 1) * 5;
+                else
+                    extra_power = strength;
+                strength = base_cost + extra_power;
+                if (caster > 19)
+                    cost = strength - (int)(strength * (long)Spell_Cost_Reduction(player, spell) / 100);
+                else
+                    cost = strength;
+            }
+        } else {
+            if (caster > 19)
+                strength = Calculate_Spell_Cost(player, spell, 1);
+            else
+                strength = spell_data[spell].cost;
+            cost = strength;
+        }
+
+        if (spell != 5 || ability_spell != 1) {    /* a unit's Web ability cannot fizzle */
+            /* the other side's Counter Magic */
+            if (player == combat_attacker) {
+                n = 0x15;
+                counter_player = combat_defender;
+            } else {
+                n = 0x14;
+                counter_player = combat_attacker;
+            }
+            if (combat_wide_enchantments[n] > 0) {
+                if (Roll_Spell_Fizzle(combat_wide_enchantments[n], strength, player, spell_data[spell].realm)) {
+                    Set_Draw_To_Back_Page();
+                    Draw_Combat_Screen();
+                    Show_Back_Page();
+                    Copy_Shown_Page_To_Back_Page();
+                    Show_Spell_Fizzle_Message(caster, counter_player, spell, "Counter Magic");
+                    if (caster > 19) {
+                        /* BUG: n, the Counter Magic slot, now holds the wizard's cost multiplier (5 to 30), so the
+                           5 strength Counter Magic should lose below comes off another combat enchantment, which
+                           may end it, or at 30 off the byte past the table's end; Counter Magic keeps its strength */
+                        n = Combat_Cost_Multiplier(caster - 20);
+                        wizard_records[caster - 20].combat_skill_left -= cost;
+                        wizard_records[caster - 20].mana -= cost * n / 10;
+                    } else {
+                        if (ability_spell == 1) {
+                            if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                            if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                            if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
+                        } else {
+                            if (battle_units[caster].charges > 0 &&
+                                item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
+                                battle_units[caster].charges = battle_units[caster].charges - 1;
+                            else
+                                mana -= cost;
+                            if (mana < 0)
+                                mana = 0;
+                        }
+                        battle_units[caster].moves = 0;
+                    }
+                    result = 2;
+                    spell = -1;
+                }
+                combat_wide_enchantments[n] = combat_wide_enchantments[n] - 5;
+                if (combat_wide_enchantments[n] < 0) {
+                    combat_wide_enchantments[n] = 0;
+                    List_Combat_Enchantment_Icons();
+                }
+            }
+
+            /* a node fizzles other realms' spells at strength 50, unless the caster has Node Mastery */
+            if (combat_map->structure == 9)
+                n = 1;                      /* Sorcery */
+            else if (combat_map->structure == 10)
+                n = 2;                      /* Chaos */
+            else if (combat_map->structure == 11)
+                n = 0;                      /* Nature */
+            else
+                n = -1;
+            if (player < num_players && wizard_records[player].node_mastery > 0)
+                n = -1;
+
+            if (n > -1 && spell > -1 && spell_data[spell].realm != n) {
+                if (Roll_Spell_Fizzle(0x32, strength, player, spell_data[spell].realm)) {
+                    Set_Draw_To_Back_Page();
+                    Draw_Combat_Screen();
+                    Show_Back_Page();
+                    Copy_Shown_Page_To_Back_Page();
+                    Show_Spell_Fizzle_Message(caster, 5, spell, "");
+                    if (caster > 19) {
+                        /* BUG: the wizard pays strength, without the cost reduction that the cast and
+                           Counter Magic's fizzle take off, so a spell a node fizzles costs more */
+                        n = Combat_Cost_Multiplier(caster - 20);
+                        wizard_records[caster - 20].combat_skill_left -= strength;
+                        wizard_records[caster - 20].mana -= strength * n / 10;
+                    } else {
+                        if (ability_spell == 1) {
+                            if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                            if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                            if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
+                        } else {
+                            if (battle_units[caster].charges > 0 &&
+                                item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
+                                battle_units[caster].charges = battle_units[caster].charges - 1;
+                            else
+                                mana -= cost;
+                            if (mana < 0)
+                                mana = 0;
+                        }
+                        battle_units[caster].moves = 0;
+                    }
+                    result = 2;
+                    spell = 0;
+                }
+            }
+        }
+    }
+
+    if (spell > 0) {
+        /* combat enchantments (types 10 and 21), city enchantments, type 19 and Animate Dead take no aim */
+        if (spell_data[spell].type != 10 && spell_data[spell].type != 0x15 &&
+            spell_data[spell].type != 0x13 && spell_data[spell].type != 2 && spell != 0xc3) {
+            if (player == 0 && auto_combat == 0) {
+                target = Select_Combat_Spell_Target(spell, &n, &target_y);
+            } else {
+                target = Pick_Combat_Spell_Target(spell, player, &n, &target_y);
+                if (target != 99) {
+                    n = battle_units[target].x;
+                    target_y = battle_units[target].y;
+                }
+            }
+        } else {
+            target = 99;
+            n = 0;
+            target_y = 0;
+        }
+        if (target != 999) {                /* 999: the player cancelled */
+            Apply_Combat_Spell(spell, target, caster, n, target_y, strength, 1);
+            result = 2;
+            if (caster > 19) {
+                n = Combat_Cost_Multiplier(caster - 20);
+                wizard_records[caster - 20].combat_skill_left -= cost;
+                wizard_records[caster - 20].mana -= cost * n / 10;
+            } else {
+                /* a spell ability is used up; a hero pays with an item charge, else with its mana */
+                if (ability_spell == 1) {
+                    if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                    if (spell == 5) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_WEB_SPELL;
+                    if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                    if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
+                } else {
+                    if (battle_units[caster].charges > 0 &&
+                        item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
+                        battle_units[caster].charges = battle_units[caster].charges - 1;
+                    else
+                        mana -= cost;
+                    if (mana < 0)
+                        mana = 0;
+                }
+                battle_units[caster].moves = 0;
+            }
+        }
+    }
+
+    if (caster < 20) {
+        battle_units[caster].mana = mana;
+        /* a caster whose ranged attack is its magic loses it below 3 mana */
+        if (mana < 3 && battle_units[caster].ammo == 0) {
+            battle_units[caster].range = 0;
+            battle_units[caster].ranged_attack_type = -1;
+        }
+    }
+    return result;
+}
+
+/* Runs the combat spell book for caster (a battle unit, or 20 + the player), two pages at a time, until the
+   player picks a spell that can be cast here or closes the book (0); returns the spell, its place (0-11) in *slot. */
+int far Run_Combat_Spell_Book(int caster, int *slot)
+{
+    int i, x, done, input, y, close_button, spell, picked_slot, next_button, prev_button, cost;
+    int spell_fields[12];      /* the left page's six rows, then the right page's */
+
+    Load_Picture_Base_Palette(spell_book_picture);
+    Reset_Color_Cycle();
+    Mark_Space(screen_space);
+    work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
+    for (i = 0; i < 6; i++) {
+        realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
+        Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
+    }
+    spell_book_mode = 1;
+    cur_spell_book_page = combat_spell_book_page;
+    Set_Redraw_Routine(Draw_Combat_Spell_Book_Screen, 2);
+    Load_LBX_Records_To_Buffer("hlpentry", 0, (char *)help_regions, 0, 15, 10);
+    Set_Help_Regions(help_regions, 15);
+    Set_Text_Shadow_Color(0);
+    Set_Font_Style_Shadow_Down(0, 3, 0, 0);
+    Clear_Controls();
+    x = 16;
+    y = 12;
+    for (i = 0; i < 6; i++)
+        spell_fields[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+    for (i = 0; i < 6; i++)
+        spell_fields[i + 6] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
+    close_button = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, (char *)-1, -1);
+    next_button = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
+    prev_button = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
+    done = 0;
+    while (done == 0) {
+        input = Get_Input();
+        if (input == close_button) {
+            Play_Click_Sound_2();
+            done = 1;
+            spell = 0;
+        }
+        for (i = 0; i < 6; i++) {
+            if (spell_book_pages[cur_spell_book_page].num_spells > i)
+                help_regions[i + 3].help_entry = abs(spell_book_pages[cur_spell_book_page].spells[i]);
+            else
+                help_regions[i + 3].help_entry = -1;
+        }
+        for (i = 0; i < 6; i++) {
+            if (spell_book_pages[cur_spell_book_page + 1].num_spells > i)
+                help_regions[i + 9].help_entry = abs(spell_book_pages[cur_spell_book_page + 1].spells[i]);
+            else
+                help_regions[i + 9].help_entry = -1;
+        }
+        /* Animate_Casting_Book_Page_Turn makes its own bitmaps in screen_space: these are freed before it and made again after */
+        if (input == next_button && num_spell_book_pages - 2 > cur_spell_book_page) {
+            Undo_Space_To_Mark(screen_space);
+            Play_Click_Sound_2();
+            Animate_Casting_Book_Page_Turn(1, 1, caster);
+            cur_spell_book_page += 2;
+            Mark_Space(screen_space);
+            work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
+            for (i = 0; i < 6; i++) {
+                realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
+                Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
+            }
+        }
+        if (input == prev_button && cur_spell_book_page > 1) {
+            Undo_Space_To_Mark(screen_space);
+            Play_Click_Sound_2();
+            Animate_Casting_Book_Page_Turn(0, 1, caster);
+            cur_spell_book_page -= 2;
+            Mark_Space(screen_space);
+            work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
+            for (i = 0; i < 6; i++) {
+                realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
+                Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
+            }
+        }
+        for (i = 0; i < 12; i++) {
+            if (spell_fields[i] != input)
+                continue;
+            if (i < 6) {
+                if (spell_book_pages[cur_spell_book_page].num_spells > i) {
+                    Play_Click_Sound();
+                    picked_slot = i;
+                    spell = spell_book_pages[cur_spell_book_page].spells[i];
+                } else
+                    spell = -1;
+            } else {
+                if (spell_book_pages[cur_spell_book_page + 1].num_spells > i - 6) {
+                    Play_Click_Sound();
+                    spell = spell_book_pages[cur_spell_book_page + 1].spells[i - 6];
+                    picked_slot = i;
+                } else
+                    spell = -1;
+            }
+            /* LATENT BUG: battle unit 19 is costed as the human wizard (< 20 was meant), as in
+               Draw_Combat_Spell_Book_Page; only a spellcasting battle unit 19 would set it off, and the
+               two sides bring at most 18 units, those summoned in battle casting no spells */
+            if (caster < 19)
+                cost = spell_data[abs(spell)].cost;
+            else
+                cost = Calculate_Spell_Cost(0, abs(spell), 1);
+            /* at sea, only creatures that fly or are non corporeal can be summoned */
+            /* BUG: unlike Build_Combat_Spell_Book and Draw_Combat_Spell_Book_Page, nothing here refuses
+               Cracks Call (11) at sea, so the player can cast it in a sea battle although the book shows it uncastable */
+            if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
+                (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
+                (unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL) == 0)
+                spell = -1;
+            /* city enchantments and Wall of Stone only for the player defending a city */
+            if ((spell_data[abs(spell)].type == 2 || abs(spell) == 3) &&
+                (combat_attacker == 0 || combat_target_type != 1))
+                spell = -1;
+            /* a spell over the casting limit only from the hero's item, which pays with a charge */
+            /* BUG: the item's charges are not checked as Cast_Combat_Spell checks them, so a hero who also knows a spent
+               item's spell may cast it beyond their mana; for a unit that is no hero a stray item, heroes[-1]'s, is read */
+            if (cost > casting_limit && (caster > 19 ||
+                item_list[wizard_records[battle_units[caster].owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell != spell))
+                spell = -1;
+            if (spell > -1)
+                done = 1;
+        }
+        if (done == 0) {
+            Clear_Controls();
+            x = 16;
+            y = 12;
+            for (i = 0; i < 6; i++)
+                spell_fields[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+            for (i = 0; i < 6; i++)
+                spell_fields[i + 6] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
+            close_button = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, "\x1b", -1);
+            next_button = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
+            prev_button = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
+            Set_Draw_To_Back_Page();
+            Draw_Combat_Spell_Book_Screen();
+            Show_Back_Page();
+        }
+    }
+    combat_spell_book_page = cur_spell_book_page;
+    Disable_Redraw_Routine();
+    Clear_Help_Regions();
+    Near_Allocate_Undo();
+    Undo_Space_To_Mark(screen_space);
+    Clear_Controls();
+    *slot = picked_slot;
+    Draw_Combat_Background();
+    return spell;
+}
+/* Checks the spell the player picked from the combat spell book: shows the MESSAGE.LBX warning and returns 1
+   when it cannot be cast in this combat (no target, banished, at the Summoning Circle, too many units or
+   vortexes, already in effect), else 0. */
+int far Warn_Combat_Spell_Not_Castable(int spell)
+{
+    int i, found, cannot_cast, num_own_units;
+
+    cannot_cast = 0;
+    if (spell == 0x29a)                 /* 666, a stand-in value; the spell book never gives it */
+        return 1;
+    if (spell <= 0)                     /* cancelled */
+        return 0;
+    if (spell == 0x69 && num_vortexes == 10) {          /* Magic Vortex: all 10 vortexes in play */
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4c, 1, 0x96);
+        Show_Alt_Warning(message_buffer);
+        cannot_cast = 1;
+    }
+    if (spell == 0x2f && wizard_records[0].casting_spell == 0xd6) {    /* Word of Recall while casting Spell of Return */
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
+        Show_Alt_Warning(message_buffer);
+        cannot_cast = 1;
+    }
+    /* BUG: the target checks for Recall Hero, Star Fires and spell types 15 and 16 below count fallen
+       battle units too, so when only fallen targets are left the spell is not refused, and the player
+       gets a target cursor with nothing to target and must cancel */
+    if (spell == 0xcd) {                                /* Recall Hero */
+        found = 0;
+        if (wizard_records[0].casting_spell == 0xd6) {  /* banished: casting Spell of Return */
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        } else if (combat_x == wizard_records[0].summoning_circle_x && combat_y == wizard_records[0].summoning_circle_y && combat_plane == wizard_records[0].summoning_circle_plane) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4d, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        } else {
+            for (i = 0; i < num_battle_units && found == 0; i++)
+                if (battle_units[i].owner == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1)
+                    found = 1;
+            if (found == 0) {                           /* no hero of the player's */
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4e, 1, 0x96);
+                Show_Alt_Warning(message_buffer);
+                cannot_cast = 1;
+            }
+        }
+    }
+    if (spell == 0x7a) {                                /* Star Fires: needs an enemy Death or Chaos unit */
+        found = 0;
+        for (i = 0; i < num_battle_units && found == 0; i++)
+            if (battle_units[i].owner != 0 && (battle_units[i].race == 0x14 || battle_units[i].race == 0x12))
+                found = 1;
+        if (found == 0) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4f, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        }
+    }
+    if (spell == 0xc3) {                                /* Animate Dead: a fallen unit to raise, room for one more */
+        found = 0;
+        num_own_units = 0;
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].status == 0 && battle_units[i].owner == 0)
+                num_own_units++;
+            /* fallen but not destroyed (6), and not a Death creature, an enemy with Magic Immunity,
+               a hero or a combat summon (plane 9) */
+            if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 0x14 &&
+                ((battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) == 0 || battle_units[i].owner == 0) &&
+                unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9)
+                found = 1;
+        }
+        if (found == 0) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x50, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        } else if (num_own_units == 9) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        }
+    }
+    if (spell == 0x89) {                                /* Raise Dead: an own fallen non-fantastic unit, room for one more */
+        found = 0;
+        num_own_units = 0;
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].status == 0 && battle_units[i].owner == 0)
+                num_own_units++;
+            if (battle_units[i].status > 0 && battle_units[i].owner == 0 && battle_units[i].race < 0xf &&
+                battle_units[i].status != 6 && unit_list[battle_units[i].unit_idx].plane != 9)
+                found = 1;
+        }
+        if (found == 0) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x51, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        } else if (num_own_units == 9) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        }
+    }
+    /* a combat enchantment (not Holy Word, Death Spell, Flame Strike or Call Chaos) already on the player's side */
+    if ((spell_data[spell].type == 10 || spell_data[spell].type == 0x15) &&
+        spell != 0x96 && spell != 0xc2 && spell != 0x6d && spell != 0x73) {
+        if (combat_attacker == 0)       /* found here is the player's side: 0 attacker, 1 defender */
+            found = 0;
+        else
+            found = 1;
+        if (combat_wide_enchantments[spell_data[spell].effect.w + found] > 0) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x52, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        }
+    }
+    if (spell_data[spell].type == 0xf) {                /* for own non-fantastic units only */
+        found = 0;
+        for (i = 0; i < num_battle_units && found == 0; i++)
+            if (battle_units[i].owner == 0 && battle_units[i].race < 0xf)
+                found = 1;
+        if (found == 0) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        }
+    }
+    if (spell_data[spell].type == 0x10) {               /* for enemy non-fantastic units only */
+        found = 0;
+        for (i = 0; i < num_battle_units && found == 0; i++)
+            if (battle_units[i].owner != 0 && battle_units[i].race < 0xf)
+                found = 1;
+        if (found == 0) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        }
+    }
+    if (spell_data[spell].type == 0) {                  /* summoning */
+        if (unit_count == 1000) {                       /* the unit list is full */
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
+            Show_Alt_Warning(message_buffer);
+            cannot_cast = 1;
+        } else {
+            num_own_units = 0;
+            for (i = 0; i < num_battle_units; i++)
+                if (battle_units[i].owner == 0 && battle_units[i].status == 0)
+                    num_own_units++;
+            if (num_own_units == 9) {
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
+                Show_Alt_Warning(message_buffer);
+                cannot_cast = 1;
+            }
+        }
+    }
+    return cannot_cast;
+}
+/* Returns the modifier a combat curse puts on its target's Resistance roll (negative makes it harder
+   to resist), 0 for a spell with none. */
+int far Spell_Resistance_Modifier(int spell)
+{
+    int modifier;
+
+    modifier = 0;
+    if (spell == 0x58) modifier = 0;    /* Shatter */
+    if (spell == 0x59) modifier = -1;   /* Warp Creature */
+    if (spell == 0xa2) modifier = -2;   /* Weakness */
+    if (spell == 0xa5) modifier = -2;   /* Black Sleep */
+    if (spell == 0xac) modifier = -1;   /* Possession */
+    if (spell == 0xbb) modifier = -1;   /* Black Wind */
+    if (spell == 0xa8) modifier = 1;    /* Terror */
+    if (spell == 0xb6) modifier = 1;    /* Wrack */
+    if (spell == 0xc0) modifier = -5;   /* Word of Death */
+    if (spell == 0xc2) modifier = -2;   /* Death Spell */
+    if (spell == 0xc7) modifier = 0;    /* Death Wish */
+    if (spell == 0x86) modifier = -4;   /* Dispel Evil */
+    if (spell == 0x96) modifier = -2;   /* Holy Word */
+    if (spell == 0x16) modifier = 0;    /* Petrify */
+    if (spell == 0x35) modifier = 0;    /* Vertigo */
+    if (spell == 0x40) modifier = -3;   /* Banish */
+    if (spell == 0x2e) modifier = -4;   /* Confusion */
+    if (spell == 0x44) modifier = -5;   /* Stasis */
+    if (spell == 0x49) modifier = -2;   /* Creature Binding */
+    if (spell == 0x4b) modifier = -3;   /* Great Unsummoning */
+    return modifier;
+}
+/* Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from
+   their fortress: 5 there, 10 to 30 farther (30 on the other plane; Channeler counts as near), 1 for
+   the neutral player 5. */
+int far Combat_Cost_Multiplier(int player)
+{
+    int dy, dx, dist;
+
+    if (player == 5)
+        return 1;
+    if (wizard_fortresses[player].plane != combat_plane) {
+        dist = 30;
+    } else {
+        dy = abs(wizard_fortresses[player].y - combat_y);
+        dx = abs(wizard_fortresses[player].x - combat_x);
+        if (dx > 30)                    /* the map wraps east to west */
+            dx = 60 - dx;
+        if (dx < dy)
+            dist = dy;
+        else
+            dist = dx;
+    }
+    if (dist == 0) {
+        return 5;
+    } else {                            /* the else and the reused dx are as the bytes need */
+        if (wizard_records[player].channeler > 0)
+            dist = 2;
+        dx = 10;                        /* now the multiplier */
+        if (dist > 5) dx += 5;
+        if (dist > 10) dx += 5;
+        if (dist > 15) dx += 5;
+        if (dist > 20) dx += 5;
+    }
+    return dx;
+}
+/* The computer's target for player's Earth to Mud: the combat square with the most enemy and fewest
+   own units within 2 squares, nearer counting more, counting only units not Flying, Teleporting, Merging
+   or Non Corporeal. Stores it in *target_x, *target_y and returns 99; -1 if none scores above 0, or at sea. */
+int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
+{
+    int dx, dy, result, x, y, best, i, score;
+
+    result = -1;
+    best = 0;
+    if (combat_terrain == 6)
+        return -1;
+    for (x = 0; x < 21; x++) {
+        for (y = 0; y < 22; y++) {
+            score = 0;
+            for (i = 0; i < num_battle_units; i++) {
+                if (battle_units[i].owner != player && battle_units[i].status == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_MERGING) == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0 &&
+                    (battle_units[i].abilities & ABILITY_NON_CORPOREAL) == 0) {
+                    dx = abs(x - battle_units[i].x);
+                    dy = abs(y - battle_units[i].y);
+                    if (dx > dy) {
+                        if (dx <= 2)
+                            score = score + 3 - dx;
+                    } else if (dy <= 2)
+                        score = score + 3 - dy;
+                }
+                if (battle_units[i].owner == player && battle_units[i].status == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_MERGING) == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0 &&
+                    (battle_units[i].abilities & ABILITY_NON_CORPOREAL) == 0) {
+                    dx = abs(x - battle_units[i].x);
+                    dy = abs(y - battle_units[i].y);
+                    if (dx > dy) {
+                        if (dx <= 2)
+                            score = score - (3 - dx);
+                    } else if (dy <= 2)
+                        score = score - (3 - dy);
+                }
+            }
+            if (score > best) {
+                best = score;
+                *target_x = x;
+                *target_y = y;
+                result = 99;
+            }
+        }
+    }
+    return result;
+}
+/* The computer's target for player's Disrupt, when player attacks a walled city: meant as the first
+   standing city wall square of five, stored in *target_x, *target_y with 99 returned; else returns -1. */
+int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
+{
+    int result;
+
+    result = -1;
+    if (combat_defender != player && combat_map->city_walls == 1) {
+        /* BUG: indexed [y][x], not [y - 10][x - 5] as the field is laid out, so these read combat-map
+           bytes past wall_sections, not the walls: the computer aims Disrupt at one of these squares
+           only when such a byte happens to be 1, wall or no wall */
+        if (combat_map->wall_sections[13][8] == 1) {
+            *target_x = 8;
+            *target_y = 13;
+            result = 99;
+        } else if (combat_map->wall_sections[11][8] == 1) {
+            *target_x = 8;
+            *target_y = 11;
+            result = 99;
+        } else if (combat_map->wall_sections[10][8] == 1) {
+            *target_x = 8;
+            *target_y = 10;
+            result = 99;
+        } else if (combat_map->wall_sections[13][7] == 1) {
+            *target_x = 7;
+            *target_y = 13;
+            result = 99;
+        } else if (combat_map->wall_sections[10][7] == 1) {
+            *target_x = 7;
+            *target_y = 10;
+            result = 99;
+        }
+    }
+    return result;
+}
+/* The computer's target for player's Cracks Call: returns the visible enemy battle unit, not Flying, Merging
+   or Non Corporeal, with the best Battle_Unit_Rating (meant +30 on a standing wall), its square in *target_x,
+   *target_y; else Pick_Disrupt_Target's wall square, returning 99; else -1. */
+int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
+{
+    int best, result, score, i;
+
+    best = 0;
+    result = -1;
+    for (i = 0; i < num_battle_units; i++) {
+        score = -1;
+        if (battle_units[i].owner != player && battle_units[i].status == 0 &&
+            (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
+            (battle_units[i].movement_flags & ABILITY_MERGING) == 0 &&
+            (battle_units[i].abilities & ABILITY_NON_CORPOREAL) == 0) {
+            if (!Battle_Unit_Is_Visible(i))
+                continue;
+            score = Battle_Unit_Rating(i);
+            /* BUG: indexed [y][x], not [y - 10][x - 5] as the field is laid out, so this reads combat-map
+               bytes past wall_sections, not the walls: the +30 for a unit on a standing wall goes by
+               those bytes */
+            if (combat_defender != player && combat_map->city_walls == 1 &&
+                battle_units[i].x >= 5 && battle_units[i].x <= 7 &&
+                battle_units[i].y >= 11 && battle_units[i].y <= 13 &&
+                combat_map->wall_sections[battle_units[i].y][battle_units[i].x] == 1)
+                score += 30;
+        }
+        if (score > best) {
+            best = score;
+            result = i;
+            *target_x = battle_units[i].x;
+            *target_y = battle_units[i].y;
+        }
+    }
+    if (combat_defender != player && combat_map->city_walls == 1 && result == -1) {
+        /* the same squares, and the same bug, as Pick_Disrupt_Target */
+        if (combat_map->wall_sections[13][8] == 1) {
+            *target_x = 8;
+            *target_y = 13;
+            result = 99;
+        } else if (combat_map->wall_sections[11][8] == 1) {
+            *target_x = 8;
+            *target_y = 11;
+            result = 99;
+        } else if (combat_map->wall_sections[10][8] == 1) {
+            *target_x = 8;
+            *target_y = 10;
+            result = 99;
+        } else if (combat_map->wall_sections[13][7] == 1) {
+            *target_x = 7;
+            *target_y = 13;
+            result = 99;
+        } else if (combat_map->wall_sections[10][7] == 1) {
+            *target_x = 7;
+            *target_y = 10;
+            result = 99;
+        }
+    }
+    return result;
+}
+/* Picks player's live battle unit of cost 200 or more with the best Battle_Unit_Rating, the more so the
+   more it is wounded, else -1. Nothing calls it; Pick_Recall_Hero_Target does the same for heroes. */
+int far Unused_Pick_Unit_To_Heal(int player)
+{
+    int best, result, full_hits, hits_left, i, score;
+
+    best = 0;
+    result = -1;
+    for (i = 0; i < num_battle_units; i++) {
+        score = -1;
+        if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].cost >= 200) {
+            score = Battle_Unit_Rating(i);
+            full_hits = battle_units[i].max_figures * battle_units[i].hit_points;
+            hits_left = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
+            if (hits_left != 0)
+                score = score * full_hits / hits_left;
+            if (score > best) {
+                best = score;
+                result = i;
+            }
+        }
+    }
+    return result;
+}
+/* The computer's target for player's Recall Hero: none (-1) when fighting at player's fortress, else player's
+   live hero with the best Battle_Unit_Rating, the more so the more it is wounded, else -1. */
+int far Pick_Recall_Hero_Target(int player)
+{
+    int best, result, full_hits, hits_left, i, score;
+
+    best = 0;
+    result = -1;
+    if (wizard_fortresses[player].x == combat_x && wizard_fortresses[player].y == combat_y &&
+        wizard_fortresses[player].plane == combat_plane)
+        return result;
+    for (i = 0; i < num_battle_units; i++) {
+        score = -1;
+        if (battle_units[i].owner == player && battle_units[i].status == 0 &&
+            unit_list[battle_units[i].unit_idx].hero_idx > -1) {
+            score = Battle_Unit_Rating(i);
+            full_hits = battle_units[i].max_figures * battle_units[i].hit_points;
+            hits_left = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
+            if (hits_left != 0)
+                score = score * full_hits / hits_left;
+            if (score > best) {
+                best = score;
+                result = i;
+            }
+        }
+    }
+    return result;
+}
+
+
+

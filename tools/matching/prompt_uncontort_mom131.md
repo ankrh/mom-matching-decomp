@@ -6,7 +6,7 @@ This directory holds everything you need:
 
 - `AGENTS.md`: the project's rules. Follow its Purpose, Matching, Source layout and Names sections. Names stay placeholders (`g_<DS offset>`, `s_<lowest DS offset>`, `f_<field offset>`) for now.
 - `candidates.txt`: the candidate forms of this subject, each with its kind, file and line, and what each kind usually means. A candidate is a pattern, not a verdict.
-- `src/`: the whole version. You may edit any `.C` or `.ASM` file, `TYPES.H` (the record layouts) and `MOM.H` (globals and prototypes), and `symbols.json` where a global's address changes (for example when a table really starts earlier than the global named now). Do not add or remove files, and do not edit `matches.json`.
+- `src/`: the whole version. You may edit any `.C` or `.ASM` file, `TYPES.H` (the record layouts) and `GLOBALS.H` (globals and prototypes), and `symbols.json` where a global's address changes (for example when a table really starts earlier than the global named now). Do not add or remove files, and do not edit `matches.json`.
 - `match.py`: `python match.py verify src` builds the whole version and checks every routine of every executable, its code and each file's data. It lists any problem and ends with `N of N match` for each executable.
 
 What the forms usually hide:

@@ -1,0 +1,932 @@
+#include "GLOBALS.H"
+int *combat_spell_spells;    /* by battle_units combat_spells bit: the spell it comes from (dispelling) */
+int *enchantment_spells;    /* by unit enchantment bit (unit_list and battle_units): the spell it comes from (dispelling) */
+int combat_caster;     /* battle unit casting, or 20 + the player when a wizard casts */
+int ai_heroes_attack_all;     /* 1: computer heroes no longer avoid stronger enemies this turn */
+int ai_idle_turns;     /* combat turns since a computer unit last moved, attacked or cast; -1 once one has this turn */
+int ai_defend_walls;     /* 1: the computer defender still holds its walls; cleared when it gives them up */
+int ai_wall_flags;     /* walls the computer fights by: 1 City Walls, 2 Wall of Fire, 4 Wall of Darkness */
+
+
+/*
+ * Gives each of a player's live battle units its combat order: 0x64 without a ranged attack, 0x65 with one,
+ * then by the odds (Rate_Combat_Odds) and how the sides' caster mana and Range compare, some 0x64 units 0x67
+ * and some 0x65 units 0x66. Returns 0 when either side has no rating left, else no value.
+ */
+int far AI_Set_Battle_Unit_Orders(int player)
+{
+    int own_firepower;          /* caster mana / 4 of each unit, plus the last ranged unit's Range */
+    int enemy_firepower;
+    int odds;
+    int firepower_lead;
+    int melee_rating;           /* the rating of the player's units ordered 0x64 */
+    int own_rating;
+    int enemy_rating;
+    int margin;
+    int i;
+
+    own_firepower = 0;
+    enemy_firepower = 0;
+    own_rating = 0;
+    enemy_rating = 0;
+    for (i = 0; i < num_battle_units; i++) {
+        if (battle_units[i].status == 0) {
+            if (battle_units[i].owner == player) {
+                if (Battle_Unit_Has_Ranged_Attack(i))
+                    battle_units[i].action = 0x65;
+                else
+                    battle_units[i].action = 0x64;
+                own_rating += Battle_Unit_Rating(i);
+                own_firepower += battle_units[i].mana / 4;
+            } else {
+                enemy_rating += Battle_Unit_Rating(i);
+                enemy_firepower += battle_units[i].mana / 4;
+            }
+        }
+    }
+    own_firepower += Last_Ranged_Battle_Unit_Range(player);
+    if (player == combat_attacker)
+        enemy_firepower += Last_Ranged_Battle_Unit_Range(combat_defender);
+    else
+        enemy_firepower += Last_Ranged_Battle_Unit_Range(combat_attacker);
+    if (own_rating == 0 || enemy_rating == 0)
+        return 0;
+    odds = Rate_Combat_Odds(player);
+    firepower_lead = own_firepower - enemy_firepower;
+    melee_rating = 0;
+    for (i = 0; i < num_battle_units; i++) {
+        if (battle_units[i].status == 0 && battle_units[i].owner == player && battle_units[i].action == 0x64)
+            melee_rating += Battle_Unit_Rating(i);
+    }
+    margin = Roll_Die(3) - 4;
+    for (i = 0; i < num_battle_units; i++) {
+        if (battle_units[i].status != 0)
+            continue;
+        if (battle_units[i].owner != player)
+            continue;
+        switch (odds) {
+        case 0:
+        case 1:
+            if (battle_units[i].action == 0x64 && firepower_lead > margin && own_firepower > 0)
+                battle_units[i].action = 0x67;
+            break;
+        case 2:
+            /* the original divides before it checks melee_rating for 0: harmless, as a unit ordered 0x64
+               adds its rating, never 0 for a unit with hit points left, to melee_rating */
+            if (battle_units[i].action == 0x64 && enemy_rating / melee_rating > 2 && firepower_lead > margin && own_firepower > 0)
+                battle_units[i].action = 0x67;
+            if (battle_units[i].action == 0x65 && melee_rating != 0 && enemy_rating / melee_rating <= 2 && firepower_lead >= 0
+                && (ai_wall_flags == 0 || battle_units[i].owner == combat_attacker))
+                battle_units[i].action = 0x66;
+            break;
+        case 3:
+            if (battle_units[i].action == 0x64) {
+                if (firepower_lead > 0)
+                    battle_units[i].action = 0x67;
+            } else if (firepower_lead < 0)
+                battle_units[i].action = 0x66;
+            break;
+        default:
+            if (battle_units[i].action == 0x65 && Roll_Die(2) == 1)
+                battle_units[i].action = 0x66;
+            break;
+        }
+    }
+}
+
+/*
+ * Carries out a computer battle unit's order: moves to and/or attacks its target while its moves last,
+ * retargeting when the target falls, or casts its spell; then it is Done or out of moves.
+ * (front_x, front_y): the side's front square (AI_Move_Battle_Unit_Along_Path); (0, 0) for none, then
+ * the target's square stands for it.
+ */
+void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
+{
+    int last_moves;             /* the unit's moves before its last step or attack; first a battle unit index */
+    int cast_result;            /* Cast_Combat_Spell's: 1 if the unit cast nothing, 2 if it cast */
+    int go_for_target;          /* 0: the unit headed for the city gate instead */
+
+    /* BUG: a caster ordered 0x6C mostly has no target (target_idx -1), so given no front square it takes
+       one read from the memory before battle_units; when its cast comes to nothing and it goes for a target
+       below, how far it moves is left to chance */
+    if (front_x == 0 && front_y == 0) {
+        front_x = battle_units[battle_units[unit].target_idx].x;
+        front_y = battle_units[battle_units[unit].target_idx].y;
+    }
+    Set_Active_Battle_Unit(unit);
+    active_battle_unit = unit;
+    switch (battle_units[unit].action) {
+    case 0x64:                  /* melee: close in on the target and fight it while its moves last */
+        if (battle_units[unit].melee != 0) {
+            if ((ai_wall_flags & AI_WALLS_CITY_WALLS) && battle_units[unit].target_idx == -1) {
+                go_for_target = 0;
+                /* BUG: never true, as target_idx is -1 here: an attacking computer unit with no target
+                   before City Walls never takes the enemy standing in the gate (8, 12) for its target,
+                   but only heads for the gate */
+                if (battle_units[unit].owner == combat_attacker && battle_units[unit].target_idx != -1) {
+                    for (last_moves = 0; last_moves < num_battle_units; last_moves++) {
+                        if (battle_units[last_moves].x == 8 && battle_units[last_moves].y == 12
+                            && battle_units[unit].owner != battle_units[last_moves].owner && battle_units[last_moves].status == 0) {
+                            battle_units[unit].target_idx = last_moves;
+                            go_for_target = 1;
+                        }
+                    }
+                    if (go_for_target == 0)
+                        AI_Move_Battle_Unit(unit, 8, 12, -666, 8, 12);
+                } else
+                    AI_Move_Battle_Unit(unit, 8, 12, -666, 8, 12);
+            } else
+                go_for_target = 1;
+            if (go_for_target == 1) {
+                last_moves = 220;
+                /* attacking monsters with nothing to fight in a city combat */
+                if (battle_units[unit].target_idx == -1 && battle_units[unit].owner == 5 && battle_units[unit].owner == combat_attacker
+                    && combat_target_type == 1)
+                    AI_Move_Battle_Unit(unit, 0, 0, -1, 0, 0);
+                else {
+                    while (battle_units[unit].moves < last_moves && battle_units[unit].target_idx > -1 && battle_units[unit].moves > 0
+                           && battle_units[unit].status == 0) {
+                        last_moves = battle_units[unit].moves;
+                        if (battle_units[unit].target_idx >= 0)
+                            AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+                                      battle_units[unit].target_idx, front_x, front_y);
+                        if (battle_units[battle_units[unit].target_idx].status != 0)
+                            AI_Set_Battle_Unit_Target(unit, 0);
+                    }
+                }
+            }
+        }
+        battle_units[unit].action = 4;
+        break;
+    case 0x66:                  /* ranged: one step nearer the target, unless next to it, then shoot until out of moves */
+        if (battle_units[unit].target_idx >= 0) {
+            if (Battle_Unit_Distance(unit, battle_units[unit].target_idx) != 1) {
+                last_moves = battle_units[unit].moves;
+                battle_units[unit].moves = 1;
+                AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+                          battle_units[unit].target_idx, front_x, front_y);
+                battle_units[unit].moves = last_moves + battle_units[unit].moves - 1;
+            }
+            while (battle_units[unit].moves > 0 && battle_units[unit].target_idx > -1) {
+                Battle_Unit_Attack(unit, battle_units[unit].target_idx, 0, 0);
+                if (battle_units[battle_units[unit].target_idx].status != 0)
+                    AI_Set_Battle_Unit_Target(unit, 0);
+            }
+        }
+        battle_units[unit].action = 4;
+        break;
+    case 0x67:                  /* advance toward the target, no further than the front */
+        if (battle_units[unit].target_idx >= 0) {
+            AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+                      battle_units[unit].target_idx, front_x, front_y);
+            if (battle_units[battle_units[unit].target_idx].status != 0)
+                AI_Set_Battle_Unit_Target(unit, 0);
+        }
+        battle_units[unit].action = 4;
+        break;
+    case 0x65:                  /* ranged: shoot the target, or close in once out of ammo or mana */
+        if (battle_units[unit].target_idx >= 0) {
+            last_moves = 220;
+            while (battle_units[unit].moves < last_moves && battle_units[unit].target_idx > -1 && battle_units[unit].moves > 0
+                   && battle_units[unit].status == 0) {
+                last_moves = battle_units[unit].moves;
+                if (battle_units[unit].ranged_attack_type == -1)
+                    AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+                              battle_units[unit].target_idx, front_x, front_y);
+                else
+                    Battle_Unit_Attack(unit, battle_units[unit].target_idx, 0, 0);
+                if (battle_units[battle_units[unit].target_idx].status != 0)
+                    AI_Set_Battle_Unit_Target(unit, 0);
+            }
+        }
+        battle_units[unit].action = 4;
+        break;
+    case 0x68:                  /* Doombolt Spell, used up */
+        battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+        Apply_Combat_Spell(0x68, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
+                  battle_units[battle_units[unit].target_idx].y, 0, 1);
+        battle_units[unit].moves = 0;
+        break;
+    case 0x69:                  /* Fire Ball Spell, used up */
+        battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+        Apply_Combat_Spell(0x60, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
+                  battle_units[battle_units[unit].target_idx].y, 0, 1);
+        battle_units[unit].moves = 0;
+        break;
+    case 0x6D:                  /* Summon Demons */
+        Use_Summon_Demons(unit);
+        battle_units[unit].moves = 0;
+        break;
+    case 0x6E:                  /* Web Spell, used up */
+        battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_WEB_SPELL;
+        Apply_Combat_Spell(5, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
+                  battle_units[battle_units[unit].target_idx].y, 0, 1);
+        battle_units[unit].moves = 0;
+        break;
+    case 0x6B:                  /* its hero's item spell */
+    case 0x6C:                  /* a caster's spell */
+        cast_result = Cast_Combat_Spell(unit, combat_x, combat_y, combat_plane);
+        if (cast_result == 1) {
+            /* it cast nothing: it takes a target to fight instead, as for order 0x65; having cast, it is out of moves */
+            AI_Set_Battle_Unit_Target(unit, 1);
+            if (battle_units[unit].target_idx >= 0) {
+                last_moves = 220;
+                while (battle_units[unit].moves < last_moves && battle_units[unit].target_idx > -1 && battle_units[unit].moves > 0) {
+                    last_moves = battle_units[unit].moves;
+                    if (battle_units[unit].ranged_attack_type == -1)
+                        AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
+                                  battle_units[unit].target_idx, front_x, front_y);
+                    else
+                        Battle_Unit_Attack(unit, battle_units[unit].target_idx, 0, 0);
+                    if (battle_units[battle_units[unit].target_idx].status != 0)
+                        AI_Set_Battle_Unit_Target(unit, 0);
+                }
+            }
+        } else
+            battle_units[unit].moves = 0;
+        battle_units[unit].action = 4;
+        break;
+    }
+    if (battle_units[unit].moves < 0)
+        battle_units[unit].moves = 0;
+}
+/* Insertion-sorts count battle unit indices in list by the units' moves left, fewest first. */
+void far Sort_Battle_Units_By_Moves(int *list, int count)
+{
+    char unit;                  /* char, not int: the code keeps the unit index in a byte */
+    int i;
+    signed char other_moves;
+    signed char unit_moves;
+    signed char j;
+
+    for (i = 1; i < count; i++) {
+        unit = list[i];
+        j = i - 1;
+        other_moves = battle_units[list[j]].moves;
+        unit_moves = battle_units[unit].moves;
+        while (j > -1 && other_moves > unit_moves) {
+            list[j + 1] = list[j];
+            j--;
+            if (j > -1)
+                other_moves = battle_units[list[j]].moves;
+        }
+        list[j + 1] = unit;
+    }
+}
+
+/*
+ * Finds the square a computer battle unit would reach this turn heading for its target, around
+ * other units and vortexes, in *dest_x, *dest_y (AI_Take_Combat_Turn's front square); a unit ordered
+ * 0x65 or 0x67 gives its own square and returns 0, else no value.
+ */
+int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)
+{
+    int i;
+
+    if (battle_units[unit].action == 0x67 || battle_units[unit].action == 0x65) {
+        *dest_x = battle_units[unit].x;
+        *dest_y = battle_units[unit].y;
+        return 0;
+    }
+    Load_Combat_Move_Costs(unit);
+    for (i = 0; i < num_battle_units; i++) {
+        if (battle_units[unit].target_idx == i)
+            combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 2;
+        else if (battle_units[i].status == 0)
+            combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
+    }
+    for (i = 0; i < num_vortexes; i++)
+        combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
+    /* BUG: AI_Take_Combat_Turn asks this before it gives its units their targets, so on a side's first
+       combat turn the unit's target_idx is still -1 (Load_Battle_Unit's), and the path is sought to a
+       square read from the memory before battle_units: the front square the side holds to is left to chance */
+    Find_Combat_Path(battle_units[unit].x, battle_units[unit].y,
+              battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y);
+    /* step along the path until the unit's moves run out.
+       BUG: with no path at all (as for a unit hemmed in), step -1 is read, from before combat_path_x and
+       combat_path_y, and the front square is again left to chance */
+    for (i = 0; i < combat_path_length && (i == 0 || battle_units[unit].moves - combat_path_costs[combat_path_y[i - 1] * 21 + combat_path_x[i - 1]] > 0); i++)
+        ;
+    *dest_x = combat_path_x[i - 1];
+    *dest_y = combat_path_y[i - 1];
+}
+
+/*
+ * Plays a side's combat turn for the computer (also the human's side in Auto combat): decides whether to
+ * hold its walls, gives orders, then targets and acts with each unit able to, and then once more with its heroes.
+ */
+void far AI_Take_Combat_Turn(int player)
+{
+    int num_listed;
+    int front_x;
+    int front_y;
+    int own_firepower;
+    int enemy_firepower;
+    int attacker_vortexes;
+    int list[36];               /* the player's battle units ordered 0x64 or 0x67, by moves */
+    int i;
+
+    /* attacking monsters that have done nothing for more than 3 combat turns leave the combat */
+    if (player == 5 && player == combat_attacker && ai_idle_turns > 3) {
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].status == 0 && battle_units[i].owner == 5)
+                battle_units[i].status = 4;
+        }
+    }
+    /* BUG: own_firepower and enemy_firepower are never set to 0 first (AI_Set_Battle_Unit_Orders
+       does so), so whatever the stack holds decides whether the defender gives up its walls below
+       and whether the side holds to a front square */
+    own_firepower += Last_Ranged_Battle_Unit_Range(player);
+    if (player == combat_attacker)
+        enemy_firepower += Last_Ranged_Battle_Unit_Range(combat_defender);
+    else
+        enemy_firepower += Last_Ranged_Battle_Unit_Range(combat_attacker);
+    ai_wall_flags = 0;
+    /* "x = x | n", not "|=", which compiles otherwise */
+    if (combat_map->city_walls == 1)
+        ai_wall_flags = ai_wall_flags | AI_WALLS_CITY_WALLS;
+    if (combat_map->wall_of_darkness == 1)
+        ai_wall_flags = ai_wall_flags | AI_WALLS_WALL_OF_DARKNESS;
+    if (combat_map->wall_of_fire == 1)
+        ai_wall_flags = ai_wall_flags | AI_WALLS_WALL_OF_FIRE;
+    /* the defender gives up its walls for good when it is outshot with no ranged attack of its own, or the
+       attacker has a Magic Vortex, Wrack, Call Lightning or (against a wizard) Mana Leak */
+    if (player == combat_defender) {
+        if (ai_defend_walls == 1) {
+            attacker_vortexes = 0;
+            if (num_vortexes > 0) {     /* redundant before the loop, but the bytes need it */
+                for (i = 0; i < num_vortexes; i++) {
+                    if (vortexes[i].owner == combat_attacker)
+                        attacker_vortexes++;
+                }
+            }
+            if (enemy_firepower > 30 && own_firepower == 0) {
+                ai_wall_flags = 0;
+                ai_defend_walls = 0;
+            }
+            if (attacker_vortexes > 0 || combat_wide_enchantments[8] > 0 || combat_wide_enchantments[0x12] > 0
+                || (combat_wide_enchantments[0x1A] > 0 && player < num_players)) {
+                ai_wall_flags = 0;
+                ai_defend_walls = 0;
+            }
+        } else
+            ai_wall_flags = 0;
+    }
+    combat_winner = -1;
+    AI_Set_Battle_Unit_Orders(player);
+    /* unless outshot, the side holds to the front square of its melee unit with the middling moves */
+    if (own_firepower >= enemy_firepower) {
+        num_listed = 0;
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].owner == player && battle_units[i].status == 0
+                && (battle_units[i].action == 0x64 || battle_units[i].action == 0x67)) {
+                list[num_listed] = i;
+                num_listed++;
+            }
+        }
+        Sort_Battle_Units_By_Moves(list, num_listed);
+        /* BUG: with no unit ordered 0x64 or 0x67 (only ranged units), list[0] was never set, and the
+           front square is that of whatever battle unit, or memory past them, the stack happens to name */
+        Find_Battle_Unit_Destination(list[(num_listed - 1) / 2], &front_x, &front_y);
+    } else {
+        front_x = 0;
+        front_y = 0;
+    }
+    ai_heroes_attack_all = 0;
+    for (i = 0; i < num_battle_units; i++) {
+        if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].moves > 0
+            && !(battle_units[i].combat_spells & COMBAT_SPELL_BLACK_SLEEP)) {
+            Set_Active_Battle_Unit(i);
+            Fill_Combat_Grid();
+            AI_Set_Battle_Unit_Target(i, 0);
+            /* a defender outside the walls it holds makes straight for its target */
+            if (battle_units[i].owner == combat_defender && ai_wall_flags > 0 && Battle_Unit_Within_City_Walls(i) == 0)
+                AI_Carry_Out_Battle_Unit_Order(i, 0, 0);
+            else
+                AI_Carry_Out_Battle_Unit_Order(i, front_x, front_y);
+        }
+        if (combat_winner != -1)
+            break;
+    }
+    /* heroes with moves left act once more; when no unit has moved, attacked or cast this turn, they no
+       longer avoid stronger enemies */
+    if (ai_idle_turns != -1)
+        ai_heroes_attack_all = 1;
+    for (i = 0; i < num_battle_units; i++) {
+        if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].moves > 0
+            && unit_list[battle_units[i].unit_idx].hero_idx > -1 && !(battle_units[i].combat_spells & COMBAT_SPELL_BLACK_SLEEP)) {
+            Set_Active_Battle_Unit(i);
+            Fill_Combat_Grid();
+            AI_Set_Battle_Unit_Target(i, 0);
+            AI_Carry_Out_Battle_Unit_Order(i, front_x, front_y);
+        }
+        if (combat_winner != -1)
+            break;
+    }
+}
+/*
+ * Gives a computer battle unit its order and target_idx: AI_Pick_Battle_Unit_Target's pick, in melee when its ranged attack
+ * finds none, then a nearer enemy or an earlier ally's target of the same unit type and Defense.
+ * no_cast 1: its cast has just come to nothing (Cast_Combat_Spell), so no order 0x6C to cast again.
+ * Returns -1 for a unit out of the combat, else no value.
+ */
+int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
+{
+    int target;
+    int order;                  /* AI_Pick_Battle_Unit_Target's: 0 attack target, 0x14D the same but no order 0x6C, else a special order */
+    int ranged;
+    int player;                 /* set, never read */
+    int i;
+
+    if (battle_units[unit].status != 0)
+        return -1;
+    if (no_cast == 1)
+        order = 0x14D;
+    else
+        order = 0;
+    player = battle_units[unit].owner;
+    target = -1;
+    ranged = Battle_Unit_Has_Ranged_Attack(unit);
+    target = AI_Pick_Battle_Unit_Target(unit, &order, ranged);
+    /* missiles against Missiles Immunity: rather melee, if that is at least 2/3 as strong */
+    if (target > -1 && ranged == 1 && battle_units[unit].ranged_attack_type / 10 == 2 && (battle_units[target].immunities & ABILITY_MISSILES_IMMUNITY)
+        && battle_units[unit].melee * 3 >= battle_units[unit].range * 2)
+        target = -1;
+    if (ranged == 1 && target == -1
+        && (order == 0 || order == 0x14D || order == 0x65 || order == 0x66)) {
+        ranged = 0;
+        target = AI_Pick_Battle_Unit_Target(unit, &order, ranged);
+        /* never true: AI_Pick_Battle_Unit_Target gives no order 0x65 or 0x66 */
+        if (order == 0x65 || order == 0x66)
+            order = 0x64;
+    }
+    if (order == 0 || order == 0x14D) {
+        if (ranged == 1)
+            battle_units[unit].action = 0x65;
+        else
+            battle_units[unit].action = 0x64;
+    } else
+        battle_units[unit].action = order;
+    if ((battle_units[unit].action == 0x65 || battle_units[unit].action == 0x64)
+        && (battle_units[unit].owner == combat_defender || ai_wall_flags == 0)) {
+        if (target > -1 && target < 36) {
+            for (i = 0; i < num_battle_units; i++) {
+                if (battle_units[i].status != 0)
+                    continue;
+                if (battle_units[i].owner == battle_units[unit].owner)
+                    continue;
+                if (unit_list[battle_units[target].unit_idx].unit_type == unit_list[battle_units[i].unit_idx].unit_type
+                    && battle_units[target].defense == battle_units[i].defense
+                    && Battle_Unit_Distance(unit, i) < Battle_Unit_Distance(unit, target))
+                    target = i;
+            }
+        }
+        if (ranged == 0) {
+            for (i = 0; i < unit; i++) {
+                if (battle_units[i].status != 0)
+                    continue;
+                if (battle_units[i].owner != battle_units[unit].owner)
+                    continue;
+                /* BUG: target is -1 when the unit found no enemy to fight (as a hero shunning stronger
+                   ones does), and an ally's target_idx may be -1, or 99 after Summon Demons: these read
+                   outside battle_units, so whether the unit joins an ally's target (even -1) is left to chance;
+                   the check above has target > -1 && target < 36 */
+                if (unit_list[battle_units[battle_units[i].target_idx].unit_idx].unit_type == unit_list[battle_units[target].unit_idx].unit_type
+                    && battle_units[battle_units[i].target_idx].status == 0
+                    && battle_units[battle_units[i].target_idx].defense == battle_units[target].defense)
+                    target = battle_units[i].target_idx;
+            }
+        }
+    }
+    battle_units[unit].target_idx = target;
+}
+/*
+ * Picks a computer battle unit's order and its target: Summon Demons, a Doombolt, Fire Ball, Healing or Web
+ * Spell, its hero's item spell or a cast (*order 0x6D, 0x68-0x6C, 0x6E), else the enemy AI_Rate_Attack_Target
+ * rates best for a ranged (ranged 1) or melee attack (*order 0). *order 0x14D on entry: no cast (0x6C).
+ * Returns the target, 99 to summon, else -1.
+ */
+int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
+{
+    int hits;                   /* a candidate's hit points left; first the unit's hero_idx */
+    int target_hits;
+    int best;
+    int target;
+    int value;                  /* own live units, the item's spell, then a candidate's rating */
+    int done;
+    int spell;
+    int spell_x;                /* the spell's square, unused */
+    int spell_y;
+    int i;
+
+    best = -100;
+    target = -1;
+    done = 0;
+    if (combat_winner != -1)
+        return -1;
+    /* Summon Demons, while its side has fewer than 9 units alive and there is room for one more */
+    if ((battle_units[unit].immunities & ABILITY_SUMMON_DEMONS) && num_battle_units < 36 && unit_count < 1000) {
+        value = 0;
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].owner == battle_units[unit].owner && battle_units[i].status == 0)
+                value++;
+        }
+        if (value < 9) {
+            *order = 0x6D;
+            done = 1;
+            target = 99;
+        }
+    }
+    /* Doombolt Spell, rated 30 against the attack targets below */
+    if ((battle_units[unit].spell_abilities & ABILITY_DOOM_BOLT_SPELL) && !done) {
+        spell = 0x68;
+        target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
+        if (target > -1) {
+            best = 30;
+            *order = 0x68;
+        }
+    }
+    /* Fire Ball Spell, rated 16 less the target's Defense against it */
+    if ((battle_units[unit].spell_abilities & ABILITY_FIREBALL_SPELL) && !done) {
+        spell = 0x60;
+        target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
+        if (target > -1) {
+            best = 16 - Battle_Unit_Defense(target, 31, 33, 0, 2);
+            *order = 0x69;
+        }
+    }
+    /* Healing Spell */
+    if ((battle_units[unit].spell_abilities & ABILITY_HEALING_SPELL) && !done) {
+        spell = 0x7D;
+        target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
+        if (target > -1) {
+            done = 1;
+            /* BUG: AI_Carry_Out_Battle_Unit_Order carries out no order 0x6A, so a computer unit with Healing Spell (as
+               Priests have) spends it here, heals no one and does nothing else this turn */
+            battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_HEALING_SPELL;
+            *order = 0x6A;
+        }
+    }
+    /* Web Spell */
+    if ((battle_units[unit].spell_abilities & ABILITY_WEB_SPELL) && !done) {
+        spell = 5;
+        target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
+        if (target > -1) {
+            done = 1;
+            *order = 0x6E;
+        }
+    }
+    /* a hero's spell from the item in its first slot, while it has charges */
+    if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && !done) {
+        hits = unit_list[battle_units[unit].unit_idx].hero_idx;
+        value = item_list[wizard_records[battle_units[unit].owner].heroes[hits].items[0]].spell;
+        if (value > 0 && battle_units[unit].charges > 0) {
+            spell = value;
+            target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
+            if (target > -1) {
+                done = 1;
+                *order = 0x6B;
+            }
+        }
+    }
+    /* a caster casts, the likelier the weaker its Range */
+    if (battle_units[unit].mana > 2 && !done && *order != 0x14D && battle_units[unit].range - 5 <= Roll_Die(15)) {
+        *order = 0x6C;
+        done = 1;
+    }
+    if (!done) {
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[unit].owner == battle_units[i].owner)
+                continue;
+            if (battle_units[i].status != 0)
+                continue;
+            /* no ranged attack on an invisible unit (Invisibility) */
+            if (ranged == 1 && ((battle_units[i].combat_enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[i].item_enchantments & ENCHANTMENT_INVISIBILITY)
+                || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[i].abilities & ABILITY_INVISIBILITY)))
+                continue;
+            /* none through Wall of Darkness without Illusions Immunity */
+            if (ranged == 1 && combat_map->city_enchantments[23] > 0 && !(battle_units[unit].immunities & ABILITY_ILLUSIONS_IMMUNITY)
+                && Battle_Unit_Within_City_Walls(unit) == 0 && Battle_Unit_Within_City_Walls(i) == 1)
+                continue;
+            if (Battle_Unit_Is_Visible(i) == 0 && !(battle_units[i].x == 8 && battle_units[i].y == 12))
+                continue;
+            /* a hero shuns melee with enemies stronger than itself, until ai_heroes_attack_all */
+            if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && ranged == 0 && ai_heroes_attack_all != 1
+                && (battle_units[unit].melee < battle_units[i].defense
+                    || battle_units[unit].defense < battle_units[i].melee * 2 / 3
+                    || (battle_units[i].ranged_attack_type >= 100 && battle_units[unit].defense < battle_units[i].range * 2 / 3)))
+                continue;
+            /* a defender within its walls leaves them only to fight next to it */
+            if (ai_wall_flags > 0 && ranged == 0 && Battle_Unit_Distance(unit, i) != 1 && battle_units[unit].owner == combat_defender
+                && Battle_Unit_Within_City_Walls(unit) == 1
+                && ((battle_units[unit].x == 8 && battle_units[unit].y == 12 && (ai_wall_flags & AI_WALLS_CITY_WALLS))
+                    || Battle_Unit_Within_City_Walls(i) == 0))
+                continue;
+            value = AI_Rate_Attack_Target(unit, i, ranged);
+            if (ranged == 1) {
+                /* within 3 of the best: shoot the one with fewer hit points left */
+                if (best - 3 <= value && value - 3 <= best && target > -1) {
+                    hits = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
+                    target_hits = battle_units[target].figures * battle_units[target].hit_points - battle_units[target].front_figure_damage;
+                    if (hits < target_hits) {
+                        if (best < value)
+                            best = value;
+                        target = i;
+                        *order = 0;
+                    }
+                } else if (best < value) {
+                    best = value;
+                    target = i;
+                    *order = 0;
+                }
+            } else if (value >= best) {
+                /* a tie: fight the one with more hit points left */
+                if (value == best) {
+                    hits = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
+                    target_hits = battle_units[target].figures * battle_units[target].hit_points - battle_units[target].front_figure_damage;
+                    if (hits > target_hits) {
+                        best = value;
+                        target = i;
+                        *order = 0;
+                    }
+                } else {
+                    best = value;
+                    target = i;
+                    *order = 0;
+                }
+            }
+        }
+    }
+    return target;
+}
+
+/*
+ * Moves a computer battle unit toward combat square (x, y) or battle unit target, attacking it if it
+ * gets there (AI_Move_Battle_Unit_Along_Path). An attacker with no target (-1), or whose target stands where it cannot step
+ * (within the city walls), first goes to the nearest square it can reach in the walls' block. target
+ * -666: no target, but no detour either. (front_x, front_y): the side's front square, see AI_Move_Battle_Unit_Along_Path.
+ */
+void far AI_Move_Battle_Unit(int unit, int x, int y, int target, int front_x, int front_y)
+{
+    int try_x;
+    int try_y;
+    int best;                   /* path length to the nearest square of the walls' block yet */
+    int best_x;
+    int best_y;
+    int i;
+
+    Load_Combat_Move_Costs(unit);
+    for (i = 0; i < num_battle_units; i++) {
+        if (i != target && battle_units[i].status == 0)
+            combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
+    }
+    Block_Moves_Through_City_Walls(unit);
+    if (battle_units[unit].owner == combat_defender && ai_defend_walls == 1
+        && (combat_map->wall_of_fire > 0 || combat_map->wall_of_darkness > 0)
+        && Battle_Unit_Within_City_Walls(unit) == 1)
+        Block_Ring_Around_City_Walls();
+    for (i = 0; i < num_vortexes; i++)
+        combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
+    Find_Combat_Path(battle_units[unit].x, battle_units[unit].y, x, y);
+    if (((target > -1 && combat_move_costs[y * 21 + x] == 0xFF) || target == -1)
+        && battle_units[unit].owner == combat_attacker) {
+        best = 999;
+        for (try_x = 5; try_x < 9; try_x++) {
+            for (try_y = 10; try_y < 14; try_y++) {
+                Find_Combat_Path(battle_units[unit].x, battle_units[unit].y, try_x, try_y);
+                if (combat_path_length > 0 && combat_path_length < best) {
+                    best_x = try_x;
+                    best_y = try_y;
+                    best = combat_path_length;
+                }
+            }
+        }
+        if (best < 999)
+            AI_Move_Battle_Unit_Along_Path(unit, best_x, best_y, -1, best_x, best_y);
+    }
+    AI_Move_Battle_Unit_Along_Path(unit, x, y, target, front_x, front_y);
+}
+/*
+ * Moves a computer battle unit square by square along its path to combat square (x, y) or battle unit
+ * target while its moves last, shown with sound and animation, and attacks the target when it gets
+ * next to it. It goes no further than the row or column of (max_x, max_y), the side's front square
+ * (Find_Battle_Unit_Destination), but for the step onto its destination; no limit when that is the
+ * destination. Returns 0 if there is no path, else 1.
+ */
+int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int max_x, int max_y)
+{
+    int i;
+    int dx;
+    int dy;
+    int prev_x;
+    int prev_y;
+    int last_x;
+    int last_y;
+    int reached;
+    int first;                  /* 1 until the first step: it takes one whatever its moves */
+    int unit_x;
+    int unit_y;
+    int min_x;                  /* min_x to max_x, min_y to max_y: the squares it may step on */
+    int min_y;
+    int dist_x;
+    int dist_y;
+    int shown;                  /* 1 unless Invisibility hides it from a side */
+    int move_sound;
+    int start;
+    int frame_step;             /* 2 in Auto combat: half the animation frames */
+    int step;
+
+    if (auto_combat == 1)
+        frame_step = 2;
+    else
+        frame_step = 1;
+    Load_Combat_Move_Costs(unit);
+    for (i = 0; i < num_battle_units; i++) {
+        if (i != target && battle_units[i].status == 0)
+            combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
+    }
+    Block_Moves_Through_City_Walls(unit);
+    if (battle_units[unit].owner == combat_defender && ai_defend_walls == 1
+        && (combat_map->wall_of_fire > 0 || combat_map->wall_of_darkness > 0)
+        && Battle_Unit_Within_City_Walls(unit) == 1)
+        Block_Ring_Around_City_Walls();
+    for (i = 0; i < num_vortexes; i++)
+        combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
+    Find_Combat_Path(battle_units[unit].x, battle_units[unit].y, x, y);
+    if (combat_path_length == 0)
+        return 0;
+    if (battle_units[unit].owner != 0)
+        ai_idle_turns = -1;
+    prev_x = battle_units[unit].x;
+    prev_y = battle_units[unit].y;
+    battle_units[unit].facing_x = x;
+    battle_units[unit].facing_y = y;
+    unused_move_frame = 0;
+    battle_units[unit].moving = 1;
+    unit_x = battle_units[unit].x;
+    unit_y = battle_units[unit].y;
+    if (target > -1) {
+        x = battle_units[target].x;
+        y = battle_units[target].y;
+    }
+    /* the front limits the way it mostly goes: down or up, right or left, or both on a diagonal */
+    if (max_x == x && max_y == y) {
+        min_x = 0;
+        max_x = 21;
+        min_y = 0;
+        max_y = 22;
+    } else {
+        dist_x = abs(unit_x - x);
+        dist_y = abs(unit_y - y);
+        if (dist_x < dist_y) {
+            min_x = 0;
+            max_x = 21;
+            if (unit_y < y)
+                min_y = 0;
+            else {
+                min_y = max_y;
+                max_y = 22;
+            }
+        }
+        if (dist_x > dist_y) {
+            min_y = 0;
+            max_y = 22;
+            if (unit_x < x)
+                min_x = 0;
+            else {
+                min_x = max_x;
+                max_x = 21;
+            }
+        }
+        if (dist_x == dist_y) {
+            if (unit_x < x)
+                min_x = 0;
+            else {
+                min_x = max_x;
+                max_x = 21;
+            }
+            if (unit_y < y)
+                min_y = 0;
+            else {
+                min_y = max_y;
+                max_y = 22;
+            }
+        }
+    }
+    first = 1;
+    if (((battle_units[unit].combat_enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[unit].item_enchantments & ENCHANTMENT_INVISIBILITY)
+            || (battle_units[unit].abilities & ABILITY_INVISIBILITY) || (unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_INVISIBILITY))
+        && battle_units[unit].owner != 0) {
+        /* shown only when each side owns it or sees invisible units */
+        if ((battle_units[unit].owner == combat_attacker || attacker_sees_invisible == 1)
+            && (battle_units[unit].owner == combat_defender || defender_sees_invisible == 1))
+            shown = 1;
+        else
+            shown = 0;
+    } else
+        shown = 1;
+    /* Teleporting or Merging: one jump, to the square before the target or to the destination */
+    start = 0;
+    if ((battle_units[unit].movement_flags & ABILITY_TELEPORTING) || (battle_units[unit].movement_flags & ABILITY_MERGING)) {
+        if (target > -1 && combat_path_x[combat_path_length - 1] == battle_units[target].x
+            && combat_path_y[combat_path_length - 1] == battle_units[target].y) {
+            if (combat_path_length > 1)
+                start = combat_path_length - 2;
+        } else
+            start = combat_path_length - 1;
+    }
+    /* BUG: when the unit starts next to its target, it attacks at step 0 and tests here again with
+       combat_path_x[-1] and combat_path_y[-1], outside the path: whether it attacks once more turns
+       on the path cost of a stray square, not only on whether it has moves left. */
+    for (step = start; step < combat_path_length
+         && (first == 1 || battle_units[unit].moves - combat_path_costs[combat_path_y[step - 1] * 21 + combat_path_x[step - 1]] > 0); step++) {
+        if ((combat_path_x[step] > max_x || combat_path_x[step] < min_x || combat_path_y[step] > max_y || combat_path_y[step] < min_y)
+            && (combat_path_x[step] != x || combat_path_y[step] != y))
+            break;
+        first = 0;
+        battle_units[unit].facing_x = combat_path_x[step];
+        battle_units[unit].facing_y = combat_path_y[step];
+        reached = 0;
+        /* LATENT BUG: with no target (-1 or -666) this reads battle_units[target], which is no battle unit:
+           the far index wraps to memory far past the table, in its segment; were that to hold a live
+           unit's status on a square of the path, the unit would attack a battle unit that does not exist. */
+        if (battle_units[unit].facing_x == battle_units[target].x && battle_units[unit].facing_y == battle_units[target].y
+            && battle_units[target].status == 0)
+            reached = 1;
+        if (reached == 1) {
+            if (battle_units[unit].figures <= 0)
+                battle_units[unit].moves = -2;
+            else
+                Battle_Unit_Attack(unit, target, 0, 0);
+            step--;             /* stays put: attacks again while its moves last */
+            continue;
+        }
+        /* a defender behind City Walls alone does not step out of their block */
+        if (battle_units[unit].owner == combat_defender && ai_wall_flags == 1
+            && (combat_path_x[step] < 5 || combat_path_x[step] > 8 || combat_path_y[step] < 10 || combat_path_y[step] > 13)
+            && Battle_Unit_Within_City_Walls(unit) == 1)
+            break;
+        if (shown == 1) {
+            if (!((battle_units[unit].movement_flags & ABILITY_TELEPORTING) || (battle_units[unit].movement_flags & ABILITY_MERGING))) {
+                if (sound_effects == 1) {
+                    Play_Music_Or_Sound(silent_sound);
+                    Mark_Space(world_data_space);
+                    move_sound = Load_Battle_Unit_Move_Sound(unit);
+                    Undo_Space_To_Mark(world_data_space);
+                } else
+                    move_sound = -1;
+                battle_units[unit].move_step = 1;
+                if (move_sound != -1)
+                    Play_Music_Or_Sound(move_sound);
+                if (movement_animations == 1) {
+                    for (i = 0; i < 8; i += frame_step) {
+                        battle_units[unit].move_step = battle_units[unit].move_step + frame_step;
+                        Draw_Combat_Screen();
+                        Show_Back_Page();
+                    }
+                } else {
+                    battle_units[unit].move_step = 7;
+                    Draw_Combat_Screen();
+                    Show_Back_Page();
+                }
+                if (sound_effects == 1)
+                    Play_Music_Or_Sound(silent_sound);
+            } else if (battle_units[unit].movement_flags & ABILITY_TELEPORTING)
+                Move_By_Teleporting(unit, combat_path_x[step], combat_path_y[step]);
+            else
+                Move_By_Merging(unit, combat_path_x[step], combat_path_y[step]);
+        }
+        battle_units[unit].move_step = 0;
+        battle_units[unit].x = combat_path_x[step];
+        battle_units[unit].y = combat_path_y[step];
+    }
+    battle_units[unit].move_step = 0;
+    battle_units[unit].moving = 0;
+    /* it faces on along its last step */
+    if (step > 1) {
+        prev_x = combat_path_x[step - 2];
+        prev_y = combat_path_y[step - 2];
+        last_x = combat_path_x[step - 1];
+        last_y = combat_path_y[step - 1];
+    } else {
+        last_x = x;
+        last_y = y;
+    }
+    dx = last_x - prev_x;
+    dy = last_y - prev_y;
+    if (step != 0) {
+        battle_units[unit].x = combat_path_x[step - 1];
+        battle_units[unit].y = combat_path_y[step - 1];
+        battle_units[unit].facing_x = last_x + dx;
+        battle_units[unit].facing_y = last_y + dy;
+    }
+    if (!((battle_units[unit].movement_flags & ABILITY_TELEPORTING) || (battle_units[unit].movement_flags & ABILITY_MERGING)))
+        battle_units[unit].moves = battle_units[unit].moves - combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x];
+    else
+        battle_units[unit].moves = battle_units[unit].moves - 2;
+    return 1;
+}
+
+
+
+

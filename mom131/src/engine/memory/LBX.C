@@ -1,0 +1,627 @@
+#include "GLOBALS.H"
+int required_free_memory;  /* in K */
+int lbx_num_entries;
+int lbx_second_header;  /* 1 if the open LBX's header was read at offset 0x200, 0 if at 0 */
+int lbx_header_seg;  /* segment of the open LBX's header, its first 512 bytes */
+char lbx_open_name[16];
+int lbx_header_allocated = 0;
+int lbx_file_handle = -1;  /* -1 when no LBX is open */
+int g_7392 = 0;
+/* directory prefixed to NAME.LBX when it does not open as is; "" for none, and so always, since
+   nothing calls Unused_Set_LBX_Fallback_Path */
+char lbx_fallback_path[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+char lbx_extension[] = ".LBX";
+/* Loads an LBX entry into newly allocated memory; returns its segment. */
+int far Load_LBX_Entry(char *name, int entry)
+{
+    Load_LBX_Entry_By_Mode(name, entry, 0, 0, 0);  /* result stays in AX: no return */
+}
+/* Loads an LBX entry into the start of the given space, replacing what it held; returns the
+   entry's segment. */
+int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)
+{
+    Load_LBX_Entry_By_Mode(name, entry, space, 1, 0);  /* result stays in AX: no return, no jmp to the epilogue */
+}
+/* Loads an LBX entry into the given space after the blocks it already uses; returns the entry's
+   segment. */
+int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)
+{
+    Load_LBX_Entry_By_Mode(name, entry, space, 2, 0);  /* result stays in AX: no return, no jmp to the epilogue */
+}
+/* Loads count records, from record first, of an LBX data entry into newly allocated memory;
+   returns its segment. */
+int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)
+{
+    Load_LBX_Records_By_Mode(name, entry, 0, 0, first, count, record_size);  /* result stays in AX: no return */
+}
+/* Loads count records, from record first, of an LBX data entry into the start of the given space,
+   replacing what it held; returns the records' segment. */
+int far Unused_Load_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
+                  unsigned record_size)
+{
+    Load_LBX_Records_By_Mode(name, entry, space, 1, first, count, record_size);  /* result stays in AX: no return */
+}
+/* Loads count records, from record first, of an LBX data entry into the given space after the
+   blocks it already uses; returns the records' segment. */
+int far Unused_Append_Records_To_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
+                  unsigned record_size)
+{
+    Load_LBX_Records_By_Mode(name, entry, space, 2, first, count, record_size);  /* result stays in AX: no return */
+}
+/* Loads an LBX entry counted in the file's second header (at 0x200) into newly allocated memory;
+   returns its segment. */
+int far Unused_Load_Header2_LBX_Entry(char *name, int entry)
+{
+    Load_LBX_Entry_By_Mode(name, entry, 0, 0, 1);  /* result stays in AX: no return */
+}
+/* Loads an LBX entry counted in the file's second header into the start of the given space,
+   replacing what it held; returns the entry's segment. */
+int far Unused_Load_Header2_Into_Space(char *name, int entry, unsigned space)
+{
+    Load_LBX_Entry_By_Mode(name, entry, space, 1, 1);  /* result stays in AX: no return, no jmp to the epilogue */
+}
+/* Loads an LBX entry counted in the file's second header into the given space after the blocks
+   it already uses; returns the entry's segment. */
+int far Unused_Append_Header2_To_Space(char *name, int entry, unsigned space)
+{
+    Load_LBX_Entry_By_Mode(name, entry, space, 2, 1);  /* result stays in AX: no return, no jmp to the epilogue */
+}
+/*
+ * Loads an LBX entry, from EMM if it is loaded there: mode 0 into new memory, 1 into the start of
+ * the given space, 2 after the blocks the space already uses. The entry is counted in the file's
+ * second header (at 0x200) when second_header is set and g_7392 is not 2. Quits on any error;
+ * returns the entry's segment.
+ */
+int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, int second_header)
+{
+    int segment;
+    int header_offset;
+    int use_second_header;
+    unsigned num_blocks;
+    int read_segment;
+    unsigned read_size;
+    long header_pos;
+    long entry_start;
+    long entry_end;
+    long num_bytes;
+    char file_name[20];
+    char path[60];
+
+    if (entry < 0) {
+        Quit_With_LBX_Error(name, 1, entry);
+    }
+    if (lbx_header_allocated == 0) {
+        lbx_header_allocated = 1;
+        lbx_header_seg = Allocate_Space_No_Header(32);
+    }
+    Normalize_LBX_Name(name);
+    if (second_header == 0 || g_7392 == 2) {
+        use_second_header = 0;
+    } else {
+        use_second_header = 1;
+    }
+    segment = Load_EMM_LBX_Entry((int)name, entry, space, mode, use_second_header);
+    if (segment == 0) {
+        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
+            || lbx_second_header != use_second_header) {
+            lbx_second_header = use_second_header;
+            if (lbx_file_handle != -1) {
+                LBX_Close(lbx_file_handle);
+            }
+            strcpy(lbx_open_name, name);
+            strcpy(file_name, name);
+            strcat(file_name, lbx_extension);
+            lbx_file_handle = LBX_Open(file_name);
+            if (lbx_file_handle == 0) {
+                if (lbx_fallback_path[0] == 0) {
+                    Quit_With_LBX_Error(name, 1, entry);
+                }
+                strcpy(path, lbx_fallback_path);
+                strcat(path, file_name);
+                lbx_file_handle = LBX_Open(path);
+                if (lbx_file_handle == 0) {
+                    Quit_With_LBX_Error(name, 1, entry);
+                }
+            }
+            if (lbx_second_header) {
+                header_pos = 0x200;
+            } else {
+                header_pos = 0;
+            }
+            if (!LBX_Seek(header_pos, lbx_file_handle)) {
+                Quit_With_LBX_Error(name, 2, entry);
+            } else {
+                LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
+            }
+            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {  /* the LBX signature */
+                Quit_With_LBX_Error(name, 7, entry);
+            }
+            lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
+        }
+        if (entry >= lbx_num_entries) {
+            Quit_With_LBX_Error(name, 8, entry);
+        }
+        /* the header's table of entry offsets starts at byte 8 */
+        header_offset = entry * 4 + 8;
+        entry_start = Far_Peek_Dword(lbx_header_seg, header_offset);
+        entry_end = Far_Peek_Dword(lbx_header_seg, header_offset + 4);
+        num_bytes = entry_end - entry_start;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
+        }
+        num_blocks = num_bytes / 16 + 1;
+        switch (mode) {
+        case 0:
+            segment = Allocate_Entry_Space(num_blocks);
+            if (segment == 0) {
+                Quit_With_LBX_Error(name, 3, entry);
+            }
+            break;
+        case 1:
+            if (!Check_Space_Signature(space)) {
+                Quit_With_LBX_Error(name, 2, entry);
+            }
+            /* space header word 8: its size in blocks; word 10: the blocks it uses */
+            if (Far_Peek_Word(space, 8) - 1 < num_blocks) {
+                /* LATENT BUG: error 4 ("not properly allocated"), not 5 as in the EMM loader, so the
+                   shortfall passed is never shown; the game's spaces are large enough. */
+                Quit_With_LBX_Error(name, 4, entry, num_blocks - Far_Peek_Word(space, 8) + 1);
+            }
+            segment = space + 1;
+            Far_Poke_Word(space, 10, num_blocks + 1);
+            break;
+        case 2:
+            if (!Check_Space_Signature(space)) {
+                Quit_With_LBX_Error(name, 2, entry);
+            }
+            if (Space_Free_Blocks(space) < num_blocks) {
+                Quit_With_LBX_Error(name, 5, entry, num_blocks - Space_Free_Blocks(space));
+            }
+            segment = space + Far_Peek_Word(space, 10);
+            Far_Poke_Word(space, 10, num_blocks + Far_Peek_Word(space, 10));
+            break;
+        }
+        /* read in 32K pieces, 0x800 paragraphs apart */
+        read_segment = segment;
+        read_size = 0x8000;
+        while (num_bytes >= 0x8000L) {
+            num_bytes -= 0x8000L;
+            if (LBX_Read_Segment(read_segment, read_size, lbx_file_handle) == 0) {
+                Quit_With_LBX_Error(name, 2, entry);
+            }
+            read_segment += 0x800;
+        }
+        if (num_bytes > 0) {
+            read_size = num_bytes;
+            if (LBX_Read_Segment(read_segment, read_size, lbx_file_handle) == 0) {
+                Quit_With_LBX_Error(name, 2, entry);
+            }
+        }
+    }
+    Update_Worst_Free();
+    return segment;
+}
+
+/*
+ * Loads count records, from record first, of an LBX data entry, from EMM if it is loaded there:
+ * mode 0 into new memory, 1 into the start of the given space, 2 after the blocks the space
+ * already uses. Quits on any error, among them a record size other than the entry's and records
+ * past its end; returns the records' segment.
+ */
+int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode, unsigned first, unsigned count,
+                  unsigned record_size)
+{
+    int segment;
+    int header_offset;
+    int second_header;
+    unsigned num_records;
+    unsigned num_blocks;
+    int read_segment;
+    unsigned read_size;
+    unsigned file_record_size;
+    long header_pos;
+    long entry_start;
+    long entry_end;
+    long num_bytes;
+    char file_name[20];
+    char path[80];
+
+    if (entry < 0) {
+        Quit_With_LBX_Error(name, 1, entry);
+    }
+    if (lbx_header_allocated == 0) {
+        lbx_header_allocated = 1;
+        lbx_header_seg = Allocate_Space_No_Header(32);
+    }
+    Normalize_LBX_Name(name);
+    segment = Load_EMM_LBX_Records((int)name, entry, space, mode, first, count, record_size);
+    second_header = 0;  /* always the header at 0; a variable, as in Load_LBX_Entry_By_Mode, for the bytes */
+    if (segment == 0) {
+        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
+            || lbx_second_header != second_header) {
+            lbx_second_header = second_header;
+            if (lbx_file_handle != -1) {
+                LBX_Close(lbx_file_handle);
+            }
+            strcpy(lbx_open_name, name);
+            strcpy(file_name, name);
+            strcat(file_name, lbx_extension);
+            lbx_file_handle = LBX_Open(file_name);
+            if (lbx_file_handle == 0) {
+                if (lbx_fallback_path[0] == 0) {
+                    Quit_With_LBX_Error(name, 1, entry);
+                }
+                strcpy(path, lbx_fallback_path);
+                strcat(path, file_name);
+                lbx_file_handle = LBX_Open(path);
+                if (lbx_file_handle == 0) {
+                    Quit_With_LBX_Error(name, 1, entry);
+                }
+            }
+            if (lbx_file_handle == 0) {  /* checked again, as in the original */
+                Quit_With_LBX_Error(name, 1, entry);
+            }
+            header_pos = 0;
+            if (!LBX_Seek(header_pos, lbx_file_handle)) {
+                Quit_With_LBX_Error(name, 2, entry);
+            } else {
+                LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
+            }
+            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {  /* the LBX signature */
+                Quit_With_LBX_Error(name, 7, entry);
+            }
+            lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
+        }
+        if (entry >= lbx_num_entries) {
+            Quit_With_LBX_Error(name, 8, entry);
+        }
+        /* the header's table of entry offsets starts at byte 8 */
+        header_offset = entry * 4 + 8;
+        entry_start = Far_Peek_Dword(lbx_header_seg, header_offset);
+        entry_end = Far_Peek_Dword(lbx_header_seg, header_offset + 4);
+        num_bytes = entry_end - entry_start;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
+        }
+        /* a data entry starts with its number of records and their size */
+        LBX_Read_Buffer(&num_records, 2, lbx_file_handle);
+        LBX_Read_Buffer(&file_record_size, 2, lbx_file_handle);
+        if (file_record_size == 0 || record_size != file_record_size) {
+            Quit_With_LBX_Error(lbx_open_name, 9, entry);
+        }
+        if (first + count > num_records) {
+            Quit_With_LBX_Error(lbx_open_name, 10, entry);
+        }
+        entry_start += (long)first * file_record_size + 4;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
+        }
+        num_bytes = (long)count * file_record_size;
+        num_blocks = num_bytes / 16 + 1;
+        switch (mode) {
+        case 0:
+            segment = Allocate_Entry_Space(num_blocks);
+            if (segment == 0) {
+                Quit_With_LBX_Error(name, 3, entry);
+            }
+            break;
+        case 1:
+            if (!Check_Space_Signature(space)) {
+                Quit_With_LBX_Error(name, 2, entry);
+            }
+            /* space header word 8: its size in blocks; word 10: the blocks it uses */
+            if (Far_Peek_Word(space, 8) - 1 < num_blocks) {
+                /* LATENT BUG: error 4 ("not properly allocated"), not 5 as in the EMM loader, so the
+                   shortfall passed is never shown; the game's spaces are large enough. */
+                Quit_With_LBX_Error(name, 4, entry, num_blocks - Far_Peek_Word(space, 8) + 1);
+            }
+            segment = space + 1;
+            Far_Poke_Word(space, 10, num_blocks + 1);
+            break;
+        case 2:
+            if (!Check_Space_Signature(space)) {
+                Quit_With_LBX_Error(name, 2, entry);
+            }
+            if (Space_Free_Blocks(space) < num_blocks) {
+                Quit_With_LBX_Error(name, 5, entry, num_blocks - Space_Free_Blocks(space));
+            }
+            segment = space + Far_Peek_Word(space, 10);
+            Far_Poke_Word(space, 10, num_blocks + Far_Peek_Word(space, 10));
+            break;
+        }
+        /* read in 32K pieces, 0x800 paragraphs apart */
+        read_segment = segment;
+        read_size = 0x8000;
+        while (num_bytes >= 0x8000L) {
+            num_bytes -= 0x8000L;
+            if (LBX_Read_Segment(read_segment, read_size, lbx_file_handle) == 0) {
+                Quit_With_LBX_Error(name, 2, entry);
+            }
+            read_segment += 0x800;
+        }
+        if (num_bytes > 0) {
+            read_size = num_bytes;
+            if (LBX_Read_Segment(read_segment, read_size, lbx_file_handle) == 0) {
+                Quit_With_LBX_Error(name, 2, entry);
+            }
+        }
+    }
+    Update_Worst_Free();
+    return segment;
+}
+/*
+ * Reads records first..first+count-1 of an LBX entry into the given near buffer (their size taken
+ * modulo 60000), from EMM if Read_EMM_LBX_Records has them; quits via Quit_With_LBX_Error on any error.
+ */
+void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)
+{
+    int emm_result;
+    int header_offset;
+    int second_header;
+    unsigned num_records;
+    unsigned num_bytes;
+    unsigned file_record_size;
+    long header_pos;
+    long entry_start;
+    long entry_end;
+    long entry_size;
+    char file_name[20];
+    char path[80];
+
+    if (entry < 0) {
+        Quit_With_LBX_Error(name, 1, entry);
+    }
+    if (lbx_header_allocated == 0) {
+        lbx_header_allocated = 1;
+        lbx_header_seg = Allocate_Space_No_Header(32);
+    }
+    Normalize_LBX_Name(name);
+    emm_result = Read_EMM_LBX_Records((int)name, entry, (int)buffer, first, count, record_size);
+    second_header = 0;  /* always the header at 0; a variable, as in Load_LBX_Entry_By_Mode, for the bytes */
+    if (emm_result == 0) {
+        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
+            || lbx_second_header != second_header) {
+            lbx_second_header = second_header;
+            if (lbx_file_handle != -1) {
+                LBX_Close(lbx_file_handle);
+            }
+            strcpy(lbx_open_name, name);
+            strcpy(file_name, name);
+            strcat(file_name, lbx_extension);
+            lbx_file_handle = LBX_Open(file_name);
+            if (lbx_file_handle == 0) {
+                if (lbx_fallback_path[0] == 0) {
+                    Quit_With_LBX_Error(name, 1, entry);
+                }
+                strcpy(path, lbx_fallback_path);
+                strcat(path, file_name);
+                lbx_file_handle = LBX_Open(path);
+                if (lbx_file_handle == 0) {
+                    Quit_With_LBX_Error(name, 1, entry);
+                }
+            }
+            header_pos = 0;
+            if (!LBX_Seek(header_pos, lbx_file_handle)) {
+                Quit_With_LBX_Error(name, 2, entry);
+            } else {
+                LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
+            }
+            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {  /* the LBX signature */
+                Quit_With_LBX_Error(name, 7, entry);
+            }
+            lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
+        }
+        if (entry >= lbx_num_entries) {
+            Quit_With_LBX_Error(name, 8, entry);
+        }
+        /* the header's table of entry offsets starts at byte 8 */
+        header_offset = entry * 4 + 8;
+        entry_start = Far_Peek_Dword(lbx_header_seg, header_offset);
+        entry_end = Far_Peek_Dword(lbx_header_seg, header_offset + 4);
+        entry_size = entry_end - entry_start;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
+        }
+        LBX_Read_Buffer(&num_records, 2, lbx_file_handle);
+        LBX_Read_Buffer(&file_record_size, 2, lbx_file_handle);
+        if (file_record_size == 0 || record_size != file_record_size) {
+            Quit_With_LBX_Error(lbx_open_name, 9, entry);
+        }
+        if (first + count > num_records) {
+            Quit_With_LBX_Error(lbx_open_name, 10, entry);
+        }
+        entry_start += (long)first * file_record_size + 4;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
+        }
+        entry_size = (long)count * file_record_size;
+        /* LATENT BUG: modulo 60000, not capped at it: records of more than 60000 bytes would be
+           read only in part, the size past the last multiple of 60000, with no error. Every
+           caller reads a few thousand bytes at most. */
+        num_bytes = entry_size % 60000L;
+        if (!LBX_Read_Buffer(buffer, num_bytes, lbx_file_handle)) {
+            Quit_With_LBX_Error(name, 2, entry);
+        }
+    }
+    Update_Worst_Free();
+}
+/*
+ * Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when
+ * second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns
+ * the file handle.
+ */
+int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)
+{
+    int use_second_header;
+    int header_offset;
+    long entry_end;
+    long header_pos;
+    char file_name[20];
+    char path[80];
+
+    if (entry < 0) {
+        Quit_With_LBX_Error(name, 1, entry);
+    }
+    if (lbx_header_allocated == 0) {
+        lbx_header_allocated = 1;
+        lbx_header_seg = Allocate_Space_No_Header(32);
+    }
+    Normalize_LBX_Name(name);
+    if (second_header == 0 || g_7392 == 2) {
+        use_second_header = 0;
+    } else {
+        use_second_header = 1;
+    }
+    if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
+        || lbx_second_header != use_second_header) {
+        lbx_second_header = use_second_header;
+        if (lbx_file_handle != -1) {
+            LBX_Close(lbx_file_handle);
+        }
+        strcpy(lbx_open_name, name);
+        strcpy(file_name, name);
+        strcat(file_name, lbx_extension);
+        lbx_file_handle = LBX_Open(file_name);
+        if (lbx_file_handle == 0) {
+            if (lbx_fallback_path[0] == 0) {
+                Quit_With_LBX_Error(name, 1, entry);
+            }
+            strcpy(path, lbx_fallback_path);
+            strcat(path, file_name);
+            lbx_file_handle = LBX_Open(path);
+            if (lbx_file_handle == 0) {
+                Quit_With_LBX_Error(name, 1, entry);
+            }
+        }
+        if (lbx_second_header) {
+            header_pos = 0x200;
+        } else {
+            header_pos = 0;
+        }
+        if (!LBX_Seek(header_pos, lbx_file_handle)) {
+            Quit_With_LBX_Error(name, 2, entry);
+        } else {
+            LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
+        }
+        if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {  /* the LBX signature */
+            Quit_With_LBX_Error(name, 7, entry);
+        }
+        lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
+    }
+    if (entry >= lbx_num_entries) {
+        Quit_With_LBX_Error(name, 8, entry);
+    }
+    /* the header's table of entry offsets starts at byte 8 */
+    header_offset = entry * 4 + 8;
+    *entry_start = Far_Peek_Dword(lbx_header_seg, header_offset);
+    entry_end = Far_Peek_Dword(lbx_header_seg, header_offset + 4);
+    *entry_size = entry_end - *entry_start;
+    return lbx_file_handle;
+}
+/* Sets the path that the LBX loaders put before NAME.LBX when it does not open from the current
+   directory. */
+void far Unused_Set_LBX_Fallback_Path(char *path)
+{
+    strcpy(lbx_fallback_path, path);
+}
+/*
+ * Quits the game with the message for an LBX error ("NAME.LBX [entry N] " and the text for
+ * error_code 1..16, none for 6); pages_short is how many blocks too small a space was, passed
+ * with errors 4 and 5 and shown by error 5.
+ */
+void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_short)
+{
+    char message[120];
+    char number[20];
+
+    strcpy(message, name);
+    itoa(entry, number, 10);
+    strcat(message, ".LBX [entry ");
+    strcat(message, number);
+    strcat(message, "] ");
+    switch (error_code) {
+    case 1:
+        strcat(message, " could not be found.");
+        break;
+    case 2:
+        strcat(message, " has been corrupted.");
+        break;
+    case 3:
+        strcpy(message, "Insufficient memory. You need at least ");
+        itoa(required_free_memory, number, 10);
+        strcat(message, number);
+        strcat(message, "K free. Try removing all TSR's.");
+        break;
+    case 4:
+        strcat(message, " was not properly allocated or has been corrupted.");
+        break;
+    case 5:
+        strcat(message, " failed to reload. Allocation too small by ");
+        itoa(pages_short, number, 10);
+        strcat(message, number);
+        strcat(message, " pages");
+        break;
+    case 7:
+        strcat(message, " is not an LBX file");
+        break;
+    case 8:
+        strcat(message, " exceeds number of LBX entries");
+        break;
+    case 9:
+        strcat(message, " has an incorrect record size");
+        break;
+    case 10:
+        strcat(message, " exceeds number of defined records");
+        break;
+    case 11:
+        strcpy(message, name);
+        strcat(message, lbx_extension);
+        strcat(message, " cannot be reloaded into EMS w/o being first released.");
+        break;
+    case 12:
+        strcat(message, " EMM loading error. Insufficient EMM.");
+        break;
+    case 13:
+        strcat(message, " Only pictures may be loaded into reserved EMM");
+        break;
+    case 14:
+        strcat(message, " EMM loading error. Insufficient EMM.");
+        strcat(message, " (Reserved EMM) ");
+        /* LATENT BUG: no break, so error 14's message runs on into error 15's text and says
+           "Insufficient EMM. (Reserved EMM)" twice; nothing raises error 14. */
+    case 15:
+        strcat(message, " LBX to");
+        strcat(message, " EMM loading error. Insufficient EMM.");
+        strcat(message, " (Reserved EMM) ");
+        break;
+    case 16:
+        strcat(message, " Vga file animation frames cannot exceed 65536 bytes");
+    }
+    Quit_With_Message(message);
+}
+
+/* Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60,
+   'a' and up, loses 0x20) and ending before its extension (each '.' becomes a 0). */
+void far Normalize_LBX_Name(char *name)
+{
+    int i;
+
+    for (i = 0; name[i] != 0; i++) {
+        if (name[i] > 0x60) {
+            name[i] -= 'a' - 'A';
+        }
+        if (name[i] == '.') {
+            name[i] = 0;
+        }
+    }
+}
+/* Sets the free memory, in K, that the "Insufficient memory" LBX error asks for. */
+void far Set_Required_Free_Memory(int kilobytes)
+{
+    required_free_memory = kilobytes;
+}
+
+
+
+

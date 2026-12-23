@@ -1,0 +1,539 @@
+#include "GLOBALS.H"
+/* Fills the wizard's empty research choices with random spells it may research next (marking
+   each status 3), or with Spell of Mastery once none is left; sorts them, and after the first
+   turn has the wizard pick a spell to research if it has none. Returns the number of choices,
+   not counting a Spell of Mastery added here. */
+int far Update_Research_Spells(int wizard)
+{
+    int num_slots;
+    int pick;
+    int num_choices;
+    int realm;
+    int index;
+    int has_mastery;   /* Spell of Mastery known or among the choices */
+    int *candidates;
+    int i;
+
+    num_slots = 8;
+    g_C926 = 0;
+    num_choices = 0;
+    has_mastery = 0;
+    candidates = Near_Allocate_First(200);
+    List_Research_Candidates(wizard, candidates);
+    if (wizard_records[wizard].spell_status[5][12] == 2) {   /* Spell of Mastery known */
+        has_mastery = 1;
+    } else {
+        for (i = 0; i < num_slots; i++) {
+            if (wizard_records[wizard].research_spells[i] > 0) {
+                num_choices++;
+                if (wizard_records[wizard].research_spells[i] == 0xD5) {   /* Spell of Mastery */
+                    has_mastery = 1;
+                }
+            }
+        }
+    }
+    while (num_choices < num_slots && g_C926 > 0) {
+        pick = Roll_Die(g_C926) - 1;
+        num_choices++;
+        for (i = 0; i < num_slots; i++) {
+            if (wizard_records[wizard].research_spells[i] == 0) {
+                wizard_records[wizard].research_spells[i] = candidates[pick];
+                index = (candidates[pick] - 1) % 40;
+                realm = (candidates[pick] - 1) / 40;
+                wizard_records[wizard].spell_status[realm][index] = 3;
+                List_Research_Candidates(wizard, candidates);
+                break;
+            }
+        }
+    }
+    num_choices = 0;
+    for (i = 0; i < num_slots; i++) {
+        if (wizard_records[wizard].research_spells[i] > 0) {
+            num_choices++;
+        }
+    }
+    if (num_choices < num_slots && g_C926 == 0 && has_mastery == 0) {
+        for (i = 0; i < num_slots; i++) {
+            if (wizard_records[wizard].research_spells[i] == 0) {
+                wizard_records[wizard].research_spells[i] = 0xD5;   /* Spell of Mastery */
+                break;
+            }
+        }
+    }
+    Sort_Research_Spells(wizard, num_choices);
+    if (wizard_records[wizard].researching_spell == 0 && num_choices > 0 && game_turn > 1) {
+        if (wizard == 0) {
+            Choose_Research_Spell();
+        } else {
+            AI_Pick_Research_Spell(wizard);
+        }
+        if (wizard_records[wizard].researching_spell == 0xD5) {
+            wizard_records[wizard].research_left = wizard_records[wizard].spell_of_mastery_research;
+        } else {
+            wizard_records[wizard].research_left = spell_data[wizard_records[wizard].researching_spell].research_cost;
+        }
+    }
+    return num_choices;
+}
+
+/* Lists into list, counting them in g_C926, the learnable spells (status 1) the wizard may next
+   pick to research: in each colour realm those of its lowest rarity that has any, and of the
+   Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any. */
+void far List_Research_Candidates(int wizard, int *list)
+{
+    int realm;
+    int found;
+    int index;
+    int rarity;
+
+    g_C926 = 0;
+    for (realm = 0; realm <= 4; realm++) {
+        found = 0;
+        for (index = 0; index < 40; index++) {
+            if (found == 0) {
+                rarity = index / 10;
+            }
+            if (index / 10 > rarity) {
+                break;
+            }
+            if (wizard_records[wizard].spell_status[realm][index] == 1) {
+                list[g_C926] = realm * 40 + index + 1;
+                g_C926++;
+                found = 1;
+            }
+        }
+    }
+    found = 0;
+    for (index = 0; index < 12; index++) {
+        if (found == 1 && (index == 3 || index == 8)) {
+            break;
+        }
+        if (wizard_records[wizard].spell_status[5][index] == 1) {
+            list[g_C926] = index + 201;
+            g_C926++;
+            found = 1;
+        }
+    }
+}
+
+/* Picks a lair's treasure spell of the rarity (1 Common .. 4 Very Rare) for the player: one not yet
+   known, from a random realm of its spell books, trying the next rarities its books allow when
+   none is left; returns the spell, or 0 if none is found. */
+int far Random_Treasure_Spell(int player, int rarity)
+{
+    int step;
+    int spell;
+    int num_realms;
+    int roll;
+    int found;
+    int num_rarities;
+    int skip[6];
+    int i;
+    int realm;
+
+    num_realms = 0;
+    found = 0;
+    /* BUG: i == 6 never holds (i == 5, Arcane, was surely meant), so Arcane counts only if
+       spell_books[5], the bytes past the array (alchemy and warlord), is positive: only a wizard
+       with Alchemy or Warlord can find an Arcane spell as treasure */
+    for (i = 0; i < 6; i++) {
+        if (i == 6 || wizard_records[player].spell_books[i] > 0) {
+            num_realms++;
+            skip[i] = 0;
+        } else {
+            skip[i] = 1;
+        }
+    }
+    while (num_realms > 0 && found == 0) {
+        /* the roll'th realm not skipped */
+        roll = Roll_Die(num_realms);
+        for (i = 0, realm = 0; roll != i; realm++) {
+            if (skip[realm] == 0)
+                i++;
+        }
+        realm--;
+        if (realm == 5)
+            num_rarities = 3;
+        else if (wizard_records[player].spell_books[realm] == 1)
+            num_rarities = 2;
+        else if (wizard_records[player].spell_books[realm] == 2)
+            num_rarities = 3;
+        else
+            num_rarities = 4;
+        for (step = 0; step < 4 && found == 0; step++) {
+            roll = Roll_Die(10) - 1;
+            for (i = 0; i < 10 && found == 0; i++) {
+                if (realm == 5)
+                    spell = Roll_Die(11) - 1;   /* any Arcane spell but Summon Champion and Spell of Mastery */
+                else
+                    spell = (roll + i) % 10 + (rarity + step - 1) % num_rarities * 10;
+                if (wizard_records[player].spell_status[realm][spell] != 2) {
+                    found = 1;
+                    spell = realm * 40 + spell + 1;
+                }
+            }
+        }
+        /* BUG: 0, not 1: the realm tried stays in the draw while num_realms drops, so the next pass may
+           try it again and never reach a realm that still has a spell to find */
+        skip[realm] = 0;
+        num_realms--;
+    }
+    if (found == 0)
+        spell = 0;
+    return spell;
+}
+
+/* The research cost of the spell for the wizard: -1 if the wizard's spell books in its realm
+   cannot hold it (one book only common and uncommon spells, two up to rare), 0 if already known,
+   10% less if it is among the research choices (status 3), half again more if unknown (status 0). */
+int far Wizard_Research_Cost(int wizard, int spell)
+{
+    register int cost = spell_data[spell].research_cost;
+    register int realm = spell_data[spell].realm;
+    int index = (spell - 1) % 40;
+
+    if (realm != 5 && wizard_records[wizard].spell_books[realm] == 0)
+        return -1;
+    if (realm != 5 && wizard_records[wizard].spell_books[realm] == 1 && index > 19)
+        return -1;
+    if (realm != 5 && wizard_records[wizard].spell_books[realm] == 2 && index > 29)
+        return -1;
+    if (wizard_records[wizard].spell_status[realm][index] == 2)
+        return 0;
+    if (wizard_records[wizard].spell_status[realm][index] == 3)
+        cost = cost - cost / 10;
+    if (wizard_records[wizard].spell_status[realm][index] == 0)
+        cost = cost + cost / 2;
+    return cost;
+}
+
+/* Lists into spells up to ten random spells, of realms both wizards have spell books in, that
+   the other wizard knows and the wizard does not, costing the wizard at least min_cost to
+   research; the spells to exchange in diplomacy or found in ruins. Returns their count. */
+int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigned char *spells)
+{
+    int i, cost, count, spell, index, pick;
+    unsigned char list[60];
+    register int realm;
+    register int num_listed;
+
+    for (i = 0; i < 10; i++) spells[i] = 0;
+    num_listed = 0;
+    for (i = 1; i < 214; i++) {
+        realm = spell_data[i].realm;
+        index = (i - 1) % 40;
+        if (realm != 5 && (wizard_records[wizard].spell_books[realm] == 0 || wizard_records[other_wizard].spell_books[realm] == 0)) {
+            i += 39;   /* skip the rest of the realm */
+            continue;
+        }
+        if (wizard_records[other_wizard].spell_status[realm][index] != 2 || wizard_records[wizard].spell_status[realm][index] == 2)
+            continue;
+        /* BUG: nothing keeps num_listed under 60: when, late in a game, the other wizard knows more
+           than 60 spells the wizard lacks in Arcane and the realms both have books in, the rest are
+           written past list's end, over what else lies on the stack */
+        list[num_listed++] = i;
+    }
+    count = 0;
+    if (num_listed > 0) {
+        /* 100 draws at most; a drawn entry is cleared, so it is not taken twice */
+        for (i = 0; i < 100 && count < 10; i++) {
+            pick = Roll_Die(num_listed) - 1;
+            spell = list[pick];
+            list[pick] = 0;
+            if (spell == 0) continue;
+            cost = Wizard_Research_Cost(wizard, spell);
+            if (cost < min_cost) continue;
+            realm = spell_data[spell].realm;   /* realm and index go unused here, as in the original */
+            index = (spell - 1) % 40;
+            spells[count++] = spell;
+        }
+    }
+    return count;
+}
+
+/* After the caster casts a spell on or near a city, lowers the city owner's relations toward the
+   caster (diplomacy message 13) if it is a curse (Chaos Rift, Evil Presence, Cursed Lands,
+   Pestilence, Famine) or a destructive spell (Earthquake, Call the Void, Corruption, Raise Volcano). */
+void far City_Attack_Spell_Relations(int caster, register int spell, register int city)
+{
+    switch (spell) {
+    case 0x6e: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Chaos Rift */
+    case 0xb7: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Evil Presence */
+    case 0xbe: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Cursed Lands */
+    case 0xc4: Change_Relations(-8, caster, city_list[city].owner, 13, city, spell); break;   /* Pestilence */
+    case 0xbd: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Famine */
+    case 0x1a: Change_Relations(-9, caster, city_list[city].owner, 13, city, spell); break;   /* Earthquake */
+    case 0x77: Change_Relations(-20, caster, city_list[city].owner, 13, city, spell); break;  /* Call the Void */
+    case 0x55: Change_Relations(-25, caster, city_list[city].owner, 13, city, spell); break;  /* Corruption */
+    case 0x62: Change_Relations(-50, caster, city_list[city].owner, 13, city, spell); break;  /* Raise Volcano */
+    }
+}
+
+/* Changes every other wizard's relations toward the caster for its Enchantment or its Spell of
+   Mastery under way, by the spell's amount over divisor: 1 when cast or begun, then 10 a turn (2
+   for Spell of Mastery). Amounts under 10 round to 0, so Wind Mastery, Doom Mastery and Holy Arms
+   cost nothing in later turns. */
+void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
+{
+    int i;
+
+    for (i = 0; i < num_players; i++) {
+        if (i == caster) {
+            continue;
+        }
+        if (spell == 0xD5) {   /* Spell of Mastery */
+            Change_Relations(-50 / divisor, caster, i, 10, 0, spell);
+        }
+        if (spell == 0xC5) {   /* Eternal Night */
+            Change_Relations(-12 / divisor, caster, i, 12, 0, spell);
+        }
+        /* Evil Omens, toward wizards with Life or Nature books */
+        if (spell == 0xC6 && (wizard_records[i].spell_books[3] > 0 || wizard_records[i].spell_books[0] > 0)) {
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0xBC) {   /* Zombie Mastery */
+            Change_Relations(-14 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x3B) {   /* Aura of Majesty: a gain, with no message */
+            Change_Relations(10 / divisor, caster, i, 0, 0, spell);
+        }
+        if (spell == 0x39) {   /* Wind Mastery */
+            Change_Relations(-4 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x4F) {   /* Suppress Magic */
+            Change_Relations(-25 / divisor, caster, i, 12, 0, spell);
+        }
+        /* a change of 0, which Change_Relations ignores: these spells leave relations as they are */
+        if (spell == 0x50) {   /* Time Stop */
+            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x22) {   /* Nature Awareness */
+            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
+        }
+        /* Nature's Wrath, toward wizards with Chaos or Death books */
+        if (spell == 0x28 && (wizard_records[i].spell_books[2] > 0 || wizard_records[i].spell_books[4] > 0)) {
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x26) {   /* Herb Mastery */
+            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
+        }
+        /* Chaos Surge, toward wizards with no Chaos books */
+        if (spell == 0x74 && wizard_records[i].spell_books[2] == 0) {
+            Change_Relations(-10 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x75) {   /* Doom Mastery */
+            Change_Relations(-8 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x72) {   /* Great Wasting */
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x71) {   /* Meteor Storm */
+            Change_Relations(-15 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x78) {   /* Armageddon */
+            Change_Relations(-25 / divisor, caster, i, 12, 0, spell);
+        }
+        /* Tranquility, toward wizards with Chaos books */
+        if (spell == 0x9D && wizard_records[i].spell_books[2] > 0) {
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+        }
+        /* Life Force, toward wizards with Death books */
+        if (spell == 0x9C && wizard_records[i].spell_books[4] > 0) {
+            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x9E) {   /* Crusade */
+            Change_Relations(-10 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x7F) {   /* Just Cause: no change */
+            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
+        }
+        if (spell == 0x9A) {   /* Holy Arms */
+            Change_Relations(-5 / divisor, caster, i, 12, 0, spell);
+        }
+    }
+}
+
+/* Insertion-sorts the wizard's first count research choices by the turns each takes to learn:
+   its research cost over the wizard's research per turn with the realm's bonus (the cost itself
+   where that is 0). */
+void far Sort_Research_Spells(int player, int count)
+{
+    int realm;
+    int bonus;
+    int research;
+    int spell;
+    int index;
+    int prev_turns;
+    int turns;
+    int realm_research[6];
+    int slot;
+
+    Compute_Wizards_Power();
+    /* only the research share is wanted; bonus takes the mana and skill shares */
+    Distribute_Power(&bonus, &bonus, &research, player);
+    for (realm = 0; realm < 6; realm++) {
+        bonus = Spell_Research_Bonus(player, realm * 40 + 1);
+        realm_research[realm] = research + (long)research * bonus / 100;
+    }
+    for (index = 1; index < count; index++) {
+        spell = wizard_records[player].research_spells[index];
+        slot = index - 1;
+        prev_turns = (realm_research[spell_data[wizard_records[player].research_spells[slot]].realm] == 0)
+            ? spell_data[wizard_records[player].research_spells[slot]].research_cost
+            : spell_data[wizard_records[player].research_spells[slot]].research_cost
+                / realm_research[spell_data[wizard_records[player].research_spells[slot]].realm];
+        turns = (realm_research[spell_data[spell].realm] == 0)
+            ? spell_data[spell].research_cost
+            : spell_data[spell].research_cost / realm_research[spell_data[spell].realm];
+        while (slot > -1 && prev_turns > turns) {   /* > -1, not >= 0, for the original's compare */
+            wizard_records[player].research_spells[slot + 1] = wizard_records[player].research_spells[slot];
+            slot--;
+            if (slot > -1) {
+                prev_turns = (realm_research[spell_data[wizard_records[player].research_spells[slot]].realm] == 0)
+                    ? spell_data[wizard_records[player].research_spells[slot]].research_cost
+                    : spell_data[wizard_records[player].research_spells[slot]].research_cost
+                        / realm_research[spell_data[wizard_records[player].research_spells[slot]].realm];
+            }
+        }
+        wizard_records[player].research_spells[slot + 1] = spell;
+    }
+}
+
+/* Gives the wizard one more spell book of the realm: makes random unknown spells of the realm
+   learnable, by the books it held before, as many of each rarity as the table below gives;
+   then refills its research choices. */
+void far Add_Spell_Book(int wizard, int realm)
+{
+    int index;
+    int num_books;
+    int pick;
+    int new_spells[10][4];   /* by books held before, then rarity */
+    int unknown[10];
+    int rarity;
+    int num_unknown;
+
+    new_spells[0][0] = 3; new_spells[0][1] = 1; new_spells[0][2] = 0; new_spells[0][3] = 0;
+    new_spells[1][0] = 2; new_spells[1][1] = 1; new_spells[1][2] = 1; new_spells[1][3] = 1;
+    new_spells[2][0] = 1; new_spells[2][1] = 1; new_spells[2][2] = 1; new_spells[2][3] = 1;
+    new_spells[3][0] = 1; new_spells[3][1] = 1; new_spells[3][2] = 1; new_spells[3][3] = 1;
+    new_spells[4][0] = 1; new_spells[4][1] = 1; new_spells[4][2] = 1; new_spells[4][3] = 1;
+    new_spells[5][0] = 1; new_spells[5][1] = 1; new_spells[5][2] = 1; new_spells[5][3] = 1;
+    new_spells[6][0] = 1; new_spells[6][1] = 2; new_spells[6][2] = 1; new_spells[6][3] = 1;
+    new_spells[7][0] = 0; new_spells[7][1] = 2; new_spells[7][2] = 1; new_spells[7][3] = 1;
+    new_spells[8][0] = 0; new_spells[8][1] = 0; new_spells[8][2] = 2; new_spells[8][3] = 1;
+    new_spells[9][0] = 0; new_spells[9][1] = 0; new_spells[9][2] = 2; new_spells[9][3] = 1;
+    num_books = wizard_records[wizard].spell_books[realm];
+    /* BUG: only exactly 10 books is skipped. For a wizard with 11 or more books of the realm the
+       row read lies past the table's end, on other values of the stack. Ten or more books at
+       creation make every spell of the realm learnable, so then there is nothing to add; but a
+       wizard that came to 11 books through lairs may still have unknown spells, and its next
+       book of the realm makes as many of them learnable as that stack value gives, counting
+       it down. */
+    if (num_books != 10) {
+        for (rarity = 0; rarity < 4; rarity++) {
+            num_unknown = 0;
+            for (index = 0; index < 10; index++) {
+                if (wizard_records[wizard].spell_status[realm][index + rarity * 10] == 0) {
+                    unknown[num_unknown] = index + rarity * 10;
+                    num_unknown++;
+                }
+            }
+            while (num_unknown > 0 && new_spells[num_books][rarity] > 0) {
+                pick = Roll_Die(num_unknown) - 1;
+                wizard_records[wizard].spell_status[realm][unknown[pick]] = 1;
+                Near_Delete_Record(pick, (char *)unknown, 2, num_unknown);
+                num_unknown--;
+                new_spells[num_books][rarity]--;
+            }
+        }
+    }
+    wizard_records[wizard].spell_books[realm]++;
+    Update_Research_Spells(wizard);
+}
+
+/* The wizard learns the two item-making spells, Enchant Item (0xCF) and Create Artifact (0xD3),
+   without notice. Nothing calls it. */
+void far Unused_Learn_Item_Making_Spells(int wizard)
+{
+    Learn_Spell(wizard, 0xCF, 0);
+    Learn_Spell(wizard, 0xD3, 0);
+}
+
+/*
+ * The wizard who took fallen_wizard's fortress learns up to two spells fallen_wizard knew and it
+ * did not; the human (player 0) is told what was found in the ruins. Nothing for the neutral player.
+ */
+int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
+{
+    int num_spells;
+    int spell;
+    int found_spells[4];
+    char spell_name;   /* one char, not a buffer: see the bug noted below */
+    int picture;
+    int pick;
+    unsigned char spells[60];
+    int num_found;
+
+    if (wizard == 5 || fallen_wizard == 5) {
+        return 0;
+    }
+    num_spells = List_Exchange_Spells(wizard, fallen_wizard, 0, spells);
+    num_found = 0;
+    while (num_found < num_spells && num_found < 2) {
+        pick = Roll_Die(num_spells) - 1;
+        spell = spells[pick];
+        if (spell != 0) {
+            Learn_Spell(wizard, spell, 0);
+            spells[pick] = 0;
+            found_spells[num_found] = spell;
+            num_found++;
+        }
+    }
+    if (wizard == 0) {
+        Reset_Screen_Space();
+        Redraw_And_Show_Main_Screen();
+        Copy_Shown_Page_To_Back_Page();
+        Save_Back_Page_To_Page_2();
+        /* BUG: spell_name is a single uninitialized char, and its value, sign-extended, is taken as
+           the near address to copy each spell's name to: the name lands in the first or last 128
+           bytes of the data segment, wherever that stack byte points, overwriting what lies there
+           (possibly Borland's null-pointer check area, so "Null pointer assignment" on exit). The
+           message reads it back from there. */
+        switch (num_found) {
+        case 0:
+            strcpy(message_buffer, "You find no new spells in the ruins.");
+            break;
+        case 1:
+            strcpy(message_buffer, "You found a ");
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[0]]);
+            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, " spell in the ruins.");
+            break;
+        case 2:
+            strcpy(message_buffer, "You found a ");
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[0]]);
+            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, " spell and a ");
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[1]]);
+            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, " spell in the ruins.");
+            break;
+        case 3:   /* never: at most two spells are taken */
+            strcpy(message_buffer, "You found a ");
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[0]]);
+            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, " spell, a ");
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[1]]);
+            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, " spell and a ");
+            Far_String_Copy(spell_name, 0, &spell_data[found_spells[2]]);
+            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, " spell in the ruins.");
+            break;
+        }
+        picture = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
+        Show_Realm_Notice(0, 0x28, 2, message_buffer, 0, picture, 0, 9, 0, 0, 0, 1, 0);
+    }
+    /* falls off the end with no return value; both callers ignore it */
+}
+
