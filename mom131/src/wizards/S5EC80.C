@@ -11,8 +11,9 @@ int group_list_rows_left;   /* pixels right of the window's left */
 int group_list_top;   /* screen y */
 int group_list_left;   /* screen x */
 char g_C2D6[2];
-/* Shows the group on unit's square in a window zoomed out of that square, drawn at screen
-   (square_x, square_y); when pick_unit is 1 returns the unit clicked as a spell's target, else -1. */
+/* Shows the units of unit's owner on its square (at most 9, another player's invisible ones left
+   out) in a window zoomed out of that square, which is at screen (square_x, square_y); when pick_unit
+   is 1 returns the unit clicked as a spell's target, else, or when Esc or a click outside closes it, -1. */
 int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
 {
     int input, hovered, skip_draw, chosen_unit, block, x_hotkey;
@@ -75,8 +76,9 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
                 done = -1;
             }
         }
-        /* BUG: skip_draw is read before it is ever set, so whether the first frame is redrawn
-           depends on what the stack held; the zoom has already shown the window, so it hardly shows. */
+        /* BUG: skip_draw is read before it is ever set, so whether the list's first frame is
+           redrawn depends on what the stack held; the zoom has already shown the window, so at
+           most one frame's redraw is skipped. */
         if (!done && !skip_draw) {
             Restore_Back_Page_From_Page_2();
             Draw_Group_List();
@@ -104,7 +106,7 @@ void far Draw_Group_List(void)
     int icon_picture, stat_x, stat_y, stats[5], saved_unit_type;
     register int i, stat;
 
-    if (group_list_owner == 5)   /* the neutral player, whose record follows wizard_records */
+    if (group_list_owner == 5)   /* the neutral player: past the 5 records, neutral_banner, already 5 */
         wizard_records[group_list_owner].banner = 5;
     font_colors[0] = banner_colors[6][wizard_records[group_list_owner].banner];
     font_colors[1] = banner_colors[6][wizard_records[group_list_owner].banner];
@@ -124,7 +126,7 @@ void far Draw_Group_List(void)
     Reset_Window();
     Draw_Picture(group_list_left, group_list_bottom, group_list_bottom_picture);
     if (group_list_owner == 5) {
-        if (unit_types[unit_list[group_list_units[0]].unit_type].abilities & 1)
+        if (unit_types[unit_list[group_list_units[0]].unit_type].abilities & ABILITY_FANTASTIC)
             strcpy(text_buf, "Rampaging Monsters");
         else
             strcpy(text_buf, "Raiders");

@@ -5058,7 +5058,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
 
 ## S5EC80.C
 
-- <a id="show_group_list"></a>**`Show_Group_List`**: Shows the group on unit's square in a window zoomed out of that square, drawn at screen (square_x, square_y); when pick_unit is 1 returns the unit clicked as a spell's target, else -1.  
+- <a id="show_group_list"></a>**`Show_Group_List`**: Shows the units of unit's owner on its square (at most 9, another player's invisible ones left out) in a window zoomed out of that square, which is at screen (square_x, square_y); when pick_unit is 1 returns the unit clicked as a spell's target, else, or when Esc or a click outside closes it, -1.  
   `int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)`  
   WIZARDS.EXE 0x5EC80  
   Calls [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Group_List`](#draw_group_list), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input), [`Load_Picture_Base_Palette`](#load_picture_base_palette) and 17 more.  
