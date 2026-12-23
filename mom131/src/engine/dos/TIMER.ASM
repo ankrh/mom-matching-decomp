@@ -173,8 +173,10 @@ pause_input_return:
         ret
 
         ; Ticks since the mark, 32 bits, from the BIOS data area
-        ; LATENT BUG: ES is loaded from BX, not from the AX just set: it gets segment 0 only
-        ; because Take_Click_Point always returns BX 0; a change there would set it off
+        ; LATENT BUG: the pause would be timed from the wrong memory, not the BIOS tick count,
+        ; and end at once or last until the player pressed something. ES is loaded from BX, not
+        ; from the AX just set to LOW_MEM_SEGMENT; it gets segment 0 only because Take_Click_Point
+        ; always leaves BX 0, and nothing calls Unused_Pause_Ticks_Or_Input.
 pause_count_ticks:
         mov     ax, LOW_MEM_SEGMENT
         mov     es, bx
