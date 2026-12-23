@@ -3021,7 +3021,7 @@
   "buildings_sellable": {"WIZARDS.EXE": "ds:0xBF82"},
   "city_spells_down_control": {"WIZARDS.EXE": "ds:0xBF84"},
   "city_spells_up_control": {"WIZARDS.EXE": "ds:0xBF86"},
-  "g_BF88": {"WIZARDS.EXE": "ds:0xBF88"},
+  "unused_city_control": {"WIZARDS.EXE": "ds:0xBF88"},
   "city_map_y": {"WIZARDS.EXE": "ds:0xBF8A"},
   "city_map_x": {"WIZARDS.EXE": "ds:0xBF8C"},
   "num_city_view_area_controls": {"WIZARDS.EXE": "ds:0xBF8E"},

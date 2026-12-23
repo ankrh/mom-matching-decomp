@@ -2648,7 +2648,7 @@ extern int city_buy_control, city_change_control, city_ok_control, city_escape_c
 extern int *city_spell_controls, *city_spell_list, *city_spell_owners;
 extern int num_city_spells, first_shown_city_spell, city_spells_scroll, g_BF94, num_shown_city_spells;
 extern int *city_view_area_controls;
-extern int num_city_view_area_controls, city_map_x, city_map_y, g_BF88, city_spells_up_control, city_spells_down_control, *buildings_sellable, city_buy_disabled;
+extern int num_city_view_area_controls, city_map_x, city_map_y, unused_city_control, city_spells_up_control, city_spells_down_control, *buildings_sellable, city_buy_disabled;
 extern int *townsfolk_controls;
 extern int city_resource_controls[], hall_of_fame_races[], hall_of_fame_scores[];
 extern char hall_of_fame_names[][20];

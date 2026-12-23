@@ -161,7 +161,7 @@ int city_buy_disabled;    /* 1 when the Buy button is greyed out */
 int *buildings_sellable;    /* per building_data index: 0 if the city has it and cannot sell it back, else 1 */
 int city_spells_down_control;
 int city_spells_up_control;
-int g_BF88;
+int unused_city_control;
 int city_map_y;    /* top row of the city screen's 5x5 map */
 int city_map_x;    /* left column of the city screen's 5x5 map */
 int num_city_view_area_controls;
@@ -794,7 +794,7 @@ void far Add_City_Screen_Controls(void)
     city_buy_control = -1000;
     city_change_control = -1000;
     city_ok_control = -1000;
-    g_BF88 = -1000;
+    unused_city_control = -1000;
     for (i = 0; i < num_cur_group_units; i++) {
         Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
         group_unit_controls[i] = Add_Click_Area(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
