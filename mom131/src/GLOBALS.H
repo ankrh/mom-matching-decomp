@@ -3094,11 +3094,11 @@ extern int list_box_highlighted_row, list_box_first_item, list_box_rows;
 extern char **list_box_items, *list_box_title;
 extern int list_box_row_controls[], zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom, zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_draw_beam;
 /* MAPDRAW.C */
-extern char g_CC2A[];
+extern char unused_CC2A[];
 extern int terrain_ems_handle, terrain_picture_idx;
 extern unsigned char (far *terrain_picture_table)[2];
 extern int unexplored_edge_pictures[];
-extern char g_CBDC[];
+extern char unused_CBDC[];
 extern int unwalled_city_picture, walled_city_picture, owned_tower_picture, tower_picture;
 extern char g_CBD2[];
 extern int fallen_temple_picture, ancient_ruins_picture, monster_lair_picture, abandoned_keep_picture, ancient_temple_picture, dungeon_picture, cave_picture, road_center_picture, road_nw_picture, road_w_picture, road_sw_picture;

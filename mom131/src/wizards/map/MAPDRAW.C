@@ -56,12 +56,12 @@ int tower_picture;         /* a tower no wizard has cleared */
 int owned_tower_picture;         /* a cleared tower, recoloured to its owner's banner */
 int walled_city_picture;         /* chosen when the city's City Walls entry is nonzero; frames by population */
 int unwalled_city_picture;
-char g_CBDC[38];
+char unused_CBDC[38];
 int unexplored_edge_pictures[16];     /* by square_explored value 1-14; [0] and [15] unused */
 unsigned char (far *terrain_picture_table)[2];     /* per tile: [0] first of its 4 EMS logical pages, with TERRAIN_PICTURE_ANIMATED; [1] its picture's index there */
 int terrain_picture_idx;         /* the tile being drawn's picture index in its EMS pages */
 int terrain_ems_handle;
-char g_CC2A[4];
+char unused_CC2A[4];
 int terrain_frame = 0;     /* 0-3 */
 int enchanted_road_frame = 0;     /* 0-5 */
 int node_aura_frame = 0;     /* 0-29999; a square's frame is (this + square) % 6 */
