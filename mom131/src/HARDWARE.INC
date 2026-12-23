@@ -260,7 +260,8 @@ AIL_RELATIVE_VOLUME EQU 0AFh    ; (sequence handle): AX = its volume, percent
 AIL_SET_RELATIVE_VOLUME EQU 0B1h ; (sequence handle, percent, milliseconds to reach it)
 AIL_DESC_SERVICE_RATE EQU 14h   ; description: calls a second wanted for AIL_SERVE_DRIVER, -1 none
 AIL_DRVR_DSP    EQU 2           ; description's driver type: digitised sound (DSP)
-AIL_SB_RATE     EQU 2           ; sound buffer: the samples' VOC time constant (VOC_BLOCK_BODY)
+AIL_SB_PACK     EQU 0           ; sound buffer: the samples' packing (VOC_SOUND_PACK), 0 = 8-bit
+AIL_SB_RATE     EQU 2          ; sound buffer: the samples' VOC time constant (VOC_BLOCK_BODY)
 AIL_SB_DATA     EQU 4           ; sound buffer: far address of the samples
 AIL_SB_LEN      EQU 8           ; sound buffer: bytes of samples, a dword
 AIL_DAC_STOPPED EQU 0           ; ready but not playing
