@@ -1,14 +1,18 @@
+/*
+ * The Hall of Fame screen: the ten best final scores, with each wizard's name and race.
+ */
 #include "MOM.H"
+/* by race, as wizard_records' capital_race numbers them */
 char *hall_of_fame_race_names[14] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves", "Gnolls", "Halflings", "High Elves", "High Men", "Klackons", "Lizardmen", "Nomads", "Orcs", "Trolls"};
 /*
  * Shows the Hall of Fame screen (from the main menu, or after the final score) until a click or
- * Esc, then restores the game palette and clears the screen.
+ * Esc, with the mouse pointer hidden, then restores the game palette and clears the screen.
  */
 void far Run_Hall_Of_Fame_Screen(void)
 {
     unsigned picture;
-    int key;
-    int exit_key;
+    int input;
+    int exit_control;
     int done;
 
     Disable_Redraw_Routine();
@@ -32,9 +36,9 @@ void far Run_Hall_Of_Fame_Screen(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        exit_key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
-        key = Get_Input();
-        if (key == exit_key)
+        exit_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        input = Get_Input();
+        if (input == exit_control)
             done = -1;
         if (!done) {
             Draw_Hall_Of_Fame();

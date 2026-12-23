@@ -6402,7 +6402,9 @@ Combat: setting up the battle units at its start, the turns passing between the 
 
 ## S7C8F0.C
 
-- <a id="run_hall_of_fame_screen"></a>**`Run_Hall_Of_Fame_Screen`**: Shows the Hall of Fame screen (from the main menu, or after the final score) until a click or Esc, then restores the game palette and clears the screen.  
+The Hall of Fame screen: the ten best final scores, with each wizard's name and race.
+
+- <a id="run_hall_of_fame_screen"></a>**`Run_Hall_Of_Fame_Screen`**: Shows the Hall of Fame screen (from the main menu, or after the final score) until a click or Esc, with the mouse pointer hidden, then restores the game palette and clears the screen.  
   `void far Run_Hall_Of_Fame_Screen(void)`  
   WIZARDS.EXE 0x7C8F0, MAGIC.EXE 0x49BD0  
   Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Picture`](#draw_picture), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Input`](#get_input) and 16 more.  
