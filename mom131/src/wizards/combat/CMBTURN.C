@@ -548,9 +548,10 @@ int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
         if (attacker_enchantments & ENCHANTMENT_TRUE_SIGHT)
             cursor = 4;
         else if ((target_enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[target_idx].abilities & ABILITY_INVISIBILITY)) {
-            /* BUG: attacker_sees_invisible is the attacking side's, whichever side aims: when the human
-               player defends, the cursor over an invisible attacking unit shows a ranged attack only if
-               the attacking side has a unit with Illusions Immunity, not if the human's side has one. */
+            /* BUG: when the human player defends, the cursor over an invisible enemy unit shows a ranged
+               attack only if the attacking side has a unit with Illusions Immunity, not if the human
+               player's side has one. attacker_sees_invisible, the attacking side's, is tested whichever
+               side aims, never defender_sees_invisible. */
             if (attacker_sees_invisible == 1)
                 cursor = 4;
             else
@@ -612,10 +613,12 @@ void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
         Load_Summoned_Battle_Unit(num_battle_units, owner, unit_idx, x, y);
         num_battle_units++;
     } else {
-        /* BUG: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and
-           put it back in play: a dead or fled last battle unit returns to the combat where it stood,
-           while the summoned unit appears without its animation. With no combat summon's slot free,
-           the summoned unit never enters the combat at all. */
+        /* BUG: in a combat that already holds 36 battle units, a unit summoned in combat appears without
+           its summoning animation, which plays for the last battle unit instead and puts it back in
+           play: one that has died or is out of the combat fights again where it stood. With no combat
+           summon out of play to replace, the summoned unit never joins the combat at all. The callers
+           play Animate_Unit_Appearing, which sets status 0, for battle unit num_battle_units - 1, not
+           for slot i. */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status > 0 && unit_list[battle_units[i].unit_idx].plane == 9) {  /* a combat summon */
                 Load_Summoned_Battle_Unit(i, owner, unit_idx, x, y);
@@ -630,10 +633,10 @@ void far Load_Summoned_Battle_Unit(int battle_unit_idx, int owner, int unit_idx,
 {
     int figure_pictures_idx;
 
-    /* BUG: unlike Raise Dead and Animate Dead, this does not apply the combat's effects
-       (Apply_Combat_Effects) to the new unit: until the next turn begins it fights without the
-       node's aura, Leadership, Holy Bonus, combat enchantments and the like. Fixed in CP 1.60
-       (W701FIX). */
+    /* BUG: a unit summoned in combat fights until the next combat turn begins without what the
+       combat adds to its stats: the node's aura, Leadership, Holy Bonus, combat enchantments and
+       the like. Unlike Apply_Raise_Dead and Apply_Animate_Dead, this does not call
+       Apply_Combat_Effects on the new battle unit. Fixed in CP 1.60 (W701FIX). */
     Load_Battle_Unit(unit_idx, &battle_units[battle_unit_idx]);
     figure_pictures_idx = Get_Free_Figure_Pictures_Idx();
     battle_units[battle_unit_idx].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[unit_idx].unit_type, figure_pictures_idx);
@@ -742,9 +745,10 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         else
             wizard_records[combat_defender].combat_skill_left = wizard_records[combat_defender].skill;
     } else
-        /* LATENT BUG: record 6 lies past the neutral player's: a combat with no defending player
-           (combat_defender -1, made 6 above) would zero a word of the data after the wizard records,
-           as one with no attacking player would write its skill there above. */
+        /* LATENT BUG: a combat with no defending player would set a word of other data to 0, as one
+           with no attacking player would overwrite one above. combat_defender (combat_attacker) -1 is
+           made 6 above, and wizard_records[6] lies past the neutral player's record; but Run_Combat's
+           only caller, Resolve_Group_Attack, always passes players 0 to 5 for both sides. */
         wizard_records[combat_defender].combat_skill_left = 0;
     return num_defenders;
 }
