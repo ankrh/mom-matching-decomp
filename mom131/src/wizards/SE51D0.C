@@ -1116,9 +1116,8 @@ void far AI_List_Landmass_Groups(int player, int landmass, int plane)
                         unit_list[ai_group_units[i][j]].order = 0;
                     ai_group_types[i] = 0;
                 }
-            } else {
-                if (ai_group_sizes[i] + 1 < 3)   /* a lone unit */
-                    ai_group_types[i] = 0;
+            } else if (ai_group_sizes[i] + 1 < 3) {   /* a lone unit */
+                ai_group_types[i] = 0;
             }
         }
     }
@@ -1426,10 +1425,8 @@ void far AI_Send_Noncombat_Units_Out(int plane)
                     if (magic_nodes[node].x == x && magic_nodes[node].y == y && magic_nodes[node].plane == plane)
                         on_node = 1;
                 }
-                if (on_node == 0) {
-                    if (Find_Empty_Adjacent_Land_Square(ai_group_x[group], ai_group_y[group], ai_group_plane[group], &dest_x, &dest_y) == 1)
-                        AI_Order_Go_To(unit, dest_x, dest_y, group, slot);
-                }
+                if (on_node == 0 && Find_Empty_Adjacent_Land_Square(ai_group_x[group], ai_group_y[group], ai_group_plane[group], &dest_x, &dest_y) == 1)
+                    AI_Order_Go_To(unit, dest_x, dest_y, group, slot);
             }
         }
     }
