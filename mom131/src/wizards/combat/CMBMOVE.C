@@ -48,12 +48,13 @@ void far Start_Combat_Turn(void)
         battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
         battle_units[i].action = 0;
         /* Terror, cast by the other side: a unit that fails a Death Resist roll at +1 is Done this turn. */
-        /* BUG: Apply_Combat_Effects has already put its side's Resistance To All bonus (Prayermaster,
-           Holy Bonus) in its resistance, so against Terror the bonus counts twice. Fixed in CP 1.60
+        /* BUG: against Terror, the Resistance To All bonus of a unit's side (Prayermaster, Holy
+           Bonus) counts twice. Apply_Combat_Effects has already added resistance_to_all_bonus to its
+           resistance, and the modifier passed to Roll_Resist adds it again. Fixed in CP 1.60
            (W314FIX). */
-        /* BUG: Death Immunity is not checked, though it negates all spells that cause fear: a Death
-           Immune unit that fails the roll cowers under Terror like any other. Fixed in CP 1.60
-           (W440FIX). */
+        /* BUG: a Death Immune unit that fails the roll cowers under Terror like any other, though
+           Death Immunity negates all spells that cause fear. Death Immunity is not checked before
+           Roll_Resist. Fixed in CP 1.60 (W440FIX). */
         if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[0x11] && battle_units[i].owner == combat_attacker)) {
             roll = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[SPELL_TERROR].realm);
@@ -73,9 +74,10 @@ void far Start_Combat_Turn(void)
         /* Web: the unit tears at it with its melee, the better of melee and a missile attack, or
            melee and a breath or gaze together; while the Web holds, it is Done */
         if (battle_units[i].web_hit_points > 0) {
-            /* BUG: tests for a missile attack (2), not a magical one (3): the help says melee and
-               magic ranged attacks tear at a Web, but a unit with bows or slings uses its missiles
-               and a caster with a magical attack only its melee. Fixed in CP 1.60 (W784FIX). */
+            /* BUG: a unit with a missile attack tears at a Web with it, and a unit with a magical
+               attack only with its melee, though the help says melee and magic ranged attacks tear
+               at a Web. The test is for ranged_attack_type / 10 == 2 (missiles), not 3 (magic).
+               Fixed in CP 1.60 (W784FIX). */
             if (battle_units[i].ranged_attack_type / 10 == 2)
                 roll = battle_units[i].melee > battle_units[i].range ? battle_units[i].melee : battle_units[i].range;
             else if (battle_units[i].ranged_attack_type > 100)
@@ -94,9 +96,9 @@ void far Start_Combat_Turn(void)
             battle_units[i].action = 4;
             battle_units[i].moves = 0;
         }
-        /* BUG: confusion is cleared without first giving back the side a roll of 3 changed last
-           turn, so a confused unit that once fights for the other side stays with it, counted as
-           theirs, until it rolls 3 again or the combat ends. Fixed in CP 1.60 (W255FIX). */
+        /* BUG: a confused unit that once fights for the other side stays with it, counted as
+           theirs, until it rolls 3 again or the combat ends. confusion is cleared without first
+           giving back the owner a roll of 3 changed last turn. Fixed in CP 1.60 (W255FIX). */
         battle_units[i].confusion = 0;
         if (battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) {
             roll = Roll_Die(4);
@@ -271,8 +273,9 @@ int far Move_Battle_Unit(int unit, int x, int y)
     }
     if (battle_units[unit].moves < 0)
         battle_units[unit].moves = 0;
-    /* LATENT BUG: returns no value here; no caller reads it, but one that did would get whatever
-       the last call left */
+    /* LATENT BUG: a caller that asked whether the unit moved would get a meaningless answer after
+       a move. Move_Battle_Unit falls off its end here and returns whatever AX last held; neither
+       caller, Battle_Unit_Move_Or_Attack nor Move_Confused_Unit_Randomly, reads it. */
 }
 
 /* Makes battle unit `unit` the active battle unit; the old one stops moving. */
@@ -324,9 +327,10 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
                     if (City_Walls_Allow_Melee(unit, target) == 1) {
                         Battle_Unit_Attack(unit, target, target_x, target_y);
                     } else {
-                        /* BUG: meant to let it only shoot over the City Walls, but Battle_Unit_Attack
-                           melees a target next to it unless its range beats half its melee and the
-                           target is not immune to the shot, so such a unit still melees over the walls */
+                        /* BUG: a unit with a ranged attack still melees an enemy on the City Walls
+                           next to it, unless its Range beats half its melee and the target is not
+                           immune to the shot. This branch means to let it only shoot over the walls,
+                           but Battle_Unit_Attack picks melee or a shot by itself for a target next to it. */
                         ranged_kind = battle_units[unit].ranged_attack_type / 10;
                         if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)
                             Battle_Unit_Attack(unit, target, target_x, target_y);
@@ -424,8 +428,8 @@ int far Battle_Unit_Is_Visible(int unit)
     int visible;
 
     owner = battle_units[unit].owner;
-    /* BUG: item_enchantments is left out, so the computer aims its spells and its melee at a hero
-       made invisible by an item as though it saw the hero. Fixed in CP 1.60 (IW045). */
+    /* BUG: the computer aims its spells and its melee at a hero made invisible by an item as though
+       it saw the hero. item_enchantments is left out of enchantments. Fixed in CP 1.60 (IW045). */
     enchantments = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     visible = 1;
     if ((enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[unit].abilities & ABILITY_INVISIBILITY)) {
@@ -459,8 +463,9 @@ int far Add_Collateral_Damage(void)
             Battle_Unit_Within_City_Walls(i) == 1)
             collateral_damage++;
     }
-    /* LATENT BUG: returns no value here; no caller reads it, but one that did would get whatever
-       the last call left */
+    /* LATENT BUG: a caller that read the result in a city combat would get a meaningless value.
+       Add_Collateral_Damage falls off its end here and returns whatever AX last held; its one
+       caller, Start_Combat_Turn, does not read it. */
 }
 
 /* Returns the battle unit's move kind (as Load_Combat_Move_Costs uses it) when it moves by Teleporting (6)
