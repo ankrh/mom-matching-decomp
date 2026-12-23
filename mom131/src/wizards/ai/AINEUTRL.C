@@ -74,11 +74,11 @@ int far AI_Spawn_Rampaging_Monsters(void)
             }
             attempts++;
         }
-        /* BUG: meant, two times in three, to pick again a lair not on the human's fortress's plane,
-           but lair is not set back to -1, so the loop above picks nothing new and the first lair
-           found stands: monsters rampage on the other plane as often as on the human's. With no
-           lair found after 1000 tries it also reads lair_sites[-1], harmlessly. Fixed in CP
-           1.60. */
+        /* BUG: rampaging monsters are not drawn to the human's plane: a lair found on the other
+           plane stands, where two times in three another was meant to be picked. lair is not set
+           back to -1 when Roll_Die(3) > 1 and the lair is off wizard_fortresses[0]'s plane, so the
+           loop above picks nothing new. With no lair found after 1000 tries it also reads
+           lair_sites[-1], harmlessly. Fixed in CP 1.60. */
     } while (Roll_Die(3) > 1 && wizard_fortresses[0].plane != lair_sites[lair].plane);
     if (attempts >= 1000) return 0;
     x = lair_sites[lair].x;
@@ -86,10 +86,10 @@ int far AI_Spawn_Rampaging_Monsters(void)
     plane = lair_sites[lair].plane;
     landmass = square_landmass[plane][y][x];
     near_computer_fortress = 0;
-    /* BUG: the fortresses' landmasses are compared with no test of their plane, but each plane
-       numbers its landmasses from 1: a fortress on the same-numbered landmass of the other plane
-       counts as on the lair's, and the monsters come at half or full strength wrongly. Fixed in
-       CP 1.60. */
+    /* BUG: rampaging monsters may come at half strength, or at full, by a wizard's fortress on the
+       other plane. The fortresses' square_landmass numbers are compared with landmass with no test
+       of their plane, but each plane numbers its landmasses from 1, so a fortress on the
+       same-numbered landmass of the other plane counts as on the lair's. Fixed in CP 1.60. */
     if (square_landmass[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != landmass)
         for (i = 1; i < num_players; i++)
             if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == landmass) near_computer_fortress = 1;
@@ -137,10 +137,11 @@ int far AI_Spawn_Raiders(void)
         y = city_list[city].y;
         plane = city_list[city].plane;
         landmass = square_landmass[plane][y][x];
-        /* BUG: the fortresses' and the cities' landmasses below are compared with no test of their
-           plane, but each plane numbers its landmasses from 1: a city on the same-numbered
-           landmass of the other plane lets raiders out where no wizard's city is near, and a
-           fortress there makes them fewer. Fixed in CP 1.60. */
+        /* BUG: raiders may come out of a neutral city with no wizard's city on its landmass, and
+           fewer of them by a computer wizard's fortress on the other plane. The fortresses' and
+           the cities' square_landmass numbers below are compared with landmass with no test of
+           their plane, but each plane numbers its landmasses from 1, so one on the same-numbered
+           landmass of the other plane counts as on the city's. Fixed in CP 1.60. */
         near_computer_fortress = 0;
         for (i = 1; i < num_players; i++)
             if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == landmass) near_computer_fortress = 1;
@@ -208,11 +209,11 @@ void far AI_Send_Neutral_Groups(void)
             List_Square_Units(x, y, plane, &defenders, units);
             dest_x = unit_list[units[0]].dest_x;
             dest_y = unit_list[units[0]].dest_y;
-            /* the city the group is going to. BUG: with no city there (as once the city is razed),
-               target stays -1 and city_list[-1]'s owner, a stray byte near the end of the table's
-               64K segment, is read below: the destination may wrongly score 5 or 10 more as the
-               human's, and the group keep on to the empty square rather than turn to the city
-               beside it. */
+            /* the city the group is going to. BUG: a neutral group going to a city that is gone (as
+               once it is razed) may keep on to the empty square rather than turn to the wizard's
+               city beside it. With no city there target stays -1, and city_list[-1].owner, a stray
+               byte near the end of the table's 64K segment, is read below: where it is 0 the
+               destination scores 5 or 10 more as the human's. */
             target = -1;
             for (j = 0; j < city_count && target == -1; j++) {
                 if (city_list[j].x == dest_x && city_list[j].y == dest_y && city_list[j].plane == plane) target = j;
@@ -325,9 +326,10 @@ int far AI_Set_Mode(register int player)
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) num_cities++;
     }
-    /* BUG: the second test compares the wizard's spell count with itself and is never true; it
-       likely meant the human's (as the skill test below), so falling behind the human in spells
-       known never makes a computer wizard turn to research (mode 1). Fixed in CP 1.60 (IW135). */
+    /* BUG: a computer wizard that falls behind the human in spells known never turns to research
+       (mode 1) for it. The second test compares Count_Known_Spells(player) * 3 / 4 with
+       Count_Known_Spells(player) itself and is never true; it likely meant the human's,
+       Count_Known_Spells(0), as the skill test below. Fixed in CP 1.60 (IW135). */
     if (Count_Known_Spells(player) < 20 || Count_Known_Spells(player) * 3 / 4 > Count_Known_Spells(player)) {
         few_spells = 1;
     } else {
@@ -400,9 +402,9 @@ int far AI_Set_Hostility(int player)
             chance -= personality_relation_bonus[15];
         else
             chance += personality_relation_bonus[wizard_records[player].personality + 11];
-        /* BUG: adds the hidden relation where it should take it away: a wizard bearing the other a
-           grudge (a negative hidden relation) is less likely to turn hostile, and one who likes it
-           more. Fixed in CP 1.60 (W372FIX). */
+        /* BUG: a wizard bearing the other a grudge (a negative hidden relation) is less likely to
+           turn hostile to it, and one that favours it more likely. chance adds
+           hidden_relations[other] where it should take it away. Fixed in CP 1.60 (W372FIX). */
         chance += wizard_records[player].hidden_relations[other];
         if (wizard_records[other].casting_spell == SPELL_SPELL_OF_MASTERY) chance += 50;
         if (Roll_Die(100) < chance) {
