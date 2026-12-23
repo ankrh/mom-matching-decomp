@@ -598,7 +598,7 @@ int far Check_Meld_Action(int count, int *group_units)
             unit = units[i];
             type = unit_list[unit].unit_type;
             if (unit_types[type].abilities & ABILITY_MELD_WITH_NODE) {
-                if (unit_list[unit].unit_type == spell_data[129].effect.w) {
+                if (unit_list[unit].unit_type == spell_data[SPELL_GUARDIAN_SPIRIT].effect.w) {
                     has_guardian_spirit = 1;
                     has_meld = 1;
                     break;
@@ -667,7 +667,7 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
     for (i = 0; i < count; i++) {
         unit = group_units[i];
         if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_MELD_WITH_NODE) {
-            if (unit_list[unit].unit_type == spell_data[129].effect.w) {
+            if (unit_list[unit].unit_type == spell_data[SPELL_GUARDIAN_SPIRIT].effect.w) {
                 melder = unit;
                 is_guardian_spirit = 1;
                 break;
