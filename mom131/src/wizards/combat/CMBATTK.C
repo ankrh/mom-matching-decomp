@@ -799,6 +799,11 @@ int far Target_Hidden_From_Attacker(int attacker, int target)
         hidden = 0;
     else if ((target_enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[target].abilities & ABILITY_INVISIBILITY))
         hidden = 1;
+    /* BUG: a unit with Illusions Immunity cannot shoot from outside a Wall of Darkness at units
+       within it, though it sees invisible units and AI_Pick_Battle_Unit_Target lets the computer's
+       such units aim through the wall. Only the True Sight enchantment is tested here, not the
+       immunities bit ABILITY_ILLUSIONS_IMMUNITY as above, which True Sight sets too.
+       Fixed in CP 1.60 (W470FIX). */
     if (combat_map->wall_of_darkness == 1 && !(attacker_enchantments & ENCHANTMENT_TRUE_SIGHT) && Battle_Unit_Within_City_Walls(target) == 1
         && Battle_Unit_Within_City_Walls(attacker) == 0)
         hidden = 2;
