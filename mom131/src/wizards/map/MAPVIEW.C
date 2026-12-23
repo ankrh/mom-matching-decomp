@@ -171,10 +171,11 @@ void far Draw_Group_Blink(int view_x, int view_y, int plane)
         return;
     /* drawn steadily, it is left to the map view's draw unless its square there is empty. The
        roundabout test is the original's: the plain one compiles differently. */
-    /* BUG: x and y are the square's screen position in pixels by now, not its place in the view,
-       so the test reads the wrong word, mostly one outside map_view_squares: a steadily drawn group
-       is drawn over what the map view shows on its square, or left out where that square is empty,
-       and marked on the minimap or not, as that word happens to be -1 or not. Fixed in CP 1.60. */
+    /* BUG: while the active group is not blinking, it is drawn over what the map view shows on its
+       square, or left out where that square is empty, and marked on the minimap or not, as a stray
+       word happens to be -1 or not. Square_To_Map_View_Position has made x and y the square's
+       screen position in pixels, not its place in the view, so map_view_squares[y - view_y][x]
+       reads the wrong word, mostly one outside map_view_squares. Fixed in CP 1.60. */
     if ((group_blink_frame != -1 || map_view_squares[y - view_y][x] != -1) && group_blink_frame == -1)
         return;
     if (in_view == 1) {
@@ -361,10 +362,11 @@ void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int vie
         top = 0;
     map_x = (view_x + left / 20) % 60;
     map_y = view_y + (top - 20) / 18;
-    /* BUG: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and
-       one starting on row 38 is then moved up to row 37 without moving it on screen: with the map
-       view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row
-       too low, over rows 38 and 39. */
+    /* BUG: with the map view at the bottom of the map, the map round a unit moving on row 39 is
+       redrawn a row too low, rows 37 and 38 over rows 38 and 39. The tests map_y + height >= 39
+       treat rows 38 and 39 as off the map, whose rows run to 39: a block reaching row 38 or 39 loses its
+       last row, and one starting on row 38 is moved up to row 37 (map_y = 40 - (height + 1))
+       while top stays where row 38 is on screen. */
     if (map_y + height >= 39)
         height--;
     if (map_y - view_y + height > 10)
