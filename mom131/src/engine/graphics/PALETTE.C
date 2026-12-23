@@ -253,8 +253,9 @@ void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int 
         case 2: color_cycle_pos = b1; break;
         }
     }
-    /* LATENT BUG: a gradient whose two ends are the same colour divides by zero and stops the
-       game with a divide error; every caller gives two different colours. */
+    /* LATENT BUG: a gradient whose two ends are the same colour would stop the game with a
+       divide error. dr, dg and db are then all 0, main_component is 0 and r2 - r1 is the
+       divisor; every caller passes two different colours. */
     switch (main_component) {
     case 0:
         red = color_cycle_pos;
@@ -341,8 +342,9 @@ void far Unused_Fill_Palette_Gradient(int first, register int count, int r1, int
     asm mov ax, ds
     asm mov data_seg, ax
     for (i = 0; i < count; i++) {
-        /* LATENT BUG: a gradient of one entry divides by zero and stops the game with a divide
-           error; nothing calls this routine. */
+        /* LATENT BUG: a gradient of one entry would stop the game with a divide error. Each
+           colour is divided by count - 1, which is 0 for a count of 1; nothing calls
+           Unused_Fill_Palette_Gradient. */
         red = (r2 - r1) * i / (count - 1) + r1;
         green = (g2 - g1) * i / (count - 1) + g1;
         blue = (b2 - b1) * i / (count - 1) + b1;
