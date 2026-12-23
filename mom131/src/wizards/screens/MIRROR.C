@@ -226,10 +226,12 @@ void far Draw_Mirror_Page(void)
                 y += 7;
             }
             Draw_String(x, y, text_buf);
-            /* BUG: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th
-             * retort (found in treasure) has their help take over the Relations, Treaties,
-             * Personality and Objective lines' areas, and an 11th or later writes past the
-             * page's 18 help areas */
+            /* BUG: on a computer wizard's Mirror page, the Relations, Treaties, Personality and
+             * Objective lines lose their help to a 7th to 10th retort, and an 11th or later has
+             * no help. Help areas 8-13 hold six retorts, as many as the player can pick or find
+             * in lairs, but Create_Computer_Wizards gives a computer wizard retorts up to its 11
+             * to 15 picks; help_regions[i + 8] of the 7th to 10th is areas 14-17, and of the 11th
+             * on lies past the 18 that Set_Mirror_Help sets. */
             help_regions[i + 8].x1 = x;
             help_regions[i + 8].y1 = y;
             help_regions[i + 8].x2 = x + width;
