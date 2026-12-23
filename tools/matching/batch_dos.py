@@ -17,7 +17,7 @@ source.
                           [--max-used FRACTION]
                                            one agent per subject over the matched source
                                            (uncontort, asm_hw, names_data, names_code, readable,
-                                           control_flow, spell_names): see SWEEPS
+                                           control_flow, spell_names, bug_review): see SWEEPS
     batch_dos.py sweep-integrate KIND RUN_DIR... [--commit]
                                            integrate judged sweep runs again, logged as they were
 
@@ -1476,7 +1476,7 @@ def repair(a):
 # agent starts while a usage window the last run reported is past that fraction: it waits for
 # the window's reset, and the sweep ends instead if that is more than MAX_WAIT_H away.
 
-SWEEPS = ('uncontort', 'asm_hw', 'names_data', 'names_code', 'readable', 'control_flow', 'spell_names')
+SWEEPS = ('uncontort', 'asm_hw', 'names_data', 'names_code', 'readable', 'control_flow', 'spell_names', 'bug_review')
 NAMING = ('names_data', 'names_code', 'readable')
 REVIEWED = ('names_code', 'readable', 'control_flow')
 SHARED = (HEADER, TYPES, 'symbols.json')        # files any subject may edit, merged without a guard
