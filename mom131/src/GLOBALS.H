@@ -3079,7 +3079,7 @@ extern int city_view_buf, city_has_fortress, city_has_summoning_circle, city_gro
 /* PATHCACH.C */
 extern int path_cache_misses, path_cache_hits;
 /* DIALOG_M.C */
-extern int g_M9116;
+extern int unused_dialog_word;
 /* DIALOG.C */
 extern int warning_alt_style, message_box_x, message_box_y;
 extern char *message_box_text;

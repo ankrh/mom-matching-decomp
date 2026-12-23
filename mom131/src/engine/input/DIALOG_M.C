@@ -65,7 +65,7 @@ char *message_box_text;
 int message_box_y;
 int message_box_x;
 int warning_alt_style; /* 1: warning_alt_box_picture, warning_alt_bottom_picture and warning_alt_shadow_colors colours, 0: warning_box_picture, warning_bottom_picture, warning_shadow_colors */
-int g_M9116;
+int unused_dialog_word;
 char message_shadow_colors[5] = {17, 17, 17, 17, 17};
 char message_text_colors[5] = {6, 9, 11, 13, 15};
 char list_box_title_colors[5] = {20, -78, -77, -76, -76};

@@ -4269,7 +4269,7 @@
   "landmass_races": {"MAGIC.EXE": "ds:0x8EB0"},
   "next_landmass": {"MAGIC.EXE": "ds:0x9040"},
   "g_M9042": {"MAGIC.EXE": "ds:0x9042"},
-  "g_M9116": {"MAGIC.EXE": "ds:0x9116", "ITEMMAKE.EXE": "ds:0x49E2"},
+  "unused_dialog_word": {"MAGIC.EXE": "ds:0x9116", "ITEMMAKE.EXE": "ds:0x49E2"},
   "g_M9488": {"MAGIC.EXE": "ds:0x9488"},
   "credits_bitmap": {"MAGIC.EXE": "ds:0x948C"},
   "Load_Spell_List_Pictures": {"ITEMMAKE.EXE": "0x6559"},
