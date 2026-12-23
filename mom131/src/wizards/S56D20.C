@@ -60,8 +60,9 @@ void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)
     screen_transition = 3;
 }
 /*
- * Draws mirror_wizard's Mirror page (name, relations, treaty, personality, objective, gold, mana,
- * spell books, fame, retorts and heroes) and points the page's help areas at each line.
+ * Draws mirror_wizard's Mirror page (name; for another wizard their relations, treaty, personality
+ * and objective; gold, mana, spell books, fame, retorts and heroes) and points the page's help
+ * areas at each line.
  */
 void far Draw_Mirror_Page(void)
 {
