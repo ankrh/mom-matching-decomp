@@ -3127,7 +3127,7 @@
   "group_moves": {"WIZARDS.EXE": "ds:0xC08E"},
   "g_C090": {"WIZARDS.EXE": "ds:0xC090"},
   "shortage_flash": {"WIZARDS.EXE": "ds:0xC092"},
-  "g_C094": {"WIZARDS.EXE": "ds:0xC094"},
+  "unused_C094": {"WIZARDS.EXE": "ds:0xC094"},
   "cities_screen_cur_row": {"WIZARDS.EXE": "ds:0xC098"},
   "cities_screen_first_row": {"WIZARDS.EXE": "ds:0xC09A"},
   "cities_screen_num_cities": {"WIZARDS.EXE": "ds:0xC09C"},
