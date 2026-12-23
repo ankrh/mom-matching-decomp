@@ -269,7 +269,9 @@ void far Disband_Unit(int unit)
 
 /* Gives the human wizard Nature Awareness, when cast or by the magic screen's RVL cheat: explores
    every square of both planes, has every wizard meet every other, puts the enchantment in
-   effect, works out the human player's sight anew and redraws the map. */
+   effect, works out the human player's sight anew and redraws the map.
+   Changed in CP 1.60 (W041FIX): the human player meets every wizard, but the other wizards no
+   longer meet each other. */
 void far Apply_Nature_Awareness(void)
 {
     register int i, j;

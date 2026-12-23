@@ -101,7 +101,7 @@ class Places:
         if x.ds <= at < x.ov.load_end:
             off = at - x.ds
             k = bisect_right(self.data_at, off) - 1
-            return f'(data {self.data[k]})' if k >= 0 else f'(data ds:0x{off:04X})'
+            return f'(data at or after {self.data[k]})' if k >= 0 else f'(data ds:0x{off:04X})'
         return '(elsewhere)'
 
 

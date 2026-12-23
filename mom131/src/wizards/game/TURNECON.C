@@ -33,6 +33,10 @@ void far Clear_End_Of_Turn_Summary(void)
 /*
  * Adds a city's production for the turn to what it is producing and, once that reaches its cost,
  * finishes the building or unit and sets the next (-4: the computer or Grand Vizier chooses).
+ * Changed in CP 1.60 (W212FEAT): under the Grand Vizier a human player's city that finishes a unit
+ * goes on building that unit instead of choosing anew.
+ * Changed in CP 1.60 (W473FEAT): a city builds a unit while there are fewer than 1980 units instead
+ * of 1000.
  */
 void far Advance_City_Production(int city)
 {
@@ -208,7 +212,9 @@ void far Collect_Mana_Research_Skill(void)
 }
 
 /* Pays each wizard's gold and mana upkeep for the turn (down to 0); the human wizard first disbands
-   the units it cannot feed or pay, and dissipates the spells and fantastic units it cannot sustain. */
+   the units it cannot feed or pay, and dissipates the spells and fantastic units it cannot sustain.
+   Changed in CP 1.60 (W530AI): computer wizards pay their gold and mana upkeep at their
+   difficulty's upkeep percent. */
 void far Pay_Upkeep(void)
 {
     int food_upkeep;
@@ -301,7 +307,8 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
 }
 
 /* Disbands a wizard's units that cost gold (not fantastic units or ships), newest first, while
-   its gold falls short of gold_upkeep; returns the gold upkeep still owed. */
+   its gold falls short of gold_upkeep; returns the gold upkeep still owed.
+   Changed in CP 1.60 (W434FEAT): heroes are never disbanded for lack of gold. */
 int far Disband_Units_For_Gold(int player, int gold_upkeep)
 {
     int passengers[9];
@@ -588,6 +595,8 @@ int far Unused_Mana_Upkeep_Shortfall(void)
  * At turn's end each city grows or shrinks (an outpost becomes a hamlet or is deserted), Pestilence
  * kills, it produces, and its Consecration, Stream of Life, Chaos Rift, Gaia's Blessing and
  * Nightshade act; the human's changes go to the End of Turn Summary.
+ * Changed in CP 1.60 (IW132, W213FEAT): a city growing to its next size keeps the population past
+ * the thousand instead of starting again from 0.
  */
 void far Advance_Cities(void)
 {
@@ -789,6 +798,10 @@ void far Advance_Spell_Casting(void)
 /*
  * At turn's end rolls, by Fame, each wizard with a fortress and not banished for the merchant's item
  * (the human only), for mercenaries to hire and for a hero to hire; computer wizards decide themselves.
+ * Changed in CP 1.60 (IW099): it passes the number of heroes a computer wizard has on to
+ * AI_Hire_Hero.
+ * Changed in CP 1.60 (W473FEAT, W499FIX, W518FIX): mercenaries and heroes are offered while there
+ * are fewer than 1980 units, instead of 947 and 1000.
  */
 void far Roll_Merchant_And_Hire_Offers(void)
 {
@@ -1041,7 +1054,9 @@ void far Heal_Unit(int unit, int divisor, int by_healer)
 }
 
 /* Heals the units at turn's end (only the Time Stop caster's while it lasts), all but Death and
-   undead ones: faster in a city or with an Animists Guild, and a fifth of their hit points beside a Healer. */
+   undead ones: faster in a city or with an Animists Guild, and a fifth of their hit points beside a Healer.
+   Changed in CP 1.60 (W397FEAT): at the end of each turn every unit is also checked for
+   drowning. */
 void far Heal_All_Units(void)
 {
     int units[18];
@@ -1320,7 +1335,14 @@ void far Volcanoes_To_Mountains(void)
 
 /* From turn 100 disbands the computer wizards' units costing under half their average_unit_cost
    (taken again every 25th turn), sparing their garrisons, though every 25th turn each of their
-   cities disbands the first such unit of its garrison, whatever kind it is. */
+   cities disbands the first such unit of its garrison, whatever kind it is.
+   Changed in CP 1.60 (IW126): a unit's worth is its cost times one plus half its level, plus one
+   more if it is enchanted.
+   Changed in CP 1.60 (W217AI, W473FEAT): it runs every turn once there are 1920 units instead of
+   from turn 100, disbands units worth under a third of the average instead of half, and no longer
+   takes a unit from garrisons every 25th turn.
+   Changed in CP 1.60 (W513AI): a computer wizard with 500 or more units also disbands its least
+   worth units, one for each 100, and the dead units are then cleared from the unit list. */
 int far Disband_Cheap_Units(void)
 {
     int type;
@@ -1385,7 +1407,10 @@ int far Disband_Cheap_Units(void)
 }
 /* Sets each computer wizard's average_unit_cost to the mean cost of its units, heroes included,
    leaving out Create Outpost, Meld With Node and Construction units and ships; Disband_Cheap_Units
-   disbands those costing under half of it. */
+   disbands those costing under half of it.
+   Changed in CP 1.60 (IW126): the average weighs each unit by its level and enchantments and leaves
+   heroes out.
+   Changed in CP 1.60 (W217AI): it stores a third of the average instead of half. */
 void far Compute_Average_Unit_Costs(void)
 {
     int owner;

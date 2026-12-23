@@ -23,7 +23,7 @@ from version_dos import EXES, PROJECT, SHARED_DIR, SOURCE_DIR, VERSION, Manifest
 NAME = PROJECT.get('overview', 'ROUTINES.html')
 PAGE = os.path.join(_here, 'overview_page.html')
 MARK = re.compile(r'\b(LATENT )?BUG:\s*')
-CHANGED = re.compile(r'Changed in [^:]*?\([^)]*\): .*?(?= Changed in [^:]*?\([^)]*\): |$)')
+CHANGED = re.compile(r'Changed in [^:]*?\([^)]*\): .*?(?= Changed in [^:]*?\([^)]*\): | (?:LATENT )?BUG: |$)')
 SEGMENT = re.compile(r'^Segment at file offset 0x[0-9A-F]+(?:, written in assembly \([^)]*\))?[.:]\s*')
 
 
@@ -66,14 +66,15 @@ def asm_comment_above(lines, i, name):
     """The prototype and the description of the assembly routine name defined at line i: from the
     `;` comment holding its prototype (`... name(...)`, perhaps over several lines), searched for
     upward as far as the routine before; the description is the comment's first paragraph without
-    the prototype. A routine with no such comment (a LABEL) takes its line's own comment."""
+    the prototype, and then the whole comment without it. A routine with no such comment (a LABEL)
+    takes its line's own comment."""
     j = i - 1
     while j >= 0 and not re.search(r'\b' + re.escape(name) + r'\s*\(', lines[j]) \
             and not re.search(r'\bENDP\b', lines[j], re.I):
         j -= 1
     if j < 0 or not lines[j].lstrip().startswith(';') or re.search(r'\bENDP\b', lines[j], re.I):
         own = lines[i].split(';', 1)
-        return '', own[1].strip() if len(own) > 1 else ''
+        return '', own[1].strip() if len(own) > 1 else '', ''
     k = j
     while k > 0 and lines[k - 1].lstrip().startswith(';'):
         k -= 1
@@ -94,7 +95,7 @@ def asm_comment_above(lines, i, name):
         elif cur:
             paras.append(' '.join(cur))
             cur = []
-    return proto, (paras[0] if paras else '')
+    return proto, (paras[0] if paras else ''), ' '.join(paras)
 
 
 def opening_comment(text, asm, routines):
@@ -144,14 +145,14 @@ def scan(path, names):
     for k, (i, n) in enumerate(starts):
         end = starts[k + 1][0] if k + 1 < len(starts) else len(lines)
         if asm:
-            proto, desc = asm_comment_above(lines, i, n)
+            proto, desc, whole = asm_comment_above(lines, i, n)
             body = '\n'.join(re.sub(r';.*', '', ln) for ln in lines[i:end])
         else:
             proto = lines[i].strip()
-            desc = c_comment_above(lines, i)
+            desc = whole = c_comment_above(lines, i)
             body = re.sub(r'/\*.*?\*/', '', '\n'.join(lines[i:end]), flags=re.S)
             body = re.sub(r'"(?:\\.|[^"\\])*"', '', body)
-        out[n] = (proto, first_sentence(desc, n) if desc.strip() else '', body, changes(desc))
+        out[n] = (proto, first_sentence(desc, n) if desc.strip() else '', body, changes(whole))
     return out, opening_comment(text, asm, names)
 
 

@@ -8,7 +8,8 @@ int combat_path_right_edge_offsets[8] = {-0x3E8, 20, -0x3E8, -22, -21, 21, -1, -
    step costing 1 more: its squares after the start in combat_path_x and combat_path_y, their number in
    combat_path_length (0 if there is none), and each square's cost from the start in combat_path_costs.
    The path's cells, gathered in combat_path_reverse_cells, overwrite the start of combat_move_costs.
-   Returns 0 if the destination is impassable, else no value. */
+   Returns 0 if the destination is impassable, else no value.
+   Changed in CP 1.60 (W445FIX): a diagonal step costs no more than a straight one. */
 int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
 {
     int i;

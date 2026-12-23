@@ -1,6 +1,11 @@
 #include "GLOBALS.H"
 char unused_M354A[2] = {1, 0};
+/* Changed in CP 1.60 (M002AI): the chances of each personality are spread more evenly within each
+   realm. */
 int personality_weights[6][6] = {{0, 1, 1, 1, 5, 2}, {1, 2, 3, 1, 2, 1}, {1, 2, 2, 5, 0, 0}, {0, 1, 2, 0, 2, 5}, {3, 3, 2, 1, 1, 0}, {0, 0, 0, 0, 0, 0}}; /* [primary realm][personality]: draw weights for a computer wizard */
+/* Changed in CP 1.60 (M002AI): a Pragmatist, never drawn in 1.31, is drawn by weights 1 (Nature), 4
+   (Sorcery), 2 (Life) and 1 (Death), and in Chaos a Militarist weighs 2 instead of 3 and a
+   Theurgist 3 instead of 2. */
 int objective_weights[6][5] = {{0, 2, 2, 4, 2}, {0, 1, 4, 2, 3}, {0, 3, 2, 2, 3}, {0, 2, 3, 4, 1}, {0, 4, 1, 1, 4}, {0, 0, 0, 0, 0}}; /* [primary realm][objective]: draw weights for a computer wizard */
 struct Hero_Template hero_templates[35] = {{0, 0, 0x1000, 0, 0, 0, 0, 0}, {0, 0, 0x8000, 0, 0, 0, 0, 0}, {0, 1, 0x200000, 2, 42, 48, 0, 0}, {0, 0, 0x20000000, 0, 0, 0, 0, 0}, {0, 0, 0, 1, 2, 0, 0, 0}, {0, 0, 0x40000001, 1, 46, 53, 0, 0}, {1, 0, 0, 0, 0, 0, 0, 0}, {1, 1, 0x40000000, 2, 125, 0, 0, 0}, {1, 0, 0x40000040, 0, 0, 0, 0, 0}, {0, 0, -0x30000000, 0, 0, 0, 0, 0}, {0, 0, 0, 2, 13, 22, 5, 0}, {1, 0, 0x4000000, 0, 0, 0, 0, 0}, {1, 2, 0, 1, 86, 88, 94, 0}, {1, 1, 0x40000, 3, 83, 96, 90, 109}, {1, 0, 64, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 47, 44, 0, 0}, {0, 0, 0x8000, 1, 2, 7, 0, 0}, {2, 0, 0x8000, 0, 0, 0, 0, 0}, {2, 1, 0x50000000, 3, 169, 170, 174, 172}, {2, 2, 0, 1, 0, 0, 0, 0}, {2, 0, 64, 0, 0, 0, 0, 0}, {1, 0, 17, 0, 0, 0, 0, 0}, {1, 0, 0x50008040, 0, 0, 0, 0, 0}, {1, 1, 0, 5, 91, 101, 104, 0}, {5, 2, 0, 1, 0, 0, 0, 0}, {2, 1, 0x40000000, 3, 50, 53, 67, 0}, {1, 0, 0x9209, 0, 0, 0, 0, 0}, {0, 0, 0x72040000, 4, 134, 125, 140, 150}, {1, 0, 0x1010008, 0, 0, 0, 0, 0}, {1, 0, 0x9048, 0, 0, 0, 0, 0}, {3, 2, 0x40000040, 1, 41, 56, 0, 0}, {1, 0, 0x20001012, 0, 0, 0, 0, 0}, {2, 1, 0x40000, 4, 162, 165, 195, 182}, {3, 2, 0x41000, 3, 0, 0, 0, 0}, {2, 2, 0x1011002, 5, 128, 125, 126, 141}};
 /* Makes the computer wizards, gives them the default starting spells, sets every wizard's known
@@ -136,7 +141,19 @@ void far Set_Summoning_Circle_And_Mastery(void)
 
 /* Sets each wizard's primary and secondary realm, those it has most spell books of; gives each
    computer wizard a summon of its primary realm, from Hard on an uncommon one to research too,
-   and draws its personality and objective, weighted by that realm and its retorts. */
+   and draws its personality and objective, weighted by that realm and its retorts.
+   Changed in CP 1.60 (M028AI): a computer wizard's personality and objective weights are its
+   primary realm's plus its secondary realm's, not the primary's alone.
+   Changed in CP 1.60 (M029AI): Warlord adds Militarist +3 and Expansionist +1 instead of +2 and +3,
+   and Sorcery Mastery, Myrran and Conjurer add Pragmatist +1, +1 and +2.
+   Changed in CP 1.60 (IM196): an uncommon summon is made learnable from difficulty level 2 on, Hard
+   in CP's levels, not 3.
+   Changed in CP 1.60 (IM198): the retorts weigh a computer wizard's personality differently:
+   Sorcery Mastery adds Aggressive +2; Nature Mastery Perfectionist +1 instead of Theurgist; Divine
+   Power Theurgist +3 and Peaceful +3 instead of Peaceful +4; Channeler Expansionist +2 and Ruthless
+   +2 instead of Aggressive +2; Alchemy Perfectionist +3 instead of +2; Charismatic Ruthless +1;
+   Conjurer Aggressive +2 instead of Militarist +3; Sage Master Theurgist +1 and Lawful +1; Mana
+   Focusing Theurgist +1. */
 void far Set_Realms_And_Personalities(void)
 {
     int most_books;
@@ -365,7 +382,11 @@ void far Init_Wizard_Starting_Values(void)
 /* Makes the computer wizards: each a different portrait's wizard with its name, spell books and
    retort, the books gathered into fewer realms now and then from Hard on, some picks taken away
    and then random picks added up to 11 (13 on Hard, 15 on Impossible); from Hard on with three
-   or more opponents all is drawn again until one or two are Myrran; last each gets a banner. */
+   or more opponents all is drawn again until one or two are Myrran; last each gets a banner.
+   Changed in CP 1.60 (IM199): at difficulty level 3 (Extreme in CP) a computer wizard loses 2 to 8
+   picks before its random picks, not 2 to 6.
+   Changed in CP 1.60 (M794FEAT): Sss'ra starts with 4 books in each of two random realms, never
+   Life with Death, instead of his preset 4 Life and 4 Chaos. */
 void far Create_Computer_Wizards(void)
 {
     int k;

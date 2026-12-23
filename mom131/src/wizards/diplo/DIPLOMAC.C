@@ -15,7 +15,9 @@ char *exchange_offer_prompt = "What will you trade for it?";
 
 /* With no message pending, picks what diplomacy_wizard opens a talk with: by its mood with
    the player, a warm (42) or cool (43) welcome, or, when its hidden relations, interest and
-   personality alone come to -100 or less, a refusal to talk (44, diplomacy_mode 1). */
+   personality alone come to -100 or less, a refusal to talk (44, diplomacy_mode 1).
+   Changed in CP 1.60 (W385DIPL): the wizard refuses to talk when its lowest interest is -100 or
+   less and welcomes warmly above -50, its moods and personality no longer counted. */
 void far Choose_Diplomacy_Opening(void)
 {
     int lowest_interest;
@@ -44,6 +46,11 @@ void far Choose_Diplomacy_Opening(void)
  * outstripping a wizard's and (every other turn) too many cities for the land size sour them, and
  * each computer wizard's mood with no message pending rises toward its base relations, falling
  * toward them only every tenth turn; then both sides of each pair are made equal.
+ * Changed in CP 1.60 (W061DIPL): the cities a wizard may have before others sour are 4 per land
+ * size step instead of 3.
+ * Changed in CP 1.60 (W573DIPL): pacts and alliances warm by 1-3 and 1-5 instead of 1-6, a larger
+ * human army no longer sours anyone, and every sixth turn each mood moves a ninth of the way to its
+ * base relations, either way, pending messages or not.
  */
 void far Update_Relations(void)
 {
@@ -130,6 +137,8 @@ void far Update_Relations(void)
  * Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with
  * (the last such, if several), it asks (message 47, Agree or Forget It) that the player break it.
  * A refusal turns the two to Hate and returns 0, which drops the proposal; else returns 1.
+ * Changed in CP 1.60 (W063DIPL): a refusal costs 51-70 of the mood, down to -100, instead of Hate
+ * both ways.
  */
 int far Ask_Break_Alliance_With_Enemy(void)
 {
@@ -165,6 +174,13 @@ int far Ask_Break_Alliance_With_Enemy(void)
  * fortress's landmass and an Alliance: difficulty is how much the proposal asks, interest_kind the
  * interest it weighs and uses up (0 treaty, 2 peace, 3 exchange; Propose_Treaty passes only 0).
  * Keeps the score in unused_last_acceptance_score; returns 0..3, 3 accepted.
+ * Changed in CP 1.60 (W064DIPL, W514DIPL): a proposal weighs half the treaty interest, the player's
+ * whole army against the wizard's, a roll of 1-31, 40 more for an alliance and the difficulty
+ * level, instead of the whole interest, the armies on the fortress's landmass and a roll of 1-100.
+ * Changed in CP 1.60 (W378DIPL): a peace proposal uses up 40 of the peace interest instead of
+ * 51-100.
+ * Changed in CP 1.60 (W404DIPL): a peace proposal weighs half the wizard's own peace interest in
+ * the player, not the player's in it, and uses up the wizard's.
  */
 int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
 {
@@ -218,7 +234,8 @@ int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
     return 3;
 }
 /* Returns the lowest of the player's treaty, exchange and peace interest with diplomacy_wizard
-   (0 when debug_diplomacy is 3); below -100 the wizard will not talk with the player. */
+   (0 when debug_diplomacy is 3); below -100 the wizard will not talk with the player.
+   Changed in CP 1.60 (W065DIPL): the peace interest is no longer counted. */
 int far Lowest_Diplomacy_Interest(void)
 {
     int lowest;
@@ -255,7 +272,8 @@ void far Learn_Diplomacy_Spell(int wizard, int spell)
     if (wizard == human_player) Load_Diplomacy_Pictures();
 }
 /* A computer wizard allied with two computer wizards at war with each other breaks both
-   alliances (only for allies numbered above it). */
+   alliances (only for allies numbered above it).
+   Changed in CP 1.60 (W452DIPL): it does nothing and is no longer called. */
 void far Break_Conflicting_Alliances(void)
 {
     int wizard;
@@ -291,7 +309,15 @@ void far Set_Treaty(int wizard, int other_wizard, int treaty)
     }
 }
 /* Makes a peace treaty between two wizards: ends the war, improves their relations by 40,
-   gives the player 8..13 turns of peace and ends their city spells on each other's cities. */
+   gives the player 8..13 turns of peace and ends their city spells on each other's cities.
+   Changed in CP 1.60 (W066DIPL): peace treaty turns are set between two computer wizards too, not
+   only with the human.
+   Changed in CP 1.60 (W067DIPL): the peace lasts 16-40 turns instead of 8-13.
+   Changed in CP 1.60 (W300DIPL): each computer wizard of the two picks its target continents
+   afresh.
+   Changed in CP 1.60 (W402DIPL): both sides get the same peace treaty turns, and peace no longer
+   ends the city spells between them.
+   Changed in CP 1.60 (W437DIPL): the mood rises by 40 but not above 0 instead of 100. */
 void far Make_Peace_Treaty(int wizard, int other_wizard)
 {
     Set_Treaty(wizard, other_wizard, 0);
@@ -311,7 +337,9 @@ void far Make_Peace_Treaty(int wizard, int other_wizard)
     }
 }
 /* Lowers wizard's treaty, exchange and peace interest with other_wizard by 10 each,
-   after a proposal, tribute or exchange. */
+   after a proposal, tribute or exchange.
+   Changed in CP 1.60 (W405DIPL): it no longer lowers the peace interest, only the treaty and
+   exchange interest. */
 void far Lower_Diplomacy_Interest(int wizard, int other_wizard)
 {
     wizard_records[wizard].treaty_interest[other_wizard] -= 10;
@@ -322,6 +350,22 @@ void far Lower_Diplomacy_Interest(int wizard, int other_wizard)
  * Changes other_wizard's relations with wizard by change, for something wizard did, scaled by the
  * mood, personalities and treaty; for the player, the largest change queues the DIPLOMSG message
  * (naming city and subject) the wizard opens with next. -10000 only queues it; early exits return 0.
+ * Changed in CP 1.60 (W069DIPL): a gain of mood is no longer doubled, capped or scaled down by the
+ * current mood, nor a loss doubled when the mood is good.
+ * Changed in CP 1.60 (W299DIPL): war raises the hostility to warlike only from below, keeping a
+ * higher one, and a Wizard Pact clears it as an alliance does.
+ * Changed in CP 1.60 (W366DIPL): a troops-attacked message does not replace a pending town-attacked
+ * one, which keeps its city.
+ * Changed in CP 1.60 (W403DIPL): a loss of mood also cuts both wizards' peace treaty turns with
+ * each other by half the loss.
+ * Changed in CP 1.60 (W419DIPL): a change of mood no longer restarts the wizard's hostility
+ * countdown.
+ * Changed in CP 1.60 (W554DIPL): at war, a computer wizard's dispelling, global enchantment or city
+ * curse no longer lowers the other's peace interest.
+ * Changed in CP 1.60 (W594DIPL): a hostile spell's message (8-14) is also kept, with its city, as
+ * the wizard's next refusal reply.
+ * Changed in CP 1.60 (W608DIPL): a wizard at war with one the human has fought thanks the human
+ * only after a loss of 22 or more mood, 12% of the time.
  */
 int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)
 {
@@ -422,7 +466,9 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
 }
 /* wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all
    interest in talks ends; a human player who had not met the other is due its greeting.
-   Returns 0 when they are already at war. */
+   Returns 0 when they are already at war.
+   Changed in CP 1.60 (W517FIX): a war between the human and a wizard not yet met marks the greeting
+   as given, so no greeting replaces the declaration. */
 int far Declare_War(int wizard, int enemy)
 {
     if (wizard == 0 && wizard_records[wizard].greeting_state[enemy] == 0) wizard_records[wizard].greeting_state[enemy] = 1;
@@ -451,6 +497,12 @@ int far Declare_War(int wizard, int enemy)
  * wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is
  * remembered as broken, relations sour and all interest in talks ends; returns 0 when the two
  * are already at war.
+ * Changed in CP 1.60 (W071DIPL): the other wizards' hidden relations with the betrayed wizard no
+ * longer fall by 5.
+ * Changed in CP 1.60 (W300DIPL): each computer wizard of the two picks its target continents
+ * afresh.
+ * Changed in CP 1.60 (W390DIPL): the penalty doubles when the betrayed wizard is Lawful instead of
+ * the breaker.
  */
 int far Break_Treaty(int wizard, int other_wizard)
 {
@@ -520,6 +572,13 @@ int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)
  * gold (those the player cannot pay greyed out), or one of up to four spells; either raises its
  * Relations, a spell also its interest in peace and hidden relations, and is kept as the tribute
  * spell. With no spell to give, reply 71 ends the talk.
+ * Changed in CP 1.60 (W072DIPL): a gold tribute raises the mood by 3-6 for the first amount up to
+ * 9-18 for the fourth, and a spell's base gain is 10-24 instead of 2-16.
+ * Changed in CP 1.60 (W514DIPL): a gold tribute also raises the wizard's peace interest by 12 per
+ * amount, a spell by 60 instead of the mood gained, and a spell's gain is scaled by 100 less the
+ * mood even at a bad mood instead of doubled.
+ * Changed in CP 1.60 (W662DIPL): a tribute to a wizard hostile to the human makes it reconsider its
+ * hostility next turn.
  */
 void far Offer_Tribute(void)
 {
@@ -634,6 +693,11 @@ void far Offer_Tribute(void)
  * The player's Exchange Spells: picks one of up to five spells diplomacy_wizard knows, then one of
  * theirs (up to four, worth at least as much to the wizard) to give; both learn. Giving the dearer
  * spell also improves Relations (a change of 5). Reply 72 when there is nothing to trade.
+ * Changed in CP 1.60 (W073DIPL): an exchange lowers the exchange interest by 11-50 instead of 21-70
+ * at the start, not at all when it pleases the wizard, by 10 instead of 30 afterwards, and no
+ * longer caps it at 50.
+ * Changed in CP 1.60 (W074DIPL): giving a spell worth as much as or more than the one received
+ * raises the mood by 7 instead of 5, not only a dearer one.
  */
 void far Exchange_Spells(void)
 {

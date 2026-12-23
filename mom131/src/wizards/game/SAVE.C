@@ -8,7 +8,8 @@ struct Item_Record far *item_list;
 char far *premade_items_used;
 /* Saves the game in progress to SAVE<slot + 1>.GAM. slot is 0-7 for the player's save slots, which
    MAGIC.SET then records as used, or 8 for SAVE9.GAM, the game in play: the one that Continue
-   resumes, that MAGIC.EXE and WIZARDS.EXE hand each other, and that every fourth turn saves. */
+   resumes, that MAGIC.EXE and WIZARDS.EXE hand each other, and that every fourth turn saves.
+   Changed in CP 1.60 (W473FEAT): a saved game holds 2018 unit records instead of 1009. */
 void far Save_Game(int slot)
 {
     int settings_file;
@@ -69,7 +70,9 @@ void far Save_Game(int slot)
 }
 
 /* Loads the game saved in SAVE<slot + 1>.GAM (slot as in Save_Game). A file that is not of the full
-   123300 bytes is taken to lack player_heroes, the last data saved, which is then cleared. */
+   123300 bytes is taken to lack player_heroes, the last data saved, which is then cleared.
+   Changed in CP 1.60 (W473FEAT, W519FIX): a saved game holds 2018 unit records instead of 1009,
+   155588 bytes in all instead of 123300. */
 void far Load_Game(int slot)
 {
     char file_name[20];

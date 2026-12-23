@@ -3,6 +3,8 @@
 /*
  * Casts Summon Hero (kind 1) or Summon Champion (kind 2) for player: a random hero of that kind for
  * a free hero slot, offered to the human, joining a computer wizard. Returns 0 if no slot, hero or room.
+ * Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950 and 1980 instead of 950 and
+ * 980.
  */
 int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
 {
@@ -70,6 +72,8 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
 /*
  * Casts Incarnation for player: the Chosen (hero 34) for a free hero slot, offered to the human,
  * joining a computer wizard. Returns 0 if no slot, no room, or the Chosen was already had.
+ * Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950 and 1980 instead of 950 and
+ * 980.
  */
 int far Cast_Incarnation(register int player)
 {
@@ -320,6 +324,8 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
  * Casts Resurrection for player: brings back one of their dead heroes (the human picks one, at the
  * summoning circle; a computer wizard gets the last in hero order, at its fortress). Returns 0 if
  * no dead hero, slot or room.
+ * Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950 and 1980 instead of 950 and
+ * 980.
  */
 int far Cast_Resurrection(register int player)
 {
@@ -717,7 +723,7 @@ void far Gaias_Blessing_Restore_Land(int city)
             if (Square_Is_Desert(wrapped_x, y, plane) && Roll_Die(100) <= 10)
                 Change_Square_To_Grasslands(wrapped_x, y, plane);
             /* BUG: Square_Is_Volcano also counts a Chaos Node, so a Chaos Node near the city can
-               turn into Hills */
+               turn into Hills. Fixed in CP 1.60 (W492FIX). */
             if (Square_Is_Volcano(wrapped_x, y, plane) && Roll_Die(100) <= 10)
                 Change_Square_To_Hills(wrapped_x, y, plane);
             if (Square_Has_Corruption(wrapped_x, y, plane) && Roll_Die(100) <= 20)

@@ -17,7 +17,8 @@ int far Square_Is_Node(int x, int y, int plane)
 }
 
 /* The food a square's terrain gives a city, in quarters: 6 Grasslands, 2 Forest, Hills and shore, 8 rivers (and the
-   shore tiles 0xC5-0xE8 among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities share the square. */
+   shore tiles 0xC5-0xE8 among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities share the square.
+   Changed in CP 1.60 (W607FIX): a Swamp square gives ½ food instead of none. */
 int far Square_Food_In_Quarters(int x, int y, int plane)
 {
     register int food = 0;  /* in halves until doubled below */
@@ -312,7 +313,9 @@ int far Square_Has_Adamantium_Ore(int x, int y, int plane)
 }
 
 /* The percent by which a square's Iron Ore (5%) or Coal (10%) cuts the cost of a city's normal units: doubled with
-   a Miners Guild, doubled if the city is Dwarven, halved if two cities share the square. */
+   a Miners Guild, doubled if the city is Dwarven, halved if two cities share the square.
+   Changed in CP 1.60 (W251FIX): a Miners' Guild raises Iron Ore's cut in unit costs to 7% instead
+   of 10%, and Coal's to 15% instead of 20%. */
 int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_guild, int dwarven)
 {
     int special;

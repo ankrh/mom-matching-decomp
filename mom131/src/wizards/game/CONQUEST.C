@@ -34,6 +34,10 @@ struct Defeat_Frame defeat_frames[27] = {{0, 90, 0, 100, 0}, {12, 73, 10, 100, 0
  * holds another city is banished (Banish_Wizard); one who cannot return, or a human who resigns, is
  * defeated: their cities go neutral, their fantastic units and heroes there and all their units
  * elsewhere are gone, and their nodes, enchantments and treaties end; then the game may end.
+ * Changed in CP 1.60 (W102FIX): the defeated wizard's spell in progress is cancelled.
+ * Changed in CP 1.60 (W103DIPL, W505DIPL): the other wizards' moods with the conqueror fall by 40
+ * under a pact or alliance with the defeated, rise by 40 if at war with it and stay with no treaty,
+ * instead of falling by 40 for all.
  */
 void far Defeat_Wizard(int defeated, int conqueror, int city)
 {
@@ -723,6 +727,11 @@ void far Draw_Defeat_Scene_Frame(void)
  * half their mana to conqueror. Returns 99, having only set the spell, for a computer wizard too weak
  * to return (skill under 40 or no mana), whom Defeat_Wizard then defeats; else 1 if the human resigns,
  * else 0.
+ * Changed in CP 1.60 (W103DIPL, W505DIPL): the other wizards' moods with the conqueror fall by 20
+ * under a pact or alliance with the banished, rise by 15 if at war with it and stay with no treaty.
+ * Changed in CP 1.60 (W104AI): a banished computer wizard gives up returning with a skill under 25
+ * instead of 40.
+ * Changed in CP 1.60 (W502FIX): the conqueror also takes the spells of a banished human.
  */
 int far Banish_Wizard(int defeated, int conqueror)
 {

@@ -6,7 +6,21 @@
  */
 
 /* Resolves player's group of count units attacking target (combat_target_type: 0 a unit_list index,
-   whose group it attacks; 1 a city's owner; 5 the neutral player at a lair); returns 1 if it won. */
+   whose group it attacks; 1 a city's owner; 5 the neutral player at a lair); returns 1 if it won.
+   Changed in CP 1.60 (IW064): the items of heroes slain in a strategic combat go to the winner, as
+   after a fought combat, instead of being lost.
+   Changed in CP 1.60 (W106DIPL): attacking a wizard despite a treaty lowers its relations by 20
+   instead of 40, as diplomacy message 32 instead of 5, and a failed attack on its city by 25
+   instead of 20, on its fortress city by 41 instead of 60.
+   Changed in CP 1.60 (W107FIX): taking a wizard's outpost counts as taking a city: it angers the
+   wizard and starts a war, and the outpost changes hands instead of being removed.
+   Changed in CP 1.60 (W390DIPL): the attacker is counted as the one breaking the treaty.
+   Changed in CP 1.60 (W419DIPL): taking a wizard's city queues its declaration of war first, ahead
+   of other messages, instead of costing 40 mood.
+   Changed in CP 1.60 (W438DIPL): taking a wizard's city brings its Declaration of War message (39),
+   instead of the threat over attacked cities (9).
+   Changed in CP 1.60 (W546AI): a computer wizard's group calls its attack off, as against a wizard
+   it has a pact or alliance with, when the computer wizard has no hostility toward the defender. */
 int far Resolve_Group_Attack(int player, int target, int count, int *units)
 {
     int result;
@@ -271,7 +285,10 @@ void far Unused_Human_Group_Attack_Unit(int target_unit, int unit, int plane)
 }
 
 /* After an attack, makes the defender hostile toward the attacker (war if they are at war, none
-   if allied) and restarts the defender's hostility timer at 16..25 turns. */
+   if allied) and restarts the defender's hostility timer at 16..25 turns.
+   Changed in CP 1.60 (W401DIPL): an attack raises the defender's hostility toward the attacker to 2
+   only if it is lower, never lowering it, and no longer sets it to 3 at war or to 0 with an
+   alliance. */
 void far Provoke_Hostility(int attacker, int defender)
 {
     wizard_records[defender].hostility[attacker] = 2;

@@ -776,7 +776,9 @@ void far Apply_Battle_Unit_Damage(int unit, int *new_damage)
 
 /* Whether an attacker can see its target to shoot at it: 0 it can, 1 the target is invisible
    (Invisibility, unless the attacker has True Sight or Illusions Immunity), 2 the target stands
-   behind a Wall of Darkness, seen from outside without True Sight. */
+   behind a Wall of Darkness, seen from outside without True Sight.
+   Changed in CP 1.60 (W470FIX): a unit with Illusions Immunity, not only one under True Sight, can
+   shoot past a Wall of Darkness. */
 int far Target_Hidden_From_Attacker(int attacker, int target)
 {
     unsigned long attacker_enchantments;
@@ -957,7 +959,9 @@ void far Use_Summon_Demons(int unit)
 
 /* Returns 1 if an attacker may melee a target next to it, 0 if the City Walls stand between
    them: the target inside on a standing wall section other than the gate (8,12), the attacker
-   outside and not flying, teleporting, merging or non corporeal. */
+   outside and not flying, teleporting, merging or non corporeal.
+   Changed in CP 1.60 (W476FIX): a Wall Crusher may melee a unit on a standing wall from outside, as
+   a non-corporeal unit may. */
 int far City_Walls_Allow_Melee(int attacker, int target)
 {
     if (combat_map->city_walls == 1 && (battle_units[attacker].movement_flags & ABILITY_FLYING) == 0

@@ -172,6 +172,8 @@ int far Run_Chancellor_Screen(int from_advisor)
  * random events (only for the Chancellor, from_advisor; plague and population boom only in the
  * human player's cities), then the units disbanded and killed, city growth and deaths, destroyed
  * buildings and dissipated spells; for the Chancellor "NO EVENTS THIS MONTH" if there are none.
+ * Changed in CP 1.60 (W397FEAT): the report of a unit lost at sea reads " drowned in the sea."
+ * instead of " drowned because unit carrying it was destroyed.".
  */
 void far Draw_Turn_Event_Report(int from_advisor)
 {
@@ -346,7 +348,8 @@ void far Draw_Turn_Event_Report(int from_advisor)
         for (i = 0; i < num_unit_spells_dissipated; i++) {
             /* BUG: unit_spells_dissipated holds unit_list indices, not unit types: each unit whose
                enchantments dissipated is listed under the name of whatever unit type has its index
-               (or, for an index past the unit types, under whatever text lies beyond them) */
+               (or, for an index past the unit types, under whatever text lies beyond them). Fixed in
+               CP 1.60 (W362FIX). */
             end_x = Draw_Clipped_String(0x46, report_text_top + report_scroll_y + y, unit_types[unit_spells_dissipated[i]].name);
             y += 7;
         }

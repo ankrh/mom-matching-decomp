@@ -111,6 +111,8 @@ int far Attack_Immunity_Flags(int unit, int attack_mode)
  * it, into defender_damage[3] and attacker_damage[3] without dealing it: a ranged attack (ranged 1;
  * -5 each when it cannot shoot), or Thrown or Breath, Gaze, First Strike, melee and counter attack,
  * all but Gaze twice under Haste. real_attack 1 lets Life Steal heal, Wall of Fire burn and Fear be rolled.
+ * Changed in CP 1.60 (W153FIX): a shot is made whenever the unit has a ranged attack, even at 0
+ * Range.
  */
 void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_damage, int *attacker_damage, int ranged, int real_attack)
 {
@@ -255,6 +257,18 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
  * attack, with its touch, gaze and Immolation effects, into new_damage[3] by kind (0 normal, 1
  * raising undead, 2 irreversible). attack_mode is 0 melee, 1 Thrown, Breath or Gaze, 2 a ranged
  * attack; counter_attack is 1 for the defender's counter attack; heal_attacker lets Life Steal heal.
+ * Changed in CP 1.60 (IW080): the attacker's ranged To Hit counts for Thrown, Breath and Gaze
+ * attacks too, not only for a shot.
+ * Changed in CP 1.60 (IW081): the defender's To Block no longer lowers the attacker's melee To Hit
+ * as well.
+ * Changed in CP 1.60 (IW082): a defender on the four middle squares (6-7, 11-12) of a walled city
+ * gets a standing wall's +3 defense, not +1.
+ * Changed in CP 1.60 (W153FIX): an attack of 0 strength is still made, so its touch and other
+ * special effects still strike.
+ * Changed in CP 1.60 (W154FIX): Immolation burns only in melee, not with Thrown, Breath, Gaze or a
+ * shot.
+ * Changed in CP 1.60 (W496FIX): Death Immunity, like Magic Immunity, keeps a unit from taking
+ * Create Undead's damage.
  */
 int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_mode, int *new_damage, int counter_attack, int heal_attacker)
 {
@@ -560,7 +574,11 @@ int far Attack_Realm(int attack_type, int unit)
 /* Sets the combat's Darkness and True Light (combat_wide_enchantments 1-3) from Cloud of Shadow,
    Heavenly Light and Eternal Night, and each player's best Holy Bonus, Resistance To All (with
    Prayermaster, then plus Holy Bonus) and Leadership bonus among its battle units. terrain is
-   Get_Combat_Terrain's code: at 1, a city in strategic combat, the defender's units get +3 defense. */
+   Get_Combat_Terrain's code: at 1, a city in strategic combat, the defender's units get +3 defense.
+   Changed in CP 1.60 (IW084): in strategic combat at a city the defender's units get +2 defense,
+   and only where City Walls (or a Wall of Fire) stand, not +3 always.
+   Changed in CP 1.60 (W755FEAT): it also records, for the combat info panel, which side has a unit
+   or hero aura in effect. */
 void far Calc_Combat_Bonuses(int terrain)
 {
     int i, owner;
@@ -630,6 +648,8 @@ void far Calc_Combat_Bonuses(int terrain)
  * Battle unit attacker attacks battle unit target, or the city wall on square (x, y) when target
  * is 99: shows it, deals the damage, pays the moves, mana or ammo, and lets a Wall Crusher break
  * the wall it strikes. Returns 0 when the target is hidden from a shot (no attack is made).
+ * Changed in CP 1.60 (W747FIX): a shot, at a unit or a wall, uses up all the attacker's moves left,
+ * not 10 of them.
  */
 int far Battle_Unit_Attack(int attacker, int target, int x, int y)
 {
@@ -792,6 +812,14 @@ int far Battle_Unit_Distance(int unit, int other)
  * The computer's rating of battle unit target as the target of a melee (ranged 0) or ranged
  * (ranged 1) attack by battle unit unit: its strength less the target's defense, adjusted by the
  * target's threat and state and by the walls; -200 for a flier it cannot reach, -20 to avoid.
+ * Changed in CP 1.60 (IW087): a target it can reach this turn rates 5 higher when already damaged.
+ * Changed in CP 1.60 (W158AI): a target with a ranged attack rates +3 plus a quarter of its Range
+ * (not +2 plus a third), one that can Meld With Node at a node +20 (not +3), its current target +2
+ * (not +10), one under Black Sleep +12 for any attack (not +20 for a shot), and one it can reach
+ * this turn +6 (not +25), +12 more if the unit has Thrown, Breath or Gaze.
+ * Changed in CP 1.60 (W463AI): a Wall Crusher goes for a target on a standing wall as for one in
+ * the gate (+5), and other attackers shun such targets, and those at (6-7, 11-12), at -100, not
+ * -20.
  */
 int far AI_Rate_Attack_Target(int unit, int target, int ranged)
 {

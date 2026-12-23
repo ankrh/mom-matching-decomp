@@ -234,6 +234,8 @@ void far Run_Overland_Spell_Book(void)
  * screen for the human player, triple power for a computer wizard's Additional Power spell. When the
  * human player's skill left and mana cover it, it is cast at once and 1 returned, else 0. slot is
  * the spell's place in the spell book (0-11), for the Additional Power panel.
+ * Changed in CP 1.60 (W179AI): a computer wizard, like the human, casts at once when its skill left
+ * this turn and its mana cover the cost.
  */
 int far Start_Casting_Overland_Spell(int player, int spell, int slot)
 {
@@ -594,6 +596,8 @@ void far Load_Spell_Sound(int spell)
 /*
  * Plays the loaded spell_animation over map square x, y on plane with spell_sound: moves the map
  * view there, waits 3 frames, then plays at least 12 frames, and puts the map view back.
+ * Changed in CP 1.60 (W615FIX): it no longer puts the map view back where it was after the
+ * animation; the view stays on the spell's square.
  */
 void far Play_Overland_Spell_Animation(int x, int y, int plane)
 {

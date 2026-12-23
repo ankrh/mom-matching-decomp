@@ -8,6 +8,9 @@ int direction_dy[5] = {1, 0, -1, 0, 0}; /* combat grid y step of the same direct
  * Sets up the combat map for a battle at the overland square (x, y, plane): finds the city,
  * fortress, tower, node or lair there, its roads and terrain, loads the terrain's pictures, builds
  * the map from a random seed the square fixes (unless skip_combat_map_build) and draws its background.
+ * Changed in CP 1.60 (W541FIX, W687FIX): an outpost is set up as a city is: a wizard's fortress
+ * there, Flying Fortress, Wall of Fire, Wall of Darkness and its walls count.
+ * Changed in CP 1.60 (W616FIX): it builds the combat map whatever skip_combat_map_build holds.
  */
 void far Set_Up_Combat_Map(int x, int y, int plane)
 {
@@ -147,6 +150,12 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
  * 3 city with fortress, 4 tower, 5-7 chaos, nature, sorcery node, 8-14 lairs; terrain_kind:
  * 0 water, 1 grasslands, swamp or river, 2 hills, 3 desert, 4 mountain, 5 tundra, 6 forest;
  * wall_spells: bit 0 Wall of Fire, bit 1 Wall of Darkness. flying_fortress goes unused.
+ * Changed in CP 1.60 (W456FIX): at sea it no longer lays Floating Island squares; W457FEAT draws a
+ * visible island instead.
+ * Changed in CP 1.60 (W541FIX, W687FIX): an outpost gets its standing walls where it has City Walls
+ * (Wall of Stone), as a city does.
+ * Changed in CP 1.60 (W570FIX): it caps each square's cost in the spare walking grid at one move,
+ * for units with Pathfinding to move by.
  */
 void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enchanted_road, int terrain_kind,
                    int *river_flags, int unused_flying_fortress, int attacker_has_floating_island,
@@ -430,6 +439,8 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
  * Scatters the combat map's decorations, more on forest, fewer on desert, in clusters on open
  * squares free of roads, structures and walls; each makes its square's walking cost 1 dearer, up
  * to 4. Gives up after 500 misses. The return value means nothing; the caller ignores it.
+ * Changed in CP 1.60 (W685FIX): a decoration is placed only above screen line 174, not 180, clear
+ * of the bottom panel.
  */
 int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
 {
@@ -542,6 +553,10 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
  * Places the combat map's terrain features, more on mountains and tundra, one by one on open
  * squares free of roads, structures and walls; each makes its square's walking cost 1 dearer, up
  * to 4. A feature that will not fit is tried again elsewhere, with no limit.
+ * Changed in CP 1.60 (W685FIX): a terrain feature is placed only above screen line 165, not 180.
+ * Changed in CP 1.60 (W732FIX): a terrain feature sits further back in its square (in-square
+ * offsets 2-3, not 4-5) and is not shifted 5 pixels left, so that it no longer covers a unit's
+ * figure.
  */
 void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
 {

@@ -9,6 +9,8 @@
  * a city they empty is removed. home_city 2000 (combat summons,
  * lair guardians) passes the computer's 951 and everyone's 981 limits; -2 .. -4 start the unit at
  * level 1 .. 3; -1 is none.
+ * Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950, 1980 and 2000 instead of 950,
+ * 980 and 1000.
  */
 int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)
 {
@@ -189,7 +191,9 @@ int far Count_Dead_Heroes(int player)
 }
 
 /* Picks a random hero the wizard can get (not hired or dead, Life/Death heroes only with such books, Fame
-   enough unless any_fame): kind 0 any but the Chosen, 1 ordinary, 2 a champion. Returns it or -1. */
+   enough unless any_fame): kind 0 any but the Chosen, 1 ordinary, 2 a champion. Returns it or -1.
+   Changed in CP 1.60 (W473FEAT, W499FIX): a hero can be picked while there are fewer than 1979
+   units instead of 999. */
 int far Pick_Random_Hero(int player, int any_fame, int kind)
 {
     int found;
@@ -278,7 +282,9 @@ int far Calculate_Unit_Movement(int unit)
 
 /* Returns 1 if the unit is neither fantastic nor undead, as the unit enchantments for normal
    units only (spell type 15) and Call Chaos's Chaos Channels need (Black Channels takes undead
-   too); else 0. */
+   too); else 0.
+   Changed in CP 1.60 (IW078): a unit changed by Chaos Channels no longer counts as a normal unit,
+   as an undead one does not. */
 int far Unit_Not_Fantastic_Or_Undead(int unit)
 {
     int ok;
@@ -317,7 +323,10 @@ void far Power_Cheat(void)
 
 /* Returns a unit type's combat rating, as the AI weighs a lair's guards: the Defense_Rating of
    all its figures' hit points, twice its Ranged_Attack_Rating (rocks, missiles, magic) and
-   its Melee_Attack_Rating with any Thrown, Breath or Gaze (ranged attack type 100 and up). */
+   its Melee_Attack_Rating with any Thrown, Breath or Gaze (ranged attack type 100 and up).
+   Changed in CP 1.60 (W151AI): a unit type's rating is its defense rating times its attack ratings
+   over 8192, at most 1024, instead of their sum.
+   Changed in CP 1.60 (W539): the unit type's To Hit raises its melee and ranged ratings. */
 int far Unit_Type_Rating(int unit_type)
 {
     int hit_points;     /* later the Thrown, Breath or Gaze range: one variable, as the bytes need */
@@ -339,7 +348,11 @@ int far Unit_Type_Rating(int unit_type)
 }
 
 /* Returns a unit's combat rating, as the AI weighs its armies: like Unit_Type_Rating, but from
-   the unit as it stands (Load_Battle_Unit), less its damage; 0 for no unit. */
+   the unit as it stands (Load_Battle_Unit), less its damage; 0 for no unit.
+   Changed in CP 1.60 (W151AI): a unit's rating is its defense rating times its attack ratings over
+   8192, at most 1024, instead of their sum.
+   Changed in CP 1.60 (W539): the unit's To Hit, To Melee, To Range and To Defend bonuses raise its
+   rating. */
 int far Unit_Rating(int unit)
 {
     int rating;

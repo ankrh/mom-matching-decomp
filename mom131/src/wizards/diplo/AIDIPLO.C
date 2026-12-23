@@ -8,6 +8,15 @@
  * wizard picks a proposal to make target (the human; its one caller passes 0): a wizard pact
  * (DIPLOMSG 45), an alliance (46) or a spell exchange (48), sweetening a pact or alliance now and
  * then with gold or a spell as an incentive. Returns 0 on an early exit, else nothing.
+ * Changed in CP 1.60 (W095DIPL): the computer's offers to the human player are reworked: a Wizard's
+ * Pact or Alliance comes on a roll of its relations, hidden relations, personality and Treaty
+ * Interest, a Wizard's Pact also when the player's army outweighs its own by half, and a spell
+ * trade asks for a spell worth no more than its relations allow.
+ * Changed in CP 1.60 (W097DIPL): the computer adds gold or a spell to a treaty offer on a roll by
+ * the armies instead of the populations, a quarter of the time, three in four of those gold of 20
+ * to 200 plus an eighth of its treasury.
+ * Changed in CP 1.60 (W574DIPL): the Wizard's Pact offered for the player's larger army needs
+ * relations plus hidden relations above -50, not relations alone.
  */
 int far Propose_Treaty_Or_Exchange(int target, int player)
 {
@@ -117,6 +126,19 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
 /*
  * wizard, angered by the human, may declare war (DIPLOMSG 39) or, after a threat, break its treaty;
  * at war, it may propose a peace treaty (49) with gold or a spell as an incentive. Returns 0 on an early exit.
+ * Changed in CP 1.60 (W096DIPL): when the computer breaks its treaty over a threat, the human
+ * player gets the treaty-broken message instead of the threat's.
+ * Changed in CP 1.60 (W098DIPL): a computer wizard the human player has met weighs war or a peace
+ * offer every turn, not only on turns it reacts to something the human did.
+ * Changed in CP 1.60 (W099DIPL): an angered computer wizard acts on a threat when its relations,
+ * hidden relations, personality and half its Treaty Interest fall below a roll of 1 to 100, not 100
+ * below it, and its chance of then declaring war no longer counts its personality.
+ * Changed in CP 1.60 (W100DIPL): at war, a computer wizard proposes peace whenever its relations,
+ * hidden relations, personality, Peace Interest and a roll of 1 to 100 reach 50, without a further
+ * 1 in 8, then loses 100 Peace Interest, and adds an incentive the likelier the weaker its army
+ * beside the human's: gold of 20 to 200 plus an eighth of its treasury, or a spell, at even odds.
+ * Changed in CP 1.60 (W278DIPL): each threat the human has drawn adds 4 to the chance that the
+ * computer declares war after the next.
  */
 int far Consider_War_Or_Propose_Peace(int wizard)
 {
@@ -179,6 +201,12 @@ int far Consider_War_Or_Propose_Peace(int wizard)
  * At each turn's end, raises every wizard's treaty, spell exchange and peace interest toward each
  * computer wizard, short of final war, by 1-5 below 50 (twice below 0), holding peace interest to
  * -200..200, then clears every wizard's pending reactions, messages and offers.
+ * Changed in CP 1.60 (W101DIPL): the end-of-turn changes to each wizard's interests cover its
+ * interests toward the human player too, not only toward the computer wizards.
+ * Changed in CP 1.60 (W609DIPL, W611FIX): at the end of each turn a wizard's Peace Interest toward
+ * a wizard it is at war with changes by its personality (0 Maniacal to 5 Peaceful) less ten times
+ * its own and its allies' average army strength over everyone else's, foes counted three times, and
+ * otherwise no longer changes, instead of rising by 1 to 5 below 50 (twice below 0).
  */
 void far Recover_Interests_Clear_Messages(void)
 {

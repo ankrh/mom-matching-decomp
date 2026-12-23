@@ -12,6 +12,11 @@ int ai_wall_flags;     /* walls the computer fights by: 1 City Walls, 2 Wall of 
  * Gives each of a player's live battle units its combat order: 0x64 without a ranged attack, 0x65 with one,
  * then by the odds (Rate_Combat_Odds) and how the sides' caster mana and Range compare, some 0x64 units 0x67
  * and some 0x65 units 0x66. Returns 0 when either side has no rating left, else no value.
+ * Changed in CP 1.60 (W130AI, W772AI): when the enemy army's rating is at least twice the
+ * computer's, its flying units stay put to stall, unless the enemy has flyers or the better
+ * firepower.
+ * Changed in CP 1.60 (W315AI): the computer no longer orders units to advance only as far as the
+ * front or to close in before shooting: each keeps its plain melee or ranged order.
  */
 int far AI_Set_Battle_Unit_Orders(int player)
 {
@@ -99,6 +104,12 @@ int far AI_Set_Battle_Unit_Orders(int player)
  * retargeting when the target falls, or casts its spell; then it is Done or out of moves.
  * (front_x, front_y): the side's front square (AI_Move_Battle_Unit_Along_Path); (0, 0) for none, then
  * the target's square stands for it.
+ * Changed in CP 1.60 (W254AI): any attacking unit with nothing to fight in a city combat moves into
+ * the city to damage it, not only monsters.
+ * Changed in CP 1.60 (W408AI): a unit with no melee attack still fights in melee if it has a
+ * Thrown, Breath or Gaze attack or a touch attack.
+ * Changed in CP 1.60 (W551AI): a caster whose cast comes to nothing carries out whatever order it
+ * is then given instead of only shooting at or closing on a target.
  */
 void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
 {
@@ -250,7 +261,9 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
     if (battle_units[unit].moves < 0)
         battle_units[unit].moves = 0;
 }
-/* Insertion-sorts count battle unit indices in list by the units' moves left, fewest first. */
+/* Insertion-sorts count battle unit indices in list by the units' moves left, fewest first.
+   Changed in CP 1.60 (W569FIX): its bytes hold part of AI_Move_Battle_Unit_Along_Path's new
+   code. */
 void far Sort_Battle_Units_By_Moves(int *list, int count)
 {
     char unit;                  /* char, not int: the code keeps the unit index in a byte */
@@ -278,6 +291,7 @@ void far Sort_Battle_Units_By_Moves(int *list, int count)
  * Finds the square a computer battle unit would reach this turn heading for its target, around
  * other units and vortexes, in *dest_x, *dest_y (AI_Take_Combat_Turn's front square); a unit ordered
  * 0x65 or 0x67 gives its own square and returns 0, else no value.
+ * Changed in CP 1.60 (W569FIX): its bytes hold part of AI_Move_Battle_Unit_Along_Path's new code.
  */
 int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)
 {
@@ -315,6 +329,16 @@ int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)
 /*
  * Plays a side's combat turn for the computer (also the human's side in Auto combat): decides whether to
  * hold its walls, gives orders, then targets and acts with each unit able to, and then once more with its heroes.
+ * Changed in CP 1.60 (IW067): the side never holds to the front square of its middling melee unit:
+ * each unit goes for its own target.
+ * Changed in CP 1.60 (W263AI): outside city combats a melee unit with no target moves at random.
+ * Changed in CP 1.60 (W399AI): a defender gives up its walls when the attacker's firepower exceeds
+ * its own by more than 30, not only when it has none and the attacker more than 30, but holds to a
+ * Wall of Darkness.
+ * Changed in CP 1.60 (W562AI, W627FIX): the computer moves its units by kind, casters first, then
+ * ranged units, then those with First Strike, a Thrown, Breath or Gaze attack or Armor Piercing,
+ * then the other melee units, instead of in battle-unit order, and moves on from a unit that cannot
+ * spend its moves.
  */
 void far AI_Take_Combat_Turn(int player)
 {
@@ -431,6 +455,13 @@ void far AI_Take_Combat_Turn(int player)
  * finds none, then a nearer enemy or an earlier ally's target of the same unit type and Defense.
  * no_cast 1: its cast has just come to nothing (Cast_Combat_Spell), so no order 0x6C to cast again.
  * Returns -1 for a unit out of the combat, else no value.
+ * Changed in CP 1.60 (W130AI, W629FIX): a flying unit set to stall keeps that order when it picks a
+ * target, where every other pick starts from no order.
+ * Changed in CP 1.60 (W337FIX): a unit keeps the target it picked, no longer switching to a nearer
+ * enemy of the same type and Defense or to an ally's target of that kind.
+ * Changed in CP 1.60 (W657AI): a unit turns to melee when its missile attack meets Missiles
+ * Immunity or its magical ranged attack meets Magic Immunity, whatever its melee strength, unless
+ * its attack has Illusion or Doom.
  */
 int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
 {
@@ -507,6 +538,18 @@ int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
  * Spell, its hero's item spell or a cast (*order 0x6D, 0x68-0x6C, 0x6E), else the enemy AI_Rate_Attack_Target
  * rates best for a ranged (ranged 1) or melee attack (*order 0). *order 0x14D on entry: no cast (0x6C).
  * Returns the target, 99 to summon, else -1.
+ * Changed in CP 1.60 (IW068): a unit with Illusions Immunity may attack invisible enemies.
+ * Changed in CP 1.60 (IW069): between targets rated alike a unit attacks the one with fewer hit
+ * points left, not more.
+ * Changed in CP 1.60 (W130AI): a flying unit set to stall picks no target.
+ * Changed in CP 1.60 (W132AI): a unit with fewer than 10 mana is not set to cast, instead of fewer
+ * than 3.
+ * Changed in CP 1.60 (W473FEAT): a unit can be summoned in combat while there are fewer than 2000
+ * units instead of 1000.
+ * Changed in CP 1.60 (W535AI): a unit uses a spell charge of its hero's item only if the computer
+ * scores that spell above 10.
+ * Changed in CP 1.60 (W624AI): a unit no longer attacks across a Wall of Fire even an enemy close
+ * by, as it already would not go out to one farther off.
  */
 int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
 {

@@ -24,7 +24,13 @@ void far Draw_Combat_Spell_Book_Screen(void)
 /* Casts a combat spell for caster (a battle unit below 20, else wizard caster - 20): the player's from the
    spell book, or the computer's choice; prices it with any additional power, lets Counter Magic and a node try to
    fizzle it, then aims and casts it and charges its mana; the player's unit with Summon Demons summons instead.
-   Returns 0 if caster can cast nothing (or the unit list is full), 2 if a spell was cast or fizzled, else 1. */
+   Returns 0 if caster can cast nothing (or the unit list is full), 2 if a spell was cast or fizzled, else 1.
+   Changed in CP 1.60 (W125FIX): a city's Spell Ward also stops combat spells of its realm cast by
+   the city's enemy.
+   Changed in CP 1.60 (W126AI): the computer puts all the additional power it can into Counter
+   Magic, not a random part.
+   Changed in CP 1.60 (W473FEAT): a unit can be summoned in combat while there are fewer than 2000
+   units instead of 1000. */
 int far Cast_Combat_Spell(int caster)
 {
     int spell, strength;            /* strength: the spell's base cost plus its additional power */
@@ -477,7 +483,15 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
 }
 /* Checks the spell the player picked from the combat spell book: shows the MESSAGE.LBX warning and returns 1
    when it cannot be cast in this combat (no target, banished, at the Summoning Circle, too many units or
-   vortexes, already in effect), else 0. */
+   vortexes, already in effect), else 0.
+   Changed in CP 1.60 (IW059, W645FIX): Magic Vortex is refused once 3 vortexes are in play, not
+   only when all 10 are.
+   Changed in CP 1.60 (W473FEAT): a unit can be summoned in combat while there are fewer than 2000
+   units instead of 1000.
+   Changed in CP 1.60 (W677FIX): Dispel Evil (0x86) is refused as Star Fires is when no enemy Death
+   or Chaos unit is in the combat.
+   Changed in CP 1.60 (W704FIX): Word of Recall is refused at the player's Summoning Circle, as
+   Recall Hero is, and after the Magic Vortex warning no other check follows. */
 int far Warn_Combat_Spell_Not_Castable(int spell)
 {
     int i, found, cannot_cast, num_own_units;
@@ -633,7 +647,9 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     return cannot_cast;
 }
 /* Returns the modifier a combat curse puts on its target's Resistance roll (negative makes it harder
-   to resist), 0 for a spell with none. */
+   to resist), 0 for a spell with none.
+   Changed in CP 1.60 (IW060): the modifiers are read from a table, with the same values, so that a
+   tweaker can change them. */
 int far Spell_Resistance_Modifier(int spell)
 {
     int modifier;
@@ -697,7 +713,11 @@ int far Combat_Cost_Multiplier(int player)
 }
 /* The computer's target for player's Earth to Mud: the combat square with the most enemy and fewest
    own units within 2 squares, nearer counting more, counting only units not Flying, Teleporting, Merging
-   or Non Corporeal. Stores it in *target_x, *target_y and returns 99; -1 if none scores above 0, or at sea. */
+   or Non Corporeal. Stores it in *target_x, *target_y and returns 99; -1 if none scores above 0, or at sea.
+   Changed in CP 1.60 (W714AI): it picks the square that slows the enemy most: each unit up to 3
+   squares from it counts (3 - distance) times its moves, Entangle allowed for, the enemy's for and
+   its own against, units with a ranged attack not counted, each square mud cannot cover 5 against,
+   and a road at the centre deciding whether units of 1 move count. */
 int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
 {
     int dx, dy, result, x, y, best, i, score;

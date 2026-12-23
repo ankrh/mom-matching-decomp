@@ -247,7 +247,8 @@ void far Run_Magic_Screen(void)
 }
 
 /* Draws the magic screen: first keeps the power distribution at 100% after a slider moved (a locked
-   staff stays, the others make up the difference), then the staves, incomes, wizards and enchantments. */
+   staff stays, the others make up the difference), then the staves, incomes, wizards and enchantments.
+   Changed in CP 1.60 (IW030): the skill points shown include Archmage's bonus of half again. */
 void far Draw_Magic_Screen(void)
 {
     register int delta;
@@ -729,7 +730,8 @@ void far Run_Alchemy_Panel(int x, int y)
 }
 
 /* Draws the alchemy panel: the gold or mana the slider gives (its share of all the wizard has, at most
-   999), what it turns into, and the bar flowing the conversion's way, one frame further on each call. */
+   999), what it turns into, and the bar flowing the conversion's way, one frame further on each call.
+   Changed in CP 1.60 (W046FEAT): the Alchemy panel converts up to 10,000 at once instead of 999. */
 void far Draw_Alchemy_Panel(void)
 {
     char font_colors[6];

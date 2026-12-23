@@ -4,7 +4,13 @@
 /* Allocates the game's memory at start-up: its EMM handles, the screen, picture and music buffers,
    the map layers, the path and city area tables, and the city, hero, unit, node, site, event, item
    and spell tables, and points the AI's per-player tables at their buffers; the screen space gets
-   0x203 blocks (paragraphs) more than the caller asks for. */
+   0x203 blocks (paragraphs) more than the caller asks for.
+   Changed in CP 1.60 (W473FEAT, M473FEAT): the unit list has room for 2028 units instead of 1014.
+   Changed in CP 1.60 (W658FIX): in WIZARDS.EXE it no longer allocates the 7,760 bytes for the spell
+   data, which loading SPELLDAT.LBX replaces.
+   Changed in CP 1.60 (W816OPT): in WIZARDS.EXE it also makes CP's pathfinding maps, padded with
+   rows of squares that cannot be entered, and the city area maps take 300 bytes a plane instead of
+   2400. */
 void far Allocate_Game_Data(unsigned screen_space_blocks)
 {
     register int space;

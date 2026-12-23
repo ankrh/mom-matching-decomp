@@ -37,6 +37,8 @@ char bind_text[6] = "bind.";
 char spell_dispelled_text[29] = "Spell succesfully dispelled.";
 char spell_bound_text[25] = "Spell succesfully bound.";
 char disjunction_failed_text[24] = "Disjunction unsuccesful";
+/* Changed in CP 1.60 (W307FEAT): its bytes hold Ask_Enter_Lair's text ' Scouts have seen a few
+   '. */
 char spell_binding_failed_text[26] = "Spell Binding unsuccesful";
 char no_global_spells_text[31] = "There are no global spells to ";
 
@@ -609,6 +611,8 @@ int far Run_Disjunction_Screen(int spell, int player)
  * Resolves the human player's Spell Binding on the enchantment at line (3 * (wizard - 1) + its
  * row on screen) of wizard's list: on success it becomes player's; then shows it on the screen.
  * spell is the binding spell.
+ * Changed in CP 1.60 (W269FIX): the human player's Spell Binding always takes the enchantment, with
+ * no roll.
  */
 void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
 {

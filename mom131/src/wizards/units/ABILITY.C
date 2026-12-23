@@ -13,7 +13,23 @@ char *unit_level_names[6] = {merging_name + 8, merging_name + 16, merging_name +
 char *hero_level_names[9] = {merging_name + 59, merging_name + 64, merging_name + 73, merging_name + 81, merging_name + 50, merging_name + 91, merging_name + 96, merging_name + 107, merging_name + 118}; /* by level: Hero to Demi-God */
 /* Fills list with unit unit's experience level, a hero's items, abilities and enchantments for the
    unit view and the offers to hire a hero or mercenaries, and stores how many in *count.
-   Its stats, movement and abilities come from battle_unit, which the caller loads with unit. */
+   Its stats, movement and abilities come from battle_unit, which the caller loads with unit.
+   Changed in CP 1.60 (IW001): To Hit is no longer listed as an ability.
+   Changed in CP 1.60 (W049FIX): Scouting shows one less than the unit's scouting range, the bonus
+   over a plain unit's.
+   Changed in CP 1.60 (W050FIX): Summon Demons shows the uses the unit has left instead of its
+   type's full count.
+   Changed in CP 1.60 (W051FIX): the Caster ability and the immunities listed are the unit's current
+   ones, with its enchantments and items, instead of its type's.
+   Changed in CP 1.60 (W052FEAT): Life Steal and Death Touch show their save modifier beside their
+   name.
+   Changed in CP 1.60 (W284FEAT): a hero's unit view also lists the spells the hero knows.
+   Changed in CP 1.60 (W412FEAT): Holy Bonus and Resistance to All show their bonus (1 or 2) beside
+   their name.
+   Changed in CP 1.60 (W460FEAT): attack abilities that the unit's weapons give, such as Armor
+   Piercing or Destruction from a hero's item, are listed too, without a save modifier.
+   Changed in CP 1.60 (W579FIX): the Death and Stoning Gazes listed with Chaos Spawn's Doom Gaze
+   show their modifier as -4 instead of 4. */
 void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
 {
     int value;
@@ -514,6 +530,8 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     *count = n;
 }
 
+/* Changed in CP 1.60 (IW008): the Endurance power's description no longer says ', as swiftness
+   spell'. */
 struct Item_Power item_powers[32] = {{"Vampiric", ", life draining", 1}, {plural_suffix + 156, ", armor piercing", 4}, {"Cloak of Fear", ", as cloak of fear spell", 8}, {plural_suffix + 52, ", resist or be disintegrated", 16}, {"Wraithform", ", as wraithform spell", 32}, {undead_name + 76, ", as regeneration spell", 64}, {path_finding_name, ", as pathfinding spell", 128}, {plural_suffix + 287, ", as water walking spell", 0x100}, {plural_suffix + 317, ", as resist elements spell", 0x200}, {plural_suffix + 301, ", as elemental armor spell", 0x400}, {"Doom", ", ignores armor", 0x800}, {plural_suffix + 354, ", as swiftness spell", 0x2000}, {plural_suffix + 634, ", doubles attacks", 0x4000}, {empty_string + 48, ", as the invisibility spell", 0x8000}, {"Death", ", save at -3 or die", 0x10000}, {plural_suffix + 375, ", as flight spell", 0x20000}, {plural_suffix + 382, ", as resist magic spell", 0x40000}, {lucky_name + 120, ", as magic immunity spell", 0x80000}, {plural_suffix + 99, ", target loses 2-20 mana", 0x1000000}, {"Holy Avenger", ", as bless & dispel evil spell", 0x200000}, {plural_suffix + 423, ", as true sight spell", 0x400000}, {"Phantasmal", ", ignores armor & illusion attacks", 0x800000}, {"Flaming", ", +3 attack strength", 0x100000}, {plural_suffix + 454, ", as bless spell", 0x2000000}, {plural_suffix + 460, ", as lion heart spell", 0x4000000}, {"Stoning", ", resist at -1 or be stoned", 0x1000}, {plural_suffix + 486, ", as planar travel spell", 0x10000000}, {merging_name, ", as merging spell", 0x20000000}, {plural_suffix + 511, ", as righteousness spell", 0x40000000}, {plural_suffix + 525, ", as invulnerability spell", 0x80000000}, {plural_suffix + 200, ", as guardian wind spell", 2}, {plural_suffix + 471, ", as giant strength spell", 0x8000000}};
 char large_shield_name[12] = "Large Shield";
 char empty_string[68] = "\000Plane Shift\000Wall Crusher\000Healer\000Create Outpost\000Invisibility\000Create "; /* "", then ability names */
@@ -551,6 +569,7 @@ char rock_ammo_name[5] = "Rock";
 char arrow_ammo_name[6] = "Arrow";
 char bullet_ammo_name[7] = "Bullet";
 char times_text[3] = " x";
+/* Changed in CP 1.60 (IW007): it reads " to Hit", not " To Hit". */
 char to_hit_suffix[8] = " To Hit";
 char construction_name[13] = "Construction";
 char scouting_name[9] = "Scouting";

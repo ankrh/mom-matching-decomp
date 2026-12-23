@@ -295,6 +295,7 @@ void far Draw_Combat_Buttons(void)
 /*
  * Draws the human wizard's combat casting stats in the status bar: Skill left this combat, Mana,
  * and "Range:", the casting cost multiplier for the distance from their fortress ("0.5x", "2x").
+ * Changed in CP 1.60 (W109FEAT): the status bar also shows the combat turn's number.
  */
 void far Draw_Combat_Casting_Stats(void)
 {

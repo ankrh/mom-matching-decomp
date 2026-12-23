@@ -36,7 +36,12 @@ void far Get_Selected_Move_Types(int *move_types)
 /* Sets move_types[0..5] to 1 for each move type the num_units units have as a group, else 0:
    1 forester, 2 mountaineer, 3 swimming, 4 sailing, 5 flying ([0] is always cleared). A type
    counts when every unit has it, or when one unit carries or leads the rest: a ship, a flying
-   transport, Path Finding, Wind Walking. A group all non corporeal gets forester and mountaineer. */
+   transport, Path Finding, Wind Walking. A group all non corporeal gets forester and mountaineer.
+   Changed in CP 1.60 (W398FIX, W418FIX): it works out the group's move types afresh: the group
+   flies when every unit flies, a Wind Walker counting for nine, but not when all are non-corporeal;
+   else it sails when it holds a ship and not every unit can cross water; a unit counts once toward
+   crossing water however many ways it can; one Forester, Mountaineer or Path Finding unit gives the
+   whole group that move type. */
 void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
 {
     int j, unit, type, num_able;

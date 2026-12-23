@@ -148,6 +148,9 @@ void far Draw_Map_Window(int screen_x, int screen_y, int width, int height, int 
  * Draws the terrain of the map window, width x height squares from (map_x, map_y) on plane at
  * (screen_x, screen_y): each explored square's tile picture out of EMS (only animated tiles unless
  * redraw_all_squares), each unexplored one black; debug_landmasses also prints landmass and x.
+ * Changed in CP 1.60 (W565FEAT): with debug mode on, the Alt-N numbers also give a computer
+ * wizard's evaluation of each continent and whether it is its main action continent or gathering
+ * point.
  */
 void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
@@ -1224,6 +1227,8 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
  * Returns 1 if square (x, y) of the plane is ocean or shore, else 0: its square_terrain tile, mod
  * 0x2FA (one plane's tiles), in 0-0xA1 but for tile 1 (Grasslands), 0xC5-0xE8, 0x1C4-0x1D3 or
  * 0x1D9-0x259. x does not wrap round the map; world generation tests its squares with it.
+ * Changed in CP 1.60 (W565FEAT): in WIZARDS.EXE, where nothing calls it, its bytes hold part of
+ * Draw_Map_Terrain's new code.
  */
 int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
 {

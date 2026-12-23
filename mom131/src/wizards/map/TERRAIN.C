@@ -446,6 +446,8 @@ void far Remove_Terrain_Special(int x, int y, int plane)
 /*
  * Works out anew which cities are joined by road (road_connections): those on one landmass that a
  * line of road squares links.
+ * Changed in CP 1.60 (W816OPT): the cities a road joins are found with CP's new path search along
+ * the road squares.
  */
 void far Update_Road_Connections(void)
 {
@@ -528,6 +530,8 @@ void far Update_Road_Connections(void)
 /*
  * As Update_Road_Connections, but only for the cities on the landmass of square (x, y), where a road has just been
  * built, and, as planes are not compared, on the other plane's landmass of the same number.
+ * Changed in CP 1.60 (W816OPT): the cities a road joins are found with CP's new path search along
+ * the road squares.
  */
 void far Update_Landmass_Road_Connections(int x, int y, int plane)
 {
@@ -619,6 +623,7 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
  * Finds the path along which a computer player's units build a road from one square to another of the
  * same landmass, a square with a road costing half as much as one without. Puts the squares after
  * the first in path_xs, path_ys and returns their number, 0 if there is no path.
+ * Changed in CP 1.60 (W816OPT): the road's path is found with CP's new path search.
  */
 int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int plane, signed char *path_xs,
                   signed char *path_ys)

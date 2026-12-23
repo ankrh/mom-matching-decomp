@@ -56,7 +56,9 @@ int far Unused_Enter_Lair_At(int x, int y, int plane, int player)
 
 /* Has player enter lair_sites[lair]: the human player is asked first, the guardians are fought, and
    a win gives the treasure and clears the lair. Returns 1 for a win, 0 for a loss, 99 when the human
-   player chooses not to enter. */
+   player chooses not to enter.
+   Changed in CP 1.60 (W264FEAT): a hero found with a full group is pushed out of it as a unit added
+   to a full square is (Make_Room_In_Group). */
 int far Enter_Lair(register int lair, register int player)
 {
     int result;
@@ -165,7 +167,11 @@ int far Enter_Lair(register int lair, register int player)
 
 /* Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's
    picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.
-   Returns 1 to enter (always for an unguarded lair), 0 to stay out. */
+   Returns 1 to enter (always for an unguarded lair), 0 to stay out.
+   Changed in CP 1.60 (IW013): the scouts' report tells how many guardians there are: their number
+   for one or two, "a few" for three or four, "many" for five or more.
+   Changed in CP 1.60 (W307FEAT): the scouts report 1-2 defenders as spotted, 3-4 as a few and 5 or
+   more as many. */
 int far Ask_Enter_Lair(register int lair)
 {
     register int lair_type;
@@ -379,7 +385,9 @@ char *far Indefinite_Article(int name_address)
 
 /* Rolls the treasure of lair_sites[lair] for player, for Show_Lair_Treasure: its items, its spell
    (-1 none), its spell books and retorts, given at once (realms, or 100 + a retort, and their number),
-   a prisoner hero (-1 none) and the hero slot it takes (-1 none), and the treasure's number of entries. */
+   a prisoner hero (-1 none) and the hero slot it takes (-1 none), and the treasure's number of entries.
+   Changed in CP 1.60 (W264FEAT): a prisoner hero is found even when the player's group at the lair
+   holds 9 units. */
 void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *prisoner_hero, int *prisoner_slot,
                    int *total_entries, int *num_books_and_retorts, int *books_and_retorts)
 {

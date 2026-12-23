@@ -15,6 +15,15 @@ signed char path_x[186]; /* [180..184]: 1 where each of the five Spell Wards bar
  * or units met at the end, charging the moves and setting go-to orders; *view_x, *view_y: the map
  * view. Returns 0 when the group has no moves left, no path, or is still building its road, else 1
  * (also when it is stopped before its first square).
+ * Changed in CP 1.60 (IW047): only units building the road (on a Build Road order, or a Go To with
+ * road turns left) add their Construction to it.
+ * Changed in CP 1.60 (W511FIX): a unit building a road builds it on its square in the turn its work
+ * there is done, without first moving off it or waiting a further turn, and a builder that is done
+ * moves on without waiting for others of its stack still building.
+ * Changed in CP 1.60 (W575AI): a unit building a road whose group cannot move a single square of
+ * its path (as into a city already holding 9 units) stops building it.
+ * Changed in CP 1.60 (W589FEAT): a group whose destination holds too many of its own units to join
+ * moves to the square before it and stops.
  */
 int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int *view_x, int *view_y, int plane,
                   int num_units, int *units)
@@ -248,6 +257,10 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
  * Moves a player's group of num_units units along the first path_length squares of the path
  * (path_x, path_y), sliding its top unit across the map view (top left square *view_x, *view_y)
  * square by square when the human player can see it, exploring and making contacts on the way.
+ * Changed in CP 1.60 (W511FIX): a group building a road no longer builds it on the square it leaves
+ * as it moves.
+ * Changed in CP 1.60 (W616FIX): while the group moves it sets skip_combat_map_build, so that
+ * Scroll_And_Draw_Map_View does not redraw the map's units over the moving group.
  */
 void far Move_Group_Along_Path(int player, int plane, int path_length, int *view_x, int *view_y, int *units,
                    int num_units)
@@ -532,6 +545,14 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
  * lairs and other wizards' cities, all but the destination. An own group's square costs 2 when
  * own transports at a sea destination have room for its units (heroes and units that fly or swim
  * need none). num_to_carry, from List_Units_Needing_Transport, is unused.
+ * Changed in CP 1.60 (W308AI, W365AI): a wizard's group, the human player's too, never plans its
+ * path through another wizard's units short of its destination; only the neutral player's units may
+ * be pathed through.
+ * Changed in CP 1.60 (W589FEAT): a stack of the player's own that the group would take past nine
+ * units no longer bars the path when it stands on the destination.
+ * Changed in CP 1.60 (W598FIX): an own group's square on the way lets the group through when that
+ * square is sea with own transports there that have room, not when the destination's transports
+ * have room.
  */
 void far Block_Path_Map_Squares(char (far *move_cost)[60], int unused_num_to_carry, int group_size, int plane,
                    int player, int dest_x, int dest_y, int from_x, int from_y)
@@ -649,6 +670,8 @@ void far Block_Path_Map_Squares(char (far *move_cost)[60], int unused_num_to_car
 /*
  * Lists into need_transport the units of a group that cannot fly or cross water on their own and
  * returns their count; 0 if any unit has Wind Walking, which carries the whole group.
+ * Changed in CP 1.60 (W479FIX): a non-corporeal unit counts as crossing water on its own, needing
+ * no transport.
  */
 int far List_Units_Needing_Transport(int num_units, int *units, int *need_transport)
 {
@@ -669,7 +692,8 @@ int far List_Units_Needing_Transport(int num_units, int *units, int *need_transp
 }
 /* After a stack moves: if a transport with moves left stands with it, every unit of the stack
    that is no transport goes on patrol, its turn over. Returns 0 if no unit has an owner, else
-   nothing defined. */
+   nothing defined.
+   Changed in CP 1.60 (W345FEAT): units that join a transport are no longer put on patrol. */
 int far Patrol_Transported_Units(int num_units, int *units)
 {
     int has_transport;

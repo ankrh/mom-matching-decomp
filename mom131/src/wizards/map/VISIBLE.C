@@ -54,7 +54,9 @@ void far Unused_Clear_Square_Visible(int x, int y, int plane)
 
 /* Works out anew which squares of both planes are in the human player's sight, from Nature
    Awareness or its units' and cities' scouting ranges, and marks the wizards it sees (under
-   Nature Awareness, all of them) as met. */
+   Nature Awareness, all of them) as met.
+   Changed in CP 1.60 (W041FIX): Nature Awareness no longer makes contact with every wizard each
+   time the human player's sight is worked out. */
 void far Update_Visible_Squares(void)
 {
     int y, pass, range;

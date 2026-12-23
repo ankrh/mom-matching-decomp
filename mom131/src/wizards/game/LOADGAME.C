@@ -6,7 +6,9 @@
 /* Sets up the overland game after a saved game is loaded: recomputes what the save does not keep,
    marks every city's building 0 (the "no building" entry) as replaced, puts any unit on plane 2
    back on Arcanus and sets each unit's in-tower flag anew, centres the map on the human wizard's
-   fortress and moves on to the human player's first unit to move. */
+   fortress and moves on to the human player's first unit to move.
+   Changed in CP 1.60 (W610DIPL): loading a game rolls a Chaotic wizard's personality modifier
+   again, to 1-50. */
 void far Init_Loaded_Game(void)
 {
     register int i;
@@ -39,7 +41,9 @@ void far Init_Loaded_Game(void)
 }
 
 /* Recomputes the loaded game's unsaved values: the random seed, every city's economy, the wizards'
-   power and researchable spells; turns the spell books back to their first page. */
+   power and researchable spells; turns the spell books back to their first page.
+   Changed in CP 1.60 (W739FIX): a loaded game's random numbers are no longer seeded from the
+   timer. */
 void far Recompute_Loaded_Game_Values(void)
 {
     long debug_seed;

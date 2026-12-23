@@ -41,6 +41,9 @@ PATHGRID_TEXT SEGMENT WORD PUBLIC 'CODE'
 ; the middle 58 squares are done two per loop step. SI walks move_cost, one square ahead after
 ; its LODSB (so SI + n - 1 is the index of the neighbour at +n), BX the total costs and DI
 ; prev_square; CH counts the row's enterable squares and DL holds the current square's cost.
+;
+; Changed in CP 1.60 (W816OPT): the cheapest paths are found by Dijkstra's shortest-path search
+; instead of sweeps repeated until no square's cost falls, far faster.
 LCDC60 LABEL BYTE
         db      1, 0
 LCDC62 LABEL BYTE

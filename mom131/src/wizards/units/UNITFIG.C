@@ -288,7 +288,9 @@ void far Toggle_Unit_Enchantment(int unit, long enchantment)
 }
 
 /* Disbands a unit left at sea with nothing to carry it: no ship and no Wind Walking unit in
-   its group, and it can neither cross water nor fly. */
+   its group, and it can neither cross water nor fly.
+   Changed in CP 1.60 (W397FEAT): it is now called at each turn's end to drown a unit in the sea
+   that cannot cross water, by CP's new water-crossing check. */
 void far Unused_Disband_Stranded_Unit(int unit)
 {
     int stranded;
@@ -355,7 +357,9 @@ void far Unused_Disband_Stranded_Unit(int unit)
 
 /* Lists in passengers the units that drown with a Wind Walking unit at sea when upkeep
    disbands it: its group's units that can neither fly nor cross water, when no other unit of
-   the group has Wind Walking. */
+   the group has Wind Walking.
+   Changed in CP 1.60 (W368FIX, W397FEAT): its bytes hold CP's new check of whether a unit can cross
+   water, which AI_Send_Water_Crossers, Unused_Disband_Stranded_Unit and Heal_All_Units call. */
 int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passengers)
 {
     int group_count;

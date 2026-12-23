@@ -29,7 +29,9 @@ void far Destroy_Item(int item_idx)
 
 /* Equips a computer wizard's heroes from num_items new items and all the items they already
    carry, highest unit type first; what no hero takes becomes mana at half its cost.
-   The neutral player (5) destroys the new items. */
+   The neutral player (5) destroys the new items.
+   Changed in CP 1.60 (W294AI): the items in the computer wizard's vault join the pool, and those no
+   hero takes go into the vault, only those it has no room for becoming mana. */
 void far AI_Distribute_Hero_Items(int player, int num_items, int *items)
 {
     int pool_count;

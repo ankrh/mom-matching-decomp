@@ -1089,7 +1089,12 @@ void far Generate_Lairs(void)
 }
 
 /* Sets up lair_sites record lair_idx at the square: kind 0 tower, 1-3 Sorcery, Nature or Chaos node, 4 a
-   random other lair; picks up to two monster guards worth the budget, then treasure worth about as much. */
+   random other lair; picks up to two monster guards worth the budget, then treasure worth about as much.
+   Changed in CP 1.60 (M780FIX): a tower's spell is lowered in rarity until its cost, less 100, fits
+   the treasure left.
+   Changed in CP 1.60 (M781FIX): a second spell in a treasure raises its rarity only when the
+   treasure left pays the higher rarity's full cost, less the cost of the spell already there, and
+   never past Very Rare. */
 void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, int kind, int budget)
 {
     int i;

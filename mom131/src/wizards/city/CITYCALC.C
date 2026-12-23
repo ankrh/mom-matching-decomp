@@ -484,7 +484,11 @@ int far City_Power(int city)
     return power;
 }
 /* Returns the city's population growth this turn in tens of people, from its room below its
-   maximum population, race, buildings, spells and Housing; negative when it lacks food. */
+   maximum population, race, buildings, spells and Housing; negative when it lacks food.
+   Changed in CP 1.60 (IW005): a neutral city grows to at most 4 on Easy, 6 on Normal, 8 on Hard, 10
+   on Extreme and 12 on Impossible.
+   Changed in CP 1.60 (W512FEAT): a city at its maximum population that is building Housing switches
+   to Trade Goods. */
 int far City_Population_Growth(int city)
 {
     int percent;
@@ -903,7 +907,8 @@ int far City_Minimum_Farmers(int city)
 }
 /* At each turn's end, lets every outpost grow by d3 houses (population_tens) with a percent
    chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled
-   by the difficulty), and shrink by d2 with 5 percent plus more for each curse on it. */
+   by the difficulty), and shrink by d2 with 5 percent plus more for each curse on it.
+   Changed in CP 1.60 (W513AI): dead units are first cleared from the unit list. */
 void far Update_Outpost_Growth(void)
 {
     int shrink_chance;
@@ -969,7 +974,13 @@ void far Update_Outpost_Growth(void)
 }
 /* At each turn's end, sets every wizard's Astrologer ratings (magic power, army strength and
    spell research scaled to at most 200) and population rating, and records their sum / 7,
-   scaled to at most 160, as the turn's score on the Historian graph (scrolling it once full). */
+   scaled to at most 160, as the turn's score on the Historian graph (scrolling it once full).
+   Changed in CP 1.60 (W422FIX): each wizard's army strength gets 1 added after scaling, so it is
+   never 0.
+   Changed in CP 1.60 (W428FEAT): the Historian's score no longer counts the spell rating, only
+   magic power, army strength and population.
+   Changed in CP 1.60 (W613FIX): no Historian entry is made while Time Stop is in effect, and the
+   scores are no longer scaled down to at most 160. */
 void far Update_Astrologer_And_Historian(void)
 {
     int max_magic_power;
@@ -1048,7 +1059,9 @@ void far Update_Astrologer_And_Historian(void)
         }
     }
 }
-/* Returns the wizard's Magic Power rating for the Astrologer: power less 10, at least 0. */
+/* Returns the wizard's Magic Power rating for the Astrologer: power less 10, at least 0.
+   Changed in CP 1.60 (W221FEAT, W428FEAT): the Astrologer's magic power is the wizard's power
+   income / 8, in place of power - 10. */
 int far Magic_Power_Rating(int player)
 {
     int rating;
@@ -1060,7 +1073,9 @@ int far Magic_Power_Rating(int player)
     return rating;
 }
 /* Returns the wizard's Army Strength rating for the Astrologer: a fifth of the sum, over
-   the wizard's units, of their gold upkeep plus twice their mana upkeep. */
+   the wizard's units, of their gold upkeep plus twice their mana upkeep.
+   Changed in CP 1.60 (W222FEAT): the Astrologer's army strength is a thirtieth of the sum of its
+   units' ratings plus 1, in place of a fifth of their gold upkeep plus twice their mana upkeep. */
 int far Army_Strength_Rating(int player)
 {
     long upkeep;
@@ -1075,7 +1090,10 @@ int far Army_Strength_Rating(int player)
     return upkeep / 5;
 }
 /* Returns the wizard's Spell Research rating for the Astrologer: an eighth of the sum,
-   over the spells known in each realm, of their place in the realm's list (1 to 40). */
+   over the spells known in each realm, of their place in the realm's list (1 to 40).
+   Changed in CP 1.60 (W428FEAT): the Astrologer's spell rating, shown as Spell Power, is half of
+   its casting skill plus a fifth of the sum over its known spells of 5 plus the spell's place in
+   its realm, in place of an eighth of the sum of the places. */
 int far Spell_Research_Rating(int player)
 {
     int spell;
@@ -1660,6 +1678,8 @@ int far City_Gold_Breakdown(int city, int *gold)
  * 5 Miners Guild, 6 Mechanicians Guild, 7 Gaia's Blessing, 8 Inspirations, 9 Cursed Lands (a
  * loss); also cuts its farmers to its population. Returns the terrain and Inspirations bonus to
  * the townsfolk's production (which no caller uses), 0 for an outpost.
+ * Changed in CP 1.60 (W667FIX): the production rows share out the points that each row's rounding
+ * drops, so they add up to the city's production.
  */
 int far City_Production_Breakdown(int city, int *production)
 {
@@ -1779,6 +1799,8 @@ int far City_Research_Breakdown(int city, int *research)
  * Presence (a loss); the religious rows and Dark Rituals are doubled for a Life wizard under a
  * Good Moon or a Death wizard under a Bad Moon, and halved the other way round. Returns 0 under
  * Mana Short, for an outpost or a neutral city, else no value.
+ * Changed in CP 1.60 (W668FIX): the religious rows keep their half points and round as City_Power
+ * does, so the rows add up to the city's power.
  */
 int far City_Power_Breakdown(int city, int *power)
 {

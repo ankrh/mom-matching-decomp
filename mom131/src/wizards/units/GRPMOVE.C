@@ -67,7 +67,9 @@ int far Toggle_Group_Unit(int index)
 
 /* Moves the player's group toward square dest_x, dest_y (clicked on the map or a step by key), then
    reselects it where it stands and, once it is out of Moves, marks its units without orders Done
-   and moves on to the next unit. Nothing moves into the map's top or bottom row; returns 0 then, else no value. */
+   and moves on to the next unit. Nothing moves into the map's top or bottom row; returns 0 then, else no value.
+   Changed in CP 1.60 (W043FIX): when the group's moves run out, only its units with no moves left
+   are marked Done, not all of them. */
 int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, int *view_y, register int *plane)
 {
     int unit, path_mode, moves_left, unit_x, unit_y, unused_unit_plane, num_units;
@@ -113,7 +115,9 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
 
 /* Moves the units of lead_unit's group that are ordered (go to or move) to (dest_x, dest_y) on
    along their path, along the road when all build one; units left standing lose the order,
-   the path left is cached for a computer wizard. *view_x, *view_y: map view; returns 1 if moved. */
+   the path left is cached for a computer wizard. *view_x, *view_y: map view; returns 1 if moved.
+   Changed in CP 1.60 (W816OPT): the path left is no longer kept for the computer wizard's next
+   turn. */
 int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, int *view_x, int *view_y, int plane)
 {
     int unit, path_mode, num_units, moved, start_x, start_y, num_building_road;
@@ -340,7 +344,12 @@ void far List_Selected_Group_Units(int *count, int *units)
 /* Lists in units[] the group's units that move when it is sent off, and stores how many in
    *num_units: the selected ones not under a go to order; but if any of them is a transport, those
    transports, and, off a city, the units they carry (heroes ride free) and those that fly or swim
-   along, or, when none needs carrying, every non-transport without a go to order, selected or not. */
+   along, or, when none needs carrying, every non-transport without a go to order, selected or not.
+   Changed in CP 1.60 (W479FIX): a transport's group outside a city takes along all its other units,
+   as if the transport's capacity had no limit, instead of only those it can carry and those that
+   cross water themselves.
+   Changed in CP 1.60 (W545FIX): a transport's group outside a city takes along its units on Go To
+   orders too. */
 void far List_Group_Units_To_Move(int *num_units, int *units)
 {
     int count, num_transports, has_transport, num_need, capacity, need_idx, num_carried;
@@ -428,7 +437,11 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
    to (dest_x, dest_y), and stores how many in *num_units: those with Moves left and the same
    road_turns_left as lead_unit; but if a transport is so ordered, the ordered transports, and, off
    a city, the units they carry and those that fly or swim along, or, when none needs carrying,
-   every non-transport of the group. */
+   every non-transport of the group.
+   Changed in CP 1.60 (W479FIX): a transport on a go-to or move order takes along every other unit
+   of its stack, whatever its capacity.
+   Changed in CP 1.60 (W565FEAT): a computer player's settlers and engineers on a go-to order whose
+   destination another wizard's unit holds stop where they are. */
 void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_y, int player, int lead_unit)
 {
     int count, num_transports, num_stack, x, y, plane, has_transport, num_need, capacity, need_idx,

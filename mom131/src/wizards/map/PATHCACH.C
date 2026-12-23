@@ -2,7 +2,8 @@
 int unused_path_cache_hits;
 int unused_path_cache_misses;
 int path_cache_idx = -1; /* path_cache record found or being filled; -1 none */
-/* Returns 2; nothing in the three executables calls it. */
+/* Returns 2; nothing in the three executables calls it.
+   Changed in CP 1.60 (W816OPT): its bytes hold part of Find_Group_Path's new code. */
 int far Unused_Return_2(void)
 {
     return 2;
@@ -10,7 +11,8 @@ int far Unused_Return_2(void)
 
 /* Gives the straight line of squares from start to dest on plane, with each step's movement cost for a group of the
    given move types (as Get_Group_Move_Types sets them); returns its number of steps, 0 if dest cannot be entered.
-   Nothing in the three executables calls it. */
+   Nothing in the three executables calls it.
+   Changed in CP 1.60 (W816OPT): its bytes hold part of Find_Group_Path's new code. */
 int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying)
 {
     int num_steps, i;
@@ -24,7 +26,9 @@ int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, in
 }
 
 /* Finds the cheapest path for a player's group of the given move types (as Get_Group_Move_Types sets them) from start to
-   dest on plane, a computer wizard's from path_cache when there; returns its number of steps, 0 if there is none. */
+   dest on plane, a computer wizard's from path_cache when there; returns its number of steps, 0 if there is none.
+   Changed in CP 1.60 (W816OPT): it uses CP's new path search, and computer wizards' paths are no
+   longer cached. */
 int far Find_Group_Path(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x, signed char * step_y, signed char * step_move_cost, int in_search_box, int moves, int num_to_carry, int group_size, int player)
 {
     int x, y, square, left, top, right, bottom;

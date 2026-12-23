@@ -57,6 +57,14 @@ int combat_enchantment_icon_table[15][2] = {{0, 0x258}, {1, 0x259}, {2, 0x25A}, 
  * units (unit_list indices) against defender's, the human giving orders until a side wins, flees or
  * the turns run out, then settles it with Settle_Combat_Results, which fills num_items and items (an
  * int * each, passed as int) with slain heroes' items. Returns 1 if the attacker won.
+ * Changed in CP 1.60 (W451FIX): the battle turn no longer ends early or at random, nor after Info,
+ * Flee or the end of auto combat, the controls no longer freeze and no message shows on the enemy's
+ * first turn.
+ * Changed in CP 1.60 (W452DIPL): after the computer's first turn, a defending human's active unit
+ * is one of theirs with moves left (Activate_Next_Battle_Unit) instead of their first unit.
+ * Changed in CP 1.60 (W458FIX): the battle's terrain is found before its units are set up.
+ * Changed in CP 1.60 (W601FIX): the screen is redrawn after the computer's turn and the grid filled
+ * at each pass, so invisible units that moved next to the player's can be clicked.
  */
 int far Run_Combat(int attacker, int defender, int *attacker_units, int num_attackers, int x, int y,
     int plane, int num_items, int items)

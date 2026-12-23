@@ -98,6 +98,8 @@ void far Seed_Random_From_Timer(void)
 /*
  * Rolls a die of faces sides: returns a random number from 1 to faces, and stops the game with
  * "RND no 0's" if faces is 0. The roll comes from nine random bits, 0 to 511, taken mod faces.
+ * Changed in CP 1.60 (W739FIX): in WIZARDS.EXE the rolls come from a new random number generator by
+ * Drake178 instead of 1.31's shift register.
  */
 int far Roll_Die(int faces)
 {
@@ -721,6 +723,8 @@ void far Unused_Set_Dialog_Style(int box_color, int unused_setting, int font, in
  * Shows a dialog of up to three buttons, labelled label1 to label3 (an empty label leaves its
  * button out), under a boxed title on a cleared screen; nothing in the game calls it. Returns
  * result1 to result3 for a button, cancel_result for a click elsewhere or escape.
+ * Changed in CP 1.60 (IW001, W304FEAT, W306FIX, W642FIX): in WIZARDS.EXE its bytes hold part of
+ * Draw_Unit_View's new code.
  */
 int far Unused_Three_Button_Dialog(char *title, char *label1, char *label2, char *label3, int cancel_result, int result1,
                   int result2, int result3)

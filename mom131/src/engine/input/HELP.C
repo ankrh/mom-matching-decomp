@@ -7,6 +7,8 @@ char help_text_colors[5] = "\2707777";
  * Shows the help of a help region (Show_Help_At_Pointer): record first_record of HELP.LBX entry 2
  * and the records chained after it, each with its picture, title and text, in one box until a key
  * or click. screen_space, the near buffer and the controls are saved and then restored.
+ * Changed in CP 1.60 (W658FIX): it draws each help picture from the copy it loaded first instead of
+ * loading it again.
  */
 void far Show_Help(int first_record)
 {

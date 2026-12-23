@@ -78,7 +78,9 @@ int far Update_Research_Spells(int wizard)
 
 /* Lists into list, counting them in scratch_count, the learnable spells (status 1) the wizard may next
    pick to research: in each colour realm those of its lowest rarity that has any, and of the
-   Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any. */
+   Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any.
+   Changed in CP 1.60 (IW100): Arcane spells are offered for research only while fewer than three
+   are among the research choices, unless no spell of the other realms is left to offer. */
 void far List_Research_Candidates(int wizard, int *list)
 {
     int realm;
@@ -186,7 +188,10 @@ int far Random_Treasure_Spell(int player, int rarity)
 
 /* The research cost of the spell for the wizard: -1 if the wizard's spell books in its realm
    cannot hold it (one book only common and uncommon spells, two up to rare), 0 if already known,
-   10% less if it is among the research choices (status 3), half again more if unknown (status 0). */
+   10% less if it is among the research choices (status 3), half again more if unknown (status 0).
+   Changed in CP 1.60 (IW101, W166DIPL): a spell's worth in trades and as treasure is its place in
+   its realm plus 10 and five times its spell value, 5 less if it is among the research choices and
+   5 more if it is unknown, at least 1, instead of its research cost. */
 int far Wizard_Research_Cost(int wizard, int spell)
 {
     register int cost = spell_data[spell].research_cost;
@@ -210,7 +215,9 @@ int far Wizard_Research_Cost(int wizard, int spell)
 
 /* Lists into spells up to ten random spells, of realms both wizards have spell books in, that
    the other wizard knows and the wizard does not, costing the wizard at least min_cost to
-   research; the spells to exchange in diplomacy or found in ruins. Returns their count. */
+   research; the spells to exchange in diplomacy or found in ruins. Returns their count.
+   Changed in CP 1.60 (W167FIX): Spell of Mastery is never offered in a spell exchange or found as
+   treasure. */
 int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigned char *spells)
 {
     int i, cost, count, spell, index, pick;
@@ -254,7 +261,10 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
 
 /* After the caster casts a spell on or near a city, lowers the city owner's relations toward the
    caster (diplomacy message 13) if it is a curse (Chaos Rift, Evil Presence, Cursed Lands,
-   Pestilence, Famine) or a destructive spell (Earthquake, Call the Void, Corruption, Raise Volcano). */
+   Pestilence, Famine) or a destructive spell (Earthquake, Call the Void, Corruption, Raise Volcano).
+   Changed in CP 1.60 (W168DIPL): Chaos Rift, Evil Presence, Cursed Lands and Famine lower relations
+   by 6 instead of 5, Pestilence by 10 instead of 8, Call the Void by 40 instead of 20, Corruption
+   by 5 instead of 25 and Raise Volcano by 10 instead of 50. */
 void far City_Attack_Spell_Relations(int caster, register int spell, register int city)
 {
     switch (spell) {
@@ -273,7 +283,9 @@ void far City_Attack_Spell_Relations(int caster, register int spell, register in
 /* Changes every other wizard's relations toward the caster for its Enchantment or its Spell of
    Mastery under way, by the spell's amount over divisor: 1 when cast or begun, then 10 a turn (2
    for Spell of Mastery). Amounts under 10 round to 0, so Wind Mastery, Doom Mastery and Holy Arms
-   cost nothing in later turns. */
+   cost nothing in later turns.
+   Changed in CP 1.60 (W169DIPL): Zombie Mastery lowers relations by 3 instead of 14, and Doom
+   Mastery, Crusade and Holy Arms no longer lower them. */
 void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
 {
     int i;

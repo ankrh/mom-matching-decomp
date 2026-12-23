@@ -381,7 +381,9 @@ int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)
 }
 
 /* A computer wizard hires the hero unit_type into hero_slot at its cost (halved if Charismatic) if
- * that leaves a tenth of their gold. Returns 0 if Add_Hero fails, which it never does. */
+ * that leaves a tenth of their gold. Returns 0 if Add_Hero fails, which it never does.
+ * Changed in CP 1.60 (IW099): a computer wizard turns down a hero whose unit type number is not
+ * above four times the number of heroes it has, keeping its slots for stronger heroes. */
 int far AI_Hire_Hero(int player_arg, int hero_slot, int unit_type)
 {
     int spendable, ok;
