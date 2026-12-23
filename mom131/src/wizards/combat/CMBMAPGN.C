@@ -45,6 +45,11 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
     for (i = 0; i < city_count; i++) {
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
             population = city_list[i].population;
+            /* BUG: an outpost's Wall of Fire, Wall of Darkness and City Walls (from Wall of Stone)
+               have no part in its battles. For population 0 the wall spell and City Walls tests
+               are skipped with the rest of the else branch, so wall_spells stays 0 and city_walls
+               is never set, and Build_Combat_Map's case 1 builds no walls. Fixed in CP 1.60
+               (W541FIX, W687FIX). */
             if (population == 0) {
                 site_kind = 1;
             } else {
@@ -494,6 +499,11 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
             goto pick_centre;
         if (combat_map->terrain[cluster_y][cluster_x] != 0)
             goto pick_centre;
+        /* BUG: a battlefield can get far fewer decorations than were wanted. A cluster may be
+           centred off the battlefield and the screen, where all its decorations miss, and one
+           such cluster can use up the 500 misses. This test never holds: Set_Combat_Map_Tiles
+           stores only tile numbers below 0x44 in combat_map->tiles; walking_costs is what holds
+           0xFF off the battlefield. Fixed in CP 1.60 (W685FIX). */
         if (combat_map->tiles[cluster_y][cluster_x] == 0xFF)
             goto pick_centre;
         for (k = 0; k < per_cluster; k++) {
