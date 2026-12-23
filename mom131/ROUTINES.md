@@ -1732,7 +1732,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   WIZARDS.EXE 0x1599C, MAGIC.EXE 0x13EDE, ITEMMAKE.EXE 0x1A4C4  
   Calls [`Recolor_Bitmap_Brightness_Steps`](#recolor_bitmap_brightness_steps).
 - <a id="recolor_bitmap_brightness_steps"></a>**`Recolor_Bitmap_Brightness_Steps`**: divides the brightness of the colours bitmap uses (Get_Bitmap_Color_Brightness), from the least to the greatest, into num_steps steps and recolours (Replace_Bitmap_Color) each colour in steps first_step to last_step to colors[its step]; all to colors[0] if they are equally bright.  
-  `int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, int num_steps, int first_step, int last_step)`  
+  `int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, register unsigned char *colors, int num_steps, int first_step,`  
   WIZARDS.EXE 0x159CF, MAGIC.EXE 0x13F11, ITEMMAKE.EXE 0x1A4F7  
   Calls [`Get_Bitmap_Color_Brightness`](#get_bitmap_color_brightness), [`Replace_Bitmap_Color`](#replace_bitmap_color).  
   Called by [`Recolor_Bitmap_Brightness_Range`](#recolor_bitmap_brightness_range), [`Recolor_Bitmap_By_Brightness`](#recolor_bitmap_by_brightness).

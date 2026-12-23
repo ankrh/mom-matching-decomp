@@ -1508,10 +1508,10 @@ void far Recolor_Bitmap_Brightness_Range(unsigned bitmap, unsigned char *colors,
  * Only Recolor_Bitmap_By_Brightness and Recolor_Bitmap_Brightness_Range call it, and nothing
  * calls them.
  */
-int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, int num_steps, int first_step, int last_step)
+int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, register unsigned char *colors, int num_steps, int first_step,
+                  int last_step)
 {
     register int color;
-    register unsigned char *table = colors;  /* the register copy the bytes need */
     unsigned char darkest, brightest;
     int range;
     int step;
@@ -1533,14 +1533,14 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, 
             if (brightness[color] != 0xFF) {
                 step = (brightness[color] + range / num_steps / 2 - darkest) * (num_steps - 1) / range;
                 if (step >= first_step && step <= last_step)
-                    brightness[color] = table[step];
+                    brightness[color] = colors[step];
                 else
                     brightness[color] = 0xFF;
             }
         }
     } else {
         for (color = 0; color < 256; color++) {
-            if (brightness[color] != 0xFF) brightness[color] = table[0];
+            if (brightness[color] != 0xFF) brightness[color] = colors[0];
         }
     }
     /* brightness[] now holds each colour's new colour, FFh to leave it. */
