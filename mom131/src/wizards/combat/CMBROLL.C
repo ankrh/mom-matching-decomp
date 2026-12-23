@@ -316,7 +316,7 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
         return;
     if (!(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY)) {
         if (battle_units[attacker].spell_abilities & ABILITY_IMMOLATION)  /* a strength 4 Fireball */
-            Roll_Spell_Damage(0x60, defender, effect_damage, 4);
+            Roll_Spell_Damage(SPELL_FIREBALL, defender, effect_damage, 4);
         /* Stoning Gaze (103); Doom Gaze (104, the Chaos Spawn's) also stones, and kills as Death
            Gaze (105) does */
         if ((attack_type == 103 || attack_type == 104) && !(battle_units[defender].immunities & ABILITY_STONING_IMMUNITY)) {
@@ -853,7 +853,7 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
     if ((ai_wall_flags & AI_WALLS_WALL_OF_FIRE) && ranged == 0 && battle_units[unit].owner == combat_attacker && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0
         && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0 && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0
         && Battle_Unit_Within_City_Walls(target) == 1 && Battle_Unit_Within_City_Walls(unit) == 0) {
-        Roll_Spell_Damage(0x60, unit, wall_damage, 0);
+        Roll_Spell_Damage(SPELL_FIREBALL, unit, wall_damage, 0);
         if (wall_damage[0] > 1)
             score = -20;
     }
