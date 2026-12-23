@@ -2542,7 +2542,7 @@
   "ai_target_strength": {"WIZARDS.EXE": "ds:0x8FFA"},
   "ai_target_y": {"WIZARDS.EXE": "ds:0x902C"},
   "ai_target_x": {"WIZARDS.EXE": "ds:0x905E"},
-  "g_9090": {"WIZARDS.EXE": "ds:0x9090"},
+  "unused_ai_target_bytes": {"WIZARDS.EXE": "ds:0x9090"},
   "ai_num_targets": {"WIZARDS.EXE": "ds:0x9092"},
   "ai_num_transports": {"WIZARDS.EXE": "ds:0x9094"},
   "ai_num_pickup_points": {"WIZARDS.EXE": "ds:0x9096"},

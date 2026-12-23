@@ -25,7 +25,7 @@ int ai_target_value[25];  /* weight of each target; 0 once a stack is sent there
 int ai_target_strength[25];  /* strength of the units guarding each target (unit ratings / 10) */
 int ai_target_y[25];
 int ai_target_x[25];
-char g_9090[2];
+char unused_ai_target_bytes[2];
 int ai_num_targets;
 int ai_num_transports;
 int ai_num_pickup_points;

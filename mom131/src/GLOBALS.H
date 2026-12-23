@@ -2618,7 +2618,7 @@ extern struct Ai_Group *ai_own_groups;
 extern struct Enemy_Group *enemy_groups;
 extern unsigned *ai_landmass_own_strength[], *ai_landmass_enemy_strength[];
 extern int *ai_landmass_own_value[], *ai_landmass_enemy_value[], *ai_landmass_surplus[], ai_pickup_x[], ai_pickup_y[], ai_pickup_plane[], ai_num_pickup_points, ai_num_transports, ai_num_targets;
-extern char g_9090[];
+extern char unused_ai_target_bytes[];
 extern int ai_target_x[25], ai_target_y[25], ai_target_strength[25], ai_target_value[25], g_8FC6, g_8FC4;
 extern char ai_outpost_landmasses[2][8];
 /* SAVE.C */
