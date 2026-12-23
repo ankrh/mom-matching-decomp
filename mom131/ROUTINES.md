@@ -9736,7 +9736,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xE7074  
   Calls [`AI_Add_Pickup_Point`](#ai_add_pickup_point), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Wait`](#ai_order_wait), [`Square_Is_Ship_Pickup_Water`](#square_is_ship_pickup_water), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`AI_Gather_Groups_At_Target`](#ai_gather_groups_at_target).
-- <a id="ai_list_landmass_targets"></a>**`AI_List_Landmass_Targets`**: Lists the player's targets on `landmass` of `plane` in ai_target_x (AI_Add_Target), each with the strength guarding it and a value: fortresses of wizards at war, neutral and warring cities, others' units in the open, nodes and standing lairs, and, when the player's fortress is on the plane, towers worth passing through (AI_Tower_Worth_Crossing).  
+- <a id="ai_list_landmass_targets"></a>**`AI_List_Landmass_Targets`**: Lists the player's targets on `landmass` of `plane` in ai_target_x (AI_Add_Target), each with the strength guarding it and a value: fortresses and cities of wizards of hostility 3 and up and neutral cities, worth ten times as much where the player is at war with their wizard; units in the open of wizards not at peace with it; nodes of wizards of hostility 2 and up, or unowned and guarded; standing  
   `void far AI_List_Landmass_Targets(int player, int landmass, int plane)`  
   WIZARDS.EXE 0xE7440  
   Calls [`AI_Add_Target`](#ai_add_target), [`AI_Tower_Worth_Crossing`](#ai_tower_worth_crossing).  
@@ -9750,7 +9750,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xE7D99  
   Calls [`Find_Group_Path`](#find_group_path), [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets).
-- <a id="ai_list_landmass_groups"></a>**`AI_List_Landmass_Groups`**: Gathers the player's units on `landmass` of `plane` into AI groups by square (types: 1 in the open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders leaving an empty slot, and counts those at or bound for the landmass's target; an attacking group (order 16) goes on to the nearest enemy units, or with none left is released.  
+- <a id="ai_list_landmass_groups"></a>**`AI_List_Landmass_Groups`**: Gathers the player's units on `landmass` (0: at sea) of `plane` into AI groups by square (types: 1 in the open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders leaving an empty slot, and counts those at or bound for the landmass's target; an attacking group (order 16) goes on to the nearest enemy units, or with none left is released.  
   `void far AI_List_Landmass_Groups(int player, int landmass, int plane)`  
   WIZARDS.EXE 0xE7F76  
   Calls [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Order_Go_To`](#ai_order_go_to).  
@@ -9764,7 +9764,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far AI_Halt_Near_Weak_Cities(int plane, int player)`  
   WIZARDS.EXE 0xE8501  
   Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
-- <a id="ai_disband_unaffordable_units"></a>**`AI_Disband_Unaffordable_Units`**: Disbands the computer player's units its income cannot keep: while its food or gold per turn (Wizard_Net_Income) falls short, its lowest-rated normal unit or hero on land, rated double on a landmass without ai_landmass_surplus; then, while its mana falls short, likewise its fantastic units.  
+- <a id="ai_disband_unaffordable_units"></a>**`AI_Disband_Unaffordable_Units`**: Disbands the computer player's units its income cannot keep: while its food or gold per turn (Wizard_Net_Income) falls short, its lowest-rated normal unit or hero on land, rated double on a landmass whose ai_landmass_surplus is exactly 0, each counted as 1 food and its gold upkeep; then, while its mana falls short, likewise its fantastic units, each counted as its upkeep.  
   `void far AI_Disband_Unaffordable_Units(int player)`  
   WIZARDS.EXE 0xE875E  
   Calls [`Remove_Unit`](#remove_unit), [`Unit_Rating`](#unit_rating), [`Wizard_Net_Income`](#wizard_net_income).  
@@ -9794,7 +9794,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xE90C2  
   Calls [`Swap_Ints`](#swap_ints), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Rating`](#unit_rating).  
   Called by [`AI_List_Strongest_Units`](#ai_list_strongest_units).
-- <a id="ai_send_melders"></a>**`AI_Send_Melders`**: Sends each of the AI's units with Meld With Node (0x400) to the nearest node on its plane not `player`'s, unguarded (ai_square_threats exactly 0x8000), on a landmass of plan status 1 (held) or 5 and up, or with one of player's units on it; a unit standing on it melds (AI_Order_Meld).  
+- <a id="ai_send_melders"></a>**`AI_Send_Melders`**: Sends each of the AI's units with Meld With Node to the nearest node on its plane not `player`'s, unguarded (ai_square_threats exactly AI_THREAT_SITE), on a landmass of plan status 1 (held) or 5 and up, or with one of player's units on it; a unit standing on it melds (AI_Order_Meld).  
   `void far AI_Send_Melders(int player)`  
   WIZARDS.EXE 0xE956F  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Meld`](#ai_order_meld), [`Wrapped_Distance`](#wrapped_distance).  

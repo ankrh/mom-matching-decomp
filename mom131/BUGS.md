@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (399)
+## Bugs (405)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -343,6 +343,12 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Gather_Groups_At_Target`](ROUTINES.md#ai_gather_groups_at_target) in `SE51D0.C`: the group already standing at the target, which sends no one there, takes its size off the room a second time when the loop reaches it, so the groups after it gather that many fewer units
 - [`AI_Group_Gather_And_Embark`](ROUTINES.md#ai_group_gather_and_embark) in `SE51D0.C`: the squares beside the target are not wrapped round the world: at column 0 or 59 the far end of the row before or after is read, and a square at column -1 or 60, off the map, may become the pickup point
 - [`AI_Group_Gather_And_Embark`](ROUTINES.md#ai_group_gather_and_embark) in `SE51D0.C`: the units' plane is not tested, so the player's units on these squares of the other plane count too and its transports there are held; nor is the column wrapped, so beside the map's east or west edge the units across it are missed. The group then boards at the square of the last unit found, which need hold no transport on this plane
+- [`AI_List_Landmass_Targets`](ROUTINES.md#ai_list_landmass_targets) in `SE51D0.C`: the strength is read at x, y before they are set, so each fortress is judged by the guards of the fortress listed before it, and the first by an unset square: the AI may march on a fortress far too strong for it, or pass up a weak one
+- [`AI_List_Landmass_Targets`](ROUTINES.md#ai_list_landmass_targets) in `SE51D0.C`: tests the city index, not its owner: the extra quarter of strength meant for the human player's (player 0's) cities goes to city 0 alone, whoever owns it
+- [`AI_List_Landmass_Targets`](ROUTINES.md#ai_list_landmass_targets) in `SE51D0.C`: the test above already asks hostility 3, so the branch for hostility 2 never runs: the cities of a wizard the player is merely hostile to are never targets
+- [`AI_Disband_Unaffordable_Units`](ROUTINES.md#ai_disband_unaffordable_units) in `SE51D0.C`: rates the unit whose index is this one's unit type, not this one, so the fantastic unit the AI disbands is not its weakest but one whose type number happens to index a weak or empty unit
+- [`AI_Add_Strongest_Of_Group`](ROUTINES.md#ai_add_strongest_of_group) in `SE51D0.C`: rates the unit whose index is this one's unit type, not this one, so the units the AI picks as its strongest are not
+- [`AI_Add_Strongest_Of_Group`](ROUTINES.md#ai_add_strongest_of_group) in `SE51D0.C`: the least is set from the unit's own rating, not the strength listed, so it may match no entry; a unit stronger than it then replaces the first entry, often the strongest water crosser, in place of the weakest
 - [`AI_Send_Settlers`](ROUTINES.md#ai_send_settlers) in `SE51D0.C`: survey_plane is never set, so the site is surveyed on whatever plane the stack holds, not `plane`: the settlers' choice of site goes by the wrong map
 - [`AI_Send_Purifiers`](ROUTINES.md#ai_send_purifiers) in `SE51D0.C`: the squares round it are not wrapped: beside the west or east edge the row runs on into the next one, so a site a row out of place counts and one just across the edge may be missed, and beside the top or bottom edge memory off the map is read
 - [`AI_Send_Engineers`](ROUTINES.md#ai_send_engineers) in `SE51D0.C`: i numbers the landmass's AI groups (ai_group_units), not ai_own_groups, so this reads an unrelated group's flags: engineers that cannot cross water may be sent to a city on another landmass, and ones that can are kept to this one

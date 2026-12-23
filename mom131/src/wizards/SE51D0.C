@@ -814,10 +814,11 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
 }
 
 /* Lists the player's targets on `landmass` of `plane` in ai_target_x (AI_Add_Target), each with the
-   strength guarding it and a value: fortresses of wizards at war, neutral and warring cities,
-   others' units in the open, nodes and standing lairs, and, when the player's fortress is on the
-   plane, towers worth passing through (AI_Tower_Worth_Crossing). With none, the landmass's plan status becomes
-   6 (no targets). */
+   strength guarding it and a value: fortresses and cities of wizards of hostility 3 and up and
+   neutral cities, worth ten times as much where the player is at war with their wizard; units in
+   the open of wizards not at peace with it; nodes of wizards of hostility 2 and up, or unowned and
+   guarded; standing lairs; and, when the player's fortress is on the plane, towers worth passing
+   through (AI_Tower_Worth_Crossing). With none, the landmass's plan status becomes 6 (no targets). */
 void far AI_List_Landmass_Targets(int player, int landmass, int plane)
 {
     int x;
@@ -846,7 +847,9 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
                 war_factor = 10;
             else
                 war_factor = 1;
-            /* the strength is read at x, y before they are set: the previous fortress's square */
+            /* BUG: the strength is read at x, y before they are set, so each fortress is judged by
+               the guards of the fortress listed before it, and the first by an unset square: the
+               AI may march on a fortress far too strong for it, or pass up a weak one */
             if (i == 0)
                 strength = (ai_square_threats[plane][y * 60 + x] & 0x3fff) * 5 / 4;
             else
@@ -866,7 +869,8 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
                 war_factor = 10;
             else
                 war_factor = 1;
-            /* tests the city index, not its owner, for the human player 0 */
+            /* BUG: tests the city index, not its owner: the extra quarter of strength meant for the
+               human player's (player 0's) cities goes to city 0 alone, whoever owns it */
             if (i == 0)
                 strength = (ai_square_threats[plane][city_y * 60 + city_x] & 0x3fff) * 5 / 4;
             else
@@ -878,6 +882,9 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
                 city_x = city_list[i].x;
                 city_y = city_list[i].y;
                 if (square_landmass[plane][city_y][city_x] == landmass) {
+                    /* BUG: the test above already asks hostility 3, so the branch for hostility 2
+                       never runs: the cities of a wizard the player is merely hostile to are
+                       never targets */
                     if (wizard_records[player].hostility[owner] >= 3)
                         AI_Add_Target(city_x, city_y, strength, ((city_list[i].population + city_list[i].num_buildings) * 10 + 100) * war_factor);
                     else if (wizard_records[player].hostility[owner] >= 2) {
@@ -894,7 +901,7 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
         square_x = landmass_square_x[plane][square];
         square_y = landmass_square_y[plane][square];
         threat = ai_square_threats[plane][square_y * 60 + square_x];
-        if (threat != 0 && !(threat & 0x4000) && !(threat & 0x8000) && (threat & 0x3fff)) {
+        if (threat != 0 && !(threat & AI_THREAT_AT_PEACE) && !(threat & AI_THREAT_SITE) && (threat & 0x3fff)) {
             if (wizard_fortresses[player].plane == plane &&
                 square_landmass[plane][wizard_fortresses[player].y][wizard_fortresses[player].x] == landmass)
                 AI_Add_Target(square_x, square_y, threat & 0x3fff, threat & 0x3fff);
@@ -1022,10 +1029,10 @@ int far AI_Pick_Group_Target(int x, int y, int *target_x, int *target_y, int gro
 }
 
 /*
- * Gathers the player's units on `landmass` of `plane` into AI groups by square (types: 1 in the
- * open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders leaving an
- * empty slot, and counts those at or bound for the landmass's target; an attacking group (order
- * 16) goes on to the nearest enemy units, or with none left is released.
+ * Gathers the player's units on `landmass` (0: at sea) of `plane` into AI groups by square (types:
+ * 1 in the open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders
+ * leaving an empty slot, and counts those at or bound for the landmass's target; an attacking
+ * group (order 16) goes on to the nearest enemy units, or with none left is released.
  */
 void far AI_List_Landmass_Groups(int player, int landmass, int plane)
 {
@@ -1135,7 +1142,7 @@ int far AI_Nearest_Enemy_Group_Square(int group, int landmass, int *x_out, int *
         x = landmass_square_x[plane][square];
         y = landmass_square_y[plane][square];
         threat = ai_square_threats[plane][y * 60 + x];
-        if ((threat & 0x3fff) && !(threat & 0x4000) && !(threat & 0x8000)) {
+        if ((threat & 0x3fff) && !(threat & AI_THREAT_AT_PEACE) && !(threat & AI_THREAT_SITE)) {
             dist = Wrapped_Distance(group_x, group_y, x, y, 60);
             if (dist < best_dist) {
                 best_dist = dist;
@@ -1222,7 +1229,8 @@ void far AI_Halt_Near_Weak_Cities(int plane, int player)
 
 /* Disbands the computer player's units its income cannot keep: while its food or gold per turn
    (Wizard_Net_Income) falls short, its lowest-rated normal unit or hero on land, rated double on a
-   landmass without ai_landmass_surplus; then, while its mana falls short, likewise its fantastic units. */
+   landmass whose ai_landmass_surplus is exactly 0, each counted as 1 food and its gold upkeep;
+   then, while its mana falls short, likewise its fantastic units, each counted as its upkeep. */
 void far AI_Disband_Unaffordable_Units(int player)
 {
     int gold;
@@ -1284,7 +1292,9 @@ void far AI_Disband_Unaffordable_Units(int player)
             plane = unit_list[i].plane;
             landmass = square_landmass[plane][unit_list[i].y][unit_list[i].x];
             if (landmass > 0) {
-                /* the unit type, not the unit, as in the original */
+                /* BUG: rates the unit whose index is this one's unit type, not this one, so the
+                   fantastic unit the AI disbands is not its weakest but one whose type number
+                   happens to index a weak or empty unit */
                 rating = Unit_Rating(unit_list[i].unit_type) / 10;
                 if (ai_landmass_surplus[plane][landmass] == 0) rating = rating * 2;
                 if (rating < best_rating) {
@@ -1365,7 +1375,7 @@ void far AI_Send_Transports_To_Sea(void)
     register int group, dx;
     for (group = 0; group < ai_num_own_groups; group++) {
         if (ai_own_groups[group].strength == -1) continue;
-        if ((ai_own_groups[group].flags & 1u) == 0) continue;   /* has a transport */
+        if ((ai_own_groups[group].flags & AI_GROUP_TRANSPORT) == 0) continue;
         x = ai_own_groups[group].x;
         y = ai_own_groups[group].y;
         plane = ai_own_groups[group].plane;
@@ -1405,10 +1415,10 @@ void far AI_Send_Noncombat_Units_Out(int plane)
             if (unit == -1)
                 continue;
             type = unit_list[unit].unit_type;
-            if ((unit_types[type].abilities & 0x20) || unit_types[type].construction > 0) {
+            if ((unit_types[type].abilities & ABILITY_CREATE_OUTPOST) || unit_types[type].construction > 0) {
                 if (Find_Empty_Adjacent_Land_Square(ai_group_x[group], ai_group_y[group], ai_group_plane[group], &dest_x, &dest_y) == 1)
                     AI_Order_Go_To(unit, dest_x, dest_y, group, slot);
-            } else if (unit_types[type].abilities & 0x400) {
+            } else if (unit_types[type].abilities & ABILITY_MELD_WITH_NODE) {
                 x = unit_list[unit].x;
                 y = unit_list[unit].y;
                 on_node = 0;
@@ -1465,11 +1475,13 @@ void far AI_Add_Strongest_Of_Group(int group, int group_size, int max_units)
         if (unit == -1)
             continue;
         type = unit_list[unit].unit_type;
-        if (unit_types[type].construction == 0 && !(unit_types[type].abilities & 0x20) && !(unit_types[type].abilities & 0x400) &&
+        if (unit_types[type].construction == 0 && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) && !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) &&
             unit_types[type].transport_capacity == 0) {
             slots[count] = group_slot;
             units[count] = unit;
-            strengths[count] = Unit_Rating(type) / 10;   /* the unit type, not the unit, as in the original */
+            /* BUG: rates the unit whose index is this one's unit type, not this one, so the units
+               the AI picks as its strongest are not */
+            strengths[count] = Unit_Rating(type) / 10;
             count++;
         }
     }
@@ -1522,8 +1534,11 @@ void far AI_Add_Strongest_Of_Group(int group, int group_size, int max_units)
                 ai_water_crosser_strengths[ai_num_water_crossers] = strength;
                 ai_water_crosser_units[ai_num_water_crossers] = unit;
                 ai_num_water_crossers++;
+                /* BUG: the least is set from the unit's own rating, not the strength listed, so it
+                   may match no entry; a unit stronger than it then replaces the first entry, often the
+                   strongest water crosser, in place of the weakest */
                 if (strength < ai_water_crosser_min_strength)
-                    ai_water_crosser_min_strength = Unit_Rating(unit) / 10;   /* the unit's own rating here, as in the original */
+                    ai_water_crosser_min_strength = Unit_Rating(unit) / 10;
             } else if (strength > ai_water_crosser_min_strength) {
                 entry = 0;
                 for (j = 0; j < 9; j++)
@@ -1562,9 +1577,10 @@ void far AI_Add_Strongest_Of_Group(int group, int group_size, int max_units)
     }
 }
 
-/* Sends each of the AI's units with Meld With Node (0x400) to the nearest node on its plane not
-   `player`'s, unguarded (ai_square_threats exactly 0x8000), on a landmass of plan status 1 (held)
-   or 5 and up, or with one of player's units on it; a unit standing on it melds (AI_Order_Meld). */
+/* Sends each of the AI's units with Meld With Node to the nearest node on its plane not
+   `player`'s, unguarded (ai_square_threats exactly AI_THREAT_SITE), on a landmass of plan status
+   1 (held) or 5 and up, or with one of player's units on it; a unit standing on it melds
+   (AI_Order_Meld). */
 void far AI_Send_Melders(int player)
 {
     int best_node;
@@ -1588,8 +1604,9 @@ void far AI_Send_Melders(int player)
         count = ai_group_sizes[i];
         for (j = 0; j < count; j++) {
             unit = ai_group_units[i][j];
-            /* the original tests the ability before the empty slot (-1) */
-            if (!(unit_types[unit_list[unit].unit_type].abilities & 0x400))
+            /* the original tests the ability before the empty slot (-1), harmlessly: either way
+               the slot is passed over */
+            if (!(unit_types[unit_list[unit].unit_type].abilities & ABILITY_MELD_WITH_NODE))
                 continue;
             if (unit == -1)
                 continue;
@@ -1605,7 +1622,7 @@ void far AI_Send_Melders(int player)
                     continue;
                 node_x = magic_nodes[node].x;
                 node_y = magic_nodes[node].y;
-                if (ai_square_threats[plane][node_y * 60 + node_x] != 0x8000)
+                if (ai_square_threats[plane][node_y * 60 + node_x] != AI_THREAT_SITE)
                     continue;
                 landmass = square_landmass[plane][node_y][node_x];
                 own_unit_there = 0;
