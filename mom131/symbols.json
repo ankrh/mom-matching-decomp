@@ -1243,7 +1243,7 @@
   "Selected_Units_Create_Outpost": {"WIZARDS.EXE": "0x77BA1"},
   "Group_Create_Outpost": {"WIZARDS.EXE": "0x77BCA"},
   "Continue_Unit_Move": {"WIZARDS.EXE": "0x77CDA"},
-  "Find_Land_Square_Near": {"WIZARDS.EXE": "0x77DBA"},
+  "Unused_Find_Land_Square_Near": {"WIZARDS.EXE": "0x77DBA"},
   "Land_Square_Room": {"WIZARDS.EXE": "0x77EB7"},
   "Move_Unit_Nearby_Or_Remove": {"WIZARDS.EXE": "0x77F8D"},
   "Square_Room_For_Unit": {"WIZARDS.EXE": "0x7813D"},

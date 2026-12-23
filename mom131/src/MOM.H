@@ -797,7 +797,7 @@ int far Carry_Out_Create_Outpost_Order(int);
 int far Selected_Units_Create_Outpost(void);
 int far Group_Create_Outpost(int, int *);
 int far Continue_Unit_Move(int);
-int far Find_Land_Square_Near(int, int, int, int, int *, int *);
+int far Unused_Find_Land_Square_Near(int, int, int, int, int *, int *);
 int far Land_Square_Room(int, int, int, int);
 void far Move_Unit_Nearby_Or_Remove(int);
 int far Square_Room_For_Unit(int, int, int, int, int);

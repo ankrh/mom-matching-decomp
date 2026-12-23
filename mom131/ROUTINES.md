@@ -5162,7 +5162,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x61F20  
-  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path), [`Find_Land_Square_Near`](#find_land_square_near), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Resolve_Fleeing_Units`](#resolve_fleeing_units), [`Unused_Enter_Lair_At`](#unused_enter_lair_at).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Resolve_Fleeing_Units`](#resolve_fleeing_units), [`Unused_Enter_Lair_At`](#unused_enter_lair_at), [`Unused_Find_Land_Square_Near`](#unused_find_land_square_near).
 - <a id="clear_lair"></a>**`Clear_Lair`**: Marks lair_sites[lair] cleared; a tower also clears its twin, the standing lair on the same square of the other plane.  
   `void far Clear_Lair(int lair)`  
   WIZARDS.EXE 0x61F97  
@@ -5942,7 +5942,7 @@ Combat: setting up the battle units at its start, the turns passing between the 
 - <a id="find_owned_city_at"></a>**`Find_Owned_City_At`**: The city_list index of owner's city at square (x, y) of plane, or -1 if it has none there.  
   `int far Find_Owned_City_At(int x, int y, int plane, int owner)`  
   WIZARDS.EXE 0x7510F  
-  Called by [`Find_Land_Square_Near`](#find_land_square_near), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Resolve_Fleeing_Units`](#resolve_fleeing_units).
+  Called by [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Resolve_Fleeing_Units`](#resolve_fleeing_units), [`Unused_Find_Land_Square_Near`](#unused_find_land_square_near).
 - <a id="move_fleeing_units_to_square"></a>**`Move_Fleeing_Units_To_Square`**: Moves player_idx's fleeing battle units (status 2) out of combat onto square (x, y) of plane, as many as the group there has room for, setting their status to 0.  
   `int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)`  
   WIZARDS.EXE 0x7518B  
@@ -6084,16 +6084,16 @@ Combat: setting up the battle units at its start, the turns passing between the 
   WIZARDS.EXE 0x77CDA  
   Calls [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Continue_Group_Move`](#continue_group_move), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`Carry_Out_Unit_Orders`](#carry_out_unit_orders).
-- <a id="find_land_square_near"></a>**`Find_Land_Square_Near`**: Searches the 3x3 squares round (x, y) of plane, row by row, for one without a lair or owner's city that Land_Square_Room gives room on.  
-  `int far Find_Land_Square_Near(int x, int y, int plane, int owner, int *found_x, int *found_y)`  
+- <a id="unused_find_land_square_near"></a>**`Unused_Find_Land_Square_Near`**: Searches the 3x3 squares round (x, y) of plane, row by row, for one without a lair or owner's city that Land_Square_Room gives owner's land units room on.  
+  `int far Unused_Find_Land_Square_Near(int x, int y, int plane, int owner, int *found_x, int *found_y)`  
   WIZARDS.EXE 0x77DBA  
   Calls [`Find_Lair_At`](#find_lair_at), [`Find_Owned_City_At`](#find_owned_city_at), [`Land_Square_Room`](#land_square_room).
 - <a id="land_square_room"></a>**`Land_Square_Room`**: The room owner's land units have on square (x, y) of plane: 9 less the units there, or 0 if they are another wizard's, already 9, or the square is water or a tower's.  
   `int far Land_Square_Room(int x, int y, int plane, int owner)`  
   WIZARDS.EXE 0x77EB7  
   Calls [`List_First_9_Units_At`](#list_first_9_units_at), [`Square_Is_Sailable`](#square_is_sailable).  
-  Called by [`Find_Land_Square_Near`](#find_land_square_near).
-- <a id="move_unit_nearby_or_remove"></a>**`Move_Unit_Nearby_Or_Remove`**: Moves a unit that does not fit its square after combat to the first square, row by row, of the 3x3 around it, not the combat's, without a lair or its owner's city, that has room for it; with no such square the unit is lost (Remove_Unit mode 1).  
+  Called by [`Unused_Find_Land_Square_Near`](#unused_find_land_square_near).
+- <a id="move_unit_nearby_or_remove"></a>**`Move_Unit_Nearby_Or_Remove`**: Moves a unit its square has no room for (a group grown past 9) to the first square, row by row, of the 3x3 around it, not the combat's square (combat_x, combat_y, -1 outside combat), without a lair or its owner's city, that has room for it; with no such square the unit is lost (Remove_Unit mode 1).  
   `void far Move_Unit_Nearby_Or_Remove(int unit)`  
   WIZARDS.EXE 0x77F8D  
   Calls [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Lair_At`](#find_lair_at), [`Find_Owned_City_At`](#find_owned_city_at), [`Remove_Unit`](#remove_unit), [`Square_Room_For_Unit`](#square_room_for_unit).  

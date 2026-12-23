@@ -104,8 +104,7 @@ int far Group_Create_Outpost(int count, int *units)
     for (i = 0; i < count && found == 0; i++) {
         unit = units[i];
         type = unit_list[unit].unit_type;
-        /* Create Outpost (0x20), not undead (0x20) */
-        if ((unit_types[type].abilities & 0x20) && (unit_list[unit].mutations & 0x20U) == 0)
+        if ((unit_types[type].abilities & ABILITY_CREATE_OUTPOST) && (unit_list[unit].mutations & MUTATION_UNDEAD) == 0)
             found = 1;
     }
     if (found == 1) {
@@ -147,9 +146,9 @@ int far Continue_Unit_Move(int unit)
 }
 
 /* Searches the 3x3 squares round (x, y) of plane, row by row, for one without a lair or owner's
-   city that Land_Square_Room gives room on. Returns that room, else 0; *found_x, *found_y get the
-   square, or garbage when none is found. */
-int far Find_Land_Square_Near(int x, int y, int plane, int owner, int *found_x, int *found_y)
+   city that Land_Square_Room gives owner's land units room on. Returns that room, else 0;
+   *found_x, *found_y get the square, or garbage when none is found. */
+int far Unused_Find_Land_Square_Near(int x, int y, int plane, int owner, int *found_x, int *found_y)
 {
     int top, left, size, square_x, found, room, nearby_x, nearby_y;
     register int row, column;
@@ -214,9 +213,10 @@ int far Land_Square_Room(int x, int y, int plane, int owner)
     return room;
 }
 
-/* Moves a unit that does not fit its square after combat to the first square, row by row, of the
-   3x3 around it, not the combat's, without a lair or its owner's city, that has room for it; with
-   no such square the unit is lost (Remove_Unit mode 1). */
+/* Moves a unit its square has no room for (a group grown past 9) to the first square, row by row,
+   of the 3x3 around it, not the combat's square (combat_x, combat_y, -1 outside combat), without
+   a lair or its owner's city, that has room for it; with no such square the unit is lost
+   (Remove_Unit mode 1). */
 void far Move_Unit_Nearby_Or_Remove(int unit)
 {
     int column, top, left, size, square_x, found, room, x, y, plane, owner, nearby_x, nearby_y;
@@ -306,7 +306,7 @@ int far Square_Room_For_Unit(int x, int y, int plane, int owner, int unit)
                 allowed = 1;
         }
     } else {
-        if (unit_types[unit_list[unit].unit_type].movement_flags & 2) {  /* a ship */
+        if (unit_types[unit_list[unit].unit_type].movement_flags & ABILITY_SAILING) {
             if (Unit_Is_Flying(unit) == 1) allowed = 1;
             else allowed = 0;
         } else allowed = 1;
@@ -449,7 +449,7 @@ int far Group_Can_Change_Planes_At(int x, int y, int plane)
     } else {
         allowed = 1;
         for (i = 0; i < count && allowed == 1; i++) {
-            if (unit_types[unit_list[units[i]].unit_type].movement_flags & 2) {  /* a ship */
+            if (unit_types[unit_list[units[i]].unit_type].movement_flags & ABILITY_SAILING) {
                 if (Unit_Is_Flying(units[i]) == 1)
                     allowed = 1;
                 else
