@@ -2113,7 +2113,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Scale_Bitmap(unsigned bitmap, register int x_percent, register int y_percent)`  
   WIZARDS.EXE 0x15AE7, MAGIC.EXE 0x14029, ITEMMAKE.EXE 0x1A60F  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Enlarge_Bitmap`](#enlarge_bitmap), [`Far_Peek_Word`](#far_peek_word), [`Shrink_Bitmap`](#shrink_bitmap).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Spell_Binding`](#apply_spell_binding), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Step_Picture_Grow`](#step_picture_grow), [`Zoom_To_Back_Page`](#zoom_to_back_page), [`Zoom_Window_To`](#zoom_window_to).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Apply_Spell_Binding`](#apply_spell_binding), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Step_Bitmap_Growth`](#step_bitmap_growth), [`Zoom_To_Back_Page`](#zoom_to_back_page), [`Zoom_Window_To`](#zoom_window_to).
 - <a id="open_emm_animation"></a>**`Open_EMM_Animation`**: opens the animation in entry entry of LBX file lbx_name to play from EMS: loads its header and frame table (its first 3FACh bytes) into EMS handle vga_file_handle from page 0, and copies its header to emm_animation_seg, pointed at that EMS data.  
   `void far Open_EMM_Animation(char *lbx_name, int entry)`  
   WIZARDS.EXE 0x15BC0, MAGIC.EXE 0x14102, ITEMMAKE.EXE 0x1A6E8  
@@ -5123,12 +5123,12 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
 - <a id="show_item_popup"></a>**`Show_Item_Popup`**: Shows the popup of item (an item_list index), growing out of the clicked item at (x, y), until a click anywhere or Esc closes it; from the hero items screen and the unit view.  
   `void far Show_Item_Popup(int item, int x, int y)`  
   WIZARDS.EXE 0x616D0  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Get_Input`](#get_input), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Reset_Picture_Grow`](#reset_picture_grow), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page) and 1 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Get_Input`](#get_input), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Reset_Bitmap_Growth`](#reset_bitmap_growth), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page) and 1 more.  
   Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Run_Unit_View`](#run_unit_view).
 - <a id="draw_growing_item_popup"></a>**`Draw_Growing_Item_Popup`**: Redraw routine of Show_Item_Popup: draws item_popup_item's popup, advances its glow and draws it at the next step of its growth out of (item_popup_x, item_popup_y).  
   `void far Draw_Growing_Item_Popup(void)`  
   WIZARDS.EXE 0x6179D  
-  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Step_Picture_Grow`](#step_picture_grow).  
+  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Step_Bitmap_Growth`](#step_bitmap_growth).  
   Called by [`Show_Item_Popup`](#show_item_popup).
 - <a id="draw_item_popup"></a>**`Draw_Item_Popup`**: Draws item_list item item's popup into popup_bitmap: its glowing picture (Draw_Glowing_Item, drawn in icon_bitmap), its name and up to five powers from List_Item_Popup_Powers, set closer when five.  
   `void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)`  
@@ -9028,16 +9028,16 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   WIZARDS.EXE 0xD1558, MAGIC.EXE 0x429E8, ITEMMAKE.EXE 0xB593; also in `M40790.C`  
   Calls [`Get_Random_Seed`](#get_random_seed), [`Roll_Die`](#roll_die), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Random_Seed`](#set_random_seed), [`Swap_Ints`](#swap_ints), [`VGA_Draw_Pattern_Line`](#vga_draw_pattern_line).  
   Called by [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Zoom_Window_To`](#zoom_window_to).
-- <a id="step_picture_grow"></a>**`Step_Picture_Grow`**: Steps a bitmap's growth out of a point (step picture_grow_step of steps): scales it to match and gives in draw_x, draw_y where to draw it, moving towards its place centred above the point, kept on screen.  
-  `void far Step_Picture_Grow(int x, int y, unsigned bitmap, int steps, int *draw_x, int *draw_y)`  
+- <a id="step_bitmap_growth"></a>**`Step_Bitmap_Growth`**: Takes a bitmap one step (step bitmap_growth_step of steps) in its growth out of the point x, y, as the item popup grows out of the item clicked: scales it to the step's size and gives in draw_x, draw_y where to draw it, on the way from the point to its full-size place centred above the point and kept 5 pixels inside the screen; from the last step on it is drawn there unscaled.  
+  `void far Step_Bitmap_Growth(int x, int y, unsigned bitmap, int steps, int *draw_x, int *draw_y)`  
   WIZARDS.EXE 0xD1F53, MAGIC.EXE 0x433E3, ITEMMAKE.EXE 0xBF8E; also in `M40790.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Scale_Bitmap`](#scale_bitmap).  
   Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup).
-- <a id="reset_picture_grow"></a>**`Reset_Picture_Grow`**: Restarts Step_Picture_Grow's growth of a picture from its point: the next call draws step 1.  
-  `void far Reset_Picture_Grow(void)`  
+- <a id="reset_bitmap_growth"></a>**`Reset_Bitmap_Growth`**: Restarts Step_Bitmap_Growth's growth of a bitmap out of its point: its next call gives step 1.  
+  `void far Reset_Bitmap_Growth(void)`  
   WIZARDS.EXE 0xD209B, MAGIC.EXE 0x4352B, ITEMMAKE.EXE 0xC0D6; also in `M40790.C`  
   Called by [`Show_Item_Popup`](#show_item_popup).
-- <a id="save_screen_space_to_emm"></a>**`Save_Screen_Space_To_EMM`**: Saves the 64K of screen_space to the VGA file's EMM pages, in two 32K halves, so a box can load its pictures there; Restore_Screen_Space_From_EMM puts it back.  
+- <a id="save_screen_space_to_emm"></a>**`Save_Screen_Space_To_EMM`**: Saves the 64K of screen_space to the VGA file's EMM pages, in two 32K halves, so that a box or a combat spell's animation can load its pictures over it; Restore_Screen_Space_From_EMM puts it back.  
   `void far Save_Screen_Space_To_EMM(void)`  
   WIZARDS.EXE 0xD20A6, MAGIC.EXE 0x43536, ITEMMAKE.EXE 0xC0E1; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
@@ -10797,8 +10797,8 @@ Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their hi
 - [`Zoom_Window_To`](#zoom_window_to): compiled here too, from the same code as in `SCF300.C`.
 - [`Redraw_Zoom_Beam`](#redraw_zoom_beam): compiled here too, from the same code as in `SCF300.C`.
 - [`Draw_Zoom_Beam`](#draw_zoom_beam): compiled here too, from the same code as in `SCF300.C`.
-- [`Step_Picture_Grow`](#step_picture_grow): compiled here too, from the same code as in `SCF300.C`.
-- [`Reset_Picture_Grow`](#reset_picture_grow): compiled here too, from the same code as in `SCF300.C`.
+- [`Step_Bitmap_Growth`](#step_bitmap_growth): compiled here too, from the same code as in `SCF300.C`.
+- [`Reset_Bitmap_Growth`](#reset_bitmap_growth): compiled here too, from the same code as in `SCF300.C`.
 - [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm): compiled here too, from the same code as in `SCF300.C`.
 - [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm): compiled here too, from the same code as in `SCF300.C`.
 

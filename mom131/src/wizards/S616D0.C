@@ -21,7 +21,7 @@ void far Show_Item_Popup(int item, int x, int y)
     Save_Back_Page_To_Page_3();
     item_popup_picture = Allocate_Next_Space_Block(screen_space, 0x4B0);
     hero_items_picture_buf = Allocate_Next_Space_Block(screen_space, 0x32);
-    Reset_Picture_Grow();
+    Reset_Bitmap_Growth();
     done = 0;
     while (!done) {
         Mark_Time();
@@ -51,7 +51,7 @@ void far Draw_Growing_Item_Popup(void)
     Restore_Back_Page_From_Page_3();
     Draw_Item_Popup(item_popup_item, item_popup_picture, hero_items_picture_buf);
     Advance_Item_Glow();
-    Step_Picture_Grow(item_popup_x, item_popup_y, item_popup_picture, 5, &draw_x, &draw_y);
+    Step_Bitmap_Growth(item_popup_x, item_popup_y, item_popup_picture, 5, &draw_x, &draw_y);
     Draw_Bitmap(draw_x, draw_y, item_popup_picture);
 }
 

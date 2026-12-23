@@ -79,7 +79,7 @@ char notice_text_colors[4][5] = {{25, -78, -77, -76, -76}, {25, -78, -77, -76, -
 int notice_realm_picture_x[5] = {-2, 0, -22, 8, 2};
 int notice_realm_picture_y[5] = {2, -20, -4, -12, -3};
 int notice_realm_text_x[5] = {70, 73, 62, 68, 70};
-int picture_grow_step = 1;
+int bitmap_growth_step = 1; /* the next step, from 1, of Step_Bitmap_Growth's growth */
 
 /*
  * Asks the player the given question in the Yes/No confirmation box until Yes (returns 1) or No
@@ -1077,10 +1077,12 @@ void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int star
 }
 
 /*
- * Steps a bitmap's growth out of a point (step picture_grow_step of steps): scales it to match and
- * gives in draw_x, draw_y where to draw it, moving towards its place centred above the point, kept on screen.
+ * Takes a bitmap one step (step bitmap_growth_step of steps) in its growth out of the point x, y, as the
+ * item popup grows out of the item clicked: scales it to the step's size and gives in draw_x, draw_y
+ * where to draw it, on the way from the point to its full-size place centred above the point and
+ * kept 5 pixels inside the screen; from the last step on it is drawn there unscaled.
  */
-void far Step_Picture_Grow(int x, int y, unsigned bitmap, int steps, int *draw_x, int *draw_y)
+void far Step_Bitmap_Growth(int x, int y, unsigned bitmap, int steps, int *draw_x, int *draw_y)
 {
     int left;
     int height;
@@ -1096,6 +1098,9 @@ void far Step_Picture_Grow(int x, int y, unsigned bitmap, int steps, int *draw_x
     top = y - height;
     right = left + width - 1;
     bottom = top + height - 1;
+    /* LATENT BUG: holding the left or top side on the screen puts the opposite side half the
+       bitmap's size from it instead of its whole size; that side is only tested against the
+       screen's far edge, which no bitmap the game grows comes near. */
     if (left < 5) {
         left = 5;
         right = width / 2 + 4;
@@ -1108,41 +1113,43 @@ void far Step_Picture_Grow(int x, int y, unsigned bitmap, int steps, int *draw_x
         right = 315;
         left = 315 - width + 1;
     }
-    /* The original checks the bottom against 315 too, the right edge, so on the 200-line screen this never applies. */
+    /* LATENT BUG: the bottom is held to 315, the right edge's limit, not to the 200-line screen's;
+       the bitmap ends just above its point, which lies on the screen, so it never runs off the
+       bottom either way. */
     if (bottom > 315) {
         bottom = 315;
         top = 315 - height + 1;
     }
-    if (picture_grow_step > steps)
-        picture_grow_step = steps;
-    if (picture_grow_step == steps) {
+    if (bitmap_growth_step > steps)
+        bitmap_growth_step = steps;
+    if (bitmap_growth_step == steps) {
         *draw_x = left;
         *draw_y = top;
     } else {
-        *draw_x = (long)picture_grow_step * (left - x) / steps + x;
-        *draw_y = (long)picture_grow_step * (top - y) / steps + y;
-        percent = picture_grow_step * 100 / steps;
+        *draw_x = (long)bitmap_growth_step * (left - x) / steps + x;
+        *draw_y = (long)bitmap_growth_step * (top - y) / steps + y;
+        percent = bitmap_growth_step * 100 / steps;
         Scale_Bitmap(bitmap, percent, percent);
     }
-    picture_grow_step++;
+    bitmap_growth_step++;
 }
 
-/* Restarts Step_Picture_Grow's growth of a picture from its point: the next call draws step 1. */
-void far Reset_Picture_Grow(void)
+/* Restarts Step_Bitmap_Growth's growth of a bitmap out of its point: its next call gives step 1. */
+void far Reset_Bitmap_Growth(void)
 {
-    picture_grow_step = 1;
+    bitmap_growth_step = 1;
 }
 
 /*
- * Saves the 64K of screen_space to the VGA file's EMM pages, in two 32K halves, so a box can load
- * its pictures there; Restore_Screen_Space_From_EMM puts it back.
+ * Saves the 64K of screen_space to the VGA file's EMM pages, in two 32K halves, so that a box or a
+ * combat spell's animation can load its pictures over it; Restore_Screen_Space_From_EMM puts it back.
  */
 void far Save_Screen_Space_To_EMM(void)
 {
     register int page_frame;
 
     page_frame = Map_VGA_File_Pages();
-    /* The count goes on the stack as a long, hence the cast. */
+    /* The bytes need the cast: they push the count as a long, where Far_Copy's prototype pushes a word. */
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)page_frame + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(
@@ -1156,7 +1163,7 @@ void far Restore_Screen_Space_From_EMM(void)
     register int page_frame;
 
     page_frame = Map_VGA_File_Pages();
-    /* The count goes on the stack as a long, hence the cast. */
+    /* The bytes need the cast: they push the count as a long, where Far_Copy's prototype pushes a word. */
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)screen_space + (void near *)0, (void _seg *)page_frame + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(
