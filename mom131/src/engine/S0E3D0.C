@@ -68,7 +68,7 @@ void far Unused_Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, i
 /* Lays text out as Draw_Wrapped_Text would draw it and adds a click area (Add_Set_Value_Area) over each
    span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`,
    and each makes Get_Input return the first area's index. No routine calls it. */
-void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int variable, char *key, int help_entry)
+void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int *variable, char *key, int help_entry)
 {
     int font_height;
     int char_spacing;

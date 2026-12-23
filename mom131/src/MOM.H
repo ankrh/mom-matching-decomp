@@ -1349,7 +1349,7 @@ void far Draw_Far_Str_Justified_To_Bitmap(int, int, void far *, int, unsigned);
 void far Set_Font();
 void far Draw_Wrapped_Text(int, int, int, char *, int);
 void far Unused_Draw_Clipped_Wrapped_Text(int, int, int, char *, int);
-void far Unused_Add_Marked_Text_Areas(int, int, int, char *, int, int, char *, int);
+void far Unused_Add_Marked_Text_Areas(int, int, int, char *, int, int *, char *, int);
 int far Wrap_Text(int, int, int, char *);
 int far Get_Wrapped_Text_Height();
 int far Get_Wrapped_Text_Width(int, char *, int);
@@ -1528,7 +1528,7 @@ int far Get_Picture_Full_Frames_Flag(unsigned);
 int far Add_Text_Entry(int, int, int, char *, int, int, int, int, char *, char *, int);
 int far Add_Text_Field();  /* no parameter list: SEBF00.C passes no font style */
 void far Shorten_Control(int);
-int far Add_List_Entry(int, int, int, int, int, int, int, int, int *, int *, int, char *, char *,
+int far Add_List_Entry(int, int, int, char *, int, int *, int, int, int, int, int, int, char *,
                   int);
 int far Get_Current_Font(void);
 int far Get_Font_Color_Set_0(void);
@@ -1540,9 +1540,9 @@ void far Trim_String(char *);
 int far Get_Font_Height(void);
 int far Unused_Get_Font_Max_Char_Width(void);
 int far Add_Button(int, int, char *, int, char *, int);
-int far Add_Toggle_Button(int, int, char *, int, int, char *, int);
-int far Add_Latching_Button(int, int, char *, int, int, char *, int);
-int far Add_Radio_Button(int, int, char *, int, int, int, char *, int);
+int far Add_Toggle_Button(int, int, char *, int, int *, char *, int);
+int far Add_Latching_Button(int, int, char *, int, int *, char *, int);
+int far Add_Radio_Button(int, int, char *, int, int *, int, char *, int);
 int far Add_Grid_Control(int, int, int, int, int, int, int *, int *, int);
 void far Add_Slider_Control(int, int, int, int, int, int, int, int, int *, char *, int);
 /* Add_Slider_Control leaves Add_Far_Slider_Control's result in AX; Choose_Custom_Picks reads it through this type. */
@@ -1553,11 +1553,11 @@ int far Add_Click_Area(int, int, int, int, char *, int);
 int far Add_Clipped_Click_Area(int, int, int, int, char *, int);
 /* Run_Main_Menu passes a second word (-1) although Add_Hotkey reads only its key. */
 int far Add_Hotkey();
-int far Add_Set_Value_Area(int, int, int, int, int, int, int, char *, int);
+int far Add_Set_Value_Area(int, int *, int, int, int, int, int, char *, int);
 void far Clear_Controls(void);
 void far Set_List_Color_Set_1(int);
 int far Run_Scrolling_List(int, int, int, char *, char *, int, int *, int *, int, int, int, int, int, int,
-                  int, int, int *, int *, int, char *, int);
+                  int, int, int, int, int, int, int);
 int far Get_Input(void);
 int far Get_Control_Count(void);
 /* No prototype: one caller passes no ticks per frame. */

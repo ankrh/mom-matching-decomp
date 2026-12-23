@@ -1136,7 +1136,7 @@ The screen routines address video memory a row at a time: row y of the page that
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).
 - <a id="unused_add_marked_text_areas"></a>**`Unused_Add_Marked_Text_Areas`**: Lays text out as Draw_Wrapped_Text would draw it and adds a click area (Add_Set_Value_Area) over each span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`, and each makes Get_Input return the first area's index.  
-  `void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int variable, char *key, int help_entry)`  
+  `void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int *variable, char *key, int help_entry)`  
   WIZARDS.EXE 0xE665, MAGIC.EXE 0xDB41, ITEMMAKE.EXE 0x1398F  
   Calls [`Add_Set_Value_Area`](#add_set_value_area), [`Far_Peek_Byte`](#far_peek_byte), [`Get_Control_Count`](#get_control_count), [`Get_String_Width`](#get_string_width), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Wrap_Text`](#wrap_text).
 - <a id="wrap_text"></a>**`Wrap_Text`**: Wraps text into lines of the current font within width pixels from (x, y), around the wrap boxes, marking each wrap with 0x15; returns 0 with no lines if it runs past the screen's bottom.  
@@ -3071,7 +3071,7 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   WIZARDS.EXE 0x1C109, MAGIC.EXE 0x1A64B, ITEMMAKE.EXE 0x20B5F; also in `I1DB90.C`  
   Calls [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_In_Direction`](#find_control_in_direction), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Restore_Under_Cursor`](#restore_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Under_Cursor`](#save_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point), [`Set_Pointer_Position`](#set_pointer_position).  
   Called by [`Read_Control_Key`](#read_control_key).
-- <a id="edit_text_entry"></a>**`Edit_Text_Entry`**: Lets the player edit text entry control `control` in place (arrows, Backspace, Del, typing up to its f_20 characters and its width) until Enter, Esc or a click, and stores the text back.  
+- <a id="edit_text_entry"></a>**`Edit_Text_Entry`**: Lets the player edit text entry control `control` in place (arrows, Backspace, Del, typing up to its max_len characters and its width) until Enter, Esc or a click, and stores the text back.  
   `void far Edit_Text_Entry(int control)`  
   WIZARDS.EXE 0x1C3FF, MAGIC.EXE 0x1A941, ITEMMAKE.EXE 0x20E55; also in `I1DB90.C`  
   Calls [`Call_Redraw_Routine`](#call_redraw_routine), [`Draw_Text_Entry`](#draw_text_entry), [`Get_Font_Height`](#get_font_height), [`Get_String_Width`](#get_string_width), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Read_Game_Key`](#read_game_key), [`Restore_Under_Cursor`](#restore_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Set_Font`](#set_font), [`Take_Click`](#take_click).  
@@ -3081,7 +3081,7 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   WIZARDS.EXE 0x1C841, MAGIC.EXE 0x1AD83, ITEMMAKE.EXE 0x21297; also in `I1DB90.C`  
   Calls [`Add_Text_Entry`](#add_text_entry), [`Clear_Controls`](#clear_controls), [`Draw_Text_Entry`](#draw_text_entry), [`Get_Font_Height`](#get_font_height), [`Get_String_Width`](#get_string_width), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Read_Game_Key`](#read_game_key), [`Set_Input_Delay`](#set_input_delay), [`Take_Click`](#take_click), [`Take_Click_Point`](#take_click_point).  
   Called by [`Enter_Wizards_Name`](#enter_wizards_name), [`Name_New_Outpost`](#name_new_outpost), [`Name_Starting_City`](#name_starting_city), [`Show_Hero_Offer`](#show_hero_offer).
-- <a id="draw_text_entry"></a>**`Draw_Text_Entry`**: Draws a frame of the screen with text entry control `control` showing `text`: its background colour (f_1A, 0 none), the cursor at text_entry_cursor in the style f_1E and colours f_22, and the text.  
+- <a id="draw_text_entry"></a>**`Draw_Text_Entry`**: Draws a frame of the screen with text entry control `control` showing `text`: its background colour (0 none), the cursor at text_entry_cursor in its cursor style and colours, and the text.  
   `void far Draw_Text_Entry(int control, char *text)`  
   WIZARDS.EXE 0x1CC21, MAGIC.EXE 0x1B163, ITEMMAKE.EXE 0x21677; also in `I1DB90.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Call_Redraw_Routine`](#call_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_String`](#draw_string), [`Get_Font_Height`](#get_font_height), [`Get_String_Width`](#get_string_width), [`Mark_Time`](#mark_time), [`Near_Copy`](#near_copy), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Toggle_Color_Block_1`](#toggle_color_block_1), [`VGA_Draw_Line`](#vga_draw_line) and 2 more.  
@@ -3100,11 +3100,11 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   `void far Shorten_Control(int control)`  
   WIZARDS.EXE 0x1D33A, MAGIC.EXE 0x1B87C, ITEMMAKE.EXE 0x21D90; also in `I1DB90.C`
 - <a id="add_list_entry"></a>**`Add_List_Entry`**: Adds a list entry control (type 10) for the string at `text`, shown selected (boxed by Draw_Rectangle_Effect with the highlight arguments) while the int at `selection` holds `value`.  
-  `int far Add_List_Entry(int x, int y, int width, int text, int enabled, int selection, int value, int highlight_mode,`  
+  `int far Add_List_Entry(int x, int y, int width, char *text, int enabled, int *selection, int value, int highlight_mode,`  
   WIZARDS.EXE 0x1D367, MAGIC.EXE 0x1B8A9, ITEMMAKE.EXE 0x21DBD; also in `I1DB90.C`  
   Calls [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_1`](#get_font_color_set_1), [`Get_Font_Height`](#get_font_height).  
   Called by [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list).
-- <a id="add_key_string"></a>**`Add_Key_String`**: Adds a key string control: off screen, picked by typing the keys of `keys` (such as "RVL") in turn; it starts at the first key (f_18), and f_1A holds the string's length.  
+- <a id="add_key_string"></a>**`Add_Key_String`**: Adds a key string control: off screen, picked by typing the keys of `keys` (such as "RVL") in turn; it starts at the first key.  
   `int far Add_Key_String(char *keys)`  
   WIZARDS.EXE 0x1D577, MAGIC.EXE 0x1BAB9, ITEMMAKE.EXE 0x21FCD; also in `I1DB90.C`  
   Called by [`Run_Magic_Screen`](#run_magic_screen), [`Run_Main_Screen`](#run_main_screen).
@@ -3132,16 +3132,16 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   Calls [`Init_Button_Control`](#init_button_control).  
   Called by [`Add_Ability_Arrow_Buttons`](#add_ability_arrow_buttons), [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_City_Buttons`](#add_city_buttons), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Group_Order_Buttons`](#add_group_order_buttons), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons), [`Add_New_Item_Controls`](#add_new_item_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls) and 21 more.
 - <a id="add_toggle_button"></a>**`Add_Toggle_Button`**: Adds a toggle button (type 1): picking it flips the int at address `variable` between 0 and 1, and it is drawn pressed while that is nonzero.  
-  `int far Add_Toggle_Button(int x, int y, char *label, int picture, int variable, char *key, int help_entry)`  
+  `int far Add_Toggle_Button(int x, int y, char *label, int picture, int *variable, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DBB8, MAGIC.EXE 0x1C0FA, ITEMMAKE.EXE 0x2260E; also in `I1DB90.C`  
   Calls [`Init_Button_Control`](#init_button_control).
 - <a id="add_latching_button"></a>**`Add_Latching_Button`**: Adds a latching button (type 2): picking it sets the int at address `variable` to 1; while that is nonzero it is drawn pressed and picking it does nothing.  
-  `int far Add_Latching_Button(int x, int y, char *label, int picture, int variable, char *key, int help_entry)`  
+  `int far Add_Latching_Button(int x, int y, char *label, int picture, int *variable, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DC0C, MAGIC.EXE 0x1C14E, ITEMMAKE.EXE 0x22662; also in `I1DB90.C`  
   Calls [`Init_Button_Control`](#init_button_control).  
   Called by [`Run_Scrolling_List`](#run_scrolling_list).
 - <a id="add_radio_button"></a>**`Add_Radio_Button`**: Adds a radio button (type 3): highlighting it stores `value` in the int at address `variable`, and it is drawn pressed while that holds its value.  
-  `int far Add_Radio_Button(int x, int y, char *label, int picture, int variable, int value, char *key, int help_entry)`  
+  `int far Add_Radio_Button(int x, int y, char *label, int picture, int *variable, int value, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DC60, MAGIC.EXE 0x1C1A2, ITEMMAKE.EXE 0x226B6; also in `I1DB90.C`  
   Calls [`Init_Button_Control`](#init_button_control).
 - <a id="add_click_area"></a>**`Add_Click_Area`**: Adds a click area control over the rectangle (x1, y1)-(x2, y2), also picked by the key *key, with HELP.LBX record help_entry (-1 for none).  
@@ -3156,7 +3156,7 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   WIZARDS.EXE 0x1DF57, MAGIC.EXE 0x1C499, ITEMMAKE.EXE 0x229AD; also in `I1DB90.C`  
   Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Combat`](#run_combat), [`Run_Hero_Items_Screen`](#run_hero_items_screen) and 15 more.
 - <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Input return return_value rather than its index.  
-  `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
+  `int far Add_Set_Value_Area(int return_value, int *variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
   Called by [`Unused_Add_Marked_Text_Areas`](#unused_add_marked_text_areas).
 - <a id="add_grid_control"></a>**`Add_Grid_Control`**: Adds a grid control of cols x rows cells, each cell_width x cell_height, at x, y; a click stores the cell's column and row at *col and *row.  
@@ -3172,16 +3172,16 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   `int far Add_Far_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w, int h,`  
   WIZARDS.EXE 0x1E316, MAGIC.EXE 0x1C858, ITEMMAKE.EXE 0x22D6C; also in `I1DB90.C`  
   Called by [`Add_Slider_Control`](#add_slider_control).
-- <a id="set_slider_from_pointer"></a>**`Set_Slider_From_Pointer`**: Sets the slider control's value from the pointer: its place along the slider (left to right, or bottom to top) scaled to the slider's range f_1C..f_1E, kept within f_16..f_18, stored at far f_1A:f_22.  
+- <a id="set_slider_from_pointer"></a>**`Set_Slider_From_Pointer`**: Sets the slider control's value from the pointer: its place along the slider (left to right, or bottom to top) scaled to the slider's range, kept within its minimum and maximum.  
   `void far Set_Slider_From_Pointer(int control)`  
   WIZARDS.EXE 0x1E4F3, MAGIC.EXE 0x1CA35, ITEMMAKE.EXE 0x22F49; also in `I1DB90.C`  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y).  
   Called by [`Set_Control_Highlight`](#set_control_highlight).
-- <a id="raise_slider_value"></a>**`Raise_Slider_Value`**: The '+' key on slider control n: raises its value by 5 percent of the slider's range, not above its maximum (f_18).  
+- <a id="raise_slider_value"></a>**`Raise_Slider_Value`**: The '+' key on slider control n: raises its value by 5 percent of the slider's range, not above its maximum.  
   `void far Raise_Slider_Value(int n)`  
   WIZARDS.EXE 0x1E770, MAGIC.EXE 0x1CCB2, ITEMMAKE.EXE 0x231C6; also in `I1DB90.C`  
   Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
-- <a id="lower_slider_value"></a>**`Lower_Slider_Value`**: The '-' key on slider control n: lowers its value by 5 percent of the slider's range, not below its minimum (f_16).  
+- <a id="lower_slider_value"></a>**`Lower_Slider_Value`**: The '-' key on slider control n: lowers its value by 5 percent of the slider's range, not below its minimum.  
   `void far Lower_Slider_Value(int n)`  
   WIZARDS.EXE 0x1E8A2, MAGIC.EXE 0x1CDE4, ITEMMAKE.EXE 0x232F8; also in `I1DB90.C`  
   Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
