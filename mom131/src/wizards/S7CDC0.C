@@ -47,10 +47,10 @@ void far Run_Final_Score_Screen(void)
     /* casting the Spell of Mastery banishes every rival whose fortress still stands */
     if (spell_of_mastery_winner == human_player)
         for (i = 1; i < num_players; i++)
-            if (wizard_fortresses[i].active == 1) Near_Set_Bit(i, wizard_records[human_player].pad354);
+            if (wizard_fortresses[i].active == 1) Near_Set_Bit(i, wizard_records[human_player].banished_wizards);
     banished_count = 0;
     for (i = 0; i < num_players; i++)
-        if (Near_Test_Bit(i, wizard_records[human_player].pad354) == 1) {
+        if (Near_Test_Bit(i, wizard_records[human_player].banished_wizards) == 1) {
             banished_wizard_portraits[banished_count] = Append_LBX_Entry_To_Space("HALOFAM", wizard_records[i].portrait + 1, screen_space);
             banished_count++;
         }
@@ -184,7 +184,7 @@ void far Draw_Final_Score_Screen(void)
     points = 0;  /* a dead store, but in the code */
     banished_count = 0;
     for (i = 0; i < num_players; i++)
-        if (Near_Test_Bit(i, wizard_records[human_player].pad354) == 1) banished_count++;
+        if (Near_Test_Bit(i, wizard_records[human_player].banished_wizards) == 1) banished_count++;
     points = banished_count;
     if (points == 0) strcpy(text_buf, "No");
     else {

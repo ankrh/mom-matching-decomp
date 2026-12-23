@@ -688,7 +688,7 @@ struct Wizard_Record {
     long skill_points;
     int researching_spell;            /* spell number; negative once learned until a new one is chosen */
     char spell_status[6][40];         /* by realm and spell: 0 unknown, 1 or 3 learnable, 2 known */
-    char pad354[0x356 - 0x354];
+    char banished_wizards[0x356 - 0x354];       /* a bit (Near_Set_Bit) for each wizard the human banished or defeated */
     int gold;
     char pad358[0x35A - 0x358];
     int astrologer_magic_power;

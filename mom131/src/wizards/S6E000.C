@@ -76,7 +76,7 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
             List_City_Garrison(i, &garrison_count, garrison);
             for (k = 0; k < garrison_count; k++) {
                 if (unit_list[garrison[k]].owner == defeated) {
-                    if (unit_types[unit_list[garrison[k]].unit_type].abilities & 1) {  /* fantastic */
+                    if (unit_types[unit_list[garrison[k]].unit_type].abilities & ABILITY_FANTASTIC) {
                         Remove_Unit(garrison[k], 1);
                     } else if (unit_list[garrison[k]].hero_idx != -1) {
                         Remove_Unit(garrison[k], 1);
@@ -153,8 +153,8 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
         return 0;
     }
     if (conqueror == human_player) {
-        /* the human's record of the wizards they banished */
-        Near_Set_Bit(defeated, wizard_records[human_player].pad354);
+        /* the human's record of the wizards they banished or defeated, for the final score */
+        Near_Set_Bit(defeated, wizard_records[human_player].banished_wizards);
     }
     conquest_defeated = defeated;
     conquest_conqueror = conqueror;
@@ -720,8 +720,9 @@ void far Draw_Defeat_Scene_Frame(void)
 
 /*
  * Banishes defeated, whose fortress conqueror took: they start casting the Spell of Return and lose
- * half their mana to conqueror. Returns 99, doing no more, for a computer wizard too weak to return
- * (skill under 40 or no mana); else 1 if the human resigns, else 0.
+ * half their mana to conqueror. Returns 99, having only set the spell, for a computer wizard too weak
+ * to return (skill under 40 or no mana), whom Defeat_Wizard then defeats; else 1 if the human resigns,
+ * else 0.
  */
 int far Banish_Wizard(int defeated, int conqueror)
 {
