@@ -429,7 +429,7 @@ void far List_Build_Choices(int city, int *num_choices, int *num_supported, int 
     /* a building's state: -1 not built, 0 replaced, 1 built, 2 sold or destroyed this turn */
     for (i = 1; i < 0x24; i++) {
         if (city_list[city].buildings[i] != -1)
-            city_list[city].num_buildings = city_list[city].num_buildings + 1;  /* ++ compiles differently */
+            city_list[city].num_buildings += 1;  /* ++ compiles differently */
         if (city_list[city].buildings[i] == 1)
             num_built++;
     }
