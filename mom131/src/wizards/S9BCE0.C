@@ -50,7 +50,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
     num_undead = 0;
     guard2_free = 0;
     if (combat_target_type == 5) {
-        /* the lair's guards left are counted again below from the survivors */
+        /* the lair's guards left are counted again below from the survivors (the guard counts are
+           written x = x op y, not op=, throughout: the bytes need it) */
         lair_sites[combat_target_idx].guard1_count = lair_sites[combat_target_idx].guard1_count & 0xF0;
         if ((lair_sites[combat_target_idx].guard2_count & 0xF) == 0) {
             guard2_free = 1;
@@ -59,7 +60,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
     }
     num_alive = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].combat_spells & 2) {
+        /* a confused unit goes back to its owner if the owner won, else it is lost */
+        if (battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) {
             if (unit_list[battle_units[i].unit_idx].owner == winner) {
                 battle_units[i].owner = unit_list[battle_units[i].unit_idx].owner;
             } else {
@@ -74,7 +76,9 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
             battle_units[i].status = 4;
         }
         enchantments = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].item_enchantments;
-        if ((battle_units[i].combat_spells & 0x4000) || (battle_units[i].combat_spells & 0x2000)) {
+        /* a possessed or bound unit is gone for good if the side controlling it won, and goes back
+           to its owner's side otherwise */
+        if ((battle_units[i].combat_spells & COMBAT_SPELL_POSSESSION) || (battle_units[i].combat_spells & COMBAT_SPELL_CREATURE_BINDING)) {
             if (battle_units[i].owner == winner) {
                 battle_units[i].status = 6;
             } else if (battle_units[i].owner == combat_attacker) {
@@ -86,7 +90,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
         /* Regeneration brings the winner's dead back and heals every unit; status <= 4 already
            takes in 2 and 1 */
         if ((battle_units[i].status <= 4 || battle_units[i].status == 2 || battle_units[i].status == 1) &&
-            ((enchantments & 0x40) | (battle_units[i].abilities & 0x2000))) {
+            ((enchantments & ENCHANTMENT_REGENERATION) | (battle_units[i].abilities & ABILITY_REGENERATION))) {
             if (battle_units[i].owner == winner) {
                 battle_units[i].status = 0;
             }
@@ -102,6 +106,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
             Make_Room_In_Group(battle_units[i].unit_idx);
             battle_units[i].status = 0;
             if (owner == winner && owner == combat_attacker) {
+                /* owner 100 keeps it from moving onto the square won; Resolve_Group_Attack gives it back */
                 unit_list[battle_units[i].unit_idx].owner = 100;
             }
         }
@@ -121,7 +126,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
             unit_list[battle_units[i].unit_idx].y = combat_y;
             unit_list[battle_units[i].unit_idx].plane = combat_plane;
             unit_list[battle_units[i].unit_idx].owner = winner;
-            unit_list[battle_units[i].unit_idx].mutations = unit_list[battle_units[i].unit_idx].mutations | 0x20;
+            unit_list[battle_units[i].unit_idx].mutations = unit_list[battle_units[i].unit_idx].mutations | MUTATION_UNDEAD;
             battle_units[i].owner = winner;
             battle_units[i].status = 0;
             num_undead++;
@@ -180,7 +185,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 if (gold_looted < 0) {
                     gold_looted = 0;
                 }
-                wizard_records[winner].fame = wizard_records[winner].fame + gold_looted;
+                wizard_records[winner].fame = wizard_records[winner].fame + gold_looted;  /* not +=: the bytes need it */
                 if (winner == 0) {
                     g_C926 += gold_looted;
                 }
@@ -225,7 +230,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                     /* the raiders' first unit tells monsters (fantastic) from neutral troops */
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == 5) {
-                            if (battle_units[i].abilities & 1) {
+                            if (battle_units[i].abilities & ABILITY_FANTASTIC) {
                                 monsters = 1;
                             } else {
                                 monsters = 0;
@@ -271,14 +276,16 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 Damage_City(combat_target_idx, j, building_chance, destroyed_buildings);
             }
             /* BUG: once Turn_City_Into_Ruins has removed the city, the city after it in city_list has taken
-               its index, and a human's city there loses its production reports here */
+               its index: the inhabitants killed above were rolled from that city's population, and a
+               human's city there loses its production reports here */
             if (winner != combat_defender) {
                 for (i = 0; i < num_production_reports; i++) {
                     if (production_reports[i].city == combat_target_idx) {
                         /* BUG: reuses j, the population killed, so when the city had a production
                            report the combat report gives the number of reports as the thousand
                            inhabitants killed; the report moved into the removed one's place is
-                           not checked again */
+                           not checked again; and only the city moves down, not what it produced,
+                           so each later report names the next report's city with its own building */
                         for (j = i; j < num_production_reports; j++) {
                             production_reports[j].city = production_reports[j + 1].city;
                         }
@@ -320,7 +327,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
         relation_loss = 0;
         if (battle_units[i].status > 0 || unit_list[battle_units[i].unit_idx].plane == 9 ||
             (unit_list[battle_units[i].unit_idx].owner == 5 && combat_target_type != 0 &&
-             (combat_target_type != 1 || (battle_units[i].abilities & 1)))) {
+             (combat_target_type != 1 || (battle_units[i].abilities & ABILITY_FANTASTIC)))) {
             /* killed, or a neutral unit that leaves the map: 2 experience each, fame for a unit
                costing 600 or more */
             if (battle_units[i].owner != winner) {
@@ -335,7 +342,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 } else {
                     relation_loss += Roll_Die(20);
                 }
-                if (battle_units[i].construction > 0 || (battle_units[i].abilities & 0x20)) {
+                if (battle_units[i].construction > 0 || (battle_units[i].abilities & ABILITY_CREATE_OUTPOST)) {
                     relation_loss += Roll_Die(10);
                 }
             }
@@ -361,7 +368,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 }
             }
             Remove_Unit(battle_units[i].unit_idx,
-                      battle_units[i].status == 6 || (unit_list[battle_units[i].unit_idx].mutations & 0x20) ? 2 : 0);
+                      battle_units[i].status == 6 || (unit_list[battle_units[i].unit_idx].mutations & MUTATION_UNDEAD) ? 2 : 0);
         } else {
             /* a survivor keeps its damage, less the hit points its combat enchantments gave */
             if (battle_units[i].front_figure_damage < 0) {
@@ -473,7 +480,7 @@ int far Find_Undead_Creator(int player)
     creator_type = 10;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == player &&
-            ((battle_units[i].attack_flags & 8) || (battle_units[i].abilities & 0x80))) { /* Life Steal, Create Undead */
+            ((battle_units[i].attack_flags & ABILITY_LIFE_STEAL) || (battle_units[i].abilities & ABILITY_CREATE_UNDEAD))) {
             value = battle_units[i].upkeep + 100;
             if (value > best_value && unit_list[battle_units[i].unit_idx].unit_type > 0x22) {
                 best_value = value;
@@ -482,7 +489,7 @@ int far Find_Undead_Creator(int player)
         } else if (best_value < 10 && player < 6 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
             for (slot = 0; slot < 3; slot++) {
                 item = wizard_records[player].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[slot];
-                if (item > -1 && (item_list[item].powers & 1)) { /* Vampiric */
+                if (item > -1 && (item_list[item].powers & POWER_VAMPIRIC)) {
                     best_value = 10;
                     creator_type = 10;
                 }
@@ -740,8 +747,8 @@ int far Draw_Combat_Report_Text(void)
     }
     return y;
 }
-/* Returns the gold looted from conquering city: 1d10 per population of a neutral city, else
-   its owner's gold times the city's share of all the owner's population. */
+/* Returns the gold looted from conquering or razing city: 1d10 per population of a neutral city,
+   else its owner's gold times the city's share of all the owner's population. */
 int far Get_City_Loot_Gold(int city)
 {
     int gold;
@@ -760,6 +767,8 @@ int far Get_City_Loot_Gold(int city)
                 owner_population += city_list[i].population;
             }
         }
+        /* BUG: an outpost has no population, so taking one from a wizard whose cities are all
+           outposts divides by zero and the game stops with a divide error */
         gold = (long)city_list[city].population * wizard_records[city_list[city].owner].gold / owner_population;
     }
     return gold;

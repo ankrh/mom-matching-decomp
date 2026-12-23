@@ -108,6 +108,7 @@ struct Unit_Type {
 #define ABILITY_FANTASTIC 0x0001  /* a fantastic unit, summoned by a spell: it costs mana, not gold or food */
 #define ABILITY_PLANE_SHIFT 0x0004
 #define ABILITY_CREATE_OUTPOST 0x0020
+#define ABILITY_CREATE_UNDEAD 0x0080
 #define ABILITY_WIND_WALKING 0x1000
 #define ABILITY_REGENERATION 0x2000
 #define ABILITY_MELD_WITH_NODE 0x0400
@@ -234,6 +235,8 @@ struct Item_Record {
     char pad2D;
     unsigned long powers;
 };
+/* Bits of an item's powers (item_powers). */
+#define POWER_VAMPIRIC 0x00000001L
 struct Battle_Unit {
     signed char melee;
     signed char range;
@@ -336,6 +339,7 @@ struct Battle_Unit {
 #define ABILITY_INVISIBILITY        0x0040
 #define ABILITY_NON_CORPOREAL       0x0800
 /* Battle_Unit attack_flags bits, and those of a damage spell's record (Spell_Data f_20) */
+#define ABILITY_LIFE_STEAL          0x0008
 #define ABILITY_AUTOMATIC_DAMAGE    0x0010  /* every point of strength hits, and none is blocked */
 #define ATTACK_EACH_FIGURE          0x1000  /* a spell: one hit on each figure, as Fireball */
 #define ATTACK_NO_CARRY_OVER        0x2000  /* a hit kills one figure at most */

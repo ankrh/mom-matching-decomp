@@ -7287,7 +7287,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0x9D9FC  
   Calls [`Draw_Far_String`](#draw_far_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
   Called by [`Draw_Combat_Report`](#draw_combat_report), [`Show_Combat_Report`](#show_combat_report).
-- <a id="get_city_loot_gold"></a>**`Get_City_Loot_Gold`**: Returns the gold looted from conquering city: 1d10 per population of a neutral city, else its owner's gold times the city's share of all the owner's population.  
+- <a id="get_city_loot_gold"></a>**`Get_City_Loot_Gold`**: Returns the gold looted from conquering or razing city: 1d10 per population of a neutral city, else its owner's gold times the city's share of all the owner's population.  
   `int far Get_City_Loot_Gold(int city)`  
   WIZARDS.EXE 0x9DF98  
   Calls [`Roll_Die`](#roll_die).  

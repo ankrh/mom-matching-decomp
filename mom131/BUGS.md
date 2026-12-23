@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (293)
+## Bugs (294)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -104,12 +104,13 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: it tests the defender's Illusions Immunity, not the attacker's, so Blur fails to guard a unit with Illusions Immunity yet works against an attacker that has it.
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: each hit stopped also shortens the loop, so the last hits go unrolled and Blur stops fewer hits than its one in ten
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: attacker_total is never set when the target is a wall, so the Wall Crusher is shown hit by whatever the stack held, though it takes no damage
-- [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: once Turn_City_Into_Ruins has removed the city, the city after it in city_list has taken its index, and a human's city there loses its production reports here
-- [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: reuses j, the population killed, so when the city had a production report the combat report gives the number of reports as the thousand inhabitants killed; the report moved into the removed one's place is not checked again
+- [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: once Turn_City_Into_Ruins has removed the city, the city after it in city_list has taken its index: the inhabitants killed above were rolled from that city's population, and a human's city there loses its production reports here
+- [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: reuses j, the population killed, so when the city had a production report the combat report gives the number of reports as the thousand inhabitants killed; the report moved into the removed one's place is not checked again; and only the city moves down, not what it produced, so each later report names the next report's city with its own building
 - [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: reset for every battle unit, so the defender's anger at the attacker counts only the last battle unit in the list, not every unit it lost
 - [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: unlike razing at Settle_Combat_Results's prompt, fame is not kept from going below 0, so a human with almost no fame is left with negative fame
 - [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: reuses the poll counter i, so after razing the report's wait restarts at poll 37 of 400, whatever it had counted
 - [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: gold_looted still holds the city's loot that Settle_Combat_Results already paid, so razing here pays the human that loot a second time
+- [`Get_City_Loot_Gold`](ROUTINES.md#get_city_loot_gold) in `S9BCE0.C`: an outpost has no population, so taking one from a wizard whose cities are all outposts divides by zero and the game stops with a divide error
 - [`Turn_City_Into_Ruins`](ROUTINES.md#turn_city_into_ruins) in `S9BCE0.C`: the later cities move down in city_list now, so the combat report then names the city after this one as "reduced to ruins" (unless this was the last)
 - [`Calculate_Battle_Unit_Movement`](ROUTINES.md#calculate_battle_unit_movement) in `S9E4E0.C`: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit with no Endurance item gets Endurance's extra move when a stray 1 is left here
 - [`Ask_Raze_City`](ROUTINES.md#ask_raze_city) in `S9E4E0.C`: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the No button, so the test for -1 is never true: Esc spares the city instead of razing it as written
