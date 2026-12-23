@@ -237,18 +237,17 @@ int far Unused_AI_Send_Escorted_Settlers(int group, int dest_x, int dest_y)
     max_escorts = AI_Count_Group_Units(group) / 3;
     escorts = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].x != x) continue;
-        if (unit_list[i].y != y) continue;
-        if (unit_list[i].plane != plane) continue;
-        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) {
-            unit_list[i].order = 3;
-            unit_list[i].dest_x = dest_x;
-            unit_list[i].dest_y = dest_y;
-        } else if (unit_types[unit_list[i].unit_type].transport_capacity == 0 && escorts < max_escorts) {
-            unit_list[i].order = 3;
-            unit_list[i].dest_x = dest_x;
-            unit_list[i].dest_y = dest_y;
-            escorts++;
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) {
+                unit_list[i].order = 3;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
+            } else if (unit_types[unit_list[i].unit_type].transport_capacity == 0 && escorts < max_escorts) {
+                unit_list[i].order = 3;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
+                escorts++;
+            }
         }
     }
     ai_own_groups[group].strength = -1;
