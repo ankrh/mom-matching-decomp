@@ -51,9 +51,10 @@ void far Run_Surveyor_Screen(void)
         }
         if (input == plane_control) {
             Play_Click_Sound();
-            /* BUG: this is the main screen's Plane button, so selected units that can change planes
-               go to the other plane with the view; but map_plane is put back on leaving, and the main
-               screen then shows the plane they have left. Fixed in CP 1.60. */
+            /* BUG: the Surveyor's Plane button takes the selected units to the other plane, but on
+               leaving the Surveyor the main screen shows the plane they have left. Change_Planes, the
+               main screen's Plane routine, moves units that can change planes with the view, and
+               Run_Surveyor_Screen then puts map_plane back to saved_plane. Fixed in CP 1.60. */
             Change_Planes(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();
@@ -148,8 +149,9 @@ void far Draw_Surveyor_Panel(void)
     Draw_String_Centered(280, 80, "Surveyor");
     if (x < 240 && y > 20) {
         x = (x / 20 + map_view_x) % 60;
-        /* BUG: y / 18 - 1 takes the map view's squares to start at screen row 18, not 20, so over
-           the bottom two pixel lines of each square the panel describes the square below it */
+        /* BUG: over the bottom two pixel lines of each map square, the Surveyor describes the square
+           below it. y / 18 + map_view_y - 1 takes the map view's rows to start at screen line 18, not
+           at 20, where Add_Surveyor_Controls and Draw_Surveyor_Screen put them. */
         y = y / 18 + map_view_y - 1;
         max_population = 0;
         production_bonus = 0;
@@ -563,8 +565,9 @@ int far Square_Next_To_Ocean_Or_Shore(int x, int y, int plane)
 {
     int neighbor_x;
 
-    /* LATENT BUG: y - 1 > 0 never checks row 0, the square north of a row 1 river; but the map's
-       top row is all Tundra, never ocean or shore */
+    /* LATENT BUG: a river in the map's second row with ocean or shore north of it would not be a
+       River Mouth. y - 1 > 0 never checks row 0; but Set_Terrain_By_Land_Height makes the top row
+       all Tundra, and nothing in the game turns it into ocean or shore. */
     if (y - 1 > 0 && Wrapped_Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1)
         return 1;
     if (y + 1 < 40 && Wrapped_Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1)
