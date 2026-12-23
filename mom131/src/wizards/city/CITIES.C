@@ -212,8 +212,9 @@ void far Draw_City_View_Screen(void)
     Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     Draw_String(city_view_x + 6, city_view_y + 0x13, race_types[city_list[cur_city].race].name);
-    /* LATENT BUG: "Units" and the hovered unit's name are drawn at a fixed row, not below
-       city_view_y like the rest; they would be misplaced if Run_City_View_Screen set city_view_y other than 0. */
+    /* LATENT BUG: "Units" and the hovered unit's name would stay at the top of the screen if the
+       city view were drawn lower down. They are drawn at row 0x2B, not city_view_y + 0x2B like the
+       rest; Run_City_View_Screen always sets city_view_y to 0. */
     Draw_String(city_view_x + 6, 0x2B, "Units");
     Draw_Townsfolk(cur_city, city_view_x + 4, city_view_y + 0x1B);
     help_regions[4].help_entry = 0x1F6;
@@ -455,8 +456,10 @@ void far Damage_City(int city, int population_lost, int destroy_chance, int *des
     if (destroy_chance > 0) {
         num_destroyed = 0;
         for (i = 1; i < 0x24; i++) {
-            /* BUG: >= 1 takes in a building already sold or destroyed this turn (2), so the spell's or
-               battle's report can list it among the buildings destroyed. */
+            /* BUG: a building sold or destroyed earlier in the turn can be listed again among the
+               buildings a spell or battle destroys. The test >= 1 takes in state 2 (sold or
+               destroyed this turn) with 1 (built), and Destroy_Building marks it 2 again and
+               returns 1. */
             if (city_list[city].buildings[i] >= 1) {
                 roll = Roll_Die(100);
                 if (roll <= destroy_chance && Destroy_Building(i, city) == 1) {
@@ -476,9 +479,10 @@ void far Damage_City(int city, int population_lost, int destroy_chance, int *des
     Check_Producing_Buildings(city);
     if (city_list[city].population < 1 || city_list[city].size < 1) {
         city_list[city].size = 0;
-        /* BUG: an outpost has no population, so any damage removes it here, and the later cities
-           move down in city_list; the spell's caller goes on with the index, so after Earthquake
-           the relations penalty, the found items and the spell's view go to the next city's owner.
+        /* BUG: an Earthquake on an outpost razes it, and the spell's view, its relations penalty
+           and the slain heroes' items then go to the next city in the list and its owner. An
+           outpost's population is 0, so Damage_City removes it whatever the damage, moving the
+           later cities down in city_list, and Cast_Earthquake goes on with the same index.
            Fixed in CP 1.60 (W648FIX). */
         Remove_City(city);
     }
@@ -1453,18 +1457,20 @@ void far Run_Resource_Breakdown(int page)
     Clear_Controls();
     Clear_Help_Regions();
     Disable_Redraw_Routine();
-    /* BUG: the ticks per frame are left out, so while the window is open a frame of its redraw
-       lasts as many timer ticks as the stray word on the stack says (2 unless it is 1 to 9). Fixed
-       in CP 1.60. */
+    /* BUG: while a mouse button is held in the window, each frame of its redraw lasts as many
+       timer ticks as a stray word on the stack says (2 unless it is 1 to 9). Set_Redraw_Routine
+       is called without its ticks, so it takes that word as redraw_ticks, which Redraw_Screen
+       waits each frame of Get_Input's press. Fixed in CP 1.60. */
     Set_Redraw_Routine(Draw_Resource_Breakdown);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     has_more = 0;
     breakdown_first_row = 0;
     num_breakdown_rows = 0;
-    /* LATENT BUG: each 200-byte LISTDAT record is read into the 80-byte text_buf, running over
-       text_part_buf and the first 20 breakdown_amounts; harmless only because the breakdown
-       routine called next rewrites those amounts and nothing reads text_part_buf before it */
+    /* LATENT BUG: a breakdown's amounts would be wrong were they read before being worked out.
+       Each 200-byte LISTDAT record is read into the 80-byte text_buf, running over text_part_buf
+       and the first 20 breakdown_amounts; the City_*_Breakdown routine called next zeroes and
+       sets the 15 amounts shown, and nothing here reads text_part_buf. */
     switch (breakdown_page) {
     case 0:  /* food eaten */
     case 1:  /* food surplus */
