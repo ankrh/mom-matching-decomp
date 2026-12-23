@@ -1396,7 +1396,7 @@
   "Apply_Level_Bonuses": {"WIZARDS.EXE": "0x8F881"},
   "Apply_Hero_Abilities": {"WIZARDS.EXE": "0x8FB42"},
   "Apply_Combat_Effects": {"WIZARDS.EXE": "0x8FF09"},
-  "Unit_Has_Spell_Enchantment": {"WIZARDS.EXE": "0x90B8E"},
+  "Unused_Unit_Enchanted_By_Spell": {"WIZARDS.EXE": "0x90B8E"},
   "List_Wizard_Spells": {"WIZARDS.EXE": "0x90C20"},
   "List_Realm_Combat_Spells": {"WIZARDS.EXE": "0x90D4E"},
   "Count_Spell_Book_Groups": {"WIZARDS.EXE": "0x90DA1"},

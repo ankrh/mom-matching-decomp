@@ -1788,7 +1788,7 @@ void far Apply_Unit_Enchantments(struct Battle_Unit far *, long, char);
 void far Apply_Level_Bonuses(int, struct Battle_Unit far *);
 void far Apply_Hero_Abilities(int, struct Battle_Unit far *);
 void far Apply_Combat_Effects(struct Battle_Unit far *);
-int far Unit_Has_Spell_Enchantment(int, int);
+int far Unused_Unit_Enchanted_By_Spell(int, int);
 void far Set_Spell_Target_Cursor(void);
 void far Draw_Combat_Spell_Target_Screen(void);
 int far Select_Combat_Spell_Target(int, int *, int *);

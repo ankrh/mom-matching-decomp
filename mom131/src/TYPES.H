@@ -388,11 +388,13 @@ struct Battle_Unit {
 #define ABILITY_STONING_IMMUNITY    0x0002
 #define ABILITY_MISSILES_IMMUNITY   0x0004
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
+#define ABILITY_COLD_IMMUNITY       0x0010
 #define ABILITY_MAGIC_IMMUNITY      0x0020
 #define ABILITY_DEATH_IMMUNITY      0x0040
 #define ABILITY_POISON_IMMUNITY     0x0080
 #define ABILITY_WEAPON_IMMUNITY     0x0100  /* normal weapons' attacks face a defense of at least 10 */
 #define ABILITY_FLYING_ANIMATION    0x0200  /* its figures show their animation as they move, and all the time while it flies */
+#define ABILITY_LUCKY               0x0400  /* +1 To Hit, To Block and resistance */
 #define ABILITY_CASTER_20           0x2000  /* Caster: 20 mana for spells in combat */
 #define ABILITY_CASTER_40           0x4000  /* Caster: 40 mana for spells in combat */
 #define ABILITY_SUMMON_DEMONS       0x1800  /* Summon Demons: its uses left, 0x800 each */
@@ -422,6 +424,7 @@ struct Battle_Unit {
 #define ABILITY_ILLUSION            0x0040  /* attacks the target cannot block */
 #define ABILITY_STONING_TOUCH       0x0080
 #define ABILITY_DEATH_TOUCH         0x0200
+#define ABILITY_POWER_DRAIN         0x0400
 #define ABILITY_DISPEL_EVIL         0x0800  /* each figure of a Chaos or Death creature it hits resists or is destroyed */
 #define ATTACK_EACH_FIGURE          0x1000  /* a spell: one hit on each figure, as Fireball */
 #define ATTACK_NO_CARRY_OVER        0x2000  /* a hit kills one figure at most */
@@ -436,6 +439,7 @@ struct Battle_Unit {
 #define COMBAT_SPELL_WARP_MELEE        0x0080  /* Warp Creature: melee halved */
 #define COMBAT_SPELL_WARP_DEFENSE      0x0100  /* Warp Creature: defense halved */
 #define COMBAT_SPELL_WARP_RESISTANCE   0x0200  /* Warp Creature: resistance 0 */
+#define COMBAT_SPELL_MIND_TWIST        0x0400  /* -1 To Hit and resistance; no spell sets it */
 #define COMBAT_SPELL_BLACK_SLEEP       0x0040
 #define COMBAT_SPELL_HASTE             0x0800
 #define COMBAT_SPELL_WEB               0x1000

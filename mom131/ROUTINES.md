@@ -6865,8 +6865,8 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   WIZARDS.EXE 0x8FF09  
   Calls [`Apply_Unit_Enchantments`](#apply_unit_enchantments), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points).  
   Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Combat_Spell`](#apply_combat_spell), [`Apply_Raise_Dead`](#apply_raise_dead), [`Heal_Battle_Unit`](#heal_battle_unit), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Start_Combat_Turn`](#start_combat_turn).
-- <a id="unit_has_spell_enchantment"></a>**`Unit_Has_Spell_Enchantment`**: Returns 1 if unit_list[unit_idx], with its hero items (loaded into battle_unit by Load_Battle_Unit), already has the unit enchantment that spell_data[spell] gives, else 0.  
-  `int far Unit_Has_Spell_Enchantment(int unit_idx, int spell)`  
+- <a id="unused_unit_enchanted_by_spell"></a>**`Unused_Unit_Enchanted_By_Spell`**: Returns 1 if unit_list[unit_idx], with its hero items (loaded into battle_unit by Load_Battle_Unit), already has the unit enchantment that spell_data[spell] gives, else 0.  
+  `int far Unused_Unit_Enchanted_By_Spell(int unit_idx, int spell)`  
   WIZARDS.EXE 0x90B8E  
   Calls [`Load_Battle_Unit`](#load_battle_unit).
 
