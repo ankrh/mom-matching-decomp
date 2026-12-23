@@ -275,9 +275,10 @@ int far Select_Next_Unit(int player, int *plane_ptr)
         i++;
         if (i == unit_count) {
             if (best_unit == -1) {
-                /* BUG: a waiting unit on this plane is taken, and every Wait cleared, before the
-                   other plane is searched, so when the units left to move are on the other plane,
-                   Wait keeps coming back to the waiting ones here. Fixed in CP 1.60 (W750FIX). */
+                /* BUG: when the units left to move, other than those told to Wait, are on the
+                   other plane, Wait keeps coming back to the waiting units on this one and never
+                   moves on to them. With no best_unit on this plane, wait_unit is taken, and every
+                   order 5 cleared, before the other plane is searched. Fixed in CP 1.60 (W750FIX). */
                 if (wait_unit == -1) {
                     if (other_plane_tried == 1) { done = 1; none_left = 1; }
                     else {
