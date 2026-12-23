@@ -788,7 +788,7 @@ struct Wizard_Record {
     signed char war_request_target[6];
     char pad230[0x23C - 0x230];
     int proposed_gold[6];                     /* per wizard: the gold a message's codes 136 and 138 name; the game never sets it */
-    char f_248[6];                    /* per wizard: nonzero queues proposal message 2 (Choose_Diplomacy_Messages); the game never sets it */
+    char pending_proposal[6];                    /* per wizard: nonzero queues proposal message 2 (Choose_Diplomacy_Messages); cleared with proposed_enemy at turn's end; the game never sets it */
     signed char threats[6];
     char border_warnings[6];          /* per wizard: 0, 1 warned, 2 warned twice; then the pact or alliance breaks */
     unsigned research_left;           /* research points left on the spell being researched */

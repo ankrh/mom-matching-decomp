@@ -204,9 +204,9 @@ void far Recover_Interests_Clear_Messages(void)
         for (other = 0; other < num_players; other++) {
             wizard_records[other].diplomacy_reaction[target] = 0;
             wizard_records[other].diplomacy_message[target] = 0;
-            if (wizard_records[other].f_248[target] != 0) {
+            if (wizard_records[other].pending_proposal[target] != 0) {
                 wizard_records[other].proposed_enemy[target] = 0;
-                wizard_records[other].f_248[target] = 0;
+                wizard_records[other].pending_proposal[target] = 0;
             }
             wizard_records[other].num_exchange_spells[target] = 0;
             wizard_records[other].incentive_spell[target] = 0;

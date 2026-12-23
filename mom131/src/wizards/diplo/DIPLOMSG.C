@@ -42,7 +42,7 @@ int far Choose_Diplomacy_Messages(void)
             /* the greeting of the wizard's personality */
             wizard_records[0].greeting_state[wizard] = 2;
             wizard_records[0].diplomacy_message[wizard] = wizard_records[wizard].personality + 15;
-        } else if (wizard_records[0].f_248[wizard] != 0) {
+        } else if (wizard_records[0].pending_proposal[wizard] != 0) {
             wizard_records[0].diplomacy_message[wizard] = 2;
         } else if (wizard_records[0].diplomacy_message[wizard] == 39 || wizard_records[0].diplomacy_message[wizard] == 30 ||
                    wizard_records[0].diplomacy_message[wizard] == 40 || wizard_records[0].diplomacy_message[wizard] == 41) {
