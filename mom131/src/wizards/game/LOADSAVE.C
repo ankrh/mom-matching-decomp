@@ -22,8 +22,8 @@ void far Run_Load_Save_Screen(void)
         Set_Draw_To_Back_Page();
         Load_Palette(1, -1);
     }
-    /* LATENT BUG: this test repeats the one above and can never be true here, so coming back from
-       the settings screen never resets settings_screen_state; harmless, as every way off this
+    /* this test repeats the one above and can never be true here: back from the settings screen,
+       settings_screen_state stays 3, as the fade-in test below needs, until a way off this
        screen sets it. */
     else if (settings_screen_state != 3) settings_screen_state = -1;
     load_screen_background = Load_LBX_Entry_Into_Space("LOAD.LBX", 0, screen_space);
@@ -62,8 +62,9 @@ void far Run_Load_Save_Screen(void)
     ok_control = Add_Click_Area(0xe7, y, 0x10e, y + 0xd, "", -1);
     settings_control = Add_Click_Area(0xac, y, 0xe5, y + 0xd, "", -1);
     Set_Font(3, 1, 3);
-    /* BUG: passes no font style, Add_Text_Field's last parameter, so each slot's name field takes
-       as its style (plain or shadowed) whatever word lies above the arguments on the stack. */
+    /* BUG: the save slots' names may be drawn shadowed instead of plain, as chance has it.
+       Add_Text_Field is passed no font_style, its last parameter, so the fields take whatever
+       word lies above the arguments on the stack: 1 or -1 shadows them, anything else is plain. */
     for (i = 0; i < 8; i++)
         slot_fields[i] = Add_Text_Field(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
     selected_saved_game = -1;
@@ -182,9 +183,10 @@ void far Draw_Load_Save_Screen(void)
 void far Set_Load_Save_Screen_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 27, (char *)help_regions, 0, 6, 10);
-    /* BUG: passes the entry number, 27, as the region count instead of 6: the 21 records after
-       the screen's own are left over from an earlier screen's help, so right-clicking where one
-       of those lay shows that screen's help text on the load/save screen. */
+    /* BUG: right-clicking the load/save screen outside its own help regions can show the help of
+       an earlier screen, such as the main screen. Set_Help_Regions is passed the entry number, 27,
+       as the count instead of 6, so the 21 help_regions records after the screen's own, left over
+       from that screen, count too. */
     Set_Help_Regions(help_regions, 27);
 }
 
