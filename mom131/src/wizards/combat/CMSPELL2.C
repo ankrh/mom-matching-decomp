@@ -68,7 +68,7 @@ void far Apply_Wrack(int player)
         unit_hits[i] = 0;
     }
     Mark_Space(screen_space);
-    big = Load_Spell_Animation(0xB6);    /* Wrack */
+    big = Load_Spell_Animation(SPELL_WRACK);
     for (i = 0; i < num_battle_units; i++) {
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner == player) continue;
@@ -136,8 +136,8 @@ void far Apply_Call_Lightning(int player)
         damage[unit] = 0;
     }
     Mark_Space(screen_space);
-    Load_Spell_Animation(0x23);         /* Call Lightning */
-    Load_Combat_Spell_Sound(0x5B);      /* Lightning Bolt's */
+    Load_Spell_Animation(SPELL_CALL_LIGHTNING);
+    Load_Combat_Spell_Sound(SPELL_LIGHTNING_BOLT);
     bolts = Roll_Die(3) + 2;
     tries = 0;
     while (bolts > 0 && tries < 30) {
@@ -148,7 +148,7 @@ void far Apply_Call_Lightning(int player)
         if (battle_units[unit].status != 0) continue;
         if (!(enchantments & ENCHANTMENT_WRAITH_FORM) && Roll_Die(2) == 1) {
             Mark_Time();
-            Roll_Spell_Damage(3, unit, damage, 0);    /* the bolt's strength from spell 3's record, Wall of Stone's */
+            Roll_Spell_Damage(SPELL_WALL_OF_STONE, unit, damage, 0);    /* the bolt's strength from spell 3's record, Wall of Stone's */
             Animate_Lightning_Bolt(battle_units[unit].x, battle_units[unit].y, -1);
             Apply_Battle_Unit_Damage(unit, damage);
             Wait_Ticks_After_Mark(Roll_Die(10) + 3);
@@ -176,7 +176,7 @@ void far Apply_Life_Drain(int unit, int *damage, int caster, int strength)
     for (i = 0; i < 3; i++) {
         damage[i] = 0;
     }
-    strength = strength - spell_data[167].cost;    /* not -=, which compiles differently */
+    strength = strength - spell_data[SPELL_LIFE_DRAIN].cost;    /* not -=, which compiles differently */
     strength /= 5;
     if (strength < 0) {
         strength = 0;
@@ -205,9 +205,9 @@ void far Cast_Wall_Spell(int spell, int caster)
     int frames;
 
     frames = 10;
-    if (spell == 3) {               /* Wall of Stone */
+    if (spell == SPELL_WALL_OF_STONE) {
         wall_kind = 0;
-    } else if (spell == 0x57) {     /* Wall of Fire */
+    } else if (spell == SPELL_WALL_OF_FIRE) {
         wall_kind = 1;
     } else {                        /* Wall of Darkness */
         wall_kind = 2;
@@ -372,7 +372,7 @@ void far Animate_Cracks_Call(int x, int y, int caster)
         tile_spell_frame = frame;
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
-        Draw_Spell_Cast_Message(caster, 11);    /* Cracks Call */
+        Draw_Spell_Cast_Message(caster, SPELL_CRACKS_CALL);
         Show_Back_Page();
     }
     tile_spell_animating = 0;
@@ -395,7 +395,7 @@ void far Animate_Bolt_Spell(int x, int y, int spell, int caster)
        straight down) onto the square, the rest drawn on it */
     Combat_Square_To_Screen(x, y, 4, 4, &target_x, &target_y);
     switch (spell) {
-    case 0x60:      /* Fireball */
+    case SPELL_FIREBALL:
         target_x -= 14;
         target_y -= 21;
         x = target_x + 110;
@@ -404,7 +404,7 @@ void far Animate_Bolt_Spell(int x, int y, int spell, int caster)
         step_y = 6;
         frames = 16;
         break;
-    case 0x53:      /* Fire Bolt */
+    case SPELL_FIRE_BOLT:
         target_x -= 16;
         target_y -= 20;
         x = target_x + 110;
@@ -413,7 +413,7 @@ void far Animate_Bolt_Spell(int x, int y, int spell, int caster)
         step_y = 6;
         frames = 11;
         break;
-    case 0x0D:      /* Ice Bolt */
+    case SPELL_ICE_BOLT:
         target_x -= 17;
         target_y -= 20;
         x = target_x + 110;
@@ -422,7 +422,7 @@ void far Animate_Bolt_Spell(int x, int y, int spell, int caster)
         step_y = 10;
         frames = 11;
         break;
-    case 0x68:      /* Doom Bolt */
+    case SPELL_DOOM_BOLT:
         target_x -= 14;
         target_y -= 25;
         x = target_x;
@@ -443,9 +443,9 @@ void far Animate_Bolt_Spell(int x, int y, int spell, int caster)
     }
     for (frame = 0; frame < frames; frame++) {
         Mark_Time();
-        if (spell == 0x60) {
+        if (spell == SPELL_FIREBALL) {
             Set_Picture_Frame(spell_animation, frame);
-        } else if (spell == 0x68) {
+        } else if (spell == SPELL_DOOM_BOLT) {
             Set_Picture_Frame(spell_animation, frame / 4);
         } else if (frames - 1 == frame) {
             Set_Picture_Frame(spell_animation, 3);      /* the bolt's impact */
@@ -670,7 +670,7 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
     screen_x -= 13;
     screen_y -= 27;
     Mark_Space(screen_space);
-    Load_Spell_Animation(0x5A);     /* Fire Elemental's: that of every summoning */
+    Load_Spell_Animation(SPELL_FIRE_ELEMENTAL);     /* Fire Elemental's: that of every summoning */
     tile_spell_animation = spell_animation;
     tile_spell_animating = 1;
     Mark_Space(world_data_space);
@@ -735,7 +735,7 @@ void far Animate_Lightning_Bolt(int x, int y, int caster)
     for (i = 0; i < 5; i++) {
         Draw_Combat_Screen();
         if (caster > -1) {
-            Draw_Spell_Cast_Message(caster, 0x5B);    /* Lightning Bolt */
+            Draw_Spell_Cast_Message(caster, SPELL_LIGHTNING_BOLT);
         }
         Show_Back_Page();
     }
@@ -743,7 +743,7 @@ void far Animate_Lightning_Bolt(int x, int y, int caster)
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
         if (caster > -1) {
-            Draw_Spell_Cast_Message(caster, 0x5B);
+            Draw_Spell_Cast_Message(caster, SPELL_LIGHTNING_BOLT);
         }
         Combat_Square_To_Screen(x, y, 4, 4, &screen_x, &screen_y);
         if (i == 0 && sound_effects == 1) {
@@ -756,7 +756,7 @@ void far Animate_Lightning_Bolt(int x, int y, int caster)
     for (i = 0; i < 5; i++) {
         Draw_Combat_Screen();
         if (caster > -1) {
-            Draw_Spell_Cast_Message(caster, 0x5B);
+            Draw_Spell_Cast_Message(caster, SPELL_LIGHTNING_BOLT);
         }
         Show_Back_Page();
     }
@@ -955,7 +955,7 @@ void far Move_Vortex(int vortex, int x, int y)
         dist_x = abs(battle_units[i].x - x);
         dist_y = abs(battle_units[i].y - y);
         if (dist_x <= 1 && dist_y <= 1 && dist_x + dist_y != 0 && Roll_Die(3) == 1) {
-            Roll_Spell_Damage(0x5B, i, damage, 0);     /* Lightning Bolt */
+            Roll_Spell_Damage(SPELL_LIGHTNING_BOLT, i, damage, 0);
             Apply_Battle_Unit_Damage(i, damage);
         }
     }
@@ -1025,7 +1025,7 @@ int far Cast_Call_Chaos(int caster, int animate)
         }
     }
     if (sound_effects == 1) {
-        Load_Combat_Spell_Sound(0x73);      /* Call Chaos */
+        Load_Combat_Spell_Sound(SPELL_CALL_CHAOS);
         if (spell_sound != -1) {
             Play_Music_Or_Sound(spell_sound);
         }
@@ -1040,7 +1040,7 @@ int far Cast_Call_Chaos(int caster, int animate)
             Apply_Call_Chaos(player, effects);
             Set_Draw_To_Back_Page();
             Draw_Combat_Screen();
-            Draw_Spell_Cast_Message(caster, 0x73);
+            Draw_Spell_Cast_Message(caster, SPELL_CALL_CHAOS);
             Save_Back_Page_To_Page_2();
             Save_Screen_Space_To_EMM();
             effect_animations[0] = Load_LBX_Entry_Into_Space("monster", 0x2F, screen_space);
@@ -1112,15 +1112,15 @@ void far Apply_Call_Chaos(int player, int *effects)
             }
             break;
         case 4:
-            Roll_Spell_Damage(0x53, i, damage, 15);    /* Fire Bolt of strength 15 */
+            Roll_Spell_Damage(SPELL_FIRE_BOLT, i, damage, 15);    /* Fire Bolt of strength 15 */
             Apply_Battle_Unit_Damage(i, damage);
             break;
         case 5:
-            Roll_Spell_Damage(0x65, i, damage, 0);     /* Warp Lightning */
+            Roll_Spell_Damage(SPELL_WARP_LIGHTNING, i, damage, 0);
             Apply_Battle_Unit_Damage(i, damage);
             break;
         case 6:
-            Roll_Spell_Damage(0x68, i, damage, 0);     /* Doom Bolt */
+            Roll_Spell_Damage(SPELL_DOOM_BOLT, i, damage, 0);
             Apply_Battle_Unit_Damage(i, damage);
             break;
         case 7:     /* Disintegrate: Chaos resistance under 10 */
