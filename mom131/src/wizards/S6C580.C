@@ -443,10 +443,9 @@ int far Add_Collateral_Damage(void)
     if (combat_target_type != 1)
         return 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0 && battle_units[i].owner == combat_attacker) {
-            if (Battle_Unit_Within_City_Walls(i) == 1)
-                collateral_damage++;
-        }
+        if (battle_units[i].status == 0 && battle_units[i].owner == combat_attacker &&
+            Battle_Unit_Within_City_Walls(i) == 1)
+            collateral_damage++;
     }
     /* LATENT BUG: returns no value here; no caller reads it, but one that did would get whatever
        the last call left */
