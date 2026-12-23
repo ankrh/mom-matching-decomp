@@ -25,7 +25,7 @@ int far AI_Choose_Combat_Spell(int caster)
     }
     List_Castable_Combat_Spells(caster, spells, value);
     odds = Rate_Combat_Odds(player);
-    for (i = 0; i < g_C926; i++) {
+    for (i = 0; i < scratch_count; i++) {
         value = AI_Score_Combat_Spell(player, spells[i], odds);
         if (value > best_score) {
             best_score = value;
@@ -987,7 +987,7 @@ void far Calculate_Realm_Threats(void)
        and Pick_Dispel_Magic_Target then score the computer's spells by realms that side may not have */
     cost_multiplier = Combat_Cost_Multiplier(combat_attacker);
     List_Castable_Combat_Spells(combat_attacker + 20, spells, cost_multiplier);
-    for (i = 0; i < g_C926; i++) {
+    for (i = 0; i < scratch_count; i++) {
         type = spell_data[spells[i]].type;
         /* spell types 4, 22 damage, 12 destroy, 13 and 16 curse; 73 Creature Binding.
            "x = x | ..." below, not "|=": the bytes need it */
@@ -998,7 +998,7 @@ void far Calculate_Realm_Threats(void)
     }
     cost_multiplier = Combat_Cost_Multiplier(combat_defender);
     List_Castable_Combat_Spells(combat_defender + 20, spells, cost_multiplier);
-    for (i = 0; i < g_C926; i++) {
+    for (i = 0; i < scratch_count; i++) {
         type = spell_data[spells[i]].type;
         /* the same, in another order, and 93 Chaos Channels too */
         if (type == 4 || type == 12 || type == 22 || type == 13 || type == 16
@@ -1088,7 +1088,7 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
     }
 }
 
-/* Lists in spells, counting them in g_C926, the combat spells a caster (battle unit, or player + 20) can afford:
+/* Lists in spells, counting them in scratch_count, the combat spells a caster (battle unit, or player + 20) can afford:
    a wizard within its combat skill left and its mana at cost_multiplier tenths, a unit within its own mana.
    A Caster creature gets its realm's spells; other units and wizards the wizard's known spells, a hero also its own. */
 void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplier)
@@ -1101,7 +1101,7 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
     int k;
     int max_cost;
 
-    g_C926 = 0;
+    scratch_count = 0;
     if (caster > 19) {
         player = caster - 20;
         max_cost = wizard_records[player].combat_skill_left;
@@ -1119,7 +1119,7 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
             if (spell_data[spell].eligibility != 1) {
                 cost = spell_data[spell].cost;
                 if (cost <= max_cost) {
-                    spells[g_C926++] = spell;
+                    spells[scratch_count++] = spell;
                 }
             }
         }
@@ -1130,7 +1130,7 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
                 if (wizard_records[player].spell_status[realm][i] == 2 && spell_data[spell].eligibility != 1) {
                     cost = caster > 19 ? Calculate_Spell_Cost(player, spell, 1) : spell_data[spell].cost;
                     if (cost <= max_cost) {
-                        spells[g_C926++] = spell;
+                        spells[scratch_count++] = spell;
                     }
                 }
             }
@@ -1142,7 +1142,7 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
             for (k = 0; k < 4; k++) {
                 spell = hero_stats[player][unit_list[battle_units[caster].unit_idx].unit_type].spells[k];
                 if (spell > 0 && spell_data[spell].eligibility != 1 && spell_data[spell].cost <= max_cost) {
-                    spells[g_C926++] = spell;
+                    spells[scratch_count++] = spell;
                 }
             }
         }

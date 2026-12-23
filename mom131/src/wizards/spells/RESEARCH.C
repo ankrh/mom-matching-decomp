@@ -15,7 +15,7 @@ int far Update_Research_Spells(int wizard)
     int i;
 
     num_slots = 8;
-    g_C926 = 0;
+    scratch_count = 0;
     num_choices = 0;
     has_mastery = 0;
     candidates = Near_Allocate_First(200);
@@ -32,8 +32,8 @@ int far Update_Research_Spells(int wizard)
             }
         }
     }
-    while (num_choices < num_slots && g_C926 > 0) {
-        pick = Roll_Die(g_C926) - 1;
+    while (num_choices < num_slots && scratch_count > 0) {
+        pick = Roll_Die(scratch_count) - 1;
         num_choices++;
         for (i = 0; i < num_slots; i++) {
             if (wizard_records[wizard].research_spells[i] == 0) {
@@ -52,7 +52,7 @@ int far Update_Research_Spells(int wizard)
             num_choices++;
         }
     }
-    if (num_choices < num_slots && g_C926 == 0 && has_mastery == 0) {
+    if (num_choices < num_slots && scratch_count == 0 && has_mastery == 0) {
         for (i = 0; i < num_slots; i++) {
             if (wizard_records[wizard].research_spells[i] == 0) {
                 wizard_records[wizard].research_spells[i] = 0xD5;   /* Spell of Mastery */
@@ -76,7 +76,7 @@ int far Update_Research_Spells(int wizard)
     return num_choices;
 }
 
-/* Lists into list, counting them in g_C926, the learnable spells (status 1) the wizard may next
+/* Lists into list, counting them in scratch_count, the learnable spells (status 1) the wizard may next
    pick to research: in each colour realm those of its lowest rarity that has any, and of the
    Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any. */
 void far List_Research_Candidates(int wizard, int *list)
@@ -86,7 +86,7 @@ void far List_Research_Candidates(int wizard, int *list)
     int index;
     int rarity;
 
-    g_C926 = 0;
+    scratch_count = 0;
     for (realm = 0; realm <= 4; realm++) {
         found = 0;
         for (index = 0; index < 40; index++) {
@@ -97,8 +97,8 @@ void far List_Research_Candidates(int wizard, int *list)
                 break;
             }
             if (wizard_records[wizard].spell_status[realm][index] == 1) {
-                list[g_C926] = realm * 40 + index + 1;
-                g_C926++;
+                list[scratch_count] = realm * 40 + index + 1;
+                scratch_count++;
                 found = 1;
             }
         }
@@ -109,8 +109,8 @@ void far List_Research_Candidates(int wizard, int *list)
             break;
         }
         if (wizard_records[wizard].spell_status[5][index] == 1) {
-            list[g_C926] = index + 201;
-            g_C926++;
+            list[scratch_count] = index + 201;
+            scratch_count++;
             found = 1;
         }
     }

@@ -3038,7 +3038,7 @@ extern struct Spell_Book_Page *spell_book_pages;
 extern char g_C970[];
 extern int wizlab_picture, lab_overlay_picture, familiar_picture, wizard_picture;
 extern char far *spell_descriptions[];
-extern int g_C926, cur_spell_book_page, spell_book_mode;
+extern int scratch_count, cur_spell_book_page, spell_book_mode;
 /* CMBEND.C */
 extern int combat_report_heading, population_killed, *destroyed_building_list, num_destroyed_buildings, gold_looted, city_razed, combat_winner;
 /* SETTINGS.C */

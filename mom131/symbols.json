@@ -3555,7 +3555,7 @@
   "num_summoning_or_arcane": {"WIZARDS.EXE": "ds:0xC920"},
   "spell_book_mode": {"WIZARDS.EXE": "ds:0xC922"},
   "cur_spell_book_page": {"WIZARDS.EXE": "ds:0xC924"},
-  "g_C926": {"WIZARDS.EXE": "ds:0xC926"},
+  "scratch_count": {"WIZARDS.EXE": "ds:0xC926"},
   "spell_descriptions": {"WIZARDS.EXE": "ds:0xC928"},
   "wizard_picture": {"WIZARDS.EXE": "ds:0xC968"},
   "familiar_picture": {"WIZARDS.EXE": "ds:0xC96A"},

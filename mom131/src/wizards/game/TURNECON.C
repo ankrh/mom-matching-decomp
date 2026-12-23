@@ -1360,8 +1360,8 @@ int far Disband_Cheap_Units(void)
         }
     }
     /* not Create Outpost or Meld With Node units, Construction units, ships or heroes (unit types
-       up to 0x23, the Trireme); g_C926 counts those disbanded */
-    g_C926 = 0;
+       up to 0x23, the Trireme); scratch_count counts those disbanded */
+    scratch_count = 0;
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
         type = unit_list[i].unit_type;
@@ -1370,7 +1370,7 @@ int far Disband_Cheap_Units(void)
             unit_types[type].transport_capacity == 0 && type > 0x23 &&
             unit_types[type].cost < wizard_records[owner].average_unit_cost / 2 && in_garrison[i] == 0) {
             Remove_Unit(i, 0);
-            g_C926++;
+            scratch_count++;
         }
     }
     /* the original returns no value here */

@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 int spell_book_mode; /* 0 choosing research, 1 viewing (casting book: with page arrows), 2 browsing with page arrows; while the new spell sparkles, its side (0 left, 1 right) */
 int cur_spell_book_page; /* left-hand page of the open pair */
-int g_C926;
+int scratch_count; /* shared by many routines: the length of a spell list being built, the human player's fame won or lost in combat, units disbanded, the new spell's row on its page */
 char far *spell_descriptions[16]; /* by row: 0-7 the two open pages, 8-15 the two pages being turned to */
 int wizard_picture; /* the player's wizard */
 int familiar_picture; /* by the player's primary realm */
@@ -268,7 +268,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
         Save_Back_Page_To_Page_2();
         Set_Draw_To_Shown_Page();
         /* the spell's place among the known and learnable spells' pages (all but the two research
-           pages): its pair from cur_spell_book_page, its side and its row g_C926 (j stops one past it) */
+           pages): its pair from cur_spell_book_page, its side and its row scratch_count (j stops one past it) */
         found = 0;
         for (i = 0; i < num_spell_book_pages - 2 && found == 0; i++) {
             for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
@@ -282,7 +282,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
                         spell_book_mode = 1;
                         cur_spell_book_page = i - 1;
                     }
-                    g_C926 = j;
+                    scratch_count = j;
                     found = 1;
                 }
             }
@@ -306,7 +306,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
                             spell_book_mode = 1;
                             cur_spell_book_page = i - 1;
                         }
-                        g_C926 = j;
+                        scratch_count = j;
                         found = 1;
                     }
                 }
@@ -413,7 +413,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
 
 /*
  * Draws frame anim_frame of a newly learned spell appearing in the spell book: its entry, drawn in
- * work_picture_buf1, gives way from the middle to the page's own entry (row g_C926 of the page on
+ * work_picture_buf1, gives way from the middle to the page's own entry (row scratch_count of the page on
  * side spell_book_mode) over frames 22-27, under the SPECFX sparkle of frames 16-28.
  */
 void far Draw_Learned_Spell_Frame(void)
@@ -434,27 +434,27 @@ void far Draw_Learned_Spell_Frame(void)
     else
         Draw_Spell_Book_Page(cur_spell_book_page + 1, work_picture_buf2, 0);
     if (anim_frame < 22) {
-        Clear_Bitmap_Rectangle(0, g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, work_picture_buf2);
+        Clear_Bitmap_Rectangle(0, scratch_count * 37 + 0x30, 0x81, scratch_count * 37 + 0x52, work_picture_buf2);
     } else if (anim_frame < 28) {
-        Clear_Bitmap_Rectangle(0, g_C926 * 37 + 0x30, left_x[anim_frame - 22], g_C926 * 37 + 0x52, work_picture_buf2);
-        Clear_Bitmap_Rectangle(right_x[anim_frame - 22], g_C926 * 37 + 0x30, 0x81, g_C926 * 37 + 0x52, work_picture_buf2);
+        Clear_Bitmap_Rectangle(0, scratch_count * 37 + 0x30, left_x[anim_frame - 22], scratch_count * 37 + 0x52, work_picture_buf2);
+        Clear_Bitmap_Rectangle(right_x[anim_frame - 22], scratch_count * 37 + 0x30, 0x81, scratch_count * 37 + 0x52, work_picture_buf2);
         Clear_Bitmap_Rectangle(left_x[anim_frame - 22], 0, right_x[anim_frame - 22], 0x25, work_picture_buf1);
     }
     if (spell_book_mode == 0) {
         Draw_Bitmap_Clipped(0x19, -20, work_picture_buf2);
         if (anim_frame < 27)
-            Draw_Bitmap(0x19, g_C926 * 37 + 0x1C, work_picture_buf1);
+            Draw_Bitmap(0x19, scratch_count * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
             Set_Picture_Frame(spell_animation, anim_frame - 16);
-            Draw_Picture(0x14, g_C926 * 37 + 0x15, spell_animation);
+            Draw_Picture(0x14, scratch_count * 37 + 0x15, spell_animation);
         }
     } else {
         Draw_Bitmap_Clipped(0xAD, -20, work_picture_buf2);
         if (anim_frame < 27)
-            Draw_Bitmap(0xAD, g_C926 * 37 + 0x1C, work_picture_buf1);
+            Draw_Bitmap(0xAD, scratch_count * 37 + 0x1C, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
             Set_Picture_Frame(spell_animation, anim_frame - 16);
-            Draw_Picture(0xA8, g_C926 * 37 + 0x18, spell_animation);
+            Draw_Picture(0xA8, scratch_count * 37 + 0x18, spell_animation);
         }
     }
 }

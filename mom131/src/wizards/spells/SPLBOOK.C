@@ -14,7 +14,7 @@ int num_city_spell_or_death;             /* spells in City Spells (ordering 1) o
 int num_special_or_chaos;             /* spells in Special Spells (ordering 1) or Chaos */
 int num_summoning_or_arcane;             /* spells in Summoning (ordering 1) or Arcane */
 
-/* Appends to list[g_C926++] the human wizard's spells for a spell book, by mode: 0 the known ones that may
+/* Appends to list[scratch_count++] the human wizard's spells for a spell book, by mode: 0 the known ones that may
    be cast overland, 1 the known ones that may be cast in combat, 2 every known one and, negated, every learnable one. */
 void far List_Wizard_Spells(int mode, int far *list)
 {
@@ -47,16 +47,16 @@ void far List_Wizard_Spells(int mode, int far *list)
             }
             if (listed > 0) {
                 if (listed == 1)
-                    list[g_C926] = spell;
+                    list[scratch_count] = spell;
                 else
-                    list[g_C926] = -spell;
-                g_C926++;
+                    list[scratch_count] = -spell;
+                scratch_count++;
             }
         }
     }
 }
 
-/* Appends to list[g_C926++] every spell of the realm that may be cast in combat: a casting creature's spells. */
+/* Appends to list[scratch_count++] every spell of the realm that may be cast in combat: a casting creature's spells. */
 void far List_Realm_Combat_Spells(int far *list, int realm)
 {
     register int slot;
@@ -69,20 +69,20 @@ void far List_Realm_Combat_Spells(int far *list, int realm)
         listed = 0;
         spell = realm_copy * 40 + slot + 1;
         if (spell_data[spell].eligibility != 1) {
-            list[g_C926] = spell;
-            g_C926++;
+            list[scratch_count] = spell;
+            scratch_count++;
         }
     }
 }
 
-/* Counts the g_C926 spells of spell_list into num_summoning_or_arcane.. by their section when
+/* Counts the scratch_count spells of spell_list into num_summoning_or_arcane.. by their section when
    spell_book_ordering is 1, else by their realm. */
 void far Count_Spell_Book_Groups(void)
 {
     register int i;
 
     if (spell_book_ordering == 1) {
-        for (i = 0; i < g_C926; i++) {
+        for (i = 0; i < scratch_count; i++) {
             switch (spell_data[abs(spell_list[i])].section) {
             case 1:
                 num_summoning_or_arcane++;
@@ -107,7 +107,7 @@ void far Count_Spell_Book_Groups(void)
             }
         }
     } else {
-        for (i = 0; i < g_C926; i++) {
+        for (i = 0; i < scratch_count; i++) {
             switch (spell_data[abs(spell_list[i])].realm) {
             case 5:
                 num_summoning_or_arcane++;
@@ -152,7 +152,7 @@ void far Build_Overland_Spell_Book(int mode, register int spells_per_page)
     num_enchantment_or_life = 0;
     num_unit_spell_or_nature = 0;
     num_combat_spell_or_sorcery = 0;
-    g_C926 = 0;
+    scratch_count = 0;
     num_spell_book_pages = 0;
     Compute_Wizards_Power();
     Distribute_Power(&count, &count, &research, 0);
@@ -254,7 +254,7 @@ int far Build_Combat_Spell_Book(int caster)
     num_enchantment_or_life = 0;
     num_unit_spell_or_nature = 0;
     num_combat_spell_or_sorcery = 0;
-    g_C926 = 0;
+    scratch_count = 0;
     num_spell_book_pages = 0;
     if (caster > 19) {
         n = Combat_Cost_Multiplier(0);
@@ -276,13 +276,13 @@ int far Build_Combat_Spell_Book(int caster)
                 if (hero_stats[0][n].spells[i] <= 0) {
                     break;
                 } else {    /* the else is needed for the bytes */
-                    for (k = 0; k < g_C926; k++) {
+                    for (k = 0; k < scratch_count; k++) {
                         if (hero_stats[0][n].spells[i] == spell_list[k])
                             listed = 1;
                     }
                     if (listed == 0) {
-                        spell_list[g_C926] = hero_stats[0][n].spells[i];
-                        g_C926++;
+                        spell_list[scratch_count] = hero_stats[0][n].spells[i];
+                        scratch_count++;
                     }
                 }
             }
@@ -291,13 +291,13 @@ int far Build_Combat_Spell_Book(int caster)
                 item_spell = item_list[wizard_records[battle_units[caster].owner].heroes[n].items[0]].spell;
                 if (item_spell > 0) {
                     listed = 0;
-                    for (k = 0; k < g_C926; k++) {
+                    for (k = 0; k < scratch_count; k++) {
                         if (spell_list[k] == item_spell)
                             listed = 1;
                     }
                     if (listed == 0) {
-                        spell_list[g_C926] = item_spell;
-                        g_C926++;
+                        spell_list[scratch_count] = item_spell;
+                        scratch_count++;
                     }
                 }
             }
@@ -308,7 +308,7 @@ int far Build_Combat_Spell_Book(int caster)
     /* a spell is castable if affordable and not barred by the terrain, as Draw_Combat_Spell_Book_Page shows */
     can_cast = 0;
     if (caster > 19) {
-        for (i = 0; i < g_C926; i++) {
+        for (i = 0; i < scratch_count; i++) {
             if (Calculate_Spell_Cost(caster - 20, abs(spell_list[i]), 1) <= casting_limit &&
                 (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
@@ -319,7 +319,7 @@ int far Build_Combat_Spell_Book(int caster)
     } else if (battle_units[caster].charges > 0) {
         can_cast = 1;
     } else {
-        for (i = 0; i < g_C926; i++) {
+        for (i = 0; i < scratch_count; i++) {
             if (spell_data[abs(spell_list[i])].cost <= casting_limit &&
                 (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||

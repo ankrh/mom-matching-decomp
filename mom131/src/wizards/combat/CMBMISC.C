@@ -495,11 +495,11 @@ void far Conquer_Undefended_City(int count, int *units)
     Save_Back_Page_To_Page_2();
     attacker = unit_list[units[0]].owner;
     defender = city_list[combat_target_idx].owner;
-    g_C926 = 0;  /* the human player's fame won or lost, for the combat report */
+    scratch_count = 0;  /* the human player's fame won or lost, for the combat report */
     if (defender < num_players) {
         wizard_records[defender].fame -= city_list[combat_target_idx].size;
         if (defender == 0) {
-            g_C926 -= city_list[combat_target_idx].size;
+            scratch_count -= city_list[combat_target_idx].size;
         }
         if (wizard_records[defender].fame < 0) {
             wizard_records[defender].fame = 0;
@@ -530,7 +530,7 @@ void far Conquer_Undefended_City(int count, int *units)
         }
         wizard_records[attacker].fame = wizard_records[attacker].fame + gold_looted;  /* not +=: the bytes need it */
         if (attacker == 0) {
-            g_C926 += gold_looted;
+            scratch_count += gold_looted;
         }
         gold_looted = 0;
         gold_looted = Get_City_Loot_Gold(combat_target_idx);
@@ -547,7 +547,7 @@ void far Conquer_Undefended_City(int count, int *units)
         /* gold_looted holds the fame lost for razing the city first */
         gold_looted = city_list[combat_target_idx].size;
         if (attacker == 0) {
-            g_C926 -= gold_looted;
+            scratch_count -= gold_looted;
         }
         if (attacker < num_players) {
             wizard_records[attacker].fame -= gold_looted;

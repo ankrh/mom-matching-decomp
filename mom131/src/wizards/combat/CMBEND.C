@@ -115,7 +115,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
         }
     }
     Resolve_Fleeing_Units(winner);
-    g_C926 = 0;
+    scratch_count = 0;
     for (i = 0; i < num_battle_units; i++) {
         /* a unit slain as undead rises to serve the winner, up to 9 units on the square */
         if (battle_units[i].owner != winner && battle_units[i].status == 5 && battle_units[i].race != 0x14 &&
@@ -165,7 +165,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 }
             }
             if (combat_defender == 0) {
-                g_C926 -= city_list[combat_target_idx].size;
+                scratch_count -= city_list[combat_target_idx].size;
             }
             if (city_list[combat_target_idx].population == 0) {
                 city_razed = 1;
@@ -187,7 +187,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 }
                 wizard_records[winner].fame = wizard_records[winner].fame + gold_looted;  /* not +=: the bytes need it */
                 if (winner == 0) {
-                    g_C926 += gold_looted;
+                    scratch_count += gold_looted;
                 }
                 gold_looted = 0;
                 gold_looted = Get_City_Loot_Gold(combat_target_idx);
@@ -201,7 +201,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 /* gold_looted holds the fame lost for razing the city first */
                 gold_looted = city_list[combat_target_idx].size;
                 if (winner == 0) {
-                    g_C926 -= gold_looted;
+                    scratch_count -= gold_looted;
                 }
                 wizard_records[winner].fame -= gold_looted;
                 if (wizard_records[winner].fame < 0) {
@@ -362,7 +362,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 }
                 if (battle_units[i].owner != winner) {
                     if (battle_units[i].owner == 0) {
-                        g_C926 -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
+                        scratch_count -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
                     }
                     wizard_records[battle_units[i].owner].fame -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
                 }
@@ -405,25 +405,25 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
     /* four or more enemy units lost: the winner gains 1 fame, the loser loses 1 above 20 */
     if (winner != 5 && experience >= 8) {
         if (winner == 0) {
-            g_C926++;
+            scratch_count++;
         }
         wizard_records[winner].fame = wizard_records[winner].fame + 1;
         if (winner == combat_attacker) {
             if (wizard_records[combat_defender].fame > 20) {
                 if (combat_defender == 0) {
-                    g_C926--;
+                    scratch_count--;
                 }
                 wizard_records[combat_defender].fame--;
             }
         } else if (wizard_records[combat_attacker].fame > 20) {
             if (combat_attacker == 0) {
-                g_C926--;
+                scratch_count--;
             }
             wizard_records[combat_attacker].fame--;
         }
     }
     if (winner == 0) {
-        g_C926 += fame_bonus;
+        scratch_count += fame_bonus;
     }
     wizard_records[winner].fame += fame_bonus;
     if (combat_attacker == 0 || combat_defender == 0) {
@@ -577,7 +577,7 @@ void far Show_Combat_Report(void)
                 /* BUG: unlike razing at Settle_Combat_Results's prompt, fame is not kept from going below 0,
                    so a human with almost no fame is left with negative fame */
                 wizard_records[0].fame -= city_list[combat_target_idx].size + 1;
-                g_C926 -= city_list[combat_target_idx].size + 1;
+                scratch_count -= city_list[combat_target_idx].size + 1;
                 /* BUG: reuses the poll counter i, so after razing the report's wait restarts
                    at poll 37 of 400, whatever it had counted */
                 for (i = 3; i < 0x24; i++) {
@@ -688,11 +688,11 @@ int far Draw_Combat_Report_Text(void)
         Draw_Wrapped_Text(0x4B, y + report_scroll_y, 0xAF, text, 2);
         y += Get_Wrapped_Text_Height(0xAF, text, 2) + 2;
     }
-    if (g_C926 != 0) {
+    if (scratch_count != 0) {
         Set_Font_Colors(1, text_colors);
         strcpy(text, "You have ");
-        strcat(text, g_C926 < 0 ? "lost " : "gained ");
-        itoa(abs(g_C926), number, 10);
+        strcat(text, scratch_count < 0 ? "lost " : "gained ");
+        itoa(abs(scratch_count), number, 10);
         strcat(text, number);
         strcat(text, " fame.");
         Draw_String_Centered(0xA0, y + report_scroll_y, text);

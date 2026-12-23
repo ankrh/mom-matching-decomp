@@ -360,7 +360,7 @@ int far Calc_Item_Cost(int item_idx)
     return cost;
 }
 
-/* Lists into known_embeddable_spells, counting them in g_C926, the spells the human wizard knows
+/* Lists into known_embeddable_spells, counting them in scratch_count, the spells the human wizard knows
    that may be embedded in an item as charges: those whose eligibility is neither 1 nor 5. */
 void far List_Known_Embeddable_Spells(void)
 {
@@ -369,7 +369,7 @@ void far List_Known_Embeddable_Spells(void)
     unsigned char spell;
     register int i;
 
-    g_C926 = 0;
+    scratch_count = 0;
     for (i = 0; i < 0x5C; i++) {   /* only 92 of the 120 entries: see the BUG in Choose_Spell_Charges */
         known_embeddable_spells[i] = 0;
     }
@@ -379,8 +379,8 @@ void far List_Known_Embeddable_Spells(void)
             spell = i * 40 + realm_spell + 1;
             if (wizard_records[0].spell_status[i][realm_spell] == 2
                 && spell_data[spell].eligibility != 1 && spell_data[spell].eligibility != 5) {
-                known_embeddable_spells[g_C926] = spell;
-                g_C926++;
+                known_embeddable_spells[scratch_count] = spell;
+                scratch_count++;
             }
         }
     }
@@ -839,10 +839,10 @@ void far Draw_Spell_Charges_Screen(void)
     if (first_shown_spell_entry > 0) {
         Draw_Picture(left + 13, top + 4, spell_book_left_arrow_picture);
     }
-    if (first_shown_spell_entry + 28 < g_C926) {
+    if (first_shown_spell_entry + 28 < scratch_count) {
         Draw_Picture(left + 258, top + 4, spell_book_right_arrow_picture);
     }
-    for (i = 0; i < 28 && i + first_shown_spell_entry < g_C926; i++) {
+    for (i = 0; i < 28 && i + first_shown_spell_entry < scratch_count; i++) {
         if (chosen_spell_list_entry == i) {
             Set_Text_Shadow_Color(0xBA);
             Set_Font_Colors(3, chosen_colors);
@@ -921,7 +921,7 @@ unsigned char far Choose_Spell_Charges(void)
             spell = 0;
             done = 1;
         }
-        if (input == next_page_button && first_shown_spell_entry + 28 < g_C926) {
+        if (input == next_page_button && first_shown_spell_entry + 28 < scratch_count) {
             first_shown_spell_entry += 28;
         }
         if (input == prev_page_button && first_shown_spell_entry > 0) {
@@ -954,7 +954,7 @@ unsigned char far Choose_Spell_Charges(void)
                     fields[choice] = Add_Button(left + 158 - done * 140 + choice * 23,
                                                 top + done * 10 + i * 10 + 11, "", charges_choice_pictures[choice], "", -1);
                 }
-                i = g_C926;   /* meant to end the rows' loop, as the break below does; the bytes keep it */
+                i = scratch_count;   /* meant to end the rows' loop, as the break below does; the bytes keep it */
                 while (item_list[0x89].charges == 0) {
                     input = Get_Input();
                     for (choice = 0; choice < 4; choice++) {
