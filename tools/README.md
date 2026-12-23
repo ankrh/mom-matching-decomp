@@ -12,8 +12,12 @@ Each tool's docstring says what it does and how to run it.
 - One directory per version, `matches.json` and `symbols.json` in it (`matching/version_dos.py`
   gives their formats and the source tree's layout), and its source in a tree: a C or assembly
   file per code segment, and two headers: one of record layouts and one of globals and
-  prototypes that every file includes. Source file names are unique in a version; the tools find
-  a file by its name with `version_dos.version_path`, at any depth below its program's folder.
+  prototypes that every file includes. The assembly reaches the records through TASM STRUCs
+  that `matching/structs_dos.py` writes from the record layouts into an include beside them
+  (`TYPES.INC` for `TYPES.H`), to be run again after any change to that header; its `--check`
+  says whether the include is out of date, and a sweep's integration runs it. Source file names
+  are unique in a version; the tools find a file by its name with `version_dos.version_path`, at
+  any depth below its program's folder.
 - Placeholder names by address: routines `FUN_<prefix><file offset>`, globals
   `g_<prefix><DS offset>`, segment files `<prefix><file offset>.C`, the prefix being the letter
   project.json gives one executable that holds them. Checking and relinking take addresses from
@@ -35,7 +39,7 @@ Copy `tools/` and write a `project.json` at the repository's root:
 | `release` | optional: the game's own name for that version (`1.31`), which titles its overview page |
 | `executables` | each executable, with its prefix (its own letter from G to Z, which its placeholder names take after `FUN_`, `g_` or `s_` and its segment files begin with) and the SHA-256 of the game's file; the tools prefer none of them |
 | `source` | `dir`: the folder of a version's directory that holds its source; `shared`: the folder in it of the files built into more than one executable (each other file's folder is its executable's name in lower case) |
-| `headers` | `declarations` (globals and prototypes) and `types` (record layouts) |
+| `headers` | `declarations` (globals and prototypes) and `types` (record layouts, from which `matching/structs_dos.py` writes the assembly's include of the same name ending .INC) |
 | `env_prefix` | the prefix of the environment variables the tools read (`<prefix>_BORLAND`, `_DOSBOX`, `_GAME`, `_OBJCACHE`) |
 | `overview` | optional: the name of the overview page of routines and bugs in the version's directory that `matching/overview_dos.py` makes (default `ROUTINES.html`) |
 | `prompts` | the agents' task prompts: `routine` and `data` for matching, and one per kind of sweep over the matched source (`batch_dos.py sweep`), and `KIND_review` for the agent that reviews a run of `names_code`, `readable` or `control_flow` |

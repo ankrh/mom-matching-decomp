@@ -16,8 +16,8 @@ source.
     batch_dos.py sweep KIND SUBJECTS.json [--plan] [--only NAME,...] [--jobs N] [--commit] [--judge-only]
                           [--max-used FRACTION]
                                            one agent per subject over the matched source
-                                           (uncontort, asm_hw, names_data, names_code, readable,
-                                           control_flow): see SWEEPS
+                                           (uncontort, asm_hw, asm_game, names_data, names_code,
+                                           readable, control_flow): see SWEEPS
     batch_dos.py sweep-integrate KIND RUN_DIR... [--commit]
                                            integrate judged sweep runs again, logged as they were
 
@@ -90,6 +90,7 @@ from match_dos import (SETTINGS, Exe, best_key, game_exe, listing, load_symbols,
                        table_extents, toolchain)
 import contorted_dos as contorted  # noqa: E402
 import overview_dos as overview  # noqa: E402
+import structs_dos  # noqa: E402
 from version_dos import (EXE_OF, HEADER, NAME_PREFIX, PREFIX, PROJECT, TYPES,  # noqa: E402
                          VERSION, Manifest, Symbols, exe_name, file_stem, fun_name, source_files,
                          version_path)
@@ -1476,7 +1477,8 @@ def repair(a):
 # agent starts while a usage window the last run reported is past that fraction: it waits for
 # the window's reset, and the sweep ends instead if that is more than MAX_WAIT_H away.
 
-SWEEPS = ('uncontort', 'asm_hw', 'names_data', 'names_code', 'readable', 'control_flow')
+SWEEPS = ('uncontort', 'asm_hw', 'asm_game', 'names_data', 'names_code', 'readable', 'control_flow')
+ASM_SWEEPS = ('asm_hw', 'asm_game')             # those that may change assembly
 NAMING = ('names_data', 'names_code', 'readable')
 REVIEWED = ('names_code', 'readable', 'control_flow')
 SHARED = (HEADER, TYPES, 'symbols.json')        # files any subject may edit, merged without a guard
@@ -1637,7 +1639,7 @@ def apply_names(run_dir, version):
 def judge_sweep(run_dir, kind, files=None):
     """A run counts when it adds and removes no file, changes only its files (default every
     source file, both headers and symbols.json), adds no assembly or code as bytes to C (an
-    asm_hw run may change its assembly), and the pristine harness verifies its whole version,
+    ASM_SWEEPS run may change its assembly), and the pristine harness verifies its whole version,
     with a naming run's names.txt applied."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     allowed = tuple(files) if files is not None else tuple(
@@ -1662,7 +1664,7 @@ def judge_sweep(run_dir, kind, files=None):
                 if n(read_lf(os.path.join(src, f))) > n(read_lf(os.path.join(base, f))):
                     return 'not_c', f'adds assembly lines to {f}'
     else:
-        bad = None if kind == 'asm_hw' else next(
+        bad = None if kind in ASM_SWEEPS else next(
             (m for ln in added for m in (BYTES.search(ln), NOT_C.search(ln)) if m), None)
         if bad:
             return 'not_c', f'adds {bad.group(0).strip()}'
@@ -1703,7 +1705,8 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     """Add every file a judged run changed to the version: as it is where the version's copy is
     still the one the run started from, else merged: line by line (git merge-file), symbols.json
     by name, an assembly include by merge_include; then a naming run's names.txt, and the
-    overview of routines and bugs (overview_dos) made again."""
+    overview of routines and bugs (overview_dos) and the assembly's records (structs_dos) made
+    again."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     changed = [f for f in version_files(base) if read_lf(os.path.join(src, f)) != read_lf(os.path.join(base, f))]
     nf = os.path.join(run_dir, 'names.txt')
@@ -1741,7 +1744,8 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
             write_lf(os.path.join(run_dir, 'integrate_names.txt'), out + '\n')
             restore(saved)
             return 'bad_names', out.splitlines()[-1][:200] if out else ''
-    for name, text in overview.outputs(VERSION).items():    # the overview and bug list follow the source
+    made = {**overview.outputs(VERSION), **structs_dos.outputs(VERSION)}
+    for name, text in made.items():         # the overview and the assembly's records follow the source
         ov = vpath(name)
         saved.setdefault(name, read_lf(ov) if os.path.exists(ov) else None)
         write_lf(ov, text)
