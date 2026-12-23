@@ -13,11 +13,11 @@ unsigned char (far *square_terrain_specials)[40][60];    /* low nibble: the terr
 char (far *square_flags)[40][60];             /* low 3 bits: volcano owner + 1; 8 road, 0x10 enchanted road, 0x20 corruption */
 char (far *square_explored)[40][60];             /* 0 unexplored, 15 explored, 1-14 partly explored edges */
 char (far *square_movement_costs)[6][40][60];          /* [plane][movement type][y][x] */
-char g_M89BE[4];
+char unused_terrain_minimap_colors[4];    /* the space of WIZARDS.EXE's terrain_minimap_colors */
 struct Path_Map far *path_map;
 char far *shared_city_area_squares;                       /* bit per square, planes 2400 bytes apart */
 char far *city_area_squares;                       /* bit per square, planes 2400 bytes apart */
-char g_M89AA[8];
+char unused_ai_square_threats[8];    /* the space of WIZARDS.EXE's ai_square_threats */
 struct Path_Cache_Entry far *path_cache;
 int hall_of_fame_races[10];
 int hall_of_fame_scores[10];
@@ -57,7 +57,7 @@ int city_count;
 int unit_count;
 int game_turn;                             /* months since the start: year 1400 + turn / 12 */
 int cur_unit;                             /* unit_list index, -1 for none */
-char g_M87B2[18];
+char unused_magic_exe_config_rest[18];    /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space of WIZARDS.EXE's g_BD80 through human_player */
 int config_midi_dma;
 int config_midi_irq;
 int config_midi_driver;                            /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
@@ -66,8 +66,8 @@ int config_digi_irq;
 int config_digi_driver;                            /* INSTALL's card code: 0 none, 0x10, 0x12, 0x18 ... 0x38 */
 int config_digi_io;
 struct Help_Region help_regions[50];
-char g_M843D[371];
-char g_M843C;
+char neutral_record_end[371];    /* wizard_records[5] at 0x355 to its end, 0x4C8; only saved and loaded */
+char neutral_banished_wizards;    /* wizard_records[5].banished_wizards[0]; cleared for a new game */
 int summoning_circle_countdown_buf[8];
 int ai_new_landmass_y_myrror_buf[6];
 int ai_new_landmass_y_arcanus_buf[6];
