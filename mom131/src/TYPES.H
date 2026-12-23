@@ -29,7 +29,7 @@ struct Item_Power_Record {                /* an ITEMPOW.LBX record */
     int item_types;                   /* bit n set: allowed on item type n (Sword .. Plate Mail) */
     int cost;                   /* mana; doubled for a Misc item's bonus */
     signed char group;           /* powers sharing it exclude each other, 9 excepted; a bonus's names it ("of Strength") */
-    char f_17;
+    char realm;                   /* whose spell books it needs: the index of a wizard's spell_books */
     signed char spell_books;           /* spell books the power needs */
     char f_19;
     long power_bit;                  /* the power's bit in an item's powers */

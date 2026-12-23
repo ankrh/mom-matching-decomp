@@ -1816,7 +1816,6 @@ int far AI_Pick_Battle_Unit_Target(int, int *, int);
 void far AI_Move_Battle_Unit(int, int, int, int, int, int);
 int far AI_Move_Battle_Unit_Along_Path(int, int, int, int, int, int);
 void far Load_New_Item_Screen(void);
-void far Load_New_Item_Screen(void);
 void far Draw_New_Item_Screen(void);
 char *far Get_Item_Type_Name(int);
 char *far Make_New_Item_Name(int);

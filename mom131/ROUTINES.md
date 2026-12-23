@@ -6748,7 +6748,7 @@ Casting spells in combat: the combat spell book the player picks from and the ch
   `char *far Get_Item_Type_Name(int item_idx)`  
   WIZARDS.EXE 0x8BC18  
   Called by [`Make_New_Item_Name`](#make_new_item_name), [`Show_Lair_Treasure`](#show_lair_treasure).
-- <a id="make_new_item_name"></a>**`Make_New_Item_Name`**: Makes the name of the item being made, item_list[item_idx], from its type and chosen item powers, as "+2 Sword of Flight" or "Staff of Fireball x3".  
+- <a id="make_new_item_name"></a>**`Make_New_Item_Name`**: Makes the name of the item being made, item_list[item_idx], from its type and chosen item powers, as "+2 Sword of Flight" or "Staff of Fireball x3", and returns it.  
   `char *far Make_New_Item_Name(int item_idx)`  
   WIZARDS.EXE 0x8BD00  
   Calls [`Far_String_Copy`](#far_string_copy), [`Get_Item_Type_Name`](#get_item_type_name), [`Near_Delete_Record`](#near_delete_record).  
@@ -6766,7 +6766,7 @@ Casting spells in combat: the combat spell book the player picks from and the ch
   WIZARDS.EXE 0x8C1E5  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Text_Entry`](#add_text_entry), [`Clear_Controls`](#clear_controls), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`Run_New_Item_Screen`](#run_new_item_screen).
-- <a id="run_new_item_screen"></a>**`Run_New_Item_Screen`**: Runs the new-item screen of Enchant Item (artifact 0: powers of at most 200 mana) or Create Artifact (1) into item_list[0x89]; returns the item's cost less the wizard's reduction, 0 for one without powers.  
+- <a id="run_new_item_screen"></a>**`Run_New_Item_Screen`**: Runs the new-item screen of Enchant Item (artifact 0: powers of at most 200 mana) or Create Artifact (1) into item_list[0x89], listing the powers player's spell books allow; returns the item's cost less the human wizard's reduction, 0 for one without powers.  
   `int far Run_New_Item_Screen(int player, int artifact)`  
   WIZARDS.EXE 0x8C445  
   Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Choose_Spell_Charges`](#choose_spell_charges), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Far_Clear`](#far_clear), [`Get_Input`](#get_input), [`List_Available_Item_Powers`](#list_available_item_powers), [`List_Known_Embeddable_Spells`](#list_known_embeddable_spells), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_New_Item_Screen`](#load_new_item_screen) and 9 more.  
@@ -6776,11 +6776,11 @@ Casting spells in combat: the combat spell book the player picks from and the ch
   WIZARDS.EXE 0x8CB9C  
   Calls [`Far_Clear`](#far_clear), [`Far_String_Copy`](#far_string_copy).  
   Called by [`Build_Random_Item`](#build_random_item), [`Run_New_Item_Screen`](#run_new_item_screen).
-- <a id="list_available_item_powers"></a>**`List_Available_Item_Powers`**: Lists into listed_item_powers, by column, the item powers the item type (item_type_bit) allows that cost at most limit mana: the bonuses (powers below 0x21) in columns 0 and 1, a -1 gap between groups and a new column past 16 rows; then in column 2 the other powers whose spell books the player has.  
-  `int far List_Available_Item_Powers(int player, int limit)`  
+- <a id="list_available_item_powers"></a>**`List_Available_Item_Powers`**: Lists into listed_item_powers, by column, the item powers the item type (item_type_bit) allows that cost at most max_power_cost mana: the bonuses (powers below 0x21) in columns 0 and 1, a -1 gap between groups and a new column past 16 rows; then in column 2 the other powers for which the player has enough spell books of the power's realm.  
+  `int far List_Available_Item_Powers(int player, int max_power_cost)`  
   WIZARDS.EXE 0x8CF0D  
   Called by [`Run_New_Item_Screen`](#run_new_item_screen).
-- <a id="draw_spell_charges_screen"></a>**`Draw_Spell_Charges_Screen`**: Draws, over the new-item screen, the spell book of spells to embed as Spell Charges: a page of 28 of known_embeddable_spells in two columns, the chosen one lit, and the Charges label beside it.  
+- <a id="draw_spell_charges_screen"></a>**`Draw_Spell_Charges_Screen`**: Draws, over the new-item screen, the spell book of spells to embed as Spell Charges: its title and page arrows, a page of 28 of known_embeddable_spells in two columns, the chosen one lit, and once one is chosen the Charges label in the other column.  
   `void far Draw_Spell_Charges_Screen(void)`  
   WIZARDS.EXE 0x8D0D2  
   Calls [`Draw_Far_String`](#draw_far_string), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  

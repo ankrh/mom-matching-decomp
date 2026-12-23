@@ -281,7 +281,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (128)
+## Latent bugs (129)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -356,6 +356,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Select_Combat_Spell_Target`](ROUTINES.md#select_combat_spell_target) in `S858B0.C`: Disrupt returns unit unset, on a first click a leftover stack value; Disrupt acts only on the square, but a leftover 999 would cancel the spell
 - [`Roll_Spell_Damage`](ROUTINES.md#roll_spell_damage) in `S858B0.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last calculation left
 - [`AI_Move_Battle_Unit_Along_Path`](ROUTINES.md#ai_move_battle_unit_along_path) in `S886A0.C`: with no target (-1 or -666) this reads battle_units[target], memory before the table; were it to hold a live unit's status on a square of the path, the unit would attack a battle unit that does not exist.
+- [`Make_New_Item_Name`](ROUTINES.md#make_new_item_name) in `S8B3D0.C`: name is on this routine's stack, freed as it returns; it holds only because every caller copies it at once
 - [`Run_New_Item_Screen`](ROUTINES.md#run_new_item_screen) in `S8B3D0.C`: a gap's -1 reads the group of itempow_records[-1], a byte of the near buffer's message text, a 0 or a character, so the search passes the gaps. Were it the clicked power's group, the search would stop at an earlier gap and leave two powers of that group chosen.
 - [`Draw_Combat_Spell_Book_Page`](ROUTINES.md#draw_combat_spell_book_page) in `S90C20.C`: battle unit 19 is costed as the human wizard (< 0x14 was meant); only a spellcasting battle unit 19 would set it off, and the two sides bring at most 18 units, those summoned in battle casting no spells
 - [`Show_Learned_Spell`](ROUTINES.md#show_learned_spell) in `S932C0.C`: the realm should be (spell - 1) / 40; for the first spell of a realm this would make the first spell of the realm before it learnable instead. The callers have already marked the spell known, so it is always found and this never runs.

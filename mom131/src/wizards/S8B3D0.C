@@ -230,8 +230,7 @@ char *far Get_Item_Type_Name(int item_idx)
 }
 
 /* Makes the name of the item being made, item_list[item_idx], from its type and chosen item powers,
-   as "+2 Sword of Flight" or "Staff of Fireball x3". Returns its own stack buffer, which the caller
-   copies at once. */
+   as "+2 Sword of Flight" or "Staff of Fireball x3", and returns it. */
 char *far Make_New_Item_Name(int item_idx)
 {
     int item_type;
@@ -325,6 +324,8 @@ char *far Make_New_Item_Name(int item_idx)
             Near_Delete_Record(0, name, 1, 30);
         }
     }
+    /* LATENT BUG: name is on this routine's stack, freed as it returns; it holds only because
+       every caller copies it at once */
     return name;
 }
 /* Returns the mana cost of the item being made, item_list[item_idx], from the item type and the
@@ -369,7 +370,7 @@ void far List_Known_Embeddable_Spells(void)
     register int i;
 
     g_C926 = 0;
-    for (i = 0; i < 0x5C; i++) {
+    for (i = 0; i < 0x5C; i++) {   /* only 92 of the 120 entries: see the BUG in Choose_Spell_Charges */
         known_embeddable_spells[i] = 0;
     }
     for (i = 0; i < 6; i++) {   /* i: realm */
@@ -399,8 +400,7 @@ void far Add_New_Item_Controls(void)
 
     Clear_Controls();
     Set_Font_Colors(1, item_text_colors);
-    /* called with four arguments; MOM.H's prototype, which another file uses, has three */
-    ((void (far *)(int, int, int, int))Set_Font)(1, 15, 4, 4);
+    Set_Font(1, 15, 4, 4);
     Set_Text_Background_Color(17);
     /* "" is the tail of "ITEMPOW" */
     item_name_field = Add_Text_Entry(30, 13, 118, message_buffer, 26, 0, 0, 0, item_name_field_colors, "", -1);
@@ -446,7 +446,8 @@ void far Add_New_Item_Controls(void)
 }
 
 /* Runs the new-item screen of Enchant Item (artifact 0: powers of at most 200 mana) or Create Artifact (1)
-   into item_list[0x89]; returns the item's cost less the wizard's reduction, 0 for one without powers. */
+   into item_list[0x89], listing the powers player's spell books allow; returns the item's cost less the
+   human wizard's reduction, 0 for one without powers. */
 int far Run_New_Item_Screen(int player, int artifact)
 {
     int max_power_cost;
@@ -488,7 +489,7 @@ int far Run_New_Item_Screen(int player, int artifact)
         listed_power_chosen[j] = 0;
     }
     new_item_cost = Calc_Item_Cost(0x89);
-    /* called with three arguments; MOM.H's prototype, which Make_New_Item_Name uses, has two */
+    /* the code passes a third argument, which strcpy's two-argument prototype refuses: the bytes need the cast */
     ((void (far *)(char *, char *, int))strcpy)(message_buffer, Make_New_Item_Name(0x89), 0);
     Store_New_Item(0x89);
     Add_New_Item_Controls();
@@ -638,7 +639,7 @@ again:
         }
         Add_New_Item_Controls();
         Store_New_Item(0x89);
-        if (name_edited == 0) {
+        if (name_edited == 0) {   /* the cast as above */
             ((void (far *)(char *, char *, int))strcpy)(message_buffer, Make_New_Item_Name(0x89), 0);
         }
         if (done == 0) {
@@ -741,10 +742,10 @@ void far Store_New_Item(register int item_idx)
 }
 
 /* Lists into listed_item_powers, by column, the item powers the item type (item_type_bit) allows that
-   cost at most limit mana: the bonuses (powers below 0x21) in columns 0 and 1, a -1 gap between
-   groups and a new column past 16 rows; then in column 2 the other powers whose spell books the
-   player has. Returns the number of entries, gaps included. */
-int far List_Available_Item_Powers(int player, int limit)
+   cost at most max_power_cost mana: the bonuses (powers below 0x21) in columns 0 and 1, a -1 gap
+   between groups and a new column past 16 rows; then in column 2 the other powers for which the
+   player has enough spell books of the power's realm. Returns the number of entries, gaps included. */
+int far List_Available_Item_Powers(int player, int max_power_cost)
 {
     int prev_group;
     int last_gap;   /* entry number of the last gap */
@@ -760,7 +761,7 @@ int far List_Available_Item_Powers(int player, int limit)
     }
     for (power = 0; power < 0x21; power++) {
         if ((((struct Item_Power_Record *)itempow_records)[power].item_types & item_type_bit) > 0
-            && ((struct Item_Power_Record *)itempow_records)[power].cost <= limit) {
+            && ((struct Item_Power_Record *)itempow_records)[power].cost <= max_power_cost) {
             if (num_listed != 0 && ((struct Item_Power_Record *)itempow_records)[power].group != prev_group) {
                 listed_item_powers[num_listed] = -1;
                 last_gap = num_listed;
@@ -787,9 +788,9 @@ int far List_Available_Item_Powers(int player, int limit)
     column = 2;
     for (power = 0x21; power < 0x42; power++) {
         if ((((struct Item_Power_Record *)itempow_records)[power].item_types & item_type_bit) > 0
-            && wizard_records[player].spell_books[((struct Item_Power_Record *)itempow_records)[power].f_17]
+            && wizard_records[player].spell_books[((struct Item_Power_Record *)itempow_records)[power].realm]
                 >= ((struct Item_Power_Record *)itempow_records)[power].spell_books
-            && ((struct Item_Power_Record *)itempow_records)[power].cost <= limit) {
+            && ((struct Item_Power_Record *)itempow_records)[power].cost <= max_power_cost) {
             listed_item_powers[num_listed] = power;
             power_column_lengths[column] = power_column_lengths[column] + 1;
             num_listed++;
@@ -799,8 +800,9 @@ int far List_Available_Item_Powers(int player, int limit)
 }
 
 /*
- * Draws, over the new-item screen, the spell book of spells to embed as Spell Charges: a page of 28
- * of known_embeddable_spells in two columns, the chosen one lit, and the Charges label beside it.
+ * Draws, over the new-item screen, the spell book of spells to embed as Spell Charges: its title and
+ * page arrows, a page of 28 of known_embeddable_spells in two columns, the chosen one lit, and once
+ * one is chosen the Charges label in the other column.
  */
 void far Draw_Spell_Charges_Screen(void)
 {
@@ -826,8 +828,7 @@ void far Draw_Spell_Charges_Screen(void)
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0x13);
     Set_Font_Colors(4, colors);
-    /* called with two arguments; MOM.H's prototype, which another file uses, has four */
-    ((void (far *)(int, int))Set_Font_Style_Outline)(4, 15);
+    Set_Font_Style_Outline(4, 15);
     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 2, 1, 150);   /* the title */
     Draw_String_Centered(160, 2, message_buffer);
     for (i = 1; i < 5; i++) {
@@ -850,8 +851,7 @@ void far Draw_Spell_Charges_Screen(void)
             Set_Text_Shadow_Color(0xC0);
             Set_Font_Colors(3, colors);
         }
-        /* called with two arguments; MOM.H's prototype, which Draw_New_Item_Screen uses, has four */
-        ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 15);
+        Set_Font_Style_Shadow_Down(3, 15);
         Draw_Far_String(left + i / 14 * 130 + 30, top + i % 14 * 10 + 7,
                   &spell_data[(unsigned char)known_embeddable_spells[i + first_shown_spell_entry]]);
     }
@@ -875,7 +875,7 @@ void far Draw_Spell_Charges_Screen(void)
     Draw_Picture(left + 155 - column * 140, top + row * 10 - 4, charges_label_picture);
     Set_Text_Shadow_Color(0xC0);
     Set_Font_Colors(3, colors);
-    ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 15);
+    Set_Font_Style_Shadow_Down(3, 15);
     Draw_String_Centered(left + 204 - column * 140, top + row * 10 + 1, "Charges");
 }
 
