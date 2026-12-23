@@ -246,9 +246,11 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
                 if ((enchantment & ENCHANTMENT_WATER_WALKING)
                     && (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self_wind_walker == 1))
                     units_die = 0;
-                /* BUG: turning off Wind Walking always warns that this unit and other units will
-                   die, whether any will or not: Yes disbands only the group's units, this one
-                   too, that can neither fly nor cross water, which may be none */
+                /* BUG: turning off Wind Walking on a unit at sea with no ship or other Wind
+                   Walking unit in its group always warns that this unit and other units will die,
+                   though Yes disbands only the group's units, this one too, that can neither fly
+                   nor cross water, which may be none. For ENCHANTMENT_WIND_WALKING units_die and
+                   group_dies are set without asking which units would drown. */
                 if (enchantment & ENCHANTMENT_WIND_WALKING)
                     group_dies = 1;
             }
@@ -334,10 +336,14 @@ void far Unused_Disband_Stranded_Unit(int unit)
                 || Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1)
                 stranded = 0;
         }
-        /* LATENT BUG: this cannot run, since a ship in the group, the only source of capacity,
-           cleared at_sea above; if it did, it would disband the non-hero units past the ships'
-           capacity that can cross water or fly, the ones that would not drown, and keep
-           those that would */
+        /* LATENT BUG: a group at sea with more units than its ships carry would lose those of
+           its non-hero units past the first capacity + 1 that can cross water or fly, which
+           would not drown, and keep those that would. The test disbands a unit when one of
+           Unit_Can_Cross_Water, Items_Give_Water_Walking, Unit_Is_Flying and Items_Give_Flight
+           returns 1, not when none does, and passengers > capacity lets one more stay. Nothing
+           sets it off: capacity
+           is above 0 only when a ship is in the group, which clears at_sea, so this never
+           runs, and nothing calls Unused_Disband_Stranded_Unit. */
         if (capacity > 0) {
             passengers = 0;
             for (i = 0; i < group_count; i++) {
@@ -385,11 +391,11 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
             if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
                 self_wind_walker = 1;
             other_wind_walker = 0;
-            /* BUG: group and group_count are never filled: this lacks the List_Owner_Units_At
-               call that Unused_Disband_Stranded_Unit makes, so both are read uninitialized, and which
-               units drown with a Wind Walking unit disbanded at sea for upkeep goes by stray
-               values: its passengers may stay at sea, or stray unit numbers be removed. Fixed in
-               CP 1.60 (W363FIX). */
+            /* BUG: when a Wind Walking unit at sea is disbanded or dissipated for upkeep, which
+               units drown with it goes by stray values: its passengers may stay at sea, or
+               other units, wherever they are, be removed. group and group_count are read
+               uninitialized, this lacking the List_Owner_Units_At call that
+               Unused_Disband_Stranded_Unit makes. Fixed in CP 1.60 (W363FIX). */
             for (i = 0; i < group_count; i++) {
                 if (group[i] != unit && (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1))
                     other_wind_walker = 1;
