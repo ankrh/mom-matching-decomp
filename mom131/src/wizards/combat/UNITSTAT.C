@@ -132,6 +132,10 @@ int far Unit_Hit_Points(int unit_idx)
     if ((unit_list[unit_idx].enchantments & ENCHANTMENT_HEROISM) && level < 3) level = 3;
     hit_points = unit_types[unit_list[unit_idx].unit_type].hit_points;
     if (unit_list[unit_idx].enchantments & ENCHANTMENT_BLACK_CHANNELS) hit_points++;
+    /* BUG: outside combat a hero whose item has Lion Heart lacks its +3 Hits: the unit view,
+       its health bar and its healing count 3 fewer, though in combat it has them. Only
+       unit_list[unit_idx].enchantments is tested, not the items' POWER_LIONHEART, which
+       Battle_Unit_Hit_Points counts through item_enchantments. Fixed in CP 1.60 (W680FIX). */
     if (unit_list[unit_idx].enchantments & ENCHANTMENT_LIONHEART) hit_points += 3;
     if (unit_list[unit_idx].hero_idx > -1) {
         if (level > 0) hit_points++;
@@ -167,6 +171,9 @@ int far Battle_Unit_Hit_Points(struct Battle_Unit far *unit)
     level = unit_list[unit_idx].level;
     enchantments = unit_list[unit_idx].enchantments | unit->combat_enchantments | unit->item_enchantments;
     if ((enchantments & ENCHANTMENT_HEROISM) && level < 3) level = 3;
+    /* BUG: in combat a normal unit of a wizard with Crusade has the hit points of a level above
+       the one Crusade gives it. unit_list[unit_idx].level is Calc_Unit_Level's, which already
+       adds Crusade's level; this adds it again. Fixed in CP 1.60 (W432FIX). */
     if (wizard_records[unit->owner].enchantments[17] > 0 && !(unit_types[unit_list[unit_idx].unit_type].abilities & ABILITY_FANTASTIC)) level++;
     hit_points = unit_types[unit_list[unit_idx].unit_type].hit_points;
     if (enchantments & ENCHANTMENT_BLACK_CHANNELS) {
@@ -354,7 +361,10 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
             unit->melee_bonus = unit->melee_bonus + 2;
         }
     }
-    /* Holy Weapon, its own or from Holy Arms for a living normal unit */
+    /* Holy Weapon, its own or from Holy Arms for a living normal unit.
+       BUG: a Holy Weapon cast in combat gives neither +1 To Hit nor magic weapons. Casting it
+       sets it in combat_enchantments, which this test leaves out, and Apply_Combat_Effects
+       passes it to Apply_Unit_Enchantments, which has no Holy Weapon case. */
     if ((wizard_records[unit_list[unit_idx].owner].enchantments[19] > 0 && !(unit->abilities & ABILITY_FANTASTIC) && (mutations & MUTATION_UNDEAD) == 0) || (enchantments & ENCHANTMENT_HOLY_WEAPON)) {
         unit->combat_enchantments = unit->combat_enchantments | ENCHANTMENT_HOLY_WEAPON;
         unit->melee_to_hit = unit->melee_to_hit + 1;
