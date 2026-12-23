@@ -334,11 +334,10 @@ int far AI_Set_Mode(register int player)
     if (Calculate_Wizard_Skill(player) < Calculate_Wizard_Skill(0) * 3 / 2 || Calculate_Wizard_Skill(player) < 20) mode = 2;
     if (few_spells == 1) mode = 1;
     if (at_war == 1) mode = 4;
-    /* Spell Blast, Drain Power, Cruel Unminding */
-    if (Wizard_Knows_Spell(player, 0x3A) == 1 || Wizard_Knows_Spell(player, 0xAB) == 1 || Wizard_Knows_Spell(player, 0xBF) == 1) {
-        if (wizard_records[0].casting_spell == 0xD5) mode = 5;  /* Spell of Mastery */
+    if (Wizard_Knows_Spell(player, SPELL_SPELL_BLAST) == 1 || Wizard_Knows_Spell(player, SPELL_DRAIN_POWER) == 1 || Wizard_Knows_Spell(player, SPELL_CRUEL_UNMINDING) == 1) {
+        if (wizard_records[0].casting_spell == SPELL_SPELL_OF_MASTERY) mode = 5;
         /* the wizard's own spell, not the human's as in the test above */
-        if (wizard_records[player].hostility[0] >= 2 && spell_data[wizard_records[player].casting_spell].cost >= spell_data[0xBF].cost) mode = 5;
+        if (wizard_records[player].hostility[0] >= 2 && spell_data[wizard_records[player].casting_spell].cost >= spell_data[SPELL_CRUEL_UNMINDING].cost) mode = 5;
     }
     wizard_records[player].ai_mode = mode;
 }
@@ -362,7 +361,7 @@ int far AI_Set_Hostility(int player)
         wizard_records[player].hostility[other] = 0;
         if (other == player) continue;
         if (wizard_records[player].contacted[other] != 1) continue;
-        if (wizard_records[player].treaty[other] == 3 || wizard_records[player].casting_spell == 0x5A) {  /* War, Fire Elemental */
+        if (wizard_records[player].treaty[other] == 3 || wizard_records[player].casting_spell == SPELL_FIRE_ELEMENTAL) {  /* War, Fire Elemental */
             wizard_records[player].hostility[other] = 3;
             /* Maniacal 40%, Ruthless 20%, Chaotic, Lawful and Peaceful 10%; Aggressive never */
             if (wizard_records[player].personality == 0) {
@@ -375,7 +374,7 @@ int far AI_Set_Hostility(int player)
             continue;
         }
         if ((wizard_records[player].treaty[other] == 2 || wizard_records[player].treaty[other] == 1 || wizard_records[player].peace_turns[other] != 0)
-            && wizard_records[other].casting_spell != 0xD5) continue;  /* Spell of Mastery */
+            && wizard_records[other].casting_spell != SPELL_SPELL_OF_MASTERY) continue;
         chance = wizard_records[player].relations[other] < 0 ? -wizard_records[player].relations[other] / 2 + 50
                                         : (100 - wizard_records[player].relations[other]) / 4;
         /* a Lawful wizard (bonus -40) bearing a grudge adds 40 instead */
@@ -384,7 +383,7 @@ int far AI_Set_Hostility(int player)
         else
             chance += personality_relation_bonus[wizard_records[player].personality + 11];
         chance += wizard_records[player].hidden_relations[other];
-        if (wizard_records[other].casting_spell == 0xD5) chance += 50;
+        if (wizard_records[other].casting_spell == SPELL_SPELL_OF_MASTERY) chance += 50;
         if (Roll_Die(100) < chance) {
             wizard_records[player].hostility[other] = 2;
             if (Roll_Die(100) < chance && Roll_Die(100) < chance)
