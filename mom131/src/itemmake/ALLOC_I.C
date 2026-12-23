@@ -55,9 +55,10 @@ void far Near_Allocation_Error(int excess_bytes)
     strcpy(near_buffer, "Near Allocation too large by ");
     itoa(excess_bytes, near_number_text, 10);
     strcat(near_buffer, near_number_text);
-    /* LATENT BUG: strcat is given only " bytes", so the message lacks it, and the string that a
-       stale stack word points at is copied over the data after the " bytes" text; no near
-       allocation the game makes is too large. */
+    /* LATENT BUG: the quit message would lack its closing " bytes", and a stray string would be
+       copied over the data just past the " bytes" text. strcat is given only " bytes", so it
+       appends to it the string a stale stack word points at; no near allocation the game makes
+       is too large, so the game never quits here. */
     strcat(" bytes");
     Quit_With_Message(near_buffer);
 }
@@ -134,9 +135,10 @@ int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)
     space_size = Far_Peek_Word(space, 8);
     if (!Check_Space_Signature(space))
         Allocation_Error(3, blocks);
-    /* LATENT BUG: the space's own header block is left out of the test, so a block one paragraph
-       too large passes and runs 16 bytes past the end of the space, into the next allocation;
-       every space the game allocates from is far larger than what it asks of it */
+    /* LATENT BUG: a first block one paragraph too large for its space would pass, and would run
+       16 bytes past the space's end into the next allocation. The test compares space_size with
+       blocks, leaving out the space's own header block; every space the game allocates a first
+       block from is far larger than what it asks of it. */
     if (space_size < blocks)
         Allocation_Error(2, blocks - space_size);
     Far_Poke_Word(space, 10, blocks + 1);
