@@ -3156,7 +3156,7 @@ extern int dos_file_handle, dos_byte_count;
 /* EMMLOAD.C */
 extern struct Emm_Handle emm_handles[];
 extern int emm_ready, yo_moma_handle, found_emm_reserved, vga_file_handle;
-extern char g_E5F2[];
+extern char unused_emm_bytes[];
 extern int emm_data_handle, emm_data_used, emm_overlay_handle, saved_emm_data_used;
 /* SCREEN.C */
 extern int palette_buffer_seg, palette_data_seg, grey_remap_seg;

@@ -4,7 +4,7 @@ int saved_emm_data_used;   /* emm_data_used as Mark_EMM_Data saved it */
 int emm_overlay_handle;
 int emm_data_used;   /* paragraphs allocated from the page frame's start, under EMMDATAH */
 int emm_data_handle;
-char g_E5F2[2];
+char unused_emm_bytes[2];
 int vga_file_handle;
 int found_emm_reserved;   /* the reserved flag of the handle Find_EMM_Handle last found */
 int yo_moma_handle;
@@ -18,7 +18,7 @@ int num_emm_handles = 0;
 
 char yo_moma_name[] = "YO MOMA";
 char new_yo_moma_name[] = "YO MOMA";
-char g_763C[2] = { 0x00, 0x00 };
+char unused_emm_zero_bytes[2] = { 0x00, 0x00 };
 /*
  * Sets up EMM at startup: finds or allocates the "YO MOMA" handle, takes the LBX files an earlier
  * program left in EMM into emm_handles, quits if there is too little EMM, and reserves VGAFILEH and EMMDATAH.
