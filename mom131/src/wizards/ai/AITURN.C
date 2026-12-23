@@ -77,6 +77,12 @@ void far AI_Take_Overland_Turn(void)
         AI_Set_Tax_Rate_And_Farmers(player);
         unused_8FC4 = 0;
         unused_8FC6 = 0;
+        /* LATENT BUG: a computer wizard's peace treaty turns would run down by two a turn, and
+           below 0. This loop counts down each of its peace_turns that is not 0, and
+           Count_Down_Peace_Turns counts them down again at the same end of turn. Nothing sets it
+           off: only the human's peace_turns are ever set above 0 (Make_Peace_Treaty,
+           Threaten_Or_Break_Treaty), so a computer wizard's are -1 (Init_Wizard_AI_State) or 0,
+           and Count_Down_Peace_Turns puts them back to 0. Fixed in CP 1.60 (W223DIPL). */
         for (i = 0; i < num_players; i++)
             if (wizard_records[player].peace_turns[i] != 0)
                 wizard_records[player].peace_turns[i] = wizard_records[player].peace_turns[i] - 1;
@@ -253,6 +259,11 @@ int far AI_Set_Power_Distribution(int player)
                 break;
             }
         }
+        /* BUG: a computer wizard researching Fire Elemental puts 70% of its power into research,
+           10% into casting skill and 20% into mana whatever its rolls, and one researching Spell of
+           Mastery gets no such push. The test is for researching_spell SPELL_FIRE_ELEMENTAL (90)
+           where SPELL_SPELL_OF_MASTERY (213) was meant, the same mix-up as in
+           AI_Choose_Target_Landmass. */
         if (wizard_records[player].researching_spell == SPELL_FIRE_ELEMENTAL) {
             wizard_records[player].research_percent = 70;
             wizard_records[player].skill_percent = 10;
