@@ -193,7 +193,7 @@ int far Keep_Units_Aboard_Ships(int player)
             if (battle_units[i].owner == player) {
                 if ((battle_units[i].abilities & ABILITY_WIND_WALKING)
                     || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_WIND_WALKING)
-                    || unit_list[battle_units[i].unit_idx].unit_type == spell_data[43].effect.w) {  /* Floating Island */
+                    || unit_list[battle_units[i].unit_idx].unit_type == spell_data[SPELL_FLOATING_ISLAND].effect.w) {
                     return 0;
                 }
             }
@@ -321,7 +321,7 @@ void far Apply_Wall_Of_Fire_Damage(int unit)
         && !Battle_Unit_Within_City_Walls(unit)
         && battle_units[unit].facing_x >= 5 && battle_units[unit].facing_x <= 8
         && battle_units[unit].facing_y >= 10 && battle_units[unit].facing_y <= 13) {
-        Roll_Spell_Damage(0x60, unit, damage, 0);
+        Roll_Spell_Damage(SPELL_FIREBALL, unit, damage, 0);
         Apply_Battle_Unit_Damage(unit, damage);
     }
 }
@@ -394,19 +394,19 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
     int unit_type;
 
     unit_type = unit_list[battle_units[unit].unit_idx].unit_type;
-    if (spell_data[90].effect.w == unit_type) {
+    if (spell_data[SPELL_FIRE_ELEMENTAL].effect.w == unit_type) {
         return 1;
     }
-    if (spell_data[30].effect.w == unit_type) {
+    if (spell_data[SPELL_EARTH_ELEMENTAL].effect.w == unit_type) {
         return 1;
     }
-    if (spell_data[60].effect.w == unit_type) {
+    if (spell_data[SPELL_PHANTOM_BEAST].effect.w == unit_type) {
         return 1;
     }
-    if (spell_data[45].effect.w == unit_type) {
+    if (spell_data[SPELL_PHANTOM_WARRIORS].effect.w == unit_type) {
         return 1;
     }
-    if (spell_data[66].effect.w == unit_type) {
+    if (spell_data[SPELL_AIR_ELEMENTAL].effect.w == unit_type) {
         return 1;
     }
     if (unit_type == 0xA9) {
