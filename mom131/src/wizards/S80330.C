@@ -570,7 +570,6 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
     case 4:     /* a damage spell */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         Roll_Spell_Damage(spell, unit, damage, 0);
-apply:
         Apply_Battle_Unit_Damage(unit, damage);
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
@@ -604,7 +603,11 @@ apply:
             }
             Roll_Spell_Damage(spell, unit, damage, value);
         }
-        goto apply;     /* shares case 4's ending, which the original's code holds once */
+        Apply_Battle_Unit_Damage(unit, damage);
+        Set_Draw_To_Back_Page();
+        Draw_Combat_Screen();
+        Show_Back_Page();
+        break;
     case 12:
     case 23:
         /* a curse that destroys figures. Spell Lock wards off Banish and Dispel Evil; the empty
