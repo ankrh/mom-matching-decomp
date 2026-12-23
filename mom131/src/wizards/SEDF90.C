@@ -962,8 +962,9 @@ int far Pick_Random_Monsters(int strength, int race, int *unit_types_out)
 }
 
 /* Returns 1 if units may leave the AI group's square (x, y, plane): it holds no city, or the
-   city has 1-3 fighting units there (by game_difficulty, the group's own counted) and is
-   not their wizard's fortress after turn 120. The group is not used. */
+   city has 1-3 fighting units there (by game_difficulty, the group's own counted) and is not
+   their wizard's fortress after turn 120. Else 0, and the group stays to guard the city.
+   The group is not used. */
 int far AI_Group_May_Leave_City(int group, int x, int y, int plane)
 {
     int is_city;
@@ -988,12 +989,12 @@ int far AI_Group_May_Leave_City(int group, int x, int y, int plane)
     } else {
         needed = 3;
     }
-    /* fighting units: not Settlers (ability 0x20), Engineers or transports */
+    /* fighting units: none with Create Outpost (Settlers) or Construction (Engineers), no transports */
     for (i = 0; i < unit_count && needed > 0; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             owner = unit_list[i].owner;
             unit_type = unit_list[i].unit_type;
-            if (!(unit_types[unit_type].abilities & 0x20) && unit_types[unit_type].construction == 0 && unit_types[unit_type].transport_capacity == 0) {
+            if (!(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) && unit_types[unit_type].construction == 0 && unit_types[unit_type].transport_capacity == 0) {
                 needed--;
             }
         }
@@ -1092,10 +1093,10 @@ int far AI_Update_Landmass_Plans(int player)
         enemy_total[0][i] = 0;
         enemy_total[1][i] = 0;
     }
-    /* the cost of the units on each landmass, Settlers (ability 0x20) left out */
+    /* the cost of the units on each landmass, those with Create Outpost (Settlers) left out */
     for (i = 0; i < unit_count; i++) {
         unit_type = unit_list[i].unit_type;
-        if (!(unit_types[unit_type].abilities & 0x20)) {
+        if (!(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
             plane = unit_list[i].plane;
             landmass = square_landmass[plane][unit_list[i].y][unit_list[i].x];
             if (landmass < 60) {
@@ -1112,7 +1113,8 @@ int far AI_Update_Landmass_Plans(int player)
         for (i = 0; i < 60; i++) {
             /* BUG: status was cleared above and now counts the player's cities, so this test for
                6 (no targets) only catches a landmass with exactly six of the player's cities and no
-               other units, which then stays 6 instead of becoming held. */
+               other wizard's or neutral units, which then stays 6, no targets, instead of being
+               rated held or contested. */
             if (ai_landmass_plans[plane].status[player * 180 + i] == 6 && enemy_total[plane][i] == 0)
                 continue;
             if (ai_landmass_plans[plane].status[player * 180 + i] > 0) {
@@ -1280,8 +1282,9 @@ int far AI_Update_Landmass_Plans(int player)
 }
 
 /* Rebuilds ai_square_threats on both planes for wizard `player`: a tenth of the rating of each
-   unit not the player's (0x4000 where its owner is not hostile to the player) and of each
-   standing lair's guards, 0x8000 on each city, lair and node, 1 more for a city not the player's. */
+   unit not the player's (AI_THREAT_AT_PEACE where its owner is not hostile to the player) and of
+   each standing lair's guards, AI_THREAT_SITE on each city, lair and node, 1 more for a city not
+   the player's. */
 void far AI_Build_Square_Threats(int player)
 {
     int num_squares;
@@ -1313,7 +1316,7 @@ void far AI_Build_Square_Threats(int player)
         square = unit_list[i].y * 60 + unit_list[i].x;
         ai_square_threats[plane][square] += Unit_Rating(i) / 10;
         if (at_peace[owner] == 1)  /* written out, not |=, here and below: the bytes need it */
-            ai_square_threats[plane][square] = ai_square_threats[plane][square] | 0x4000;
+            ai_square_threats[plane][square] = ai_square_threats[plane][square] | AI_THREAT_AT_PEACE;
     }
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].active == 1 && lair_sites[i].guard1_count > 0) {
@@ -1326,7 +1329,7 @@ void far AI_Build_Square_Threats(int player)
     for (i = 0; i < city_count; i++) {
         plane = city_list[i].plane;
         square = city_list[i].y * 60 + city_list[i].x;
-        ai_square_threats[plane][square] = ai_square_threats[plane][square] | 0x8000;
+        ai_square_threats[plane][square] = ai_square_threats[plane][square] | AI_THREAT_SITE;
         if (city_list[i].owner != player)
             ai_square_threats[plane][square]++;
     }
@@ -1334,13 +1337,13 @@ void far AI_Build_Square_Threats(int player)
         if (lair_sites[i].active != 0) {
             plane = lair_sites[i].plane;
             square = lair_sites[i].y * 60 + lair_sites[i].x;
-            ai_square_threats[plane][square] = ai_square_threats[plane][square] | 0x8000;
+            ai_square_threats[plane][square] = ai_square_threats[plane][square] | AI_THREAT_SITE;
         }
     }
     for (i = 0; i < 30; i++) {
         plane = magic_nodes[i].plane;
         square = magic_nodes[i].y * 60 + magic_nodes[i].x;
-        ai_square_threats[plane][square] = ai_square_threats[plane][square] | 0x8000;
+        ai_square_threats[plane][square] = ai_square_threats[plane][square] | AI_THREAT_SITE;
     }
 }
 
@@ -1519,8 +1522,9 @@ void far AI_Choose_Target_Landmass(int player)
     }
 }
 
-/* Clears the orders of every unit of the AI player but its Engineers', so that they are given
-   new ones after a treaty with the human player changes; does nothing for the human player.
+/* Clears the orders of every unit of computer wizard `player` but those with Construction
+   (Engineers), so that it gives them new ones after a treaty or peace treaty with the human player
+   (Set_Treaty, Make_Peace_Treaty); does nothing for the human player (0).
    Declared int with only the early return 0, as the bytes need. */
 int far AI_Clear_Unit_Orders(register int player)
 {

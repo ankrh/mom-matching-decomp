@@ -10229,7 +10229,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xF0AB2  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
-- <a id="ai_build_square_threats"></a>**`AI_Build_Square_Threats`**: Rebuilds ai_square_threats on both planes for wizard `player`: a tenth of the rating of each unit not the player's (0x4000 where its owner is not hostile to the player) and of each standing lair's guards, 0x8000 on each city, lair and node, 1 more for a city not the player's.  
+- <a id="ai_build_square_threats"></a>**`AI_Build_Square_Threats`**: Rebuilds ai_square_threats on both planes for wizard `player`: a tenth of the rating of each unit not the player's (AI_THREAT_AT_PEACE where its owner is not hostile to the player) and of each standing lair's guards, AI_THREAT_SITE on each city, lair and node, 1 more for a city not the player's.  
   `void far AI_Build_Square_Threats(int player)`  
   WIZARDS.EXE 0xF1A3B  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).  
@@ -10239,7 +10239,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xF1EA4  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Pick_By_Weight`](#pick_by_weight), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
-- <a id="ai_clear_unit_orders"></a>**`AI_Clear_Unit_Orders`**: Clears the orders of every unit of the AI player but its Engineers', so that they are given new ones after a treaty with the human player changes; does nothing for the human player.  
+- <a id="ai_clear_unit_orders"></a>**`AI_Clear_Unit_Orders`**: Clears the orders of every unit of computer wizard `player` but those with Construction (Engineers), so that it gives them new ones after a treaty or peace treaty with the human player (Set_Treaty, Make_Peace_Treaty); does nothing for the human player (0).  
   `int far AI_Clear_Unit_Orders(register int player)`  
   WIZARDS.EXE 0xF2632  
   Called by [`Make_Peace_Treaty`](#make_peace_treaty), [`Set_Treaty`](#set_treaty).
