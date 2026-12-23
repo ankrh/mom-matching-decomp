@@ -228,14 +228,14 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
 
     /* Magic Vortexes (spell 105) here, the caster's own too */
     for (i = 0; i < num_vortexes; i++) {
-        if (vortexes[i].x != x) continue;
-        if (vortexes[i].y != y) continue;
-        chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + strength;
-        chance = 250L * strength / chance;
-        if (Roll_Die(250) <= chance) {
-            Far_Delete_Record(i, vortexes, 12, num_vortexes);
-            i--;
-            num_vortexes--;
+        if (vortexes[i].x == x && vortexes[i].y == y) {
+            chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + strength;
+            chance = 250L * strength / chance;
+            if (Roll_Die(250) <= chance) {
+                Far_Delete_Record(i, vortexes, 12, num_vortexes);
+                i--;
+                num_vortexes--;
+            }
         }
     }
 
@@ -655,8 +655,8 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
     int blue;
     int i;
 
-    if (!(spell_data[spell].type == 10 || spell_data[spell].type == 0x15 || spell_data[spell].type == 0x13 ||
-          spell == 0x89 || spell == 0xC3)) {
+    if (spell_data[spell].type != 10 && spell_data[spell].type != 0x15 && spell_data[spell].type != 0x13 &&
+        spell != 0x89 && spell != 0xC3) {
         if (animate == 0) {
             return 0;
         }
