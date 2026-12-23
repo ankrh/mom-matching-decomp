@@ -69,7 +69,7 @@ void far Show_Merchant_Offer(void)
     hire_price = item_list[merchant_item].cost;
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
     Set_Font(4, 4, 0, 0);
-    buy_button = Add_Button(x + 0xfc, y + 0x79, "Buy", merchant_button, "HIRE" + 4, -1);
+    buy_button = Add_Button(x + 0xfc, y + 0x79, "Buy", merchant_button, "", -1);
     reject_button = Add_Button(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
     Set_Redraw_Routine(Draw_Merchant_Offer, 2);
     done = 0;
@@ -161,12 +161,12 @@ void far Draw_Hero_Offer(void)
  * 2 prisoner, 3 summoned champion). Returns 1 if the hero is taken on, and then named; else 0. */
 int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
 {
-    int input, done, i, reject_button, accept_button, y, ok, hired;
+    int input, done, i, reject_button, accept_button, y, ok, accepted;
     char cursor_colors[20];
-    register int unit = unit_type, x;
+    register int hero = unit_type, x;
     for (i = 0; i < 20; i++)
         cursor_colors[i] = i % 10 + 0xB0;
-    hired = 0;
+    accepted = 0;
     merchant_item = 0;
     hero_offer_type = offer_type;
     Stop_Shortage_Flash();
@@ -177,21 +177,21 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     Load_Pictures_For_Unit_View();
-    Load_Hire_Screen(unit);
+    Load_Hire_Screen(hero);
     Set_Redraw_Routine(Draw_Hero_Offer, 2);
     Set_Pressed_Text_Offset(1, 1);
     screen_transition = 0;
     x = 0x19;
     y = 0x11;
     strcpy(wizard_records[0].heroes[hero_slot].name, hero_name); /* Add_Hero loads the name again */
-    ok = Add_Hero(0, unit, hero_slot, 0);
-    if (ok == 0) {
+    ok = Add_Hero(0, hero, hero_slot, 0);
+    if (ok == 0) { /* never: Add_Hero returns 1 */
         Load_Pictures_For_Overland();
         return 0;
     }
     /* the cost, a quarter more for each level; a hero the wizard cannot pay for (before
      * Charismatic halves the price) goes unseen, and comes again a level higher, up to Champion */
-    hire_price = unit_types[unit].cost + unit_list[unit_count - 1].level * unit_types[unit].cost / 4;
+    hire_price = unit_types[hero].cost + unit_list[unit_count - 1].level * unit_types[hero].cost / 4;
     if (wizard_records[0].gold < hire_price && offer_type == 0) {
         if (unit_list[unit_count - 1].level < 4) {
             unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1; /* not ++: the bytes need it */
@@ -240,7 +240,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
         if (input == accept_button) {
             Play_Click_Sound();
             merchant_item = 1; /* the hero is taken on: Draw_Hero_Offer shows Name Your Hero */
-            hero_stats[0][unit].level = -20; /* hired */
+            hero_stats[0][hero].level = -20; /* hired */
             if (hero_offer_type == 0) wizard_records[0].gold -= hire_price;
             if (hero_offer_type % 2 == 1) { /* summoned: at the summoning circle */
                 unit_list[unit_count - 1].x = wizard_records[0].summoning_circle_x;
@@ -248,7 +248,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
                 unit_list[unit_count - 1].plane = wizard_records[0].summoning_circle_plane;
             }
             Make_Room_In_Group(unit_count - 1);
-            hired = 1;
+            accepted = 1;
             done = 1;
         }
         Clear_Controls_After(reject_button);
@@ -260,14 +260,14 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
             Wait_Ticks_After_Mark(1);
         }
     }
-    if (hired == 1) {
+    if (accepted == 1) {
         Set_Font(4, 4, 4, 4);
         /* LATENT BUG: Edit_Text takes no hotkey, as Add_Text_Entry does: the empty key string lands
            in its help entry, and the -1 meant for it is ignored. A click ends the name's entry
            before any help could show, so the wrong help entry is never seen. */
         Edit_Text(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[hero_slot].name, 0xd, 0, 0, 0, cursor_colors,
-                  "HIRE" + 4, -1);
-        Far_String_Copy(&player_heroes[unit], wizard_records[0].heroes[hero_slot].name, 0);
+                  "", -1);
+        Far_String_Copy(&player_heroes[hero], wizard_records[0].heroes[hero_slot].name, 0);
     }
     Clear_Controls();
     Disable_Redraw_Routine();
@@ -275,7 +275,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     Redraw_And_Show_Main_Screen();
     Start_Shortage_Flash();
     Clear_Help_Regions();
-    return hired;
+    return accepted;
 }
 
 /* Draws the mercenary offer: the unit's view on the HIRE panel and the title giving how many
@@ -332,7 +332,7 @@ int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)
     Set_Redraw_Routine(Draw_Mercenary_Offer, 2);
     Clear_Controls();
     Set_Font(4, 4, 0, 0);
-    hire_button = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "HIRE" + 4, -1);
+    hire_button = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "", -1);
     reject_button = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     Set_Font(0, 0, 2, 0);
     screen_transition = 3;
@@ -371,15 +371,14 @@ int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)
     Redraw_And_Show_Main_Screen();
     Disable_Redraw_Routine();
     Undo_Space_To_Mark(screen_space);
-    /* the original passes screen_space, which Near_Allocate_Undo takes no notice of: the cast keeps the push */
-    ((void (far *)(int))Near_Allocate_Undo)(screen_space);
+    Near_Allocate_Undo(screen_space); /* screen_space is not read: it takes no parameter */
     Start_Shortage_Flash();
     Clear_Help_Regions();
     return hired;
 }
 
 /* A computer wizard hires the hero unit_type into hero_slot at its cost (halved if Charismatic) if
- * that leaves a tenth of their gold. Returns 0 if Add_Hero fails, and no value otherwise. */
+ * that leaves a tenth of their gold. Returns 0 if Add_Hero fails, which it never does. */
 int far AI_Hire_Hero(int player_arg, int hero_slot, int unit_type)
 {
     int spendable, ok;
@@ -394,5 +393,7 @@ int far AI_Hire_Hero(int player_arg, int hero_slot, int unit_type)
         wizard_records[player].gold -= cost;
         hero_stats[player][unit_type].level = -20; /* hired */
     }
+    /* LATENT BUG: no value is returned once the hero is hired or the gold falls short; its one
+       caller, Roll_Merchant_And_Hire_Offers, ignores the result. */
 }
 

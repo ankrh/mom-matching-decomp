@@ -379,7 +379,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (162)
+## Latent bugs (163)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -489,6 +489,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: unlike a shot at a unit, a Caster's magical attack costs ammo here, not mana, and a hero loses its magical attack below 5 mana, not below 3; would show only if a hero or a Caster were a Wall Crusher, and none is
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
 - [`Show_Hero_Offer`](ROUTINES.md#show_hero_offer) in `SA1BD0.C`: Edit_Text takes no hotkey, as Add_Text_Entry does: the empty key string lands in its help entry, and the -1 meant for it is ignored. A click ends the name's entry before any help could show, so the wrong help entry is never seen.
+- [`AI_Hire_Hero`](ROUTINES.md#ai_hire_hero) in `SA1BD0.C`: no value is returned once the hero is hired or the gold falls short; its one caller, Roll_Merchant_And_Hire_Offers, ignores the result.
 - [`Cast_Great_Unsummoning`](ROUTINES.md#cast_great_unsummoning) in `SA66D0.C`: 0 is an item, not an empty slot (-1); were the Chosen fantastic, Remove_Unit would destroy its "items" and so wipe out item 0
 - [`Cast_Great_Unsummoning`](ROUTINES.md#cast_great_unsummoning) in `SA66D0.C`: returns no value, so the caster's ok is whatever is left in AX; harmless only because the caller uses ok for Chaos and Death spells alone
 - [`Cast_Spell_Binding`](ROUTINES.md#cast_spell_binding) in `SA66D0.C`: the computer's path returns no value, so the caster's ok is whatever is left in AX; harmless only because the caller uses ok for Chaos and Death spells alone

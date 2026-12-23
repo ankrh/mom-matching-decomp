@@ -1247,7 +1247,7 @@ void far Play_Warning_Sound(void);
 void far Play_Click_Sound(void);
 void far Play_Click_Sound_2(void);
 void far Near_Allocate_Mark(void);
-void far Near_Allocate_Undo(void);
+void far Near_Allocate_Undo();  /* no parameter list: SA1BD0.C passes screen_space as well */
 void far Mark_Space(unsigned);
 void far Undo_Space_To_Mark(unsigned);
 void far Mark_Time(void);
