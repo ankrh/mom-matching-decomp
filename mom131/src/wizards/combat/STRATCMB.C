@@ -107,6 +107,10 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     num_battle_units = 0;
     Allocate_Strategic_Combat_Tables();
     terrain = Get_Combat_Terrain(x, y, plane, 1);
+    /* BUG: in a strategic combat at a Tower of Wizardry, the defending units that entered it from
+       the other plane take no part: they neither fight nor die, and a winning attacker moves in
+       beside them. A unit is taken as a defender only if its plane is plane, without testing
+       in_tower, though a unit in a Tower stands on both planes. Fixed in CP 1.60 (W469FIX). */
     for (i = unit_count - 1; i >= 0; i--) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane
             && unit_list[i].owner != unit_list[units[0]].owner) {
