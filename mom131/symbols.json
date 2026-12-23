@@ -3660,7 +3660,7 @@
   "raise_rise_overlay_picture": {"WIZARDS.EXE": "ds:0xCA62"},
   "raise_background_picture": {"WIZARDS.EXE": "ds:0xCA64"},
   "unit_heal_divisors": {"WIZARDS.EXE": "ds:0xCA66"},
-  "g_CA6A": {"WIZARDS.EXE": "ds:0xCA6A"},
+  "unused_CA6A": {"WIZARDS.EXE": "ds:0xCA6A"},
   "g_CA74": {"WIZARDS.EXE": "ds:0xCA74", "MAGIC.EXE": "ds:0x904C"},
   "terrain_type_tables": {"WIZARDS.EXE": "ds:0xCA76"},
   "new_building": {"WIZARDS.EXE": "ds:0xCA78"},

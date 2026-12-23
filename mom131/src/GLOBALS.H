@@ -3069,7 +3069,7 @@ extern int casting_wizard_mood_picture, spell_screen_picture2, spell_screen_pict
 /* MASTERY.C */
 extern int raise_background_picture, raise_rise_overlay_picture, raise_far_layer_picture, raise_near_layer_picture, raised_unit_picture, mastery_loss_effect_animation, losing_wizard_animation, spell_of_mastery_winner, casting_wizard_picture;
 /* TURNECON.C */
-extern char g_CA6A[], far *unit_heal_divisors;
+extern char unused_CA6A[], far *unit_heal_divisors;
 /* AUTOSAVE.C */
 extern int g_CA74;
 /* TERRAIN.C */
