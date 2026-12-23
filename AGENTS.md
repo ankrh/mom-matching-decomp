@@ -107,6 +107,9 @@ them by name: `main`, the library routines the game calls (`strcpy`, `farmalloc`
 and the like) and `_ovrbuffer` (user, 2026-12-21).
 A routine that nothing in the three executables calls has a name beginning `Unused_`; one that
 does nothing and is called, `Empty_` (user, 2026-12-23).
+A global that nothing in the three executables reads, and a local variable or parameter that its
+routine never reads, has a name beginning `unused_`: `unused_` and what it holds, or for a global
+still named by its offset, `unused_<letter><DS offset>` (user, 2026-12-23).
 
 Once every routine of the three executables matches (user, 2026-12-20), passes over the whole
 source make it readable, each change still matching: first one undoes the forms written only to
