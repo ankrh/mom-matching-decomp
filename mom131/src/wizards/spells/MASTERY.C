@@ -308,14 +308,14 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     /* 60 frames for each opponent not banished (casting the Spell of Return), 12 more */
     frames = (num_players - 1) * 60 + 12;
     for (opponent = 1; opponent < num_players; opponent++)
-        if (wizard_records[opponent].casting_spell == 0xD6)
+        if (wizard_records[opponent].casting_spell == SPELL_SPELL_OF_RETURN)
             frames -= 60;
     shown_wizard = 0;
     for (animation_frame = 0; animation_frame < frames && Get_Input() != key; animation_frame++) {
         /* this also comes at frames - 6, past the last opponent shown: see the BUG in
          * Draw_Spell_Of_Mastery_Frame */
         if ((animation_frame - 6) % 60 == 0) {
-            while (wizard_records[++shown_wizard].casting_spell == 0xD6)
+            while (wizard_records[++shown_wizard].casting_spell == SPELL_SPELL_OF_RETURN)
                 ;
             Open_EMM_Animation("splmastr", wizard_records[shown_wizard].portrait);
             Reset_Picture_Frame(mastery_transition_animation);
@@ -366,7 +366,7 @@ void far Load_Raise_Undead_Pictures(register int unit_type)
     raise_near_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1F, screen_space);
     /* spell_data[201]'s unit is the first fantastic unit, Monster entry 0 */
     if (unit_type > 10)
-        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", unit_type - spell_data[201].effect.w, screen_space);
+        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", unit_type - spell_data[SPELL_MAGIC_SPIRIT].effect.w, screen_space);
     else if (unit_type == 10)
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 0x2E, screen_space);
     else
