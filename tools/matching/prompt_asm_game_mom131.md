@@ -26,7 +26,7 @@ What every routine of the file must have (look at the file's hardware routines f
 Rules:
 
 - Every byte must stay the same: comments, names and directives that assemble to the same code only. Do not reorder, add or remove instructions or data.
-- Change nothing but your file and additions to `src/HARDWARE.INC`.
+- Change nothing but your file. Use `src/HARDWARE.INC`'s names where they fit; it is not yours to change.
 - Keep the file's opening comment: it says what the file holds as a whole and lists no routines.
 
 {tools} Work only inside this directory: do not read files elsewhere on this computer or use the network.
