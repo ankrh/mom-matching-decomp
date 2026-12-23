@@ -79,9 +79,9 @@ void far AI_Take_Overland_Turn(void)
     for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner != 0) unit_list[i].move_blocked = 0;
     for (player = 1; player < num_players; player++)
-        if (time_stop_player == 0 || time_stop_player - 1 == player)
-            if (wizard_fortresses[player].active == 1 || wizard_records[player].casting_spell == 0xD6)
-                Carry_Out_Unit_Orders(player);
+        if ((time_stop_player == 0 || time_stop_player - 1 == player) &&
+            (wizard_fortresses[player].active == 1 || wizard_records[player].casting_spell == 0xD6))
+            Carry_Out_Unit_Orders(player);
     /* then the neutral player's (5) cities and units */
     Map_EMM_Data();
     AI_Manage_City_Production(5);
