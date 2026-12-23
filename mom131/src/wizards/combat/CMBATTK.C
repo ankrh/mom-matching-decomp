@@ -129,7 +129,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
 
     Set_Redraw_Routine(Draw_Combat_Spell_Target_Screen, 2);
     anim_frame = 0;
-    if (spell == 0) {
+    if (spell == SPELL_NONE) {
         spell_target_mode = 1;
     } else {
         switch (spell_data[spell].type) {
@@ -160,25 +160,25 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                 spell_target_mode = 5;
             /* falls through, harmlessly: none of the spells below is a summoning */
         case 5:
-            if (spell == 0x7D)  /* Healing */
+            if (spell == SPELL_HEALING)
                 spell_target_mode = 20;
-            if (spell == 0x89 || spell == 0xC3) {  /* Raise Dead, Animate Dead */
+            if (spell == SPELL_RAISE_DEAD || spell == SPELL_ANIMATE_DEAD) {
                 if (combat_attacker == 0)
                     spell_target_mode = 4;
                 else
                     spell_target_mode = 5;
             }
-            if (spell == 0x59 || spell == 0x49 || spell == 0x51)  /* Warp Creature, Creature Binding, Warp Wood */
+            if (spell == SPELL_WARP_CREATURE || spell == SPELL_CREATURE_BINDING || spell == SPELL_WARP_WOOD)
                 spell_target_mode = 10;
-            if (spell == 1 || spell == 0x0B)  /* Earth to Mud, Cracks Call */
+            if (spell == SPELL_EARTH_TO_MUD || spell == SPELL_CRACKS_CALL)
                 spell_target_mode = 2;
-            if (spell == 0x69)  /* Magic Vortex */
+            if (spell == SPELL_MAGIC_VORTEX)
                 spell_target_mode = 1;
-            if (spell == 0x52)  /* Disrupt */
+            if (spell == SPELL_DISRUPT)
                 spell_target_mode = 3;
-            if (spell == 0xCD)  /* Recall Hero */
+            if (spell == SPELL_RECALL_HERO)
                 spell_target_mode = 23;
-            if (spell == 0x2F)  /* Word of Recall */
+            if (spell == SPELL_WORD_OF_RECALL)
                 spell_target_mode = 20;
             break;
         }
@@ -224,14 +224,14 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                             done = 1;
                         if (spell_target_mode == 11 && battle_units[unit].race < 15)
                             done = 1;
-                        if (spell == 0x49 && battle_units[unit].race < 15) {  /* Creature Binding on a normal unit */
+                        if (spell == SPELL_CREATURE_BINDING && battle_units[unit].race < 15) {  /* Creature Binding on a normal unit */
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x45, 1, 0x96);
                             Far_String_Copy(spell_name, 0, &spell_data[spell]);
                             strcat(message_buffer, spell_name);
                             Show_Alt_Warning(message_buffer);
                         }
-                        if (spell == 0x40 && battle_units[unit].race < 15) {  /* Banish */
+                        if (spell == SPELL_BANISH && battle_units[unit].race < 15) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x45, 1, 0x96);
                             Far_String_Copy(spell_name, 0, &spell_data[spell]);
@@ -240,17 +240,17 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         }
                         /* Star Fires only on a Chaos or Death creature, Web not on a Non Corporeal
                            unit, Warp Wood only on a unit with a missile attack */
-                        if (spell == 0x7A && battle_units[unit].race != 0x12 && battle_units[unit].race != 0x14) {
+                        if (spell == SPELL_STAR_FIRES &&battle_units[unit].race != 0x12 && battle_units[unit].race != 0x14) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x46, 1, 0x96);
                             Show_Alt_Warning(message_buffer);
                         }
-                        if (spell == 5 && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL)) {
+                        if (spell == SPELL_WEB && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL)) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x47, 1, 0x96);
                             Show_Alt_Warning(message_buffer);
                         }
-                        if (spell == 0x51 && battle_units[unit].ranged_attack_type / 10 != 2) {
+                        if (spell == SPELL_WARP_WOOD &&battle_units[unit].ranged_attack_type / 10 != 2) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x48, 1, 0x96);
                             Show_Alt_Warning(message_buffer);
@@ -258,7 +258,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         /* a curse the unit already has, or one of a realm it is immune to */
                         if (spell_data[spell].type == 13 || spell_data[spell].type == 16
                             || spell_data[spell].type == 14) {
-                            if (spell == 5) {
+                            if (spell == SPELL_WEB) {
                                 if (battle_units[unit].web_hit_points > 0) {
                                     done = 0;
                                     Far_String_Copy(spell_name, 0, &spell_data[spell]);
@@ -294,7 +294,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         if (spell_target_mode == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1)
                             done = 1;
                         /* Healing not on a Death creature or an undead unit */
-                        if (spell == 0x7D && (battle_units[unit].race == 0x14
+                        if (spell == SPELL_HEALING &&(battle_units[unit].race == 0x14
                             || (unit_list[battle_units[unit].unit_idx].mutations & MUTATION_UNDEAD))) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4A, 1, 0x96);
@@ -302,7 +302,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         }
                         /* an enchantment the unit already has, as a spell, item or ability */
                         if (spell_data[spell].type == 1 || spell_data[spell].type == 15) {
-                            if (spell == 0x46) {  /* Haste */
+                            if (spell == SPELL_HASTE) {
                                 if (battle_units[unit].combat_spells & COMBAT_SPELL_HASTE) {
                                     done = 0;
                                     Far_String_Copy(spell_name, 0, &spell_data[spell]);
@@ -322,47 +322,47 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                                 /* or one the unit has as an ability: Immolation, Cloak of Fear,
                                    True Sight, Magic Immunity, Planar Travel, Invisibility,
                                    Wraith Form, Wind Walking, Regeneration */
-                                if (spell == 0x63 && (battle_units[unit].spell_abilities & ABILITY_IMMOLATION)) {
+                                if (spell == SPELL_IMMOLATION &&(battle_units[unit].spell_abilities & ABILITY_IMMOLATION)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
-                                if (spell == 0xA4 && (battle_units[unit].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)) {
+                                if (spell == SPELL_CLOAK_OF_FEAR &&(battle_units[unit].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
-                                if (spell == 0x83 && (battle_units[unit].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
+                                if (spell == SPELL_TRUE_SIGHT &&(battle_units[unit].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
-                                if (spell == 0x45 && (battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY)) {
+                                if (spell == SPELL_MAGIC_IMMUNITY &&(battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
-                                if (spell == 0x8A && (battle_units[unit].abilities & ABILITY_PLANE_SHIFT)) {
+                                if (spell == SPELL_PLANAR_TRAVEL &&(battle_units[unit].abilities & ABILITY_PLANE_SHIFT)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
-                                if (spell == 0x3E && (battle_units[unit].abilities & ABILITY_INVISIBILITY)) {
+                                if (spell == SPELL_INVISIBILITY &&(battle_units[unit].abilities & ABILITY_INVISIBILITY)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
-                                if (spell == 0xB5 && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL)) {
+                                if (spell == SPELL_WRAITH_FORM &&(battle_units[unit].abilities & ABILITY_NON_CORPOREAL)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
-                                if (spell == 0x3F && (battle_units[unit].abilities & ABILITY_WIND_WALKING)) {
+                                if (spell == SPELL_WIND_WALKING &&(battle_units[unit].abilities & ABILITY_WIND_WALKING)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
-                                if (spell == 0x1F && (battle_units[unit].abilities & ABILITY_REGENERATION)) {
+                                if (spell == SPELL_REGENERATION &&(battle_units[unit].abilities & ABILITY_REGENERATION)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
@@ -1063,7 +1063,7 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
         else
             strcat(message_buffer, " has cast ");
     }
-    if (spell != 0) {
+    if (spell != SPELL_NONE) {
         Far_String_Copy(spell_name, 0, &spell_data[spell]);
         strcat(message_buffer, spell_name);
     } else {
