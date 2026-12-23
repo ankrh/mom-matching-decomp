@@ -1,13 +1,15 @@
 #include "MOM.H"
-int required_free_memory;
+int required_free_memory;  /* in K */
 int lbx_num_entries;
-int lbx_second_header;
-int lbx_header_seg;
+int lbx_second_header;  /* 1 if the open LBX's header was read at offset 0x200, 0 if at 0 */
+int lbx_header_seg;  /* segment of the open LBX's header, its first 512 bytes */
 char lbx_open_name[16];
 int lbx_header_allocated = 0;
-int lbx_file_handle = -1;
+int lbx_file_handle = -1;  /* -1 when no LBX is open */
 int g_7392 = 0;
-char lbx_fallback_path[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};  /* directory prefixed to NAME.LBX when it does not open as is; "" for none */
+/* directory prefixed to NAME.LBX when it does not open as is; "" for none, and so always, since
+   nothing calls Unused_Set_LBX_Fallback_Path */
+char lbx_fallback_path[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 char lbx_extension[] = ".LBX";
 /* Loads an LBX entry into newly allocated memory; returns its segment. */
@@ -35,33 +37,33 @@ int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, 
 }
 /* Loads count records, from record first, of an LBX data entry into the start of the given space,
    replacing what it held; returns the records' segment. */
-int far Load_LBX_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
+int far Unused_Load_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
                   unsigned record_size)
 {
     Load_LBX_Records_By_Mode(name, entry, space, 1, first, count, record_size);  /* result stays in AX: no return */
 }
 /* Loads count records, from record first, of an LBX data entry into the given space after the
    blocks it already uses; returns the records' segment. */
-int far Append_LBX_Records_To_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
+int far Unused_Append_Records_To_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
                   unsigned record_size)
 {
     Load_LBX_Records_By_Mode(name, entry, space, 2, first, count, record_size);  /* result stays in AX: no return */
 }
 /* Loads an LBX entry counted in the file's second header (at 0x200) into newly allocated memory;
    returns its segment. */
-int far Load_Header2_LBX_Entry(char *name, int entry)
+int far Unused_Load_Header2_LBX_Entry(char *name, int entry)
 {
     Load_LBX_Entry_By_Mode(name, entry, 0, 0, 1);  /* result stays in AX: no return */
 }
 /* Loads an LBX entry counted in the file's second header into the start of the given space,
    replacing what it held; returns the entry's segment. */
-int far Load_Header2_Entry_Into_Space(char *name, int entry, unsigned space)
+int far Unused_Load_Header2_Into_Space(char *name, int entry, unsigned space)
 {
     Load_LBX_Entry_By_Mode(name, entry, space, 1, 1);  /* result stays in AX: no return, no jmp to the epilogue */
 }
 /* Loads an LBX entry counted in the file's second header into the given space after the blocks
    it already uses; returns the entry's segment. */
-int far Append_Header2_Entry_To_Space(char *name, int entry, unsigned space)
+int far Unused_Append_Header2_To_Space(char *name, int entry, unsigned space)
 {
     Load_LBX_Entry_By_Mode(name, entry, space, 2, 1);  /* result stays in AX: no return, no jmp to the epilogue */
 }
@@ -162,6 +164,8 @@ int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, 
             }
             /* space header word 8: its size in blocks; word 10: the blocks it uses */
             if (Far_Peek_Word(space, 8) - 1 < num_blocks) {
+                /* LATENT BUG: error 4 ("not properly allocated"), not 5 as in the EMM loader, so the
+                   shortfall passed is never shown; the game's spaces are large enough. */
                 Quit_With_LBX_Error(name, 4, entry, num_blocks - Far_Peek_Word(space, 8) + 1);
             }
             segment = space + 1;
@@ -202,7 +206,8 @@ int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, 
 /*
  * Loads count records, from record first, of an LBX data entry, from EMM if it is loaded there:
  * mode 0 into new memory, 1 into the start of the given space, 2 after the blocks the space
- * already uses. Quits on a wrong record size or count; returns the records' segment.
+ * already uses. Quits on any error, among them a record size other than the entry's and records
+ * past its end; returns the records' segment.
  */
 int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode, unsigned first, unsigned count,
                   unsigned record_size)
@@ -307,6 +312,8 @@ int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode
             }
             /* space header word 8: its size in blocks; word 10: the blocks it uses */
             if (Far_Peek_Word(space, 8) - 1 < num_blocks) {
+                /* LATENT BUG: error 4 ("not properly allocated"), not 5 as in the EMM loader, so the
+                   shortfall passed is never shown; the game's spaces are large enough. */
                 Quit_With_LBX_Error(name, 4, entry, num_blocks - Far_Peek_Word(space, 8) + 1);
             }
             segment = space + 1;
@@ -429,6 +436,9 @@ void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int fir
             Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
         entry_size = (long)count * file_record_size;
+        /* LATENT BUG: modulo 60000, not capped at it: records of more than 60000 bytes would be
+           read only in part, the size past the last multiple of 60000, with no error. Every
+           caller reads a few thousand bytes at most. */
         num_bytes = entry_size % 60000L;
         if (!LBX_Read_Buffer(buffer, num_bytes, lbx_file_handle)) {
             Quit_With_LBX_Error(name, 2, entry);
@@ -511,13 +521,14 @@ int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_siz
 }
 /* Sets the path that the LBX loaders put before NAME.LBX when it does not open from the current
    directory. */
-void far Set_LBX_Fallback_Path(char *path)
+void far Unused_Set_LBX_Fallback_Path(char *path)
 {
     strcpy(lbx_fallback_path, path);
 }
 /*
  * Quits the game with the message for an LBX error ("NAME.LBX [entry N] " and the text for
- * error_code 1..16); pages_short is how many pages too small a block was, for error 5.
+ * error_code 1..16, none for 6); pages_short is how many blocks too small a space was, passed
+ * with errors 4 and 5 and shown by error 5.
  */
 void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_short)
 {
@@ -577,7 +588,8 @@ void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_sh
     case 14:
         strcat(message, " EMM loading error. Insufficient EMM.");
         strcat(message, " (Reserved EMM) ");
-        /* no break, as in the original: falls through into error 15's text */
+        /* LATENT BUG: no break, so error 14's message runs on into error 15's text and says
+           "Insufficient EMM. (Reserved EMM)" twice; nothing raises error 14. */
     case 15:
         strcat(message, " LBX to");
         strcat(message, " EMM loading error. Insufficient EMM.");

@@ -350,10 +350,14 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (142)
+## Latent bugs (146)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
+- [`Load_LBX_Entry_By_Mode`](ROUTINES.md#load_lbx_entry_by_mode) in `S08240.C`: error 4 ("not properly allocated"), not 5 as in the EMM loader, so the shortfall passed is never shown; the game's spaces are large enough.
+- [`Load_LBX_Records_By_Mode`](ROUTINES.md#load_lbx_records_by_mode) in `S08240.C`: error 4 ("not properly allocated"), not 5 as in the EMM loader, so the shortfall passed is never shown; the game's spaces are large enough.
+- [`Load_LBX_Records_To_Buffer`](ROUTINES.md#load_lbx_records_to_buffer) in `S08240.C`: modulo 60000, not capped at it: records of more than 60000 bytes would be read only in part, the size past the last multiple of 60000, with no error. Every caller reads a few thousand bytes at most.
+- [`Quit_With_LBX_Error`](ROUTINES.md#quit_with_lbx_error) in `S08240.C`: no break, so error 14's message runs on into error 15's text and says "Insufficient EMM. (Reserved EMM)" twice; nothing raises error 14.
 - [`Load_LBX_File_To_EMM`](ROUTINES.md#load_lbx_file_to_emm) in `S09750.C`: handle is never set when the file is missing or empty, EMM is not ready or emm_handles is full, so the routine neither loads nor quits and returns a stray handle; the game's LBX files are always there and it holds far fewer than 40 handles.
 - [`Load_Entry_To_EMM_By_Header`](ROUTINES.md#load_entry_to_emm_by_header) in `S09750.C`: the last part's size modulo 16, not the size, so an entry whose size is not a multiple of 16K would be loaded short; nothing calls Load_Entry_To_EMM or Load_2nd_Header_Entry_To_EMM, the only ways here
 - [`Load_Entry_Part_To_EMM_By_Header`](ROUTINES.md#load_entry_part_to_emm_by_header) in `S09750.C`: passes no reserved flag, so Allocate_EMM_Handle takes whatever word is on the stack for it, and the handle may by chance count against the EMM reserve or be freed before another program runs; nothing calls Load_Entry_Part_To_EMM or Load_2nd_Header_Part_To_EMM, the only ways here. The cast is kept: the bytes push two arguments.

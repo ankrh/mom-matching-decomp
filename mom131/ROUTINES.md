@@ -567,36 +567,36 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
   Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).  
   Called by [`Build_The_Worlds`](#build_the_worlds), [`Load_Building_Data`](#load_building_data), [`Load_Spell_Data`](#load_spell_data), [`Load_Terrain_And_Map_Pictures`](#load_terrain_and_map_pictures), [`Load_Terrain_Move_Costs`](#load_terrain_move_costs).
-- <a id="load_lbx_records_into_space"></a>**`Load_LBX_Records_Into_Space`**: Loads count records, from record first, of an LBX data entry into the start of the given space, replacing what it held; returns the records' segment.  
-  `int far Load_LBX_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
+- <a id="unused_load_records_into_space"></a>**`Unused_Load_Records_Into_Space`**: Loads count records, from record first, of an LBX data entry into the start of the given space, replacing what it held; returns the records' segment.  
+  `int far Unused_Load_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x82C2, MAGIC.EXE 0x779E, ITEMMAKE.EXE 0xD734; also in `I0D6B0.C`  
   Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).
-- <a id="append_lbx_records_to_space"></a>**`Append_LBX_Records_To_Space`**: Loads count records, from record first, of an LBX data entry into the given space after the blocks it already uses; returns the records' segment.  
-  `int far Append_LBX_Records_To_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
+- <a id="unused_append_records_to_space"></a>**`Unused_Append_Records_To_Space`**: Loads count records, from record first, of an LBX data entry into the given space after the blocks it already uses; returns the records' segment.  
+  `int far Unused_Append_Records_To_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x82E5, MAGIC.EXE 0x77C1, ITEMMAKE.EXE 0xD757; also in `I0D6B0.C`  
   Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).
-- <a id="load_header2_lbx_entry"></a>**`Load_Header2_LBX_Entry`**: Loads an LBX entry counted in the file's second header (at 0x200) into newly allocated memory; returns its segment.  
-  `int far Load_Header2_LBX_Entry(char *name, int entry)`  
+- <a id="unused_load_header2_lbx_entry"></a>**`Unused_Load_Header2_LBX_Entry`**: Loads an LBX entry counted in the file's second header (at 0x200) into newly allocated memory; returns its segment.  
+  `int far Unused_Load_Header2_LBX_Entry(char *name, int entry)`  
   WIZARDS.EXE 0x8308, MAGIC.EXE 0x77E4, ITEMMAKE.EXE 0xD77A; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).
-- <a id="load_header2_entry_into_space"></a>**`Load_Header2_Entry_Into_Space`**: Loads an LBX entry counted in the file's second header into the start of the given space, replacing what it held; returns the entry's segment.  
-  `int far Load_Header2_Entry_Into_Space(char *name, int entry, unsigned space)`  
+- <a id="unused_load_header2_into_space"></a>**`Unused_Load_Header2_Into_Space`**: Loads an LBX entry counted in the file's second header into the start of the given space, replacing what it held; returns the entry's segment.  
+  `int far Unused_Load_Header2_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8325, MAGIC.EXE 0x7801, ITEMMAKE.EXE 0xD797; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).
-- <a id="append_header2_entry_to_space"></a>**`Append_Header2_Entry_To_Space`**: Loads an LBX entry counted in the file's second header into the given space after the blocks it already uses; returns the entry's segment.  
-  `int far Append_Header2_Entry_To_Space(char *name, int entry, unsigned space)`  
+- <a id="unused_append_header2_to_space"></a>**`Unused_Append_Header2_To_Space`**: Loads an LBX entry counted in the file's second header into the given space after the blocks it already uses; returns the entry's segment.  
+  `int far Unused_Append_Header2_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8343, MAGIC.EXE 0x781F, ITEMMAKE.EXE 0xD7B5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).
 - <a id="load_lbx_entry_by_mode"></a>**`Load_LBX_Entry_By_Mode`**: Loads an LBX entry, from EMM if it is loaded there: mode 0 into new memory, 1 into the start of the given space, 2 after the blocks the space already uses.  
   `int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, int second_header)`  
   WIZARDS.EXE 0x8361, MAGIC.EXE 0x783D, ITEMMAKE.EXE 0xD7D3; also in `I0D6B0.C`  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Normalize_LBX_Name`](#normalize_lbx_name) and 3 more.  
-  Called by [`Append_Header2_Entry_To_Space`](#append_header2_entry_to_space), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_Header2_Entry_Into_Space`](#load_header2_entry_into_space), [`Load_Header2_LBX_Entry`](#load_header2_lbx_entry), [`Load_LBX_Entry`](#load_lbx_entry), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space).
+  Called by [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Entry`](#load_lbx_entry), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Unused_Append_Header2_To_Space`](#unused_append_header2_to_space), [`Unused_Load_Header2_Into_Space`](#unused_load_header2_into_space), [`Unused_Load_Header2_LBX_Entry`](#unused_load_header2_lbx_entry).
 - <a id="load_lbx_records_by_mode"></a>**`Load_LBX_Records_By_Mode`**: Loads count records, from record first, of an LBX data entry, from EMM if it is loaded there: mode 0 into new memory, 1 into the start of the given space, 2 after the blocks the space already uses.  
   `int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x8777, MAGIC.EXE 0x7C53, ITEMMAKE.EXE 0xDBA2; also in `I0D6B0.C`  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Load_EMM_LBX_Records`](#load_emm_lbx_records) and 4 more.  
-  Called by [`Append_LBX_Records_To_Space`](#append_lbx_records_to_space), [`Load_LBX_Records`](#load_lbx_records), [`Load_LBX_Records_Into_Space`](#load_lbx_records_into_space).
+  Called by [`Load_LBX_Records`](#load_lbx_records), [`Unused_Append_Records_To_Space`](#unused_append_records_to_space), [`Unused_Load_Records_Into_Space`](#unused_load_records_into_space).
 - <a id="load_lbx_records_to_buffer"></a>**`Load_LBX_Records_To_Buffer`**: Reads records first..first+count-1 of an LBX entry into the given near buffer (their size taken modulo 60000), from EMM if Read_EMM_LBX_Records has them; quits via Quit_With_LBX_Error on any error.  
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
@@ -607,10 +607,10 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
   Called by [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header).
-- <a id="set_lbx_fallback_path"></a>**`Set_LBX_Fallback_Path`**: Sets the path that the LBX loaders put before NAME.LBX when it does not open from the current directory.  
-  `void far Set_LBX_Fallback_Path(char *path)`  
+- <a id="unused_set_lbx_fallback_path"></a>**`Unused_Set_LBX_Fallback_Path`**: Sets the path that the LBX loaders put before NAME.LBX when it does not open from the current directory.  
+  `void far Unused_Set_LBX_Fallback_Path(char *path)`  
   WIZARDS.EXE 0x9187, MAGIC.EXE 0x8663
-- <a id="quit_with_lbx_error"></a>**`Quit_With_LBX_Error`**: Quits the game with the message for an LBX error ("NAME.LBX [entry N] " and the text for error_code 1..16); pages_short is how many pages too small a block was, for error 5.  
+- <a id="quit_with_lbx_error"></a>**`Quit_With_LBX_Error`**: Quits the game with the message for an LBX error ("NAME.LBX [entry N] " and the text for error_code 1..16, none for 6); pages_short is how many blocks too small a space was, passed with errors 4 and 5 and shown by error 5.  
   `void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_short)`  
   WIZARDS.EXE 0x919A, MAGIC.EXE 0x8676, ITEMMAKE.EXE 0xE4C3; also in `I0D6B0.C`  
   Calls [`Quit_With_Message`](#quit_with_message).  
@@ -11083,11 +11083,11 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space): compiled here too, from the same code as in `S08240.C`.
 - [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space): compiled here too, from the same code as in `S08240.C`.
 - [`Load_LBX_Records`](#load_lbx_records): compiled here too, from the same code as in `S08240.C`.
-- [`Load_LBX_Records_Into_Space`](#load_lbx_records_into_space): compiled here too, from the same code as in `S08240.C`.
-- [`Append_LBX_Records_To_Space`](#append_lbx_records_to_space): compiled here too, from the same code as in `S08240.C`.
-- [`Load_Header2_LBX_Entry`](#load_header2_lbx_entry): compiled here too, from the same code as in `S08240.C`.
-- [`Load_Header2_Entry_Into_Space`](#load_header2_entry_into_space): compiled here too, from the same code as in `S08240.C`.
-- [`Append_Header2_Entry_To_Space`](#append_header2_entry_to_space): compiled here too, from the same code as in `S08240.C`.
+- [`Unused_Load_Records_Into_Space`](#unused_load_records_into_space): compiled here too, from the same code as in `S08240.C`.
+- [`Unused_Append_Records_To_Space`](#unused_append_records_to_space): compiled here too, from the same code as in `S08240.C`.
+- [`Unused_Load_Header2_LBX_Entry`](#unused_load_header2_lbx_entry): compiled here too, from the same code as in `S08240.C`.
+- [`Unused_Load_Header2_Into_Space`](#unused_load_header2_into_space): compiled here too, from the same code as in `S08240.C`.
+- [`Unused_Append_Header2_To_Space`](#unused_append_header2_to_space): compiled here too, from the same code as in `S08240.C`.
 - [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode): compiled here too, from the same code as in `S08240.C`.
 - [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode): compiled here too, from the same code as in `S08240.C`.
 - [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer): compiled here too, from the same code as in `S08240.C`.
