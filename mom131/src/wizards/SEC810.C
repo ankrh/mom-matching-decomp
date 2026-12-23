@@ -1,8 +1,8 @@
 #include "MOM.H"
-/* Lifts Corruption from a square: clears its square_flags bit 0x20. */
+/* Lifts Corruption from a square: clears its SQUARE_CORRUPTION flag. */
 void far Remove_Corruption(int x, int y, int plane)
 {
-    square_flags[plane][y][x] = square_flags[plane][y][x] & ~0x20;  /* not "&=": that compiles differently */
+    square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_CORRUPTION;  /* not "&=": that compiles differently */
 }
 
 /* Returns 1 if the square is a Sorcery (0xA8), Nature (0xA9) or Chaos (0xAA) node, else 0. */
@@ -73,6 +73,8 @@ int far Square_Production_Bonus(int x, int y, int plane, int gaias_blessing)
         else
             bonus = 3;
     } else if (tile == 0xAB || tile == 0xAE || tile == 0xAF || tile == 0xB0)  /* Hills, Desert */
+        /* BUG: the Desert tile 0xA5 is left out beside its variants 0xAE-0xB0, so a square of it
+           gives a city no production bonus */
         bonus = 3;
     else
         return 0;
@@ -81,8 +83,7 @@ int far Square_Production_Bonus(int x, int y, int plane, int gaias_blessing)
     return bonus;
 }
 
-/* A city's gold bonus in percent from its square: 20 on a river, 10 beside ocean or shore, 30 for both.
-   The neighbours' x is not wrapped. */
+/* A city's gold bonus in percent from its square: 20 on a river, 10 beside ocean or shore, 30 for both. */
 int far Square_Gold_Bonus(int x, int y, int plane)
 {
     int bonus, on_river, by_water;
@@ -95,6 +96,9 @@ int far Square_Gold_Bonus(int x, int y, int plane)
                 if (Square_Is_River(x, y, plane) == 1)
                     on_river = 1;
             } else if (y + dy >= 0 && y + dy < 40) {
+                /* BUG: x + dx is not wrapped, so for a city in the map's first or last column the
+                   neighbour across the edge is read as the square at the other end of the row above
+                   or below (or a word off the map): the city may gain or miss the 10% for the shore */
                 if (Square_Is_Sailable(x + dx, y + dy, plane))
                     by_water = 1;
             }
@@ -307,7 +311,7 @@ int far Square_Has_Adamantium_Ore(int x, int y, int plane)
     return 0;
 }
 
-/* The percent by which a square's Iron Ore (5) or Coal (10) cuts the cost of a city's normal units: doubled with
+/* The percent by which a square's Iron Ore (5%) or Coal (10%) cuts the cost of a city's normal units: doubled with
    a Miners Guild, doubled if the city is Dwarven, halved if two cities share the square. */
 int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_guild, int dwarven)
 {
@@ -350,12 +354,13 @@ int far City_Weapon_Quality(int city_arg)
     return quality;
 }
 
-/* Turns Engineers take to build a road on the square: 0 where it has one (square_flags bit 8),
-   -1 on ocean or shore, where none can be built; else 2 to 8 by its terrain (Grasslands 3, Mountain 8). */
+/* Turns a road on the square takes to build with one point of Construction (the callers divide by
+   the group's): 0 where it has one, -1 on ocean or shore, where none can be built; else 2 to 8 by
+   its terrain (Grasslands 3, Mountain 8). */
 int far Road_Building_Turns(register int x, register int y, int plane)
 {
     int tile;
-    if (square_flags[plane][y][x] & 8) return 0;
+    if (square_flags[plane][y][x] & SQUARE_ROAD) return 0;
     tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x25A) return 6;
     if (tile == 1) return 2;
@@ -435,7 +440,8 @@ int far Square_Is_Sea(int x, int y, int plane)
     return 1;
 }
 
-/* Returns 1 if the square is explored and Forest (0xA3, 0xB7, 0xB8) or a Nature node (0xA9), else 0. */
+/* Returns 1 if the human player has explored the square and it is Forest (0xA3, 0xB7, 0xB8) or a
+   Nature node (0xA9), else 0. */
 int far Square_Is_Forest(register int x, register int y, int plane)
 {
     int tile;
@@ -472,8 +478,9 @@ int far Square_Is_Ocean(int x, int y, int plane)
     return 0;
 }
 
-/* Returns 1 for ocean and some of the shore tiles (0x02-0x31 but 0x12, 0x62-0xA1, 0xD9-0xE8, 0x1D9-0x1F7),
-   else 0; the computer players look for such a square to pick units up by ship. */
+/* Returns 1 for the Ocean tile 0 (not its variant 0x259) and some of the shore tiles (0x02-0x31 but
+   0x12, 0x62-0xA1, 0xD9-0xE8, 0x1D9-0x1F7), else 0; the computer players look for such a square
+   beside their units to pick them up by ship. */
 int far Square_Is_Ship_Pickup_Water(int x, int y, int plane)
 {
     register int tile;
@@ -551,13 +558,14 @@ int far Square_Is_Desert(int x, int y, int plane)
     return 0;
 }
 
-/* Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0; the first Tundra tile of the
-   0x25A-0x2F9 run, 0x25A, is missed, as written. */
+/* Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0. */
 int far Square_Is_Tundra(int x, int y, int plane)
 {
     register int tile;
     tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA7 || tile == 0xB5 || tile == 0xB6) return 1;
+    /* BUG: "> 0x25A" misses the first tile of the Tundra run 0x25A-0x2F9, so a square of it is no
+       Tundra: the Surveyor names no terrain for it, and a battle there is not fought on Tundra */
     if (tile > 0x25A) return 1;
     return 0;
 }
@@ -590,10 +598,10 @@ int far Square_Is_Volcano(int x, int y, int plane)
     return 0;
 }
 
-/* Returns 1 if square (x, y) of a plane has Corruption (square_flags bit 0x20), else 0. */
+/* Returns 1 if square (x, y) of a plane has Corruption (SQUARE_CORRUPTION), else 0. */
 int far Square_Has_Corruption(int x, int y, int plane)
 {
-    if (square_flags[plane][y][x] & 0x20)  /* not "return ... != 0": that compiles differently */
+    if (square_flags[plane][y][x] & SQUARE_CORRUPTION)  /* not "return ... != 0": that compiles differently */
         return 1;
     else
         return 0;
@@ -608,10 +616,10 @@ int far Unused_Square_Has_Flag_40(int x, int y, int plane)
         return 0;
 }
 
-/* Stores in each city's city_spells[0x19] the Nightshade (square_terrain_specials bit 0x80) in its
-   uncorrupted squares, which help dispel curses on it; skips (leaving its count as it was) an outpost
-   or a city with none of the Animists, Sages, Alchemists and Wizards Guilds, Oracle, Shrine, Temple,
-   Parthenon and Cathedral. */
+/* Stores in each city's city_spells[0x19] the Nightshade (SPECIAL_NIGHTSHADE) in its uncorrupted
+   squares, which help dispel curses on it; skips (leaving its count as it was) an outpost or a city
+   with none of the Animists, Sages, Alchemists and Wizards Guilds, Oracle, Shrine, Temple, Parthenon
+   and Cathedral. */
 void far Count_Nightshade_In_Cities(void)
 {
     int x;           /* x, y, plane and two: set but unused, as written */
@@ -637,6 +645,8 @@ void far Count_Nightshade_In_Cities(void)
         if (population == 0)
             continue;
         /* the Shrine (0x16) is tested twice, as written */
+        /* BUG: a city skipped here keeps the count it last had, so one that loses all these
+           buildings goes on dispelling curses with its Nightshade as before */
         if (city_list[city].buildings[0x16] == -1 && city_list[city].buildings[0x16] == -1 &&
             city_list[city].buildings[0x17] == -1 && city_list[city].buildings[0x18] == -1 &&
             city_list[city].buildings[0x19] == -1 && city_list[city].buildings[0x11] == -1 &&
@@ -646,14 +656,14 @@ void far Count_Nightshade_In_Cities(void)
         city_plane = city_list[city].plane;
         num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_plane, square_x, square_y);
         for (i = 0; i < num_squares; i++) {
-            if (square_terrain_specials[city_plane][square_y[i]][square_x[i]] & 0x80)
+            if (square_terrain_specials[city_plane][square_y[i]][square_x[i]] & SPECIAL_NIGHTSHADE)
                 nightshade++;
         }
         city_list[city].city_spells[0x19] = nightshade;
     }
 }
 
-/* Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 counts as land). */
+/* Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 is Grasslands). */
 int far Square_Is_Land(int x, int y, int plane)
 {
     register int tile;

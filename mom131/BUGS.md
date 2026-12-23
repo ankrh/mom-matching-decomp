@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (313)
+## Bugs (317)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -278,6 +278,10 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Replan_Landmass`](ROUTINES.md#ai_replan_landmass) in `SE51D0.C`: with no target landmass on the plane (0, the sea, has no coastal squares) the count is 0 and this divides by zero, ending the game with a divide error
 - [`Run_Load_Save_Screen`](ROUTINES.md#run_load_save_screen) in `SEBF00.C`: passes no font style, Add_Text_Field's last parameter, so each slot's name field takes as its style (plain or shadowed) whatever word lies above the arguments on the stack.
 - [`Set_Load_Save_Screen_Help`](ROUTINES.md#set_load_save_screen_help) in `SEBF00.C`: passes the entry number, 27, as the region count instead of 6: the 21 records after the screen's own are left over from an earlier screen's help, so right-clicking where one of those lay shows that screen's help text on the load/save screen.
+- [`Square_Production_Bonus`](ROUTINES.md#square_production_bonus) in `SEC810.C`: the Desert tile 0xA5 is left out beside its variants 0xAE-0xB0, so a square of it gives a city no production bonus
+- [`Square_Gold_Bonus`](ROUTINES.md#square_gold_bonus) in `SEC810.C`: x + dx is not wrapped, so for a city in the map's first or last column the neighbour across the edge is read as the square at the other end of the row above or below (or a word off the map): the city may gain or miss the 10% for the shore
+- [`Square_Is_Tundra`](ROUTINES.md#square_is_tundra) in `SEC810.C`: "> 0x25A" misses the first tile of the Tundra run 0x25A-0x2F9, so a square of it is no Tundra: the Surveyor names no terrain for it, and a battle there is not fought on Tundra
+- [`Count_Nightshade_In_Cities`](ROUTINES.md#count_nightshade_in_cities) in `SEC810.C`: a city skipped here keeps the count it last had, so one that loses all these buildings goes on dispelling curses with its Nightshade as before
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: plane is 2 here, left over from the loop above, so this reads past the two planes' ai_square_threats into city_area_squares: which units keep their orders depends on unrelated bytes, not on the threat at their destination.
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: status was cleared above and now counts the player's cities, so this test for 6 (no targets) only catches a landmass with exactly six of the player's cities and no other units, which then stays 6 instead of becoming held.
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: threatened is still 1 when a threatened landmass forced this rebuild, and then no square is looked at: the wizard is left with no new landmass to settle.

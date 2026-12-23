@@ -9910,7 +9910,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 
 ## SEC810.C
 
-- <a id="remove_corruption"></a>**`Remove_Corruption`**: Lifts Corruption from a square: clears its square_flags bit 0x20.  
+- <a id="remove_corruption"></a>**`Remove_Corruption`**: Lifts Corruption from a square: clears its SQUARE_CORRUPTION flag.  
   `void far Remove_Corruption(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC810  
   Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Apply_Consecration`](#apply_consecration), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
@@ -9995,7 +9995,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Square_Has_Adamantium_Ore(int x, int y, int plane)`  
   WIZARDS.EXE 0xED1CC  
   Called by [`Survey_City_Site`](#survey_city_site).
-- <a id="square_unit_cost_reduction"></a>**`Square_Unit_Cost_Reduction`**: The percent by which a square's Iron Ore (5) or Coal (10) cuts the cost of a city's normal units: doubled with a Miners Guild, doubled if the city is Dwarven, halved if two cities share the square.  
+- <a id="square_unit_cost_reduction"></a>**`Square_Unit_Cost_Reduction`**: The percent by which a square's Iron Ore (5%) or Coal (10%) cuts the cost of a city's normal units: doubled with a Miners Guild, doubled if the city is Dwarven, halved if two cities share the square.  
   `int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xED20B  
   Calls [`Square_Is_Shared`](#square_is_shared).  
@@ -10005,7 +10005,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xED297  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares).  
   Called by [`Add_Unit`](#add_unit).
-- <a id="road_building_turns"></a>**`Road_Building_Turns`**: Turns Engineers take to build a road on the square: 0 where it has one (square_flags bit 8), -1 on ocean or shore, where none can be built; else 2 to 8 by its terrain (Grasslands 3, Mountain 8).  
+- <a id="road_building_turns"></a>**`Road_Building_Turns`**: Turns a road on the square takes to build with one point of Construction (the callers divide by the group's): 0 where it has one, -1 on ocean or shore, where none can be built; else 2 to 8 by its terrain (Grasslands 3, Mountain 8).  
   `int far Road_Building_Turns(register int x, register int y, int plane)`  
   WIZARDS.EXE 0xED393  
   Called by [`Move_Group_Toward`](#move_group_toward), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Start_Road_Building`](#start_road_building).
@@ -10016,7 +10016,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Square_Is_Sea(int x, int y, int plane)`  
   WIZARDS.EXE 0xED5AE  
   Called by [`Build_Coastal_Square_Lists`](#build_coastal_square_lists).
-- <a id="square_is_forest"></a>**`Square_Is_Forest`**: Returns 1 if the square is explored and Forest (0xA3, 0xB7, 0xB8) or a Nature node (0xA9), else 0.  
+- <a id="square_is_forest"></a>**`Square_Is_Forest`**: Returns 1 if the human player has explored the square and it is Forest (0xA3, 0xB7, 0xB8) or a Nature node (0xA9), else 0.  
   `int far Square_Is_Forest(register int x, register int y, int plane)`  
   WIZARDS.EXE 0xED62B  
   Called by [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
@@ -10028,7 +10028,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Square_Is_Ocean(int x, int y, int plane)`  
   WIZARDS.EXE 0xED71B  
   Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel).
-- <a id="square_is_ship_pickup_water"></a>**`Square_Is_Ship_Pickup_Water`**: Returns 1 for ocean and some of the shore tiles (0x02-0x31 but 0x12, 0x62-0xA1, 0xD9-0xE8, 0x1D9-0x1F7), else 0; the computer players look for such a square to pick units up by ship.  
+- <a id="square_is_ship_pickup_water"></a>**`Square_Is_Ship_Pickup_Water`**: Returns 1 for the Ocean tile 0 (not its variant 0x259) and some of the shore tiles (0x02-0x31 but 0x12, 0x62-0xA1, 0xD9-0xE8, 0x1D9-0x1F7), else 0; the computer players look for such a square beside their units to pick them up by ship.  
   `int far Square_Is_Ship_Pickup_Water(int x, int y, int plane)`  
   WIZARDS.EXE 0xED75E  
   Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass).
@@ -10048,7 +10048,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Square_Is_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xED95D  
   Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Set_Up_Combat_Map`](#set_up_combat_map).
-- <a id="square_is_tundra"></a>**`Square_Is_Tundra`**: Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0; the first Tundra tile of the 0x25A-0x2F9 run, 0x25A, is missed, as written.  
+- <a id="square_is_tundra"></a>**`Square_Is_Tundra`**: Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0.  
   `int far Square_Is_Tundra(int x, int y, int plane)`  
   WIZARDS.EXE 0xED9BC  
   Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Set_Up_Combat_Map`](#set_up_combat_map).
@@ -10064,19 +10064,19 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Square_Is_Volcano(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAB1  
   Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
-- <a id="square_has_corruption"></a>**`Square_Has_Corruption`**: Returns 1 if square (x, y) of a plane has Corruption (square_flags bit 0x20), else 0.  
+- <a id="square_has_corruption"></a>**`Square_Has_Corruption`**: Returns 1 if square (x, y) of a plane has Corruption (SQUARE_CORRUPTION), else 0.  
   `int far Square_Has_Corruption(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAF6  
   Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Apply_Consecration`](#apply_consecration), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).
 - <a id="unused_square_has_flag_40"></a>**`Unused_Square_Has_Flag_40`**: Returns 1 if square (x, y) of a plane has square_flags bit 0x40 set, else 0.  
   `int far Unused_Square_Has_Flag_40(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDB27
-- <a id="count_nightshade_in_cities"></a>**`Count_Nightshade_In_Cities`**: Stores in each city's city_spells[0x19] the Nightshade (square_terrain_specials bit 0x80) in its uncorrupted squares, which help dispel curses on it; skips (leaving its count as it was) an outpost or a city with none of the Animists, Sages, Alchemists and Wizards Guilds, Oracle, Shrine, Temple, Parthenon and Cathedral.  
+- <a id="count_nightshade_in_cities"></a>**`Count_Nightshade_In_Cities`**: Stores in each city's city_spells[0x19] the Nightshade (SPECIAL_NIGHTSHADE) in its uncorrupted squares, which help dispel curses on it; skips (leaving its count as it was) an outpost or a city with none of the Animists, Sages, Alchemists and Wizards Guilds, Oracle, Shrine, Temple, Parthenon and Cathedral.  
   `void far Count_Nightshade_In_Cities(void)`  
   WIZARDS.EXE 0xEDB58  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares).  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="square_is_land"></a>**`Square_Is_Land`**: Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 counts as land).  
+- <a id="square_is_land"></a>**`Square_Is_Land`**: Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 is Grasslands).  
   `int far Square_Is_Land(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDD57  
   Called by [`AI_Free_Land_Square_Near`](#ai_free_land_square_near), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`Unused_Nearest_Landmass_Square`](#unused_nearest_landmass_square).
