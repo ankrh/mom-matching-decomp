@@ -1,6 +1,7 @@
 {
   "game": "Master of Magic",
   "version": "mom131",
+  "release": "1.31",
   "executables": {
     "WIZARDS.EXE": {"prefix": "S", "sha256": "83e273105b49ebb758b041c965298e45d491513e448e84ede2c6152232ad4e3d"},
     "MAGIC.EXE": {"prefix": "M", "sha256": "e9b96da031097fee92d8f00213f7406d5d22003c63e486b7f6394eaa078c3ebb"},

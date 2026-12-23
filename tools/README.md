@@ -32,6 +32,7 @@ Copy `tools/` and write a `project.json` at the repository's root:
 |---|---|
 | `game` | the game's name |
 | `version` | the version directory the tools default to |
+| `release` | optional: the game's own name for that version (`1.31`), which titles its overview page |
 | `executables` | each executable, with its prefix (its own letter from G to Z, which its placeholder names take after `FUN_`, `g_` or `s_` and its segment files begin with) and the SHA-256 of the game's file; the tools prefer none of them |
 | `source` | `dir`: the folder of a version's directory that holds its source; `shared`: the folder in it of the files built into more than one executable (each other file's folder is its executable's name in lower case) |
 | `headers` | `declarations` (globals and prototypes) and `types` (record layouts) |

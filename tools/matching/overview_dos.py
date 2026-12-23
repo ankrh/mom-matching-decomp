@@ -264,7 +264,10 @@ def build(d, parts=None):
                      'progs': [e for e in EXES if f in man.files(e)],
                      'head': head[:1].upper() + head[1:], 'b': bugs.get(None, []) + bugs.get('', []), 'r': rs})
     groups = [SHARED_DIR] + [os.path.splitext(e)[0].lower() for e in EXES]
-    title = f'{PROJECT["game"]} ({os.path.basename(os.path.normpath(d))}): routines and bugs'
+    name = os.path.basename(os.path.normpath(d))
+    release = PROJECT.get('release') if name == PROJECT['version'] else None
+    title = f'{PROJECT["game"]} {release}' if release else f'{PROJECT["game"]} ({name})'
+    title += ': routines and bugs'
     return (read(PAGE).replace('__TITLE__', title).replace('__GROUPS__', json.dumps(groups))
             .replace('__DATA__', json.dumps(data, separators=(',', ':'))))
 
