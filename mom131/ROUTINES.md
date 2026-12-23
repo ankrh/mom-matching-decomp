@@ -9250,7 +9250,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xD7E43  
   Calls [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Load_Figure_Picture_Set`](#load_figure_picture_set).
-- <a id="add_combat_missiles"></a>**`Add_Combat_Missiles`**: Adds the missiles in flight to the combat draw list, each progress percent of the way from its start to its target; those of pictures 1, 4 and 5 fly in an arc, |progress - 50| / 4 pixels lower than its top halfway.  
+- <a id="add_combat_missiles"></a>**`Add_Combat_Missiles`**: Adds the missiles in flight to the combat draw list, each progress percent of the way from its start to its target; those of pictures 1, 4 and 5 fly in an arc, drawn |progress - 50| / 4 pixels below the straight line, so that they are highest halfway.  
   `void far Add_Combat_Missiles(void)`  
   WIZARDS.EXE 0xD7ED5  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry).  

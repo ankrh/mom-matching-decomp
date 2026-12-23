@@ -1026,8 +1026,8 @@ void far Draw_Figure_Picture_To_Bitmap(int figure_pictures_idx, int facing, int 
     Add_Enchantment_Outline(realm);
 }
 /* Adds the missiles in flight to the combat draw list, each progress percent of the way from its
-   start to its target; those of pictures 1, 4 and 5 fly in an arc, |progress - 50| / 4 pixels lower
-   than its top halfway. */
+   start to its target; those of pictures 1, 4 and 5 fly in an arc, drawn |progress - 50| / 4 pixels
+   below the straight line, so that they are highest halfway. */
 void far Add_Combat_Missiles(void)
 {
     int x;
@@ -1201,6 +1201,10 @@ void far Add_Combat_Draw_Entry(int x, int y, int picture, int anchor_x, int anch
     int sub_x;
     int sub_y;
 
+    /* BUG: combat_draw_order holds 256 byte indexes, but a 257th entry (index 256) passes this check:
+       in a combat crowded with that many pictures its index is stored as 0 or not at all, so another
+       picture is drawn in its place, and an insert by Sort_Combat_Draw_Entry writes a byte past the
+       table's end */
     if (num_combat_draw_entries > 256) {
         Quit_With_Message("E1");
     }
