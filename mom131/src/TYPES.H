@@ -398,17 +398,14 @@ struct Battle_Unit {
 #define ABILITY_CASTER_20           0x2000  /* Caster: 20 mana for spells in combat */
 #define ABILITY_CASTER_40           0x4000  /* Caster: 40 mana for spells in combat */
 #define ABILITY_SUMMON_DEMONS       0x1800  /* Summon Demons: its uses left, 0x800 each */
-/* Battle_Unit spell_abilities bits; ABILITY_FIREBALL_SPELL and ABILITY_DOOM_BOLT_SPELL as a unit type's */
+/* Battle_Unit spell_abilities bits; the rest as a unit type's */
 #define ABILITY_HEALING_SPELL       0x01
 #define ABILITY_WEB_SPELL           0x10
-#define ABILITY_IMMOLATION          0x08
-#define ABILITY_CAUSE_FEAR_SPELL    0x20
 #define ABILITY_RESISTANCE_TO_ALL   0x40  /* its side's units get ability_strength more resistance */
 #define ABILITY_HOLY_BONUS          0x80  /* its side's units get ability_strength more melee, defense and resistance */
 #define ABILITY_RACE_IN_NAME        0x8000  /* named with its race first, as Barbarian Spearmen */
 /* Battle_Unit abilities bits */
 #define ABILITY_LARGE_SHIELD        0x0002  /* +2 defense against all but melee */
-#define ABILITY_PLANE_SHIFT         0x0004
 #define ABILITY_WALL_CRUSHER        0x0008  /* attacks and breaks the City Walls */
 #define ABILITY_INVISIBILITY        0x0040
 #define ABILITY_LONG_RANGE          0x0100  /* its shots lose at most 1 To Hit with distance */
