@@ -54,14 +54,15 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
             /* "-= 1" and "+= 1" on population, not "--" and "++": the compiler gives each its own code */
             city_list[home_city].population -= 1;
             if (city_list[home_city].population == 0) {
-                /* BUG: set before the fortress test below, so a fortress city refused its Settlers
-                   gets its thousand back but has its people toward the next thousand set to 30,
-                   whatever growth it had. */
+                /* BUG: a fortress city of 1,000 people refused its Settlers keeps its thousand but
+                   loses its growth toward the next: its population becomes 1,030. population_tens
+                   is set to 3 before the fortress test below, which gives back only population. */
                 city_list[home_city].population_tens = 3;
                 if (city_list[home_city].owner < num_players) {
-                    /* BUG: tests no fortress's active flag, so a city standing where a wizard's fortress
-                       once was (captured, or its wizard defeated) still may not give up its last
-                       thousand, and the human is warned if that fortress was theirs, whoever owns it now. */
+                    /* BUG: a city standing where a wizard's fortress once was (captured, or its wizard
+                       defeated) still may not give up its last thousand to Settlers, and the human is
+                       warned if that fortress was theirs, whoever owns the city now. The loop compares
+                       each wizard_fortresses[player]'s square but never tests its active flag. */
                     for (player = 0; player < num_players; player++) {
                         if (city_list[home_city].x == wizard_fortresses[player].x
                             && city_list[home_city].y == wizard_fortresses[player].y
@@ -224,8 +225,10 @@ retry:  /* a goto, not a loop: a for (;;) with break gives other code */
         } while (found == 0 && tries < max_tries);
     }
     if (kind == 2 && found == 0) {
-        /* BUG: tries is not reset, so the retry among all heroes gets a single roll: with no
-           champion left, Summon Champion most often finds no hero. Fixed in CP 1.60 (W285FIX). */
+        /* BUG: Summon Champion with no champion left that the wizard can get finds another hero
+           only if a single roll among all 34 heroes hits one it can get; else it finds none. tries
+           is not reset before goto retry, so the do loop, already at max_tries, rolls once.
+           Fixed in CP 1.60 (W285FIX). */
         kind = 0;   /* no champion: the tries are used up, so one roll among all heroes */
         goto retry;
     }
@@ -358,9 +361,10 @@ int far Unit_Rating(int unit)
     int rating;
     int hit_points;     /* later the Thrown, Breath or Gaze range: one variable, as the bytes need */
 
-    /* BUG: > where >= was meant, so unit_count itself, one past the last unit, is rated from
-       whatever record lies there instead of as 0; the AI's callers that pass a unit type for a
-       unit reach it. */
+    /* BUG: a computer unit whose unit type number equals the number of units in the game is
+       weighed as whatever unit's record was left one past the last unit, not as 0. The test is
+       unit > unit_count where >= was meant; the AI's callers that pass a unit type for a unit
+       (AIUNITS.C) reach unit_count. */
     if (unit < 0 || unit > unit_count) return 0;
     rating = 0;
     Load_Battle_Unit(unit, battle_unit);
@@ -607,9 +611,11 @@ void far Remove_City_Production_Reports(int city)
         if (production_reports[i].city > city) {
             production_reports[i].city -= 1;
         } else if (production_reports[i].city == city) {
-            /* BUG: moves down only the cities, not what they produced, so each later city is
-               reported with the building of the report before its own; and the report moved into
-               this place is not tested, so it is not renumbered, nor removed if it is this city's too. */
+            /* BUG: when a city of the human's with a production report is removed, each later city
+               is reported with what the report before its own held, and the next report is shown
+               for the city after its own (a second report of the removed city stays, shown for the
+               city that takes its place in city_list). Only .city is
+               moved down, not .producing, and the report moved into place i is not tested again. */
             for (j = i; j < num_production_reports; j++)
                 production_reports[j].city = production_reports[j + 1].city;
             num_production_reports -= 1;
