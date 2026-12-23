@@ -390,8 +390,9 @@ int far Add_City(void)
 
 /*
  * Hands a city to new_owner (captured, rebelling to the neutral player 5, or about to be destroyed): the
- * old owner's city spells on it end, losing their fortress or last city defeats them, a summoning
- * circle there returns to their fortress, and the city starts over on Trade Goods.
+ * old owner's city spells on it end, losing their fortress or last city banishes or defeats them
+ * (Defeat_Wizard), a summoning circle there returns to their fortress, and the city starts over on
+ * Trade Goods.
  */
 void far Change_City_Owner(int city, int new_owner)
 {
@@ -439,9 +440,10 @@ void far Change_City_Owner(int city, int new_owner)
     Update_City_Areas();
 }
 
-/* Damages a city: destroys each of its buildings on a destroy_chance percent roll, listing them in
-   destroyed (which the caller zeroes), kills population_lost of its people, resizes it, and
-   removes it if none are left. */
+/* Damages a city: destroys each of its buildings on a destroy_chance percent roll (unless another
+   building it has needs it), listing them in destroyed (which the caller zeroes), kills
+   population_lost thousand of its people, resizes it, and removes it if none are left (an outpost
+   always). */
 void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)
 {
     int num_destroyed;
@@ -451,6 +453,8 @@ void far Damage_City(int city, int population_lost, int destroy_chance, int *des
     if (destroy_chance > 0) {
         num_destroyed = 0;
         for (i = 1; i < 0x24; i++) {
+            /* BUG: >= 1 takes in a building already sold or destroyed this turn (2), so the spell's or
+               battle's report can list it among the buildings destroyed. */
             if (city_list[city].buildings[i] >= 1) {
                 roll = Roll_Die(100);
                 if (roll <= destroy_chance && Destroy_Building(i, city) == 1) {
@@ -562,7 +566,7 @@ void far Remove_City_Spell(int city, int city_spell)
 
 /* Returns the building_data index of the city's n-th building (from 0) that stands or was sold
    or destroyed this turn, or 0 if it has fewer. */
-int far Get_Nth_City_Building(int city, int n)
+int far Unused_Get_Nth_City_Building(int city, int n)
 {
     int building;
     int count;
@@ -725,7 +729,7 @@ int far Get_Building_Sell_Price(int building)
 
 /* Returns 1 if the player has at least as much gold as the production the city still needs, else 0.
    Nothing calls it; it compares with the production left, not the Buy price of Get_Buy_Price. */
-int far Can_Afford_Production_Left(int player, int city)
+int far Unused_Can_Afford_Production(int player, int city)
 {
     int production_left;
     int gold;

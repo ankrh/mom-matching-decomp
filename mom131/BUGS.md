@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (285)
+## Bugs (286)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -11,6 +11,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: no case for both buttons held (3): the routine then ends without a return value, and its caller takes whatever is left in AX for the control picked.
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
+- [`Damage_City`](ROUTINES.md#damage_city) in `S3D460.C`: >= 1 takes in a building already sold or destroyed this turn (2), so the spell's or battle's report can list it among the buildings destroyed.
 - [`Run_Resource_Breakdown`](ROUTINES.md#run_resource_breakdown) in `S3D460.C`: the ticks per frame are left out (the code pushes only the routine), so a frame of the window lasts as many ticks as the word left on the stack says (2 unless it is 1 to 9)
 - [`Run_Build_Screen`](ROUTINES.md#run_build_screen) in `S418B0.C`: when what the city is producing is not listed (Spearmen dropped from 12 or more units, say), build_choice_idx keeps the last build screen's choice, so another entry, perhaps one past this city's list, is shown chosen and Ok sets it
 - [`Run_Main_Screen`](ROUTINES.md#run_main_screen) in `S42F20.C`: group_x, group_y are set only by right-clicking an own unit on the map; for a group the game chose itself they hold an earlier click's square or stack garbage, so this selects another square's units (waking any that Wait there) instead of the melded group's, before Advance_To_Next_Unit picks the next unit anyway.

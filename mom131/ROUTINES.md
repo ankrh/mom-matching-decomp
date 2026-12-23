@@ -3606,12 +3606,12 @@ Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it. Unu
   `int far Add_City(void)`  
   WIZARDS.EXE 0x3E165  
   Called by [`Found_Outpost`](#found_outpost).
-- <a id="change_city_owner"></a>**`Change_City_Owner`**: Hands a city to new_owner (captured, rebelling to the neutral player 5, or about to be destroyed): the old owner's city spells on it end, losing their fortress or last city defeats them, a summoning circle there returns to their fortress, and the city starts over on Trade Goods.  
+- <a id="change_city_owner"></a>**`Change_City_Owner`**: Hands a city to new_owner (captured, rebelling to the neutral player 5, or about to be destroyed): the old owner's city spells on it end, losing their fortress or last city banishes or defeats them (Defeat_Wizard), a summoning circle there returns to their fortress, and the city starts over on Trade Goods.  
   `void far Change_City_Owner(int city, int new_owner)`  
   WIZARDS.EXE 0x3E4F9  
   Calls [`Defeat_Wizard`](#defeat_wizard), [`Explore_Hook_Near_Human_Cities`](#explore_hook_near_human_cities), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`Update_City_Areas`](#update_city_areas), [`Update_City_Economy`](#update_city_economy), [`Update_Road_Connections`](#update_road_connections).  
   Called by [`Apply_Random_Events`](#apply_random_events), [`Resolve_Group_Attack`](#resolve_group_attack), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
-- <a id="damage_city"></a>**`Damage_City`**: Damages a city: destroys each of its buildings on a destroy_chance percent roll, listing them in destroyed (which the caller zeroes), kills population_lost of its people, resizes it, and removes it if none are left.  
+- <a id="damage_city"></a>**`Damage_City`**: Damages a city: destroys each of its buildings on a destroy_chance percent roll (unless another building it has needs it), listing them in destroyed (which the caller zeroes), kills population_lost thousand of its people, resizes it, and removes it if none are left (an outpost always).  
   `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
   WIZARDS.EXE 0x3E6F2  
   Calls [`Check_Producing_Buildings`](#check_producing_buildings), [`Destroy_Building`](#destroy_building), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
@@ -3630,8 +3630,8 @@ Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it. Unu
   `void far Remove_City_Spell(int city, int city_spell)`  
   WIZARDS.EXE 0x3EA00  
   Called by [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Outpost_Screen`](#run_outpost_screen).
-- <a id="get_nth_city_building"></a>**`Get_Nth_City_Building`**: Returns the building_data index of the city's n-th building (from 0) that stands or was sold or destroyed this turn, or 0 if it has fewer.  
-  `int far Get_Nth_City_Building(int city, int n)`  
+- <a id="unused_get_nth_city_building"></a>**`Unused_Get_Nth_City_Building`**: Returns the building_data index of the city's n-th building (from 0) that stands or was sold or destroyed this turn, or 0 if it has fewer.  
+  `int far Unused_Get_Nth_City_Building(int city, int n)`  
   WIZARDS.EXE 0x3EA2F
 - <a id="destroy_building"></a>**`Destroy_Building`**: Marks the city's building destroyed (sold) this turn and returns 1, unless a building the city has, built or replaced, needs it: then returns 0.  
   `int far Destroy_Building(int building, int city)`  
@@ -3663,8 +3663,8 @@ Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it. Unu
   `int far Get_Building_Sell_Price(int building)`  
   WIZARDS.EXE 0x3EF23  
   Called by [`Run_City_Screen`](#run_city_screen).
-- <a id="can_afford_production_left"></a>**`Can_Afford_Production_Left`**: Returns 1 if the player has at least as much gold as the production the city still needs, else 0.  
-  `int far Can_Afford_Production_Left(int player, int city)`  
+- <a id="unused_can_afford_production"></a>**`Unused_Can_Afford_Production`**: Returns 1 if the player has at least as much gold as the production the city still needs, else 0.  
+  `int far Unused_Can_Afford_Production(int player, int city)`  
   WIZARDS.EXE 0x3EF60  
   Calls [`City_Production_Left`](#city_production_left).
 - <a id="buy_production"></a>**`Buy_Production`**: Buys what the city is producing: the player pays the Buy price in gold and the city gains the production it still needs, to finish it next turn.  
@@ -3820,7 +3820,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `int far City_Production_Left(int producing, register int city)`  
   WIZARDS.EXE 0x42BB1  
   Calls [`City_Production_Cost`](#city_production_cost).  
-  Called by [`Buy_Production`](#buy_production), [`Can_Afford_Production_Left`](#can_afford_production_left), [`City_Production_Turns`](#city_production_turns), [`Draw_Cities_Screen`](#draw_cities_screen), [`Get_Buy_Price`](#get_buy_price), [`Run_City_Screen`](#run_city_screen).
+  Called by [`Buy_Production`](#buy_production), [`City_Production_Turns`](#city_production_turns), [`Draw_Cities_Screen`](#draw_cities_screen), [`Get_Buy_Price`](#get_buy_price), [`Run_City_Screen`](#run_city_screen), [`Unused_Can_Afford_Production`](#unused_can_afford_production).
 - <a id="city_production_turns"></a>**`City_Production_Turns`**: Returns the turns the city needs to produce `left` more production, rounded up and at least 1; with no production, 1 if what it is producing is finished, else 999 (never).  
   `int far City_Production_Turns(int left, register int city)`  
   WIZARDS.EXE 0x42C28  
