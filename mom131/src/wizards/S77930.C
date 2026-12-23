@@ -116,9 +116,8 @@ int far Group_Create_Outpost(int count, int *units)
         if (Found_Outpost(x, y, plane, race, owner, unit) == 1)
             return 1;
         else
-            goto done;  /* a jump to the next line, but it is in the bytes */
+            return 0;
     }
-done:
     return 0;
 }
 
@@ -328,7 +327,7 @@ int far Count_Down_AI_Wait(int unit)
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
     List_Owner_Units_At(x, y, plane, owner, &count, units);
-    unit_list[unit].dest_x = unit_list[unit].dest_x - 1;  /* not --, which compiles shorter */
+    unit_list[unit].dest_x -= 1;  /* not --, which compiles shorter */
     if (unit_list[unit].dest_x < 1 || count > 1) {
         unit_list[unit].order = 0;
         unit_list[unit].dest_x = 0;
@@ -356,7 +355,7 @@ int far Start_Road_Building(int unit)
     construction_total = 0;
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == 2) {
-            /* not +=, nor /= below: they compile differently */
+            /* not +=, which compiles differently */
             construction_total = construction_total + unit_types[unit_list[units[i]].unit_type].construction;
             if (Unit_Has_Endurance(units[i]) == 1)
                 construction_total++;
@@ -366,7 +365,7 @@ int far Start_Road_Building(int unit)
         if (unit_list[units[i]].order == 2) {
             unit_list[units[i]].order = 3;
             unit_list[units[i]].road_turns_left = Road_Building_Turns(path_x[0], path_y[0], plane);
-            unit_list[units[i]].road_turns_left = unit_list[units[i]].road_turns_left / construction_total;
+            unit_list[units[i]].road_turns_left /= construction_total;
             unit_list[units[i]].road_from_x = x;
             unit_list[units[i]].road_from_y = y;
         }
