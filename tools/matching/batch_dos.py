@@ -459,15 +459,40 @@ def judge(run_dir, at, base, asm_ok, span):
 # ---------------------------------------------------------------------------------------------
 # Integration into the version
 
-def merge(ours, base, theirs, tmp):
-    """git merge-file of three texts: (merged text, number of conflicts)."""
+def merge(ours, base, theirs, tmp, inserts=False):
+    """git merge-file of three texts: (merged text, number of conflicts). With inserts, a conflict
+    where both sides only added lines at one place (two runs' new #defines in a header) is
+    resolved as ours, then the lines of theirs that ours lacks, less a #define of a name ours
+    defines."""
     paths = []
     for name, text in (('ours', ours), ('base', base), ('theirs', theirs)):
         p = os.path.join(tmp, name)
         write_lf(p, text)
         paths.append(p)
-    r = subprocess.run(['git', 'merge-file', '-p'] + paths, capture_output=True)
-    return r.stdout.decode('latin1'), r.returncode
+    r = subprocess.run(['git', 'merge-file', '-p', '--diff3'] + paths, capture_output=True)
+    out = r.stdout.decode('latin1')
+    if not inserts or r.returncode <= 0:
+        return out, r.returncode
+    define = re.compile(r'^\s*#\s*define\s+(\w+)')
+    defined = {m.group(1) for ln in ours.split('\n') for m in [define.match(ln)] if m}
+    lines, result, left, i = out.split('\n'), [], 0, 0
+    while i < len(lines):
+        if not lines[i].startswith('<<<<<<< '):
+            result.append(lines[i])
+            i += 1
+            continue
+        j = next(k for k in range(i, len(lines)) if lines[k].startswith('||||||| '))
+        m = next(k for k in range(j, len(lines)) if lines[k] == '=======')
+        e = next(k for k in range(m, len(lines)) if lines[k].startswith('>>>>>>> '))
+        a, b, c = lines[i + 1:j], lines[j + 1:m], lines[m + 1:e]
+        if b:                                   # a line both sides changed: a real conflict
+            result += lines[i:e + 1]
+            left += 1
+        else:
+            result += a + [ln for ln in c if ln not in a and not (
+                define.match(ln) and define.match(ln).group(1) in defined)]
+        i = e + 1
+    return '\n'.join(result), left
 
 
 DECL = re.compile(r'\b(FUN_' + NAME_PREFIX + r'[0-9A-F]{5})\s*\(|^extern\b.*?\b(g_' + NAME_PREFIX + r'[0-9A-F]{4})\b')
@@ -1663,7 +1688,8 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
         elif f.upper().endswith('.INC'):
             merged[f], c = merge_include(saved[f], was, theirs), 0
         else:                                   # a sweep moves no routine: lines merge exactly
-            merged[f], c = merge(saved[f] + '\n', was + '\n', theirs + '\n', tmp)
+            merged[f], c = merge(saved[f] + '\n', was + '\n', theirs + '\n', tmp,
+                                 inserts=f.upper().endswith('.H'))
             merged[f] = merged[f][:-1] if merged[f].endswith('\n') else merged[f]
             c = c if c >= 0 else 1
         conflicts += c
