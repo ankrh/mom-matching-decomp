@@ -230,6 +230,11 @@ void far Draw_Combat_Map(void)
                     if (combat_map->structure == 1 && square_x == 6 && square_y == 11) {
                         Draw_Clipped_Picture(x, y, combat_outpost_ground_picture);
                     }
+                    /* BUG: an outpost under Flying Fortress is drawn without its cloud, though the
+                       spell still keeps walking units out of its squares. Set_Up_Combat_Map copies
+                       city_enchantments for an outpost too, and Block_Moves_Through_City_Walls
+                       acts on city_enchantments[8], but this test leaves out structure 1. Fixed in
+                       CP 1.60 (W541FIX). */
                     if ((combat_map->structure == 2 || combat_map->structure == 3) && square_x == 8 && square_y == 13) {
                         /* city enchantment 8, Flying Fortress: the city stands on a cloud */
                         if (combat_map->city_enchantments[8] != 0) {
