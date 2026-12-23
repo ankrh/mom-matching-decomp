@@ -1199,11 +1199,9 @@ int far Draw_Unstyled_String_To_Bitmap(int x, int y, char *text, int use_color_c
     if (width != 0) {
         spaces_drawn = 0;
         leftover = 0;
-        scan = 0;
-        space_count = 0;
         /* count the spaces of the first line */
-        for (; text[scan] != 0 && text[scan] != 0x0D && text[scan] != 0x14 && text[scan] != 0x19 &&
-               text[scan] != 0x15 && text[scan] != 0x1D; scan++) {
+        for (scan = 0, space_count = 0; text[scan] != 0 && text[scan] != 0x0D && text[scan] != 0x14 &&
+               text[scan] != 0x19 && text[scan] != 0x15 && text[scan] != 0x1D; scan++) {
             if (text[scan] == ' ') {
                 space_count++;
             }
