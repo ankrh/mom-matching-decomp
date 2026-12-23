@@ -169,8 +169,9 @@ struct Ability_List {
     int help_entries[40];   /* HELP.LBX entry; a hero's item: its item_list index; negated for an empty hero item slot */
 };
 /* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
-   in memory) and page, offset in that page, palette flag, then a byte and the drawing-mode byte
-   that precede the frame offsets (Load_Picture_Base_Palette; the routines copy its first 16 bytes). */
+   in memory) and page, offset in that page, palette record's offset, then two bytes saying how
+   its frames are drawn; the frame offsets follow from 12h. The routines copy only its first 16 bytes and
+   read the last two from the picture itself (Draw_Picture, Draw_Picture_To_Bitmap). */
 struct Picture_Header {
     int width, height;
     int next_frame;      /* the frame drawn next, from 0 */
@@ -180,7 +181,8 @@ struct Picture_Header {
     char emm_page;       /* EMS logical page where the data starts */
     int emm_offset;      /* the data's offset in that page */
     int palette_offset;  /* offset of the palette record from the header; 0 if none */
-    char f_10, f_11;
+    char f_10;           /* nonzero if each frame is whole; 0 if each draws only its changes over the frame before */
+    char f_11;           /* nonzero if the frames use remap colours (E8h and up) */
 };
 struct Enemy_Group {
     char x, y, plane;

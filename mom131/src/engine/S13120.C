@@ -86,6 +86,9 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
     if (x1 < 0) x1 = 0;
+    /* LATENT BUG: x2 is held to the width, one past the last column, so a shear that reaches the
+       right edge also shifts the height bytes after the bitmap's pixels; the spell book's turning
+       leaf, narrowed to 55%, does, but those bytes are the unused rest of the leaf's own block */
     if (x2 > width) x2 = width;
     if (x1 > x2) {
         Swap_Ints(&x1, &x2);
@@ -101,6 +104,8 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
     column = height * x1;
     for (x = x1; x <= x2; x++) {
         offset = offset_1000 / 1000;
+        /* LATENT BUG: a column moved by exactly its height (kept 0) is left as it was, not cleared;
+           the leaf and the Spell of Mastery loss shear by less */
         if (offset != 0) {
             if (offset < 0) {
                 kept = height + offset;
@@ -146,6 +151,8 @@ void far Shift_Bitmap_Columns(signed char *offsets, unsigned bitmap)
     column = 0;
     for (x = 0; x < width; x++) {
         offset = offsets[x];
+        /* LATENT BUG: a column moved by exactly its height (kept 0) is left as it was, not cleared;
+           the warped node, the only user, moves them by 1 at most */
         if (offset != 0) {
             if (offset < 0) {
                 kept = height + offset;
@@ -198,8 +205,11 @@ void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
                     for (i = y; i < size; i += height) pixels[i] = 0;
                 }
             } else {
-                /* LATENT BUG: kept takes the height, not the width, so a shift as large as the bitmap's width
-                   or height goes wrong; the warped node, the only user, shifts by 1 at most */
+                /* LATENT BUG: kept takes the height, not the width, so a row moved right by more than
+                   the height is cleared instead of moved, by exactly the height is left as it was,
+                   and by the width or more (but less than the height) has zeros written past the
+                   bitmap's end; moved left by exactly the width (kept 0 above), it is left as it
+                   was too. The warped node, the only user, moves rows by 1 at most. */
                 /* Slips with no effect: the read below uses i before it is set, and the copy reads before
                    the first column, which the loop after it clears. */
                 kept = height - offset;
@@ -243,10 +253,10 @@ void far Create_Filled_Bitmap(register int width, int height, unsigned bitmap, i
 }
 
 /*
- * Add_Bitmap_Rectangle_Color: adds amount to the colour of each pixel of bitmap in the rectangle from (left, top)
+ * Unused_Add_Bitmap_Rect_Color: adds amount to the colour of each pixel of bitmap in the rectangle from (left, top)
  * to (right, bottom) inclusive, wrapping at 256. The bitmap's height must be below 256.
  */
-void far Add_Bitmap_Rectangle_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)
+void far Unused_Add_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)
 {
     int height, width, start, rows, columns, skip, value;
     width = Far_Peek_Word(bitmap, 0);
@@ -296,10 +306,10 @@ inner_loop:
 }
 
 /*
- * Replace_Bitmap_Rectangle_Color: recolours to new_color each pixel of old_color of bitmap in the rectangle from
+ * Unused_Replace_Bitmap_Rect_Color: recolours to new_color each pixel of old_color of bitmap in the rectangle from
  * (left, top) to (right, bottom) inclusive. The bitmap's height must be below 256.
  */
-void far Replace_Bitmap_Rectangle_Color(int left, int top, int right, int bottom, unsigned bitmap, int old_color,
+void far Unused_Replace_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int old_color,
                    int new_color)
 {
     int height, width, start, rows, columns, skip;
@@ -358,7 +368,9 @@ replace_next:
 }
 
 /*
- * Silhouette_Bitmap: recolours every solid (nonzero) pixel of bitmap to color, leaving its silhouette.
+ * Silhouette_Bitmap: recolours every solid (nonzero) pixel of bitmap to color, leaving its silhouette;
+ * the callers pass remap colour E9h, which recolours what lies under it, to show an invisible unit's
+ * figure as a see-through shape.
  */
 void far Silhouette_Bitmap(unsigned bitmap, int color)
 {
@@ -701,7 +713,8 @@ int far Get_Bitmap_Height(unsigned bitmap)
 }
 
 /*
- * Draw_Rotated_Bitmap: draws bitmap at screen column x, row y, turned by angle degrees about its centre.
+ * Draw_Rotated_Bitmap: draws bitmap turned by angle degrees about its centre, its unturned top left
+ * corner at screen (x, y); the defeat scene spins the losing wizard's portrait with it.
  */
 void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)
 {

@@ -404,7 +404,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_peek_word"></a>**`Far_Peek_Word`**: Returns the word at far_seg:far_off.  
   `int far Far_Peek_Word(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A3D, MAGIC.EXE 0x6F19, ITEMMAKE.EXE 0xCF05  
-  Called by [`Add_Bitmap_Rectangle_Color`](#add_bitmap_rectangle_color), [`Add_Picture_Wrap_Box`](#add_picture_wrap_box), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Bitmap_Color_Range`](#clear_bitmap_color_range), [`Clear_Bitmap_Outside_Rectangle`](#clear_bitmap_outside_rectangle), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap) and 44 more.
+  Called by [`Add_Picture_Wrap_Box`](#add_picture_wrap_box), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Bitmap_Color_Range`](#clear_bitmap_color_range), [`Clear_Bitmap_Outside_Rectangle`](#clear_bitmap_outside_rectangle), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string) and 44 more.
 - <a id="far_peek_dword"></a>**`Far_Peek_Dword`**: Returns in DX:AX the doubleword at far_seg:far_off (low word first in memory).  
   `long far Far_Peek_Dword(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A4F, MAGIC.EXE 0x6F2B, ITEMMAKE.EXE 0xCF17  
@@ -1980,15 +1980,15 @@ The routines are far and take their arguments in C order on the stack: after pus
   WIZARDS.EXE 0x136B6, MAGIC.EXE 0x11BF8, ITEMMAKE.EXE 0x181DE  
   Calls [`Far_Poke_Word`](#far_poke_word).  
   Called by [`Build_Minimap`](#build_minimap).
-- <a id="add_bitmap_rectangle_color"></a>**`Add_Bitmap_Rectangle_Color`**: adds amount to the colour of each pixel of bitmap in the rectangle from (left, top) to (right, bottom) inclusive, wrapping at 256.  
-  `void far Add_Bitmap_Rectangle_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)`  
+- <a id="unused_add_bitmap_rect_color"></a>**`Unused_Add_Bitmap_Rect_Color`**: adds amount to the colour of each pixel of bitmap in the rectangle from (left, top) to (right, bottom) inclusive, wrapping at 256.  
+  `void far Unused_Add_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)`  
   WIZARDS.EXE 0x1373B, MAGIC.EXE 0x11C7D, ITEMMAKE.EXE 0x18263  
   Calls [`Far_Peek_Word`](#far_peek_word).
-- <a id="replace_bitmap_rectangle_color"></a>**`Replace_Bitmap_Rectangle_Color`**: recolours to new_color each pixel of old_color of bitmap in the rectangle from (left, top) to (right, bottom) inclusive.  
-  `void far Replace_Bitmap_Rectangle_Color(int left, int top, int right, int bottom, unsigned bitmap, int old_color,`  
+- <a id="unused_replace_bitmap_rect_color"></a>**`Unused_Replace_Bitmap_Rect_Color`**: recolours to new_color each pixel of old_color of bitmap in the rectangle from (left, top) to (right, bottom) inclusive.  
+  `void far Unused_Replace_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int old_color,`  
   WIZARDS.EXE 0x137D9, MAGIC.EXE 0x11D1B, ITEMMAKE.EXE 0x18301  
   Calls [`Far_Peek_Word`](#far_peek_word).
-- <a id="silhouette_bitmap"></a>**`Silhouette_Bitmap`**: recolours every solid (nonzero) pixel of bitmap to color, leaving its silhouette.  
+- <a id="silhouette_bitmap"></a>**`Silhouette_Bitmap`**: recolours every solid (nonzero) pixel of bitmap to color, leaving its silhouette; the callers pass remap colour E9h, which recolours what lies under it, to show an invisible unit's figure as a see-through shape.  
   `void far Silhouette_Bitmap(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x1387D, MAGIC.EXE 0x11DBF, ITEMMAKE.EXE 0x183A5  
   Calls [`Far_Peek_Word`](#far_peek_word).  
@@ -2043,7 +2043,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   WIZARDS.EXE 0x13DE7, MAGIC.EXE 0x12329, ITEMMAKE.EXE 0x1890F  
   Calls [`Far_Peek_Word`](#far_peek_word).  
   Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`Draw_List_Box`](#draw_list_box), [`Init_Button_Control`](#init_button_control), [`Show_List_Box`](#show_list_box).
-- <a id="draw_rotated_bitmap"></a>**`Draw_Rotated_Bitmap`**: draws bitmap at screen column x, row y, turned by angle degrees about its centre.  
+- <a id="draw_rotated_bitmap"></a>**`Draw_Rotated_Bitmap`**: draws bitmap turned by angle degrees about its centre, its unturned top left corner at screen (x, y); the defeat scene spins the losing wizard's portrait with it.  
   `void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)`  
   WIZARDS.EXE 0x13DFC, MAGIC.EXE 0x1233E, ITEMMAKE.EXE 0x18924  
   Calls [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`Far_Peek_Word`](#far_peek_word), [`Rotate_Box_Corners`](#rotate_box_corners).  

@@ -2474,11 +2474,11 @@ void far Quit_With_Text_Screen(char *);
 void far Text_Mode_Print(int, int, int, int, char *, unsigned);
 int far Load_LBX_Records_By_Mode(char *, int, unsigned, int, unsigned, unsigned, unsigned);
 
-void far Add_Bitmap_Rectangle_Color(int, int, int, int, unsigned, int);
+void far Unused_Add_Bitmap_Rect_Color(int, int, int, int, unsigned, int);
 void far Draw_Unclipped_Frame(int, int, int, unsigned, unsigned);
 void far Draw_Unclipped_Remap_Frame(int, int, int, unsigned, unsigned);
 void far Draw_Unclipped_EMM_Frame(int, int, unsigned, int);
-void far Replace_Bitmap_Rectangle_Color(int, int, int, int, unsigned, int, int);
+void far Unused_Replace_Bitmap_Rect_Color(int, int, int, int, unsigned, int, int);
 int far Read_Key(void);
 extern char g_012A[];
 extern char *g_012E[];
