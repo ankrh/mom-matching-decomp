@@ -384,11 +384,14 @@ struct Battle_Unit {
 #define ABILITY_MOUNTAINEER         0x40
 #define ABILITY_MERGING             0x80
 /* Battle_Unit immunities bits */
+#define ABILITY_FIRE_IMMUNITY       0x0001
 #define ABILITY_STONING_IMMUNITY    0x0002
 #define ABILITY_MISSILES_IMMUNITY   0x0004
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
 #define ABILITY_MAGIC_IMMUNITY      0x0020
 #define ABILITY_DEATH_IMMUNITY      0x0040
+#define ABILITY_POISON_IMMUNITY     0x0080
+#define ABILITY_WEAPON_IMMUNITY     0x0100  /* normal weapons' attacks face a defense of at least 10 */
 #define ABILITY_FLYING_ANIMATION    0x0200  /* its figures show their animation as they move, and all the time while it flies */
 #define ABILITY_CASTER_20           0x2000  /* Caster: 20 mana for spells in combat */
 #define ABILITY_CASTER_40           0x4000  /* Caster: 40 mana for spells in combat */
@@ -398,12 +401,17 @@ struct Battle_Unit {
 #define ABILITY_WEB_SPELL           0x10
 #define ABILITY_IMMOLATION          0x08
 #define ABILITY_CAUSE_FEAR_SPELL    0x20
+#define ABILITY_RESISTANCE_TO_ALL   0x40  /* its side's units get ability_strength more resistance */
+#define ABILITY_HOLY_BONUS          0x80  /* its side's units get ability_strength more melee, defense and resistance */
 #define ABILITY_RACE_IN_NAME        0x8000  /* named with its race first, as Barbarian Spearmen */
 /* Battle_Unit abilities bits */
+#define ABILITY_LARGE_SHIELD        0x0002  /* +2 defense against all but melee */
 #define ABILITY_PLANE_SHIFT         0x0004
 #define ABILITY_WALL_CRUSHER        0x0008  /* attacks and breaks the City Walls */
 #define ABILITY_INVISIBILITY        0x0040
+#define ABILITY_LONG_RANGE          0x0100  /* its shots lose at most 1 To Hit with distance */
 #define ABILITY_NON_CORPOREAL       0x0800
+#define ABILITY_NEGATE_FIRST_STRIKE 0x8000
 /* Battle_Unit attack_flags bits, and those of a damage spell's record (Spell_Data f_20) */
 #define ABILITY_ARMOR_PIERCING      0x0001  /* the target's defense is halved */
 #define ABILITY_FIRST_STRIKE        0x0002  /* strikes before the defender's counter attack */

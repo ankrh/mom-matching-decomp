@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (405)
+## Bugs (407)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -151,6 +151,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: as above, the wrong way round
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: it tests the defender's Illusions Immunity, not the attacker's, so Blur fails to guard a unit with Illusions Immunity yet works against an attacker that has it.
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: each hit stopped also shortens the loop, so the last hits go unrolled and Blur stops fewer hits than its one in ten
+- [`Battle_Unit_Defense`](ROUTINES.md#battle_unit_defense) in `S98F60.C`: leaves out item_enchantments, so a hero's Righteousness item, unlike the spell, does not make it immune to Chaos and Death ranged attacks, breath, gaze and damage spells
+- [`Calc_Combat_Bonuses`](ROUTINES.md#calc_combat_bonuses) in `S98F60.C`: the neutral player (5) is past num_players, so the Holy Bonus of neutral units raises their melee and defense but not their resistance
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: attacker_total is never set when the target is a wall, so the Wall Crusher is shown hit by whatever the stack held, though it takes no damage
 - [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: once Turn_City_Into_Ruins has removed the city, the city after it in city_list has taken its index: the inhabitants killed above were rolled from that city's population, and a human's city there loses its production reports here
 - [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: reuses j, the population killed, so when the city had a production report the combat report gives the number of reports as the thousand inhabitants killed; the report moved into the removed one's place is not checked again; and only the city moves down, not what it produced, so each later report names the next report's city with its own building

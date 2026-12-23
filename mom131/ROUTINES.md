@@ -7209,12 +7209,12 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0x98FCB  
   Calls [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Roll_Die`](#roll_die).  
   Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Combat_Spell`](#apply_combat_spell), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Wrack`](#apply_wrack), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Count_Feared_Figures`](#count_feared_figures), [`End_Of_Turn_Unit_Effects`](#end_of_turn_unit_effects), [`Roll_Attack_Damage`](#roll_attack_damage) and 1 more.
-- <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
-  `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
+- <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit battle_unit's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
+  `int far Battle_Unit_Resistance(struct Battle_Unit battle_unit, int realm)`  
   WIZARDS.EXE 0x9900D  
   Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Combat_Spell`](#apply_combat_spell), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Roll_Resist`](#roll_resist), [`Unused_Pick_Disintegrate_Target`](#unused_pick_disintegrate_target).
-- <a id="attack_immunity_flags"></a>**`Attack_Immunity_Flags`**: The immunities (immunity_table bits) that battle unit unit's ranged (ranged > 0) or melee attack is subject to: 8 Illusions, 4 Missiles, 1 Fire, 0x20 Magic, 0x100 Weapon.  
-  `int far Attack_Immunity_Flags(int unit, int ranged)`  
+- <a id="attack_immunity_flags"></a>**`Attack_Immunity_Flags`**: The immunities (immunity_table bits) that guard against battle unit unit's attack: a ranged attack, Thrown, Breath or Gaze when attack_mode is above 0 (Roll_Attack_Damage's attack_mode), else its melee.  
+  `int far Attack_Immunity_Flags(int unit, int attack_mode)`  
   WIZARDS.EXE 0x99150  
   Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Roll_Attack_Damage`](#roll_attack_damage).
 - <a id="roll_attack_exchange_damage"></a>**`Roll_Attack_Exchange_Damage`**: Rolls the damage of battle unit attacker's attack on defender, by kind as Roll_Attack_Damage gives it, into defender_damage[3] and attacker_damage[3] without dealing it: a ranged attack (ranged 1; -5 each when it cannot shoot), or Thrown or Breath, Gaze, First Strike, melee and counter attack, all but Gaze twice under Haste. real_attack 1 lets Life Steal heal, Wall of Fire burn and Fear be rolled.  
@@ -7227,7 +7227,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0x999C9  
   Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist), [`Roll_Spell_Damage`](#roll_spell_damage) and 1 more.  
   Called by [`Roll_Attack_Exchange_Damage`](#roll_attack_exchange_damage).
-- <a id="battle_unit_defense"></a>**`Battle_Unit_Defense`**: Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee), subject to Attack_Immunity_Flags's immunities, with attack flags attack_flags and of realm realm: 0 against an illusion, at least 10 with Weapon Immunity, 50 when immune.  
+- <a id="battle_unit_defense"></a>**`Battle_Unit_Defense`**: Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee; a damage spell passes 0x26, a magical attack's), with the immunities that guard against it (Attack_Immunity_Flags's, or a spell's own), attack flags attack_flags and of realm realm: 0 against an illusion, at least 10 with Weapon Immunity, 50 when immune.  
   `int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attack_flags, int realm)`  
   WIZARDS.EXE 0x9A587  
   Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Roll_Spell_Damage`](#roll_spell_damage).
@@ -7235,7 +7235,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Attack_Realm(int attack_type, int unit)`  
   WIZARDS.EXE 0x9A79E  
   Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Roll_Attack_Damage`](#roll_attack_damage).
-- <a id="calc_combat_bonuses"></a>**`Calc_Combat_Bonuses`**: Sets the combat's Darkness and True Light (combat_wide_enchantments 0-3) from Cloud of Shadow, Heavenly Light and Eternal Night, and each player's best Holy Bonus, Resistance To All (with Prayermaster, then plus Holy Bonus) and Leadership bonus among its battle units. terrain is Get_Combat_Terrain's code: at 1, a city in strategic combat, the defender's units get +3 defense.  
+- <a id="calc_combat_bonuses"></a>**`Calc_Combat_Bonuses`**: Sets the combat's Darkness and True Light (combat_wide_enchantments 1-3) from Cloud of Shadow, Heavenly Light and Eternal Night, and each player's best Holy Bonus, Resistance To All (with Prayermaster, then plus Holy Bonus) and Leadership bonus among its battle units. terrain is Get_Combat_Terrain's code: at 1, a city in strategic combat, the defender's units get +3 defense.  
   `void far Calc_Combat_Bonuses(int terrain)`  
   WIZARDS.EXE 0x9A8AB  
   Called by [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Run_Combat`](#run_combat), [`Start_Combat_Turn`](#start_combat_turn).
