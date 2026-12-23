@@ -6,7 +6,7 @@
 int treaty_pictures[15]; /* MAGIC.LBX 60..74: banner * 3 + treaty - 1 */
 int alchemy_ratio; /* gold or mana per point converted: 2, 1 with Alchemy */
 int summoning_circle_city; /* city_list index, -1 if none */
-int opponent_wizards[4]; /* -2 no wizard, -1 not contacted, else the wizard's index */
+int opponent_wizards[4]; /* -2 no wizard, -1 not contacted, else the wizard's index; Run_Target_Wizard_Screen keeps its portraits' controls here */
 int num_opponent_wizards;
 int alchemy_screen_control;
 int alchemy_panel_control;
@@ -14,7 +14,7 @@ int alchemy_direction_control;
 int alchemy_ok_control;
 int alchemy_cancel_control;
 int alchemy_frame; /* 0..7 */
-int alchemy_slider; /* 3..55; the amount is (alchemy_slider - 3) / 50 of the reserve */
+int alchemy_slider; /* 3..53; the amount is (alchemy_slider - 3) / 50 of the reserve */
 int alchemy_amount; /* gold or mana given, at most 999 */
 int alchemy_y;
 int alchemy_x;
@@ -41,7 +41,8 @@ int research_slider; /* half the percent of power, 0..50 */
 int skill_slider; /* half the percent of power, 0..50 */
 int alchemy_gold_to_mana = 1; /* 1 gold to mana, 0 mana to gold */
 /* Runs the magic screen until OK or Escape (back to the main screen) or a click on a contacted wizard
-   (on to diplomacy): the power locks, alchemy, cancelling an enchantment, the mirror and "More...". */
+   (on to diplomacy): the power locks, alchemy, cancelling an enchantment, the mirror, "More..." and the
+   typed cheats RVL (Nature Awareness) and PWR. */
 void far Run_Magic_Screen(void)
 {
     register int i;
@@ -580,8 +581,9 @@ void far Add_Magic_Screen_Controls(void)
     if (show_more == 1) more_control = Add_Click_Area(0x11e, 0xa3, 0x133, 0xa9, "RVL" + 3, -1);
 }
 
-/* Lists every wizard's active (global) enchantments for the magic screen: each one's spell in
-   active_enchantment_spells, its wizard in active_enchantment_owners, the count in num_active_enchantments. */
+/* Lists every wizard's active global enchantments, wizard by wizard, for the magic screen and the Disjunction
+   screen: each one's spell in active_enchantment_spells, its wizard in active_enchantment_owners, the count in
+   num_active_enchantments. */
 void far List_Active_Enchantments(void)
 {
     register int enchantment, spell;
@@ -593,7 +595,7 @@ void far List_Active_Enchantments(void)
         enchantments = (unsigned char *)wizard_records[player].enchantments;
         for (enchantment = 0; enchantment < 24; enchantment++) {
             if ((int)enchantments[enchantment] > 0) {  /* the original's bytes need the (int) */
-                /* the enchantment spell (type 9) whose f_20 is this enchantment's index */
+                /* the global enchantment spell (type 9) whose effect is this enchantment's index */
                 for (spell = 0; spell < 215; spell++) {
                     if (spell_data[spell].effect.w == enchantment && spell_data[spell].type == 9) {
                         active_enchantment_spells[num_active_enchantments] = spell;
@@ -615,8 +617,10 @@ void far Load_Magic_Screen(void)
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(30);
-    /* BUG: room for only 96 active enchantments, though five wizards of 24 each can hold more; past 96,
-       List_Active_Enchantments writes the spells over the owners and the owners over the controls. */
+    /* BUG: room for only 96 active global enchantments, though five wizards of 24 each can hold 120; past
+       96, List_Active_Enchantments writes the later spells over the first ones' owners and the later owners
+       over the enchantment controls, so the list colours entries by the wrong wizard and offers to cancel
+       rivals' enchantments as the player's own. */
     active_enchantment_spells = Near_Allocate_Next(96 * sizeof(int));
     active_enchantment_owners = Near_Allocate_Next(96);
     enchantment_controls = Near_Allocate_Next(20 * sizeof(int));

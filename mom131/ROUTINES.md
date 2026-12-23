@@ -4815,7 +4815,7 @@ Pick_Spell_Target runs the map view's spell target picker for one selection kind
 
 The magic screen: the power distribution among mana, research and skill, the other wizards and their treaties, the active enchantments, and the alchemy panel that converts gold and mana.
 
-- <a id="run_magic_screen"></a>**`Run_Magic_Screen`**: Runs the magic screen until OK or Escape (back to the main screen) or a click on a contacted wizard (on to diplomacy): the power locks, alchemy, cancelling an enchantment, the mirror and "More...".  
+- <a id="run_magic_screen"></a>**`Run_Magic_Screen`**: Runs the magic screen until OK or Escape (back to the main screen) or a click on a contacted wizard (on to diplomacy): the power locks, alchemy, cancelling an enchantment, the mirror, "More..." and the typed cheats RVL (Nature Awareness) and PWR.  
   `void far Run_Magic_Screen(void)`  
   WIZARDS.EXE 0x54860  
   Calls [`Add_Hotkey`](#add_hotkey), [`Add_Key_String`](#add_key_string), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Magic_Screen`](#draw_magic_screen), [`Far_String_Copy`](#far_string_copy), [`Find_Summoning_Circle_City`](#find_summoning_circle_city) and 16 more.  
@@ -4830,7 +4830,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   WIZARDS.EXE 0x55E9C  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Slider_Control`](#add_slider_control).  
   Called by [`Run_Magic_Screen`](#run_magic_screen).
-- <a id="list_active_enchantments"></a>**`List_Active_Enchantments`**: Lists every wizard's active (global) enchantments for the magic screen: each one's spell in active_enchantment_spells, its wizard in active_enchantment_owners, the count in num_active_enchantments.  
+- <a id="list_active_enchantments"></a>**`List_Active_Enchantments`**: Lists every wizard's active global enchantments, wizard by wizard, for the magic screen and the Disjunction screen: each one's spell in active_enchantment_spells, its wizard in active_enchantment_owners, the count in num_active_enchantments.  
   `void far List_Active_Enchantments(void)`  
   WIZARDS.EXE 0x56155  
   Called by [`Load_Disjunction_Screen`](#load_disjunction_screen), [`Run_Magic_Screen`](#run_magic_screen).
