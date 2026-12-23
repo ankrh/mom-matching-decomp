@@ -3296,7 +3296,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
 
 Saved games: the SAVEn.GAM files, written and read whole, table by table in one fixed order.
 
-- <a id="save_game"></a>**`Save_Game`**: Saves the game in progress to SAVE<slot + 1>.GAM. slot is 0-7 for the player's save slots, which MAGIC.SET then records as used, or 8 for SAVE9.GAM, the game that Continue resumes.  
+- <a id="save_game"></a>**`Save_Game`**: Saves the game in progress to SAVE<slot + 1>.GAM. slot is 0-7 for the player's save slots, which MAGIC.SET then records as used, or 8 for SAVE9.GAM, the game in play: the one that Continue resumes, that MAGIC.EXE and WIZARDS.EXE hand each other, and that every fourth turn saves.  
   `void far Save_Game(int slot)`  
   WIZARDS.EXE 0x37F90, MAGIC.EXE 0x2EFF0; also in `M2EFF0.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file), [`Map_EMM_Data`](#map_emm_data).  

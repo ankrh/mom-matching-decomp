@@ -7,7 +7,8 @@ int spell_music;
 struct Item_Record far *item_list;
 char far *premade_items_used;
 /* Saves the game in progress to SAVE<slot + 1>.GAM. slot is 0-7 for the player's save slots, which
-   MAGIC.SET then records as used, or 8 for SAVE9.GAM, the game that Continue resumes. */
+   MAGIC.SET then records as used, or 8 for SAVE9.GAM, the game in play: the one that Continue
+   resumes, that MAGIC.EXE and WIZARDS.EXE hand each other, and that every fourth turn saves. */
 void far Save_Game(int slot)
 {
     int settings_file;
@@ -123,7 +124,10 @@ void far Load_Game(int slot)
     if (!wrong_size)
         DOS_Read_File(player_heroes, sizeof(struct Player_Hero), 35, file);
     else
-        Far_Clear(player_heroes, 545);  /* the original's count: 15 bytes short of the 35 records */
+        /* LATENT BUG: clears 545 bytes, 15 short of the 35 records: the Chosen's (the last) keeps its
+           experience and all but the first letter of its name. The name still reads empty, and only
+           Resurrection reads the experience, which never brings back the Chosen. */
+        Far_Clear(player_heroes, 545);
     DOS_Close_File(file);
 }
 

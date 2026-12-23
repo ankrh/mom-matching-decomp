@@ -402,7 +402,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (179)
+## Latent bugs (180)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -473,6 +473,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`DIGPAK_Format_Sound_Buffer`](ROUTINES.md#digpak_format_sound_buffer) in `S22610.ASM`: it takes 4 bytes off the stack after VOC_Time_Constant_To_Rate for the 2 it pushed, so the DIGPAK_Massage_Samples call's arguments overwrite the saved DI, and it returns with DI = the caller's SI, SI = the caller's DS, and DS = the length's low word; the game never calls it.
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: the music's state table, timbre file name and timbre cache are set up even with no music driver, from handle -1 and the unset description pointer (the interrupt vectors at 0:0); harmless only because no music is then played
 - [`Unused_Set_Playback_Mode`](ROUTINES.md#unused_set_playback_mode) in `S23F10.C`: with no music driver (music_driver 0) but a digi driver, which Init_Sound_Drivers plays as digitised sound only, mode 0 leaves the sound on and modes 1 and 2 turn it off; nothing calls this routine
+- [`Load_Game`](ROUTINES.md#load_game) in `S37F90.C`: clears 545 bytes, 15 short of the 35 records: the Chosen's (the last) keeps its experience and all but the first letter of its name. The name still reads empty, and only Resurrection reads the experience, which never brings back the Chosen.
 - [`Load_City_View_Pictures`](ROUTINES.md#load_city_view_pictures) in `S38AB0.C`: the house, tree and rock tables are filled and drawn from 1 but declared one short, so each last entry lands on the unused [0] of the table after it, and the last house row's on g_9342. The city view draws right; a variable kept in g_9342 would be lost.
 - [`Allocate_City_Screen_Buffers`](ROUTINES.md#allocate_city_screen_buffers) in `S3A900.C`: room for 20 townsfolk controls, but a city grows to 25; for more than 20 who are not rebels, Add_Townsfolk_Controls writes the rest past the last allocation, into near buffer space nothing else uses meanwhile.
 - [`Draw_City_View_Screen`](ROUTINES.md#draw_city_view_screen) in `S3D460.C`: "Units" and the hovered unit's name are drawn at a fixed row, not below city_view_y like the rest; they would be misplaced if Run_City_View_Screen set city_view_y other than 0.
