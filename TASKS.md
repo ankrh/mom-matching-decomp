@@ -4,8 +4,6 @@ Each starts when the one before it is done, unless it says otherwise.
 
 ## Readability (AGENTS.md: Names)
 
-- **BUG-REVIEW** Check that each `BUG:` and `LATENT BUG:` note is real and rightly marked, and give
-  their symptoms one consistent wording, in the game's terms (user, 2026-12-23).
 - **README-FINAL** Bring `README.md` up to date with the finished project: how far it came,
   what the source and its documents now hold, and how to check it.
 - **CLEANUP** Arrange the project folder for people who come for the reconstruction, not for the

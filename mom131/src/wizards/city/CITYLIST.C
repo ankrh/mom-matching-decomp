@@ -148,9 +148,11 @@ void far Run_Cities_Screen(void)
                     Load_Cities_Screen();
                     List_Player_Cities();
                     List_Shown_Cities();
-                    List_City_Garrison(first_shown_row, &num_garrison, garrison);  /* LATENT BUG: as above, the garrison
-                       listed would be of the wrong city. first_shown_row is passed as a city_list
-                       index; nothing sets it off, as the list is never read. */
+                    /* LATENT BUG: the garrison listed would be that of whichever city's index is
+                       the first shown row's number, not of a city on the screen. first_shown_row, a
+                       row number, is passed to List_City_Garrison as a city_list index; nothing
+                       sets it off, as num_garrison and garrison are never read. */
+                    List_City_Garrison(first_shown_row, &num_garrison, garrison);
                     Draw_City_List_Minimap();
                     redraw = 1;
                 } else {
