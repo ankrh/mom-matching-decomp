@@ -1575,9 +1575,10 @@ void far Run_Resource_Breakdown(int page)
 }
 /*
  * Draws the window of a city's breakdown of food, production, building maintenance, gold, power
- * or research (breakdown_page): each amount as icons and what gives or takes it, "(Replaced)" after
- * a building another has replaced; building maintenance lists up to 17 buildings from
- * breakdown_first_row.
+ * or research (breakdown_page), as Run_Resource_Breakdown's redraw routine: each amount as icons
+ * (a food deficit in its own icons, a minus before the Wizards Guild's power upkeep) and what gives
+ * or takes it, "(Replaced)" after a building another has replaced; building maintenance lists up
+ * to 17 buildings from breakdown_first_row.
  */
 void far Draw_Resource_Breakdown(void)
 {
