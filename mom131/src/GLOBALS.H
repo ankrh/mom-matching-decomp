@@ -2636,10 +2636,10 @@ extern int mid_level_pip_picture, high_level_pip_picture, city_change_button_pic
 extern int main_screen_background_picture, g_9920, treasure_box_yes_no_picture, treasure_box_bottom_picture, treasure_box_top_picture, portrait_frame_picture, special2_pictures[], ability_icon_pictures[], stat_icon_pictures[], bonus_stat_icon_pictures[];
 extern int build_view_background_picture, unit_view_background_picture, ability_up_arrow_picture, ability_down_arrow_picture, ability_frame_pictures[], gold_deficit_one_picture, maintenance_gold_picture, hero_portrait_frame_picture, unit_water_backdrop, mood_portrait_picture;
 extern char g_9794[];
-extern int merging_picture, g_976E[], item_popup_background_picture, row_marker_picture, g_9768, g_9766, g_9764, g_9762, g_9760, g_975E, city_spells_up_arrow_picture;
+extern int merging_picture, g_976E[], item_popup_background_picture, row_marker_picture, unused_itemisc_31_picture, unused_itemisc_32_picture, unused_itemisc_30_picture, unused_itemisc_29_picture, unused_itemisc_28_picture, unused_itemisc_27_picture, city_spells_up_arrow_picture;
 extern int city_spells_down_arrow_picture, building_backdrop_picture, group_list_top_picture, group_list_bottom_picture, hovered_city_control, map_grid_col, map_grid_row, map_view_target_x, map_view_target_y, map_view_pixel_x, map_view_pixel_y;
 extern int minimap_grid_col, minimap_grid_row, map_grid_control, minimap_control, combat_panel_picture, map_view_squares[][12];
-extern char g_964A[];
+extern char unused_964A[];
 /* CITYSCR.C */
 extern char g_BFB8[];
 extern int build_screen_caller, city_screen_new_building, production_turns_left, production_left;
@@ -2758,7 +2758,7 @@ extern int unit_picture_buf;
 extern char unused_screen_pictures_space[];
 extern int new_game_ok_button;
 /* RESOURCE.C */
-extern char g_9646[];
+extern char unused_9646[];
 extern int cur_city, hero_portrait_pictures[], path_marker_picture, shared_square_picture;
 extern char unused_95D0[];
 extern int magic_background_picture;

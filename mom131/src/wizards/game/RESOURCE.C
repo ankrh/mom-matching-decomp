@@ -194,9 +194,9 @@ int shared_square_picture;
 int path_marker_picture;
 int hero_portrait_pictures[40]; /* by the wizard's hero slot */
 int cur_city; /* city_list index */
-char g_9646[2];
+char unused_9646[2];
 int unit_picture_buf;
-char g_964A[2];
+char unused_964A[2];
 int map_view_squares[10][12]; /* [y][x] of the map view: unit_list index, 1000 + city_list index, 1100 + magic_nodes index, -1 none */
 int combat_panel_picture;
 int minimap_control;
@@ -215,12 +215,12 @@ int group_list_top_picture;
 int building_backdrop_picture;
 int city_spells_down_arrow_picture;
 int city_spells_up_arrow_picture;
-int g_975E;
-int g_9760;
-int g_9762;
-int g_9764;
-int g_9766;
-int g_9768;
+int unused_itemisc_27_picture;
+int unused_itemisc_28_picture;
+int unused_itemisc_29_picture;
+int unused_itemisc_30_picture;
+int unused_itemisc_32_picture;
+int unused_itemisc_31_picture;
 int row_marker_picture;
 int item_popup_background_picture;
 int g_976E[18];
@@ -807,12 +807,12 @@ void far Load_Item_Pictures(void)
     item_slot_pictures[6] = Append_LBX_Entry_To_Space("ITEMISC", 23, picture_space);
     item_popup_background_picture = Append_LBX_Entry_To_Space("ITEMISC", 25, picture_space);
     row_marker_picture = Append_LBX_Entry_To_Space("ITEMISC", 26, picture_space);
-    g_975E = Append_LBX_Entry_To_Space("ITEMISC", 27, picture_space);
-    g_9760 = Append_LBX_Entry_To_Space("ITEMISC", 28, picture_space);
-    g_9762 = Append_LBX_Entry_To_Space("ITEMISC", 29, picture_space);
-    g_9764 = Append_LBX_Entry_To_Space("ITEMISC", 30, picture_space);
-    g_9766 = Append_LBX_Entry_To_Space("ITEMISC", 32, picture_space);
-    g_9768 = Append_LBX_Entry_To_Space("ITEMISC", 31, picture_space);
+    unused_itemisc_27_picture = Append_LBX_Entry_To_Space("ITEMISC", 27, picture_space);
+    unused_itemisc_28_picture = Append_LBX_Entry_To_Space("ITEMISC", 28, picture_space);
+    unused_itemisc_29_picture = Append_LBX_Entry_To_Space("ITEMISC", 29, picture_space);
+    unused_itemisc_30_picture = Append_LBX_Entry_To_Space("ITEMISC", 30, picture_space);
+    unused_itemisc_32_picture = Append_LBX_Entry_To_Space("ITEMISC", 32, picture_space);
+    unused_itemisc_31_picture = Append_LBX_Entry_To_Space("ITEMISC", 31, picture_space);
 }
 
 /* Loads into picture_space the spell book's pictures (SPECIAL2.LBX entries 34-43): the book, its
