@@ -1786,7 +1786,7 @@
   "Count_Known_Spells": {"WIZARDS.EXE": "0xCB787"},
   "AI_Survey_Cities_And_Groups": {"WIZARDS.EXE": "0xCB7C7"},
   "AI_List_Hostile_Wizards": {"WIZARDS.EXE": "0xCCA7A"},
-  "AI_Find_Weakest_Landmass": {"WIZARDS.EXE": "0xCCACF"},
+  "Unused_AI_Find_Weakest_Landmass": {"WIZARDS.EXE": "0xCCACF"},
   "Count_Units_At": {"WIZARDS.EXE": "0xCCB59"},
   "AI_Balance_Gold_And_Mana": {"WIZARDS.EXE": "0xCCBB3"},
   "AI_Set_Tax_Rate_And_Farmers": {"WIZARDS.EXE": "0xCD083"},

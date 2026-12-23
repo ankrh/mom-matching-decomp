@@ -191,7 +191,13 @@ struct Ai_Group {
     char group_order;     /* an Overland_Unit order: 2 build road, 3 go to, 11 AI wait */
 };
 /* Bits of an Ai_Group's flags (AI_Survey_Cities_And_Groups). */
+#define AI_GROUP_TRANSPORT      0x01  /* a unit has transport capacity */
+#define AI_GROUP_CONSTRUCTION   0x02  /* a unit has Construction (engineers) */
+#define AI_GROUP_PURIFY         0x04  /* a unit can Purify */
+#define AI_GROUP_CROSSES_WATER  0x08  /* every unit flies or crosses water */
 #define AI_GROUP_WIND_WALKING   0x10  /* a unit with Wind Walking carries the group over water */
+#define AI_GROUP_HERO_OR_SHIP   0x20  /* a unit type below 40: a hero, a ship, the Catapult or Barbarian Spearmen */
+#define AI_GROUP_MELD_WITH_NODE 0x40  /* a unit can Meld With Node */
 #define AI_GROUP_CREATE_OUTPOST 0x80  /* a unit can Create Outpost; for the neutral player, also a fantastic unit */
 struct Spell_Data {
     char pad0[0x13];
@@ -520,7 +526,7 @@ struct Overland_Unit {
     char level;
     char padD;
     int experience;
-    char f_10;
+    char move_blocked;             /* 1 when it could not leave its square on a go to or move order; cleared each computer turn */
     char damage;           /* hit points lost, over all its figures */
     char draw_priority;    /* unit shown on its square: melee + range, +50 transports, -1 hidden */
     char pad13;

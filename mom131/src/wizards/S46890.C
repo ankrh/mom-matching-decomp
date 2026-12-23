@@ -146,7 +146,7 @@ int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, i
             unit_list[units[i]].road_turns_left == -1 &&
             (unit_list[units[i]].order == 3 || unit_list[units[i]].order == 0x10) &&
             unit_list[units[i]].finished == 0) {
-            unit_list[units[i]].f_10 = 1;
+            unit_list[units[i]].move_blocked = 1;
             unit_list[units[i]].order = 0;
             unit_list[units[i]].dest_x = 0;
             unit_list[units[i]].dest_y = 0;

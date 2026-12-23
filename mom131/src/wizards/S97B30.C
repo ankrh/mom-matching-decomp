@@ -37,7 +37,7 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
     unit_list[unit_count].draw_priority = 0;
     unit_list[unit_count].enchantments = 0;
     unit_list[unit_count].mutations = 0;
-    unit_list[unit_count].f_10 = 0;
+    unit_list[unit_count].move_blocked = 0;
     unit_list[unit_count].road_turns_left = -1;
     if (home_city >= 0 && home_city < 2000) {
         /* buildings: 1 built, 0 replaced by a better one */

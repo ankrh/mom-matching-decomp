@@ -8808,7 +8808,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far Count_Known_Spells(int player)`  
   WIZARDS.EXE 0xCB787  
   Called by [`AI_Set_Mode`](#ai_set_mode).
-- <a id="ai_survey_cities_and_groups"></a>**`AI_Survey_Cities_And_Groups`**: Surveys the map for computer wizard `player` (5: the neutrals): values its and its enemies' cities, gathers its own and all other units by square into groups, rates the forces at each city and counts its transports.  
+- <a id="ai_survey_cities_and_groups"></a>**`AI_Survey_Cities_And_Groups`**: Surveys the map for computer wizard `player`: values its and its enemies' cities, gathers its own and all other units by square into groups, rates the forces at each city and counts its transports.  
   `void far AI_Survey_Cities_And_Groups(int player)`  
   WIZARDS.EXE 0xCB7C7  
   Calls [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Rating`](#unit_rating).  
@@ -8817,8 +8817,8 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far AI_List_Hostile_Wizards(register int player)`  
   WIZARDS.EXE 0xCCA7A  
   Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
-- <a id="ai_find_weakest_landmass"></a>**`AI_Find_Weakest_Landmass`**: Finds, among the landmasses holding something of the computer wizard's (ai_landmass_own_value), the one with the lowest ai_landmass_surplus below 10000; stores it and its plane (-1 if none) and returns 1 if one was found, else 0.  
-  `int far AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plane)`  
+- <a id="unused_ai_find_weakest_landmass"></a>**`Unused_AI_Find_Weakest_Landmass`**: Finds, among the landmasses holding something of the computer wizard's (ai_landmass_own_value), the one with the lowest ai_landmass_surplus below 10000; stores it and its plane (-1 if none) and returns 1 if one was found, else 0.  
+  `int far Unused_AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plane)`  
   WIZARDS.EXE 0xCCACF
 - <a id="count_units_at"></a>**`Count_Units_At`**: Returns how many units, of any owner, stand on square `x`, `y` of `plane`.  
   `int far Count_Units_At(int x, int y, int plane)`  

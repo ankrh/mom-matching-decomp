@@ -330,7 +330,7 @@
       "Erase_Column_Road_Piece", "Draw_City_View_Grid", "Lay_Out_City_View_Grid", "Draw_City_View_Spells", "Draw_City_Backdrop", "Add_City_View_Areas", "Draw_Outpost_View",
       "Draw_Outpost_View_Scene"],
     "SCAAF0.C": ["AI_Will_Hire_Mercenary", "AI_Take_Overland_Turn", "AI_Evaluate_Landmasses", "AI_Set_Power_Distribution", "Wizard_Knows_Spell", "Count_Known_Spells",
-      "AI_Survey_Cities_And_Groups", "AI_List_Hostile_Wizards", "AI_Find_Weakest_Landmass", "Count_Units_At", "AI_Balance_Gold_And_Mana", "AI_Set_Tax_Rate_And_Farmers", "AI_Set_Neutral_City_Farmers",
+      "AI_Survey_Cities_And_Groups", "AI_List_Hostile_Wizards", "Unused_AI_Find_Weakest_Landmass", "Count_Units_At", "AI_Balance_Gold_And_Mana", "AI_Set_Tax_Rate_And_Farmers", "AI_Set_Neutral_City_Farmers",
       "AI_Trim_Settlers_And_Engineers", "AI_Disband_Units_In_Stasis", "Map_AI_Tables", "Build_Landmass_Square_Lists", "Build_Coastal_Square_Lists"],
     "SCDC30.C": ["Unused_Frame_Hook_1", "Unused_Frame_Hook_2", "Unused_Frame_Hook_3", "Empty_Main_Screen_Frame_Hook", "Empty_City_Screen_Frame_Hook", "Unused_Frame_Hook_4"],
     "SCDC60.ASM": ["Find_Cheapest_Paths"],

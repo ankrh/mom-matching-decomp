@@ -969,7 +969,7 @@ int far AI_Pick_Group_Target(int x, int y, int *target_x, int *target_y, int gro
         if (unit != -1) {
             unit_plane = unit_list[unit].plane;
             owner = unit_list[unit].owner;
-            stuck = (unsigned char)unit_list[unit].f_10;
+            stuck = (unsigned char)unit_list[unit].move_blocked;
             rating = Unit_Rating(unit) / 10;
             strength += rating;
         }

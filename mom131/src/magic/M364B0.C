@@ -2966,7 +2966,7 @@ int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_
     unit_list[unit_count].damage = 0;
     unit_list[unit_count].draw_priority = 0;
     unit_list[unit_count].enchantments = 0;
-    unit_list[unit_count].f_10 = 0;
+    unit_list[unit_count].move_blocked = 0;
     unit_list[unit_count].road_turns_left = -1;
     unit_list[unit_count].mutations = 0;
     if (wizard_records[owner].alchemy != 0) {
