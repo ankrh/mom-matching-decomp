@@ -668,6 +668,12 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
                 research = (unsigned)wizard_records[0].spell_of_mastery_research;
             else
                 research = spell_data[abs(spell_book_pages[page].spells[i])].research_cost;
+            /* BUG: for a Conjurer, the research pages show a summoning spell of Nature, Sorcery,
+               Chaos or Life as taking more turns than it does, and the other Death and Arcane spells
+               fewer. The turns divide by research_per_realm[realm], which Build_Overland_Spell_Book
+               works out with the Spell_Research_Bonus of the realm's first spell (realm * 40 + 1),
+               not this spell's own: Skeletons and Magic Spirit get the summoning bonus, Earth to
+               Mud, Resist Magic, Warp Wood and Bless do not. Fixed in CP 1.60 (W652FIX). */
             if (research_per_realm[spell_data[abs(spell_book_pages[page].spells[i])].realm] == 0)
                 turns = 999;
             else
