@@ -49,14 +49,14 @@ int far Cast_Combat_Spell(int caster)
         return result;
 
     if (player == 0 && auto_combat == 0) {
-        spell = 0;
+        spell = SPELL_NONE;
         ability_spell = 0;
         if (caster < 20) {
             /* a unit's own spell ability is cast instead of the spell book */
-            if (battle_units[caster].spell_abilities & ABILITY_DOOM_BOLT_SPELL) { spell = 0x68; ability_spell = 1; }
-            if (battle_units[caster].spell_abilities & ABILITY_FIREBALL_SPELL) { spell = 0x60; ability_spell = 1; }
-            if (battle_units[caster].spell_abilities & ABILITY_WEB_SPELL) { spell = 5; ability_spell = 1; }
-            if (battle_units[caster].spell_abilities & ABILITY_HEALING_SPELL) { spell = 0x7d; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_DOOM_BOLT_SPELL) { spell = SPELL_DOOM_BOLT; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_FIREBALL_SPELL) { spell = SPELL_FIREBALL; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_WEB_SPELL) { spell = SPELL_WEB; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_HEALING_SPELL) { spell = SPELL_HEALING; ability_spell = 1; }
             /* Summon Demons: immunities 0x1800 holds its uses left, 0x800 each */
             if (battle_units[caster].immunities & 0x1800) {
                 if (unit_count < 1000) {
@@ -68,7 +68,7 @@ int far Cast_Combat_Spell(int caster)
                 }
             }
         }
-        if (spell == 0) {
+        if (spell == SPELL_NONE) {
             saved = Build_Combat_Spell_Book(caster);
             if (saved == 0)
                 return 0;
@@ -101,7 +101,7 @@ int far Cast_Combat_Spell(int caster)
         }
     }
 
-    if (spell != 0) {
+    if (spell != SPELL_NONE) {
         if (spell_data[spell].type >= 0x11 && ability_spell == 0) {    /* takes additional power */
             if (player == 0 && auto_combat == 0) {
                 saved = wizard_records[0].casting_cost_left;
@@ -142,9 +142,9 @@ int far Cast_Combat_Spell(int caster)
                 extra_power = 0;
                 /* Life Drain, Banish and Counter Magic get a random part of it, in fives; the bytes
                    need Counter Magic's own branch */
-                if (spell == 0xa7 || spell == 0x40)
+                if (spell == SPELL_LIFE_DRAIN || spell == SPELL_BANISH)
                     extra_power = (Roll_Die(strength / 5 + 1) - 1) * 5;
-                else if (spell == 0x30)
+                else if (spell == SPELL_COUNTER_MAGIC)
                     extra_power = (Roll_Die(strength / 5 + 1) - 1) * 5;
                 else
                     extra_power = strength;
@@ -162,7 +162,7 @@ int far Cast_Combat_Spell(int caster)
             cost = strength;
         }
 
-        if (spell != 5 || ability_spell != 1) {    /* a unit's Web ability cannot fizzle */
+        if (spell != SPELL_WEB || ability_spell != 1) {    /* a unit's Web ability cannot fizzle */
             /* the other side's Counter Magic */
             if (player == combat_attacker) {
                 n = 0x15;
@@ -187,9 +187,9 @@ int far Cast_Combat_Spell(int caster)
                         wizard_records[caster - 20].mana -= cost * n / 10;
                     } else {
                         if (ability_spell == 1) {
-                            if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
-                            if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
-                            if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
+                            if (spell == SPELL_DOOM_BOLT) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                            if (spell == SPELL_FIREBALL) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                            if (spell == SPELL_HEALING) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
                         } else {
                             if (battle_units[caster].charges > 0 &&
                                 item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
@@ -238,9 +238,9 @@ int far Cast_Combat_Spell(int caster)
                         wizard_records[caster - 20].mana -= strength * n / 10;
                     } else {
                         if (ability_spell == 1) {
-                            if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
-                            if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
-                            if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
+                            if (spell == SPELL_DOOM_BOLT) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                            if (spell == SPELL_FIREBALL) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                            if (spell == SPELL_HEALING) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
                         } else {
                             if (battle_units[caster].charges > 0 &&
                                 item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
@@ -253,7 +253,7 @@ int far Cast_Combat_Spell(int caster)
                         battle_units[caster].moves = 0;
                     }
                     result = 2;
-                    spell = 0;
+                    spell = SPELL_NONE;
                 }
             }
         }
@@ -262,7 +262,7 @@ int far Cast_Combat_Spell(int caster)
     if (spell > 0) {
         /* combat enchantments (types 10 and 21), city enchantments, type 19 and Animate Dead take no aim */
         if (spell_data[spell].type != 10 && spell_data[spell].type != 0x15 &&
-            spell_data[spell].type != 0x13 && spell_data[spell].type != 2 && spell != 0xc3) {
+            spell_data[spell].type != 0x13 && spell_data[spell].type != 2 && spell != SPELL_ANIMATE_DEAD) {
             if (player == 0 && auto_combat == 0) {
                 target = Select_Combat_Spell_Target(spell, &n, &target_y);
             } else {
@@ -287,10 +287,10 @@ int far Cast_Combat_Spell(int caster)
             } else {
                 /* a spell ability is used up; a hero pays with an item charge, else with its mana */
                 if (ability_spell == 1) {
-                    if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
-                    if (spell == 5) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_WEB_SPELL;
-                    if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
-                    if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
+                    if (spell == SPELL_DOOM_BOLT) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                    if (spell == SPELL_WEB) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_WEB_SPELL;
+                    if (spell == SPELL_FIREBALL) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                    if (spell == SPELL_HEALING) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
                 } else {
                     if (battle_units[caster].charges > 0 &&
                         item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
@@ -354,7 +354,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
         if (input == close_button) {
             Play_Click_Sound_2();
             done = 1;
-            spell = 0;
+            spell = SPELL_NONE;
         }
         for (i = 0; i < 6; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i)
@@ -426,7 +426,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
                 (unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL) == 0)
                 spell = -1;
             /* city enchantments and Wall of Stone only for the player defending a city */
-            if ((spell_data[abs(spell)].type == 2 || abs(spell) == 3) &&
+            if ((spell_data[abs(spell)].type == 2 || abs(spell) == SPELL_WALL_OF_STONE) &&
                 (combat_attacker == 0 || combat_target_type != 1))
                 spell = -1;
             /* a spell over the casting limit only from the hero's item, which pays with a charge */
@@ -476,12 +476,12 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
         return 1;
     if (spell <= 0)                     /* cancelled */
         return 0;
-    if (spell == 0x69 && num_vortexes == 10) {          /* Magic Vortex: all 10 vortexes in play */
+    if (spell == SPELL_MAGIC_VORTEX && num_vortexes == 10) {          /* Magic Vortex: all 10 vortexes in play */
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4c, 1, 0x96);
         Show_Alt_Warning(message_buffer);
         cannot_cast = 1;
     }
-    if (spell == 0x2f && wizard_records[0].casting_spell == 0xd6) {    /* Word of Recall while casting Spell of Return */
+    if (spell == SPELL_WORD_OF_RECALL && wizard_records[0].casting_spell == SPELL_SPELL_OF_RETURN) {
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
         Show_Alt_Warning(message_buffer);
         cannot_cast = 1;
@@ -489,9 +489,9 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     /* BUG: the target checks for Recall Hero, Star Fires and spell types 15 and 16 below count fallen
        battle units too, so when only fallen targets are left the spell is not refused, and the player
        gets a target cursor with nothing to target and must cancel */
-    if (spell == 0xcd) {                                /* Recall Hero */
+    if (spell == SPELL_RECALL_HERO) {
         found = 0;
-        if (wizard_records[0].casting_spell == 0xd6) {  /* banished: casting Spell of Return */
+        if (wizard_records[0].casting_spell == SPELL_SPELL_OF_RETURN) {  /* banished: casting Spell of Return */
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
@@ -510,7 +510,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             }
         }
     }
-    if (spell == 0x7a) {                                /* Star Fires: needs an enemy Death or Chaos unit */
+    if (spell == SPELL_STAR_FIRES) {                    /* Star Fires: needs an enemy Death or Chaos unit */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner != 0 && (battle_units[i].race == 0x14 || battle_units[i].race == 0x12))
@@ -521,7 +521,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             cannot_cast = 1;
         }
     }
-    if (spell == 0xc3) {                                /* Animate Dead: a fallen unit to raise, room for one more */
+    if (spell == SPELL_ANIMATE_DEAD) {                  /* Animate Dead: a fallen unit to raise, room for one more */
         found = 0;
         num_own_units = 0;
         for (i = 0; i < num_battle_units; i++) {
@@ -544,7 +544,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             cannot_cast = 1;
         }
     }
-    if (spell == 0x89) {                                /* Raise Dead: an own fallen non-fantastic unit, room for one more */
+    if (spell == SPELL_RAISE_DEAD) {                    /* Raise Dead: an own fallen non-fantastic unit, room for one more */
         found = 0;
         num_own_units = 0;
         for (i = 0; i < num_battle_units; i++) {
@@ -566,7 +566,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     }
     /* a combat enchantment (not Holy Word, Death Spell, Flame Strike or Call Chaos) already on the player's side */
     if ((spell_data[spell].type == 10 || spell_data[spell].type == 0x15) &&
-        spell != 0x96 && spell != 0xc2 && spell != 0x6d && spell != 0x73) {
+        spell != SPELL_HOLY_WORD && spell != SPELL_DEATH_SPELL && spell != SPELL_FLAME_STRIKE && spell != SPELL_CALL_CHAOS) {
         if (combat_attacker == 0)       /* found here is the player's side: 0 attacker, 1 defender */
             found = 0;
         else
@@ -625,26 +625,26 @@ int far Spell_Resistance_Modifier(int spell)
     int modifier;
 
     modifier = 0;
-    if (spell == 0x58) modifier = 0;    /* Shatter */
-    if (spell == 0x59) modifier = -1;   /* Warp Creature */
-    if (spell == 0xa2) modifier = -2;   /* Weakness */
-    if (spell == 0xa5) modifier = -2;   /* Black Sleep */
-    if (spell == 0xac) modifier = -1;   /* Possession */
-    if (spell == 0xbb) modifier = -1;   /* Black Wind */
-    if (spell == 0xa8) modifier = 1;    /* Terror */
-    if (spell == 0xb6) modifier = 1;    /* Wrack */
-    if (spell == 0xc0) modifier = -5;   /* Word of Death */
-    if (spell == 0xc2) modifier = -2;   /* Death Spell */
-    if (spell == 0xc7) modifier = 0;    /* Death Wish */
-    if (spell == 0x86) modifier = -4;   /* Dispel Evil */
-    if (spell == 0x96) modifier = -2;   /* Holy Word */
-    if (spell == 0x16) modifier = 0;    /* Petrify */
-    if (spell == 0x35) modifier = 0;    /* Vertigo */
-    if (spell == 0x40) modifier = -3;   /* Banish */
-    if (spell == 0x2e) modifier = -4;   /* Confusion */
-    if (spell == 0x44) modifier = -5;   /* Stasis */
-    if (spell == 0x49) modifier = -2;   /* Creature Binding */
-    if (spell == 0x4b) modifier = -3;   /* Great Unsummoning */
+    if (spell == SPELL_SHATTER) modifier = 0;
+    if (spell == SPELL_WARP_CREATURE) modifier = -1;
+    if (spell == SPELL_WEAKNESS) modifier = -2;
+    if (spell == SPELL_BLACK_SLEEP) modifier = -2;
+    if (spell == SPELL_POSSESSION) modifier = -1;
+    if (spell == SPELL_BLACK_WIND) modifier = -1;
+    if (spell == SPELL_TERROR) modifier = 1;
+    if (spell == SPELL_WRACK) modifier = 1;
+    if (spell == SPELL_WORD_OF_DEATH) modifier = -5;
+    if (spell == SPELL_DEATH_SPELL) modifier = -2;
+    if (spell == SPELL_DEATH_WISH) modifier = 0;
+    if (spell == SPELL_DISPEL_EVIL) modifier = -4;
+    if (spell == SPELL_HOLY_WORD) modifier = -2;
+    if (spell == SPELL_PETRIFY) modifier = 0;
+    if (spell == SPELL_VERTIGO) modifier = 0;
+    if (spell == SPELL_BANISH) modifier = -3;
+    if (spell == SPELL_CONFUSION) modifier = -4;
+    if (spell == SPELL_STASIS) modifier = -5;
+    if (spell == SPELL_CREATURE_BINDING) modifier = -2;
+    if (spell == SPELL_GREAT_UNSUMMONING) modifier = -3;
     return modifier;
 }
 /* Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from
