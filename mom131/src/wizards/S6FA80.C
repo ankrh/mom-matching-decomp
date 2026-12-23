@@ -51,6 +51,9 @@ void far Run_Surveyor_Screen(void)
         }
         if (input == plane_control) {
             Play_Click_Sound();
+            /* BUG: this is the main screen's Plane button, so selected units that can change planes
+               go to the other plane with the view; but map_plane is put back on leaving, and the main
+               screen then shows the plane they have left */
             Change_Planes(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();
@@ -122,8 +125,9 @@ void far Draw_Surveyor_Screen(void)
 
 /* Draws the Surveyor panel for the map square under the mouse: the city resources a city there would
    have, or why a city cannot be built there, then the square's terrain and its special, site or city.
-   special codes the latter for Draw_Surveyor_Square: 32 corruption, the terrain special's bits,
-   a lair's type + 100, a node's index + 200, a city's index + 300 (+ 1032 if corrupted). */
+   special codes the latter for Draw_Surveyor_Square: SQUARE_CORRUPTION (32) for corruption, the
+   terrain special's mineral or its SPECIAL_WILD_GAME or SPECIAL_NIGHTSHADE bit, a lair's type + 100,
+   a node's index + 200, a city's index + 300 (+ 1032 if corrupted). */
 void far Draw_Surveyor_Panel(void)
 {
     int y;
@@ -144,6 +148,8 @@ void far Draw_Surveyor_Panel(void)
     Draw_String_Centered(280, 80, "Surveyor");
     if (x < 240 && y > 20) {
         x = (x / 20 + map_view_x) % 60;
+        /* BUG: y / 18 - 1 takes the map view's squares to start at screen row 18, not 20, so over
+           the bottom two pixel lines of each square the panel describes the square below it */
         y = y / 18 + map_view_y - 1;
         max_population = 0;
         production_bonus = 0;
@@ -202,18 +208,18 @@ void far Draw_Surveyor_Panel(void)
             }
         }
         if (square_explored[map_plane][y][x] != 0) {
-            /* the first of: city, corruption (flag 0x20), mineral, wild game, nightshade, lair, node */
+            /* the first of: city, corruption, mineral, wild game, nightshade, lair, node */
             special = Surveyor_City_At(x, y, map_plane);
             if (special == 0)
-                special = (unsigned char)square_flags[map_plane][y][x] & 0x20;
-            else if (square_flags[map_plane][y][x] & 0x20)
-                special = special + ((unsigned char)square_flags[map_plane][y][x] & 0x20) + 1000;
+                special = (unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION;
+            else if (square_flags[map_plane][y][x] & SQUARE_CORRUPTION)
+                special = special + ((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) + 1000;
             if (special == 0)
-                special = square_terrain_specials[map_plane][y][x] & 0x0F;
+                special = square_terrain_specials[map_plane][y][x] & 0x0F;     /* its mineral */
             if (special == 0)
-                special = square_terrain_specials[map_plane][y][x] & 0x40;
+                special = square_terrain_specials[map_plane][y][x] & SPECIAL_WILD_GAME;
             if (special == 0)
-                special = square_terrain_specials[map_plane][y][x] & 0x80;
+                special = square_terrain_specials[map_plane][y][x] & SPECIAL_NIGHTSHADE;
             if (special == 0)
                 special = Surveyor_Lair_At(x, y, map_plane);
             if (special == 0)
@@ -318,7 +324,7 @@ void far Draw_Surveyor_Square(int terrain, int special)
         break;
     }
     Set_Surveyor_Detail_Font();
-    if (special == 32 || special > 1000) {
+    if (special == SQUARE_CORRUPTION || special > 1000) {
         strcpy(text_buf, "Corruption");
         strcpy(text_part_buf, "");
         if (special > 1000)     /* a city on corrupted land: city code + 32 + 1000 */
@@ -374,11 +380,11 @@ void far Draw_Surveyor_Square(int terrain, int special)
         Draw_String_Centered(280, 114, "Coal");
         strcpy(text_buf, "Reduces normal unit cost by 10%");
         break;
-    case 64:
+    case SPECIAL_WILD_GAME:
         Draw_String_Centered(280, 114, "Wild Game");
         strcpy(text_buf, "+2 food");
         break;
-    case 128:
+    case SPECIAL_NIGHTSHADE:
         Draw_String_Centered(280, 114, "Nightshade");
         strcpy(text_buf, "Protects city from spells");
         break;
@@ -485,9 +491,9 @@ int far Surveyor_Node_At(int x, int y, int plane)
             strcpy(surveyor_guard1_text, "");
             strcpy(surveyor_guard2_name, "");
             if (magic_nodes[i].owner != -1) {
-                if (magic_nodes[i].flags & 1)
+                if (magic_nodes[i].flags & NODE_WARPED)
                     strcpy(surveyor_guard1_text, "Warped");
-                else if (magic_nodes[i].flags & 2)
+                else if (magic_nodes[i].flags & NODE_GUARDIAN_SPIRIT)
                     strcpy(surveyor_guard1_text, "Guardian Spirit");
                 else
                     strcpy(surveyor_guard1_text, "Magic Spirit");
@@ -552,11 +558,13 @@ void far Set_Surveyor_Detail_Font(void)
 }
 
 /* Returns 1 if a square north, south, east or west of x, y (wrapping east-west) is ocean or shore,
-   else 0: the surveyor's test for a river mouth. Row 0 is never checked (y - 1 > 0, as the original). */
+   else 0: the surveyor's test for a river mouth. */
 int far Square_Next_To_Ocean_Or_Shore(int x, int y, int plane)
 {
     int neighbor_x;
 
+    /* LATENT BUG: y - 1 > 0 never checks row 0, the square north of a row 1 river; but the map's
+       top row is all Tundra, never ocean or shore */
     if (y - 1 > 0 && Wrapped_Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1)
         return 1;
     if (y + 1 < 40 && Wrapped_Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1)
