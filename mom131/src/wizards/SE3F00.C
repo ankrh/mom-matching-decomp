@@ -87,7 +87,7 @@ int far AI_Choose_City_Production(int player, int city)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && unit_list[i].plane == plane
             && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x20)  /* Create Outpost */
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)
                 need_settlers = 0;
             if (unit_types[unit_list[i].unit_type].construction > 0)
                 need_engineers = 0;
@@ -98,7 +98,7 @@ int far AI_Choose_City_Production(int player, int city)
             producing = city_list[i].producing;
             if (producing >= 100) {
                 producing = producing - 100;
-                if (unit_types[producing].abilities & 0x20)  /* Create Outpost */
+                if (unit_types[producing].abilities & ABILITY_CREATE_OUTPOST)
                     need_settlers = 0;
                 if (unit_types[producing].construction > 0)
                     need_engineers = 0;
@@ -161,7 +161,7 @@ int far AI_Choose_City_Production(int player, int city)
     for (i = 0; i < num_choices; i++) {
         if (choices[i] >= 100) {
             unit_type = choices[i] - 100;
-            if (unit_types[unit_type].abilities & 0x20) {  /* Create Outpost */
+            if (unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) {
                 if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
@@ -222,7 +222,7 @@ void far AI_Choose_Neutral_Production(int city)
     /* no settlers (Create Outpost), ships or engineers */
     for (i = 0; i < num_choices; i++) {
         if (choices[i] >= 100) {
-            if ((unit_types[choices[i] - 100].abilities & 0x20) || unit_types[choices[i] - 100].transport_capacity != 0 || unit_types[choices[i] - 100].construction != 0)
+            if ((unit_types[choices[i] - 100].abilities & ABILITY_CREATE_OUTPOST) || unit_types[choices[i] - 100].transport_capacity != 0 || unit_types[choices[i] - 100].construction != 0)
                 weights[i] = 0;
             else if (build_units == 0)
                 weights[i] = 0;
@@ -249,7 +249,7 @@ void far AI_Consider_Buy_Production(int player, int city)
     register int threshold;
 
     if (city_list[c].producing >= 100) {
-        if (unit_types[city_list[c].producing - 100].abilities & 0x20)  /* Create Outpost */
+        if (unit_types[city_list[c].producing - 100].abilities & ABILITY_CREATE_OUTPOST)
             threshold = Roll_Die(4) * Get_Buy_Price(c);
         else
             threshold = (Roll_Die(5) + 3) * Get_Buy_Price(c);
@@ -298,7 +298,7 @@ int far Grand_Vizier_Choose_Production(int city)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && unit_list[i].plane == plane
             && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x20)  /* Create Outpost */
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)
                 need_settlers = 0;
             if (unit_types[unit_list[i].unit_type].construction > 0)
                 need_engineers = 0;
@@ -311,7 +311,7 @@ int far Grand_Vizier_Choose_Production(int city)
             producing = city_list[i].producing;
             if (producing >= 100) {
                 producing = producing - 100;
-                if (unit_types[producing].abilities & 0x20)  /* Create Outpost */
+                if (unit_types[producing].abilities & ABILITY_CREATE_OUTPOST)
                     need_settlers = 0;
                 if (unit_types[producing].construction > 0)
                     need_engineers = 0;
@@ -365,7 +365,7 @@ int far Grand_Vizier_Choose_Production(int city)
     for (i = 0; i < num_choices; i++) {
         if (choices[i] >= 100) {
             unit_type = choices[i] - 100;
-            if (unit_types[unit_type].abilities & 0x20) {  /* Create Outpost */
+            if (unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) {
                 if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
