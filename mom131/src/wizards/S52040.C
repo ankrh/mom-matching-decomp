@@ -175,42 +175,41 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         }
         /* an enchantment (not an experience level, ability or item slot) clicked: asks to turn it off */
         for (i = 0; i < num_shown && enchantments_clickable == 1; i++) {
-            if (ability_picture_controls[i] == input || ability_name_controls[i] == input) {
-                if (shown_ability_enchantments[i] != -1L && shown_ability_enchantments[i] != -99L) {
-                    Play_Click_Sound();
-                    Clear_Help_Regions();
-                    unit_gone = Ask_Turn_Off_Unit_Enchantment(unit_view_unit, shown_ability_enchantments[i], text_buf);
-                    if (unit_gone == 1) {
-                        done = -1;
-                        Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
-                    } else {
-                        Disable_Redraw_Routine();
-                        Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
-                        skip_draw = 1;
-                        Undo_Space_To_Mark(screen_space);
-                        Mark_Space(screen_space);
-                        Allocate_Unit_View_Buffers();
-                        if (unit_list[unit_view_unit].unit_type > 0x22)
-                            Load_Unit_Figure_Picture(unit_view_unit, 0);
-                        else
-                            hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
-                        Load_Battle_Unit(unit_view_unit, battle_unit);
-                        List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
-                        /* LATENT BUG: steps back a page of 8, though a hero's second page starts at 4: if the
-                           enchantment were all a hero listed past its first page, the list would start at -4,
-                           before its first entry; but every hero has an ability of its own listed there */
-                        if (first_shown_ability >= num_abilities)
-                            first_shown_ability -= 8;
-                        abilities_scroll = 0;
-                        if (unit_view_is_hero == 1 && num_abilities > 4)
-                            abilities_scroll = 1;
-                        if (num_abilities > 8)
-                            abilities_scroll = 1;
-                        Set_Unit_View_Help(mode);
-                        Set_Ability_Help(unit_abilities, num_abilities, 0);
-                    }
-                    break;
+            if ((ability_picture_controls[i] == input || ability_name_controls[i] == input) &&
+                shown_ability_enchantments[i] != -1L && shown_ability_enchantments[i] != -99L) {
+                Play_Click_Sound();
+                Clear_Help_Regions();
+                unit_gone = Ask_Turn_Off_Unit_Enchantment(unit_view_unit, shown_ability_enchantments[i], text_buf);
+                if (unit_gone == 1) {
+                    done = -1;
+                    Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
+                } else {
+                    Disable_Redraw_Routine();
+                    Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
+                    skip_draw = 1;
+                    Undo_Space_To_Mark(screen_space);
+                    Mark_Space(screen_space);
+                    Allocate_Unit_View_Buffers();
+                    if (unit_list[unit_view_unit].unit_type > 0x22)
+                        Load_Unit_Figure_Picture(unit_view_unit, 0);
+                    else
+                        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
+                    Load_Battle_Unit(unit_view_unit, battle_unit);
+                    List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
+                    /* LATENT BUG: steps back a page of 8, though a hero's second page starts at 4: if the
+                       enchantment were all a hero listed past its first page, the list would start at -4,
+                       before its first entry; but every hero has an ability of its own listed there */
+                    if (first_shown_ability >= num_abilities)
+                        first_shown_ability -= 8;
+                    abilities_scroll = 0;
+                    if (unit_view_is_hero == 1 && num_abilities > 4)
+                        abilities_scroll = 1;
+                    if (num_abilities > 8)
+                        abilities_scroll = 1;
+                    Set_Unit_View_Help(mode);
+                    Set_Ability_Help(unit_abilities, num_abilities, 0);
                 }
+                break;
             }
         }
         if (input == unit_dismiss_control) {
