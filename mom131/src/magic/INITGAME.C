@@ -177,9 +177,10 @@ void far Set_Realms_And_Personalities(void)
         }
     }
     secondary = 0;
-    /* BUG: starting from Nature's books, the search finds no other realm when Nature is the
-       primary realm, so such a wizard's secondary realm is Nature as well: the computer
-       wizards choose their spells against it as if it had no second realm. Fixed in CP 1.60. */
+    /* BUG: a human wizard with the most spell books in Nature gets Nature as its second realm
+       too, whatever other books it has: the computer wizards choose their spells against it as
+       if it had no second realm. The search starts from most_books = spell_books[0], Nature's,
+       which no other realm then exceeds, so secondary stays 0. Fixed in CP 1.60. */
     most_books = wizard_records[0].spell_books[0];
     for (i = 1; i < 5; i++) {
         if (wizard_records[0].spell_books[i] > most_books && primary != i) {
@@ -207,10 +208,12 @@ void far Set_Realms_And_Personalities(void)
         case 1: wizard_records[player].spell_status[1][8] = 2; break;  /* Nagas */
         }
         if (game_difficulty >= 3) {  /* from Hard on, an uncommon summon is learnable */
-            /* BUG: every case but Nature's tests the Nature spell in the summon's place (Basilisk;
-               for Life, Path Finding) instead of the summon: the summon is not made learnable when
-               the wizard may learn or knows that Nature spell, and a summon among its starting
-               spells can become merely learnable again. Fixed in CP 1.60 (IM197). */
+            /* BUG: a computer wizard of any primary realm but Nature is not given its uncommon
+               summon to research when it may learn or knows Basilisk (for Life, Path Finding),
+               and one that knows the summon from the start, as Phantom Beast or Unicorns, may only
+               learn it again. Every case but Nature's tests spell_status[0][19] (for Life
+               [0][15]) in place of the summon's own status, and sets the summon to 1 whatever it
+               was. Fixed in CP 1.60 (IM197). */
             switch (primary) {
             case 0:  /* Basilisk */
                 if (wizard_records[player].spell_status[0][19] == 0) wizard_records[player].spell_status[0][19] = 1;
@@ -230,8 +233,14 @@ void far Set_Realms_And_Personalities(void)
             }
         }
         secondary = 0;
-        most_books = wizard_records[player].spell_books[0];  /* BUG: as for the human wizard above.
-                                                                Fixed in CP 1.60 (M803FIX). */
+        most_books = wizard_records[player].spell_books[0];  /* BUG: a computer wizard with the most
+                                                                spell books in Nature has no second
+                                                                realm either, and weighs the
+                                                                Enchantments for and against it by
+                                                                Nature alone. The search starts from
+                                                                Nature's books, as for the human
+                                                                wizard above. Fixed in CP 1.60
+                                                                (M803FIX). */
         for (i = 1; i < 5; i++) {
             if (wizard_records[player].spell_books[i] > most_books && primary != i) {
                 secondary = i;
@@ -330,9 +339,10 @@ void far Init_Wizard_Starting_Values(void)
         if (wizard_records[i].archmage != 0) starting_skill += 5;
         starting_skill += starting_skill;
         wizard_records[i].skill = 0;
-        /* BUG: skill_left is not set, so every wizard begins the game with no casting skill for its
-           first turn: a spell chosen then has none of its cost paid at that turn's end. Fixed in
-           CP 1.60 (M802FIX). */
+        /* BUG: every wizard begins the game with no casting skill left for its first turn: none of
+           that turn's skill goes into the spell it is casting at the turn's end. skill is set here
+           but not skill_left, which Advance_Spell_Casting spends before refilling it from skill.
+           Fixed in CP 1.60 (M802FIX). */
         wizard_records[i].skill_points = 0;
         while (wizard_records[i].skill < starting_skill) {
             wizard_records[i].skill_points++;
@@ -465,9 +475,10 @@ restart:
                 break;
             case 6:
                 retorts = &wizard_records[player].alchemy;
-                /* BUG: clears retorts[j], the retort numbered as this removal, 18 times, not each
-                   retort: the preset's retort is lost only when its number happens to match. Fixed
-                   in CP 1.60. */
+                /* BUG: a computer wizard that rolls the loss of its retort mostly keeps it: it loses
+                   it only when the retort's number happens to be the removal's. The loop clears
+                   retorts[j], j the removal's number, 18 times, not retorts[k]. Fixed in CP
+                   1.60. */
                 for (k = 0; k < 18; k++) retorts[j] = 0;
                 break;
             }
@@ -941,10 +952,10 @@ void far Init_Hero_Stats(void)
                         mage_picks--;
                     }
                     break;
-                /* BUG: only the Knight is barred from Arcane Power: a hero with no magical ranged
-                   attack can take it, for nothing, and one that has it but whose attack lies
-                   outside 31-38 spends each further roll of it on nothing. Fixed in CP 1.60
-                   (M801FIX). */
+                /* BUG: a hero without a magical ranged attack can be given Arcane Power, which does
+                   nothing for it, and once it has it, each further roll of it spends a pick on
+                   nothing. Case 7 bars only the Knight (hero_type 31), and tests ranged_attack_type
+                   31-38 only for the step up to the super form. Fixed in CP 1.60 (M801FIX). */
                 case 7:  /* not for the Knight (31); super only with a magical ranged attack, so a
                             hero without one who has Arcane Power spends the pick for nothing */
                     if (!(abilities & HERO_SUPER_ARCANE_POWER) && mage_picks > 0 && hero_type != 31) {
@@ -995,8 +1006,9 @@ void far Init_Hero_Stats(void)
                         fighter_picks--;
                         mage_picks--;
                     }
-                    /* BUG: no break, so a roll of Lucky goes on to Agility: a fighter pick left
-                       then goes on Agility too, and a hero with Lucky gets Agility twice as often */
+                    /* BUG: a hero that rolls Lucky gets Agility as well if it has a fighter pick
+                       left, and one that has Lucky gets Agility twice as often as other abilities.
+                       Case 12 has no break and runs on into case 13. */
                 case 13:
                     if (!(abilities & HERO_SUPER_AGILITY) && fighter_picks > 0) {
                         if (abilities & HERO_AGILITY) {
