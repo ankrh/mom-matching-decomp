@@ -673,7 +673,7 @@ void far Exchange_Spells(void)
                 exchange_num_offers[num_exchange_choices] = num_tradable_spells;
                 for (j = 0; j < num_tradable_spells; j++) exchange_offers[num_exchange_choices][j] = tradable_spells[j];
                 exchange_choice_spells[num_exchange_choices] = exchange_wanted_spells[i];
-                num_exchange_choices = num_exchange_choices + 1; /* not ++: the bytes need the add */
+                num_exchange_choices += 1; /* not ++: the bytes need the add */
             }
         }
         Set_Redraw_Routine(Draw_Diplomacy_Menu_Screen, 3);
