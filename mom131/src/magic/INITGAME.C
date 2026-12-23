@@ -2,7 +2,7 @@
 char unused_M354A[2] = {1, 0};
 int personality_weights[6][6] = {{0, 1, 1, 1, 5, 2}, {1, 2, 3, 1, 2, 1}, {1, 2, 2, 5, 0, 0}, {0, 1, 2, 0, 2, 5}, {3, 3, 2, 1, 1, 0}, {0, 0, 0, 0, 0, 0}}; /* [primary realm][personality]: draw weights for a computer wizard */
 int objective_weights[6][5] = {{0, 2, 2, 4, 2}, {0, 1, 4, 2, 3}, {0, 3, 2, 2, 3}, {0, 2, 3, 4, 1}, {0, 4, 1, 1, 4}, {0, 0, 0, 0, 0}}; /* [primary realm][objective]: draw weights for a computer wizard */
-struct Hero_Template hero_templates[35] = {{0, 0, 0x1000, 0, 0, 0, 0, 0}, {0, 0, 0x8000, 0, 0, 0, 0, 0}, {0, 1, 0x200000, 2, 42, 48, 0, 0}, {0, 0, 0x20000000, 0, 0, 0, 0, 0}, {0, 0, 0, 1, 2, 0, 0, 0}, {0, 0, 0x40000001, 1, 46, 53, 0, 0}, {1, 0, 0, 0, 0, 0, 0, 0}, {1, 1, 0x40000000, 2, 125, 0, 0, 0}, {1, 0, 0x40000040, 0, 0, 0, 0, 0}, {0, 0, -0x30000000, 0, 0, 0, 0, 0}, {0, 0, 0, 2, 13, 22, 5, 0}, {1, 0, 0x4000000, 0, 0, 0, 0, 0}, {1, 2, 0, 1, 86, 88, 94, 0}, {1, 1, 0x40000, 3, 83, 96, 90, 109}, {1, 0, 64, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 47, 44, 0, 0}, {0, 0, 0x8000, 1, 2, 7, 0, 0}, {2, 0, 0x8000, 0, 0, 0, 0, 0}, {2, 1, 0x50000000, 3, 169, 170, 174, 172}, {2, 2, 0, 1, 0, 0, 0, 0}, {2, 0, 64, 0, 0, 0, 0, 0}, {1, 0, 17, 0, 0, 0, 0, 0}, {1, 0, 0x50008040, 0, 0, 0, 0, 0}, {1, 1, 0, 5, 91, 101, 104, 0}, {5, 2, 0, 1, 0, 0, 0, 0}, {2, 1, 0x40000000, 3, 50, 53, 67, 0}, {1, 0, 0x9209, 0, 0, 0, 0, 0}, {0, 0, 0x72040000, 4, 134, 125, 140, 150}, {1, 0, 0x1010008, 0, 0, 0, 0, 0}, {1, 0, 0x9048, 0, 0, 0, 0, 0}, {3, 2, 0x40000040, 1, 41, 56, 0, 0}, {1, 0, 0x20001012, 0, 0, 0, 0, 0}, {2, 1, 0x40000, 4, 162, 165, 195, 182}, {3, 2, 0x41000, 3, 0, 0, 0, 0}, {2, 2, 0x1011002, 5, 128, 125, 126, 141}};
+struct Hero_Template hero_templates[35] = {{0, 0, 0x1000, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {0, 0, 0x8000, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {0, 1, 0x200000, 2, SPELL_DISPEL_MAGIC_TRUE, SPELL_COUNTER_MAGIC, SPELL_NONE, SPELL_NONE}, {0, 0, 0x20000000, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {0, 0, 0, 1, SPELL_RESIST_ELEMENTS, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {0, 0, 0x40000001, 1, SPELL_CONFUSION, SPELL_VERTIGO, SPELL_NONE, SPELL_NONE}, {1, 0, 0, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {1, 1, 0x40000000, 2, SPELL_HEALING, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {1, 0, 0x40000040, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {0, 0, -0x30000000, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {0, 0, 0, 2, SPELL_ICE_BOLT, SPELL_PETRIFY, SPELL_WEB, SPELL_NONE}, {1, 0, 0x4000000, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {1, 2, 0, 1, SPELL_ELDRITCH_WEAPON, SPELL_SHATTER, SPELL_FLAME_BLADE, SPELL_NONE}, {1, 1, 0x40000, 3, SPELL_FIRE_BOLT, SPELL_FIREBALL, SPELL_FIRE_ELEMENTAL, SPELL_FLAME_STRIKE}, {1, 0, 64, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {1, 1, 0, 2, SPELL_WORD_OF_RECALL, SPELL_GUARDIAN_WIND, SPELL_NONE, SPELL_NONE}, {0, 0, 0x8000, 1, SPELL_RESIST_ELEMENTS, SPELL_STONE_SKIN, SPELL_NONE, SPELL_NONE}, {2, 0, 0x8000, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {2, 1, 0x50000000, 3, SPELL_DARKNESS, SPELL_MANA_LEAK, SPELL_BLACK_PRAYER, SPELL_POSSESSION}, {2, 2, 0, 1, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {2, 0, 64, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {1, 0, 17, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {1, 0, 0x50008040, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {1, 1, 0, 5, SPELL_LIGHTNING_BOLT, SPELL_WARP_LIGHTNING, SPELL_DOOM_BOLT, SPELL_NONE}, {5, 2, 0, 1, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {2, 1, 0x40000000, 3, SPELL_PSIONIC_BLAST, SPELL_VERTIGO, SPELL_MIND_STORM, SPELL_NONE}, {1, 0, 0x9209, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {0, 0, 0x72040000, 4, SPELL_DISPEL_EVIL, SPELL_HEALING, SPELL_PRAYER, SPELL_HOLY_WORD}, {1, 0, 0x1010008, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {1, 0, 0x9048, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {3, 2, 0x40000040, 1, SPELL_RESIST_MAGIC, SPELL_FLIGHT, SPELL_NONE, SPELL_NONE}, {1, 0, 0x20001012, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {2, 1, 0x40000, 4, SPELL_WEAKNESS, SPELL_BLACK_SLEEP, SPELL_ANIMATE_DEAD, SPELL_WRACK}, {3, 2, 0x41000, 3, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE}, {2, 2, 0x1011002, 5, SPELL_TRUE_LIGHT, SPELL_HEALING, SPELL_HOLY_ARMOR, SPELL_LIONHEART}};
 /* Makes the computer wizards, gives them the default starting spells, sets every wizard's known
    and learnable spells by its spell books, and clears unused_neutral_banished_wizards and unused_neutral_rampaging_counter. */
 void far Init_Wizards_And_Spells(void)
@@ -126,7 +126,7 @@ void far Set_Summoning_Circle_And_Mastery(void)
         wizard_records[i].summoning_circle_plane = wizard_fortresses[i].plane;
         wizard_records[i].summoning_circle_x = wizard_fortresses[i].x;
         wizard_records[i].summoning_circle_y = wizard_fortresses[i].y;
-        wizard_records[i].spell_of_mastery_research = spell_data[213].research_cost;
+        wizard_records[i].spell_of_mastery_research = spell_data[SPELL_SPELL_OF_MASTERY].research_cost;
         if (wizard_records[i].spell_books[0] == 11 || wizard_records[i].spell_books[1] == 11 ||
             wizard_records[i].spell_books[2] == 11 || wizard_records[i].spell_books[3] == 11 ||
             wizard_records[i].spell_books[4] == 11)
@@ -317,14 +317,14 @@ void far Init_Wizard_Starting_Values(void)
             wizard_records[i].skill_points++;
             wizard_records[i].skill = Calculate_Skill(i);
         }
-        wizard_records[i].researching_spell = 0;
+        wizard_records[i].researching_spell = SPELL_NONE;
         wizard_records[i].mana = 0;
         wizard_records[i].research_left = 0;
         wizard_records[i].skill_percent = 33;
         wizard_records[i].mana_percent = 33;
         wizard_records[i].research_percent = 34;
         wizard_records[i].spell_status[5][12] = 3;  /* Spell of Mastery: learnable, marked as a research choice */
-        wizard_records[i].casting_spell = 0;
+        wizard_records[i].casting_spell = SPELL_NONE;
         wizard_records[i].casting_cost_left = 0;
         wizard_records[i].enchantments[0] = 0;
         wizard_records[i].enchantments[1] = 0;
