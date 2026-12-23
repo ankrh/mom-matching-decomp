@@ -196,9 +196,8 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     Clear_Controls();
     Disable_Redraw_Routine();
     /* BUG: called without screen_space: it undoes the mark of whatever segment number the stack
-       holds there, writing a stray word into memory, and leaves the panel's pictures in screen_space.
-       The cast is kept: the bytes push no argument, which the prototype cannot give */
-    ((void (far *)(void))Undo_Space_To_Mark)();
+       holds there, writing a stray word into memory, and leaves the panel's pictures in screen_space. */
+    Undo_Space_To_Mark();
 }
 
 /*

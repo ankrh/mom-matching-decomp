@@ -897,10 +897,10 @@ int far Run_Target_Wizard_Screen(int spell)
         }
     }
     Dissolve_To_Main_Screen();
-    /* BUG: called without screen_space (the cast keeps the original's call), so the DI register
+    /* BUG: called without screen_space, so the DI register
        this routine saved on the stack is taken for the space's segment: a word of whatever memory
        that points at is overwritten, and the screen's pictures are not freed from screen_space */
-    ((void (far *)(void))Undo_Space_To_Mark)();
+    Undo_Space_To_Mark();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
     /* LATENT BUG: target is never set when the player cancels; the one caller stores the result

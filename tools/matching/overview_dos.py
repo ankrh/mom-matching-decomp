@@ -1,28 +1,28 @@
-"""Writes a version's routine overview (project.json's `overview`, in the version's directory):
-every routine of every source file, in the files' order, with its declaration, what it does (the
-first sentence of the comment just above its definition, or after its prototype line in an
-assembly file), its address in each executable, the routines it calls and those that call it,
-and each file's opening comment. Beside it, the bug list (project.json's `bugs`): every comment
-in the source that begins `BUG:` or `LATENT BUG:`, with its routine. Both are made from the source
-alone; nothing in them is written by hand.
+"""Writes a version's overview (project.json's `overview`, in the version's directory), one HTML
+page: every source file by its program folder, with its opening comment, and each of its routines
+with what it does (the first sentence of the comment just above its definition, or after its
+prototype line in an assembly file), the comments in it that begin `BUG:` or `LATENT BUG:`, and,
+folded, the routines it calls and those that call it. The page is overview_page.html with the
+data filled in; it is made from the source alone, and nothing in it is written by hand.
 
     overview_dos.py [--version DIR] [--check]
 
 --check writes nothing and exits 1 when either file on disk is not the one the source gives.
 """
 import argparse
+import json
 import os
 import re
 import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
-from version_dos import EXES, PROJECT, VERSION, Manifest, Symbols, version_path  # noqa: E402
+from version_dos import EXES, PROJECT, SHARED_DIR, SOURCE_DIR, VERSION, Manifest, Symbols, version_path  # noqa: E402
 
-NAME = PROJECT.get('overview', 'ROUTINES.md')
-BUGS = PROJECT.get('bugs', 'BUGS.md')
+NAME = PROJECT.get('overview', 'ROUTINES.html')
+PAGE = os.path.join(_here, 'overview_page.html')
 MARK = re.compile(r'\b(LATENT )?BUG:\s*')
-MAX_LINKS = 12                  # callers or callees listed before "and N more"
+SEGMENT = re.compile(r'^Segment at file offset 0x[0-9A-F]+(?:, written in assembly \([^)]*\))?[.:]\s*')
 
 
 def read(path):
@@ -223,25 +223,6 @@ def gather(d):
     return files, homes, routines, info, heads, marks, syms
 
 
-def build_bugs(d, parts=None):
-    """The bug list's text."""
-    files, homes, routines, info, heads, marks, syms = parts or gather(d)
-    found = {False: [], True: []}
-    for f in files:
-        for routine, latent, text in marks[f]:
-            if routine and homes.get(routine, [f])[0] != f:
-                continue                        # a copy's note: listed at its home
-            where = f'[`{routine}`]({NAME}#{routine.lower()}) in `{f}`' if routine else f'`{f}`'
-            found[latent].append(f'- {where}: {text}')
-    out = [f'# Bugs of {PROJECT["game"]} ({os.path.basename(os.path.normpath(d))})', '',
-           f'Made by `tools/matching/overview_dos.py` from the comments in the source that begin '
-           f'`BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent '
-           f'bug is wrong code that nothing the game does sets off.', '',
-           f'## Bugs ({len(found[False])})', ''] + (found[False] or ['None marked yet.']) + \
-          ['', f'## Latent bugs ({len(found[True])})', ''] + (found[True] or ['None marked yet.'])
-    return '\n'.join(out) + '\n'
-
-
 def call_graph(parts):
     """{routine: the other routines its body names}, from gather()'s parts."""
     files, homes, routines, info, heads, marks, syms = parts
@@ -251,58 +232,41 @@ def call_graph(parts):
 
 
 def build(d, parts=None):
-    """The routine overview's text."""
+    """The overview page's text."""
     parts = parts or gather(d)
     files, homes, routines, info, heads, marks, syms = parts
     calls = {n: sorted(cs, key=str.lower) for n, cs in call_graph(parts).items()}
     callers = {n: [] for n in routines}
-    for n, cs in calls.items():
-        for c in cs:
+    for n in sorted(calls, key=str.lower):
+        for c in calls[n]:
             callers[c].append(n)
-
-    def links(ns):
-        ns = sorted(ns, key=str.lower)
-        out = ', '.join(f'[`{x}`](#{x.lower()})' for x in ns[:MAX_LINKS])
-        return out + (f' and {len(ns) - MAX_LINKS} more' if len(ns) > MAX_LINKS else '')
-
-    named = sum(1 for n in routines if not n.startswith('FUN_'))
-    described = sum(1 for v in info.values() if v[1])
-    out = [f'# Routines of {PROJECT["game"]} ({os.path.basename(os.path.normpath(d))})', '',
-           f'Made by `tools/matching/overview_dos.py` from the source: change the comments in the '
-           f'source, not this file. {named} of {len(routines)} routines are named, {described} '
-           f'described.', '', '## Files', '']
+    man, src = Manifest(d), os.path.join(d, SOURCE_DIR)
+    data = []
     for f in files:
-        n_named = sum(1 for n in files[f] if not n.startswith('FUN_'))
-        out.append(f'- [`{f}`](#{f.lower().replace(".", "")}): {len(files[f])} routines, '
-                   f'{n_named} named')
-    for f in files:
-        out += ['', f'## {f}', '']
-        if heads[f]:
-            out += [heads[f], '']
+        bugs = {}
+        for n, latent, text in marks[f]:
+            if not n or homes.get(n, [f])[0] == f:      # a copy's note is listed at its home
+                bugs.setdefault(n, []).append({'latent': latent, 'text': text})
+        rs = []
         for n in files[f]:
             if homes[n][0] != f:
-                out.append(f'- [`{n}`](#{n.lower()}): compiled here too, from the same code as in '
-                           f'`{homes[n][0]}`.')
-                continue
-            proto, desc, _ = info.get(n, ('', '', ''))
-            where = ', '.join(f'{e} 0x{syms.address(n, e)[1]:X}' for e in EXES
-                              if syms.address(n, e) and syms.address(n, e)[0] == 'code')
-            also = [g for g in homes[n][1:]]
-            item = [f'- <a id="{n.lower()}"></a>**`{n}`**: {desc or "(no description yet)"}',
-                    f'  `{proto}`' if proto else '  (no declaration found)',
-                    f'  {where}' + (f'; also in {", ".join(f"`{g}`" for g in also)}' if also else '')]
-            if calls.get(n):
-                item.append(f'  Calls {links(calls[n])}.')
-            if callers.get(n):
-                item.append(f'  Called by {links(callers[n])}.')
-            out.append('  \n'.join(item))      # a line break within the item
-    return '\n'.join(out) + '\n'
+                rs.append({'n': n, 'copy': homes[n][0]})
+            else:
+                rs.append({'n': n, 'd': info.get(n, ('', '', ''))[1], 'b': bugs.get(n, []),
+                           'c': calls.get(n, []), 'k': callers.get(n, [])})
+        head = SEGMENT.sub('', heads[f] or '')
+        data.append({'f': f, 'folder': os.path.relpath(version_path(d, f), src).replace(os.sep, '/').split('/')[0],
+                     'progs': [e.split('.')[0].title() for e in EXES if f in man.files(e)],
+                     'head': head[:1].upper() + head[1:], 'b': bugs.get(None, []) + bugs.get('', []), 'r': rs})
+    groups = [[SHARED_DIR, 'Shared']] + [[os.path.splitext(e)[0].lower(), e] for e in EXES]
+    title = f'{PROJECT["game"]} ({os.path.basename(os.path.normpath(d))}): routines and bugs'
+    return (read(PAGE).replace('__TITLE__', title).replace('__GROUPS__', json.dumps(groups))
+            .replace('__DATA__', json.dumps(data, separators=(',', ':'))))
 
 
 def outputs(d):
     """{file name in the version's directory: its text}"""
-    parts = gather(d)
-    return {NAME: build(d, parts), BUGS: build_bugs(d, parts)}
+    return {NAME: build(d)}
 
 
 def main():

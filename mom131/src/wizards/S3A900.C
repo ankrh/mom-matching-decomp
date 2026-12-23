@@ -448,9 +448,7 @@ void far Run_City_Screen(void)
                             k = 1;
                         }
                         Clear_Help_Regions();
-                        /* the original passes cur_city too, which the routine ignores; the cast keeps
-                           that second argument the bytes have */
-                        gold = ((int far (*)(int, int))Get_Building_Sell_Price)(building, cur_city);
+                        gold = Get_Building_Sell_Price(building, cur_city);
                         strcpy(text_buf, "Do you wish to sell back the \002");
                         Far_String_Copy(text_part_buf, 0, &building_data[building]);
                         strcat(text_buf, text_part_buf);

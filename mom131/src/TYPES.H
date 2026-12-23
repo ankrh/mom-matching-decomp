@@ -956,30 +956,89 @@ struct Combat_Draw_Entry {
     int hit_severity;  /* hit_pictures index, 0 none */
     long sort_key;     /* draw order, from the tile and in-tile position */
 };
-/* A control of the current screen: a clickable or keyable area, edges included. f_16 to f_22
-   hold what the control's type needs. */
+/* A control of the current screen: a clickable or keyable area, edges included. u holds what the
+   control's type needs, a struct for each type but the click area, which needs nothing. */
 struct Control {
     int x1;
     int y1;
     int x2;
     int y2;
-    int type;   /* 0 button, 1 toggle, 2 latching button, 3 and 9 sets *f_1A to f_18, 4 text entry,
-                   5 picture, 6 slider, 7 click area, 8 key string, 10 list entry, 11 text field,
-                   12 grid */
+    int type;   /* 0 button, 1 toggle button, 2 latching button, 3 radio button, 4 text entry,
+                   5 picture area, 6 slider, 7 click area, 8 key string, 9 set value area,
+                   10 list entry, 11 text field, 12 grid */
     int help_entry;      /* record of HELP.LBX entry 2 to show; -1 for none */
     int font;
     int color_set;
     int highlight_mode;  /* list entries: Draw_Rectangle_Effect's mode for the selected entry's box */
     int enabled;         /* list entries: nonzero if it can be selected; other types always can */
     int color_set_2;     /* list entries: the colour set of one that cannot be selected */
-    int f_16;
-    int f_18;
-    int f_1A;
-    int *f_1C;
-    int *f_1E;
-    int f_20;
-    char *f_22;
-    char hotkey;         /* upper-cased key that picks it; 0 for none */
+    union {
+        struct {                    /* types 0 to 3 */
+            char *label;            /* centred on it in its font */
+            int value;              /* 3: stored at *variable when highlighted; pressed while it is there */
+            int *variable;          /* 1: flipped between 0 and 1; 2: set to 1 */
+            int full_frames;        /* 0: the pressed frame only draws its changes, so the first goes under */
+            int unused;
+            int picture;            /* its first frame drawn up, its second pressed */
+        } button;
+        struct {                    /* type 4 */
+            char *text;
+            int unused;
+            int background;         /* fill colour behind the text, 0 for none */
+            int right_align;        /* nonzero: drawn right-aligned */
+            int cursor_style;       /* 0 rising block, 1 underline */
+            int max_len;
+            char *cursor_colors;    /* the cursor's colour on each line */
+        } text_entry;
+        struct {                    /* type 5 */
+            int unused[5];
+            int picture;            /* gives its size; never drawn */
+        } picture_area;
+        struct {                    /* type 6 */
+            int min_value;          /* the value is kept within min_value..max_value */
+            int max_value;
+            int value_seg;          /* the value is the far int at value_seg:value */
+            int range_min;          /* the values the slider's ends stand for */
+            int range_max;
+            int vertical;           /* 0 if wider than high, else 1 */
+            int *value;
+        } slider;
+        struct {                    /* type 8 */
+            char *keys;
+            int typed;              /* the keys typed so far: the index of the one it waits for */
+            int length;
+        } key_string;
+        struct {                    /* type 9 */
+            int return_value;       /* what Get_Input returns when it is picked */
+            int value;              /* stored at *variable when it is highlighted or hovered */
+            int *variable;
+        } set_value;
+        struct {                    /* type 10 */
+            char *text;
+            int value;              /* shown selected while *selection holds it */
+            int *selection;
+            int highlight_arg1;     /* Draw_Rectangle_Effect's arguments for the selected entry's box */
+            int highlight_arg2;
+            int highlight_arg3;
+            int highlight_arg4;
+        } list_entry;
+        struct {                    /* type 11 */
+            char *text;
+            int active_picture;     /* drawn under the field while typed into, 0 none */
+            int background;         /* fill colour behind the text, 0 for none */
+            int unused[2];
+            int max_len;
+            int font_style;         /* 1 shadow up, -1 shadow down, else plain */
+        } text_field;
+        struct {                    /* type 12 */
+            int unused;
+            int cell_width;
+            int cell_height;
+            int *col;               /* where a click stores the cell's column and row */
+            int *row;
+        } grid;
+    } u;
+    char hotkey;        /* upper-cased key that picks it; 0 for none */
     char pad25[0x26 - 0x25];
 };
 struct Emm_Handle {

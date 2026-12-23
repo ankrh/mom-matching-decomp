@@ -58,9 +58,7 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
     Set_Font_Colors(5, font_colors);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0xF, 0, 0);
-    /* the cast passes a fourth argument, 2, which Draw_String_Centered does not take; the bytes
-       need it */
-    ((int (far *)(int, int, char *, int))Draw_String_Centered)(0xA0, 5, message_buffer, 2);
+    Draw_String_Centered(0xA0, 5, message_buffer, 2);
     Draw_String_Centered(0xA0, 0x19, "Spell of Mastery");
     if (animation_frame < 0xC) {
         Draw_Picture(0x3D, 0x44, wizard_picture);
@@ -160,9 +158,7 @@ void far Draw_Mastery_Started_Frame(void)
         Draw_EMM_Animation();
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 5, 0, 0);
-    /* the cast passes a fourth argument, 2, which Draw_String_Centered does not take; the bytes
-       need it */
-    ((int (far *)(int, int, char *, int))Draw_String_Centered)(0xA0, 0xA0, message_buffer, 2);
+    Draw_String_Centered(0xA0, 0xA0, message_buffer, 2);
     Draw_String_Centered(0xA0, 0xB4, "Spell of Mastery");
     combat_x++;
 }

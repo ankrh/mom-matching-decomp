@@ -476,8 +476,7 @@ void far Run_Cartographer_Screen(void)
     register int done, input;
 
     text_buf = Near_Allocate_First(100);
-    /* the cast: Draw_Cartographer_Screen returns int, as its return 0s need for the bytes */
-    Set_Redraw_Routine((void (far *)(void))Draw_Cartographer_Screen, 1);
+    Set_Redraw_Routine(Draw_Cartographer_Screen, 1);
     Clear_Help_Regions();
     cartographer_plane = map_plane;
     cartographer_map_x = 16;

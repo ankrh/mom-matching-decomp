@@ -489,8 +489,7 @@ int far Run_New_Item_Screen(int player, int artifact)
         listed_power_chosen[j] = 0;
     }
     new_item_cost = Calc_Item_Cost(0x89);
-    /* the code passes a third argument, which strcpy's two-argument prototype refuses: the bytes need the cast */
-    ((void (far *)(char *, char *, int))strcpy)(message_buffer, Make_New_Item_Name(0x89), 0);
+    strcpy(message_buffer, Make_New_Item_Name(0x89), 0);
     Store_New_Item(0x89);
     Add_New_Item_Controls();
 again:
@@ -639,8 +638,8 @@ again:
         }
         Add_New_Item_Controls();
         Store_New_Item(0x89);
-        if (name_edited == 0) {   /* the cast as above */
-            ((void (far *)(char *, char *, int))strcpy)(message_buffer, Make_New_Item_Name(0x89), 0);
+        if (name_edited == 0) {
+            strcpy(message_buffer, Make_New_Item_Name(0x89), 0);
         }
         if (done == 0) {
             Set_Draw_To_Back_Page();

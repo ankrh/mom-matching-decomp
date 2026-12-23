@@ -36,8 +36,7 @@ Copy `tools/` and write a `project.json` at the repository's root:
 | `source` | `dir`: the folder of a version's directory that holds its source; `shared`: the folder in it of the files built into more than one executable (each other file's folder is its executable's name in lower case) |
 | `headers` | `declarations` (globals and prototypes) and `types` (record layouts) |
 | `env_prefix` | the prefix of the environment variables the tools read (`<prefix>_BORLAND`, `_DOSBOX`, `_GAME`, `_OBJCACHE`) |
-| `overview` | optional: the name of the routine overview in the version's directory that `matching/overview_dos.py` makes (default `ROUTINES.md`) |
-| `bugs` | optional: the name of the bug list in the version's directory that `matching/overview_dos.py` makes beside the overview (default `BUGS.md`) |
+| `overview` | optional: the name of the overview page of routines and bugs in the version's directory that `matching/overview_dos.py` makes (default `ROUTINES.html`) |
 | `prompts` | the agents' task prompts: `routine` and `data` for matching, and one per kind of sweep over the matched source (`batch_dos.py sweep`), and `KIND_review` for the agent that reviews a run of `names_code`, `readable` or `control_flow` |
 
 The prompts, `matching/bench/` (a benchmark of models on this game's routines) and the tools'

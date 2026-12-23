@@ -1703,7 +1703,7 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     """Add every file a judged run changed to the version: as it is where the version's copy is
     still the one the run started from, else merged: line by line (git merge-file), symbols.json
     by name, an assembly include by merge_include; then a naming run's names.txt, and the
-    routine overview and bug list (overview_dos) made again."""
+    overview of routines and bugs (overview_dos) made again."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     changed = [f for f in version_files(base) if read_lf(os.path.join(src, f)) != read_lf(os.path.join(base, f))]
     nf = os.path.join(run_dir, 'names.txt')

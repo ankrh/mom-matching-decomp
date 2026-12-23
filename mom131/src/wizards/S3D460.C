@@ -1448,9 +1448,8 @@ void far Run_Resource_Breakdown(int page)
     Clear_Help_Regions();
     Disable_Redraw_Routine();
     /* BUG: the ticks per frame are left out, so while the window is open a frame of its redraw
-       lasts as many timer ticks as the stray word on the stack says (2 unless it is 1 to 9).
-       The cast is kept because the bytes push only the routine. */
-    ((void (far *)(void (far *)(void)))Set_Redraw_Routine)(Draw_Resource_Breakdown);
+       lasts as many timer ticks as the stray word on the stack says (2 unless it is 1 to 9). */
+    Set_Redraw_Routine(Draw_Resource_Breakdown);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     has_more = 0;

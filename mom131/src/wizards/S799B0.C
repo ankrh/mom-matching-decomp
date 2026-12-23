@@ -799,8 +799,6 @@ void far Cast_Spell_As_Wizard_Or_Unit(int unit)
     char *choices[4];
     register int result;            /* Cast_Combat_Spell's: 0 nothing castable, 2 cast; 1 on Cancel */
 
-    /* Cast_Combat_Spell takes only the caster; the original passes the combat square too, so the
-       calls keep the cast for those bytes */
     if (wizard_can_cast == 1) {
         choices[0] = wizard_records[0].name;
         choices[1] = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name;
@@ -810,7 +808,7 @@ void far Cast_Spell_As_Wizard_Or_Unit(int unit)
         choice = Show_List_Box(3, choices, 0, "Who Will Cast");
         switch (choice) {
         case 0:
-            result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(human_player + 20, combat_x, combat_y, combat_plane);
+            result = Cast_Combat_Spell(human_player + 20, combat_x, combat_y, combat_plane);
             switch (result) {       /* a switch, not an if: the bytes need its jump */
             case 2:
                 wizard_can_cast = 0;
@@ -818,13 +816,13 @@ void far Cast_Spell_As_Wizard_Or_Unit(int unit)
             }
             break;
         case 1:
-            result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(unit, combat_x, combat_y, combat_plane);
+            result = Cast_Combat_Spell(unit, combat_x, combat_y, combat_plane);
             break;
         default:
             result = 1;
         }
     } else {
-        result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(unit, combat_x, combat_y, combat_plane);
+        result = Cast_Combat_Spell(unit, combat_x, combat_y, combat_plane);
     }
     if (result == 0) {
         Show_Combat_Cast_Warning(2);

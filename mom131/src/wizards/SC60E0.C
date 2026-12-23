@@ -406,9 +406,8 @@ void far Draw_City_Ground_And_Roads(int x, int y)
 
     Set_Picture_Frame(city_ground_picture, city_ground_frame);
     Draw_Picture_To_Bitmap(city_ground_picture, city_view_buf);
-    /* The cast passes a 0 that Reset_Picture_Frame does not take; the bytes need it. g_CA80
-       (CITYSCAP entry 0x6D) goes to work_picture_buf, which nothing reads before it is drawn over. */
-    ((void (far *)(int, int))Reset_Picture_Frame)(g_CA80, 0);
+    /* g_CA80 (CITYSCAP entry 0x6D) goes to work_picture_buf, which nothing reads before it is drawn over. */
+    Reset_Picture_Frame(g_CA80, 0);
     Draw_Picture_To_Bitmap(g_CA80, work_picture_buf);
     Erase_Unused_City_Roads(city_view_buf);
     Draw_Bitmap(x + 1, y + 0x11, city_view_buf);
@@ -1310,9 +1309,7 @@ void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int pl
             Reset_Picture_Frame(arcanus_city_ocean_picture);
             for (i = 0; i <= city_backdrop_frame / 2; i++) Draw_Picture(x, y, arcanus_city_ocean_picture);
         } else {
-            /* the original passes Reset_Picture_Frame a stray 0 here; the cast is kept because
-               the bytes need it */
-            ((void (far *)(int, int))Reset_Picture_Frame)(myrror_city_ocean_picture, 0);
+            Reset_Picture_Frame(myrror_city_ocean_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) Draw_Picture(x, y, myrror_city_ocean_picture);
         }
     }
@@ -1431,15 +1428,13 @@ void far Draw_Outpost_View_Scene(int city, int x, int y)
         Set_Picture_Frame(arcanus_city_backdrop_picture, 0);
         Draw_Clipped_Picture(x - 0x41, y, arcanus_city_backdrop_picture);
     }
-    /* a stray 0 to Draw_Clipped_Picture in these two, as in the original; the casts are kept
-       because the bytes need them */
     if (city_list[city].city_spells[0x4A - 0x43] != 0) {
         Set_Picture_Frame(small_famine_picture, 0);
-        ((void (far *)(int, int, int, int))Draw_Clipped_Picture)(x - 0x41, y, small_famine_picture, 0);
+        Draw_Clipped_Picture(x - 0x41, y, small_famine_picture, 0);
     }
     if (city_list[city].city_spells[0x47 - 0x43] != 0) {
         Set_Picture_Frame(small_cursed_lands_picture, 0);
-        ((void (far *)(int, int, int, int))Draw_Clipped_Picture)(x - 0x41, y, small_cursed_lands_picture, 0);
+        Draw_Clipped_Picture(x - 0x41, y, small_cursed_lands_picture, 0);
     }
     /* BUG: as in Draw_City_Backdrop, the squares behind a city in the map's first or last column
        are read from the wrong row, so mountains or hills can show that are not there, or not show. */

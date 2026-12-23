@@ -67,8 +67,7 @@ void far AI_Cast_Then_Take_Combat_Turn(int player)
     if (player == human_side) {
         /* empty branch: the compiler needs it for the bytes */
     } else
-        /* the original passes the combat square too, which Cast_Combat_Spell does not take: the cast keeps those bytes */
-        ((int (far *)(int, int, int, int))Cast_Combat_Spell)(player + 20, combat_x, combat_y, combat_plane);
+        Cast_Combat_Spell(player + 20, combat_x, combat_y, combat_plane);
     winner = Check_Combat_End();
     if (winner == -1) {
         List_Combat_Enchantment_Icons();
