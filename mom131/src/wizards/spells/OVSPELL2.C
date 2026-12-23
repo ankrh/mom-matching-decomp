@@ -369,6 +369,10 @@ int far Cast_Change_Terrain(int player)
         ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_CHANGE_TERRAIN, player);
     }
     if (ok == 1) {
+        /* BUG: with Enemy Spells off, the human player still sees a computer wizard's Change
+           Terrain played out on any square they have explored. The test checks square_explored
+           for another caster but not enemy_spells, as the other spells' tests do. Fixed in
+           CP 1.60 (W754FIX). */
         if ((player == 0 || square_explored[plane][y][x] != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
@@ -545,6 +549,10 @@ int far Cast_Raise_Volcano(int player)
         }
     }
     if (ok == 1) {
+        /* BUG: with Enemy Spells off, the human player still sees a computer wizard's Raise
+           Volcano played out on any square they have explored. The test checks square_explored
+           for another caster but not enemy_spells, as the other spells' tests do. Fixed in
+           CP 1.60 (W754FIX). */
         if (player == 0 || human_city_near == 1 || square_explored[plane][y][x] != 0) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
