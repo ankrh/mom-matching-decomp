@@ -700,15 +700,19 @@ int far AI_Pick_Summoning_Spell(int player)
         for (i = 27; i <= 34; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] /= 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] /= 2;
         }
     if (AI_Chaos_Spells_Opposed() == 1)
         for (i = 14; i <= 22; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] /= 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] /= 2;
         }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
