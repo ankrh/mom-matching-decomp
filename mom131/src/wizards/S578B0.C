@@ -402,11 +402,9 @@ void far Hero_Items_Click_Item_Slot(int hero, int slot)
         }
         if (allowed != 1) return;
         removable = 1;
-        if (hero != 6 && items[slot] > -1) {
-            if (Can_Remove_Item_Without_Drowning(hero, items[slot]) == 0) {
-                removable = 0;
-                allowed = 0;
-            }
+        if (hero != 6 && items[slot] > -1 && Can_Remove_Item_Without_Drowning(hero, items[slot]) == 0) {
+            removable = 0;
+            allowed = 0;
         }
         if (removable == 1) {
             if (Same_Location_As_Item_Source(held_item_source, hero) == 1) {
@@ -557,9 +555,8 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
             wind_walks = 1;
         group_wind_walks = 0;
         for (i = 0; i < num_units; i++)
-            if (units[i] != unit)
-                if (Unit_Has_Wind_Walking(units[i]) == 1 || Items_Give_Wind_Walking(units[i]) == 1)
-                    group_wind_walks = 1;
+            if (units[i] != unit && (Unit_Has_Wind_Walking(units[i]) == 1 || Items_Give_Wind_Walking(units[i]) == 1))
+                group_wind_walks = 1;
         if (group_wind_walks == 0 && wind_walks == 0) {
             /* losing Flight is safe if it crosses water otherwise, losing Water Walking if it flies;
                wind_walks is 0 here, so its tests below are never true */
@@ -568,12 +565,12 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
             /* BUG: Items_Give_Water_Walking and Items_Give_Flight count the hero's items with the one
                being removed still among them, so an item with both Flight and Water Walking may be
                taken from a hero on water without a warning, leaving it there with neither. */
-            if (powers & POWER_FLIGHT)
-                if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || wind_walks == 1)
-                    drowns = 0;
-            if (powers & POWER_WATER_WALKING)
-                if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || wind_walks == 1)
-                    drowns = 0;
+            if ((powers & POWER_FLIGHT) &&
+                (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || wind_walks == 1))
+                drowns = 0;
+            if ((powers & POWER_WATER_WALKING) &&
+                (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || wind_walks == 1))
+                drowns = 0;
             /* BUG: Wraith Form, by spell or by another item, is not looked for, though it carries a hero
                over water: such a hero on water may give up none of its other items, "This unit will drown". */
             if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1)
