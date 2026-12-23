@@ -49,7 +49,8 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
             unit_list[unit_count].experience = level_experience[3];
         unit_list[unit_count].mutations = City_Weapon_Quality(home_city);
         if (unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) {  /* Settlers take a thousand people */
-            city_list[home_city].population = city_list[home_city].population - 1;
+            /* "-= 1" and "+= 1" on population, not "--" and "++": the compiler gives each its own code */
+            city_list[home_city].population -= 1;
             if (city_list[home_city].population == 0) {
                 /* BUG: set before the fortress test below, so a fortress city refused its Settlers
                    gets its thousand back but has its people toward the next thousand set to 30,
@@ -63,7 +64,7 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
                         if (city_list[home_city].x == wizard_fortresses[player].x
                             && city_list[home_city].y == wizard_fortresses[player].y
                             && city_list[home_city].plane == wizard_fortresses[player].plane) {
-                            city_list[home_city].population = city_list[home_city].population + 1;
+                            city_list[home_city].population += 1;
                             if (player == 0) {
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0xB, 1, 0x96);
                                 Show_Warning(message_buffer);
@@ -586,17 +587,17 @@ void far Remove_City_Production_Reports(int city)
     int i;
     int j;
 
-    /* "x = x - 1" on these signed chars, not "x--": the compiler gives each its own code */
+    /* "x -= 1" on these signed chars, not "x--": the compiler gives each its own code */
     for (i = 0; i < num_production_reports; i++) {
         if (production_reports[i].city > city) {
-            production_reports[i].city = production_reports[i].city - 1;
+            production_reports[i].city -= 1;
         } else if (production_reports[i].city == city) {
             /* BUG: moves down only the cities, not what they produced, so each later city is
                reported with the building of the report before its own; and the report moved into
                this place is not tested, so it is not renumbered, nor removed if it is this city's too. */
             for (j = i; j < num_production_reports; j++)
                 production_reports[j].city = production_reports[j + 1].city;
-            num_production_reports = num_production_reports - 1;
+            num_production_reports -= 1;
         }
     }
 }
