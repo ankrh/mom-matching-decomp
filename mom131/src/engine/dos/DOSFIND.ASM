@@ -12,7 +12,7 @@ _DATA   ENDS
 
 DOSFIND_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:DOSFIND_TEXT, DS:DGROUP
-        PUBLIC  _Find_File, _Get_Free_Disk_Space
+        PUBLIC  _Find_File, _Unused_Get_Free_Disk_Space
 
 ; int far Find_File(char *pattern, char *found)
 ;
@@ -23,7 +23,7 @@ DOSFIND_TEXT SEGMENT WORD PUBLIC 'CODE'
 ;
 ; Searches plain files only (no hidden, system or directory entries). Uses DOS's current disk
 ; transfer area for the search state, so a search must not be interleaved with other DTA users
-; (Get_File_Size, Get_File_Time_Stamp). Arguments on the stack (near pointers into DGROUP):
+; (Get_File_Size, Unused_Get_File_Time_Stamp). Arguments on the stack (near pointers into DGROUP):
 ; pattern at [bp+6], found at [bp+8]. Changes BX, CX, DX and flags; saves SI, DI, DS and ES.
 ; The mouse handler's cursor redraw is held off around the DOS calls
 ; (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
@@ -123,14 +123,14 @@ L07516:
         ret
 _Find_File ENDP
 
-; long far Get_Free_Disk_Space(void)
+; long far Unused_Get_Free_Disk_Space(void)
 ;
 ; Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if
 ; DOS reports the drive invalid. Quirk: the cluster size (sectors x bytes per sector) is taken
 ; to fit in 16 bits. No routine of the three executables calls it.
 ;
 ; Changes BX, CX and flags; saves SI, DI, DS and ES.
-_Get_Free_Disk_Space PROC FAR
+_Unused_Get_Free_Disk_Space PROC FAR
         push    es
         push    di
         push    ds
@@ -158,7 +158,7 @@ L0754D:
         pop     di
         pop     es
         ret
-_Get_Free_Disk_Space ENDP
+_Unused_Get_Free_Disk_Space ENDP
 
 DOSFIND_TEXT ENDS
         END

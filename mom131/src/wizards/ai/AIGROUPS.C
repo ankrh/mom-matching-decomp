@@ -639,7 +639,7 @@ int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *
 
     for (i = 0; i < 60; i++) {
         /* LATENT BUG: bit i is counted from byte i, not from the plane's first byte, so the test
-           reads past the plane's 8 bytes of ai_outpost_landmasses, as far as g_8FC4, g_8FC6 and the AI's target
+           reads past the plane's 8 bytes of ai_outpost_landmasses, as far as unused_8FC4, unused_8FC6 and the AI's target
            values and strengths, and a landmass is counted claimed whenever the bit it lands on is set */
         if (Near_Test_Bit(i, &ai_outpost_landmasses[plane][i]))
             claimed[i] = 1;

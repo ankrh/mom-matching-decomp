@@ -266,19 +266,19 @@ void far AI_Allocate_Tables(void)
     ai_city_own_value = Near_Allocate_First(200);
     ai_city_enemy_value = Near_Allocate_Next(200);
     ai_city_own_strength = Near_Allocate_Next(200);
-    ai_city_enemy_strength = Near_Allocate_Next(200);
+    unused_ai_city_enemy_strength = Near_Allocate_Next(200);
     ai_own_groups = Near_Allocate_Next(800);
     enemy_groups = Near_Allocate_Next(1440);
     ai_known_spell_groups = Near_Allocate_Next(92);
-    ai_known_spells = Near_Allocate_Next(50);
+    unused_ai_known_spells = Near_Allocate_Next(50);
     ai_landmass_own_strength[0] = Near_Allocate_Next(120);
     ai_landmass_own_strength[1] = Near_Allocate_Next(120);
     ai_landmass_enemy_strength[0] = Near_Allocate_Next(120);
     ai_landmass_enemy_strength[1] = Near_Allocate_Next(120);
     ai_landmass_own_value[0] = Near_Allocate_Next(120);
     ai_landmass_own_value[1] = Near_Allocate_Next(120);
-    ai_landmass_enemy_value[0] = Near_Allocate_Next(120);
-    ai_landmass_enemy_value[1] = Near_Allocate_Next(120);
+    unused_ai_landmass_enemy_value[0] = Near_Allocate_Next(120);
+    unused_ai_landmass_enemy_value[1] = Near_Allocate_Next(120);
     ai_landmass_surplus[0] = ai_landmass_enemy_strength[0];
     ai_landmass_surplus[1] = ai_landmass_enemy_strength[1];
 }

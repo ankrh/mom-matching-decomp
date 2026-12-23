@@ -13,12 +13,12 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _timer_mark_lo, _timer_mark_hi, _pauses_enabled
 _timer_mark_lo dw      0                               ; tick count at the mark, low word
 _timer_mark_hi dw      0                               ; tick count at the mark, high word
-_pauses_enabled dw      1                               ; Pause_Until_Ticks_Or_Input waits only while this is nonzero
+_pauses_enabled dw      1                               ; Unused_Pause_Ticks_Or_Input waits only while this is nonzero
 _DATA   ENDS
 
 TIMER_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:TIMER_TEXT, DS:DGROUP
-        PUBLIC  _Mark_Time, _Ticks_Since_Mark, _Wait_Ticks_After_Mark, _Pause_Until_Ticks_Or_Input, _Wait_For_Vertical_Retrace
+        PUBLIC  _Mark_Time, _Ticks_Since_Mark, _Wait_Ticks_After_Mark, _Unused_Pause_Ticks_Or_Input, _Wait_For_Vertical_Retrace
 
 ; void far Mark_Time(void)
 ;
@@ -122,10 +122,10 @@ L07281:
         ret
 _Wait_Ticks_After_Mark ENDP
 
-; Stack slots of Pause_Until_Ticks_Or_Input (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Unused_Pause_Ticks_Or_Input (far call: [bp+2] return offset, [bp+4] return segment)
 pause_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
 
-; int far Pause_Until_Ticks_Or_Input(int pause_ticks)
+; int far Unused_Pause_Ticks_Or_Input(int pause_ticks)
 ;
 ; Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), or
 ; until the player presses a key, holds a mouse button or clicks. Does nothing while pauses_enabled is
@@ -136,7 +136,7 @@ pause_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
 ; the mark less pause_ticks once they have passed, or the ticks since the mark when it gave up;
 ; AX as on entry when pauses_enabled is 0. Changes AX, BX, CX and DX, and what the input routines
 ; change; saves ES.
-_Pause_Until_Ticks_Or_Input PROC FAR
+_Unused_Pause_Ticks_Or_Input PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -197,7 +197,7 @@ L072D4:
         pop     es
         pop     bp
         ret
-_Pause_Until_Ticks_Or_Input ENDP
+_Unused_Pause_Ticks_Or_Input ENDP
 
 ; void far Wait_For_Vertical_Retrace(void)
 ;

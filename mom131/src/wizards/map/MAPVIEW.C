@@ -39,38 +39,38 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
             wraps = 1;
         }
         if (east == 0) {
-            map_view_pixel_x -= 20;
+            unused_map_view_pixel_x -= 20;
             x--;
             if (x < 0) {
                 x = 59;
-                map_view_pixel_x = x * 20;
+                unused_map_view_pixel_x = x * 20;
             }
             if (wraps == 0 && x < target_x) {
                 x = target_x;
-                map_view_pixel_x = x * 20;
+                unused_map_view_pixel_x = x * 20;
             }
         } else {
-            map_view_pixel_x += 20;
+            unused_map_view_pixel_x += 20;
             x++;
             if (x == 60) {
                 x = 0;
-                map_view_pixel_x = 0;
+                unused_map_view_pixel_x = 0;
             }
             if (wraps == 0 && x > target_x) {
                 x = target_x;
-                map_view_pixel_x = x * 20;
+                unused_map_view_pixel_x = x * 20;
             }
         }
     }
     if (target_y != y) {
         moved = 1;
         if (target_y < y) {
-            map_view_pixel_y -= 18;
+            unused_map_view_pixel_y -= 18;
             y--;
             if (y < target_y)
                 y = target_y;
         } else {
-            map_view_pixel_y += 18;
+            unused_map_view_pixel_y += 18;
             y++;
             if (y > target_y)
                 y = target_y;

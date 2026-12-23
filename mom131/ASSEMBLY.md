@@ -99,7 +99,7 @@ in the middle of the routine, where Borland saves the registers it uses only in 
 `mov ax, frac; add ax, step; jae`, branching on the add's carry, where C's `frac += step; if (frac
 < step)` compiles to an add followed by `cmp`.
 
-**String moves.** Near_Copy to Far_Copy, Near_Test_Bit, Near_Set_Bit, Near_Toggle_Bit and Copy_Screen_To_Bitmap (0xFED0)
+**String moves.** Near_Copy to Far_Copy, Near_Test_Bit, Near_Set_Bit, Unused_Near_Toggle_Bit and Copy_Screen_To_Bitmap (0xFED0)
 copy, fill, compare and swap bytes, and set and toggle bits in a byte array, with `rep movsb`,
 `rep stosb`, `lodsb`/`stosb` loops and `loop`, which no routine
 matched as C contains. The blocks push SI and DI again (most also ES, some DS) although the
@@ -111,7 +111,7 @@ checks the count and fills in a segment of 0 with DS.
 
 Borland's pseudo-registers (`_AX`, `_DS` and the like) and `geninterrupt` are compiled by the C
 compiler, but they set registers directly, so the source holds them to the same rule as assembly.
-Reload_LBX_To_EMM calls the EMS driver with them (`_AH = 0x4C; _DX = handle; geninterrupt(0x67);
+Unused_Reload_LBX_To_EMM calls the EMS driver with them (`_AH = 0x4C; _DX = handle; geninterrupt(0x67);
 pages = _BX;`): the executable loads the registers and runs `int 67h` in the routine itself, where
 the library's `int86` would be a call.
 

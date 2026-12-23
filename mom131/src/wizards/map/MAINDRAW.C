@@ -3,7 +3,7 @@
  * can change planes, the city at a square, and whether Planar Seal is in effect. */
 #include "GLOBALS.H"
 int group_moves;	/* in half moves; the lowest of the group's units, with exceptions */
-char g_C090[2];
+char unused_C090[2];
 int weapon_icon_frame = 0;	/* 0-3 */
 int glow_step = 0;	/* 0-7, column of realm_glow_colors */
 int glow_delay = 0;	/* 0-1; glow_step advances when it wraps to 0 */
@@ -167,7 +167,7 @@ void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
         if (owner > -1) {
             if (owner == 5) {	/* the neutral player */
                 banner = 5;
-                wizard_records[owner].banner = 5;	/* past the 5 records: neutral_banner, already 5 */
+                wizard_records[owner].banner = 5;	/* past the 5 records: unused_neutral_banner, already 5 */
             } else {
                 banner = wizard_records[owner].banner;
             }
@@ -313,13 +313,13 @@ void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
 void far Draw_Selected_Units_Moves(void)
 {
     int moves;
-    help_region17_entry = -1;
+    unused_help_region17_entry = -1;
     if (num_cur_group_units <= 0)
         return;
     moves = Selected_Units_Moves();
     if (!moves)
         return;
-    help_region17_entry = 0xec;
+    unused_help_region17_entry = 0xec;
     /* drawn three times, the last over two shadows */
     Set_Font_Style_Shadow_Down(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);

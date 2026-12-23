@@ -8,7 +8,7 @@ int wrap_box_bottoms[4];     /* bottom y of each box the text wraps around */
 int wrap_box_rights[4];     /* right x of each box */
 int wrap_box_tops[4];     /* top y of each box */
 int wrap_box_lefts[4];     /* left x of each box */
-int line_tables_allocated = 0;    /* 1 once Allocate_Text_Line_Tables has allocated the line tables */
+int unused_line_tables_allocated = 0;    /* 1 once Allocate_Text_Line_Tables has allocated the line tables */
 int num_wrap_boxes = 0;
 
 /* Draws text wrapped within width pixels from (x, y) (Wrap_Text), its lines aligned left (0), right
@@ -495,12 +495,12 @@ void far Draw_Wrapped_Text_To_Bitmap(int x, int y, int width, char *text, int al
 }
 
 /* Allocates the four tables in which Wrap_Text lays out a text's lines (left, right, top and start
-   of each line), each 8 paragraphs (64 lines) of far space, and sets line_tables_allocated. */
+   of each line), each 8 paragraphs (64 lines) of far space, and sets unused_line_tables_allocated. */
 void far Allocate_Text_Line_Tables(void)
 {
     register int table_seg;
 
-    line_tables_allocated = 1;
+    unused_line_tables_allocated = 1;
     table_seg = Allocate_Far_Space(8);
     text_line_lefts = Segment_To_Far_Pointer(table_seg);
     table_seg = Allocate_Far_Space(8);

@@ -17,10 +17,10 @@ int ai_strongest_units[9];          /* unit_list index */
 int ai_units_at_target;
 int ai_units_to_target;
 int ai_target_group_size;             /* game_turn / 30 + 2, at most 9 */
-int g_D490;
-char g_D492[2];
-char g_7114[2] = {0, 0};
-int ai_at_war_with_human = 0;         /* 1: treaty or hostility toward player 0 is war and no peace_turns left */
+int unused_D490;
+char unused_D492[2];
+char unused_7114[2] = {0, 0};
+int unused_ai_at_war_with_human = 0;         /* 1: treaty or hostility toward player 0 is war and no peace_turns left */
 /*
  * Gives computer wizard `player`'s units their orders for the turn: disbands what it cannot keep,
  * moves groups off its fortress's plane by tower or Astral Gate, sends transports out to sea; then,
@@ -33,9 +33,9 @@ void far AI_Give_Unit_Orders(int player)
     int plane;
     register int landmass;
 
-    ai_at_war_with_human = 0;
+    unused_ai_at_war_with_human = 0;
     if ((wizard_records[player].hostility[0] >= 3 || wizard_records[player].treaty[0] >= 3) && wizard_records[player].peace_turns[0] == 0)
-        ai_at_war_with_human = 1;
+        unused_ai_at_war_with_human = 1;
     Map_AI_Tables();
     ai_num_pickup_points = 0;
     ai_target_group_size = game_turn / 30 + 2;
@@ -599,7 +599,7 @@ void far AI_Send_Groups_To_Targets(int landmass, int plane_arg, int player)
                     AI_Order_Go_To(unit, target_x, target_y, group, slot);
                 }
             }
-            g_D490 = 0;
+            unused_D490 = 0;
         }
     }
     if (big_group == 1 && none_sent == 1 && (&ai_target_landmass_arcanus)[plane][player] != 0 &&

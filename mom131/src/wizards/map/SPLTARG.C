@@ -3,7 +3,7 @@
    casting panel and the map view's target cursors. */
 #include "GLOBALS.H"
 int spell_target_spell;
-int spell_target_start_plane;
+int unused_spell_target_start_plane;
 int unused_C142;
 int unused_C144;
 char unused_C146[2];
@@ -48,7 +48,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
     spell_target_plane = -1;
     unused_C144 = 0;
     unused_C142 = 1;
-    spell_target_start_plane = map_plane;
+    unused_spell_target_start_plane = map_plane;
     Stop_Group_Blink();
     Set_Text_Shadow_Color(0);
     Disable_Redraw_Routine();

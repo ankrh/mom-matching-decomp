@@ -1,6 +1,6 @@
 #include "GLOBALS.H"
-int path_cache_hits;
-int path_cache_misses;
+int unused_path_cache_hits;
+int unused_path_cache_misses;
 int path_cache_idx = -1; /* path_cache record found or being filled; -1 none */
 /* Returns 2; nothing in the three executables calls it. */
 int far Unused_Return_2(void)
@@ -49,10 +49,10 @@ int far Find_Group_Path(int move_type_0, int forester, int mountaineer, int swim
             Far_Copy(step_x, path_cache[path_cache_idx].step_x, path_cache[path_cache_idx].num_steps);
             Far_Copy(step_y, path_cache[path_cache_idx].step_y, path_cache[path_cache_idx].num_steps);
             Far_Copy(step_move_cost, path_cache[path_cache_idx].step_move_cost, path_cache[path_cache_idx].num_steps);
-            path_cache_hits++;
+            unused_path_cache_hits++;
             return path_cache[path_cache_idx].num_steps;
         } else {     /* the else is needed for the bytes */
-            path_cache_misses++;
+            unused_path_cache_misses++;
         }
     }
     /* A computer wizard's path is first searched for in the Get_Path_Search_Box box only, and,

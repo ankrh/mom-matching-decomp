@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 char shown_item_name[30];
 int shown_item_picture;
-char shown_item_attributes[14];   /* slot through f_2D of the copied Item_Data */
+char unused_shown_item_attributes[14];   /* slot through f_2D of the copied Item_Data */
 long shown_item_powers;
 int prev_item_button;
 int next_item_button;
@@ -30,7 +30,7 @@ int type_buttons[10];
 int item_picture_buf;
 int chosen_spell_entry;   /* 0-25 on the spell list's page; -1 none */
 int third_column_scroll;   /* first power shown of the third column */
-int spell_embedded;
+int unused_spell_embedded;
 int item_picture;
 int done_button_picture;
 int num_chosen_powers;
@@ -42,25 +42,25 @@ int cur_item;   /* item_data index being edited, 0-249 */
 struct Item_Data far *item_data;
 int itemmake_item_glow_step;   /* 0-7, column of itemmake_realm_glow_colors */
 int itemmake_item_glow_delay;   /* 0-1; itemmake_item_glow_step advances when it wraps to 0 */
-char g_I1D46[8];
+char unused_I1D46[8];
 char far *itemmake_premade_items_used;   /* [250]: 1 once that ITEMDATA.LBX item has been given out */
 struct Spelldat_Record far *spelldat_records;
 int itemmake_item_pictures[230];   /* by Item_Data picture; 116 loaded from ITEMS.LBX */
 int notice_realm_pictures[6];   /* RESOURCE.LBX 0x33-0x37, picked by the player's most numerous spell books */
 int itemmake_button_click_sound;
-char g_I1F30[4];
+char unused_I1F30[4];
 int warning_sound;
-char g_I1F36[76];
+char unused_I1F36[76];
 int spell_list_next_picture;
 int spell_list_prev_picture;
-char itemmake_city_spell_view_picture[2];   /* unused here: the space of WIZARDS.EXE's city_spell_view_picture */
+char unused_city_spell_view_picture[2];   /* unused here: the space of WIZARDS.EXE's city_spell_view_picture */
 int spell_list_picture;
-char g_I1F8A[992];
+char unused_I1F8A[992];
 int show_frame_time;   /* nonzero: each page flip prints the timer ticks since the mark */
-char itemmake_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EXE's main_screen_background_picture through unused_998A, mostly Load_Main_Screen_Pictures' */
+char unused_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EXE's main_screen_background_picture through unused_998A, mostly Load_Main_Screen_Pictures' */
 int work_picture_buf;   /* a picture is decoded here to be recoloured and drawn */
 int screen_space;   /* the current screen's pictures and sounds are loaded here */
-char itemmake_cur_screen[2];   /* unused here: the space of WIZARDS.EXE's cur_screen */
+char unused_itemmake_cur_screen[2];   /* unused here: the space of WIZARDS.EXE's cur_screen */
 int itemmake_transition_zoom_steps;   /* frames of the zoom transition */
 int itemmake_transition_zoom_y;   /* screen y the zoom transition starts from */
 int itemmake_transition_zoom_x;   /* screen x the zoom transition starts from */
@@ -76,37 +76,37 @@ int itemmake_config_midi_io;
 int itemmake_config_midi_driver;   /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
 int itemmake_config_midi_irq;
 int itemmake_config_midi_dma;
-char unused_config_rest[34];   /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space of WIZARDS.EXE's g_BD80 through num_players */
+char unused_config_rest[34];   /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space of WIZARDS.EXE's unused_BD80 through num_players */
 int itemmake_sound_effects;
-int itemmake_background_music;
-int itemmake_event_music;
-int itemmake_city_spell_events;
-int itemmake_overland_spell_events;
-int itemmake_summoning_events;
-int itemmake_end_of_turn_summary;
-char itemmake_raze_city[2];   /* MAGIC.SET's Raze City setting; not used here */
-int itemmake_random_events_enabled;
-int itemmake_end_of_turn_wait;
-int itemmake_strategic_combat_only;
-int itemmake_auto_unit_information;
-int itemmake_enemy_moves;
-int itemmake_enemy_spells;
-int itemmake_spell_book_ordering;
-int itemmake_spell_animations;
-int itemmake_show_node_owners;
+int unused_itemmake_background_music;
+int unused_itemmake_event_music;
+int unused_i_city_spell_events;
+int unused_i_overland_spell_events;
+int unused_itemmake_summoning_events;
+int unused_end_of_turn_summary;
+char unused_itemmake_raze_city[2];   /* MAGIC.SET's Raze City setting; not used here */
+int unused_random_events_enabled;
+int unused_itemmake_end_of_turn_wait;
+int unused_strategic_combat_only;
+int unused_auto_unit_information;
+int unused_itemmake_enemy_moves;
+int unused_itemmake_enemy_spells;
+int unused_spell_book_ordering;
+int unused_itemmake_spell_animations;
+int unused_itemmake_show_node_owners;
 int expanding_help;
 int itemmake_sound_mode;
 int itemmake_input_mode;
-int itemmake_setup_difficulty;
-int itemmake_setup_opponents;
-int itemmake_setup_land_size;
-int itemmake_setup_magic;
+int unused_itemmake_setup_difficulty;
+int unused_itemmake_setup_opponents;
+int unused_itemmake_setup_land_size;
+int unused_itemmake_setup_magic;
 int itemmake_save_slot_used[8];
 char itemmake_save_game_names[20][20];   /* rows 0-7 the save slots' names; MAGIC.SET's hall of fame follows */
-char itemmake_last_hall_of_fame_race[2];   /* MAGIC.SET's last 2 bytes, WIZARDS.EXE's hall_of_fame_races[9]; only loaded and saved */
-char itemmake_banner_colors[68] = "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";   /* [7][5] as in WIZARDS.EXE, then the neutral banner colour and 16 colour words; not used here */
+char unused_last_hall_of_fame_race[2];   /* MAGIC.SET's last 2 bytes, WIZARDS.EXE's hall_of_fame_races[9]; only loaded and saved */
+char unused_itemmake_banner_colors[68] = "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";   /* [7][5] as in WIZARDS.EXE, then the neutral banner colour and 16 colour words; not used here */
 struct Mouse_Region standard_mouse_regions[7] = {{1, 0, 0, 0, 0x13F, 199}, {0, 0, 0, 0, 0x13F, 199}, {1, 0, 0, 0, 0x13F, 199}, {7, 4, 0, 0, 0x13F, 158}, {0x201, 0x804, 0x2010, 0x2F2, 0x2FA, 0x302}, {0x310, 0x31F, 0x32F, 0x33E, 0x34B, 0x357}, {0x361, 0x368, 0x371, 0x37F, 0x38C, 0x393}};
-char itemmake_last_retort_names[8] = {-98, 3, -89, 3, -77, 3, 1, 0};   /* not used here: the pointers of retort_names[15..17] (Conjurer, Charismatic, Artificer) as in WIZARDS.EXE, then random_events_on (1) */
+char unused_last_retort_names[8] = {-98, 3, -89, 3, -77, 3, 1, 0};   /* not used here: the pointers of retort_names[15..17] (Conjurer, Charismatic, Artificer) as in WIZARDS.EXE, then random_events_on (1) */
 unsigned char itemmake_realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
 int itemmake_item_type_bit = 1;   /* 1 << the edited item's type (sword 0 ... plate mail 9) */
 char item_editor_text_colors[4] = {17, 9, 8, 8};   /* font colours of the name field, cost and item number */
@@ -280,7 +280,7 @@ void far Init_Item_Editor(void)
     up_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 43, screen_space);
     down_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 44, screen_space);
     item_picture_buf = Allocate_Next_Space_Block(screen_space, 30);
-    spell_embedded = 0;
+    unused_spell_embedded = 0;
 }
 
 /*
@@ -665,14 +665,14 @@ int far Run_Item_Editor(void)
                         value = Choose_Spell_To_Embed();
                         if (value > 0) {
                             item_data[cur_item].spell = value;
-                            spell_embedded = 1;
+                            unused_spell_embedded = 1;
                             chosen_powers[num_chosen_powers] = listed_powers[i + scroll];
                             num_chosen_powers++;
                             listed_power_selected[i + scroll] = 1 - listed_power_selected[i + scroll];
                         } else {
                             item_data[cur_item].charges = 0;
                             item_data[cur_item].spell = 0;
-                            spell_embedded = 0;
+                            unused_spell_embedded = 0;
                         }
                         Set_Redraw_Routine(Draw_Item_Editor, 2);
                     } else {
@@ -1244,26 +1244,26 @@ void far Default_Game_Settings(void)
 {
     int slot;
     itemmake_sound_effects = 0;
-    itemmake_background_music = 0;
-    itemmake_event_music = 0;
-    itemmake_enemy_moves = 0;
-    itemmake_enemy_spells = 0;
-    itemmake_random_events_enabled = 0;
-    itemmake_end_of_turn_wait = 0;
-    itemmake_end_of_turn_summary = 0;
-    itemmake_spell_book_ordering = 0;
-    itemmake_strategic_combat_only = 0;
-    itemmake_spell_animations = 0;
-    itemmake_city_spell_events = 0;
-    itemmake_overland_spell_events = 0;
-    itemmake_summoning_events = 0;
-    itemmake_auto_unit_information = 0;
-    itemmake_show_node_owners = 0;
+    unused_itemmake_background_music = 0;
+    unused_itemmake_event_music = 0;
+    unused_itemmake_enemy_moves = 0;
+    unused_itemmake_enemy_spells = 0;
+    unused_random_events_enabled = 0;
+    unused_itemmake_end_of_turn_wait = 0;
+    unused_end_of_turn_summary = 0;
+    unused_spell_book_ordering = 0;
+    unused_strategic_combat_only = 0;
+    unused_itemmake_spell_animations = 0;
+    unused_i_city_spell_events = 0;
+    unused_i_overland_spell_events = 0;
+    unused_itemmake_summoning_events = 0;
+    unused_auto_unit_information = 0;
+    unused_itemmake_show_node_owners = 0;
     expanding_help = 0;
-    itemmake_setup_difficulty = 0;
-    itemmake_setup_opponents = 4;
-    itemmake_setup_magic = 1;
-    itemmake_setup_land_size = 1;
+    unused_itemmake_setup_difficulty = 0;
+    unused_itemmake_setup_opponents = 4;
+    unused_itemmake_setup_magic = 1;
+    unused_itemmake_setup_land_size = 1;
     itemmake_input_mode = 1;
     itemmake_sound_mode = 2;
     for (slot = 0; slot < 8; slot++)

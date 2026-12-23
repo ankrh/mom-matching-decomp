@@ -37,7 +37,7 @@ _DATA   ENDS
 
 VGAPAL_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:VGAPAL_TEXT, DS:DGROUP
-        PUBLIC  _Apply_Palette, _Apply_Faded_Palette, _Apply_Tinted_Palette, _Apply_Rotated_Palette, _Apply_Bounced_Palette
+        PUBLIC  _Apply_Palette, _Apply_Faded_Palette, _Apply_Tinted_Palette, _Apply_Rotated_Palette, _Unused_Apply_Bounced_Palette
         PUBLIC  _Build_Remap_Table, _Load_Picture_Palette
 
 ; Variables in the code segment, which the routines use while DS points at the shadow palette
@@ -60,11 +60,11 @@ L0F7FA LABEL BYTE
 L0F7FC LABEL BYTE
         db      0, 0                            ; Apply_Rotated_Palette: its first colour in the shadow
 L0F7FE LABEL BYTE
-        db      0, 0                            ; Apply_Bounced_Palette: first entry of the range
+        db      0, 0                            ; Unused_Apply_Bounced_Palette: first entry of the range
 L0F800 LABEL BYTE
-        db      0, 0                            ; Apply_Bounced_Palette: entries in the range
+        db      0, 0                            ; Unused_Apply_Bounced_Palette: entries in the range
 L0F802 LABEL BYTE
-        db      0, 0                            ; Apply_Bounced_Palette: step, modulo twice the entries
+        db      0, 0                            ; Unused_Apply_Bounced_Palette: step, modulo twice the entries
 L0F804 LABEL BYTE
         db      0, 0                            ; Build_Remap_Table: nearest entry found so far
 L0F806 LABEL BYTE
@@ -113,7 +113,7 @@ fade_percent    EQU     <word ptr [bp+6]>       ; Apply_Faded_Palette, Apply_Tin
 tint_red        EQU     <word ptr [bp+8]>       ; Apply_Tinted_Palette: colour faded toward, 0-63 each
 tint_green      EQU     <word ptr [bp+0Ah]>
 tint_blue       EQU     <word ptr [bp+0Ch]>
-cycle_first     EQU     <word ptr [bp+6]>       ; Apply_Rotated_Palette, Apply_Bounced_Palette: first entry cycled
+cycle_first     EQU     <word ptr [bp+6]>       ; Apply_Rotated_Palette, Unused_Apply_Bounced_Palette: first entry cycled
 cycle_count     EQU     <word ptr [bp+8]>       ; entries cycled
 cycle_step      EQU     <word ptr [bp+0Ah]>     ; how far the cycle has moved
 remap_table     EQU     <[bp+6]>                ; Build_Remap_Table, word: the colour-remap table built, 0-23
@@ -718,7 +718,7 @@ L0FB4F:
         ret
 _Apply_Rotated_Palette ENDP
 
-; void far Apply_Bounced_Palette(int first, unsigned count, unsigned step)
+; void far Unused_Apply_Bounced_Palette(int first, unsigned count, unsigned step)
 ;
 ; Colour cycling back and forth, as Apply_Rotated_Palette cycles round (none of the three
 ; executables calls it): writes the shadow palette's (palette_seg) entries first to
@@ -733,7 +733,7 @@ _Apply_Rotated_Palette ENDP
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, step's stack slot (to step mod 2 * count)
 ; and the words at L0F7FE to L0F802; saves SI, DI, ES and DS. Turns interrupts off for each
 ; entry's four writes. Expects the direction flag clear.
-_Apply_Bounced_Palette PROC FAR
+_Unused_Apply_Bounced_Palette PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -824,7 +824,7 @@ L0FBC8:
         pop     si
         pop     bp
         ret
-_Apply_Bounced_Palette ENDP
+_Unused_Apply_Bounced_Palette ENDP
 
 ; void far Build_Remap_Table(int table, int red, int green, int blue, int percent)
 ;

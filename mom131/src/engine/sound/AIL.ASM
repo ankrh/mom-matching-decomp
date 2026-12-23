@@ -43,7 +43,7 @@ AIL_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         PUBLIC  _AIL_Start_Digital_Playback, _AIL_Stop_Digital_Playback, _AIL_State_Table_Size, _AIL_Register_Sequence, _AIL_Release_Sequence
         PUBLIC  _AIL_Timbre_Cache_Size, _AIL_Define_Timbre_Cache, _AIL_Timbre_Request, _AIL_Install_Timbre, _AIL_Start_Sequence
         PUBLIC  _AIL_Stop_Sequence, _AIL_Sequence_Status, _AIL_Relative_Volume, _AIL_Set_Relative_Volume, _Give_Timer_To_DIGPAK
-        PUBLIC  _Take_Timer_From_DIGPAK, _Far_Address_Difference, _Get_VOC_Block_Type, _Get_VOC_Marker_Number, _VOC_Time_Constant_To_Rate
+        PUBLIC  _Take_Timer_From_DIGPAK, _Unused_Far_Address_Difference, _Get_VOC_Block_Type, _Get_VOC_Marker_Number, _VOC_Time_Constant_To_Rate
         PUBLIC  _DIGPAK_Massage_Samples, _DIGPAK_Set_Callback, _VOC_Piece_End_Callback, _Sound_Buffer_Piece_End_Callback, _Next_VOC_Block
         PUBLIC  _Find_Waiting_Sound_Buffer, _Play_VOC_Blocks, _Play_Sound_Buffer, _DIGPAK_Play_Samples, _DIGPAK_Play_Next_Piece
         PUBLIC  _DIGPAK_Describe_Driver, _DIGPAK_Detect_Device, _DIGPAK_Init_Driver, _DIGPAK_Shutdown_Driver, _DIGPAK_Index_VOC_Block
@@ -1981,13 +1981,13 @@ L234F4:
         ret
 _Take_Timer_From_DIGPAK ENDP
 
-; long far Far_Address_Difference(unsigned off1, unsigned seg1, unsigned off2, unsigned seg2)
+; long far Unused_Far_Address_Difference(unsigned off1, unsigned seg1, unsigned off2, unsigned seg2)
 ;
 ; Returns DX:AX = the bytes from far address seg1:off1 ([bp+6], [bp+8]) to seg2:off2 ([bp+0Ah],
 ; [bp+0Ch]), from their linear (20-bit) addresses. Unreferenced.
 ;
 ; Changes AX, BX, CX and DX; saves DS, SI and DI.
-_Far_Address_Difference PROC FAR
+_Unused_Far_Address_Difference PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2024,7 +2024,7 @@ _Far_Address_Difference PROC FAR
         pop     ds
         pop     bp
         ret
-_Far_Address_Difference ENDP
+_Unused_Far_Address_Difference ENDP
 
 ; int far Get_VOC_Block_Type(void)
 ;

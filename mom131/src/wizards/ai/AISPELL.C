@@ -477,7 +477,7 @@ int far AI_Pick_Spell_Kind(int player)
     return Pick_By_Weight(kind_weights, 11);
 }
 
-/* Lists in ai_known_spells the spells the player knows, but for those of a fixed set of AI groups,
+/* Lists in unused_ai_known_spells the spells the player knows, but for those of a fixed set of AI groups,
    and marks each listed spell's group in ai_known_spell_groups. */
 void far AI_List_Known_Spells(int player)
 {
@@ -501,10 +501,10 @@ void far AI_List_Known_Spells(int player)
                     && ai_group != 0x11 && ai_group != 0x24 && ai_group != 0x3C && ai_group != 0x52
                     && ai_group != 0x01 && ai_group != 0x14 && ai_group != 0x2B && ai_group != 0x13
                     && ai_group != 0x00) {
-                    /* LATENT BUG: ai_known_spells has room for 50 spells, but a wizard may know more;
+                    /* LATENT BUG: unused_ai_known_spells has room for 50 spells, but a wizard may know more;
                        the rest overwrite ai_landmass_own_strength, which nothing reads before
-                       AI_Evaluate_Landmasses fills it again, and nothing reads ai_known_spells. */
-                    ai_known_spells[ai_num_known_spells] = spell;
+                       AI_Evaluate_Landmasses fills it again, and nothing reads unused_ai_known_spells. */
+                    unused_ai_known_spells[ai_num_known_spells] = spell;
                     ai_known_spell_groups[ai_group] = 1;
                     ai_num_known_spells++;
                 }

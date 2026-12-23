@@ -5,7 +5,7 @@
  */
 #include "GLOBALS.H"
 char *building_description;  /* the BUILDESC record of the chosen building, 200 bytes */
-void *build_unused_buf;
+void *unused_build_unused_buf;
 struct Ability_List *build_abilities;
 int *build_choices;  /* 20 entries: a building index, or a unit type + 100 */
 int city_garrison_full;  /* 1 when the city already holds 9 units */
@@ -13,11 +13,11 @@ int num_unit_choices;  /* units come first in build_choices */
 int num_supported_choices;  /* choices from here on are refused for lack of population */
 int num_build_choices;
 int build_item_picture_buf;  /* segment of a 30-paragraph block of screen_space that item pictures are drawn in */
-int g_C004;
+int unused_C004;
 int build_ok_control;
 int build_cancel_control;
-char g_C00A[4];
-int group_list_control;
+char unused_C00A[4];
+int unused_group_list_control;
 int group_list_escape_control;
 int *build_choice_controls;  /* one per entry of build_choices */
 int building_column_y;
@@ -31,9 +31,9 @@ int build_unused_y1;
 int build_unused_x1;
 int build_row_height;  /* pixels */
 int build_row_width;  /* pixels */
-char g_C02A[2];
+char unused_C02A[2];
 int build_choice_idx;  /* index into build_choices */
-char g_C02E[12];
+char unused_C02E[12];
 int build_screen_y;
 int build_screen_x;
 /* Runs the build screen for city cur_city: lists what it can build, shows the chosen choice, and
@@ -93,7 +93,7 @@ void far Run_Build_Screen(void)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Build_Screen, 1);
     Load_Build_Choice_Figure();
-    g_C004 = 0;
+    unused_C004 = 0;
     skip_draw = 0;
     first_frame = 1;  /* never read, but in the original */
     Clear_Controls();
@@ -186,12 +186,12 @@ void far Run_Build_Screen(void)
 }
 
 /* Allocates the build screen's buffers from the near heap: text_buf, the chosen unit's abilities,
-   build_unused_buf, the choices and their controls, and the chosen building's BUILDESC record. */
+   unused_build_unused_buf, the choices and their controls, and the chosen building's BUILDESC record. */
 void far Allocate_Build_Screen_Buffers(void)
 {
     text_buf = Near_Allocate_First(80);
     build_abilities = Near_Allocate_Next(1520);
-    build_unused_buf = Near_Allocate_Next(110);
+    unused_build_unused_buf = Near_Allocate_Next(110);
     build_choices = Near_Allocate_Next(40);
     build_choice_controls = Near_Allocate_Next(50);
     building_description = Near_Allocate_Next(200);
@@ -272,7 +272,7 @@ void far Draw_Build_Screen_Contents(void)
 
     x = build_screen_x;
     y = build_screen_y;
-    g_C004 = 0;
+    unused_C004 = 0;
     unused_x1 = x + build_unused_x1;  /* the four unused_ are never read, but in the original */
     unused_y1 = y + build_unused_y1;
     Set_Font(2, 1, 0, 0);

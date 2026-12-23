@@ -1184,11 +1184,11 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
 }
 
 /*
- * Draw_Bitmap_Along_Line: draws bitmap stretched along the line from (x1, y1) to (x2, y2), its height
+ * Unused_Draw_Bitmap_Along_Line: draws bitmap stretched along the line from (x1, y1) to (x2, y2), its height
  * across the line and centred on it (Draw_Bitmap_Quad), x scaled by 12/10 for the screen's aspect.
  * Nothing calls it.
  */
-void far Draw_Bitmap_Along_Line(register int x1, int y1, int x2, int y2, unsigned bitmap)
+void far Unused_Draw_Bitmap_Along_Line(register int x1, int y1, int x2, int y2, unsigned bitmap)
 {
     int x3, y3, x4, y4, dy, dx, width, angle, remap, across, half_x, half_y;
     register int height;
@@ -1398,11 +1398,11 @@ clear_range_next:
 }
 
 /*
- * Clear_Bitmap_Outside_Rectangle: clears (to 0) every pixel of bitmap outside the rectangle from (left, top) to
+ * Unused_Clear_Bitmap_Outside_Rect: clears (to 0) every pixel of bitmap outside the rectangle from (left, top) to
  * (right, bottom) inclusive, clipped to the bitmap. Clears the whole bitmap and returns 0 if
  * the rectangle lies outside it; otherwise nothing. Nothing calls it.
  */
-int far Clear_Bitmap_Outside_Rectangle(int left, int top, register int right, int bottom, unsigned bitmap)
+int far Unused_Clear_Bitmap_Outside_Rect(int left, int top, register int right, int bottom, unsigned bitmap)
 {
     int width, x, rows_below;
     register int height;
@@ -1440,7 +1440,7 @@ int far Clear_Bitmap_Rectangle(int left, int top, int right, int bottom, unsigne
     int width, height, skip, start, columns, rows;
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
-    /* LATENT BUG: clears the whole bitmap, as Clear_Bitmap_Outside_Rectangle does, where a
+    /* LATENT BUG: clears the whole bitmap, as Unused_Clear_Bitmap_Outside_Rect does, where a
        rectangle wholly outside it should clear nothing; the spell book, its only user, never
        gives one */
     if (left >= width || top >= height || right < 0 || bottom < 0) {
@@ -1480,19 +1480,19 @@ clear_rectangle:
 }
 
 /*
- * Recolor_Bitmap_By_Brightness: recolours bitmap by brightness into all num_steps colours of the table colors,
+ * Unused_Recolor_Bmp_By_Brightness: recolours bitmap by brightness into all num_steps colours of the table colors,
  * darkest to brightest (Recolor_Bitmap_Brightness_Steps with every step). Nothing calls it.
  */
-void far Recolor_Bitmap_By_Brightness(unsigned bitmap, unsigned char *colors, register int num_steps)
+void far Unused_Recolor_Bmp_By_Brightness(unsigned bitmap, unsigned char *colors, register int num_steps)
 {
     Recolor_Bitmap_Brightness_Steps(bitmap, colors, num_steps, 0, num_steps - 1);
 }
 
 /*
- * Recolor_Bitmap_Brightness_Range: as Recolor_Bitmap_By_Brightness, but recolours only the colours in brightness steps first_step to
+ * Unused_Recolor_Bmp_Bright_Range: as Unused_Recolor_Bmp_By_Brightness, but recolours only the colours in brightness steps first_step to
  * last_step, clamped to 0 to num_steps - 1. Nothing calls it.
  */
-void far Recolor_Bitmap_Brightness_Range(unsigned bitmap, unsigned char *colors, register int num_steps,
+void far Unused_Recolor_Bmp_Bright_Range(unsigned bitmap, unsigned char *colors, register int num_steps,
                    register int first_step, int last_step)
 {
     if (first_step < 0) first_step = 0;
@@ -1505,7 +1505,7 @@ void far Recolor_Bitmap_Brightness_Range(unsigned bitmap, unsigned char *colors,
  * from the least to the greatest, into num_steps steps and recolours (Replace_Bitmap_Color) each
  * colour in steps first_step to last_step to colors[its step]; all to colors[0] if they are equally
  * bright. Returns 0 if num_steps is 0, otherwise nothing (the int is for that return's bytes).
- * Only Recolor_Bitmap_By_Brightness and Recolor_Bitmap_Brightness_Range call it, and nothing
+ * Only Unused_Recolor_Bmp_By_Brightness and Unused_Recolor_Bmp_Bright_Range call it, and nothing
  * calls them.
  */
 int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, register unsigned char *colors, int num_steps, int first_step,

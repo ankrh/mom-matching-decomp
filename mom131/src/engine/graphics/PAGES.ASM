@@ -31,7 +31,7 @@ PAGES_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:PAGES_TEXT, DS:DGROUP
         PUBLIC  _Set_Draw_To_Shown_Page, _Set_Draw_To_Back_Page, _Get_Draw_Page, _Flip_Screen_Pages, _Copy_Shown_Page_To_Back_Page
         PUBLIC  _Copy_Shown_Page_In_Slices, _Copy_Shown_Page_In_One_Move, _Save_Back_Page_To_Page_2, _Restore_Back_Page_From_Page_2, _Save_Back_Page_To_Page_3
-        PUBLIC  _Restore_Back_Page_From_Page_3, _Copy_Planar_Image_To_Draw_Page
+        PUBLIC  _Restore_Back_Page_From_Page_3, _Unused_Copy_Planar_To_Draw_Page
 
 ; void far Set_Draw_To_Shown_Page(void)
 ;
@@ -591,10 +591,10 @@ _Restore_Back_Page_From_Page_3 PROC FAR
         ret
 _Restore_Back_Page_From_Page_3 ENDP
 
-; Stack slots of Copy_Planar_Image_To_Draw_Page (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Unused_Copy_Planar_To_Draw_Page (far call: [bp+2] return offset, [bp+4] return segment)
 pl_src_seg      EQU     <word ptr [bp+6]>       ; segment of the planar image, at offset 0
 
-; void far Copy_Planar_Image_To_Draw_Page(unsigned src_seg)
+; void far Unused_Copy_Planar_To_Draw_Page(unsigned src_seg)
 ;
 ; Copies a full-screen image held plane by plane in ordinary memory, at src_seg:0 ([bp+6]),
 ; to the page draw_page_seg: 16000 bytes for plane 0, then plane 1, 2 and 3, 64000 bytes in all.
@@ -603,7 +603,7 @@ pl_src_seg      EQU     <word ptr [bp+6]>       ; segment of the planar image, a
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, CX and DX; saves DS, ES, SI
 ; and DI. Leaves the map mask at plane 3 only.
-_Copy_Planar_Image_To_Draw_Page PROC FAR
+_Unused_Copy_Planar_To_Draw_Page PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -653,7 +653,7 @@ _Copy_Planar_Image_To_Draw_Page PROC FAR
         pop     ds
         pop     bp
         ret
-_Copy_Planar_Image_To_Draw_Page ENDP
+_Unused_Copy_Planar_To_Draw_Page ENDP
 
 PAGES_TEXT ENDS
         END

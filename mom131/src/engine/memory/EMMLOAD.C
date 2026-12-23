@@ -1,6 +1,6 @@
 #include <dos.h>
 #include "GLOBALS.H"
-int saved_emm_data_used;   /* emm_data_used as Mark_EMM_Data saved it */
+int saved_emm_data_used;   /* emm_data_used as Unused_Mark_EMM_Data saved it */
 int emm_overlay_handle;
 int emm_data_used;   /* paragraphs allocated from the page frame's start, under EMMDATAH */
 int emm_data_handle;
@@ -72,7 +72,7 @@ void far Init_EMM(void)
     }
 }
 /* Loads LBX file name into EMM under a handle that is not reserved (kind 0), via Load_LBX_File_To_EMM. */
-void far Load_LBX_To_EMM(char *name)
+void far Unused_Load_LBX_To_EMM(char *name)
 {
     Load_LBX_File_To_EMM(name, 0);
 }
@@ -162,13 +162,13 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
     return handle;
 }
 /* Loads entry of LBX file name into unreserved EMM under its own handle, named emm_name. */
-void far Load_Entry_To_EMM(char *name, int entry, char *emm_name)
+void far Unused_Load_Entry_To_EMM(char *name, int entry, char *emm_name)
 {
     Load_Entry_To_EMM_By_Header(name, entry, 0, emm_name);
 }
 /* Loads entry of LBX file name, counted in the file's second header, into unreserved EMM under
    its own handle, named emm_name. */
-void far Load_2nd_Header_Entry_To_EMM(char *name, int entry, char *emm_name)
+void far Unused_Load_2nd_Hdr_Entry_To_EMM(char *name, int entry, char *emm_name)
 {
     Load_Entry_To_EMM_By_Header(name, entry, 1, emm_name);
 }
@@ -230,8 +230,8 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
         }
         if (left > 0) {
             /* LATENT BUG: the last part's size modulo 16, not the size, so an entry whose size is not a
-               multiple of 16K would be loaded short; nothing calls Load_Entry_To_EMM or
-               Load_2nd_Header_Entry_To_EMM, the only ways here */
+               multiple of 16K would be loaded short; nothing calls Unused_Load_Entry_To_EMM or
+               Unused_Load_2nd_Hdr_Entry_To_EMM, the only ways here */
             chunk = left % 0x10L;
             EMM_Map_Four_Pages(handle, page);
             LBX_Read_Segment(page_frame, chunk, file_handle);
@@ -240,13 +240,13 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
 }
 /* Loads at most max_size bytes of entry of LBX file name, from byte skip on, into EMM under its
    own handle, named emm_name. */
-void far Load_Entry_Part_To_EMM(char *name, int entry, char *emm_name, long skip, long max_size)
+void far Unused_Load_Entry_Part_To_EMM(char *name, int entry, char *emm_name, long skip, long max_size)
 {
     Load_Entry_Part_To_EMM_By_Header(name, entry, 0, emm_name, skip, max_size);
 }
 /* Loads at most max_size bytes of entry of LBX file name, counted in the file's second header, from
    byte skip on, into EMM under its own handle, named emm_name. */
-void far Load_2nd_Header_Part_To_EMM(char *name, int entry, char *emm_name, long skip, long max_size)
+void far Unused_Load_2nd_Hdr_Part_To_EMM(char *name, int entry, char *emm_name, long skip, long max_size)
 {
     Load_Entry_Part_To_EMM_By_Header(name, entry, 1, emm_name, skip, max_size);
 }
@@ -302,7 +302,7 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
             num_pages++;
         /* LATENT BUG: passes no reserved flag, so Allocate_EMM_Handle takes whatever word is on the
            stack for it, and the handle may by chance count against the EMM reserve or be freed before
-           another program runs; nothing calls Load_Entry_Part_To_EMM or Load_2nd_Header_Part_To_EMM,
+           another program runs; nothing calls Unused_Load_Entry_Part_To_EMM or Unused_Load_2nd_Hdr_Part_To_EMM,
            the only ways here. */
         handle = Allocate_EMM_Handle(num_pages, padded_emm_name);
         if (handle == 0)
@@ -649,7 +649,7 @@ void far Release_Reserved_EMM(void)
 }
 /* Takes LBX file name out of EMM, if it is loaded there and is on disk, giving a reserved handle's
    pages back to the reserved EMM. */
-void far Unload_LBX_From_EMM(char *name)
+void far Unused_Unload_LBX_From_EMM(char *name)
 {
     char file_name[20];
     char base_name[30];
@@ -674,7 +674,7 @@ void far Unload_LBX_From_EMM(char *name)
     EMM_Release_Handle(handle);
     /* LATENT BUG: closes the table up from index handle, the EMM handle's number, not from the
        file's own entry, so a wrong entry is dropped and the file stays listed under its freed
-       handle; nothing calls Unload_LBX_From_EMM. */
+       handle; nothing calls Unused_Unload_LBX_From_EMM. */
     for (i = handle; i < num_emm_handles - 1; i++) {
         strcpy(emm_handles[i].name, emm_handles[i + 1].name);
         emm_handles[i].handle = emm_handles[i + 1].handle;
@@ -684,7 +684,7 @@ void far Unload_LBX_From_EMM(char *name)
 }
 
 /* Returns nonzero once Init_EMM has set EMM up. */
-int far Is_EMM_Ready(void)
+int far Unused_Is_EMM_Ready(void)
 {
     return emm_ready;
 }
@@ -757,19 +757,19 @@ int far Allocate_EMM_Handle(int num_pages, register char *name, int reserved)
 }
 
 /* Saves the 16K at seg:0 into VGAFILEH's fifth 16K page, past its first 64K (which save a screen). */
-void far Save_Segment_To_VGA_File(unsigned seg)
+void far Unused_Save_Segment_To_VGA_File(unsigned seg)
 {
     EMM_Write(0, seg, 0x10000L, 0x4000, vga_file_handle);
 }
 
-/* Restores the 16K at seg:0 from VGAFILEH's fifth 16K page, as Save_Segment_To_VGA_File saved it. */
-void far Load_Segment_From_VGA_File(unsigned seg)
+/* Restores the 16K at seg:0 from VGAFILEH's fifth 16K page, as Unused_Save_Segment_To_VGA_File saved it. */
+void far Unused_Load_Seg_From_VGA_File(unsigned seg)
 {
     EMM_Read(0, seg, 0x10000L, 0x4000, vga_file_handle);
 }
 
 /* Saves count bytes of the near buffer buf into VGAFILEH's fifth 16K page. */
-void far Save_Buffer_To_VGA_File(char *buf, unsigned count)
+void far Unused_Save_Buffer_To_VGA_File(char *buf, unsigned count)
 {
     unsigned data_seg;
 
@@ -778,8 +778,8 @@ void far Save_Buffer_To_VGA_File(char *buf, unsigned count)
     asm mov data_seg, ax
     EMM_Write((unsigned)buf, data_seg, 0x10000L, count, vga_file_handle);
 }
-/* Restores count bytes of the near buffer buf from VGAFILEH's fifth 16K page, as Save_Buffer_To_VGA_File saved them. */
-void far Load_Buffer_From_VGA_File(char *buf, unsigned count)
+/* Restores count bytes of the near buffer buf from VGAFILEH's fifth 16K page, as Unused_Save_Buffer_To_VGA_File saved them. */
+void far Unused_Load_Buffer_From_VGA_File(char *buf, unsigned count)
 {
     unsigned data_seg;
 
@@ -844,14 +844,14 @@ int far Allocate_Next_EMM_Block(int num_blocks)
     return block + 1;
 }
 
-/* Marks how far the EMMDATAH blocks reach, for Release_EMM_Data to free back to. */
-void far Mark_EMM_Data(void)
+/* Marks how far the EMMDATAH blocks reach, for Unused_Release_EMM_Data to free back to. */
+void far Unused_Mark_EMM_Data(void)
 {
     saved_emm_data_used = emm_data_used;
 }
 
-/* Frees the EMMDATAH blocks allocated since Mark_EMM_Data marked them. */
-void far Release_EMM_Data(void)
+/* Frees the EMMDATAH blocks allocated since Unused_Mark_EMM_Data marked them. */
+void far Unused_Release_EMM_Data(void)
 {
     emm_data_used = saved_emm_data_used;
 }
@@ -860,7 +860,7 @@ void far Release_EMM_Data(void)
  * Reloads LBX file name whole into the EMM handle it was loaded under before, quitting if the file is
  * missing or bigger than the handle's pages ("EMM 2long").
  */
-void far Reload_LBX_To_EMM(char *name, int handle)
+void far Unused_Reload_LBX_To_EMM(char *name, int handle)
 {
     int num_pages;
     int page_frame;
@@ -896,7 +896,7 @@ void far Reload_LBX_To_EMM(char *name, int handle)
     page = 0;
     if (page_frame != 0) {
         /* LATENT BUG: opens name as given, not file_name, so a name given without ".LBX" does not
-           open and nothing is reloaded; nothing calls Reload_LBX_To_EMM. */
+           open and nothing is reloaded; nothing calls Unused_Reload_LBX_To_EMM. */
         file_handle = LBX_Open(name);
         if (file_handle != 0) {
             offset = 0;

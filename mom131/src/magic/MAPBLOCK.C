@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 int tilexxx_emm_handle;
 int figurex_emm_handle;
-char g_M9488[2];
+char unused_M9488[2];
 /* Builds a plane's 12 x 8 block-exit map of 5 x 5 blocks, of the kind Find_Block_Route searches, from
    its 60 x 40 square_costs (0xFF impassable): a block's edge is open (BLOCK_EDGE_*) where a passable
    square of it touches a passable square of its neighbour, and its exit too (BLOCK_EXIT_*) where a path

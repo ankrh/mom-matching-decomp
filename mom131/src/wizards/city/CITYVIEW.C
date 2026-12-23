@@ -2,7 +2,7 @@
 int new_building; /* building_data index, or 100 and up for a feature, that dissolves in; -1 none */
 int (far *city_view_grid)[23]; /* [row][column], 15 rows: 0 empty, 1 lot, 2 house, -1 off the ground, -2 road, -3 tree,
                           -4 rock, -5 road kept beside a lot, 3 .. 34 building_data index, 100 .. 106 feature */
-int cityscap_110_picture;
+int unused_cityscap_110_picture;
 int cityscap_109_picture;
 int city_ground_frame; /* 0 Cursed Lands, 1 Flying Fortress, 2 Famine, 3 Gaia's Blessing, 4 none */
 int city_has_summoning_circle;

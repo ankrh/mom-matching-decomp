@@ -1,6 +1,6 @@
 #include "GLOBALS.H"
 int road_construction_total;
-int road_builder_unit; /* the group's last unit with Construction (else its first); set but never read */
+int unused_road_builder_unit; /* the group's last unit with Construction (else its first); set but never read */
 int road_ok_control;
 int road_path_color_phase; /* 0..3: first of the 4 cycling colors the path is drawn with */
 int map_cancel_control;
@@ -36,16 +36,16 @@ int far Run_Road_Building_Screen(void)
        the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares. */
     if (Square_Is_Sailable(road_start_x, road_start_y, unit_list[unit].plane) == 1)
         return 0;
-    road_builder_unit = unit;
+    unused_road_builder_unit = unit;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
             /* not +=, which compiles shorter */
             road_construction_total = road_construction_total + unit_types[unit_list[unit].unit_type].construction;
-            road_builder_unit = unit;
+            unused_road_builder_unit = unit;
             if (Unit_Has_Endurance(unit) == 1) {
                 road_construction_total++;
-                road_builder_unit = unit;
+                unused_road_builder_unit = unit;
             }
         }
     }

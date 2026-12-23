@@ -27,11 +27,11 @@ int opponents_setting_control;
 int difficulty_setting_control;
 int new_game_controls[30];
 int shown_wizard; /* preset wizard whose portrait is shown, 14 Custom (none shown) */
-int new_game_pictures; /* first of 15 pictures with the next four globals and new_game_pictures_5_to_15: preset wizard buttons, the difficulty button, the race panel, rarity headings */
+int new_game_pictures; /* first of 15 pictures with the next four globals and unused_new_game_pictures_5_to_15: preset wizard buttons, the difficulty button, the race panel, rarity headings */
 int opponents_setting_button; /* NEWGAME.LBX 5; also the second of new_game_pictures's pictures */
 int land_size_setting_button; /* NEWGAME.LBX 6; also the third of new_game_pictures's pictures */
 int magic_setting_button; /* NEWGAME.LBX 7; also the fourth of new_game_pictures's pictures */
-int new_game_pictures_5_to_15[11]; /* the fifth to fifteenth of new_game_pictures's pictures; NEWGAME.LBX 13-23 on Select Wizard */
+int unused_new_game_pictures_5_to_15[11]; /* the fifth to fifteenth of new_game_pictures's pictures; NEWGAME.LBX 13-23 on Select Wizard */
 int new_game_panel; /* each new-game screen's panel picture from NEWGAME.LBX */
 int retort_controls[18]; /* one per place on the picks screen; retort_screen_order gives each place's retort */
 int back_button; /* LOAD.LBX 2 (Quit) on the load screen, NEWGAME.LBX 3 (Cancel) on the options screen */

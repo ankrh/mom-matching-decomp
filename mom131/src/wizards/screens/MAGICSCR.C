@@ -9,7 +9,7 @@ int summoning_circle_city; /* city_list index, -1 if none */
 int opponent_wizards[4]; /* -2 no wizard, -1 not contacted, else the wizard's index; Run_Target_Wizard_Screen keeps its portraits' controls here */
 int num_opponent_wizards;
 int alchemy_screen_control;
-int alchemy_panel_control;
+int unused_alchemy_panel_control;
 int alchemy_direction_control;
 int alchemy_ok_control;
 int alchemy_cancel_control;
@@ -796,7 +796,7 @@ void far Add_Alchemy_Panel_Controls(void)
         alchemy_direction_control = Add_Button(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_mana_button_picture, " ", -1);
     else
         alchemy_direction_control = Add_Button(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_gold_button_picture, " ", -1);
-    alchemy_panel_control = Add_Click_Area(alchemy_x, alchemy_y, alchemy_x + 0x9d, alchemy_y + 0x41, "RVL" + 3, -1);
+    unused_alchemy_panel_control = Add_Click_Area(alchemy_x, alchemy_y, alchemy_x + 0x9d, alchemy_y + 0x41, "RVL" + 3, -1);
     alchemy_screen_control = Add_Click_Area(0, 0, 0x13f, 0xc7, "RVL" + 3, -1);
 }
 

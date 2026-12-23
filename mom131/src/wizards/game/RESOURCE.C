@@ -91,9 +91,9 @@ int notice_realm_pictures[6];
 int button_click_sound;
 char unused_9416[4];
 int game_warning_sound;
-char flag_40_square_plane[5];
-char flag_40_square_y[5];
-char flag_40_square_x[6];
+char unused_flag_40_square_plane[5];
+char unused_flag_40_square_y[5];
+char unused_flag_40_square_x[6];
 int num_flag_40_squares;
 int unused_main_pictures[6]; /* MAIN 59 .. 64, loaded with the main screen's pictures; nothing draws them */
 int sold_building_pictures[4]; /* by building_data shape */
@@ -203,8 +203,8 @@ int minimap_control;
 int map_grid_control; /* the 12 x 10 grid of map view squares; -1000 while the view scrolls */
 int minimap_grid_row; /* minimap row under the mouse, in squares below minimap_y */
 int minimap_grid_col; /* minimap column under the mouse, in squares right of minimap_x */
-int map_view_pixel_y; /* pixels: map square row times 18 */
-int map_view_pixel_x; /* pixels: map square column times 20 */
+int unused_map_view_pixel_y; /* pixels: map square row times 18 */
+int unused_map_view_pixel_x; /* pixels: map square column times 20 */
 int map_view_target_y; /* map square of the top row the map view scrolls to */
 int map_view_target_x; /* map square of the left column the map view scrolls to */
 int map_grid_row; /* 0 .. 9 */
@@ -238,8 +238,8 @@ int unit_view_background_picture;
 int build_view_background_picture;
 int bonus_stat_icon_pictures[15]; /* gold, for points from bonuses; by icon as stat_icon_pictures */
 int stat_icon_pictures[15]; /* by icon: 9 armor, 10 hits, 11 .. 13 movement, 14 resist, the others by weapon or ranged type */
-int ability_icon_pictures[111]; /* SPECIAL.LBX; indices 111 and up reach special2_pictures */
-int special2_pictures[33]; /* SPECIAL2.LBX 0 .. 33 */
+int ability_icon_pictures[111]; /* SPECIAL.LBX; indices 111 and up reach unused_special2_pictures */
+int unused_special2_pictures[33]; /* SPECIAL2.LBX 0 .. 33 */
 int portrait_frame_picture;
 int treasure_box_top_picture;
 int treasure_box_bottom_picture;
@@ -280,15 +280,15 @@ int cities_button_picture;
 int game_button_picture;
 int armies_button_picture;
 int plane_button_picture;
-int move_sailing_picture;	/* movement icons move_sailing_picture..move_walking_picture, indexed 0-8 as one table */
-int move_swimming_picture;	/* also a group mixing flying and swimming units */
-int move_mountaineer_picture;
-int move_forester_picture;
-int move_flying_picture;
-int move_path_finding_picture;	/* also Non Corporeal and Wraith Form */
-int move_planar_travel_picture;	/* Planar Travel or Plane Shift */
+int move_sailing_picture;	/* movement icons move_sailing_picture..unused_move_walking_picture, indexed 0-8 as one table */
+int unused_move_swimming_picture;	/* also a group mixing flying and swimming units */
+int unused_move_mountaineer_picture;
+int unused_move_forester_picture;
+int unused_move_flying_picture;
+int unused_move_path_finding_picture;	/* also Non Corporeal and Wraith Form */
+int unused_planar_travel_picture;	/* Planar Travel or Plane Shift */
 int unused_main_37_picture;	/* MAIN.LBX 37, index 7 of the movement icon table, which no move type draws */
-int move_walking_picture;	/* a group with no movement ability */
+int unused_move_walking_picture;	/* a group with no movement ability */
 char unused_998A[2];
 /* At start-up: loads the settings file, keeps the LBX files the screens reload in reserved EMM,
    loads the map, main screen and combat panel pictures, the sounds, spells and buildings kept
@@ -368,30 +368,30 @@ void far Load_Terrain_And_Map_Pictures(void)
     tower_picture = Load_LBX_Entry("MAPBACK", 69);
     owned_tower_picture = Load_LBX_Entry("MAPBACK", 70);
     cave_picture = Load_LBX_Entry("MAPBACK", 71);
-    dungeon_picture = Load_LBX_Entry("MAPBACK", 74);
-    ancient_temple_picture = Load_LBX_Entry("MAPBACK", 72);
-    abandoned_keep_picture = Load_LBX_Entry("MAPBACK", 73);
-    monster_lair_picture = Load_LBX_Entry("MAPBACK", 71);
-    ancient_ruins_picture = Load_LBX_Entry("MAPBACK", 74);
-    fallen_temple_picture = Load_LBX_Entry("MAPBACK", 75);
+    unused_dungeon_picture = Load_LBX_Entry("MAPBACK", 74);
+    unused_ancient_temple_picture = Load_LBX_Entry("MAPBACK", 72);
+    unused_abandoned_keep_picture = Load_LBX_Entry("MAPBACK", 73);
+    unused_monster_lair_picture = Load_LBX_Entry("MAPBACK", 71);
+    unused_ancient_ruins_picture = Load_LBX_Entry("MAPBACK", 74);
+    unused_fallen_temple_picture = Load_LBX_Entry("MAPBACK", 75);
     for (i = 1; i < 10; i++)
         terrain_special_pictures[i] = Load_LBX_Entry("MAPBACK", i + 77);
-    g_CB6C = Load_LBX_Entry("MAPBACK", 76);
+    unused_CB6C = Load_LBX_Entry("MAPBACK", 76);
     corruption_picture = Load_LBX_Entry("MAPBACK", 77);
-    g_CB68 = Load_LBX_Entry("MAPBACK", 87);
-    g_CB8E = Load_LBX_Entry("MAPBACK", 88);
-    road_center_picture = Load_LBX_Entry("MAPBACK", 45);
+    unused_CB68 = Load_LBX_Entry("MAPBACK", 87);
+    unused_CB8E = Load_LBX_Entry("MAPBACK", 88);
+    unused_road_center_picture = Load_LBX_Entry("MAPBACK", 45);
     /* road_n_picture .. road_nw_picture, eight globals in a row, filled as one table */
     for (i = 0; i < 8; i++)
         (&road_n_picture)[i] = Load_LBX_Entry("MAPBACK", i + 46);
-    enchanted_road_center_picture = Load_LBX_Entry("MAPBACK", 54);
+    unused_enchanted_road_center_pic = Load_LBX_Entry("MAPBACK", 54);
     /* enchanted_road_n_picture .. enchanted_road_nw_picture, likewise */
     for (i = 0; i < 8; i++)
         (&enchanted_road_n_picture)[i] = Load_LBX_Entry("MAPBACK", i + 55);
     warped_node_buf = Allocate_Far_Space(24);
     for (i = 0; i < 5; i++)
         node_aura_pictures[i] = Load_LBX_Entry("MAPBACK", i + 63);
-    g_BD80 = Load_LBX_Entry("MAPBACK", 89);
+    unused_BD80 = Load_LBX_Entry("MAPBACK", 89);
     wild_game_overlay_picture = Load_LBX_Entry("MAPBACK", 90);
     nightshade_picture = Load_LBX_Entry("MAPBACK", 91);
     wild_game_picture = Load_LBX_Entry("MAPBACK", 92);
@@ -434,14 +434,14 @@ void far Load_Main_Screen_Pictures(void)
     mithril_weapon_picture = Load_LBX_Entry("MAIN", 55);
     adamantium_weapon_picture = Load_LBX_Entry("MAIN", 56);
     move_sailing_picture = Load_LBX_Entry("MAIN", 18);
-    move_swimming_picture = Load_LBX_Entry("MAIN", 19);
-    move_mountaineer_picture = Load_LBX_Entry("MAIN", 20);
-    move_forester_picture = Load_LBX_Entry("MAIN", 21);
-    move_flying_picture = Load_LBX_Entry("MAIN", 22);
-    move_path_finding_picture = Load_LBX_Entry("MAIN", 23);
-    move_planar_travel_picture = Load_LBX_Entry("MAIN", 36);
+    unused_move_swimming_picture = Load_LBX_Entry("MAIN", 19);
+    unused_move_mountaineer_picture = Load_LBX_Entry("MAIN", 20);
+    unused_move_forester_picture = Load_LBX_Entry("MAIN", 21);
+    unused_move_flying_picture = Load_LBX_Entry("MAIN", 22);
+    unused_move_path_finding_picture = Load_LBX_Entry("MAIN", 23);
+    unused_planar_travel_picture = Load_LBX_Entry("MAIN", 36);
     unused_main_37_picture = Load_LBX_Entry("MAIN", 37);
-    move_walking_picture = Load_LBX_Entry("MAIN", 38);
+    unused_move_walking_picture = Load_LBX_Entry("MAIN", 38);
     for (i = 0; i < 9; i++)
         group_unit_backdrop_pictures[i] = Load_LBX_Entry("MAIN", i + 24);
     next_turn_pressed_picture = Load_LBX_Entry("MAIN", 58);
@@ -735,7 +735,7 @@ void far Load_City_View_Pictures(void)
     for (i = 0; i < 4; i++)
         sold_building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x69, picture_space);
     cityscap_109_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x6D, picture_space);
-    cityscap_110_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x6E, picture_space);
+    unused_cityscap_110_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x6E, picture_space);
     city_walls_build_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x72, picture_space);
     gold_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 0x49, picture_space);
 }
@@ -753,7 +753,7 @@ void far Load_Unit_View_Pictures(void)
     for (i = 0; i < 111; i++)
         ability_icon_pictures[i] = Append_LBX_Entry_To_Space("SPECIAL", i, picture_space);
     for (i = 0; i < 34; i++)
-        special2_pictures[i] = Append_LBX_Entry_To_Space("SPECIAL2", i, picture_space);
+        unused_special2_pictures[i] = Append_LBX_Entry_To_Space("SPECIAL2", i, picture_space);
     build_view_background_picture = Append_LBX_Entry_To_Space("UNITVIEW", 0, picture_space);
     unit_view_background_picture = Append_LBX_Entry_To_Space("UNITVIEW", 1, picture_space);
     unit_view_button_panel_picture = Append_LBX_Entry_To_Space("UNITVIEW", 2, picture_space);

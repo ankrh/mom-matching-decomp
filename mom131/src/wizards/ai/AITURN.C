@@ -1,6 +1,6 @@
 #include "GLOBALS.H"
-int g_6F60 = 0;
-char g_6F62[20] = {2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 10, 0, 10, 0, 50, 0, 50, 0};
+int unused_6F60 = 0;
+char unused_6F62[20] = {2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 10, 0, 10, 0, 50, 0, 50, 0};
 /* Whether computer wizard `player` hires a mercenary costing `cost` gold: not before turn 50,
    and only if the cost is at most half its gold. Returns 1 if so, else 0. */
 int far AI_Will_Hire_Mercenary(int player, int cost)
@@ -41,7 +41,7 @@ void far AI_Take_Overland_Turn(void)
         summoning_circle_countdown[player]--;
         AI_Set_Hostility(player);
         AI_Set_Mode(player);
-        g_6F60 = 0;
+        unused_6F60 = 0;
         AI_List_Hostile_Wizards(player);
         AI_Survey_Cities_And_Groups(player);
         AI_Evaluate_Landmasses(player);
@@ -63,8 +63,8 @@ void far AI_Take_Overland_Turn(void)
         AI_Cancel_Harmful_Enchantments(player);
         AI_Balance_Gold_And_Mana(player);
         AI_Set_Tax_Rate_And_Farmers(player);
-        g_8FC4 = 0;
-        g_8FC6 = 0;
+        unused_8FC4 = 0;
+        unused_8FC6 = 0;
         for (i = 0; i < num_players; i++)
             if (wizard_records[player].peace_turns[i] != 0)
                 wizard_records[player].peace_turns[i] = wizard_records[player].peace_turns[i] - 1;
@@ -105,7 +105,7 @@ void far AI_Evaluate_Landmasses(int player)
         ai_landmass_own_strength[0][i] = 0; ai_landmass_own_strength[1][i] = 0;
         ai_landmass_enemy_strength[0][i] = 0; ai_landmass_enemy_strength[1][i] = 0;
         ai_landmass_own_value[0][i] = 0; ai_landmass_own_value[1][i] = 0;
-        ai_landmass_enemy_value[0][i] = 0; ai_landmass_enemy_value[1][i] = 0;
+        unused_ai_landmass_enemy_value[0][i] = 0; unused_ai_landmass_enemy_value[1][i] = 0;
     }
     for (i = 0; i < ai_num_own_groups; i++) {
         plane = ai_own_groups[i].plane;
@@ -132,7 +132,7 @@ void far AI_Evaluate_Landmasses(int player)
         landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
         if (landmass < 60) {
             ai_landmass_own_value[plane][landmass] += ai_city_own_value[i];
-            ai_landmass_enemy_value[plane][landmass] += ai_city_enemy_value[i];
+            unused_ai_landmass_enemy_value[plane][landmass] += ai_city_enemy_value[i];
         }
     }
     for (i = 0; i < 30; i++) {
@@ -142,7 +142,7 @@ void far AI_Evaluate_Landmasses(int player)
             if (magic_nodes[i].owner == player)
                 ai_landmass_own_value[plane][landmass] += magic_nodes[i].power * (game_magic + 1) * 2;
             else
-                ai_landmass_enemy_value[plane][landmass] += magic_nodes[i].power * (game_magic + 1) * 2;
+                unused_ai_landmass_enemy_value[plane][landmass] += magic_nodes[i].power * (game_magic + 1) * 2;
         }
     }
     for (plane = 0; plane < 2; plane++) {
@@ -292,7 +292,7 @@ void far AI_Survey_Cities_And_Groups(int player)
     register int unit;
 
     for (city = 0; city < city_count; city++) {
-        ai_city_enemy_strength[city] = 0;
+        unused_ai_city_enemy_strength[city] = 0;
         ai_city_own_strength[city] = 0;
         ai_city_enemy_value[city] = 0;
         ai_city_own_value[city] = 0;
@@ -500,10 +500,10 @@ void far AI_Survey_Cities_And_Groups(int player)
             for (j = 0; j < city_count; j++) {
                 if (unit_list[unit].plane == city_list[j].plane) {
                     if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y)
-                        ai_city_enemy_strength[j] += rating;
+                        unused_ai_city_enemy_strength[j] += rating;
                     else if (abs(unit_list[unit].x - city_list[j].x) < 3 &&
                              abs(unit_list[unit].y - city_list[j].y) < 3)
-                        ai_city_enemy_strength[j] += rating / 2;
+                        unused_ai_city_enemy_strength[j] += rating / 2;
                 }
             }
         }
@@ -514,7 +514,7 @@ void far AI_Survey_Cities_And_Groups(int player)
        the doubling runs off the 100 cities' table into the computer's own groups' records */
     for (unit = 0; unit < ai_num_enemy_groups; unit++)
         if (wizard_records[player].hostility[owner] == 2)
-            ai_city_enemy_strength[unit] *= 2;
+            unused_ai_city_enemy_strength[unit] *= 2;
     /* BUG: `j`, left from the loops above, where `unit` was meant: a group with Wind Walking is not
        marked as able to cross water, and group j, the city count after those loops, is instead
        (with 80 cities or more, a byte of an enemy group's record) */

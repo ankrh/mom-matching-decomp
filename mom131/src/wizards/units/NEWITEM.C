@@ -17,7 +17,7 @@ int item_screen_done_button;
 int *item_type_buttons;
 int item_picture_work_buf;   /* segment of a block of screen_space that item pictures are drawn in */
 int chosen_spell_list_entry;   /* 0-27 on the spell list's page; -1 none */
-int item_spell_embedded;
+int unused_item_spell_embedded;
 int new_item_picture;
 int item_done_button_picture;
 int num_chosen_item_powers;
@@ -68,7 +68,7 @@ void far Load_New_Item_Screen(void)
         charges_choice_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 38, screen_space);
     }
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 30);
-    item_spell_embedded = 0;
+    unused_item_spell_embedded = 0;
     item_type_bit = 1;
 }
 
@@ -555,14 +555,14 @@ again:
                     j = (unsigned char)Choose_Spell_Charges();
                     if (j > 0) {
                         item_list[0x89].spell = j;
-                        item_spell_embedded = 1;
+                        unused_item_spell_embedded = 1;
                         chosen_item_powers[num_chosen_item_powers] = listed_item_powers[i];
                         num_chosen_item_powers++;
                         listed_power_chosen[i] = 1 - listed_power_chosen[i];
                     } else {
                         item_list[0x89].charges = 0;
                         item_list[0x89].spell = 0;
-                        item_spell_embedded = 0;
+                        unused_item_spell_embedded = 0;
                     }
                     Set_Redraw_Routine(Draw_New_Item_Screen, 2);
                 } else {

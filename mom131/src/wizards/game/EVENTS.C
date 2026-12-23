@@ -7,12 +7,12 @@ int event_population_lost; /* in thousands */
 int event_units_lost;
 int event_buildings_destroyed;
 int event_player; /* 99: every wizard */
-int g_C2E0;
+int unused_C2E0;
 int event_value; /* a city, an item, gold or a mineral_names mineral, by event */
 int event_city;
 int event_type; /* 1 Meteor .. 18 Mana Short */
 int event_message_variant; /* EVENTMSG record within the event's 7: 0 own wizard, 4 another, 3 every wizard, 1 ended */
-int g_C2EA;
+int unused_C2EA;
 int event_is_good[19] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0}; /* by event type: 1 good (goes to weaker wizards, happy music), 0 bad */
 int turns_since_last_event = 0; /* counts up to 5; no event until it reaches 5 */
 /*
@@ -241,12 +241,12 @@ void far Apply_Random_Events(void)
     int unit_count, x, y, plane, mineral, old_population, units_before, item_count;
     int units[9];   /* a city's units; for The Gift, the item */
     int items[18];  /* the items of heroes an Earthquake slays */
-    g_C2EA = 0;
+    unused_C2EA = 0;
     if (random_events->meteor_status == 1 || random_events->meteor_status == 2) {
         if (city_list[random_events->meteor_city].owner == random_events->meteor_player) {
             player = random_events->meteor_player;
             event_value = 0;
-            g_C2E0 = 0;
+            unused_C2E0 = 0;
             event_type = 1;
             event_city = random_events->meteor_city;
             event_player = player;
@@ -264,7 +264,7 @@ void far Apply_Random_Events(void)
     }
     if (random_events->gift_status == 1 || random_events->gift_status == 2) {
         event_value = random_events->gift_item;
-        g_C2E0 = 0;
+        unused_C2E0 = 0;
         event_type = 2;
         event_city = 0;
         event_player = random_events->gift_player;
@@ -290,7 +290,7 @@ void far Apply_Random_Events(void)
     }
     if (random_events->disjunction_status == 1 || random_events->disjunction_status == 2) {
         event_value = 0;
-        g_C2E0 = 0;
+        unused_C2E0 = 0;
         event_type = 3;
         event_city = 0;
         event_player = 99;

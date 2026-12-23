@@ -4,8 +4,8 @@ int cities_screen_first_row; /* first_shown_row kept while a city's screen is op
 int cities_screen_num_cities;
 int num_cities_screen_row_controls;
 int cities_screen_row_controls[9]; /* one per shown row; minus the value is a right-click */
-int g_C0B2;
-int g_C0B4;
+int unused_C0B2;
+int unused_C0B4;
 int *cities_screen_cities; /* city_list indices of the player's cities */
 int *cities_screen_shown_cities; /* city_list indices of the shown rows' cities */
 /* Runs the cities screen (cur_screen 3): lists the human player's cities and scrolls them; a click
@@ -35,8 +35,8 @@ void far Run_Cities_Screen(void)
     Unflag_Palette_Range(0, 0xF3);
     Flag_Palette_Range(0, 0xFF);
     Build_Remap_Table_Range(0, 1);
-    g_C0B4 = 16;
-    g_C0B2 = 16;
+    unused_C0B4 = 16;
+    unused_C0B2 = 16;
     List_Player_Cities();
     first_shown_row = cities_screen_first_row;
     List_Shown_Cities();
@@ -302,7 +302,7 @@ void far Draw_Cities_Screen(void)
         else
             Set_Text_Shadow_Color(0xE7);
         if (i == cities_screen_cur_row) {
-            g_C0BE = 0;
+            unused_C0BE = 0;
             top = i * 14 + 0x19;
             Draw_Rectangle_Effect(0x1E, top + 1, 0x51, top + 9, 0xF, 1);
             Draw_Rectangle_Effect(0x56, top + 1, 0x82, top + 9, 0xF, 1);

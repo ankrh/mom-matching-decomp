@@ -1,5 +1,5 @@
 #include "GLOBALS.H"
-int combat_screen_changed;
+int unused_combat_screen_changed;
 int hero_portrait_pic;
 int level_up_bottom_pic;
 int level_up_top_pic;

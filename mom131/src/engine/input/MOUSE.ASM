@@ -30,7 +30,7 @@ _cursor_shape dw      0               ; cursor shape: its number in cursor_shape
 _prev_cursor_shape dw      0               ; the shape before the last Set_Cursor_For_Point: nonzero if a background is saved
 _cursor_drawing_on dw      0               ; nonzero: the mouse handler moves the cursor
 _mouse_installed dw      0               ; nonzero: a mouse driver is installed and set up (Init_Mouse)
-_mouse_assumed dw      0               ; nonzero: Mouse_Present reports a mouse although there is none
+_mouse_assumed dw      0               ; nonzero: Unused_Mouse_Present reports a mouse although there is none
 _pointer_x dw      9Eh             ; pointer x, 0-319 (158 at the start)
 _pointer_y dw      64h             ; pointer y, 0-199 (100 at the start)
 _mouse_region_count dw      1               ; number of cursor regions at cur_mouse_regions
@@ -61,14 +61,14 @@ MOUSE_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:MOUSE_TEXT, DS:DGROUP
         PUBLIC  _Set_Mouse_Regions, _Set_Cursor_For_Point, _Get_Cursor_Shape, _Get_Cursor_Hotspot, _Mouse_Buttons
         PUBLIC  _Wait_Mouse_Buttons_Up, _Init_Mouse, _Assume_Mouse, _Shutdown_Mouse, _Mouse_Moves_Only
-        PUBLIC  _Mouse_Moves_And_Clicks, _Mouse_Event_Handler, _Hold_Cursor_Drawing, _Resume_Cursor_Drawing, _Mouse_Present
+        PUBLIC  _Mouse_Moves_And_Clicks, _Mouse_Event_Handler, _Hold_Cursor_Drawing, _Resume_Cursor_Drawing, _Unused_Mouse_Present
         PUBLIC  _Key_Waiting, _Read_Game_Key, _Get_Pointer_X, _Get_Pointer_Y, _Set_Pointer_Position
         PUBLIC  _Set_Mouse_Driver_Position, _Get_Last_Click_X, _Get_Last_Click_Y, _Get_Last_Click_Buttons, _Take_Click
         PUBLIC  _Take_Click_Point, _Set_Click_Point, _Set_Click, _Set_Click_If_Button_Down, _Save_Under_Cursor
         PUBLIC  _Save_Back_Page_Under_Cursor, _Save_Under_Cursor_Always, _Copy_Back_Page_Under_Cursor, _Restore_Under_Cursor, _Restore_Back_Page_Under_Cursor
-        PUBLIC  _Restore_Cursor_Background_Page_2, _Draw_Cursor_Shown_Page, _Draw_Cursor_Back_Page, _Draw_Cursor_Shape_Shown_Page, _Draw_Cursor_Shape_Back_Page
+        PUBLIC  _Unused_Restore_Cursor_Bg_Page_2, _Draw_Cursor_Shown_Page, _Draw_Cursor_Back_Page, _Draw_Cursor_Shape_Shown_Page, _Draw_Cursor_Shape_Back_Page
         PUBLIC  _Clear_Recorder_Buffer, _Rewind_Playback, _Start_Recorder, _Stop_Recorder, _Find_Recording_End
-        PUBLIC  _Record_Pointer_Entry, _Play_Back_Mouse_Entry
+        PUBLIC  _Unused_Record_Pointer_Entry, _Unused_Play_Back_Mouse_Entry
 
 ; Read_Game_Key's table of Alt+letter keystrokes, read through CS: each entry the BIOS keystroke word
 ; (scan code, ASCII 0) and the game's key code for it, A0h to B9h for Alt+A to Alt+Z
@@ -376,7 +376,7 @@ _Init_Mouse ENDP
 
 ; void far Assume_Mouse(void)
 ;
-; Sets mouse_assumed, so that Mouse_Present reports a mouse although none is installed. Changes
+; Sets mouse_assumed, so that Unused_Mouse_Present reports a mouse although none is installed. Changes
 ; AX; saves DS.
 _Assume_Mouse PROC FAR
         push    ds
@@ -703,11 +703,11 @@ _Resume_Cursor_Drawing PROC FAR
         ret
 _Resume_Cursor_Drawing ENDP
 
-; int far Mouse_Present(void)
+; int far Unused_Mouse_Present(void)
 ;
 ; Returns in AX whether there is a mouse: mouse_installed if set, else mouse_assumed (Assume_Mouse).
 ; Changes AX and the flags; saves DS.
-_Mouse_Present PROC FAR
+_Unused_Mouse_Present PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
@@ -720,7 +720,7 @@ L18566:
         mov     ax, word ptr _mouse_assumed
         pop     ds
         ret
-_Mouse_Present ENDP
+_Unused_Mouse_Present ENDP
 
 ; int far Key_Waiting(void)
 ;
@@ -2068,12 +2068,12 @@ L18C7C:
         ret
 _Restore_Back_Page_Under_Cursor ENDP
 
-; Stack slots of Restore_Cursor_Background_Page_2, after its push bp; mov bp, sp; sub sp, 6
+; Stack slots of Unused_Restore_Cursor_Bg_Page_2, after its push bp; mov bp, sp; sub sp, 6
 rst2_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
 rst2_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
 rst2_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
-; void far Restore_Cursor_Background_Page_2(void)
+; void far Unused_Restore_Cursor_Bg_Page_2(void)
 ;
 ; off-screen store, where a copy of the shown page has taken the cursor with it. Nothing in the
 ; three executables calls it.
@@ -2081,7 +2081,7 @@ rst2_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
 ; sequencer's index at SC_MAP_MASK and the map mask at plane 3; saves SI, DI, ES and DS.
-_Restore_Cursor_Background_Page_2 PROC FAR
+_Unused_Restore_Cursor_Bg_Page_2 PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 6
@@ -2164,7 +2164,7 @@ L18D01:
         mov     sp, bp
         pop     bp
         ret
-_Restore_Cursor_Background_Page_2 ENDP
+_Unused_Restore_Cursor_Bg_Page_2 ENDP
 
 ; Stack slots of Draw_Cursor_Shown_Page, after its push bp; mov bp, sp
 drws_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
@@ -2668,13 +2668,13 @@ L18F96:
         retf
 _Find_Recording_End ENDP
 
-; void far Record_Pointer_Entry(int x, int y, int buttons)
+; void far Unused_Record_Pointer_Entry(int x, int y, int buttons)
 ;
 ; Records the pointer's point and buttons as an entry, x [bp+6], y [bp+8] and buttons [bp+0Ah]
 ; (low bytes of the last two), at record_offset and advances it; with the buffer full it stops the
 ; recorder instead (Stop_Recorder). Nothing in the three executables calls it. Changes AX, CX, and BX
 ; when full, and the flags; saves DS, ES, SI and DI.
-_Record_Pointer_Entry PROC FAR
+_Unused_Record_Pointer_Entry PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2716,16 +2716,16 @@ L18FC9:
         pop     ds
         pop     bp
         ret
-_Record_Pointer_Entry ENDP
+_Unused_Record_Pointer_Entry ENDP
 
-; void far Play_Back_Mouse_Entry(void)
+; void far Unused_Play_Back_Mouse_Entry(void)
 ;
 ; Game logic: plays back the entry at playback_offset and advances it: records its click (Set_Click, the
 ; click dropped again with no buttons, Take_Click), moves the pointer there (Set_Pointer_Position) and
 ; redraws the cursor on the shown page (Set_Cursor_For_Point, Restore_Under_Cursor, Save_Under_Cursor, Draw_Cursor_Shown_Page). At the end
 ; of the recording (playback_offset reaching record_offset, or an x of FFFFh) it stops the recorder instead
 ; (Stop_Recorder). Changes AX, BX, CX, DX and the flags; saves DS, ES, SI and DI.
-_Play_Back_Mouse_Entry PROC FAR
+_Unused_Play_Back_Mouse_Entry PROC FAR
         push    ds
         push    es
         push    si
@@ -2783,7 +2783,7 @@ L19052:
         pop     es
         pop     ds
         ret
-_Play_Back_Mouse_Entry ENDP
+_Unused_Play_Back_Mouse_Entry ENDP
 
 MOUSE_TEXT ENDS
         END

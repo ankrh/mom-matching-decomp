@@ -9,7 +9,7 @@ int *hero_portrait_fields;        /* 6, one per hero */
 int *hero_item_slot_fields[6];     /* 3 per hero, one per item slot */
 int *vault_item_fields;        /* 4, one per vault item */
 int full_screen_field;
-int hero_items_window_field;
+int unused_hero_items_window_field;
 int hero_items_ok_button;
 int hero_items_alchemy_button;
 int hero_items_y;
@@ -474,7 +474,7 @@ void far Hero_Items_Add_Controls(void)
         hero_items_ok_button = Add_Button(hero_items_x + 219, hero_items_y + 175, "", hero_items_ok_button_picture, "O", -1);
     }
     destroy_item_field = Add_Click_Area(hero_items_x + 9, hero_items_y + 155, hero_items_x + 48, hero_items_y + 189, "", -1);
-    hero_items_window_field = Add_Click_Area(hero_items_x, hero_items_y, hero_items_x + 283, hero_items_y + 195, "", -1);
+    unused_hero_items_window_field = Add_Click_Area(hero_items_x, hero_items_y, hero_items_x + 283, hero_items_y + 195, "", -1);
     full_screen_field = Add_Click_Area(0, 0, 319, 199, "", -1);
 }
 

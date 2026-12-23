@@ -12,22 +12,22 @@ _DATA   ENDS
 
 FARMEM_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:FARMEM_TEXT, DS:DGROUP
-        PUBLIC  _DOS_Allocate_Space, _DOS_Allocate_Space_No_Header, _DOS_Free_Space, _Check_Space_Signature, _Far_Peek_Byte
-        PUBLIC  _Far_Peek_Word, _Far_Peek_Dword, _Far_Poke_Byte, _Far_Poke_Word, _Far_Poke_Dword
+        PUBLIC  _Unused_DOS_Allocate_Space, _Unused_DOS_Alloc_Space_No_Header, _Unused_DOS_Free_Space, _Check_Space_Signature, _Far_Peek_Byte
+        PUBLIC  _Far_Peek_Word, _Far_Peek_Dword, _Far_Poke_Byte, _Far_Poke_Word, _Unused_Far_Poke_Dword
 
 ; Stack slots of the routines below (far call: [bp+2] return offset, [bp+4] return segment)
-space_blocks    EQU     <word ptr [bp+6]>       ; DOS_Allocate_Space: blocks wanted, header not counted
-num_blocks      EQU     <word ptr [bp+6]>       ; DOS_Allocate_Space_No_Header: blocks wanted
-space_seg       EQU     <word ptr [bp+6]>       ; Check_Space_Signature: the space's segment; DOS_Free_Space: one past
+space_blocks    EQU     <word ptr [bp+6]>       ; Unused_DOS_Allocate_Space: blocks wanted, header not counted
+num_blocks      EQU     <word ptr [bp+6]>       ; Unused_DOS_Alloc_Space_No_Header: blocks wanted
+space_seg       EQU     <word ptr [bp+6]>       ; Check_Space_Signature: the space's segment; Unused_DOS_Free_Space: one past
 far_seg         EQU     <word ptr [bp+6]>       ; peeks and pokes: segment of the address
 far_off         EQU     <word ptr [bp+8]>       ; peeks and pokes: offset of the address
-far_value       EQU     <word ptr [bp+0Ah]>     ; pokes: the value (its low word for Far_Poke_Dword)
-far_value_high  EQU     <word ptr [bp+0Ch]>     ; Far_Poke_Dword: the value's high word
+far_value       EQU     <word ptr [bp+0Ah]>     ; pokes: the value (its low word for Unused_Far_Poke_Dword)
+far_value_high  EQU     <word ptr [bp+0Ch]>     ; Unused_Far_Poke_Dword: the value's high word
 
-; unsigned far DOS_Allocate_Space(unsigned space_blocks)
+; unsigned far Unused_DOS_Allocate_Space(unsigned space_blocks)
 ; Allocates space_blocks blocks and one for a header through DOS, writes the header (12FAh,
 ; 4ECFh, size in blocks, 1) at its offset 0 and returns its segment, or 0 if DOS has none.
-_DOS_Allocate_Space PROC FAR
+_Unused_DOS_Allocate_Space PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -74,11 +74,11 @@ L079BD:
         pop     si
         pop     bp
         ret
-_DOS_Allocate_Space ENDP
+_Unused_DOS_Allocate_Space ENDP
 
-; unsigned far DOS_Allocate_Space_No_Header(unsigned num_blocks)
+; unsigned far Unused_DOS_Alloc_Space_No_Header(unsigned num_blocks)
 ; Allocates num_blocks blocks through DOS, with no header; returns their segment, or 0.
-_DOS_Allocate_Space_No_Header PROC FAR
+_Unused_DOS_Alloc_Space_No_Header PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -107,12 +107,12 @@ L079DC:
         pop     si
         pop     bp
         ret
-_DOS_Allocate_Space_No_Header ENDP
+_Unused_DOS_Alloc_Space_No_Header ENDP
 
-; void far DOS_Free_Space(unsigned space_seg)
+; void far Unused_DOS_Free_Space(unsigned space_seg)
 ; Gives back to DOS the space that starts one block below space_seg, first zeroing its first
 ; word so that it no longer carries a header's signature.
-_DOS_Free_Space PROC FAR
+_Unused_DOS_Free_Space PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -135,7 +135,7 @@ _DOS_Free_Space PROC FAR
         pop     si
         pop     bp
         ret
-_DOS_Free_Space ENDP
+_Unused_DOS_Free_Space ENDP
 
 ; int far Check_Space_Signature(unsigned space_seg)
 ; Returns -1 if the far allocator's header at space_seg carries its signature (12FAh at offset
@@ -259,9 +259,9 @@ _Far_Poke_Word PROC FAR
         ret
 _Far_Poke_Word ENDP
 
-; void far Far_Poke_Dword(unsigned far_seg, unsigned far_off, long far_value)
+; void far Unused_Far_Poke_Dword(unsigned far_seg, unsigned far_off, long far_value)
 ; Writes the doubleword far_value at far_seg:far_off: its low word first, then far_value_high.
-_Far_Poke_Dword PROC FAR
+_Unused_Far_Poke_Dword PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -277,7 +277,7 @@ _Far_Poke_Dword PROC FAR
         pop     es
         pop     bp
         ret
-_Far_Poke_Dword ENDP
+_Unused_Far_Poke_Dword ENDP
 
 FARMEM_TEXT ENDS
         END

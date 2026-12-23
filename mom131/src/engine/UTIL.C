@@ -16,7 +16,7 @@ int dialog_color_set = 0;
 int dialog_font = 0;
 
 /* Beeps the PC speaker by writing the bell character through the BIOS teletype, on page 0. */
-void far Beep(void)
+void far Unused_Beep(void)
 {
     /* Assembly: BIOS interrupt and inline assembler's xor encoding (ASSEMBLY.md). */
     /* BIOS teletype output of BEL, page BH = 0 (colour BL = 0). */
@@ -30,7 +30,7 @@ void far Beep(void)
  * character in the low (0 for a key such as a cursor key). No return statement: the BIOS
  * leaves it in AX.
  */
-int far Read_Key(void)
+int far Unused_Read_Key(void)
 {
     /* Assembly: BIOS interrupt (ASSEMBLY.md). */
     /* BIOS: wait for a key and read it into AX. */
@@ -39,7 +39,7 @@ int far Read_Key(void)
 }
 
 /* Pauses briefly, about 0.2 seconds, from a fresh mark of the timer; nothing in the game calls it. */
-void far Short_Pause(void)
+void far Unused_Short_Pause(void)
 {
     Mark_Time();
     /* LATENT BUG: asks for 30 ticks (about 1.6 seconds), but Wait_Ticks_After_Mark never waits
@@ -167,7 +167,7 @@ void far String_To_Upper(char *str)
             str[i] += 'A' - 'a';
 }
 /* Lower-cases the string str in place, ASCII letters only. */
-void far String_To_Lower(char *str)
+void far Unused_String_To_Lower(char *str)
 {
     int i;
     for (i = 0; str[i] != 0; i++)
@@ -203,7 +203,7 @@ int far Near_Copy(void *dst, void *src, int n)
  * dst[i] = min(dst[i], src[i]), unsigned, for n bytes in DS. Returns 0 if n is 0, otherwise
  * nothing useful (no return statement).
  */
-int far Near_Min_Bytes(unsigned char *dst, unsigned char *src, int n)
+int far Unused_Near_Min_Bytes(unsigned char *dst, unsigned char *src, int n)
 {
     if (n == 0)
         return 0;
@@ -233,7 +233,7 @@ keep:
 }
 
 /* Clears n bytes at dst in DS. Returns 0 if n is 0, otherwise nothing useful. */
-int far Near_Clear(void *dst, int n)
+int far Unused_Near_Clear(void *dst, int n)
 {
     if (n == 0)
         return 0;
@@ -254,7 +254,7 @@ int far Near_Clear(void *dst, int n)
 }
 
 /* Fills n bytes at dst in DS with value's low byte. Returns 0 if n is 0, otherwise nothing useful. */
-int far Near_Fill(void *dst, int n, int value)
+int far Unused_Near_Fill(void *dst, int n, int value)
 {
     if (n == 0)
         return 0;
@@ -377,7 +377,7 @@ int far Far_Delete_Record(int idx, void far *table, int record_size, int count)
 }
 
 /*
- * Near_Min_Bytes for far pointers: dst[i] = min(dst[i], src[i]), unsigned, for n bytes; a segment of
+ * Unused_Near_Min_Bytes for far pointers: dst[i] = min(dst[i], src[i]), unsigned, for n bytes; a segment of
  * 0 in either pointer means DS. Merges a layer of movement costs into path_map. Returns 0 if n
  * is 0.
  */
@@ -682,7 +682,7 @@ done:
 }
 
 /* Toggles bit number bit of the near bit array bits (bit bit & 7 of byte bit >> 3). */
-void far Near_Toggle_Bit(unsigned bit, unsigned char *bits)
+void far Unused_Near_Toggle_Bit(unsigned bit, unsigned char *bits)
 {
     /* Assembly: a string move, here toggling a bit with loop (ASSEMBLY.md). */
     asm mov bx, bits
@@ -706,10 +706,10 @@ done:
 }
 
 /*
- * Sets the look of Three_Button_Dialog's dialog: the boxes' colour, its font and the colour set given to
+ * Sets the look of Unused_Three_Button_Dialog's dialog: the boxes' colour, its font and the colour set given to
  * Set_Font; nothing in the game calls it. unused_setting goes to unused_dialog_style_setting, which nothing reads.
  */
-void far Set_Dialog_Style(int box_color, int unused_setting, int font, int color_set)
+void far Unused_Set_Dialog_Style(int box_color, int unused_setting, int font, int color_set)
 {
     dialog_font = font;
     dialog_box_color = box_color;
@@ -722,7 +722,7 @@ void far Set_Dialog_Style(int box_color, int unused_setting, int font, int color
  * button out), under a boxed title on a cleared screen; nothing in the game calls it. Returns
  * result1 to result3 for a button, cancel_result for a click elsewhere or escape.
  */
-int far Three_Button_Dialog(char *title, char *label1, char *label2, char *label3, int cancel_result, int result1,
+int far Unused_Three_Button_Dialog(char *title, char *label1, char *label2, char *label3, int cancel_result, int result1,
                   int result2, int result3)
 {
     int done;

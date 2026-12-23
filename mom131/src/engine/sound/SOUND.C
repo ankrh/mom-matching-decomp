@@ -30,7 +30,7 @@ char unused_82BA[4] = {0, 0, 0, 0};
 int playback_mode = 0;         /* 0 silent, 1 digitised sound only, 2 music and digitised sound */
 char blaster_setting_letters[6] = "AIDT\000";
 int blaster_setting_bases[4] = {16, 10, 10, 10};   /* number base of each setting */
-int *blaster_settings[4] = {&blaster_io_port, &blaster_irq, &blaster_dma_channel, &blaster_type};
+int *unused_blaster_settings[4] = {&blaster_io_port, &blaster_irq, &blaster_dma_channel, &blaster_type};
 
 /* Looks up timbre (bank, patch) in the open timbre file's index and reads it, its size word
    first, into timbre_buffer; returns timbre_buffer, or 0 if the file or the timbre is missing. */
@@ -598,7 +598,7 @@ int far Read_Blaster_Settings(void)
                             }
                         }
                     } while (isalnum(ch));
-                    *blaster_settings[setting] = value;
+                    *unused_blaster_settings[setting] = value;
                     break;
                 }
             }

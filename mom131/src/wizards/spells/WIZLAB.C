@@ -7,7 +7,7 @@ int wizard_picture; /* the player's wizard */
 int familiar_picture; /* by the player's primary realm */
 int lab_overlay_picture;
 int wizlab_picture;
-char g_C970[2];
+char unused_C970[2];
 /*
  * Animates, in four frames of the "book" animation, the spell book's leaf turning from
  * cur_spell_book_page: forward a pair (direction 1), back a pair (0), or on to the research pages

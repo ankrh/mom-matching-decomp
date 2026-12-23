@@ -2,8 +2,8 @@
 int num_allies;
 int *ally_list; /* wizard indexes of the diplomacy wizard's allies */
 int *war_target_list; /* wizard indexes the diplomacy wizard may declare war on */
-int last_acceptance_score; /* below -75 refused, below 0 a counter-offer, else accepted */
-char g_C310[2];
+int unused_last_acceptance_score; /* below -75 refused, below 0 a counter-offer, else accepted */
+char unused_C310[2];
 char *unused_diplomacy_texts[6];
 char *unused_diplomacy_buffer;
 int debug_diplomacy = 0;

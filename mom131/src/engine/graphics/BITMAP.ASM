@@ -4,7 +4,7 @@
 ; the unchained 256-colour screen (Draw_Bitmap_Part, Draw_Remap_Bitmap_Part), and work on bitmaps in memory: copy
 ; and mask one onto another, mirror, recolour, clear (Far_Zero_Bytes), shrink and enlarge (Shrink_Bitmap,
 ; Enlarge_Bitmap), dissolve (Dissolve_Bitmap), and grey out or tint by brightness (Greyscale_Bitmap, Tint_Bitmap and its
-; unused copy Tint_Bitmap_Copy); and Random_Number, a random number generator.
+; unused copy Unused_Tint_Bitmap_Copy); and Random_Number, a random number generator.
 ;
 ; A bitmap is a header paragraph, then its pixels column by column from offset BMP_PIXELS, each
 ; column height bytes top to bottom. Colour 0 is transparent. Frames (the format FRAME.ASM
@@ -54,7 +54,7 @@ BITMAP_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Prepare_Frame_Bitmap, _Decode_Frame_To_Bitmap, _Decode_EMM_Frame_To_Bitmap, _Map_Next_EMM_Frame_Pages, _Draw_Bitmap_Part
         PUBLIC  _Draw_Remap_Bitmap_Part, _Copy_Bitmap_Part, _Flip_Bitmap_Horizontally, _Replace_Bitmap_Color, _Get_Bitmap_Color_Brightness
         PUBLIC  _Mask_Bitmap_Columns, _Far_Zero_Bytes, _Shrink_Bitmap, _Enlarge_Bitmap, _Dissolve_Bitmap
-        PUBLIC  _Greyscale_Bitmap, _Tint_Bitmap, _Tint_Bitmap_Copy, _Random_Number
+        PUBLIC  _Greyscale_Bitmap, _Tint_Bitmap, _Unused_Tint_Bitmap_Copy, _Random_Number
 
 ; Variables in the code segment (the words between the routines), which the routines use while
 ; DS points elsewhere; the names below are those of the variables the hardware routines use
@@ -1071,7 +1071,7 @@ _Mask_Bitmap_Columns ENDP
 ; Sets count bytes at seg:off to 0 (transparent, in a bitmap).
 ;
 ; Game logic (no hardware). count is [bp+0Ah], seg:off [bp+8]:[bp+6].
-; Clear_Bitmap_Outside_Rectangle and Clear_Bitmap_Rectangle clear parts of a bitmap with it.
+; Unused_Clear_Bitmap_Outside_Rect and Clear_Bitmap_Rectangle clear parts of a bitmap with it.
 ;
 ; Returns nothing. Changes AX, CX and the flags; saves SI, DI, ES and DS. Expects the direction
 ; flag clear.
@@ -1555,14 +1555,14 @@ L178E7:
         ret
 _Tint_Bitmap ENDP
 
-; void far Tint_Bitmap_Copy(unsigned bitmap, int base)
+; void far Unused_Tint_Bitmap_Copy(unsigned bitmap, int base)
 ;
 ; Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction. No routine in the
 ; source calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
-_Tint_Bitmap_Copy PROC FAR
+_Unused_Tint_Bitmap_Copy PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1640,7 +1640,7 @@ cs_random_low LABEL BYTE
         db      93h, 28h                        ; Random_Number: state, low word
 cs_random_high LABEL BYTE
         db      0Ah, 0                          ; Random_Number: state, high word
-_Tint_Bitmap_Copy ENDP
+_Unused_Tint_Bitmap_Copy ENDP
 
 ; int far Random_Number(int n)
 ;

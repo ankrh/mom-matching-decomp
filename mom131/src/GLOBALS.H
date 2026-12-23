@@ -223,7 +223,7 @@ void far Build_Coastal_Square_Lists(void);
 void far Draw_Rotated_Bitmap(int, int, int, unsigned);
 void far Load_EMM_Animation_Data(long, long, int);
 int far Draw_Bitmap_Quad(int, int, int, int, int, int, int, int, unsigned, unsigned, unsigned);
-void far Draw_Bitmap_Along_Line(int, int, int, int, unsigned);
+void far Unused_Draw_Bitmap_Along_Line(int, int, int, int, unsigned);
 void far Draw_Quad_Strip(int, int, int, int, int, int, int, int, unsigned, unsigned, int, int, int, int,
                    int, int, int, int, int, int, int, unsigned, unsigned);
 void far Draw_Quad_Remap_Strip(int, int, int, int, int, int, int, int, unsigned, unsigned, int, int, int, int,
@@ -319,16 +319,16 @@ void far AI_Build_Square_Threats(int);
 int far AI_Update_Landmass_Plans(int);
 void far AI_Choose_Target_Landmass(int);
 int far AI_Clear_Unit_Orders(int);
-void far Recolor_Bitmap_By_Brightness(unsigned, unsigned char *, int);
-void far Recolor_Bitmap_Brightness_Range(unsigned, unsigned char *, int, int, int);
+void far Unused_Recolor_Bmp_By_Brightness(unsigned, unsigned char *, int);
+void far Unused_Recolor_Bmp_Bright_Range(unsigned, unsigned char *, int, int, int);
 int far Recolor_Bitmap_Brightness_Steps(unsigned, unsigned char *, int, int, int);
 void far Get_Bitmap_Color_Brightness(unsigned, unsigned char *);
 void far Shrink_Bitmap(unsigned, int, int);
 void far Enlarge_Bitmap(unsigned, int, int);
 void far *far farmalloc(unsigned long);
 extern int dialog_box_color, unused_dialog_style_setting, dialog_color_set, dialog_font;
-void far Set_Dialog_Style(int, int, int, int);
-int far Three_Button_Dialog(char *, char *, char *, char *, int, int, int, int);
+void far Unused_Set_Dialog_Style(int, int, int, int);
+int far Unused_Three_Button_Dialog(char *, char *, char *, char *, int, int, int, int);
 void far farfree(void far *);
 void far Unused_Release_Space(int);
 void far Scroll_Screen_Left_Step(int);
@@ -348,13 +348,13 @@ int far Unused_Return_2(void);
 void far Free_Cached_Path(void);
 int far Cache_Group_Path(int, int, int, int, int, int, signed char *, signed char *, signed char *);
 void far Draw_Clipped_Line(int, int, int, int, int);
-int far Draw_Clipped_Pixel(int, int, int);
+int far Unused_Draw_Clipped_Pixel(int, int, int);
 void far VGA_Draw_Pixel(int, int, int);
 void far Draw_Clipped_Pattern_Line(int, int, int, int, int, int, int);
 void far Clip_And_Draw_Line(int, int, int, int, int, int, char *, int, int);
-void far Draw_Two_Color_Outline(int, int, int, int, int, int);
-void far Draw_Sized_Outline(int, int, int, int, int);
-void far Draw_Clipped_Sized_Outline(int, int, int, int, int);
+void far Unused_Draw_Two_Color_Outline(int, int, int, int, int, int);
+void far Unused_Draw_Sized_Outline(int, int, int, int, int);
+void far Unused_Draw_Clip_Sized_Outline(int, int, int, int, int);
 void far Draw_Double_Outline(int, int, int, int, int, int, int, int);
 void far Run_Hero_Items_Screen(void);
 void far Hero_Items_Redraw(void);
@@ -631,7 +631,7 @@ void far Choose_Node_Realm(int, signed char far *, signed char far *, int, signe
 void far Set_Square_Landmass(int, int, int);
 void far Generate_Lairs(void);
 void far Generate_Lair(int, int, int, int, int, int, int);
-int far Random_Unit_Type_Of_Race(int, int);
+int far Unused_Random_Unit_Type_Of_Race(int, int);
 void far Fit_Desert_Tiles(void);
 void far Fit_Shore_Mountain_Tundra_Hills(void);
 void far Vary_Terrain_Tiles(void);
@@ -680,7 +680,7 @@ void far Set_Final_Score_Help(void);
 
 extern unsigned char banner_colors[][5];
 extern unsigned char neutral_banner_color;
-extern int g_00CE[];
+extern int unused_00CE[];
 extern struct Mouse_Region standard_mouse_regions[];
 extern struct Mouse_Region new_game_mouse_region[];
 void far Run_Magic_Screen(void);
@@ -790,7 +790,7 @@ extern int emm_page_frame;
 extern int text_shadow_color;
 extern unsigned long random_seed;
 extern int return_on_press;
-extern int g_6F60;
+extern int unused_6F60;
 int far Carry_Out_Unit_Orders(int);
 int far Carry_Out_Meld_Order(int);
 int far Carry_Out_Create_Outpost_Order(int);
@@ -870,7 +870,7 @@ int far Find_City_At(int, int, int);
 int far Planar_Seal_In_Effect(void);
 extern int tax_rate_unrest[];
 int far Approximate_Distance(int, int, int, int);
-extern int ai_at_war_with_human;
+extern int unused_ai_at_war_with_human;
 void far Run_Combat_Unit_View(int, int, int, int, int, int, int, int);
 void far Run_Overland_Unit_View(int, int, int, int, int, int, int, int);
 void far Run_Unit_View(int, int, int, int, int, int, int, int);
@@ -1064,7 +1064,7 @@ void far Load_Font_File(char *);
 extern int num_wrap_boxes;
 extern int color_cycle_dir;
 void far Step_Color_Cycle(int *, int *);
-extern int line_tables_allocated;
+extern int unused_line_tables_allocated;
 void far Allocate_Text_Line_Tables(void);
 extern unsigned char banner_minimap_colors[];
 extern unsigned char neutral_minimap_color;
@@ -1122,20 +1122,20 @@ extern int clip_bottom;
 extern int draw_page_seg;
 extern int recorder_buffer_seg;
 extern int recorder_max_entries;
-extern int recorder_setting;
+extern int unused_recorder_setting;
 extern int redraw_on;
 extern int redraw_ticks;
 
 /* Routines, by file offset */
 
 int far abs(int);
-int far Is_EMM_Ready(void);
+int far Unused_Is_EMM_Ready(void);
 void far Map_EMM_Data(void);
 int far Allocate_First_EMM_Block(int);
 int far Allocate_Next_EMM_Block(int);
-void far Mark_EMM_Data(void);
-void far Release_EMM_Data(void);
-void far Reload_LBX_To_EMM(char *, int);
+void far Unused_Mark_EMM_Data(void);
+void far Unused_Release_EMM_Data(void);
+void far Unused_Reload_LBX_To_EMM(char *, int);
 void far Set_Required_EMM(int);
 void far Required_EMM_Message(char *);
 void far Allocation_Error(int, int);
@@ -1285,12 +1285,12 @@ void far Reset_Window(void);
 int far Fill_Clipped_Rectangle(int, int, int, int, int);
 int far Draw_Debug_Labeled_Number(int, int, int, char *);
 int far Draw_Debug_Number(int, int, int);
-int far Draw_Debug_Long_Number(int, int, long);
+int far Unused_Draw_Debug_Long_Number(int, int, long);
 void far Draw_Debug_String_Box(int, int, char *);
 void far Set_Input_Delay(int);
-int far Get_Input_Delay(void);
-void far Disable_List_Entry(int);
-void far Enable_List_Entry(int);
+int far Unused_Get_Input_Delay(void);
+void far Unused_Disable_List_Entry(int);
+void far Unused_Enable_List_Entry(int);
 void far VGA_Fill_Rectangle(int, int, int, int, int);
 void far Apply_Rotated_Palette(int, unsigned, unsigned);
 /* Like Set_Font's, these take four words, but callers pass two, three or four. */
@@ -1313,21 +1313,21 @@ void far Fill_Diagonal_Color_Cycle(int, int, int, int, int, int, int, int);
 void far Fill_Two_Color_Noise(int, int, int, int, int, int, int, int);
 void far Set_Text_Background_Color(int);
 int far Draw_Far_String(int, int, void far *);
-int far Draw_Far_String_Right(int, int, void far *);
+int far Unused_Draw_Far_String_Right(int, int, void far *);
 void far Draw_Far_String_Centered(int, int, void far *);
 /* No prototype: some callers pass a width as well, which these do not take. */
 int far Draw_String_Right();
 int far Draw_String_Centered();
 int far Draw_Number_Right(int, int, int);
 int far Draw_Number_Centered(int, int, int);
-int far Draw_Long_Number_Right(int, int, long);
+int far Unused_Draw_Long_Number_Right(int, int, long);
 int far Draw_Clipped_Number(int, int, int);
-int far Draw_Clipped_Long_Number(int, int, long);
+int far Unused_Draw_Clipped_Long_Number(int, int, long);
 /* No prototype: one caller passes a width as well, which these do not take. */
 int far Draw_Clipped_String_Right();
 int far Draw_Clipped_String_Centered();
-int far Draw_Clipped_Number_Right(int, int, int);
-int far Draw_Clipped_Long_Number_Right(int, int, long);
+int far Unused_Draw_Clipped_Number_Right(int, int, int);
+int far Unused_Draw_Clip_Long_Num_Right(int, int, long);
 void far Draw_Justified_String(int, int, char *, int);
 int far Draw_String(int, int, char *);
 int far Draw_Number(int, int, int);
@@ -1335,7 +1335,7 @@ void far List_Unit_Abilities(int, struct Ability_List *, int *);
 void far List_Unit_Type_Abilities(int, struct Ability_List *, int *);
 void far List_Item_Popup_Powers(int, char (*)[20], char (*)[40], int *);
 int far Draw_Debug_String(int, int, char *);
-int far Draw_Debug_Far_String(int, int, void far *);
+int far Unused_Draw_Debug_Far_String(int, int, void far *);
 int far Get_String_Width(char *);
 int far Draw_String_To_Bitmap(int, int, char *, unsigned);
 /* No prototype: one caller passes a width before the bitmap's segment, which these do not take. */
@@ -1343,9 +1343,9 @@ int far Draw_String_Right_To_Bitmap();
 int far Draw_String_Centered_To_Bitmap();
 void far Draw_Justified_String_To_Bitmap(int, int, char *, int, unsigned);
 void far Draw_Far_String_To_Bitmap(int, int, void far *, unsigned);
-void far Draw_Far_String_Right_To_Bitmap(int, int, void far *, unsigned);
-void far Draw_Far_Str_Centered_To_Bitmap(int, int, void far *, unsigned);
-void far Draw_Far_Str_Justified_To_Bitmap(int, int, void far *, int, unsigned);
+void far Unused_Draw_Far_Str_Right_Bmp(int, int, void far *, unsigned);
+void far Unused_Draw_Far_Str_Center_Bmp(int, int, void far *, unsigned);
+void far Unused_Draw_Far_Str_Justify_Bmp(int, int, void far *, int, unsigned);
 void far Set_Font();
 void far Draw_Wrapped_Text(int, int, int, char *, int);
 void far Unused_Draw_Clipped_Wrapped_Text(int, int, int, char *, int);
@@ -1364,7 +1364,7 @@ void far Set_Random_Seed(long);
 void far Swap_Ints(int *, int *);
 void far VGA_Draw_Pattern_Line(int, int, int, int, char *, int, int);
 void far String_To_Upper(char *);
-void far String_To_Lower(char *);
+void far Unused_String_To_Lower(char *);
 int far Near_Copy(void *, void *, int);
 int far Near_Delete_Record(int, void *, int, int);
 int far Far_Delete_Record(int, void far *, int, int);
@@ -1500,12 +1500,12 @@ void far Resume_Cursor_Drawing(void);
 extern int list_scrolls;
 extern int list_scroll;
 int far Find_Recording_End(void);
-void far Load_Recording(char *);
+void far Unused_Load_Recording(char *);
 void far Stop_Recorder(void);
 void far Rewind_Playback(void);
 void far Save_Back_Page_To_Page_2(void);
 void far Restore_Back_Page_From_Page_2(void);
-void far Disable_Return_On_Press(void);
+void far Unused_Disable_Return_On_Press(void);
 void far Set_Help_Regions(struct Help_Region *, int);
 void far Clear_Help_Regions(void);
 int far Show_Help_At_Pointer(void);
@@ -1517,32 +1517,32 @@ void far List_Player_Cities(void);
 void far List_Shown_Cities(void);
 void far Add_City_Row_Controls(void);
 void far Count_Shown_City_Rows(void);
-int far Get_Click_Button(void);
-int far Get_Click_X(void);
-int far Get_Control_Height(int);
+int far Unused_Get_Click_Button(void);
+int far Unused_Get_Click_X(void);
+int far Unused_Get_Control_Height(int);
 int far Add_Picture_Area(int, int, int, char *, int);
-int far Add_Clipped_Picture_Area(int, int, int, char *, int);
+int far Unused_Add_Clipped_Picture_Area(int, int, int, char *, int);
 void far Set_Pressed_Text_Offset(int, int);
 void far Init_Button_Control(int, int, char *, int, char *, int);
 int far Get_Picture_Full_Frames_Flag(unsigned);
 int far Add_Text_Entry(int, int, int, char *, int, int, int, int, char *, char *, int);
 int far Add_Text_Field();  /* no parameter list: LOADSAVE.C passes no font style */
-void far Shorten_Control(int);
+void far Unused_Shorten_Control(int);
 int far Add_List_Entry(int, int, int, char *, int, int *, int, int, int, int, int, int, char *,
                   int);
 int far Get_Current_Font(void);
 int far Get_Font_Color_Set_0(void);
 int far Get_Font_Color_Set_1(void);
 int far Get_Font_Color_Set_2(void);
-void far Copy_Far_String_To_Near_Buffer(int, void far *);
+void far Unused_Copy_Far_Str_To_Near_Buf(int, void far *);
 int far Get_Font_Line_Spacing(void);
 void far Trim_String(char *);
 int far Get_Font_Height(void);
 int far Unused_Get_Font_Max_Char_Width(void);
 int far Add_Button(int, int, char *, int, char *, int);
-int far Add_Toggle_Button(int, int, char *, int, int *, char *, int);
+int far Unused_Add_Toggle_Button(int, int, char *, int, int *, char *, int);
 int far Add_Latching_Button(int, int, char *, int, int *, char *, int);
-int far Add_Radio_Button(int, int, char *, int, int *, int, char *, int);
+int far Unused_Add_Radio_Button(int, int, char *, int, int *, int, char *, int);
 int far Add_Grid_Control(int, int, int, int, int, int, int *, int *, int);
 void far Add_Slider_Control(int, int, int, int, int, int, int, int, int *, char *, int);
 /* Add_Slider_Control leaves Add_Far_Slider_Control's result in AX; Choose_Custom_Picks reads it through this type. */
@@ -1550,13 +1550,13 @@ typedef int (far *t_1E2E5)(int, int, int, int, int, int, int, int, int *, char *
 int far Add_Far_Slider_Control(int, int, int, int, int, int, int, int, int *, int, char *, int);
 void far Set_Slider_From_Pointer(int);
 int far Add_Click_Area(int, int, int, int, char *, int);
-int far Add_Clipped_Click_Area(int, int, int, int, char *, int);
+int far Unused_Add_Clipped_Click_Area(int, int, int, int, char *, int);
 /* Run_Main_Menu passes a second word (-1) although Add_Hotkey reads only its key. */
 int far Add_Hotkey();
 int far Add_Set_Value_Area(int, int *, int, int, int, int, int, char *, int);
 void far Clear_Controls(void);
-void far Set_List_Color_Set_1(int);
-int far Run_Scrolling_List(int, int, int, char *, char *, int, int *, int *, int, int, int, int, int, int,
+void far Unused_Set_List_Color_Set_1(int);
+int far Unused_Run_Scrolling_List(int, int, int, char *, char *, int, int *, int *, int, int, int, int, int, int,
                   int, int, int, int, int, int, int);
 int far Get_Input(void);
 int far Get_Control_Count(void);
@@ -2064,7 +2064,7 @@ int far Far_Test_Bit(int, char far *);
 extern int bit_masks[];
 void far Far_Set_Bit(int, char far *);
 void far Far_Clear_Bit(int, char far *);
-void far Near_Toggle_Bit(unsigned, unsigned char *);
+void far Unused_Near_Toggle_Bit(unsigned, unsigned char *);
 void far Save_Overland_Spell_Book_Screen(void);
 void far Draw_Overland_Spell_Book_Screen(void);
 void far Run_Overland_Spell_Book(void);
@@ -2138,7 +2138,7 @@ void far Calculate_Realm_Strength(int, int *);
 void far List_Castable_Combat_Spells(int, int *, int);
 int far Far_Peek_Word(unsigned, unsigned);
 void far Far_Zero_Bytes(unsigned, unsigned, unsigned);
-int far Clear_Bitmap_Outside_Rectangle(int, int, int, int, unsigned);
+int far Unused_Clear_Bitmap_Outside_Rect(int, int, int, int, unsigned);
 void far Draw_Bitmap_Part(int, int, unsigned, unsigned, int, int, int);
 void far Far_Poke_Word(unsigned, unsigned, int);
 void far Far_Poke_Byte(unsigned, unsigned, int);
@@ -2195,7 +2195,7 @@ int far toupper(int);
 int far isalnum(int);
 extern char blaster_setting_letters[];
 extern int blaster_setting_bases[];
-extern int *blaster_settings[];
+extern int *unused_blaster_settings[];
 int far Read_Blaster_Settings(void);
 void far AIL_Startup(void);
 int far AIL_Register_Driver(int far *);
@@ -2210,17 +2210,17 @@ int far Init_Sound_Drivers();
 void far Startup_Hook(void);
 void far Set_Graphics_Mode(void);
 void far Init_Graphics_Sound_And_Input(int, int, char *, int, int, int, int, int, int, int, int);
-void far Init_Sound_And_Input(int, int, int, char *);
+void far Unused_Init_Sound_And_Input(int, int, int, char *);
 void far Read_Screen_Rectangle(unsigned, int, int, int, int);
 void far Draw_Controls_And_Flip(void);
 void far Save_Back_Page_Under_Cursor(int, int);
 void far Draw_Cursor_Back_Page(int, int);
 void far Restore_Back_Page_Under_Cursor(void);
 void far Copy_Back_Page_Under_Cursor(void);
-void far Allocate_And_Set_Up_Combat_Map(int, int, int);
+void far Unused_Allocate_Combat_Map(int, int, int);
 void far Draw_Combat_Map(void);
 void far Draw_Combat_Draw_List(void);
-void far Randomize_Figure_Hit_Frames(void);
+void far Unused_Random_Figure_Hit_Frames(void);
 void far Add_Combat_Decorations(void);
 void far Add_Combat_Terrain_Features(void);
 void far Add_Combat_Structures(void);
@@ -2322,8 +2322,8 @@ void far Copy_Screen_To_Bitmap(unsigned);
 void far Unflag_Palette_Range(int, int);
 void far Unused_Blacken_Palette_Range(int, int);
 int far Pick_By_Long_Weight(long *, int);
-int far Pick_Highest_Plus_Random(unsigned *, int, int);
-int far Pick_Highest_Long_Plus_Random(long *, int, int);
+int far Unused_Pick_Highest_Plus_Random(unsigned *, int, int);
+int far Unused_Pick_Max_Long_Plus_Random(long *, int, int);
 void far Empty_Exit_Hook(void);
 void far Run_Game_Program(char *, char *, char *, char *);
 int far Get_Draw_Page(void);
@@ -2395,7 +2395,7 @@ extern int music_check_turns;
 extern int debug_landmasses;
 void far Clear_Both_Pages(void);
 void far getch(void);
-int far Get_Click_Y(void);
+int far Unused_Get_Click_Y(void);
 extern int recorder_mode;
 int far Get_Keyboard_Input(void);
 /* Get_Keyboard_Input passes two words although Get_Cursor_Shape reads no parameters. */
@@ -2430,23 +2430,23 @@ int far EMM_Get_Handle_Pages(int);
 int far EMM_Allocate_Named_Handle(int, char *);
 /* No prototype: one caller passes no reserved flag. */
 int far Allocate_EMM_Handle();
-void far Unload_LBX_From_EMM(char *);
+void far Unused_Unload_LBX_From_EMM(char *);
 long far Get_File_Size(char *);
 unsigned far EMM_Get_Free_Pages(void);
 unsigned far EMM_Get_Page_Frame(void);
 int far LBX_Open(char *);
 int far LBX_Read_Segment(unsigned, unsigned, int);
 void far LBX_Close(int);
-void far Load_LBX_To_EMM(char *);
+void far Unused_Load_LBX_To_EMM(char *);
 void far Load_LBX_To_Reserved_EMM(char *);
 int far Load_LBX_File_To_EMM(char *, int);
 int far Open_LBX_Entry(char *, int, long *, long *, int);
 int far LBX_Seek(long, int);
-void far Load_Entry_To_EMM(char *, int, char *);
-void far Load_2nd_Header_Entry_To_EMM(char *, int, char *);
+void far Unused_Load_Entry_To_EMM(char *, int, char *);
+void far Unused_Load_2nd_Hdr_Entry_To_EMM(char *, int, char *);
 void far Load_Entry_To_EMM_By_Header(char *, int, int, char *);
-void far Load_Entry_Part_To_EMM(char *, int, char *, long, long);
-void far Load_2nd_Header_Part_To_EMM(char *, int, char *, long, long);
+void far Unused_Load_Entry_Part_To_EMM(char *, int, char *, long, long);
+void far Unused_Load_2nd_Hdr_Part_To_EMM(char *, int, char *, long, long);
 void far Load_Entry_Part_To_EMM_By_Header(char *, int, int, char *, long, long);
 extern int text_background_transparent;
 int far Draw_Unstyled_String(int, int, char *, int, int);
@@ -2457,10 +2457,10 @@ void far Draw_Event_Report_Arrows(void);
 void far Load_Event_Report_Pictures(void);
 int far Run_Chancellor_Screen(int);
 void far Draw_Turn_Event_Report(int);
-void far Draw_Far_String_Centered_Clipped(int, int, void far *);
-void far Draw_Far_String_Right_Clipped(int, int, void far *);
+void far Unused_Draw_Far_Str_Center_Clip(int, int, void far *);
+void far Unused_Draw_Far_Str_Right_Clip(int, int, void far *);
 void far Select_Color_Block(int);
-void far Set_Text_Background_Transparent(void);
+void far Unused_Set_Text_Bg_Transparent(void);
 void far Select_Color_Block_0(void);
 void far Toggle_Color_Block_1(void);
 void far Toggle_Color_Block_2(void);
@@ -2494,25 +2494,25 @@ void far Draw_Unclipped_Frame(int, int, int, unsigned, unsigned);
 void far Draw_Unclipped_Remap_Frame(int, int, int, unsigned, unsigned);
 void far Draw_Unclipped_EMM_Frame(int, int, unsigned, int);
 void far Unused_Replace_Bitmap_Rect_Color(int, int, int, int, unsigned, int, int);
-int far Read_Key(void);
-extern char g_012A[];
+int far Unused_Read_Key(void);
+extern char unused_012A[];
 extern char *g_012E[];
-extern char g_0170[];
-extern char *blank_and_arcane_realm_names[];
-extern char life_realm_name[];
-extern char *death_realm_name[];
+extern char unused_0170[];
+extern char *unused_blank_arcane_realm_names[];
+extern char unused_life_realm_name[];
+extern char *unused_death_realm_name[];
 extern int impossible_ai_power_percent[];
-extern char alchemy_name_last_letter[];
+extern char unused_alchemy_name_last_letter[];
 extern char large_shield_name[];
 extern char agree_options[];
 extern char unused_end_turn_bytes[];
-extern char g_6F62[];
-extern char g_6FFA[];
-extern char g_7006[];
-extern char g_7072[];
-extern char g_707C[];
-extern char g_708C[];
-extern char g_7114[];
+extern char unused_6F62[];
+extern char unused_6FFA[];
+extern char unused_7006[];
+extern char unused_7072[];
+extern char unused_707C[];
+extern char unused_708C[];
+extern char unused_7114[];
 extern char unused_alloc_bytes[];
 extern char emm_device_name[];
 extern char emm_page_map[];
@@ -2522,7 +2522,7 @@ extern char right_plane_masks[];
 extern char plane_masks[];
 extern char color_cycle[];
 extern char random_table[];
-extern char not_in_use_text[];
+extern char unused_not_in_use_text[];
 extern char unused_82B4[];
 extern char unused_82BA[];
 
@@ -2536,36 +2536,36 @@ extern struct Mouse_Region building_worlds_mouse_region;
 extern char banner_font_colors[];
 void far Unused_Picture_Load_Step_2(void);
 void far Unused_Picture_Load_Step_3(void);
-extern char itemmake_banner_colors[];
-extern char itemmake_last_retort_names[];
+extern char unused_itemmake_banner_colors[];
+extern char unused_last_retort_names[];
 
-extern int g_M34C2;
+extern int unused_M34C2;
 
-extern char magic_exe_banner_colors[];
-extern char *magic_exe_city_size_names[];
-extern char g_M0108[];
-extern char *magic_exe_city_spell_names[];
-extern char magic_exe_unit_spell_upkeep[];
-extern char magic_exe_realm_names[];
-extern char g_M1F90[];
-extern char magic_exe_random_events_on[];
-extern char *magic_exe_impossible_ai_percent[];
-extern char magic_exe_impossible_ai_research[];
-extern char *magic_exe_impossible_ai_food[];
-extern char magic_exe_impossible_ai_upkeep[];
-extern int magic_exe_ai_objective_bonus_0_2[];
-extern char magic_exe_ai_objective_bonus_0_4[];
-extern int magic_exe_ai_objective_bonus_6_2[];
-extern char magic_exe_ai_objective_bonus_6_4[];
-extern int magic_exe_ai_objective_bonus_7_3[];
-extern char magic_exe_ai_objective_bonus_8_2[];
+extern char unused_magic_exe_banner_colors[];
+extern char *unused_magic_exe_city_size_names[];
+extern char unused_M0108[];
+extern char *unused_city_spell_names[];
+extern char unused_unit_spell_upkeep[];
+extern char unused_magic_exe_realm_names[];
+extern char unused_M1F90[];
+extern char unused_random_events_on[];
+extern char *unused_impossible_ai_percent[];
+extern char unused_impossible_ai_research[];
+extern char *unused_impossible_ai_food[];
+extern char unused_impossible_ai_upkeep[];
+extern int unused_ai_objective_bonus_0_2[];
+extern char unused_ai_objective_bonus_0_4[];
+extern int unused_ai_objective_bonus_6_2[];
+extern char unused_ai_objective_bonus_6_4[];
+extern int unused_ai_objective_bonus_7_3[];
+extern char unused_ai_objective_bonus_8_2[];
 extern char unused_M206A[];
-extern char magic_exe_outpost_name[];
+extern char unused_magic_exe_outpost_name[];
 extern char name_cursor_colors[];
 extern int unused_M2C1A[];
 extern char g_M2AD4[];
 extern char unused_M2C24[];
-extern char g_M354A[];
+extern char unused_M354A[];
 
 /* Uninitialized globals, by the file that defines them. Borland C++ 3.1 lays a file's
    uninitialized data out in the reverse of the order its names first appear in, and
@@ -2575,8 +2575,8 @@ extern char g_M354A[];
    global two files define is in the group of the first executable's. */
 /* SAVE_M.C */
 extern int config_digi_io;
-extern char save_game_names[][20], neutral_banished_wizards;
-extern int neutral_rampaging_counter, config_midi_dma, config_midi_irq, config_midi_driver, config_midi_io, config_digi_irq, config_digi_driver;
+extern char save_game_names[][20], unused_neutral_banished_wizards;
+extern int unused_neutral_rampaging_counter, config_midi_dma, config_midi_irq, config_midi_driver, config_midi_io, config_digi_irq, config_digi_driver;
 extern struct Building_Type far *magic_exe_building_data;
 /* CREDITS.C */
 extern int credits_bitmap;
@@ -2592,7 +2592,7 @@ extern int last_selection, selection_mark, picks_left, new_game_ok_control, load
 /* MAINMENU.C */
 extern int fade_in_pending;
 /* NEWGAME.C */
-extern int retort_controls[], new_game_panel, new_game_pictures_5_to_15[];
+extern int retort_controls[], new_game_panel, unused_new_game_pictures_5_to_15[];
 extern int magic_setting_button, land_size_setting_button, opponents_setting_button, new_game_pictures, shown_wizard, new_game_controls[], difficulty_setting_control, opponents_setting_control, magic_setting_control;
 extern int land_size_setting_control, new_game_book_pictures[];
 extern char unused_M8DE4[];
@@ -2602,24 +2602,24 @@ extern struct Starting_Spells starting_spells[];
 /* WORLDGEN.C */
 extern int landmass_races[];
 /* MAINMENU.C */
-extern char magic_global_spells_dissipated, magic_exe_city_spells_dissipated[], magic_num_city_spells_dissipated, magic_exe_unit_spells_dissipated[], magic_num_unit_spells_dissipated, magic_exe_city_deaths[], magic_exe_num_city_deaths, magic_exe_grown_cities[], magic_exe_num_grown_cities;
-extern char magic_exe_killed_units[], magic_exe_num_killed_units, magic_exe_disbanded_units[], magic_exe_num_disbanded_units, magic_exe_destroyed_buildings[], magic_destroyed_buildings_count, magic_exe_grown_outposts[], magic_exe_num_grown_outposts;
-extern char magic_exe_deserted_outpost_names[], magic_exe_num_deserted_outposts;
+extern char unused_global_spells_dissipated, unused_city_spells_dissipated[], unused_m_city_dissipated_count, unused_unit_spells_dissipated[], unused_m_unit_dissipated_count, unused_magic_exe_city_deaths[], unused_magic_exe_num_city_deaths, unused_magic_exe_grown_cities[], unused_num_grown_cities;
+extern char unused_magic_exe_killed_units[], unused_num_killed_units, unused_magic_exe_disbanded_units[], unused_num_disbanded_units, unused_destroyed_buildings[], unused_destroyed_buildings_count, unused_magic_exe_grown_outposts[], unused_num_grown_outposts;
+extern char unused_deserted_outpost_names[], unused_num_deserted_outposts;
 /* ITEMEDIT.C */
-extern char itemmake_last_hall_of_fame_race[], itemmake_save_game_names[][20];
-extern int itemmake_save_slot_used[], itemmake_setup_magic, itemmake_setup_land_size, itemmake_setup_opponents, itemmake_setup_difficulty, itemmake_input_mode, itemmake_sound_mode;
+extern char unused_last_hall_of_fame_race[], itemmake_save_game_names[][20];
+extern int itemmake_save_slot_used[], unused_itemmake_setup_magic, unused_itemmake_setup_land_size, unused_itemmake_setup_opponents, unused_itemmake_setup_difficulty, itemmake_input_mode, itemmake_sound_mode;
 /* GAME.C */
-extern int time_stop_player, *ai_city_own_value, *ai_city_enemy_value, *ai_city_own_strength, *ai_city_enemy_strength;
+extern int time_stop_player, *ai_city_own_value, *ai_city_enemy_value, *ai_city_own_strength, *unused_ai_city_enemy_strength;
 extern char *ai_known_spell_groups;
 extern int ai_num_known_spells;
-extern char *ai_known_spells;
+extern char *unused_ai_known_spells;
 extern int ai_num_hostile_wizards, ai_hostile_wizards[], ai_num_own_groups, ai_num_enemy_groups;
 extern struct Ai_Group *ai_own_groups;
 extern struct Enemy_Group *enemy_groups;
 extern unsigned *ai_landmass_own_strength[], *ai_landmass_enemy_strength[];
-extern int *ai_landmass_own_value[], *ai_landmass_enemy_value[], *ai_landmass_surplus[], ai_pickup_x[], ai_pickup_y[], ai_pickup_plane[], ai_num_pickup_points, ai_num_transports, ai_num_targets;
+extern int *ai_landmass_own_value[], *unused_ai_landmass_enemy_value[], *ai_landmass_surplus[], ai_pickup_x[], ai_pickup_y[], ai_pickup_plane[], ai_num_pickup_points, ai_num_transports, ai_num_targets;
 extern char unused_ai_target_bytes[];
-extern int ai_target_x[25], ai_target_y[25], ai_target_strength[25], ai_target_value[25], g_8FC6, g_8FC4;
+extern int ai_target_x[25], ai_target_y[25], ai_target_strength[25], ai_target_value[25], unused_8FC6, unused_8FC4;
 extern char ai_outpost_landmasses[2][8];
 /* SAVE.C */
 extern char far *premade_items_used;
@@ -2628,27 +2628,27 @@ extern int spell_music, spell_sound, spell_animation;
 extern struct Spell_Data far *spell_data;
 /* RESOURCE.C */
 extern char unused_998A[];
-extern int move_walking_picture, unused_main_37_picture, move_planar_travel_picture, move_path_finding_picture, move_flying_picture, move_forester_picture, move_mountaineer_picture, move_swimming_picture, move_sailing_picture, plane_button_picture, armies_button_picture;
+extern int unused_move_walking_picture, unused_main_37_picture, unused_planar_travel_picture, unused_move_path_finding_picture, unused_move_flying_picture, unused_move_forester_picture, unused_move_mountaineer_picture, unused_move_swimming_picture, move_sailing_picture, plane_button_picture, armies_button_picture;
 extern int game_button_picture, cities_button_picture, magic_button_picture, info_button_picture, spells_button_picture, group_patrol_button_picture, group_wait_button_picture, group_done_button_picture, group_build_button_picture;
 extern char unused_9960[];
 extern int group_purify_button_picture, group_meld_button_picture, group_done_disabled_picture, group_patrol_disabled_picture, group_wait_disabled_picture, no_special_action_picture, special_action_disabled_picture, magic_weapon_picture, mithril_weapon_picture, adamantium_weapon_picture, low_level_pip_picture;
 extern int mid_level_pip_picture, high_level_pip_picture, city_change_button_picture, city_buy_button_picture, city_ok_button_picture, city_buy_disabled_picture, production_empty_picture, production_filled_picture, production_note_backdrop_picture, city_screen_background_picture, group_unit_backdrop_pictures[];
-extern int main_screen_background_picture, unused_debug_t_toggle, treasure_box_yes_no_picture, treasure_box_bottom_picture, treasure_box_top_picture, portrait_frame_picture, special2_pictures[], ability_icon_pictures[], stat_icon_pictures[], bonus_stat_icon_pictures[];
+extern int main_screen_background_picture, unused_debug_t_toggle, treasure_box_yes_no_picture, treasure_box_bottom_picture, treasure_box_top_picture, portrait_frame_picture, unused_special2_pictures[], ability_icon_pictures[], stat_icon_pictures[], bonus_stat_icon_pictures[];
 extern int build_view_background_picture, unit_view_background_picture, ability_up_arrow_picture, ability_down_arrow_picture, ability_frame_pictures[], gold_deficit_one_picture, maintenance_gold_picture, hero_portrait_frame_picture, unit_water_backdrop, mood_portrait_picture;
 extern int unused_itemisc_33_pictures[];
 extern int merging_picture, unused_itemisc_pictures[], item_popup_background_picture, row_marker_picture, unused_itemisc_31_picture, unused_itemisc_32_picture, unused_itemisc_30_picture, unused_itemisc_29_picture, unused_itemisc_28_picture, unused_itemisc_27_picture, city_spells_up_arrow_picture;
-extern int city_spells_down_arrow_picture, building_backdrop_picture, group_list_top_picture, group_list_bottom_picture, hovered_city_control, map_grid_col, map_grid_row, map_view_target_x, map_view_target_y, map_view_pixel_x, map_view_pixel_y;
+extern int city_spells_down_arrow_picture, building_backdrop_picture, group_list_top_picture, group_list_bottom_picture, hovered_city_control, map_grid_col, map_grid_row, map_view_target_x, map_view_target_y, unused_map_view_pixel_x, unused_map_view_pixel_y;
 extern int minimap_grid_col, minimap_grid_row, map_grid_control, minimap_control, combat_panel_picture, map_view_squares[][12];
 extern char unused_964A[];
 /* CITYSCR.C */
-extern char g_BFB8[];
+extern char unused_BFB8[];
 extern int build_screen_caller, city_screen_new_building, production_turns_left, production_left;
 extern char *producing_name;
 extern int city_buy_control, city_change_control, city_ok_control, city_escape_control, city_unit_grid_left, city_unit_grid_top;
 extern int *city_spell_controls, *city_spell_list, *city_spell_owners;
-extern int num_city_spells, first_shown_city_spell, city_spells_scroll, g_BF94, num_shown_city_spells;
+extern int num_city_spells, first_shown_city_spell, city_spells_scroll, unused_BF94, num_shown_city_spells;
 extern int *city_view_area_controls;
-extern int num_city_view_area_controls, city_map_x, city_map_y, unused_city_control, city_spells_up_control, city_spells_down_control, *buildings_sellable, city_buy_disabled;
+extern int num_city_view_area_controls, city_map_x, city_map_y, unused_city_control, city_spells_up_control, city_spells_down_control, *unused_buildings_sellable, city_buy_disabled;
 extern int *townsfolk_controls;
 extern int city_resource_controls[], hall_of_fame_races[], hall_of_fame_scores[];
 extern char hall_of_fame_names[][20];
@@ -2656,29 +2656,29 @@ extern int movement_animations;
 extern char saved_game_names[][20];
 extern int save_slot_used[], setup_magic, setup_land_size, setup_opponents, setup_difficulty, input_mode, sound_mode, expanding_help;
 /* ITEMEDIT.C */
-extern int itemmake_show_node_owners, itemmake_spell_animations, itemmake_spell_book_ordering, itemmake_enemy_spells, itemmake_enemy_moves, itemmake_auto_unit_information, itemmake_strategic_combat_only, itemmake_end_of_turn_wait, itemmake_random_events_enabled;
-extern char itemmake_raze_city[];
-extern int itemmake_end_of_turn_summary, itemmake_summoning_events, itemmake_overland_spell_events, itemmake_city_spell_events, itemmake_event_music, itemmake_background_music, itemmake_sound_effects;
+extern int unused_itemmake_show_node_owners, unused_itemmake_spell_animations, unused_spell_book_ordering, unused_itemmake_enemy_spells, unused_itemmake_enemy_moves, unused_auto_unit_information, unused_strategic_combat_only, unused_itemmake_end_of_turn_wait, unused_random_events_enabled;
+extern char unused_itemmake_raze_city[];
+extern int unused_end_of_turn_summary, unused_itemmake_summoning_events, unused_i_overland_spell_events, unused_i_city_spell_events, unused_itemmake_event_music, unused_itemmake_background_music, itemmake_sound_effects;
 extern char unused_config_rest[];
 extern int itemmake_config_midi_dma, itemmake_config_midi_irq, itemmake_config_midi_driver, itemmake_config_midi_io, itemmake_config_digi_irq, itemmake_config_digi_driver, itemmake_config_digi_io;
 /* CITYSCR.C */
 extern int show_node_owners, spell_animations, spell_book_ordering, enemy_spells, enemy_moves, auto_unit_information, strategic_combat_only, end_of_turn_wait, random_events_enabled, raze_city, end_of_turn_summary;
-extern int summoning_events, overland_spell_events, city_spell_events, event_music, background_music, sound_effects, num_players, land_size, game_magic, game_difficulty, city_count;
-extern int unit_count, game_turn, cur_unit, human_player, map_view_x, map_view_y, map_plane, map_focus_x, map_focus_y, g_BD80;
-extern char config_file_rest[];
+extern int unused_summoning_events, unused_overland_spell_events, unused_city_spell_events, event_music, background_music, sound_effects, num_players, land_size, game_magic, game_difficulty, city_count;
+extern int unit_count, game_turn, cur_unit, human_player, map_view_x, map_view_y, map_plane, map_focus_x, map_focus_y, unused_BD80;
+extern char unused_config_file_rest[];
 extern int config_file_midi_dma, config_file_midi_irq, config_file_midi_driver, config_file_midi_io, config_file_digi_irq, config_file_digi_driver, config_file_digi_io;
-extern char help_regions_after_17_entry[];
-extern int help_region17_entry;
-extern char help_regions_after_14_entry[];
-extern int help_region14_entry;
+extern char unused_help_regions_after_17[];
+extern int unused_help_region17_entry;
+extern char unused_help_regions_after_14[];
+extern int unused_help_region14_entry;
 extern struct Help_Region help_regions[];
 extern int summoning_circle_countdown_buf[], ai_new_landmass_y_myrror_buf[], ai_new_landmass_y_arcanus_buf[], ai_new_landmass_x_myrror_buf[], ai_new_landmass_x_arcanus_buf[], ai_new_landmass_myrror_buf[], ai_new_landmass_arcanus_buf[], g_B97A[], g_B966[];
 extern int g_B952[], g_B93E[], ai_landmass_plan_countdown_buf[], ai_target_landmass_myrror_buf[], ai_target_landmass_arcanus_buf[];
-extern char neutral_record_after_raiders[];
+extern char unused_neutral_after_raiders[];
 extern int raiders_counter;
-extern char neutral_record_after_rampaging[];
+extern char unused_neutral_after_rampaging[];
 extern int rampaging_monsters_counter;
-extern char neutral_record_after_banner[], neutral_banner, neutral_record_head[];
+extern char unused_neutral_after_banner[], unused_neutral_banner, unused_neutral_record_head[];
 /* ITEMEDIT.C */
 extern char unused_help_regions[];
 /* CITYSCR.C */
@@ -2698,7 +2698,7 @@ extern signed char far *ai_group_x, far *ai_group_y, far *ai_group_plane, far *a
 extern int far *ai_group_units[], ai_num_groups;
 extern char far *coastal_square_x[], far *coastal_square_y[];
 extern int far *coastal_square_next[], far *coastal_square_heads[];
-extern char g_9D24[];
+extern char unused_9D24[];
 extern int grand_vizier, world_data_space, picture_space, world_data_rest_block, world_data_space_size, city_walls_build_picture;
 extern char far *racial_unrest[];
 extern unsigned (far *square_terrain)[40][60];
@@ -2738,16 +2738,16 @@ extern char grown_outposts[], num_grown_outposts, deserted_outpost_names[][20], 
 extern struct Group_Unit cur_group_units[];
 extern int num_cur_group_units;
 /* MAINMENU.C */
-extern char magic_exe_cur_group_units[];
+extern char unused_magic_exe_cur_group_units[];
 /* CITYSCR.C */
 extern struct Random_Events far *random_events;
 extern int transition_zoom_x, transition_zoom_y, transition_zoom_steps;
 /* MAINMENU.C */
-extern char magic_exe_transition_zoom[];
+extern char unused_magic_exe_transition_zoom[];
 /* CITYSCR.C */
 extern int cur_screen;
 /* ITEMEDIT.C */
-extern char itemmake_cur_screen[];
+extern char unused_itemmake_cur_screen[];
 /* CITYSCR.C */
 extern int screen_space, work_picture_buf;
 /* MAINMENU.C */
@@ -2785,30 +2785,30 @@ extern char unused_944E[];
 extern char unused_spell_book_alchemy_space[];
 /* RESOURCE.C */
 extern int combat_spell_book_page, casting_spell_book_page, research_spell_book_page, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], unused_main_pictures[], num_flag_40_squares;
-extern char flag_40_square_x[], flag_40_square_y[], flag_40_square_plane[];
+extern char unused_flag_40_square_x[], unused_flag_40_square_y[], unused_flag_40_square_plane[];
 extern int game_warning_sound;
 extern char unused_9416[];
 extern int button_click_sound;
 /* ITEMEDIT.C */
-extern char itemmake_main_screen_pictures[];
+extern char unused_main_screen_pictures[];
 extern int show_frame_time;
-extern char g_I1F8A[];
+extern char unused_I1F8A[];
 extern int spell_list_picture;
-extern char itemmake_city_spell_view_picture[];
+extern char unused_city_spell_view_picture[];
 extern int spell_list_prev_picture, spell_list_next_picture;
-extern char g_I1F36[];
+extern char unused_I1F36[];
 extern int warning_sound;
-extern char g_I1F30[];
+extern char unused_I1F30[];
 extern int itemmake_button_click_sound;
 /* RESOURCE.C */
 extern int notice_realm_pictures[];
 /* ITEMEDIT.C */
 extern int itemmake_item_pictures[];
 extern struct Spelldat_Record far *spelldat_records;
-extern char far *itemmake_premade_items_used, g_I1D46[];
+extern char far *itemmake_premade_items_used, unused_I1D46[];
 extern int itemmake_item_glow_delay, itemmake_item_glow_step;
 extern struct Item_Data far *item_data;
-extern int cur_item, first_spell_entry, item_cost, column_lengths[], chosen_powers[], num_chosen_powers, done_button_picture, item_picture, spell_embedded;
+extern int cur_item, first_spell_entry, item_cost, column_lengths[], chosen_powers[], num_chosen_powers, done_button_picture, item_picture, unused_spell_embedded;
 extern int third_column_scroll, chosen_spell_entry, item_picture_buf, type_buttons[], done_button, scroll_down_button, scroll_up_button, next_picture_button, up_arrow_picture;
 extern int down_arrow_picture, power_fields[], name_field, prev_picture_button, left_arrow_picture, right_arrow_picture, num_embeddable_spells;
 extern char item_name[];
@@ -2817,13 +2817,13 @@ extern int *listed_powers, *listed_power_selected, *type_pictures, *selected_typ
 extern unsigned char *embeddable_spells;
 extern int charges_picture, charges_button_pictures[], next_item_button, prev_item_button;
 extern long shown_item_powers;
-extern char shown_item_attributes[];
+extern char unused_shown_item_attributes[];
 extern int shown_item_picture;
 extern char shown_item_name[];
 /* RESOURCE.C */
 extern int combat_tile_pictures[];
 /* MAINMENU.C */
-extern char magic_exe_combat_tile_pictures[];
+extern char unused_combat_tile_pictures[];
 /* RESOURCE.C */
 extern char far *square_visible_arcanus, far *square_visible_myrror;
 extern int music_buf;
@@ -2831,10 +2831,10 @@ extern int music_buf;
 extern struct Terrain_Move_Cost far *terrain_move_costs;
 extern char unused_ai_planning_space[];
 /* GAME.C */
-extern int *ai_target_landmass_myrror, *ai_target_landmass_arcanus, *ai_new_landmass_myrror, *ai_new_landmass_arcanus, *ai_landmass_plan_countdown, *unused_8FA8, *unused_8FA6, *unused_8FA4, *unused_8FA2, *ai_new_landmass_x_myrror;
-extern int *ai_new_landmass_x_arcanus, *ai_new_landmass_y_myrror, *ai_new_landmass_y_arcanus, *summoning_circle_countdown;
+extern int *unused_ai_target_landmass_myrror, *ai_target_landmass_arcanus, *unused_ai_new_landmass_myrror, *ai_new_landmass_arcanus, *ai_landmass_plan_countdown, *unused_8FA8, *unused_8FA6, *unused_8FA4, *unused_8FA2, *unused_ai_new_landmass_x_myrror;
+extern int *ai_new_landmass_x_arcanus, *unused_ai_new_landmass_y_myrror, *ai_new_landmass_y_arcanus, *summoning_circle_countdown;
 /* MAINMENU.C */
-extern int save_slots[], num_saved_games, pending_menu_choice;
+extern int unused_save_slots[], num_saved_games, pending_menu_choice;
 extern char unused_M52FA[];
 extern int load_button_disabled;
 extern char unused_M52F6[];
@@ -2872,45 +2872,45 @@ extern char *breakdown_labels[], *text_buf;
 extern void *text_part_buf;
 /* BUILDSCR.C */
 extern int build_screen_x, build_screen_y;
-extern char g_C02E[];
+extern char unused_C02E[];
 extern int build_choice_idx;
-extern char g_C02A[];
+extern char unused_C02A[];
 extern int build_row_width, build_row_height, build_unused_x1, build_unused_y1, build_unused_x2, build_unused_y2, unit_column_x, unit_column_y, build_row_spacing, building_column_x, building_column_y;
 extern int *build_choice_controls;
-extern int group_list_escape_control, group_list_control;
-extern char g_C00A[];
-extern int build_cancel_control, build_ok_control, g_C004, build_item_picture_buf, num_build_choices, num_supported_choices, num_unit_choices, city_garrison_full;
+extern int group_list_escape_control, unused_group_list_control;
+extern char unused_C00A[];
+extern int build_cancel_control, build_ok_control, unused_C004, build_item_picture_buf, num_build_choices, num_supported_choices, num_unit_choices, city_garrison_full;
 extern int *build_choices;
 extern struct Ability_List *build_abilities;
-extern void *build_unused_buf;
+extern void *unused_build_unused_buf;
 extern char *building_description;
 /* MAINSCR.C */
-extern int main_screen_changed, minimap_picture, group_grid_left, group_grid_top;
-extern char g_C080[];
+extern int unused_main_screen_changed, minimap_picture, group_grid_left, group_grid_top;
+extern char unused_C080[];
 extern int game_control, spells_control, armies_control, cities_control, magic_control, info_control, plane_control, special_action_control, patrol_control, wait_control, done_control;
 extern int path_shown, num_path_steps, moving_on_go_to, group_unit_controls[], next_turn_control, special_action, unused_control_4, unused_control_3, unused_control_2, unused_control_1, group_move_started;
-extern int restart_group_move, g_C040, g_C03E;
+extern int restart_group_move, g_C040, unused_C03E;
 /* MAINUI.C */
 extern int background_music_track;
 /* NEXTTURN.C */
 extern int completed_building;
 /* MAINDRAW.C */
-extern char g_C090[];
+extern char unused_C090[];
 extern int group_moves;
 /* PANELS.C */
 extern char unused_C094[];
 extern int shortage_flash;
 /* CITYLIST.C */
-extern int *cities_screen_shown_cities, *cities_screen_cities, g_C0B4, g_C0B2, cities_screen_row_controls[], num_cities_screen_row_controls, cities_screen_num_cities, cities_screen_first_row, cities_screen_cur_row;
+extern int *cities_screen_shown_cities, *cities_screen_cities, unused_C0B4, unused_C0B2, cities_screen_row_controls[], num_cities_screen_row_controls, cities_screen_num_cities, cities_screen_first_row, cities_screen_cur_row;
 /* ARMYLIST.C */
-extern char g_C11A[], *army_group_x, *army_group_y;
+extern char unused_C11A[], *army_group_x, *army_group_y;
 extern signed char *army_row_unit_counts;
 extern char *army_group_plane;
 extern int *army_list_units;
 extern char *army_enchantment_names[];
 extern int army_gold_upkeep, army_mana_upkeep, army_food_upkeep, army_grid_left, army_grid_top, *army_unit_controls, *army_hero_controls, num_army_hero_controls, *army_hero_units, army_hero_slots_left;
-extern int army_hero_slots_top, g_C0D0, g_C0CE, num_army_unit_controls, army_num_units, first_shown_row, num_shown_rows, army_num_groups, *army_row_controls, num_army_row_controls, g_C0BE;
-extern char g_C0BC[];
+extern int army_hero_slots_top, unused_C0D0, unused_C0CE, num_army_unit_controls, unused_army_num_units, first_shown_row, num_shown_rows, army_num_groups, *unused_army_row_controls, num_army_row_controls, unused_C0BE;
+extern char unused_C0BC[];
 extern int army_list_selected;
 /* MAPVIEW.C */
 extern char unused_C124[];
@@ -2918,7 +2918,7 @@ extern int minimap_x, minimap_y, minimap_width, minimap_height;
 /* EXPLORE.C */
 extern int minimap_mark_blink_count;
 /* ROADSCR.C */
-extern int road_start_x, road_start_y, road_dest_x, road_dest_y, road_turns, road_path_length, map_cancel_control, road_path_color_phase, road_ok_control, road_builder_unit, road_construction_total;
+extern int road_start_x, road_start_y, road_dest_x, road_dest_y, road_turns, road_path_length, map_cancel_control, road_path_color_phase, road_ok_control, unused_road_builder_unit, road_construction_total;
 /* SPLTARG.C */
 extern int spell_target_cancel_control, casting_cycle_up, casting_cycle_down;
 extern struct Mouse_Region *spell_target_mouse_regions;
@@ -2926,36 +2926,36 @@ extern int spell_target_cursor, spell_target, spell_target_y, spell_target_plane
 extern char unused_C14A[];
 extern char *spell_target_prompt;
 extern char unused_C146[];
-extern int unused_C144, unused_C142, spell_target_start_plane, spell_target_spell;
+extern int unused_C144, unused_C142, unused_spell_target_start_plane, spell_target_spell;
 /* UNITVIEW.C */
 extern int unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_item_picture_buf, ability_picture_controls[], ability_name_controls[], item_picture_controls[], item_name_controls[];
 extern long shown_ability_enchantments[];
 extern struct Ability_List *unit_abilities;
-extern int num_abilities, abilities_scroll, first_shown_ability, unit_view_panel_control, unit_view_button_panel_control, unit_view_screen_control, unit_view_ok_control, unit_dismiss_control, ability_up_control, ability_down_control;
+extern int num_abilities, abilities_scroll, first_shown_ability, unused_unit_view_panel_control, unused_unit_view_button_panel, unit_view_screen_control, unit_view_ok_control, unit_dismiss_control, ability_up_control, ability_down_control;
 extern int unit_figure_picture, unit_view_first_draw, unit_view_is_hero, unit_view_no_zoom;
 /* MAGICSCR.C */
 extern int skill_slider, research_slider, mana_slider, skill_lock_control, research_lock_control, mana_lock_control, prev_skill_slider, prev_research_slider, prev_mana_slider, magic_ok_control, alchemy_control;
 extern int *active_enchantment_spells;
 extern char *active_enchantment_owners;
 extern int num_active_enchantments, first_shown_enchantment, show_more, more_control, *enchantment_controls, *opponent_controls, num_enchantment_controls, alchemy_picture_buf, alchemy_x, alchemy_y, alchemy_amount;
-extern int alchemy_slider, alchemy_frame, alchemy_cancel_control, alchemy_ok_control, alchemy_direction_control, alchemy_panel_control, alchemy_screen_control, num_opponent_wizards, opponent_wizards[], summoning_circle_city, alchemy_ratio;
+extern int alchemy_slider, alchemy_frame, alchemy_cancel_control, alchemy_ok_control, alchemy_direction_control, unused_alchemy_panel_control, alchemy_screen_control, num_opponent_wizards, opponent_wizards[], summoning_circle_city, alchemy_ratio;
 extern int treaty_pictures[];
 /* MIRROR.C */
 extern int mirror_num_books, mirror_left, mirror_top, *mirror_book_pictures, mirror_wizard;
 /* HEROITEM.C */
-extern int held_item, held_item_source, destroy_item_field, hero_items_x, hero_items_y, hero_items_alchemy_button, hero_items_ok_button, hero_items_window_field, full_screen_field, *vault_item_fields;
+extern int held_item, held_item_source, destroy_item_field, hero_items_x, hero_items_y, hero_items_alchemy_button, hero_items_ok_button, unused_hero_items_window_field, full_screen_field, *vault_item_fields;
 extern int *hero_item_slot_fields[], *hero_portrait_fields, num_pending_items, pending_item, next_pending_item, has_pending_items, pending_items[], hero_items_picture_buf;
 /* ADVISORS.C */
 extern int historian_background, astrologer_background, astrologer_screen_x, astrologer_screen_y, cartographer_map_x, cartographer_map_y, cartographer_map_picture, cartographer_plane;
 /* OUTPOST.C */
 extern int outpost_units[], num_outpost_units, outpost_just_founded, unused_C2A6;
 /* GRPLIST.C */
-extern char g_C2D6[];
+extern char unused_C2D6[];
 extern int group_list_left, group_list_top, group_list_rows_left, group_list_rows_top, group_list_unit, *group_list_units, *group_list_row_controls, group_list_count;
-extern char g_C2C4[];
+extern char unused_C2C4[];
 extern int group_list_owner, group_list_bottom;
 /* EVENTS.C */
-extern int g_C2EA, event_message_variant, event_type, event_city, event_value, g_C2E0, event_player, event_buildings_destroyed, event_units_lost, event_population_lost;
+extern int unused_C2EA, event_message_variant, event_type, event_city, event_value, unused_C2E0, event_player, event_buildings_destroyed, event_units_lost, event_population_lost;
 /* EVENTMSG.C */
 extern char *event_message_text, *event_message_record;
 /* ITEMPOP.C */
@@ -2964,8 +2964,8 @@ extern int item_popup_picture, item_popup_item, item_popup_x, item_popup_y, item
 extern int found_items_at_square, found_items_x, found_items_y, found_items_plane, treasure_box_has_buttons;
 extern char *treasure_text;
 /* DIPLOSCR.C */
-extern char *unused_diplomacy_buffer, *unused_diplomacy_texts[], g_C310[];
-extern int last_acceptance_score, *war_target_list, *ally_list, num_allies;
+extern char *unused_diplomacy_buffer, *unused_diplomacy_texts[], unused_C310[];
+extern int unused_last_acceptance_score, *war_target_list, *ally_list, num_allies;
 /* DIPLOMAC.C */
 extern unsigned char num_tradable_spells, tradable_spells[], tradable_spell_costs[], num_exchange_wanted, exchange_wanted_spells[], exchange_wanted_costs[], num_exchange_choices, exchange_choice_spells[];
 extern unsigned char exchange_num_offers[], exchange_offers[][10];
@@ -2975,9 +2975,9 @@ extern char *menu_options[];
 extern int diplomacy_mode, cur_message, message_variant, proposal_message, requested_target;
 extern char *message_text, *message_cache;
 extern int portrait_mood, drawn_portrait_mood, diplomacy_background;
-extern char g_C3DA[];
+extern char unused_C3DA[];
 extern int wizard_music_1, wizard_music_2, cur_music_mode, portrait_appear_image;
-extern char g_C3CE[];
+extern char unused_C3CE[];
 extern int *left_relation_images, *right_relation_images, reply_spell, reply_gold, war_target;
 /* COMBAT.C */
 extern int mouse_battle_unit, num_battle_units, combat_attacker, combat_defender, active_battle_unit, combat_spell_button, combat_wait_button, combat_done_button, combat_auto_button, combat_flee_button, combat_info_button;
@@ -2986,7 +2986,7 @@ extern signed char *combat_grid[];
 extern struct Mouse_Region *combat_mouse_region;
 extern int combat_terrain,no_unit_can_move, combat_turn, combat_enchantment_icons[], attacker_enchantment_icons[][2], defender_enchantment_icons[][2], num_defender_enchantment_icons, num_attacker_enchantment_icons;
 extern int combat_x, combat_y, combat_plane, attacker_enchantment_controls[], defender_enchantment_controls[], combat_opponent, first_attacker_enchantment_icon, first_defender_enchantment_icon, wizard_can_cast, human_side;
-extern int computer_side, auto_combat, computer_side_moved, combat_spell_button_disabled, combat_wait_button_disabled, combat_done_button_disabled, combat_auto_button_disabled, combat_flee_button_disabled, combat_info_button_disabled, combat_cancel_button, attacker_sees_invisible;
+extern int computer_side, auto_combat, computer_side_moved, combat_spell_button_disabled, combat_wait_button_disabled, combat_done_button_disabled, unused_combat_auto_disabled, combat_flee_button_disabled, combat_info_button_disabled, combat_cancel_button, attacker_sees_invisible;
 extern int defender_sees_invisible, combat_music, silent_sound, collateral_damage;
 extern char combat_city_name[];
 extern int wizard_city_combat, units_immobilized;
@@ -2998,13 +2998,13 @@ extern int chaos_node_aura_picture, dispels_non_chaos_picture, chaos_surge_pictu
 extern char *surveyor_site_name, *surveyor_guard1_text, *surveyor_guard2_name;
 /* MOVEPATH.C */
 extern signed char path_x[], path_y[], path_move_costs[];
-extern int attack_lead_unit, attack_defender;
+extern int unused_attack_lead_unit, unused_attack_defender;
 extern char unused_C5E2[];
 extern int attack_from_x, attack_from_y, spell_ward_blocked;
 /* CMBTURN.C */
 extern int combat_turn_started;
 /* LEVELUP.C */
-extern int level_up_unit, level_up_x, level_up_y, level_up_top_pic, level_up_bottom_pic, hero_portrait_pic, combat_screen_changed;
+extern int level_up_unit, level_up_x, level_up_y, level_up_top_pic, level_up_bottom_pic, hero_portrait_pic, unused_combat_screen_changed;
 /* CMBINFO.C */
 extern int combat_info_left, combat_info_top;
 extern struct Combat_Effect *combat_effects[];
@@ -3022,7 +3022,7 @@ extern int spell_target_mode;
 /* AICOMBAT.C */
 extern int ai_wall_flags, ai_defend_walls, ai_idle_turns, ai_heroes_attack_all, combat_caster, *enchantment_spells, *combat_spell_spells;
 /* NEWITEM.C */
-extern int item_type_bit, new_item_cost, power_column_lengths[], chosen_item_powers[], num_chosen_item_powers, item_done_button_picture, new_item_picture, item_spell_embedded, chosen_spell_list_entry, item_picture_work_buf;
+extern int item_type_bit, new_item_cost, power_column_lengths[], chosen_item_powers[], num_chosen_item_powers, item_done_button_picture, new_item_picture, unused_item_spell_embedded, chosen_spell_list_entry, item_picture_work_buf;
 extern int *item_type_buttons, item_screen_done_button, next_item_picture_button, *item_power_fields, item_name_field, prev_item_picture_button;
 extern char *item_name_field_colors;
 extern int first_shown_spell_entry;
@@ -3035,7 +3035,7 @@ extern int num_summoning_or_arcane, num_special_or_chaos, num_city_spell_or_deat
 extern int casting_limit, realm_bar_pictures[], anim_frame;
 extern struct Spell_Book_Page *spell_book_pages;
 /* WIZLAB.C */
-extern char g_C970[];
+extern char unused_C970[];
 extern int wizlab_picture, lab_overlay_picture, familiar_picture, wizard_picture;
 extern char far *spell_descriptions[];
 extern int scratch_count, cur_spell_book_page, spell_book_mode;
@@ -3059,7 +3059,7 @@ extern int ai_refresh_needed;
 extern int spell_screen_picture, selection_highlight, hovered_spell_screen_control, cancel_button, dissolve_mask_picture, background_picture, mastery_transition_animation, enchantment_list_scroll[], additional_power_slider, cur_spell, animation_frame;
 extern int spell_strength, max_additional_power;
 extern char unused_CA0E[];
-extern int *wizard4_enchantments, *wizard3_enchantments, *wizard2_enchantments, *wizard1_enchantments, num_wizard_enchantments[];
+extern int *unused_wizard4_enchantments, *unused_wizard3_enchantments, *unused_wizard2_enchantments, *wizard1_enchantments, num_wizard_enchantments[];
 extern char unused_C9F8[];
 extern int spell_of_mastery_wizard, wizlab_background;
 /* SPELLSCR.C */
@@ -3071,13 +3071,13 @@ extern int raise_background_picture, raise_rise_overlay_picture, raise_far_layer
 /* TURNECON.C */
 extern char unused_CA6A[], far *unit_heal_divisors;
 /* AUTOSAVE.C */
-extern int g_CA74;
+extern int unused_CA74;
 /* TERRAIN.C */
 extern int (*terrain_type_tables)[256];
 /* CITYVIEW.C */
-extern int city_view_buf, city_has_fortress, city_has_summoning_circle, city_ground_frame, cityscap_109_picture, cityscap_110_picture, (far *city_view_grid)[23], new_building;
+extern int city_view_buf, city_has_fortress, city_has_summoning_circle, city_ground_frame, cityscap_109_picture, unused_cityscap_110_picture, (far *city_view_grid)[23], new_building;
 /* PATHCACH.C */
-extern int path_cache_misses, path_cache_hits;
+extern int unused_path_cache_misses, unused_path_cache_hits;
 /* DIALOG_M.C */
 extern int unused_dialog_word;
 /* DIALOG.C */
@@ -3086,10 +3086,10 @@ extern char *message_box_text;
 extern int notice_realm, list_box_left_picture, list_box_bottom_left_picture, list_box_top_picture, list_box_bottom_picture, list_box_right_picture, list_box_bottom_right_picture, list_box_scroll_bar_picture, list_box_last_row_picture, list_box_row_pictures[], list_box_last_row_right_picture;
 extern int list_box_row_right_pictures[], list_box_up_button, list_box_down_button, list_box_scroll_top_picture, list_box_scroll_bottom_picture, list_box_up_arrow_picture, list_box_down_arrow_picture, warning_box_picture, warning_bottom_picture, warning_alt_box_picture, warning_alt_bottom_picture;
 extern int notice_color_cycle_step, notice_color_cycle, notice_box_pictures[], notice_side_pictures[], notice_alt_side_pictures[];
-extern char g_CAE4[];
+extern char unused_CAE4[];
 extern int notice_style, notice_picture1, notice_picture2, notice_alt_side, notice_picture1_x, notice_picture1_y, notice_picture2_y, notice_picture2_x, confirm_box_picture, confirm_box_bottom_picture, confirm_yes_button;
 extern int confirm_no_button, list_box_num_items, list_box_scrolling, list_box_left, list_box_top, list_box_right, list_box_bottom;
-extern char g_CABE[];
+extern char unused_CABE[];
 extern int list_box_highlighted_row, list_box_first_item, list_box_rows;
 extern char **list_box_items, *list_box_title;
 extern int list_box_row_controls[], zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom, zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_draw_beam;
@@ -3100,11 +3100,11 @@ extern unsigned char (far *terrain_picture_table)[2];
 extern int unexplored_edge_pictures[];
 extern char unused_CBDC[];
 extern int unwalled_city_picture, walled_city_picture, owned_tower_picture, tower_picture;
-extern char g_CBD2[];
-extern int fallen_temple_picture, ancient_ruins_picture, monster_lair_picture, abandoned_keep_picture, ancient_temple_picture, dungeon_picture, cave_picture, road_center_picture, road_nw_picture, road_w_picture, road_sw_picture;
-extern int road_s_picture, road_se_picture, road_e_picture, road_ne_picture, road_n_picture, enchanted_road_center_picture, enchanted_road_nw_picture, enchanted_road_w_picture, enchanted_road_sw_picture, enchanted_road_s_picture, enchanted_road_se_picture;
-extern int enchanted_road_e_picture, enchanted_road_ne_picture, enchanted_road_n_picture, unit_banner_pictures[], warped_node_buf, g_CB8E, node_aura_pictures[], terrain_special_pictures[], g_CB6C, corruption_picture;
-extern int g_CB68, wild_game_picture, nightshade_picture, wild_game_overlay_picture, scratch_picture, warped_node_picture, redraw_all_squares, saved_map_redraw_countdown, saved_map_x, saved_map_y;
+extern char unused_CBD2[];
+extern int unused_fallen_temple_picture, unused_ancient_ruins_picture, unused_monster_lair_picture, unused_abandoned_keep_picture, unused_ancient_temple_picture, unused_dungeon_picture, cave_picture, unused_road_center_picture, road_nw_picture, road_w_picture, road_sw_picture;
+extern int road_s_picture, road_se_picture, road_e_picture, road_ne_picture, road_n_picture, unused_enchanted_road_center_pic, enchanted_road_nw_picture, enchanted_road_w_picture, enchanted_road_sw_picture, enchanted_road_s_picture, enchanted_road_se_picture;
+extern int enchanted_road_e_picture, enchanted_road_ne_picture, enchanted_road_n_picture, unit_banner_pictures[], warped_node_buf, unused_CB8E, node_aura_pictures[], terrain_special_pictures[], unused_CB6C, corruption_picture;
+extern int unused_CB68, wild_game_picture, nightshade_picture, wild_game_overlay_picture, scratch_picture, warped_node_picture, redraw_all_squares, saved_map_redraw_countdown, saved_map_x, saved_map_y;
 /* PATHFIND.C */
 extern int path_prev_cells[];
 extern unsigned char path_cell_costs[];
@@ -3123,9 +3123,9 @@ extern int *combat_path_from_cells, combat_path_length, *combat_path_x, *combat_
 extern int combat_tower_picture, combat_ruins_picture, combat_ancient_temple_picture, combat_fallen_temple_picture, combat_abandoned_keep_picture, combat_city_ground_picture, combat_outpost_ground_picture, combat_city_walls_pictures[][12], combat_wall_of_fire_pictures[], combat_wall_of_darkness_pictures[];
 extern int combat_chaos_node_still_picture, combat_chaos_node_pictures[], combat_nature_node_picture, combat_sorcery_node_picture, mud_picture, floating_island_picture, flying_fortress_pictures[], myrror_ocean_pictures[], arcanus_ocean_pictures[], road_pictures[];
 extern int myrror_river_pictures[], arcanus_river_pictures[], terrain_decoration_pictures[], terrain_feature_pictures[], combat_spell_pictures[], hit_pictures[], wall_rise_pictures[], combat_enchanted_road;
-extern char g_CF9E[];
+extern char unused_CF9E[];
 /* MAPBLOCK.C */
-extern char g_M9488[];
+extern char unused_M9488[];
 /* CMBMAP.C */
 extern int figurex_emm_handle, tilexxx_emm_handle;
 /* CMBMAPGN.C */
@@ -3135,8 +3135,8 @@ extern int *combat_path_reverse_cells;
 /* AISPELL.C */
 extern int ai_needs_melder, ai_spell_weights[50];
 /* AIUNITS.C */
-extern char g_D492[];
-extern int g_D490, ai_target_group_size, ai_units_to_target, ai_units_at_target, ai_strongest_units[], ai_water_crosser_units[], ai_strongest_slots[], ai_water_crosser_slots[], ai_strongest_groups[];
+extern char unused_D492[];
+extern int unused_D490, ai_target_group_size, ai_units_to_target, ai_units_at_target, ai_strongest_units[], ai_water_crosser_units[], ai_strongest_slots[], ai_water_crosser_slots[], ai_strongest_groups[];
 extern int ai_water_crosser_groups[], ai_strongest_strengths[], ai_water_crosser_strengths[], ai_num_strongest, ai_num_water_crossers, ai_strongest_min_strength, ai_water_crosser_min_strength;
 extern signed char *ai_landmass_target_x, *ai_landmass_target_y, *ai_landmass_status;
 /* HELP.C */
@@ -3196,5 +3196,5 @@ extern int blaster_dma_channel, blaster_irq, blaster_io_port;
 extern char unused_E8B2[];
 extern unsigned timbre_size;
 /* SAVE_M.C */
-extern char unused_M64B8[], unused_M65A4[], unused_M6630[], unused_M6716[], unused_M675A[], neutral_record_start[], neutral_record_rest[], neutral_record_end[];
+extern char unused_M64B8[], unused_M65A4[], unused_M6630[], unused_M6716[], unused_M675A[], unused_neutral_record_start[], unused_neutral_record_rest[], unused_neutral_record_end[];
 extern char unused_magic_exe_config_rest[], unused_ai_square_threats[], unused_terrain_minimap_colors[];

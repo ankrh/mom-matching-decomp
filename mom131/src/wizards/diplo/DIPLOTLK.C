@@ -4,12 +4,12 @@ int reply_gold;
 int reply_spell;
 int *right_relation_images;
 int *left_relation_images;
-char g_C3CE[4];
+char unused_C3CE[4];
 int portrait_appear_image;
 int cur_music_mode;     /* 0 or 1 plays MUSIC entry +41, 2 entry +42; -1 none */
 int wizard_music_2;     /* MUSIC entry portrait * 2 + 42 */
 int wizard_music_1;     /* MUSIC entry portrait * 2 + 41 */
-char g_C3DA[2];
+char unused_C3DA[2];
 int diplomacy_background;
 int drawn_portrait_mood;
 int portrait_mood;     /* 0-2 portrait appearing, then 3 or 4 (MOODWIZ frame 0 or 1) */

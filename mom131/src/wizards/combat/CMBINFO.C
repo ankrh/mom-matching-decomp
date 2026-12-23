@@ -754,7 +754,7 @@ void far Allocate_Combat_Tables_And_Icons(void)
     combat_spell_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x17, screen_space);
     combat_wait_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x18, screen_space);
     combat_done_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1C, screen_space);
-    combat_auto_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1A, screen_space);
+    unused_combat_auto_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1A, screen_space);
     combat_info_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x19, screen_space);
     combat_flee_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1B, screen_space);
     for (i = 0; i < 9; i++) {

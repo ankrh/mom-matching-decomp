@@ -10,10 +10,10 @@ _DATA   ENDS
 
 DOSEXIT_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:DOSEXIT_TEXT, DS:DGROUP
-        PUBLIC  _Set_Text_Mode, _Exit_With_Message, _Print_Message, _Dos_Free_KB, _Startup_Hook
+        PUBLIC  _Set_Text_Mode, _Exit_With_Message, _Unused_Print_Message, _Dos_Free_KB, _Startup_Hook
         PUBLIC  _Shutdown_Hook
 
-; Stack slot of Exit_With_Message and Print_Message, after their push bp; mov bp, sp
+; Stack slot of Exit_With_Message and Unused_Print_Message, after their push bp; mov bp, sp
 message EQU     <word ptr [bp+6]>       ; near pointer (DS) to the NUL-terminated text
 
 ; void far Set_Text_Mode(void)
@@ -79,7 +79,7 @@ L0790E:
         ret
 _Exit_With_Message ENDP
 
-; void far Print_Message(char *message)
+; void far Unused_Print_Message(char *message)
 ;
 ; Prints a message on the DOS console followed by CR LF CR LF, as Exit_With_Message does, but returns
 ; instead of ending the program. No routine of the game calls it.
@@ -90,7 +90,7 @@ _Exit_With_Message ENDP
 ;
 ; Returns nothing useful (AL = '$' from DOS). Changes AX, DX and SI; SI is not saved, although
 ; Borland C expects it kept for a register variable.
-_Print_Message PROC FAR
+_Unused_Print_Message PROC FAR
         push    bp
         mov     bp, sp
 
@@ -121,7 +121,7 @@ L0793B:
 
         pop     bp
         ret
-_Print_Message ENDP
+_Unused_Print_Message ENDP
 
 ; unsigned far Dos_Free_KB(void)
 ;
@@ -160,7 +160,7 @@ _Dos_Free_KB ENDP
 
 ; void far Startup_Hook(void)
 ;
-; An empty start-up hook, called first when the graphics start up (Init_Graphics_Sound_And_Input, Init_Sound_And_Input): it
+; An empty start-up hook, called first when the graphics start up (Init_Graphics_Sound_And_Input, Unused_Init_Sound_And_Input): it
 ; saves and restores ES, DS, SI and DI and does nothing between. Not hardware or DOS code as it
 ; stands.
 ;

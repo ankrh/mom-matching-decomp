@@ -43,9 +43,9 @@ int end_of_turn_wait;
 int random_events_enabled;
 int raze_city;
 int end_of_turn_summary;
-int summoning_events;
-int overland_spell_events;
-int city_spell_events;
+int unused_summoning_events;
+int unused_overland_spell_events;
+int unused_city_spell_events;
 int event_music;
 int background_music;
 int sound_effects;
@@ -57,7 +57,7 @@ int city_count;
 int unit_count;
 int game_turn;                             /* months since the start: year 1400 + turn / 12 */
 int cur_unit;                             /* unit_list index, -1 for none */
-char unused_magic_exe_config_rest[18];    /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space of WIZARDS.EXE's g_BD80 through human_player */
+char unused_magic_exe_config_rest[18];    /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space of WIZARDS.EXE's unused_BD80 through human_player */
 int config_midi_dma;
 int config_midi_irq;
 int config_midi_driver;                            /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
@@ -66,8 +66,8 @@ int config_digi_irq;
 int config_digi_driver;                            /* INSTALL's card code: 0 none, 0x10, 0x12, 0x18 ... 0x38 */
 int config_digi_io;
 struct Help_Region help_regions[50];
-char neutral_record_end[371];    /* wizard_records[5] at 0x355 to its end, 0x4C8; only saved and loaded */
-char neutral_banished_wizards;    /* wizard_records[5].banished_wizards[0]; cleared for a new game */
+char unused_neutral_record_end[371];    /* wizard_records[5] at 0x355 to its end, 0x4C8; only saved and loaded */
+char unused_neutral_banished_wizards;    /* wizard_records[5].banished_wizards[0]; cleared for a new game */
 int summoning_circle_countdown_buf[8];
 int ai_new_landmass_y_myrror_buf[6];
 int ai_new_landmass_y_arcanus_buf[6];
@@ -82,9 +82,9 @@ int g_B93E[10];
 int ai_landmass_plan_countdown_buf[8];
 int ai_target_landmass_myrror_buf[6];
 int ai_target_landmass_arcanus_buf[6];
-char neutral_record_rest[538];    /* wizard_records[5] at 0x4A to 0x264, where ai_target_landmass_arcanus_buf begins; only saved and loaded */
-int neutral_rampaging_counter;    /* wizard_records[5] at 0x48: WIZARDS.EXE's rampaging_monsters_counter; cleared for a new game */
-char neutral_record_start[72];    /* wizard_records[5] (the neutrals'), 0 to 0x48; only saved and loaded */
+char unused_neutral_record_rest[538];    /* wizard_records[5] at 0x4A to 0x264, where ai_target_landmass_arcanus_buf begins; only saved and loaded */
+int unused_neutral_rampaging_counter;    /* wizard_records[5] at 0x48: WIZARDS.EXE's rampaging_monsters_counter; cleared for a new game */
+char unused_neutral_record_start[72];    /* wizard_records[5] (the neutrals'), 0 to 0x48; only saved and loaded */
 struct Wizard_Record wizard_records[5];
 struct Player_Hero far *player_heroes;
 struct Overland_Unit far *unit_list;

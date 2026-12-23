@@ -281,9 +281,9 @@ void far Reset_Settings_And_Hall_Of_Fame(void)
     spell_book_ordering = 1;
     strategic_combat_only = 0;
     spell_animations = 1;
-    city_spell_events = 1;
-    overland_spell_events = 1;
-    summoning_events = 1;
+    unused_city_spell_events = 1;
+    unused_overland_spell_events = 1;
+    unused_summoning_events = 1;
     auto_unit_information = 1;
     show_node_owners = 1;
     expanding_help = 1;

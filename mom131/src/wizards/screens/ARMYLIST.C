@@ -2,17 +2,17 @@
    drawing, click areas, scrolling and work buffers. */
 #include "GLOBALS.H"
 int army_list_selected; /* position of the framed unit in the grid */
-char g_C0BC[2];
-int g_C0BE;
+char unused_C0BC[2];
+int unused_C0BE;
 int num_army_row_controls;
-int *army_row_controls;
+int *unused_army_row_controls;
 int army_num_groups;
 int num_shown_rows;
 int first_shown_row; /* index of the first group or city in the list's top row */
-int army_num_units;
+int unused_army_num_units;
 int num_army_unit_controls;
-int g_C0CE;
-int g_C0D0;
+int unused_C0CE;
+int unused_C0D0;
 int army_hero_slots_top;
 int army_hero_slots_left;
 int *army_hero_units; /* unit_list index per hero slot, -1 when empty */
@@ -30,7 +30,7 @@ char *army_group_plane;
 signed char *army_row_unit_counts;
 char *army_group_y;
 char *army_group_x;
-char g_C11A[2];
+char unused_C11A[2];
 /* Runs the Army List screen: clicking a unit or hero selects its group and, like OK or Esc, goes
    back to the main screen; Items goes to the hero items screen; a right-click shows a unit's view. */
 void far Run_Army_List_Screen(void)
@@ -43,8 +43,8 @@ void far Run_Army_List_Screen(void)
     army_grid_top = 0x18;
     army_hero_slots_left = 0xC;
     army_hero_slots_top = 5;
-    g_C0D0 = 5;
-    g_C0CE = 0xA8;
+    unused_C0D0 = 5;
+    unused_C0CE = 0xA8;
     Army_List_Find_Groups();
     first_shown_row = 0;
     Army_List_Fill_Rows();
@@ -299,7 +299,7 @@ void far Army_List_Draw(void)
     if (army_num_groups <= 6) { /* the list cannot scroll: no help for the four arrows */
         help_regions[12].help_entry = -1;
         help_regions[13].help_entry = -1;
-        help_region14_entry = -1;
+        unused_help_region14_entry = -1;
         help_regions[15].help_entry = -1;
     }
     unit = army_list_units[army_list_selected];
@@ -403,7 +403,7 @@ void far Army_List_Add_Controls(void)
         y1 = army_grid_top + i * 22 + 1;
         x2 = x1 + 162;
         y2 = y1 + 15;
-        army_row_controls[num_army_row_controls] = Add_Click_Area(x1, y1, x2, y2, "", -1);
+        unused_army_row_controls[num_army_row_controls] = Add_Click_Area(x1, y1, x2, y2, "", -1);
         num_army_row_controls++;
     }
     num_army_hero_controls = 6;
@@ -492,11 +492,11 @@ int far Army_List_Scroll_To_Unit(int unit)
 void far Army_List_Find_Groups(void)
 {
     register int group, found, unit;
-    army_num_units = 0;
+    unused_army_num_units = 0;
     army_num_groups = 0;
     for (unit = 0; unit < unit_count; unit++) {
         if (unit_list[unit].owner == human_player) {
-            army_num_units++;
+            unused_army_num_units++;
             found = -1;
             for (group = 0; group < army_num_groups; group++) {
                 if (unit_list[unit].x == army_group_x[group] &&
@@ -567,7 +567,7 @@ void far Army_List_Allocate_And_Load(void)
     army_unit_controls = Near_Allocate_Next(0x6C);
     army_hero_controls = Near_Allocate_Next(12);
     army_hero_units = Near_Allocate_Next(12);
-    army_row_controls = Near_Allocate_Next(12);
+    unused_army_row_controls = Near_Allocate_Next(12);
     Set_Draw_To_Back_Page();
     /* the background goes through item_slot_pictures[0], borrowed only until it is drawn */
     item_slot_pictures[0] = Load_LBX_Entry_Into_Space("ARMYLIST", 0, screen_space);

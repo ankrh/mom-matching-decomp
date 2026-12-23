@@ -30,7 +30,7 @@ int list_color_set_1 = 0;
 int list_scroll = 0;
 int cancel_disabled = 0;
 int return_on_press = 0;
-char not_in_use_text[12] = "NOT IN USE\000";
+char unused_not_in_use_text[12] = "NOT IN USE\000";
 int text_entry_cursor = 0;
 int cursor_blink_count = 0;
 int cursor_shown = 0;
@@ -39,7 +39,7 @@ int show_control_outlines = 0;
 int show_help_outlines = 0;
 int text_field_control = -1;
 int recorder_mode = 0;
-int recorder_setting = 0;
+int unused_recorder_setting = 0;
 int recorder_ready = 0;
 int help_regions_on = 0;
 int help_region_count = 0;
@@ -600,9 +600,9 @@ int far Get_Mouse_Input(void)
     }
 }
 
-/* Starts recording the pointer and mouse buttons into an emptied recorder buffer, if Init_Recorder set one up.
+/* Starts recording the pointer and mouse buttons into an emptied recorder buffer, if Unused_Init_Recorder set one up.
    Nothing calls it. */
-void far Start_Recording(void)
+void far Unused_Start_Recording(void)
 {
     if (recorder_ready != 0) {
         Clear_Recorder_Buffer();
@@ -610,9 +610,9 @@ void far Start_Recording(void)
         recorder_mode = 1;
     }
 }
-/* Starts playing back the recording from its start, if Init_Recorder set up a recorder buffer. Nothing
+/* Starts playing back the recording from its start, if Unused_Init_Recorder set up a recorder buffer. Nothing
    calls it. */
-void far Start_Playback(void)
+void far Unused_Start_Playback(void)
 {
     if (recorder_ready != 0) {
         Rewind_Playback();
@@ -621,23 +621,23 @@ void far Start_Playback(void)
     }
 }
 /* Stops recording or playing back. Nothing calls it. */
-void far Stop_Recording_Or_Playback(void)
+void far Unused_Stop_Record_Or_Playback(void)
 {
     recorder_mode = 0;
     Stop_Recorder();
 }
 /* Sets up the recorder with a buffer of max_entries entries (4 bytes each), so that recordings can be
-   made and played back; setting is kept in recorder_setting, which nothing reads. Nothing calls it. */
-void far Init_Recorder(int max_entries, int setting)
+   made and played back; setting is kept in unused_recorder_setting, which nothing reads. Nothing calls it. */
+void far Unused_Init_Recorder(int max_entries, int setting)
 {
     recorder_buffer_seg = Allocate_Far_Space(max_entries * 4 / 16 + 1);
     recorder_ready = 1;
-    recorder_setting = setting;
+    unused_recorder_setting = setting;
     recorder_max_entries = max_entries;
 }
 /* Loads a recording from file_name into the recorder buffer (4 bytes an entry), finds its end, and
    leaves the recorder idle. Nothing calls it. */
-void far Load_Recording(char *file_name)
+void far Unused_Load_Recording(char *file_name)
 {
     int file;
     int end_offset;  /* unused; the original stores it all the same */
@@ -652,7 +652,7 @@ void far Load_Recording(char *file_name)
 }
 /* Saves the whole recorder buffer (4 bytes an entry) to file_name and leaves the recorder idle. Nothing
    calls it. */
-void far Save_Recording(char *file_name)
+void far Unused_Save_Recording(char *file_name)
 {
     int file;
 
@@ -665,24 +665,24 @@ void far Save_Recording(char *file_name)
 }
 /* Stops Esc and a right-click from cancelling a screen with a mouse (Get_Mouse_Input returning -1):
    Esc then goes on to a screen's Esc hotkey, and a right-click picks the control under it, negated.
-   Lasts until Enable_Cancel or Init_Input. */
+   Lasts until Unused_Enable_Cancel or Init_Input. */
 void far Disable_Cancel(void)
 {
     cancel_disabled = 1;
 }
 /* Lets Esc and a right-click cancel a screen again (Get_Mouse_Input returns -1 for them). Nothing calls it. */
-void far Enable_Cancel(void)
+void far Unused_Enable_Cancel(void)
 {
     cancel_disabled = 0;
 }
 /* Makes Get_Mouse_Input return a control as soon as it is pressed, without waiting for its release.
    Nothing calls it. */
-void far Enable_Return_On_Press(void)
+void far Unused_Enable_Return_On_Press(void)
 {
     return_on_press = 1;
 }
 /* Makes Get_Mouse_Input wait again for a pressed control's release. Nothing calls it. */
-void far Disable_Return_On_Press(void)
+void far Unused_Disable_Return_On_Press(void)
 {
     return_on_press = 0;
 }
@@ -732,7 +732,7 @@ int far Show_Help_At_Pointer(void)
 }
 /* Returns the width in pixels of control |control| (as Get_Mouse_Input returns it, negated for a
    right-click); 0 if there is no such control. Nothing calls it. */
-int far Get_Control_Width(int control)
+int far Unused_Get_Control_Width(int control)
 {
     int width;
 
@@ -742,7 +742,7 @@ int far Get_Control_Width(int control)
     return width;
 }
 /* Returns the height in pixels of control |control|; 0 if there is no such control. Nothing calls it. */
-int far Get_Control_Height(int control)
+int far Unused_Get_Control_Height(int control)
 {
     int height;
 
@@ -752,18 +752,18 @@ int far Get_Control_Height(int control)
     return height;
 }
 /* Returns the pointer x of the last click on a control with a mouse (click_x). Nothing calls it. */
-int far Get_Click_X(void)
+int far Unused_Get_Click_X(void)
 {
     return click_x;
 }
 /* Returns the pointer y of the last click on a control with a mouse (click_y). Nothing calls it. */
-int far Get_Click_Y(void)
+int far Unused_Get_Click_Y(void)
 {
     return click_y;
 }
 /* Returns the mouse buttons of the last click on a control (click_button: 1 left, 2 right, 3 both).
    Nothing calls it. */
-int far Get_Click_Button(void)
+int far Unused_Get_Click_Button(void)
 {
     return click_button;
 }
@@ -2088,7 +2088,7 @@ int far Add_Text_Field(int x, int y, int width, char *text, int max_len, int bac
     return control_count - 1;
 }
 /* Moves the bottom edge of control `control` up one pixel. */
-void far Shorten_Control(int control)
+void far Unused_Shorten_Control(int control)
 {
     control_table[control].y2 = control_table[control].y2 - 1;
 }
@@ -2169,7 +2169,7 @@ int far Add_Picture_Area(int x, int y, int picture, char *key, int help_entry)
 }
 /* Add_Picture_Area with the area clipped to the clip window; -10000, and no control, if the picture lies wholly
    outside it. */
-int far Add_Clipped_Picture_Area(int x, int y, int picture, char *key, int help_entry)
+int far Unused_Add_Clipped_Picture_Area(int x, int y, int picture, char *key, int help_entry)
 {
     int x2;
     int y2;
@@ -2247,7 +2247,7 @@ int far Add_Button(int x, int y, char *label, int picture, char *key, int help_e
 }
 /* Adds a toggle button (type 1): picking it flips the int at address `variable` between 0 and 1, and it
    is drawn pressed while that is nonzero. Returns its index. */
-int far Add_Toggle_Button(int x, int y, char *label, int picture, int *variable, char *key, int help_entry)
+int far Unused_Add_Toggle_Button(int x, int y, char *label, int picture, int *variable, char *key, int help_entry)
 {
     Init_Button_Control(x, y, label, picture, key, help_entry);
     control_table[control_count].type = 1;
@@ -2267,7 +2267,7 @@ int far Add_Latching_Button(int x, int y, char *label, int picture, int *variabl
 }
 /* Adds a radio button (type 3): highlighting it stores `value` in the int at address `variable`, and
    it is drawn pressed while that holds its value. Returns its index. */
-int far Add_Radio_Button(int x, int y, char *label, int picture, int *variable, int value, char *key, int help_entry)
+int far Unused_Add_Radio_Button(int x, int y, char *label, int picture, int *variable, int value, char *key, int help_entry)
 {
     Init_Button_Control(x, y, label, picture, key, help_entry);
     control_table[control_count].type = 3;
@@ -2294,7 +2294,7 @@ int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry
     return control_count - 1;
 }
 /* Add_Click_Area with the rectangle clipped to the clip window; -10000, and no control, if it lies wholly outside. */
-int far Add_Clipped_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)
+int far Unused_Add_Clipped_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)
 {
     if (x2 < clip_left || x1 > clip_right) {
         return -10000;
@@ -2584,7 +2584,7 @@ void far Clear_Controls(void)
 }
 /* Sets list_color_set_1, the list entries' colour set for colour block 1 (Set_Font's color_set_1),
    to color_set if it is 1 to 14, else to 0. Nothing calls it. */
-void far Set_List_Color_Set_1(int color_set)
+void far Unused_Set_List_Color_Set_1(int color_set)
 {
     if (color_set > 0 && color_set < 15) {
         list_color_set_1 = color_set;
@@ -2599,7 +2599,7 @@ void far Set_List_Color_Set_1(int color_set)
  * highlighted entry at *selection; returns the picked entry, or -1 for Esc with *selection restored.
  * Nothing calls it.
  */
-int far Run_Scrolling_List(int x, int y, int width, char *title, char *list, int stride, int *selection,
+int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *list, int stride, int *selection,
                   int *selectable, int rows, int up_x, int up_y, int up_picture, int down_x, int down_y,
                   int down_picture, int highlight_mode, int highlight_arg1, int highlight_arg2,
                   int highlight_arg3, int highlight_arg4, int help_entry)
@@ -2995,9 +2995,9 @@ int far Run_List_Menu(int x, int y, int width, char *title, char *list, int stri
     return picked - 1;
 }
 
-/* Stops the next list (Run_List_Menu, Run_Scrolling_List) selecting the entry under the pointer, by
+/* Stops the next list (Run_List_Menu, Unused_Run_Scrolling_List) selecting the entry under the pointer, by
    clearing list_hover_selects, which the list sets again as it ends. Nothing calls it. */
-void far Disable_List_Hover_Select(void)
+void far Unused_Disable_List_Hover_Select(void)
 {
     list_hover_selects = 0;
 }
@@ -3056,9 +3056,9 @@ int far Move_To_Adjacent_List_Entry(int direction)
         }
     } else if (*control_table[1].u.list_entry.selection >= 0) {
         /* Not over the list: start from the entry of its selection (entries follow control 0).
-           LATENT BUG: in a Run_Scrolling_List scrolled down, the selected entry's control is the selection
+           LATENT BUG: in a Unused_Run_Scrolling_List scrolled down, the selected entry's control is the selection
            less the top entry shown, plus 1, so the keys step from the wrong entry, or the first; nothing calls
-           Run_Scrolling_List. */
+           Unused_Run_Scrolling_List. */
         from_control = *control_table[1].u.list_entry.selection + 1;
         if (from_control < 0 || from_control > control_count - 1) from_control = 0;
         i = from_control;
@@ -3204,17 +3204,17 @@ void far Set_Input_Delay(int delay)
     Take_Click_Point();
 }
 /* Returns input_delay, the calls to Get_Input left before it reads input again. Nothing calls it. */
-int far Get_Input_Delay(void)
+int far Unused_Get_Input_Delay(void)
 {
     return input_delay;
 }
 /* Makes list entry control n unselectable; other kinds of control are left alone. Nothing calls it. */
-void far Disable_List_Entry(int n)
+void far Unused_Disable_List_Entry(int n)
 {
     if (control_table[n].type == 10) control_table[n].enabled = 0;
 }
 /* Makes list entry control n selectable again; other kinds of control are left alone. Nothing calls it. */
-void far Enable_List_Entry(int n)
+void far Unused_Enable_List_Entry(int n)
 {
     if (control_table[n].type == 10) control_table[n].enabled = 1;
 }
@@ -3731,14 +3731,14 @@ void far Highlight_Control(int n, int x, int y)
     }
 }
 
-/* Gives the title control of the lists (Run_List_Menu, Run_Scrolling_List) the HELP.LBX record help_entry.
+/* Gives the title control of the lists (Run_List_Menu, Unused_Run_Scrolling_List) the HELP.LBX record help_entry.
    Nothing calls it. */
-void far Set_List_Title_Help(int help_entry)
+void far Unused_Set_List_Title_Help(int help_entry)
 {
     list_title_help_entry = help_entry;
 }
 /* Takes the help off the lists' title control again. Nothing calls it. */
-void far Clear_List_Title_Help(void)
+void far Unused_Clear_List_Title_Help(void)
 {
     list_title_help_entry = -1;
 }
@@ -3775,7 +3775,7 @@ void far Disable_Redraw_Routine(void)
 }
 
 /* Has the redraw routine called again. Nothing calls it. */
-void far Enable_Redraw_Routine(void)
+void far Unused_Enable_Redraw_Routine(void)
 {
     redraw_on = 1;
 }
@@ -3823,7 +3823,7 @@ void far Redraw_Screen(void)
 
 /* Empties the control table and drops any pending click, skipping input for one call of Get_Input.
    Nothing calls it. */
-void far Reset_Controls(void)
+void far Unused_Reset_Controls(void)
 {
     Clear_Controls();
     Set_Input_Delay(1);

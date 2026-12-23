@@ -138,8 +138,8 @@ void far Show_Square_In_Map_View(register int * view_x, register int * view_y, i
         if (*view_y + 10 >= 40) *view_y = 30;
         map_view_target_x = *view_x;
         map_view_target_y = *view_y;
-        map_view_pixel_x = map_view_target_x * 20;
-        map_view_pixel_y = map_view_target_y * 18;
+        unused_map_view_pixel_x = map_view_target_x * 20;
+        unused_map_view_pixel_y = map_view_target_y * 18;
     } else {
         Scroll_Map_View_At_Edge(view_x, view_y, x, y, 12, 10);
     }
@@ -178,8 +178,8 @@ int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, in
     if (scrolled == 1) {
         map_view_target_x = *view_x;
         map_view_target_y = *view_y;
-        map_view_pixel_x = map_view_target_x * 20;
-        map_view_pixel_y = map_view_target_y * 18;
+        unused_map_view_pixel_x = map_view_target_x * 20;
+        unused_map_view_pixel_y = map_view_target_y * 18;
     }
     return scrolled;
 }

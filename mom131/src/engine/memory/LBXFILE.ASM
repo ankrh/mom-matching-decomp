@@ -14,7 +14,7 @@ _DATA   ENDS
 
 LBXFILE_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:LBXFILE_TEXT, DS:DGROUP
-        PUBLIC  _LBX_Open, _LBX_Close, _LBX_Seek, _LBX_Size, _LBX_Read_Segment
+        PUBLIC  _LBX_Open, _LBX_Close, _LBX_Seek, _Unused_LBX_Size, _LBX_Read_Segment
         PUBLIC  _LBX_Read_Buffer, _Far_String_Copy
 
 ; Stack slot of LBX_Open, after its push bp; mov bp, sp
@@ -143,10 +143,10 @@ L0818A:
         ret
 _LBX_Seek ENDP
 
-; Stack slot of LBX_Size, after its push bp; mov bp, sp
+; Stack slot of Unused_LBX_Size, after its push bp; mov bp, sp
 length_handle   EQU     <word ptr [bp+6]>       ; DOS file handle
 
-; long far LBX_Size(int handle)
+; long far Unused_LBX_Size(int handle)
 ;
 ; Gives a file's length by moving its position to the end; the position stays there. No routine
 ; of the game calls it.
@@ -154,7 +154,7 @@ length_handle   EQU     <word ptr [bp+6]>       ; DOS file handle
 ; handle, at [bp+6]: the DOS file handle.
 ;
 ; Returns the length in bytes in DX:AX, or 0 if DOS failed. Changes BX, CX and the flags.
-_LBX_Size PROC FAR
+_Unused_LBX_Size PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -188,7 +188,7 @@ L081B0:
         pop     si
         pop     bp
         ret
-_LBX_Size ENDP
+_Unused_LBX_Size ENDP
 
 ; Stack slots of LBX_Read_Segment, after its push bp; mov bp, sp
 readseg_seg     EQU     <word ptr [bp+6]>       ; segment to read into, from its offset 0

@@ -163,7 +163,7 @@ int far Ask_Break_Alliance_With_Enemy(void)
  * Rolls diplomacy_wizard's answer to the player's proposal, by its mood, the two armies on its
  * fortress's landmass and an Alliance: difficulty is how much the proposal asks, interest_kind the
  * interest it weighs and uses up (0 treaty, 2 peace, 3 exchange; Propose_Treaty passes only 0).
- * Keeps the score in last_acceptance_score; returns 0..3, 3 accepted.
+ * Keeps the score in unused_last_acceptance_score; returns 0..3, 3 accepted.
  */
 int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
 {
@@ -210,7 +210,7 @@ int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
     if (interest_kind == 0) wizard_records[0].treaty_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
     if (interest_kind == 2) wizard_records[0].peace_interest[diplomacy_wizard] -= Roll_Die(50) + 50;
     if (interest_kind == 3) wizard_records[0].exchange_interest[diplomacy_wizard] -= Roll_Die(50) + 20;
-    last_acceptance_score = score;
+    unused_last_acceptance_score = score;
     if (score < -75) return 0;
     if (score < -50) return 1;
     if (score < 0) return 2;

@@ -53,18 +53,18 @@ void far Allocate_Game_Data(unsigned screen_space_blocks)
     unit_picture_buf = Allocate_Far_Space(0x3C);
     music_buf = Allocate_Far_Space(0x15E);
     ai_target_landmass_arcanus = ai_target_landmass_arcanus_buf;
-    ai_target_landmass_myrror = ai_target_landmass_myrror_buf;
+    unused_ai_target_landmass_myrror = ai_target_landmass_myrror_buf;
     ai_landmass_plan_countdown = ai_landmass_plan_countdown_buf;
     unused_8FA6 = g_B93E;
     unused_8FA8 = g_B952;
     unused_8FA2 = g_B966;
     unused_8FA4 = g_B97A;
     ai_new_landmass_arcanus = ai_new_landmass_arcanus_buf;
-    ai_new_landmass_myrror = ai_new_landmass_myrror_buf;
+    unused_ai_new_landmass_myrror = ai_new_landmass_myrror_buf;
     ai_new_landmass_x_arcanus = ai_new_landmass_x_arcanus_buf;
-    ai_new_landmass_x_myrror = ai_new_landmass_x_myrror_buf;
+    unused_ai_new_landmass_x_myrror = ai_new_landmass_x_myrror_buf;
     ai_new_landmass_y_arcanus = ai_new_landmass_y_arcanus_buf;
-    ai_new_landmass_y_myrror = ai_new_landmass_y_myrror_buf;
+    unused_ai_new_landmass_y_myrror = ai_new_landmass_y_myrror_buf;
     summoning_circle_countdown = summoning_circle_countdown_buf;
     contxxx_emm_handle = Allocate_EMM_Handle(4, "CONTXXX", 1);
 }

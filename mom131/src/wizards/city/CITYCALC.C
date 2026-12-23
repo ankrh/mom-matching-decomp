@@ -826,7 +826,7 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
     *out_cost = cost;
     *out_level = level;
 }
-/* Stores in flag_40_square_x/flag_40_square_y/flag_40_square_plane the x, y and plane of the first five squares
+/* Stores in unused_flag_40_square_x/unused_flag_40_square_y/unused_flag_40_square_plane the x, y and plane of the first five squares
    (Arcanus, then Myrror) with square_flags bit 0x40, and their count in num_flag_40_squares; called
    when a saved game is resumed or loaded, though nothing in this version sets the bit or
    reads the list. */
@@ -841,9 +841,9 @@ void far List_Squares_With_Flag_40(void)
         for (y = 0; y < 40 && num_flag_40_squares < 5; y++) {
             for (x = 0; x < 60; x++) {
                 if ((square_flags[plane][y][x] & 0x40) && num_flag_40_squares < 5) {
-                    flag_40_square_x[num_flag_40_squares] = x;
-                    flag_40_square_y[num_flag_40_squares] = y;
-                    flag_40_square_plane[num_flag_40_squares] = plane;
+                    unused_flag_40_square_x[num_flag_40_squares] = x;
+                    unused_flag_40_square_y[num_flag_40_squares] = y;
+                    unused_flag_40_square_plane[num_flag_40_squares] = plane;
                     num_flag_40_squares++;
                 }
             }

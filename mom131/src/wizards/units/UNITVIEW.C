@@ -8,8 +8,8 @@ int ability_up_control;
 int unit_dismiss_control;
 int unit_view_ok_control;
 int unit_view_screen_control;
-int unit_view_button_panel_control;
-int unit_view_panel_control;
+int unused_unit_view_button_panel;
+int unused_unit_view_panel_control;
 int first_shown_ability;     /* index of the first ability shown */
 int abilities_scroll;     /* 1 when the abilities need more than one page: up and down arrows shown */
 int num_abilities;
@@ -126,11 +126,11 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         if (mode == 1)
             unit_dismiss_control = Add_Button(unit_view_x + 0xde, unit_view_y + 0x8f,
                                "Dismiss", blank_button_picture, "D", -1);
-        unit_view_panel_control = Add_Click_Area(unit_view_x, unit_view_y, unit_view_x + 0xd9,
+        unused_unit_view_panel_control = Add_Click_Area(unit_view_x, unit_view_y, unit_view_x + 0xd9,
                            unit_view_y + 0xb8, "", -1);
-        unit_view_button_panel_control = -1000;
+        unused_unit_view_button_panel = -1000;
         if (mode != 2)
-            unit_view_button_panel_control = Add_Click_Area(unit_view_x + 0xd5, unit_view_y + 0x85,
+            unused_unit_view_button_panel = Add_Click_Area(unit_view_x + 0xd5, unit_view_y + 0x85,
                                unit_view_x + 0x118, unit_view_y + 0xb7, "", -1);
         unit_view_screen_control = Add_Click_Area(0, 0, 0x13f, 0xc7, "", -1);
         escape_hotkey = Add_Hotkey("\x1b");

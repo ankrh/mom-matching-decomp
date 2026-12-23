@@ -56,7 +56,7 @@ int world_data_rest_block;
 int picture_space;
 int world_data_space;
 int grand_vizier;
-char g_9D24[6];
+char unused_9D24[6];
 int far *coastal_square_heads[2];    /* per plane, by square_landmass: first entry of its coastal squares, -1 none */
 int far *coastal_square_next[2];    /* per plane: next entry of the same landmass, -1 last */
 char far *coastal_square_y[2];    /* per plane: each entry's y (coastal_square_x its x) */
@@ -76,13 +76,13 @@ int contxxx_emm_handle;
 struct Overland_Unit far *unit_list;
 struct Player_Hero far *player_heroes;
 struct Wizard_Record wizard_records[5];
-char neutral_record_head[22];    /* wizard_records[5] (the neutrals'), portrait through capital_race; only saved and loaded */
-char neutral_banner;    /* banner of player 5, the neutrals, whose wizard record follows wizard_records; 5 */
-char neutral_record_after_banner[49];    /* wizard_records[5] at pad17 to 0x48; only saved and loaded */
+char unused_neutral_record_head[22];    /* wizard_records[5] (the neutrals'), portrait through capital_race; only saved and loaded */
+char unused_neutral_banner;    /* banner of player 5, the neutrals, whose wizard record follows wizard_records; 5 */
+char unused_neutral_after_banner[49];    /* wizard_records[5] at pad17 to 0x48; only saved and loaded */
 int rampaging_monsters_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 50 - 5 * game_difficulty monsters leave a lair */
-char neutral_record_after_rampaging[6];    /* wizard_records[5] at 0x4A to 0x50; only saved and loaded */
+char unused_neutral_after_rampaging[6];    /* wizard_records[5] at 0x4A to 0x50; only saved and loaded */
 int raiders_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 30 raiders leave a neutral city */
-char neutral_record_after_raiders[530];    /* wizard_records[5] at 0x52 to 0x264, where ai_target_landmass_arcanus_buf begins; only saved and loaded */
+char unused_neutral_after_raiders[530];    /* wizard_records[5] at 0x52 to 0x264, where ai_target_landmass_arcanus_buf begins; only saved and loaded */
 int ai_target_landmass_arcanus_buf[6];
 int ai_target_landmass_myrror_buf[6];
 int ai_landmass_plan_countdown_buf[8];
@@ -98,10 +98,10 @@ int ai_new_landmass_y_arcanus_buf[6];
 int ai_new_landmass_y_myrror_buf[6];
 int summoning_circle_countdown_buf[194];
 struct Help_Region help_regions[14];
-int help_region14_entry;    /* help_regions[14].help_entry */
-char help_regions_after_14_entry[28];    /* help_regions[14].x1 through help_regions[16] */
-int help_region17_entry;    /* help_regions[17].help_entry */
-char help_regions_after_17_entry[328];    /* help_regions[17].x1 through help_regions[49], the last of the 50 */
+int unused_help_region14_entry;    /* help_regions[14].help_entry */
+char unused_help_regions_after_14[28];    /* help_regions[14].x1 through help_regions[16] */
+int unused_help_region17_entry;    /* help_regions[17].help_entry */
+char unused_help_regions_after_17[328];    /* help_regions[17].x1 through help_regions[49], the last of the 50 */
 int config_file_digi_io;
 int config_file_digi_driver;    /* INSTALL's card code: 0 none, 0x10, 0x12, 0x18 ... 0x38 */
 int config_file_digi_irq;
@@ -109,8 +109,8 @@ int config_file_midi_io;
 int config_file_midi_driver;    /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
 int config_file_midi_irq;
 int config_file_midi_dma;
-char config_file_rest[4];    /* CONFIG.MOM's last 4 of its 18 bytes, read but never used */
-int g_BD80;
+char unused_config_file_rest[4];    /* CONFIG.MOM's last 4 of its 18 bytes, read but never used */
+int unused_BD80;
 int map_focus_y;
 int map_focus_x;    /* map square the view last centred on; the next unit is sought nearest it */
 int map_plane;    /* plane the main map shows: 0 Arcanus, 1 Myrror */
@@ -128,9 +128,9 @@ int num_players;
 int sound_effects;
 int background_music;
 int event_music;
-int city_spell_events;
-int overland_spell_events;
-int summoning_events;
+int unused_city_spell_events;
+int unused_overland_spell_events;
+int unused_summoning_events;
 int end_of_turn_summary;
 int raze_city;
 int random_events_enabled;
@@ -158,7 +158,7 @@ int hall_of_fame_races[10];
 int city_resource_controls[7];    /* food eaten, food surplus, production, gold upkeep, gold surplus, power, research */
 int *townsfolk_controls;    /* one per townsperson who is not a rebel */
 int city_buy_disabled;    /* 1 when the Buy button is greyed out */
-int *buildings_sellable;    /* per building_data index: 0 if the city has it and cannot sell it back, else 1 */
+int *unused_buildings_sellable;    /* per building_data index: 0 if the city has it and cannot sell it back, else 1 */
 int city_spells_down_control;
 int city_spells_up_control;
 int unused_city_control;
@@ -167,7 +167,7 @@ int city_map_x;    /* left column of the city screen's 5x5 map */
 int num_city_view_area_controls;
 int *city_view_area_controls;    /* one per city_view_areas entry */
 int num_shown_city_spells;    /* at most 6 */
-int g_BF94;
+int unused_BF94;
 int city_spells_scroll;    /* 1 when the city spell list has more than 6 and shows its scroll arrows */
 int first_shown_city_spell;
 int num_city_spells;
@@ -185,7 +185,7 @@ int production_left;    /* production still needed to finish what the city is pr
 int production_turns_left;    /* turns to finish it; 999 when it never will */
 int city_screen_new_building;    /* building_data index just completed, which the city screen dissolves in; -1 none */
 int build_screen_caller;    /* screen that opened the build screen: 1 cities screen, 2 city screen */
-char g_BFB8[2];
+char unused_BFB8[2];
 /*
  * Runs the city screen of city cur_city until the player leaves it for the main screen
  * (cur_screen 5), by OK, Esc or a click on one of the units in the city: resource breakdowns, the
@@ -619,7 +619,7 @@ void far Draw_City_Screen(void)
             break;
         }
     }
-    help_region14_entry = -1;
+    unused_help_region14_entry = -1;
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
@@ -676,11 +676,11 @@ void far Draw_City_Screen_Details(void)
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     strcpy(text_buf, race_types[city_list[cur_city].race].name);
     if (random_events->plague_status == 2 && random_events->plague_city == cur_city) {
-        help_region14_entry = 0x300;
+        unused_help_region14_entry = 0x300;
         strcat(text_buf, " (Plague)");
     }
     if (random_events->population_boom_status == 2 && random_events->population_boom_city == cur_city) {
-        help_region14_entry = 0x301;
+        unused_help_region14_entry = 0x301;
         strcat(text_buf, " (Pop. Boom)");
     }
     Draw_String(6, 0x13, text_buf);
@@ -788,7 +788,7 @@ void far Add_City_Screen_Controls(void)
     num_city_view_area_controls = 0;
     map_grid_control = -1000;
     minimap_control = -1000;
-    g_BF94 = 0;
+    unused_BF94 = 0;
     for (i = 0; i < 9; i++)
         group_unit_controls[i] = -100;
     city_buy_control = -1000;
@@ -956,7 +956,7 @@ void far Draw_Name_Starting_City_Dialog(void)
     Draw_String(x + 10, y + 6, "Name Starting City");
 }
 
-/* Fills buildings_sellable for the city: 0 for each building it has (standing, or sold or
+/* Fills unused_buildings_sellable for the city: 0 for each building it has (standing, or sold or
    destroyed this turn) that it cannot sell back, 1 for the rest. */
 void far Set_Buildings_Sellable(int city)
 {
@@ -964,9 +964,9 @@ void far Set_Buildings_Sellable(int city)
     int needed_by;
 
     for (i = 1; i < 0x24; i++) {
-        buildings_sellable[i] = 1;
+        unused_buildings_sellable[i] = 1;
         if (city_list[city].buildings[i] >= 1 && Can_Sell_Building(i, city, &needed_by) == 0)
-            buildings_sellable[i] = 0;
+            unused_buildings_sellable[i] = 0;
     }
 }
 
@@ -997,7 +997,7 @@ void far Allocate_City_Screen_Buffers(void)
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     producing_name = Near_Allocate_Next(40);
-    buildings_sellable = Near_Allocate_Next(72);
+    unused_buildings_sellable = Near_Allocate_Next(72);
     max_view_areas = 72;
     /* BUG: room for 72 area controls, but Draw_City_View gives each building and feature but City
        Walls three areas, so a city showing more than 24 of them has Add_City_View_Area_Controls

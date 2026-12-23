@@ -35,11 +35,11 @@ _DATA   ENDS
 
 TRANSIT_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:TRANSIT_TEXT, DS:DGROUP
-        PUBLIC  _Dissolve_To_Back_Page, _Dissolve_To_Back_Page_4_Steps, _Left_To_Right_Wipe_To_Back_Page, _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
-        PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _Middle_Out_Wipe_To_Back_Page, _VGA_Copy_Back_Page_Line, _Begin_Screen_Transition
+        PUBLIC  _Dissolve_To_Back_Page, _Unused_Dissolve_To_Back_4_Steps, _Left_To_Right_Wipe_To_Back_Page, _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
+        PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _Unused_Middle_Out_Wipe_To_Back, _VGA_Copy_Back_Page_Line, _Begin_Screen_Transition
         PUBLIC  _End_Screen_Transition, _Scroll_Screen_Left_Step, _Scroll_Screen_Right_Step, _Copy_Stored_Screen_Shifted
 
-; The dissolve's plane table (Dissolve_To_Back_Page, Dissolve_To_Back_Page_4_Steps): 256 plane numbers, 0 to 3. A spot's entries
+; The dissolve's plane table (Dissolve_To_Back_Page, Unused_Dissolve_To_Back_4_Steps): 256 plane numbers, 0 to 3. A spot's entries
 ; 64 apart are four different planes, so the dissolve's four passes copy all four at each spot.
 L117DE LABEL BYTE
         db      2, 2, 2, 1, 1, 3, 0, 3
@@ -132,7 +132,7 @@ L11960 LABEL BYTE                               ; shifted copy: y * VGA_ROW_BYTE
 L11962 LABEL BYTE                               ; shifted copy: destination offset for the next plane
         db      0, 0
 
-; Stack slots of Dissolve_To_Back_Page and Dissolve_To_Back_Page_4_Steps (far call: [bp+2] return offset, [bp+4] return segment).
+; Stack slots of Dissolve_To_Back_Page and Unused_Dissolve_To_Back_4_Steps (far call: [bp+2] return offset, [bp+4] return segment).
 ; Both set them to a 320x50 rectangle and never read them.
 dz_x0           EQU     <word ptr [bp-0Ch]>     ; 0
 dz_y0           EQU     <word ptr [bp-0Eh]>     ; 0
@@ -349,7 +349,7 @@ L11ADE:
         ret
 _Dissolve_To_Back_Page ENDP
 
-; void far Dissolve_To_Back_Page_4_Steps(void)
+; void far Unused_Dissolve_To_Back_4_Steps(void)
 ;
 ; Dissolves the back page onto the shown page in four visible steps: Dissolve_To_Back_Page's dissolve, with a
 ; pause of about 3 timer ticks (Mark_Time, Wait_Ticks_After_Mark) between its four passes. Has
@@ -360,7 +360,7 @@ _Dissolve_To_Back_Page ENDP
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at one plane.
-_Dissolve_To_Back_Page_4_Steps PROC FAR
+_Unused_Dissolve_To_Back_4_Steps PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 12h
@@ -577,7 +577,7 @@ L11C86:
         mov     sp, bp
         pop     bp
         ret
-_Dissolve_To_Back_Page_4_Steps ENDP
+_Unused_Dissolve_To_Back_4_Steps ENDP
 
 ; void far Left_To_Right_Wipe_To_Back_Page(void)
 ;
@@ -1099,7 +1099,7 @@ L11FE8:
         ret
 _VGA_Banded_Slide_Fill ENDP
 
-; void far Middle_Out_Wipe_To_Back_Page(void)
+; void far Unused_Middle_Out_Wipe_To_Back(void)
 ;
 ; Wipes the back page onto the shown page from the middle outward, one pixel column at a time
 ; on each side: byte columns 40 to 79 on the right and, with each, its mirror 39 to 0 on the
@@ -1111,7 +1111,7 @@ _VGA_Banded_Slide_Fill ENDP
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at plane 3. The word at [bp-2] is reserved but never used.
-_Middle_Out_Wipe_To_Back_Page PROC FAR
+_Unused_Middle_Out_Wipe_To_Back PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -1227,7 +1227,7 @@ L120DD:
         mov     sp, bp
         pop     bp
         ret
-_Middle_Out_Wipe_To_Back_Page ENDP
+_Unused_Middle_Out_Wipe_To_Back ENDP
 
 ; Stack slots of VGA_Copy_Back_Page_Line (far call: [bp+2] return offset, [bp+4] return segment)
 ln_x1           EQU     <word ptr [bp+6]>       ; one end: x

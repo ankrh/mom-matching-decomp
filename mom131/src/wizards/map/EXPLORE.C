@@ -27,8 +27,8 @@ void far Center_Map_View(int *view_x, int *view_y, int x, int y, int plane)
         *view_y = 30;
     map_view_target_x = *view_x;
     map_view_target_y = *view_y;
-    map_view_pixel_x = map_view_target_x * 20;
-    map_view_pixel_y = map_view_target_y * 18;
+    unused_map_view_pixel_x = map_view_target_x * 20;
+    unused_map_view_pixel_y = map_view_target_y * 18;
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
     Fill_Map_View_Squares(*view_x, *view_y, plane);
@@ -56,8 +56,8 @@ void far Center_City_Map(int *map_x, int *map_y, int x, int y, int plane)
         *map_y = 35;
     map_view_target_x = *map_x;
     map_view_target_y = *map_y;
-    map_view_pixel_x = map_view_target_x * 20;
-    map_view_pixel_y = map_view_target_y * 18;
+    unused_map_view_pixel_x = map_view_target_x * 20;
+    unused_map_view_pixel_y = map_view_target_y * 18;
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
     Fill_Map_View_Squares(*map_x, *map_y, plane);

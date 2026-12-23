@@ -74,7 +74,7 @@ void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, in
 /*
  * Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right. Nothing calls it.
  */
-void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)
+void far Unused_Set_Font_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)
 {
     Set_Font(font, color_set_0, color_set_1, color_set_2);
     Far_Poke_Byte(fonts_seg, 0x12, 3);
@@ -135,7 +135,7 @@ void far Set_Font_Char_Spacing(int gap)
  * Writes the eight signed bytes of colors into the current colours as words: colour 2i gets
  * colors[i], colour 2i + 1 its sign (0 or FFh). Nothing calls it.
  */
-void far Set_Font_Color_Words(char *colors)
+void far Unused_Set_Font_Color_Words(char *colors)
 {
     int i;
 
@@ -240,7 +240,7 @@ void far Draw_Far_String_Centered(int x, int y, void far *text)
 /*
  * The right-aligned Draw_Far_String: draws the far string text so that it ends at x (Draw_String_Right).
  */
-int far Draw_Far_String_Right(int x, int y, void far *text)
+int far Unused_Draw_Far_String_Right(int x, int y, void far *text)
 {
     Far_String_Copy(near_buffer, 0, text);
     /* no return statement (one adds a jump): callers take Draw_String_Right's AX, the end x */
@@ -262,17 +262,17 @@ int far Draw_Far_String_Clipped(int x, int y, void far *text)
  * The clipped Draw_Far_String_Centered: draws the far string text centred on x inside the clip window
  * (Draw_Clipped_String_Centered). Nothing calls it.
  */
-void far Draw_Far_String_Centered_Clipped(int x, int y, void far *text)
+void far Unused_Draw_Far_Str_Center_Clip(int x, int y, void far *text)
 {
     Far_String_Copy(near_buffer, 0, text);
     Draw_Clipped_String_Centered(x, y, near_buffer);
 }
 
 /*
- * The clipped Draw_Far_String_Right: draws the far string text ending at x inside the clip window
+ * The clipped Unused_Draw_Far_String_Right: draws the far string text ending at x inside the clip window
  * (Draw_Clipped_String_Right). Nothing calls it.
  */
-void far Draw_Far_String_Right_Clipped(int x, int y, void far *text)
+void far Unused_Draw_Far_Str_Right_Clip(int x, int y, void far *text)
 {
     Far_String_Copy(near_buffer, 0, text);
     Draw_Clipped_String_Right(x, y, near_buffer);
@@ -295,7 +295,7 @@ int far Draw_Number(int x, int y, int value)
  * The long Draw_Number: draws a long value in decimal at (x, y); returns the end x. Nothing
  * calls it.
  */
-int far Draw_Long_Number(int x, int y, long value)
+int far Unused_Draw_Long_Number(int x, int y, long value)
 {
     char number[10];
     int end_x;
@@ -360,15 +360,15 @@ int far Draw_Number_Centered(int x, int y, int value)
 }
 
 /*
- * The right-aligned Draw_Long_Number: draws a long value in decimal ending at x; returns the
+ * The right-aligned Unused_Draw_Long_Number: draws a long value in decimal ending at x; returns the
  * end x. Nothing calls it.
  */
-int far Draw_Long_Number_Right(int x, int y, long value)
+int far Unused_Draw_Long_Number_Right(int x, int y, long value)
 {
     char number[10];
     int end_x;
 
-    /* LATENT BUG: as in Draw_Long_Number, a value of ten characters or more overruns number */
+    /* LATENT BUG: as in Unused_Draw_Long_Number, a value of ten characters or more overruns number */
     ltoa(value, number, 10);
     end_x = Draw_String_Right(x, y, number);
     return end_x;
@@ -389,15 +389,15 @@ int far Draw_Clipped_Number(int x, int y, int value)
 }
 
 /*
- * The clipped Draw_Long_Number: draws a long value in decimal at (x, y) inside the clip window;
+ * The clipped Unused_Draw_Long_Number: draws a long value in decimal at (x, y) inside the clip window;
  * returns the end x. Nothing calls it.
  */
-int far Draw_Clipped_Long_Number(int x, int y, long value)
+int far Unused_Draw_Clipped_Long_Number(int x, int y, long value)
 {
     char number[10];
     int end_x;
 
-    /* LATENT BUG: as in Draw_Long_Number, a value of ten characters or more overruns number */
+    /* LATENT BUG: as in Unused_Draw_Long_Number, a value of ten characters or more overruns number */
     ltoa(value, number, 10);
     end_x = Draw_Clipped_String(x, y, number);
     return end_x;
@@ -435,7 +435,7 @@ int far Draw_Clipped_String_Centered(int x, int y, char *text)
  * The clipped Draw_Number_Right: draws value in decimal ending at x inside the clip window;
  * returns the end x. Nothing calls it.
  */
-int far Draw_Clipped_Number_Right(int x, int y, int value)
+int far Unused_Draw_Clipped_Number_Right(int x, int y, int value)
 {
     char number[10];
     int end_x;
@@ -446,15 +446,15 @@ int far Draw_Clipped_Number_Right(int x, int y, int value)
 }
 
 /*
- * The clipped Draw_Long_Number_Right: draws a long value in decimal ending at x inside the clip
+ * The clipped Unused_Draw_Long_Number_Right: draws a long value in decimal ending at x inside the clip
  * window; returns the end x. Nothing calls it.
  */
-int far Draw_Clipped_Long_Number_Right(int x, int y, long value)
+int far Unused_Draw_Clip_Long_Num_Right(int x, int y, long value)
 {
     char number[10];
     int end_x;
 
-    /* LATENT BUG: as in Draw_Long_Number, a value of ten characters or more overruns number */
+    /* LATENT BUG: as in Unused_Draw_Long_Number, a value of ten characters or more overruns number */
     ltoa(value, number, 10);
     end_x = Draw_Clipped_String_Right(x, y, number);
     return end_x;
@@ -636,7 +636,7 @@ int far Draw_Unstyled_String(int x, int y, char *text, int use_color_codes, int 
  * transparent (Draw_Char_Transparent), until the next Draw_Styled_String clears it. Nothing
  * calls it.
  */
-void far Set_Text_Background_Transparent(void)
+void far Unused_Set_Text_Bg_Transparent(void)
 {
     text_background_transparent = 1;
 }
@@ -729,7 +729,7 @@ int far Draw_Debug_String(int x, int y, char *text)
  * The far Draw_Debug_String: in debug mode, draws the far string text, copied into near_buffer,
  * in a box at (10x, 10y). Returns 0 when debug mode is off. Nothing calls it.
  */
-int far Draw_Debug_Far_String(int x, int y, void far *text)
+int far Unused_Draw_Debug_Far_String(int x, int y, void far *text)
 {
     if (Is_Debug_Disabled() == 1) {
         return 0;
@@ -757,7 +757,7 @@ int far Draw_Debug_Number(int x, int y, int value)
  * The long Draw_Debug_Number: in debug mode, draws a long value in decimal in a box at (10x, 10y).
  * Returns 0 when debug mode is off. Nothing calls it.
  */
-int far Draw_Debug_Long_Number(int x, int y, long value)
+int far Unused_Draw_Debug_Long_Number(int x, int y, long value)
 {
     char number[16];
 
@@ -772,7 +772,7 @@ int far Draw_Debug_Long_Number(int x, int y, long value)
  * The unsigned Draw_Debug_Number: in debug mode, draws an unsigned value in decimal in a box at
  * (10x, 10y). Returns 0 when debug mode is off. Nothing calls it.
  */
-int far Draw_Debug_Unsigned_Number(int x, int y, unsigned value)
+int far Unused_Draw_Debug_Unsigned_Num(int x, int y, unsigned value)
 {
     unsigned long long_value;
     char number[16];
@@ -1076,7 +1076,7 @@ int far Get_Font_Color_Set_2(void)
  * Copies the far string text into near_buffer at offset, as Draw_Far_String does before drawing.
  * Nothing calls it.
  */
-void far Copy_Far_String_To_Near_Buffer(int offset, void far *text)
+void far Unused_Copy_Far_Str_To_Near_Buf(int offset, void far *text)
 {
     Far_String_Copy(near_buffer + offset, 0, text);
 }
@@ -1329,7 +1329,7 @@ void far Draw_Far_String_To_Bitmap(int x, int y, void far *text, unsigned bitmap
  * The right-aligned Draw_Far_String_To_Bitmap: draws the far string text into the bitmap at segment bitmap_seg
  * ending at x (Draw_String_Right_To_Bitmap). Nothing calls it.
  */
-void far Draw_Far_String_Right_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)
+void far Unused_Draw_Far_Str_Right_Bmp(int x, int y, void far *text, unsigned bitmap_seg)
 {
     Far_String_Copy(near_buffer, 0, text);
     Draw_String_Right_To_Bitmap(x, y, near_buffer, bitmap_seg);
@@ -1339,7 +1339,7 @@ void far Draw_Far_String_Right_To_Bitmap(int x, int y, void far *text, unsigned 
  * The centred Draw_Far_String_To_Bitmap: draws the far string text into the bitmap at segment bitmap_seg centred
  * on x (Draw_String_Centered_To_Bitmap). Nothing calls it.
  */
-void far Draw_Far_Str_Centered_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)
+void far Unused_Draw_Far_Str_Center_Bmp(int x, int y, void far *text, unsigned bitmap_seg)
 {
     Far_String_Copy(near_buffer, 0, text);
     Draw_String_Centered_To_Bitmap(x, y, near_buffer, bitmap_seg);
@@ -1349,7 +1349,7 @@ void far Draw_Far_Str_Centered_To_Bitmap(int x, int y, void far *text, unsigned 
  * The justified Draw_Far_String_To_Bitmap: draws the far string text into the bitmap at segment bitmap_seg
  * justified to width pixels (Draw_Justified_String_To_Bitmap). Nothing calls it.
  */
-void far Draw_Far_Str_Justified_To_Bitmap(int x, int y, void far *text, int width, unsigned bitmap_seg)
+void far Unused_Draw_Far_Str_Justify_Bmp(int x, int y, void far *text, int width, unsigned bitmap_seg)
 {
     Far_String_Copy(near_buffer, 0, text);
     Draw_Justified_String_To_Bitmap(x, y, near_buffer, width, bitmap_seg);

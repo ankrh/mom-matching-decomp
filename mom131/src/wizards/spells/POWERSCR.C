@@ -4,9 +4,9 @@ int spell_of_mastery_wizard;
 char unused_C9F8[2];
 int num_wizard_enchantments[6]; /* by wizard: how many global enchantments they hold */
 int *wizard1_enchantments;
-int *wizard2_enchantments;
-int *wizard3_enchantments;
-int *wizard4_enchantments;
+int *unused_wizard2_enchantments;
+int *unused_wizard3_enchantments;
+int *unused_wizard4_enchantments;
 char unused_CA0E[2];
 int max_additional_power;
 int spell_strength; /* cost plus extra power; also the global spell screen's stage (0-119) and the points a target wizard loses */
@@ -406,9 +406,9 @@ void far Load_Disjunction_Screen(int spell)
     }
     /* the list runs by wizard, so each rival's enchantments start after those before them */
     wizard1_enchantments = active_enchantment_spells + num_wizard_enchantments[0];
-    wizard2_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1]);
-    wizard3_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]);
-    wizard4_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2] + num_wizard_enchantments[3]);
+    unused_wizard2_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1]);
+    unused_wizard3_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]);
+    unused_wizard4_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2] + num_wizard_enchantments[3]);
     for (i = 0; i < num_players - 1; i++) {
         enchantment_list_scroll[i] = 0;
     }
@@ -460,7 +460,7 @@ void far Draw_Disjunction_Screen(void)
                 }
                 Set_Font(2, 1, 0, 0);
                 Set_Text_Background_Color(0xBA);
-                /* wizard1_enchantments..wizard4_enchantments, indexed as one array */
+                /* wizard1_enchantments..unused_wizard4_enchantments, indexed as one array */
                 Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[wizard - 1][line + enchantment_list_scroll[wizard - 1]]]);
                 Draw_String(row_x, row_y + line * 0xD, name);
             }

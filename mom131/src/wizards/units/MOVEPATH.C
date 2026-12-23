@@ -3,8 +3,8 @@ int spell_ward_blocked; /* 1 when a city's Spell Ward barred the stack from ente
 int attack_from_y;
 int attack_from_x;
 char unused_C5E2[10];
-int attack_defender; /* the attacked unit, or the city's owner, or 5 for a lair */
-int attack_lead_unit;
+int unused_attack_defender; /* the attacked unit, or the city's owner, or 5 for a lair */
+int unused_attack_lead_unit;
 signed char path_move_costs[120]; /* per path step: halves of a move, or turns when building a road */
 signed char path_y[120];
 signed char path_x[186]; /* [180..184]: 1 where each of the five Spell Wards barred entry */
@@ -170,8 +170,8 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
     if (combat == 1 || forced_combat == 1) {
         lead_unit = unit;
         group_move_started = 0;
-        attack_lead_unit = lead_unit;
-        attack_defender = defender;
+        unused_attack_lead_unit = lead_unit;
+        unused_attack_defender = defender;
         if (combat_target_type == 5) { /* a lair */
             switch (Enter_Lair(combat_target_idx, player)) {
             case 0: /* beaten: those left on the lair's square go back */

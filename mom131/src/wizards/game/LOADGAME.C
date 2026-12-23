@@ -21,7 +21,7 @@ void far Init_Loaded_Game(void)
     }
     skill_locked = 0; mana_locked = 0; research_locked = 0;
     wizard_records[0].skill = Calculate_Wizard_Skill(0);
-    map_view_pixel_x = 0; map_view_pixel_y = 0; map_view_target_x = 0; map_view_target_y = 0;
+    unused_map_view_pixel_x = 0; unused_map_view_pixel_y = 0; map_view_target_x = 0; map_view_target_y = 0;
     map_view_x = 0; map_view_y = 0;
     Empty_Player_Group_Hook(human_player);
     cur_unit = 0;

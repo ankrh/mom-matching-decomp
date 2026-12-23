@@ -18,12 +18,12 @@ int scratch_picture;         /* segment of a 70-paragraph picture, copied and re
 int wild_game_overlay_picture;         /* drawn over wild_game_picture where square_terrain_specials has SPECIAL_WILD_GAME_OVERLAY */
 int nightshade_picture;
 int wild_game_picture;
-int g_CB68;
+int unused_CB68;
 int corruption_picture;
-int g_CB6C;
+int unused_CB6C;
 int terrain_special_pictures[10];     /* by square_terrain_specials low nibble, 1-9; [0] unused */
 int node_aura_pictures[6];      /* by banner */
-int g_CB8E;
+int unused_CB8E;
 int warped_node_buf;         /* segment of a 24-paragraph (20 x 18) picture */
 int unit_banner_pictures[7];      /* by banner, 5 the neutral player */
 int enchanted_road_n_picture;
@@ -34,7 +34,7 @@ int enchanted_road_s_picture;
 int enchanted_road_sw_picture;
 int enchanted_road_w_picture;
 int enchanted_road_nw_picture;
-int enchanted_road_center_picture;
+int unused_enchanted_road_center_pic;
 int road_n_picture;
 int road_ne_picture;
 int road_e_picture;
@@ -43,15 +43,15 @@ int road_s_picture;
 int road_sw_picture;
 int road_w_picture;
 int road_nw_picture;
-int road_center_picture;
+int unused_road_center_picture;
 int cave_picture;
-int dungeon_picture;
-int ancient_temple_picture;
-int abandoned_keep_picture;
-int monster_lair_picture;
-int ancient_ruins_picture;
-int fallen_temple_picture;
-char g_CBD2[2];
+int unused_dungeon_picture;
+int unused_ancient_temple_picture;
+int unused_abandoned_keep_picture;
+int unused_monster_lair_picture;
+int unused_ancient_ruins_picture;
+int unused_fallen_temple_picture;
+char unused_CBD2[2];
 int tower_picture;         /* a tower no wizard has cleared */
 int owned_tower_picture;         /* a cleared tower, recoloured to its owner's banner */
 int walled_city_picture;         /* chosen when the city's City Walls entry is nonzero; frames by population */
@@ -65,13 +65,13 @@ char unused_CC2A[4];
 int terrain_frame = 0;     /* 0-3 */
 int enchanted_road_frame = 0;     /* 0-5 */
 int node_aura_frame = 0;     /* 0-29999; a square's frame is (this + square) % 6 */
-char g_6FFA[2] = {0, 0};
+char unused_6FFA[2] = {0, 0};
 int animation_toggle = 0;     /* 0 or 1; the animation counters advance when it turns 0 */
 int last_map_x = -1;    /* -1 forgets it, so that the next draw redraws every square */
 int last_map_y = -1;
 int map_redraw_countdown = 2;     /* calls left that redraw every square after the window moves */
 int debug_landmasses = 0;     /* 1 prints each square's landmass and x over the map */
-char g_7006[4] = {0, 0, 0, 0};
+char unused_7006[4] = {0, 0, 0, 0};
 unsigned char banner_minimap_colors[6] = {171, 216, 205, 201, 210, 50};   /* by banner */
 unsigned char neutral_minimap_color = 50;
 unsigned char banner_city_colors[7][5] = {"`abcd", "HIJKL", {205, 206, 207, 208, 209}, {201, 165, 203, 166, 45}, {209, 210, 211, 212, 213}, {29, 29, 28, 28, 27}, {29, 29, 28, 28, 27}};     /* by banner: 5 shades, each colour + 1 */
@@ -411,7 +411,7 @@ void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int m
             if (y >= 0 && y < height && x >= 0 && x < width) {
                 draw_x = x * 20 + screen_x;
                 draw_y = y * 18 + screen_y;
-                /* cave_picture .. fallen_temple_picture, seven globals in a row, read as one table
+                /* cave_picture .. unused_fallen_temple_picture, seven globals in a row, read as one table
                    by lair type 4-10. */
                 Draw_Picture(draw_x, draw_y, (&cave_picture)[lair_sites[i].type - 4]);
             }

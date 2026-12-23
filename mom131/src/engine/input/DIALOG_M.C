@@ -14,7 +14,7 @@ char **list_box_items;
 int list_box_rows;
 int list_box_first_item; /* index of the item in the top row */
 int list_box_highlighted_row; /* row, from 0 */
-char g_CABE[2];
+char unused_CABE[2];
 int list_box_bottom;
 int list_box_right;
 int list_box_top;
@@ -33,7 +33,7 @@ int notice_alt_side; /* 0: side picture from notice_side_pictures, else from not
 int notice_picture2;
 int notice_picture1;
 int notice_style; /* 0 to 3, the RESOURCE pictures' set; in Show_Notice, 2 shows the notice_realm picture */
-char g_CAE4[2];
+char unused_CAE4[2];
 int notice_alt_side_pictures[4];
 int notice_side_pictures[4];
 int notice_box_pictures[4];

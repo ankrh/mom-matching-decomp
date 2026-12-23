@@ -3,8 +3,8 @@
 ; and directory, whether a drive exists, deleting a file, and a file's size and time stamp.
 ;
 ; Every routine is far, takes its arguments on the stack in C's order (near pointers into
-; DGROUP) and saves ES, DS, SI and DI around its body, though only Check_Floppy_Disk (DS) and
-; Get_File_Size and Get_File_Time_Stamp (ES, DI) change any of them.
+; DGROUP) and saves ES, DS, SI and DI around its body, though only Unused_Check_Floppy_Disk (DS) and
+; Get_File_Size and Unused_Get_File_Time_Stamp (ES, DI) change any of them.
 
         INCLUDE HARDWARE.INC
 
@@ -14,25 +14,25 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _saved_critical_error_off, _saved_critical_error_seg
-_saved_critical_error_off dw      0                       ; Check_Floppy_Disk: DOS's critical-error vector, offset
+_saved_critical_error_off dw      0                       ; Unused_Check_Floppy_Disk: DOS's critical-error vector, offset
 _saved_critical_error_seg dw      0                       ; ... and segment
 _DATA   ENDS
 
 DOSDISK_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:DOSDISK_TEXT, DS:DGROUP
-        PUBLIC  _Check_Floppy_Disk, _Get_Current_Drive, _Delete_File, _Get_File_Size, _Get_File_Time_Stamp
-        PUBLIC  _Drive_Exists, _Get_Current_Directory
+        PUBLIC  _Unused_Check_Floppy_Disk, _Unused_Get_Current_Drive, _Unused_Delete_File, _Get_File_Size, _Unused_Get_File_Time_Stamp
+        PUBLIC  _Unused_Drive_Exists, _Unused_Get_Current_Directory
 
-; Critical-error handler that Check_Floppy_Disk installs on INT_CRITICAL_ERROR while it asks DOS about a
+; Critical-error handler that Unused_Check_Floppy_Disk installs on INT_CRITICAL_ERROR while it asks DOS about a
 ; drive: tells DOS to ignore the error, so that a drive with no disk fails the call rather than
 ; prompting "Abort, Retry, Fail?" over the game's screen. Code: mov al, CRIT_ERR_IGNORE; iret.
 L07314 LABEL BYTE
         db      0B0h, CRIT_ERR_IGNORE, 0CFh
 
-; Stack slot of Check_Floppy_Disk, after its push bp; mov bp, sp
+; Stack slot of Unused_Check_Floppy_Disk, after its push bp; mov bp, sp
 disk_drive      EQU     <word ptr [bp+6]>       ; drive to test: 1 = A, 2 = B
 
-; int far Check_Floppy_Disk(int drive)
+; int far Unused_Check_Floppy_Disk(int drive)
 ;
 ; Tests whether a floppy drive holds a disk DOS can read, by asking DOS for its free space with
 ; the critical-error handler L07314 in place. Has no caller in this version.
@@ -45,7 +45,7 @@ disk_drive      EQU     <word ptr [bp+6]>       ; drive to test: 1 = A, 2 = B
 ; It does not restore the old critical-error vector: it reloads it from _saved_critical_error_off and _saved_critical_error_seg
 ; while DS still holds CS, so it reads the words at those offsets in its own code segment, not
 ; the copy in DGROUP, and leaves them as the INT_CRITICAL_ERROR vector.
-_Check_Floppy_Disk PROC FAR
+_Unused_Check_Floppy_Disk PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -105,13 +105,13 @@ L0736B:
         pop     es
         pop     bp
         ret
-_Check_Floppy_Disk ENDP
+_Unused_Check_Floppy_Disk ENDP
 
-; int far Get_Current_Drive(void)
+; int far Unused_Get_Current_Drive(void)
 ;
 ; Returns AX = the current drive, 0 for A, from DOS. Changes the flags; saves ES, DS, SI and DI.
 ; Has no caller in this version.
-_Get_Current_Drive PROC FAR
+_Unused_Get_Current_Drive PROC FAR
         push    es
         push    ds
         push    si
@@ -124,12 +124,12 @@ _Get_Current_Drive PROC FAR
         pop     ds
         pop     es
         ret
-_Get_Current_Drive ENDP
+_Unused_Get_Current_Drive ENDP
 
-; Stack slot of Delete_File, after its push bp; mov bp, sp
+; Stack slot of Unused_Delete_File, after its push bp; mov bp, sp
 delete_path     EQU     <word ptr [bp+6]>       ; near pointer (DS) to the NUL-terminated path
 
-; int far Delete_File(char *path)
+; int far Unused_Delete_File(char *path)
 ;
 ; Deletes a file with DOS. Has no caller in this version.
 ;
@@ -138,7 +138,7 @@ delete_path     EQU     <word ptr [bp+6]>       ; near pointer (DS) to the NUL-t
 ; Returns AX = AL as DOS left it: the error code (2 file not found, 3 path not found, 5 access
 ; denied) if the delete failed, and whatever DOS leaves there if it succeeded, so the result does
 ; not tell the two apart. Changes DX and the flags; saves ES, DS, SI and DI.
-_Delete_File PROC FAR
+_Unused_Delete_File PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -155,7 +155,7 @@ _Delete_File PROC FAR
         pop     es
         pop     bp
         ret
-_Delete_File ENDP
+_Unused_Delete_File ENDP
 
 ; Stack slots of Get_File_Size, after its push bp; mov bp, sp; sub sp, 4
 size_name       EQU     <word ptr [bp+6]>       ; near pointer (DS) to the path or pattern
@@ -246,12 +246,12 @@ L073E6:
         ret
 _Get_File_Size ENDP
 
-; Stack slots of Get_File_Time_Stamp, after its push bp; mov bp, sp; sub sp, 4
+; Stack slots of Unused_Get_File_Time_Stamp, after its push bp; mov bp, sp; sub sp, 4
 stamp_name      EQU     <word ptr [bp+6]>       ; near pointer (DS) to the path or pattern
 stamp_dta_off   EQU     <word ptr [bp-4]>       ; far address of the time stamp in the DTA: offset
 stamp_dta_seg   EQU     <word ptr [bp-2]>       ; ... and segment
 
-; long far Get_File_Time_Stamp(char *path)
+; long far Unused_Get_File_Time_Stamp(char *path)
 ;
 ; Returns the time a file was last written, found with DOS's find first. Has no caller in this
 ; version.
@@ -264,7 +264,7 @@ stamp_dta_seg   EQU     <word ptr [bp-2]>       ; ... and segment
 ; saves ES, DS, SI and DI. Uses DOS's current disk transfer area, so it ends any search of
 ; Find_File's in progress. The mouse handler's cursor redraw is held off around the DOS calls
 ; (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
-_Get_File_Time_Stamp PROC FAR
+_Unused_Get_File_Time_Stamp PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -315,12 +315,12 @@ _Get_File_Time_Stamp PROC FAR
         mov     sp, bp
         pop     bp
         ret
-_Get_File_Time_Stamp ENDP
+_Unused_Get_File_Time_Stamp ENDP
 
-; Stack slot of Drive_Exists, after its push bp; mov bp, sp
+; Stack slot of Unused_Drive_Exists, after its push bp; mov bp, sp
 test_drive      EQU     <word ptr [bp+6]>       ; drive to test, 0 = A
 
-; int far Drive_Exists(int drive)
+; int far Unused_Drive_Exists(int drive)
 ;
 ; Tests whether a drive letter exists, by making it the current drive and seeing whether DOS
 ; took it. Puts the current drive back afterwards. Does not touch the disk, so an empty floppy
@@ -330,7 +330,7 @@ test_drive      EQU     <word ptr [bp+6]>       ; drive to test, 0 = A
 ;
 ; Returns AX = -1 if the drive exists, 0 if not. Changes BX, DX and the flags; saves ES, DS, SI
 ; and DI.
-_Drive_Exists PROC FAR
+_Unused_Drive_Exists PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -375,12 +375,12 @@ L07477:
         pop     es
         pop     bp
         ret
-_Drive_Exists ENDP
+_Unused_Drive_Exists ENDP
 
-; Stack slot of Get_Current_Directory, after its push bp; mov bp, sp
+; Stack slot of Unused_Get_Current_Directory, after its push bp; mov bp, sp
 cwd_buffer      EQU     <word ptr [bp+6]>       ; near pointer (DS) to at least 67 bytes
 
-; int far Get_Current_Directory(char *buffer)
+; int far Unused_Get_Current_Directory(char *buffer)
 ;
 ; Writes the current drive and directory, as "C:\DIR\SUB" (just "C:\" at the root), to buffer.
 ; Has no caller in this version.
@@ -389,7 +389,7 @@ cwd_buffer      EQU     <word ptr [bp+6]>       ; near pointer (DS) to at least 
 ;
 ; Returns AX = AL as DOS left it from the directory call: 0 on success, an error code (15,
 ; invalid drive) on failure. Changes DX and the flags; saves ES, DS, SI and DI.
-_Get_Current_Directory PROC FAR
+_Unused_Get_Current_Directory PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -420,7 +420,7 @@ _Get_Current_Directory PROC FAR
         pop     si
         pop     bp
         ret
-_Get_Current_Directory ENDP
+_Unused_Get_Current_Directory ENDP
 
 DOSDISK_TEXT ENDS
         END

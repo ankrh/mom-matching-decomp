@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 int tilexxx_emm_handle;
 int figurex_emm_handle;
-char g_CF9E[2];
+char unused_CF9E[2];
 int combat_enchanted_road; /* 1 if the battle's square has an enchanted road: road_pictures 14-27 */
 int wall_rise_pictures[13]; /* WALLRISE frames by wall section; the 14th of Wall of Fire's or Darkness's falls in hit_pictures[0] */
 int hit_pictures[7]; /* [hit_severity] 1-5, CMBTCITY 24-28 */
@@ -59,12 +59,12 @@ int wall_rise_kind; /* 0 city walls (Wall of Stone), 1 Wall of Fire, 2 Wall of D
 unsigned char combat_draw_order[256]; /* combat_draw_entries indexes in sort_key order */
 int city_walls_style = 0; /* CITYWALL set of 12: 1 on Myrror, 0 on Arcanus deserts and mountains */
 int wall_frame_toggle = 0; /* 0 or 1, flipped each frame; wall_frame steps when 0 */
-char g_7072[2] = {1, 0};
+char unused_7072[2] = {1, 0};
 int wall_frame = 0; /* 0-3 */
 int road_frame = 0; /* 0-4 */
 int water_frame = 0; /* 0-4 */
 int mud_frame = 0; /* 0-4 */
-char g_707C[2] = {0, 0};
+char unused_707C[2] = {0, 0};
 int node_frame = 0; /* 0-7 */
 int tile_cursor_frame = 0; /* 0-2 */
 int unused_move_frame = 0;
@@ -72,7 +72,7 @@ int unused_missile_frame = 0;
 int missile_frame = 0; /* 0-2 in flight, 4 on arrival */
 int vortex_frame = 0; /* 0-5 */
 int tile_spell_frame = 0;
-char g_708C[2] = {0, 0};
+char unused_708C[2] = {0, 0};
 int tile_spell_animating = 0; /* 1 while tile_spell_animation plays at tile_spell_x, tile_spell_y */
 int combat_spell_frame = 0; /* counts frames, back to 0 past 30000 */
 int walk_frame_falling = 0; /* 0 while walk_frame counts up, 1 while it counts down */
@@ -84,7 +84,7 @@ int skip_combat_map_build = 0; /* nonzero: Set_Up_Combat_Map skips building the 
 
 /* Allocates a battle's combat buffers and sets up the combat map for the overland square (x, y,
    plane); nothing in the game calls it. */
-void far Allocate_And_Set_Up_Combat_Map(int x, int y, int plane)
+void far Unused_Allocate_Combat_Map(int x, int y, int plane)
 {
     Allocate_Combat_Buffers();
     Set_Up_Combat_Map(x, y, plane);
@@ -361,7 +361,7 @@ void far Draw_Combat_Draw_List(void)
 
 /* Gives every figure's hit animation a random start, 0-3 in figure_hit_frames; nothing calls it,
    Start_Battle_Unit_Hit_Animation does the same itself. */
-void far Randomize_Figure_Hit_Frames(void)
+void far Unused_Random_Figure_Hit_Frames(void)
 {
     int i;
 

@@ -45,7 +45,7 @@ void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *fon
 
 /* Init_Graphics_Sound_And_Input without setting the screen mode: sets up EMM, the fonts from font_file, the music driver music_drv
    in sound_mode and the input, then seeds the random numbers; input_mode -1 asks for defaults. Nothing calls it. */
-void far Init_Sound_And_Input(int input_mode, int music_drv, int sound_mode, char *font_file)
+void far Unused_Init_Sound_And_Input(int input_mode, int music_drv, int sound_mode, char *font_file)
 {
     Startup_Hook();
     Init_EMM();
@@ -129,7 +129,7 @@ int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2,
 
 /* Draws the pixel (x, y) in color if it lies in the clip window. Returns 0 when it does not,
    else nothing in particular. */
-int far Draw_Clipped_Pixel(register int x, register int y, int color)
+int far Unused_Draw_Clipped_Pixel(register int x, register int y, int color)
 {
     if (x < clip_left) return 0;
     if (x > clip_right) return 0;
@@ -248,7 +248,7 @@ void far Clip_And_Draw_Line(int x1, int y1, int x2, int y2, int mode, int color,
 
 /* Draws the outline of the rectangle from (x1, y1) to (x2, y2): top and left edges in top_left_color,
    bottom and right in bottom_right_color. Unclipped. Nothing calls it. */
-void far Draw_Two_Color_Outline(register int x1, register int y1, int x2, int y2, int top_left_color, int bottom_right_color)
+void far Unused_Draw_Two_Color_Outline(register int x1, register int y1, int x2, int y2, int top_left_color, int bottom_right_color)
 {
     VGA_Draw_Line(x1, y1, x2, y1, top_left_color);
     VGA_Draw_Line(x1, y1, x1, y2, top_left_color);
@@ -258,7 +258,7 @@ void far Draw_Two_Color_Outline(register int x1, register int y1, int x2, int y2
 
 /* Draws in color the outline of the rectangle width by height pixels with its top left corner at (x, y). Unclipped.
    Nothing calls it. */
-void far Draw_Sized_Outline(register int x, register int y, int width, int height, int color)
+void far Unused_Draw_Sized_Outline(register int x, register int y, int width, int height, int color)
 {
     int right = x + width - 1;
     int bottom = y + height - 1;
@@ -268,9 +268,9 @@ void far Draw_Sized_Outline(register int x, register int y, int width, int heigh
     VGA_Draw_Line(right, y + 1, right, bottom, color);
 }
 
-/* Draw_Sized_Outline clipped to the clip window: draws in color the outline of the rectangle width by height
+/* Unused_Draw_Sized_Outline clipped to the clip window: draws in color the outline of the rectangle width by height
    pixels with its top left corner at (x, y). Nothing calls it. */
-void far Draw_Clipped_Sized_Outline(register int x, register int y, int width, int height, int color)
+void far Unused_Draw_Clip_Sized_Outline(register int x, register int y, int width, int height, int color)
 {
     int right = x + width - 1;
     int bottom = y + height - 1;
@@ -280,8 +280,8 @@ void far Draw_Clipped_Sized_Outline(register int x, register int y, int width, i
     Draw_Clipped_Line(right, y + 1, right, bottom, color);
 }
 
-/* Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as Three_Button_Dialog's frame, title and buttons have:
-   Draw_Two_Color_Outline's outline in the outer colours and, one pixel in, another in the inner colours. Unclipped. */
+/* Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as Unused_Three_Button_Dialog's frame, title and buttons have:
+   Unused_Draw_Two_Color_Outline's outline in the outer colours and, one pixel in, another in the inner colours. Unclipped. */
 void far Draw_Double_Outline(register int x1, register int y1, int x2, int y2, int outer_top_left_color,
     int inner_top_left_color, int outer_bottom_right_color, int inner_bottom_right_color)
 {

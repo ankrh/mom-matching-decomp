@@ -1,5 +1,5 @@
 #include "GLOBALS.H"
-int g_C03E;
+int unused_C03E;
 int g_C040;
 int restart_group_move; /* 1: the group's next move clears group_move_started */
 int group_move_started;
@@ -24,11 +24,11 @@ int cities_control;
 int armies_control;
 int spells_control;
 int game_control;
-char g_C080[2];
+char unused_C080[2];
 int group_grid_top;
 int group_grid_left;
 int minimap_picture;
-int main_screen_changed; /* set to 1 after each change to the main screen; never read */
+int unused_main_screen_changed; /* set to 1 after each change to the main screen; never read */
 int debug_strategic_combat = 0; /* debug key K flips it with strategic_combat_only; never read */
 int debug_auto_end_turn = 0; /* debug key A: 1 ends each turn by itself after a few idle loops, with no random events */
 int starting_city_named = 0; /* 1 once the player has named the starting city */
@@ -120,7 +120,7 @@ void far Run_Main_Screen(void)
 
     Reset_Window();
     Clear_Controls();
-    main_screen_changed = 1;
+    unused_main_screen_changed = 1;
     Allocate_Main_Screen_Minimap();
     Start_Group_Blink();
     Set_Text_Shadow_Color(0);
@@ -131,7 +131,7 @@ void far Run_Main_Screen(void)
     group_grid_left = 0xF7;
     group_grid_top = 0x4F;
     cities_screen_first_row = 0;
-    g_C03E = 0;
+    unused_C03E = 0;
     group_move_started = 0;
     restart_group_move = 1;
     Reset_Map_Draw();
@@ -414,7 +414,7 @@ void far Run_Main_Screen(void)
                 Play_Click_Sound_2();
                 Toggle_Group_Unit(i);
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-                main_screen_changed = 1;
+                unused_main_screen_changed = 1;
                 break;
             }
         }
@@ -526,10 +526,10 @@ void far Run_Main_Screen(void)
                 }
                 Set_Standard_Cursor();
                 Reset_Map_Draw();
-                main_screen_changed = 1;
+                unused_main_screen_changed = 1;
             }
             if (path_shown == 1) {
-                main_screen_changed = 1;
+                unused_main_screen_changed = 1;
                 unit = cur_group_units[0].unit;
                 if (unit_list[unit].plane == map_plane) {
                     unit_y = unit_list[unit].y;
@@ -554,7 +554,7 @@ void far Run_Main_Screen(void)
                     }
                 }
             } else {
-                main_screen_changed = 1;
+                unused_main_screen_changed = 1;
                 if (all_units_moved == 0) {
                     x = (map_view_x + map_grid_col) % 60;
                     y = map_view_y + map_grid_row;
@@ -619,7 +619,7 @@ void far Run_Main_Screen(void)
                         Set_Main_Screen_Help();
                     }
                     skip_draw = 1;
-                    main_screen_changed = 1;
+                    unused_main_screen_changed = 1;
                 } else if (square_entry < 1100) {
                     cur_city = square_entry - 1000;
                     if (city_list[cur_city].owner == human_player) {
@@ -640,7 +640,7 @@ void far Run_Main_Screen(void)
                             skip_draw = 1;
                             Clear_Help_Regions();
                             Set_Main_Screen_Help();
-                            main_screen_changed = 1;
+                            unused_main_screen_changed = 1;
                         } else {
                             screen_transition = 4;
                             transition_zoom_x = map_grid_col * 20;
@@ -660,7 +660,7 @@ void far Run_Main_Screen(void)
                         skip_draw = 1;
                         Clear_Help_Regions();
                         Set_Main_Screen_Help();
-                        main_screen_changed = 1;
+                        unused_main_screen_changed = 1;
                     }
                 } else {
                 }
@@ -928,7 +928,7 @@ void far Restore_Main_Screen(void)
     Reset_Map_Draw();
     Clear_Help_Regions();
     Set_Main_Screen_Help();
-    main_screen_changed = 1;
+    unused_main_screen_changed = 1;
 }
 
 /* Moves the human player's selected group one square in direction, laid out as the numeric keypad

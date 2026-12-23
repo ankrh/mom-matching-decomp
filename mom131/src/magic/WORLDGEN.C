@@ -98,7 +98,7 @@ void far Build_The_Worlds(void)
     Set_Lair_Starting_Guard_Counts();
 }
 
-char *lair_type_names[11] = { "tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ancient ruins", "fallen temple" }; /* by Lair_Site type */
+char *unused_lair_type_names[11] = { "tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ancient ruins", "fallen temple" }; /* by Lair_Site type */
 int river_tiles[16][4] = { /* 4 river tiles for each mask of river or water neighbours: 1 north, 2 east, 4 south, 8 west */
     { 0xA2, 0xA2, 0xA2, 0xA2 }, { 0xBB, 0xBB, 0xBB, 0xBB }, { 0xBC, 0xBC, 0xBC, 0xBC }, { 0xBD, 0xC1, 0xE9, 0xBD },
     { 0xB9, 0xB9, 0xB9, 0xB9 }, { 0xED, 0xEE, 0xEF, 0xED }, { 0xBF, 0xC3, 0xEB, 0xBF }, { 0xFB, 0xFC, 0xFD, 0xFE },
@@ -1338,7 +1338,7 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
 
 /* Returns a random unit type of the race with melee and an upkeep of at most max_upkeep, the limit
    dropping every 10 tries after 50; 0 if 500 tries find none. Nothing calls it. */
-int far Random_Unit_Type_Of_Race(int race, int max_upkeep)
+int far Unused_Random_Unit_Type_Of_Race(int race, int max_upkeep)
 {
     int unit_type;
     register int i, upkeep_limit;

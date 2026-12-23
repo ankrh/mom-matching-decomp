@@ -1,10 +1,10 @@
 #include "GLOBALS.H"
-char g_M354A[2] = {1, 0};
+char unused_M354A[2] = {1, 0};
 int personality_weights[6][6] = {{0, 1, 1, 1, 5, 2}, {1, 2, 3, 1, 2, 1}, {1, 2, 2, 5, 0, 0}, {0, 1, 2, 0, 2, 5}, {3, 3, 2, 1, 1, 0}, {0, 0, 0, 0, 0, 0}}; /* [primary realm][personality]: draw weights for a computer wizard */
 int objective_weights[6][5] = {{0, 2, 2, 4, 2}, {0, 1, 4, 2, 3}, {0, 3, 2, 2, 3}, {0, 2, 3, 4, 1}, {0, 4, 1, 1, 4}, {0, 0, 0, 0, 0}}; /* [primary realm][objective]: draw weights for a computer wizard */
 struct Hero_Template hero_templates[35] = {{0, 0, 0x1000, 0, 0, 0, 0, 0}, {0, 0, 0x8000, 0, 0, 0, 0, 0}, {0, 1, 0x200000, 2, 42, 48, 0, 0}, {0, 0, 0x20000000, 0, 0, 0, 0, 0}, {0, 0, 0, 1, 2, 0, 0, 0}, {0, 0, 0x40000001, 1, 46, 53, 0, 0}, {1, 0, 0, 0, 0, 0, 0, 0}, {1, 1, 0x40000000, 2, 125, 0, 0, 0}, {1, 0, 0x40000040, 0, 0, 0, 0, 0}, {0, 0, -0x30000000, 0, 0, 0, 0, 0}, {0, 0, 0, 2, 13, 22, 5, 0}, {1, 0, 0x4000000, 0, 0, 0, 0, 0}, {1, 2, 0, 1, 86, 88, 94, 0}, {1, 1, 0x40000, 3, 83, 96, 90, 109}, {1, 0, 64, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 47, 44, 0, 0}, {0, 0, 0x8000, 1, 2, 7, 0, 0}, {2, 0, 0x8000, 0, 0, 0, 0, 0}, {2, 1, 0x50000000, 3, 169, 170, 174, 172}, {2, 2, 0, 1, 0, 0, 0, 0}, {2, 0, 64, 0, 0, 0, 0, 0}, {1, 0, 17, 0, 0, 0, 0, 0}, {1, 0, 0x50008040, 0, 0, 0, 0, 0}, {1, 1, 0, 5, 91, 101, 104, 0}, {5, 2, 0, 1, 0, 0, 0, 0}, {2, 1, 0x40000000, 3, 50, 53, 67, 0}, {1, 0, 0x9209, 0, 0, 0, 0, 0}, {0, 0, 0x72040000, 4, 134, 125, 140, 150}, {1, 0, 0x1010008, 0, 0, 0, 0, 0}, {1, 0, 0x9048, 0, 0, 0, 0, 0}, {3, 2, 0x40000040, 1, 41, 56, 0, 0}, {1, 0, 0x20001012, 0, 0, 0, 0, 0}, {2, 1, 0x40000, 4, 162, 165, 195, 182}, {3, 2, 0x41000, 3, 0, 0, 0, 0}, {2, 2, 0x1011002, 5, 128, 125, 126, 141}};
 /* Makes the computer wizards, gives them the default starting spells, sets every wizard's known
-   and learnable spells by its spell books, and clears neutral_banished_wizards and neutral_rampaging_counter. */
+   and learnable spells by its spell books, and clears unused_neutral_banished_wizards and unused_neutral_rampaging_counter. */
 void far Init_Wizards_And_Spells(void)
 {
     register int player, spell;
@@ -20,8 +20,8 @@ void far Init_Wizards_And_Spells(void)
         }
     }
     Init_Wizard_Spells();
-    neutral_banished_wizards = 0;
-    neutral_rampaging_counter = 0;
+    unused_neutral_banished_wizards = 0;
+    unused_neutral_rampaging_counter = 0;
 }
 
 /* Sets up a new game once the worlds are built: items, heroes, each wizard's starting values,
@@ -1004,16 +1004,16 @@ void far Init_Hero_Stats(void)
 /* Empties the End of Turn Summary's logs, ready for the events of a new game or a new turn. */
 void far Clear_End_Of_Turn_Summary(void)
 {
-    magic_exe_num_disbanded_units = 0;
-    magic_exe_num_killed_units = 0;
-    magic_num_unit_spells_dissipated = 0;
-    magic_num_city_spells_dissipated = 0;
-    magic_global_spells_dissipated = 0;
-    magic_exe_num_grown_cities = 0;
-    magic_exe_num_city_deaths = 0;
-    magic_destroyed_buildings_count = 0;
-    magic_exe_num_deserted_outposts = 0;
-    magic_exe_num_grown_outposts = 0;
+    unused_num_disbanded_units = 0;
+    unused_num_killed_units = 0;
+    unused_m_unit_dissipated_count = 0;
+    unused_m_city_dissipated_count = 0;
+    unused_global_spells_dissipated = 0;
+    unused_num_grown_cities = 0;
+    unused_magic_exe_num_city_deaths = 0;
+    unused_destroyed_buildings_count = 0;
+    unused_num_deserted_outposts = 0;
+    unused_num_grown_outposts = 0;
 }
 
 /* Sets a hero's three item slots (1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc)

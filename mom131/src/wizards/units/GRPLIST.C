@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 int group_list_bottom;   /* screen y of the window's last row */
 int group_list_owner;   /* wizard index; 5 for neutral (monsters, raiders) */
-char g_C2C4[2];
+char unused_C2C4[2];
 int group_list_count;   /* at most 9 */
 int *group_list_row_controls;
 int *group_list_units;  /* unit_list indices */
@@ -10,7 +10,7 @@ int group_list_rows_top;   /* pixels below the window's top */
 int group_list_rows_left;   /* pixels right of the window's left */
 int group_list_top;   /* screen y */
 int group_list_left;   /* screen x */
-char g_C2D6[2];
+char unused_C2D6[2];
 /* Shows the units of unit's owner on its square (at most 9, another player's invisible ones left
    out) in a window zoomed out of that square, which is at screen (square_x, square_y); when pick_unit
    is 1 returns the unit clicked as a spell's target, else, or when Esc or a click outside closes it, -1. */
@@ -106,7 +106,7 @@ void far Draw_Group_List(void)
     int icon_picture, stat_x, stat_y, stats[5], saved_unit_type;
     register int i, stat;
 
-    if (group_list_owner == 5)   /* the neutral player: past the 5 records, neutral_banner, already 5 */
+    if (group_list_owner == 5)   /* the neutral player: past the 5 records, unused_neutral_banner, already 5 */
         wizard_records[group_list_owner].banner = 5;
     font_colors[0] = banner_colors[6][wizard_records[group_list_owner].banner];
     font_colors[1] = banner_colors[6][wizard_records[group_list_owner].banner];
@@ -232,7 +232,7 @@ void far Add_Group_List_Controls(int pick_unit)
 
     for (i = 0; i < 9; i++)
         group_list_row_controls[i] = -1000;
-    group_list_control = -1000;
+    unused_group_list_control = -1000;
     if (pick_unit == 1) {
         row_x = group_list_left + group_list_rows_left;
         row_y = group_list_top + group_list_rows_top;
@@ -241,7 +241,7 @@ void far Add_Group_List_Controls(int pick_unit)
             group_list_row_controls[i] = Add_Click_Area(row_x, row_y, row_x + 222, row_y + 18, "X" + 1, -1);
             row_y += 19;
         }
-        group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 237, group_list_bottom + 4, "X" + 1, -1);
+        unused_group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 237, group_list_bottom + 4, "X" + 1, -1);
     }
     group_list_escape_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
 }
