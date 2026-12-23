@@ -1885,7 +1885,7 @@ void far Volcanoes_To_Mountains(void);
 int far Disband_Cheap_Units(void);
 void far Compute_Average_Unit_Costs(void);
 /* M45880.C: its routines (2 of 2), in the order of its stub's thunks */
-void far Get_Hero_Item_Slots(int, int *);
+void far Unused_Set_Hero_Item_Slots(int, int *);
 void far Concentrate_Spell_Books(int);
 int far Calculate_Skill(int);
 void far Init_Wizard_Relations(void);

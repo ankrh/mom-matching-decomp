@@ -10868,16 +10868,16 @@ Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their hi
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Init_New_Game`](#init_new_game).
 - [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary): compiled here too, from the same code as in `SBC4A0.C`.
-- <a id="get_hero_item_slots"></a>**`Get_Hero_Item_Slots`**: Fills slots[3] with the item slots of hero unit type unit_type by its slot kind, as Set_Hero_Item_Slots does; a slot is 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc.  
-  `void far Get_Hero_Item_Slots(register int unit_type, register int *slots)`  
+- <a id="unused_set_hero_item_slots"></a>**`Unused_Set_Hero_Item_Slots`**: Sets a hero's three item slots (1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc) from its unit type's slot kind: 1 bow, 2 sword or stave, 3 stave and two misc, else sword.  
+  `void far Unused_Set_Hero_Item_Slots(int unit_type, int *item_slots)`  
   MAGIC.EXE 0x483A0
 - <a id="concentrate_spell_books"></a>**`Concentrate_Spell_Books`**: Gathers a computer wizard's spell books into fewer realms: for each pair of realms in turn (Death or Life against Chaos, Nature, Sorcery; Sorcery against Chaos, Nature) that the wizard both holds, a coin flip moves all the books of one realm into the other.  
   `void far Concentrate_Spell_Books(int player)`  
   MAGIC.EXE 0x48411  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Create_Computer_Wizards`](#create_computer_wizards).
-- <a id="calculate_skill"></a>**`Calculate_Skill`**: Returns the casting skill that player's skill points give: each point of skill costs two points more than the last (2, 4, 6, ...); Archmage adds 10.  
-  `int far Calculate_Skill(register int player)`  
+- <a id="calculate_skill"></a>**`Calculate_Skill`**: Returns the casting skill that player's skill points give: each point of skill costs two points more than the last (2, 4, 6, ...), and a point of skill only part paid for counts in full; Archmage adds 10.  
+  `int far Calculate_Skill(int player)`  
   MAGIC.EXE 0x48853  
   Called by [`Init_Wizard_Starting_Values`](#init_wizard_starting_values).
 - [`Pick_By_Weight`](#pick_by_weight): compiled here too, from the same code as in `S068C0.C`.

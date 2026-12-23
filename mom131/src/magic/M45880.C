@@ -849,90 +849,91 @@ void far Init_Hero_Stats(void)
                ("abilities = abilities | ..." because ^= and |= compile differently) */
             while (fighter_picks > 0 || mage_picks > 0) {
                 switch (Roll_Die(14)) {
-                case 1:  /* Leadership */
-                    if (!(abilities & 2) && fighter_picks > 0) {
-                        if (abilities & 1) {
-                            abilities = abilities ^ 1;
-                            abilities = abilities | 2;
+                case 1:
+                    if (!(abilities & HERO_SUPER_LEADERSHIP) && fighter_picks > 0) {
+                        if (abilities & HERO_LEADERSHIP) {
+                            abilities = abilities ^ HERO_LEADERSHIP;
+                            abilities = abilities | HERO_SUPER_LEADERSHIP;
                         } else
-                            abilities = abilities | 1;
+                            abilities = abilities | HERO_LEADERSHIP;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 2:  /* Legendary */
-                    if (!(abilities & 0x10) && fighter_picks > 0) {
-                        if (abilities & 8) {
-                            abilities = abilities ^ 8;
-                            abilities = abilities | 0x10;
+                case 2:
+                    if (!(abilities & HERO_SUPER_LEGENDARY) && fighter_picks > 0) {
+                        if (abilities & HERO_LEGENDARY) {
+                            abilities = abilities ^ HERO_LEGENDARY;
+                            abilities = abilities | HERO_SUPER_LEGENDARY;
                         } else
-                            abilities = abilities | 8;
+                            abilities = abilities | HERO_LEGENDARY;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 3:  /* Armsmaster */
-                    if (!(abilities & 0x400) && fighter_picks > 0) {
-                        if (abilities & 0x200) {
-                            abilities = abilities ^ 0x200;
-                            abilities = abilities | 0x400;
+                case 3:
+                    if (!(abilities & HERO_SUPER_ARMSMASTER) && fighter_picks > 0) {
+                        if (abilities & HERO_ARMSMASTER) {
+                            abilities = abilities ^ HERO_ARMSMASTER;
+                            abilities = abilities | HERO_SUPER_ARMSMASTER;
                         } else
-                            abilities = abilities | 0x200;
+                            abilities = abilities | HERO_ARMSMASTER;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 4:  /* Blademaster */
-                    if (!(abilities & 0x80) && fighter_picks > 0) {
-                        if (abilities & 0x40) {
-                            abilities = abilities ^ 0x40;
-                            abilities = abilities | 0x80;
+                case 4:
+                    if (!(abilities & HERO_SUPER_BLADEMASTER) && fighter_picks > 0) {
+                        if (abilities & HERO_BLADEMASTER) {
+                            abilities = abilities ^ HERO_BLADEMASTER;
+                            abilities = abilities | HERO_SUPER_BLADEMASTER;
                         } else
-                            abilities = abilities | 0x40;
+                            abilities = abilities | HERO_BLADEMASTER;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 5:  /* Might */
-                    if (!(abilities & 0x10000L) && fighter_picks > 0) {
-                        if (abilities & 0x8000L) {
-                            abilities = abilities ^ 0x8000L;
-                            abilities = abilities | 0x10000L;
+                case 5:
+                    if (!(abilities & HERO_SUPER_MIGHT) && fighter_picks > 0) {
+                        if (abilities & HERO_MIGHT) {
+                            abilities = abilities ^ HERO_MIGHT;
+                            abilities = abilities | HERO_SUPER_MIGHT;
                         } else
-                            abilities = abilities | 0x8000L;
+                            abilities = abilities | HERO_MIGHT;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 6:  /* Constitution */
-                    if (!(abilities & 0x2000) && fighter_picks > 0) {
-                        if (abilities & 0x1000) {
-                            abilities = abilities ^ 0x1000;
-                            abilities = abilities | 0x2000;
+                case 6:
+                    if (!(abilities & HERO_SUPER_CONSTITUTION) && fighter_picks > 0) {
+                        if (abilities & HERO_CONSTITUTION) {
+                            abilities = abilities ^ HERO_CONSTITUTION;
+                            abilities = abilities | HERO_SUPER_CONSTITUTION;
                         } else
-                            abilities = abilities | 0x1000;
+                            abilities = abilities | HERO_CONSTITUTION;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 7:  /* Arcane Power, not for the Knight; super only with a magical ranged attack */
-                    if (!(abilities & 0x80000L) && mage_picks > 0 && hero_type != 31) {
-                        if ((abilities & 0x40000L) && magic_exe_unit_types[hero_type].ranged_attack_type >= 31 && magic_exe_unit_types[hero_type].ranged_attack_type <= 38) {
-                            abilities = abilities ^ 0x40000L;
-                            abilities = abilities | 0x80000L;
+                case 7:  /* not for the Knight (31); super only with a magical ranged attack, so a
+                            hero without one who has Arcane Power spends the pick for nothing */
+                    if (!(abilities & HERO_SUPER_ARCANE_POWER) && mage_picks > 0 && hero_type != 31) {
+                        if ((abilities & HERO_ARCANE_POWER) && magic_exe_unit_types[hero_type].ranged_attack_type >= 31 && magic_exe_unit_types[hero_type].ranged_attack_type <= 38) {
+                            abilities = abilities ^ HERO_ARCANE_POWER;
+                            abilities = abilities | HERO_SUPER_ARCANE_POWER;
                         } else
-                            abilities = abilities | 0x40000L;
+                            abilities = abilities | HERO_ARCANE_POWER;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 8:  /* Prayermaster */
-                    if (!(abilities & 0x2000000L) && mage_picks > 0) {
-                        if (abilities & 0x1000000L) {
-                            abilities = abilities ^ 0x1000000L;
-                            abilities = abilities | 0x2000000L;
+                case 8:
+                    if (!(abilities & HERO_SUPER_PRAYERMASTER) && mage_picks > 0) {
+                        if (abilities & HERO_PRAYERMASTER) {
+                            abilities = abilities ^ HERO_PRAYERMASTER;
+                            abilities = abilities | HERO_SUPER_PRAYERMASTER;
                         } else
-                            abilities = abilities | 0x1000000L;
+                            abilities = abilities | HERO_PRAYERMASTER;
                         fighter_picks--;
                         mage_picks--;
                     }
@@ -944,44 +945,46 @@ void far Init_Hero_Stats(void)
                         mage_picks--;
                     }
                     break;
-                case 10:  /* Noble, not for the Chosen */
-                    if (!(abilities & 0x20000000L) && hero_type != 34) {
-                        abilities = abilities | 0x20000000L;
+                case 10:  /* not for the Chosen (34) */
+                    if (!(abilities & HERO_NOBLE) && hero_type != 34) {
+                        abilities = abilities | HERO_NOBLE;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 11:  /* Charmed, not for a hero with Magic Immunity */
-                    if (!(abilities & 0x10000000L) && !(magic_exe_unit_types[hero_type].immunities & 0x20)) {
-                        abilities = abilities | 0x10000000L;
+                case 11:  /* not for a hero with Magic Immunity */
+                    if (!(abilities & HERO_CHARMED) && !(magic_exe_unit_types[hero_type].immunities & ABILITY_MAGIC_IMMUNITY)) {
+                        abilities = abilities | HERO_CHARMED;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 12:  /* Lucky; the original has no break here, so the roll goes on to Agility */
-                    if (!(abilities & 0x8000000L)) {
-                        abilities = abilities | 0x8000000L;
+                case 12:
+                    if (!(abilities & HERO_LUCKY)) {
+                        abilities = abilities | HERO_LUCKY;
                         fighter_picks--;
                         mage_picks--;
                     }
-                case 13:  /* Agility */
-                    if (!(abilities & 0x4000000L) && fighter_picks > 0) {
-                        if (abilities & 0x80000000L) {
-                            abilities = abilities ^ 0x80000000L;
-                            abilities = abilities | 0x4000000L;
+                    /* BUG: no break, so a roll of Lucky goes on to Agility: a fighter pick left
+                       then goes on Agility too, and a hero with Lucky gets Agility twice as often */
+                case 13:
+                    if (!(abilities & HERO_SUPER_AGILITY) && fighter_picks > 0) {
+                        if (abilities & HERO_AGILITY) {
+                            abilities = abilities ^ HERO_AGILITY;
+                            abilities = abilities | HERO_SUPER_AGILITY;
                         } else
-                            abilities = abilities | 0x80000000L;
+                            abilities = abilities | HERO_AGILITY;
                         fighter_picks--;
                         mage_picks--;
                     }
                     break;
-                case 14:  /* Sage */
-                    if (!(abilities & 0x400000L) && mage_picks > 0) {
-                        if (abilities & 0x200000L) {
-                            abilities = abilities ^ 0x200000L;
-                            abilities = abilities | 0x400000L;
+                case 14:
+                    if (!(abilities & HERO_SUPER_SAGE) && mage_picks > 0) {
+                        if (abilities & HERO_SAGE) {
+                            abilities = abilities ^ HERO_SAGE;
+                            abilities = abilities | HERO_SUPER_SAGE;
                         } else
-                            abilities = abilities | 0x200000L;
+                            abilities = abilities | HERO_SAGE;
                         fighter_picks--;
                         mage_picks--;
                     }
@@ -1013,26 +1016,27 @@ void far Clear_End_Of_Turn_Summary(void)
     magic_exe_num_grown_outposts = 0;
 }
 
-/* Fills slots[3] with the item slots of hero unit type unit_type by its slot kind, as Set_Hero_Item_Slots
-   does; a slot is 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc. */
-void far Get_Hero_Item_Slots(register int unit_type, register int *slots)
+/* Sets a hero's three item slots (1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc)
+   from its unit type's slot kind: 1 bow, 2 sword or stave, 3 stave and two misc, else sword.
+   WIZARDS.EXE's Set_Hero_Item_Slots; nothing in MAGIC.EXE calls it. */
+void far Unused_Set_Hero_Item_Slots(int unit_type, int *item_slots)
 {
     if (magic_exe_unit_types[unit_type].building_2_or_slots == 2) {
-        slots[0] = 3;
-        slots[1] = 5;
-        slots[2] = 6;
+        item_slots[0] = 3;
+        item_slots[1] = 5;
+        item_slots[2] = 6;
     } else if (magic_exe_unit_types[unit_type].building_2_or_slots == 3) {
-        slots[0] = 4;
-        slots[1] = 6;
-        slots[2] = 6;
+        item_slots[0] = 4;
+        item_slots[1] = 6;
+        item_slots[2] = 6;
     } else if (magic_exe_unit_types[unit_type].building_2_or_slots == 1) {
-        slots[0] = 2;
-        slots[1] = 5;
-        slots[2] = 6;
+        item_slots[0] = 2;
+        item_slots[1] = 5;
+        item_slots[2] = 6;
     } else {
-        slots[0] = 1;
-        slots[1] = 5;
-        slots[2] = 6;
+        item_slots[0] = 1;
+        item_slots[1] = 5;
+        item_slots[2] = 6;
     }
 }
 
@@ -1117,11 +1121,12 @@ void far Concentrate_Spell_Books(int player)
 }
 
 /* Returns the casting skill that player's skill points give: each point of skill costs two
-   points more than the last (2, 4, 6, ...); Archmage adds 10. */
-int far Calculate_Skill(register int player)
+   points more than the last (2, 4, 6, ...), and a point of skill only part paid for counts in
+   full; Archmage adds 10. */
+int far Calculate_Skill(int player)
 {
-    register int step = 0;
-    register int skill = 0;
+    int step = 0;
+    int skill = 0;
     long points = 0;
 
     while (wizard_records[player].skill_points > points) {

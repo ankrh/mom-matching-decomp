@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (380)
+## Bugs (381)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -376,6 +376,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: every case but Nature's tests the Nature spell in the summon's place (Basilisk; for Life, Path Finding) instead of the summon: the summon is not made learnable when the wizard may learn or knows that Nature spell, and a summon among its starting spells can become merely learnable again
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
+- [`Init_Hero_Stats`](ROUTINES.md#init_hero_stats) in `M45880.C`: no break, so a roll of Lucky goes on to Agility: a fighter pick left then goes on Agility too, and a hero with Lucky gets Agility twice as often
 - [`Calculate_Item_Cost`](ROUTINES.md#calculate_item_cost) in `I060B0.C`: bit is 1 here, never 6 (item_type == 6, Misc, was meant, as the game's Calc_Item_Cost has it), so a Misc item's bonuses are not doubled and the item maker saves every Misc item that has one with too low a cost
 - [`List_Embeddable_Spells`](ROUTINES.md#list_embeddable_spells) in `I060B0.C`: Arcane has only 14 spells (201-214) and main loads only records 0-211, so spells 212-240 (the last three Arcane spells and 26 that do not exist) are read from the memory past the records, and each whose byte read as eligibility is below 1 is listed, under a name made of that memory
 - [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: removing the embedded spell leaves the item's spell and charges, so the item is saved with them and shows the spell chosen again when it is next loaded
