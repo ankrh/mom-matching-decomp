@@ -1371,7 +1371,7 @@ void far AI_Choose_Target_Landmass(int player)
     enemy = -1;
     Map_AI_Tables();
     for (i = 0; i < num_players && enemy == -1; i++) {
-        if (wizard_records[player].treaty[i] >= 3 || wizard_records[i].casting_spell == 90)
+        if (wizard_records[player].treaty[i] >= 3 || wizard_records[i].casting_spell == SPELL_FIRE_ELEMENTAL)
             enemy = i;
     }
     for (plane = 0; plane < 2; plane++) {
