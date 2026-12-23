@@ -655,7 +655,7 @@ void far Vary_Ocean_Squares(void);
 void far Set_Main_Screen_Help(void);
 void far Set_Army_List_Help(void);
 void far Set_Hero_Items_Help(void);
-void far Set_City_List_Help(void);
+void far Set_Cities_Screen_Help(void);
 void far Set_Magic_Screen_Help(void);
 void far Set_City_Screen_Help(void);
 void far Set_Mirror_Help(void);

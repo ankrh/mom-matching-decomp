@@ -50,7 +50,7 @@ void far Run_Cities_Screen(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Count_Shown_City_Rows();
     cities_screen_cur_row = 0;
-    Set_City_List_Help();
+    Set_Cities_Screen_Help();
     Set_Input_Delay(2);
     redraw = 0;
     done = 0;

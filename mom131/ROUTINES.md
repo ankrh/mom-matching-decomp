@@ -6216,122 +6216,122 @@ Combat: setting up the battle units at its start, the turns passing between the 
 
 ## S7B220.C
 
-- <a id="set_main_screen_help"></a>**`Set_Main_Screen_Help`**: Sets the main screen's help:the 25 records of "hlpentry" entry 1, into help_regions.  
+- <a id="set_main_screen_help"></a>**`Set_Main_Screen_Help`**: Sets the main screen's help: the 25 records of HLPENTRY.LBX entry 1, into help_regions.  
   `void far Set_Main_Screen_Help(void)`  
   WIZARDS.EXE 0x7B220  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Restore_Main_Screen`](#restore_main_screen), [`Run_Main_Screen`](#run_main_screen).
-- <a id="set_army_list_help"></a>**`Set_Army_List_Help`**: Sets the army list's help: the 16 records of "hlpentry" entry 2, into help_regions.  
+- <a id="set_army_list_help"></a>**`Set_Army_List_Help`**: Sets the Army List's help: the 16 records of HLPENTRY.LBX entry 2, into help_regions.  
   `void far Set_Army_List_Help(void)`  
   WIZARDS.EXE 0x7B253  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Army_List_Screen`](#run_army_list_screen).
-- <a id="set_hero_items_help"></a>**`Set_Hero_Items_Help`**: Sets the hero items screen's help: the 23 records of "hlpentry" entry 3, into help_regions.  
+- <a id="set_hero_items_help"></a>**`Set_Hero_Items_Help`**: Sets the hero items screen's help: the 23 records of HLPENTRY.LBX entry 3, into help_regions.  
   `void far Set_Hero_Items_Help(void)`  
   WIZARDS.EXE 0x7B286  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen).
-- <a id="set_city_list_help"></a>**`Set_City_List_Help`**: Sets the city list's help:the 10 records of "hlpentry" entry 4, into help_regions.  
-  `void far Set_City_List_Help(void)`  
+- <a id="set_cities_screen_help"></a>**`Set_Cities_Screen_Help`**: Sets the cities screen's help: the 10 records of HLPENTRY.LBX entry 4, into help_regions.  
+  `void far Set_Cities_Screen_Help(void)`  
   WIZARDS.EXE 0x7B2B9  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Cities_Screen`](#run_cities_screen).
-- <a id="set_magic_screen_help"></a>**`Set_Magic_Screen_Help`**: Sets the magic screen's help: the 47 records of "hlpentry" entry 5, into help_regions.  
+- <a id="set_magic_screen_help"></a>**`Set_Magic_Screen_Help`**: Sets the magic screen's help: the 47 records of HLPENTRY.LBX entry 5, into help_regions.  
   `void far Set_Magic_Screen_Help(void)`  
   WIZARDS.EXE 0x7B2EC  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Magic_Screen`](#run_magic_screen).
-- <a id="set_city_screen_help"></a>**`Set_City_Screen_Help`**: Sets the city screen's help: the 22 records of "hlpentry" entry 6, into help_regions.  
+- <a id="set_city_screen_help"></a>**`Set_City_Screen_Help`**: Sets the city screen's help: the 22 records of HLPENTRY.LBX entry 6, into help_regions.  
   `void far Set_City_Screen_Help(void)`  
   WIZARDS.EXE 0x7B31F  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_City_Screen`](#run_city_screen).
-- <a id="set_mirror_help"></a>**`Set_Mirror_Help`**: Sets the mirror page's help: the 18 records of "hlpentry" entry 7, into help_regions.  
+- <a id="set_mirror_help"></a>**`Set_Mirror_Help`**: Sets the Mirror's help: the 18 records of HLPENTRY.LBX entry 7, into help_regions.  
   `void far Set_Mirror_Help(void)`  
   WIZARDS.EXE 0x7B352  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Mirror_Screen`](#run_mirror_screen).
-- <a id="set_cartographer_help"></a>**`Set_Cartographer_Help`**: Sets the Cartographer's map screen's help: the 5 records of "hlpentry" entry 8.  
+- <a id="set_cartographer_help"></a>**`Set_Cartographer_Help`**: Sets the Cartographer's map screen's help: the 5 records of HLPENTRY.LBX entry 8, into help_regions.  
   `void far Set_Cartographer_Help(void)`  
   WIZARDS.EXE 0x7B385  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Cartographer_Screen`](#run_cartographer_screen).
-- <a id="set_historian_help"></a>**`Set_Historian_Help`**: Sets the Historian's screen's help: the one record of "hlpentry" entry 9.  
+- <a id="set_historian_help"></a>**`Set_Historian_Help`**: Sets the Historian's screen's help: the one record of HLPENTRY.LBX entry 9, into help_regions.  
   `void far Set_Historian_Help(void)`  
   WIZARDS.EXE 0x7B3B8  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Historian_Screen`](#run_historian_screen).
-- <a id="set_astrologer_help"></a>**`Set_Astrologer_Help`**: Sets the Astrologer's screen's help: the one record of "hlpentry" entry 10.  
+- <a id="set_astrologer_help"></a>**`Set_Astrologer_Help`**: Sets the Astrologer's screen's help: the one record of HLPENTRY.LBX entry 10, into help_regions.  
   `void far Set_Astrologer_Help(void)`  
   WIZARDS.EXE 0x7B3EB  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Astrologer_Screen`](#run_astrologer_screen).
-- <a id="set_alchemy_help"></a>**`Set_Alchemy_Help`**: Sets the alchemy panel's help: the 6 records of "hlpentry" entry 11, into help_regions.  
+- <a id="set_alchemy_help"></a>**`Set_Alchemy_Help`**: Sets the Alchemy panel's help: the 6 records of HLPENTRY.LBX entry 11, into help_regions.  
   `void far Set_Alchemy_Help(void)`  
   WIZARDS.EXE 0x7B41E  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Alchemy_Panel`](#run_alchemy_panel).
-- <a id="set_build_screen_help"></a>**`Set_Build_Screen_Help`**: Sets the city's build screen's help: the 43 records of "hlpentry" entry 12, into help_regions.  
+- <a id="set_build_screen_help"></a>**`Set_Build_Screen_Help`**: Sets the city's build screen's help: the 43 records of HLPENTRY.LBX entry 12, into help_regions.  
   `void far Set_Build_Screen_Help(void)`  
   WIZARDS.EXE 0x7B451  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Build_Screen`](#run_build_screen).
-- <a id="set_unit_view_help"></a>**`Set_Unit_View_Help`**: Sets the unit view's help: the 23 records of "hlpentry" entry 13, or of entry 22 in combat (view_mode 2, as unit_view_mode).  
+- <a id="set_unit_view_help"></a>**`Set_Unit_View_Help`**: Sets the unit view's help: the 23 records of HLPENTRY.LBX entry 13, or of entry 22 in combat (view_mode 2, as unit_view_mode), into help_regions.  
   `void far Set_Unit_View_Help(int view_mode)`  
   WIZARDS.EXE 0x7B484  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Unit_View`](#run_unit_view).
-- <a id="set_city_view_help"></a>**`Set_City_View_Help`**: Sets the city view's help: the 11 records of "hlpentry" entry 14, into help_regions.  
+- <a id="set_city_view_help"></a>**`Set_City_View_Help`**: Sets the city view's help: the 11 records of HLPENTRY.LBX entry 14, into help_regions.  
   `void far Set_City_View_Help(void)`  
   WIZARDS.EXE 0x7B4D1  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_City_View_Screen`](#run_city_view_screen).
-- <a id="set_hero_level_up_help"></a>**`Set_Hero_Level_Up_Help`**: Sets the hero level-up panel's help: the 8 records of "hlpentry" entry 15, into help_regions.  
+- <a id="set_hero_level_up_help"></a>**`Set_Hero_Level_Up_Help`**: Sets the hero level-up panel's help: the 8 records of HLPENTRY.LBX entry 15, into help_regions.  
   `void far Set_Hero_Level_Up_Help(void)`  
   WIZARDS.EXE 0x7B504  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Show_Hero_Level_Up`](#show_hero_level_up).
-- <a id="set_group_list_help"></a>**`Set_Group_List_Help`**: Registers the group list's help: no hlpentry record is loaded, as Draw_Group_List fills help_regions as it draws (5 statistics per unit row, then the window; the rest of the 50 stay unused).  
+- <a id="set_group_list_help"></a>**`Set_Group_List_Help`**: Sets the group list's help: the 50 help_regions as they stand, loading no HLPENTRY.LBX record, since Draw_Group_List fills them as it draws (5 statistics per unit row, then the window; the rest -1).  
   `void far Set_Group_List_Help(void)`  
   WIZARDS.EXE 0x7B537  
   Calls [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Show_Group_List`](#show_group_list).
-- <a id="set_outpost_screen_help"></a>**`Set_Outpost_Screen_Help`**: Sets the new outpost screen's help: the 4 records of "hlpentry" entry 17, into help_regions.  
+- <a id="set_outpost_screen_help"></a>**`Set_Outpost_Screen_Help`**: Sets the outpost screen's help: the 4 records of HLPENTRY.LBX entry 17, into help_regions.  
   `void far Set_Outpost_Screen_Help(void)`  
   WIZARDS.EXE 0x7B54B  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Outpost_Screen`](#run_outpost_screen).
-- <a id="set_spell_target_help"></a>**`Set_Spell_Target_Help`**: Sets the spell target screen's help: the 12 records of "hlpentry" entry 18, into help_regions.  
+- <a id="set_spell_target_help"></a>**`Set_Spell_Target_Help`**: Sets the spell target screen's help: the 12 records of HLPENTRY.LBX entry 18, into help_regions.  
   `void far Set_Spell_Target_Help(void)`  
   WIZARDS.EXE 0x7B57E  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Pick_Spell_Target`](#pick_spell_target).
-- <a id="set_road_building_help"></a>**`Set_Road_Building_Help`**: Sets the road-building screen's help: the 13 records of "hlpentry" entry 19, into help_regions.  
+- <a id="set_road_building_help"></a>**`Set_Road_Building_Help`**: Sets the road building screen's help: the 13 records of HLPENTRY.LBX entry 19, into help_regions.  
   `void far Set_Road_Building_Help(void)`  
   WIZARDS.EXE 0x7B5B1  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Road_Building_Screen`](#run_road_building_screen).
-- <a id="set_surveyor_help"></a>**`Set_Surveyor_Help`**: Sets the Surveyor's help: the 12 records of "hlpentry" entry 20, into help_regions.  
+- <a id="set_surveyor_help"></a>**`Set_Surveyor_Help`**: Sets the Surveyor's help: the 12 records of HLPENTRY.LBX entry 20, into help_regions.  
   `void far Set_Surveyor_Help(void)`  
   WIZARDS.EXE 0x7B5E4  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Surveyor_Screen`](#run_surveyor_screen).
-- <a id="set_combat_help"></a>**`Set_Combat_Help`**: Sets the combat screen's help: the 17 records of "hlpentry" entry 21, into help_regions.  
+- <a id="set_combat_help"></a>**`Set_Combat_Help`**: Sets the combat screen's help: the 17 records of HLPENTRY.LBX entry 21, into help_regions.  
   `void far Set_Combat_Help(void)`  
   WIZARDS.EXE 0x7B617  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Combat`](#run_combat).
-- <a id="set_tax_collector_help"></a>**`Set_Tax_Collector_Help`**: Sets the Tax Collector's tax rate menu help: its one region from HLPENTRY.LBX entry 38.  
+- <a id="set_tax_collector_help"></a>**`Set_Tax_Collector_Help`**: Sets the Tax Collector's tax rate list's help: the one record of HLPENTRY.LBX entry 38, into help_regions.  
   `void far Set_Tax_Collector_Help(void)`  
   WIZARDS.EXE 0x7B64A  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Tax_Collector`](#run_tax_collector).
-- <a id="set_advisor_menu_help"></a>**`Set_Advisor_Menu_Help`**: Sets the advisor menu's help ("Select An Advisor"): its one region from HLPENTRY.LBX entry 39.  
+- <a id="set_advisor_menu_help"></a>**`Set_Advisor_Menu_Help`**: Sets the "Select An Advisor" list's help: the one record of HLPENTRY.LBX entry 39, into help_regions.  
   `void far Set_Advisor_Menu_Help(void)`  
   WIZARDS.EXE 0x7B67D  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Run_Advisor`](#run_advisor).
-- <a id="set_final_score_help"></a>**`Set_Final_Score_Help`**: Sets the final score screen's help: its 7 regions from HLPENTRY.LBX entry 40.  
+- <a id="set_final_score_help"></a>**`Set_Final_Score_Help`**: Sets the Final Score screen's help: the 7 records of HLPENTRY.LBX entry 40, into help_regions.  
   `void far Set_Final_Score_Help(void)`  
   WIZARDS.EXE 0x7B6B0  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
