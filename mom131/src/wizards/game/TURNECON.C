@@ -60,9 +60,11 @@ void far Advance_City_Production(int city)
             city_list[city].production_accumulated = city_list[city].production_accumulated +
                 (city_list[city].owner == 5 ? city_list[city].production / 2 : city_list[city].production);
             if (city_list[city].production_accumulated >= cost) {
-                /* BUG: a building sold or destroyed this turn is still 2 here, since
-                   Clear_Sold_Buildings runs after Advance_Cities, so rebuilding it at once makes it
-                   3, which nothing counts as built or clears: a ghost building that does nothing.
+                /* BUG: a building sold or destroyed and finished again in the same turn becomes a
+                   ghost: it shows in the city, but most of its effects and its maintenance do not
+                   apply, and it is not offered to build again. Its state is still 2 here, since
+                   Clear_Sold_Buildings runs after Advance_Cities, so += 1 makes it 3, which the tests
+                   for a built building (1 or 0) miss and Clear_Sold_Buildings does not clear.
                    Fixed in CP 1.60 (W210FIX). */
                 if (city_list[city].buildings[city_list[city].producing] < 0) {
                     city_list[city].buildings[city_list[city].producing] = 1;
@@ -99,10 +101,10 @@ void far Advance_City_Production(int city)
         city_list[city].production_accumulated = city_list[city].production_accumulated + city_list[city].production;
         if (city_list[city].production_accumulated >= cost) {
             if (unit_count + 1 < 1000) {
-                /* BUG: Add_Unit refuses a unit once there are more than 950 units for a computer
-                   wizard and more than 980 for anyone, but the city's production is spent all the
-                   same: the unit is lost without the warning below, and Make_Room_In_Group works on
-                   the last unit already there. */
+                /* BUG: a city that finishes a unit while there are more than 950 units (a computer
+                   wizard's city) or 980 (anyone's) loses the unit and its production, without the
+                   warning below. Add_Unit refuses the unit and returns 0, which is not tested, and
+                   Make_Room_In_Group then works on the last unit already there. */
                 Add_Unit(city_list[city].producing - 100, city_list[city].owner,
                          city_list[city].x, city_list[city].y, city_list[city].plane, city);
                 Make_Room_In_Group(unit_count - 1);
@@ -268,8 +270,9 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
         if (unit_list[i].owner != player) {
             continue;
         }
-        /* BUG: an undead unit eats no food (Army_Food_Upkeep) but is not passed over here: it is
-           disbanded for lack of food all the same, and counted as one food saved. */
+        /* BUG: an undead unit, which eats no food, can be disbanded for lack of food, and is
+           counted as one food saved. Army_Food_Upkeep leaves out units with MUTATION_UNDEAD, but
+           this loop does not pass over them. */
         if (unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) {
             continue;
         }
@@ -283,9 +286,10 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
         List_Wind_Walking_Passengers(i, &passenger_count, passengers);
         if (passenger_count > 0) {
             for (j = 0; j < passenger_count; j++) {
-                /* BUG: tests and logs the disbanded unit i, not the passenger: every passenger counts as a
-                   food eater, fantastic or not, and the report lists the disbanded unit's type once for
-                   each passenger drowned. Fixed in CP 1.60 (W363FIX). */
+                /* BUG: each unit that drowns with a disbanded Wind Walking unit counts as one food
+                   saved, whether it eats food or not, and the End of Turn Summary lists the disbanded
+                   unit's type as drowned in its place. The test and the log read unit i, not
+                   passengers[j]. Fixed in CP 1.60 (W363FIX). */
                 if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > 0x22) {
                     food_upkeep--;
                 }
@@ -409,10 +413,10 @@ int far Dissipate_Fantastic_Units(int player, int mana_upkeep)
     } else {
         divisor = 1;
     }
-    /* BUG: starts at unit_count, one past the last unit. Deleting a unit leaves the old last record
-       there, a copy of the unit now below it: if that is one of the wizard's fantastic units, its
-       upkeep is struck from what is owed though nothing is lost, and the End of Turn Summary lists
-       it as dissipated, perhaps twice. */
+    /* BUG: a fantastic unit can be listed as dissipated in the End of Turn Summary without being
+       lost, its upkeep struck from what is owed, or listed twice. The loop starts at unit_count, one
+       past the last unit, where Far_Delete_Record (Delete_Dead_Units) leaves a copy of the record
+       now last: if that is one of the wizard's fantastic units, the copy is dissipated first. */
     for (i = unit_count; i > -1 && wizard_records[player].mana < mana_upkeep; i--) {
         if (unit_list[i].owner != player) {
             continue;
@@ -527,10 +531,12 @@ int far Dissipate_Unit_Spells(int player, int mana_upkeep)
             continue;
         }
         /* a fantastic unit's own upkeep stays; only its enchantments' goes */
-        /* BUG: only a fantastic unit's own upkeep is taken back out, and at its plain rate: the
-           Chosen's upkeep, and the half again an undead fantastic unit costs, count as enchantments',
-           so such a unit with none is listed as dissipated and mana it goes on costing is struck
-           from what is owed. */
+        /* BUG: the Chosen or an undead fantastic unit with no enchantments is listed as
+           dissipated, and mana it goes on costing is struck from what is owed; a Conjurer's
+           fantastic unit keeps enchantments that cost under about a quarter of its own upkeep.
+           Unit_Mana_Upkeep counts the Chosen's upkeep, half again for an undead fantastic unit
+           and Conjurer's cut to 3/4, but only a fantastic unit's plain unit_types upkeep is
+           taken back out. */
         spells_upkeep = Unit_Mana_Upkeep(unit) / divisor;
         if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) {
             spells_upkeep -= unit_types[unit_list[unit].unit_type].upkeep / divisor;
@@ -614,10 +620,10 @@ void far Advance_Cities(void)
                     num_deserted_outposts += 1;
                 }
                 Remove_City(city);
-                /* BUG: the next city has moved down into this slot: it is tested below as an outpost
-                   (if it has 100 or more people beyond its thousands it drops to population 1, a
-                   hamlet, and the human's shows as a grown outpost) and then skips this turn's growth,
-                   Pestilence and production. */
+                /* BUG: when an outpost is deserted, the next city skips this turn's growth,
+                   Pestilence and production, and if it has 100 or more people beyond its thousands it
+                   drops to a hamlet of 1, which for the human shows as a grown outpost. Remove_City
+                   moves the next city down into this slot, which is then tested below as an outpost. */
             }
             if (city_list[city].population_tens >= 10) {
                 city_list[city].population = 1;
@@ -646,8 +652,8 @@ void far Advance_Cities(void)
                 if (city_list[city].size > 5) {
                     city_list[city].size = 5;
                 }
-                /* BUG: the size was set from the population of 9 before this cap, so a neutral
-                   village of 8 that grows (only on Impossible) shows as a town of 8. Fixed in
+                /* BUG: a neutral village of 8 that grows (only on Impossible) becomes a town of 8.
+                   The size was set from the population of 9 before this cap. Fixed in
                    CP 1.60 (W522FIX). */
                 if (city_list[city].owner == 5 && city_list[city].population > 8) {
                     city_list[city].population = 8;
@@ -660,9 +666,9 @@ void far Advance_Cities(void)
             if (city_list[city].population_tens < 0) {
                 if (city_list[city].population > 1) {
                     city_list[city].population -= 1;
-                    /* BUG: not capped at 5 as on growth above: a city that starves down to 21 to 24
-                       gets size 6, past a capital, and is named a Summoning Circle. Fixed in
-                       CP 1.60 (W605FIX). */
+                    /* BUG: a city that starves down to 21 to 24 gets size 6, past a capital, and is
+                       named a Summoning Circle. The size is not capped at 5 here as on growth above.
+                       Fixed in CP 1.60 (W605FIX). */
                     city_list[city].size = (city_list[city].population + 3) / 4;
                     if (city_list[city].owner == 0 && num_city_deaths < 20) {
                         city_deaths[num_city_deaths] = city;
@@ -675,8 +681,8 @@ void far Advance_Cities(void)
             }
             if ((signed char)city_list[city].city_spells[0x05] > 0 &&  /* Pestilence */
                 city_list[city].population > Roll_Die(10)) {
-                /* BUG: unlike a death from hunger, the size is not set anew, so a city that
-                   Pestilence shrinks below its size (a village of 5 to 4) keeps the larger name. */
+                /* BUG: a city that Pestilence shrinks below its size (a village of 5 to 4) keeps
+                   the larger size and name. Unlike a death from hunger, the size is not set anew. */
                 city_list[city].population -= 1;
                 if (city_list[city].owner == 0 && num_city_deaths < 20) {
                     city_deaths[num_city_deaths] = city;
@@ -830,8 +836,8 @@ void far Roll_Merchant_And_Hire_Offers(void)
             continue;
         }
         if (i == 0) {
-            /* BUG: fame is only taken here, for the human, so the computer wizards' mercenary and hero
-               chances below go by the human's Fame, or by a value never set while the human is banished.
+            /* BUG: the computer wizards' chances of mercenaries and heroes go by the human's Fame, or
+               by a value never set while the human is banished. fame is only set here, for i == 0.
                Fixed in CP 1.60 (IW134). */
             fame = Wizard_Fame(i);
             chance = fame / 25 + 2;
@@ -1092,10 +1098,10 @@ void far Heal_All_Units(void)
             continue;
         }
         if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {  /* not Death */
-            /* BUG: a unit a Healer earlier in unit_list has already healed has the mark 0x42 here,
-               which is taken as its divisor: it heals a 66th of its hit points instead of a 20th,
-               10th or 6th, while a unit the Healer comes after gets both healings in full. Fixed in
-               CP 1.60 (W679FIX). */
+            /* BUG: a unit beside a Healer that comes before it in unit_list heals only a 66th of
+               its hit points on its own instead of a 20th, 10th or 6th, while one the Healer comes
+               after gets both healings in full. The Healer's mark 0x42 in unit_heal_divisors is
+               taken here as the unit's divisor. Fixed in CP 1.60 (W679FIX). */
             Heal_Unit(i, unit_heal_divisors[i], 0);
         }
         if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_HEALER)) {
@@ -1286,8 +1292,9 @@ void far End_Of_Turn_Unit_Effects(void)
             slot_done[j] = 1;
             for (k = 0; k < num_units; k++) {
                 bonus = 0;
-                /* LATENT BUG: for a unit that is no hero (hero_idx -1) this sets slot_done[-1], the stack
-                   word below the array, the top of stats, which is not read again after the first loop */
+                /* LATENT BUG: each unit that is no hero in a hero's group would corrupt a local still
+                   in use below slot_done. For hero_idx -1 this sets slot_done[-1], but that word is
+                   the top of stats, which nothing reads after the first loop. */
                 slot_done[unit_list[units[k]].hero_idx] = 1;
                 if (unit_list[units[k]].hero_idx > -1) {
                     if (hero_stats[i][unit_list[units[k]].unit_type].abilities & HERO_ARMSMASTER) {
