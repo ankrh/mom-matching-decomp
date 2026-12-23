@@ -9689,7 +9689,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 
 ## SE51D0.C
 
-- <a id="ai_give_unit_orders"></a>**`AI_Give_Unit_Orders`**: Gives computer wizard `player`'s units their orders for the turn: disbands what it cannot keep, then, landmass by landmass on both planes, sends out its settlers, engineers, melders and purifiers, attacks targets, gathers and crosses to each landmass's target and garrisons.  
+- <a id="ai_give_unit_orders"></a>**`AI_Give_Unit_Orders`**: Gives computer wizard `player`'s units their orders for the turn: disbands what it cannot keep, moves groups off its fortress's plane by tower or Astral Gate, sends transports out to sea; then, landmass by landmass on both planes, sends out its settlers, engineers, melders and purifiers, attacks targets, gathers and crosses to each landmass's target and garrisons, and last steers its units and tra  
   `void far AI_Give_Unit_Orders(int player)`  
   WIZARDS.EXE 0xE51D0  
   Calls [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Gather_Groups_At_Target`](#ai_gather_groups_at_target), [`AI_Halt_Near_Weak_Cities`](#ai_halt_near_weak_cities), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_List_Landmass_Targets`](#ai_list_landmass_targets), [`AI_List_Strongest_Units`](#ai_list_strongest_units), [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets) and 9 more.  
@@ -9709,7 +9709,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xE5C84  
   Calls [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`Remove_Unit`](#remove_unit), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Is_Non_Corporeal`](#unit_is_non_corporeal), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
-- <a id="ai_move_transports_at_sea"></a>**`AI_Move_Transports_At_Sea`**: Steers the player's transports at sea on `plane`: a loaded one not under way lands its units on a free square beside it (of the new landmass to settle, if it carries Settlers, else of the target landmass or one with no own or allied city) or sails toward the new or target landmass; an empty one sails to the nearest pickup point with room.  
+- <a id="ai_move_transports_at_sea"></a>**`AI_Move_Transports_At_Sea`**: Steers the player's transports at sea on `plane`: a loaded one not under way lands its units on a free square beside it (if it carries Settlers, of the new landmass, or of one to settle with no one else's units within 5 squares; else of the target landmass or one with no own or allied city) or sails toward the new or target landmass; an empty one sails to the nearest pickup point with room.  
   `void far AI_Move_Transports_At_Sea(int player, int plane)`  
   WIZARDS.EXE 0xE60B6  
   Calls [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Wait`](#ai_order_wait), [`AI_Send_Melders`](#ai_send_melders), [`Other_Unit_Nearby_On_Landmass`](#other_unit_nearby_on_landmass), [`Wrapped_Distance`](#wrapped_distance).  

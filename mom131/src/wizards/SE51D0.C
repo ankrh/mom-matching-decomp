@@ -23,8 +23,10 @@ char g_7114[2] = {0, 0};
 int ai_at_war_with_human = 0;         /* 1: treaty or hostility toward player 0 is war and no peace_turns left */
 /*
  * Gives computer wizard `player`'s units their orders for the turn: disbands what it cannot keep,
- * then, landmass by landmass on both planes, sends out its settlers, engineers, melders and
- * purifiers, attacks targets, gathers and crosses to each landmass's target and garrisons.
+ * moves groups off its fortress's plane by tower or Astral Gate, sends transports out to sea; then,
+ * landmass by landmass on both planes, sends out its settlers, engineers, melders and purifiers,
+ * attacks targets, gathers and crosses to each landmass's target and garrisons, and last steers
+ * its units and transports at sea on that plane.
  */
 void far AI_Give_Unit_Orders(int player)
 {
@@ -236,7 +238,8 @@ void far AI_Send_Garrisons(int player, int plane, int landmass)
                     unit = ai_group_units[group][slot];
                     if (unit != -1) {
                         type = unit_list[unit].unit_type;
-                        if (unit_types[type].construction == 0 && (unit_types[type].abilities & 0x420) == 0) {
+                        if (unit_types[type].construction == 0 &&
+                            (unit_types[type].abilities & (ABILITY_CREATE_OUTPOST | ABILITY_MELD_WITH_NODE)) == 0) {
                             AI_Order_Go_To(unit, dest_x, dest_y, group, slot);
                             if (to_node == 0)
                                 city_room[best] = city_room[best] - 1;
@@ -268,7 +271,8 @@ int far AI_Move_Units_At_Sea(int player, int plane)
     fortress_x = wizard_fortresses[player].x;
     fortress_y = wizard_fortresses[player].y;
     if (dest_x == 0 && dest_y == 0) {
-        /* no target square: that of the contested or free landmass nearest the fortress */
+        /* no target square: that of the contested landmass or one to settle (status 2, 3)
+           nearest the fortress */
         best_dist = 1000;
         for (i = 0; i < 60; i++) {
             if (ai_landmass_plans[plane].status[player * 180 + i] == 2 || ai_landmass_plans[plane].status[player * 180 + i] == 3) {
@@ -286,7 +290,7 @@ int far AI_Move_Units_At_Sea(int player, int plane)
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].owner == player && unit_list[i].plane == plane &&
                 square_landmass[plane][unit_list[i].y][unit_list[i].x] == 0 && unit_list[i].order == 0 &&
-                (unit_types[unit_list[i].unit_type].abilities & 0x400) == 0 && unit_types[unit_list[i].unit_type].transport_capacity == 0) {
+                (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE) == 0 && unit_types[unit_list[i].unit_type].transport_capacity == 0) {
                 if (Unit_Is_Flying(i) || Unit_Can_Cross_Water(i) || Unit_Is_Non_Corporeal(i)) {
                     unit_list[i].order = 3;
                     unit_list[i].dest_x = dest_x;
@@ -321,9 +325,10 @@ int far AI_Move_Units_At_Sea(int player, int plane)
 
 /*
  * Steers the player's transports at sea on `plane`: a loaded one not under way lands its units
- * on a free square beside it (of the new landmass to settle, if it carries Settlers, else of the
- * target landmass or one with no own or allied city) or sails toward the new or target landmass;
- * an empty one sails to the nearest pickup point with room.
+ * on a free square beside it (if it carries Settlers, of the new landmass, or of one to settle with
+ * no one else's units within 5 squares; else of the target landmass or one with no own or allied
+ * city) or sails toward the new or target landmass; an empty one sails to the nearest pickup
+ * point with room.
  */
 void far AI_Move_Transports_At_Sea(int player, int plane)
 {
@@ -339,7 +344,9 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
     for (mover = 0; mover < unit_count; mover++) {
         if (unit_list[mover].order == 3 && unit_list[mover].owner == player && unit_list[mover].plane == plane) {
             for (i = 0; i < ai_num_pickup_points; i++) {
-                /* the transport capacity is read for unit i, not the one going there */
+                /* BUG: the transport capacity is read for unit i, the pickup point's number, not for
+                   the unit going there, so the room each pickup point has left is figured wrongly
+                   and more or fewer transports are sent to it than it can take */
                 if (unit_list[mover].dest_x == ai_pickup_x[i] && unit_list[mover].dest_y == ai_pickup_y[i] && ai_pickup_plane[i] == plane)
                     point_room[i] -= unit_types[unit_list[i].unit_type].transport_capacity + 1;
             }
@@ -366,7 +373,7 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
                     has_transport = 1;
                 } else {
                     only_transports = 0;
-                    if (unit_types[type].abilities & 0x20)
+                    if (unit_types[type].abilities & ABILITY_CREATE_OUTPOST)
                         has_settlers = 1;
                 }
                 if (unit_list[unit].order == 3)
@@ -380,7 +387,12 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
                 dest_x = 0;
                 dest_y = 0;
                 found = 0;
-                /* the threat's row is read as dy + y * 60, not (dy + y) * 60 */
+                /* BUG: here and below the squares beside are not wrapped round the world: at
+                   column 0 or 59 the square read past the edge is the far end of the row before
+                   or after, and the units may be sent to column -1 or 60, off the map */
+                /* BUG: the threat's square is read as dy + y * 60, not (dy + y) * 60: for the rows
+                   above and below it tests a square of the transport's own row, one column off,
+                   so units may land among others' units or pass over a free square */
                 for (dy = -1; dy < 2; dy++) {
                     for (dx = -1; dx < 2; dx++) {
                         if (square_landmass[plane][dy + y][dx + x] != 0 &&
@@ -641,6 +653,9 @@ void far AI_Gather_Groups_At_Target(int landmass, int plane, int player)
         if (x == target_x && y == target_y)
             room = 9 - ai_group_sizes[group];
     }
+    /* BUG: the group already standing at the target, which sends no one there, takes its size off
+       the room a second time when the loop reaches it, so the groups after it gather that many
+       fewer units */
     for (group = 0; group < ai_num_groups; group++) {
         if (ai_group_types[group] == 1 && ai_group_units[group][0] != -1) {
             AI_Group_Gather_And_Embark(group, landmass, plane, target_x, target_y, room, player);
@@ -668,7 +683,7 @@ void far AI_Send_Water_Crossers(int player, int plane)
                 for (slot = 0; slot < group_size; slot++) {
                     unit = ai_group_units[group][slot];
                     if ((Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1) &&
-                        !(unit_types[unit_list[unit].unit_type].abilities & 0x400))
+                        !(unit_types[unit_list[unit].unit_type].abilities & ABILITY_MELD_WITH_NODE))
                         AI_Order_Go_To(unit, ai_landmass_plans[plane].target_x[player * 180 + (&ai_target_landmass_arcanus)[plane][player]],
                             ai_landmass_plans[plane].target_y[player * 180 + (&ai_target_landmass_arcanus)[plane][player]], group, slot);
                 }
@@ -716,6 +731,9 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
     group_y = ai_group_y[group];
     pickup_x = group_x;
     pickup_y = group_y;
+    /* BUG: the squares beside the target are not wrapped round the world: at column 0 or 59 the
+       far end of the row before or after is read, and a square at column -1 or 60, off the map,
+       may become the pickup point */
     for (y = -1; y < 2; y++) {
         for (x = -1; x < 2; x++) {
             if (square_landmass[plane][y + target_y][x + target_x] == 0) {
@@ -755,6 +773,10 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
     bottom = group_y + 1;
     transport_room = 0;
     square_room = 9;
+    /* BUG: the units' plane is not tested, so the player's units on these squares of the other
+       plane count too and its transports there are held; nor is the column wrapped, so beside the
+       map's east or west edge the units across it are missed. The group then boards at the square
+       of the last unit found, which need hold no transport on this plane */
     for (other = 0; other < unit_count; other++) {
         if (unit_list[other].owner == player) {
             x = unit_list[other].x;
