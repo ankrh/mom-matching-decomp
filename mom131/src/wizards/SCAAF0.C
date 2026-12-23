@@ -893,24 +893,23 @@ void far Build_Coastal_Square_Lists(void)
                         }
                     }
                 }
-                if (coastal == 1) {
-                    if (coastal_square_heads[plane][landmass] == -1) {
-                        coastal_square_heads[plane][landmass] = num_squares[plane];
-                    } else {
-                        /* walk to the chain's last square and append this one */
-                        i = coastal_square_heads[plane][landmass];
+                if (coastal != 1) continue;  /* inland */
+                if (coastal_square_heads[plane][landmass] == -1) {
+                    coastal_square_heads[plane][landmass] = num_squares[plane];
+                } else {
+                    /* walk to the chain's last square and append this one */
+                    i = coastal_square_heads[plane][landmass];
+                    last = i;
+                    while (i != -1) {
                         last = i;
-                        while (i != -1) {
-                            last = i;
-                            i = coastal_square_next[plane][i];
-                        }
-                        coastal_square_next[plane][last] = num_squares[plane];
+                        i = coastal_square_next[plane][i];
                     }
-                    coastal_square_x[plane][num_squares[plane]] = x;
-                    coastal_square_y[plane][num_squares[plane]] = y;
-                    coastal_square_next[plane][num_squares[plane]] = -1;
-                    num_squares[plane]++;
+                    coastal_square_next[plane][last] = num_squares[plane];
                 }
+                coastal_square_x[plane][num_squares[plane]] = x;
+                coastal_square_y[plane][num_squares[plane]] = y;
+                coastal_square_next[plane][num_squares[plane]] = -1;
+                num_squares[plane]++;
             }
         }
     }
