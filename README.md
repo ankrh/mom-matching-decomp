@@ -6,66 +6,87 @@ source code: C, with a little assembly, that the compiler the game was made with
 
 The aim is a source a reader can follow: how combat works out a hit, how the AI picks a target
 for a spell, what each field of a saved game holds. It is arranged as a programmer of 1994 most
-likely wrote it, not just in whatever form happens to match.
+likely wrote it, not just in whatever form happens to match. It is not Simtex's own source,
+which is lost: the names, comments and structure are the project's.
 
-## How far it has come
+The version reconstructed is Master of Magic 1.31, sold today as Master of Magic Classic. Every
+routine of its three programs is in the source, named and commented, and compiles to the game's
+own code:
 
-The project reconstructs Master of Magic 1.31, the version sold today as Master of Magic Classic.
+- MAGIC.EXE, the program players start: the main menu, loading a game and setting up a new one
+  (796 routines);
+- WIZARDS.EXE, the game itself: the map, cities, combat, spells, diplomacy and the AI (2,080);
+- ITEMMAKE.EXE, the item editor (695).
 
-- **Matching: done.** Every routine of the game's three programs compiles to the game's own
-  code: MAGIC.EXE, the program players start (the main menu, loading a game and setting up a new
-  one, 796 routines), which hands over to WIZARDS.EXE, the game itself (the map, cities, combat,
-  2,080), and ITEMMAKE.EXE, the item editor (695). Linked, the source gives back all three files
-  byte for byte.
-- **Naming: first pass done.** The data, record fields and types have names in the game's own
-  terms (`GLOSSARY.md`), and the routines are named and commented, from the bottom of the call
-  graph up, by AI agents whose every change is checked against the game's bytes. Routines that
-  nothing calls are named `Unused_`, and empty ones that something calls, `Empty_`.
-- **Later:** comments for the rest of the assembly, and a review of the bug notes. Later versions, such as the Community Patch, are not reconstructed: the notes
-  name the patch that fixes each bug, and a readable source with those fixes would be a project
-  of its own.
+Where the original does what its programmers cannot have meant, the source says so in a `BUG:`
+comment, or `LATENT BUG:` where nothing in the game can set it off, and names the Community
+Patch 1.60 patch that fixes it, where one does. Later versions themselves are not reconstructed.
 
-[`mom131/ROUTINES.html`](https://ankrh.github.io/mom-matching-decomp/mom131/ROUTINES.html) lists every routine, file by file, with what it
-does, the bugs of the original that the source marks (including latent ones that the game never
-sets off, and the Community Patch 1.60 patch that fixes each one it fixes), what each Community
-Patch 1.60 patch changes in it for other reasons, and what each routine calls and is called by; it can be searched and narrowed to the
-bugs.
+## The routines page
+
+[The routines page](https://ankrh.github.io/mom-matching-decomp/) (`index.html`) lists every
+routine, file by file, with what it does, the bugs it holds, what Community Patch 1.60 changes in
+it, and what it calls and is called by. It can be searched and narrowed to the bugs.
 
 ## What is here
 
-- `mom131/src/`: the source of version 1.31, one file per code segment of the programs, in a
-  folder by the programs that build it (`engine/` for code that two or three share, else
-  `wizards/`, `magic/` or `itemmake/`) and within it by subsystem, such as `wizards/combat/`, each
-  named for what its routines do. `GLOBALS.H` declares the globals and routines, `TYPES.H` the
-  game's records (units, cities, wizards, spells and so on). `mom131/ASSEMBLY.md` gives the
-  evidence for each piece of assembly.
-- `GLOSSARY.md`: the game's terms, from the game's own text and MoMwiki, and the names they
-  give in the source.
-- `tools/`: the tools that compile, compare and link the source (Python), and those that ran the
-  agents.
+- `src/`: the source, one file per code segment of the programs, in a folder by the programs
+  that build it (`engine/` for code that two or three share, else `wizards/`, `magic/` or
+  `itemmake/`) and within it by subsystem, such as `wizards/combat/`. `GLOBALS.H` declares the
+  globals and routines, `TYPES.H` the game's records (units, cities, wizards, spells and so on).
+  The `MAKEFILE` and the link files (`WIZARDS.LNK` and the others) build the programs.
+- `ASSEMBLY.md`: why the parts written in assembly are in assembly.
+- `tools/`: Python tools that check every routine against the game and relink the programs.
+  `tools/agents/` holds the AI agents' instructions and tooling that did the work; a reader
+  needs nothing in it.
 
-## What you need
+## Building the game
 
-The repository holds none of the game's files. To check the work you need:
+You need Borland C++ 3.1, which the project does not supply, and DOS or DOSBox to run it in. In
+`src/MAKEFILE`, set `BC` to where Borland C++ is installed (`C:\BORLANDC` by default), put its
+`BIN` folder on the path, and run `MAKE` in `src/`. In DOSBox, with Borland C++ in
+`C:\BORLANDC` and the source mounted as D:
+
+```
+set PATH=C:\BORLANDC\BIN
+d:
+make
+```
+
+This writes WIZARDS.EXE, MAGIC.EXE and ITEMMAKE.EXE into `src/`, the same files as the game's,
+byte for byte (`fc /b` compares them). The compiler prints thousands of warnings on the way,
+most of them calls to routines that `GLOBALS.H` declares without their parameters: they are
+expected. The linker writes the date into the overlaid programs, so the MAKEFILE first sets
+DOS's date to the game's, 3 March 1995; on a real DOS machine rather than DOSBox, set the date
+back afterwards.
+
+## Checking it routine by routine
+
+The tools compile the source in DOSBox-X and compare each routine with the game's programs,
+reporting any difference by routine. You need:
 
 - your own copy of Master of Magic 1.31, from any source, whose MAGIC.EXE, WIZARDS.EXE and
   ITEMMAKE.EXE are the same files as Steam's Master of Magic Classic ships: the setup's check
   tells you whether yours are;
-- Borland C++ 3.1, which the project does not supply;
-- Python 3.9 or later, and DOSBox-X, which the setup fetches on 64-bit Windows.
+- Borland C++ 3.1: the folder holding its `BIN`, `INCLUDE` and `LIB`, usually `BORLANDC`;
+- Python 3.9 or later, with `pip install capstone`;
+- DOSBox-X 2026.12.01, which the setup fetches on 64-bit Windows; elsewhere, install it and pass
+  its executable with `--dosbox`.
 
-`SETUP.md` gives the steps. In short:
+From the repository's root:
 
 ```
 python tools/setup_toolchain.py setup --borland PATH/TO/BORLANDC --game PATH/TO/GAME
-python tools/matching/match_dos.py verify mom131
-python tools/matching/link_dos.py mom131 --exe MAGIC.EXE
-python tools/matching/link_dos.py mom131 --exe WIZARDS.EXE
-python tools/matching/link_dos.py mom131 --exe ITEMMAKE.EXE
+python tools/match.py verify
+python tools/link.py
 ```
 
-The second command checks every routine against the game; the last three relink each program
-from the source and compare it with the game's file byte for byte.
+The setup writes the paths to `tools/toolchain.json` and checks that the compiler and the game's
+files are the expected ones and that a probe compiles to the expected bytes; `python
+tools/setup_toolchain.py check` runs the check again, and the environment variables
+`MOM_BORLAND`, `MOM_DOSBOX` and `MOM_GAME` take the place of the file's paths. `verify` checks
+every routine against the game, and `link.py` relinks the three programs from the source and
+compares each with the game's file byte for byte (`--exe MAGIC.EXE` for one of them).
 
 ## Legal notice
 

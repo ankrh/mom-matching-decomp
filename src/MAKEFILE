@@ -1,0 +1,563 @@
+# Builds Master of Magic 1.31's programs WIZARDS.EXE, MAGIC.EXE and ITEMMAKE.EXE with Borland
+# C++ 3.1: run MAKE in this directory, with BC set below to where Borland C++ is installed.
+# TLINK writes the date into the overlay information of WIZARDS.EXE and MAGIC.EXE, so the date
+# is set to the one the game's files carry, 3 March 1995, before they are linked.
+
+BC     = C:\BORLANDC
+CFLAGS = -mm -d -a -Y
+AFLAGS = /ml
+LFLAGS = /c /m /s /L$(BC)\LIB
+
+CC = bcc -c -g0 $(CFLAGS) -I.;$(BC)\INCLUDE
+AS = tasm $(AFLAGS)
+
+all: WIZARDS.EXE MAGIC.EXE ITEMMAKE.EXE
+
+WIZARDS_OBJS = GAME.OBJ SAVE.OBJ LOADGAME.OBJ RESOURCE.OBJ UNUSED.OBJ CITYSCR.OBJ CITIES.OBJ \
+        BUILDSCR.OBJ MAINSCR.OBJ MAINUI.OBJ UNITLIST.OBJ NEXTTURN.OBJ GRPMOVE.OBJ ACTGROUP.OBJ \
+        MAINDRAW.OBJ PANELS.OBJ CITYLIST.OBJ ARMYLIST.OBJ MAPVIEW.OBJ EXPLORE.OBJ ROADSCR.OBJ \
+        SPLTARG.OBJ MOVETYPE.OBJ UNITVIEW.OBJ MAGICSCR.OBJ MIRROR.OBJ HEROITEM.OBJ ADVISORS.OBJ \
+        OUTPOST.OBJ ABILITY.OBJ GRPLIST.OBJ EVENTS.OBJ EVENTMSG.OBJ ITEMPOP.OBJ LAIRS.OBJ \
+        DIPLOSCR.OBJ DIPLOMAC.OBJ DIPLOTLK.OBJ DIPLOMSG.OBJ AIDIPLO.OBJ UNITFIG.OBJ COMBAT.OBJ \
+        CMBMOVE.OBJ VISIBLE.OBJ CONQUEST.OBJ SURVEYOR.OBJ MOVEPATH.OBJ OVLATTK.OBJ GRPSTEP.OBJ \
+        CMBTURN.OBJ CMBDRAW.OBJ ORDERS.OBJ RESETVW.OBJ LEVELUP.OBJ CMBINFO.OBJ HELPSET.OBJ \
+        CMBEFFCT.OBJ HALLFAME.OBJ FINALSCR.OBJ MAPHOOKS.OBJ ITEMGIVE.OBJ STRATCMB.OBJ \
+        CMBTARG.OBJ CMBSPELL.OBJ CMBATTK.OBJ AICOMBAT.OBJ NEWITEM.OBJ UNITSTAT.OBJ SPLBOOK.OBJ \
+        WIZLAB.OBJ ENDTURN.OBJ ECONOMY.OBJ RULES.OBJ CMBROLL.OBJ CMBEND.OBJ CMBMISC.OBJ \
+        SETTINGS.OBJ CHANCELR.OBJ HIRE.OBJ RESEARCH.OBJ OVSPELL1.OBJ OVSPELL2.OBJ CMSPELL1.OBJ \
+        SUMMONS.OBJ CMSPELL2.OBJ OVSPBOOK.OBJ OVCAST.OBJ POWERSCR.OBJ SPELLSCR.OBJ MASTERY.OBJ \
+        AICMSPL.OBJ TURNECON.OBJ AUTOSAVE.OBJ CITYCALC.OBJ TERRAIN.OBJ CITYVIEW.OBJ AITURN.OBJ \
+        FRMHOOKS.OBJ PATHGRID.OBJ PATHCACH.OBJ DIALOG.OBJ MAPDRAW.OBJ PATHFIND.OBJ GAMEMEM.OBJ \
+        CMBMAP.OBJ CMBMAPGN.OBJ CMBPATH.OBJ AISPELL.OBJ AICITY.OBJ AIUNITS.OBJ HELP.OBJ \
+        LOADSAVE.OBJ SQUARES.OBJ AIGROUPS.OBJ CMBPICS.OBJ AINEUTRL.OBJ TIMER.OBJ DOSDISK.OBJ \
+        DOSFIND.OBJ QUIT.OBJ DOSEXIT.OBJ FARMEM.OBJ ALLOC.OBJ LBXFILE.OBJ LBX.OBJ DOSFILE.OBJ \
+        EMS.OBJ EMMLOAD.OBJ SCREEN.OBJ VGAMODE.OBJ VGADRAW.OBJ TEXT.OBJ FONT.OBJ WRAPTEXT.OBJ \
+        PALETTE.OBJ VGAPAL.OBJ UTIL.OBJ DISTANCE.OBJ DEBUG.OBJ EMMANIM.OBJ TRANSIT.OBJ SHAKE.OBJ \
+        PAGES.OBJ FRAME.OBJ PICTURE.OBJ CLIPFRM.OBJ EMMFRM.OBJ BITMAP.OBJ TRIG.OBJ MOUSE.OBJ \
+        INPUT.OBJ AIL.OBJ SOUND.OBJ
+
+WIZARDS.EXE: $(WIZARDS_OBJS) WIZARDS.LNK
+	date 03/03/1995
+	tlink $(LFLAGS) @WIZARDS.LNK
+
+MAGIC_OBJS = MAINMENU.OBJ SAVE_M.OBJ SETTINGS.OBJ NEWGAME.OBJ WORLDGEN.OBJ AUTOSV_M.OBJ \
+        DIALOG_M.OBJ PATHFIND.OBJ MAPBLOCK.OBJ INITGAME.OBJ GAMEMEM.OBJ INTRO.OBJ HELP.OBJ \
+        CREDITS.OBJ HALLFAME.OBJ TIMER.OBJ DOSDISK.OBJ DOSFIND.OBJ QUIT.OBJ DOSEXIT.OBJ \
+        FARMEM.OBJ ALLOC.OBJ LBXFILE.OBJ LBX.OBJ DOSFILE.OBJ EMS.OBJ EMMLOAD.OBJ SCREEN.OBJ \
+        VGAMODE.OBJ VGADRAW.OBJ TEXT.OBJ FONT.OBJ WRAPTEXT.OBJ PALETTE.OBJ VGAPAL.OBJ UTIL.OBJ \
+        DISTANCE.OBJ DEBUG.OBJ EMMANIM.OBJ PAGES.OBJ FRAME.OBJ PICTURE.OBJ CLIPFRM.OBJ \
+        EMMFRM.OBJ BITMAP.OBJ TRIG.OBJ MOUSE.OBJ INPUT.OBJ AIL.OBJ SOUND.OBJ
+
+MAGIC.EXE: $(MAGIC_OBJS) MAGIC.LNK
+	date 03/03/1995
+	tlink $(LFLAGS) @MAGIC.LNK
+
+ITEMMAKE_OBJS = ITEMEDIT.OBJ DIALOG_M.OBJ HELP.OBJ TIMER.OBJ DOSDISK.OBJ DOSFIND.OBJ QUIT.OBJ \
+        DOSEXIT.OBJ FARMEM.OBJ ALLOC_I.OBJ LBXFILE.OBJ LBX_I.OBJ DOSFILE.OBJ EMS.OBJ EMMLOAD.OBJ \
+        SCREEN.OBJ VGAMODE.OBJ VGADRAW.OBJ TEXT.OBJ FONT.OBJ WRAPTEXT.OBJ PALETTE.OBJ VGAPAL.OBJ \
+        UTIL.OBJ DEBUG.OBJ EMMANIM.OBJ TRANSIT.OBJ PAGES.OBJ FRAME.OBJ PICTURE.OBJ CLIPFRM.OBJ \
+        EMMFRM.OBJ BITMAP.OBJ TRIG.OBJ MOUSE.OBJ INPUT_I.OBJ AIL.OBJ SOUND.OBJ
+
+ITEMMAKE.EXE: $(ITEMMAKE_OBJS) ITEMMAKE.LNK
+	tlink $(LFLAGS) @ITEMMAKE.LNK
+
+ABILITY.OBJ: wizards\units\ABILITY.C
+	$(CC) $**
+
+ACTGROUP.OBJ: wizards\units\ACTGROUP.C
+	$(CC) $**
+
+ADVISORS.OBJ: wizards\screens\ADVISORS.C
+	$(CC) $**
+
+AICITY.OBJ: wizards\ai\AICITY.C
+	$(CC) $**
+
+AICMSPL.OBJ: wizards\ai\AICMSPL.C
+	$(CC) $**
+
+AICOMBAT.OBJ: wizards\ai\AICOMBAT.C
+	$(CC) $**
+
+AIDIPLO.OBJ: wizards\diplo\AIDIPLO.C
+	$(CC) $**
+
+AIGROUPS.OBJ: wizards\ai\AIGROUPS.C
+	$(CC) $**
+
+AIL.OBJ: engine\sound\AIL.ASM
+	$(AS) $**, $@
+
+AINEUTRL.OBJ: wizards\ai\AINEUTRL.C
+	$(CC) $**
+
+AISPELL.OBJ: wizards\ai\AISPELL.C
+	$(CC) $**
+
+AITURN.OBJ: wizards\ai\AITURN.C
+	$(CC) $**
+
+AIUNITS.OBJ: wizards\ai\AIUNITS.C
+	$(CC) $**
+
+ALLOC.OBJ: engine\memory\ALLOC.C
+	$(CC) $**
+
+ALLOC_I.OBJ: itemmake\ALLOC_I.C
+	$(CC) $**
+
+ARMYLIST.OBJ: wizards\screens\ARMYLIST.C
+	$(CC) $**
+
+AUTOSAVE.OBJ: wizards\game\AUTOSAVE.C
+	$(CC) $**
+
+AUTOSV_M.OBJ: magic\AUTOSV_M.C
+	$(CC) $**
+
+BITMAP.OBJ: engine\graphics\BITMAP.ASM
+	$(AS) $**, $@
+
+BUILDSCR.OBJ: wizards\city\BUILDSCR.C
+	$(CC) $**
+
+CHANCELR.OBJ: wizards\screens\CHANCELR.C
+	$(CC) $**
+
+CITIES.OBJ: wizards\city\CITIES.C
+	$(CC) $**
+
+CITYCALC.OBJ: wizards\city\CITYCALC.C
+	$(CC) $**
+
+CITYLIST.OBJ: wizards\city\CITYLIST.C
+	$(CC) $**
+
+CITYSCR.OBJ: wizards\city\CITYSCR.C
+	$(CC) $**
+
+CITYVIEW.OBJ: wizards\city\CITYVIEW.C
+	$(CC) $**
+
+CLIPFRM.OBJ: engine\graphics\CLIPFRM.ASM
+	$(AS) $**, $@
+
+CMBATTK.OBJ: wizards\combat\CMBATTK.C
+	$(CC) $**
+
+CMBDRAW.OBJ: wizards\combat\CMBDRAW.C
+	$(CC) $**
+
+CMBEFFCT.OBJ: wizards\combat\CMBEFFCT.C
+	$(CC) $**
+
+CMBEND.OBJ: wizards\combat\CMBEND.C
+	$(CC) $**
+
+CMBINFO.OBJ: wizards\combat\CMBINFO.C
+	$(CC) $**
+
+CMBMAP.OBJ: wizards\combat\CMBMAP.C
+	$(CC) $**
+
+CMBMAPGN.OBJ: wizards\combat\CMBMAPGN.C
+	$(CC) $**
+
+CMBMISC.OBJ: wizards\combat\CMBMISC.C
+	$(CC) $**
+
+CMBMOVE.OBJ: wizards\combat\CMBMOVE.C
+	$(CC) $**
+
+CMBPATH.OBJ: wizards\combat\CMBPATH.C
+	$(CC) $**
+
+CMBPICS.OBJ: wizards\combat\CMBPICS.C
+	$(CC) $**
+
+CMBROLL.OBJ: wizards\combat\CMBROLL.C
+	$(CC) $**
+
+CMBSPELL.OBJ: wizards\combat\CMBSPELL.C
+	$(CC) $**
+
+CMBTARG.OBJ: wizards\combat\CMBTARG.C
+	$(CC) $**
+
+CMBTURN.OBJ: wizards\combat\CMBTURN.C
+	$(CC) $**
+
+CMSPELL1.OBJ: wizards\combat\CMSPELL1.C
+	$(CC) $**
+
+CMSPELL2.OBJ: wizards\combat\CMSPELL2.C
+	$(CC) $**
+
+COMBAT.OBJ: wizards\combat\COMBAT.C
+	$(CC) $**
+
+CONQUEST.OBJ: wizards\game\CONQUEST.C
+	$(CC) $**
+
+CREDITS.OBJ: magic\CREDITS.C
+	$(CC) $**
+
+DEBUG.OBJ: engine\DEBUG.C
+	$(CC) $**
+
+DIALOG.OBJ: wizards\game\DIALOG.C
+	$(CC) $**
+
+DIALOG_M.OBJ: engine\input\DIALOG_M.C
+	$(CC) $**
+
+DIPLOMAC.OBJ: wizards\diplo\DIPLOMAC.C
+	$(CC) $**
+
+DIPLOMSG.OBJ: wizards\diplo\DIPLOMSG.C
+	$(CC) $**
+
+DIPLOSCR.OBJ: wizards\diplo\DIPLOSCR.C
+	$(CC) $**
+
+DIPLOTLK.OBJ: wizards\diplo\DIPLOTLK.C
+	$(CC) $**
+
+DISTANCE.OBJ: engine\DISTANCE.C
+	$(CC) $**
+
+DOSDISK.OBJ: engine\dos\DOSDISK.ASM
+	$(AS) $**, $@
+
+DOSEXIT.OBJ: engine\dos\DOSEXIT.ASM
+	$(AS) $**, $@
+
+DOSFILE.OBJ: engine\dos\DOSFILE.C
+	$(CC) $**
+
+DOSFIND.OBJ: engine\dos\DOSFIND.ASM
+	$(AS) $**, $@
+
+ECONOMY.OBJ: wizards\city\ECONOMY.C
+	$(CC) $**
+
+EMMANIM.OBJ: engine\graphics\EMMANIM.ASM
+	$(AS) $**, $@
+
+EMMFRM.OBJ: engine\graphics\EMMFRM.ASM
+	$(AS) $**, $@
+
+EMMLOAD.OBJ: engine\memory\EMMLOAD.C
+	$(CC) $**
+
+EMS.OBJ: engine\memory\EMS.ASM
+	$(AS) $**, $@
+
+ENDTURN.OBJ: wizards\game\ENDTURN.C
+	$(CC) $**
+
+EVENTMSG.OBJ: wizards\game\EVENTMSG.C
+	$(CC) $**
+
+EVENTS.OBJ: wizards\game\EVENTS.C
+	$(CC) $**
+
+EXPLORE.OBJ: wizards\map\EXPLORE.C
+	$(CC) $**
+
+FARMEM.OBJ: engine\memory\FARMEM.ASM
+	$(AS) $**, $@
+
+FINALSCR.OBJ: wizards\game\FINALSCR.C
+	$(CC) $**
+
+FONT.OBJ: engine\text\FONT.ASM
+	$(AS) $**, $@
+
+FRAME.OBJ: engine\graphics\FRAME.ASM
+	$(AS) $**, $@
+
+FRMHOOKS.OBJ: wizards\game\FRMHOOKS.C
+	$(CC) $**
+
+GAME.OBJ: wizards\game\GAME.C
+	$(CC) $**
+
+GAMEMEM.OBJ: engine\memory\GAMEMEM.C
+	$(CC) $**
+
+GRPLIST.OBJ: wizards\units\GRPLIST.C
+	$(CC) $**
+
+GRPMOVE.OBJ: wizards\units\GRPMOVE.C
+	$(CC) $**
+
+GRPSTEP.OBJ: wizards\units\GRPSTEP.C
+	$(CC) $**
+
+HALLFAME.OBJ: engine\HALLFAME.C
+	$(CC) $**
+
+HELP.OBJ: engine\input\HELP.C
+	$(CC) $**
+
+HELPSET.OBJ: wizards\game\HELPSET.C
+	$(CC) $**
+
+HEROITEM.OBJ: wizards\units\HEROITEM.C
+	$(CC) $**
+
+HIRE.OBJ: wizards\screens\HIRE.C
+	$(CC) $**
+
+INITGAME.OBJ: magic\INITGAME.C
+	$(CC) $**
+
+INPUT.OBJ: engine\input\INPUT.C
+	$(CC) $**
+
+INPUT_I.OBJ: itemmake\INPUT_I.C
+	$(CC) $**
+
+INTRO.OBJ: magic\INTRO.C
+	$(CC) $**
+
+ITEMEDIT.OBJ: itemmake\ITEMEDIT.C
+	$(CC) $**
+
+ITEMGIVE.OBJ: wizards\units\ITEMGIVE.C
+	$(CC) $**
+
+ITEMPOP.OBJ: wizards\units\ITEMPOP.C
+	$(CC) $**
+
+LAIRS.OBJ: wizards\map\LAIRS.C
+	$(CC) $**
+
+LBX.OBJ: engine\memory\LBX.C
+	$(CC) $**
+
+LBXFILE.OBJ: engine\memory\LBXFILE.ASM
+	$(AS) $**, $@
+
+LBX_I.OBJ: itemmake\LBX_I.C
+	$(CC) $**
+
+LEVELUP.OBJ: wizards\units\LEVELUP.C
+	$(CC) $**
+
+LOADGAME.OBJ: wizards\game\LOADGAME.C
+	$(CC) $**
+
+LOADSAVE.OBJ: wizards\game\LOADSAVE.C
+	$(CC) $**
+
+MAGICSCR.OBJ: wizards\screens\MAGICSCR.C
+	$(CC) $**
+
+MAINDRAW.OBJ: wizards\map\MAINDRAW.C
+	$(CC) $**
+
+MAINMENU.OBJ: magic\MAINMENU.C
+	$(CC) $**
+
+MAINSCR.OBJ: wizards\map\MAINSCR.C
+	$(CC) $**
+
+MAINUI.OBJ: wizards\map\MAINUI.C
+	$(CC) $**
+
+MAPBLOCK.OBJ: magic\MAPBLOCK.C
+	$(CC) $**
+
+MAPDRAW.OBJ: wizards\map\MAPDRAW.C
+	$(CC) $**
+
+MAPHOOKS.OBJ: wizards\game\MAPHOOKS.C
+	$(CC) $**
+
+MAPVIEW.OBJ: wizards\map\MAPVIEW.C
+	$(CC) $**
+
+MASTERY.OBJ: wizards\spells\MASTERY.C
+	$(CC) $**
+
+MIRROR.OBJ: wizards\screens\MIRROR.C
+	$(CC) $**
+
+MOUSE.OBJ: engine\input\MOUSE.ASM
+	$(AS) $**, $@
+
+MOVEPATH.OBJ: wizards\units\MOVEPATH.C
+	$(CC) $**
+
+MOVETYPE.OBJ: wizards\units\MOVETYPE.C
+	$(CC) $**
+
+NEWGAME.OBJ: magic\NEWGAME.C
+	$(CC) $**
+
+NEWITEM.OBJ: wizards\units\NEWITEM.C
+	$(CC) $**
+
+NEXTTURN.OBJ: wizards\game\NEXTTURN.C
+	$(CC) $**
+
+ORDERS.OBJ: wizards\units\ORDERS.C
+	$(CC) $**
+
+OUTPOST.OBJ: wizards\city\OUTPOST.C
+	$(CC) $**
+
+OVCAST.OBJ: wizards\spells\OVCAST.C
+	$(CC) $**
+
+OVLATTK.OBJ: wizards\units\OVLATTK.C
+	$(CC) $**
+
+OVSPBOOK.OBJ: wizards\spells\OVSPBOOK.C
+	$(CC) $**
+
+OVSPELL1.OBJ: wizards\spells\OVSPELL1.C
+	$(CC) $**
+
+OVSPELL2.OBJ: wizards\spells\OVSPELL2.C
+	$(CC) $**
+
+PAGES.OBJ: engine\graphics\PAGES.ASM
+	$(AS) $**, $@
+
+PALETTE.OBJ: engine\graphics\PALETTE.C
+	$(CC) $**
+
+PANELS.OBJ: wizards\map\PANELS.C
+	$(CC) $**
+
+PATHCACH.OBJ: wizards\map\PATHCACH.C
+	$(CC) $**
+
+PATHFIND.OBJ: engine\PATHFIND.C
+	$(CC) $**
+
+PATHGRID.OBJ: wizards\map\PATHGRID.ASM
+	$(AS) $**, $@
+
+PICTURE.OBJ: engine\graphics\PICTURE.C
+	$(CC) $**
+
+POWERSCR.OBJ: wizards\spells\POWERSCR.C
+	$(CC) $**
+
+QUIT.OBJ: engine\dos\QUIT.C
+	$(CC) $**
+
+RESEARCH.OBJ: wizards\spells\RESEARCH.C
+	$(CC) $**
+
+RESETVW.OBJ: wizards\map\RESETVW.C
+	$(CC) $**
+
+RESOURCE.OBJ: wizards\game\RESOURCE.C
+	$(CC) $**
+
+ROADSCR.OBJ: wizards\units\ROADSCR.C
+	$(CC) $**
+
+RULES.OBJ: wizards\game\RULES.C
+	$(CC) $**
+
+SAVE.OBJ: wizards\game\SAVE.C
+	$(CC) $**
+
+SAVE_M.OBJ: magic\SAVE_M.C
+	$(CC) $**
+
+SCREEN.OBJ: engine\graphics\SCREEN.C
+	$(CC) $**
+
+SETTINGS.OBJ: engine\SETTINGS.C
+	$(CC) $**
+
+SHAKE.OBJ: wizards\game\SHAKE.C
+	$(CC) $**
+
+SOUND.OBJ: engine\sound\SOUND.C
+	$(CC) $**
+
+SPELLSCR.OBJ: wizards\spells\SPELLSCR.C
+	$(CC) $**
+
+SPLBOOK.OBJ: wizards\spells\SPLBOOK.C
+	$(CC) $**
+
+SPLTARG.OBJ: wizards\map\SPLTARG.C
+	$(CC) $**
+
+SQUARES.OBJ: wizards\map\SQUARES.C
+	$(CC) $**
+
+STRATCMB.OBJ: wizards\combat\STRATCMB.C
+	$(CC) $**
+
+SUMMONS.OBJ: wizards\spells\SUMMONS.C
+	$(CC) $**
+
+SURVEYOR.OBJ: wizards\screens\SURVEYOR.C
+	$(CC) $**
+
+TERRAIN.OBJ: wizards\map\TERRAIN.C
+	$(CC) $**
+
+TEXT.OBJ: engine\text\TEXT.C
+	$(CC) $**
+
+TIMER.OBJ: engine\dos\TIMER.ASM
+	$(AS) $**, $@
+
+TRANSIT.OBJ: engine\graphics\TRANSIT.ASM
+	$(AS) $**, $@
+
+TRIG.OBJ: engine\graphics\TRIG.ASM
+	$(AS) $**, $@
+
+TURNECON.OBJ: wizards\game\TURNECON.C
+	$(CC) $**
+
+UNITFIG.OBJ: wizards\units\UNITFIG.C
+	$(CC) $**
+
+UNITLIST.OBJ: wizards\units\UNITLIST.C
+	$(CC) $**
+
+UNITSTAT.OBJ: wizards\combat\UNITSTAT.C
+	$(CC) $**
+
+UNITVIEW.OBJ: wizards\units\UNITVIEW.C
+	$(CC) $**
+
+UNUSED.OBJ: wizards\game\UNUSED.C
+	$(CC) $**
+
+UTIL.OBJ: engine\UTIL.C
+	$(CC) $**
+
+VGADRAW.OBJ: engine\graphics\VGADRAW.ASM
+	$(AS) $**, $@
+
+VGAMODE.OBJ: engine\graphics\VGAMODE.ASM
+	$(AS) $**, $@
+
+VGAPAL.OBJ: engine\graphics\VGAPAL.ASM
+	$(AS) $**, $@
+
+VISIBLE.OBJ: wizards\map\VISIBLE.C
+	$(CC) $**
+
+WIZLAB.OBJ: wizards\spells\WIZLAB.C
+	$(CC) $**
+
+WORLDGEN.OBJ: magic\WORLDGEN.C
+	$(CC) $**
+
+WRAPTEXT.OBJ: engine\text\WRAPTEXT.C
+	$(CC) $**

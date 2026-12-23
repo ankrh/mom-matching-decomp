@@ -1,0 +1,29 @@
+{
+  "game": "Master of Magic",
+  "version": "mom131",
+  "root": "..",
+  "release": "1.31",
+  "executables": {
+    "WIZARDS.EXE": {"prefix": "S", "sha256": "83e273105b49ebb758b041c965298e45d491513e448e84ede2c6152232ad4e3d"},
+    "MAGIC.EXE": {"prefix": "M", "sha256": "e9b96da031097fee92d8f00213f7406d5d22003c63e486b7f6394eaa078c3ebb"},
+    "ITEMMAKE.EXE": {"prefix": "I", "sha256": "41496cce8b6924d09128e46257d0e2abbd2f050a2b7ca5dcc18a3a9d23ddf7af"}
+  },
+  "source": {"dir": "src", "shared": "engine"},
+  "headers": {"declarations": "GLOBALS.H", "types": "TYPES.H"},
+  "env_prefix": "MOM",
+  "overview": "index.html",
+  "prompts": {"routine": "tools/agents/prompt_routine.md", "data": "tools/agents/prompt_data.md",
+              "uncontort": "tools/agents/prompt_uncontort.md",
+              "asm_hw": "tools/agents/prompt_asm_hw.md",
+              "asm_game": "tools/agents/prompt_asm_game.md",
+              "names_data": "tools/agents/prompt_names_data.md",
+              "names_code": "tools/agents/prompt_names_code.md",
+              "names_code_review": "tools/agents/prompt_names_code_review.md",
+              "readable": "tools/agents/prompt_readable.md",
+              "readable_review": "tools/agents/prompt_readable_review.md",
+              "control_flow": "tools/agents/prompt_control_flow.md",
+              "control_flow_review": "tools/agents/prompt_control_flow_review.md",
+              "spell_names": "tools/agents/prompt_spell_names.md",
+              "bug_review": "tools/agents/prompt_bug_review.md",
+              "cp_bugs": "tools/agents/prompt_cp_bugs.md"}
+}

@@ -1,6 +1,6 @@
 """Sets up and checks the toolchain the tools build with: a pinned DOSBox-X release, a Borland
 C++ 3.1 install and the game's files, whose paths it keeps in the repository's untracked
-toolchain.json (match_dos.py reads them; environment variables override them).
+toolchain.json (match.py reads them; environment variables override them).
 
     setup_toolchain.py setup --borland DIR --game DIR [--dosbox EXE | --dosbox-dir DIR]
     setup_toolchain.py check
@@ -21,9 +21,9 @@ import urllib.request
 import zipfile
 
 _here = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [_here, os.path.join(_here, 'matching')]
-import match_dos as M  # noqa: E402
-from version_dos import EXES, PROJECT  # noqa: E402
+sys.path.insert(0, _here)
+import match as M  # noqa: E402
+from version import EXES, PROJECT  # noqa: E402
 
 DOSBOX_URL = ('https://github.com/joncampbell123/dosbox-x/releases/download/dosbox-x-v2026.12.01/'
               'dosbox-x-vsbuild-win64-2026.12.01-portable.zip')
