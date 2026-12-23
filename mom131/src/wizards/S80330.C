@@ -492,34 +492,33 @@ int far Pick_Dispel_Magic_Target(int player)
            has made change sides. BUG: "> 0" is signed, so it fails whenever Invulnerability, the top bit, is
            on: the computer never dispels an enemy unit with Invulnerability unless it is also hasted, bound,
            possessed or confused into changing sides */
-        if (battle_units[i].status == 0 && battle_units[i].owner != player) {
-            if (enchantments > 0
+        if (battle_units[i].status == 0 && battle_units[i].owner != player
+            && (enchantments > 0
                 || (battle_units[i].combat_spells & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION))
-                || ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion == 2)) {
-                if (!Battle_Unit_Is_Visible(i)) continue;
-                score = Battle_Unit_Rating(i);
-                /* BUG: three tests below mask player_realms, which has bit 1 << realm, with the wrong bits, so
-                   the computer's bonuses for dispelling an enemy's protection go by the wrong realms of its
-                   spells: Elemental Armor's by Sorcery alone ("& 0" tests none), not Chaos and Nature; True Sight's
-                   by Nature, not Sorcery; Righteousness's by Sorcery and Life, not Chaos and Death */
-                if (enchantments & ENCHANTMENT_IMMOLATION) score += 20;
-                if ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion != 2) score += 30;
-                if (enchantments & ENCHANTMENT_GUARDIAN_WIND) score += 10;
-                if (enchantments & ENCHANTMENT_CLOAK_OF_FEAR) score += 10;
-                if (enchantments & ENCHANTMENT_WRAITH_FORM) score += 10;
-                if ((enchantments & ENCHANTMENT_ELEMENTAL_ARMOR) && ((player_realms & 2) || (player_realms & 0))) score += 20;
-                if (enchantments & ENCHANTMENT_STONE_SKIN) score += 10;
-                if (enchantments & ENCHANTMENT_IRON_SKIN) score += 20;
-                if (enchantments & ENCHANTMENT_SPELL_LOCK) score -= 10;
-                if (enchantments & ENCHANTMENT_INVISIBILITY) score += 10;
-                if (enchantments & ENCHANTMENT_MAGIC_IMMUNITY) score += 25;
-                if ((enchantments & ENCHANTMENT_TRUE_SIGHT) && (player_realms & 1)) score += 30;
-                if (enchantments & ENCHANTMENT_LIONHEART) score += 30;
-                if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) && ((player_realms & 2) || (player_realms & 8))) score += 30;
-                if (enchantments & ENCHANTMENT_INVULNERABILITY) score += 40;
-                if (battle_units[i].combat_spells & COMBAT_SPELL_CREATURE_BINDING) score += 70;
-                if (battle_units[i].combat_spells & COMBAT_SPELL_POSSESSION) score += 70;
-            }
+                || ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion == 2))) {
+            if (!Battle_Unit_Is_Visible(i)) continue;
+            score = Battle_Unit_Rating(i);
+            /* BUG: three tests below mask player_realms, which has bit 1 << realm, with the wrong bits, so
+               the computer's bonuses for dispelling an enemy's protection go by the wrong realms of its
+               spells: Elemental Armor's by Sorcery alone ("& 0" tests none), not Chaos and Nature; True Sight's
+               by Nature, not Sorcery; Righteousness's by Sorcery and Life, not Chaos and Death */
+            if (enchantments & ENCHANTMENT_IMMOLATION) score += 20;
+            if ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion != 2) score += 30;
+            if (enchantments & ENCHANTMENT_GUARDIAN_WIND) score += 10;
+            if (enchantments & ENCHANTMENT_CLOAK_OF_FEAR) score += 10;
+            if (enchantments & ENCHANTMENT_WRAITH_FORM) score += 10;
+            if ((enchantments & ENCHANTMENT_ELEMENTAL_ARMOR) && ((player_realms & 2) || (player_realms & 0))) score += 20;
+            if (enchantments & ENCHANTMENT_STONE_SKIN) score += 10;
+            if (enchantments & ENCHANTMENT_IRON_SKIN) score += 20;
+            if (enchantments & ENCHANTMENT_SPELL_LOCK) score -= 10;
+            if (enchantments & ENCHANTMENT_INVISIBILITY) score += 10;
+            if (enchantments & ENCHANTMENT_MAGIC_IMMUNITY) score += 25;
+            if ((enchantments & ENCHANTMENT_TRUE_SIGHT) && (player_realms & 1)) score += 30;
+            if (enchantments & ENCHANTMENT_LIONHEART) score += 30;
+            if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) && ((player_realms & 2) || (player_realms & 8))) score += 30;
+            if (enchantments & ENCHANTMENT_INVULNERABILITY) score += 40;
+            if (battle_units[i].combat_spells & COMBAT_SPELL_CREATURE_BINDING) score += 70;
+            if (battle_units[i].combat_spells & COMBAT_SPELL_POSSESSION) score += 70;
         }
         if (score > best) {
             best = score;
