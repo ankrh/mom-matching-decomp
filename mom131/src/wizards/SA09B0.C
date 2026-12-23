@@ -16,8 +16,8 @@ void far Draw_Event_Report_Arrows(void)
 {
     Copy_Shown_Page_To_Back_Page();
     if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
-    /* -report_text_height + 127 first: 127 - report_text_height compiles differently */
-    if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
+    /* -report_text_height + 127: 127 - report_text_height compiles differently */
+    if (report_scroll_y > -report_text_height + 127) Draw_Picture(156, 172, scroll_down_arrow_pic);
 }
 
 /* Loads the event report's scroll and its up and down arrows from SCROLL.LBX into the screen space. */
@@ -136,14 +136,14 @@ int far Run_Chancellor_Screen(int from_advisor)
                 Set_Window(0, 22, 319, 176);
                 Draw_Turn_Event_Report(from_advisor); Reset_Window(); Draw_EMM_Animation();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
-                if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
+                if (report_scroll_y > -report_text_height + 127) Draw_Picture(156, 172, scroll_down_arrow_pic);
                 Show_Back_Page(); Wait_Ticks_After_Mark(2);
             }
             Copy_Shown_Page_To_Back_Page();
         }
-        if (input == scroll_down_area && -report_text_height + 127 < report_scroll_y) {
+        if (input == scroll_down_area && report_scroll_y > -report_text_height + 127) {
             Play_Click_Sound_2(); Open_EMM_Animation("Scroll", 4);
-            for (i = 0; i < 5 && -report_text_height + 127 < report_scroll_y; i++) {
+            for (i = 0; i < 5 && report_scroll_y > -report_text_height + 127; i++) {
                 Mark_Time();
                 report_scroll_y = report_scroll_y - 6;
                 if (report_scroll_y < -report_text_height + 127) report_scroll_y = -report_text_height + 127;
@@ -156,7 +156,7 @@ int far Run_Chancellor_Screen(int from_advisor)
                 Set_Window(0, 22, 319, 176);
                 Draw_Turn_Event_Report(from_advisor); Reset_Window(); Draw_EMM_Animation();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
-                if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
+                if (report_scroll_y > -report_text_height + 127) Draw_Picture(156, 172, scroll_down_arrow_pic);
                 Show_Back_Page(); Wait_Ticks_After_Mark(2);
             }
             Copy_Shown_Page_To_Back_Page();
