@@ -856,9 +856,9 @@ void far Place_Nodes(void)
         if (square_terrain[0][y][x] == 0 && Roll_Die(25) != 1)
             goto retry_myrror;
         for (other = 0; other < node; other++)
-            if (magic_nodes[other].plane == 1)
-                if (Wrapped_Distance(x, y, magic_nodes[other].x, magic_nodes[other].y, 60) < 3)
-                    goto retry_myrror;
+            if (magic_nodes[other].plane == 1 &&
+                Wrapped_Distance(x, y, magic_nodes[other].x, magic_nodes[other].y, 60) < 3)
+                goto retry_myrror;
         magic_nodes[node].x = x;
         magic_nodes[node].y = y;
         magic_nodes[node].plane = 1;
