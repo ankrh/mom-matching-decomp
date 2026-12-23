@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (397)
+## Bugs (398)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -22,7 +22,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Add_Build_Screen_Controls`](ROUTINES.md#add_build_screen_controls) in `S418B0.C`: runs on past the four ability regions 38-41 for a unit with more than four abilities: while that unit is chosen, region 42 gives the fifth's help instead of its own (0x1F0), and the rest fill regions past the 43 in use
 - [`Run_Main_Screen`](ROUTINES.md#run_main_screen) in `S42F20.C`: group_x, group_y are set only by right-clicking an own unit on the map; for a group the game chose itself they hold an earlier click's square or stack garbage, so this selects another square's units (waking any that Wait there) instead of the melded group's, before Advance_To_Next_Unit picks the next unit anyway.
 - [`Run_Main_Screen`](ROUTINES.md#run_main_screen) in `S42F20.C`: group_x, group_y may be stale or unset, as for Meld above.
-- [`Move_Group_One_Square`](ROUTINES.md#move_group_one_square) in `S42F20.C`: (x - 1) % 60 is -1, not 59, when the group stands in the map's leftmost column: the keys 7, 4 and 1 send it toward a column off the map instead of across the edge to column 59.
+- [`Move_Group_One_Square`](ROUTINES.md#move_group_one_square) in `S42F20.C`: (x - 1) % 60 is -1, not 59, when the group stands in the map's leftmost column: the path search takes column -1 for column 59 of the row above, so the keys 7, 4 and 1 send the group a row higher than meant (4 up and left, 1 straight left) instead of across the edge.
+- [`Move_Group_One_Square`](ROUTINES.md#move_group_one_square) in `S42F20.C`: unlike a click on the map, this skips the test of the group's plane for a group that cannot change planes: one Change_Planes leaves selected on the plane not shown is moved by key with its path found over the shown plane's terrain.
 - [`Select_Group_Of_Unit`](ROUTINES.md#select_group_of_unit) in `S44E70.C`: every caller (Cast_Summon_Hero_Or_Champion, Cast_Incarnation, Cast_Resurrection, Cast_Overland_Spell) calls it with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's or hero's square, so unit is a stray word of the caller's stack and the group selected is that of whatever unit it indexes, not the new one.
 - [`Explore_Scouting_Range`](ROUTINES.md#explore_scouting_range) in `S451E0.C`: the block keeps its full height when its top is cut to the north edge, so near the north edge up to range - 1 rows beyond the range to the south are explored too
 - [`Change_Planes`](ROUTINES.md#change_planes) in `S451E0.C`: *plane was turned above and nothing since has turned it back, so this is never true: when the units cannot change planes, the view turns but their group is not dropped and stays selected on the plane no longer shown.

@@ -932,7 +932,8 @@ void far Restore_Main_Screen(void)
 }
 
 /* Moves the human player's selected group one square in direction, laid out as the numeric keypad
-   (7 8 9 above, 4 6 beside, 1 2 3 below), if it has Moves left; the main screen's movement keys. */
+   (7 8 9 above, 4 6 beside, 1 2 3 below), if it has Moves left; the main screen's movement keys.
+   A group that can change planes but stands on the plane not shown, off a Tower, gets a warning instead. */
 /* Without word alignment: at its address, -a puts a pad byte before the switch table, which the
    executable does not have. */
 #pragma option -a-
@@ -953,7 +954,8 @@ void far Move_Group_One_Square(int direction)
         return;
     }
     /* BUG: (x - 1) % 60 is -1, not 59, when the group stands in the map's leftmost column: the
-       keys 7, 4 and 1 send it toward a column off the map instead of across the edge to column 59. */
+       path search takes column -1 for column 59 of the row above, so the keys 7, 4 and 1 send the
+       group a row higher than meant (4 up and left, 1 straight left) instead of across the edge. */
     /* LATENT BUG: a direction of 5 or outside 1-9 leaves x and y unset; no caller passes one. */
     switch (direction) {
     case 1:
@@ -995,6 +997,9 @@ void far Move_Group_One_Square(int direction)
     if (y >= 40) {
         y = 39;
     }
+    /* BUG: unlike a click on the map, this skips the test of the group's plane for a group that
+       cannot change planes: one Change_Planes leaves selected on the plane not shown is moved by
+       key with its path found over the shown plane's terrain. */
     if (Selected_Units_Can_Change_Planes() == 0) {
         Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
     } else if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
