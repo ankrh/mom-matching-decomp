@@ -102,9 +102,8 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                             if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0)
                                 Learn_Diplomacy_Spell(0, wizard_records[0].incentive_spell[diplomacy_wizard]);
                         }
-                    } else {
-                        if (cur_message == 47)
-                            Break_Treaty(diplomacy_wizard, 0);
+                    } else if (cur_message == 47) {
+                        Break_Treaty(diplomacy_wizard, 0);
                     }
                     /* BUG: only the player learns a spell: the wizard is never given the spell it
                        asked for (exchange_spell_wanted), so a spell exchange it proposes hands the
@@ -326,34 +325,33 @@ int far Get_Proposal_Reply(void)
         Set_Font(1, 4, 3);
         Set_Text_Background_Color(187);
         reply = Run_List_Menu(38, text_height + 133, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
-        if (reply == 1 || reply == -1) {
-            if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0 || wizard_records[0].incentive_gold[diplomacy_wizard] != 0) {
-                wording = Roll_Die(2);
-                if (wording == 1)
-                    strcpy(message_text, "What if we were to also offer ");
-                else
-                    strcpy(message_text, "Perhaps you would reconsider if we also provided ");
-                Append_Incentive_Text(wizard_records[0].incentive_spell[diplomacy_wizard], wizard_records[0].incentive_gold[diplomacy_wizard]);
-                if (wording == 1)
-                    strcat(message_text, " as an incentive");
-                strcat(message_text, "?");
-                Set_Font_Style_Shadow_Down(4, 4);
-                Set_Text_Shadow_Color(0);
-                Set_Text_Background_Color(187);
-                Set_Font_Line_Spacing(1);
+        if ((reply == 1 || reply == -1)
+            && (wizard_records[0].incentive_spell[diplomacy_wizard] != 0 || wizard_records[0].incentive_gold[diplomacy_wizard] != 0)) {
+            wording = Roll_Die(2);
+            if (wording == 1)
+                strcpy(message_text, "What if we were to also offer ");
+            else
+                strcpy(message_text, "Perhaps you would reconsider if we also provided ");
+            Append_Incentive_Text(wizard_records[0].incentive_spell[diplomacy_wizard], wizard_records[0].incentive_gold[diplomacy_wizard]);
+            if (wording == 1)
+                strcat(message_text, " as an incentive");
+            strcat(message_text, "?");
+            Set_Font_Style_Shadow_Down(4, 4);
+            Set_Text_Shadow_Color(0);
+            Set_Text_Background_Color(187);
+            Set_Font_Line_Spacing(1);
+            text_height = Get_Wrapped_Text_Height(245, message_text);
+            if (text_height > 39) {
+                Set_Font_Line_Spacing(0);
                 text_height = Get_Wrapped_Text_Height(245, message_text);
-                if (text_height > 39) {
-                    Set_Font_Line_Spacing(0);
-                    text_height = Get_Wrapped_Text_Height(245, message_text);
-                }
-                Set_Font(1, 4, 3);
-                Set_Text_Background_Color(187);
-                if (cur_message == 47)
-                    reply = 0;
-                else
-                    reply = 1;
-                reply = Run_List_Menu(38, text_height + 133, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
             }
+            Set_Font(1, 4, 3);
+            Set_Text_Background_Color(187);
+            if (cur_message == 47)
+                reply = 0;
+            else
+                reply = 1;
+            reply = Run_List_Menu(38, text_height + 133, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
         }
     }
     if (reply == -1)
