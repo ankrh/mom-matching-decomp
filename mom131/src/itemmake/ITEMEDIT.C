@@ -140,7 +140,8 @@ void far main(void)
     /* CONFIG.MOM's first card, in itemmake_config_digi_*, goes to the music driver (Init_Sound_Drivers'
        order), the second, in itemmake_config_midi_*, to the digi driver. Each INSTALL card code becomes a
        SNDDRV.LBX driver number; a -1 setting lets the driver find its own. */
-    /* LATENT BUG: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none. */
+    /* LATENT BUG: a card code not listed here would start the sound drivers with a stray driver number.
+       Only the switch's cases set music_drv (and below, digi_drv); INSTALL writes no other code. */
     music_io = itemmake_config_digi_io;
     music_irq = itemmake_config_digi_irq;
     music_dma = -1;
@@ -442,9 +443,9 @@ char *far Make_Item_Name(int picture)
         }
     }
     if (has_bonus != 1) {
-        /* LATENT BUG: a Misc item's pictures are 72-106, which give 16-33 here, past type_names'
-           16, so its name would begin with a stray stack word read as a string; Run_Item_Editor
-           never makes a name (name_edited stays 1) */
+        /* LATENT BUG: a Misc item's name would begin with a string read through a stray stack
+           word. Its pictures, 72-106, give type_names indices 16-33, past the array's 16;
+           Run_Item_Editor never makes a name, as name_edited stays 1. */
         if (item_type == 6) strcpy(name, type_names[(picture - 39) / 2]);
         else strcpy(name, type_names[item_type + 6]);
     }
@@ -486,9 +487,10 @@ int far Calculate_Item_Cost(void)
         if (chosen_powers[i] > -1) {
             if (chosen_powers[i] == 65)
                 cost += spelldat_records[item_data[cur_item].spell].cost * item_data[cur_item].charges * 20;
-            /* BUG: bit is 1 here, never 6 (item_type == 6, Misc, was meant, as the game's
-               Calc_Item_Cost has it), so a Misc item's bonuses are not doubled and the item maker
-               saves every Misc item that has one with too low a cost */
+            /* BUG: a Misc item's bonuses are not doubled in its cost, so the item maker saves
+               every Misc item that has one with too low a cost. The test reads bit, which the loop
+               above has shifted down to 1, where item_type == 6 (Misc) was meant, as the game's
+               Calc_Item_Cost has it. */
             else if (bit == 6 && chosen_powers[i] < 33)
                 cost += item_power_records[chosen_powers[i]].cost * 2;
             else
@@ -508,10 +510,11 @@ void far List_Embeddable_Spells(void)
     unsigned char spell;
     register int realm;
     num_embeddable_spells = 0;
-    /* BUG: Arcane has only 14 spells (201-214) and main loads only records 0-211, so spells 212-240
-       (the last three Arcane spells and 26 that do not exist) are read from the memory past the
-       records, and each whose byte read as eligibility is below 1 is listed, under a name made of
-       that memory */
+    /* BUG: the embed spell list may end with entries that are no spells, named with stray bytes.
+       The loop takes 40 spells from each realm, but Arcane has only 14 (201-214) and main loads only
+       SPELLDAT.LBX records 0-211, so spells 212-240 (the last three Arcane spells and 26 that do not
+       exist) are read from the memory past the records, and each whose byte read as eligibility is
+       below 1 is listed. */
     for (realm = 0; realm < 6; realm++) {
         for (n = 0; n < 40; n++) {
             unused = 0;
@@ -619,10 +622,12 @@ int far Run_Item_Editor(void)
                 /* unchoose the other powers of its group; group 9's do not exclude each other */
                 if (item_power_records[listed_powers[i + scroll]].group != 9) {
                     group = item_power_records[listed_powers[i + scroll]].group;
-                    /* LATENT BUG: a gap's -1 reads item_power_records[-1], whose group is the near
-                       buffer's message text just before the table. It reads 0, the Attack bonuses'
-                       group, so the search only steps over one gap; were it another group's, the
-                       search would stop at a gap short of that group and leave two of it chosen. */
+                    /* LATENT BUG: choosing an item power could leave another power of its group
+                       chosen with it. A gap's -1 in listed_powers reads the group of
+                       item_power_records[-1], a byte of near_buffer's message text; were it the
+                       clicked power's group, the first search would stop at an earlier gap and the
+                       second at the power after it. That byte is 0, the Attack bonuses' group,
+                       which is listed first, before any gap, so the search passes the gaps. */
                     for (value = 0; item_power_records[listed_powers[value]].group != group; value++);
                     for (; item_power_records[listed_powers[value]].group == group; value++) {
                         if (i + scroll != value) {
@@ -643,9 +648,11 @@ int far Run_Item_Editor(void)
                 /* a chosen power clicked again is removed */
                 for (j = 0; j < 4; j++) {
                     if (chosen_powers[j] == listed_powers[i + scroll]) {
-                        /* BUG: removing the embedded spell leaves the item's spell and charges, so
-                           the item is saved with them and shows the spell chosen again when it is
-                           next loaded */
+                        /* BUG: an embedded spell clicked off stays in the item: it is saved with
+                           the spell and its charges, and shows the spell chosen again when next
+                           loaded. Removing a power clears only its power_bit and chosen_powers
+                           entry, not item_data[cur_item].spell and .charges, which
+                           Store_Edited_Item keeps. */
                         item_data[cur_item].powers = item_data[cur_item].powers & ~item_power_records[listed_powers[i + scroll]].power_bit;
                         Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
                         chosen_powers[3] = -2;
@@ -657,8 +664,9 @@ int far Run_Item_Editor(void)
                 }
                 if (num_chosen_powers == 4)
                     Show_Warning("Only four powers may be enchanted into an item");
-                /* BUG: removed is read before it is first set: on the editor's first power click,
-                   whatever the stack holds there decides, and a 1 leaves the power unchosen */
+                /* BUG: the editor's first power click may leave the power unchosen. removed is set
+                   only by a removal above or the clearing after each click, so on the first click
+                   this test reads whatever the stack held there, and a 1 leaves the power unchosen. */
                 else if (removed != 1) {
                     if (listed_powers[i + scroll] == 65) {
                         List_Embeddable_Spells();
@@ -707,7 +715,10 @@ int far Run_Item_Editor(void)
                         }
                     }
                 }
-                /* BUG: an embedded spell dropped here keeps the item's spell and charges too */
+                /* BUG: an embedded spell that the new item type does not allow stays in the item:
+                   it is saved with the spell and its charges, and has it chosen again when next
+                   loaded. Dropping power 65 from chosen_powers here leaves item_data[cur_item].spell
+                   and .charges set. */
                 for (j = 0; j < 4; j++) {
                     if (chosen_powers[j] < 100) {
                         if (chosen_powers[j] > -1) {
@@ -771,9 +782,9 @@ void far Store_Edited_Item(void)
     item_type = 0;
     while (i > 1) { item_type++; i = i >> 1; }
     for (i = 0; i < 5; i++) item_data[cur_item].required_spell_books[i] = 0;
-    /* BUG: required_spell_books is indexed here by the power's place among the chosen ones, not by
-       its realm, so the item maker saves each item's spell books needed under the wrong realms, and
-       the game (Create_Random_Item) gives premade items out by those. Fixed in CP 1.60. */
+    /* BUG: the item maker saves each item's spell books needed under the wrong realms, and the game
+       (Create_Random_Item) gives premade items out by those. required_spell_books is indexed here by
+       the power's place among the chosen ones, i, not by its realm. Fixed in CP 1.60. */
     for (i = 0; i < 4; i++) {
         if (chosen_powers[i] > 33 && item_data[cur_item].required_spell_books[i] < item_power_records[chosen_powers[i]].spell_books)
             item_data[cur_item].required_spell_books[i] = item_power_records[chosen_powers[i]].spell_books;
@@ -959,17 +970,21 @@ unsigned char far Choose_Spell_To_Embed(void)
     next_page_field = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
     for (entry = 0; entry < 26; entry++) spell_fields[entry] = -1000;
     Set_Font_Style_Shadow_Down(3, 15);
-    /* BUG: the click areas are laid out once, for the page shown first, and not again when the
-       page turns: on a shorter page an empty row still embeds the stale byte past the list, and
-       rows the first page lacked cannot be clicked */
+    /* BUG: after a page turn, a blank row of a page shorter than the first can be clicked, which
+       asks for charges and then embeds nothing, and rows the first page lacked cannot be clicked.
+       The click areas are laid out once, for the page first_spell_entry shows as the list opens
+       (the one last left), and not again when the page turns; a blank row reads embeddable_spells
+       past num_embeddable_spells, which List_Embeddable_Spells never writes and so holds 0,
+       SPELL_NONE, which Run_Item_Editor takes as cancelled. */
     for (entry = 0; entry + first_spell_entry < num_embeddable_spells && entry < 26; entry++)
         spell_fields[entry] = Add_Click_Area(x + entry / 13 * 140 + 18, y + entry % 13 * 10 + 17, x + entry / 13 * 140 + 123, y + entry % 13 * 10 + 26, item_picture_ranges + 0x2F, -1);
     done = 0;
     while (done == 0) {
         input = Get_Input();
         if (input == prev_page_field && first_spell_entry > 0) first_spell_entry -= 26;
-        /* BUG: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33
-           are left the last 1 to 7 spells cannot be reached */
+        /* BUG: when 27 to 33 spells are left from the page shown, the next page arrow does nothing,
+           so the last 1 to 7 cannot be reached. A page holds 26, but the page turns only while
+           num_embeddable_spells - first_spell_entry is more than 33. */
         if (input == next_page_field && num_embeddable_spells - first_spell_entry > 33) first_spell_entry += 26;
         if (input == cancel_field) {
             spell = SPELL_NONE;
@@ -1052,8 +1067,8 @@ int far Unused_Choose_Premade_Item(int unused_mode, int *spell_books, int max_co
     register int realm;
     if (max_cost == 0) cost_limit = 20000;
     else cost_limit = max_cost;
-    /* LATENT BUG: with no premade item left that fits, it loops for ever, where the game's
-       Create_Random_Item gives up after 50 tries; nothing calls it */
+    /* LATENT BUG: with no premade item left that fits, the item maker would hang. The loop rolls
+       until one fits, without the 50-try limit of the game's Create_Random_Item; nothing calls it. */
     while (premade_item == -1) {
         premade_item = Roll_Die(250) - 1;
         Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, (char *)&record, premade_item, 1, sizeof(struct Item_Data));
