@@ -167,7 +167,8 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
 /* Explores square (x, y) of a plane. A square's square_explored value is a mask of its explored
    corners (1 SW, 2 NW, 4 NE, 8 SE; 0 unexplored, 15 fully explored): the square gets all four and
    its eight neighbours the corners they share with it, then the edges round it are smoothed.
-   Returns 0 for a square on row 0, which is only marked explored; otherwise returns nothing. */
+   Returns 0 for a square on row 0, which is only marked explored; otherwise returns nothing, which
+   no caller reads. */
 int far Explore_Square(int x, int y, int plane)
 {
     int east_x, west_x, south_y, north_y, far_east_x, far_west_x, far_south_y, far_north_y, i;
@@ -223,7 +224,11 @@ int far Explore_Square(int x, int y, int plane)
     explored[south_y][x] = explored[south_y][x] | 6;
     explored[south_y][east_x] = explored[south_y][east_x] | 2;
     Smooth_Explored_Edges(x, y, plane);
-    /* the 2x2 blocks round the square; a row's loop does not run where it wraps */
+    /* the 2x2 blocks round the square.
+       BUG: for a square on column 0, 1 or 59, far_west_x or far_east_x has wrapped round the world,
+       so far_west_x is past far_east_x and neither row's loop runs: the blocks north and south of
+       the square are never checked, and corners they share can be left unexplored, a ragged edge in
+       explored land. */
     for (i = far_west_x; i < far_east_x; i++)
         Explore_Block_Corner(i, far_north_y, plane);
     Explore_Block_Corner(east_x, north_y, plane);
@@ -246,6 +251,12 @@ void far Explore_Block_Corner(int x, int y, int plane)
     register int i, matched;
 
     explored = square_explored[plane];
+    /* BUG: neither is wrapped nor kept on the map. For a block at column 59 (Explore_Square gives
+       one for a square on column 1 or 58) the east squares are those of column 0 one row further
+       south, and for one on row 39 (a square on row 38 or 39) the south squares are past the plane:
+       Myrror's row 0 for Arcanus, the memory after the map for Myrror. Where those are partly
+       explored, they can gain corners the player never explored, or the memory after the map is
+       changed. */
     east_x = x + 1;
     south_y = y + 1;
     matched = 0;
