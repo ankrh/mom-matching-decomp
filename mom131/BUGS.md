@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (273)
+## Bugs (276)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -22,6 +22,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Pick_Spell_Target`](ROUTINES.md#pick_spell_target) in `S50200.C`: redraw is not set before the loop, so the first pass draws the screen only if the stack happens to hold 0 there; else the first frame is shown a pass late.
 - [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: skip_draw is first set at the end of the first pass, so that pass reads whatever the stack holds, and may skip its drawing: opened in combat, the view can show a frame late
+- [`Draw_Unit_Upkeep`](ROUTINES.md#draw_unit_upkeep) in `S52040.C`: > 0x23 leaves out the Trireme (0x23), which Army_Food_Upkeep and the build screen count: a Trireme's unit view shows no food in its Upkeep, though it eats 1
+- [`Draw_Hit_Points_Icons`](ROUTINES.md#draw_hit_points_icons) in `S52040.C`: counted before the Hits are cut to two rows below: a unit with more Hits than two rows hold (30, 20 in the build screen) shows fewer of its bonus Hits in gold, or none
+- [`Draw_Unit_Abilities`](ROUTINES.md#draw_unit_abilities) in `S52040.C`: > 0 takes item 0 of item_list for an empty slot: a hero holding it shows it without its glow
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
 - [`Load_Magic_Screen`](ROUTINES.md#load_magic_screen) in `S54860.C`: room for only 96 active enchantments, though five wizards of 24 each can hold more; past 96, List_Active_Enchantments writes the spells over the owners and the owners over the controls.
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas

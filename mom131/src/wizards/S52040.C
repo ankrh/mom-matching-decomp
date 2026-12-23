@@ -116,7 +116,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         Mark_Time();
         Clear_Controls();
         Add_Ability_Controls(unit_view_x + 8, unit_view_y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
-        ((void (far *)(int, int, int, int))Set_Font)(4, 4, 0, 0);
+        Set_Font(4, 4, 0, 0);
         Set_Text_Background_Color(0xcb);
         unit_view_ok_control = -1000;
         if (mode != 2)
@@ -379,7 +379,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
                 Draw_Picture(indent + unit_view_x + 5, unit_view_y + 5, unit_land_backdrop);
             }
             Draw_Unit_Figures(indent + unit_view_x + 0xb, unit_view_y - 3, who, mode);
-            if (mode != 0 && (battle_unit->immunities & 0x8000)) {
+            if (mode != 0 && (battle_unit->immunities & ABILITY_RACE_IN_NAME)) {
                 /* the race's adjective before the name; races 15-20 (Arcane and the realms) take
                    the names that lie just before city_spell_names, race - 21 back */
                 race = battle_unit->race;
@@ -573,11 +573,13 @@ void far Draw_Unit_Upkeep(int x, int y, int unit)
     if (who > -1) {
         gold = Unit_Gold_Upkeep(who);
         mana = Unit_Mana_Upkeep(who);
-        /* a normal unit (not fantastic, past the Trireme, 0x23) eats 1 food, unless undead */
+        /* a normal unit (not fantastic, past the 35 heroes) eats 1 food, unless undead */
         food = 0;
-        if (!(unit_types[unit_list[who].unit_type].abilities & 1) && unit_list[who].unit_type > 0x23)
+        /* BUG: > 0x23 leaves out the Trireme (0x23), which Army_Food_Upkeep and the build
+           screen count: a Trireme's unit view shows no food in its Upkeep, though it eats 1 */
+        if (!(unit_types[unit_list[who].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[who].unit_type > 0x23)
             food = 1;
-        if (unit_list[who].mutations & 0x20)
+        if (unit_list[who].mutations & MUTATION_UNDEAD)
             food = 0;
     } else {
         who = abs(who);
@@ -676,6 +678,8 @@ int far Draw_Hit_Points_Icons(int left, int top, int icon, int hit_points, int d
     int x;
     int i;
 
+    /* BUG: counted before the Hits are cut to two rows below: a unit with more Hits than two rows
+       hold (30, 20 in the build screen) shows fewer of its bonus Hits in gold, or none */
     bonus = hit_points - bonus;  /* from here on, the first gold icon */
     if (hit_points < 1)
         return 0;
@@ -754,20 +758,20 @@ int far Draw_Hit_Points_Icons(int left, int top, int icon, int hit_points, int d
 }
 
 /* Sets *icon to the stat_icon_pictures index of the Moves icon for a unit's movement_flags:
-   12 for flying (8), 13 for sailing (2) or swimming (4), else 11 for walking. */
+   13 for sailing, else 12 for flying, else 13 for swimming, else 11 for walking. */
 void far Get_Movement_Icon(int movement_flags, register int *icon)
 {
     int move_icon = 11;
     /* one test per flag bit, even those that keep the walking icon: the game's code has each */
     if (movement_flags & 0) move_icon = 11;
     else if (movement_flags & 1) move_icon = 11;
-    else if (movement_flags & 2) move_icon = 13;
-    else if (movement_flags & 8) move_icon = 12;
-    else if (movement_flags & 4) move_icon = 13;
-    else if (movement_flags & 16) move_icon = 11;
-    else if (movement_flags & 32) move_icon = 11;
-    else if (movement_flags & 64) move_icon = 11;
-    else if (movement_flags & 128) move_icon = 11;
+    else if (movement_flags & ABILITY_SAILING) move_icon = 13;
+    else if (movement_flags & ABILITY_FLYING) move_icon = 12;
+    else if (movement_flags & ABILITY_SWIMMING) move_icon = 13;
+    else if (movement_flags & ABILITY_TELEPORTING) move_icon = 11;
+    else if (movement_flags & ABILITY_FORESTER) move_icon = 11;
+    else if (movement_flags & ABILITY_MOUNTAINEER) move_icon = 11;
+    else if (movement_flags & ABILITY_MERGING) move_icon = 11;
     *icon = move_icon;
 }
 
@@ -812,6 +816,8 @@ void far Draw_Unit_Abilities(int x, int y, struct Ability_List *list, int count,
                 /* a hero's item slot: its item (help_entries holds it) glows over the slot's
                    picture; an empty slot shows its own picture */
                 Draw_Picture(entry_x, entry_y, ability_icon_pictures[3]);
+                /* BUG: > 0 takes item 0 of item_list for an empty slot: a hero holding it
+                   shows it without its glow */
                 if (list->help_entries[i + first] > 0) {
                     Draw_Glowing_Item(list->help_entries[i + first], item_picture_buf);
                     Draw_Bitmap_Clipped(entry_x - 2, entry_y - 2, item_picture_buf);

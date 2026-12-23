@@ -4761,7 +4761,7 @@ Pick_Spell_Target runs the map view's spell target picker for one selection kind
   WIZARDS.EXE 0x53B82  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect).  
   Called by [`Draw_Unit_View`](#draw_unit_view).
-- <a id="get_movement_icon"></a>**`Get_Movement_Icon`**: Sets *icon to the stat_icon_pictures index of the Moves icon for a unit's movement_flags: 12 for flying (8), 13 for sailing (2) or swimming (4), else 11 for walking.  
+- <a id="get_movement_icon"></a>**`Get_Movement_Icon`**: Sets *icon to the stat_icon_pictures index of the Moves icon for a unit's movement_flags: 13 for sailing, else 12 for flying, else 13 for swimming, else 11 for walking.  
   `void far Get_Movement_Icon(int movement_flags, register int *icon)`  
   WIZARDS.EXE 0x53E02  
   Called by [`Draw_Group_List`](#draw_group_list), [`Draw_Unit_View`](#draw_unit_view).

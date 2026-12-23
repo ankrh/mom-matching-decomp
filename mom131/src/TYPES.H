@@ -313,8 +313,12 @@ struct Battle_Unit {
     char pad6D;
 };
 /* Battle_Unit movement_flags bits */
+#define ABILITY_SAILING             0x02  /* a ship */
+#define ABILITY_SWIMMING            0x04  /* crosses water and land */
 #define ABILITY_FLYING              0x08
 #define ABILITY_TELEPORTING         0x10
+#define ABILITY_FORESTER            0x20
+#define ABILITY_MOUNTAINEER         0x40
 #define ABILITY_MERGING             0x80
 /* Battle_Unit immunities bits */
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
@@ -323,6 +327,7 @@ struct Battle_Unit {
 /* Battle_Unit spell_abilities bits */
 #define ABILITY_IMMOLATION          0x08
 #define ABILITY_CAUSE_FEAR_SPELL    0x20
+#define ABILITY_RACE_IN_NAME        0x8000  /* named with its race first, as Barbarian Spearmen */
 /* Battle_Unit abilities bits */
 #define ABILITY_PLANE_SHIFT         0x0004
 #define ABILITY_INVISIBILITY        0x0040
@@ -524,6 +529,7 @@ struct Overland_Unit {
 #define MUTATION_UNDEAD 0x20
 #define MUTATION_STASIS_FIRST_TURN 0x40  /* Stasis, in the turn it was cast */
 #define MUTATION_STASIS 0x80             /* Stasis, later turns: the unit rolls each turn to go free */
+/* Bits of Overland_Unit mutations */
 /* Unit enchantments: bits of Overland_Unit enchantments, and of a battle unit's combat_enchantments
    and item_enchantments */
 #define ENCHANTMENT_WRAITH_FORM      0x00000020L
