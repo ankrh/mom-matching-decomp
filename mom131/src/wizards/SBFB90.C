@@ -907,9 +907,9 @@ int far City_Minimum_Farmers(int city)
     }
     return farmers;
 }
-/* At each turn's end, lets every outpost grow by d3 tens of people with a percent chance from
-   its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled by the
-   difficulty), and shrink by d2 tens with 5 percent plus more for each curse on it. */
+/* At each turn's end, lets every outpost grow by d3 houses (population_tens) with a percent
+   chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled
+   by the difficulty), and shrink by d2 with 5 percent plus more for each curse on it. */
 void far Update_Outpost_Growth(void)
 {
     int shrink_chance;
@@ -936,7 +936,9 @@ void far Update_Outpost_Growth(void)
             plane = city_list[city].plane;
             num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
             for (k = 0; k < num_squares; k++) {
-                /* the original's: reads the city's index, not k, so one square counts each time */
+                /* BUG: indexes the squares by the city, not k: the list's entry at the city's
+                   number (or, past the list's end, whatever the stack holds) counts once per
+                   square, so an outpost's growth from minerals goes by the wrong square */
                 mineral = square_terrain_specials[plane][ys[city]][xs[city]] & 0x0F;
                 if (mineral != 0) {
                     if (mineral == 1 || mineral == 3) {   /* Iron Ore, Silver Ore */
@@ -959,6 +961,8 @@ void far Update_Outpost_Growth(void)
             if (city_list[city].city_spells[0x01] != 0) {   /* Chaos Rift */
                 shrink_chance += 10;
             }
+            /* BUG: the computer players' percent is applied to every outpost, the human player's
+               and the neutral ones too, so on the harder levels those grow faster as well */
             grow_chance = (long)grow_chance * ai_difficulty_percent[game_difficulty][1] / 100;
             if (Roll_Die(100) <= grow_chance) {
                 city_list[city].population_tens += Roll_Die(3);
@@ -1108,8 +1112,9 @@ int far Population_Rating(int player)
     }
     return population / 10;
 }
-/* Returns the city's rebels: its population times its unrest percent, less those its
-   buildings, spells and garrison calm; also cuts its farmers to fit beside them. */
+/* Returns the city's rebels: its population times its unrest percent (from the tax rate, its
+   race against the owner's capital's, and Famine), less those its buildings, spells and garrison
+   calm; also cuts its farmers to fit beside them. */
 int far City_Rebels(int city)
 {
     int rebels;
@@ -1129,13 +1134,14 @@ int far City_Rebels(int city)
     plane = city_list[city].plane;
     unrest = tax_rate_unrest[wizard_records[owner].tax_rate]
         + racial_unrest[wizard_records[owner].capital_race][city_list[city].race] * 10;
-    if (city_list[city].city_spells[0x07] != 0) {
+    if (city_list[city].city_spells[0x07] != 0) {   /* Famine */
         unrest += 25;
     }
     rebels = (long)city_list[city].population * unrest / 100;
     calmed = 0;
     if (city_list[city].city_spells[0x03] == 0 || wizard_records[owner].spell_books[4] != 0) {
-        /* Shrine, Temple, Parthenon and Cathedral, half again with Infernal or Divine Power */
+        /* Shrine, Temple, Parthenon and Cathedral, half again with Infernal or Divine Power;
+           none under Evil Presence unless the owner has Death spell books */
         religious = 0;
         if (city_list[city].buildings[0x16] == 1 || city_list[city].buildings[0x16] == 0) {
             religious++;
@@ -1161,7 +1167,8 @@ int far City_Rebels(int city)
         calmed++;
     }
     /* BUG: another wizard's Great Wasting (12) or Armageddon (14) sets calmed to -1 or -2 instead of
-       taking 1 or 2 off it, so the city also loses all the calming counted above */
+       taking 1 or 2 off it, so every other wizard's city also loses the calming of its religious
+       buildings, Oracle and Animists Guild */
     for (k = 0; k < num_players; k++) {
         if (k != owner && wizard_records[k].enchantments[12] != 0) {
             calmed = -1;
@@ -1172,19 +1179,19 @@ int far City_Rebels(int city)
             calmed = -2;
         }
     }
-    if (city_list[city].city_spells[0x02] != 0) {
+    if (city_list[city].city_spells[0x02] != 0) {   /* Dark Rituals */
         calmed--;
     }
-    if (city_list[city].city_spells[0x05] != 0) {
+    if (city_list[city].city_spells[0x05] != 0) {   /* Pestilence */
         calmed -= 2;
     }
-    if (city_list[city].city_spells[0x04] != 0) {
+    if (city_list[city].city_spells[0x04] != 0) {   /* Cursed Lands */
         calmed--;
     }
-    if (wizard_records[owner].enchantments[18] != 0) {
+    if (wizard_records[owner].enchantments[18] != 0) {   /* Just Cause */
         calmed++;
     }
-    if (city_list[city].city_spells[0x11] != 0) {
+    if (city_list[city].city_spells[0x11] != 0) {   /* Gaia's Blessing */
         calmed += 2;
     }
     if (calmed < rebels) {
@@ -1202,7 +1209,7 @@ int far City_Rebels(int city)
     if (rebels < 0) {
         rebels = 0;
     }
-    if (city_list[city].city_spells[0x10] != 0) {
+    if (city_list[city].city_spells[0x10] != 0) {   /* Stream of Life */
         rebels = 0;
     }
     if (city_list[city].population < rebels) {
@@ -1216,8 +1223,11 @@ int far City_Rebels(int city)
     }
     return rebels;
 }
-/* Surveys a city site's explored squares for the Surveyor and the computer players' settlers;
-   squares in another city's area count half; a city standing there adds its own bonuses. */
+/* Surveys the explored squares of a city site's area, for the Surveyor and the computer players'
+   settlers: maximum population, production and gold bonus, unit cost reduction, terrain special
+   gold and power, and whether Nightshade, Mithril or Adamantium Ore, sailable water beside the
+   site or unexplored squares are there. Squares in another city's area count half; a city
+   standing there gives its own maximum population and its buildings' and spells' bonuses. */
 void far Survey_City_Site(int x, int y, int plane, int *max_population, int *production_bonus, int *gold_bonus,
     int *unit_cost_reduction, int *terrain_special_gold, int *terrain_special_power, int *nightshade,
     int *mithril_ore, int *adamantium_ore, int *sailable_nearby, int *unexplored)
@@ -1254,6 +1264,8 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
     odd_quarter = 0;
     *gold_bonus = Square_Gold_Bonus(x, y, plane);
     /* the city area: 5 by 5 without the corners; *max_population sums food in quarters */
+    /* BUG: here and below, square_y > 0 leaves out the map's top row, so a site near it is
+       surveyed without the squares there */
     for (square_y = y - 2; square_y < y + 3; square_y++) {
         if (square_y > 0 && square_y < 40) {
             for (square_x = x - 2; square_x < x + 3; square_x++) {
@@ -1273,7 +1285,7 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
                     if (city_found == 0 && Far_Test_Bit(square, city_area_squares + plane * 2400)) {
                         /* in another city's area: half of everything */
                         quarters = Square_Food_In_Quarters(wx, square_y, plane);
-                        if (square_terrain_specials[plane][square_y][wx] & 0x40) {   /* Wild Game */
+                        if (square_terrain_specials[plane][square_y][wx] & SPECIAL_WILD_GAME) {
                             quarters += 2;
                         }
                         *max_population += (quarters + odd_quarter) / 2;
@@ -1287,7 +1299,7 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
                         *terrain_special_power += Square_Terrain_Special_Power(wx, square_y, plane, 0, 0) / 2;
                     } else {
                         *max_population += Square_Food_In_Quarters(wx, square_y, plane);
-                        if (square_terrain_specials[plane][square_y][wx] & 0x40) {   /* Wild Game */
+                        if (square_terrain_specials[plane][square_y][wx] & SPECIAL_WILD_GAME) {
                             *max_population += 2;
                         }
                         *production_bonus += Square_Production_Bonus(wx, square_y, plane, 0);
@@ -1298,7 +1310,7 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
                         *terrain_special_gold += Square_Terrain_Special_Gold(wx, square_y, plane, 0, 0);
                         *terrain_special_power += Square_Terrain_Special_Power(wx, square_y, plane, 0, 0);
                     }
-                    if (square_terrain_specials[plane][square_y][wx] & 0x80) {
+                    if (square_terrain_specials[plane][square_y][wx] & SPECIAL_NIGHTSHADE) {
                         *nightshade = 1;
                     }
                     if (Square_Has_Mithril_Ore(wx, square_y, plane) == 1) {
@@ -1373,8 +1385,8 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
     }
 }
 /*
- * Remakes the bit maps of the squares in some city's area (5 by 5 without the corners, not
- * wrapping east-west) and of those in more than one city's area, which Square_Is_Shared reads.
+ * Remakes the bit maps of the squares in some city's area (5 by 5 without the corners) and of
+ * those in more than one city's area, which Square_Is_Shared reads.
  */
 void far Update_City_Areas(void)
 {
@@ -1412,6 +1424,9 @@ void far Update_City_Areas(void)
             }
             for (dx = -2; dx < 3; dx++) {
                 x = city_x + dx;
+                /* BUG: x is cut off at the map's east and west edges, not wrapped as the cities'
+                   squares are (List_Uncorrupted_City_Squares), so two cities sharing squares
+                   across the edge each get them in full */
                 if (x < 0) {
                     continue;
                 }
@@ -1431,8 +1446,9 @@ void far Update_City_Areas(void)
         }
     }
 }
-/* Returns 1 if the square lies in more than one city's area (shared_city_area_squares),
-   so that the cities share its food and production; else 0. */
+/* Returns 1 if the square lies in more than one city's area (shared_city_area_squares), so
+   that each of those cities gets half its food, production, gold, power and unit cost
+   reduction; else 0. */
 int far Square_Is_Shared(int x, int y, int plane)
 {
     int square;
@@ -1456,12 +1472,15 @@ void far Remove_Road(int x, int y, int plane)
     square_movement_costs[plane][3][y][x] = 2;
     square_movement_costs[plane][4][y][x] = 2;
     /* written out in full: &= compiles differently */
-    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF7;   /* no road */
-    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xEF;   /* not enchanted */
+    square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ROAD;
+    square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ENCHANTED_ROAD;
 }
-/* Fills the city screen's 15 food breakdown amounts: [0] farmers, [1] Animists Guild, [2] Granary,
-   [3] Farmers Market, [4] Foresters Guild, [5] Wild Game, [6] Gaia's Blessing, [7] Famine's loss. */
-/* The original returns 0 for an outpost and has no return at its end. */
+/*
+ * Fills the city's food breakdown rows (15, as the city screen lists them): 0 farmers (3 each for
+ * Halflings, else 2), 1 Animists Guild, 2 Granary, 3 Farmers Market, 4 Foresters Guild, 5 Wild
+ * Game, 6 Gaia's Blessing, 7 Famine (a loss); also cuts its farmers to its population. Returns 0
+ * for an outpost, else no value.
+ */
 int far City_Food_Breakdown(int city, int *breakdown)
 {
     int food;
@@ -1505,9 +1524,9 @@ int far City_Food_Breakdown(int city, int *breakdown)
     }
     if (city_list[city].city_spells[0x11] != 0) {   /* Gaia's Blessing */
         terrain_food = City_Terrain_Food(city);
-        /* BUG: += with the Animists Guild or Halflings, = without: with them the farmers' food is added
-           again to what was counted, so the breakdown shows Gaia's Blessing giving far more food than
-           it does */
+        /* BUG: += with Halflings or an Animists Guild, = without: with them the farmers' food is
+           added to the farmers' food already counted, so the Gaia's Blessing row shows far more
+           food than the spell gives */
         if (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0) {
             food += city_list[city].farmers * 3;
         } else {
@@ -1600,6 +1619,8 @@ int far City_Gold_Breakdown(int city, int *gold)
         total += Square_Gold_Ore_Gold(square_x[idx], square_y[idx], plane, miners_guild, dwarven);
         total += Square_Gems_Gold(square_x[idx], square_y[idx], plane, miners_guild, dwarven);
     }
+    /* BUG: total took the taxes before they are doubled here, so a Dwarven city's roads,
+       Marketplace and Bank rows show less than City_Gold gives */
     if (city_list[city].race == 4) {
         gold[0] += gold[0];
     }
@@ -1619,10 +1640,14 @@ int far City_Gold_Breakdown(int city, int *gold)
         gold[8] = (long)total * 50 / 100;   /* Bank */
     }
     if (city_list[city].buildings[0x1C] == 1 || city_list[city].buildings[0x1C] == 0) {
+        /* BUG: the taxes alone, though the guild doubles the terrain specials' gold too, so the
+           row shows less than it gives in a city with Silver Ore, Gold Ore or Gems */
         gold[9] = gold[0];                  /* Merchants Guild */
     }
     if ((signed char)city_list[city].city_spells[0x13] > 0) {   /* Prosperity */
         gold[10] = gold[0] + gold[2] + gold[3] + gold[4] + gold[5];
+        /* BUG: gold[0] is already doubled for Dwarven, so this counts their taxes twice over
+           and the row shows more than Prosperity gives */
         if (city_list[city].race == 4) {
             gold[10] += gold[0];
         }
@@ -1636,8 +1661,8 @@ int far City_Gold_Breakdown(int city, int *gold)
  * Fills the city's production breakdown rows (15, as the city screen lists them): 0 workers (3 each
  * for Dwarven and Klackon, else 2), 1 farmers (half each), 2 terrain, 3 Sawmill, 4 Foresters Guild,
  * 5 Miners Guild, 6 Mechanicians Guild, 7 Gaia's Blessing, 8 Inspirations, 9 Cursed Lands (a
- * loss). Returns the terrain and Inspirations bonus to the townsfolk's production (which no caller
- * uses), 0 for an outpost.
+ * loss); also cuts its farmers to its population. Returns the terrain and Inspirations bonus to
+ * the townsfolk's production (which no caller uses), 0 for an outpost.
  */
 int far City_Production_Breakdown(int city, int *production)
 {
@@ -1646,10 +1671,10 @@ int far City_Production_Breakdown(int city, int *production)
     int idx;            /* a row, then one of the squares */
     int workers;
     int total;
-    int owner;
+    int owner;  /* set but not used */
     int plane;
     int gaias_blessing;
-    int per_two_workers;
+    int half_points_per_worker;
     int blessed_percent;
     int square_x[25];
     int square_y[25];
@@ -1669,12 +1694,12 @@ int far City_Production_Breakdown(int city, int *production)
     }
     workers = city_list[city].population - city_list[city].farmers - City_Rebels(city);
     if (city_list[city].race == 4 || city_list[city].race == 9) {   /* Dwarven, Klackon */
-        per_two_workers = 6;
+        half_points_per_worker = 6;
     } else {
-        per_two_workers = 4;
+        half_points_per_worker = 4;
     }
-    total = (workers * per_two_workers + city_list[city].farmers + 1) / 2;
-    production[0] = workers * per_two_workers / 2;
+    total = (workers * half_points_per_worker + city_list[city].farmers + 1) / 2;
+    production[0] = workers * half_points_per_worker / 2;
     production[1] = total - production[0];
     gaias_blessing = 0;
     bonus_percent = 0;
@@ -1717,9 +1742,9 @@ int far City_Production_Breakdown(int city, int *production)
     return total;
 }
 /*
- * Fills the city's research breakdown rows (15, as the city screen lists them): 2 for a Library,
- * 3 a Sages Guild, 5 a University, 8 a Wizards Guild. Returns 0 for an outpost or a neutral city,
- * else no value.
+ * Fills the city's research breakdown rows (15, as the city screen lists them): 0 Library (2),
+ * 1 Sages Guild (3), 2 University (5), 3 Wizards Guild (8). Returns 0 for an outpost or a
+ * neutral city, else no value.
  */
 int far City_Research_Breakdown(int city, int *research)
 {

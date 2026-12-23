@@ -8539,7 +8539,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xC1A99  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`Advance_Cities`](#advance_cities), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`Draw_Townsfolk`](#draw_townsfolk), [`Run_City_Screen`](#run_city_screen), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
-- <a id="update_outpost_growth"></a>**`Update_Outpost_Growth`**: At each turn's end, lets every outpost grow by d3 tens of people with a percent chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled by the difficulty), and shrink by d2 tens with 5 percent plus more for each curse on it.  
+- <a id="update_outpost_growth"></a>**`Update_Outpost_Growth`**: At each turn's end, lets every outpost grow by d3 houses (population_tens) with a percent chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled by the difficulty), and shrink by d2 with 5 percent plus more for each curse on it.  
   `void far Update_Outpost_Growth(void)`  
   WIZARDS.EXE 0xC1C0B  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Roll_Die`](#roll_die).  
@@ -8566,21 +8566,21 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far Population_Rating(int player)`  
   WIZARDS.EXE 0xC2273  
   Called by [`Update_Astrologer_And_Historian`](#update_astrologer_and_historian).
-- <a id="city_rebels"></a>**`City_Rebels`**: Returns the city's rebels: its population times its unrest percent, less those its buildings, spells and garrison calm; also cuts its farmers to fit beside them.  
+- <a id="city_rebels"></a>**`City_Rebels`**: Returns the city's rebels: its population times its unrest percent (from the tax rate, its race against the owner's capital's, and Famine), less those its buildings, spells and garrison calm; also cuts its farmers to fit beside them.  
   `int far City_Rebels(int city)`  
   WIZARDS.EXE 0xC22BC  
   Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Population_Growth`](#city_population_growth), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`Draw_Townsfolk`](#draw_townsfolk), [`Run_City_Screen`](#run_city_screen), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
-- <a id="survey_city_site"></a>**`Survey_City_Site`**: Surveys a city site's explored squares for the Surveyor and the computer players' settlers; squares in another city's area count half; a city standing there adds its own bonuses.  
+- <a id="survey_city_site"></a>**`Survey_City_Site`**: Surveys the explored squares of a city site's area, for the Surveyor and the computer players' settlers: maximum population, production and gold bonus, unit cost reduction, terrain special gold and power, and whether Nightshade, Mithril or Adamantium Ore, sailable water beside the site or unexplored squares are there.  
   `void far Survey_City_Site(int x, int y, int plane, int *max_population, int *production_bonus, int *gold_bonus,`  
   WIZARDS.EXE 0xC2746  
   Calls [`City_Maximum_Population`](#city_maximum_population), [`Far_Test_Bit`](#far_test_bit), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Food_In_Quarters`](#square_food_in_quarters), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Has_Adamantium_Ore`](#square_has_adamantium_ore), [`Square_Has_Mithril_Ore`](#square_has_mithril_ore), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Production_Bonus`](#square_production_bonus), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold), [`Square_Terrain_Special_Power`](#square_terrain_special_power) and 1 more.  
   Called by [`AI_Send_Settlers`](#ai_send_settlers), [`Draw_Surveyor_Panel`](#draw_surveyor_panel).
-- <a id="update_city_areas"></a>**`Update_City_Areas`**: Remakes the bit maps of the squares in some city's area (5 by 5 without the corners, not wrapping east-west) and of those in more than one city's area, which Square_Is_Shared reads.  
+- <a id="update_city_areas"></a>**`Update_City_Areas`**: Remakes the bit maps of the squares in some city's area (5 by 5 without the corners) and of those in more than one city's area, which Square_Is_Shared reads.  
   `void far Update_City_Areas(void)`  
   WIZARDS.EXE 0xC2D99  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Far_Test_Bit`](#far_test_bit), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`Apply_Random_Events`](#apply_random_events), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
-- <a id="square_is_shared"></a>**`Square_Is_Shared`**: Returns 1 if the square lies in more than one city's area (shared_city_area_squares), so that the cities share its food and production; else 0.  
+- <a id="square_is_shared"></a>**`Square_Is_Shared`**: Returns 1 if the square lies in more than one city's area (shared_city_area_squares), so that each of those cities gets half its food, production, gold, power and unit cost reduction; else 0.  
   `int far Square_Is_Shared(int x, int y, int plane)`  
   WIZARDS.EXE 0xC2F24  
   Calls [`Far_Test_Bit`](#far_test_bit).  
@@ -8590,7 +8590,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xC2F67  
   Calls [`Map_EMM_Data`](#map_emm_data).  
   Called by [`Remove_City`](#remove_city).
-- <a id="city_food_breakdown"></a>**`City_Food_Breakdown`**: The original returns 0 for an outpost and has no return at its end.  
+- <a id="city_food_breakdown"></a>**`City_Food_Breakdown`**: Fills the city's food breakdown rows (15, as the city screen lists them): 0 farmers (3 each for Halflings, else 2), 1 Animists Guild, 2 Granary, 3 Farmers Market, 4 Foresters Guild, 5 Wild Game, 6 Gaia's Blessing, 7 Famine (a loss); also cuts its farmers to its population.  
   `int far City_Food_Breakdown(int city, int *breakdown)`  
   WIZARDS.EXE 0xC308C  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
@@ -8600,12 +8600,12 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xC33BD  
   Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Gems_Gold`](#square_gems_gold), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Gold_Ore_Gold`](#square_gold_ore_gold), [`Square_Silver_Ore_Gold`](#square_silver_ore_gold).  
   Called by [`Run_Resource_Breakdown`](#run_resource_breakdown).
-- <a id="city_production_breakdown"></a>**`City_Production_Breakdown`**: Fills the city's production breakdown rows (15, as the city screen lists them): 0 workers (3 each for Dwarven and Klackon, else 2), 1 farmers (half each), 2 terrain, 3 Sawmill, 4 Foresters Guild, 5 Miners Guild, 6 Mechanicians Guild, 7 Gaia's Blessing, 8 Inspirations, 9 Cursed Lands (a loss).  
+- <a id="city_production_breakdown"></a>**`City_Production_Breakdown`**: Fills the city's production breakdown rows (15, as the city screen lists them): 0 workers (3 each for Dwarven and Klackon, else 2), 1 farmers (half each), 2 terrain, 3 Sawmill, 4 Foresters Guild, 5 Miners Guild, 6 Mechanicians Guild, 7 Gaia's Blessing, 8 Inspirations, 9 Cursed Lands (a loss); also cuts its farmers to its population.  
   `int far City_Production_Breakdown(int city, int *production)`  
   WIZARDS.EXE 0xC38C0  
   Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Production_Bonus`](#square_production_bonus).  
   Called by [`Run_Resource_Breakdown`](#run_resource_breakdown).
-- <a id="city_research_breakdown"></a>**`City_Research_Breakdown`**: Fills the city's research breakdown rows (15, as the city screen lists them): 2 for a Library, 3 a Sages Guild, 5 a University, 8 a Wizards Guild.  
+- <a id="city_research_breakdown"></a>**`City_Research_Breakdown`**: Fills the city's research breakdown rows (15, as the city screen lists them): 0 Library (2), 1 Sages Guild (3), 2 University (5), 3 Wizards Guild (8).  
   `int far City_Research_Breakdown(int city, int *research)`  
   WIZARDS.EXE 0xC3CF3  
   Calls [`Map_EMM_Data`](#map_emm_data).  

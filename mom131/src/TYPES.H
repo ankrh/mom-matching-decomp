@@ -12,6 +12,7 @@ struct Terrain_Move_Cost { char f_0, walking_cost, forester_cost, mountaineer_co
 #define SQUARE_CORRUPTION      0x20
 /* Bits of a map square's square_terrain_specials (its low four bits hold a mineral). */
 #define SPECIAL_WILD_GAME  0x40
+#define SPECIAL_NIGHTSHADE 0x80
 struct Credits_Line { char *role; char *name; };
 /* A hero's starting stats, one per hero unit type, from which Init_Hero_Stats fills hero_stats. */
 struct Hero_Template {
