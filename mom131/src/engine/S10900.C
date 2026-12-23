@@ -1,8 +1,7 @@
 #include "MOM.H"
 /* Moves the point (*x, *y) a distance of step straight toward (target_x, target_y), stopping
-   on it rather than overshooting. Returns 0 if step <= 0 or the point is already there, else
-   nothing (it falls off the end, as the original does). */
-int far Move_Point_Toward(int *x, int *y, int target_x, int target_y, int step)
+   on it rather than overshooting. Returns 0 if step <= 0 or the point is already there. */
+int far Unused_Move_Point_Toward(int *x, int *y, int target_x, int target_y, int step)
 {
     int dx;
     int dy;
@@ -12,11 +11,15 @@ int far Move_Point_Toward(int *x, int *y, int target_x, int target_y, int step)
         return 0;
     dx = target_x - *x;
     dy = target_y - *y;
-    /* Vector_Angle's divide overflows on large deltas: halve them */
+    /* Vector_Angle's divide overflows once |dy| reaches 256 times a nonzero |dx|: halving
+       deltas over 255 keeps it safe for deltas below 512 */
     if (abs(dx) > 255 || abs(dy) > 255)
         angle = Vector_Angle(dx / 2, dy / 2);
     else
         angle = Vector_Angle(dx, dy);
+    /* LATENT BUG: Scale_By_Cosine and Scale_By_Sine round toward 0, so a step whose x and y
+       shares both round to 0 (a step of 1 at 45 degrees) moves the point not at all, and
+       repeated calls never reach the target; nothing calls this routine */
     if (*x < target_x) {
         *x += Scale_By_Cosine(angle, step);
         if (*x > target_x)
@@ -35,6 +38,8 @@ int far Move_Point_Toward(int *x, int *y, int target_x, int target_y, int step)
         if (*y < target_y)
             *y = target_y;
     }
+    /* LATENT BUG: a move falls off the end with no return value, so the caller gets whatever
+       AX last held, which can be 0 as for a point already there; nothing calls this routine */
 }
 
 /* Approximate distance from (x1, y1) to (x2, y2), without wrap: the longer of the two
@@ -85,7 +90,7 @@ int far Wrapped_Distance(int x1, int y1, int x2, int y2, int width)
 
 /* Writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), not
    counting the start, without wrap, and returns their count. */
-int far Get_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys)
+int far Unused_Get_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys)
 {
     int num_steps;
     int delta_x;
@@ -196,7 +201,7 @@ int far Get_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, sign
     return num_steps;
 }
 
-/* As Get_Line_Path, but going the shorter way round a map that wraps east-west every width
+/* As Unused_Get_Line_Path, but going the shorter way round a map that wraps east-west every width
    squares (60 overland), with the x values brought back into 0..width-1. */
 int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys, int width)
 {

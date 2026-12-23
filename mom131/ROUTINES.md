@@ -1671,8 +1671,8 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
 
 ## S10900.C
 
-- <a id="move_point_toward"></a>**`Move_Point_Toward`**: Moves the point (*x, *y) a distance of step straight toward (target_x, target_y), stopping on it rather than overshooting.  
-  `int far Move_Point_Toward(int *x, int *y, int target_x, int target_y, int step)`  
+- <a id="unused_move_point_toward"></a>**`Unused_Move_Point_Toward`**: Moves the point (*x, *y) a distance of step straight toward (target_x, target_y), stopping on it rather than overshooting.  
+  `int far Unused_Move_Point_Toward(int *x, int *y, int target_x, int target_y, int step)`  
   WIZARDS.EXE 0x10902, MAGIC.EXE 0xFDDE  
   Calls [`Scale_By_Cosine`](#scale_by_cosine), [`Scale_By_Sine`](#scale_by_sine), [`Vector_Angle`](#vector_angle).
 - <a id="approximate_distance"></a>**`Approximate_Distance`**: Approximate distance from (x1, y1) to (x2, y2), without wrap: the longer of the two axis distances plus half the shorter.  
@@ -1683,10 +1683,10 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
   `int far Wrapped_Distance(int x1, int y1, int x2, int y2, int width)`  
   WIZARDS.EXE 0x10A48, MAGIC.EXE 0xFF24  
   Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Replan_Landmass`](#ai_replan_landmass), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons) and 15 more.
-- <a id="get_line_path"></a>**`Get_Line_Path`**: Writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), not counting the start, without wrap, and returns their count.  
-  `int far Get_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys)`  
+- <a id="unused_get_line_path"></a>**`Unused_Get_Line_Path`**: Writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), not counting the start, without wrap, and returns their count.  
+  `int far Unused_Get_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys)`  
   WIZARDS.EXE 0x10AA9, MAGIC.EXE 0xFF85
-- <a id="get_wrapped_line_path"></a>**`Get_Wrapped_Line_Path`**: As Get_Line_Path, but going the shorter way round a map that wraps east-west every width squares (60 overland), with the x values brought back into 0..width-1.  
+- <a id="get_wrapped_line_path"></a>**`Get_Wrapped_Line_Path`**: As Unused_Get_Line_Path, but going the shorter way round a map that wraps east-west every width squares (60 overland), with the x values brought back into 0..width-1.  
   `int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys, int width)`  
   WIZARDS.EXE 0x10C2A, MAGIC.EXE 0x10106  
   Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Find_Go_To_Path`](#find_go_to_path), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs), [`Move_Group_Toward`](#move_group_toward), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Trace_Cheapest_Path`](#trace_cheapest_path), [`Unused_Find_Map_Path`](#unused_find_map_path).
@@ -2304,7 +2304,7 @@ Segment at file offset 0x17A00, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Vector_Angle(int dx, int dy)`  
   WIZARDS.EXE 0x17BF5, MAGIC.EXE 0x16137, ITEMMAKE.EXE 0x1C71D  
   Calls [`Arctangent_Degrees`](#arctangent_degrees).  
-  Called by [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Move_Point_Toward`](#move_point_toward), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles).
+  Called by [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles), [`Unused_Move_Point_Toward`](#unused_move_point_toward).
 - <a id="arctangent_degrees"></a>**`Arctangent_Degrees`**: Game logic: the arctangent of y / x in whole degrees, for Vector_Angle.  
   `Arctangent_Degrees (near; AX = y, BX = x, both unsigned)`  
   WIZARDS.EXE 0x17C4E, MAGIC.EXE 0x16190, ITEMMAKE.EXE 0x1C776  
@@ -2312,11 +2312,11 @@ Segment at file offset 0x17A00, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="scale_by_cosine"></a>**`Scale_By_Cosine`**: Game logic: length ([bp+8], signed) times the cosine of angle ([bp+6], degrees 0-360).  
   `int far Scale_By_Cosine(int angle, int length)`  
   WIZARDS.EXE 0x17CFB, MAGIC.EXE 0x1623D, ITEMMAKE.EXE 0x1C823  
-  Called by [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Move_Point_Toward`](#move_point_toward), [`Rotate_Box_Corners`](#rotate_box_corners).
+  Called by [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Rotate_Box_Corners`](#rotate_box_corners), [`Unused_Move_Point_Toward`](#unused_move_point_toward).
 - <a id="scale_by_sine"></a>**`Scale_By_Sine`**: Game logic: length ([bp+8], signed) times the sine of angle ([bp+6], degrees 0-360), as Scale_By_Cosine does for the cosine, from the sine table; a folded angle of 90 gives length itself.  
   `int far Scale_By_Sine(int angle, int length)`  
   WIZARDS.EXE 0x17D89, MAGIC.EXE 0x162CB, ITEMMAKE.EXE 0x1C8B1  
-  Called by [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Move_Point_Toward`](#move_point_toward), [`Rotate_Box_Corners`](#rotate_box_corners).
+  Called by [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Rotate_Box_Corners`](#rotate_box_corners), [`Unused_Move_Point_Toward`](#unused_move_point_toward).
 - <a id="draw_quad_strip"></a>**`Draw_Quad_Strip`**: Draws one strip of a picture mapped onto a four-sided shape (scaled, sheared or turned) on the page at segment draw_page_seg, one screen column at a time from column x ([bp+6]) rightwards, for columns ([bp+0Ah]) columns.  
   `void far Draw_Quad_Strip(int x, int y, int columns, int rows, int col_rows_step, int col_dst_step, int col_dst_frac, int col_dst_extra, unsigned src_off, unsigned src_seg, int col_src_step, int col_src_frac1, int col_src_extra1, int col_src_frac2, int col_src_extra2, int row_src_step, int row_src_frac1, int row_src_extra1, int row_src_frac2, int row_src_extra2, int skip_columns, unsigned clip_lo, unsigned clip_hi)`  
   WIZARDS.EXE 0x17E33, MAGIC.EXE 0x16375, ITEMMAKE.EXE 0x1C95B  

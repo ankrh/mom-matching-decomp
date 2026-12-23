@@ -383,7 +383,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (167)
+## Latent bugs (169)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -421,6 +421,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Unused_Fill_Palette_Gradient`](ROUTINES.md#unused_fill_palette_gradient) in `S0F190.C`: a gradient of one entry divides by zero and stops the game with a divide error; nothing calls this routine.
 - [`Load_Picture_Palette`](ROUTINES.md#load_picture_palette) in `S0F7E0.ASM`: page 1 should get the next logical page, as Draw_EMM_Animation_Frame maps it, so a palette past the first 16K would read the wrong bytes; the game's pictures in expanded memory keep their palettes within it
 - [`Short_Pause`](ROUTINES.md#short_pause) in `S0FED0.C`: asks for 30 ticks (about 1.6 seconds), but Wait_Ticks_After_Mark never waits past 4 ticks after the mark, so the pause lasts about 0.2 seconds.
+- [`Unused_Move_Point_Toward`](ROUTINES.md#unused_move_point_toward) in `S10900.C`: Scale_By_Cosine and Scale_By_Sine round toward 0, so a step whose x and y shares both round to 0 (a step of 1 at 45 degrees) moves the point not at all, and repeated calls never reach the target; nothing calls this routine
+- [`Unused_Move_Point_Toward`](ROUTINES.md#unused_move_point_toward) in `S10900.C`: a move falls off the end with no return value, so the caller gets whatever AX last held, which can be 0 as for a point already there; nothing calls this routine
 - [`Shear_Bitmap_Columns`](ROUTINES.md#shear_bitmap_columns) in `S13120.C`: x2 is held to the width, one past the last column, so a shear that reaches the right edge also shifts the height bytes after the bitmap's pixels; the spell book's turning leaf, narrowed to 55%, does, but those bytes are the unused rest of the leaf's own block
 - [`Shear_Bitmap_Columns`](ROUTINES.md#shear_bitmap_columns) in `S13120.C`: a column moved by exactly its height (kept 0) is left as it was, not cleared; the leaf and the Spell of Mastery loss shear by less
 - [`Shift_Bitmap_Columns`](ROUTINES.md#shift_bitmap_columns) in `S13120.C`: a column moved by exactly its height (kept 0) is left as it was, not cleared; the warped node, the only user, moves them by 1 at most
