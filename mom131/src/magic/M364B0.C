@@ -603,8 +603,8 @@ void far Add_Tundra_Desert_And_Swamp(int plane)
     retry:
         x = Roll_Die(56) + 1;
         y = Roll_Die(20) + 10;
-        /* LATENT BUG: y is 11-30, so this test of rows 35-45 (the map ends at row 39) is never
-           true; it would act only if y could reach row 35. */
+        /* never true, y being 11-30: it would keep a patch off the southern rows (35 on; the
+           map ends at row 39) */
         if (y >= 35 && y <= 45) goto retry;
         if (square_terrain[plane][y][x] == 0xA3) {  /* Forest */
             square_terrain[plane][y][x] = 0xA6;  /* Swamp */

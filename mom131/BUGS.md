@@ -274,7 +274,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (119)
+## Latent bugs (118)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -390,7 +390,6 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Unused_Square_Water_Value`](ROUTINES.md#unused_square_water_value) in `SEC810.C`: with no "else" between these the last test that holds decides, so every tile over 0xB8 gets 25 and Grasslands (tile 1) 10; nothing calls this routine
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: wall_rise_pictures holds 13, so the 14th frame goes into hit_pictures[0], where the wall's 14th section reads it back; only a hit of severity 0, which is never drawn, would clash.
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: as for Wall of Fire, the 14th frame goes into hit_pictures[0]
-- [`Add_Tundra_Desert_And_Swamp`](ROUTINES.md#add_tundra_desert_and_swamp) in `M364B0.C`: y is 11-30, so this test of rows 35-45 (the map ends at row 39) is never true; it would act only if y could reach row 35.
 - [`Random_Unit_Type_Of_Race`](ROUTINES.md#random_unit_type_of_race) in `M364B0.C`: the limit drops, not rises, as tries fail, so the longer the search the fewer unit types it accepts.
 - [`Vary_Ocean_Squares`](ROUTINES.md#vary_ocean_squares) in `M364B0.C`: <= takes in one row and one column past the map's edges. The extra column is the next row's first square and Arcanus's extra row is Myrror's first, which only get a second roll; Myrror's extra row lies past its maps, where words of 0 or 0x2FA, in the next block's header and the walking block-exit map g_9CD8, may change, but nothing reads that map
 - [`Build_Block_Exits`](ROUTINES.md#build_block_exits) in `M44E70.C`: tests row < 11, not col < 11, so the east edge's exit opens the next row's west block (and, from the last row, the byte after the grid); nothing reads the block-exit maps
