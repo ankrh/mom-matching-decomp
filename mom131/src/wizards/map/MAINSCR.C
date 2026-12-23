@@ -254,7 +254,7 @@ void far Run_Main_Screen(void)
         if (input == number_sign_key && Is_Debug_Disabled() == 0) {
         }
         if (input == debug_t_key && Is_Debug_Disabled() == 0) {
-            g_9920 = 1 - g_9920;
+            unused_debug_t_toggle = 1 - unused_debug_t_toggle;
         }
         if (input == landmasses_key && Is_Debug_Disabled() == 0) {
             debug_landmasses = 1 - debug_landmasses;

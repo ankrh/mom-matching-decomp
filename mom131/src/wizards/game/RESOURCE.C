@@ -223,9 +223,9 @@ int unused_itemisc_32_picture;
 int unused_itemisc_31_picture;
 int row_marker_picture;
 int item_popup_background_picture;
-int g_976E[18];
-int merging_picture; /* ITEMISC.LBX 18, loaded as g_976E[18] */
-char g_9794[6];
+int unused_itemisc_pictures[18]; /* ITEMISC.LBX 0 .. 17; loaded, never drawn */
+int merging_picture; /* ITEMISC.LBX 18, loaded as unused_itemisc_pictures[18] */
+int unused_itemisc_33_pictures[3]; /* ITEMISC.LBX 33 .. 35, loaded as unused_itemisc_pictures[19] .. [21]; never drawn */
 int mood_portrait_picture;
 int unit_water_backdrop;
 int hero_portrait_frame_picture;
@@ -244,7 +244,7 @@ int portrait_frame_picture;
 int treasure_box_top_picture;
 int treasure_box_bottom_picture;
 int treasure_box_yes_no_picture;
-int g_9920;
+int unused_debug_t_toggle; /* flipped between 0 and 1 by the debug T key; nothing else reads it */
 int main_screen_background_picture;
 int group_unit_backdrop_pictures[9];	/* MAIN.LBX 24-32, behind each unit of the group panel */
 int city_screen_background_picture;
@@ -268,7 +268,7 @@ int group_patrol_disabled_picture;
 int group_done_disabled_picture;
 int group_meld_button_picture;
 int group_purify_button_picture;
-char g_9960[2];
+char unused_9960[2];
 int group_build_button_picture;	/* Construction or Create Outpost */
 int group_done_button_picture;
 int group_wait_button_picture;
@@ -287,9 +287,9 @@ int move_forester_picture;
 int move_flying_picture;
 int move_path_finding_picture;	/* also Non Corporeal and Wraith Form */
 int move_planar_travel_picture;	/* Planar Travel or Plane Shift */
-int g_9986;
+int unused_main_37_picture;	/* MAIN.LBX 37, index 7 of the movement icon table, which no move type draws */
 int move_walking_picture;	/* a group with no movement ability */
-char g_998A[2];
+char unused_998A[2];
 /* At start-up: loads the settings file, keeps the LBX files the screens reload in reserved EMM,
    loads the map, main screen and combat panel pictures, the sounds, spells and buildings kept
    for the whole game, and sets the unit types' upkeep. */
@@ -440,7 +440,7 @@ void far Load_Main_Screen_Pictures(void)
     move_flying_picture = Load_LBX_Entry("MAIN", 22);
     move_path_finding_picture = Load_LBX_Entry("MAIN", 23);
     move_planar_travel_picture = Load_LBX_Entry("MAIN", 36);
-    g_9986 = Load_LBX_Entry("MAIN", 37);
+    unused_main_37_picture = Load_LBX_Entry("MAIN", 37);
     move_walking_picture = Load_LBX_Entry("MAIN", 38);
     for (i = 0; i < 9; i++)
         group_unit_backdrop_pictures[i] = Load_LBX_Entry("MAIN", i + 24);
@@ -792,13 +792,13 @@ void far Load_Item_Pictures(void)
     register int i;
     for (i = 0; i < 116; i++)
         item_pictures[i] = Append_LBX_Entry_To_Space("ITEMS", i, picture_space);
-    /* g_976E[18], past the table's end, is merging_picture, declared just after it, and
-       g_976E[19] .. [21] below are g_9794 after that */
+    /* unused_itemisc_pictures[18], past the table's end, is merging_picture, declared just after it, and
+       unused_itemisc_pictures[19] .. [21] below are unused_itemisc_33_pictures after that */
     for (i = 0; i < 19; i++)
-        g_976E[i] = Append_LBX_Entry_To_Space("ITEMISC", i, picture_space);
-    g_976E[19] = Append_LBX_Entry_To_Space("ITEMISC", 33, picture_space);
-    g_976E[20] = Append_LBX_Entry_To_Space("ITEMISC", 34, picture_space);
-    g_976E[21] = Append_LBX_Entry_To_Space("ITEMISC", 35, picture_space);
+        unused_itemisc_pictures[i] = Append_LBX_Entry_To_Space("ITEMISC", i, picture_space);
+    unused_itemisc_pictures[19] = Append_LBX_Entry_To_Space("ITEMISC", 33, picture_space);
+    unused_itemisc_pictures[20] = Append_LBX_Entry_To_Space("ITEMISC", 34, picture_space);
+    unused_itemisc_pictures[21] = Append_LBX_Entry_To_Space("ITEMISC", 35, picture_space);
     item_slot_pictures[1] = Append_LBX_Entry_To_Space("ITEMISC", 19, picture_space);
     item_slot_pictures[2] = Append_LBX_Entry_To_Space("ITEMISC", 20, picture_space);
     item_slot_pictures[3] = Append_LBX_Entry_To_Space("ITEMISC", 21, picture_space);

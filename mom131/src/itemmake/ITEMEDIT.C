@@ -57,7 +57,7 @@ char itemmake_city_spell_view_picture[2];   /* unused here: the space of WIZARDS
 int spell_list_picture;
 char g_I1F8A[992];
 int show_frame_time;   /* nonzero: each page flip prints the timer ticks since the mark */
-char itemmake_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EXE's main_screen_background_picture through g_998A, mostly Load_Main_Screen_Pictures' */
+char itemmake_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EXE's main_screen_background_picture through unused_998A, mostly Load_Main_Screen_Pictures' */
 int work_picture_buf;   /* a picture is decoded here to be recoloured and drawn */
 int screen_space;   /* the current screen's pictures and sounds are loaded here */
 char itemmake_cur_screen[2];   /* unused here: the space of WIZARDS.EXE's cur_screen */

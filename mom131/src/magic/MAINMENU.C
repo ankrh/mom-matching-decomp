@@ -57,7 +57,7 @@ char unused_spell_book_alchemy_space[66]; /* the space of WIZARDS.EXE's unused_9
 int new_game_ok_button;
 char unused_screen_pictures_space[438]; /* the space of WIZARDS.EXE's g_9490's last 2 bytes through unused_9646 (city, panel, army, hero item and magic screen pictures, cur_city); never used here */
 int unit_picture_buf; /* a unit's picture copied and recoloured to its owner's banner */
-char unused_main_screen_picture_space[834]; /* the space of WIZARDS.EXE's unused_964A through g_998A (map view, unit view and main screen pictures); never used here */
+char unused_main_screen_picture_space[834]; /* the space of WIZARDS.EXE's unused_964A through unused_998A (map view, unit view and main screen pictures); never used here */
 int work_picture_buf;
 int screen_space;
 int cur_screen; /* 0 city, 1 settings, 2 armies, 3 cities, 4 quit, 5 overland map, 6 magic, 8 production, 9 hero items, 10 turn reports, 12 cast, 14 advisors, 15 diplomacy */
