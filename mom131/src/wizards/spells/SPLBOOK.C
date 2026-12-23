@@ -183,14 +183,14 @@ void far Build_Overland_Spell_Book(int mode, register int spells_per_page)
         spell_book_pages[i].num_spells = 0;
         strcpy(spell_book_pages[i].title, "");
         for (j = 0; j < spells_per_page; j++)
-            spell_book_pages[i].spells[j] = 0;
+            spell_book_pages[i].spells[j] = SPELL_NONE;
     }
     Build_Spell_Book_Pages(spells_per_page);
     if (spells_per_page == 4) {
         research_spell_book_page = num_spell_book_pages;
         j = 0;
         for (i = 0; i < 4; i++) {
-            if (wizard_records[0].research_spells[i] > 0)
+            if (wizard_records[0].research_spells[i] > SPELL_NONE)
                 spell_list[i - j] = wizard_records[0].research_spells[i];
             else
                 j++;
@@ -198,7 +198,7 @@ void far Build_Overland_Spell_Book(int mode, register int spells_per_page)
         Add_Spell_Book_Pages(4 - j, -1, "Research", spells_per_page);
         j = 0;
         for (i = 0; i < 4; i++) {
-            if (wizard_records[0].research_spells[i + 4] > 0)
+            if (wizard_records[0].research_spells[i + 4] > SPELL_NONE)
                 spell_list[i - j] = wizard_records[0].research_spells[i + 4];
             else
                 j++;
@@ -273,7 +273,7 @@ int far Build_Combat_Spell_Book(int caster)
             n = unit_list[battle_units[caster].unit_idx].unit_type;
             for (i = 0; i < 4; i++) {
                 listed = 0;
-                if (hero_stats[0][n].spells[i] <= 0) {
+                if (hero_stats[0][n].spells[i] <= SPELL_NONE) {
                     break;
                 } else {    /* the else is needed for the bytes */
                     for (k = 0; k < scratch_count; k++) {
@@ -289,7 +289,7 @@ int far Build_Combat_Spell_Book(int caster)
             if (battle_units[caster].charges > 0) {
                 n = unit_list[battle_units[caster].unit_idx].hero_idx;
                 item_spell = item_list[wizard_records[battle_units[caster].owner].heroes[n].items[0]].spell;
-                if (item_spell > 0) {
+                if (item_spell > SPELL_NONE) {
                     listed = 0;
                     for (k = 0; k < scratch_count; k++) {
                         if (spell_list[k] == item_spell)
@@ -313,7 +313,7 @@ int far Build_Combat_Spell_Book(int caster)
                 (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
-                (spell_list[i] != 11 || combat_terrain != 6))
+                (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != 6))
                 can_cast = 1;
         }
     } else if (battle_units[caster].charges > 0) {
@@ -324,7 +324,7 @@ int far Build_Combat_Spell_Book(int caster)
                 (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
-                (spell_list[i] != 11 || combat_terrain != 6))
+                (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != 6))
                 can_cast = 1;
         }
     }
@@ -341,7 +341,7 @@ int far Build_Combat_Spell_Book(int caster)
         spell_book_pages[i].num_spells = 0;
         strcpy(spell_book_pages[i].title, "");
         for (slot = 0; slot < 6; slot++)
-            spell_book_pages[i].spells[slot] = 0;
+            spell_book_pages[i].spells[slot] = SPELL_NONE;
     }
     Build_Spell_Book_Pages(6);
     Undo_Space_To_Mark(screen_space);
@@ -492,14 +492,14 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                     }
                 }
                 /* spells that cannot be cast in this combat get no bar */
-                if ((spell_data[abs(spell)].type == 2 || abs(spell) == 3) &&
+                if ((spell_data[abs(spell)].type == 2 || abs(spell) == SPELL_WALL_OF_STONE) &&
                     (combat_attacker == 0 || combat_target_type != 1))
                     casts = 0;
                 if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
                     (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
                     !(unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL))
                     casts = 0;
-                if (spell == 11 && combat_terrain == 6)
+                if (spell == SPELL_CRACKS_CALL && combat_terrain == 6)
                     casts = 0;
             }
             if (casts > 40)
