@@ -130,10 +130,11 @@ void far Draw_City_Ground_And_Roads(int x, int y)
     }
     for (col = 14; col < 18; col++) {
         if (city_view_grid[1][col] > 0) {
-            /* BUG: tests the cells below row 0's road from column 14 to 17 but keeps row 5's
-               stretch there instead, and no loop below tests row 5's own neighbours there: the
-               top road beside buildings at the right can be erased, and row 5's kept or erased
-               by the wrong cells. */
+            /* BUG: in the city view the right-hand end of the back road can be erased though
+               houses or buildings stand along it, and the stretch of the second road below it is
+               kept or erased by what stands along the back road, not along itself. This loop tests
+               row 1's cells under row 0's road from column 14 to 17 but marks row 5's stretch
+               there as kept (-5), not row 0's, and no loop tests row 5's own neighbours there. */
             for (j = 14; j < 18; j++) city_view_grid[5][j] = -5;
             col = 1000;
         }
@@ -164,9 +165,11 @@ void far Draw_City_Ground_And_Roads(int x, int y)
         }
     }
 
-    /* BUG: starts at column 2, where row 9 has no road (it begins at column 3): a house, tree
-       or rock in row 9, column 2 is marked as kept road and not drawn when a cell above or
-       below the stretch, such as the ship buildings' lot, is taken. */
+    /* BUG: a house, tree or rock just left of where the third road begins is missing from the
+       city view whenever a house, building or feature stands behind it or behind or in front of
+       the road's start, as the ship buildings' lot always does. This loop starts at column 2,
+       where row 9 has no road (it begins at column 3), so it marks cell [9][2] as kept road
+       (-5), which Draw_City_View_Grid does not draw. */
     for (col = 2; col < 4; col++) {
         if (city_view_grid[8][col] > 0 || city_view_grid[10][col] > 0) {
             for (j = 2; j < 4; j++) city_view_grid[9][j] = -5;
@@ -819,9 +822,10 @@ void far Draw_City_View_Grid(int city, int x, int y, int reserved_building)
                 }
                 Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
                 /* Evil Presence over the Shrine, Temple and Parthenon */
-                /* BUG: 24 where 25 was meant: the Cathedral is left out, so Evil Presence's picture
-                   is not drawn over it, though the spell acts on it as on the Shrine, Temple and
-                   Parthenon. Fixed in CP 1.60 (W253FIX). */
+                /* BUG: Evil Presence's picture is not drawn over a Cathedral in the city view,
+                   though the spell acts on it as on the Shrine, Temple and Parthenon. The test is
+                   cell <= 24 where 25 was meant, leaving out the Cathedral (25). Fixed in CP 1.60
+                   (W253FIX). */
                 if (cell >= 22 && cell <= 24 && city_list[city].city_spells[0x46 - 0x43] != 0) {
                     Set_Picture_Frame(evil_presence_picture, city_view_frame);
                     Draw_Picture_To_Bitmap(evil_presence_picture, work_picture_buf);
@@ -896,8 +900,9 @@ void far Draw_City_View_Grid(int city, int x, int y, int reserved_building)
     if (city_list[city].buildings[0x42 - 0x1F] == 1) {
         Set_Picture_Frame(city_walls_picture, 0);
         Draw_Picture_To_Bitmap(city_walls_picture, work_picture_buf);
-        /* BUG: tests cell, still the last grid cell (row 14's road), not City Walls (35), so
-           newly built City Walls appear at once instead of dissolving in */
+        /* BUG: newly built City Walls appear in the city view at once instead of dissolving
+           in. new_building (35 for City Walls) is compared with cell, still the last grid cell
+           (row 14's road, -2 or -5), not with 35. */
         if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap(x, y + 0x52, work_picture_buf);
@@ -1326,10 +1331,11 @@ void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int pl
         } else if (city_list[city].city_spells[0x44 - 0x43] != 0) {
             if (city_list[city].plane == 0) Draw_Picture(x, y, arcanus_chaos_rift_picture);
             else Draw_Picture(x, y, myrror_chaos_rift_picture);
-        /* Mountains or hills on the row behind the city or under it. BUG: unlike Square_Is_River,
-           Square_Is_Mountain and Square_Is_Hills do not wrap x, so for a city in the map's first or
-           last column a square behind it is read from the wrong row: the city view can show
-           mountains or hills that are not there, or miss ones that are. */
+        /* Mountains or hills on the row behind the city or under it. BUG: the city view of a city
+           in the map's first or last column can show mountains or hills that are not there, or
+           miss ones that are. Unlike Square_Is_River, Square_Is_Mountain and Square_Is_Hills do
+           not wrap x, so for map_x - 1 of -1 or map_x + 1 of 60 they read the square at the map's
+           other edge a row too high or too low. */
         } else if (Square_Is_Mountain(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y - 1, plane) == 1
             || Square_Is_Mountain(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y, plane) == 1) {
             if (city_list[city].plane == 0) {
@@ -1439,8 +1445,9 @@ void far Draw_Outpost_View_Scene(int city, int x, int y)
         Set_Picture_Frame(small_cursed_lands_picture, 0);
         Draw_Clipped_Picture(x - 0x41, y, small_cursed_lands_picture, 0);
     }
-    /* BUG: as in Draw_City_Backdrop, the squares behind a city in the map's first or last column
-       are read from the wrong row, so mountains or hills can show that are not there, or not show. */
+    /* BUG: the outpost screen's view of a city in the map's first or last column can show
+       mountains or hills that are not there, or miss ones that are. As in Draw_City_Backdrop,
+       Square_Is_Mountain and Square_Is_Hills do not wrap map_x - 1 or map_x + 1. */
     if (city_list[city].city_spells[0x4B - 0x43] == 0) {
         if (Square_Is_Mountain(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y - 1, plane) == 1
             || Square_Is_Mountain(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y, plane) == 1) {
@@ -1448,8 +1455,10 @@ void far Draw_Outpost_View_Scene(int city, int x, int y)
             Draw_Clipped_Picture(x - 0x41, y, arcanus_city_mountain_picture);
         } else if (Square_Is_Hills(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Hills(map_x, map_y - 1, plane) == 1
             || Square_Is_Hills(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Hills(map_x, map_y, plane) == 1) {
-            /* LATENT BUG: sets the mountains' frame, not the hills', so the hills are drawn from
-               whatever frame they were left at; harmless while the hills picture has one frame. */
+            /* LATENT BUG: the outpost view would show the hills at whatever frame they were left
+               at, not their first. Set_Picture_Frame is given arcanus_city_mountain_picture, not
+               the arcanus_city_hills_picture drawn; nothing comes of it while the hills picture
+               has only one frame. */
             Set_Picture_Frame(arcanus_city_mountain_picture, 0);
             Draw_Clipped_Picture(x - 0x41, y, arcanus_city_hills_picture);
         }
