@@ -8869,7 +8869,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
 
 ## SCDC30.C
 
-Unused_Frame_Hook_1 is an empty stub; nothing calls it. Unused_Frame_Hook_2 is an empty stub; nothing calls it. Unused_Frame_Hook_3 is an empty stub; nothing calls it. Empty_Main_Screen_Frame_Hook is an empty stub, called each time the overland map's input loop draws a frame. Empty_City_Screen_Frame_Hook is an empty stub, called each time the city screen's input loop draws a frame. Unused_Frame_Hook_4 is an empty stub; nothing calls it.
+Empty per-frame hooks: two that the overland main screen's and the city screen's input loops call each frame they draw, and four that nothing calls.
 
 - <a id="unused_frame_hook_1"></a>**`Unused_Frame_Hook_1`**: Empty stub; nothing calls it.  
   `void far Unused_Frame_Hook_1(void)`  
@@ -8880,7 +8880,7 @@ Unused_Frame_Hook_1 is an empty stub; nothing calls it. Unused_Frame_Hook_2 is a
 - <a id="unused_frame_hook_3"></a>**`Unused_Frame_Hook_3`**: Empty stub; nothing calls it.  
   `void far Unused_Frame_Hook_3(void)`  
   WIZARDS.EXE 0xCDC3A
-- <a id="empty_main_screen_frame_hook"></a>**`Empty_Main_Screen_Frame_Hook`**: Empty stub: the overland map's input loop (Run_Main_Screen) calls it each frame it draws, before the page flip.  
+- <a id="empty_main_screen_frame_hook"></a>**`Empty_Main_Screen_Frame_Hook`**: Empty stub: the overland main screen's input loop (Run_Main_Screen) calls it each frame it draws, before the page flip.  
   `void far Empty_Main_Screen_Frame_Hook(void)`  
   WIZARDS.EXE 0xCDC3F  
   Called by [`Run_Main_Screen`](#run_main_screen).
