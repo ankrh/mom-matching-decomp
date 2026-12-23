@@ -1207,7 +1207,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Debug_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD192, MAGIC.EXE 0xC66E, ITEMMAKE.EXE 0x124BC  
   Calls [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Is_Debug_Disabled`](#is_debug_disabled).  
-  Called by [`Debug_List_Known_Spells`](#debug_list_known_spells).
+  Called by [`Unused_Debug_List_Known_Spells`](#unused_debug_list_known_spells).
 - <a id="draw_debug_far_string"></a>**`Draw_Debug_Far_String`**: The far Draw_Debug_String: in debug mode, draws the far string text, copied into near_buffer, in a box at (10x, 10y).  
   `int far Draw_Debug_Far_String(int x, int y, void far *text)`  
   WIZARDS.EXE 0xD1B6, MAGIC.EXE 0xC692, ITEMMAKE.EXE 0x124E0  
@@ -2646,7 +2646,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Wait_For_Input(void)`  
   WIZARDS.EXE 0x1BF7E, MAGIC.EXE 0x1A4C0, ITEMMAKE.EXE 0x209D4; also in `I1DB90.C`  
   Calls [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Flush_Input`](#flush_input), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Mouse_Moves_And_Clicks`](#mouse_moves_and_clicks), [`Mouse_Moves_Only`](#mouse_moves_only), [`Read_Game_Key`](#read_game_key), [`Redraw_Screen`](#redraw_screen) and 7 more.  
-  Called by [`Apply_Disjunction`](#apply_disjunction), [`Apply_Spell_Binding`](#apply_spell_binding), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Show_Help`](#show_help), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Apply_Disjunction`](#apply_disjunction), [`Apply_Spell_Binding`](#apply_spell_binding), [`Show_Help`](#show_help), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box), [`Unused_Debug_List_Known_Spells`](#unused_debug_list_known_spells).
 - <a id="move_to_control_in_direction"></a>**`Move_To_Control_In_Direction`**: For a direction (L, R, U, D, or W X Y Z for up-left, up-right, down-left, down-right) moves the keyboard pointer to the nearest control that way from the one under it (up and down in a list step along its entries, Move_To_Adjacent_List_Entry) and returns that control, else the one under the pointer.  
   `int far Move_To_Control_In_Direction(char direction)`  
   WIZARDS.EXE 0x1C109, MAGIC.EXE 0x1A64B, ITEMMAKE.EXE 0x20B5F; also in `I1DB90.C`  
@@ -2858,7 +2858,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`Name_New_Outpost`](#name_new_outpost), [`Name_Starting_City`](#name_starting_city) and 64 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`Name_New_Outpost`](#name_new_outpost), [`Name_Starting_City`](#name_starting_city), [`Open_City_Spell_View`](#open_city_spell_view) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -9531,7 +9531,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Pick_Dark_Rituals_City(int owner, int *city)`  
   WIZARDS.EXE 0xE0783  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
-- <a id="ai_pick_cloud_of_shadow_city"></a>**`AI_Pick_Cloud_Of_Shadow_City`**: The AI's Cloud of Shadow target: owner's city without it with the highest ai_city_own_value.  
+- <a id="ai_pick_cloud_of_shadow_city"></a>**`AI_Pick_Cloud_Of_Shadow_City`**: The computer wizard's Cloud of Shadow target: of owner's cities without Cloud of Shadow, stores the one with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none.  
   `int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)`  
   WIZARDS.EXE 0xE082C  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
@@ -9545,8 +9545,8 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xE0B51  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
-- <a id="debug_list_known_spells"></a>**`Debug_List_Known_Spells`**: Debugging aid, called nowhere: lists the names of the spells a wizard knows down the screen, one per line, and waits for a key.  
-  `void far Debug_List_Known_Spells(int player)`  
+- <a id="unused_debug_list_known_spells"></a>**`Unused_Debug_List_Known_Spells`**: Debugging aid, called nowhere: lists the names of the spells a wizard knows down the screen, one per line, and waits for a key.  
+  `void far Unused_Debug_List_Known_Spells(int player)`  
   WIZARDS.EXE 0xE0C05  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Debug_String`](#draw_debug_string), [`Far_String_Copy`](#far_string_copy), [`Wait_For_Input`](#wait_for_input).
 - <a id="ai_quit_spell_not_found"></a>**`AI_Quit_Spell_Not_Found`**: Quits with "<spell> could not be found for CP." when the computer player has no target routine for the spell; with debugging disabled it returns 0 instead and the caller goes on.  
@@ -9558,7 +9558,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far AI_Cancel_Harmful_Enchantments(int player)`  
   WIZARDS.EXE 0xE0CC8  
   Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
-- <a id="ai_pick_city_spell_target"></a>**`AI_Pick_City_Spell_Target`**: The computer player's target city for a city spell: for target kind 5 (a city enchantment) the spell's own picker; for kind 6 (a curse) the enemy city it knows of with the highest ai_city_enemy_value that has no Consecration, ward or the curse already.  
+- <a id="ai_pick_city_spell_target"></a>**`AI_Pick_City_Spell_Target`**: The computer player's target city for a city spell: for target kind 5 (its own city) the spell's own picker; for kind 6 (an enemy city: a curse, Earthquake or Call the Void) the city it knows of with the highest ai_city_enemy_value that has no Consecration, ward or the curse already.  
   `int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int player)`  
   WIZARDS.EXE 0xE0F89  
   Calls [`AI_Find_Altar_Of_Battle_City`](#ai_find_altar_of_battle_city), [`AI_Find_Earth_Gate_City`](#ai_find_earth_gate_city), [`AI_Find_Flying_Fortress_City`](#ai_find_flying_fortress_city), [`AI_Find_Gaias_Blessing_City`](#ai_find_gaias_blessing_city), [`AI_Find_Heavenly_Light_City`](#ai_find_heavenly_light_city), [`AI_Find_Inspirations_City`](#ai_find_inspirations_city), [`AI_Find_Move_Fortress_City`](#ai_find_move_fortress_city), [`AI_Find_Prosperity_City`](#ai_find_prosperity_city), [`AI_Find_Stream_Of_Life_City`](#ai_find_stream_of_life_city), [`AI_Find_Wall_Of_Darkness_City`](#ai_find_wall_of_darkness_city), [`AI_Find_Wall_Of_Fire_City`](#ai_find_wall_of_fire_city), [`AI_Find_Wall_Of_Stone_City`](#ai_find_wall_of_stone_city) and 7 more.  
@@ -9568,12 +9568,12 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xE12F1  
   Calls [`Far_Test_Bit`](#far_test_bit).  
   Called by [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell).
-- <a id="ai_pick_unit_spell_target"></a>**`AI_Pick_Unit_Spell_Target`**: The computer player's target unit for a unit enchantment (target kind 0): passes the spell's enchantment bit and limits to AI_Pick_Unit_Enchantment_Target, which stores the unit in *unit.  
+- <a id="ai_pick_unit_spell_target"></a>**`AI_Pick_Unit_Spell_Target`**: The computer player's target unit for a unit spell (target kind 0): passes the spell's enchantment bit and limits to AI_Pick_Unit_Enchantment_Target, which stores the unit in *unit.  
   `int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int player)`  
   WIZARDS.EXE 0xE1330  
   Calls [`AI_Pick_Unit_Enchantment_Target`](#ai_pick_unit_enchantment_target), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found).  
   Called by [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Overland_Spell`](#cast_overland_spell), [`Cast_Word_Of_Recall`](#cast_word_of_recall).
-- <a id="ai_pick_unit_enchantment_target"></a>**`AI_Pick_Unit_Enchantment_Target`**: The computer wizard's unit enchantment target: in player's strongest group outside its cities (else the group at its fortress), stores in *unit the unit with the highest upkeep that lacks enchantment_bit and passes the filters, and returns 1; returns 0 if there is none. no_fantastic leaves out fantastic units, fantastic_only all others, above_type_28 unit types up to 0x28; movement_spell admits Fl  
+- <a id="ai_pick_unit_enchantment_target"></a>**`AI_Pick_Unit_Enchantment_Target`**: The computer wizard's unit spell target: in player's strongest group outside its cities (else the group at its fortress), stores in *unit the unit with the highest upkeep that lacks enchantment_bit and passes the filters, and returns 1; returns 0 if there is none.  
   `int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic, int fantastic_only,`  
   WIZARDS.EXE 0xE1708  
   Called by [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target).

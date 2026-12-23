@@ -1798,7 +1798,8 @@ int far AI_Pick_Dark_Rituals_City(int owner, int *city)
     return 1;
 }
 
-/* The AI's Cloud of Shadow target: owner's city without it with the highest ai_city_own_value. */
+/* The computer wizard's Cloud of Shadow target: of owner's cities without Cloud of Shadow, stores the
+   one with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none. */
 int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)
 {
     int best;
@@ -1883,6 +1884,8 @@ int far AI_Pick_Spell_Ward_City(int owner, int *city, int *realm)
             max_value = ai_city_own_value[i];
             ward = 3;
         } else if (Roll_Die(10) == 1) {
+            /* BUG: the random ward is not checked against the city's: the computer may cast Spell
+               Ward for a ward the city already has, and the spell is wasted. */
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = Roll_Die(5) - 1;
@@ -1929,7 +1932,7 @@ int far AI_Pick_Consecration_City(int owner, int *city)
  * Debugging aid, called nowhere: lists the names of the spells a wizard knows down the screen,
  * one per line, and waits for a key.
  */
-void far Debug_List_Known_Spells(int player)
+void far Unused_Debug_List_Known_Spells(int player)
 {
     char *spell_status;  /* the wizard's spell_status, indexed by spell number */
     int row;
@@ -2016,14 +2019,15 @@ void far AI_Cancel_Harmful_Enchantments(int player)
 }
 
 /*
- * The computer player's target city for a city spell: for target kind 5 (a city enchantment) the
- * spell's own picker; for kind 6 (a curse) the enemy city it knows of with the highest
- * ai_city_enemy_value that has no Consecration, ward or the curse already. Stores the city_list
- * index in *city and returns 1, or 0 if none.
+ * The computer player's target city for a city spell: for target kind 5 (its own city) the
+ * spell's own picker; for kind 6 (an enemy city: a curse, Earthquake or Call the Void) the city it
+ * knows of with the highest ai_city_enemy_value that has no Consecration, ward or the curse already.
+ * Stores the city_list index in *city and returns 1, or 0 if none; a spell it does not list
+ * goes to AI_Quit_Spell_Not_Found.
  */
 int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int player)
 {
-    int death_curse;  /* 0 a Chaos or Nature curse, which Chaos Ward bars; 1 a Death curse */
+    int death_curse;  /* 0 Earthquake, Chaos Rift or Call the Void (Chaos Ward bars); 1 a Death curse (Death Ward) */
     int has_curse;
     int i;
     int best_city;
@@ -2066,7 +2070,8 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
                 && city_list[i].city_spells[0x59 - 0x43] == 0                                  /* Consecration */
                 && ((death_curse == 0 && city_list[i].city_spells[0x4E - 0x43] == 0)           /* Chaos Ward */
                     || (death_curse == 1 && city_list[i].city_spells[0x50 - 0x43] == 0))       /* Death Ward */
-                /* Evil Presence only on an owner with Death books: the reverse of the player's check, as the code does */
+                /* Evil Presence only on an owner with Death books, the only one it takes power from
+                   (the human player's casting refuses those owners instead) */
                 && (spell != 0xB7 || wizard_records[city_list[i].owner].spell_books[4] != 0)
                 && Far_Test_Bit(player, &city_list[i].known_to_wizards) != 0) {
                 has_curse = 0;
@@ -2119,48 +2124,50 @@ int far Wizard_Knows_Any_City(int player)
     return 0;
 }
 /*
- * The computer player's target unit for a unit enchantment (target kind 0): passes the spell's
+ * The computer player's target unit for a unit spell (target kind 0): passes the spell's
  * enchantment bit and limits to AI_Pick_Unit_Enchantment_Target, which stores the unit in *unit.
- * Returns 1 if it found one, else 0; Blur is never cast.
+ * Returns 1 if it found one, else 0; Blur is never cast. Chaos Channels and Lycanthropy, whose
+ * special routines call it too, pass no bit; Word of Recall, which Cast_Word_Of_Recall passes,
+ * is not listed, so for it the routine quits (AI_Quit_Spell_Not_Found) or returns 0.
  */
 int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int player)
 {
     if (target_kind == 0) {
         switch (spell) {
-        case 0x02: return AI_Pick_Unit_Enchantment_Target(player, 0x00000200L, unit, 0, 0, 0, 0, 0);  /* Resist Elements */
-        case 0x07: return AI_Pick_Unit_Enchantment_Target(player, 0x00000800L, unit, 0, 0, 0, 0, 0);  /* Stone Skin */
-        case 0x08: return AI_Pick_Unit_Enchantment_Target(player, 0x00000100L, unit, 0, 0, 0, 1, 0);  /* Water Walking */
-        case 0x10: return AI_Pick_Unit_Enchantment_Target(player, 0x00000080L, unit, 0, 0, 0, 0, 0);  /* Path Finding */
-        case 0x15: return AI_Pick_Unit_Enchantment_Target(player, 0x00000400L, unit, 0, 0, 0, 0, 0);  /* Elemental Armor */
-        case 0x18: return AI_Pick_Unit_Enchantment_Target(player, 0x00001000L, unit, 0, 0, 0, 0, 0);  /* Iron Skin */
-        case 0x1F: return AI_Pick_Unit_Enchantment_Target(player, 0x00000040L, unit, 0, 0, 0, 0, 0);  /* Regeneration */
-        case 0x29: return AI_Pick_Unit_Enchantment_Target(player, 0x00040000L, unit, 0, 0, 0, 0, 0);  /* Resist Magic */
-        case 0x33: return 0;                                                                         /* Blur */
-        case 0x38: return AI_Pick_Unit_Enchantment_Target(player, 0x00020000L, unit, 0, 0, 0, 1, 0);  /* Flight */
-        case 0x36: return AI_Pick_Unit_Enchantment_Target(player, 0x00004000L, unit, 0, 1, 0, 0, 0);  /* Spell Lock */
-        case 0x3F: return AI_Pick_Unit_Enchantment_Target(player, 0x00010000L, unit, 0, 0, 0, 0, 0);  /* Wind Walking */
-        case 0x45: return AI_Pick_Unit_Enchantment_Target(player, 0x00080000L, unit, 0, 0, 0, 0, 0);  /* Magic Immunity */
-        case 0x3E: return AI_Pick_Unit_Enchantment_Target(player, 0x00008000L, unit, 0, 0, 0, 0, 0);  /* Invisibility */
-        case 0x5D: return AI_Pick_Unit_Enchantment_Target(player, 0x00000000L, unit, 1, 0, 0, 0, 0);  /* Chaos Channels */
-        case 0x56: return AI_Pick_Unit_Enchantment_Target(player, 0x00200000L, unit, 1, 0, 0, 0, 0);  /* Eldritch Weapon */
-        case 0x63: return AI_Pick_Unit_Enchantment_Target(player, 0x00000001L, unit, 0, 0, 0, 0, 0);  /* Immolation */
-        case 0x7C: return AI_Pick_Unit_Enchantment_Target(player, 0x00800000L, unit, 1, 0, 0, 0, 0);  /* Holy Weapon */
-        case 0x04: return AI_Pick_Unit_Enchantment_Target(player, 0x08000000L, unit, 1, 0, 0, 0, 0);  /* Giant Strength */
-        case 0x79: return AI_Pick_Unit_Enchantment_Target(player, 0x02000000L, unit, 0, 0, 0, 0, 0);  /* Bless */
-        case 0x7B: return AI_Pick_Unit_Enchantment_Target(player, 0x00002000L, unit, 0, 0, 0, 0, 0);  /* Endurance */
-        case 0x7E: return AI_Pick_Unit_Enchantment_Target(player, 0x20000000L, unit, 0, 0, 0, 0, 0);  /* Holy Armor */
-        case 0x82: return AI_Pick_Unit_Enchantment_Target(player, 0x01000000L, unit, 0, 0, 0, 0, 0);  /* Heroism */
-        case 0x83: return AI_Pick_Unit_Enchantment_Target(player, 0x00400000L, unit, 0, 0, 0, 0, 0);  /* True Sight */
-        case 0x8F: return AI_Pick_Unit_Enchantment_Target(player, 0x80000000L, unit, 0, 0, 0, 0, 0);  /* Invulnerability */
-        case 0x8A: return AI_Pick_Unit_Enchantment_Target(player, 0x10000000L, unit, 0, 0, 0, 1, 0);  /* Planar Travel */
-        case 0x8D: return AI_Pick_Unit_Enchantment_Target(player, 0x04000000L, unit, 0, 0, 0, 0, 0);  /* Lionheart */
-        case 0x90: return AI_Pick_Unit_Enchantment_Target(player, 0x40000000L, unit, 0, 0, 0, 0, 0);  /* Righteousness */
-        case 0xA4: return AI_Pick_Unit_Enchantment_Target(player, 0x00000008L, unit, 0, 0, 0, 0, 0);  /* Cloak of Fear */
-        case 0xAD: return AI_Pick_Unit_Enchantment_Target(player, 0x00000000L, unit, 1, 0, 1, 0, 0);  /* Lycanthropy */
-        case 0xAF: return AI_Pick_Unit_Enchantment_Target(player, 0x00000010L, unit, 0, 0, 0, 0, 0);  /* Black Channels */
-        case 0xB5: return AI_Pick_Unit_Enchantment_Target(player, 0x00000020L, unit, 0, 0, 0, 0, 0);  /* Wraith Form */
-        case 0x5E: return AI_Pick_Unit_Enchantment_Target(player, 0x00100000L, unit, 1, 0, 0, 0, 0);  /* Flame Blade */
-        case 0x2C: return AI_Pick_Unit_Enchantment_Target(player, 0x00000002L, unit, 0, 0, 0, 0, 0);  /* Guardian Wind */
+        case 0x02: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RESIST_ELEMENTS, unit, 0, 0, 0, 0, 0);
+        case 0x07: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_STONE_SKIN, unit, 0, 0, 0, 0, 0);
+        case 0x08: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_WATER_WALKING, unit, 0, 0, 0, 1, 0);
+        case 0x10: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_PATH_FINDING, unit, 0, 0, 0, 0, 0);
+        case 0x15: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_ELEMENTAL_ARMOR, unit, 0, 0, 0, 0, 0);
+        case 0x18: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_IRON_SKIN, unit, 0, 0, 0, 0, 0);
+        case 0x1F: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_REGENERATION, unit, 0, 0, 0, 0, 0);
+        case 0x29: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RESIST_MAGIC, unit, 0, 0, 0, 0, 0);
+        case 0x33: return 0;  /* Blur */
+        case 0x38: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_FLIGHT, unit, 0, 0, 0, 1, 0);
+        case 0x36: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_SPELL_LOCK, unit, 0, 1, 0, 0, 0);
+        case 0x3F: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_WIND_WALKING, unit, 0, 0, 0, 0, 0);
+        case 0x45: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_MAGIC_IMMUNITY, unit, 0, 0, 0, 0, 0);
+        case 0x3E: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_INVISIBILITY, unit, 0, 0, 0, 0, 0);
+        case 0x5D: return AI_Pick_Unit_Enchantment_Target(player, 0L, unit, 1, 0, 0, 0, 0);  /* Chaos Channels */
+        case 0x56: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_ELDRITCH_WEAPON, unit, 1, 0, 0, 0, 0);
+        case 0x63: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_IMMOLATION, unit, 0, 0, 0, 0, 0);
+        case 0x7C: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_HOLY_WEAPON, unit, 1, 0, 0, 0, 0);
+        case 0x04: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_GIANT_STRENGTH, unit, 1, 0, 0, 0, 0);
+        case 0x79: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_BLESS, unit, 0, 0, 0, 0, 0);
+        case 0x7B: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_ENDURANCE, unit, 0, 0, 0, 0, 0);
+        case 0x7E: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_HOLY_ARMOR, unit, 0, 0, 0, 0, 0);
+        case 0x82: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_HEROISM, unit, 0, 0, 0, 0, 0);
+        case 0x83: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_TRUE_SIGHT, unit, 0, 0, 0, 0, 0);
+        case 0x8F: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_INVULNERABILITY, unit, 0, 0, 0, 0, 0);
+        case 0x8A: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_PLANAR_TRAVEL, unit, 0, 0, 0, 1, 0);
+        case 0x8D: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_LIONHEART, unit, 0, 0, 0, 0, 0);
+        case 0x90: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RIGHTEOUSNESS, unit, 0, 0, 0, 0, 0);
+        case 0xA4: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_CLOAK_OF_FEAR, unit, 0, 0, 0, 0, 0);
+        case 0xAD: return AI_Pick_Unit_Enchantment_Target(player, 0L, unit, 1, 0, 1, 0, 0);  /* Lycanthropy */
+        case 0xAF: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_BLACK_CHANNELS, unit, 0, 0, 0, 0, 0);
+        case 0xB5: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_WRAITH_FORM, unit, 0, 0, 0, 0, 0);
+        case 0x5E: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_FLAME_BLADE, unit, 1, 0, 0, 0, 0);
+        case 0x2C: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_GUARDIAN_WIND, unit, 0, 0, 0, 0, 0);
         default: AI_Quit_Spell_Not_Found(spell);
         }
     } else
@@ -2168,11 +2175,13 @@ int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int pla
     return 0;
 }
 
-/* The computer wizard's unit enchantment target: in player's strongest group outside its cities (else
+/* The computer wizard's unit spell target: in player's strongest group outside its cities (else
    the group at its fortress), stores in *unit the unit with the highest upkeep that lacks
-   enchantment_bit and passes the filters, and returns 1; returns 0 if there is none. no_fantastic
-   leaves out fantastic units, fantastic_only all others, above_type_28 unit types up to 0x28;
-   movement_spell admits Floating Island and rates units whose type flies or swims at 0. */
+   enchantment_bit and passes the filters, and returns 1; returns 0 if there is none. Transports and
+   units that can Create Outpost or Meld With Node are never taken. no_fantastic leaves out fantastic
+   units, fantastic_only all others, above_type_28 unit types up to 0x28 (the heroes, the ships, the
+   Catapult and the first two Barbarian units); movement_spell (Water Walking, Flight, Planar Travel)
+   admits Floating Island and rates units whose type flies or swims at 0. */
 int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic, int fantastic_only,
                   int above_type_28, int movement_spell, int unused)
 {
@@ -2206,6 +2215,9 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
                 group = i;
     best = -1;
     max = 0;
+    /* BUG: group is not checked for -1: when player has no group with strength outside its cities and
+       none at its fortress, the square is read from the bytes before ai_own_groups, and as the owner
+       is not checked either, the spell may go on any unit, even another wizard's, that stands there. */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x != ai_own_groups[group].x)
             continue;
@@ -2219,9 +2231,9 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
             continue;
         if (unit_types[unit_list[i].unit_type].transport_capacity != 0)
             continue;
-        if (unit_types[unit_list[i].unit_type].abilities & 0x20)   /* Create Outpost */
+        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)
             continue;
-        if (unit_types[unit_list[i].unit_type].abilities & 0x400)  /* Meld With Node */
+        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE)
             continue;
         if (above_type_28 != 0 && unit_list[i].unit_type <= 0x28)
             continue;
@@ -2232,9 +2244,12 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
         value = unit_types[unit_list[i].unit_type].upkeep;
         plane = unit_list[i].plane;  /* never used */
         if (movement_spell == 1) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x20)
+            /* BUG: units that can Create Outpost were passed over above, so this never applies: the
+               computer never casts Water Walking, Flight or Planar Travel on its Settlers, as the
+               weight is meant to make it do. */
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)
                 value *= 20;
-            if (unit_types[unit_list[i].unit_type].movement_flags & 8 || unit_types[unit_list[i].unit_type].movement_flags & 4)
+            if (unit_types[unit_list[i].unit_type].movement_flags & ABILITY_FLYING || unit_types[unit_list[i].unit_type].movement_flags & ABILITY_SWIMMING)
                 value = 0;
         }
         if (value > max) {
@@ -2271,9 +2286,9 @@ int far AI_Pick_Warp_Node_Target(int *node, int spell)
     best_node = -1;
     max_power = 0;
     for (i = 0; i < 30; i++)
-        /* BUG: takes only nodes already warped (f_2E bit 1, which Warp Node sets and the human
+        /* BUG: takes only nodes already warped (NODE_WARPED, which Warp Node sets and the human
            player's own casting refuses), so the computer's Warp Node never warps a fresh node. */
-        if (magic_nodes[i].owner == target_wizard && magic_nodes[i].power > max_power && (magic_nodes[i].flags & 1) == 1) {
+        if (magic_nodes[i].owner == target_wizard && magic_nodes[i].power > max_power && (magic_nodes[i].flags & NODE_WARPED) == 1) {
             max_power = magic_nodes[i].power;
             best_node = i;
         }
@@ -2295,7 +2310,9 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
     int best_enchantment;
     int best_wizard;
     int max_weight;
-    /* signed char, as the code compares it: the weights of 200 and 250 wrap below 0 and never win */
+    /* BUG: signed char, as the code compares it: the weights of 200 and 250 wrap below 0 and never
+       win, so the computer's Disjunction never ends the Enchantments it rates highest (Suppress
+       Magic, and those that work against its realms, as Tranquility against a Chaos wizard). */
     char weights[6][25];
 
     for (i = 0; i < 6; i++)

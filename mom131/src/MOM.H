@@ -2271,7 +2271,7 @@ int far AI_Pick_Dark_Rituals_City(int, int *);
 int far AI_Pick_Cloud_Of_Shadow_City(int, int *);
 int far AI_Pick_Spell_Ward_City(int, int *, int *);
 int far AI_Pick_Consecration_City(int, int *);
-void far Debug_List_Known_Spells(int);
+void far Unused_Debug_List_Known_Spells(int);
 int far AI_Pick_Summoning_Circle_City(int, int *);
 int far AI_Quit_Spell_Not_Found(int);
 void far AI_Cancel_Harmful_Enchantments(int);

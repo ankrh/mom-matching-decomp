@@ -358,7 +358,7 @@
       "AI_Nature_Spells_Opposed", "AI_Pick_Disenchant", "AI_Pick_Disjunction", "AI_Find_Wall_Of_Stone_City", "AI_Find_Transmute_Square", "AI_Find_Change_Terrain_Square", "AI_Find_Move_Fortress_City",
       "AI_Find_Flying_Fortress_City", "AI_Find_Earth_Gate_City", "AI_Find_Gaias_Blessing_City", "AI_Find_Wall_Of_Fire_City", "AI_Find_Wall_Of_Darkness_City", "AI_Find_Heavenly_Light_City", "AI_Find_Altar_Of_Battle_City",
       "AI_Find_Stream_Of_Life_City", "AI_Find_Inspirations_City", "AI_Find_Prosperity_City", "AI_Pick_Astral_Gate_City", "AI_Pick_Dark_Rituals_City", "AI_Pick_Cloud_Of_Shadow_City", "AI_Pick_Spell_Ward_City",
-      "AI_Pick_Consecration_City", "Debug_List_Known_Spells", "AI_Quit_Spell_Not_Found", "AI_Cancel_Harmful_Enchantments", "AI_Pick_City_Spell_Target", "Wizard_Knows_Any_City", "AI_Pick_Unit_Spell_Target",
+      "AI_Pick_Consecration_City", "Unused_Debug_List_Known_Spells", "AI_Quit_Spell_Not_Found", "AI_Cancel_Harmful_Enchantments", "AI_Pick_City_Spell_Target", "Wizard_Knows_Any_City", "AI_Pick_Unit_Spell_Target",
       "AI_Pick_Unit_Enchantment_Target", "AI_Pick_Warp_Node_Target", "AI_Pick_Enemy_Enchantment", "AI_Pick_Square_Spell_Target", "AI_Pick_Enemy_Group_Square", "AI_Pick_Floating_Island_Square", "AI_Pick_Enchant_Road_Square",
       "AI_Pick_Disenchant_Square", "AI_Pick_Enemy_Land_Square", "AI_Pick_Enemy_Flat_Land_Square", "AI_Pick_Plane_Shift_Square", "AI_Pick_Natures_Cures_Square", "AI_Pick_Wizard_Spell_Target", "AI_Pick_Spell_Ward_Target",
       "More_Myrror_Cities_Than_Human", "Square_Takes_Floating_Island", "AI_Pick_Summoning_Circle_City", "Summoning_Circle_At_Fortress"],
