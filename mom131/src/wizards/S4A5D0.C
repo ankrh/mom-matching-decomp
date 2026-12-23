@@ -1,5 +1,5 @@
 #include "MOM.H"
-int shortage_flash; /* 0: negative gold, food and mana cycle red; -1 off (end of turn, hire screens) */
+int shortage_flash; /* 0: negative gold, food and mana cycle red; -1 off (end of turn, offers, spell book) */
 char g_C094[4];
 /* Frees everything in screen_space but the main screen's minimap_picture, allocated first in it
    again (0x12f paragraphs); screens call it before allocating their own buffers and as they close. */
@@ -177,8 +177,9 @@ void far Draw_Income_Panel(void)
         Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 3);
 }
 
-/* Draws the main screen's Next Turn panel, with its help, once all the human player's units have
-   moved: the button pressed while the turn is ending (cur_screen -1), else the units' glow steps on. */
+/* Draws the main screen's Next Turn panel, with its help, when the human player has no unit left to
+   move (all_units_moved), and hides the active group: the button pressed while the turn is ending
+   (cur_screen -1), else the enchanted units' glow steps on. */
 void far Draw_Next_Turn_Panel(void)
 {
     help_regions[11].help_entry = -1;
@@ -193,7 +194,8 @@ void far Draw_Next_Turn_Panel(void)
     }
 }
 
-/* Stops negative gold, food and mana flashing red in the main screen's panel (end of turn, hire screens, spell book). */
+/* Stops negative gold, food and mana flashing red in the main screen's panel (the end of a turn, the
+   merchant's, hero and mercenary offers, the overland spell book). */
 void far Stop_Shortage_Flash(void)
 {
     shortage_flash = -1;
@@ -224,19 +226,19 @@ void far Draw_Disabled_Order_Buttons(void)
     }
 }
 
-/* Gives the box of the idx-th unit in the main screen's group window, three to a row. */
-void far Get_Group_Unit_Box(register int idx, register int *x1, register int *y1, int *x2, int *y2)
+/* Gives the box of the slot-th unit of cur_group_units in the main screen's group window, three to a row. */
+void far Get_Group_Unit_Box(register int slot, register int *left, register int *top, int *right, int *bottom)
 {
-    *x1 = group_grid_left + (idx % 3) * 23;
-    *y1 = group_grid_top + (idx / 3) * 29;
-    *x2 = *x1 + 22;
-    *y2 = *y1 + 28;
+    *left = group_grid_left + (slot % 3) * 23;
+    *top = group_grid_top + (slot / 3) * 29;
+    *right = *left + 22;
+    *bottom = *top + 28;
 }
 
 /* Finds the path the selected group under a go to order takes from unit's square to its destination,
    into path_x, path_y and num_path_steps, for the map view to show (path_shown); building a road, it
-   is the rest of the straight line from the road's start. Returns 0 if no unit has a go to order;
-   callers ignore it. */
+   is the rest of the straight line from the road's start. Returns 0, leaving the path as it was, if
+   no unit has a go to order; else no value, though declared int. Callers ignore it. */
 int far Find_Go_To_Path(int unit)
 {
     int num_going;

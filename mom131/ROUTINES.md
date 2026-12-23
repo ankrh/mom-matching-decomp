@@ -4285,12 +4285,12 @@ The overland main screen and its panels: the gold and mana totals, the units dra
   WIZARDS.EXE 0x4A662  
   Calls [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Wizard_Net_Income`](#wizard_net_income).  
   Called by [`Draw_Main_Screen`](#draw_main_screen).
-- <a id="draw_next_turn_panel"></a>**`Draw_Next_Turn_Panel`**: Draws the main screen's Next Turn panel, with its help, once all the human player's units have moved: the button pressed while the turn is ending (cur_screen -1), else the units' glow steps on.  
+- <a id="draw_next_turn_panel"></a>**`Draw_Next_Turn_Panel`**: Draws the main screen's Next Turn panel, with its help, when the human player has no unit left to move (all_units_moved), and hides the active group: the button pressed while the turn is ending (cur_screen -1), else the enchanted units' glow steps on.  
   `void far Draw_Next_Turn_Panel(void)`  
   WIZARDS.EXE 0x4AB36  
   Calls [`Draw_Picture`](#draw_picture), [`Hide_Active_Group`](#hide_active_group), [`Step_Unit_Glow`](#step_unit_glow).  
   Called by [`Draw_Main_Screen`](#draw_main_screen).
-- <a id="stop_shortage_flash"></a>**`Stop_Shortage_Flash`**: Stops negative gold, food and mana flashing red in the main screen's panel (end of turn, hire screens, spell book).  
+- <a id="stop_shortage_flash"></a>**`Stop_Shortage_Flash`**: Stops negative gold, food and mana flashing red in the main screen's panel (the end of a turn, the merchant's, hero and mercenary offers, the overland spell book).  
   `void far Stop_Shortage_Flash(void)`  
   WIZARDS.EXE 0x4AB89  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer), [`Show_Merchant_Offer`](#show_merchant_offer).
@@ -4303,8 +4303,8 @@ The overland main screen and its panels: the gold and mana totals, the units dra
   WIZARDS.EXE 0x4AB9F  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen).
-- <a id="get_group_unit_box"></a>**`Get_Group_Unit_Box`**: Gives the box of the idx-th unit in the main screen's group window, three to a row.  
-  `void far Get_Group_Unit_Box(register int idx, register int *x1, register int *y1, int *x2, int *y2)`  
+- <a id="get_group_unit_box"></a>**`Get_Group_Unit_Box`**: Gives the box of the slot-th unit of cur_group_units in the main screen's group window, three to a row.  
+  `void far Get_Group_Unit_Box(register int slot, register int *left, register int *top, int *right, int *bottom)`  
   WIZARDS.EXE 0x4AC47  
   Called by [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`Draw_Group_Units`](#draw_group_units), [`Run_Main_Screen`](#run_main_screen).
 - <a id="find_go_to_path"></a>**`Find_Go_To_Path`**: Finds the path the selected group under a go to order takes from unit's square to its destination, into path_x, path_y and num_path_steps, for the map view to show (path_shown); building a road, it is the rest of the straight line from the road's start.  
