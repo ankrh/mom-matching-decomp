@@ -61,8 +61,8 @@ void far Load_New_Item_Screen(void)
     for (i = 0; i < 10; i++) {
         chosen_item_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 25, screen_space);
     }
-    g_CA42 = Append_LBX_Entry_To_Space("SPELLSCR", 35, screen_space);   /* the previous-picture arrow */
-    g_CA40 = Append_LBX_Entry_To_Space("SPELLSCR", 36, screen_space);   /* the next-picture arrow */
+    spell_screen_picture2 = Append_LBX_Entry_To_Space("SPELLSCR", 35, screen_space);   /* the previous-picture arrow */
+    spell_screen_picture3 = Append_LBX_Entry_To_Space("SPELLSCR", 36, screen_space);   /* the next-picture arrow */
     charges_label_picture = Append_LBX_Entry_To_Space("SPELLSCR", 37, screen_space);
     for (i = 0; i < 4; i++) {
         charges_choice_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 38, screen_space);
@@ -412,8 +412,8 @@ void far Add_New_Item_Controls(void)
         }
     }
     item_screen_done_button = Add_Button(281, 180, "", item_done_button_picture, "\x1B", -1);   /* hotkey Esc */
-    prev_item_picture_button = Add_Button(4, 24, "", g_CA42, "", -1);
-    next_item_picture_button = Add_Button(17, 24, "", g_CA40, "", -1);
+    prev_item_picture_button = Add_Button(4, 24, "", spell_screen_picture2, "", -1);
+    next_item_picture_button = Add_Button(17, 24, "", spell_screen_picture3, "", -1);
     /* laid out as Draw_New_Item_Screen draws the columns; a gap (-1) gets no click area */
     for (column = 0; column < 3; column++) {
         first = 0;

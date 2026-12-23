@@ -94,14 +94,14 @@ void far Load_Overland_Additional_Power(void)
     Mark_Space(screen_space);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x28);
     background_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 5, screen_space);
-    g_CA42 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
-    g_CA40 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
+    spell_screen_picture2 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
+    spell_screen_picture3 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
     spell_screen_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 0x2A, screen_space);
     Reset_Color_Cycle();
 }
 
 /*
- * Draws the overland spell book with the Additional Power slider over spell slot g_CA50: sets
+ * Draws the overland spell book with the Additional Power slider over spell slot spell_screen_subject: sets
  * spell_strength to the spell's cost plus the extra power picked (up to 4 times the cost) and the human
  * wizard's casting_cost to it, casting_cost_left to it less their spell cost reduction.
  */
@@ -112,12 +112,12 @@ void far Draw_Overland_Additional_Power(void)
     int x;
     int y;
 
-    if (g_CA50 > 5) {
+    if (spell_screen_subject > 5) {
         x = 5;
     } else {
         x = 0xA5;
     }
-    y = g_CA50 % 6 * 0x16 + 0x15;
+    y = spell_screen_subject % 6 * 0x16 + 0x15;
     animation_frame = (animation_frame + 1) % 8;
     Restore_Back_Page_From_Page_2();
     Draw_Overland_Spell_Book(0x10, 0xA);
@@ -139,11 +139,11 @@ void far Draw_Overland_Additional_Power(void)
     spell_strength += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = spell_strength;
     wizard_records[0].casting_cost_left = spell_strength - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
-    Draw_Picture_To_Bitmap(g_CA40, work_picture_buf2);
+    Draw_Picture_To_Bitmap(spell_screen_picture3, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
     Draw_Bitmap_Clipped(x + animation_frame + 8, y + 0x17, work_picture_buf2);
     Draw_Bitmap_Clipped(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
-    Draw_Picture(x + additional_power_slider + 5, y + 0x16, g_CA42);
+    Draw_Picture(x + additional_power_slider + 5, y + 0x16, spell_screen_picture2);
     Reset_Window();
 }
 
@@ -159,7 +159,7 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     int y;
     int x;
 
-    g_CA50 = slot;
+    spell_screen_subject = slot;
     if (slot > 5) {
         x = 5;
     } else {
@@ -211,8 +211,8 @@ void far Load_Combat_Additional_Power(void)
     Mark_Space(screen_space);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x28);
     background_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 5, screen_space);
-    g_CA42 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
-    g_CA40 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
+    spell_screen_picture2 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
+    spell_screen_picture3 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
     spell_screen_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 0x2A, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
@@ -224,7 +224,7 @@ void far Load_Combat_Additional_Power(void)
 
 /*
  * Draws the combat spell book of caster dissolve_mask_picture with the Additional Power slider over spell slot
- * g_CA50: sets spell_strength to the spell's cost plus the extra power picked (up to max_additional_power)
+ * spell_screen_subject: sets spell_strength to the spell's cost plus the extra power picked (up to max_additional_power)
  * and wizard_records[0].casting_cost_left to it, less the wizard's spell cost reduction only when
  * the wizard casts (dissolve_mask_picture over 0x13, past the battle units).
  */
@@ -235,12 +235,12 @@ void far Draw_Combat_Additional_Power(void)
     int x;
     int y;
 
-    if (g_CA50 > 5) {
+    if (spell_screen_subject > 5) {
         x = 5;
     } else {
         x = 0xA5;
     }
-    y = g_CA50 % 6 * 0x16 + 0x15;
+    y = spell_screen_subject % 6 * 0x16 + 0x15;
     animation_frame = (animation_frame + 1) % 8;
     Restore_Back_Page_From_Page_2();
     Draw_Combat_Spell_Book(0x10, 0xA, dissolve_mask_picture);
@@ -265,11 +265,11 @@ void far Draw_Combat_Additional_Power(void)
     } else {
         wizard_records[0].casting_cost_left = spell_strength;
     }
-    Draw_Picture_To_Bitmap(g_CA40, work_picture_buf2);
+    Draw_Picture_To_Bitmap(spell_screen_picture3, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
     Draw_Bitmap_Clipped(x + animation_frame + 8, y + 0x17, work_picture_buf2);
     Draw_Bitmap_Clipped(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
-    Draw_Picture(x + additional_power_slider + 5, y + 0x16, g_CA42);
+    Draw_Picture(x + additional_power_slider + 5, y + 0x16, spell_screen_picture2);
     Reset_Window();
 }
 
@@ -285,7 +285,7 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
     int y;
     int x;  /* also the wizard's cost reduction percent, then their combat cost multiplier */
 
-    g_CA50 = slot;
+    spell_screen_subject = slot;
     dissolve_mask_picture = caster;
     cur_spell = spell;
     Copy_Shown_Page_To_Back_Page();
@@ -467,13 +467,13 @@ void far Draw_Disjunction_Screen(void)
         }
     }
     Set_Font_Colors(4, colors);
-    /* spell 0x4C is Spell Binding, any other Disjunction; g_CA50 is 1 when the spell took */
+    /* spell 0x4C is Spell Binding, any other Disjunction; spell_screen_subject is 1 when the spell took */
     if (showing_prompt == 1) {
         strcpy(message_buffer, select_spell_to_text);
         strcat(message_buffer, cur_spell != 0x4C ? disjunct_text : bind_text);
-    } else if (g_CA50 == 1) {
+    } else if (spell_screen_subject == 1) {
         strcpy(message_buffer, cur_spell != 0x4C ? spell_dispelled_text : spell_bound_text);
-        if (g_CA52 == 1) {
+        if (spell_screen_detail == 1) {
             Draw_Picture(left + 0x49, top + (hovered_spell_screen_control - 1) * 0xD + (hovered_spell_screen_control - 1) / 3 * 7 + 0x10, selection_highlight);
         }
     } else {
@@ -504,7 +504,7 @@ int far Run_Disjunction_Screen(int spell, int player)
     left = 0x32;
     top = (5 - num_players) * 0x17;
     showing_prompt = 1;
-    g_CA52 = 0;
+    spell_screen_detail = 0;
     cur_spell = spell;
     Load_Disjunction_Screen(spell);
     if (num_active_enchantments - num_wizard_enchantments[0] <= 0) {
@@ -646,7 +646,7 @@ void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
         enchantments = wizard_records[player].enchantments;
         enchantments[spell_data[enchantment].effect.w] = player + 1;
     }
-    g_CA50 = success;
+    spell_screen_subject = success;
     line_x = left + 0x49;
     line_y = top + line * 0xD + line / 3 * 7 + 0x10;
     Far_String_Copy(name, 0, &spell_data[enchantment]);
@@ -667,7 +667,7 @@ void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
         if (success == 1) {
             Create_Blank_Bitmap(0x7E, 0xC, work_picture_buf2);
             if (frame > 0x17 && frame < 0x24) {
-                g_CA52 = 1;
+                spell_screen_detail = 1;
                 Set_Font(2, 1, 0, 0);
                 Draw_String_To_Bitmap(3, 2, name, work_picture_buf2);
                 Scale_Bitmap(work_picture_buf2, 100 - (frame - 0x17) * 8, 100);
@@ -684,7 +684,7 @@ void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
         Wait_Ticks_After_Mark(2);
     }
     if (success == 1) {
-        g_CA52 = 1;
+        spell_screen_detail = 1;
     }
     Wait_For_Input();
 }
@@ -726,7 +726,7 @@ void far Apply_Disjunction(int line, int player, int spell, int wizard)
         enchantments = wizard_records[wizard].enchantments;
         enchantments[spell_data[enchantment].effect.w] = 0;
     }
-    g_CA50 = success;
+    spell_screen_subject = success;
     line_x = left + 0x49;
     line_y = top + line * 0xD + line / 3 * 7 + 0x10;
     /* the spell's animation over the line; on success the highlight fades in over it */
@@ -750,7 +750,7 @@ void far Apply_Disjunction(int line, int player, int spell, int wizard)
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
-    g_CA52 = 1;
+    spell_screen_detail = 1;
     Wait_For_Input();
 }
 

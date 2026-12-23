@@ -3063,9 +3063,9 @@ extern int *wizard4_enchantments, *wizard3_enchantments, *wizard2_enchantments, 
 extern char unused_C9F8[];
 extern int spell_of_mastery_wizard, wizlab_background;
 /* SPELLSCR.C */
-extern int g_CA52, g_CA50, showing_prompt, leave_screen;
-extern char g_CA46[];
-extern int casting_wizard_mood_picture, g_CA42, g_CA40, summon_back_picture, summon_background_picture, summon_front_picture, summoned_picture, work_picture_buf2, work_picture_buf1, wizard_target_background;
+extern int spell_screen_detail, spell_screen_subject, showing_prompt, leave_screen;
+extern char unused_CA46[];
+extern int casting_wizard_mood_picture, spell_screen_picture2, spell_screen_picture3, summon_back_picture, summon_background_picture, summon_front_picture, summoned_picture, work_picture_buf2, work_picture_buf1, wizard_target_background;
 /* MASTERY.C */
 extern int raise_background_picture, raise_rise_overlay_picture, raise_far_layer_picture, raise_near_layer_picture, raised_unit_picture, mastery_loss_effect_animation, losing_wizard_animation, spell_of_mastery_winner, casting_wizard_picture;
 /* TURNECON.C */

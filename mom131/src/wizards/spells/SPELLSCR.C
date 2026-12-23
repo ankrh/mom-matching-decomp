@@ -6,14 +6,14 @@ int summoned_picture; /* the summoned unit's MONSTER.LBX picture, or the item, h
 int summon_front_picture; /* drawn over the summoned picture */
 int summon_background_picture; /* drawn once into the background */
 int summon_back_picture; /* drawn under the summoned picture */
-int g_CA40;
-int g_CA42;
+int spell_screen_picture3; /* the Additional Power slider's bar, or the new-item screen's next-picture arrow */
+int spell_screen_picture2; /* the Additional Power slider's knob, or the new-item screen's previous-picture arrow */
 int casting_wizard_mood_picture;
-char g_CA46[6];
+char unused_CA46[6];
 int leave_screen; /* 1 ends the screen's input or animation loop */
 int showing_prompt; /* 1 while the screen asks the player to pick (its prompt caption), 0 once it shows the result */
-int g_CA50;
-int g_CA52;
+int spell_screen_subject; /* by screen: the casting or targeted wizard, the city, the spell book slot, or 1 if Disjunction or Spell Binding took */
+int spell_screen_detail; /* the city view's hidden feature (100-106, 0 none), or 1 once Disjunction's highlight shows */
 char spellscr_capitalized_lbx[8] = "Spellscr";
 char no_hotkey[1] = {0};
 char monster_lbx[8] = "Monster";
@@ -108,7 +108,7 @@ void far Draw_Summoning_Screen(void)
     Draw_Clipped_Picture(x + 8, y + 3, casting_wizard_picture);
     Draw_Picture(x + 55, y + 54, summon_back_picture);
     Set_Window(0, 0, 319, y + 105);
-    if (animation_frame < 30 && spell_animations == 1 && g_CA50 == 0) {
+    if (animation_frame < 30 && spell_animations == 1 && spell_screen_subject == 0) {
         Draw_Clipped_Picture(x + 76, y + 110 - animation_frame * 3, summoned_picture);
     } else {
         Draw_Clipped_Picture(x + 76, y + 18, summoned_picture);
@@ -118,7 +118,7 @@ void far Draw_Summoning_Screen(void)
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(190);
     if (hovered_spell_screen_control > 0) {
-        strcpy(message_buffer, unit_types[spell_data[wizard_records[g_CA50].casting_spell].effect.w].name);
+        strcpy(message_buffer, unit_types[spell_data[wizard_records[spell_screen_subject].casting_spell].effect.w].name);
         strcat(message_buffer, summoned_text);
     } else if (hovered_spell_screen_control == -1) {
         strcpy(message_buffer, item_enchanted_text);
@@ -146,7 +146,7 @@ void far Run_Summoning_Screen(int unit_type, int rarity, int player)
         Play_Music_Or_Sound(spell_music);
     }
     animation_frame = 0;
-    g_CA50 = player;
+    spell_screen_subject = player;
     hovered_spell_screen_control = unit_type;
     Reset_Screen_Space();
     Redraw_And_Show_Main_Screen();
@@ -182,7 +182,7 @@ void far Run_Summoning_Screen(int unit_type, int rarity, int player)
 }
 
 /*
- * Sets up the view of city g_CA50 that spell is cast on by player: its frame with "<size> of <city>"
+ * Sets up the view of city spell_screen_subject that spell is cast on by player: its frame with "<size> of <city>"
  * and "You cast <spell>" or "<wizard> casts <spell>", saved to page 2, and its area controls' table.
  */
 void far Load_City_Spell_View(int spell, int player)
@@ -195,9 +195,9 @@ void far Load_City_Spell_View(int spell, int player)
     Draw_Picture(53, 38, city_spell_view_picture);
     Set_Text_Shadow_Color(17);
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
-    strcpy(message_buffer, city_size_names[city_list[g_CA50].size]);
+    strcpy(message_buffer, city_size_names[city_list[spell_screen_subject].size]);
     strcat(message_buffer, of_text);
-    Far_String_Copy(name, 0, &city_list[g_CA50]);
+    Far_String_Copy(name, 0, &city_list[spell_screen_subject]);
     strcat(message_buffer, name);
     Draw_String_Centered(160, 44, message_buffer);
     Set_Text_Shadow_Color(17);
@@ -218,7 +218,7 @@ void far Load_City_Spell_View(int spell, int player)
 }
 
 /*
- * Redraws the view of a city a spell is cast on: city g_CA50's city view (the feature g_CA52, if
+ * Redraws the view of a city a spell is cast on: city spell_screen_subject's city view (the feature spell_screen_detail, if
  * any, given its lot but not drawn) and the name of the building or feature pointed at (control
  * hovered_spell_screen_control), "Destroyed" above a building that is gone.
  */
@@ -231,14 +231,14 @@ void far Draw_City_Spell_View(void)
     x = 53;
     y = 38;
     Restore_Back_Page_From_Page_2();
-    Draw_City_View(g_CA50, x + 5, y + 27, g_CA52, g_CA52);
+    Draw_City_View(spell_screen_subject, x + 5, y + 27, spell_screen_detail, spell_screen_detail);
     for (area = 0; area < num_city_view_area_controls; area++) {
         if (city_view_area_controls[area] == hovered_spell_screen_control) {
             Set_Font_Style_Outline(1, 0, 0, 0);
             Set_Text_Background_Color(8);
             if (city_view_areas[area].building >= 100) {
                 Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, city_size_names[city_view_areas[area].building - 94]);
-            } else if (city_list[g_CA50].buildings[city_view_areas[area].building] == 2) {
+            } else if (city_list[spell_screen_subject].buildings[city_view_areas[area].building] == 2) {
                 Set_Font_Style_Outline(1, 2, 0, 0);
                 Set_Text_Background_Color(166);
                 Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, destroyed_text);
@@ -274,33 +274,33 @@ int far Open_City_Spell_View(int city, int spell, int player)
         Play_Music_Or_Sound(spell_music);
     }
     showing_prompt = 1;
-    g_CA50 = city;
+    spell_screen_subject = city;
     hovered_spell_screen_control = -1000;
     switch (spell) {    /* the feature the spell creates (100-106): its lot kept, the feature not drawn */
     case 28:            /* Move Fortress */
     case 214:           /* Spell of Return */
-        g_CA52 = 104;   /* Fortress */
+        spell_screen_detail = 104;   /* Fortress */
         break;
     case 37:            /* Earth Gate */
-        g_CA52 = 101;
+        spell_screen_detail = 101;
         break;
     case 148:           /* Stream of Life */
-        g_CA52 = 102;
+        spell_screen_detail = 102;
         break;
     case 153:           /* Astral Gate */
-        g_CA52 = 103;
+        spell_screen_detail = 103;
         break;
     case 203:           /* Summoning Circle */
-        g_CA52 = 100;
+        spell_screen_detail = 100;
         break;
     case 163:           /* Dark Rituals */
-        g_CA52 = 105;
+        spell_screen_detail = 105;
         break;
     case 146:           /* Altar of Battle */
-        g_CA52 = 106;
+        spell_screen_detail = 106;
         break;
     default:
-        g_CA52 = 0;
+        spell_screen_detail = 0;
         break;
     }
     Load_City_Spell_View(spell, player);
@@ -369,12 +369,12 @@ void far Run_City_Spell_View(int city, int spell, int player)
     int y2;
     register int i;
 
-    g_CA50 = city;
+    spell_screen_subject = city;
     if (spell != 26) {  /* Earthquake */
         Reset_Space(screen_space);
         Load_Spell_Sound(spell);
     }
-    g_CA52 = 0;
+    spell_screen_detail = 0;
     screen_transition = 3;
     Set_Draw_To_Back_Page();
     Draw_City_Spell_View();
@@ -452,7 +452,7 @@ void far Load_Global_Spell_Pictures(register int spell, int player)
 }
 
 /*
- * Redraws the screen of wizard g_CA50 having cast global spell cur_spell, at stage spell_strength: the
+ * Redraws the screen of wizard spell_screen_subject having cast global spell cur_spell, at stage spell_strength: the
  * portrait over its background (dissolving in to stage 14), dissolving into the spell's picture from
  * stage 20, above "You have completed casting..." or "<wizard> has cast...", from stage 34 the
  * spell's name instead; all at once with spell animations off. Draws nothing once leave_screen is 1.
@@ -472,10 +472,10 @@ void far Draw_Global_Spell_Screen(void)
     Set_Font_Style_Outline(5, 0, 0, 0);
     if (spell_animations == 1) {
         if (spell_strength < 34) {
-            if (g_CA50 == 0) {
+            if (spell_screen_subject == 0) {
                 strcpy(message_buffer, completed_casting_text);
             } else {
-                strcpy(message_buffer, wizard_records[g_CA50].name);
+                strcpy(message_buffer, wizard_records[spell_screen_subject].name);
                 strcat(message_buffer, has_cast_text);
             }
             Draw_String_Centered(x + 62, y + 133, message_buffer);
@@ -507,10 +507,10 @@ void far Draw_Global_Spell_Screen(void)
             Draw_Far_String_Centered(x + 62, y + 133, &spell_data[cur_spell]);
         }
     } else {
-        if (g_CA50 == 0) {
+        if (spell_screen_subject == 0) {
             strcpy(message_buffer, completed_casting_text);
         } else {
-            strcpy(message_buffer, wizard_records[g_CA50].name);
+            strcpy(message_buffer, wizard_records[spell_screen_subject].name);
             strcat(message_buffer, has_cast_text);
         }
         Draw_String_Centered(x + 62, y + 133, message_buffer);
@@ -547,7 +547,7 @@ void far Run_Global_Spell_Screen(int player, int spell)
         Play_Music_Or_Sound(spell_music);
     }
     spell_strength = 0;
-    g_CA50 = player;
+    spell_screen_subject = player;
     cur_spell = spell;
     Reset_Space(screen_space);
     Reset_Screen_Space();
@@ -645,7 +645,7 @@ void far Load_Target_Wizard_Screen(int spell)
  * Redraws the screen for choosing the wizard that Spell Blast, Cruel Unminding, Drain Power or
  * Subversion targets: each met wizard's relation (for Spell Blast the spell being cast, and the
  * hovered one's mana cost to blast), then "Choose target for a <spell> spell" or the spell's
- * result on wizard g_CA50 (spell_strength the points lost).
+ * result on wizard spell_screen_subject (spell_strength the points lost).
  */
 void far Draw_Target_Wizard_Screen(void)
 {
@@ -700,7 +700,7 @@ void far Draw_Target_Wizard_Screen(void)
         strcat(message_buffer, text);
         strcat(message_buffer, spell_text);
     } else {
-        strcpy(message_buffer, wizard_records[g_CA50].name);
+        strcpy(message_buffer, wizard_records[spell_screen_subject].name);
         switch (spell_data[cur_spell].effect.w) {    /* the spell's effect, as Run_Target_Wizard_Screen applies it */
         case 0:
             strcat(message_buffer, spell_blasted_text);
@@ -844,7 +844,7 @@ int far Run_Target_Wizard_Screen(int spell)
         }
     }
     if (cancelled == 0) {
-        g_CA50 = target;
+        spell_screen_subject = target;
         animation_x = x + (target - 1) % 2 * 77 + 10;
         animation_y = y + (target - 1) / 2 * 61 + 21;
         Reset_Space(screen_space);
