@@ -1689,7 +1689,7 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
 - <a id="get_wrapped_line_path"></a>**`Get_Wrapped_Line_Path`**: As Get_Line_Path, but going the shorter way round a map that wraps east-west every width squares (60 overland), with the x values brought back into 0..width-1.  
   `int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys, int width)`  
   WIZARDS.EXE 0x10C2A, MAGIC.EXE 0x10106  
-  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Find_Go_To_Path`](#find_go_to_path), [`Find_Map_Path`](#find_map_path), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs), [`Move_Group_Toward`](#move_group_toward), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Trace_Cheapest_Path`](#trace_cheapest_path).
+  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Find_Go_To_Path`](#find_go_to_path), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs), [`Move_Group_Toward`](#move_group_toward), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Trace_Cheapest_Path`](#trace_cheapest_path), [`Unused_Find_Map_Path`](#unused_find_map_path).
 
 ## S10E60.C
 
@@ -9148,23 +9148,23 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `int far Find_Cheapest_Grid_Path(int start_x, int start_y, int goal_x, int goal_y, int width, int height,`  
   WIZARDS.EXE 0xD4040, MAGIC.EXE 0x43970  
   Called by [`Build_Block_Exits`](#build_block_exits), [`Find_Local_Map_Path`](#find_local_map_path).
-- <a id="find_map_path"></a>**`Find_Map_Path`**: Finds a path between map squares on the 60 x 40 square_costs (0xFF impassable), block by block along a route of 5 x 5 blocks (a straight line if straight_route is 1, else through block_exits), writing each step's square and cost; stops once moves + 6 are spent, returns the steps or 0.  
-  `int far Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, unsigned char far *square_costs,`  
+- <a id="unused_find_map_path"></a>**`Unused_Find_Map_Path`**: Finds a path between map squares on the 60 x 40 square_costs (0xFF impassable), block by block along a route of 5 x 5 blocks (a straight line if straight_route is 1, else through block_exits), writing each step's square and cost; stops once moves + 6 are spent, returns the steps or 0.  
+  `int far Unused_Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, unsigned char far *square_costs,`  
   WIZARDS.EXE 0xD4766, MAGIC.EXE 0x44096  
   Calls [`Find_Block_Route`](#find_block_route), [`Find_Local_Map_Path`](#find_local_map_path), [`Get_Block_Edge_Squares`](#get_block_edge_squares), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path).
 - <a id="find_local_map_path"></a>**`Find_Local_Map_Path`**: Finds the cheapest path between map squares within the 3 x 3 blocks round the start's 5 x 5 block, on the 60 x 40 square_costs (0xFF impassable); writes it into path_xs/path_ys, returns its length or 0.  
   `int far Find_Local_Map_Path(int start_x, int start_y, int goal_x, int goal_y, char *path_xs, char *path_ys,`  
   WIZARDS.EXE 0xD4A96, MAGIC.EXE 0x443C6  
   Calls [`Find_Cheapest_Grid_Path`](#find_cheapest_grid_path).  
-  Called by [`Find_Map_Path`](#find_map_path).
+  Called by [`Unused_Find_Map_Path`](#unused_find_map_path).
 - <a id="find_block_route"></a>**`Find_Block_Route`**: Finds the shortest route from block to block on the 12 x 8 grid of 5 x 5 blocks through the exits block_exits opens; writes it from the start into route_xs/route_ys, returns its length or 0.  
   `int far Find_Block_Route(int start_x, int start_y, int goal_x, int goal_y, char *route_xs, char *route_ys,`  
   WIZARDS.EXE 0xD4D44, MAGIC.EXE 0x44674  
-  Called by [`Find_Map_Path`](#find_map_path).
+  Called by [`Unused_Find_Map_Path`](#unused_find_map_path).
 - <a id="get_block_edge_squares"></a>**`Get_Block_Edge_Squares`**: Lists in edge_xs/edge_ys the passable squares (cost not 0xFF) on the edge of 5 x 5 block (block_x, block_y) that faces the next block, middle first; returns how many.  
   `int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y, int *edge_xs, int *edge_ys,`  
   WIZARDS.EXE 0xD538F, MAGIC.EXE 0x44CBF  
-  Called by [`Find_Map_Path`](#find_map_path).
+  Called by [`Unused_Find_Map_Path`](#unused_find_map_path).
 
 ## SD5540.C
 

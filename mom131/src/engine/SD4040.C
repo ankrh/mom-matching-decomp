@@ -134,6 +134,10 @@ int far Find_Cheapest_Grid_Path(int start_x, int start_y, int goal_x, int goal_y
     }
     path_length = 0;
     cell = goal_x + goal_y * width;
+    /* LATENT BUG: a path winding through the 225 cells of Find_Local_Map_Path's window can be longer
+       than reverse_path_cells' 100, running on into path_cell_costs (done with by then); only
+       Find_Local_Map_Path, called only by Unused_Find_Map_Path, which nothing calls, asks for so big a
+       grid (Build_Block_Exits' grids have 35 cells) */
     while (path_prev_cells[cell] != cell) {
         reverse_path_cells[path_length] = cell;
         cell = path_prev_cells[cell];
@@ -150,7 +154,7 @@ int far Find_Cheapest_Grid_Path(int start_x, int start_y, int goal_x, int goal_y
 /* Finds a path between map squares on the 60 x 40 square_costs (0xFF impassable), block by block
    along a route of 5 x 5 blocks (a straight line if straight_route is 1, else through block_exits),
    writing each step's square and cost; stops once moves + 6 are spent, returns the steps or 0. */
-int far Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, unsigned char far *square_costs,
+int far Unused_Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, unsigned char far *square_costs,
                   unsigned char far *block_exits, char *path_xs, char *path_ys, char *path_costs,
                   int moves, int straight_route)
 {
@@ -167,6 +171,8 @@ int far Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, unsigned
     int edge_xs[5];
     int edge_ys[5];
     int num_edge_squares;
+    /* LATENT BUG: a route by Find_Block_Route can run to 96 blocks, past these 36, overwriting the
+       stack; nothing calls Unused_Find_Map_Path */
     unsigned char route_xs[36];
     unsigned char route_ys[36];
     register int j;
@@ -372,16 +378,16 @@ int far Find_Block_Route(int start_x, int start_y, int goal_x, int goal_y, char 
     block_costs[start_x + start_y * 12] = 0;
     goal_block = goal_y * 12 + goal_x;
     goal_exits = block_exits[goal_block];
-    /* for the search, open the goal block's exits north/south/west/east (1/4/8/2) wherever its
-       edge is open at all (0x10/0x40/0x80/0x20) */
-    goal_north = goal_exits & 1;
-    goal_south = goal_exits & 4;
-    goal_east = goal_exits & 2;
-    goal_west = goal_exits & 8;
-    if (goal_exits & 0x10) goal_exits = goal_exits | 1;
-    if (goal_exits & 0x40) goal_exits = goal_exits | 4;
-    if (goal_exits & 0x80) goal_exits = goal_exits | 8;
-    if (goal_exits & 0x20) goal_exits = goal_exits | 2;
+    /* for the search, open the goal block's exits wherever its edge is open at all: a path only
+       has to enter it, not cross it */
+    goal_north = goal_exits & BLOCK_EXIT_NORTH;
+    goal_south = goal_exits & BLOCK_EXIT_SOUTH;
+    goal_east = goal_exits & BLOCK_EXIT_EAST;
+    goal_west = goal_exits & BLOCK_EXIT_WEST;
+    if (goal_exits & BLOCK_EDGE_NORTH) goal_exits = goal_exits | BLOCK_EXIT_NORTH;
+    if (goal_exits & BLOCK_EDGE_SOUTH) goal_exits = goal_exits | BLOCK_EXIT_SOUTH;
+    if (goal_exits & BLOCK_EDGE_WEST) goal_exits = goal_exits | BLOCK_EXIT_WEST;
+    if (goal_exits & BLOCK_EDGE_EAST) goal_exits = goal_exits | BLOCK_EXIT_EAST;
     block_exits[goal_block] = goal_exits;
     /* sweep the grid row by row until a sweep changes no block's way in */
     changed = 1;
@@ -392,32 +398,32 @@ int far Find_Block_Route(int start_x, int start_y, int goal_x, int goal_y, char 
         block = 0;
         for (row = 0; row < num_rows; row++) {
             exits = block_exits[block]; /* west edge: west wraps to the row's east end */
-            STEP(1, -12)
-            STEP(4, 12)
-            STEP(8, 11)
-            STEP(2, 1)
+            STEP(BLOCK_EXIT_NORTH, -12)
+            STEP(BLOCK_EXIT_SOUTH, 12)
+            STEP(BLOCK_EXIT_WEST, 11)
+            STEP(BLOCK_EXIT_EAST, 1)
             block++;
             for (col = 0; col < inner_cols; col++) {
                 exits = block_exits[block];
-                STEP(1, -12)
-                STEP(4, 12)
-                STEP(8, -1)
-                STEP(2, 1)
+                STEP(BLOCK_EXIT_NORTH, -12)
+                STEP(BLOCK_EXIT_SOUTH, 12)
+                STEP(BLOCK_EXIT_WEST, -1)
+                STEP(BLOCK_EXIT_EAST, 1)
                 block++;
             }
             exits = block_exits[block]; /* east edge: east wraps to the row's west end */
-            STEP(1, -12)
-            STEP(4, 12)
-            STEP(8, -1)
-            STEP(2, -11)
+            STEP(BLOCK_EXIT_NORTH, -12)
+            STEP(BLOCK_EXIT_SOUTH, 12)
+            STEP(BLOCK_EXIT_WEST, -1)
+            STEP(BLOCK_EXIT_EAST, -11)
             block++;
         }
     }
     /* give the goal block back its own exits */
-    block_exits[goal_block] = (block_exits[goal_block] & 0xFE) + goal_north;
-    block_exits[goal_block] = (block_exits[goal_block] & 0xFB) + goal_south;
-    block_exits[goal_block] = (block_exits[goal_block] & 0xFD) + goal_east;
-    block_exits[goal_block] = (block_exits[goal_block] & 0xF7) + goal_west;
+    block_exits[goal_block] = (block_exits[goal_block] & ~BLOCK_EXIT_NORTH) + goal_north;
+    block_exits[goal_block] = (block_exits[goal_block] & ~BLOCK_EXIT_SOUTH) + goal_south;
+    block_exits[goal_block] = (block_exits[goal_block] & ~BLOCK_EXIT_EAST) + goal_east;
+    block_exits[goal_block] = (block_exits[goal_block] & ~BLOCK_EXIT_WEST) + goal_west;
     route_length = 0;
     block = goal_x + goal_y * 12;
     while (prev_blocks[block] != block) {
@@ -451,6 +457,9 @@ int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y,
     top_y = block_y * 5;
     count = 0;
     if (next_y == block_y) {
+        /* LATENT BUG: next_x < block_x also holds for the step east across the wrap (block_x 11,
+           next_x 0), so that step gets the block's west edge, the side away from the next block;
+           only Unused_Find_Map_Path asks, and nothing calls it */
         if (next_x < block_x || (block_x == 0 && next_x == 11)) { /* west, or west across the wrap */
             for (i = 0; i < 5; i++) {
                 if (*(square_costs + (edge_square_order[i] + top_y) * 60 + left_x) != 0xFF) {

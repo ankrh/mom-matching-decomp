@@ -19,6 +19,17 @@ struct Terrain_Move_Cost { char f_0, walking_cost, forester_cost, mountaineer_co
 /* Bits of an ai_square_threats entry (its low 14 bits hold others' strength there / 10). */
 #define AI_THREAT_AT_PEACE 0x4000  /* a unit there is of a wizard the player is not hostile to */
 #define AI_THREAT_SITE     0x8000  /* a city, lair or node stands on the square */
+/* Bits of a 5 x 5 block's byte in a 12 x 8 block-exit map (walking_block_exits, sailing_block_exits):
+   an exit lets a path cross from the block into its neighbour; an open edge has a passable square
+   beside one of the neighbour's. */
+#define BLOCK_EXIT_NORTH 0x01
+#define BLOCK_EXIT_EAST  0x02
+#define BLOCK_EXIT_SOUTH 0x04
+#define BLOCK_EXIT_WEST  0x08
+#define BLOCK_EDGE_NORTH 0x10
+#define BLOCK_EDGE_EAST  0x20
+#define BLOCK_EDGE_SOUTH 0x40
+#define BLOCK_EDGE_WEST  0x80
 struct Credits_Line { char *role; char *name; };
 /* A hero's starting stats, one per hero unit type, from which Init_Hero_Stats fills hero_stats. */
 struct Hero_Template {

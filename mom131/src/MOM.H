@@ -1055,7 +1055,7 @@ extern int last_map_x;
 extern int last_map_y;
 extern int map_redraw_countdown;
 int far Find_Cheapest_Grid_Path(int, int, int, int, int, int, unsigned char *, char *, char *);
-int far Find_Map_Path(int, int, int, int, unsigned char far *, unsigned char far *, char *, char *, char *, int, int);
+int far Unused_Find_Map_Path(int, int, int, int, unsigned char far *, unsigned char far *, char *, char *, char *, int, int);
 int far Find_Local_Map_Path(int, int, int, int, char *, char *, unsigned char far *);
 int far Find_Block_Route(int, int, int, int, char *, char *, unsigned char far *);
 int far Get_Block_Edge_Squares(int, int, int, int, int *, int *, unsigned char far *);

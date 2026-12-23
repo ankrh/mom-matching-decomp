@@ -366,7 +366,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (155)
+## Latent bugs (158)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -496,6 +496,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Outpost_View_Scene`](ROUTINES.md#draw_outpost_view_scene) in `SC60E0.C`: sets the mountains' frame, not the hills', so the hills are drawn from whatever frame they were left at; harmless while the hills picture has one frame.
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
 - [`Draw_Map_Cities`](ROUTINES.md#draw_map_cities) in `SD24E0.C`: the city screen's window is the overland one moved by (0xD7, -0x10), running off the screen, not its 5 x 5 map's (0xD7, 4)-(0x13A, 0x5D), so a city just right of or below that map is drawn past it; the city screen's background, drawn after, covers what spills over.
+- [`Find_Cheapest_Grid_Path`](ROUTINES.md#find_cheapest_grid_path) in `SD4040.C`: a path winding through the 225 cells of Find_Local_Map_Path's window can be longer than reverse_path_cells' 100, running on into path_cell_costs (done with by then); only Find_Local_Map_Path, called only by Unused_Find_Map_Path, which nothing calls, asks for so big a grid (Build_Block_Exits' grids have 35 cells)
+- [`Unused_Find_Map_Path`](ROUTINES.md#unused_find_map_path) in `SD4040.C`: a route by Find_Block_Route can run to 96 blocks, past these 36, overwriting the stack; nothing calls Unused_Find_Map_Path
+- [`Get_Block_Edge_Squares`](ROUTINES.md#get_block_edge_squares) in `SD4040.C`: next_x < block_x also holds for the step east across the wrap (block_x 11, next_x 0), so that step gets the block's west edge, the side away from the next block; only Unused_Find_Map_Path asks, and nothing calls it
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
