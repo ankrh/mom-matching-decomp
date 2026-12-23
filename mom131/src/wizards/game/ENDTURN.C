@@ -62,9 +62,11 @@ void far Process_End_Of_Turn(void)
         Queue_New_Contact_Greetings();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Computer_Wizard_Diplomacy();
-        /* BUG: the hourglass pointer set here is still up when Deliver_Diplomacy_Messages opens the
-           diplomacy screen, which sets none of its own, so a computer wizard's talks with the
-           player are held under an hourglass. Fixed in CP 1.60 (W350FIX). */
+        /* BUG: when a computer wizard opens the diplomacy screen at a turn's end, the mouse pointer
+           stays an hourglass throughout the talks. The wait pointer set here
+           (standard_mouse_regions[2]) is still up when Deliver_Diplomacy_Messages calls
+           Run_Wizard_Initiated_Diplomacy, which sets no pointer of its own. Fixed in CP 1.60
+           (W350FIX). */
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Choose_Diplomacy_Messages();
         Deliver_Diplomacy_Messages();
