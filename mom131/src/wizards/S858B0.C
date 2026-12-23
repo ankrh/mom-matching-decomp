@@ -980,7 +980,7 @@ void far Apply_Mana_Leak(void)
                 battle_units[i].mana = 0;
             if (battle_units[i].ranged_attack_type / 10 == 3) {  /* a magical ranged attack */
                 if (battle_units[i].ammo > 0)
-                    battle_units[i].ammo = battle_units[i].ammo - 1;  /* not --: that compiles otherwise */
+                    battle_units[i].ammo -= 1;  /* not --: that compiles otherwise */
                 if (battle_units[i].ammo == 0 && battle_units[i].mana < 3) {
                     battle_units[i].ranged_attack_type = -1;
                     battle_units[i].range = 0;
@@ -1063,7 +1063,12 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
         else
             strcat(message_buffer, " has cast ");
     }
-    strcat(message_buffer, spell != 0 ? (Far_String_Copy(spell_name, 0, &spell_data[spell]), spell_name) : "summon demon");
+    if (spell != 0) {
+        Far_String_Copy(spell_name, 0, &spell_data[spell]);
+        strcat(message_buffer, spell_name);
+    } else {
+        strcat(message_buffer, "summon demon");
+    }
     colors[0] = 0xB6;
     colors[1] = 0xB1;
     Set_Font_Colors(0, colors);
