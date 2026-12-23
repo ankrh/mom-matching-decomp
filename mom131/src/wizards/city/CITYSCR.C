@@ -76,13 +76,13 @@ int contxxx_emm_handle;
 struct Overland_Unit far *unit_list;
 struct Player_Hero far *player_heroes;
 struct Wizard_Record wizard_records[5];
-char g_B6B2[22];
+char neutral_record_head[22];    /* wizard_records[5] (the neutrals'), portrait through capital_race; only saved and loaded */
 char neutral_banner;    /* banner of player 5, the neutrals, whose wizard record follows wizard_records; 5 */
-char g_B6C9[49];
+char neutral_record_after_banner[49];    /* wizard_records[5] at pad17 to 0x48; only saved and loaded */
 int rampaging_monsters_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 50 - 5 * game_difficulty monsters leave a lair */
-char g_B6FC[6];
+char neutral_record_after_rampaging[6];    /* wizard_records[5] at 0x4A to 0x50; only saved and loaded */
 int raiders_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 30 raiders leave a neutral city */
-char g_B704[530];
+char neutral_record_after_raiders[530];    /* wizard_records[5] at 0x52 to 0x264, where ai_target_landmass_arcanus_buf begins; only saved and loaded */
 int ai_target_landmass_arcanus_buf[6];
 int ai_target_landmass_myrror_buf[6];
 int ai_landmass_plan_countdown_buf[8];
@@ -99,9 +99,9 @@ int ai_new_landmass_y_myrror_buf[6];
 int summoning_circle_countdown_buf[194];
 struct Help_Region help_regions[14];
 int help_region14_entry;    /* help_regions[14].help_entry */
-char g_BC08[28];
+char help_regions_after_14_entry[28];    /* help_regions[14].x1 through help_regions[16] */
 int help_region17_entry;    /* help_regions[17].help_entry */
-char g_BC26[328];
+char help_regions_after_17_entry[328];    /* help_regions[17].x1 through help_regions[49], the last of the 50 */
 int config_file_digi_io;
 int config_file_digi_driver;    /* INSTALL's card code: 0 none, 0x10, 0x12, 0x18 ... 0x38 */
 int config_file_digi_irq;
@@ -109,7 +109,7 @@ int config_file_midi_io;
 int config_file_midi_driver;    /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
 int config_file_midi_irq;
 int config_file_midi_dma;
-char g_BD7C[4];
+char config_file_rest[4];    /* CONFIG.MOM's last 4 of its 18 bytes, read but never used */
 int g_BD80;
 int map_focus_y;
 int map_focus_x;    /* map square the view last centred on; the next unit is sought nearest it */

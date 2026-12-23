@@ -2665,20 +2665,20 @@ extern int itemmake_config_midi_dma, itemmake_config_midi_irq, itemmake_config_m
 extern int show_node_owners, spell_animations, spell_book_ordering, enemy_spells, enemy_moves, auto_unit_information, strategic_combat_only, end_of_turn_wait, random_events_enabled, raze_city, end_of_turn_summary;
 extern int summoning_events, overland_spell_events, city_spell_events, event_music, background_music, sound_effects, num_players, land_size, game_magic, game_difficulty, city_count;
 extern int unit_count, game_turn, cur_unit, human_player, map_view_x, map_view_y, map_plane, map_focus_x, map_focus_y, g_BD80;
-extern char g_BD7C[];
+extern char config_file_rest[];
 extern int config_file_midi_dma, config_file_midi_irq, config_file_midi_driver, config_file_midi_io, config_file_digi_irq, config_file_digi_driver, config_file_digi_io;
-extern char g_BC26[];
+extern char help_regions_after_17_entry[];
 extern int help_region17_entry;
-extern char g_BC08[];
+extern char help_regions_after_14_entry[];
 extern int help_region14_entry;
 extern struct Help_Region help_regions[];
 extern int summoning_circle_countdown_buf[], ai_new_landmass_y_myrror_buf[], ai_new_landmass_y_arcanus_buf[], ai_new_landmass_x_myrror_buf[], ai_new_landmass_x_arcanus_buf[], ai_new_landmass_myrror_buf[], ai_new_landmass_arcanus_buf[], g_B97A[], g_B966[];
 extern int g_B952[], g_B93E[], ai_landmass_plan_countdown_buf[], ai_target_landmass_myrror_buf[], ai_target_landmass_arcanus_buf[];
-extern char g_B704[];
+extern char neutral_record_after_raiders[];
 extern int raiders_counter;
-extern char g_B6FC[];
+extern char neutral_record_after_rampaging[];
 extern int rampaging_monsters_counter;
-extern char g_B6C9[], neutral_banner, g_B6B2[];
+extern char neutral_record_after_banner[], neutral_banner, neutral_record_head[];
 /* ITEMEDIT.C */
 extern char g_I4524[];
 /* CITYSCR.C */
