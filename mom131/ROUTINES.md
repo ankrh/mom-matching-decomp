@@ -718,7 +718,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   WIZARDS.EXE 0x991C, MAGIC.EXE 0x8DF8, ITEMMAKE.EXE 0xEC46  
   Calls [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm).  
   Called by [`Load_Game_Resources`](#load_game_resources), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits).
-- <a id="load_lbx_file_to_emm"></a>**`Load_LBX_File_To_EMM`**: Loads LBX file name whole into EMM under a handle of its name, reserved (1) or not (0); quits if it is already there.  
+- <a id="load_lbx_file_to_emm"></a>**`Load_LBX_File_To_EMM`**: Loads LBX file name whole into EMM under a handle of its name, reserved (1) or not (0); quits if it is already there, or if reserved EMM is short.  
   `int far Load_LBX_File_To_EMM(char *name, int reserved)`  
   WIZARDS.EXE 0x992F, MAGIC.EXE 0x8E0B, ITEMMAKE.EXE 0xEC59  
   Calls [`Allocate_EMM_Handle`](#allocate_emm_handle), [`EMM_Get_Free_Pages`](#emm_get_free_pages), [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`Get_File_Size`](#get_file_size), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
@@ -759,7 +759,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   WIZARDS.EXE 0xA269, MAGIC.EXE 0x9745, ITEMMAKE.EXE 0xF593  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Check_Space_Signature`](#check_space_signature), [`EMM_Read`](#emm_read), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Byte`](#far_poke_byte), [`Far_Poke_Word`](#far_poke_word), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Space_Free_Blocks`](#space_free_blocks).  
   Called by [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry).
-- <a id="load_emm_lbx_records"></a>**`Load_EMM_LBX_Records`**: Loads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into new space, block seg or the end of block seg (mode 0, 1, 2); returns the segment, or 0. name is the string's near address as an int, as the callers pass it.  
+- <a id="load_emm_lbx_records"></a>**`Load_EMM_LBX_Records`**: Loads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into new space, space seg or the end of space seg (mode 0, 1, 2); returns the segment, or 0 if it is not in EMM, the entry, record size or count does not fit, or there is no room. name is the string's near address as an int, as the callers pass it.  
   `int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int first, int count, int record_size)`  
   WIZARDS.EXE 0xA46A, MAGIC.EXE 0x9946, ITEMMAKE.EXE 0xF794  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Check_Space_Signature`](#check_space_signature), [`EMM_Read`](#emm_read), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Find_EMM_Handle`](#find_emm_handle), [`Space_Free_Blocks`](#space_free_blocks).  

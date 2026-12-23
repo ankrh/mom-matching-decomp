@@ -84,8 +84,7 @@ void far Load_LBX_To_Reserved_EMM(char *name)
 }
 /*
  * Loads LBX file name whole into EMM under a handle of its name, reserved (1) or not (0); quits if it
- * is already there. Returns the handle, 0 if unreserved EMM is short, and garbage if the file is
- * missing, EMM is not ready or emm_handles is full.
+ * is already there, or if reserved EMM is short. Returns the handle, or 0 if unreserved EMM is short.
  */
 int far Load_LBX_File_To_EMM(char *name, int reserved)
 {
@@ -116,7 +115,7 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
             already_loaded = 1;
     }
     if (already_loaded != 0)
-        Quit_With_LBX_Error((int)emm_name, 11, 0);
+        Quit_With_LBX_Error(emm_name, 11, 0);
     if (emm_ready != 0 && num_emm_handles < 40) {
         strcpy(file_name, emm_name);
         strcat(file_name, ".LBX");
@@ -153,10 +152,13 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
                     }
                 }
             } else if (reserved == 1) {
-                Quit_With_LBX_Error((int)name, 15, 0);
+                Quit_With_LBX_Error(name, 15, 0);
             }
         }
     }
+    /* LATENT BUG: handle is never set when the file is missing or empty, EMM is not ready or
+       emm_handles is full, so the routine neither loads nor quits and returns a stray handle; the
+       game's LBX files are always there and it holds far fewer than 40 handles. */
     return handle;
 }
 /* Loads entry of LBX file name into unreserved EMM under its own handle, named emm_name. */
@@ -205,17 +207,17 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
             already_loaded = 1;
     }
     if (already_loaded != 0)
-        Quit_With_LBX_Error((int)lbx_name, 11, 0);
+        Quit_With_LBX_Error(lbx_name, 11, 0);
     if (emm_ready != 0 && num_emm_handles < 40) {
         file_handle = Open_LBX_Entry(lbx_name, entry, &offset, &size, second_header);
         if (LBX_Seek(offset, file_handle) == 0)
-            Quit_With_LBX_Error((int)lbx_name, 2, entry);
+            Quit_With_LBX_Error(lbx_name, 2, entry);
         num_pages = size / 0x4000L;
         if (size % 0x4000L)
             num_pages++;
         handle = Allocate_EMM_Handle(num_pages, padded_emm_name, 0);
         if (handle == 0)
-            Quit_With_LBX_Error((int)lbx_name, 12, 0);
+            Quit_With_LBX_Error(lbx_name, 12, 0);
         page_frame = EMM_Get_Page_Frame();
         page = 0;
         left = size;
@@ -284,24 +286,27 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
             already_loaded = 1;
     }
     if (already_loaded != 0)
-        Quit_With_LBX_Error((int)lbx_name, 11, 0);
+        Quit_With_LBX_Error(lbx_name, 11, 0);
     if (emm_ready != 0 && num_emm_handles < 40) {
         file_handle = Open_LBX_Entry(lbx_name, entry, &offset, &size, second_header);
         offset += skip;
         size -= skip;
         if (size <= 0)
-            Quit_With_LBX_Error((int)lbx_name, 2, entry);
+            Quit_With_LBX_Error(lbx_name, 2, entry);
         if (max_size < size)
             size = max_size;
         if (LBX_Seek(offset, file_handle) == 0)
-            Quit_With_LBX_Error((int)lbx_name, 2, entry);
+            Quit_With_LBX_Error(lbx_name, 2, entry);
         num_pages = size / 0x4000L;
         if (size % 0x4000L)
             num_pages++;
-        /* The original passes no reserved flag: Allocate_EMM_Handle reads whatever is on the stack. */
+        /* LATENT BUG: passes no reserved flag, so Allocate_EMM_Handle takes whatever word is on the
+           stack for it, and the handle may by chance count against the EMM reserve or be freed before
+           another program runs; nothing calls Load_Entry_Part_To_EMM or Load_2nd_Header_Part_To_EMM,
+           the only ways here. The cast is kept: the bytes push two arguments. */
         handle = ((int (far *)(int, char *))Allocate_EMM_Handle)(num_pages, padded_emm_name);
         if (handle == 0)
-            Quit_With_LBX_Error((int)lbx_name, 12, 0);
+            Quit_With_LBX_Error(lbx_name, 12, 0);
         page_frame = EMM_Get_Page_Frame();
         page = 0;
         left = size;
@@ -360,7 +365,10 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
             size -= start;
             if (size > 0) {
                 num_blocks = size / 16;
-                if (num_blocks & 0xF)   /* tests the quotient, not the remainder, as the code has it */
+                /* LATENT BUG: rounds up on the quotient, not the remainder, so an entry whose size is not
+                   a multiple of 16 bytes can get a paragraph too few and overrun what follows its space;
+                   the game loads no LBX file into unreserved EMM, the only way here */
+                if (num_blocks & 0xF)
                     num_blocks++;
                 switch (mode) {
                 case 0:
@@ -377,7 +385,10 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
                     Far_Poke_Word(space, 10, num_blocks + 1);
                     break;
                 case 2:
-                    if (Check_Space_Signature(space == 0 ? 1 : 0) != 0)   /* space == 0, not space, as the code has it */
+                    /* LATENT BUG: tests space == 0, not space, so this checks the signature at segment 0
+                       (or 1) rather than space's and never refuses a corrupted space; the game loads
+                       no LBX file into unreserved EMM, the only way here. The ?: form is the bytes'. */
+                    if (Check_Space_Signature(space == 0 ? 1 : 0) != 0)
                         return 0;
                     if (Space_Free_Blocks(space) < num_blocks)
                         return 0;
@@ -442,7 +453,10 @@ int far Load_Reserved_EMM_Picture(int handle, int name, int entry, unsigned seg,
         Far_Poke_Word(space, 10, num_blocks + 1);
         break;
     case 2:
-        if (Check_Space_Signature(space == 0 ? 1 : 0) != 0)   /* space == 0, not space, as the code has it */
+        /* LATENT BUG: tests space == 0, not space, so this checks the signature at segment 0 (or 1)
+           rather than space's and never reports a corrupted space; the game appends pictures only to
+           spaces it has set up. The ?: form is the bytes'. */
+        if (Check_Space_Signature(space == 0 ? 1 : 0) != 0)
             Quit_With_LBX_Error(name, 4, entry);
         if (Space_Free_Blocks(space) < num_blocks)
             Quit_With_LBX_Error(name, 5, entry, 1);
@@ -461,8 +475,9 @@ int far Load_Reserved_EMM_Picture(int handle, int name, int entry, unsigned seg,
 }
 /*
  * Loads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into new
- * space, block seg or the end of block seg (mode 0, 1, 2); returns the segment, or 0. name is the
- * string's near address as an int, as the callers pass it.
+ * space, space seg or the end of space seg (mode 0, 1, 2); returns the segment, or 0 if it is not in
+ * EMM, the entry, record size or count does not fit, or there is no room. name is the string's near
+ * address as an int, as the callers pass it.
  */
 int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int first, int count, int record_size)
 {
@@ -515,7 +530,10 @@ int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int fi
                 Far_Poke_Word(seg, 10, paras + 1);
                 break;
             case 2:
-                if (Check_Space_Signature(seg == 0) != 0)   /* seg == 0, not seg, as the code has it */
+                /* LATENT BUG: tests seg == 0, not seg, so this checks the signature at segment 0 (or 1)
+                   rather than seg's and never refuses a corrupted space; the game appends records only
+                   to spaces it has set up */
+                if (Check_Space_Signature(seg == 0) != 0)
                     return 0;
                 if (Space_Free_Blocks(seg) < paras)
                     return 0;
@@ -630,7 +648,7 @@ void far Release_Reserved_EMM(void)
     }
 }
 /* Takes LBX file name out of EMM, if it is loaded there and is on disk, giving a reserved handle's
-   pages back to the reserved EMM. The table is closed up from index handle, as the code has it. */
+   pages back to the reserved EMM. */
 void far Unload_LBX_From_EMM(char *name)
 {
     char file_name[20];
@@ -654,6 +672,9 @@ void far Unload_LBX_From_EMM(char *name)
         reserved_emm_left += EMM_Get_Handle_Pages(handle);
     }
     EMM_Release_Handle(handle);
+    /* LATENT BUG: closes the table up from index handle, the EMM handle's number, not from the
+       file's own entry, so a wrong entry is dropped and the file stays listed under its freed
+       handle; nothing calls Unload_LBX_From_EMM. */
     for (i = handle; i < num_emm_handles - 1; i++) {
         strcpy(emm_handles[i].name, emm_handles[i + 1].name);
         emm_handles[i].handle = emm_handles[i + 1].handle;
@@ -717,7 +738,9 @@ int far Allocate_EMM_Handle(int num_pages, register char *name, int reserved)
         /* Already in EMM: quit if its handle is smaller than now asked for. */
         handle = emm_handles[found].handle;
         if (EMM_Get_Handle_Pages(handle) < num_pages) {
-            itoa(emm_handles[found].handle, near_number_text, 10);   /* the handle twice, as the code has it */
+            /* LATENT BUG: the message gives the handle twice, where the handle's size in pages was
+               surely meant; the game allocates each named handle once per program. */
+            itoa(emm_handles[found].handle, near_number_text, 10);
             itoa(handle, near_number_text2, 10);
             itoa(num_pages, near_number_text3, 10);
             strcpy(near_buffer, name);
@@ -858,7 +881,7 @@ void far Reload_LBX_To_EMM(char *name, int handle)
     strcat(file_name, ".LBX");
     size = Get_File_Size(file_name);
     if (size == 0)
-        Quit_With_LBX_Error((int)name, 15, 0);
+        Quit_With_LBX_Error(name, 15, 0);
     num_pages = size / 0x4000L;
     if (size % 0x4000L)
         num_pages++;
@@ -872,7 +895,9 @@ void far Reload_LBX_To_EMM(char *name, int handle)
     page_frame = EMM_Get_Page_Frame();
     page = 0;
     if (page_frame != 0) {
-        file_handle = LBX_Open(name);   /* the name as given, not file_name, as the code has it */
+        /* LATENT BUG: opens name as given, not file_name, so a name given without ".LBX" does not
+           open and nothing is reloaded; nothing calls Reload_LBX_To_EMM. */
+        file_handle = LBX_Open(name);
         if (file_handle != 0) {
             offset = 0;
             chunk = 0x4000;

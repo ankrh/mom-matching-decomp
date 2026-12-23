@@ -2393,11 +2393,13 @@ void far Clear_Recorder_Buffer(void);
 void far Start_Recorder(void);
 extern int num_emm_handles;
 void far EMM_Release_Handle(int);
-/* No prototype: Load_EMM_LBX_Entry passes its long file offset 0 as two int words. */
+/* No prototype: Load_EMM_LBX_Entry, Load_Reserved_EMM_Picture, Load_EMM_LBX_Records and
+   Read_EMM_LBX_Records pass the long offset 0 of the LBX header as two int words, and callers
+   pass the destination's offset as a near pointer. */
 void far EMM_Read();
 void far EMM_Write(unsigned, unsigned, long, unsigned, int);
-/* No prototype: callers pass the name as an int and only error 5 passes the fourth argument,
-   which the routine reads as a plain parameter. */
+/* No prototype: some callers pass the name as an int and only errors 4 and 5 pass the fourth
+   argument, which the routine reads as a plain parameter. */
 void far Quit_With_LBX_Error();
 extern char lbx_extension[];
 int far Allocate_Entry_Space(unsigned);
