@@ -190,14 +190,10 @@ unsigned far Space_Free_Blocks(register unsigned space)
 /* Returns a far pointer to the start of a space or block given by its segment. */
 void far *far Segment_To_Far_Pointer(int segment)
 {
-    union {
-        void far *pointer;
-        struct { unsigned offset_word, segment_word; } words;
-    } result;
+    void far *result;  /* the pointer goes through a local in the code */
     int seg = segment;  /* the copy is the original's: the code passes the segment through a local */
-    result.words.segment_word = seg;
-    result.words.offset_word = 0;
-    return result.pointer;
+    result = MK_FP(seg, 0);
+    return result;
 }
 
 /* Returns the far address segment:offset as a long. */
