@@ -1,6 +1,3 @@
 __pycache__/
 toolchain.json
 mom131.lock
-src/*.OBJ
-src/*.EXE
-src/*.MAP

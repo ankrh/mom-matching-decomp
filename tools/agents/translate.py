@@ -648,7 +648,7 @@ def translate(exe, inv, exe_path, segment, version, outdir, integrate=False):
     syms.save(symbols_path(outdir))
     open(os.path.join(outdir, 'MAKEFILE'), 'w', newline='\r\n').write(f'CFLAGS = -mm -d\nAFLAGS = {TASM}\n')
     open(os.path.join(outdir, os.path.splitext(exe.name)[0] + '.LNK'), 'w', newline='\r\n').write(
-        f'C0M.OBJ +\n{name}.OBJ\n{exe.name}\n')
+        f'C0M.OBJ +\n..\\build\\{name}.OBJ\n..\\build\\{exe.name}\n')
     for i in sorted(fallback):
         at, _n, text, _k = lines[i]
         seg.report.append(f'written as db at 0x{at:X}: {text}')

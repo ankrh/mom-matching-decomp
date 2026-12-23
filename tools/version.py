@@ -283,7 +283,7 @@ class Manifest:
         for exe in EXES:
             path = self.link_file(exe)
             text = open(path, encoding='latin1').read() if os.path.exists(path) else ''
-            objs = re.findall(r'^\s*(\w+)\.OBJ\b', text.split('\n\n')[0], re.M | re.I)
+            objs = re.findall(r'^\s*(?:\S*\\)?(\w+)\.OBJ\b', text.split('\n\n')[0], re.M | re.I)
             self._files[exe] = [units[o.upper()] for o in objs if o.upper() in units]
         self._syms, self._defs = None, {}
 

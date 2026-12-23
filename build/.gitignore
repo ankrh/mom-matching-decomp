@@ -1,0 +1,3 @@
+# The build writes its programs here (src/MAKEFILE); only this file is kept.
+*
+!.gitignore

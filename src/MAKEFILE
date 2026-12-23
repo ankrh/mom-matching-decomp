@@ -1,17 +1,28 @@
 # Builds Master of Magic 1.31's programs WIZARDS.EXE, MAGIC.EXE and ITEMMAKE.EXE with Borland
-# C++ 3.1: run MAKE in this directory, with BC set below to where Borland C++ is installed.
+# C++ 3.1: run MAKE in this directory, with BC set below to where Borland C++ is installed. The
+# programs go into OUT, the folder build beside this one; the objects and link maps made on the
+# way are deleted once all three are linked.
 # TLINK writes the date into the overlay information of WIZARDS.EXE and MAGIC.EXE, so the date
 # is set to the one the game's files carry, 3 March 1995, before they are linked.
 
 BC     = C:\BORLANDC
+OUT    = ..\build
 CFLAGS = -mm -d -a -Y
 AFLAGS = /ml
 LFLAGS = /c /m /s /L$(BC)\LIB
 
-CC = bcc -c -g0 $(CFLAGS) -I.;$(BC)\INCLUDE
+CC = bcc -c -g0 $(CFLAGS) -n$(OUT) -I.;$(BC)\INCLUDE
 AS = tasm $(AFLAGS)
 
-all: WIZARDS.EXE MAGIC.EXE ITEMMAKE.EXE
+.path.obj = $(OUT)
+.path.exe = $(OUT)
+
+all: $(OUT) WIZARDS.EXE MAGIC.EXE ITEMMAKE.EXE
+	-del $(OUT)\*.OBJ
+	-del $(OUT)\*.MAP
+
+$(OUT):
+	if not exist $(OUT)\nul mkdir $(OUT)
 
 WIZARDS_OBJS = GAME.OBJ SAVE.OBJ LOADGAME.OBJ RESOURCE.OBJ UNUSED.OBJ CITYSCR.OBJ CITIES.OBJ \
         BUILDSCR.OBJ MAINSCR.OBJ MAINUI.OBJ UNITLIST.OBJ NEXTTURN.OBJ GRPMOVE.OBJ ACTGROUP.OBJ \
@@ -86,7 +97,7 @@ AIGROUPS.OBJ: wizards\ai\AIGROUPS.C
 	$(CC) $**
 
 AIL.OBJ: engine\sound\AIL.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 AINEUTRL.OBJ: wizards\ai\AINEUTRL.C
 	$(CC) $**
@@ -116,7 +127,7 @@ AUTOSV_M.OBJ: magic\AUTOSV_M.C
 	$(CC) $**
 
 BITMAP.OBJ: engine\graphics\BITMAP.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 BUILDSCR.OBJ: wizards\city\BUILDSCR.C
 	$(CC) $**
@@ -140,7 +151,7 @@ CITYVIEW.OBJ: wizards\city\CITYVIEW.C
 	$(CC) $**
 
 CLIPFRM.OBJ: engine\graphics\CLIPFRM.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 CMBATTK.OBJ: wizards\combat\CMBATTK.C
 	$(CC) $**
@@ -227,31 +238,31 @@ DISTANCE.OBJ: engine\DISTANCE.C
 	$(CC) $**
 
 DOSDISK.OBJ: engine\dos\DOSDISK.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 DOSEXIT.OBJ: engine\dos\DOSEXIT.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 DOSFILE.OBJ: engine\dos\DOSFILE.C
 	$(CC) $**
 
 DOSFIND.OBJ: engine\dos\DOSFIND.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 ECONOMY.OBJ: wizards\city\ECONOMY.C
 	$(CC) $**
 
 EMMANIM.OBJ: engine\graphics\EMMANIM.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 EMMFRM.OBJ: engine\graphics\EMMFRM.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 EMMLOAD.OBJ: engine\memory\EMMLOAD.C
 	$(CC) $**
 
 EMS.OBJ: engine\memory\EMS.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 ENDTURN.OBJ: wizards\game\ENDTURN.C
 	$(CC) $**
@@ -266,16 +277,16 @@ EXPLORE.OBJ: wizards\map\EXPLORE.C
 	$(CC) $**
 
 FARMEM.OBJ: engine\memory\FARMEM.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 FINALSCR.OBJ: wizards\game\FINALSCR.C
 	$(CC) $**
 
 FONT.OBJ: engine\text\FONT.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 FRAME.OBJ: engine\graphics\FRAME.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 FRMHOOKS.OBJ: wizards\game\FRMHOOKS.C
 	$(CC) $**
@@ -338,7 +349,7 @@ LBX.OBJ: engine\memory\LBX.C
 	$(CC) $**
 
 LBXFILE.OBJ: engine\memory\LBXFILE.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 LBX_I.OBJ: itemmake\LBX_I.C
 	$(CC) $**
@@ -386,7 +397,7 @@ MIRROR.OBJ: wizards\screens\MIRROR.C
 	$(CC) $**
 
 MOUSE.OBJ: engine\input\MOUSE.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 MOVEPATH.OBJ: wizards\units\MOVEPATH.C
 	$(CC) $**
@@ -425,7 +436,7 @@ OVSPELL2.OBJ: wizards\spells\OVSPELL2.C
 	$(CC) $**
 
 PAGES.OBJ: engine\graphics\PAGES.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 PALETTE.OBJ: engine\graphics\PALETTE.C
 	$(CC) $**
@@ -440,7 +451,7 @@ PATHFIND.OBJ: engine\PATHFIND.C
 	$(CC) $**
 
 PATHGRID.OBJ: wizards\map\PATHGRID.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 PICTURE.OBJ: engine\graphics\PICTURE.C
 	$(CC) $**
@@ -512,13 +523,13 @@ TEXT.OBJ: engine\text\TEXT.C
 	$(CC) $**
 
 TIMER.OBJ: engine\dos\TIMER.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 TRANSIT.OBJ: engine\graphics\TRANSIT.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 TRIG.OBJ: engine\graphics\TRIG.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 TURNECON.OBJ: wizards\game\TURNECON.C
 	$(CC) $**
@@ -542,13 +553,13 @@ UTIL.OBJ: engine\UTIL.C
 	$(CC) $**
 
 VGADRAW.OBJ: engine\graphics\VGADRAW.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 VGAMODE.OBJ: engine\graphics\VGAMODE.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 VGAPAL.OBJ: engine\graphics\VGAPAL.ASM
-	$(AS) $**, $@
+	$(AS) $**, $(OUT)\$@
 
 VISIBLE.OBJ: wizards\map\VISIBLE.C
 	$(CC) $**

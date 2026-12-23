@@ -4,8 +4,7 @@ Master of Magic (Simtex, 1994) is a fantasy strategy game for DOS. This project 
 source code: C, with a little assembly, that the compiler the game was made with, Borland C++
 3.1, turns back into exactly the game's own program files, byte for byte.
 
-The aim is a source a reader can follow: how combat works out a hit, how the AI picks a target
-for a spell, what each field of a saved game holds. It is arranged as a programmer of 1994 most
+The aim is a source a reader can follow and build on. It is arranged as a programmer of 1994 most
 likely wrote it, not just in whatever form happens to match. It is not Simtex's own source,
 which is lost: the names, comments and structure are the project's.
 
@@ -20,12 +19,12 @@ own code:
 
 Where the original does what its programmers cannot have meant, the source says so in a `BUG:`
 comment, or `LATENT BUG:` where nothing in the game can set it off, and names the Community
-Patch 1.60 patch that fixes it, where one does. Later versions themselves are not reconstructed.
+Patch 1.60 patch that fixes it, where applicable.
 
 AI agents did the work, under one person's direction. The compiler proves the code: every
 routine compiles to the game's bytes. It proves nothing about the names, comments and bug notes,
-which the agents wrote and checked against the code, but which no person has read through. Some
-will be wrong. Please report what you find as an issue.
+which the agents wrote and checked against the code. Some will be wrong. Please report what you
+find as an issue.
 
 ## The routines page
 
@@ -50,20 +49,21 @@ it, and what it calls and is called by. It can be searched and narrowed to the b
 You need Borland C++ 3.1, which the project does not supply, and DOS or DOSBox to run it in. In
 `src/MAKEFILE`, set `BC` to where Borland C++ is installed (`C:\BORLANDC` by default), put its
 `BIN` folder on the path, and run `MAKE` in `src/`. In DOSBox, with Borland C++ in
-`C:\BORLANDC` and `src/` mounted as D:
+`C:\BORLANDC` and the repository mounted as D:
 
 ```
 set PATH=C:\BORLANDC\BIN
 d:
+cd src
 make
 ```
 
-This writes WIZARDS.EXE, MAGIC.EXE and ITEMMAKE.EXE into `src/`, the same files as the game's,
-byte for byte (`fc /b` compares them). The compiler prints thousands of warnings on the way,
+This writes WIZARDS.EXE, MAGIC.EXE and ITEMMAKE.EXE into a folder `build/` beside `src/`, the
+same files as the game's, byte for byte (`fc /b` compares them). The compiler prints thousands of warnings on the way,
 most of them calls to routines that `GLOBALS.H` declares without their parameters: they are
 expected. The linker writes the date into the overlaid programs, so the MAKEFILE first sets
-DOS's date to the game's, 3 March 1995; on a real DOS machine rather than DOSBox, set the date
-back afterwards.
+DOS's date to the game's, 3 March 1995. If you're using a real DOS machine rather than DOSBox,
+set the date back afterwards.
 
 ## Checking it routine by routine
 
@@ -71,8 +71,7 @@ The tools compile the source in DOSBox-X and compare each routine with the game'
 reporting any difference by routine. You need:
 
 - your own copy of Master of Magic 1.31, from any source, whose MAGIC.EXE, WIZARDS.EXE and
-  ITEMMAKE.EXE are the same files as Steam's Master of Magic Classic ships: the setup's check
-  tells you whether yours are;
+  ITEMMAKE.EXE are the same files as Steam's Master of Magic Classic ships;
 - Borland C++ 3.1: the folder holding its `BIN`, `INCLUDE` and `LIB`, usually `BORLANDC`;
 - Python 3.9 or later, with `pip install capstone`;
 - DOSBox-X 2026.12.01, which the setup fetches on 64-bit Windows; elsewhere, install it and pass

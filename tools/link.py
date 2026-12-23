@@ -37,21 +37,24 @@ def build(version, root, cfg):
 
 
 def link(objdir, name, rsp, opts, cfg, date):
-    """Run TLINK in objdir with options opts and the link response file rsp to write name, on DOS
-    date (month, day, year) if given; returns (path of the EXE or None, TLINK's messages)."""
-    shutil.copy(rsp, os.path.join(objdir, 'LINK.RSP'))
+    """Run TLINK with options opts and the link response file rsp to write name, on DOS date
+    (month, day, year) if given; returns (path of the EXE or None, TLINK's messages). TLINK runs
+    in the src folder beside objdir, as MAKE does, so that rsp finds the objects in ..\\build."""
+    root = os.path.dirname(objdir)
+    here = os.path.join(root, 'src')
+    shutil.copy(rsp, os.path.join(here, 'LINK.RSP'))
     day = f'DATE {date[0]:02}/{date[1]:02}/{date[2]}\n' if date else ''
-    open(os.path.join(objdir, 'LINK.BAT'), 'w', newline='\r\n').write(
+    open(os.path.join(here, 'LINK.BAT'), 'w', newline='\r\n').write(
         f'@echo off\n{day}C:\\BIN\\TLINK {opts} @LINK.RSP > LINK.OUT\n')
-    for f in (name, 'LINK.OUT'):
-        if os.path.exists(os.path.join(objdir, f)):
-            os.remove(os.path.join(objdir, f))
+    for f in (os.path.join(objdir, name), os.path.join(here, 'LINK.OUT')):
+        if os.path.exists(f):
+            os.remove(f)
     cmd = [setting('dosbox', cfg), '-silent', '-fastlaunch', '-nogui', '-nomenu', '-defaultconf',
            '-set', 'dosbox memsize=16', '-set', 'sdl output=surface', *DOSBOX_CPU,
-           '-c', f'mount c "{setting("borland", cfg)}"', '-c', f'mount d "{objdir}"',
-           '-c', 'd:', '-c', 'call LINK.BAT', '-c', 'exit']
+           '-c', f'mount c "{setting("borland", cfg)}"', '-c', f'mount d "{root}"',
+           '-c', 'd:', '-c', 'cd src', '-c', 'call LINK.BAT', '-c', 'exit']
     subprocess.run(cmd, cwd=objdir, capture_output=True, timeout=600)
-    out = os.path.join(objdir, 'LINK.OUT')
+    out = os.path.join(here, 'LINK.OUT')
     msgs = open(out, encoding='latin1').read() if os.path.exists(out) else ''
     exe = os.path.join(objdir, name)
     return (exe if os.path.exists(exe) else None), msgs
