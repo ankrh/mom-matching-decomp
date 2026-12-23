@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (266)
+## Bugs (267)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
@@ -184,6 +184,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Advance_Cities`](ROUTINES.md#advance_cities) in `SBC4A0.C`: not capped at 5 as on growth above: a city that starves down to 21 to 24 gets size 6, past a capital, and is named a Summoning Circle.
 - [`Advance_Cities`](ROUTINES.md#advance_cities) in `SBC4A0.C`: unlike a death from hunger, the size is not set anew, so a city that Pestilence shrinks below its size (a village of 5 to 4) keeps the larger name.
 - [`Roll_Merchant_And_Hire_Offers`](ROUTINES.md#roll_merchant_and_hire_offers) in `SBC4A0.C`: fame is only taken here, for the human, so the computer wizards' mercenary and hero chances below go by the human's Fame, or by a value never set while the human is banished
+- [`Pick_Mercenary_Offer`](ROUTINES.md#pick_mercenary_offer) in `SBFB90.C`: cost is not set before this test on any try, so half the turn is compared with whatever was left in it: the limit on the mercenaries' cost never works as meant, and a large leftover value fails all 20 tries, so no mercenaries are offered that turn
 - [`City_Rebels`](ROUTINES.md#city_rebels) in `SBFB90.C`: another wizard's Great Wasting (12) or Armageddon (14) sets calmed to -1 or -2 instead of taking 1 or 2 off it, so the city also loses all the calming counted above
 - [`City_Food_Breakdown`](ROUTINES.md#city_food_breakdown) in `SBFB90.C`: += with the Animists Guild or Halflings, = without: with them the farmers' food is added again to what was counted, so the breakdown shows Gaia's Blessing giving far more food than it does
 - [`Add_Random_Terrain_Special`](ROUTINES.md#add_random_terrain_special) in `SC4570.C`: & 0xE0 keeps only the top three bits, dropping the special: on the byte its one caller, Change_Square_To_Volcano, has cleared, a new Volcano never gets its mineral
@@ -271,7 +272,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (104)
+## Latent bugs (107)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -360,6 +361,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: target is never set when the player cancels; the one caller ignores the result
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: here and in the like tests below, the masks are not the realms' bits (1 << realm), mostly their numbers: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4); Bless's and Righteousness's test Life and Sorcery, not Death and Chaos; True Sight's Nature, not Sorcery. As bonus is always 0, what they test adds nothing to the score.
 - [`End_Of_Turn_Unit_Effects`](ROUTINES.md#end_of_turn_unit_effects) in `SBC4A0.C`: for a unit that is no hero (hero_idx -1) this sets slot_done[-1], the stack word below the array, the top of stats, which is not read again after the first loop
+- [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: the plane is not compared, so a city on the same square of the other plane can be taken for the fortress city
+- [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: x is not wrapped round the world, nor y kept on the map, here or below: beside an edge, units across it are missed and a square off the map can be stored
+- [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: 0 even when a square beside the fortress was stored
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off.

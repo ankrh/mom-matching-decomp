@@ -14,8 +14,8 @@ void far Build_Road(int x, int y, int plane)
     square_movement_costs[plane][3][y][x] = 1;
     square_movement_costs[plane][4][y][x] = 1;
     /* written out in full: |= and &= compile differently */
-    square_flags[plane][y][x] = square_flags[plane][y][x] | 8;      /* road */
-    square_flags[plane][y][x] = square_flags[plane][y][x] & 0xEF;   /* not enchanted */
+    square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_ROAD;
+    square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ENCHANTED_ROAD;
     if (plane == 1) {
         Enchant_Road_Square(x, y, plane);
     }
@@ -24,9 +24,9 @@ void far Build_Road(int x, int y, int plane)
 void far Enchant_Road_Square(int x, int y, int plane)
 {
     Map_EMM_Data();
-    if (square_flags[plane][y][x] & 8) {    /* road */
+    if (square_flags[plane][y][x] & SQUARE_ROAD) {
         /* written out in full: |= compiles differently */
-        square_flags[plane][y][x] = square_flags[plane][y][x] | 0x10;  /* enchanted road */
+        square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_ENCHANTED_ROAD;
         square_movement_costs[plane][0][y][x] = 0;
         square_movement_costs[plane][1][y][x] = 0;
         square_movement_costs[plane][2][y][x] = 0;
@@ -76,7 +76,8 @@ void far Explore_Hook_Near_Human_Cities(void)
         }
     }
 }
-/* Returns the city's population_tens, which the outpost screen draws as full houses. */
+/* Returns an outpost's population_tens: the houses its outpost screen draws full, of the 10 at
+   which it grows into a hamlet. */
 int far Outpost_Population(int city)
 {
     return city_list[city].population_tens;
@@ -103,8 +104,8 @@ int far City_Terrain_Food(int city)
     }
     return quarters / 4;
 }
-/* Returns the food the city gets from Wild Game (square_terrain_specials 0x40) on its
-   uncorrupted squares: 2 for each, 1 for one shared with another city. */
+/* Returns the food the city gets from Wild Game on its uncorrupted squares: 2 for each,
+   1 for one shared with another city's area. */
 int far City_Wild_Game_Food(int city)
 {
     int num_squares;
@@ -119,7 +120,7 @@ int far City_Wild_Game_Food(int city)
     num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
     food = 0;
     for (k = 0; k < num_squares; k++) {
-        if (square_terrain_specials[plane][ys[k]][xs[k]] & 0x40) {
+        if (square_terrain_specials[plane][ys[k]][xs[k]] & SPECIAL_WILD_GAME) {
             square = ys[k] * 60 + xs[k];
             if (Far_Test_Bit(square, shared_city_area_squares + plane * 2400)) {
                 food++;
@@ -131,7 +132,7 @@ int far City_Wild_Game_Food(int city)
     return food;
 }
 /* Stores in xs/ys the squares of the city area around (x, y) on the plane (within 2,
-   corners cut) that are not corrupted (square_flags 0x20), and returns their count. */
+   corners cut, so at most 21) that have no Corruption, and returns their count. */
 int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)
 {
     int count;
@@ -167,7 +168,7 @@ int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)
             if (wx >= 60) {
                 wx -= 60;
             }
-            if ((flags_row[wx] & 0x20) == 0) {
+            if ((flags_row[wx] & SQUARE_CORRUPTION) == 0) {
                 xs[count] = wx;
                 ys[count] = ty;
                 count++;
@@ -590,16 +591,16 @@ int far City_Production_Cost(int city)
         num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
         percent = 100;
         reducible = 1;
-        if (unit_types[producing - 100].abilities & 0x4000) {   /* Purify */
+        if (unit_types[producing - 100].abilities & ABILITY_PURIFY) {
             reducible = 0;
         }
         if (unit_types[producing - 100].transport_capacity != 0) {
             reducible = 0;
         }
-        if (unit_types[producing - 100].spell_abilities & 2) {   /* Fire Ball Spell */
+        if (unit_types[producing - 100].spell_abilities & ABILITY_FIREBALL_SPELL) {
             reducible = 0;
         }
-        if (unit_types[producing - 100].spell_abilities & 4) {   /* Doombolt Spell */
+        if (unit_types[producing - 100].spell_abilities & ABILITY_DOOM_BOLT_SPELL) {
             reducible = 0;
         }
         if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {   /* Miners Guild */
@@ -624,9 +625,8 @@ int far City_Production_Cost(int city)
 /* Finds where a new unit of unit_type can appear at the player's fortress: returns 1 with
    the fortress city's square if it holds under 9 units, else 0, having stored the last
    square around it with room (and land, unless the type flies, swims or sails), if any.
-   The fortress city is found by x and y alone; squares held by other wizards count as full.
-   The neighbours' x is not wrapped. No caller in this version. */
-int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *out_y, int *out_plane)
+   Squares held by other wizards' units count as full. No caller in this version. */
+int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *out_y, int *out_plane)
 {
     int idx;
     int col;
@@ -650,6 +650,8 @@ int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *ou
     }
     city = -1;
     for (idx = 0; idx < city_count; idx++) {
+        /* LATENT BUG: the plane is not compared, so a city on the same square of the other
+           plane can be taken for the fortress city */
         if (wizard_fortresses[player].x == city_list[idx].x && wizard_fortresses[player].y == city_list[idx].y) {
             city = idx;
         }
@@ -667,6 +669,8 @@ int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *ou
         if (unit_list[idx].owner == 5) {
             continue;
         }
+        /* LATENT BUG: x is not wrapped round the world, nor y kept on the map, here or below:
+           beside an edge, units across it are missed and a square off the map can be stored */
         dx = unit_list[idx].x - x;
         dy = unit_list[idx].y - y;
         if (dx < 0) {
@@ -709,13 +713,14 @@ int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *ou
             }
         }
     }
-    return 0;
+    return 0;   /* LATENT BUG: 0 even when a square beside the fortress was stored */
 }
 /* Picks the mercenaries offered to a wizard: 1-3 of a random normal unit type of a race from a
    plane where the wizard has units, cities or a tower, at a level rolled from Fame, and their cost.
    The count is 0 before turn 30, if 20 tries find none, if the wizard's gold is no more than the
-   cost (before Charismatic halves it), or if a computer player will not hire. The x, y and plane
-   arguments are unused; returns 0 when it finds none, and no value otherwise. */
+   cost (before Charismatic halves it), or if a computer player will not hire. The caller passes
+   the addresses of its x, y and plane, which go unused; returns 0 when it finds none, and no
+   value otherwise, which the caller does not read. */
 int far Pick_Mercenary_Offer(int player, int unused_x, int unused_y, int unused_plane, int *out_count,
                   int *out_unit_type, int *out_cost, int *out_level)
 {
@@ -773,10 +778,10 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
         return 0;
     }
     unit_type = Roll_Die(198) - 1;
-    if (unit_types[unit_type].abilities & 1) {   /* fantastic */
+    if (unit_types[unit_type].abilities & ABILITY_FANTASTIC) {
         goto retry;
     }
-    if (unit_types[unit_type].abilities & 0x20) {   /* Create Outpost */
+    if (unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) {
         goto retry;
     }
     if (unit_types[unit_type].movement_flags == 2) {   /* sails */
@@ -802,7 +807,10 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
             goto retry;
         }
     }
-    if (game_turn / 2 < cost) {   /* the original's: cost is not yet set on the first try */
+    /* BUG: cost is not set before this test on any try, so half the turn is compared with
+       whatever was left in it: the limit on the mercenaries' cost never works as meant, and a
+       large leftover value fails all 20 tries, so no mercenaries are offered that turn */
+    if (game_turn / 2 < cost) {
         goto retry;
     }
     cost = unit_types[unit_type].cost * (level + 3) / 2;
@@ -831,23 +839,25 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
     *out_cost = cost;
     *out_level = level;
 }
-/* Stores in g_9426/g_9421/g_941C the x, y and plane of the first five squares
-   (Arcanus, then Myrror) with square_flags bit 0x40, and their count in g_942C. */
+/* Stores in flag_40_square_x/flag_40_square_y/flag_40_square_plane the x, y and plane of the first five squares
+   (Arcanus, then Myrror) with square_flags bit 0x40, and their count in num_flag_40_squares; called
+   when a saved game is resumed or loaded, though nothing in this version sets the bit or
+   reads the list. */
 void far List_Squares_With_Flag_40(void)
 {
     int plane;
     int x;
     int y;
 
-    g_942C = 0;
-    for (plane = 0; plane < 2 && g_942C < 5; plane++) {
-        for (y = 0; y < 40 && g_942C < 5; y++) {
+    num_flag_40_squares = 0;
+    for (plane = 0; plane < 2 && num_flag_40_squares < 5; plane++) {
+        for (y = 0; y < 40 && num_flag_40_squares < 5; y++) {
             for (x = 0; x < 60; x++) {
-                if ((square_flags[plane][y][x] & 0x40) && g_942C < 5) {
-                    g_9426[g_942C] = x;
-                    g_9421[g_942C] = y;
-                    g_941C[g_942C] = plane;
-                    g_942C++;
+                if ((square_flags[plane][y][x] & 0x40) && num_flag_40_squares < 5) {
+                    flag_40_square_x[num_flag_40_squares] = x;
+                    flag_40_square_y[num_flag_40_squares] = y;
+                    flag_40_square_plane[num_flag_40_squares] = plane;
+                    num_flag_40_squares++;
                 }
             }
         }

@@ -182,7 +182,7 @@ int far City_Research(int);
 int far City_Power(int);
 int far City_Population_Growth(int);
 int far City_Production_Cost(int);
-int far Find_Fortress_Unit_Square(int, int, int *, int *, int *);
+int far Unused_Find_Fortress_Unit_Square(int, int, int *, int *, int *);
 int far Pick_Mercenary_Offer(int, int, int, int, int *, int *, int *, int *);
 void far List_Squares_With_Flag_40(void);
 int far City_Minimum_Farmers(int);
@@ -2772,8 +2772,8 @@ extern char g_944E[];
 /* M05A00.C */
 extern char g_M5C6E[];
 /* S38AB0.C */
-extern int combat_spell_book_page, casting_spell_book_page, research_spell_book_page, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], g_942E[], g_942C;
-extern char g_9426[], g_9421[], g_941C[];
+extern int combat_spell_book_page, casting_spell_book_page, research_spell_book_page, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], g_942E[], num_flag_40_squares;
+extern char flag_40_square_x[], flag_40_square_y[], flag_40_square_plane[];
 extern int g_941A;
 extern char g_9416[];
 extern int button_click_sound;

@@ -91,10 +91,10 @@ int notice_realm_pictures[6];
 int button_click_sound;
 char g_9416[4];
 int g_941A;
-char g_941C[5];
-char g_9421[5];
-char g_9426[6];
-int g_942C;
+char flag_40_square_plane[5];
+char flag_40_square_y[5];
+char flag_40_square_x[6];
+int num_flag_40_squares;
 int g_942E[6];
 int sold_building_pictures[4]; /* by building_data shape */
 int group_blink_frame; /* 0 .. 7, the active group drawn at 4 .. 7; -1 drawn steadily, -2 not drawn */

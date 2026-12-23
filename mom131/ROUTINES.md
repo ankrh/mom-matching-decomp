@@ -8466,7 +8466,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xBFDD7  
   Calls [`Empty_Square_Explored_Hook`](#empty_square_explored_hook).  
   Called by [`Apply_Random_Events`](#apply_random_events), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
-- <a id="outpost_population"></a>**`Outpost_Population`**: Returns the city's population_tens, which the outpost screen draws as full houses.  
+- <a id="outpost_population"></a>**`Outpost_Population`**: Returns an outpost's population_tens: the houses its outpost screen draws full, of the 10 at which it grows into a hamlet.  
   `int far Outpost_Population(int city)`  
   WIZARDS.EXE 0xBFEC5  
   Called by [`Draw_Outpost_Screen`](#draw_outpost_screen).
@@ -8475,12 +8475,12 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xBFEDE  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Food_In_Quarters`](#square_food_in_quarters).  
   Called by [`City_Food`](#city_food), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Maximum_Population`](#city_maximum_population), [`City_Minimum_Farmers`](#city_minimum_farmers), [`Update_Outpost_Growth`](#update_outpost_growth).
-- <a id="city_wild_game_food"></a>**`City_Wild_Game_Food`**: Returns the food the city gets from Wild Game (square_terrain_specials 0x40) on its uncorrupted squares: 2 for each, 1 for one shared with another city.  
+- <a id="city_wild_game_food"></a>**`City_Wild_Game_Food`**: Returns the food the city gets from Wild Game on its uncorrupted squares: 2 for each, 1 for one shared with another city's area.  
   `int far City_Wild_Game_Food(int city)`  
   WIZARDS.EXE 0xBFF9C  
   Calls [`Far_Test_Bit`](#far_test_bit), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares).  
   Called by [`City_Food`](#city_food), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Maximum_Population`](#city_maximum_population), [`City_Minimum_Farmers`](#city_minimum_farmers).
-- <a id="list_uncorrupted_city_squares"></a>**`List_Uncorrupted_City_Squares`**: Stores in xs/ys the squares of the city area around (x, y) on the plane (within 2, corners cut) that are not corrupted (square_flags 0x20), and returns their count.  
+- <a id="list_uncorrupted_city_squares"></a>**`List_Uncorrupted_City_Squares`**: Stores in xs/ys the squares of the city area around (x, y) on the plane (within 2, corners cut, so at most 21) that have no Corruption, and returns their count.  
   `int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)`  
   WIZARDS.EXE 0xC008C  
   Called by [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Has_Building_Terrain`](#city_has_building_terrain), [`City_Power`](#city_power), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`City_Production_Cost`](#city_production_cost), [`City_Terrain_Food`](#city_terrain_food), [`City_Weapon_Quality`](#city_weapon_quality), [`City_Wild_Game_Food`](#city_wild_game_food), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities) and 1 more.
@@ -8523,8 +8523,8 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xC1257  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Unit_Cost_Reduction`](#square_unit_cost_reduction).  
   Called by [`Advance_City_Production`](#advance_city_production), [`City_Production_Left`](#city_production_left), [`Draw_Production_Progress`](#draw_production_progress), [`Draw_Unit_View`](#draw_unit_view).
-- <a id="find_fortress_unit_square"></a>**`Find_Fortress_Unit_Square`**: Finds where a new unit of unit_type can appear at the player's fortress: returns 1 with the fortress city's square if it holds under 9 units, else 0, having stored the last square around it with room (and land, unless the type flies, swims or sails), if any.  
-  `int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *out_y, int *out_plane)`  
+- <a id="unused_find_fortress_unit_square"></a>**`Unused_Find_Fortress_Unit_Square`**: Finds where a new unit of unit_type can appear at the player's fortress: returns 1 with the fortress city's square if it holds under 9 units, else 0, having stored the last square around it with room (and land, unless the type flies, swims or sails), if any.  
+  `int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xC143B  
   Calls [`Square_Is_Sailable`](#square_is_sailable).
 - <a id="pick_mercenary_offer"></a>**`Pick_Mercenary_Offer`**: Picks the mercenaries offered to a wizard: 1-3 of a random normal unit type of a race from a plane where the wizard has units, cities or a tower, at a level rolled from Fame, and their cost.  
@@ -8532,7 +8532,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xC173B  
   Calls [`AI_Will_Hire_Mercenary`](#ai_will_hire_mercenary), [`Roll_Die`](#roll_die), [`Wizard_Fame`](#wizard_fame).  
   Called by [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
-- <a id="list_squares_with_flag_40"></a>**`List_Squares_With_Flag_40`**: Stores in g_9426/g_9421/g_941C the x, y and plane of the first five squares (Arcanus, then Myrror) with square_flags bit 0x40, and their count in g_942C.  
+- <a id="list_squares_with_flag_40"></a>**`List_Squares_With_Flag_40`**: Stores in flag_40_square_x/flag_40_square_y/flag_40_square_plane the x, y and plane of the first five squares (Arcanus, then Myrror) with square_flags bit 0x40, and their count in num_flag_40_squares; called when a saved game is resumed or loaded, though nothing in this version sets the bit or reads the list.  
   `void far List_Squares_With_Flag_40(void)`  
   WIZARDS.EXE 0xC1A08  
   Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).

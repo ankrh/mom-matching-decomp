@@ -6,6 +6,12 @@
 /* One TERRSTAT record per terrain square picture: the cost of entering it for each movement
    mode, in half movement points (a road on Arcanus costs 1); -1 cannot be entered. */
 struct Terrain_Move_Cost { char f_0, walking_cost, forester_cost, mountaineer_cost, swimming_cost, sailing_cost; };
+/* Bits of a map square's square_flags (its low three bits hold a volcano's owner + 1). */
+#define SQUARE_ROAD            0x08
+#define SQUARE_ENCHANTED_ROAD  0x10  /* with SQUARE_ROAD: an enchanted road, costing no movement */
+#define SQUARE_CORRUPTION      0x20
+/* Bits of a map square's square_terrain_specials (its low four bits hold a mineral). */
+#define SPECIAL_WILD_GAME  0x40
 struct Credits_Line { char *role; char *name; };
 /* A hero's starting stats, one per hero unit type, from which Init_Hero_Stats fills hero_stats. */
 struct Hero_Template {
@@ -99,6 +105,11 @@ struct Unit_Type {
 };
 /* Bits of a unit type's (and a battle unit's) abilities. */
 #define ABILITY_FANTASTIC 0x0001  /* a fantastic unit, summoned by a spell: it costs mana, not gold or food */
+#define ABILITY_CREATE_OUTPOST 0x0020
+#define ABILITY_PURIFY 0x4000
+/* Bits of a unit type's spell_abilities (spell_ability_table). */
+#define ABILITY_FIREBALL_SPELL  0x02
+#define ABILITY_DOOM_BOLT_SPELL 0x04
 /* A table of named flags: name, flag bit, ability_icon_pictures index, value (List_Unit_Type_Abilities). */
 struct Unit_Ability {
     char *name;
