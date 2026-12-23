@@ -196,9 +196,11 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
                         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
                     Load_Battle_Unit(unit_view_unit, battle_unit);
                     List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
-                    /* LATENT BUG: steps back a page of 8, though a hero's second page starts at 4: if the
-                       enchantment were all a hero listed past its first page, the list would start at -4,
-                       before its first entry; but every hero has an ability of its own listed there */
+                    /* LATENT BUG: turning off the only entry a hero lists past its first page would
+                       show a page of whatever lies before the start of its abilities. first_shown_ability
+                       steps back 8 from the hero's second page, which starts at 4, to -4. Nothing sets
+                       it off: every hero lists a hero ability or Caster past its item slots, so
+                       num_abilities never falls to 4. */
                     if (first_shown_ability >= num_abilities)
                         first_shown_ability -= 8;
                     abilities_scroll = 0;
@@ -244,8 +246,9 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
             Play_Click_Sound();
             done = -1;
         }
-        /* BUG: skip_draw is first set at the end of the first pass, so that pass reads whatever the
-           stack holds, and may skip its drawing: opened in combat, the view can show a frame late */
+        /* BUG: the view may not be drawn on its first pass, so opened in combat it shows a pass
+           late. skip_draw is set only by the item, enchantment and Dismiss branches and cleared at
+           the end of each pass, so the first pass reads whatever the stack holds. */
         if (done == 0 && skip_draw == 0) {
             Restore_Back_Page_From_Page_2();
             Draw_Unit_View_Screen();
@@ -582,8 +585,9 @@ void far Draw_Unit_Upkeep(int x, int y, int unit)
         mana = Unit_Mana_Upkeep(who);
         /* a normal unit (not fantastic, past the 35 heroes) eats 1 food, unless undead */
         food = 0;
-        /* BUG: > 0x23 leaves out the Trireme (0x23), which Army_Food_Upkeep and the build
-           screen count: a Trireme's unit view shows no food in its Upkeep, though it eats 1 */
+        /* BUG: a Trireme's unit view shows no food in its Upkeep, though it eats 1. The test
+           unit_type > 0x23 leaves out the Trireme (0x23), which Army_Food_Upkeep's > 0x22 and
+           the build screen count. */
         if (!(unit_types[unit_list[who].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[who].unit_type > 0x23)
             food = 1;
         if (unit_list[who].mutations & MUTATION_UNDEAD)
@@ -687,8 +691,9 @@ int far Draw_Hit_Points_Icons(int left, int top, int icon, int hit_points, int d
     int x;
     int i;
 
-    /* BUG: counted before the Hits are cut to two rows below: a unit with more Hits than two rows
-       hold (30, 20 in the build screen) shows fewer of its bonus Hits in gold, or none */
+    /* BUG: a unit with more Hits than two rows hold (30) shows fewer of its bonus Hits in gold,
+       or none. bonus becomes the first gold icon from hit_points before hit_points is cut to
+       per_row * 2, so it falls as many icons later as are cut off. */
     bonus = hit_points - bonus;  /* from here on, the first gold icon */
     if (hit_points < 1)
         return 0;
@@ -827,8 +832,9 @@ void far Draw_Unit_Abilities(int x, int y, struct Ability_List *list, int count,
                 /* a hero's item slot: its item (help_entries holds it) glows over the slot's
                    picture; an empty slot shows its own picture */
                 Draw_Picture(entry_x, entry_y, ability_icon_pictures[3]);
-                /* BUG: > 0 takes item 0 of item_list for an empty slot: a hero holding it
-                   shows it without its glow */
+                /* BUG: a hero holding item 0, the first item made, shows it in its slot without
+                   its glow. The test help_entries > 0 takes item 0 for an empty slot, whose help
+                   entry is negative. */
                 if (list->help_entries[i + first] > 0) {
                     Draw_Glowing_Item(list->help_entries[i + first], item_picture_buf);
                     Draw_Bitmap_Clipped(entry_x - 2, entry_y - 2, item_picture_buf);
@@ -971,9 +977,10 @@ void far Scroll_Unit_Abilities(register int input, register int *num_shown)
             if (first_shown_ability == -4 && unit_view_is_hero == 1)
                 first_shown_ability = 0;
             else
-                /* BUG: a list of 16, 24, 32 or 40 abilities wraps from its first page to an
-                   empty page past its last; the hero's wrap above steps back for this case. Fixed
-                   in CP 1.60. */
+                /* BUG: a unit of 16, 24, 32 or 40 abilities, paged up from its first page, shows
+                   an empty page past its last. (num_abilities / 8) * 8 is num_abilities itself
+                   when it is a multiple of 8; the hero's wrap above steps back 8 for this case.
+                   Fixed in CP 1.60. */
                 first_shown_ability = (num_abilities / 8) * 8;
         }
     }
