@@ -319,10 +319,11 @@ int far Pick_True_Light_Darkness_Target(int spell)
     } else {
         unused_is_true_light = 0;
     }
-    /* BUG: neither the spell (is_true_light) nor the creatures' sides are looked at, so any live Life or
-       Death creature makes the spell worth casting, also one it only strengthens on the enemy's side or
-       weakens on the caster's. AI_Score_Combat_Spell weighs the sides for a spell the caster chooses, but
-       a computer hero's item spell goes by this alone */
+    /* BUG: a computer hero uses True Light or Darkness from its item whenever a Life or Death creature
+       is in the battle, also one the spell only strengthens on the enemy's side or weakens on the
+       hero's. Neither the spell (unused_is_true_light) nor the creatures' owners are looked at;
+       AI_Score_Combat_Spell weighs the sides for a spell the caster chooses, but
+       AI_Pick_Battle_Unit_Target goes by this alone. */
     for (i = 0; i < num_battle_units; i++) {
         if ((battle_units[i].race == 0x13 || battle_units[i].race == 0x14) && battle_units[i].status == 0) {
             result = 0x63;
@@ -381,8 +382,9 @@ int far Pick_Warp_Wood_Target(int player)
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status == 0) {      /* nested, not a continue: the bytes need it */
             if (!Battle_Unit_Is_Visible(i)) continue;
-            /* BUG: best starts at -1, so a missile unit with no ammo left, scoring 0, is still picked
-               when none has ammo: the computer may spend Warp Wood on a unit it takes nothing from */
+            /* BUG: the computer may cast Warp Wood on an enemy unit that has used up its ammo, taking
+               nothing from it. best starts at -1, so a unit with arrows or bullets but no ammo left,
+               scoring 0, is still picked when none has ammo. */
             if (battle_units[i].ranged_attack_type / 10 == 2) {     /* arrows or bullets */
                 score = battle_units[i].range * battle_units[i].ammo * battle_units[i].figures;
             } else {
@@ -456,8 +458,8 @@ int far Unused_Pick_Disintegrate_Target(int player)
         if (battle_units[i].status != 0) continue;
         if (!Battle_Unit_Is_Visible(i)) continue;
         resistance = Battle_Unit_Resistance(battle_units[i], spell_data[SPELL_DISINTEGRATE].realm);
-        /* LATENT BUG: "> 10", not ">= 10", so a unit of resistance 10, which Disintegrate cannot
-           destroy, would be picked too */
+        /* LATENT BUG: a unit of resistance 10, which Disintegrate cannot destroy, would be picked too.
+           The test is "> 10", not ">= 10"; nothing calls Unused_Pick_Disintegrate_Target. */
         if (resistance > 10) continue;
         score = (battle_units[i].melee + battle_units[i].range) * battle_units[i].figures;
         if (score > best) {
@@ -490,9 +492,9 @@ int far Pick_Dispel_Magic_Target(int player)
 
     best = 0;
     result = -1;
-    /* BUG: both branches take the attacker's realms as player's, also when player defends: a defending
-       computer wizard weighs the enemy's enchantments by the attacker's realms, not its own. Fixed
-       in CP 1.60 (W640FIX). */
+    /* BUG: a defending computer wizard weighs the enemy's enchantments for Dispel Magic by the
+       attacker's spell realms, not its own. Both branches set player_realms from
+       attacker_spell_realms, also when player defends. Fixed in CP 1.60 (W640FIX). */
     if (player == combat_attacker) {
         unused_enemy_realms = defender_spell_realms;
         unused_enemy_realm_strength = defender_realm_strength;
@@ -523,20 +525,20 @@ int far Pick_Dispel_Magic_Target(int player)
             if (battle_units[i].combat_spells & 0x400) score += 10;     /* Mind Twist */
         }
         /* an enemy unit with an enchantment, Haste, Creature Binding or Possession, or one that Confusion
-           has made change sides. BUG: "> 0" is signed, so it fails whenever Invulnerability, the top bit, is
-           on: the computer never dispels an enemy unit with Invulnerability unless it is also hasted, bound,
-           possessed or confused into changing sides. Fixed in CP 1.60 (W328AI). */
+           has made change sides. BUG: the computer never aims Dispel Magic at an enemy unit with
+           Invulnerability, whatever else is on it, unless it is also hasted, bound, possessed or confused
+           into changing sides. "enchantments > 0" is signed, and Invulnerability is its top bit. Fixed in
+           CP 1.60 (W328AI). */
         if (battle_units[i].status == 0 && battle_units[i].owner != player
             && (enchantments > 0
                 || (battle_units[i].combat_spells & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION))
                 || ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion == 2))) {
             if (!Battle_Unit_Is_Visible(i)) continue;
             score = Battle_Unit_Rating(i);
-            /* BUG: three tests below mask player_realms, which has bit 1 << realm, with the wrong bits, so
-               the computer's bonuses for dispelling an enemy's protection go by the wrong realms of its
-               spells: Elemental Armor's by Sorcery alone ("& 0" tests none), not Chaos and Nature; True Sight's
-               by Nature, not Sorcery; Righteousness's by Sorcery and Life, not Chaos and Death.
-               Fixed in CP 1.60 (W640FIX). */
+            /* BUG: the computer weighs dispelling an enemy's Elemental Armor by Sorcery spells, not Chaos
+               and Nature ones; True Sight by Nature, not Sorcery; Righteousness by Sorcery and Life, not
+               Chaos and Death. Three tests below mask player_realms (bit 1 << realm) with the wrong bits:
+               2 and 0 (none), not 4 and 1; 1, not 2; 2 and 8, not 4 and 16. Fixed in CP 1.60 (W640FIX). */
             if (enchantments & ENCHANTMENT_IMMOLATION) score += 20;
             if ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion != 2) score += 30;
             if (enchantments & ENCHANTMENT_GUARDIAN_WIND) score += 10;
@@ -589,15 +591,15 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
     int full_moves;
 
     owner = caster >= 20 ? caster - 20 : battle_units[caster].owner;
-    /* BUG: the combat and item enchantments are read from battle unit i, which is not yet set, not
-       from unit, so Spell Lock or Righteousness cast on the target in combat, or from its items, need
-       not stop Banish, Dispel Evil or a Chaos or Death curse, while another unit's may. Fixed in
-       CP 1.60 (W603FIX). */
+    /* BUG: Spell Lock or Righteousness cast on a unit in combat, or from its items, need not ward off
+       Banish, Dispel Evil or a Chaos or Death curse that takes no Resist roll, while another unit's
+       may. The combat and item enchantments are read from battle unit i, which is not yet set, not
+       from unit. Fixed in CP 1.60 (W603FIX). */
     enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
     modifier = Spell_Resistance_Modifier(spell);
-    /* BUG: heroes is indexed by owner, the side the hero casts for, not its own wizard: a hero
-       fighting for another side (Possession, Confusion) takes the Spell Save of the items of that
-       wizard's hero in its slot, not of its own. Fixed in CP 1.60 (W722FIX). */
+    /* BUG: a hero fighting for another side (Possession, Confusion) casts with the Spell Save of the
+       items of that wizard's hero in its slot, not of its own. heroes is indexed by owner, the side
+       the hero casts for, not by its own wizard. Fixed in CP 1.60 (W722FIX). */
     /* a casting hero's items' Spell Save. The original tests caster < 19 here and elsewhere, not < 20 */
     if (caster < 19 && unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
@@ -1005,18 +1007,18 @@ int far Pick_Holy_Word_Target(int player)
 
     found = 0;
     for (i = 0; i < num_battle_units && found == 0; i++) {
-        /* LATENT BUG: status > 0 picks a unit that has died or left the battle, not one still in
-           it (status 0); since found is never returned (below), the test changes nothing. Fixed in
-           CP 1.60 (W643FIX). */
+        /* LATENT BUG: Holy Word would be cast for an enemy fantastic unit that has died or left the
+           battle, not for one still in it. status > 0 is tested, not status 0; but found is never
+           returned (below), so the test changes nothing. Fixed in CP 1.60 (W643FIX). */
         if (battle_units[i].status > 0 && battle_units[i].owner != player && battle_units[i].race >= 0x0F
             && (battle_units[i].combat_enchantments & ENCHANTMENT_SPELL_LOCK) == 0
             && (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_SPELL_LOCK) == 0) {
             found = 0x63;
         }
     }
-    /* BUG: found is not returned, so Pick_Combat_Spell_Target takes whatever a register holds,
-       not -1 for none, as Holy Word's target, and the test above stops no cast: a computer hero
-       may use Holy Word from an item with no enemy fantastic unit to hit. Fixed in CP 1.60
+    /* BUG: a computer hero uses Holy Word from its item even with no enemy fantastic unit for it to
+       hit. found is not returned, so Pick_Combat_Spell_Target takes whatever a register holds, not
+       -1 for none, as Holy Word's target, and the test above stops no cast. Fixed in CP 1.60
        (W643FIX). */
 }
 
