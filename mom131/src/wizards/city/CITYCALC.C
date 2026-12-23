@@ -426,6 +426,11 @@ int far City_Power(int city)
     if (city_list[city].buildings[0x19] == 1 || city_list[city].buildings[0x19] == 0) {   /* Cathedral */
         religious += 4;
     }
+    /* BUG: Evil Presence takes none of the city's power from its Shrine, Temple, Parthenon and
+       Cathedral, though the spell is meant to unless the owner has Death spell books, as
+       City_Rebels takes their calming away and City_Power_Breakdown shows a loss. City_Power never
+       looks at city_spells[0x03]; percent was meant to be 0 under it for an owner without
+       spell_books[4]. */
     religious = religious * percent / 100;
     power = religious;
     if (city_list[city].buildings[0x13] == 1 || city_list[city].buildings[0x13] == 0) {   /* Alchemists Guild */
