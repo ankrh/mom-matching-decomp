@@ -7545,8 +7545,8 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA3B11  
   Calls [`Near_Delete_Record`](#near_delete_record), [`Roll_Die`](#roll_die), [`Update_Research_Spells`](#update_research_spells).  
   Called by [`Award_Lair_Books_And_Retorts`](#award_lair_books_and_retorts).
-- <a id="learn_item_making_spells"></a>**`Learn_Item_Making_Spells`**: The wizard learns the two item-making spells, Enchant Item (0xCF) and Create Artifact (0xD3), without notice.  
-  `void far Learn_Item_Making_Spells(int wizard)`  
+- <a id="unused_learn_item_making_spells"></a>**`Unused_Learn_Item_Making_Spells`**: The wizard learns the two item-making spells, Enchant Item (0xCF) and Create Artifact (0xD3), without notice.  
+  `void far Unused_Learn_Item_Making_Spells(int wizard)`  
   WIZARDS.EXE 0xA3CFC  
   Calls [`Learn_Spell`](#learn_spell).
 - <a id="take_fallen_wizard_spells"></a>**`Take_Fallen_Wizard_Spells`**: The wizard who took fallen_wizard's fortress learns up to two spells fallen_wizard knew and it did not; the human (player 0) is told what was found in the ruins.  
@@ -8399,7 +8399,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Learn_Spell(int player, int spell, int notify)`  
   WIZARDS.EXE 0xBE765  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Near_Delete_Record`](#near_delete_record), [`Play_Background_Music`](#play_background_music), [`Show_Learned_Spell`](#show_learned_spell), [`Update_Research_Spells`](#update_research_spells).  
-  Called by [`Enter_Lair`](#enter_lair), [`Learn_Diplomacy_Spell`](#learn_diplomacy_spell), [`Learn_Item_Making_Spells`](#learn_item_making_spells), [`Learn_Researched_Spells`](#learn_researched_spells), [`Take_Fallen_Wizard_Spells`](#take_fallen_wizard_spells).
+  Called by [`Enter_Lair`](#enter_lair), [`Learn_Diplomacy_Spell`](#learn_diplomacy_spell), [`Learn_Researched_Spells`](#learn_researched_spells), [`Take_Fallen_Wizard_Spells`](#take_fallen_wizard_spells), [`Unused_Learn_Item_Making_Spells`](#unused_learn_item_making_spells).
 - <a id="heal_unit"></a>**`Heal_Unit`**: Heals a unit for the turn: a fifth of its figures' hit points when a Healer tends it (marking it healed in unit_heal_divisors), else 1/divisor of them, the fraction left over by chance.  
   `void far Heal_Unit(int unit, int divisor, int by_healer)`  
   WIZARDS.EXE 0xBE9A3  

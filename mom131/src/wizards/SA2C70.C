@@ -228,6 +228,9 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
         }
         if (wizard_records[other_wizard].spell_status[realm][index] != 2 || wizard_records[wizard].spell_status[realm][index] == 2)
             continue;
+        /* BUG: nothing keeps num_listed under 60: when, late in a game, the other wizard knows more
+           than 60 spells the wizard lacks in Arcane and the realms both have books in, the rest are
+           written past list's end, over what else lies on the stack */
         list[num_listed++] = i;
     }
     count = 0;
@@ -420,10 +423,12 @@ void far Add_Spell_Book(int wizard, int realm)
     new_spells[8][0] = 0; new_spells[8][1] = 0; new_spells[8][2] = 2; new_spells[8][3] = 1;
     new_spells[9][0] = 0; new_spells[9][1] = 0; new_spells[9][2] = 2; new_spells[9][3] = 1;
     num_books = wizard_records[wizard].spell_books[realm];
-    /* BUG: only exactly 10 books is skipped. For a wizard with 11 or more books of the realm (11
-       picks at creation, then a book from a lair) the row read lies past the table's end, on
-       other stack values, so it may make spells learnable at random and count down whatever
-       lies there. */
+    /* BUG: only exactly 10 books is skipped. For a wizard with 11 or more books of the realm the
+       row read lies past the table's end, on other values of the stack. Ten or more books at
+       creation make every spell of the realm learnable, so then there is nothing to add; but a
+       wizard that came to 11 books through lairs may still have unknown spells, and its next
+       book of the realm makes as many of them learnable as that stack value gives, counting
+       it down. */
     if (num_books != 10) {
         for (rarity = 0; rarity < 4; rarity++) {
             num_unknown = 0;
@@ -448,7 +453,7 @@ void far Add_Spell_Book(int wizard, int realm)
 
 /* The wizard learns the two item-making spells, Enchant Item (0xCF) and Create Artifact (0xD3),
    without notice. Nothing calls it. */
-void far Learn_Item_Making_Spells(int wizard)
+void far Unused_Learn_Item_Making_Spells(int wizard)
 {
     Learn_Spell(wizard, 0xCF, 0);
     Learn_Spell(wizard, 0xD3, 0);
