@@ -1785,10 +1785,11 @@ int far Try_Lay_River(int plane)
     return 1;
 }
 
-/* Gives every river square of the plane (and those Try_Lay_River marked 1000) a random one of its
-   river_tiles by which neighbours are river or water, then turns lakes (0x12) and shore tiles
-   (3-0x61) beside river squares into River Mouth tiles (a lake with none into 0x134). Where a
-   mouth also turns neighbours to Grasslands (0xA2), the scan steps back to the row above. */
+/* Gives every river square of the plane (Try_Lay_River's new ones marked 1000 among them) a random
+   one of its river_tiles by which of its neighbours are river or water, then turns each lake (0x12)
+   and shore tile (3-0x61) that a river meets into a River Mouth tile, and a lake that none meets
+   into Desert (0x134). Where a mouth also turns a river neighbour into Grasslands (0xA2), ending the
+   river there, the scan goes back to the row above to tile the squares around it again. */
 void far Set_River_And_Mouth_Tiles(int plane)
 {
     int mask; /* the neighbours: 1 north, 2 east, 4 south, 8 west */
@@ -2222,9 +2223,10 @@ void far Set_River_And_Mouth_Tiles(int plane)
 }
 
 /* Gives every landmass of the plane a random race of its plane, then founds 15 neutral cities on
-   land squares clear of fortresses, cities, nodes, towers and lairs, each with a race (3 in 4 its
-   landmass's), population and size, buildings by population that the race may build, a garrison and a
-   name. Returns 0 when 1000 tries for squares run out, else nothing. */
+   random land squares away from fortresses, cities, nodes, towers and lairs, each with a race (3 in
+   4 its landmass's; High Elf rather than High Men on Forest), a population and size that grow with
+   the difficulty, the buildings of its population that its race may build, a garrison of its race's
+   normal units and a name. Returns 0 when 1000 tries for squares run out, else nothing. */
 int far Place_Neutral_Cities(int plane)
 {
     int x;
@@ -2239,7 +2241,8 @@ int far Place_Neutral_Cities(int plane)
     register int n;
 
     tries = 0;
-    /* the gotos are the original's: merged case labels compile without their jumps */
+    /* the gotos are the original's: merged case labels compile without their jumps. On Arcanus the
+       roll gives 0-8, so cases 9-12 never come up */
     for (n = 1; n < 200; n++) {
         if (plane == 0) {
             switch (Roll_Die(9) - 1) {
@@ -2311,6 +2314,8 @@ int far Place_Neutral_Cities(int plane)
             blocked = 1;
         if (square_terrain[plane][y][x] >= 2 && square_terrain[plane][y][x] <= 0xA1)  /* shore */
             blocked = 1;
+        /* BUG: unlike the tests below, this one does not test the plane, so no neutral city is founded
+           within 5 squares of where a wizard's fortress stands on the other plane either */
         for (i = 0; i < num_players; i++)
             if (Approximate_Distance(x, y, wizard_fortresses[i].x, wizard_fortresses[i].y) < 5)
                 blocked = 1;
@@ -2494,7 +2499,7 @@ int far Place_Neutral_Cities(int plane)
                  city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 0) &&
                 (magic_exe_unit_types[i].building_2_or_slots == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == 1 ||
                  city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == 0) &&
-                (magic_exe_unit_types[i].abilities & 0x20) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
+                (magic_exe_unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
                 (magic_exe_unit_types[i].ranged_attack_type == -1 || magic_exe_unit_types[i].ranged_attack_type >= 100))
                 melee_unit_type = i;
         }
@@ -2505,7 +2510,7 @@ int far Place_Neutral_Cities(int plane)
                  city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == 0) &&
                 (magic_exe_unit_types[i].building_2_or_slots == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == 1 ||
                  city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == 0) &&
-                (magic_exe_unit_types[i].abilities & 0x20) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
+                (magic_exe_unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
                 magic_exe_unit_types[i].ranged_attack_type > 0 && magic_exe_unit_types[i].ranged_attack_type < 100)
                 ranged_unit_type = i;
         }
@@ -2558,7 +2563,8 @@ retry:
 
 /* Clears the plane's square_flags, then joins each two neutral cities of the plane on the same
    landmass and less than 11 apart with a road (enchanted on Myrror, plane 1) along the straight
-   path between them, unless it crosses water or other blocking tiles; then gives every city a road. */
+   path between them, unless it crosses Ocean or Shore; then gives every city of both planes a road
+   on its square. */
 void far Build_Neutral_City_Roads(int plane)
 {
     int city1;
@@ -2619,29 +2625,31 @@ void far Build_Neutral_City_Roads(int plane)
                 x = path_xs[step];
                 y = path_ys[step];
                 /* written out in full: |= compiles differently */
-                square_flags[plane][y][x] = square_flags[plane][y][x] | 8;  /* road */
+                square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_ROAD;
                 if (plane == 1)
-                    square_flags[plane][y][x] = square_flags[plane][y][x] | 0x10;  /* enchanted road */
+                    square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_ENCHANTED_ROAD;
             }
         }
     }
 
     for (city = 0; city < city_count; city++) {
-        square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] = square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] | 8;
+        square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] = square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] | SQUARE_ROAD;
         /* BUG: x and y still hold the last path square looked at, not the city's square: on Myrror the
-           cities' squares keep a plain road, not an enchanted one, and that path square gets it instead */
+           cities' squares keep a plain road, not an enchanted one, and that path square gets the
+           enchantment instead (or, if no path was looked at, x 60 and y 40, past the end of Myrror's flags) */
         if (plane == 1)
-            square_flags[plane][y][x] = square_flags[plane][y][x] | 0x10;
+            square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_ENCHANTED_ROAD;
     }
 }
 
-/* Builds the plane's two 12 x 8 block-exit maps for route finding: g_9CD8 from the walking costs
-   (square_movement_costs layer 1), g_9CD4 from the sailing costs (layer 5), 96 bytes a plane. */
+/* Builds the plane's two 12 x 8 block-exit maps of the kind Find_Block_Route searches: walking_block_exits from
+   the walking costs (square_movement_costs layer 1), sailing_block_exits from the sailing costs (layer 5), 96
+   bytes a plane. The game saves and loads them, but nothing uses them. */
 void far Build_Plane_Block_Exits(int plane)
 {
     Map_EMM_Data();     /* square_movement_costs lies in expanded memory */
-    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][1], (unsigned char far *)(g_9CD8 + plane * 96));
-    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][5], (unsigned char far *)(g_9CD4 + plane * 96));
+    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][1], (unsigned char far *)(walking_block_exits + plane * 96));
+    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][5], (unsigned char far *)(sailing_block_exits + plane * 96));
 }
 
 /* Clears the plane's terrain specials and square_flags, then picks a random square near every 4th
@@ -3005,7 +3013,7 @@ void far Vary_Ocean_Squares(void)
     /* LATENT BUG: <= takes in one row and one column past the map's edges. The extra column is the next
        row's first square and Arcanus's extra row is Myrror's first, which only get a second roll;
        Myrror's extra row lies past its maps, where words of 0 or 0x2FA, in the next block's header and
-       the walking block-exit map g_9CD8, may change, but nothing reads that map */
+       the walking block-exit map walking_block_exits, may change, but nothing reads that map */
     for (plane = 0; plane < 2; plane++)
         for (y = 0; y <= 40; y++)
             for (x = 0; x <= 60; x++) {

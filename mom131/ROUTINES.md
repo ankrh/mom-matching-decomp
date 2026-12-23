@@ -10640,23 +10640,23 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   MAGIC.EXE 0x3BB93  
   Calls [`Is_Desert_Square`](#is_desert_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_River_Square`](#is_river_square), [`Node_At_Square`](#node_at_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore), [`Square_Is_Shore_Range_1`](#square_is_shore_range_1).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
-- <a id="set_river_and_mouth_tiles"></a>**`Set_River_And_Mouth_Tiles`**: Gives every river square of the plane (and those Try_Lay_River marked 1000) a random one of its river_tiles by which neighbours are river or water, then turns lakes (0x12) and shore tiles (3-0x61) beside river squares into River Mouth tiles (a lake with none into 0x134).  
+- <a id="set_river_and_mouth_tiles"></a>**`Set_River_And_Mouth_Tiles`**: Gives every river square of the plane (Try_Lay_River's new ones marked 1000 among them) a random one of its river_tiles by which of its neighbours are river or water, then turns each lake (0x12) and shore tile (3-0x61) that a river meets into a River Mouth tile, and a lake that none meets into Desert (0x134).  
   `void far Set_River_And_Mouth_Tiles(int plane)`  
   MAGIC.EXE 0x3C03F  
   Calls [`Is_River_Square`](#is_river_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
-- <a id="place_neutral_cities"></a>**`Place_Neutral_Cities`**: Gives every landmass of the plane a random race of its plane, then founds 15 neutral cities on land squares clear of fortresses, cities, nodes, towers and lairs, each with a race (3 in 4 its landmass's), population and size, buildings by population that the race may build, a garrison and a name.  
+- <a id="place_neutral_cities"></a>**`Place_Neutral_Cities`**: Gives every landmass of the plane a random race of its plane, then founds 15 neutral cities on random land squares away from fortresses, cities, nodes, towers and lairs, each with a race (3 in 4 its landmass's; High Elf rather than High Men on Forest), a population and size that grow with the difficulty, the buildings of its population that its race may build, a garrison of its race's normal units  
   `int far Place_Neutral_Cities(int plane)`  
   MAGIC.EXE 0x3D872  
   Calls [`Approximate_Distance`](#approximate_distance), [`Create_Unit`](#create_unit), [`Is_Forest_Square`](#is_forest_square), [`Pick_City_Name`](#pick_city_name), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
 - [`Pick_City_Name`](#pick_city_name): compiled here too, from the same code as in `SC4570.C`.
-- <a id="build_neutral_city_roads"></a>**`Build_Neutral_City_Roads`**: Clears the plane's square_flags, then joins each two neutral cities of the plane on the same landmass and less than 11 apart with a road (enchanted on Myrror, plane 1) along the straight path between them, unless it crosses water or other blocking tiles; then gives every city a road.  
+- <a id="build_neutral_city_roads"></a>**`Build_Neutral_City_Roads`**: Clears the plane's square_flags, then joins each two neutral cities of the plane on the same landmass and less than 11 apart with a road (enchanted on Myrror, plane 1) along the straight path between them, unless it crosses Ocean or Shore; then gives every city of both planes a road on its square.  
   `void far Build_Neutral_City_Roads(int plane)`  
   MAGIC.EXE 0x3E983  
   Calls [`Approximate_Distance`](#approximate_distance), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
-- <a id="build_plane_block_exits"></a>**`Build_Plane_Block_Exits`**: Builds the plane's two 12 x 8 block-exit maps for route finding: g_9CD8 from the walking costs (square_movement_costs layer 1), g_9CD4 from the sailing costs (layer 5), 96 bytes a plane.  
+- <a id="build_plane_block_exits"></a>**`Build_Plane_Block_Exits`**: Builds the plane's two 12 x 8 block-exit maps of the kind Find_Block_Route searches: walking_block_exits from the walking costs (square_movement_costs layer 1), sailing_block_exits from the sailing costs (layer 5), 96 bytes a plane.  
   `void far Build_Plane_Block_Exits(int plane)`  
   MAGIC.EXE 0x3EE54  
   Calls [`Build_Block_Exits`](#build_block_exits), [`Map_EMM_Data`](#map_emm_data).  

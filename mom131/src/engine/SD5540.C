@@ -17,8 +17,8 @@ void far Allocate_Game_Data(unsigned screen_space_blocks)
     world_data_space = space;
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(space, 0x2CA));
     square_terrain = (unsigned (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x25A));
-    g_9CD8 = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0xE));
-    g_9CD4 = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0xE));
+    walking_block_exits = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0xE));
+    sailing_block_exits = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0xE));
     square_landmass = (unsigned char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x12E));
     square_terrain_specials = (unsigned char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x12E));
     square_flags = (char (far *)[40][60])Segment_To_Far_Pointer(Allocate_Next_Space_Block(space, 0x12E));

@@ -38,8 +38,8 @@ void far Save_Game(int slot)
     DOS_Write_File(wizard_records, 0, sizeof(struct Wizard_Record), 6, file);
     /* The maps go as two planes each. */
     DOS_Write_File(square_terrain, sizeof(square_terrain[0]), 2, file);
-    DOS_Write_File(g_9CD8, 96, 2, file);
-    DOS_Write_File(g_9CD4, 96, 2, file);
+    DOS_Write_File(walking_block_exits, 96, 2, file);
+    DOS_Write_File(sailing_block_exits, 96, 2, file);
     DOS_Write_File(square_landmass, sizeof(square_landmass[0]), 2, file);
     DOS_Write_File(magic_nodes, sizeof(struct Magic_Node), 30, file);
     DOS_Write_File(wizard_fortresses, sizeof(struct Fortress_Site), 6, file);
@@ -102,8 +102,8 @@ void far Load_Game(int slot)
     DOS_Read_File(wizard_records, 0, sizeof(struct Wizard_Record), 6, file);
     /* The maps go as two planes each. */
     DOS_Read_File(square_terrain, sizeof(square_terrain[0]), 2, file);
-    DOS_Read_File(g_9CD8, 96, 2, file);
-    DOS_Read_File(g_9CD4, 96, 2, file);
+    DOS_Read_File(walking_block_exits, 96, 2, file);
+    DOS_Read_File(sailing_block_exits, 96, 2, file);
     DOS_Read_File(square_landmass, sizeof(square_landmass[0]), 2, file);
     DOS_Read_File(magic_nodes, sizeof(struct Magic_Node), 30, file);
     DOS_Read_File(wizard_fortresses, sizeof(struct Fortress_Site), 6, file);

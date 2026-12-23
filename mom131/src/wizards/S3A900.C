@@ -46,8 +46,8 @@ struct Tower_Site far *tower_sites;
 struct Fortress_Site far *wizard_fortresses;
 struct Magic_Node far *magic_nodes;
 unsigned char (far *square_landmass)[40][60];
-char far *g_9CD4;
-char far *g_9CD8;
+char far *sailing_block_exits;
+char far *walking_block_exits;
 unsigned (far *square_terrain)[40][60];
 char far *racial_unrest[14];    /* [capital race][city race]: unrest in tens of percent */
 int city_walls_build_picture;

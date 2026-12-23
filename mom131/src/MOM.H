@@ -2688,7 +2688,7 @@ extern char g_9D24[];
 extern int grand_vizier, world_data_space, picture_space, world_data_rest_block, world_data_space_size, city_walls_build_picture;
 extern char far *racial_unrest[];
 extern unsigned (far *square_terrain)[40][60];
-extern char far *g_9CD8, far *g_9CD4;
+extern char far *walking_block_exits, far *sailing_block_exits;
 extern unsigned char (far *square_landmass)[40][60];
 extern struct Magic_Node far *magic_nodes;
 extern struct Fortress_Site far *wizard_fortresses;

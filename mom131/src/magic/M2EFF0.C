@@ -1,8 +1,8 @@
 /* Saved games: the SAVEn.GAM files, written and read whole, table by table in one fixed order. */
 #include "TYPES.H"
 unsigned (far *square_terrain)[40][60];         /* [plane][y][x]: terrain picture, taken mod 762 */
-char far *g_9CD8;
-char far *g_9CD4;
+char far *walking_block_exits;
+char far *sailing_block_exits;
 unsigned char (far *square_landmass)[40][60];    /* [plane][y][x]: landmass number, 0 for none */
 struct Magic_Node far *magic_nodes;
 struct Fortress_Site far *wizard_fortresses;
@@ -138,8 +138,8 @@ void far Save_Game(int slot)
     DOS_Write_File(wizard_records, 0, sizeof(struct Wizard_Record), 6, file);
     /* The maps go as two planes each. */
     DOS_Write_File(square_terrain, sizeof(square_terrain[0]), 2, file);
-    DOS_Write_File(g_9CD8, 96, 2, file);
-    DOS_Write_File(g_9CD4, 96, 2, file);
+    DOS_Write_File(walking_block_exits, 96, 2, file);
+    DOS_Write_File(sailing_block_exits, 96, 2, file);
     DOS_Write_File(square_landmass, sizeof(square_landmass[0]), 2, file);
     DOS_Write_File(magic_nodes, sizeof(struct Magic_Node), 30, file);
     DOS_Write_File(wizard_fortresses, sizeof(struct Fortress_Site), 6, file);
@@ -202,8 +202,8 @@ void far Load_Game(int slot)
     DOS_Read_File(wizard_records, 0, sizeof(struct Wizard_Record), 6, file);
     /* The maps go as two planes each. */
     DOS_Read_File(square_terrain, sizeof(square_terrain[0]), 2, file);
-    DOS_Read_File(g_9CD8, 96, 2, file);
-    DOS_Read_File(g_9CD4, 96, 2, file);
+    DOS_Read_File(walking_block_exits, 96, 2, file);
+    DOS_Read_File(sailing_block_exits, 96, 2, file);
     DOS_Read_File(square_landmass, sizeof(square_landmass[0]), 2, file);
     DOS_Read_File(magic_nodes, sizeof(struct Magic_Node), 30, file);
     DOS_Read_File(wizard_fortresses, sizeof(struct Fortress_Site), 6, file);
