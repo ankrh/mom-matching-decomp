@@ -3,10 +3,10 @@ int g_C03E;
 int g_C040;
 int restart_group_move; /* 1: the group's next move clears group_move_started */
 int group_move_started;
-int g_C046;
-int g_C048;
-int g_C04A;
-int g_C04C;
+int unused_control_1;
+int unused_control_2;
+int unused_control_3;
+int unused_control_4;
 int special_action; /* -1 none, 0 build road, 1 found an outpost, 2 Purify, 9 Meld */
 int next_turn_control;
 int group_unit_controls[9];
@@ -724,10 +724,10 @@ void far Add_Main_Screen_Controls(void)
 {
     int i;
 
-    g_C04C = -1000;
-    g_C04A = -1000;
-    g_C048 = -1000;
-    g_C046 = -1000;
+    unused_control_4 = -1000;
+    unused_control_3 = -1000;
+    unused_control_2 = -1000;
+    unused_control_1 = -1000;
     map_grid_control = -1000;
     minimap_control = -1000;
     next_turn_control = -1000;

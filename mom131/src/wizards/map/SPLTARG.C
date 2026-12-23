@@ -350,10 +350,10 @@ void far Add_Spell_Target_Controls(void)
 {
     map_grid_control = -1000;
     minimap_control = -1000;
-    g_C04C = -1000;
-    g_C04A = -1000;
-    g_C048 = -1000;
-    g_C046 = -1000;
+    unused_control_4 = -1000;
+    unused_control_3 = -1000;
+    unused_control_2 = -1000;
+    unused_control_1 = -1000;
     Add_Menu_Bar_Buttons();
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)

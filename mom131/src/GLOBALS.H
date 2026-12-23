@@ -2888,7 +2888,7 @@ extern char *building_description;
 extern int main_screen_changed, minimap_picture, group_grid_left, group_grid_top;
 extern char g_C080[];
 extern int game_control, spells_control, armies_control, cities_control, magic_control, info_control, plane_control, special_action_control, patrol_control, wait_control, done_control;
-extern int path_shown, num_path_steps, moving_on_go_to, group_unit_controls[], next_turn_control, special_action, g_C04C, g_C04A, g_C048, g_C046, group_move_started;
+extern int path_shown, num_path_steps, moving_on_go_to, group_unit_controls[], next_turn_control, special_action, unused_control_4, unused_control_3, unused_control_2, unused_control_1, group_move_started;
 extern int restart_group_move, g_C040, g_C03E;
 /* MAINUI.C */
 extern int background_music_track;
