@@ -3707,7 +3707,7 @@ Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it. Unu
   WIZARDS.EXE 0x3FDA8  
   Calls [`List_City_Spells`](#list_city_spells).  
   Called by [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Outpost_Screen`](#run_outpost_screen).
-- <a id="draw_city_spell_list"></a>**`Draw_City_Spell_List`**: Draws the shown part of the city spell list (city screen, city view and outpost screen) in a column from (left, top), each spell in its caster's banner colour (Nightshade, owner 10, in 1).  
+- <a id="draw_city_spell_list"></a>**`Draw_City_Spell_List`**: Draws the shown part of the city spell list (city screen, city view and outpost screen) in a column from (left, top), each spell in its caster's banner colour (Nightshade, owner 10, in colour 1).  
   `void far Draw_City_Spell_List(int left, int top)`  
   WIZARDS.EXE 0x3FDDD  
   Calls [`Draw_String`](#draw_string), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
@@ -3727,7 +3727,7 @@ Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it. Unu
   WIZARDS.EXE 0x401DF  
   Calls [`Add_Click_Area`](#add_click_area), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels).  
   Called by [`Add_City_Screen_Controls`](#add_city_screen_controls).
-- <a id="get_city_unit_box"></a>**`Get_City_Unit_Box`**: Gives the box of the idx-th unit in the city screen's grid of units, five to a row.  
+- <a id="get_city_unit_box"></a>**`Get_City_Unit_Box`**: Gives the box of the idx-th unit of the group in the city (cur_group_units) in the city screen's grid of units, five to a row.  
   `void far Get_City_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x40375  
   Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Draw_City_Units`](#draw_city_units), [`Run_City_Screen`](#run_city_screen).

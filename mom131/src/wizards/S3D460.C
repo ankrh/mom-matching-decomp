@@ -865,10 +865,11 @@ void far Add_City_Resource_Controls(int city, int x, int y)
         }
     }
 }
+
 /*
  * Draws the city screen's rows of food, production, gold, power and research icons, each row 8
- * below the last from (x, y), as Add_City_Resource_Controls lays them out: food and gold split into what is eaten or
- * spent and the surplus or shortage, a shortage in the deficit icons.
+ * below the last from (x, y), as Add_City_Resource_Controls lays them out: food and gold split
+ * into what is eaten or spent and the surplus or shortage, a shortage in the deficit icons.
  */
 void far Draw_City_Resources(int city, int x, int y)
 {
@@ -1104,7 +1105,8 @@ void far Fill_City_Spell_List(void)
 
 /*
  * Draws the shown part of the city spell list (city screen, city view and outpost screen) in a
- * column from (left, top), each spell in its caster's banner colour (Nightshade, owner 10, in 1).
+ * column from (left, top), each spell in its caster's banner colour (Nightshade, owner 10, in
+ * colour 1).
  */
 void far Draw_City_Spell_List(int left, int top)
 {
@@ -1284,7 +1286,8 @@ void far Add_Townsfolk_Controls(int city, int x, int y)
     }
 }
 
-/* Gives the box of the idx-th unit in the city screen's grid of units, five to a row. */
+/* Gives the box of the idx-th unit of the group in the city (cur_group_units) in the city screen's
+   grid of units, five to a row. */
 void far Get_City_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)
 {
     *x1 = city_unit_grid_left + (idx % 5) * 20;
@@ -1448,8 +1451,9 @@ void far Run_Resource_Breakdown(int page)
     Clear_Controls();
     Clear_Help_Regions();
     Disable_Redraw_Routine();
-    /* BUG: the ticks per frame are left out (the code pushes only the routine), so a frame of the
-       window lasts as many ticks as the word left on the stack says (2 unless it is 1 to 9) */
+    /* BUG: the ticks per frame are left out, so while the window is open a frame of its redraw
+       lasts as many timer ticks as the stray word on the stack says (2 unless it is 1 to 9).
+       The cast is kept because the bytes push only the routine. */
     ((void (far *)(void (far *)(void)))Set_Redraw_Routine)(Draw_Resource_Breakdown);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
