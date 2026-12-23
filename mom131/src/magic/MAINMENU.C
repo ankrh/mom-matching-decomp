@@ -15,7 +15,7 @@ int load_button;
 int menu_selection; /* main menu: 0 continue, 1 load, 2 new game, 3 quit, 4 hall of fame, -1 none */
 int wizard_portraits[15];
 int saved_games_exist;
-char g_M52E6[2];
+char unused_M52E6[2];
 int main_menu_animation;
 int new_game_control;
 int new_game_button;
@@ -23,9 +23,9 @@ int continue_control;
 int continue_button;
 int continue_save_exists;
 int main_menu_background;
-char g_M52F6[2];
+char unused_M52F6[2];
 int load_button_disabled;
-char g_M52FA[2];
+char unused_M52FA[2];
 int pending_menu_choice; /* as menu_selection; -1 none */
 int num_saved_games;
 int save_slots[909]; /* 0-based slot of each SAVE1..8.GAM found */
@@ -43,7 +43,7 @@ int *ai_new_landmass_arcanus; /* per player, square_landmass index of the free l
 int *ai_new_landmass_myrror; /* per player, square_landmass index of the free landmass to settle; 0 none */
 int *ai_target_landmass_arcanus; /* per player, square_landmass index of the landmass to attack; 0 none */
 int *ai_target_landmass_myrror; /* per player, square_landmass index of the landmass to attack; 0 none */
-char g_M5A36[374];
+char unused_ai_planning_space[374]; /* the space of WIZARDS.EXE's ai_outpost_landmasses through ai_city_own_value; never used here */
 struct Terrain_Move_Cost far *terrain_move_costs;
 int music_buf;
 char far *square_visible_myrror; /* one bit per square, y * 60 + x: in sight of the human player */
@@ -53,11 +53,11 @@ int notice_realm_pictures[32];
 int research_spell_book_page; /* the four-per-page book's first research page; its browser leaves its last page here */
 int casting_spell_book_page; /* page the overland spell book opens at when the spell being cast is on no page; the page it was left at */
 int combat_spell_book_page;
-char g_M5C6E[66];
+char unused_spell_book_alchemy_space[66]; /* the space of WIZARDS.EXE's unused_944E through alchemy_ok_button_picture (spell book, magic screen and alchemy pictures); never used here */
 int new_game_ok_button;
-char g_M5CB2[438];
+char unused_screen_pictures_space[438]; /* the space of WIZARDS.EXE's g_9490's last 2 bytes through g_9646 (city, panel, army, hero item and magic screen pictures, cur_city); never used here */
 int unit_picture_buf; /* a unit's picture copied and recoloured to its owner's banner */
-char g_M5E6A[834];
+char unused_main_screen_picture_space[834]; /* the space of WIZARDS.EXE's g_964A through g_998A (map view, unit view and main screen pictures); never used here */
 int work_picture_buf;
 int screen_space;
 int cur_screen; /* 0 city, 1 settings, 2 armies, 3 cities, 4 quit, 5 overland map, 6 magic, 8 production, 9 hero items, 10 turn reports, 12 cast, 14 advisors, 15 diplomacy */
@@ -108,7 +108,7 @@ char magic_exe_ai_objective_bonus_6_4[4] = {0, 0, 5, 0}; /* ai_building_objectiv
 int magic_exe_ai_objective_bonus_7_3[2] = {0x500, 0x500}; /* ai_building_objective_bonus[7][3] to [8][1] */
 char magic_exe_ai_objective_bonus_8_2[28] = {0, 0, 3, 0, 0, 0, 0, 10, 10, 0, 15, 0, 30, 0, 10, 0, 10, 0, 15, 0, 15, 0, 10, 0, 10, 0, 10, 0}; /* ai_building_objective_bonus[8][2] to [9][4], then ai_building_category_weight's 10 words */
 struct Mouse_Region main_menu_mouse_region[1] = {{1, 0, 0, 0, 0x13F, 199}};
-char g_M206A[2] = {0, 0};
+char unused_M206A[2] = {0, 0};
 int main_menu_frame = 0; /* steps 0-19 with each main menu redraw; nothing reads it */
 unsigned _ovrbuffer = 0x1000;
 char magic_exe_outpost_name[7] = "Outpost"; /* "Outpost" with magic_exe_empty_name's first byte: city size 0's name */

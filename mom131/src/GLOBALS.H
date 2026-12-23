@@ -2559,7 +2559,7 @@ extern int magic_exe_ai_objective_bonus_6_2[];
 extern char magic_exe_ai_objective_bonus_6_4[];
 extern int magic_exe_ai_objective_bonus_7_3[];
 extern char magic_exe_ai_objective_bonus_8_2[];
-extern char g_M206A[];
+extern char unused_M206A[];
 extern char magic_exe_outpost_name[];
 extern char name_cursor_colors[];
 extern int unused_M2C1A[];
@@ -2751,11 +2751,11 @@ extern char itemmake_cur_screen[];
 /* CITYSCR.C */
 extern int screen_space, work_picture_buf;
 /* MAINMENU.C */
-extern char g_M5E6A[];
+extern char unused_main_screen_picture_space[];
 /* RESOURCE.C */
 extern int unit_picture_buf;
 /* MAINMENU.C */
-extern char g_M5CB2[];
+extern char unused_screen_pictures_space[];
 extern int new_game_ok_button;
 /* RESOURCE.C */
 extern char g_9646[];
@@ -2782,7 +2782,7 @@ extern char unused_9462[];
 extern int spell_book_screen_picture, realm_bar_segment_pictures[], spell_book_page_picture;
 extern char unused_944E[];
 /* MAINMENU.C */
-extern char g_M5C6E[];
+extern char unused_spell_book_alchemy_space[];
 /* RESOURCE.C */
 extern int combat_spell_book_page, casting_spell_book_page, research_spell_book_page, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], unused_main_pictures[], num_flag_40_squares;
 extern char flag_40_square_x[], flag_40_square_y[], flag_40_square_plane[];
@@ -2829,17 +2829,17 @@ extern char far *square_visible_arcanus, far *square_visible_myrror;
 extern int music_buf;
 /* MAINMENU.C */
 extern struct Terrain_Move_Cost far *terrain_move_costs;
-extern char g_M5A36[];
+extern char unused_ai_planning_space[];
 /* GAME.C */
 extern int *ai_target_landmass_myrror, *ai_target_landmass_arcanus, *ai_new_landmass_myrror, *ai_new_landmass_arcanus, *ai_landmass_plan_countdown, *unused_8FA8, *unused_8FA6, *unused_8FA4, *unused_8FA2, *ai_new_landmass_x_myrror;
 extern int *ai_new_landmass_x_arcanus, *ai_new_landmass_y_myrror, *ai_new_landmass_y_arcanus, *summoning_circle_countdown;
 /* MAINMENU.C */
 extern int save_slots[], num_saved_games, pending_menu_choice;
-extern char g_M52FA[];
+extern char unused_M52FA[];
 extern int load_button_disabled;
-extern char g_M52F6[];
+extern char unused_M52F6[];
 extern int main_menu_background, continue_save_exists, continue_button, continue_control, new_game_button, new_game_control, main_menu_animation;
-extern char g_M52E6[];
+extern char unused_M52E6[];
 extern int saved_games_exist, wizard_portraits[], menu_selection, load_button, quit_control, hall_of_fame_button, hall_of_fame_control, quit_button, screen_background;
 extern int load_control;
 /* GAME.C */
