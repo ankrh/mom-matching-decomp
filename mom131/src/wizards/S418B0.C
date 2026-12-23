@@ -68,8 +68,9 @@ void far Run_Build_Screen(void)
         city_garrison_full = 1;
     choice = city_list[cur_city].producing;
     /* BUG: when what the city is producing is not listed (Spearmen dropped from 12 or more units,
-       say), build_choice_idx keeps the last build screen's choice, so another entry, perhaps one
-       past this city's list, is shown chosen and Ok sets it */
+       or a building whose needed building was sold this turn), build_choice_idx keeps the last
+       build screen's choice, so another entry, perhaps one past this city's list, is shown
+       chosen and Ok sets it */
     for (i = 0; i < num_build_choices; i++) {
         if (build_choices[i] == choice) {
             build_choice_idx = i;
@@ -241,6 +242,9 @@ void far Add_Build_Screen_Controls(void)
         help_regions[39].help_entry = -1;
         help_regions[40].help_entry = -1;
         help_regions[41].help_entry = -1;
+        /* BUG: runs on past the four ability regions 38-41 for a unit with more than four
+           abilities: while that unit is chosen, region 42 gives the fifth's help instead of its
+           own (0x1F0), and the rest fill regions past the 43 in use */
         for (i = 0; i < num_abilities; i++)
             help_regions[i + 38].help_entry = build_abilities->help_entries[i];
     }
@@ -360,7 +364,8 @@ void far Draw_Build_Screen_Contents(void)
 }
 
 /* Lists in `list` (*count entries) what `building` allows in city cur_city, for the building view's
-   "Allows": buildings needing it that the city's race may build, then unit types (+ 100) of its race or race 14. */
+   "Allows": buildings needing it that the city's race may build, then normal unit types (+ 100) of
+   its race or of none (race 14: ships and catapults). */
 void far List_Building_Allows(int building, register int *count, int *list)
 {
     int k, race, forbidden, terrain, allowed;
@@ -408,9 +413,10 @@ void far List_Building_Allows(int building, register int *count, int *list)
     }
 }
 
-/* Lists in `list` what the city may build: up to 12 unit types (+ 100) of its race or race 14 whose two
-   buildings it has, then up to 12 buildings it lacks that its race may build and whose needs it meets.
-   Recounts num_buildings. */
+/* Lists in `list` what the city may build: up to 12 normal unit types (+ 100) of its race or of none
+   (race 14: ships and catapults) whose two buildings it has, neither sold nor destroyed this turn,
+   then up to 12 buildings it lacks (or lost this turn) that its race may build and whose needs it
+   meets, at most 20 choices in all. Recounts num_buildings. */
 void far List_Build_Choices(int city, int *num_choices, int *num_supported, int *num_units, int *list)
 {
     int k, terrain, forbidden, race, num_built, first_building;

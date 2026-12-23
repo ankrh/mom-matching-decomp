@@ -3801,12 +3801,12 @@ The city's build screen, where the player chooses what a city is producing, and 
   WIZARDS.EXE 0x41FAE  
   Calls [`Draw_Far_String`](#draw_far_string), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_Unit_View`](#draw_unit_view), [`Init_Build_View_Abilities`](#init_build_view_abilities), [`List_Unit_Type_Abilities`](#list_unit_type_abilities), [`Load_Battle_Unit_From_Unit_Type`](#load_battle_unit_from_unit_type), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`Draw_Build_Screen`](#draw_build_screen).
-- <a id="list_building_allows"></a>**`List_Building_Allows`**: Lists in `list` (*count entries) what `building` allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) of its race or race 14.  
+- <a id="list_building_allows"></a>**`List_Building_Allows`**: Lists in `list` (*count entries) what `building` allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then normal unit types (+ 100) of its race or of none (race 14: ships and catapults).  
   `void far List_Building_Allows(int building, register int *count, int *list)`  
   WIZARDS.EXE 0x422A0  
   Calls [`City_Has_Building_Terrain`](#city_has_building_terrain), [`Race_May_Build`](#race_may_build).  
   Called by [`Draw_Unit_View`](#draw_unit_view).
-- <a id="list_build_choices"></a>**`List_Build_Choices`**: Lists in `list` what the city may build: up to 12 unit types (+ 100) of its race or race 14 whose two buildings it has, then up to 12 buildings it lacks that its race may build and whose needs it meets.  
+- <a id="list_build_choices"></a>**`List_Build_Choices`**: Lists in `list` what the city may build: up to 12 normal unit types (+ 100) of its race or of none (race 14: ships and catapults) whose two buildings it has, neither sold nor destroyed this turn, then up to 12 buildings it lacks (or lost this turn) that its race may build and whose needs it meets, at most 20 choices in all.  
   `void far List_Build_Choices(int city, int *num_choices, int *num_supported, int *num_units, int *list)`  
   WIZARDS.EXE 0x424B4  
   Calls [`City_Has_Building_Terrain`](#city_has_building_terrain).  
