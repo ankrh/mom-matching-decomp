@@ -202,9 +202,10 @@ int far AI_Set_Power_Distribution(int player)
         }
     }
     if (learnable == 0) {
-        /* BUG: sets the skill share to half the research share instead of adding half to it, so a
-           wizard with nothing left to research loses its skill share to mana rather than gaining
-           skill. Fixed in CP 1.60 (W672FIX). */
+        /* BUG: a computer wizard with no spell left to research soon puts all its power into mana
+           and none into casting skill. The skill share is set to half the research share instead
+           of having half of it added, and the research share to 0, so from the next setting on
+           skill gets 0 and mana 100. Fixed in CP 1.60 (W672FIX). */
         wizard_records[player].skill_percent = wizard_records[player].research_percent / 2;
         wizard_records[player].research_percent = 0;
     } else {
@@ -326,9 +327,9 @@ void far AI_Survey_Cities_And_Groups(int player)
         owner = city_list[city].owner;
         if (owner == player) {
             /* population, doubled for the Myrran races Beastmen, Dark Elf, Draconian and Dwarven */
-            /* BUG: tests race 14, which no city has, where Troll (13) was meant, so Troll cities,
-               the computer's own and its enemies' alike, are not valued double as the other
-               Myrran races' are */
+            /* BUG: Troll cities, the computer's own and its enemies' alike, are not valued double
+               as the other Myrran races' are. The race tests have 14, which no city has, where
+               Troll (13) was meant. */
             ai_city_own_value[city] = city_list[city].population;
             if (city_list[city].race == 1 || city_list[city].race == 2 || city_list[city].race == 3 ||
                 city_list[city].race == 4 || city_list[city].race == 14)
@@ -346,10 +347,10 @@ void far AI_Survey_Cities_And_Groups(int player)
             if (wizard_fortresses[owner].x == city_list[city].x && wizard_fortresses[owner].y == city_list[city].y &&
                 wizard_fortresses[owner].plane == city_list[city].plane && owner != 5)
                 ai_city_enemy_value[city] += 200;
-            /* BUG: `unit`, not yet set here, indexes city_list where `city` was likely meant: every
-               enemy city's value is doubled, or none is, by whether the city the register's
-               leftover value names is the human player's, so the human's cities are not favoured
-               as targets */
+            /* BUG: the computer favours the human player's cities as targets no more than other
+               enemies' cities. `unit`, not yet set here, indexes city_list where `city` was likely
+               meant; it holds the caller's `player`, left in SI, so every enemy city's value is
+               doubled, or none is, by whether city number `player` is the human's. */
             if (city_list[unit].owner == 0)
                 ai_city_enemy_value[city] *= 2;
         }
@@ -535,17 +536,19 @@ void far AI_Survey_Cities_And_Groups(int player)
             }
         }
     }
-    /* BUG: the enemy-group count bounds a city loop, and the last city's owner stands for each one's:
-       the threat to as many cities as there are enemy groups, from the first, is doubled by the
-       computer's hostility to the last city's owner, not to each city's own; past 100 enemy groups
-       the doubling runs off the 100 cities' table into the computer's own groups' records. Fixed in
-       CP 1.60 (W467FIX). */
+    /* BUG: with more than 100 enemy groups on the map, a computer wizard hostile (2, not at war)
+       to the last city's owner garbles the squares, flags and strengths of up to its first 28
+       groups. This loop runs to ai_num_enemy_groups, not city_count, and tests hostility[owner]
+       with `owner` left as the last city's; past index 99 it doubles words beyond the 100-city
+       unused_ai_city_enemy_strength, in ai_own_groups, which follows it. The doubled threats
+       themselves are never read. Fixed in CP 1.60 (W467FIX). */
     for (unit = 0; unit < ai_num_enemy_groups; unit++)
         if (wizard_records[player].hostility[owner] == 2)
             unused_ai_city_enemy_strength[unit] *= 2;
-    /* BUG: `j`, left from the loops above, where `unit` was meant: a group with Wind Walking is not
-       marked as able to cross water, and group j, the city count after those loops, is instead
-       (with 80 cities or more, a byte of an enemy group's record) */
+    /* BUG: a computer wizard's Wind Walking groups are not marked as able to cross water; its
+       group numbered as the cities are many is instead, or with 80 cities or more a byte of an
+       enemy group's record (its landmass, row or strength). `j`, left at city_count by the loops
+       above, indexes ai_own_groups where `unit` was meant. */
     for (unit = 0; unit < ai_num_own_groups; unit++)
         if (ai_own_groups[unit].flags & AI_GROUP_WIND_WALKING)
             ai_own_groups[j].flags = ai_own_groups[j].flags | AI_GROUP_CROSSES_WATER;
@@ -624,9 +627,9 @@ void far AI_Balance_Gold_And_Mana(int player)
     long mana;
 
     if (wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN) {  /* Spell of Return: banished */
-        /* BUG: sets mana to the gold (half of it without Alchemy) instead of adding it, so each
-           turn a banished computer wizard loses the mana it had saved. Fixed in CP 1.60
-           (W582FIX). */
+        /* BUG: a banished computer wizard loses its saved mana each turn, left with only what its
+           gold turns into. The mana is set to the gold (half of it without Alchemy) instead of
+           having it added. Fixed in CP 1.60 (W582FIX). */
         if (wizard_records[player].alchemy == 1)
             wizard_records[player].mana = wizard_records[player].gold;
         else
@@ -743,8 +746,10 @@ void far AI_Set_Neutral_City_Farmers(void)
         if (city_list[city].owner == 5) {
             min_farmers = City_Minimum_Farmers(city);
             num_units = Count_Units_At(city_list[city].x, city_list[city].y, city_list[city].plane);
-            /* BUG: City_Minimum_Farmers is already a count of farmers, not food, yet it is divided by the
-               food a farmer grows too, so the city gets a half or a third of the farmers its people need */
+            /* BUG: a neutral city is given only about half the farmers its people need, a third if
+               Halfling or with an Animists Guild. City_Minimum_Farmers already counts farmers, not
+               food, yet it is added to the units there and divided by the 3 or 2 food a farmer
+               grows. */
             if (city_list[city].race == 6 || city_list[city].buildings[10] == 1) {  /* Halfling, Animists Guild */
                 city_list[city].farmers = (min_farmers + num_units) / 3;
                 if ((min_farmers + num_units) % 3)
@@ -768,9 +773,9 @@ void far AI_Trim_Settlers_And_Engineers(int player)
     int settlers[60];
     int engineers[60];
     register int unit;
-    /* BUG: the counts go by landmass number alone, though each plane numbers its landmasses from
-       1, so a settler or engineer on Arcanus and one on the same-numbered landmass of Myrror share
-       a count, and the computer disbands the second of them. Fixed in CP 1.60 (W334AI). */
+    /* BUG: a computer wizard's settler or engineer is disbanded when another of its own stands on
+       the same-numbered landmass of the other plane. settlers and engineers count by landmass
+       number alone, though each plane numbers its landmasses from 1. Fixed in CP 1.60 (W334AI). */
     for (unit = 0; unit < 60; unit++) {
         settlers[unit] = 0;
         engineers[unit] = 0;
@@ -911,9 +916,10 @@ void far Build_Coastal_Square_Lists(void)
     register int plane;
 
     Map_AI_Tables();
-    /* BUG: only the heads of landmasses 0-59 are cleared, but world building numbers landmasses
-       past 59. Such a landmass's head keeps whatever was left in it, so its coastal squares may be
-       chained on to another landmass's list, and the AI given another island's coast as its own. */
+    /* BUG: the computer may take another island's coast for a landmass's own: a landmass numbered
+       past 59 may have its coastal squares chained on to another landmass's list. Only the heads
+       of landmasses 0-59 are cleared, though world building numbers landmasses past 59, so such a
+       landmass's head keeps whatever was left in it. */
     for (i = 0; i < 60; i++) {
         coastal_square_heads[0][i] = -1;
         coastal_square_heads[1][i] = -1;
