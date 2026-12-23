@@ -4584,7 +4584,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
 
 ## S50200.C
 
-Pick_Spell_Target runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position. Add_Spell_Target_Controls adds the spell target screen's controls. Draw_Spell_Target_Screen draws the spell target screen: map view, main screen frame and casting panel. Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view. Allocate_Spell_Target_Buffers allocates the spell target screen's buffers. Build_Spell_Target_Prompt writes the casting prompt naming the target kind and the spell. Clamp_Spell_Target_Cell sets a map view cell, moved in off the view's edge (uncalled). Clear_Spell_Target clears the spell target. Set_Spell_Target_Friendly_Group targets a friendly group. Set_Spell_Target_City targets a city. Set_Spell_Target_Enemy_Group targets an enemy group. Set_Spell_Target_Node targets a magic node. Set_Spell_Target_Square targets the map square under a map view cell, if it is explored or the spell is Earth Lore. Set_Spell_Target_Mouse_Regions builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind. Draw_Casting_Panel draws the casting prompt and advances its animation counters.
+The overland spell target screen: the map view on which the human player picks a unit, group, city, magic node or map square as the target of an overland spell, with its controls, its drawing, its casting panel and the map view's target cursors.
 
 - <a id="pick_spell_target"></a>**`Pick_Spell_Target`**: Runs the map view's spell target screen, where the human player picks a target of the kind (as spell_target_kind) for spell_name; returns 1 with the target (*target_y, *target_plane -1 unless a square) and its cell's screen position, or 0 if cancelled.  
   `int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plane, int *target_left, int *target_top, char *spell_name)`  
@@ -4615,8 +4615,8 @@ Pick_Spell_Target runs the map view's spell target picker for one selection kind
   WIZARDS.EXE 0x50CFA  
   Calls [`Indefinite_Article`](#indefinite_article).  
   Called by [`Pick_Spell_Target`](#pick_spell_target).
-- <a id="clamp_spell_target_cell"></a>**`Clamp_Spell_Target_Cell`**: Sets *col, *row to the map view cell new_col, new_row, moved in off the view's edge, as Pick_Spell_Target keeps spell_target_col and spell_target_row (uncalled).  
-  `void far Clamp_Spell_Target_Cell(int *col, int *row, int new_col, int new_row)`  
+- <a id="unused_clamp_spell_target_cell"></a>**`Unused_Clamp_Spell_Target_Cell`**: Sets *col, *row to the map view cell new_col, new_row, moved in off the view's edge, as Pick_Spell_Target keeps spell_target_col and spell_target_row.  
+  `void far Unused_Clamp_Spell_Target_Cell(int *col, int *row, int new_col, int new_row)`  
   WIZARDS.EXE 0x50DB3
 - <a id="clear_spell_target"></a>**`Clear_Spell_Target`**: Clears the spell target: no unit, city, node or square chosen.  
   `void far Clear_Spell_Target(void)`  

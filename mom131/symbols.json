@@ -956,7 +956,7 @@
   "Square_To_Map_View_Position": {"WIZARDS.EXE": "0x50C2C"},
   "Allocate_Spell_Target_Buffers": {"WIZARDS.EXE": "0x50CC9"},
   "Build_Spell_Target_Prompt": {"WIZARDS.EXE": "0x50CFA"},
-  "Clamp_Spell_Target_Cell": {"WIZARDS.EXE": "0x50DB3"},
+  "Unused_Clamp_Spell_Target_Cell": {"WIZARDS.EXE": "0x50DB3"},
   "Clear_Spell_Target": {"WIZARDS.EXE": "0x50DE8"},
   "Set_Spell_Target_Friendly_Group": {"WIZARDS.EXE": "0x50DFF"},
   "Set_Spell_Target_City": {"WIZARDS.EXE": "0x50E16"},

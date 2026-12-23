@@ -1,19 +1,6 @@
-/* Pick_Spell_Target runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position.
-   Add_Spell_Target_Controls adds the spell target screen's controls.
-   Draw_Spell_Target_Screen draws the spell target screen: map view, main screen frame and casting panel.
-   Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view.
-   Allocate_Spell_Target_Buffers allocates the spell target screen's buffers.
-   Build_Spell_Target_Prompt writes the casting prompt naming the target kind and the spell.
-   Clamp_Spell_Target_Cell sets a map view cell, moved in off the view's edge (uncalled).
-   Clear_Spell_Target clears the spell target.
-   Set_Spell_Target_Friendly_Group targets a friendly group.
-   Set_Spell_Target_City targets a city.
-   Set_Spell_Target_Enemy_Group targets an enemy group.
-   Set_Spell_Target_Node targets a magic node.
-   Set_Spell_Target_Square targets the map square under a map view cell, if it is explored or the spell is Earth Lore.
-   Set_Spell_Target_Mouse_Regions builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind.
-   Draw_Casting_Panel draws the casting prompt and advances its animation counters.
- */
+/* The overland spell target screen: the map view on which the human player picks a unit, group, city,
+   magic node or map square as the target of an overland spell, with its controls, its drawing, its
+   casting panel and the map view's target cursors. */
 #include "MOM.H"
 int spell_target_spell;
 int spell_target_start_plane;
@@ -460,8 +447,8 @@ void far Build_Spell_Target_Prompt(int kind, char *spell_name)
 }
 
 /* Sets *col, *row to the map view cell new_col, new_row, moved in off the view's edge, as
-   Pick_Spell_Target keeps spell_target_col and spell_target_row (uncalled). */
-void far Clamp_Spell_Target_Cell(int *col, int *row, int new_col, int new_row)
+   Pick_Spell_Target keeps spell_target_col and spell_target_row. */
+void far Unused_Clamp_Spell_Target_Cell(int *col, int *row, int new_col, int new_row)
 {
     *col = new_col;
     *row = new_row;

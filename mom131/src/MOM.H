@@ -1587,7 +1587,7 @@ void far Draw_Spell_Target_Screen(void);
 int far Square_To_Map_View_Position(int, int, int *, int *);
 void far Allocate_Spell_Target_Buffers(void);
 void far Build_Spell_Target_Prompt(int, char *);
-void far Clamp_Spell_Target_Cell(int *, int *, int, int);
+void far Unused_Clamp_Spell_Target_Cell(int *, int *, int, int);
 void far Clear_Spell_Target(void);
 void far Set_Spell_Target_Friendly_Group(int);
 void far Set_Spell_Target_City(int);
