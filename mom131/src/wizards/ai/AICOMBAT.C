@@ -203,13 +203,13 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
         break;
     case 0x68:                  /* Doombolt Spell, used up */
         battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
-        Apply_Combat_Spell(0x68, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
+        Apply_Combat_Spell(SPELL_DOOM_BOLT,battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
                   battle_units[battle_units[unit].target_idx].y, 0, 1);
         battle_units[unit].moves = 0;
         break;
     case 0x69:                  /* Fire Ball Spell, used up */
         battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_FIREBALL_SPELL;
-        Apply_Combat_Spell(0x60, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
+        Apply_Combat_Spell(SPELL_FIREBALL,battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
                   battle_units[battle_units[unit].target_idx].y, 0, 1);
         battle_units[unit].moves = 0;
         break;
@@ -219,7 +219,7 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
         break;
     case 0x6E:                  /* Web Spell, used up */
         battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_WEB_SPELL;
-        Apply_Combat_Spell(5, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
+        Apply_Combat_Spell(SPELL_WEB,battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
                   battle_units[battle_units[unit].target_idx].y, 0, 1);
         battle_units[unit].moves = 0;
         break;
@@ -539,7 +539,7 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
     }
     /* Doombolt Spell, rated 30 against the attack targets below */
     if ((battle_units[unit].spell_abilities & ABILITY_DOOM_BOLT_SPELL) && !done) {
-        spell = 0x68;
+        spell = SPELL_DOOM_BOLT;
         target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             best = 30;
@@ -548,7 +548,7 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
     }
     /* Fire Ball Spell, rated 16 less the target's Defense against it */
     if ((battle_units[unit].spell_abilities & ABILITY_FIREBALL_SPELL) && !done) {
-        spell = 0x60;
+        spell = SPELL_FIREBALL;
         target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             best = 16 - Battle_Unit_Defense(target, 31, 33, 0, 2);
@@ -557,7 +557,7 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
     }
     /* Healing Spell */
     if ((battle_units[unit].spell_abilities & ABILITY_HEALING_SPELL) && !done) {
-        spell = 0x7D;
+        spell = SPELL_HEALING;
         target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             done = 1;
@@ -569,7 +569,7 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
     }
     /* Web Spell */
     if ((battle_units[unit].spell_abilities & ABILITY_WEB_SPELL) && !done) {
-        spell = 5;
+        spell = SPELL_WEB;
         target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             done = 1;
