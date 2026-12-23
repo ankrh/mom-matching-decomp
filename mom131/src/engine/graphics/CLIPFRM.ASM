@@ -35,30 +35,22 @@ cs_skip_rows    EQU     <word ptr cs:L1644A>
 cs_height       EQU     <word ptr cs:L1644E>
 cs_columns_left EQU     <word ptr cs:L16450>
 
-; Stack slots of Draw_Clipped_Frame and Draw_Clipped_Remap_Frame, after their push bp; mov bp, sp
-; (far call: [bp+2] return offset, [bp+4] return segment)
-pic_x           EQU     <word ptr [bp+6]>       ; screen column of the first column drawn
-pic_y           EQU     <word ptr [bp+8]>       ; screen row of the first row drawn
-pic_width       EQU     <word ptr [bp+0Ah]>     ; columns to draw
-pic_height      EQU     <word ptr [bp+0Ch]>     ; rows to draw
-skip_columns    EQU     <word ptr [bp+0Eh]>     ; frame columns clipped off at the left
-skip_rows       EQU     <word ptr [bp+10h]>     ; frame rows clipped off at the top
-frame_off       EQU     <word ptr [bp+12h]>     ; the frame's first column: offset
-frame_seg       EQU     <word ptr [bp+14h]>     ; the frame's first column: segment
-
-; void far Draw_Clipped_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows,
-;                    unsigned frame_off, unsigned frame_seg)
+; void far Draw_Clipped_Frame(int pic_x, int pic_y, int pic_width, int pic_height, int skip_columns,
+;                    int skip_rows, unsigned frame_off, unsigned frame_seg)
 ;
 ; Draws the clipped part of a picture's frame (format above), held in conventional memory and
-; without remap colours, at screen column x ([bp+6]), row y ([bp+8]) of the page at
-; segment draw_page_seg: width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
-; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame, which lies at
-; frame_seg:frame_off ([bp+14h]:[bp+12h]). Draw_Clipped_Picture clips and calls it.
+; without remap colours, onto the page at segment draw_page_seg. Draw_Clipped_Picture clips and
+; calls it.
+;
+; On the stack: pic_x and pic_y, the screen column and row of the first pixel drawn; pic_width
+; columns of pic_height rows are drawn, starting skip_columns columns and skip_rows rows into
+; the frame, whose first column lies at frame_seg:frame_off.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map mask at the
 ; last column's plane.
 _Draw_Clipped_Frame PROC FAR
+        ARG     pic_x:WORD, pic_y:WORD, pic_width:WORD, pic_height:WORD, skip_columns:WORD, skip_rows:WORD, frame_off:WORD, frame_seg:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -437,20 +429,26 @@ L1667D:
         jmp     near ptr column_done
 _Draw_Clipped_Frame ENDP
 
-; void far Draw_Clipped_Remap_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows,
-;                    unsigned frame_off, unsigned frame_seg)
+; void far Draw_Clipped_Remap_Frame(int pic_x, int pic_y, int pic_width, int pic_height,
+;                    int skip_columns, int skip_rows, unsigned frame_off, unsigned frame_seg)
 ;
-; Draws a clipped frame of a picture with remap colours, as Draw_Clipped_Frame draws one without, with the
-; same arguments ([bp+6] to [bp+14h]). A pixel of colour E8h-FFh (in a column with repeat
-; codes, only a repeated one) is not drawn as itself: it recolours the pixel already on the page
-; through colour-remap table (colour - E8h), the 256-byte table at segment remap_tables_seg +
-; 16 * that number. So each column also selects its plane for reading, in the graphics
-; controller. Draw_Clipped_Picture clips and calls it.
+; Draws a clipped frame of a picture with remap colours, as Draw_Clipped_Frame draws one without.
+; A pixel of colour E8h-FFh (in a column with repeat codes, only a repeated one) is not drawn
+; as itself: it recolours the pixel already on the page through colour-remap table
+; (colour - E8h), the 256-byte table at segment remap_tables_seg + 16 * that number. So each
+; column also selects its plane for reading, in the graphics controller. Draw_Clipped_Picture
+; clips and calls it.
+;
+; On the stack: the same arguments as Draw_Clipped_Frame's: pic_x and pic_y, the screen column
+; and row of the first pixel drawn; pic_width columns of pic_height rows are drawn, starting
+; skip_columns columns and skip_rows rows into the frame, whose first column lies at
+; frame_seg:frame_off.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK, the graphics controller's
 ; at GC_READ_MAP, and both registers at the last column's plane.
 _Draw_Clipped_Remap_Frame PROC FAR
+        ARG     pic_x:WORD, pic_y:WORD, pic_width:WORD, pic_height:WORD, skip_columns:WORD, skip_rows:WORD, frame_off:WORD, frame_seg:WORD
         push    bp
         mov     bp, sp
         push    si
