@@ -470,14 +470,14 @@ void far Draw_Disjunction_Screen(void)
     /* spell 0x4C is Spell Binding, any other Disjunction; spell_screen_subject is 1 when the spell took */
     if (showing_prompt == 1) {
         strcpy(message_buffer, select_spell_to_text);
-        strcat(message_buffer, cur_spell != 0x4C ? disjunct_text : bind_text);
+        strcat(message_buffer, cur_spell != SPELL_SPELL_BINDING ? disjunct_text : bind_text);
     } else if (spell_screen_subject == 1) {
-        strcpy(message_buffer, cur_spell != 0x4C ? spell_dispelled_text : spell_bound_text);
+        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? spell_dispelled_text : spell_bound_text);
         if (spell_screen_detail == 1) {
             Draw_Picture(left + 0x49, top + (hovered_spell_screen_control - 1) * 0xD + (hovered_spell_screen_control - 1) / 3 * 7 + 0x10, selection_highlight);
         }
     } else {
-        strcpy(message_buffer, cur_spell != 0x4C ? disjunction_failed_text : spell_binding_failed_text);
+        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? disjunction_failed_text : spell_binding_failed_text);
     }
     Draw_String_Centered(left + 0x69, top + 3, message_buffer);
 }
@@ -509,7 +509,7 @@ int far Run_Disjunction_Screen(int spell, int player)
     Load_Disjunction_Screen(spell);
     if (num_active_enchantments - num_wizard_enchantments[0] <= 0) {
         strcpy(message_buffer, no_global_spells_text);
-        strcat(message_buffer, spell != 0x4C ? disjunct_text : bind_text);
+        strcat(message_buffer, spell != SPELL_SPELL_BINDING ? disjunct_text : bind_text);
         Show_Warning(message_buffer);
         enchantment = -1;
         wizard = -1;
@@ -591,7 +591,7 @@ int far Run_Disjunction_Screen(int spell, int player)
     Clear_Controls();
     line_areas[0] = Add_Click_Area(0, 0, 0x13F, 0xC7, blank_text, -1);
     if (enchantment > -1) {
-        if (spell != 0x4C) {
+        if (spell != SPELL_SPELL_BINDING) {
             Apply_Disjunction(line, player, spell, wizard);
         } else {
             Apply_Spell_Binding(line, player, spell, wizard);
@@ -710,7 +710,7 @@ void far Apply_Disjunction(int line, int player, int spell, int wizard)
     top = (5 - num_players) * 0x17;
     enchantment = (&wizard1_enchantments)[wizard - 1][line % 3 + enchantment_list_scroll[wizard - 1]];
     /* BUG: Runemaster does not double the strength here, as it does for the computer's Disjunction */
-    if (spell == 0x3D) {  /* Disjunction True */
+    if (spell == SPELL_DISJUNCTION_TRUE) {
         wizard_records[player].casting_cost *= 3;
     }
     success = 0;
