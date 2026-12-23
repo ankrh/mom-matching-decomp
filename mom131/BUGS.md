@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (371)
+## Bugs (372)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -273,6 +273,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: right works out to x itself instead of the left edge, so the top and bottom sides are dots and only the right side is drawn
 - [`Draw_Map_Cities`](ROUTINES.md#draw_map_cities) in `SD24E0.C`: a city without City Walls has -1 there, not 0, so the test holds for every city: all are drawn with walled_city_picture (MAPBACK 20), walls or none, and unwalled_city_picture (MAPBACK 21) is never shown.
 - [`Build_Minimap`](ROUTINES.md#build_minimap) in `SD24E0.C`: the map does not wrap north to south, but the mark's row is wrapped by 40 as if it did: with the map view near the bottom of the map and the active group near its top, Draw_Group_Blink's mark lands in the minimap's blank band below the map. The second wrap changes x, not y, harmlessly: a row of 40 or more fails the test below.
+- [`Build_Cartographer_Map`](ROUTINES.md#build_cartographer_map) in `SD24E0.C`: unlike Draw_Map_Terrain and Build_Minimap, this adds no 0x2FA on Myrror, so Myrror's Cartographer map is shaded from Arcanus's pictures of its tiles
 - [`Draw_Combat_Map`](ROUTINES.md#draw_combat_map) in `SD5A00.C`: a square of mud is drawn as mud alone, so Earth to Mud over square (6, 11) takes away a sorcery or chaos node's picture or an outpost's ground, over (8, 13) a city's ground or Flying Fortress's cloud, and on mud Cracks Call's and an appearing unit's animations are not drawn.
 - [`Draw_Combat_Map`](ROUTINES.md#draw_combat_map) in `SD5A00.C`: Combat_Square_To_Screen puts the node's square 14 pixels right of x, and undoing the offsets does not bring x back, so on a sorcery or chaos node a road, Cracks Call's or an appearing unit's animation on square (6, 11) is drawn 14 pixels too far right.
 - [`Add_Combat_Terrain_Features`](ROUTINES.md#add_combat_terrain_features) in `SD5A00.C`: counts by num_decorations and picks by decoration_kinds, not num_features and feature_pictures: a battlefield shows as many features as it has decorations, those past num_features at stale places left in screen_space, and those past num_decorations not at all, though they still make walking over their squares dearer.

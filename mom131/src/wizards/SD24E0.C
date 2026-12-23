@@ -836,11 +836,12 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
 }
 
 /*
- * Builds the Cartographer's map of plane, 4 x 4 grey pixels a square, in the buffer at segment
- * buffer: a 256-byte grey map of the palette at buffer:0, then at buffer + 0x10 the 240 x 160
- * picture, sampled from each explored square's terrain picture, with unexplored edges black.
+ * Builds the Cartographer's map of plane for Draw_Cartographer_Map, 4 x 4 grey pixels a square, in
+ * the space block at segment buffer_seg: a 256-byte grey map of the palette at buffer_seg:0, then at
+ * buffer_seg + 0x10 the 240 x 160 bitmap, sampled from each explored square's terrain picture, with
+ * unexplored squares and the unexplored edges of partly explored ones black (colour 0).
  */
-void far Build_Cartographer_Map(int plane, int buffer)
+void far Build_Cartographer_Map(int plane, int buffer_seg)
 {
     int ems_page;
     int tile;
@@ -857,10 +858,10 @@ void far Build_Cartographer_Map(int plane, int buffer)
     unsigned char far *grey_map;
     register unsigned x;
 
-    map_seg = buffer + 0x10;
+    map_seg = buffer_seg + 0x10;
     Create_Blank_Bitmap(240, 160, map_seg);
     palette = (char far *)Segment_To_Far_Pointer(palette_seg);
-    grey_map = (unsigned char far *)Segment_To_Far_Pointer(buffer);
+    grey_map = (unsigned char far *)Segment_To_Far_Pointer(buffer_seg);
     /* The grey map: each of the 256 colours of palette_seg (DAC levels 0-63, red, green, blue) to
        one of the 32 greys 0xE0-0xFF, by (r + g + b / 2) / 5; colours 0x66 and 0x67 to colour 0. */
     color = 0;
@@ -875,7 +876,7 @@ void far Build_Cartographer_Map(int plane, int buffer)
             grey_map[color] = grey / 5 + 0xE0;
         }
     }
-    /* pixel_offset walks buffer:0x110, the map's pixels: 4 rows (bytes) a square down, 4 columns
+    /* pixel_offset walks buffer_seg:0x110, the map's pixels: 4 rows (bytes) a square down, 4 columns
        of 160 bytes (0x280) a square across, 0x1E0 after the 0xA0 that the 40 squares down add. */
     last_ems_page = -1;
     pixel_offset = 0x110;
@@ -884,11 +885,13 @@ void far Build_Cartographer_Map(int plane, int buffer)
             /* An if, not a continue: BCC first sizes a continue's jump short, which moves the
                pad byte before the switch table below. */
             if (square_explored[plane][y][x] != 0) {
+                /* BUG: unlike Draw_Map_Terrain and Build_Minimap, this adds no 0x2FA on Myrror, so
+                   Myrror's Cartographer map is shaded from Arcanus's pictures of its tiles */
                 tile = square_terrain[plane][y][x];
                 ems_page = 0;       /* a dead store of the original's */
                 ems_page = terrain_picture_table[tile][0];
                 terrain_picture_idx = terrain_picture_table[tile][1];
-                if (ems_page & 0x80) {
+                if (ems_page & TERRAIN_PICTURE_ANIMATED) {
                     terrain_picture_idx += terrain_frame;
                     ems_page = ems_page & 0x7F;
                 }
@@ -914,14 +917,14 @@ void far Build_Cartographer_Map(int plane, int buffer)
                 /* Samples pixels 0, 5, 10 and 15 of columns 0, 5, 10 and 15 of the 20 x 18 tile
                    (18 bytes a column), through the grey map, into the square's 4 x 4 block. */
                 asm {
-                    /* DS:0 = the tile's pixels, a paragraph past its header; ES = buffer, both
-                       the grey map (ES:BX, BH kept 0) and the map's pixels (ES:DI) */
+                    /* DS:0 = the tile's pixels, a paragraph past its header; ES = buffer_seg,
+                       both the grey map (ES:BX, BH kept 0) and the map's pixels (ES:DI) */
                     push es
                     push ds
                     push di
                     mov di, pixel_offset
                     mov ax, picture_seg
-                    mov bx, buffer
+                    mov bx, buffer_seg
                     inc ax
                     mov ds, ax
                     mov es, bx
@@ -1209,8 +1212,9 @@ void far Build_Cartographer_Map(int plane, int buffer)
 }
 
 /*
- * Square_Is_Ocean_Or_Shore: returns 1 if square (x, y) on plane is ocean or shore: its square_terrain tile, mod
- * 0x2FA (one plane's tiles), in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, but not tile 1.
+ * Returns 1 if square (x, y) of the plane is ocean or shore, else 0: its square_terrain tile, mod
+ * 0x2FA (one plane's tiles), in 0-0xA1 but for tile 1 (Grasslands), 0xC5-0xE8, 0x1C4-0x1D3 or
+ * 0x1D9-0x259. x does not wrap round the map; world generation tests its squares with it.
  */
 int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
 {

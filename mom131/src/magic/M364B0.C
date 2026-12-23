@@ -3004,8 +3004,9 @@ void far Vary_Ocean_Squares(void)
 }
 
 /*
- * Square_Is_Ocean_Or_Shore: returns 1 if square (x, y) on plane is ocean or shore: its square_terrain tile, mod
- * 0x2FA (one plane's tiles), in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, but not tile 1.
+ * Returns 1 if square (x, y) of the plane is ocean or shore, else 0: its square_terrain tile, mod
+ * 0x2FA (one plane's tiles), in 0-0xA1 but for tile 1 (Grasslands), 0xC5-0xE8, 0x1C4-0x1D3 or
+ * 0x1D9-0x259. x does not wrap round the map; world generation tests its squares with it.
  */
 int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
 {

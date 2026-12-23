@@ -9130,12 +9130,12 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   WIZARDS.EXE 0xD37D3  
   Calls [`Create_Filled_Bitmap`](#create_filled_bitmap), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Scroll_And_Draw_Map_View`](#scroll_and_draw_map_view).
-- <a id="build_cartographer_map"></a>**`Build_Cartographer_Map`**: Builds the Cartographer's map of plane, 4 x 4 grey pixels a square, in the buffer at segment buffer: a 256-byte grey map of the palette at buffer:0, then at buffer + 0x10 the 240 x 160 picture, sampled from each explored square's terrain picture, with unexplored edges black.  
-  `void far Build_Cartographer_Map(int plane, int buffer)`  
+- <a id="build_cartographer_map"></a>**`Build_Cartographer_Map`**: Builds the Cartographer's map of plane for Draw_Cartographer_Map, 4 x 4 grey pixels a square, in the space block at segment buffer_seg: a 256-byte grey map of the palette at buffer_seg:0, then at buffer_seg + 0x10 the 240 x 160 bitmap, sampled from each explored square's terrain picture, with unexplored squares and the unexplored edges of partly explored ones black (colour 0).  
+  `void far Build_Cartographer_Map(int plane, int buffer_seg)`  
   WIZARDS.EXE 0xD3A4A  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`Draw_Cartographer_Map`](#draw_cartographer_map).
-- <a id="square_is_ocean_or_shore"></a>**`Square_Is_Ocean_Or_Shore`**: returns 1 if square (x, y) on plane is ocean or shore: its square_terrain tile, mod 0x2FA (one plane's tiles), in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, but not tile 1.  
+- <a id="square_is_ocean_or_shore"></a>**`Square_Is_Ocean_Or_Shore`**: Returns 1 if square (x, y) of the plane is ocean or shore, else 0: its square_terrain tile, mod 0x2FA (one plane's tiles), in 0-0xA1 but for tile 1 (Grasslands), 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259. x does not wrap round the map; world generation tests its squares with it.  
   `int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)`  
   WIZARDS.EXE 0xD3F24, MAGIC.EXE 0x3FE4C; also in `M364B0.C`  
   Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Generate_Lairs`](#generate_lairs), [`Set_River_And_Mouth_Tiles`](#set_river_and_mouth_tiles), [`Try_Lay_River`](#try_lay_river).
