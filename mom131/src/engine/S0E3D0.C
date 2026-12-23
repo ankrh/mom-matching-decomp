@@ -158,10 +158,9 @@ void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int a
         pos = text_line_starts[i];
         num_spans = 0;
         in_span = 0;
-        /* the target stores c and then compares it in memory; written as a for condition,
-           (c = text[pos]) != 0 compiles to or ax, ax instead */
-        goto test;
-        do {
+        /* the target stores c and then compares it in memory; (c = text[pos]) != 0 compiles
+           to or ax, ax instead */
+        while ((c = text[pos], c) != 0 && c != 0x15 && c != 0x0D && c != 0x14 && c != 0x19 && c != 0x1D) {
             if (c == 4) {
                 if (in_span == 0) {
                     in_span = 1;
@@ -183,9 +182,7 @@ void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int a
                 }
             }
             pos++;
-        test:
-            c = text[pos];
-        } while (c != 0 && c != 0x15 && c != 0x0D && c != 0x14 && c != 0x19 && c != 0x1D);
+        }
         for (p = 0; p < num_spans; p++) {
             Add_Set_Value_Area(first_area, variable, value, span_lefts[p] - 1, text_line_tops[i] - 1, span_rights[p],
                       text_line_tops[i] + font_height, key, help_entry);
