@@ -34,9 +34,9 @@ int far AI_Choose_Combat_Spell(int caster)
     return best_spell;
 }
 /*
- * The computer's score for wizard player casting spell in combat, at odds (Rate_Combat_Odds, 0 hopeless to
- * 5 sure to win): by the spell's kind and the battle units, plus half its Spell_Cost_Reduction and a roll;
- * -100 with no enemy left, -1 with no target.
+ * The computer's score for casting spell in combat for player, by its wizard or one of its units, at odds
+ * (Rate_Combat_Odds, 0 hopeless to 5 sure to win): by the spell's kind and the battle units, plus half the
+ * wizard's Spell_Cost_Reduction for it and a roll of 1 to 20; -100 with no enemy left, -1 with no target.
  */
 int far AI_Score_Combat_Spell(int player, int spell, int odds)
 {
@@ -73,14 +73,14 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     damage_score[3] = 20; defense_score[3] = 15; offense_score[3] = 20; curse_score[3] = 15; summoning_score[3] = 25;
     damage_score[4] = 30; defense_score[4] = 10; offense_score[4] = 20; curse_score[4] = 0; summoning_score[4] = 10;
     damage_score[5] = 40; defense_score[5] = 0; offense_score[5] = 10; curse_score[5] = 0; summoning_score[5] = -10;
-    /* BUG: g_9294 and g_9296 are set nowhere, so bonus is always 0: the enemy's spell realms add nothing
-       to a protective spell's score, and Counter Magic scores only its 30 for them.
-       enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect,
-       is never read. */
+    /* BUG: defender_spell_threat and attacker_spell_threat are set nowhere, so bonus is always 0: the enemy's spell realms add nothing
+       to a protective spell's score, and Counter Magic scores only its 30 for them. */
+    /* enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect, is
+       set and never read */
     if (player == combat_attacker) {
         enemy_realms = defender_spell_realms;
         enemy_realm_strength = defender_realm_strength;
-        bonus = g_9294;
+        bonus = defender_spell_threat;
         if (combat_wide_enchantments[9] > 0 || combat_wide_enchantments[0x1B] > 0 || combat_wide_enchantments[0x13] > 0) {
             enemy_enchantment_score = 500;
         } else {
@@ -89,7 +89,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     } else {
         enemy_realms = attacker_spell_realms;
         enemy_realm_strength = attacker_realm_strength;
-        bonus = g_9296;
+        bonus = attacker_spell_threat;
         if (combat_wide_enchantments[8] > 0 || combat_wide_enchantments[0x1A] > 0 || combat_wide_enchantments[0x12] > 0) {
             enemy_enchantment_score = 500;
         } else {
@@ -105,8 +105,10 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     switch (spell) {
     case 2:     /* Resist Elements */
         score += (enemy_realm_strength[0] + enemy_realm_strength[2]) / 4;
-        /* LATENT BUG: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4), here and in
-           the like tests below; as bonus is always 0, what they test adds nothing to the score. */
+        /* LATENT BUG: here and in the like tests below, the masks are not the realms' bits (1 << realm),
+           mostly their numbers: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4);
+           Bless's and Righteousness's test Life and Sorcery, not Death and Chaos; True Sight's Nature,
+           not Sorcery. As bonus is always 0, what they test adds nothing to the score. */
         if ((enemy_realms & 0) || (enemy_realms & 2)) {
             score += bonus;
         }
@@ -131,8 +133,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         if (player == combat_defender) {
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != player
-                    && (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x10) == 0
-                    && (battle_units[i].movement_flags & 0x80) == 0) {  /* not Flying, Teleporting or Merging */
+                    && (battle_units[i].movement_flags & ABILITY_FLYING) == 0
+                    && (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0
+                    && (battle_units[i].movement_flags & ABILITY_MERGING) == 0) {
                     count++;
                 }
             }
@@ -146,7 +149,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units && count == 0; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && (battle_units[i].movement_flags & 8) != 0) {
+                && (battle_units[i].movement_flags & ABILITY_FLYING) != 0) {
                 count = 1;
             }
         }
@@ -233,8 +236,14 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
                 && (battle_units[i].combat_spells & (int)0x97FF) > 0) {
                 count++;
             }
+            /* BUG: the "> 0" tests of the enchantments are signed, so they fail when Invulnerability, the
+               top bit, is among them, whatever else is: here and in Dispel Magic and Disenchant Area, an
+               enemy unit's enchantments do not count once they include Invulnerability, and the computer
+               is less keen to dispel them. */
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && ((long)battle_units[i].combat_enchantments > 0 || (battle_units[i].combat_spells & 0x6800) > 0
+                && ((long)battle_units[i].combat_enchantments > 0
+                    || (battle_units[i].combat_spells
+                        & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION)) > 0
                     || unit_list[battle_units[i].unit_idx].enchantments > 0)) {
                 count++;
             }
@@ -248,7 +257,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case 50:    /* Psionic Blast */
         score += damage_score[odds];
         break;
-    case 47:    /* Word of Recall: not banished, nor wizard 0 (the human); for a costly unit when losing, else one near death */
+    case 47:    /* Word of Recall: not banished, nor for wizard 0 (the human); with a unit of player's costing
+                   200 or more, when losing (odds below 2) or when the unit is near death */
         if (wizard_records[player].casting_spell == 0xD6) {
             score = -100;
         } else if (player == 0) {
@@ -306,7 +316,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case 56:    /* Flight: more when no enemy flies, else by the enemy flyers */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if ((battle_units[i].movement_flags & 8) != 0 && battle_units[i].status == 0
+            if ((battle_units[i].movement_flags & ABILITY_FLYING) != 0 && battle_units[i].status == 0
                 && battle_units[i].owner != player) {
                 count++;
             }
@@ -333,7 +343,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && !(battle_units[i].immunities & 8)) {
+                && !(battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                 count++;
                 if (battle_units[i].ranged_attack_type < 100) {
                     count += battle_units[i].range;
@@ -388,7 +398,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && !(battle_units[i].immunities & 8)) {
+                && !(battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                 count++;
                 if (battle_units[i].ranged_attack_type < 100) {
                     count += battle_units[i].range;
@@ -409,9 +419,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && ((battle_units[i].combat_enchantments & 0x80000000L)
-                    || (unit_list[battle_units[i].unit_idx].enchantments & 0x80000000L)
-                    || (battle_units[i].item_enchantments & 0x80000000L))) {
+                && ((battle_units[i].combat_enchantments & ENCHANTMENT_INVULNERABILITY)
+                    || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVULNERABILITY)
+                    || (battle_units[i].item_enchantments & ENCHANTMENT_INVULNERABILITY))) {
                 count++;
             }
         }
@@ -451,8 +461,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         if (player == combat_defender) {
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != player
-                    && (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x10) == 0
-                    && (battle_units[i].movement_flags & 0x80) == 0) {
+                    && (battle_units[i].movement_flags & ABILITY_FLYING) == 0
+                    && (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0
+                    && (battle_units[i].movement_flags & ABILITY_MERGING) == 0) {
                     count++;
                 }
             }
@@ -475,9 +486,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && ((battle_units[i].combat_enchantments & 0x80000000L)
-                    || (unit_list[battle_units[i].unit_idx].enchantments & 0x80000000L)
-                    || (battle_units[i].item_enchantments & 0x80000000L))) {
+                && ((battle_units[i].combat_enchantments & ENCHANTMENT_INVULNERABILITY)
+                    || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVULNERABILITY)
+                    || (battle_units[i].item_enchantments & ENCHANTMENT_INVULNERABILITY))) {
                 count++;
             }
         }
@@ -547,9 +558,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && ((battle_units[i].combat_enchantments & 0x80000000L)
-                    || (unit_list[battle_units[i].unit_idx].enchantments & 0x80000000L)
-                    || (battle_units[i].item_enchantments & 0x80000000L))) {
+                && ((battle_units[i].combat_enchantments & ENCHANTMENT_INVULNERABILITY)
+                    || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVULNERABILITY)
+                    || (battle_units[i].item_enchantments & ENCHANTMENT_INVULNERABILITY))) {
                 count++;
             }
         }
@@ -758,7 +769,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && Battle_Unit_Resistance(battle_units[i], 4) + 1 < 10
-                && !(battle_units[i].immunities & 0x40)) {
+                && !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
                 count++;
             }
         }
@@ -791,7 +802,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && Battle_Unit_Resistance(battle_units[i], 4) + 1 < 10
-                && !(battle_units[i].immunities & 0x40)) {
+                && !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
                 count += battle_units[i].figures;
             }
         }
@@ -810,7 +821,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && Battle_Unit_Resistance(battle_units[i], 4) - 2 < 10
-                && !(battle_units[i].immunities & 0x40)) {
+                && !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
                 count += battle_units[i].figures;
             }
         }
@@ -842,7 +853,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
                 count++;
             }
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && ((long)battle_units[i].combat_enchantments > 0 || (battle_units[i].combat_spells & 0x6800) > 0
+                && ((long)battle_units[i].combat_enchantments > 0
+                    || (battle_units[i].combat_spells
+                        & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION)) > 0
                     || unit_list[battle_units[i].unit_idx].enchantments > 0)) {
                 count++;
             }
@@ -860,10 +873,12 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score = 0;
         tmp = 0;
         for (i = 0; i < num_battle_units; i++) {
-            /* units of any wizard but 0 without Invisibility; 150 more when there is none */
-            if (!(battle_units[i].combat_enchantments & 0x8000L) && !(battle_units[i].item_enchantments & 0x8000L)
-                && !(battle_units[i].abilities & 0x40)
-                && !(unit_list[battle_units[i].unit_idx].enchantments & 0x8000L)
+            /* tmp counts the units, live or not, of any side but wizard 0's (the human's) without
+               Invisibility; 150 more when there is none */
+            if (!(battle_units[i].combat_enchantments & ENCHANTMENT_INVISIBILITY)
+                && !(battle_units[i].item_enchantments & ENCHANTMENT_INVISIBILITY)
+                && !(battle_units[i].abilities & ABILITY_INVISIBILITY)
+                && !(unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVISIBILITY)
                 && battle_units[i].owner != 0) {
                 tmp++;
             }
@@ -872,11 +887,14 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
                 count++;
             }
             if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && ((long)battle_units[i].combat_enchantments > 0 || (battle_units[i].combat_spells & 0x6800) > 0
+                && ((long)battle_units[i].combat_enchantments > 0
+                    || (battle_units[i].combat_spells
+                        & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION)) > 0
                     || unit_list[battle_units[i].unit_idx].enchantments > 0)
-                && (wizard_records[battle_units[i].owner].enchantments[19] == 0
-                    || battle_units[i].combat_enchantments != 0x800000L
-                    || (battle_units[i].combat_spells & 0x6800) > 0
+                && (wizard_records[battle_units[i].owner].enchantments[19] == 0     /* Holy Arms */
+                    || battle_units[i].combat_enchantments != ENCHANTMENT_HOLY_WEAPON
+                    || (battle_units[i].combat_spells
+                        & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION)) > 0
                     || unit_list[battle_units[i].unit_idx].enchantments > 0)) {
                 count++;
             }

@@ -292,6 +292,19 @@ struct Battle_Unit {
     signed char resistance_penalty;
     char pad6D;
 };
+/* Battle_Unit movement_flags bits */
+#define ABILITY_FLYING              0x08
+#define ABILITY_TELEPORTING         0x10
+#define ABILITY_MERGING             0x80
+/* Battle_Unit immunities bits */
+#define ABILITY_ILLUSIONS_IMMUNITY  0x0008
+#define ABILITY_DEATH_IMMUNITY      0x0040
+/* Battle_Unit abilities bits */
+#define ABILITY_INVISIBILITY        0x0040
+/* Battle_Unit combat_spells bits */
+#define COMBAT_SPELL_HASTE             0x0800
+#define COMBAT_SPELL_CREATURE_BINDING  0x2000
+#define COMBAT_SPELL_POSSESSION        0x4000
 struct Combat_Map {
     int tiles[22][21];                    /* [y][x] tile picture: < 0x30 still, 0x38.. river */
     unsigned char terrain[22][21];        /* [y][x] 0 open, 1 and 2 rough ground, 3 river, 4 ocean */
@@ -459,12 +472,17 @@ struct Overland_Unit {
     char scouting;
     signed char mutations;   /* bits 0-1 weapon quality, 4/8/0x10 Chaos Channels, 0x20 undead,
                            0x40/0x80 stasis */
-    long enchantments;
+    long enchantments;     /* ENCHANTMENT_ bits */
     char road_turns_left;  /* turns left building a road, -1 none */
     char road_from_x;
     char road_from_y;
     char pad1F;
 };
+/* Unit enchantments: bits of Overland_Unit enchantments, and of a battle unit's combat_enchantments
+   and item_enchantments */
+#define ENCHANTMENT_INVISIBILITY     0x00008000L
+#define ENCHANTMENT_HOLY_WEAPON      0x00800000L
+#define ENCHANTMENT_INVULNERABILITY  0x80000000L
 struct Player_Hero {
     char pad0[0x0E];
     int experience;

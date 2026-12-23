@@ -2839,7 +2839,7 @@ extern char g_9342[];
 extern int city_house_pictures[][5], city_tree_pictures[], city_rock_pictures[], earth_gate_picture, stream_of_life_picture, astral_gate_picture, dark_rituals_picture, evil_presence_picture, altar_of_battle_picture, city_walls_picture;
 extern int fortress_picture, building_pictures[], unit_land_backdrop, num_city_view_areas;
 extern struct City_View_Area far *city_view_areas;
-extern int attacker_spell_realms, defender_spell_realms, attacker_realm_strength[], defender_realm_strength[], g_9296, g_9294;
+extern int attacker_spell_realms, defender_spell_realms, attacker_realm_strength[], defender_realm_strength[], attacker_spell_threat, defender_spell_threat;
 extern char g_9288[];
 extern int combat_target_idx, combat_target_type, mouse_tile_shown, mouse_tile_x, mouse_tile_y, active_tile_shown, active_tile_x, active_tile_y;
 extern struct Combat_Map far *combat_map;

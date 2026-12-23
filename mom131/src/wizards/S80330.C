@@ -457,7 +457,7 @@ int far Pick_Dispel_Magic_Target(int player)
         enemy_realms = defender_spell_realms;
         enemy_realm_strength = defender_realm_strength;
     }
-    bonus = g_9294;
+    bonus = defender_spell_threat;
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
         enchantments = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments;

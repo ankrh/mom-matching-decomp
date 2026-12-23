@@ -8273,7 +8273,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xB9B60  
   Calls [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Rate_Combat_Odds`](#rate_combat_odds).  
   Called by [`Cast_Combat_Spell`](#cast_combat_spell).
-- <a id="ai_score_combat_spell"></a>**`AI_Score_Combat_Spell`**: The computer's score for wizard player casting spell in combat, at odds (Rate_Combat_Odds, 0 hopeless to 5 sure to win): by the spell's kind and the battle units, plus half its Spell_Cost_Reduction and a roll; -100 with no enemy left, -1 with no target.  
+- <a id="ai_score_combat_spell"></a>**`AI_Score_Combat_Spell`**: The computer's score for casting spell in combat for player, by its wizard or one of its units, at odds (Rate_Combat_Odds, 0 hopeless to 5 sure to win): by the spell's kind and the battle units, plus half the wizard's Spell_Cost_Reduction for it and a roll of 1 to 20; -100 with no enemy left, -1 with no target.  
   `int far AI_Score_Combat_Spell(int player, int spell, int odds)`  
   WIZARDS.EXE 0xB9C1D  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Fill_Combat_Grid`](#fill_combat_grid), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die), [`Spell_Cost_Reduction`](#spell_cost_reduction).  

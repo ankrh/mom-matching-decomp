@@ -24,8 +24,8 @@ int mouse_tile_shown;
 int combat_target_type; /* -1 none, 0 a unit's stack, 1 a city, 5 a lair */
 int combat_target_idx; /* city_list index (city) or lair_sites index (lair) */
 char g_9288[12];
-int g_9294;
-int g_9296;
+int defender_spell_threat;
+int attacker_spell_threat;
 int defender_realm_strength[5]; /* per realm, percent of the defender's units' strength */
 int attacker_realm_strength[5]; /* per realm, percent of the attacker's units' strength */
 int defender_spell_realms; /* bit 1 << realm per realm of the defender's affordable combat spells */
