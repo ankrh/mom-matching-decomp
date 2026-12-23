@@ -263,8 +263,9 @@ _Mouse_Buttons PROC FAR
         mov     ds, ax
 
         ; No driver: return at once
-        ; LATENT BUG: AX still holds DGROUP's segment, which a caller takes for buttons held
-        ; down; the game calls Mouse_Buttons only with a mouse (mouse_input set).
+        ; LATENT BUG: without a mouse, a mouse button would always seem held down. AX still
+        ; holds DGROUP's segment, not 0; the game calls Mouse_Buttons only with a mouse
+        ; (mouse_input set), but for Unused_Pause_Ticks_Or_Input, which nothing calls.
         cmp     word ptr _mouse_installed, 0
         je      mb_done
 
@@ -1582,10 +1583,11 @@ savs_save:
 
         ; x's byte in each plane, and the words per row: CURSOR_SAVE_WORDS, or the bytes left
         ; in the row if fewer
-        ; BUG: the test counts x's byte plus CURSOR_SAVE_WORDS words against VGA_ROW_BYTES
-        ; bytes, so from x = 300 the save runs up to 3 bytes into the left edge of the rows
-        ; below; the restore puts those bytes back as they were, undoing anything drawn there
-        ; on the page between the save and the restore.
+        ; BUG: with the cursor at x 300 or more, putting its background back also puts back up
+        ; to 12 pixels at the screen's left edge, a row below each of the cursor's, undoing
+        ; anything drawn there on the page since the save. The test counts x's byte plus
+        ; CURSOR_SAVE_WORDS words against VGA_ROW_BYTES bytes, so the save runs up to 3 bytes
+        ; past the row's end into the next row's start.
         mov     si, x
         shr     si, 1
         shr     si, 1
@@ -1730,8 +1732,10 @@ savb_save:
 
         ; x's byte in each plane, and the words per row: CURSOR_SAVE_WORDS, or the bytes left
         ; in the row if fewer
-        ; BUG: words counted against bytes, as in Save_Under_Cursor: from x = 300 the save runs
-        ; up to 3 bytes into the left edge of the rows below.
+        ; BUG: as in Save_Under_Cursor, with the cursor at x 300 or more, putting its background
+        ; back also puts back up to 12 pixels at the screen's left edge, a row below each of the
+        ; cursor's. Words are counted against bytes as there, so the save runs up to 3 bytes
+        ; into the next row's start.
         mov     si, x
         shr     si, 1
         shr     si, 1
@@ -1856,8 +1860,11 @@ _Save_Under_Cursor_Always PROC FAR
 
         ; x's byte in each plane, and the words per row: CURSOR_SAVE_WORDS, or the bytes left
         ; in the row if fewer
-        ; BUG: words counted against bytes, as in Save_Under_Cursor: from x = 300 the save runs
-        ; up to 3 bytes into the left edge of the rows below.
+        ; LATENT BUG: as in Save_Under_Cursor, with the cursor at x 300 or more, putting its
+        ; background back would also put back up to 12 pixels at the screen's left edge, a row
+        ; below each of the cursor's. Words are counted against bytes as there, so the save
+        ; would run up to 3 bytes into the next row's start; its only caller, Init_Input, passes
+        ; x 158.
         mov     si, x
         shr     si, 1
         shr     si, 1
@@ -2689,8 +2696,9 @@ _Draw_Cursor_Shape_Back_Page ENDP
 ; DGROUP and the direction flag clear.
 _Clear_Recorder_Buffer PROC FAR
         ; Fill the n x words, the n y bytes and the n button bytes: 2n words
-        ; LATENT BUG: DI is not saved, although Borland's C keeps register variables in it; its
-        ; only caller, Unused_Start_Recording, is never called.
+        ; LATENT BUG: a C caller's register variable in DI would come back changed. DI is not
+        ; saved, although Borland's C keeps register variables in it; its only caller,
+        ; Unused_Start_Recording, keeps none there and is never called.
         mov     ax, word ptr _recorder_buffer_seg
         mov     es, ax
         mov     ax, RECORDER_END
@@ -2737,11 +2745,13 @@ _Start_Recorder ENDP
 ; DGROUP and the direction flag clear.
 _Stop_Recorder PROC FAR
         ; The end mark, unless all n entries are recorded
-        ; LATENT BUG: it is written at byte record_offset / 2, the entry count, rather than at
-        ; record_offset, so after k entries it cuts the recording to k / 2 entries, or for an odd
-        ; k spoils two x words; nothing records (Unused_Record_Pointer_Entry is never called).
-        ; LATENT BUG: DI is not saved, although Borland's C keeps register variables in it; its
-        ; C caller, Unused_Stop_Record_Or_Playback, is never called.
+        ; LATENT BUG: stopping after k entries would cut the recording to k / 2 entries, or for
+        ; an odd k spoil the pointer's x in two of them. The end mark is written at byte
+        ; record_offset / 2, the entry count, rather than at record_offset; nothing records
+        ; (Unused_Record_Pointer_Entry is never called).
+        ; LATENT BUG: a C caller's register variable in DI would come back changed. DI is not
+        ; saved, although Borland's C keeps register variables in it; its C caller,
+        ; Unused_Stop_Record_Or_Playback, keeps none there and is never called.
         mov     ax, word ptr _recorder_buffer_seg
         mov     es, ax
         mov     ax, RECORDER_END
