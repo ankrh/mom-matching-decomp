@@ -81,9 +81,11 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
             Shear_Bitmap_Columns(x + w * 3 / 4 + 1, lift / 4, x + w, 0, work_picture_buf1);
         } else {
             Shear_Bitmap_Columns(x, 0, x + w / 4, lift / 2, work_picture_buf1);
-            /* BUG: this piece starts at w / 2 + 1, past its end, not at w / 4 + 1: in the warp's
-               last four frames the wizard's second quarter stays down, torn from the lifted
-               pieces beside it, and the column after w / 2 is lifted twice. */
+            /* BUG: in the warp's last four frames the second quarter of the player's wizard stays
+               down, torn from the lifted pieces beside it, and the column just past its middle is
+               lifted half as far again. This piece runs from x + w / 2 + 1 to x + w / 2, not from
+               x + w / 4 + 1; Shear_Bitmap_Columns swaps the reversed ends, so it shears only
+               columns x + w / 2 and x + w / 2 + 1, and the next piece shears x + w / 2 + 1 again. */
             Shear_Bitmap_Columns(x + w / 2 + 1, lift / 2, x + w / 2, lift, work_picture_buf1);
             Shear_Bitmap_Columns(x + w / 2 + 1, lift, x + w * 3 / 4, lift / 2, work_picture_buf1);
             Shear_Bitmap_Columns(x + w * 3 / 4 + 1, lift / 2, x + w, 0, work_picture_buf1);
@@ -255,9 +257,11 @@ void far Draw_Spell_Of_Mastery_Frame(void)
         else
             Set_Picture_Frame(casting_wizard_picture, 4);
         Draw_Picture(0x45, 0x4B, casting_wizard_picture);
-        /* BUG: this counts banished wizards too, which End_Game_By_Spell_Of_Mastery skips. With
-         * any banished, the last 6 frames, over the closing picture, still play the animation it
-         * opens then for the wizard record after the players', a stray portrait, with its flash. */
+        /* BUG: when the human player casts the Spell of Mastery with any opponent banished, the
+         * last 6 frames, over the closing picture, still show a stray portrait, that of the wizard
+         * record after the players', with its flash. This test counts banished wizards, which
+         * End_Game_By_Spell_Of_Mastery leaves out of its frames, so it still draws the animation
+         * that routine opens at frames - 6. */
         if (animation_frame < (num_players - 1) * 60 + 6) {
             Draw_EMM_Animation();
             if ((animation_frame - 6) % 60 < 9)
@@ -325,8 +329,11 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
             Mark_Space(screen_space);
             lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 0x1F, screen_space);
         }
-        /* BUG: with every opponent banished, frames - 6 is 6, and the picture loaded here the next
-         * frame replaces the closing "splmastr" picture, which then shows for one frame only. */
+        /* BUG: when the human player casts the Spell of Mastery with every opponent banished, the
+         * closing picture over the lab shows for one frame only, and the one shown while
+         * opponents pass takes its place for the last five. frames is then 12, so the closing
+         * picture (entry 0x1F) loads at frames - 6 = 6, and entry 0x1E, loaded here at 7,
+         * replaces it. */
         if (animation_frame == 7)
             lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 0x1E, screen_space);
         Mark_Time();
