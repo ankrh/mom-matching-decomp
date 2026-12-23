@@ -124,11 +124,13 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
                     path_found += Find_Cheapest_Grid_Path(4, start_y, 0, goal_y, 7, 5, west_east_costs[0], path_xs, path_ys);
             if (path_found == 0) exits = exits & ~BLOCK_EXIT_WEST;
             /* east, wrapping to the west edge of the map */
-            /* LATENT BUG: copied from the west side with only - 1 made + 1: it compares the block's west
-               column (left_x) with its own second column (left_x + 1), not its east column (left_x + 4)
-               with the next block's (left_x + 5), so BLOCK_EDGE_EAST follows the block's first two
-               columns, and a block with a path east may get no east exit; only Find_Block_Route reads the
-               block-exit maps, and only the uncalled Unused_Find_Map_Path calls it */
+            /* LATENT BUG: a block with a way across into the block east of it would get no east exit
+               unless its two westmost columns of squares touch, and its east edge would be marked open or
+               shut by those two columns, not by its east edge. The east test is the west one with only
+               - 1 made + 1: neighbour_x is left_x + 1, so it compares column left_x with left_x + 1, not
+               left_x + 4 with left_x + 5, and sets BLOCK_EXIT_EAST and BLOCK_EDGE_EAST from that. Only
+               Find_Block_Route reads the block-exit maps, and only Unused_Find_Map_Path, which nothing
+               calls, calls it. */
             neighbour_x = left_x + 1;
             if (neighbour_x >= 60) neighbour_x -= 60;
             if (*(square_costs + top_y * 60 + left_x) != 0xFF &&
@@ -170,10 +172,11 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
                 *(block_exits + (row + 1) * 12 + col) = *(block_exits + (row + 1) * 12 + col) | BLOCK_EXIT_NORTH;
             if ((*(block_exits + row * 12 + col) & BLOCK_EXIT_WEST) && col != 0)
                 *(block_exits + row * 12 + col - 1) = *(block_exits + row * 12 + col - 1) | BLOCK_EXIT_EAST;
-            /* LATENT BUG: tests row < 11, not col < 11, so an east exit of a row's last block opens a west
-               exit in the next row's first block (and, from the last row, sets a bit in the byte after the
-               map); only Find_Block_Route reads the block-exit maps, and only the uncalled
-               Unused_Find_Map_Path calls it */
+            /* LATENT BUG: an east exit of a row's last block would open a west exit in the next row's
+               first block, and from the last row's last block would set a bit in the byte after the map.
+               The test is row < 11, which always holds (row runs to 7), not col < 11. Only
+               Find_Block_Route reads the block-exit maps, and only Unused_Find_Map_Path, which nothing
+               calls, calls it. */
             if ((*(block_exits + row * 12 + col) & BLOCK_EXIT_EAST) && row < 11)
                 *(block_exits + row * 12 + col + 1) = *(block_exits + row * 12 + col + 1) | BLOCK_EXIT_WEST;
         }
