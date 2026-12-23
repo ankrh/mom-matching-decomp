@@ -2715,7 +2715,7 @@ int far Run_Scrolling_List(int x, int y, int width, char *title, char *list, int
             if (selectable[i] != 0 || selectable == 0) {
                 *selection = top;
             } else {
-                for (; top + rows > i; i++) {
+                for (; i < top + rows; i++) {
                     if (selectable[i] != 0 || selectable == 0) {
                         *selection = i;
                         break;
@@ -2760,7 +2760,7 @@ int far Run_Scrolling_List(int x, int y, int width, char *title, char *list, int
             if (selectable[top] != 0 || selectable == 0) {
                 *selection = top;
             } else {
-                for (; top + rows > i; i++) {
+                for (; i < top + rows; i++) {
                     if (selectable[i] != 0 || selectable == 0) {
                         *selection = i;
                         break;
