@@ -45,3 +45,11 @@ Section: the link_dos.py entries
 Change: addition
 Text:
   stubs' thunks, which GLOBALS.H's one order of prototypes must give together with WIZARDS.EXE's.
+
+Document: AGENTS.md
+Section: Source layout (after the paragraph on `BUG:` and `LATENT BUG:` comments)
+Change: addition
+Text:
+A bug that a later version fixes ends its note with the versions that fix it, and the patch
+file where the version names one: `Fixed in CP 1.60 (W143FIX) and CoM.` The version's `BUGS.md`
+lists them with the bug (user, 2026-12-23).
