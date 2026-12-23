@@ -1952,7 +1952,7 @@
   "AI_Pick_Enchant_Road_Square": {"WIZARDS.EXE": "0xE2AC4"},
   "AI_Pick_Disenchant_Square": {"WIZARDS.EXE": "0xE2C5F"},
   "AI_Pick_Enemy_Land_Square": {"WIZARDS.EXE": "0xE3016"},
-  "AI_Pick_Enemy_Flat_Land_Square": {"WIZARDS.EXE": "0xE3269"},
+  "Unused_AI_Pick_Enemy_Flat_Square": {"WIZARDS.EXE": "0xE3269"},
   "AI_Pick_Plane_Shift_Square": {"WIZARDS.EXE": "0xE34A0"},
   "AI_Pick_Natures_Cures_Square": {"WIZARDS.EXE": "0xE3652"},
   "AI_Pick_Wizard_Spell_Target": {"WIZARDS.EXE": "0xE36FC"},

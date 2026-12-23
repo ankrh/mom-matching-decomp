@@ -1632,7 +1632,7 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
 - <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a square in sight or in a city's area.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Send_Engineers`](#ai_send_engineers), [`City_Wild_Game_Food`](#city_wild_game_food), [`Road_Gold_Bonus`](#road_gold_bonus), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Square_Is_Shared`](#square_is_shared), [`Square_Is_Visible`](#square_is_visible), [`Survey_City_Site`](#survey_city_site), [`Surveyor_Lair_At`](#surveyor_lair_at), [`Surveyor_Node_At`](#surveyor_node_at) and 2 more.
+  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Send_Engineers`](#ai_send_engineers), [`City_Wild_Game_Food`](#city_wild_game_food), [`Road_Gold_Bonus`](#road_gold_bonus), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Square_Is_Shared`](#square_is_shared), [`Square_Is_Visible`](#square_is_visible), [`Survey_City_Site`](#survey_city_site), [`Surveyor_Lair_At`](#surveyor_lair_at), [`Surveyor_Node_At`](#surveyor_node_at), [`Unused_AI_Pick_Enemy_Flat_Square`](#unused_ai_pick_enemy_flat_square) and 2 more.
 - <a id="far_set_bit"></a>**`Far_Set_Bit`**: Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3): a city known to a wizard, a road connection, a lair flag, a square in sight or in a city's area.  
   `void far Far_Set_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103D1, MAGIC.EXE 0xF8AD, ITEMMAKE.EXE 0x156FB  
@@ -9592,7 +9592,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xE25A2  
   Calls [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`AI_Find_Transmute_Square`](#ai_find_transmute_square), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enchant_Road_Square`](#ai_pick_enchant_road_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square), [`AI_Pick_Natures_Cures_Square`](#ai_pick_natures_cures_square), [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found).  
   Called by [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Floating_Island`](#cast_floating_island), [`Cast_Natures_Cures`](#cast_natures_cures), [`Cast_Overland_Spell`](#cast_overland_spell), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Cast_Stasis`](#cast_stasis), [`Cast_Transmute`](#cast_transmute).
-- <a id="ai_pick_enemy_group_square"></a>**`AI_Pick_Enemy_Group_Square`**: The target of Ice Storm, Fire Storm, Black Wind and Stasis: stores the square of the strongest enemy group that owner's cities (within their scouting range) or units (within 2) see and returns 1; else 0.  
+- <a id="ai_pick_enemy_group_square"></a>**`AI_Pick_Enemy_Group_Square`**: The computer wizard's Ice Storm, Fire Storm, Black Wind or Stasis target: stores the square of the strongest enemy group within 2 squares of one of owner's cities (3 with City Walls, 5 with an Oracle) or units, and returns 1; else 0.  
   `int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE26C4  
   Calls [`Wrapped_Distance`](#wrapped_distance).  
@@ -9602,7 +9602,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xE2904  
   Calls [`Roll_Die`](#roll_die), [`Square_Takes_Floating_Island`](#square_takes_floating_island).  
   Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
-- <a id="ai_pick_enchant_road_square"></a>**`AI_Pick_Enchant_Road_Square`**: The computer wizard's Enchant Road target: of all cities, the one with the highest ai_city_own_strength whose square has a road but no enchanted road; stores its square and returns 1, else 0. owner is copied but unused.  
+- <a id="ai_pick_enchant_road_square"></a>**`AI_Pick_Enchant_Road_Square`**: The computer wizard's Enchant Road target: of the cities its units stand in, the one with the strongest garrison (ai_city_own_strength) that has a road but no enchanted road; stores its square and returns 1, else 0. owner is copied but unused.  
   `int far AI_Pick_Enchant_Road_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE2AC4  
   Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
@@ -9616,11 +9616,11 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xE3016  
   Calls [`Far_Test_Bit`](#far_test_bit), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Land`](#square_is_land), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_Node`](#square_is_node), [`Square_Is_River`](#square_is_river), [`Square_Is_Volcano`](#square_is_volcano).  
   Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
-- <a id="ai_pick_enemy_flat_land_square"></a>**`AI_Pick_Enemy_Flat_Land_Square`**: Never called: as AI_Pick_Enemy_Land_Square does for Raise Volcano, but allowing rivers.  
-  `int far AI_Pick_Enemy_Flat_Land_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
+- <a id="unused_ai_pick_enemy_flat_square"></a>**`Unused_AI_Pick_Enemy_Flat_Square`**: Never called: as AI_Pick_Enemy_Land_Square does for Raise Volcano, but allowing rivers.  
+  `int far Unused_AI_Pick_Enemy_Flat_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE3269  
   Calls [`Far_Test_Bit`](#far_test_bit), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Land`](#square_is_land), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_Node`](#square_is_node), [`Square_Is_Volcano`](#square_is_volcano).
-- <a id="ai_pick_plane_shift_square"></a>**`AI_Pick_Plane_Shift_Square`**: Plane Shift's target: of the AI's own groups on Arcanus with a unit that can Create Outpost and not on the x, y of a city on either plane, stores the square of the strongest whose Myrror square takes it (sailable for a group with a transport, else land) and returns 1; else 0.  
+- <a id="ai_pick_plane_shift_square"></a>**`AI_Pick_Plane_Shift_Square`**: The computer wizard's Plane Shift target: of its groups (ai_own_groups) on Arcanus with a unit that can Create Outpost and not on the x, y of a city on either plane, stores the square of the strongest whose Myrror square takes it (sailable for a group with a transport, else land) and returns 1; else 0.  
   `int far AI_Pick_Plane_Shift_Square(register int i, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE34A0  
   Calls [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Square_Is_Ocean_Or_Shore`](#wrapped_square_is_ocean_or_shore).  
@@ -9643,7 +9643,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far More_Myrror_Cities_Than_Human(int owner)`  
   WIZARDS.EXE 0xE37D5  
   Called by [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind).
-- <a id="square_takes_floating_island"></a>**`Square_Takes_Floating_Island`**: Whether the computer may summon a Floating Island on square x, y of plane: 1 for ocean and shore tiles (square_terrain mod 762, as Square_Is_Ocean_Or_Shore), save tiles 18 and 197-200; else 0.  
+- <a id="square_takes_floating_island"></a>**`Square_Takes_Floating_Island`**: Whether square x, y of plane takes a Floating Island: 1 for ocean and shore tiles (square_terrain mod 762, as Square_Is_Ocean_Or_Shore), save tiles 18 and 197-200; else 0.  
   `int far Square_Takes_Floating_Island(int x, int y, int plane)`  
   WIZARDS.EXE 0xE3861  
   Called by [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square).
@@ -9917,7 +9917,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_node"></a>**`Square_Is_Node`**: Returns 1 if the square is a Sorcery (0xA8), Nature (0xA9) or Chaos (0xAA) node, else 0.  
   `int far Square_Is_Node(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC85C  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square).
+  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Unused_AI_Pick_Enemy_Flat_Square`](#unused_ai_pick_enemy_flat_square).
 - <a id="square_food_in_quarters"></a>**`Square_Food_In_Quarters`**: The food a square's terrain gives a city, in quarters: 6 Grasslands, 2 Forest, Hills and shore, 8 rivers (and the shore tiles 0xC5-0xE8 among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities share the square.  
   `int far Square_Food_In_Quarters(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC8B1  
@@ -10039,11 +10039,11 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_hills"></a>**`Square_Is_Hills`**: Returns 1 if the square is Hills (0xAB, 0x113-0x123), else 0.  
   `int far Square_Is_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xED8B7  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map), [`Unused_AI_Pick_Enemy_Flat_Square`](#unused_ai_pick_enemy_flat_square).
 - <a id="square_is_mountain"></a>**`Square_Is_Mountain`**: Returns 1 if the square is Mountain (0xA4, 0x103-0x112), a Chaos node (0xAA) or a Volcano (0xB3), else 0.  
   `int far Square_Is_Mountain(int x, int y, int plane)`  
   WIZARDS.EXE 0xED904  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map), [`Unused_AI_Pick_Enemy_Flat_Square`](#unused_ai_pick_enemy_flat_square).
 - <a id="square_is_desert"></a>**`Square_Is_Desert`**: Returns 1 if the square is Desert (0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0.  
   `int far Square_Is_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xED95D  
@@ -10063,11 +10063,11 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_volcano"></a>**`Square_Is_Volcano`**: Returns 1 if square (x, y) of a plane shows a volcano: a Volcano (tile 0xB3) or a Chaos Node (0xAA), which the Surveyor also calls "Volcano".  
   `int far Square_Is_Volcano(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAB1  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
+  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Cast_Change_Terrain`](#cast_change_terrain), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Unused_AI_Pick_Enemy_Flat_Square`](#unused_ai_pick_enemy_flat_square).
 - <a id="square_has_corruption"></a>**`Square_Has_Corruption`**: Returns 1 if square (x, y) of a plane has Corruption (SQUARE_CORRUPTION), else 0.  
   `int far Square_Has_Corruption(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAF6  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Apply_Consecration`](#apply_consecration), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).
+  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Apply_Consecration`](#apply_consecration), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land), [`Unused_AI_Pick_Enemy_Flat_Square`](#unused_ai_pick_enemy_flat_square).
 - <a id="unused_square_has_flag_40"></a>**`Unused_Square_Has_Flag_40`**: Returns 1 if square (x, y) of a plane has square_flags bit 0x40 set, else 0.  
   `int far Unused_Square_Has_Flag_40(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDB27
@@ -10079,7 +10079,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_land"></a>**`Square_Is_Land`**: Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 is Grasslands).  
   `int far Square_Is_Land(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDD57  
-  Called by [`AI_Free_Land_Square_Near`](#ai_free_land_square_near), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`Unused_Nearest_Landmass_Square`](#unused_nearest_landmass_square).
+  Called by [`AI_Free_Land_Square_Near`](#ai_free_land_square_near), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`Unused_AI_Pick_Enemy_Flat_Square`](#unused_ai_pick_enemy_flat_square), [`Unused_Nearest_Landmass_Square`](#unused_nearest_landmass_square).
 - <a id="wrapped_square_is_ocean_or_shore"></a>**`Wrapped_Square_Is_Ocean_Or_Shore`**: Returns 1 if square (x, y) of a plane is ocean or shore, x wrapping round the 60-square map and rows off the map giving 0; unlike Square_Is_Ocean_Or_Shore, tile 0x12 does not count.  
   `int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xEDDC7  

@@ -2285,7 +2285,7 @@ int far AI_Pick_Floating_Island_Square(int, int *, int *, int *);
 int far AI_Pick_Enchant_Road_Square(int, int *, int *, int *);
 int far AI_Pick_Disenchant_Square(int, int *, int *, int *);
 int far AI_Pick_Enemy_Land_Square(int, int *, int *, int *, int);
-int far AI_Pick_Enemy_Flat_Land_Square(int, int *, int *, int *);
+int far Unused_AI_Pick_Enemy_Flat_Square(int, int *, int *, int *);
 int far AI_Pick_Plane_Shift_Square(int, int *, int *, int *);
 int far AI_Pick_Natures_Cures_Square(int, int *, int *, int *);
 int far AI_Pick_Wizard_Spell_Target(int *, int, int);

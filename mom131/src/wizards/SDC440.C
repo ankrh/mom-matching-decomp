@@ -2536,9 +2536,9 @@ int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int
         AI_Quit_Spell_Not_Found(spell);
     unused_kind = target_kind;  /* an unused local the code stores target_kind in, kept for the bytes */
 }
-/* The target of Ice Storm, Fire Storm, Black Wind and Stasis: stores the square of the strongest enemy
-   group that owner's cities (within their scouting range) or units (within 2) see and returns 1; else 0.
-   The distance checks index city_list and unit_list by i, not j, as the code does. */
+/* The computer wizard's Ice Storm, Fire Storm, Black Wind or Stasis target: stores the square of the
+   strongest enemy group within 2 squares of one of owner's cities (3 with City Walls, 5 with an
+   Oracle) or units, and returns 1; else 0. */
 int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int best_x;
@@ -2571,6 +2571,10 @@ int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_p
                     range = 3;
                 if (city_list[j].buildings[18] == 1)  /* Oracle */
                     range = 5;
+                /* BUG: city_list[i], the city with the enemy group's own index, not city j, and below
+                   unit_list[i], not unit j: the computer measures the distance from the wrong city or
+                   unit (from past the last city once i reaches city_count), so it targets groups
+                   far from its cities and units and passes over ones near them. */
                 if (Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60) <= range) {
                     best_strength = enemy_groups[i].strength;
                     best_x = x;
@@ -2685,10 +2689,9 @@ int far AI_Pick_Floating_Island_Square(int owner, int *out_x, int *out_y, int *o
     *out_plane = plane;
     return 1;
 }
-/* The computer wizard's Enchant Road target: of all cities, the one with the highest
-   ai_city_own_strength whose square has a road but no enchanted road; stores its square and returns 1,
-   else 0. owner is copied but unused. The square tests use the city's own square for every dx, dy,
-   not the square dx, dy from it, as the code does. */
+/* The computer wizard's Enchant Road target: of the cities its units stand in, the one with the
+   strongest garrison (ai_city_own_strength) that has a road but no enchanted road; stores its square
+   and returns 1, else 0. owner is copied but unused. */
 int far AI_Pick_Enchant_Road_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int dx;
@@ -2713,9 +2716,12 @@ int far AI_Pick_Enchant_Road_Square(int owner, int *out_x, int *out_y, int *out_
                 for (dx = -2; dx < 3; dx++) {
                     if (dx == 0 && dy == 0)
                         continue;
-                    if (square_flags[city_list[i].plane][city_list[i].y][city_list[i].x] & 8) {
+                    /* BUG: tests the city's own square each time, not the square dx, dy from it, so
+                       the roads around the city count for nothing: a city whose own road is enchanted
+                       is never chosen, however many plain roads lie around it. */
+                    if (square_flags[city_list[i].plane][city_list[i].y][city_list[i].x] & SQUARE_ROAD) {
                         has_road = 1;
-                        if (square_flags[city_list[i].plane][city_list[i].y][city_list[i].x] & 0x10)
+                        if (square_flags[city_list[i].plane][city_list[i].y][city_list[i].x] & SQUARE_ENCHANTED_ROAD)
                             has_enchanted_road = 1;
                     }
                 }
@@ -2758,7 +2764,7 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
     best_node = -1;
     max = 0;
     for (i = 0; i < 30; i++)
-        if (magic_nodes[i].owner == owner && (magic_nodes[i].flags & 1) > 0 && magic_nodes[i].power > max) {  /* warped */
+        if (magic_nodes[i].owner == owner && (magic_nodes[i].flags & NODE_WARPED) > 0 && magic_nodes[i].power > max) {
             best_node = i;
             max = magic_nodes[i].power;
         }
@@ -2884,7 +2890,7 @@ int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_pl
  * the most valuable enemy city owner knows of that is no volcano, mountain, hills or node and has no
  * corruption, and returns 1; else 0.
  */
-int far AI_Pick_Enemy_Flat_Land_Square(int owner, int *out_x, int *out_y, int *out_plane)
+int far Unused_AI_Pick_Enemy_Flat_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int max_value;
     int best_city;
@@ -2946,10 +2952,11 @@ int far AI_Pick_Enemy_Flat_Land_Square(int owner, int *out_x, int *out_y, int *o
     return 0;
 }
 
-/* Plane Shift's target: of the AI's own groups on Arcanus with a unit that can Create Outpost and
-   not on the x, y of a city on either plane, stores the square of the strongest whose Myrror square
-   takes it (sailable for a group with a transport, else land) and returns 1; else 0. The first
-   parameter, the owner, is the loop index, overwritten before use, as the code does. */
+/* The computer wizard's Plane Shift target: of its groups (ai_own_groups) on Arcanus with a unit
+   that can Create Outpost and not on the x, y of a city on either plane, stores the square of the
+   strongest whose Myrror square takes it (sailable for a group with a transport, else land) and
+   returns 1; else 0. The first parameter, the owner, is the loop index, overwritten before use, as
+   the code does. */
 int far AI_Pick_Plane_Shift_Square(register int i, int *out_x, int *out_y, int *out_plane)
 {
     int best_strength;
@@ -2961,7 +2968,7 @@ int far AI_Pick_Plane_Shift_Square(register int i, int *out_x, int *out_y, int *
     best_strength = 0;
     for (i = 0; i < ai_num_own_groups; i++) {
         strength = ai_own_groups[i].strength;
-        if ((ai_own_groups[i].flags & 0x80) == 0)  /* no unit that can Create Outpost */
+        if ((ai_own_groups[i].flags & AI_GROUP_CREATE_OUTPOST) == 0)
             strength = 0;
         for (city = 0; city < city_count; city++)
             if (ai_own_groups[i].x == city_list[city].x && ai_own_groups[i].y == city_list[city].y)
@@ -2970,7 +2977,7 @@ int far AI_Pick_Plane_Shift_Square(register int i, int *out_x, int *out_y, int *
             continue;
         if (strength <= best_strength)
             continue;
-        if (ai_own_groups[i].flags & 1) {  /* has a transport */
+        if (ai_own_groups[i].flags & AI_GROUP_TRANSPORT) {
             if (Square_Is_Sailable(ai_own_groups[i].x, ai_own_groups[i].y, 1) == 1) {
                 best = i;
                 best_strength = strength;
@@ -3018,14 +3025,17 @@ int far AI_Pick_Natures_Cures_Square(int owner, int *out_x, int *out_y, int *out
  * The computer player's target wizard for Drain Power, Subversion, Cruel Unminding or Spell Blast:
  * one of the wizards it is hostile to (the first in its list one time in 2), stored in *wizard.
  * Returns 1 if that wizard is casting a spell whose mana so far, what Spell Blast costs, leaves
- * player 50 mana; else 0. The test is made for all four spells.
+ * player 50 mana; else 0.
  */
 int far AI_Pick_Wizard_Spell_Target(int *wizard, int spell, int player)
 {
     if (ai_num_hostile_wizards == 0)
         return 0;
-    if (spell == 0xAB || spell == 0xB1 || spell == 0xBF || spell == 0x3A) {
+    if (spell == 0xAB || spell == 0xB1 || spell == 0xBF || spell == 0x3A) {  /* Drain Power, Subversion, Cruel Unminding, Spell Blast */
         *wizard = Roll_Die(2) == 1 ? ai_hostile_wizards[0] : ai_hostile_wizards[Roll_Die(ai_num_hostile_wizards) - 1];
+        /* BUG: Spell Blast's test, made for all four spells: Drain Power, Subversion and Cruel
+           Unminding, which need no spell to blast, find no target unless the wizard is casting an
+           overland spell that player could pay to blast. */
         if (wizard_records[*wizard].casting_spell == 0)
             return 0;
         if (spell_data[wizard_records[*wizard].casting_spell].cost - wizard_records[*wizard].casting_cost_left > wizard_records[player].mana - 50)
@@ -3052,7 +3062,8 @@ int far More_Myrror_Cities_Than_Human(int owner)
     own_arcanus = 0;
     own_myrror = 0;
     /* BUG: human_arcanus and human_myrror are never set to 0, so the human's cities are counted on top
-       of stray values: whether a computer wizard weighs Planar Seal goes by them */
+       of whatever the stack held: whether a computer wizard weighs Planar Seal goes by that, not by
+       the cities on Myrror. */
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == 0) {
             if (city_list[i].plane == 0)
@@ -3070,8 +3081,8 @@ int far More_Myrror_Cities_Than_Human(int owner)
         return 1;
     return 0;
 }
-/* Whether the computer may summon a Floating Island on square x, y of plane: 1 for ocean and shore
-   tiles (square_terrain mod 762, as Square_Is_Ocean_Or_Shore), save tiles 18 and 197-200; else 0. */
+/* Whether square x, y of plane takes a Floating Island: 1 for ocean and shore tiles (square_terrain
+   mod 762, as Square_Is_Ocean_Or_Shore), save tiles 18 and 197-200; else 0. */
 int far Square_Takes_Floating_Island(int x, int y, int plane)
 {
     int tile;
@@ -3102,7 +3113,8 @@ int far Square_Takes_Floating_Island(int x, int y, int plane)
  * The computer wizard's Summoning Circle target: with the circle away from owner's fortress city,
  * that city; else the most populous of owner's other cities on the landmass where others' cities
  * (neutral ones too) most outnumber its own. Sets the turns until it thinks of moving the circle again
- * (summoning_circle_countdown), stores the city in *city and returns 1; else 0.
+ * (summoning_circle_countdown: 2-100 for the fortress city, 21-50 for another), stores the city in
+ * *city and returns 1; returns 0 if owner has no fortress city or no such other city.
  */
 int far AI_Pick_Summoning_Circle_City(int owner, int *city)
 {
