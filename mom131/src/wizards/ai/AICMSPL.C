@@ -1195,6 +1195,10 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
     if (caster > 19) {
         player = caster - 20;
         max_cost = wizard_records[player].combat_skill_left;
+        /* BUG: a wizard with 16384 mana or more casts no combat spell, by the computer's choice or on
+           auto combat, in a battle at their own fortress. There cost_multiplier is 5, so
+           (int)(mana * 10L / cost_multiplier) passes 32767 and wraps negative, and max_cost is below
+           every spell's cost. Fixed in CP 1.60. */
         if ((int)(wizard_records[player].mana * 10L / cost_multiplier) < max_cost) {
             max_cost = (int)(wizard_records[player].mana * 10L / cost_multiplier);
         }
@@ -1231,6 +1235,11 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
            later are summoned, never heroes. Fixed in CP 1.60 (W720FIX). */
         if (caster < 19) {
             for (k = 0; k < 4; k++) {
+                /* BUG: a hero's own Life spells from True Light on and its Death spells (Prayer, Holy
+                   Word, Black Sleep, Wrack and the like) are never offered to it, by the computer's
+                   choice or on auto combat, unless its wizard knows them. hero_stats[].spells[] is
+                   a signed char, so a spell number of 128 or more reads negative and fails
+                   "spell > SPELL_NONE". Fixed in CP 1.60 (IW074). */
                 spell = hero_stats[player][unit_list[battle_units[caster].unit_idx].unit_type].spells[k];
                 if (spell > SPELL_NONE && spell_data[spell].eligibility != 1 && spell_data[spell].cost <= max_cost) {
                     spells[scratch_count++] = spell;
