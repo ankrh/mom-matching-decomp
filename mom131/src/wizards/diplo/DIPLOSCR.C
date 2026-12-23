@@ -133,7 +133,7 @@ int far Append_Incentive_Text(int spell, int gold)
     if (gold == 0) {
         return 0;
     }
-    if (spell != 0) {
+    if (spell != SPELL_NONE) {
         Far_String_Copy(text, 0, &spell_data[spell]);  /* the name opens the record */
         strcat(message_text, text);
         strcat(message_text, " spell");
@@ -378,9 +378,9 @@ void far Show_Diplomacy_Reply(int message, int result)
             } else cur_message = 57;
             break;
         case 3:
-            if (Roll_Die(4) == 1 && wizard_records[0].tribute_spell[diplomacy_wizard] != 0) {
+            if (Roll_Die(4) == 1 && wizard_records[0].tribute_spell[diplomacy_wizard] != SPELL_NONE) {
                 reply_spell = wizard_records[0].tribute_spell[diplomacy_wizard];
-                wizard_records[0].tribute_spell[diplomacy_wizard] = 0;
+                wizard_records[0].tribute_spell[diplomacy_wizard] = SPELL_NONE;
                 cur_message = 54;
             } else cur_message = reply;
             break;
