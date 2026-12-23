@@ -10365,7 +10365,7 @@ Saved games: the SAVEn.GAM files, written and read whole, table by table in one 
 
 MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, name, banner, race, custom picks and spells), and the start of the game in WIZARDS.EXE.
 
-- <a id="run_new_game_screens"></a>**`Run_New_Game_Screens`**: Runs the new-game screens in turn (options, Select Wizard or Select Picture, Wizard's Name, custom picks and spells, race, banner), then builds the worlds and starts the game; returns 0 if cancelled.  
+- <a id="run_new_game_screens"></a>**`Run_New_Game_Screens`**: Runs the new-game screens in turn (options, Select Wizard or Select Picture, Wizard's Name, custom picks and spells, race, banner), then builds the worlds, saves the new game as slot 8 and starts it in WIZARDS.EXE, not returning; returns 0 if cancelled.  
   `int far Run_New_Game_Screens(void)`  
   MAGIC.EXE 0x303A0  
   Calls [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Help_Regions`](#clear_help_regions), [`Enter_Wizards_Name`](#enter_wizards_name), [`Init_New_Game`](#init_new_game), [`Init_Random_Events`](#init_random_events), [`Save_Game`](#save_game), [`Select_Banner`](#select_banner), [`Select_Custom_Portrait`](#select_custom_portrait), [`Select_Race`](#select_race), [`Select_Starting_Spells`](#select_starting_spells) and 2 more.  
@@ -10420,7 +10420,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   MAGIC.EXE 0x31F20  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`Edit_Text`](#edit_text), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine), [`Trim_String`](#trim_string).  
   Called by [`Run_New_Game_Screens`](#run_new_game_screens).
-- <a id="draw_wizards_name_screen"></a>**`Draw_Wizards_Name_Screen`**: Draws the Wizard's Name screen (Enter_Wizards_Name's redraw routine): player 0's portrait and name and, for a preset wizard rather than a Custom one, its spell books and retorts.  
+- <a id="draw_wizards_name_screen"></a>**`Draw_Wizards_Name_Screen`**: Draws the Wizard's Name screen (Enter_Wizards_Name's redraw routine): player 0's portrait and name and, for a preset wizard rather than a Custom one, its spell books and retorts (setting wizard_screen_mode to 0).  
   `void far Draw_Wizards_Name_Screen(void)`  
   MAGIC.EXE 0x3202F  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Preset_Spell_Books`](#draw_preset_spell_books), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String_Centered`](#draw_string_centered), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down).  

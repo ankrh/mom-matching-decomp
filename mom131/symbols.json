@@ -4247,7 +4247,7 @@
   "opponents_setting_button": {"MAGIC.EXE": "ds:0x8E4C"},
   "land_size_setting_button": {"MAGIC.EXE": "ds:0x8E4E"},
   "magic_setting_button": {"MAGIC.EXE": "ds:0x8E50"},
-  "g_M8E52": {"MAGIC.EXE": "ds:0x8E52"},
+  "new_game_pictures_5_to_15": {"MAGIC.EXE": "ds:0x8E52"},
   "new_game_panel": {"MAGIC.EXE": "ds:0x8E68"},
   "retort_controls": {"MAGIC.EXE": "ds:0x8E6A"},
   "back_button": {"MAGIC.EXE": "ds:0x8E8E"},

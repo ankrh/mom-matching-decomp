@@ -2580,8 +2580,7 @@ extern int last_selection, selection_mark, picks_left, new_game_ok_control, load
 /* M05A00.C */
 extern int fade_in_pending;
 /* M303A0.C */
-extern int retort_controls[], new_game_panel;
-extern char g_M8E52[];
+extern int retort_controls[], new_game_panel, new_game_pictures_5_to_15[];
 extern int magic_setting_button, land_size_setting_button, opponents_setting_button, new_game_pictures, shown_wizard, new_game_controls[], difficulty_setting_control, opponents_setting_control, magic_setting_control;
 extern int land_size_setting_control, new_game_book_pictures[];
 extern char g_M8DE4[];

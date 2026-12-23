@@ -27,11 +27,11 @@ int opponents_setting_control;
 int difficulty_setting_control;
 int new_game_controls[30];
 int shown_wizard; /* preset wizard whose portrait is shown, 14 Custom (none shown) */
-int new_game_pictures; /* first of 15 pictures with the next four globals and g_M8E52: preset wizard buttons, the difficulty button, the race panel, rarity headings */
+int new_game_pictures; /* first of 15 pictures with the next four globals and new_game_pictures_5_to_15: preset wizard buttons, the difficulty button, the race panel, rarity headings */
 int opponents_setting_button; /* NEWGAME.LBX 5; also the second of new_game_pictures's pictures */
 int land_size_setting_button; /* NEWGAME.LBX 6; also the third of new_game_pictures's pictures */
 int magic_setting_button; /* NEWGAME.LBX 7; also the fourth of new_game_pictures's pictures */
-char g_M8E52[22];
+int new_game_pictures_5_to_15[11]; /* the fifth to fifteenth of new_game_pictures's pictures; NEWGAME.LBX 13-23 on Select Wizard */
 int new_game_panel; /* each new-game screen's panel picture from NEWGAME.LBX */
 int retort_controls[18]; /* one per place on the picks screen; retort_screen_order gives each place's retort */
 int back_button; /* LOAD.LBX 2 (Quit) on the load screen, NEWGAME.LBX 3 (Cancel) on the options screen */
@@ -69,7 +69,8 @@ struct Starting_Spells default_starting_spells = {{6, 7, 9, 8, 4, 5, 1, 3, 2, 10
 int retort_requirements[18][7] = {{0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 1, 0, 0, 4, 0, 0}, {0, 1, 0, 0, 0, 4, 0}, {0, 1, 0, 0, 0, 0, 4}, {0, 1, 0, 4, 0, 0, 0}, {0, 1, 4, 0, 0, 0, 0}, {1, 2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {0, 3, 0, 0, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, {2, 3, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}};
 int retort_screen_order[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12}; /* retort at each place on the picks screen, three columns of six */
 /* Runs the new-game screens in turn (options, Select Wizard or Select Picture, Wizard's Name, custom
-   picks and spells, race, banner), then builds the worlds and starts the game; returns 0 if cancelled. */
+   picks and spells, race, banner), then builds the worlds, saves the new game as slot 8 and starts it
+   in WIZARDS.EXE, not returning; returns 0 if cancelled. */
 int far Run_New_Game_Screens(void)
 {
     int done;
@@ -297,11 +298,11 @@ void far Draw_Load_Screen(void)
         if (saved_game_slots[i] == last_selection) {
             Set_Font_Colors(3, chosen_colors);
             /* the original passes only two of the routine's four arguments */
-            ((void (far *)(int, int))Set_Font_Style_Shadow_Up)(3, 15);
+            Set_Font_Style_Shadow_Up(3, 15);
             Draw_Picture(x, saved_game_slots[i] * 15 + 0x2E, selection_mark);
         } else {
             Set_Font_Colors(3, slot_colors);
-            ((void (far *)(int, int))Set_Font_Style_Shadow_Up)(3, 15);
+            Set_Font_Style_Shadow_Up(3, 15);
         }
         Draw_String(x + 10, saved_game_slots[i] * 15 + 0x2F, save_game_names[saved_game_slots[i]]);
     }
@@ -533,7 +534,8 @@ void far Randomize_Spell_Book_Pictures(void)
 }
 
 /* The Select Wizard screen: the player picks one of the 14 preset wizards, or Custom (not on Intro).
-   Returns 3, on to Wizard's Name with that wizard set up, 2 for Custom, on to Select Picture, or 0 on Esc. */
+   Returns 3, on to Wizard's Name with that wizard set up, 2 for Custom, on to Select Picture, or 0 on
+   Esc, back to the options screen. */
 int far Select_Wizard(void)
 {
     int faded;
@@ -790,7 +792,7 @@ int far Enter_Wizards_Name(void)
 
 /*
  * Draws the Wizard's Name screen (Enter_Wizards_Name's redraw routine): player 0's portrait and name and,
- * for a preset wizard rather than a Custom one, its spell books and retorts.
+ * for a preset wizard rather than a Custom one, its spell books and retorts (setting wizard_screen_mode to 0).
  */
 void far Draw_Wizards_Name_Screen(void)
 {
