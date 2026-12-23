@@ -2261,7 +2261,7 @@
   "hall_of_fame_race_names": {"WIZARDS.EXE": "ds:0x59B4", "MAGIC.EXE": "ds:0x3BEE"},
   "g_5B9B": {"WIZARDS.EXE": "ds:0x5B9B"},
   "item_text_colors": {"WIZARDS.EXE": "ds:0x5BCC"},
-  "g_5E90": {"WIZARDS.EXE": "ds:0x5E90"},
+  "unused_end_turn_bytes": {"WIZARDS.EXE": "ds:0x5E90"},
   "turn_random_seed": {"WIZARDS.EXE": "ds:0x5E92"},
   "load_screen_mouse_region": {"WIZARDS.EXE": "ds:0x60D4", "MAGIC.EXE": "ds:0x28FE"},
   "settings_screen_state": {"WIZARDS.EXE": "ds:0x60E0", "MAGIC.EXE": "ds:0x290A"},

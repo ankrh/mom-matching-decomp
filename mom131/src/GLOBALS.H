@@ -2505,7 +2505,7 @@ extern char g_2032[];
 extern char g_2088[];
 extern char large_shield_name[];
 extern char agree_options[];
-extern char g_5E90[];
+extern char unused_end_turn_bytes[];
 extern char g_6F62[];
 extern char g_6FFA[];
 extern char g_7006[];

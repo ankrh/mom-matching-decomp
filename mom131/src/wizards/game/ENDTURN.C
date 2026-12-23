@@ -2,7 +2,7 @@
  * The end of a turn, and recomputing the cities' economy and farmers.
  */
 #include "GLOBALS.H"
-char g_5E90[2] = {0, 0};
+char unused_end_turn_bytes[2] = {0, 0};
 long turn_random_seed = 0x2A57; /* random number state kept from one turn's end to the next */
 
 /* Ends the overland turn: the computer wizards move, then income, research, events, upkeep,
