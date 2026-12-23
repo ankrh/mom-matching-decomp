@@ -1595,14 +1595,13 @@ int far Move_To_Control_In_Direction(char direction)
     }
     under_pointer = 0;
     for (i = control_count - 1; i > 0; i--) {
-        if (control_table[i].type < 12) {
-            if (control_table[i].y1 <= y + cursor_hotspot && control_table[i].y2 >= y + cursor_hotspot &&
-                control_table[i].x1 <= x + cursor_hotspot && control_table[i].x2 >= x + cursor_hotspot) {
-                if (control_table[i].type != 10) {
-                    under_pointer = i;
-                } else if (control_table[i].enabled != 0) {
-                    under_pointer = i;
-                }
+        if (control_table[i].type < 12 &&
+            control_table[i].y1 <= y + cursor_hotspot && control_table[i].y2 >= y + cursor_hotspot &&
+            control_table[i].x1 <= x + cursor_hotspot && control_table[i].x2 >= x + cursor_hotspot) {
+            if (control_table[i].type != 10) {
+                under_pointer = i;
+            } else if (control_table[i].enabled != 0) {
+                under_pointer = i;
             }
         }
     }
