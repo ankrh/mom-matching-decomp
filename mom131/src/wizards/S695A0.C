@@ -88,7 +88,7 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
                 if (tradable_spell_costs[i] <= exchange_wanted_costs[0]) {
                     wizard_records[0].exchange_spells[wizard][wizard_records[0].num_exchange_spells[wizard]] = tradable_spells[i];
                     /* not ++: the compiler needs the load, add and store for the bytes */
-                    wizard_records[0].num_exchange_spells[wizard] = wizard_records[0].num_exchange_spells[wizard] + 1;
+                    wizard_records[0].num_exchange_spells[wizard] += 1;
                 }
             }
             if (wizard_records[0].num_exchange_spells[wizard] > 0) {
@@ -140,7 +140,7 @@ int far Consider_War_Or_Propose_Peace(int wizard)
                    time, it may declare war, else it breaks its treaty */
                 if (wizard_records[0].threats[wizard] > 0) {
                     /* not ++: the compiler needs the load, add and store for the bytes */
-                    wizard_records[0].threats[wizard] = wizard_records[0].threats[wizard] + 1;
+                    wizard_records[0].threats[wizard] += 1;
                     if (wizard_records[0].threats[wizard] > 2 || wizard_records[0].treaty[wizard] == 0) {
                         if (Roll_Die(100) < -(wizard_records[0].diplomacy_reaction[wizard] + personality_relation_bonus[wizard_records[wizard].personality] / 2)) {
                             Declare_War(wizard, 0);
