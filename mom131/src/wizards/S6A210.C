@@ -240,14 +240,12 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
                 units_die = 1;
                 /* Unit_Is_Flying counts Flight and Unit_Can_Cross_Water counts Water Walking,
                    the spell being turned off, so each case asks only about the other way */
-                if (enchantment & ENCHANTMENT_FLIGHT) {
-                    if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || self_wind_walker == 1)
-                        units_die = 0;
-                }
-                if (enchantment & ENCHANTMENT_WATER_WALKING) {
-                    if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self_wind_walker == 1)
-                        units_die = 0;
-                }
+                if ((enchantment & ENCHANTMENT_FLIGHT)
+                    && (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || self_wind_walker == 1))
+                    units_die = 0;
+                if ((enchantment & ENCHANTMENT_WATER_WALKING)
+                    && (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self_wind_walker == 1))
+                    units_die = 0;
                 /* BUG: turning off Wind Walking always warns that this unit and other units will
                    die, whether any will or not: Yes disbands only the group's units, this one
                    too, that can neither fly nor cross water, which may be none */
@@ -388,10 +386,8 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
                units drown with a Wind Walking unit disbanded at sea for upkeep goes by stray
                values: its passengers may stay at sea, or stray unit numbers be removed */
             for (i = 0; i < group_count; i++) {
-                if (group[i] != unit) {
-                    if (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1)
-                        other_wind_walker = 1;
-                }
+                if (group[i] != unit && (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1))
+                    other_wind_walker = 1;
             }
             if (other_wind_walker == 0 && self_wind_walker == 1)
                 carries_group = 1;
