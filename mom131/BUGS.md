@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (373)
+## Bugs (374)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -24,6 +24,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Explore_Scouting_Range`](ROUTINES.md#explore_scouting_range) in `S451E0.C`: the block keeps its full height when its top is cut to the north edge, so near the north edge up to range - 1 rows beyond the range to the south are explored too
 - [`Change_Planes`](ROUTINES.md#change_planes) in `S451E0.C`: *plane was turned above and nothing since has turned it back, so this is never true: when the units cannot change planes, the view turns but their group is not dropped and stays selected on the plane no longer shown.
 - [`Check_Planar_Travel`](ROUTINES.md#check_planar_travel) in `S451E0.C`: count and units are not yet filled here, so the city's Spell Wards are tested against whatever the stack holds, not the travelling units: whether a ward of the units' own city bars them from planar travelling into it is chance
+- [`Scroll_Map_View_At_Edge`](ROUTINES.md#scroll_map_view_at_edge) in `S485E0.C`: the "+ 1" stops this scroll with the view's top row at 29, one short of the 30 that centring allows, so a unit on the bottom edge of the view at row 38 never brings the map's last row into view.
 - [`Run_Army_List_Screen`](ROUTINES.md#run_army_list_screen) in `S4C040.C`: on the first pass it is read before it is set, so whatever the stack holds there can leave the Army List undrawn until the next pass
 - [`Army_List_Scroll_To_Unit`](ROUTINES.md#army_list_scroll_to_unit) in `S4C040.C`: only as many positions are searched as there were units shown when the click areas were added; a hero not shown, and further into its group than that, is never found, and the list scrolls on past its last group
 - [`Army_List_Fill_Rows`](ROUTINES.md#army_list_fill_rows) in `S4C040.C`: Army_List_Find_Groups puts the units in a Tower on either plane in one group, but only those of the group's plane are listed: units that entered the Tower from the other plane are missing from the Army List

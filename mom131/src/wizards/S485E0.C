@@ -1,12 +1,6 @@
-/* Empty_Player_Group_Hook does nothing for a player and returns zero.
-   Select_Group_At_Square selects units at a position, centers the map on the lead unit, and updates the selection.
-   Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit.
-   Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move.
-   Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge.
-   Empty_Selected_Units_Hook does nothing with the list of the group's selected units and returns zero.
-   Move_Group_Through_Earth_Gate moves the group's selected units through Earth Gate to another of the owner's cities on the same plane.
-   Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
- */
+/* The overland map's active group: choosing the units on a square as the group, giving it orders,
+   sending it through Earth Gate and keeping its square in the map view; and opening a unit's
+   overland unit view. */
 #include "MOM.H"
 /* Does nothing and returns 0; callers pass it a player, often just before choosing that player's group. */
 int far Empty_Player_Group_Hook(int player)
@@ -83,7 +77,8 @@ void far Sort_Group_Set_Cur_Unit(void)
 }
 
 /* Makes cur_group_units the player's units on square x, y of the plane (or in a tower there),
-   selecting those with moves left whose turn is not over, waking waiting ones; purifiers stay unselected. */
+   selecting those with moves left whose turn is not over and waking those of them that Wait;
+   units under a Purify order stay unselected. */
 void far Build_Group_At_Square(int player, int plane, int x, int y)
 {
     register int i;
@@ -169,6 +164,9 @@ int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, in
         *view_x = (*view_x + 1) % 60;
         scrolled = 1;
     }
+    /* BUG: the "+ 1" stops this scroll with the view's top row at 29, one short of the 30 that
+       centring allows, so a unit on the bottom edge of the view at row 38 never brings the map's
+       last row into view. */
     if (*view_y + height - 1 == y && *view_y + height + 1 < 40) {
         *view_y = *view_y + 1;
         scrolled = 1;
@@ -187,7 +185,7 @@ int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, in
 }
 
 /* Does nothing and returns 0; Select_Group_At_Square passes it the count and list of the group's selected units. */
-int far Empty_Selected_Units_Hook(int count, int * list)
+int far Empty_Selected_Units_Hook(int count, int * units)
 {
     if (count < 1)
         return 0;
@@ -282,7 +280,7 @@ void far Set_Group_Order(int player, int * view_x, int * view_y, int * plane, in
             if (cur_group_units[i].selected == 1) {
                 unit = cur_group_units[i].unit;
                 type = unit_list[unit].unit_type;
-                if (unit_types[type].abilities & 0x4000) {  /* can Purify */
+                if (unit_types[type].abilities & ABILITY_PURIFY) {
                     cur_group_units[i].selected = 0;
                     unit_list[unit].finished = 1;
                     unit_list[unit].order = 8;
@@ -366,7 +364,8 @@ int far Move_Group_Through_Earth_Gate(int x, int y, int plane)
 }
 
 /* Opens the overland unit view (Ok and Dismiss) of a unit at screen 31, 6, zooming out from
-   the rectangle left, top, right, bottom where the unit was clicked. */
+   the rectangle left, top, right, bottom where the unit was clicked; loads the unit into
+   battle_unit first, for the stats the view shows. */
 void far Show_Overland_Unit_View(register int unit, int left, int top, int right, int bottom)
 {
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);

@@ -4137,7 +4137,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
 
 ## S485E0.C
 
-Empty_Player_Group_Hook does nothing for a player and returns zero. Select_Group_At_Square selects units at a position, centers the map on the lead unit, and updates the selection. Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit. Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move. Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge. Empty_Selected_Units_Hook does nothing with the list of the group's selected units and returns zero. Move_Group_Through_Earth_Gate moves the group's selected units through Earth Gate to another of the owner's cities on the same plane. Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
+The overland map's active group: choosing the units on a square as the group, giving it orders, sending it through Earth Gate and keeping its square in the map view; and opening a unit's overland unit view.
 
 - <a id="empty_player_group_hook"></a>**`Empty_Player_Group_Hook`**: Does nothing and returns 0; callers pass it a player, often just before choosing that player's group.  
   `int far Empty_Player_Group_Hook(int player)`  
@@ -4153,7 +4153,7 @@ Empty_Player_Group_Hook does nothing for a player and returns zero. Select_Group
   WIZARDS.EXE 0x486FD  
   Calls [`Near_Swap`](#near_swap).  
   Called by [`Select_Group_At_Square`](#select_group_at_square).
-- <a id="build_group_at_square"></a>**`Build_Group_At_Square`**: Makes cur_group_units the player's units on square x, y of the plane (or in a tower there), selecting those with moves left whose turn is not over, waking waiting ones; purifiers stay unselected.  
+- <a id="build_group_at_square"></a>**`Build_Group_At_Square`**: Makes cur_group_units the player's units on square x, y of the plane (or in a tower there), selecting those with moves left whose turn is not over and waking those of them that Wait; units under a Purify order stay unselected.  
   `void far Build_Group_At_Square(int player, int plane, int x, int y)`  
   WIZARDS.EXE 0x48876  
   Called by [`Select_Group_At_Square`](#select_group_at_square).
@@ -4167,7 +4167,7 @@ Empty_Player_Group_Hook does nothing for a player and returns zero. Select_Group
   WIZARDS.EXE 0x48ACF  
   Called by [`Move_Group_Along_Path`](#move_group_along_path), [`Show_Square_In_Map_View`](#show_square_in_map_view).
 - <a id="empty_selected_units_hook"></a>**`Empty_Selected_Units_Hook`**: Does nothing and returns 0; Select_Group_At_Square passes it the count and list of the group's selected units.  
-  `int far Empty_Selected_Units_Hook(int count, int * list)`  
+  `int far Empty_Selected_Units_Hook(int count, int * units)`  
   WIZARDS.EXE 0x48B72  
   Called by [`Select_Group_At_Square`](#select_group_at_square).
 - <a id="set_group_order"></a>**`Set_Group_Order`**: Gives the group's selected units an order: 0 none (all units), 1 Patrol, 2 build road, 3 go to square dest_x, dest_y (all units ordered 0, 3 or 4), 4 Done, 5 Wait, 8 Purify; then redraws the map at *view_x, *view_y, *plane.  
@@ -4180,7 +4180,7 @@ Empty_Player_Group_Hook does nothing for a player and returns zero. Select_Group
   WIZARDS.EXE 0x49009  
   Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_City_At`](#find_city_at), [`Group_Scouting_Range`](#group_scouting_range), [`List_Owner_Units_At`](#list_owner_units_at), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Update_Visible_Squares`](#update_visible_squares).  
   Called by [`Run_Main_Screen`](#run_main_screen).
-- <a id="show_overland_unit_view"></a>**`Show_Overland_Unit_View`**: Opens the overland unit view (Ok and Dismiss) of a unit at screen 31, 6, zooming out from the rectangle left, top, right, bottom where the unit was clicked.  
+- <a id="show_overland_unit_view"></a>**`Show_Overland_Unit_View`**: Opens the overland unit view (Ok and Dismiss) of a unit at screen 31, 6, zooming out from the rectangle left, top, right, bottom where the unit was clicked; loads the unit into battle_unit first, for the stats the view shows.  
   `void far Show_Overland_Unit_View(register int unit, int left, int top, int right, int bottom)`  
   WIZARDS.EXE 0x49323  
   Calls [`Load_Battle_Unit`](#load_battle_unit), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Set_Mouse_Regions`](#set_mouse_regions).  
