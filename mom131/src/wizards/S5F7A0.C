@@ -59,7 +59,7 @@ int far Roll_Random_Event(void)
         random_events->blue_conjunction_status = 3;
         random_events->blue_conjunction_duration = 0;
         random_events->mana_short_status = 3;
-        random_events[1].last_event_turn = 0;   /* Mana Short's duration, the word after the record */
+        random_events->mana_short_duration = 0;
         return 0;
     }
     if (random_events->last_event_turn > game_turn) chance = 0;
@@ -424,8 +424,9 @@ void far Apply_Random_Events(void)
         player = random_events->depletion_player;
         event_type = 10;
         event_player = random_events->depletion_player;
-        /* LATENT BUG: the finder may return -1 with no square found (it always does as written),
-           and the mineral at an unset square is removed anyway; Depletion never strikes, so harmless */
+        /* LATENT BUG: the finder's -1 (no square found) goes unchecked, and the mineral of the last
+           square tried, or of an unset one, would be removed; the finder always returns -1, so
+           Depletion never strikes */
         i = Find_Depletion_Square(player, &x, &y, &plane, &mineral);
         random_events->depletion_city = i;
         event_city = random_events->depletion_city;
@@ -440,7 +441,8 @@ void far Apply_Random_Events(void)
         player = random_events->new_mine_player;
         event_type = 11;
         event_player = random_events->new_mine_player;
-        /* LATENT BUG: as for Depletion, a mineral is set at an unset square if the finder returns -1 */
+        /* LATENT BUG: as for Depletion, the finder's -1 goes unchecked, and a mineral would be set at
+           the last square tried or an unset one; New Mine never strikes */
         i = Find_New_Mine_Square(player, &x, &y, &plane, &mineral);
         random_events->new_mine_city = i;
         event_city = i;
@@ -528,16 +530,15 @@ void far Apply_Random_Events(void)
             random_events->blue_conjunction_duration++;
         }
     }
-    /* Mana Short's duration is the word after the record, random_events[1].last_event_turn */
     if (random_events->mana_short_status == 1 || random_events->mana_short_status == 2) {
         event_type = 18; event_player = 99; event_message_variant = 3;
         if (random_events->mana_short_status == 1) {
-            Show_Random_Event(); random_events->mana_short_status = 2; random_events[1].last_event_turn = 0;
+            Show_Random_Event(); random_events->mana_short_status = 2; random_events->mana_short_duration = 0;
         } else {
-            if (Roll_Die(20) <= random_events[1].last_event_turn - 2 && random_events[1].last_event_turn > 3) {
+            if (Roll_Die(20) <= random_events->mana_short_duration - 2 && random_events->mana_short_duration > 3) {
                 random_events->mana_short_status = 0; event_message_variant = 1; Show_Random_Event();
             }
-            random_events[1].last_event_turn++;
+            random_events->mana_short_duration++;
         }
     }
 }

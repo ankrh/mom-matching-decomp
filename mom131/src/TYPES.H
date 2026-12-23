@@ -809,7 +809,8 @@ struct Random_Events {
     int green_conjunction_duration;
     int blue_conjunction_status;
     int blue_conjunction_duration;
-    int mana_short_status;     /* its duration is the word after the record, at offset 0x62 */
+    int mana_short_status;
+    int mana_short_duration;   /* the record is 100 bytes, as the save game writes it */
 };
 struct Spell_Book_Page {
     char title[0x10];
