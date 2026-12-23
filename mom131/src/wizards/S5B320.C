@@ -3,8 +3,9 @@ int g_C2A6;
 int outpost_just_founded; /* 1 just founded (no unit controls), 0 viewing an existing outpost */
 int num_outpost_units;
 int outpost_units[10]; /* unit_list indices */
-/* Settlers' Build: founds an outpost of race for owner on square x, y of plane in place of the
-   settlers unit, which is removed; returns 1 if founded, 0 if the site or the city count forbids. */
+/* Create Outpost: founds an outpost of race for owner on square x, y of plane in place of the
+   settlers unit, which is removed, showing the human player's new outpost and letting them name it;
+   returns 1 if founded, 0 if the site or the city count forbids. */
 int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers)
 {
     int result, music;
@@ -66,7 +67,8 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
 }
 
 /* Runs the outpost screen of cur_city: turning off the human player's city spells, and unless
-   just_founded, selecting its units or viewing one; the callers' zoom origin zoom_x, zoom_y goes unused. */
+   just_founded, clicking a unit to select the outpost's units on the map or right-clicking it to
+   view it; the callers' zoom origin zoom_x, zoom_y goes unused. */
 void far Run_Outpost_Screen(int just_founded, int zoom_x, int zoom_y)
 {
     int i, input;
@@ -269,8 +271,8 @@ void far Get_Outpost_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)
 }
 
 /* Lets the human player name a newly founded outpost, city, in the New Outpost dialog: offers a name
-   picked for its race, kept if the player clears it. Found_Outpost also passes the owner, unused here. */
-void far Name_New_Outpost(int city)
+   picked for its race, kept if the player clears it. The owner goes unused. */
+void far Name_New_Outpost(int city, int owner)
 {
     int result, x, y;  /* result: Edit_Text's -1 for Esc, unused (Esc keeps the typed name too) */
     char name[16];

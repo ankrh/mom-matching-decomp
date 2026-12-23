@@ -4994,12 +4994,12 @@ The magic screen: the power distribution among mana, research and skill, the oth
 
 ## S5B320.C
 
-- <a id="found_outpost"></a>**`Found_Outpost`**: Settlers' Build: founds an outpost of race for owner on square x, y of plane in place of the settlers unit, which is removed; returns 1 if founded, 0 if the site or the city count forbids.  
+- <a id="found_outpost"></a>**`Found_Outpost`**: Create Outpost: founds an outpost of race for owner on square x, y of plane in place of the settlers unit, which is removed, showing the human player's new outpost and letting them name it; returns 1 if founded, 0 if the site or the city count forbids.  
   `int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers)`  
   WIZARDS.EXE 0x5B320  
   Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Hook_Near_Human_Cities`](#explore_hook_near_human_cities), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Name_New_Outpost`](#name_new_outpost), [`Pick_City_Name`](#pick_city_name), [`Play_Background_Music`](#play_background_music), [`Play_Music_Or_Sound`](#play_music_or_sound) and 6 more.  
   Called by [`Group_Create_Outpost`](#group_create_outpost).
-- <a id="run_outpost_screen"></a>**`Run_Outpost_Screen`**: Runs the outpost screen of cur_city: turning off the human player's city spells, and unless just_founded, selecting its units or viewing one; the callers' zoom origin zoom_x, zoom_y goes unused.  
+- <a id="run_outpost_screen"></a>**`Run_Outpost_Screen`**: Runs the outpost screen of cur_city: turning off the human player's city spells, and unless just_founded, clicking a unit to select the outpost's units on the map or right-clicking it to view it; the callers' zoom origin zoom_x, zoom_y goes unused.  
   `void far Run_Outpost_Screen(int just_founded, int zoom_x, int zoom_y)`  
   WIZARDS.EXE 0x5B593  
   Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Click_Area`](#add_click_area), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Fill_City_Spell_List`](#fill_city_spell_list), [`Get_Input`](#get_input), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box), [`List_City_Garrison`](#list_city_garrison) and 17 more.  
@@ -5019,7 +5019,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   WIZARDS.EXE 0x5BC64  
   Called by [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Run_Outpost_Screen`](#run_outpost_screen).
 - <a id="name_new_outpost"></a>**`Name_New_Outpost`**: Lets the human player name a newly founded outpost, city, in the New Outpost dialog: offers a name picked for its race, kept if the player clears it.  
-  `void far Name_New_Outpost(int city)`  
+  `void far Name_New_Outpost(int city, int owner)`  
   WIZARDS.EXE 0x5BCC9  
   Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_New_Outpost_Dialog`](#draw_new_outpost_dialog), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`Pick_City_Name`](#pick_city_name), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine) and 3 more.  
   Called by [`Found_Outpost`](#found_outpost).
