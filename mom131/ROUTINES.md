@@ -4188,7 +4188,7 @@ Empty_Player_Group_Hook does nothing for a player and returns zero. Select_Group
 
 ## S493B0.C
 
-The overland main screen's panels: the gold and mana totals, the group's units with their glow, health and levels, their Moves, and whether they can change planes. Step_Unit_Glow advances the enchanted units' outline glow one frame every second call. Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate. Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left. Update_Group_Moves sets and returns group_moves for the whole group, giving units out of Moves half a move if a Wind Walking unit has Moves left. Find_City_At finds the city at a square of a plane, or returns -1. Planar_Seal_In_Effect checks whether any wizard has Planar Seal in effect.
+The overland main screen and its panels: the gold and mana totals, the units drawn with their banners, spell glow, damage, levels and weapons, the group's Moves and move types, whether it can change planes, the city at a square, and whether Planar Seal is in effect.
 
 - <a id="draw_gold_and_mana"></a>**`Draw_Gold_And_Mana`**: Draws the human player's gold (GP) and mana (MP) on the main screen, in font style 0 instead of 1 when either has five digits.  
   `void far Draw_Gold_And_Mana(void)`  
@@ -4239,17 +4239,17 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   WIZARDS.EXE 0x4A0CE  
   Calls [`Group_At_Astral_Gate`](#group_at_astral_gate), [`Items_Give_Planar_Travel`](#items_give_planar_travel).  
   Called by [`Change_Planes`](#change_planes), [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`Move_Group_One_Square`](#move_group_one_square), [`Run_Main_Screen`](#run_main_screen).
-- <a id="group_at_astral_gate"></a>**`Group_At_Astral_Gate`**: Returns 1 if the group stands in a city, on Arcanus or else Myrror, under the human player's (wizard 0's) Astral Gate, letting it change planes; else 0.  
+- <a id="group_at_astral_gate"></a>**`Group_At_Astral_Gate`**: Returns 1 if the group's first unit stands on the square of a city, on either plane (Arcanus looked at first), under the human player's (wizard 0's) Astral Gate, letting it change planes; else 0.  
   `int far Group_At_Astral_Gate(void)`  
   WIZARDS.EXE 0x4A1D8  
   Calls [`Find_City_At`](#find_city_at).  
   Called by [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes).
-- <a id="selected_units_moves"></a>**`Selected_Units_Moves`**: Sets group_moves to, and returns, the Moves (in half moves) the selected units of the group have left: the lowest of theirs, or a transport ship's or a Wind Walking unit's; 0 if none.  
+- <a id="selected_units_moves"></a>**`Selected_Units_Moves`**: Sets group_moves to, and returns, the Moves (in half moves) the selected units of the group have left: the lowest of theirs, except that the first transport's are taken outright and a Wind Walking unit's replace those of the units before it; 0 if none is selected.  
   `int far Selected_Units_Moves(void)`  
   WIZARDS.EXE 0x4A278  
   Calls [`Unit_Has_Wind_Walking`](#unit_has_wind_walking).  
   Called by [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`Move_Group_One_Square`](#move_group_one_square), [`Run_Main_Screen`](#run_main_screen), [`Toggle_Group_Unit`](#toggle_group_unit).
-- <a id="update_group_moves"></a>**`Update_Group_Moves`**: Sets group_moves to, and returns, the Moves (in half moves) the whole group has left, as Selected_Units_Moves does; if a Wind Walking unit has Moves left, units out of Moves get half a move back.  
+- <a id="update_group_moves"></a>**`Update_Group_Moves`**: Sets group_moves to, and returns, the Moves (in half moves) the whole group has left, as Selected_Units_Moves does; if the last Wind Walking unit before any transport has Moves left, the units out of Moves without Wind Walking get half a move back and are no longer finished.  
   `int far Update_Group_Moves(void)`  
   WIZARDS.EXE 0x4A356  
   Calls [`Unit_Has_Wind_Walking`](#unit_has_wind_walking).  

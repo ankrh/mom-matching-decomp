@@ -1,12 +1,6 @@
-/* The overland main screen's panels: the gold and mana totals, the group's units with their
- * glow, health and levels, their Moves, and whether they can change planes.
- * Step_Unit_Glow advances the enchanted units' outline glow one frame every second call.
- * Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate.
- * Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left.
- * Update_Group_Moves sets and returns group_moves for the whole group, giving units out of Moves half a move if a Wind Walking unit has Moves left.
- * Find_City_At finds the city at a square of a plane, or returns -1.
- * Planar_Seal_In_Effect checks whether any wizard has Planar Seal in effect.
- */
+/* The overland main screen and its panels: the gold and mana totals, the units drawn with their
+ * banners, spell glow, damage, levels and weapons, the group's Moves and move types, whether it
+ * can change planes, the city at a square, and whether Planar Seal is in effect. */
 #include "MOM.H"
 int group_moves;	/* in half moves; the lowest of the group's units, with exceptions */
 char g_C090[2];
@@ -75,67 +69,67 @@ void far Add_Unit_Spell_Glow(int unit)
     if (Unit_Has_Invisibility(unit) == 1)
         enchantments = 0;
     if (enchantments != 0) {
-        if (enchantments & 0x40L)                   /* Regeneration */
+        if (enchantments & ENCHANTMENT_REGENERATION)
             realm = 3;
-        else if (enchantments & 0x40000L)           /* Resist Magic */
+        else if (enchantments & ENCHANTMENT_RESIST_MAGIC)
             realm = 4;
-        else if (enchantments & 0x40000000L)        /* Righteousness */
+        else if (enchantments & ENCHANTMENT_RIGHTEOUSNESS)
             realm = 2;
-        else if (enchantments & 0x10000000L)        /* Planar Travel */
+        else if (enchantments & ENCHANTMENT_PLANAR_TRAVEL)
             realm = 2;
-        else if (enchantments & 0x10L)              /* Black Channels */
+        else if (enchantments & ENCHANTMENT_BLACK_CHANNELS)
             realm = 1;
-        else if (enchantments & 0x4000000L)         /* Lionheart */
+        else if (enchantments & ENCHANTMENT_LIONHEART)
             realm = 2;
-        else if (enchantments & 0x1000L)            /* Iron Skin */
+        else if (enchantments & ENCHANTMENT_IRON_SKIN)
             realm = 3;
-        else if (enchantments & 0x80000L)           /* Magic Immunity */
+        else if (enchantments & ENCHANTMENT_MAGIC_IMMUNITY)
             realm = 4;
-        else if (enchantments & 0x10000L)           /* Wind Walking */
+        else if (enchantments & ENCHANTMENT_WIND_WALKING)
             realm = 4;
-        else if (enchantments & 0x400L)             /* Elemental Armor */
+        else if (enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)
             realm = 3;
-        else if (enchantments & 0x400000L)          /* True Sight */
+        else if (enchantments & ENCHANTMENT_TRUE_SIGHT)
             realm = 2;
-        else if (enchantments & 0x80000000L)        /* Invulnerability */
+        else if (enchantments & ENCHANTMENT_INVULNERABILITY)
             realm = 2;
-        else if (enchantments & 0x80L)              /* Path Finding */
+        else if (enchantments & ENCHANTMENT_PATH_FINDING)
             realm = 3;
-        else if (enchantments & 0x20000L)           /* Flight */
+        else if (enchantments & ENCHANTMENT_FLIGHT)
             realm = 4;
-        else if (enchantments & 0x200000L)          /* Eldritch Weapon */
+        else if (enchantments & ENCHANTMENT_ELDRITCH_WEAPON)
             realm = 0;
-        else if (enchantments & 0x20L)              /* Wraith Form */
+        else if (enchantments & ENCHANTMENT_WRAITH_FORM)
             realm = 1;
-        else if (enchantments & 0x8000000L)         /* Giant Strength */
+        else if (enchantments & ENCHANTMENT_GIANT_STRENGTH)
             realm = 3;
-        else if (enchantments & 0x1L)               /* Immolation */
+        else if (enchantments & ENCHANTMENT_IMMOLATION)
             realm = 0;
-        else if (enchantments & 0x2L)               /* Guardian Wind */
+        else if (enchantments & ENCHANTMENT_GUARDIAN_WIND)
             realm = 4;
-        else if (enchantments & 0x4000L)            /* Spell Lock */
+        else if (enchantments & ENCHANTMENT_SPELL_LOCK)
             realm = 4;
-        else if (enchantments & 0x1000000L)         /* Heroism */
+        else if (enchantments & ENCHANTMENT_HEROISM)
             realm = 2;
-        else if (enchantments & 0x4L)               /* Berserk */
+        else if (enchantments & ENCHANTMENT_BERSERK)
             realm = 1;
-        else if (enchantments & 0x20000000L)        /* Holy Armor */
+        else if (enchantments & ENCHANTMENT_HOLY_ARMOR)
             realm = 2;
-        else if (enchantments & 0x100L)             /* Water Walking */
+        else if (enchantments & ENCHANTMENT_WATER_WALKING)
             realm = 3;
-        else if (enchantments & 0x2000L)            /* Endurance */
+        else if (enchantments & ENCHANTMENT_ENDURANCE)
             realm = 2;
-        else if (enchantments & 0x8L)               /* Cloak of Fear */
+        else if (enchantments & ENCHANTMENT_CLOAK_OF_FEAR)
             realm = 1;
-        else if (enchantments & 0x800L)             /* Stone Skin */
+        else if (enchantments & ENCHANTMENT_STONE_SKIN)
             realm = 3;
-        else if (enchantments & 0x100000L)          /* Flame Blade */
+        else if (enchantments & ENCHANTMENT_FLAME_BLADE)
             realm = 0;
-        else if (enchantments & 0x2000000L)         /* Bless */
+        else if (enchantments & ENCHANTMENT_BLESS)
             realm = 2;
-        else if (enchantments & 0x800000L)          /* Holy Weapon */
+        else if (enchantments & ENCHANTMENT_HOLY_WEAPON)
             realm = 2;
-        else if (enchantments & 0x200L)             /* Resist Elements */
+        else if (enchantments & ENCHANTMENT_RESIST_ELEMENTS)
             realm = 3;
     }
     if (realm != -1) {
@@ -173,7 +167,7 @@ void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
         if (owner > -1) {
             if (owner == 5) {	/* the neutral player */
                 banner = 5;
-                wizard_records[owner].banner = 5;
+                wizard_records[owner].banner = 5;	/* past the 5 records: neutral_banner, already 5 */
             } else {
                 banner = wizard_records[owner].banner;
             }
@@ -412,8 +406,8 @@ int far Selected_Units_Can_Change_Planes(void)
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (cur_group_units[i].selected == 1) {
-            if ((unit_list[unit].enchantments & 0x10000000L) ||                  /* Planar Travel */
-                (unit_types[unit_list[unit].unit_type].abilities & 4) ||        /* Plane Shift */
+            if ((unit_list[unit].enchantments & ENCHANTMENT_PLANAR_TRAVEL) ||
+                (unit_types[unit_list[unit].unit_type].abilities & ABILITY_PLANE_SHIFT) ||
                 Items_Give_Planar_Travel(unit) == 1 || at_astral_gate != 0)
                 can_change = 1;
             else {
@@ -428,8 +422,8 @@ int far Selected_Units_Can_Change_Planes(void)
     return can_change;
 }
 
-/* Returns 1 if the group stands in a city, on Arcanus or else Myrror, under the human player's
- * (wizard 0's) Astral Gate, letting it change planes; else 0. */
+/* Returns 1 if the group's first unit stands on the square of a city, on either plane (Arcanus
+ * looked at first), under the human player's (wizard 0's) Astral Gate, letting it change planes; else 0. */
 int far Group_At_Astral_Gate(void)
 {
     int at_gate, unit, city;
@@ -444,7 +438,8 @@ int far Group_At_Astral_Gate(void)
 }
 
 /* Sets group_moves to, and returns, the Moves (in half moves) the selected units of the group
- * have left: the lowest of theirs, or a transport ship's or a Wind Walking unit's; 0 if none. */
+ * have left: the lowest of theirs, except that the first transport's are taken outright and a
+ * Wind Walking unit's replace those of the units before it; 0 if none is selected. */
 int far Selected_Units_Moves(void)
 {
     int i, has_wind_walker, wind_walker;	/* the last two are set but never read */
@@ -474,7 +469,8 @@ int far Selected_Units_Moves(void)
 }
 
 /* Sets group_moves to, and returns, the Moves (in half moves) the whole group has left, as
- * Selected_Units_Moves does; if a Wind Walking unit has Moves left, units out of Moves get half a move back. */
+ * Selected_Units_Moves does; if the last Wind Walking unit before any transport has Moves left,
+ * the units out of Moves without Wind Walking get half a move back and are no longer finished. */
 int far Update_Group_Moves(void)
 {
     int moves, has_wind_walker, wind_walker;
