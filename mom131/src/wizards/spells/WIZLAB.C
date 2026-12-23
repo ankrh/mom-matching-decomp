@@ -540,7 +540,7 @@ void far Run_Apprentice_Screen(void)
            6-9 the right page's; Spell of Return (0xD6) has its help at record 0x291 */
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
-                if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)
+                if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 2].help_entry = 0x291;
                 else
                     help_regions[i + 2].help_entry = abs(spell_book_pages[cur_spell_book_page].spells[i]);
@@ -549,7 +549,7 @@ void far Run_Apprentice_Screen(void)
         }
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page + 1].num_spells > i && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
-                if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == 0xD6)
+                if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 6].help_entry = 0x291;
                 else
                     help_regions[i + 6].help_entry = abs(spell_book_pages[cur_spell_book_page + 1].spells[i]);
@@ -663,7 +663,7 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
         } else {
             if (spell_book_pages[page].spells[i] == wizard_records[0].researching_spell)
                 research = wizard_records[0].research_left;
-            else if (abs(spell_book_pages[page].spells[i]) == 0xD5)
+            else if (abs(spell_book_pages[page].spells[i]) == SPELL_SPELL_OF_MASTERY)
                 research = (unsigned)wizard_records[0].spell_of_mastery_research;
             else
                 research = spell_data[abs(spell_book_pages[page].spells[i])].research_cost;
@@ -773,7 +773,7 @@ int far Choose_Research_Spell(void)
         /* the spells' help, as in Run_Apprentice_Screen */
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
-                if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)
+                if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 2].help_entry = 0x291;
                 else
                     help_regions[i + 2].help_entry = abs(spell_book_pages[cur_spell_book_page].spells[i]);
@@ -782,7 +782,7 @@ int far Choose_Research_Spell(void)
         }
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page + 1].num_spells > i && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
-                if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == 0xD6)
+                if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 6].help_entry = 0x291;
                 else
                     help_regions[i + 6].help_entry = abs(spell_book_pages[cur_spell_book_page + 1].spells[i]);
@@ -825,7 +825,7 @@ void far Replace_Known_Research_Spell(int faded)
             Fade_In_4_Steps();
         }
         Choose_Research_Spell();
-        wizard_records[0].research_left = wizard_records[0].researching_spell == 0xD5 ? wizard_records[0].spell_of_mastery_research : spell_data[wizard_records[0].researching_spell].research_cost;
+        wizard_records[0].research_left = wizard_records[0].researching_spell == SPELL_SPELL_OF_MASTERY ? wizard_records[0].spell_of_mastery_research : spell_data[wizard_records[0].researching_spell].research_cost;
         if (fade == 1) {
             Fade_Out_4_Steps();
             Set_Draw_To_Back_Page();
