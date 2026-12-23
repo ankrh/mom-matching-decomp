@@ -1405,6 +1405,10 @@ void far AI_Choose_Target_Landmass(int player)
     enemy = -1;
     Map_AI_Tables();
     for (i = 0; i < num_players && enemy == -1; i++) {
+        /* BUG: a computer wizard does not aim its attacks at a wizard casting Spell of Mastery
+           unless it is at war with it. The test is for casting_spell SPELL_FIRE_ELEMENTAL (90), a
+           combat spell no wizard casts overland, where SPELL_SPELL_OF_MASTERY (213) was meant.
+           Fixed in CP 1.60 (W295AI). */
         if (wizard_records[player].treaty[i] >= 3 || wizard_records[i].casting_spell == SPELL_FIRE_ELEMENTAL)
             enemy = i;
     }
