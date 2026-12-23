@@ -1,6 +1,7 @@
 #include "MOM.H"
 char *event_message_record;
 char *event_message_text;
+/* by mineral, each to follow the message's "a": "an iron", "a coal" */
 char *mineral_names[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium", " quork", " crysx"};
 /*
  * Shows the random event event_type to the human player, with its EVENTS picture, message and
@@ -70,7 +71,7 @@ void far Build_Event_Message(void)
     for (in = 0; in < 200 && event_message_record[in] != 0; in++) {
         event_message_text[out] = event_message_record[in];
         switch ((unsigned char)event_message_text[out]) {
-        case 0x80:
+        case 0x80: /* the event's city: its name, 0x8B its size */
             Far_String_Copy(event_message_text + out, 0, &city_list[event_city]);
             out = strlen(event_message_text);
             break;
@@ -78,7 +79,7 @@ void far Build_Event_Message(void)
             strcpy(event_message_text + out, city_size_names[city_list[event_city].size]);
             out = strlen(event_message_text);
             break;
-        case 0x81:
+        case 0x81: /* the city in event_value (Diplomatic Marriage's): its name, 0x82 its size */
             Far_String_Copy(event_message_text + out, 0, &city_list[event_value]);
             out = strlen(event_message_text);
             break;
@@ -142,7 +143,7 @@ void far Build_Event_Message(void)
                 out = strlen(event_message_text);
             }
             break;
-        case 0x93:
+        case 0x93: /* plural "s" for the units, 0x94 for the buildings */
             if (event_units_lost != 1) {
                 event_message_text[out] = 0;
                 strcat(event_message_text, "s");
@@ -219,6 +220,7 @@ int far Pick_Event_Wizard(int good_event)
 /*
  * Picks a city of player for a random event to strike, searching from a random one and skipping
  * cities whose race has more than 10% unrest under the capital's race. Returns -1 if none.
+ * For player 5, the neutrals, the capital race is read from their record after wizard_records.
  */
 int far Pick_Event_City(int player)
 {
