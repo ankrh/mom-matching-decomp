@@ -1083,7 +1083,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   WIZARDS.EXE 0xC8BB, MAGIC.EXE 0xBD97, ITEMMAKE.EXE 0x11BE5  
   Calls [`Draw_String_Right`](#draw_string_right), [`Far_String_Copy`](#far_string_copy).
 - <a id="draw_far_string_clipped"></a>**`Draw_Far_String_Clipped`**: The clipped Draw_Far_String: draws the far string text at (x, y) inside the clip window (Draw_Clipped_String).  
-  `void far Draw_Far_String_Clipped(int x, int y, void far *text)`  
+  `int far Draw_Far_String_Clipped(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC8E7, MAGIC.EXE 0xBDC3, ITEMMAKE.EXE 0x11C11  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Far_String_Copy`](#far_string_copy).  
   Called by [`Run_Chancellor_Screen`](#run_chancellor_screen).
@@ -1104,12 +1104,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Long_Number(int x, int y, long value)`  
   WIZARDS.EXE 0xC9A2, MAGIC.EXE 0xBE7E, ITEMMAKE.EXE 0x11CCC  
   Calls [`Draw_String`](#draw_string).
-- <a id="draw_string_right"></a>**`Draw_String_Right`**: Draws text (near, DS) so that its last pixel column is x; returns  
+- <a id="draw_string_right"></a>**`Draw_String_Right`**: Draws text (near, DS) so that its last pixel column is x; returns the end x.  
   `int far Draw_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xC9DC, MAGIC.EXE 0xBEB8, ITEMMAKE.EXE 0x11D06  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
   Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Magic_Screen`](#draw_magic_screen) and 5 more.
-- <a id="draw_string_centered"></a>**`Draw_String_Centered`**: Draws text (near, DS) centred on x, starting it at x - width / 2; Returns the end x.  
+- <a id="draw_string_centered"></a>**`Draw_String_Centered`**: Draws text (near, DS) centred on x, starting it at x - width / 2; returns the end x.  
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
@@ -1119,7 +1119,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
   Calls [`Draw_String_Right`](#draw_string_right).  
   Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_List`](#draw_group_list), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Mirror_Page`](#draw_mirror_page) and 3 more.
-- <a id="draw_number_centered"></a>**`Draw_Number_Centered`**: the end x.  
+- <a id="draw_number_centered"></a>**`Draw_Number_Centered`**: The centred Draw_Number: draws value in decimal centred on x; returns the end x.  
   `int far Draw_Number_Centered(int x, int y, int value)`  
   WIZARDS.EXE 0xCA82, MAGIC.EXE 0xBF5E, ITEMMAKE.EXE 0x11DAC  
   Calls [`Draw_String_Centered`](#draw_string_centered).  
@@ -1142,7 +1142,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   WIZARDS.EXE 0xCB62, MAGIC.EXE 0xC03E, ITEMMAKE.EXE 0x11E8C  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Get_String_Width`](#get_string_width).  
   Called by [`Draw_Clipped_Long_Number_Right`](#draw_clipped_long_number_right), [`Draw_Clipped_Number_Right`](#draw_clipped_number_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Far_String_Right_Clipped`](#draw_far_string_right_clipped).
-- <a id="draw_clipped_string_centered"></a>**`Draw_Clipped_String_Centered`**: The clipped Draw_String_Centered: draws text centred on x inside the clip window; returns the end x. returns the end x.  
+- <a id="draw_clipped_string_centered"></a>**`Draw_Clipped_String_Centered`**: The clipped Draw_String_Centered: draws text centred on x inside the clip window; returns the end x.  
   `int far Draw_Clipped_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCB97, MAGIC.EXE 0xC073, ITEMMAKE.EXE 0x11EC1  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Get_String_Width`](#get_string_width).  
@@ -1160,13 +1160,13 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   WIZARDS.EXE 0xCC41, MAGIC.EXE 0xC11D, ITEMMAKE.EXE 0x11F6B  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
   Called by [`Draw_Wrapped_Text`](#draw_wrapped_text).
-- <a id="draw_string"></a>**`Draw_String`**: Draws text (near, DS) at (x, y) in the current font and style, not justified.  
+- <a id="draw_string"></a>**`Draw_String`**: Draws text (near, DS) at (x, y) in the current font and style, not justified (Draw_Styled_String); returns the end x.  
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
   Called by [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_City_View_Screen`](#draw_city_view_screen) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
-  `void far Draw_Styled_String(int x, int y, char *text, int width)`  
+  `int far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
   Calls [`Draw_Unstyled_String`](#draw_unstyled_string), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
   Called by [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string).
@@ -1175,20 +1175,20 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   WIZARDS.EXE 0xCE6D, MAGIC.EXE 0xC349, ITEMMAKE.EXE 0x12197  
   Calls [`Draw_Char`](#draw_char), [`Draw_Char_Transparent`](#draw_char_transparent), [`Far_Peek_Word`](#far_peek_word), [`Get_String_Width`](#get_string_width), [`Select_Color_Block_0`](#select_color_block_0), [`Toggle_Color_Block_1`](#toggle_color_block_1), [`Toggle_Color_Block_2`](#toggle_color_block_2).  
   Called by [`Draw_Styled_String`](#draw_styled_string).
-- <a id="set_text_background_transparent"></a>**`Set_Text_Background_Transparent`**: Sets text_background_transparent, so that Draw_Unstyled_String draws text with colour index 0 transparent (Draw_Char_Transparent).  
+- <a id="set_text_background_transparent"></a>**`Set_Text_Background_Transparent`**: Sets text_background_transparent, so that Draw_Unstyled_String draws text with colour index 0 transparent (Draw_Char_Transparent), until the next Draw_Styled_String clears it.  
   `void far Set_Text_Background_Transparent(void)`  
   WIZARDS.EXE 0xD035, MAGIC.EXE 0xC511, ITEMMAKE.EXE 0x1235F
-- <a id="select_color_block_0"></a>**`Select_Color_Block_0`**: Text code 1: colour block 0.  
+- <a id="select_color_block_0"></a>**`Select_Color_Block_0`**: Text code 1: makes colour block 0 the current colours (Select_Color_Block).  
   `void far Select_Color_Block_0(void)`  
   WIZARDS.EXE 0xD040, MAGIC.EXE 0xC51C, ITEMMAKE.EXE 0x1236A  
   Calls [`Select_Color_Block`](#select_color_block).  
   Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Controls`](#draw_controls), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`Set_Control_Highlight`](#set_control_highlight).
-- <a id="toggle_color_block_1"></a>**`Toggle_Color_Block_1`**: Text codes 2 and 4: colour block 1, or back to block 0 if block 1 is in use.  
+- <a id="toggle_color_block_1"></a>**`Toggle_Color_Block_1`**: Text codes 2 and 4: makes colour block 1 the current colours, or block 0 again if block 1 is in use.  
   `void far Toggle_Color_Block_1(void)`  
   WIZARDS.EXE 0xD04E, MAGIC.EXE 0xC52A, ITEMMAKE.EXE 0x12378  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Select_Color_Block`](#select_color_block).  
   Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Controls`](#draw_controls), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap).
-- <a id="toggle_color_block_2"></a>**`Toggle_Color_Block_2`**: Text code 3: colour block 2, or back to block 0 if block 2 is in use.  
+- <a id="toggle_color_block_2"></a>**`Toggle_Color_Block_2`**: Text code 3: makes colour block 2 the current colours, or block 0 again if block 2 is in use.  
   `void far Toggle_Color_Block_2(void)`  
   WIZARDS.EXE 0xD075, MAGIC.EXE 0xC551, ITEMMAKE.EXE 0x1239F  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Select_Color_Block`](#select_color_block).  
@@ -1198,21 +1198,21 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   WIZARDS.EXE 0xD09C, MAGIC.EXE 0xC578, ITEMMAKE.EXE 0x123C6  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Byte`](#far_poke_byte), [`Far_Poke_Word`](#far_poke_word).  
   Called by [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`Select_Color_Block_0`](#select_color_block_0), [`Toggle_Color_Block_1`](#toggle_color_block_1), [`Toggle_Color_Block_2`](#toggle_color_block_2).
-- <a id="draw_debug_labeled_number"></a>**`Draw_Debug_Labeled_Number`**: debug output: in debug mode, draws the label text and then value in decimal in boxes at (10x, 10y), the number just right of the label.  
-  `int far Draw_Debug_Labeled_Number(int x, int y, int value, char *text)`  
+- <a id="draw_debug_labeled_number"></a>**`Draw_Debug_Labeled_Number`**: In debug mode, draws label and then value in decimal in boxes at (10x, 10y), the number just right of the label.  
+  `int far Draw_Debug_Labeled_Number(int x, int y, int value, char *label)`  
   WIZARDS.EXE 0xD0F5, MAGIC.EXE 0xC5D1, ITEMMAKE.EXE 0x1241F  
   Calls [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Get_String_Width`](#get_string_width), [`Is_Debug_Disabled`](#is_debug_disabled), [`Set_Font`](#set_font).  
   Called by [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Main_Screen`](#run_main_screen).
-- <a id="draw_debug_string"></a>**`Draw_Debug_String`**: debug output: in debug mode, draws text in a box at (10x, 10y) (Draw_Debug_String_Box).  
+- <a id="draw_debug_string"></a>**`Draw_Debug_String`**: In debug mode, draws text in a box at (10x, 10y) (Draw_Debug_String_Box).  
   `int far Draw_Debug_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD192, MAGIC.EXE 0xC66E, ITEMMAKE.EXE 0x124BC  
   Calls [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Is_Debug_Disabled`](#is_debug_disabled).  
   Called by [`Debug_List_Known_Spells`](#debug_list_known_spells).
-- <a id="draw_debug_far_string"></a>**`Draw_Debug_Far_String`**: debug output: in debug mode, draws the far string text, copied into near_buffer, in a box at (10x, 10y).  
+- <a id="draw_debug_far_string"></a>**`Draw_Debug_Far_String`**: The far Draw_Debug_String: in debug mode, draws the far string text, copied into near_buffer, in a box at (10x, 10y).  
   `int far Draw_Debug_Far_String(int x, int y, void far *text)`  
   WIZARDS.EXE 0xD1B6, MAGIC.EXE 0xC692, ITEMMAKE.EXE 0x124E0  
   Calls [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Far_String_Copy`](#far_string_copy), [`Is_Debug_Disabled`](#is_debug_disabled).
-- <a id="draw_debug_number"></a>**`Draw_Debug_Number`**: debug output: in debug mode, draws value in decimal in a box at (10x, 10y).  
+- <a id="draw_debug_number"></a>**`Draw_Debug_Number`**: In debug mode, draws value in decimal in a box at (10x, 10y).  
   `int far Draw_Debug_Number(int x, int y, int value)`  
   WIZARDS.EXE 0xD1F0, MAGIC.EXE 0xC6CC, ITEMMAKE.EXE 0x1251A  
   Calls [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Is_Debug_Disabled`](#is_debug_disabled).  
@@ -1225,13 +1225,13 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Debug_Unsigned_Number(int x, int y, unsigned value)`  
   WIZARDS.EXE 0xD26D, MAGIC.EXE 0xC749, ITEMMAKE.EXE 0x12597  
   Calls [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Is_Debug_Disabled`](#is_debug_disabled).
-- <a id="draw_debug_string_box"></a>**`Draw_Debug_String_Box`**: debug output: draws text in font 0 on a black box at (10x, 10y) on both screen pages, so that it shows at once and survives the next page flip, whatever the clip window.  
+- <a id="draw_debug_string_box"></a>**`Draw_Debug_String_Box`**: Draws text in font 0 on a box of colour 0 at (10x, 10y) on both screen pages, so that it shows at once and survives the next page flip, whatever the clip window.  
   `void far Draw_Debug_String_Box(int x, int y, char *text)`  
   WIZARDS.EXE 0xD2B8, MAGIC.EXE 0xC794, ITEMMAKE.EXE 0x125E2  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Far_Peek_Byte`](#far_peek_byte), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle), [`Get_String_Width`](#get_string_width), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Set_Font`](#set_font), [`Set_Window`](#set_window).  
   Called by [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_Long_Number`](#draw_debug_long_number), [`Draw_Debug_Number`](#draw_debug_number), [`Draw_Debug_String`](#draw_debug_string), [`Draw_Debug_Unsigned_Number`](#draw_debug_unsigned_number).
 - <a id="draw_clipped_string"></a>**`Draw_Clipped_String`**: The clipped Draw_String: draws text (near, DS) at (x, y) in the current font with its style, inside the clip window: the style's copies in text_shadow_color, then the text, each with Draw_Clipped_Unstyled_String.  
-  `void far Draw_Clipped_String(int x, int y, char *text)`  
+  `int far Draw_Clipped_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD400, MAGIC.EXE 0xC8DC, ITEMMAKE.EXE 0x1272A  
   Calls [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
   Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Run_Chancellor_Screen`](#run_chancellor_screen).

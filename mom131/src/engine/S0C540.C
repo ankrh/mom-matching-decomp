@@ -53,7 +53,8 @@ int text_background_transparent = 0;         /* nonzero: Draw_Unstyled_String dr
 
 /*
  * Makes font current with its three colour sets (Set_Font) and gives it style 1, a shadow one
- * pixel down-right. Some callers pass only the first two or three arguments.
+ * pixel down-right. Some callers pass only the first two or three arguments, as they do to
+ * Set_Font_Style_Shadow_Up and Set_Font_Style_Outline.
  */
 void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)
 {
@@ -71,7 +72,7 @@ void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, in
 }
 
 /*
- * Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right.
+ * Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right. Nothing calls it.
  */
 void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)
 {
@@ -98,8 +99,8 @@ void far Set_Font_Style_Outline_Heavy(int font, int color_set_0, int color_set_1
 }
 
 /*
- * Set_Text_Shadow_Color: game logic. Sets the colour (a DAC entry) of the font style's shadow and outline
- * copies (text_shadow_color).
+ * Sets the colour (a DAC entry) of the font style's shadow and outline copies
+ * (text_shadow_color).
  */
 void far Set_Text_Shadow_Color(int color)
 {
@@ -139,6 +140,9 @@ void far Set_Font_Color_Words(char *colors)
     int i;
 
     for (i = 0; i < 8; i++) {
+        /* LATENT BUG: reads colors a byte at a time but writes words, so it copies only
+           colors[0]-colors[7], to the even colours, and sets the odd colours to 0 or FFh
+           instead of copying all 16 colours; nothing calls it */
         Far_Poke_Word(fonts_seg, i + i, colors[i]);
     }
 }
@@ -245,17 +249,18 @@ int far Draw_Far_String_Right(int x, int y, void far *text)
 
 /*
  * The clipped Draw_Far_String: draws the far string text at (x, y) inside the clip window
- * (Draw_Clipped_String).
+ * (Draw_Clipped_String). Returns the end x.
  */
-void far Draw_Far_String_Clipped(int x, int y, void far *text)
+int far Draw_Far_String_Clipped(int x, int y, void far *text)
 {
     Far_String_Copy(near_buffer, 0, text);
+    /* no return statement: callers take Draw_Clipped_String's AX, the end x */
     Draw_Clipped_String(x, y, near_buffer);
 }
 
 /*
  * The clipped Draw_Far_String_Centered: draws the far string text centred on x inside the clip window
- * (Draw_Clipped_String_Centered).
+ * (Draw_Clipped_String_Centered). Nothing calls it.
  */
 void far Draw_Far_String_Centered_Clipped(int x, int y, void far *text)
 {
@@ -265,7 +270,7 @@ void far Draw_Far_String_Centered_Clipped(int x, int y, void far *text)
 
 /*
  * The clipped Draw_Far_String_Right: draws the far string text ending at x inside the clip window
- * (Draw_Clipped_String_Right).
+ * (Draw_Clipped_String_Right). Nothing calls it.
  */
 void far Draw_Far_String_Right_Clipped(int x, int y, void far *text)
 {
@@ -287,21 +292,23 @@ int far Draw_Number(int x, int y, int value)
 }
 
 /*
- * Draw_Long_Number: game logic. The long Draw_Number: draws a long value in decimal at (x, y); returns
- * the end x.
+ * The long Draw_Number: draws a long value in decimal at (x, y); returns the end x. Nothing
+ * calls it.
  */
 int far Draw_Long_Number(int x, int y, long value)
 {
     char number[10];
     int end_x;
 
+    /* LATENT BUG: number holds 9 characters, so a value of 1000000000 or more, or of
+       -100000000 or less, overruns it onto the stack; nothing calls it */
     ltoa(value, number, 10);
     end_x = Draw_String(x, y, number);
     return end_x;
 }
 
 /*
- * Draw_String_Right: game logic. Draws text (near, DS) so that its last pixel column is x; returns
+ * Draws text (near, DS) so that its last pixel column is x; returns the end x.
  */
 int far Draw_String_Right(int x, int y, char *text)
 {
@@ -314,8 +321,7 @@ int far Draw_String_Right(int x, int y, char *text)
 }
 
 /*
- * Draw_String_Centered: game logic. Draws text (near, DS) centred on x, starting it at x - width / 2;
- * Returns the end x.
+ * Draws text (near, DS) centred on x, starting it at x - width / 2; returns the end x.
  */
 int far Draw_String_Centered(int x, int y, char *text)
 {
@@ -328,8 +334,7 @@ int far Draw_String_Centered(int x, int y, char *text)
 }
 
 /*
- * Draw_Number_Right: game logic. The right-aligned Draw_Number: draws value in decimal ending at x;
- * returns the end x.
+ * The right-aligned Draw_Number: draws value in decimal ending at x; returns the end x.
  */
 int far Draw_Number_Right(int x, int y, int value)
 {
@@ -342,9 +347,7 @@ int far Draw_Number_Right(int x, int y, int value)
 }
 
 /*
- * the end x.
- * Draw_Number_Centered: game logic. The centred Draw_Number: draws value in decimal centred on x; returns
- * the end x.
+ * The centred Draw_Number: draws value in decimal centred on x; returns the end x.
  */
 int far Draw_Number_Centered(int x, int y, int value)
 {
@@ -357,22 +360,23 @@ int far Draw_Number_Centered(int x, int y, int value)
 }
 
 /*
- * Draw_Long_Number_Right: game logic. The right-aligned Draw_Long_Number: draws a long value in decimal ending at
- * x; returns the end x.
+ * The right-aligned Draw_Long_Number: draws a long value in decimal ending at x; returns the
+ * end x. Nothing calls it.
  */
 int far Draw_Long_Number_Right(int x, int y, long value)
 {
     char number[10];
     int end_x;
 
+    /* LATENT BUG: as in Draw_Long_Number, a value of ten characters or more overruns number */
     ltoa(value, number, 10);
     end_x = Draw_String_Right(x, y, number);
     return end_x;
 }
 
 /*
- * Draw_Clipped_Number: game logic. The clipped Draw_Number: draws value in decimal at (x, y) inside the
- * clip window (Draw_Clipped_String); returns the end x.
+ * The clipped Draw_Number: draws value in decimal at (x, y) inside the clip window
+ * (Draw_Clipped_String); returns the end x.
  */
 int far Draw_Clipped_Number(int x, int y, int value)
 {
@@ -380,29 +384,28 @@ int far Draw_Clipped_Number(int x, int y, int value)
     int end_x;
 
     itoa(value, number, 10);
-    /* Draw_Clipped_String is void but leaves Draw_Clipped_Unstyled_String's end x in AX, which this caller uses */
-    end_x = ((int (far *)(int, int, char *))Draw_Clipped_String)(x, y, number);
+    end_x = Draw_Clipped_String(x, y, number);
     return end_x;
 }
 
 /*
- * Draw_Clipped_Long_Number: game logic. The clipped Draw_Long_Number: draws a long value in decimal at (x, y) inside
- * the clip window; returns the end x.
+ * The clipped Draw_Long_Number: draws a long value in decimal at (x, y) inside the clip window;
+ * returns the end x. Nothing calls it.
  */
 int far Draw_Clipped_Long_Number(int x, int y, long value)
 {
     char number[10];
     int end_x;
 
+    /* LATENT BUG: as in Draw_Long_Number, a value of ten characters or more overruns number */
     ltoa(value, number, 10);
-    /* Draw_Clipped_String is void but leaves Draw_Clipped_Unstyled_String's end x in AX, which this caller uses */
-    end_x = ((int (far *)(int, int, char *))Draw_Clipped_String)(x, y, number);
+    end_x = Draw_Clipped_String(x, y, number);
     return end_x;
 }
 
 /*
- * Draw_Clipped_String_Right: game logic. The clipped Draw_String_Right: draws text ending at x inside the clip window;
- * returns the end x.
+ * The clipped Draw_String_Right: draws text ending at x inside the clip window; returns the
+ * end x.
  */
 int far Draw_Clipped_String_Right(int x, int y, char *text)
 {
@@ -410,15 +413,13 @@ int far Draw_Clipped_String_Right(int x, int y, char *text)
     int end_x;
 
     width_less_1 = Get_String_Width(text) - 1;
-    /* Draw_Clipped_String is void but leaves Draw_Clipped_Unstyled_String's end x in AX, which this caller uses */
-    end_x = ((int (far *)(int, int, char *))Draw_Clipped_String)(x - width_less_1, y, text);
+    end_x = Draw_Clipped_String(x - width_less_1, y, text);
     return end_x;
 }
 
 /*
- * Draw_Clipped_String_Centered: game logic. The clipped Draw_String_Centered: draws text centred on x inside the clip window;
- * returns the end x.
- * returns the end x.
+ * The clipped Draw_String_Centered: draws text centred on x inside the clip window; returns the
+ * end x.
  */
 int far Draw_Clipped_String_Centered(int x, int y, char *text)
 {
@@ -426,14 +427,13 @@ int far Draw_Clipped_String_Centered(int x, int y, char *text)
     int end_x;
 
     width = Get_String_Width(text);
-    /* Draw_Clipped_String is void but leaves Draw_Clipped_Unstyled_String's end x in AX, which this caller uses */
-    end_x = ((int (far *)(int, int, char *))Draw_Clipped_String)(x - width / 2, y, text);
+    end_x = Draw_Clipped_String(x - width / 2, y, text);
     return end_x;
 }
 
 /*
- * Draw_Clipped_Number_Right: game logic. The clipped Draw_Number_Right: draws value in decimal ending at x inside the
- * clip window; returns the end x.
+ * The clipped Draw_Number_Right: draws value in decimal ending at x inside the clip window;
+ * returns the end x. Nothing calls it.
  */
 int far Draw_Clipped_Number_Right(int x, int y, int value)
 {
@@ -446,22 +446,23 @@ int far Draw_Clipped_Number_Right(int x, int y, int value)
 }
 
 /*
- * Draw_Clipped_Long_Number_Right: game logic. The clipped Draw_Long_Number_Right: draws a long value in decimal ending at x
- * inside the clip window; returns the end x.
+ * The clipped Draw_Long_Number_Right: draws a long value in decimal ending at x inside the clip
+ * window; returns the end x. Nothing calls it.
  */
 int far Draw_Clipped_Long_Number_Right(int x, int y, long value)
 {
     char number[10];
     int end_x;
 
+    /* LATENT BUG: as in Draw_Long_Number, a value of ten characters or more overruns number */
     ltoa(value, number, 10);
     end_x = Draw_Clipped_String_Right(x, y, number);
     return end_x;
 }
 
 /*
- * Draw_Justified_String: game logic. Draws text at (x, y) justified to width pixels (Draw_Styled_String), a
- * negative width taken as 0 (not justified).
+ * Draws text at (x, y) justified to width pixels (Draw_Styled_String), a negative width taken
+ * as 0 (not justified).
  */
 void far Draw_Justified_String(int x, int y, char *text, int width)
 {
@@ -472,23 +473,24 @@ void far Draw_Justified_String(int x, int y, char *text, int width)
 }
 
 /*
- * Draw_String: game logic. Draws text (near, DS) at (x, y) in the current font and style, not
- * justified. Returns in AX the end x that Draw_Styled_String leaves there (Draw_Unstyled_String's).
+ * Draws text (near, DS) at (x, y) in the current font and style, not justified (Draw_Styled_String);
+ * returns the end x.
  */
 int far Draw_String(int x, int y, char *text)
 {
-    /* no return statement: callers take Draw_Styled_String's AX (Draw_Unstyled_String's end x) as the result */
+    /* no return statement: callers take Draw_Styled_String's AX, the end x */
     Draw_Styled_String(x, y, text, 0);
 }
 
 /*
- * Draw_Styled_String: game logic. Draws text (near, DS) at (x, y) in the current font with its style,
- * justified to width pixels unless width is 0: first, if the font has a style, the style's
- * copies with every current colour set to text_shadow_color and colour index 0 transparent
- * (text_background_transparent = 1), after which it restores the colour block in use; then the
- * text itself, opaque, its colour codes obeyed. Leaves Draw_Unstyled_String's end x in AX.
+ * Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels
+ * unless width is 0: first, if the font has a style, the style's copies with every current
+ * colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1),
+ * after which it restores the colour block in use; then the text itself, opaque, its colour
+ * codes obeyed. Returns the end x, which the last Draw_Unstyled_String leaves in AX (it has no
+ * return statement).
  */
-void far Draw_Styled_String(int x, int y, char *text, int width)
+int far Draw_Styled_String(int x, int y, char *text, int width)
 {
     int style;
     int i;
@@ -529,12 +531,12 @@ void far Draw_Styled_String(int x, int y, char *text, int width)
 }
 
 /*
- * Draw_Unstyled_String: game logic. Draws one copy of text (near, DS) at (x, y), without the font's style,
- * a character at a time with Draw_Char, or with Draw_Char_Transparent (colour index 0
- * transparent) while text_background_transparent is set; the glyphs must lie on the screen.
- * Obeys the text codes, the colour codes only when use_color_codes is nonzero. A nonzero width
- * justifies the first line to width pixels, spreading the pixels left over among its spaces.
- * Returns the x after the last character, the pen's x (pen_x).
+ * Draws one copy of text (near, DS) at (x, y), without the font's style, a character at a time
+ * with Draw_Char, or with Draw_Char_Transparent (colour index 0 transparent) while
+ * text_background_transparent is set; the glyphs must lie on the screen. Obeys the text codes,
+ * the colour codes only when use_color_codes is nonzero. A nonzero width justifies the first
+ * line to width pixels, spreading the pixels it lacks among its spaces (Draw_Wrapped_Text
+ * passes one line at a time). Returns the x after the last character, the pen's x (pen_x).
  */
 int far Draw_Unstyled_String(int x, int y, char *text, int use_color_codes, int width)
 {
@@ -630,8 +632,9 @@ int far Draw_Unstyled_String(int x, int y, char *text, int use_color_codes, int 
 }
 
 /*
- * Set_Text_Background_Transparent: game logic. Sets text_background_transparent, so that Draw_Unstyled_String draws text with
- * colour index 0 transparent (Draw_Char_Transparent). Nothing in the game calls it.
+ * Sets text_background_transparent, so that Draw_Unstyled_String draws text with colour index 0
+ * transparent (Draw_Char_Transparent), until the next Draw_Styled_String clears it. Nothing
+ * calls it.
  */
 void far Set_Text_Background_Transparent(void)
 {
@@ -639,7 +642,7 @@ void far Set_Text_Background_Transparent(void)
 }
 
 /*
- * Select_Color_Block_0: game logic. Text code 1: colour block 0.
+ * Text code 1: makes colour block 0 the current colours (Select_Color_Block).
  */
 void far Select_Color_Block_0(void)
 {
@@ -647,7 +650,7 @@ void far Select_Color_Block_0(void)
 }
 
 /*
- * Toggle_Color_Block_1: game logic. Text codes 2 and 4: colour block 1, or back to block 0 if block 1 is
+ * Text codes 2 and 4: makes colour block 1 the current colours, or block 0 again if block 1 is
  * in use.
  */
 void far Toggle_Color_Block_1(void)
@@ -656,7 +659,7 @@ void far Toggle_Color_Block_1(void)
 }
 
 /*
- * Toggle_Color_Block_2: game logic. Text code 3: colour block 2, or back to block 0 if block 2 is in use.
+ * Text code 3: makes colour block 2 the current colours, or block 0 again if block 2 is in use.
  */
 void far Toggle_Color_Block_2(void)
 {
@@ -664,8 +667,8 @@ void far Toggle_Color_Block_2(void)
 }
 
 /*
- * Select_Color_Block: game logic. Makes colour block 0-2 the current colours: copies its 16 bytes
- * (14h + 16 * block) to 00h-0Fh as eight words, and records it as the block in use (13h).
+ * Makes colour block 0-2 the current colours: copies its 16 bytes (14h + 16 * block) to
+ * 00h-0Fh as eight words, and records it as the block in use (13h).
  */
 void far Select_Color_Block(int block)
 {
@@ -680,38 +683,39 @@ void far Select_Color_Block(int block)
 }
 
 /*
- * Draw_Debug_Labeled_Number: debug output: in debug mode, draws the label text and then value in decimal in
- * boxes at (10x, 10y), the number just right of the label. Returns 0 when debug mode is off.
- * The label's length it counts goes unused.
+ * In debug mode, draws label and then value in decimal in boxes at (10x, 10y), the number just
+ * right of the label. Returns 0 when debug mode is off. The label's length it counts goes unused.
  */
-int far Draw_Debug_Labeled_Number(int x, int y, int value, char *text)
+int far Draw_Debug_Labeled_Number(int x, int y, int value, char *label)
 {
     char number[16];
     int label_cells;
     int saved_color_set;
     int saved_font;
-    int text_length;
+    int label_length;
 
     if (Is_Debug_Disabled() == 1) {
         return 0;
     }
-    for (text_length = 0; text[text_length] != 0; text_length++) {
+    for (label_length = 0; label[label_length] != 0; label_length++) {
     }
     saved_font = cur_font;
     saved_color_set = font_color_set_0;
-    /* the call pushes two words, MOM.H declares three */
-    ((void (far *)(int, int))Set_Font)(0, 0);
-    Draw_Debug_String_Box(x, y, text);
+    Set_Font(0, 0);
+    Draw_Debug_String_Box(x, y, label);
     /* the label's width in 10-pixel cells */
-    label_cells = (Get_String_Width(text) + 2) / 10;
+    label_cells = (Get_String_Width(label) + 2) / 10;
     itoa(value, number, 10);
     Draw_Debug_String_Box(x + label_cells + 1, y, number);
-    ((void (far *)(int, int))Set_Font)(saved_font, saved_color_set);
+    /* LATENT BUG: restores only the font and its colour set 0: Set_Font clears the font's
+       style and takes colour blocks 1 and 2 from the stack, so the caller's text would lose
+       its shadow or outline and its highlight colours; the game never draws debug output */
+    Set_Font(saved_font, saved_color_set);
 }
 
 /*
- * Draw_Debug_String: debug output: in debug mode, draws text in a box at (10x, 10y) (Draw_Debug_String_Box).
- * Returns 0 when debug mode is off.
+ * In debug mode, draws text in a box at (10x, 10y) (Draw_Debug_String_Box). Returns 0 when debug
+ * mode is off.
  */
 int far Draw_Debug_String(int x, int y, char *text)
 {
@@ -722,7 +726,7 @@ int far Draw_Debug_String(int x, int y, char *text)
 }
 
 /*
- * Draw_Debug_Far_String: debug output: in debug mode, draws the far string text, copied into near_buffer,
+ * The far Draw_Debug_String: in debug mode, draws the far string text, copied into near_buffer,
  * in a box at (10x, 10y). Returns 0 when debug mode is off. Nothing calls it.
  */
 int far Draw_Debug_Far_String(int x, int y, void far *text)
@@ -735,8 +739,8 @@ int far Draw_Debug_Far_String(int x, int y, void far *text)
 }
 
 /*
- * Draw_Debug_Number: debug output: in debug mode, draws value in decimal in a box at (10x, 10y).
- * Returns 0 when debug mode is off.
+ * In debug mode, draws value in decimal in a box at (10x, 10y). Returns 0 when debug mode is
+ * off.
  */
 int far Draw_Debug_Number(int x, int y, int value)
 {
@@ -782,8 +786,8 @@ int far Draw_Debug_Unsigned_Number(int x, int y, unsigned value)
 }
 
 /*
- * Draw_Debug_String_Box: debug output: draws text in font 0 on a black box at (10x, 10y) on both screen
- * pages, so that it shows at once and survives the next page flip, whatever the clip window.
+ * Draws text in font 0 on a box of colour 0 at (10x, 10y) on both screen pages, so that it shows
+ * at once and survives the next page flip, whatever the clip window.
  */
 void far Draw_Debug_String_Box(int x, int y, char *text)
 {
@@ -805,8 +809,7 @@ void far Draw_Debug_String_Box(int x, int y, char *text)
     Set_Window(0, 0, 319, 199);
     saved_font = cur_font;
     saved_color_set = font_color_set_0;
-    /* the call pushes two words, MOM.H declares three */
-    ((void (far *)(int, int))Set_Font)(0, 0);
+    Set_Font(0, 0);
     /* draw on the page being shown ... */
     Set_Draw_To_Shown_Page();
     Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
@@ -816,16 +819,20 @@ void far Draw_Debug_String_Box(int x, int y, char *text)
     Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     Draw_Clipped_String(x + 1, y + 1, text);
     Set_Window(saved_clip_left, saved_clip_top, saved_clip_right, saved_clip_bottom);
-    ((void (far *)(int, int))Set_Font)(saved_font, saved_color_set);
+    /* LATENT BUG: restores only the font and its colour set 0, as Draw_Debug_Labeled_Number
+       does: the caller's text would lose its style and colour blocks 1 and 2; the game never
+       draws debug output */
+    Set_Font(saved_font, saved_color_set);
     draw_page_seg = saved_draw_page_seg;
 }
 
 /*
  * The clipped Draw_String: draws text (near, DS) at (x, y) in the current font with its style,
  * inside the clip window: the style's copies in text_shadow_color, then the text, each with
- * Draw_Clipped_Unstyled_String. Colour index 0 is drawn in the copies too. Leaves Draw_Clipped_Unstyled_String's end x in AX.
+ * Draw_Clipped_Unstyled_String. Colour index 0 is drawn in the copies too. Returns the end x,
+ * which the last Draw_Clipped_Unstyled_String leaves in AX (it has no return statement).
  */
-void far Draw_Clipped_String(int x, int y, char *text)
+int far Draw_Clipped_String(int x, int y, char *text)
 {
     int style;
     int i;

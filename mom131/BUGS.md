@@ -272,7 +272,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (107)
+## Latent bugs (114)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -288,6 +288,13 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Reload_LBX_To_EMM`](ROUTINES.md#reload_lbx_to_emm) in `S09750.C`: opens name as given, not file_name, so a name given without ".LBX" does not open and nothing is reloaded; nothing calls Reload_LBX_To_EMM.
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
+- [`Set_Font_Color_Words`](ROUTINES.md#set_font_color_words) in `S0C540.C`: reads colors a byte at a time but writes words, so it copies only colors[0]-colors[7], to the even colours, and sets the odd colours to 0 or FFh instead of copying all 16 colours; nothing calls it
+- [`Draw_Long_Number`](ROUTINES.md#draw_long_number) in `S0C540.C`: number holds 9 characters, so a value of 1000000000 or more, or of -100000000 or less, overruns it onto the stack; nothing calls it
+- [`Draw_Long_Number_Right`](ROUTINES.md#draw_long_number_right) in `S0C540.C`: as in Draw_Long_Number, a value of ten characters or more overruns number
+- [`Draw_Clipped_Long_Number`](ROUTINES.md#draw_clipped_long_number) in `S0C540.C`: as in Draw_Long_Number, a value of ten characters or more overruns number
+- [`Draw_Clipped_Long_Number_Right`](ROUTINES.md#draw_clipped_long_number_right) in `S0C540.C`: as in Draw_Long_Number, a value of ten characters or more overruns number
+- [`Draw_Debug_Labeled_Number`](ROUTINES.md#draw_debug_labeled_number) in `S0C540.C`: restores only the font and its colour set 0: Set_Font clears the font's style and takes colour blocks 1 and 2 from the stack, so the caller's text would lose its shadow or outline and its highlight colours; the game never draws debug output
+- [`Draw_Debug_String_Box`](ROUTINES.md#draw_debug_string_box) in `S0C540.C`: restores only the font and its colour set 0, as Draw_Debug_Labeled_Number does: the caller's text would lose its style and colour blocks 1 and 2; the game never draws debug output
 - [`Load_Picture_Palette`](ROUTINES.md#load_picture_palette) in `S0F7E0.ASM`: page 1 should get the next logical page, as Draw_EMM_Animation_Frame maps it, so a palette past the first 16K would read the wrong bytes; the game's pictures in expanded memory keep their palettes within it
 - [`Shift_Bitmap_Rows`](ROUTINES.md#shift_bitmap_rows) in `S13120.C`: kept takes the height, not the width, so a shift as large as the bitmap's width or height goes wrong; the warped node, the only user, shifts by 1 at most
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start at 10000 and 0, not the other way round, so the test below never finds a shape wholly above or below the window; the defeat scene's spinning portrait, the only use, never lies wholly outside it
