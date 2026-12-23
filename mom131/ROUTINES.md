@@ -4665,23 +4665,23 @@ The overland spell target screen: the map view on which the human player picks a
   WIZARDS.EXE 0x515F8  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
   Called by [`Check_Plane_Shift`](#check_plane_shift), [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`Find_Go_To_Path`](#find_go_to_path), [`Get_Selected_Move_Types`](#get_selected_move_types), [`Move_Group_Toward`](#move_group_toward).
-- <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
+- <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies, it has Flight or Wind Walking or Chaos Channels gave it Demon Wings; else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
   Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path), [`Find_Neutral_Groups`](#find_neutral_groups) and 12 more.
-- <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
+- <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment or its type's ability; else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
   Called by [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Units_Ordered_To`](#list_units_ordered_to), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Listed_Units_Moves`](#listed_units_moves), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square) and 7 more.
-- <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
+- <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims or it has Water Walking; else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
   Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Find_Neutral_Groups`](#find_neutral_groups), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers) and 5 more.
-- <a id="unit_is_sailing"></a>**`Unit_Is_Sailing`**: 1 if the unit's type sails (movement flag 2), as ships do; else 0.  
+- <a id="unit_is_sailing"></a>**`Unit_Is_Sailing`**: 1 if the unit's type sails, as ships do; else 0.  
   `int far Unit_Is_Sailing(int unit)`  
   WIZARDS.EXE 0x51D11  
   Called by [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square).
-- <a id="unit_can_swim"></a>**`Unit_Can_Swim`**: 1 if the unit swims: its type swims (movement flag 4) or it has Water Walking (enchantment 0x100); else 0.  
+- <a id="unit_can_swim"></a>**`Unit_Can_Swim`**: 1 if the unit swims: its type swims or it has Water Walking; else 0.  
   `int far Unit_Can_Swim(register int unit)`  
   WIZARDS.EXE 0x51D4D  
   Called by [`Block_Path_Map_Squares`](#block_path_map_squares), [`Cut_Group_Path`](#cut_group_path), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Ordered_To`](#list_units_ordered_to), [`Resolve_Fleeing_Units`](#resolve_fleeing_units).
@@ -4689,31 +4689,31 @@ The overland spell target screen: the map view on which the human player picks a
   `int far Items_Give_Wind_Walking(int unit)`  
   WIZARDS.EXE 0x51DAF  
   Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Move_Group_Along_Path`](#move_group_along_path), [`Unused_Disband_Stranded_Unit`](#unused_disband_stranded_unit), [`Update_Visible_Squares`](#update_visible_squares).
-- <a id="items_give_water_walking"></a>**`Items_Give_Water_Walking`**: 1 if the unit is a hero whose items give it Water Walking (0x100); else 0.  
+- <a id="items_give_water_walking"></a>**`Items_Give_Water_Walking`**: 1 if the unit is a hero whose items give it Water Walking; else 0.  
   `int far Items_Give_Water_Walking(register int unit)`  
   WIZARDS.EXE 0x51DB8  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
   Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Units_Ordered_To`](#list_units_ordered_to), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square), [`Resolve_Fleeing_Units`](#resolve_fleeing_units), [`Unused_Disband_Stranded_Unit`](#unused_disband_stranded_unit).
-- <a id="items_give_flight"></a>**`Items_Give_Flight`**: 1 if the unit is a hero whose items give it Flight or Wind Walking (0x20000, 0x10000); else 0.  
+- <a id="items_give_flight"></a>**`Items_Give_Flight`**: 1 if the unit is a hero whose items give it Flight or Wind Walking; else 0.  
   `int far Items_Give_Flight(register int unit)`  
   WIZARDS.EXE 0x51E11  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
   Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Units_Ordered_To`](#list_units_ordered_to), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square), [`Move_Group_Along_Path`](#move_group_along_path), [`Resolve_Fleeing_Units`](#resolve_fleeing_units) and 2 more.
-- <a id="unit_has_invisibility"></a>**`Unit_Has_Invisibility`**: 1 if the unit is invisible: its items or its enchantment give Invisibility (0x8000), or its type has the ability (0x40); else 0.  
+- <a id="unit_has_invisibility"></a>**`Unit_Has_Invisibility`**: 1 if the unit is invisible: its hero items or its enchantment give Invisibility, or its type has the ability; else 0.  
   `int far Unit_Has_Invisibility(register int unit)`  
   WIZARDS.EXE 0x51E69  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
   Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`Move_Group_Along_Path`](#move_group_along_path), [`Run_City_View_Screen`](#run_city_view_screen), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Show_Group_List`](#show_group_list).
-- <a id="unit_has_endurance"></a>**`Unit_Has_Endurance`**: 1 if the unit has Endurance (enchantment 0x2000); else 0.  
+- <a id="unit_has_endurance"></a>**`Unit_Has_Endurance`**: 1 if the unit has Endurance as an enchantment; else 0 (its hero items are not counted).  
   `int far Unit_Has_Endurance(int unit)`  
   WIZARDS.EXE 0x51F04  
   Called by [`Move_Group_Toward`](#move_group_toward), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Start_Road_Building`](#start_road_building).
-- <a id="items_give_planar_travel"></a>**`Items_Give_Planar_Travel`**: 1 if the unit is a hero whose items give it Planar Travel (0x10000000); else 0.  
+- <a id="items_give_planar_travel"></a>**`Items_Give_Planar_Travel`**: 1 if the unit is a hero whose items give it Planar Travel; else 0.  
   `int far Items_Give_Planar_Travel(register int unit)`  
   WIZARDS.EXE 0x51F32  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
   Called by [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes).
-- <a id="unit_is_non_corporeal"></a>**`Unit_Is_Non_Corporeal`**: 1 if the unit is non corporeal: its type has the ability (0x800), or its enchantment or items give Wraith Form (0x20); else 0.  
+- <a id="unit_is_non_corporeal"></a>**`Unit_Is_Non_Corporeal`**: 1 if the unit is non corporeal: its type has the ability, or its enchantment or hero items give Wraith Form; else 0.  
   `int far Unit_Is_Non_Corporeal(register int unit)`  
   WIZARDS.EXE 0x51F8A  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  

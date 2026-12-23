@@ -557,7 +557,6 @@ void far Get_Selected_Move_Types(int *);
 void far Get_Group_Move_Types(int *, int *, int);
 int far Unit_Is_Flying(int);
 int far Unit_Has_Wind_Walking(int);
-int far Unit_Has_Wind_Walking(int);
 int far Unit_Can_Cross_Water(int);
 int far Unit_Is_Sailing(int);
 int far Unit_Can_Swim(int);

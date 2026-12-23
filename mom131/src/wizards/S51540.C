@@ -42,7 +42,7 @@ void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
     int j, unit, type, num_able;
     long item_enchantments;
     int num_flying, num_swimming;
-    int move_flags[6] = {1, 0x20, 0x40, 4, 2, 8};  /* unused, Forester, Mountaineer, Swimming, Sailing, Flying */
+    int move_flags[6] = {1, ABILITY_FORESTER, ABILITY_MOUNTAINEER, ABILITY_SWIMMING, ABILITY_SAILING, ABILITY_FLYING};  /* [0] unused */
     register int i;
 
     num_flying = 0;
@@ -60,31 +60,31 @@ void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
                 item_enchantments = battle_unit->item_enchantments;
             }
             /* one Forester, Mountaineer, ship or flying transport takes the whole group */
-            if (((char)unit_types[type].movement_flags & move_flags[i]) == 0x20) move_types[i] = 1;
-            if (((char)unit_types[type].movement_flags & move_flags[i]) == 0x40) move_types[i] = 1;
-            if (((char)unit_types[type].movement_flags & move_flags[i]) == 2) move_types[i] = 1;
-            if (((char)unit_types[type].movement_flags & move_flags[i]) == 8 && unit_types[type].transport_capacity > 0) move_types[i] = 1;
-            /* Path Finding (0x80), by enchantment or item */
-            if (move_flags[i] == 0x20 && ((unit_list[unit].enchantments & 0x80L) || (item_enchantments & 0x80L))) move_types[i] = 1;
-            if (move_flags[i] == 0x40 && ((unit_list[unit].enchantments & 0x80L) || (item_enchantments & 0x80L))) move_types[i] = 1;
-            /* Wind Walking (0x10000, ability 0x1000); a transport with Flight or Wind Walking */
-            if (move_flags[i] == 8 && ((unit_list[unit].enchantments & 0x10000L) || (unit_types[type].abilities & 0x1000))) move_types[i] = 1;
-            if (move_flags[i] == 8 && (unit_list[unit].enchantments & 0x30000L) && unit_types[type].transport_capacity > 0) move_types[i] = 1;
-            /* the unit's own move type, unless it is non corporeal (ability 0x800, Wraith Form 0x20) */
+            if (((char)unit_types[type].movement_flags & move_flags[i]) == ABILITY_FORESTER) move_types[i] = 1;
+            if (((char)unit_types[type].movement_flags & move_flags[i]) == ABILITY_MOUNTAINEER) move_types[i] = 1;
+            if (((char)unit_types[type].movement_flags & move_flags[i]) == ABILITY_SAILING) move_types[i] = 1;
+            if (((char)unit_types[type].movement_flags & move_flags[i]) == ABILITY_FLYING && unit_types[type].transport_capacity > 0) move_types[i] = 1;
+            /* Path Finding, by enchantment or item */
+            if (move_flags[i] == ABILITY_FORESTER && ((unit_list[unit].enchantments & ENCHANTMENT_PATH_FINDING) || (item_enchantments & ENCHANTMENT_PATH_FINDING))) move_types[i] = 1;
+            if (move_flags[i] == ABILITY_MOUNTAINEER && ((unit_list[unit].enchantments & ENCHANTMENT_PATH_FINDING) || (item_enchantments & ENCHANTMENT_PATH_FINDING))) move_types[i] = 1;
+            /* Wind Walking; a transport with Flight or Wind Walking */
+            if (move_flags[i] == ABILITY_FLYING && ((unit_list[unit].enchantments & ENCHANTMENT_WIND_WALKING) || (unit_types[type].abilities & ABILITY_WIND_WALKING))) move_types[i] = 1;
+            if (move_flags[i] == ABILITY_FLYING && (unit_list[unit].enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) && unit_types[type].transport_capacity > 0) move_types[i] = 1;
+            /* the unit's own move type, unless it is non corporeal (by ability or Wraith Form) */
             if (((char)unit_types[type].movement_flags & move_flags[i]) == move_flags[i]) {
                 num_able++;
-                if (move_flags[i] == 4) num_swimming++;
-                if (move_flags[i] == 8) num_flying++;
-                if ((unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L) || (item_enchantments & 0x20L)) num_able--;
-                if ((move_flags[i] == 8 && (unit_types[type].abilities & 0x800)) || (unit_list[unit].enchantments & 0x20L) || (item_enchantments & 0x20L)) num_swimming--;
+                if (move_flags[i] == ABILITY_SWIMMING) num_swimming++;
+                if (move_flags[i] == ABILITY_FLYING) num_flying++;
+                if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM)) num_able--;
+                if ((move_flags[i] == ABILITY_FLYING && (unit_types[type].abilities & ABILITY_NON_CORPOREAL)) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM)) num_swimming--;
             }
-            /* Water Walking (0x100) or non corporeal: swims */
-            if (move_flags[i] == 4 && ((unit_list[unit].enchantments & 0x100L) || (item_enchantments & 0x100L))) { num_able++; num_swimming++; }
-            if (move_flags[i] == 4 && ((unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L) || (item_enchantments & 0x20L))) { num_able++; num_swimming++; }
-            /* Flight or Wind Walking, or Chaos Channels wings (mutation 8): flies, and is not counted as swimming too */
-            if (move_flags[i] == 8 && ((unit_list[unit].enchantments & 0x30000L) || (item_enchantments & 0x30000L) || ((char)unit_list[unit].mutations & 8) == 8)) {
+            /* Water Walking or non corporeal: swims */
+            if (move_flags[i] == ABILITY_SWIMMING && ((unit_list[unit].enchantments & ENCHANTMENT_WATER_WALKING) || (item_enchantments & ENCHANTMENT_WATER_WALKING))) { num_able++; num_swimming++; }
+            if (move_flags[i] == ABILITY_SWIMMING && ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM))) { num_able++; num_swimming++; }
+            /* Flight or Wind Walking, or Chaos Channels' Demon Wings: flies, and is not counted as swimming too */
+            if (move_flags[i] == ABILITY_FLYING && ((unit_list[unit].enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) || (item_enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) || ((char)unit_list[unit].mutations & MUTATION_DEMON_WINGS) == MUTATION_DEMON_WINGS)) {
                 num_able++; num_flying++;
-                if ((unit_list[unit].enchantments & 0x100L) || (item_enchantments & 0x100L) || (unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L) || (item_enchantments & 0x20L)) num_swimming--;
+                if ((unit_list[unit].enchantments & ENCHANTMENT_WATER_WALKING) || (item_enchantments & ENCHANTMENT_WATER_WALKING) || (unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM)) num_swimming--;
             }
         }
         if (num_able >= num_units) move_types[i] = 1;
@@ -103,13 +103,13 @@ void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
     for (j = 0; j < num_units; j++) {
         unit = units[j];
         type = unit_list[unit].unit_type;
-        if ((unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L)) num_able++;
+        if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM)) num_able++;
     }
     if (num_able == num_units) { move_types[1] = 1; move_types[2] = 1; }
 }
 
-/* 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking
-   (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0. */
+/* 1 if the unit flies: its type flies, it has Flight or Wind Walking or Chaos Channels gave it
+   Demon Wings; else 0. Its hero items are not counted (Items_Give_Flight). */
 int far Unit_Is_Flying(int unit)
 {
     int type;
@@ -117,12 +117,12 @@ int far Unit_Is_Flying(int unit)
 
     result = 0;
     type = unit_list[unit].unit_type;
-    if (((char)unit_types[type].movement_flags & 8) == 8) result = 1;
-    if ((unit_list[unit].enchantments & 0x30000L) != 0 || ((char)unit_list[unit].mutations & 8) == 8) result = 1;
+    if (((char)unit_types[type].movement_flags & ABILITY_FLYING) == ABILITY_FLYING) result = 1;
+    if ((unit_list[unit].enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) != 0 || ((char)unit_list[unit].mutations & MUTATION_DEMON_WINGS) == MUTATION_DEMON_WINGS) result = 1;
     return result;
 }
 
-/* 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0. */
+/* 1 if the unit has Wind Walking, as an enchantment or its type's ability; else 0. */
 int far Unit_Has_Wind_Walking(int unit_idx)
 {
     int type;
@@ -132,12 +132,12 @@ int far Unit_Has_Wind_Walking(int unit_idx)
     unit = unit_idx;  /* copied, not a register parameter: that puts the registers the other way round */
     result = 0;
     type = unit_list[unit].unit_type;
-    if ((unit_list[unit].enchantments & 0x10000L) || (unit_types[type].abilities & 0x1000)) result = 1;
+    if ((unit_list[unit].enchantments & ENCHANTMENT_WIND_WALKING) || (unit_types[type].abilities & ABILITY_WIND_WALKING)) result = 1;
     return result;
 }
 
-/* 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has
-   Water Walking (enchantment 0x100); else 0. */
+/* 1 if the unit can cross water: its type sails or swims or it has Water Walking; else 0.
+   Its hero items are not counted (Items_Give_Water_Walking). */
 int far Unit_Can_Cross_Water(register int unit)
 {
     int type;
@@ -145,13 +145,13 @@ int far Unit_Can_Cross_Water(register int unit)
 
     result = 0;
     type = unit_list[unit].unit_type;
-    if (unit_types[type].movement_flags & 2) result = 1;
-    if (unit_types[type].movement_flags & 4) result = 1;
-    if (unit_list[unit].enchantments & 0x100L) result = 1;
+    if (unit_types[type].movement_flags & ABILITY_SAILING) result = 1;
+    if (unit_types[type].movement_flags & ABILITY_SWIMMING) result = 1;
+    if (unit_list[unit].enchantments & ENCHANTMENT_WATER_WALKING) result = 1;
     return result;
 }
 
-/* 1 if the unit's type sails (movement flag 2), as ships do; else 0. */
+/* 1 if the unit's type sails, as ships do; else 0. */
 int far Unit_Is_Sailing(int unit)
 {
     int type;
@@ -159,12 +159,11 @@ int far Unit_Is_Sailing(int unit)
 
     result = 0;
     type = unit_list[unit].unit_type;
-    if (unit_types[type].movement_flags & 2) result = 1;
+    if (unit_types[type].movement_flags & ABILITY_SAILING) result = 1;
     return result;
 }
 
-/* 1 if the unit swims: its type swims (movement flag 4) or it has Water Walking
-   (enchantment 0x100); else 0. */
+/* 1 if the unit swims: its type swims or it has Water Walking; else 0. */
 int far Unit_Can_Swim(register int unit)
 {
     int type;
@@ -172,8 +171,8 @@ int far Unit_Can_Swim(register int unit)
 
     result = 0;
     type = unit_list[unit].unit_type;
-    if (unit_types[type].movement_flags & 4) result = 1;
-    if (unit_list[unit].enchantments & 0x100L) result = 1;
+    if (unit_types[type].movement_flags & ABILITY_SWIMMING) result = 1;
+    if (unit_list[unit].enchantments & ENCHANTMENT_WATER_WALKING) result = 1;
     return result;
 }
 
@@ -184,75 +183,75 @@ int far Items_Give_Wind_Walking(int unit)
     return 0;
 }
 
-/* 1 if the unit is a hero whose items give it Water Walking (0x100); else 0. */
+/* 1 if the unit is a hero whose items give it Water Walking; else 0. */
 int far Items_Give_Water_Walking(register int unit)
 {
     long flags;  /* stored and never read, as the bytes show */
 
     if (unit_list[unit].hero_idx != -1) {
         flags = Apply_Hero_Items(unit, battle_unit);
-        if (battle_unit->item_enchantments & 0x100L) return 1;
+        if (battle_unit->item_enchantments & ENCHANTMENT_WATER_WALKING) return 1;
     }
     return 0;
 }
 
-/* 1 if the unit is a hero whose items give it Flight or Wind Walking (0x20000, 0x10000); else 0. */
+/* 1 if the unit is a hero whose items give it Flight or Wind Walking; else 0. */
 int far Items_Give_Flight(register int unit)
 {
     long flags;  /* stored and never read, as the bytes show */
 
     if (unit_list[unit].hero_idx != -1) {
         flags = Apply_Hero_Items(unit, battle_unit);
-        if (battle_unit->item_enchantments & 0x30000L) return 1;
+        if (battle_unit->item_enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) return 1;
     }
     return 0;
 }
 
-/* 1 if the unit is invisible: its items or its enchantment give Invisibility (0x8000), or its
-   type has the ability (0x40); else 0. */
+/* 1 if the unit is invisible: its hero items or its enchantment give Invisibility, or its type
+   has the ability; else 0. */
 int far Unit_Has_Invisibility(register int unit)
 {
     long flags;  /* stored and never read, as the bytes show */
 
     if (unit_list[unit].hero_idx != -1) {
         flags = Apply_Hero_Items(unit, battle_unit);
-        if (battle_unit->item_enchantments & 0x8000L) return 1;
+        if (battle_unit->item_enchantments & ENCHANTMENT_INVISIBILITY) return 1;
     }
-    if ((unit_list[unit].enchantments & 0x8000L) || (unit_types[unit_list[unit].unit_type].abilities & 0x40)) return 1;
+    if ((unit_list[unit].enchantments & ENCHANTMENT_INVISIBILITY) || (unit_types[unit_list[unit].unit_type].abilities & ABILITY_INVISIBILITY)) return 1;
     return 0;
 }
 
-/* 1 if the unit has Endurance (enchantment 0x2000); else 0. */
+/* 1 if the unit has Endurance as an enchantment; else 0 (its hero items are not counted). */
 int far Unit_Has_Endurance(int unit)
 {
-    if (unit_list[unit].enchantments & 0x2000L) return 1;
+    if (unit_list[unit].enchantments & ENCHANTMENT_ENDURANCE) return 1;
     return 0;
 }
 
-/* 1 if the unit is a hero whose items give it Planar Travel (0x10000000); else 0. */
+/* 1 if the unit is a hero whose items give it Planar Travel; else 0. */
 int far Items_Give_Planar_Travel(register int unit)
 {
     long flags;  /* stored and never read, as the bytes show */
 
     if (unit_list[unit].hero_idx != -1) {
         flags = Apply_Hero_Items(unit, battle_unit);
-        if (battle_unit->item_enchantments & 0x10000000L) return 1;
+        if (battle_unit->item_enchantments & ENCHANTMENT_PLANAR_TRAVEL) return 1;
     }
     return 0;
 }
 
-/* 1 if the unit is non corporeal: its type has the ability (0x800), or its enchantment or items
-   give Wraith Form (0x20); else 0. */
+/* 1 if the unit is non corporeal: its type has the ability, or its enchantment or hero items
+   give Wraith Form; else 0. */
 int far Unit_Is_Non_Corporeal(register int unit)
 {
     int type;
     long flags;  /* stored and never read, as the bytes show */
 
     type = unit_list[unit].unit_type;
-    if ((unit_types[type].abilities & 0x800) || (unit_list[unit].enchantments & 0x20L)) return 1;
+    if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM)) return 1;
     if (unit_list[unit].hero_idx != -1) {
         flags = Apply_Hero_Items(unit, battle_unit);
-        if (battle_unit->item_enchantments & 0x20L) return 1;
+        if (battle_unit->item_enchantments & ENCHANTMENT_WRAITH_FORM) return 1;
     }
     return 0;
 }
