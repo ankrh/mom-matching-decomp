@@ -99,9 +99,9 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
         river_flags[i] = 0;
     for (map_y = y - 1; map_y < y + 2; map_y++)
         for (map_x = x - 1; map_x < x + 2; map_x++)
-            if (map_y >= 0 && map_y < 40 && map_x >= 0 && map_x < 60 && (square_flags[plane][map_y][map_x] & 8))
+            if (map_y >= 0 && map_y < 40 && map_x >= 0 && map_x < 60 && (square_flags[plane][map_y][map_x] & SQUARE_ROAD))
                 road_flags[map_x - x + (map_y - y + 1) * 3 + 1] = 1;
-    if (square_flags[plane][y][x] & 0x10)
+    if (square_flags[plane][y][x] & SQUARE_ENCHANTED_ROAD)
         enchanted_road = 1;
     else
         enchanted_road = 0;
@@ -169,6 +169,9 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
         for (x = 0; x <= 3; x++)
             combat_map->wall_sections[y][x] = 0;
     saved_seed = Get_Random_Seed();
+    /* BUG: combat_map->city_walls is set only at a city (cases 2 and 3); elsewhere it keeps what the
+       reused memory held. Where that is nonzero, a defender within the middle block (5-8, 10-13)
+       gets the city walls' +1 defense against an attacker outside it, though no walls stand. */
     switch (site_kind) {
     case 0:
         combat_map->structure = 0;
@@ -346,41 +349,42 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
             for (x = 0; x < 21; x++)
                 combat_map->terrain[y][x] = 4;
         if (defender_has_floating_island == 1) {
-            combat_map->roads[12][5] = 0x80;
-            combat_map->roads[12][6] = 0x80;
-            combat_map->roads[12][7] = 0x80;
-            combat_map->roads[11][5] = 0x80;
-            combat_map->roads[11][6] = 0x80;
-            combat_map->roads[11][7] = 0x80;
-            combat_map->roads[13][5] = 0x80;
-            combat_map->roads[13][6] = 0x80;
-            combat_map->roads[13][7] = 0x80;
-            combat_map->roads[13][8] = 0x81;
+            combat_map->roads[12][5] = COMBAT_ROAD_FLOATING_ISLAND;
+            combat_map->roads[12][6] = COMBAT_ROAD_FLOATING_ISLAND;
+            combat_map->roads[12][7] = COMBAT_ROAD_FLOATING_ISLAND;
+            combat_map->roads[11][5] = COMBAT_ROAD_FLOATING_ISLAND;
+            combat_map->roads[11][6] = COMBAT_ROAD_FLOATING_ISLAND;
+            combat_map->roads[11][7] = COMBAT_ROAD_FLOATING_ISLAND;
+            combat_map->roads[13][5] = COMBAT_ROAD_FLOATING_ISLAND;
+            combat_map->roads[13][6] = COMBAT_ROAD_FLOATING_ISLAND;
+            combat_map->roads[13][7] = COMBAT_ROAD_FLOATING_ISLAND;
+            combat_map->roads[13][8] = COMBAT_ROAD_FLOATING_ISLAND | COMBAT_ROAD_ISLAND_PICTURE;
         }
         if (attacker_has_floating_island == 1) {
+            /* joined to the defender's on its east, else alone at x 16-18 */
             if (defender_has_floating_island == 1) {
-                combat_map->roads[12][8] = 0x80;
-                combat_map->roads[12][9] = 0x80;
-                combat_map->roads[12][10] = 0x80;
-                combat_map->roads[12][11] = 0x80;
-                combat_map->roads[11][9] = 0x80;
-                combat_map->roads[11][10] = 0x80;
-                combat_map->roads[11][11] = 0x80;
-                combat_map->roads[13][9] = 0x80;
-                combat_map->roads[13][10] = 0x80;
-                combat_map->roads[13][11] = 0x80;
-                combat_map->roads[13][12] = 0x81;
+                combat_map->roads[12][8] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[12][9] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[12][10] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[12][11] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[11][9] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[11][10] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[11][11] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[13][9] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[13][10] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[13][11] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[13][12] = COMBAT_ROAD_FLOATING_ISLAND | COMBAT_ROAD_ISLAND_PICTURE;
             } else {
-                combat_map->roads[11][16] = 0x80;
-                combat_map->roads[11][17] = 0x80;
-                combat_map->roads[11][18] = 0x80;
-                combat_map->roads[10][16] = 0x80;
-                combat_map->roads[10][17] = 0x80;
-                combat_map->roads[10][18] = 0x80;
-                combat_map->roads[12][16] = 0x80;
-                combat_map->roads[12][17] = 0x80;
-                combat_map->roads[12][18] = 0x80;
-                combat_map->roads[12][19] = 0x81;
+                combat_map->roads[11][16] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[11][17] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[11][18] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[10][16] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[10][17] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[10][18] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[12][16] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[12][17] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[12][18] = COMBAT_ROAD_FLOATING_ISLAND;
+                combat_map->roads[12][19] = COMBAT_ROAD_FLOATING_ISLAND | COMBAT_ROAD_ISLAND_PICTURE;
             }
         }
     } else {
@@ -781,8 +785,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
         }
     }
 
-    /* bits 2 west-east, 4 north-south, 8 north-west, 16 north-east, 32 south-east, 64 south-west
-       pieces; off the grid counts as road */
+    /* a piece for each pair of its north, south, east and west neighbours that are road; off the
+       grid counts as road */
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
             if (combat_map->roads[y][x] != 0) {
@@ -816,26 +820,26 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                     south_east = 1;
                 }
                 if (west != 0 && east != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + 2;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_WEST_EAST;
                 if (north != 0 && south != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + 4;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_NORTH_SOUTH;
                 if (north != 0 && west != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + 8;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_NORTH_WEST;
                 if (east != 0 && north != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + 16;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_NORTH_EAST;
                 if (south != 0 && east != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + 32;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_SOUTH_EAST;
                 if (west != 0 && south != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + 64;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_SOUTH_WEST;
             }
         }
     }
 
-    /* bit 0 picks the road pictures' style */
+    /* half the road squares, at random, drawn in the other style */
     for (y = 0; y < 22; y++)
         for (x = 0; x < 21; x++)
             if (combat_map->roads[y][x] != 0 && Roll_Die(2) == 1)
-                combat_map->roads[y][x] = combat_map->roads[y][x] & 0xFE;
+                combat_map->roads[y][x] = combat_map->roads[y][x] & ~COMBAT_ROAD_FIRST_STYLE;
 }
 /* Lays a river (terrain 3) across the combat map when river_flags, the 3x3 overland squares around
    the battle's ([4] its own, [1] north, [5] east), marks its own: a random walk east and north if
