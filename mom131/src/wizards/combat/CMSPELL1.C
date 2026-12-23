@@ -156,6 +156,10 @@ void far Apply_Disenchant_Area(int caster, int strength)
     }
 
     notices = 0;
+    /* BUG: Disenchant Area gets a second roll against a Magic Vortex that stands on a unit's square,
+       and may dispel the caster's own there. Apply_Dispel_Magic, called for each unit's square, rolls
+       against every vortex on the square whatever its owner, after the loop above has rolled against
+       the other wizards' vortexes and spared the caster's. Fixed in CP 1.60 (W740FIX). */
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             Apply_Dispel_Magic(battle_units[i].x, battle_units[i].y, caster, strength, &notices);
