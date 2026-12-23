@@ -17,7 +17,7 @@ source.
                           [--max-used FRACTION]
                                            one agent per subject over the matched source
                                            (uncontort, asm_hw, asm_game, names_data, names_code,
-                                           readable, control_flow, spell_names, bug_review): see SWEEPS
+                                           readable, control_flow, spell_names, bug_review, cp_bugs): see SWEEPS
     batch_dos.py sweep-integrate KIND RUN_DIR... [--commit]
                                            integrate judged sweep runs again, logged as they were
 
@@ -1478,7 +1478,7 @@ def repair(a):
 # the window's reset, and the sweep ends instead if that is more than MAX_WAIT_H away.
 
 SWEEPS = ('uncontort', 'asm_hw', 'asm_game', 'names_data', 'names_code', 'readable', 'control_flow',
-          'spell_names', 'bug_review')
+          'spell_names', 'bug_review', 'cp_bugs')
 ASM_SWEEPS = ('asm_hw', 'asm_game')             # those that may change assembly
 NAMING = ('names_data', 'names_code', 'readable')
 REVIEWED = ('names_code', 'readable', 'control_flow')

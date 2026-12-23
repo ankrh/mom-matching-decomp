@@ -22,5 +22,6 @@
               "control_flow": "tools/matching/prompt_control_flow_mom131.md",
               "control_flow_review": "tools/matching/prompt_control_flow_review_mom131.md",
               "spell_names": "tools/matching/prompt_spell_names_mom131.md",
-              "bug_review": "tools/matching/prompt_bug_review_mom131.md"}
+              "bug_review": "tools/matching/prompt_bug_review_mom131.md",
+              "cp_bugs": "tools/matching/prompt_cp_bugs_mom131.md"}
 }
