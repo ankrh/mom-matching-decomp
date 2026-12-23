@@ -4,12 +4,6 @@ Each starts when the one before it is done, unless it says otherwise.
 
 ## Readability (AGENTS.md: Names)
 
-- **READABLE-2** A second pass over the routines where the source still
-  shows forms no 1994 programmer would write: names and comments checked against what the callers,
-  named after them, turned out to do; flag tests against bare hex as named flags in `TYPES.H`;
-  calls through function-pointer casts as plain calls with real prototypes; then one agent per file
-  on control flow alone, `goto`s, the longest routines and the forms commented as kept for the
-  bytes first.
 - **NAMES-FILES** Name each source file (8.3) for what its routines do, once they are named, and
   the headers `MOM.H` and `TYPES.H` for what they hold, each name first given one home in the tools;
   subsystem folders within the program folders where they help a reader.
