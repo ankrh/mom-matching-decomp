@@ -439,10 +439,11 @@ void far Draw_Magic_Screen(void)
     Draw_String(0x64, 0xb1, "Casting:");
     Draw_Far_String(0x9c, 0xb1, &spell_data[wizard_records[human_player].casting_spell]);
     Draw_String(0x64, 0xb9, "Researching:");
-    /* BUG: researching_spell is negative from when the spell being researched is taken from a
-       fallen wizard (Take_Fallen_Wizard_Spells, which calls no Replace_Known_Research_Spell) until
-       the turn's end; the magic screen then shows RP for it and names spell_data[-spell], a record
-       before the table: garbage text, a crash by CP 1.60's account. Fixed in CP 1.60 (W483FIX). */
+    /* BUG: when the player finds the spell being researched in a fallen wizard's ruins, the magic
+       screen, until the turn ends, shows RP for it and garbage as its name, a crash by CP 1.60's
+       account. Learn_Spell makes researching_spell negative and Take_Fallen_Wizard_Spells calls no
+       Replace_Known_Research_Spell, so this reads spell_data[-spell], whose far offset wraps to
+       0x10000 - 36 * spell, past the table's end. Fixed in CP 1.60 (W483FIX). */
     Draw_Far_String(0x9c, 0xb9, &spell_data[wizard_records[human_player].researching_spell]);
     Draw_String(0x64, 0xc1, "Summon To:");
     if (summoning_circle_city == -1)
@@ -622,10 +623,11 @@ void far Load_Magic_Screen(void)
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(30);
-    /* BUG: room for only 96 active global enchantments, though five wizards of 24 each can hold 120; past
-       96, List_Active_Enchantments writes the later spells over the first ones' owners and the later owners
-       over the enchantment controls, so the list colours entries by the wrong wizard and offers to cancel
-       rivals' enchantments as the player's own. */
+    /* BUG: with more than 96 global enchantments active, the magic screen shows some in the wrong
+       wizard's colours and offers to cancel rivals' enchantments as the player's own. These buffers hold
+       only 96, though five wizards of 24 each can hold 120; past 96, List_Active_Enchantments writes the
+       later spells over the first ones' active_enchantment_owners and the later owners over
+       enchantment_controls. */
     active_enchantment_spells = Near_Allocate_Next(96 * sizeof(int));
     active_enchantment_owners = Near_Allocate_Next(96);
     enchantment_controls = Near_Allocate_Next(20 * sizeof(int));
