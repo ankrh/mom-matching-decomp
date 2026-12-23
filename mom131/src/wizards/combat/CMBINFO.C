@@ -505,9 +505,10 @@ void far Draw_Unit_Figures_Picture(int unit)
     if (battle_units[unit].status != 0) {
         return;
     }
-    /* LATENT BUG: a 47 by 42 bitmap and its header take 1990 bytes, 6 more than the 0x7C paragraphs
-       allocated for it: the foot of its last column spills past the block into world_data_space's free rest,
-       where nothing lies while the fade uses the picture. */
+    /* LATENT BUG: the picture of a unit teleporting, merging or appearing would overwrite the first
+       6 bytes of anything lying after it in world_data_space. Create_Blank_Bitmap's 47 by 42 bitmap and
+       its header take 1990 bytes, 6 more than the 0x7C paragraphs allocated for unit_figures_picture;
+       nothing is allocated in world_data_space after it while the picture is in use. */
     Create_Blank_Bitmap(47, 42, unit_figures_picture);
     num_figures = battle_units[unit].figures;
     max_figures = battle_units[unit].max_figures;
