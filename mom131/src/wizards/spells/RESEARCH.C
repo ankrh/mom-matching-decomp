@@ -26,7 +26,7 @@ int far Update_Research_Spells(int wizard)
         for (i = 0; i < num_slots; i++) {
             if (wizard_records[wizard].research_spells[i] > 0) {
                 num_choices++;
-                if (wizard_records[wizard].research_spells[i] == 0xD5) {   /* Spell of Mastery */
+                if (wizard_records[wizard].research_spells[i] == SPELL_SPELL_OF_MASTERY) {
                     has_mastery = 1;
                 }
             }
@@ -55,7 +55,7 @@ int far Update_Research_Spells(int wizard)
     if (num_choices < num_slots && scratch_count == 0 && has_mastery == 0) {
         for (i = 0; i < num_slots; i++) {
             if (wizard_records[wizard].research_spells[i] == 0) {
-                wizard_records[wizard].research_spells[i] = 0xD5;   /* Spell of Mastery */
+                wizard_records[wizard].research_spells[i] = SPELL_SPELL_OF_MASTERY;
                 break;
             }
         }
@@ -67,7 +67,7 @@ int far Update_Research_Spells(int wizard)
         } else {
             AI_Pick_Research_Spell(wizard);
         }
-        if (wizard_records[wizard].researching_spell == 0xD5) {
+        if (wizard_records[wizard].researching_spell == SPELL_SPELL_OF_MASTERY) {
             wizard_records[wizard].research_left = wizard_records[wizard].spell_of_mastery_research;
         } else {
             wizard_records[wizard].research_left = spell_data[wizard_records[wizard].researching_spell].research_cost;
@@ -109,7 +109,7 @@ void far List_Research_Candidates(int wizard, int *list)
             break;
         }
         if (wizard_records[wizard].spell_status[5][index] == 1) {
-            list[scratch_count] = index + 201;
+            list[scratch_count] = index + SPELL_MAGIC_SPIRIT;
             scratch_count++;
             found = 1;
         }
@@ -219,7 +219,7 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
 
     for (i = 0; i < 10; i++) spells[i] = 0;
     num_listed = 0;
-    for (i = 1; i < 214; i++) {
+    for (i = SPELL_EARTH_TO_MUD; i < SPELL_SPELL_OF_RETURN; i++) {
         realm = spell_data[i].realm;
         index = (i - 1) % 40;
         if (realm != 5 && (wizard_records[wizard].spell_books[realm] == 0 || wizard_records[other_wizard].spell_books[realm] == 0)) {
@@ -257,15 +257,15 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
 void far City_Attack_Spell_Relations(int caster, register int spell, register int city)
 {
     switch (spell) {
-    case 0x6e: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Chaos Rift */
-    case 0xb7: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Evil Presence */
-    case 0xbe: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Cursed Lands */
-    case 0xc4: Change_Relations(-8, caster, city_list[city].owner, 13, city, spell); break;   /* Pestilence */
-    case 0xbd: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;   /* Famine */
-    case 0x1a: Change_Relations(-9, caster, city_list[city].owner, 13, city, spell); break;   /* Earthquake */
-    case 0x77: Change_Relations(-20, caster, city_list[city].owner, 13, city, spell); break;  /* Call the Void */
-    case 0x55: Change_Relations(-25, caster, city_list[city].owner, 13, city, spell); break;  /* Corruption */
-    case 0x62: Change_Relations(-50, caster, city_list[city].owner, 13, city, spell); break;  /* Raise Volcano */
+    case SPELL_CHAOS_RIFT: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;
+    case SPELL_EVIL_PRESENCE: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;
+    case SPELL_CURSED_LANDS: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;
+    case SPELL_PESTILENCE: Change_Relations(-8, caster, city_list[city].owner, 13, city, spell); break;
+    case SPELL_FAMINE: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;
+    case SPELL_EARTHQUAKE: Change_Relations(-9, caster, city_list[city].owner, 13, city, spell); break;
+    case SPELL_CALL_THE_VOID: Change_Relations(-20, caster, city_list[city].owner, 13, city, spell); break;
+    case SPELL_CORRUPTION: Change_Relations(-25, caster, city_list[city].owner, 13, city, spell); break;
+    case SPELL_RAISE_VOLCANO: Change_Relations(-50, caster, city_list[city].owner, 13, city, spell); break;
     }
 }
 
@@ -281,73 +281,73 @@ void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
         if (i == caster) {
             continue;
         }
-        if (spell == 0xD5) {   /* Spell of Mastery */
+        if (spell == SPELL_SPELL_OF_MASTERY) {
             Change_Relations(-50 / divisor, caster, i, 10, 0, spell);
         }
-        if (spell == 0xC5) {   /* Eternal Night */
+        if (spell == SPELL_ETERNAL_NIGHT) {
             Change_Relations(-12 / divisor, caster, i, 12, 0, spell);
         }
         /* Evil Omens, toward wizards with Life or Nature books */
-        if (spell == 0xC6 && (wizard_records[i].spell_books[3] > 0 || wizard_records[i].spell_books[0] > 0)) {
+        if (spell == SPELL_EVIL_OMENS && (wizard_records[i].spell_books[3] > 0 || wizard_records[i].spell_books[0] > 0)) {
             Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0xBC) {   /* Zombie Mastery */
+        if (spell == SPELL_ZOMBIE_MASTERY) {
             Change_Relations(-14 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x3B) {   /* Aura of Majesty: a gain, with no message */
+        if (spell == SPELL_AURA_OF_MAJESTY) {   /* Aura of Majesty: a gain, with no message */
             Change_Relations(10 / divisor, caster, i, 0, 0, spell);
         }
-        if (spell == 0x39) {   /* Wind Mastery */
+        if (spell == SPELL_WIND_MASTERY) {
             Change_Relations(-4 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x4F) {   /* Suppress Magic */
+        if (spell == SPELL_SUPPRESS_MAGIC) {
             Change_Relations(-25 / divisor, caster, i, 12, 0, spell);
         }
         /* a change of 0, which Change_Relations ignores: these spells leave relations as they are */
-        if (spell == 0x50) {   /* Time Stop */
+        if (spell == SPELL_TIME_STOP) {
             Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x22) {   /* Nature Awareness */
+        if (spell == SPELL_NATURE_AWARENESS) {
             Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
         /* Nature's Wrath, toward wizards with Chaos or Death books */
-        if (spell == 0x28 && (wizard_records[i].spell_books[2] > 0 || wizard_records[i].spell_books[4] > 0)) {
+        if (spell == SPELL_NATURES_WRATH && (wizard_records[i].spell_books[2] > 0 || wizard_records[i].spell_books[4] > 0)) {
             Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x26) {   /* Herb Mastery */
+        if (spell == SPELL_HERB_MASTERY) {
             Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
         /* Chaos Surge, toward wizards with no Chaos books */
-        if (spell == 0x74 && wizard_records[i].spell_books[2] == 0) {
+        if (spell == SPELL_CHAOS_SURGE && wizard_records[i].spell_books[2] == 0) {
             Change_Relations(-10 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x75) {   /* Doom Mastery */
+        if (spell == SPELL_DOOM_MASTERY) {
             Change_Relations(-8 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x72) {   /* Great Wasting */
+        if (spell == SPELL_GREAT_WASTING) {
             Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x71) {   /* Meteor Storm */
+        if (spell == SPELL_METEOR_STORM) {
             Change_Relations(-15 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x78) {   /* Armageddon */
+        if (spell == SPELL_ARMAGEDDON) {
             Change_Relations(-25 / divisor, caster, i, 12, 0, spell);
         }
         /* Tranquility, toward wizards with Chaos books */
-        if (spell == 0x9D && wizard_records[i].spell_books[2] > 0) {
+        if (spell == SPELL_TRANQUILITY && wizard_records[i].spell_books[2] > 0) {
             Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
         /* Life Force, toward wizards with Death books */
-        if (spell == 0x9C && wizard_records[i].spell_books[4] > 0) {
+        if (spell == SPELL_LIFE_FORCE && wizard_records[i].spell_books[4] > 0) {
             Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x9E) {   /* Crusade */
+        if (spell == SPELL_CRUSADE) {
             Change_Relations(-10 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x7F) {   /* Just Cause: no change */
+        if (spell == SPELL_JUST_CAUSE) {   /* Just Cause: no change */
             Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
-        if (spell == 0x9A) {   /* Holy Arms */
+        if (spell == SPELL_HOLY_ARMS) {
             Change_Relations(-5 / divisor, caster, i, 12, 0, spell);
         }
     }
@@ -455,8 +455,8 @@ void far Add_Spell_Book(int wizard, int realm)
    without notice. Nothing calls it. */
 void far Unused_Learn_Item_Making_Spells(int wizard)
 {
-    Learn_Spell(wizard, 0xCF, 0);
-    Learn_Spell(wizard, 0xD3, 0);
+    Learn_Spell(wizard, SPELL_ENCHANT_ITEM, 0);
+    Learn_Spell(wizard, SPELL_CREATE_ARTIFACT, 0);
 }
 
 /*
