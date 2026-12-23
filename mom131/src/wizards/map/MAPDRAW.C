@@ -288,11 +288,11 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
     int i;
     int j;
 
-    /* The city screen's map (cur_screen 0) or the overland map window. LATENT BUG: the city
+    /* The city screen's map (cur_screen 0) or the overland map window. LATENT BUG: a city just
+       right of or below the city screen's 5 x 5 map would show past the map's edge. The city
        screen's window is the overland one moved by (0xD7, -0x10), running off the screen, not
-       its 5 x 5 map's (0xD7, 4)-(0x13A, 0x5D), so a city just right of or below that map is
-       drawn past it; the city screen's background, drawn after, covers what spills over. Fixed in
-       CP 1.60 (W681FIX). */
+       the map's own (0xD7, 4)-(0x13A, 0x5D); none of it shows, as Draw_City_Screen draws the
+       city screen's background after the map, over what spills out. Fixed in CP 1.60 (W681FIX). */
     if (cur_screen == 0)
         Set_Window(0xD7, 4, 0x1C6, 0xB7);
     else
@@ -308,19 +308,20 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
         if (x < 0)
             x += 60;
         y = y - map_y;
-        /* BUG: x has 60 added when negative, so a city one column left of the window is at x 59,
-           never -1, and x + 1 >= 0 lets in none from that side: the 6 pixels its picture overlaps
-           into the window's first column are left undrawn, while one just above, right or below
-           shows. Fixed in CP 1.60 (W681FIX). */
+        /* BUG: a city just left of the map window leaves undrawn the 6 pixels its picture overlaps
+           into the window's first column, while one just above, right or below shows. x has 60
+           added when negative, so such a city is at x 59, never -1, and x + 1 >= 0 lets in none
+           from that side. Fixed in CP 1.60 (W681FIX). */
         /* A city's picture overlaps its neighbours by 6 pixels, so one just outside shows too. */
         if (y + 1 >= 0 && y - 1 < height && x + 1 >= 0 && x - 1 < width) {
             owner = city_list[i].owner;
             draw_x = x * 20 + screen_x - 6;
             draw_y = y * 18 + screen_y - 6;
-            /* The two branches repeat the picture's choice, as the original does. BUG: a city
-               without City Walls has -1 there, not 0, so the test holds for every city: all are
-               drawn with walled_city_picture (MAPBACK 20), walls or none, and
-               unwalled_city_picture (MAPBACK 21) is never shown. Fixed in CP 1.60 (W523FIX). */
+            /* The two branches repeat the picture's choice, as the original does. BUG: every city
+               is drawn with walled_city_picture (MAPBACK 20), City Walls or none, and
+               unwalled_city_picture (MAPBACK 21) is never shown. A city without City Walls has -1
+               in buildings[35], not 0, so the test holds for every city. Fixed in CP 1.60
+               (W523FIX). */
             if (owner == 5) {     /* the neutral player */
                 if (city_list[i].buildings[35])    /* City Walls */
                     picture = walled_city_picture;
@@ -382,10 +383,10 @@ void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int 
                 Draw_Picture_To_Bitmap(tower_picture, scratch_picture);
             } else {
                 Draw_Picture_To_Bitmap(owned_tower_picture, scratch_picture);
-                /* BUG: banner * 5 + 0xAA is the place of banner_colors[banner] in the data segment,
-                   not a colour from it: all five shades are replaced by that one index, unrelated
-                   to the banner, so a cleared tower is not shown in its owner's colours. Fixed in
-                   CP 1.60 (W692FIX). */
+                /* BUG: a cleared tower is not shown in its owner's banner colours, but in one flat
+                   colour that is none of them. banner * 5 + 0xAA is the place of
+                   banner_colors[banner] in the data segment, not a colour from it, and all five
+                   shades 0xE0-0xE4 are replaced by that one index. Fixed in CP 1.60 (W692FIX). */
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xE0, wizard_records[owner].banner * 5 + 0xAA);
             }
@@ -650,11 +651,13 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
                 wrapped_x = x;
             if (square_explored[plane][y][wrapped_x] != 0) {
                 /* p points at the north-west neighbour's square_flags: rows are 60 squares apart, so
-                   p[61] is the square itself and p[0]-p[122] its 3 x 3 block. BUG: the block does
-                   not wrap round the map's west and east edges: on column 0 the three western
-                   neighbours are read from column 59 a row north, on column 59 the three eastern
-                   ones from column 0 a row south, so a road there branches toward the wrong
-                   squares. On rows 0 and 39 the north or south neighbours are read from off the plane. */
+                   p[61] is the square itself and p[0]-p[122] its 3 x 3 block. BUG: a road on the
+                   map's west or east edge branches toward the wrong squares, and one on its top or
+                   bottom row as the bytes beyond the plane happen to hold. The block does not wrap
+                   round the west and east edges: on column 0 the three western neighbours are read
+                   from column 59 a row north, on column 59 the three eastern ones from column 0 a
+                   row south; on rows 0 and 39 the north or south neighbours are read from off the
+                   plane. */
                 p = &square_flags[plane][y - 1][wrapped_x - 1];
                 road = p[61] & SQUARE_ROAD;
                 if (road != 0) {
@@ -834,10 +837,11 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
             pixel_x += 60;
         if (pixel_x >= 60)
             pixel_x -= 60;
-        /* BUG: the map does not wrap north to south, but the mark's row is wrapped by 40 as if
-           it did: with the map view near the bottom of the map and the active group near its
-           top, Draw_Group_Blink's mark lands in the minimap's blank band below the map. The
-           second wrap changes x, not y, harmlessly: a row of 40 or more fails the test below. */
+        /* BUG: with the map view near the bottom of the map and the active group near its top,
+           Draw_Group_Blink marks the group in the minimap's blank band below the map, not
+           leaving it unmarked as off the minimap. The map does not wrap north to south, but the
+           mark's row is wrapped by 40 as if it did. The second wrap changes x, not y, harmlessly:
+           a row of 40 or more fails the test below. */
         if (pixel_y < 0)
             pixel_y += 40;
         if (pixel_y >= 40)
@@ -897,8 +901,9 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
             /* An if, not a continue: BCC first sizes a continue's jump short, which moves the
                pad byte before the switch table below. */
             if (square_explored[plane][y][x] != 0) {
-                /* BUG: unlike Draw_Map_Terrain and Build_Minimap, this adds no 0x2FA on Myrror, so
-                   Myrror's Cartographer map is shaded from Arcanus's pictures of its tiles */
+                /* BUG: Myrror's Cartographer map is shaded from Arcanus's pictures of its tiles, not
+                   Myrror's. Unlike Draw_Map_Terrain and Build_Minimap, this adds no 0x2FA to the
+                   tile on Myrror. */
                 tile = square_terrain[plane][y][x];
                 ems_page = 0;       /* a dead store of the original's */
                 ems_page = terrain_picture_table[tile][0];
