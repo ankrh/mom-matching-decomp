@@ -2,7 +2,8 @@
 
 A version directory holds its source in a tree (project.json's `source`, src/): the headers at its
 top, each .C and .ASM file in the folder of the executables that build it, engine/ for several,
-else the one's name in lower case (magic/ for MAGIC.EXE). Source file names are unique in a version, so
+else the one's name in lower case (magic/ for MAGIC.EXE), or in a subfolder of that folder at
+any depth. Source file names are unique in a version, so
 the tools name a file by its bare name and find it with version_path(); a task directory's src/
 holds the same files flat.
 
@@ -35,16 +36,19 @@ def _project():
 
 
 ROOT, PROJECT = _project()
-EXES = tuple(PROJECT['executables'])                # in the order names prefer them; the first main
-PREFIX = {e: x['prefix'] for e, x in PROJECT['executables'].items()}
-MAIN_EXE = EXES[0]
+EXES = tuple(PROJECT['executables'])                # each alike: the tools prefer none
+PREFIX = {e: x['prefix'] for e, x in PROJECT['executables'].items()}   # its names' and files' letter
 VERSION = os.path.join(ROOT, PROJECT['version'])    # the version directory the tools default to
 HEADER = PROJECT['headers']['declarations']         # every file includes it
 TYPES = PROJECT['headers']['types']                 # the record layouts, which HEADER includes first
 ENV = PROJECT['env_prefix']                         # of the environment variables the tools read
-SEGMENT = PROJECT['segment_file_prefix']            # the main executable's file names' letter
-NAME_PREFIX = '(?:' + '|'.join(re.escape(p) for p in PREFIX.values() if p) + ')?'   # in a regex
-FILE_PREFIX = '(?:' + '|'.join(re.escape(p or SEGMENT) for p in PREFIX.values()) + ')'
+if any(not re.fullmatch('[G-Z]', p) for p in PREFIX.values()) or len(set(PREFIX.values())) < len(PREFIX):
+    raise SystemExit("project.json: each executable's prefix is its own letter from G to Z")
+EXE_OF = {p: e for e, p in PREFIX.items()}           # the executable a prefix letter names
+# In a regex: a placeholder's letter. A name may lack one (an older version's names), and a
+# placeholder may be named by any executable that holds what it names (AGENTS.md: Names).
+NAME_PREFIX = '(?:' + '|'.join(re.escape(p) for p in PREFIX.values()) + ')?'
+FILE_PREFIX = '(?:' + '|'.join(re.escape(p) for p in PREFIX.values()) + ')'
 WIDTH = 100
 SOURCE_DIR = PROJECT['source']['dir']               # a version's source tree, in its directory
 SHARED_DIR = PROJECT['source']['shared']            # its folder of files built into several exes
@@ -69,18 +73,28 @@ def _folders():
 
 
 def source_files(d):
-    """{name: path} of every source file (SOURCES) of version directory d, by name."""
+    """{name: path} of every source file (SOURCES) of version directory d, by name: at the top of
+    its source tree and anywhere below its program folders (_folders)."""
     root = source_root(d)
     out, seen = {}, set()
-    for sub in _folders() if root != d else ['']:
-        here = os.path.join(root, sub)
+    def walk(here, deep):
         for f in sorted(os.listdir(here)) if os.path.isdir(here) else []:
-            if f.lower().endswith(SOURCES) and os.path.isfile(os.path.join(here, f)):
+            path = os.path.join(here, f)
+            if deep and os.path.isdir(path):
+                walk(path, deep)
+            elif f.lower().endswith(SOURCES) and os.path.isfile(path):
                 if f.upper() in seen:
                     raise SystemExit(f'{d}: two source files named {f}')
                 seen.add(f.upper())
-                out[f] = os.path.join(here, f)
+                out[f] = path
+    walk(root, False)
+    if root != d:
+        for sub in _folders()[1:]:
+            walk(os.path.join(root, sub), True)
     return dict(sorted(out.items()))
+
+
+_found = {}                                         # {source root: {NAME: path}}, as last walked
 
 
 def version_path(d, name, exe=None):
@@ -93,10 +107,11 @@ def version_path(d, name, exe=None):
     root = source_root(d)
     if root == d:
         return os.path.join(d, name)
-    for sub in _folders():
-        path = os.path.join(root, sub, name)
-        if os.path.exists(path):
-            return path
+    have = _found.get(root, {})
+    if not os.path.exists(have.get(name.upper(), '')):    # moved, added or not yet looked for
+        have = _found[root] = {f.upper(): p for f, p in source_files(d).items()}
+    if name.upper() in have:
+        return have[name.upper()]
     if not name.lower().endswith(UNITS):
         return os.path.join(root, name)
     exes = [e for e in EXES if name in Manifest(d).files(e)] or ([exe_name(exe)] if exe else [])
@@ -107,7 +122,7 @@ def version_path(d, name, exe=None):
 
 def misplaced(d):
     """[(path, where it goes)] of the .C and .ASM files of version directory d that are not in
-    the folder of the executables matches.json builds them into."""
+    the folder of the executables matches.json builds them into, or below it."""
     root = source_root(d)
     if root == d:
         return []
@@ -116,9 +131,9 @@ def misplaced(d):
     for f, path in source_files(d).items():
         exes = [e for e in EXES if f in man.files(e)]
         if f.lower().endswith(UNITS) and exes:
-            want = os.path.join(root, folder(exes), f)
-            if os.path.normcase(path) != os.path.normcase(want):
-                out.append((path, want))
+            home = os.path.normcase(os.path.join(root, folder(exes)))
+            if not os.path.normcase(path).startswith(home + os.sep):
+                out.append((path, os.path.join(root, folder(exes), f)))
     return out
 
 
@@ -149,7 +164,7 @@ def data_name(exe, off):
 
 def file_stem(exe, base):
     """The source file named for the segment at file offset base of exe, without extension."""
-    return f'{PREFIX[exe] or SEGMENT}{base:05X}'
+    return f'{PREFIX[exe]}{base:05X}'
 
 
 def _parse(addr):
@@ -233,6 +248,19 @@ class Manifest:
                     raise SystemExit(f'matches.json: {n} ({f}) has no code address in {exe} in symbols.json')
                 out.append({'file': f, 'routine': '_' + n, 'target': f'0x{a[1]:X}'})
         return sorted(out, key=lambda r: int(r['target'], 0))
+
+    def file_segments(self, exe, symbols, spans):
+        """{file: its segment's start} of the files matches.json lists for exe, by the segment
+        (spans: {start: (start, end, ...)}) their matched routines lie in, in the order of their
+        first routines: a file is found by its routines, not by its name, which a file named for
+        what it holds does not give. A segment may hold several files."""
+        out = {}
+        for r in self.routines(exe, symbols):
+            at = int(r['target'], 0)
+            base = next((b for b, (s, e, *_x) in spans.items() if s <= at < e), None)
+            if base is not None:
+                out.setdefault(r['file'], base)
+        return out
 
     def add(self, exe, file, name, symbols):
         """List name as a matched routine of file in exe, in address order."""

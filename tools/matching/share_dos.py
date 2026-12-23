@@ -1,9 +1,9 @@
 """Finds the source files of a version that another executable builds whole, and lists them for it
 (AGENTS.md: Source layout); read by the user and by agents matching MAGIC.EXE and ITEMMAKE.EXE.
 
-    share_dos.py EXE [--version DIR] [--from EXE] [--apply]
+    share_dos.py EXE [--version DIR] --from EXE [--apply]
 
-The files looked at are those --from (default WIZARDS.EXE) builds from that matches.json does not
+The files looked at are those --from builds from that matches.json does not
 yet list for EXE. A file is shared when its object's code occurs in EXE byte for byte outside the
 fields the object leaves to the linker (match_dos.compare), in a segment of EXE whose frame or
 body starts at most 15 bytes before it, and its initialized data matches EXE's where its routines
@@ -27,7 +27,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import (TASM_OPTS, Exe, Obj, compare, compile_candidate, data_problems,  # noqa: E402
                        game_exe, scratch)
-from version_dos import MAIN_EXE, PREFIX, VERSION, Manifest, Symbols, place  # noqa: E402
+from version_dos import PREFIX, VERSION, Manifest, Symbols, place  # noqa: E402
 
 SLACK = 16          # a segment starts within the paragraph of its frame
 
@@ -90,7 +90,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('exe')
     ap.add_argument('--version', default=VERSION)
-    ap.add_argument('--from', dest='src', default=MAIN_EXE)
+    ap.add_argument('--from', dest='src', required=True)
     ap.add_argument('--apply', action='store_true')
     a = ap.parse_args()
     exe, src = Exe(game_exe(a.exe)), Exe(game_exe(a.src))

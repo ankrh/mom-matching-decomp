@@ -1,6 +1,6 @@
 """Gives a version's data to the source files that own it.
 
-    datagen_dos.py plan|try|apply|name [FILE...] [--bss] [--version DIR] [--exe EXE]
+    datagen_dos.py plan|try|apply|name [FILE...] [--bss] [--version DIR] --exe EXE
 
 plan builds the version as `match_dos.py verify` does, maps DGROUP as data_dos.py does, and
 gives each run of initialized data that no file yet accounts for to the files that own it: of
@@ -48,7 +48,7 @@ sys.path[:0] = [_here, os.path.dirname(_here)]
 import link_dos  # noqa: E402
 from data_dos import account, publics  # noqa: E402
 from layout_dos import LEADING, segment_spans  # noqa: E402
-from version_dos import (HEADER, MAIN_EXE, NAME_PREFIX, FILE_PREFIX, TYPES, VERSION,  # noqa: E402
+from version_dos import (HEADER, NAME_PREFIX, TYPES, VERSION,  # noqa: E402
                          Manifest, Symbols, data_name, source_files)
 from match_dos import (Obj, check_tree, compile_candidate, data_problems, game_exe,  # noqa: E402
                        scratch)
@@ -1010,7 +1010,7 @@ BSS_NOTE = ("/* Uninitialized globals, by the file that defines them. Borland C+
             "   global two files define is in the group of the first executable's. */")
 NOTE = re.compile(r'/\* Uninitialized globals, by the files? that defines? them\..*?\*/[^\S\n]*\n?',
                   re.S)
-GROUP = re.compile(r'^/\* ' + FILE_PREFIX + r'[0-9A-F]{5}\.C \*/[^\S\n]*\n?', re.M)
+GROUP = re.compile(r'^/\* [A-Z0-9_]{1,8}\.C \*/[^\S\n]*\n?', re.M)      # a group's file
 DEFINITION = re.compile(r'^(?!extern\b|static\b|typedef\b)[A-Za-z][^;={}]*;[^\S\n]*$')
 
 
@@ -1061,8 +1061,7 @@ def bss_order(chains, text):
     each as near its first appearance in text as that allows, and {file: chain} of the files that
     define their uninitialized globals before MOM.H, in their chain's order, where no order of
     MOM.H keeps every chain: such a file is one on a cycle of the chains' constraints that one
-    executable builds, another's than WIZARDS.EXE's first, and MOM.H declares its globals free of
-    its chain."""
+    executable builds, the first by name, and MOM.H declares its globals free of its chain."""
     first, moved = first_declared(text), {}
     while True:
         eff = {f: ({(e, k): [n] for e, c in cs.items() for k, n in enumerate(c)} if f in moved
@@ -1072,7 +1071,7 @@ def bss_order(chains, text):
             return order, {f: next(iter(chains[f].values())) for f in moved}
         loop = cycle_pairs(eff, stuck)
         for f in sorted({f for _a, _b, f, _e in loop if f not in moved and len(chains[f]) == 1},
-                        key=lambda f: (list(chains[f]) == [MAIN_EXE], f)):
+                        key=lambda f: f):
             free = {(e, k): [n] for e, c in chains[f].items() for k, n in enumerate(c)}
             if len(kahn({**eff, f: free}, first)[1]) < len(stuck):
                 moved[f] = True
@@ -1347,7 +1346,7 @@ def main():
                     'theirs')
     ap.add_argument('files', nargs='*', help='stems, such as S3D460 (default: every owner)')
     ap.add_argument('--version', default=VERSION)
-    ap.add_argument('--exe')
+    ap.add_argument('--exe', required=True)
     ap.add_argument('--bss', action='store_true', help='the uninitialized data instead')
     a = ap.parse_args()
     exe = game_exe(a.exe)

@@ -1,12 +1,6 @@
 # Tasks
 
-- **EXE-EQUAL** The tools treat every executable of a version alike: none is the main one whose
-  offsets name the placeholders, whose segment files go without a prefix, or that the tools
-  default to, and project.json's executables have no order of preference. AGENTS.md's placeholder
-  rule changes with it. Done before the tools serve another version or game; the 1.31 work
-  finishes with the tools as they are (user, 2026-12-22).
-
-The rest in this order: each starts when the one before it is done, unless it says otherwise.
+Each starts when the one before it is done, unless it says otherwise.
 
 ## Readability (AGENTS.md: Names)
 

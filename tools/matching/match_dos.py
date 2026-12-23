@@ -88,7 +88,7 @@ import time
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]  # beside it in a task dir, tools/ in the repo
 from resolve_dos_overlays import Overlays, Resident  # noqa: E402
-from version_dos import (ENV, HEADER, MAIN_EXE, NAME_PREFIX, PREFIX, Manifest, Symbols,  # noqa: E402
+from version_dos import (ENV, EXE_OF, HEADER, NAME_PREFIX, PREFIX, Manifest, Symbols,  # noqa: E402
                          exe_name, misplaced, source_files, version_path)
 
 NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|asm|inc|C|H|ASM|INC)$')
@@ -136,10 +136,11 @@ def setting(key, cfg=None):
     raise SystemExit(f'No {key} path: set {PATHS[key]}, or run python tools/setup_toolchain.py setup')
 
 
-def game_exe(name=None):
+def game_exe(name):
     """An executable's path: name as it is when it has a folder, else that file of the game's
-    folder (default WIZARDS.EXE)."""
-    name = name or MAIN_EXE
+    folder."""
+    if not name:
+        raise SystemExit(f'which executable? ({", ".join(PREFIX)})')
     return name if os.path.dirname(name) else os.path.join(setting('game'), name)
 
 
@@ -643,7 +644,9 @@ def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True,
         elif known is None and base[0] in ('code', 'ds') and f['name'].startswith('_'):
             pre = PREFIX[exe.name]
             want = f'FUN_{pre}{base[1]:05X}' if base[0] == 'code' else f'g_{pre}{base[1]:04X}'
-            if f['name'].removeprefix('_') != want:     # AGENTS.md: Names
+            other = re.fullmatch(r'(?:FUN_|g_)(' + NAME_PREFIX + ')[0-9A-F]+', f['name'].removeprefix('_'))
+            if f['name'].removeprefix('_') != want and not (    # AGENTS.md: Names; named for an
+                    other and other.group(1) not in ('', pre)):  # executable that also holds it
                 problems.append((o, f'{f["name"]} binds {fmt(base)}, which is named {want} '
                                     f'(AGENTS.md: Names)'))
         if base[0] == 'ds' and f['name'].startswith('_'):
@@ -1267,7 +1270,7 @@ def file_bases(exe, files, routines, spans):
     for f in files:
         stem = os.path.splitext(f)[0].upper()
         b = re.fullmatch(r'([A-Z])([0-9A-F]{5})', stem)
-        if b and (PREFIX[exe.name] or 'S') == b.group(1) and int(b.group(2), 16) in spans:
+        if b and PREFIX[exe.name] == b.group(1) and int(b.group(2), 16) in spans:
             out[stem + '.OBJ'] = int(b.group(2), 16)
             continue
         at = min((int(r['target'], 0) for r in routines if r['file'] == f), default=None)
@@ -1695,7 +1698,7 @@ def data_problems(exe, obj, ds, symbols):
         if s != seg:
             continue
         place = named.get(name[1:])
-        if place is None and re.fullmatch(rf'_g_{PREFIX[exe.name]}[0-9A-F]{{4}}', name):
+        if place is None and re.fullmatch(rf'_g_{PREFIX[exe.name]}[0-9A-F]{{4}}', name):   # EXE's own
             place = int(name[-4:], 16)
         if place is not None and place != ds + off:
             problems.append((off, f'{name} is at ds:0x{ds + off:04X}'))

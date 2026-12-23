@@ -4,6 +4,7 @@ version still verifies (match_dos.py verify, every executable).
 
     rename_dos.py OLD NEW [OLD NEW ...]        a routine, a global or a record type (struct tag)
     rename_dos.py TYPE.FIELD NEW [...]         a field of record type TYPE
+    rename_dos.py OLD.C NEW.C [...]            a source file (.C, .ASM, .H or .INC)
     rename_dos.py --from FILE                  the pairs in FILE, one `OLD NEW` per line
                                                (a `#` starts a comment)
 
@@ -13,11 +14,17 @@ reports every use of a member its struct lacks. Where one line uses the name for
 the smallest set of its uses whose renaming compiles is taken; every larger one that compiles
 contains it.
 
+A source file keeps its folder and its kind; its new name is 8.3 and unique in the version. Its
+name is renamed wherever the version's files give it, with its object (OLD.OBJ), its code
+segment (OLD_TEXT: BCC names a C file's so, and each assembly file does the same) and a header's
+include guard (OLD_H); a header that project.json names gets its new name there too.
+
 Options: --version DIR (default: project.json's), --link (also relink every executable), --check
 (verify the renamed version and write nothing).
 """
 import argparse
 import itertools
+import json
 import os
 import re
 import shutil
@@ -28,9 +35,11 @@ import tempfile
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import compile_candidate, toolchain  # noqa: E402
-from version_dos import TYPES, VERSION, Manifest, source_files, version_path  # noqa: E402
+from version_dos import HEADER, ROOT, TYPES, VERSION, Manifest, source_files, version_path  # noqa: E402
 
 TEXT = ('.C', '.H', '.ASM', '.INC', '.MD')        # the version's files a name is renamed in
+SOURCE = ('.C', '.H', '.ASM', '.INC')              # a source file's kinds, which a file rename keeps
+NAME_83 = re.compile(r'[A-Z0-9_]{1,8}\.(?:C|H|ASM|INC)')
 KEYWORDS = set('''auto break case char const continue default do double else enum extern float for
 goto if int long register return short signed sizeof static struct switch typedef union unsigned
 void volatile while asm cdecl far huge interrupt near pascal _cs _ds _es _ss _export _loadds
@@ -161,16 +170,56 @@ def rename_field(texts, tag, old, new, cfg):
     raise SystemExit(f'{tag}.{old}: unresolved after 64 rounds')
 
 
-def verify(texts, version, link):
-    """Write texts into a copy of the version and check it: (ok, report)."""
+def rename_file(texts, meta, version, old, new, moves, project):
+    """texts and meta with source file old renamed new (moves: {old: new} so far)."""
+    old, new = old.upper(), new.upper()
+    ext = os.path.splitext(old)[1]
+    if old not in {f.upper() for f in texts}:
+        raise SystemExit(f'{old}: no such source file')
+    if not NAME_83.fullmatch(new) or os.path.splitext(new)[1] != ext:
+        raise SystemExit(f'{new}: not an 8.3 name of a {ext} file')
+    if new in {f.upper() for f in texts} | set(moves.values()):
+        raise SystemExit(f'{new}: the version already has a file of that name')
+    so, sn = os.path.splitext(old)[0], os.path.splitext(new)[0]
+    tails = (r'\.OBJ\b|_TEXT\b|' if ext in ('.C', '.ASM') else '') + (r'_H\b|' if ext == '.H' else '')
+    pat = re.compile(r'(?<![\w$@?])' + re.escape(so) + r'(?=' + tails + re.escape(ext) + r'\b)')
+    n = 0
+    for d in (texts, meta):
+        for f in list(d):
+            d[f], k = pat.subn(sn, d[f])
+            n += k
+    key = next(f for f in texts if f.upper() == old)
+    texts[new] = texts.pop(key)
+    moves[key] = new
+    for role in ('declarations', 'types'):
+        if project['headers'][role].upper() == old:
+            project['headers'][role] = new
+    return n
+
+
+def verify(texts, version, link, moves=None, project=None):
+    """Write texts into a copy of the version, its files renamed as moves ({old: new}) gives, and
+    check it, with the tools of a copy whose project.json is project if given: (ok, report)."""
     with tempfile.TemporaryDirectory() as tmp:
         copy = os.path.join(tmp, os.path.basename(version))
         shutil.copytree(version, copy)
+        for o, n in (moves or {}).items():
+            path = version_path(copy, o)
+            os.replace(path, os.path.join(os.path.dirname(path), n))
         for f, t in texts.items():
             open(version_path(copy, f), 'w', encoding='latin1', newline='').write(t)
-        runs = [[sys.executable, os.path.join(_here, 'match_dos.py'), 'verify', copy]]
+        tools = _here
+        if project is not None:                 # the header names the tools read, renamed
+            shutil.copytree(os.path.dirname(_here), os.path.join(tmp, 'tools'),
+                            ignore=shutil.ignore_patterns('__pycache__'))
+            json.dump(project, open(os.path.join(tmp, 'project.json'), 'w', encoding='utf-8'), indent=2)
+            for f in ('toolchain.json',):
+                if os.path.exists(os.path.join(ROOT, f)):
+                    shutil.copy2(os.path.join(ROOT, f), tmp)
+            tools = os.path.join(tmp, 'tools', 'matching')
+        runs = [[sys.executable, os.path.join(tools, 'match_dos.py'), 'verify', copy]]
         if link:
-            runs += [[sys.executable, os.path.join(_here, 'link_dos.py'), copy, '--exe', e]
+            runs += [[sys.executable, os.path.join(tools, 'link_dos.py'), copy, '--exe', e]
                      for e in Manifest(version).exes()]
         report, ok = [], True
         for cmd in runs:
@@ -191,7 +240,10 @@ def pairs(args):
     if len(words) % 2:
         raise SystemExit('names come in pairs: OLD NEW')
     found = list(zip(words[::2], words[1::2]))      # fields first: they name a record by its old tag
-    return [p for p in found if '.' in p[0]] + [p for p in found if '.' not in p[0]]
+    def is_file(p):
+        return p[0].upper().endswith(SOURCE)
+    return ([p for p in found if '.' in p[0] and not is_file(p)] +
+            [p for p in found if '.' not in p[0]] + [p for p in found if is_file(p)])
 
 
 def main():
@@ -206,7 +258,14 @@ def main():
     texts = {f: read(version_path(version, f)) for f in files(version)}
     meta = {f: read(version_path(version, f)) for f in ('symbols.json', 'matches.json')}
     cfg = {'bcc': Manifest(version).bcc + ' -j0', **toolchain()}
+    project_path = os.path.join(ROOT, 'project.json')
+    project, moves = json.load(open(project_path, encoding='utf-8')), {}
+    headers = dict(project['headers'])
     for old, new in pairs(args):
+        if old.upper().endswith(SOURCE):
+            n = rename_file(texts, meta, version, old, new, moves, project)
+            print(f'{old} -> {new}: {n} mentions')
+            continue
         if '.' in old:
             tag, field = old.split('.', 1)
             n = rename_field(texts, tag, field, new, cfg)
@@ -221,19 +280,33 @@ def main():
         if not n and f'"{new}"' not in meta['symbols.json']:
             raise SystemExit(f'{old}: no such name')
         print(f'{old} -> {new}: {n} uses')
-    before = {f: read(version_path(version, f)) for f in texts}
+    back = {n: o for o, n in moves.items()}         # a renamed file's text is read by its old name
+    before = {f: read(version_path(version, back.get(f, f))) for f in texts}
     changed = {f: t for f, t in {**texts, **meta}.items()
-               if t != (before.get(f) if f in before else read(version_path(version, f)))}
-    ok, report = verify(changed, version, args.link)
+               if f in back or t != (before.get(f) if f in before else read(version_path(version, f)))}
+    renamed_headers = project['headers'] != headers
+    ok, report = verify(changed, version, args.link, moves, project if renamed_headers else None)
     print(report)
     if not ok:
         raise SystemExit('the renamed version does not verify: nothing written')
     if args.check:
         print('verifies: nothing written (--check)')
         return
+    for o, n in moves.items():
+        path = version_path(version, o)
+        subprocess.run(['git', 'mv', path, os.path.join(os.path.dirname(path), n)],
+                       capture_output=True, cwd=os.path.dirname(path)) \
+            if os.path.exists(path) else None
+        if os.path.exists(path):                # not under git: move it plainly
+            os.replace(path, os.path.join(os.path.dirname(path), n))
     for f, t in changed.items():
         open(version_path(version, f), 'w', encoding='latin1', newline='').write(t)
-    print(f'written: {", ".join(sorted(changed))}')
+    if renamed_headers:
+        text = open(project_path, encoding='utf-8').read()
+        for role in ('declarations', 'types'):
+            text = text.replace(f'"{role}": "{headers[role]}"', f'"{role}": "{project["headers"][role]}"')
+        open(project_path, 'w', encoding='utf-8', newline='').write(text)
+    print(f'written: {", ".join(sorted(changed))}' + (', project.json' if renamed_headers else ''))
 
 
 if __name__ == '__main__':

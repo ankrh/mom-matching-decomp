@@ -8,7 +8,7 @@ toolchain.json (match_dos.py reads them; environment variables override them).
 setup downloads the pinned DOSBox-X release for 64-bit Windows into --dosbox-dir (default: a
 folder beside the repository), checks its SHA-256 and unpacks it, unless --dosbox names a
 dosbox-x executable to use instead; then it writes toolchain.json and checks. check confirms that
-the capstone module is installed, that each path resolves, that the Borland C++ 3.1 files the tools use and the game's WIZARDS.EXE are
+the capstone module is installed, that each path resolves, that the Borland C++ 3.1 files the tools use and the game's executables are
 the expected ones (by SHA-256), and that a probe compiles through DOSBox-X to the expected bytes.
 """
 import argparse
@@ -23,7 +23,7 @@ import zipfile
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.join(_here, 'matching')]
 import match_dos as M  # noqa: E402
-from version_dos import MAIN_EXE, PROJECT  # noqa: E402
+from version_dos import EXES, PROJECT  # noqa: E402
 
 DOSBOX_URL = ('https://github.com/joncampbell123/dosbox-x/releases/download/dosbox-x-v2026.12.01/'
               'dosbox-x-vsbuild-win64-2026.12.01-portable.zip')
@@ -117,7 +117,7 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('setup')
     p.add_argument('--borland', help='the BORLANDC directory of a Borland C++ 3.1 install')
-    p.add_argument('--game', help=f"the folder with the game's {MAIN_EXE}")
+    p.add_argument('--game', help=f"the folder with the game's {', '.join(EXES)}")
     p.add_argument('--dosbox', help='a dosbox-x executable to use instead of downloading one')
     p.add_argument('--dosbox-dir', help='where to download DOSBox-X')
     sub.add_parser('check')

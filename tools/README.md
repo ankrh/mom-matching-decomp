@@ -13,12 +13,14 @@ Each tool's docstring says what it does and how to run it.
   gives their formats and the source tree's layout), and its source in a tree: a C or assembly
   file per code segment, and two headers: one of record layouts and one of globals and
   prototypes that every file includes. Source file names are unique in a version; the tools find
-  a file by its name with `version_dos.version_path`.
+  a file by its name with `version_dos.version_path`, at any depth below its program's folder.
 - Placeholder names by address: routines `FUN_<prefix><file offset>`, globals
-  `g_<prefix><DS offset>`, segment files `<letter><file offset>.C`. Checking and relinking take
-  addresses from `symbols.json`, so they work after `matching/rename_dos.py` has renamed; the tools
-  that match routines (batch, layout, seed) find unmatched routines and their globals by these
-  names.
+  `g_<prefix><DS offset>`, segment files `<prefix><file offset>.C`, the prefix being the letter
+  project.json gives one executable that holds them. Checking and relinking take addresses from
+  `symbols.json`, and a file's segment from the routines `matches.json` lists for it, so they work
+  after `matching/rename_dos.py` has renamed routines, globals, fields and files; the tools that
+  match routines (batch, layout, seed) find unmatched routines, their globals and a segment
+  nothing of is matched in yet by these names.
 - `setup_toolchain.py` for the paths of Borland C++ 3.1, DOSBox-X and the game, kept in an
   untracked `toolchain.json` at the root.
 
@@ -30,8 +32,7 @@ Copy `tools/` and write a `project.json` at the repository's root:
 |---|---|
 | `game` | the game's name |
 | `version` | the version directory the tools default to |
-| `executables` | each executable, in the order names prefer them (the first is the main one), with its name prefix and the SHA-256 of the game's file |
-| `segment_file_prefix` | the letter of the main executable's segment files |
+| `executables` | each executable, with its prefix (its own letter from G to Z, which its placeholder names take after `FUN_`, `g_` or `s_` and its segment files begin with) and the SHA-256 of the game's file; the tools prefer none of them |
 | `source` | `dir`: the folder of a version's directory that holds its source; `shared`: the folder in it of the files built into more than one executable (each other file's folder is its executable's name in lower case) |
 | `headers` | `declarations` (globals and prototypes) and `types` (record layouts) |
 | `env_prefix` | the prefix of the environment variables the tools read (`<prefix>_BORLAND`, `_DOSBOX`, `_GAME`, `_OBJCACHE`) |

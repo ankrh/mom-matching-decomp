@@ -17,7 +17,7 @@ import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
-from version_dos import EXES, PREFIX, PROJECT, VERSION, Manifest, Symbols, version_path  # noqa: E402
+from version_dos import EXES, PROJECT, VERSION, Manifest, Symbols, version_path  # noqa: E402
 
 NAME = PROJECT.get('overview', 'ROUTINES.md')
 BUGS = PROJECT.get('bugs', 'BUGS.md')
@@ -194,12 +194,6 @@ def bugs(lines, asm, starts):
     return out
 
 
-def file_order(f):
-    """Files in executable order (the main one's first), then by name, which is the segment's
-    file offset."""
-    return next((k for k, e in enumerate(EXES) if PREFIX[e] and f.startswith(PREFIX[e])), 0), f
-
-
 def gather(d):
     """What both files are made from: the files and their routines, each routine's home files,
     the routines, their (declaration, description, body), the files' opening comments, their bug
@@ -212,13 +206,15 @@ def gather(d):
             for n in man.names(exe, f):
                 if n not in files[f]:
                     files[f].append(n)
+    builds = {f: sum(1 for exe in EXES if f in man.files(exe)) for f in files}
+    files = dict(sorted(files.items(), key=lambda kv: (-builds[kv[0]], kv[0])))  # shared first
     homes = {}                                  # routine: the files that define it, home first
-    for f in sorted(files, key=file_order):
+    for f in files:
         for n in files[f]:
             homes.setdefault(n, []).append(f)
     routines = set(homes)
     info, heads, marks = {}, {}, {}
-    for f in sorted(files, key=file_order):
+    for f in files:
         found, heads[f] = scan(version_path(d, f), set(files[f]))
         marks[f] = found.pop('')
         for n, v in found.items():
@@ -231,7 +227,7 @@ def build_bugs(d, parts=None):
     """The bug list's text."""
     files, homes, routines, info, heads, marks, syms = parts or gather(d)
     found = {False: [], True: []}
-    for f in sorted(files, key=file_order):
+    for f in files:
         for routine, latent, text in marks[f]:
             if routine and homes.get(routine, [f])[0] != f:
                 continue                        # a copy's note: listed at its home
@@ -275,11 +271,11 @@ def build(d, parts=None):
            f'Made by `tools/matching/overview_dos.py` from the source: change the comments in the '
            f'source, not this file. {named} of {len(routines)} routines are named, {described} '
            f'described.', '', '## Files', '']
-    for f in sorted(files, key=file_order):
+    for f in files:
         n_named = sum(1 for n in files[f] if not n.startswith('FUN_'))
         out.append(f'- [`{f}`](#{f.lower().replace(".", "")}): {len(files[f])} routines, '
                    f'{n_named} named')
-    for f in sorted(files, key=file_order):
+    for f in files:
         out += ['', f'## {f}', '']
         if heads[f]:
             out += [heads[f], '']
