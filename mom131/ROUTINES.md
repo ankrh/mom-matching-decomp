@@ -3311,7 +3311,7 @@ Saved games: the SAVEn.GAM files, written and read whole, table by table in one 
 
 Setting up the overland game once a saved game is loaded: the per-game values it does not save, the map view on the human wizard's fortress and the first unit to move.
 
-- <a id="init_loaded_game"></a>**`Init_Loaded_Game`**: Sets up the overland game after a saved game is loaded: recomputes what the save does not keep, sets each unit's in-tower flag anew and centres the map on the human wizard's fortress.  
+- <a id="init_loaded_game"></a>**`Init_Loaded_Game`**: Sets up the overland game after a saved game is loaded: recomputes what the save does not keep, marks every city's building 0 (the "no building" entry) as replaced, puts any unit on plane 2 back on Arcanus and sets each unit's in-tower flag anew, centres the map on the human wizard's fortress and moves on to the human player's first unit to move.  
   `void far Init_Loaded_Game(void)`  
   WIZARDS.EXE 0x38820  
   Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Center_Map_View`](#center_map_view), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Empty_Loaded_Game_Hook`](#empty_loaded_game_hook), [`Empty_Player_Group_Hook`](#empty_player_group_hook), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Is_Debug_Disabled`](#is_debug_disabled), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Random_Seed`](#set_random_seed) and 4 more.  

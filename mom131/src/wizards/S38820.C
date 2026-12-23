@@ -4,7 +4,9 @@
  */
 #include "MOM.H"
 /* Sets up the overland game after a saved game is loaded: recomputes what the save does not keep,
-   sets each unit's in-tower flag anew and centres the map on the human wizard's fortress. */
+   marks every city's building 0 (the "no building" entry) as replaced, puts any unit on plane 2
+   back on Arcanus and sets each unit's in-tower flag anew, centres the map on the human wizard's
+   fortress and moves on to the human player's first unit to move. */
 void far Init_Loaded_Game(void)
 {
     register int i;
