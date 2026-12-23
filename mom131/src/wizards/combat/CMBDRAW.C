@@ -263,9 +263,10 @@ void far Draw_Combat_Buttons(void)
         Draw_Picture(0x90, 0xB2, combat_info_button_disabled);
         Draw_Picture(0x90, 0xBC, combat_flee_button_disabled);
     } else {
-        /* LATENT BUG: while the human moves their Magic Vortex active_battle_unit is -1, and this reads
-           a battle unit before the start of the table; but the combat turn has just begun, so
-           wizard_can_cast is 1 and the Spell button shows enabled whatever lies there. */
+        /* LATENT BUG: while the human player moves their Magic Vortex, the Spell button would be
+           greyed or not by whatever lies before the battle unit table. Player_Move_Vortex sets
+           active_battle_unit to -1, so this reads battle_units[-1]; nothing sets it off, as the
+           vortex moves only from Start_Combat_Turn, which has just set wizard_can_cast to 1. */
         if ((battle_units[active_battle_unit].moves > 0
              && (battle_units[active_battle_unit].mana >= 3 || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1
                  || battle_units[active_battle_unit].charges > 0))
@@ -420,9 +421,10 @@ void far Build_Combat_Draw_List(void)
                       formation_size, battle_units[unit].owner, battle_units[unit].enchantment_outline,
                       battle_units[unit].hit_severity, battle_units[unit].moving, battle_units[unit].figures_hit, 0);
         }
-        /* BUG: drawn even for an invisible unit its enemy cannot see (picture_effect 5), so a
-           curse's animation such as Confusion or Weakness shows where the hidden unit stands. Fixed
-           in CP 1.60 (W688FIX). */
+        /* BUG: a curse's animation, such as Confusion's or Weakness's, shows over an invisible enemy
+           unit the human player cannot see, giving away where it stands. Add_Combat_Spell_Effect is
+           called whenever Set_Combat_Spell_Effect returns a picture, even when
+           Set_Invisibility_Effect has set picture_effect 5 (hidden). Fixed in CP 1.60 (W688FIX). */
         if (spell_effect != -1) {
             Add_Combat_Spell_Effect(battle_units[unit].x, battle_units[unit].y, battle_units[unit].facing_x,
                       battle_units[unit].facing_y, battle_units[unit].move_step, spell_effect);
