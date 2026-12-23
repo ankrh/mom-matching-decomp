@@ -2169,6 +2169,12 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
                     || (death_curse == 1 && city_list[i].city_spells[0x50 - 0x43] == 0))       /* Death Ward */
                 /* Evil Presence only on an owner with Death books, the only one it takes power from
                    (the human player's casting refuses those owners instead) */
+                /* BUG: the computer casts Evil Presence only on cities of a wizard with Death
+                   spell books, the one owner it does not harm: their Shrines, Temples, Parthenons
+                   and Cathedrals still calm unrest, so the curse is wasted. The test of
+                   spell_books[4] is the wrong way round: City_Rebels takes the religious
+                   buildings' calm only from an owner without Death books, and the human player's
+                   casting refuses an owner with them. Fixed in CP 1.60 (W219FIX). */
                 && (spell != SPELL_EVIL_PRESENCE || wizard_records[city_list[i].owner].spell_books[4] != 0)
                 && Far_Test_Bit(player, &city_list[i].known_to_wizards) != 0) {
                 has_curse = 0;
