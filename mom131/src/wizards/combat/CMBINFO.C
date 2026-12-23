@@ -479,7 +479,7 @@ void far Draw_Unit_Figures_Picture(int unit)
     num_figures = battle_units[unit].figures;
     max_figures = battle_units[unit].max_figures;
     /* spell 111, Hydra: its unit is one figure, its figures are its heads */
-    if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].effect.w) {
+    if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[SPELL_HYDRA].effect.w) {
         num_figures = 1;
         max_figures = 1;
     }
