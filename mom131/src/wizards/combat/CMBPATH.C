@@ -155,6 +155,11 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
             cell++;
         }
     }
+    /* BUG: a computer unit attacking a city may head for a farther square within the City Walls than
+       the nearest, or for none, when its paths cross the first squares of the combat map. The path's
+       cells, 2 bytes each, overwrite the costs of the first squares of combat_move_costs, and
+       AI_Move_Battle_Unit then reads them and seeks its 16 paths into the walls' block over them
+       without reloading them. Fixed in CP 1.60 (W625FIX). */
     combat_path_reverse_cells = (int *)combat_move_costs;
     combat_path_length = 0;
     cell = to_x + to_y * 21;
