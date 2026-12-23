@@ -1334,22 +1334,18 @@ int far Disband_Cheap_Units(void)
     if (game_turn % 25 == 0) {
         Compute_Average_Unit_Costs();
         for (i = 0; i < city_count; i++) {
-            if (city_list[i].owner == 5) {  /* neutral */
-                continue;
-            }
-            if (city_list[i].owner == 0) {  /* human */
-                continue;
-            }
-            List_City_Garrison(i, &num_units, units);
-            for (k = 0; k < num_units; k++) {
-                in_garrison[units[k]] = 1;
-            }
-            disbanded = 0;
-            for (k = 0; k < num_units && disbanded == 0; k++) {
-                if (unit_types[unit_list[units[k]].unit_type].cost <
-                    wizard_records[city_list[i].owner].average_unit_cost / 2) {
-                    Remove_Unit(units[k], 0);
-                    disbanded = 1;
+            if (city_list[i].owner != 5 /* neutral */ && city_list[i].owner != 0 /* human */) {
+                List_City_Garrison(i, &num_units, units);
+                for (k = 0; k < num_units; k++) {
+                    in_garrison[units[k]] = 1;
+                }
+                disbanded = 0;
+                for (k = 0; k < num_units && disbanded == 0; k++) {
+                    if (unit_types[unit_list[units[k]].unit_type].cost <
+                        wizard_records[city_list[i].owner].average_unit_cost / 2) {
+                        Remove_Unit(units[k], 0);
+                        disbanded = 1;
+                    }
                 }
             }
         }
