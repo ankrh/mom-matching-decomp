@@ -117,7 +117,7 @@ int far Run_Road_Building_Screen(void)
             Set_Standard_Cursor();
             Reset_Map_Draw();
         }
-        if (-map_grid_control == input) {
+        if (input == -map_grid_control) {
             map_view_target_x += map_grid_col - 6;
             map_view_target_y += map_grid_row - 5;
             Clamp_Map_View_Target();
