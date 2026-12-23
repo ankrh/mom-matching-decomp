@@ -310,8 +310,9 @@ int far Explore_Scouting_Range(int x, int y, int plane, int range)
     }
     size = size - 1;
     top = y - size;
-    /* BUG: the block keeps its full height when its top is cut to the north edge, so near the
-       north edge up to range - 1 rows beyond the range to the south are explored too */
+    /* BUG: near the north edge, up to range - 1 rows to the south beyond the scouting range are
+       explored too. When top is cut to 0, the rows still run the block's full side, size, from
+       it. */
     if (top < 0) top = 0;
     left = x - size;
     if (left < 0) left = left + 60;
@@ -372,9 +373,10 @@ void far Change_Planes(int player, int *view_x, int *view_y, int *plane)
             break;
         }
     } else if (can_change != 99) {
-        /* BUG: *plane was turned above and nothing since has turned it back, so this is never
-           true: when the units cannot change planes, the view turns but their group is not
-           dropped and stays selected on the plane no longer shown. */
+        /* *plane was turned above and nothing since has turned it back, so this is never true:
+           a group that cannot change planes stays selected on the plane no longer shown, as the
+           Planar Seal test below and the main screen's "cannot move on this plane" warning
+           expect. */
         if (*plane == old_plane) {
             *plane = (*plane + 1) % 2;
             num_cur_group_units = 0;
@@ -428,9 +430,10 @@ int far Check_Planar_Travel(int lead_unit, int plane)
         } else {
             site = Find_City_On_Square(x, y, plane);
             if (site != -1) {
-                /* BUG: count and units are not yet filled here, so the city's Spell Wards are
-                   tested against whatever the stack holds, not the travelling units: whether a
-                   ward of the units' own city bars them from planar travelling into it is chance */
+                /* BUG: whether a Spell Ward of the units' own city bars them from Planar Travel
+                   into it is left to chance, not to the units. count and units are not yet
+                   filled when Spell_Ward_Bars_Group is given them, so the wards are tested
+                   against whatever an earlier call left on the stack. */
                 warded = Spell_Ward_Bars_Group(site, &count, units);
                 if (warded == 1) {
                     result = -2;
@@ -438,9 +441,9 @@ int far Check_Planar_Travel(int lead_unit, int plane)
                     result = -2;
                 } else {
                     List_Owner_Units_At(x, y, plane, unit_list[unit].owner, &count, units);
-                    /* BUG: num_cur_group_units counts the whole group, though only its selected
-                       units travel, so units left behind count against the 9 a square holds (here
-                       and below). Fixed in CP 1.60 (W599FIX). */
+                    /* BUG: selected units are refused Planar Travel to a square that has room for
+                       them but not for the rest of their stack, which stays behind. The test adds num_cur_group_units, the whole group, though only its selected
+                       units travel (here and below). Fixed in CP 1.60 (W599FIX). */
                     if (num_cur_group_units + count > 9)
                         result = -2;
                 }
