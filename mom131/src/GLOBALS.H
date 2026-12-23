@@ -2523,8 +2523,8 @@ extern char plane_masks[];
 extern char color_cycle[];
 extern char random_table[];
 extern char not_in_use_text[];
-extern char g_82B4[];
-extern char g_82BA[];
+extern char unused_82B4[];
+extern char unused_82BA[];
 
 void far Run_Main_Menu_Until_Quit(void);
 void far Load_Main_Menu_And_Portraits(void);
@@ -3191,9 +3191,9 @@ extern int far *music_driver_image, far *digi_driver_image, far *cur_timbre, far
 extern char timbre_file_suffix[];
 extern struct Timbre_Entry timbre_entry;
 extern int blaster_type;
-extern char g_E8C4[];
+extern char unused_E8C4[];
 extern int blaster_dma_channel, blaster_irq, blaster_io_port;
-extern char g_E8B2[];
+extern char unused_E8B2[];
 extern unsigned timbre_size;
 /* SAVE_M.C */
 extern char g_M64B8[], g_M65A4[], g_M6630[], g_M6716[], g_M675A[], g_M80E8[], g_M8132[], g_M843D[];

@@ -1,10 +1,10 @@
 #include "GLOBALS.H"
 unsigned timbre_size;
-char g_E8B2[12];
+char unused_E8B2[12];
 int blaster_io_port;
 int blaster_irq;
 int blaster_dma_channel;
-char g_E8C4[6];
+char unused_E8C4[6];
 int blaster_type;             /* the BLASTER T setting, capped at 4 */
 struct Timbre_Entry timbre_entry;
 char timbre_file_suffix[22];
@@ -24,9 +24,9 @@ int sound_initialized = 0;
 int music_driver_handle = -1;        /* -1 none */
 int digi_driver_handle = -1;        /* -1 none */
 int music_sequence = -2;        /* -2 none */
-char g_82B4[2] = {-2, -1};
+char unused_82B4[2] = {-2, -1};
 long sequence_state_table = 0;
-char g_82BA[4] = {0, 0, 0, 0};
+char unused_82BA[4] = {0, 0, 0, 0};
 int playback_mode = 0;         /* 0 silent, 1 digitised sound only, 2 music and digitised sound */
 char blaster_setting_letters[6] = "AIDT\000";
 int blaster_setting_bases[4] = {16, 10, 10, 10};   /* number base of each setting */
