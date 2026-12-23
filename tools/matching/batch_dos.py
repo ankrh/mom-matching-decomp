@@ -13,8 +13,10 @@ match into the version's source.
     batch_dos.py integrate RUN_DIR... [--commit] [--asm-ok]
                                            judge and integrate finished runs, run no agent
     batch_dos.py sweep KIND SUBJECTS.json [--plan] [--only NAME,...] [--jobs N] [--commit] [--judge-only]
+                          [--max-used FRACTION]
                                            one agent per subject over the matched source
-                                           (uncontort, asm_hw, names_data, names_code): see SWEEPS
+                                           (uncontort, asm_hw, names_data, names_code, readable,
+                                           control_flow): see SWEEPS
     batch_dos.py sweep-integrate KIND RUN_DIR... [--commit]
                                            integrate judged sweep runs again, logged as they were
 
@@ -1402,13 +1404,20 @@ def repair(a):
 #   "files": the version's files it may change (default every source file, both headers and
 #            symbols.json; [] none),
 #   "note": a line of guidance}.
-# names_data, names_code: the agent also writes names.txt, `OLD NEW` pairs for rename_dos.py,
-# which the judge and the merge apply after its other changes. names_code: a second agent (the
-# prompt names_code_review) then reviews the run's changes in its directory, from changes.diff,
-# and the judge checks the result.
+# names_data, names_code, readable: the agent also writes names.txt, `OLD NEW` pairs for
+# rename_dos.py, which the judge and the merge apply after its other changes. names_code,
+# readable, control_flow: a second agent (the prompt KIND_review) then reviews the run's changes
+# in its directory, from changes.diff, and the judge checks the result.
+# Subjects that share a file (the headers and symbols.json aside) never run at once, since the
+# merge goes line by line; a subject whose merge conflicts runs once more. With --max-used, no
+# agent starts while a usage window the last run reported is past that fraction: it waits for
+# the window's reset, and the sweep ends instead if that is more than MAX_WAIT_H away.
 
-SWEEPS = ('uncontort', 'asm_hw', 'names_data', 'names_code')
-NAMING = ('names_data', 'names_code')
+SWEEPS = ('uncontort', 'asm_hw', 'names_data', 'names_code', 'readable', 'control_flow')
+NAMING = ('names_data', 'names_code', 'readable')
+REVIEWED = ('names_code', 'readable', 'control_flow')
+SHARED = ('MOM.H', 'TYPES.H', 'symbols.json')  # files any subject may edit, merged without a guard
+MAX_WAIT_H = 12
 
 
 def subject_rows(subject, version=VERSION):
@@ -1475,9 +1484,9 @@ def sweep_one(a, lock, kind, subject, agent):
         verdict, detail = 'agent_error', (s.get('final') or '')[:200]
     else:
         verdict, detail = judge_sweep(run_dir, kind, files)
-    if kind == 'names_code' and verdict == 'pass' and not (s.get('final') or '').startswith('GIVE UP'):
+    if kind in REVIEWED and verdict == 'pass' and not (s.get('final') or '').startswith('GIVE UP'):
         write_lf(os.path.join(run_dir, 'changes.diff'), run_diff(run_dir))
-        review = open(os.path.join(REPO, PROJECT['prompts']['names_code_review']),
+        review = open(os.path.join(REPO, PROJECT['prompts'][kind + '_review']),
                       encoding='utf-8').read().format(
             subject=subject['name'], files=', '.join(f'`src/{f}`' for f in files or []) or 'any',
             note=subject.get('note', ''), tools=tools_sentence(agent))
@@ -1582,7 +1591,7 @@ def judge_sweep(run_dir, kind, files=None):
         if f.upper().endswith(('.C', '.H')) and os.path.exists(os.path.join(base, f)):
             old = set(read_lf(os.path.join(base, f)).splitlines())
             added += [ln for ln in read_lf(os.path.join(src, f)).splitlines() if ln not in old]
-    if kind == 'names_code':                    # code moves and its names change: count instead
+    if kind in REVIEWED:                        # code moves and its names change: count instead
         for f in allowed:
             if f.upper().endswith(('.C', '.H')) and os.path.exists(os.path.join(base, f)):
                 def n(t):
@@ -1694,8 +1703,9 @@ def merge_include(ours, base, theirs):
 
 
 def sweep(a):
-    """Run a.kind's agent on each subject, a.jobs at once. A run the service stops for a usage
-    limit is retried once the window resets; no run starts while one waits."""
+    """Run a.kind's agent on each subject, a.jobs at once, never two that share a file but
+    SHARED. A run the service stops for a usage limit is retried once the window resets; no run
+    starts while one waits, or while a window is past --max-used."""
     subjects = json.load(open(a.subjects, encoding='utf-8'))
     if a.only:
         subjects = [s for s in subjects if s['name'] in a.only.split(',')]
@@ -1708,27 +1718,87 @@ def sweep(a):
     if any(x not in SWEEPERS for x in agents):
         sys.exit(f'agents a sweep accepts: {", ".join(SWEEPERS)}')
     ensure_python(a.runs_dir)
-    lock, gate = VersionLock(), threading.Lock()
-    hold = [0.0]                                # no run starts before this time
-    def one(k_s):
-        k, s = k_s
+    lock, cv = VersionLock(), threading.Condition()
+    pending = list(enumerate(subjects))         # (k, subject), in order
+    tries = {k: 0 for k, _ in pending}
+    busy = {}                                   # k: the files its run holds (None: every file)
+    state = {'hold': 0.0, 'limit': None, 'stop': False, 'cost': 0.0}
+
+    def held(s):
+        f = s.get('files')
+        return None if f is None else {x.upper() for x in f} - {x.upper() for x in SHARED}
+
+    def clashes(f):
+        return any(g is None or f is None or f & g for g in busy.values())
+
+    def past_cap():
+        """The time the sweep may start a run again for --max-used (0: now), or None: stop."""
+        if not a.max_used or not state['limit']:
+            return 0
+        waits = [w[1] for w in (state['limit'].get('windows') or {}).values()
+                 if w and w[0] is not None and w[0] >= a.max_used]
+        if not waits:
+            return 0
+        until = max(x or time.time() + PAUSE_MIN * 60 for x in waits)
+        return None if until - time.time() > MAX_WAIT_H * 3600 else until + MARGIN_S
+
+    def take():
+        with cv:
+            while True:
+                if state['stop'] or not pending:
+                    return None
+                until = past_cap()
+                if until is None:
+                    state['stop'] = True
+                    print(f'{dt.datetime.now():%H:%M} usage past {a.max_used:.0%}: no more runs start',
+                          flush=True)
+                    cv.notify_all()
+                    return None
+                wait = max(state['hold'], until) - time.time()
+                if wait > 0:
+                    cv.wait(min(wait, 60))
+                    continue
+                for n, (k, s) in enumerate(pending):
+                    if not clashes(held(s)):
+                        del pending[n]
+                        busy[k] = held(s)
+                        return k, s
+                cv.wait(60)
+
+    def worker():
         while True:
-            with gate:
-                wait = hold[0] - time.time()
-            if wait > 0:
-                time.sleep(wait)
-                continue
-            row = sweep_one(a, lock, a.kind, s, agents[k % len(agents)])
-            if row['outcome'] != 'agent_error':
-                return row.get('cost_usd') or 0
-            resets = (row.get('limit') or {}).get('resets_at') or time.time() + PAUSE_MIN * 60
-            with gate:
-                hold[0] = max(hold[0], resets + MARGIN_S)
-            print(f'{dt.datetime.now():%H:%M} usage limit: no run starts before '
-                  f'{dt.datetime.fromtimestamp(hold[0]):%H:%M}', flush=True)
-    with cf.ThreadPoolExecutor(a.jobs) as ex:
-        costs = list(ex.map(one, enumerate(subjects)))
-    print(f'spent ${sum(costs):.2f}')
+            got = take()
+            if got is None:
+                return
+            k, s = got
+            try:
+                row = sweep_one(a, lock, a.kind, s, agents[k % len(agents)])
+            except Exception:
+                traceback.print_exc()
+                row = {'outcome': 'crash'}
+            with cv:
+                del busy[k]
+                state['cost'] += row.get('cost_usd') or 0
+                if row.get('limit'):
+                    state['limit'] = row['limit']
+                if row['outcome'] == 'agent_error':
+                    resets = (row.get('limit') or {}).get('resets_at') or time.time() + PAUSE_MIN * 60
+                    state['hold'] = max(state['hold'], resets + MARGIN_S)
+                    print(f'{dt.datetime.now():%H:%M} usage limit: no run starts before '
+                          f'{dt.datetime.fromtimestamp(state["hold"]):%H:%M}', flush=True)
+                    pending.insert(0, (k, s))
+                elif row['outcome'] == 'conflict' and tries[k] == 0:
+                    tries[k] += 1
+                    pending.append((k, s))
+                cv.notify_all()
+
+    threads = [threading.Thread(target=worker) for _ in range(a.jobs)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    print(f"spent ${state['cost']:.2f}" + (f'; not run: {", ".join(s["name"] for _, s in pending)}'
+                                           if pending else ''))
     return 0
 
 
@@ -1787,6 +1857,8 @@ def main():
         p.add_argument('--commit', action='store_true', help='commit each integrated subject')
         p.add_argument('--judge-only', action='store_true',
                        help='judge each run and keep it, integrating none (to compare agents)')
+        p.add_argument('--max-used', type=float,
+                       help='a fraction of a usage window (0.9): no agent starts while one is past it')
     p = sub.add_parser('sweep-integrate')
     p.add_argument('kind', choices=SWEEPS)
     p.add_argument('dirs', nargs='+', help='run directories of the kind, judged')

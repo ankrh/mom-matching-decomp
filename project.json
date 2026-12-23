@@ -15,5 +15,9 @@
               "asm_hw": "tools/matching/prompt_asm_hw_mom131.md",
               "names_data": "tools/matching/prompt_names_data_mom131.md",
               "names_code": "tools/matching/prompt_names_code_mom131.md",
-              "names_code_review": "tools/matching/prompt_names_code_review_mom131.md"}
+              "names_code_review": "tools/matching/prompt_names_code_review_mom131.md",
+              "readable": "tools/matching/prompt_readable_mom131.md",
+              "readable_review": "tools/matching/prompt_readable_review_mom131.md",
+              "control_flow": "tools/matching/prompt_control_flow_mom131.md",
+              "control_flow_review": "tools/matching/prompt_control_flow_review_mom131.md"}
 }
