@@ -7412,7 +7412,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0xA0248, MAGIC.EXE 0x2FC38  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`Run_Settings_Screen`](#run_settings_screen).
-- <a id="load_settings_file"></a>**`Load_Settings_File`**: Loads the settings and Hall of Fame from MAGIC.SET, writing the defaults if it is missing or the wrong size; turns a bad Movement Animations or Raze City on, and clears an empty Hall of Fame.  
+- <a id="load_settings_file"></a>**`Load_Settings_File`**: Loads the settings and Hall of Fame from MAGIC.SET, writing the defaults if it is missing or the wrong size; turns a bad Movement Animations or Raze City on, and clears the Hall of Fame and writes MAGIC.SET again when its top score is 0.  
   `void far Load_Settings_File(void)`  
   WIZARDS.EXE 0xA06B7, MAGIC.EXE 0x300A7  
   Calls [`Find_File`](#find_file), [`Get_File_Size`](#get_file_size), [`Reset_Settings_And_Hall_Of_Fame`](#reset_settings_and_hall_of_fame).  

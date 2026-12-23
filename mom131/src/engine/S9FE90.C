@@ -24,9 +24,10 @@ int load_game_button;
 int quit_game_button;
 int load_screen_background; /* LOAD.LBX 0, or 11 on the settings screen */
 struct Mouse_Region load_screen_mouse_region = {1, 0, 0, 0, 0x13F, 199};
-int settings_screen_state = -1; /* -1 none, 2 settings opened from the load screen, 3 back from settings */
+int settings_screen_state = -1; /* -1 none, 2 settings opened from the game's load/save screen, 3 back from settings */
 /* Runs the settings screen: loads MAGIC.SET (or the defaults), lets the player toggle each option, and
-   writes MAGIC.SET back on OK; Esc leaves without writing, though the toggles stay in effect. */
+   writes MAGIC.SET back on OK; Esc leaves without writing, though the toggles stay in effect. Opened
+   from the game's load/save screen, it goes back to that screen. */
 void far Run_Settings_Screen(void)
 {
     int done;
@@ -48,7 +49,7 @@ void far Run_Settings_Screen(void)
         option_on_marks[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 13, screen_space);
     for (i = 0; i < 3; i++)
         option_off_marks[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 16, screen_space);
-    for (i = 0; i < 2; i++)
+    for (i = 0; i < 2; i++) /* LOAD.LBX 19 and 20, which nothing draws */
         g_C986[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 19, screen_space);
     if (Find_File("MAGIC.SET", found_name) == 0) {
         Reset_Settings_And_Hall_Of_Fame();
@@ -225,7 +226,8 @@ void far Draw_Settings_Screen(void)
 }
 
 /* Loads the settings and Hall of Fame from MAGIC.SET, writing the defaults if it is missing or the
-   wrong size; turns a bad Movement Animations or Raze City on, and clears an empty Hall of Fame. */
+   wrong size; turns a bad Movement Animations or Raze City on, and clears the Hall of Fame and
+   writes MAGIC.SET again when its top score is 0. */
 void far Load_Settings_File(void)
 {
     char found_name[30];
