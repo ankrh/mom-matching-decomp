@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (375)
+## Bugs (376)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -153,6 +153,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Calculate_Battle_Unit_Movement`](ROUTINES.md#calculate_battle_unit_movement) in `S9E4E0.C`: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit without Endurance gets its extra move whenever a stray 1 is left on the stack here
 - [`Conquer_Undefended_City`](ROUTINES.md#conquer_undefended_city) in `S9E4E0.C`: no combat was fought, so Computer_Should_Raze_City's 10 more chance for fewer than 3 battle units left goes by what battle_units still holds from an earlier combat
 - [`Ask_Raze_City`](ROUTINES.md#ask_raze_city) in `S9E4E0.C`: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the No button (the first control added), so the test for -1 is never true: playing without a mouse, Esc spares the city where the test was written to raze it
+- [`Draw_Turn_Event_Report`](ROUTINES.md#draw_turn_event_report) in `SA09B0.C`: unit_spells_dissipated holds unit_list indices, not unit types: each unit whose enchantments dissipated is listed under the name of whatever unit type has its index (or, for an index past the unit types, under whatever text lies beyond them)
 - [`Random_Treasure_Spell`](ROUTINES.md#random_treasure_spell) in `SA2C70.C`: i == 6 never holds (i == 5, Arcane, was surely meant), so Arcane counts only if spell_books[5], the bytes past the array (alchemy and warlord), is positive: only a wizard with Alchemy or Warlord can find an Arcane spell as treasure
 - [`Random_Treasure_Spell`](ROUTINES.md#random_treasure_spell) in `SA2C70.C`: 0, not 1: the realm tried stays in the draw while num_realms drops, so the next pass may try it again and never reach a realm that still has a spell to find
 - [`List_Exchange_Spells`](ROUTINES.md#list_exchange_spells) in `SA2C70.C`: nothing keeps num_listed under 60: when, late in a game, the other wizard knows more than 60 spells the wizard lacks in Arcane and the realms both have books in, the rest are written past list's end, over what else lies on the stack

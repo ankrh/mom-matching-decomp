@@ -3035,7 +3035,7 @@ extern int g_C986[];
 extern char g_C982[];
 extern int settings_control;
 /* SA09B0.C */
-extern int report_scroll_y, report_text_height, report_text_top, report_view_height, report_min_bottom, g_C9D2, report_scroll_pic, scroll_up_arrow_pic, scroll_down_arrow_pic;
+extern int report_scroll_y, report_text_height, report_text_top, report_view_height, report_min_bottom, report_scroll_down_steps, report_scroll_pic, scroll_up_arrow_pic, scroll_down_arrow_pic;
 /* SA1BD0.C */
 extern int hire_price, mercenary_unit_type, num_mercenaries, hire_background, merchant_button, g_C9E4, hero_offer_type, merchant_item;
 extern char *hero_name;

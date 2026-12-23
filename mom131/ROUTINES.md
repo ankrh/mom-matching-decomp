@@ -1086,7 +1086,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Far_String_Clipped(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC8E7, MAGIC.EXE 0xBDC3, ITEMMAKE.EXE 0x11C11  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`Run_Chancellor_Screen`](#run_chancellor_screen).
+  Called by [`Draw_Turn_Event_Report`](#draw_turn_event_report).
 - <a id="draw_far_string_centered_clipped"></a>**`Draw_Far_String_Centered_Clipped`**: The clipped Draw_Far_String_Centered: draws the far string text centred on x inside the clip window (Draw_Clipped_String_Centered).  
   `void far Draw_Far_String_Centered_Clipped(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC913, MAGIC.EXE 0xBDEF, ITEMMAKE.EXE 0x11C3D  
@@ -1234,7 +1234,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Clipped_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD400, MAGIC.EXE 0xC8DC, ITEMMAKE.EXE 0x1272A  
   Calls [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Unused_Draw_Clipped_Wrapped_Text`](#unused_draw_clipped_wrapped_text).
+  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Unused_Draw_Clipped_Wrapped_Text`](#unused_draw_clipped_wrapped_text).
 - <a id="draw_clipped_unstyled_string"></a>**`Draw_Clipped_Unstyled_String`**: The clipped Draw_Unstyled_String, one line only: draws text (near, DS) at (x, y) a character at a time with Draw_Clipped_Char, obeying the colour codes when use_color_codes is nonzero and stopping at the end or at any other text code.  
   `int far Draw_Clipped_Unstyled_String(int x, int y, char *text, int use_color_codes)`  
   WIZARDS.EXE 0xD5BA, MAGIC.EXE 0xCA96, ITEMMAKE.EXE 0x128E4  
@@ -7439,15 +7439,15 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0xA09F7  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`Run_Chancellor_Screen`](#run_chancellor_screen).
-- <a id="run_chancellor_screen"></a>**`Run_Chancellor_Screen`**: The Chancellor (show_empty 1) or the end-of-turn summary (0): warns of deserted and grown outposts, then unrolls the month's event report on a scroll; the summary returns 1 at once if it has nothing to report.  
-  `int far Run_Chancellor_Screen(int show_empty)`  
+- <a id="run_chancellor_screen"></a>**`Run_Chancellor_Screen`**: The Chancellor (from_advisor 1) or the End of Turn Summary (0): warns of deserted and grown outposts, then unrolls the month's event report on a scroll (with the random events and "NO EVENTS THIS MONTH" only for the Chancellor); the summary returns 1 at once if it has nothing to report.  
+  `int far Run_Chancellor_Screen(int from_advisor)`  
   WIZARDS.EXE 0xA0A45  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Picture`](#draw_picture) and 20 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`Draw_Picture`](#draw_picture), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Far_String_Copy`](#far_string_copy) and 18 more.  
   Called by [`Run_Advisor`](#run_advisor), [`Run_Next_Turn`](#run_next_turn).
-- <a id="draw_turn_event_report"></a>**`Draw_Turn_Event_Report`**: Draws the text of the turn's event report on the scroll, scrolled by report_scroll_y: the random events (only if show_empty; plague and population boom only in the human player's cities), then the units disbanded and killed, city growth and deaths, destroyed buildings and dissipated spells; "NO EVENTS THIS MONTH" if none and show_empty is 1.  
-  `void far Draw_Turn_Event_Report(int show_empty)`  
+- <a id="draw_turn_event_report"></a>**`Draw_Turn_Event_Report`**: Draws the text of the turn's event report on the scroll, scrolled by report_scroll_y: the random events (only for the Chancellor, from_advisor; plague and population boom only in the human player's cities), then the units disbanded and killed, city growth and deaths, destroyed buildings and dissipated spells; for the Chancellor "NO EVENTS THIS MONTH" if there are none.  
+  `void far Draw_Turn_Event_Report(int from_advisor)`  
   WIZARDS.EXE 0xA1129  
-  Calls [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Far_String_Copy`](#far_string_copy), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
+  Calls [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Far_String_Copy`](#far_string_copy), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
   Called by [`Run_Chancellor_Screen`](#run_chancellor_screen).
 
 ## SA1BD0.C
