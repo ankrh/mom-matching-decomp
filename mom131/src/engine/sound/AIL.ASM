@@ -651,10 +651,12 @@ _Set_PIT_Period PROC FAR
         mov     bx, PIT_CLOCK_SCALED
         mov     cx, PIT_US_SCALE
         mul     cx
-        div     bx                      ; LATENT BUG: a period of 54920 to 54924 microseconds,
-                                        ; just under PIT_PERIOD_MAX_US, gives a divisor over
-                                        ; 65535, and the div raises the divide-error interrupt;
-                                        ; no timer the game sets up has one
+        div     bx                      ; LATENT BUG: a timer period of 54920 to 54924
+                                        ; microseconds would end the game with a divide error.
+                                        ; Just under PIT_PERIOD_MAX_US, it gives a divisor over
+                                        ; 65535, which the div cannot hold; timer 16 has
+                                        ; PIT_PERIOD_MAX_US and the drivers' timers 1000000 / a
+                                        ; whole service rate, none of these
 
         ; Program it
 pit_period_set:
@@ -709,9 +711,7 @@ divide_long_step:
         shl     ax, 1
         rcl     dx, 1
         rcl     si, 1
-        rcl     di, 1                   ; LATENT BUG: the remainder's top bit falls out here,
-                                        ; so a divisor over 80000000h can give a wrong
-                                        ; quotient; the game divides only by small numbers
+        rcl     di, 1
         cmp     di, bp
         jb      short divide_long_next
         ja      short divide_long_subtract
@@ -1428,9 +1428,9 @@ reg_drv_ail:
         mov     word ptr cs:L22736[si], es
 
         ; Refuse it without a description, or if it asks a later API version than this
-        ; runtime's. LATENT BUG: a refused driver keeps the function table just set, so its
-        ; handle stays taken though the caller gets -1; the game gives up on sound and quits
-        ; when a driver is refused
+        ; runtime's. LATENT BUG: a refused driver's handle would stay taken, though the caller
+        ; gets -1. The function table just set is not cleared; the game gives up on sound and
+        ; quits when a driver is refused
         push    word ptr cs:L227B8
         push    cs
         call    near ptr _AIL_Describe_Driver
@@ -1619,10 +1619,10 @@ _AIL_Init_Driver PROC FAR
         jb      short init_drv_rate
         jmp     near ptr init_drv_popf
 
-        ; The service rate its description asks for, -1 for none. LATENT BUG: for a free handle
-        ; the description is 0:0, and the rate is read from the interrupt vectors at 0:14h (the
-        ; free handle is then marked initialized below); the game passes only handles it
-        ; registered
+        ; The service rate its description asks for, -1 for none. LATENT BUG: a free handle
+        ; would be marked as an initialized driver, its service rate read from the interrupt
+        ; vectors. Its description is 0:0, so the rate is read at 0:14h, and L22794 is set
+        ; below; the game passes only handles it registered
 init_drv_rate:
         mov     word ptr cs:L227BE, 0FFFFh
         push    init_driver
@@ -1654,10 +1654,11 @@ init_drv_rate:
         mov     word ptr cs:L22774[bx], ax
         mov     word ptr cs:L227BE, ax
 
-        ; ... at the service rate: AIL_Set_Timer_Frequency(timer, rate). LATENT BUG: with all
-        ; 16 timers taken the timer is -1, and AIL_Set_Timer_Period writes its period over
-        ; timer 16's count and its count over the states of timers 15 and 16, freeing them;
-        ; the game registers no more than three timers
+        ; ... at the service rate: AIL_Set_Timer_Frequency(timer, rate). LATENT BUG: a driver
+        ; set up with all 16 timers taken would stop timer 15 and timer 16, the BIOS's clock.
+        ; The timer is then -1, and AIL_Set_Timer_Period writes its period over timer 16's
+        ; count and its count over the states of timers 15 and 16, freeing them; the game
+        ; registers no more than two timers, for its music and digi drivers
         push    ax                      ; push 0, the rate's high word
         push    bp
         mov     bp, sp
@@ -1730,9 +1731,11 @@ _AIL_Shutdown_Driver PROC FAR
         cmp     dx, 0
         je      short shut_drv_none
 
-        ; Release its service timer. LATENT BUG: the driver keeps the timer's handle
-        ; (L22774), so a later AIL_Shutdown releases it again, by then perhaps another
-        ; driver's timer; the game registers no timer after it shuts a driver down
+        ; Release its service timer. LATENT BUG: a driver shut down, set up again without a
+        ; service rate and shut down once more would stop another driver's service timer. The
+        ; released handle stays in L22774, which AIL_Init_Driver sets only when it registers a
+        ; timer, and may since have gone to another driver; the game sets no driver up after
+        ; it shuts one down
         mov     dx, word ptr cs:L22774[bx]
         cmp     dx, -1
         je      short shut_drv_call
@@ -3788,12 +3791,13 @@ _DIGPAK_Format_Sound_Buffer PROC FAR
         mov     word ptr sound_len+2, dx
         push    word ptr [si+AIL_SB_RATE]
         call    _VOC_Time_Constant_To_Rate
-        add     sp, 4                   ; LATENT BUG: 4 bytes off for the 2 pushed, so the
-                                        ; saved DI is taken off too and the call below
-                                        ; overwrites it; the routine returns with DI = the
-                                        ; caller's SI, SI = the caller's DS and DS = the
-                                        ; length's low word, which would wreck its caller. The
-                                        ; game never formats a sound buffer
+        add     sp, 4                   ; LATENT BUG: formatting a sound buffer for the DIGPAK
+                                        ; driver would wreck its caller's registers. The add
+                                        ; takes 4 bytes off for the 2 pushed, so the saved DI
+                                        ; goes too and the pushes below overwrite it; the
+                                        ; routine returns with DI = the caller's SI, SI = the
+                                        ; caller's DS and DS = the length's low word. The game
+                                        ; never formats a sound buffer
 
         ; Convert its samples: DIGPAK_Massage_Samples(rate, samples, sound_len)
         push    word ptr sound_len+2
