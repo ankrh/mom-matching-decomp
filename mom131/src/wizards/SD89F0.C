@@ -39,48 +39,43 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
         src[i] = 0;
     site_kind = 0;
     for (i = 0; i < city_count; i++) {
-        /* three tests, not one ||: the compiler needs them apart for the original's code */
-        if (city_list[i].x != x)
-            continue;
-        if (city_list[i].y != y)
-            continue;
-        if (city_list[i].plane != plane)
-            continue;
-        population = city_list[i].population;
-        if (population == 0) {
-            site_kind = 1;
-        } else {
-            site_kind = 2;
-            for (player = 0; player < num_players; player++) {
-                if (wizard_fortresses[player].active == 1 && wizard_fortresses[player].x == x &&
-                    wizard_fortresses[player].y == y && wizard_fortresses[player].plane == plane) {
-                    site_kind = 3;
-                    fortress_found = 1;
+        if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
+            population = city_list[i].population;
+            if (population == 0) {
+                site_kind = 1;
+            } else {
+                site_kind = 2;
+                for (player = 0; player < num_players; player++) {
+                    if (wizard_fortresses[player].active == 1 && wizard_fortresses[player].x == x &&
+                        wizard_fortresses[player].y == y && wizard_fortresses[player].plane == plane) {
+                        site_kind = 3;
+                        fortress_found = 1;
+                    }
                 }
+                /* the combat house pictures come as normal houses, mud huts, tree houses */
+                house_set = race_types[city_list[i].race].house_type;
+                if (house_set == 1)
+                    house_set = 2;
+                else if (house_set == 2)
+                    house_set = 1;
+                if (city_list[i].city_spells[8] != 0)    /* Flying Fortress */
+                    flying_fortress = 1;
+                else
+                    flying_fortress = 0;
+                wall_spells = 0;
+                if (city_list[i].city_spells[0] != 0)    /* Wall of Fire */
+                    wall_spells = 1;
+                if (city_list[i].city_spells[23] != 0)   /* Wall of Darkness */
+                    wall_spells += 2;
+                if (city_list[i].buildings[35] >= 0)     /* City Walls */
+                    city_walls = 1;
+                else
+                    city_walls = 0;
             }
-            /* the combat house pictures come as normal houses, mud huts, tree houses */
-            house_set = race_types[city_list[i].race].house_type;
-            if (house_set == 1)
-                house_set = 2;
-            else if (house_set == 2)
-                house_set = 1;
-            if (city_list[i].city_spells[8] != 0)    /* Flying Fortress */
-                flying_fortress = 1;
-            else
-                flying_fortress = 0;
-            wall_spells = 0;
-            if (city_list[i].city_spells[0] != 0)    /* Wall of Fire */
-                wall_spells = 1;
-            if (city_list[i].city_spells[23] != 0)   /* Wall of Darkness */
-                wall_spells += 2;
-            if (city_list[i].buildings[35] >= 0)     /* City Walls */
-                city_walls = 1;
-            else
-                city_walls = 0;
+            for (src = city_list[i].city_spells, dst = (unsigned char far *)combat_map->city_enchantments;
+                 src <= &city_list[i].city_spells[0x19]; src++, dst++)
+                *dst = *src;
         }
-        for (src = city_list[i].city_spells, dst = (unsigned char far *)combat_map->city_enchantments;
-             src <= &city_list[i].city_spells[0x19]; src++, dst++)
-            *dst = *src;
     }
     combat_map->plane = plane;
     for (i = 0; i < 6; i++)
@@ -197,7 +192,8 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
             }
             combat_map->num_houses = 12;
         } else {
-            for (combat_map->num_houses = 0; combat_map->num_houses < population;) {
+            combat_map->num_houses = 0;
+            while (combat_map->num_houses < population) {
                 block_x = Roll_Die(4) - 1;
                 block_y = Roll_Die(4) - 1;
                 x = block_x + 5;
@@ -253,7 +249,8 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
             }
             combat_map->num_houses = 11;
         } else {
-            for (combat_map->num_houses = 0; combat_map->num_houses < population;) {
+            combat_map->num_houses = 0;
+            while (combat_map->num_houses < population) {
                 block_x = Roll_Die(4) - 1;
                 block_y = Roll_Die(4) - 1;
                 x = block_x + 5;
@@ -305,10 +302,12 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
     case 7:
         combat_map->structure = 9;
         break;
-    case 8:         /* the original jumps to the later cases; "case 8: case 12:" loses the jumps */
-        goto cave;
+    case 8:
+        combat_map->structure = 6;
+        break;
     case 9:
-        goto ruins;
+        combat_map->structure = 4;
+        break;
     case 10:
         combat_map->structure = 7;
         break;
@@ -316,11 +315,9 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
         combat_map->structure = 8;
         break;
     case 12:
-    cave:
         combat_map->structure = 6;
         break;
     case 13:
-    ruins:
         combat_map->structure = 4;
         break;
     case 14:
@@ -469,7 +466,8 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
         per_cluster = 1;
     misses = 0;
     for (cluster = 0; cluster < num_clusters; cluster++) {
-        /* the original retries with goto: a do-while compiles shorter */
+        /* the original retries with goto: a do-while compiles shorter, and a loop's continue
+           goes by a jump at the loop's end */
     pick_centre:
         if (misses > 500)
             return;
