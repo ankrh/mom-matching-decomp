@@ -917,7 +917,8 @@ void far Add_Ability_Arrow_Buttons(register int x, register int y)
     }
 }
 
-/* Clears the abilities list's controls (ability and item click areas, up/down arrows) to -1000, none. */
+/* Clears the unit view's ability controls to -1000, none: each shown ability's picture and name
+   controls and its enchantment, the up and down arrows, and the hero's item slots' controls. */
 void far Clear_Ability_Controls(void)
 {
     register int i;
@@ -934,8 +935,8 @@ void far Clear_Ability_Controls(void)
     }
 }
 
-/* Pages the abilities list (unit view, build screen) down or up, wrapping round, when input is its down or up arrow,
-   and sets *num_shown to how many abilities the page shown holds (4 on a hero's first page). */
+/* Pages the abilities of a unit view (Run_Unit_View's, the build screen's, the hero offer's) down or up, wrapping
+   round, when input is its down or up arrow, and sets *num_shown to how many abilities the page shown holds (4 on a hero's first page). */
 void far Scroll_Unit_Abilities(register int input, register int *num_shown)
 {
     if (input == ability_down_control) {
@@ -992,13 +993,13 @@ void far Get_Melee_Icon(int weapon_quality, register int *icon)
    8 Thrown (100) and 7 Fire Breath, Lightning Breath or Stoning Gaze (101-103), which no caller passes. */
 void far Get_Range_Icon(int ranged_attack_type, int *icon)
 {
-      switch (ranged_attack_type) {
-      case 100: *icon = 8; break;
-      case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: *icon = 1; break;
-      case 101: case 102: case 103: *icon = 7; break;
-      case 10: case 11: case 21: case 22: *icon = 6; break;
-      default: *icon = 5; break;
-      }
+    switch (ranged_attack_type) {
+    case 100: *icon = 8; break;
+    case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: *icon = 1; break;
+    case 101: case 102: case 103: *icon = 7; break;
+    case 10: case 11: case 21: case 22: *icon = 6; break;
+    default: *icon = 5; break;
+    }
 }
 
 /* Sets up the HIRE panel's unit view of a hero or mercenary on offer: ability_count abilities, scrolling
@@ -1021,8 +1022,8 @@ void far Init_Hire_View_Abilities(register int unit, int ability_count)
     unit_view_first_draw = 0;
 }
 
-/* Sets up the unit view's abilities list for a build choice, no unit (so no hero): count abilities,
-   first page, no scrolling; Init_Hire_View_Abilities does it for a unit. */
+/* Sets up the build screen's unit view for the choice shown, no unit (so no hero): ability_count
+   abilities (0 for a building), first page, no scrolling; Init_Hire_View_Abilities does it for a unit. */
 void far Init_Build_View_Abilities(int ability_count)
 {
     first_shown_ability = 0;

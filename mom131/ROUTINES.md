@@ -4784,11 +4784,11 @@ The overland spell target screen: the map view on which the human player picks a
   WIZARDS.EXE 0x54314  
   Calls [`Add_Button`](#add_button).  
   Called by [`Add_Ability_Controls`](#add_ability_controls).
-- <a id="clear_ability_controls"></a>**`Clear_Ability_Controls`**: Clears the abilities list's controls (ability and item click areas, up/down arrows) to -1000, none.  
+- <a id="clear_ability_controls"></a>**`Clear_Ability_Controls`**: Clears the unit view's ability controls to -1000, none: each shown ability's picture and name controls and its enchantment, the up and down arrows, and the hero's item slots' controls.  
   `void far Clear_Ability_Controls(void)`  
   WIZARDS.EXE 0x54375  
   Called by [`Add_Ability_Controls`](#add_ability_controls), [`Add_Build_Screen_Controls`](#add_build_screen_controls).
-- <a id="scroll_unit_abilities"></a>**`Scroll_Unit_Abilities`**: Pages the abilities list (unit view, build screen) down or up, wrapping round, when input is its down or up arrow, and sets *num_shown to how many abilities the page shown holds (4 on a hero's first page).  
+- <a id="scroll_unit_abilities"></a>**`Scroll_Unit_Abilities`**: Pages the abilities of a unit view (Run_Unit_View's, the build screen's, the hero offer's) down or up, wrapping round, when input is its down or up arrow, and sets *num_shown to how many abilities the page shown holds (4 on a hero's first page).  
   `void far Scroll_Unit_Abilities(register int input, register int *num_shown)`  
   WIZARDS.EXE 0x543D4  
   Calls [`Play_Click_Sound`](#play_click_sound).  
@@ -4806,7 +4806,7 @@ The overland spell target screen: the map view on which the human player picks a
   WIZARDS.EXE 0x5458B  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer).
-- <a id="init_build_view_abilities"></a>**`Init_Build_View_Abilities`**: Sets up the unit view's abilities list for a build choice, no unit (so no hero): count abilities, first page, no scrolling; Init_Hire_View_Abilities does it for a unit.  
+- <a id="init_build_view_abilities"></a>**`Init_Build_View_Abilities`**: Sets up the build screen's unit view for the choice shown, no unit (so no hero): ability_count abilities (0 for a building), first page, no scrolling; Init_Hire_View_Abilities does it for a unit.  
   `void far Init_Build_View_Abilities(int ability_count)`  
   WIZARDS.EXE 0x54626  
   Called by [`Draw_Build_Screen_Contents`](#draw_build_screen_contents).
