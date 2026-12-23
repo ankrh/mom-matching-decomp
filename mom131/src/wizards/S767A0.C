@@ -77,10 +77,10 @@ void far Draw_Combat_Screen(void)
         Set_Text_Shadow_Color(0xF1);
         if (combat_opponent != 5) {
             Draw_String_Centered(40, 168, wizard_records[combat_opponent].name);
+        } else if (neutral_kind == 1) {
+            Draw_String_Centered(40, 168, "Monsters");
         } else {
-            do {    /* the compiler needs this do-while(0) for the bytes */
-                Draw_String_Centered(40, 168, neutral_kind == 1 ? "Monsters" : "Raiders");
-            } while (0);
+            Draw_String_Centered(40, 168, "Raiders");
         }
     } else {
         switch (combat_target_type) {
@@ -94,11 +94,13 @@ void far Draw_Combat_Screen(void)
             if (combat_opponent != 5) {
                 Draw_String_Centered(40, 168, wizard_records[combat_opponent].name);
             } else if (neutral_kind != 0 && combat_attacker == 5) {
-                Draw_String_Centered(40, 168, neutral_kind == 1 ? "Monsters" : "Raiders");
+                if (neutral_kind == 1) {
+                    Draw_String_Centered(40, 168, "Monsters");
+                } else {
+                    Draw_String_Centered(40, 168, "Raiders");
+                }
             } else {
-                do {    /* the compiler needs this do-while(0) for the bytes */
-                    Draw_String_Centered(40, 168, combat_city_name);
-                } while (0);
+                Draw_String_Centered(40, 168, combat_city_name);
             }
             break;
         case 5:         /* a lair: the last word of its name, capitalized ("mysterious cave" is "Cave") */
