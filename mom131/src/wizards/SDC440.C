@@ -871,32 +871,42 @@ int far AI_Pick_Unit_Spell(int player)
         for (i = 21; i <= 23; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] = ai_spell_weights[i] / 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
         i = 37;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
+        else if (ai_spell_weights[i] < 50)
+            ai_spell_weights[i] = ai_spell_weights[i] / 3;
         else
-            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] / 2;
         i = 38;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
+        else if (ai_spell_weights[i] < 50)
+            ai_spell_weights[i] = ai_spell_weights[i] / 3;
         else
-            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] / 2;
     }
     if (AI_Chaos_Spells_Opposed() == 1) {
         for (i = 10; i <= 12; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] = ai_spell_weights[i] / 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
         i = 36;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
+        else if (ai_spell_weights[i] < 50)
+            ai_spell_weights[i] = ai_spell_weights[i] / 3;
         else
-            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] / 2;
     }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
@@ -976,8 +986,10 @@ int far AI_Pick_Opposing_Enchantment(int player)
         for (i = 4; i <= 4; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] = ai_spell_weights[i] / 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
@@ -1052,15 +1064,19 @@ int far AI_Pick_Enchantment(int player)
         for (i = 17; i <= 19; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] = ai_spell_weights[i] / 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
     if (AI_Chaos_Spells_Opposed() == 1)
         for (i = 7; i <= 11; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] = ai_spell_weights[i] / 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
@@ -1159,8 +1175,10 @@ int far AI_Pick_Hostile_Spell(int player)
         for (i = 12; i <= 20; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] = ai_spell_weights[i] / 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
     /* BUG: Corruption (6), a Chaos spell, lies outside the slots lowered here: under Tranquility or
        Nature's Wrath the computer picks it as often as ever, while every other Chaos spell is cut. */
@@ -1168,8 +1186,10 @@ int far AI_Pick_Hostile_Spell(int player)
         for (i = 7; i <= 11; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] = ai_spell_weights[i] / 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
@@ -1265,21 +1285,27 @@ int far AI_Pick_City_Spell(int player)
         for (i = 15; i <= 16; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
+            else if (ai_spell_weights[i] < 50)
+                ai_spell_weights[i] = ai_spell_weights[i] / 3;
             else
-                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
         i = 19;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
+        else if (ai_spell_weights[i] < 50)
+            ai_spell_weights[i] = ai_spell_weights[i] / 3;
         else
-            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] / 2;
     }
     if (AI_Chaos_Spells_Opposed() == 1) {
         i = 9;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
+        else if (ai_spell_weights[i] < 50)
+            ai_spell_weights[i] = ai_spell_weights[i] / 3;
         else
-            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] / 2;
     }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
