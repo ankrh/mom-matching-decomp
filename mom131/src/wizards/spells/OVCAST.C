@@ -141,6 +141,12 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
 
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            /* LATENT BUG: Disenchant Area would dispel the spells of units already dead on the
+               square, showing the human player notices for them. A dead unit (owner -1) is not
+               skipped, and -1 is never the caster, so its enchantments are rolled against. Remove_Unit
+               sets a dead unit's plane to -1, which no square matches; only those Disband_Cheap_Units
+               removes are set back to plane 0 by AI_Take_Overland_Turn, and before Delete_Dead_Units
+               clears them only computer wizards cast, who get no notices. Fixed in CP 1.60 (W673FIX). */
             if (unit_list[i].owner != caster) {
                 if (unit_list[i].enchantments & ENCHANTMENT_SPELL_LOCK) {
                     /* Spell Lock: it alone can be dispelled, at a cost of 150 */
