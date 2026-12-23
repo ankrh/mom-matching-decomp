@@ -83,8 +83,9 @@ int far Show_Hero_Level_Up(int unit)
     Reset_Screen_Space();
     Dissolve_To_Main_Screen();
     Play_Background_Music();
-    /* LATENT BUG: ends without a return value, so a hero that levels returns whatever AX holds;
-       the one caller, End_Of_Turn_Unit_Effects, ignores it */
+    /* LATENT BUG: a caller asking whether the hero's level-up was shown would get a random answer.
+       Show_Hero_Level_Up ends without a return, so after levelling a hero it returns whatever AX
+       holds; its one caller, End_Of_Turn_Unit_Effects, ignores the result. */
 }
 
 /* Draws the level-up panel of the hero Show_Hero_Level_Up levelled up: its portrait, "has made a level", the
