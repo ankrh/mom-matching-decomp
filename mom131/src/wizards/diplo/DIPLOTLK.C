@@ -99,7 +99,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                             Declare_War(0, requested_target);
                         if (cur_message == 45 || cur_message == 46 || cur_message == 49) {
                             Add_Gold(human_player, wizard_records[0].incentive_gold[diplomacy_wizard]);
-                            if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0)
+                            if (wizard_records[0].incentive_spell[diplomacy_wizard] != SPELL_NONE)
                                 Learn_Diplomacy_Spell(0, wizard_records[0].incentive_spell[diplomacy_wizard]);
                         }
                     } else if (cur_message == 47) {
@@ -176,7 +176,7 @@ int far Computer_Wizard_Diplomacy(void)
     int num_other_lacks;
     int score;
 
-    if (wizard_records[human_player].casting_spell == 214)
+    if (wizard_records[human_player].casting_spell == SPELL_SPELL_OF_RETURN)
         return 0;
     for (wizard = 1; wizard < num_players; wizard++) {
         for (other_wizard = 1; other_wizard < num_players; other_wizard++) {
@@ -326,7 +326,7 @@ int far Get_Proposal_Reply(void)
         Set_Text_Background_Color(187);
         reply = Run_List_Menu(38, text_height + 133, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
         if ((reply == 1 || reply == -1)
-            && (wizard_records[0].incentive_spell[diplomacy_wizard] != 0 || wizard_records[0].incentive_gold[diplomacy_wizard] != 0)) {
+            && (wizard_records[0].incentive_spell[diplomacy_wizard] != SPELL_NONE || wizard_records[0].incentive_gold[diplomacy_wizard] != 0)) {
             wording = Roll_Die(2);
             if (wording == 1)
                 strcpy(message_text, "What if we were to also offer ");
