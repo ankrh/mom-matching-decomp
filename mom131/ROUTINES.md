@@ -10349,8 +10349,8 @@ MAGIC.EXE's start and main menu: reading CONFIG.MOM and the settings, starting t
   MAGIC.EXE 0x6694  
   Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).
 - [`Load_Spell_Data`](#load_spell_data): compiled here too, from the same code as in `S38AB0.C`.
-- <a id="unused_set_help_entry_25"></a>**`Unused_Set_Help_Entry_25`**: Loads 4 help entries (records 0..3 of "hlpentry" entry 25) into help_regions and registers them with Set_Help_Regions; nothing calls it, so the screen they belong to is unknown.  
-  `void far Unused_Set_Help_Entry_25(void)`  
+- <a id="unused_set_main_menu_help"></a>**`Unused_Set_Main_Menu_Help`**: Sets the main menu's help from HLPENTRY.LBX entry 25: 4 regions, most likely an older menu's Continue, Load, New Game and Quit, without Hall of Fame.  
+  `void far Unused_Set_Main_Menu_Help(void)`  
   MAGIC.EXE 0x66EE  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).
 

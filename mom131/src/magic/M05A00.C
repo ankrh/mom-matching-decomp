@@ -291,16 +291,16 @@ void far Load_Main_Menu_And_Portraits(void)
     int i;
 
     Load_LBX_To_Reserved_EMM("MAINSCRN");
-    main_menu_animation = ((int (far *)(char *, int))Load_LBX_Entry)("MAINSCRN", 0);
-    continue_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 1);
-    hall_of_fame_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 2);
-    load_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 5);
-    new_game_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 4);
-    quit_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 3);
-    main_menu_background = ((int (far *)(char *, int))Load_LBX_Entry)("MAINSCRN", 5);
+    main_menu_animation = Load_LBX_Entry("MAINSCRN", 0);
+    continue_button = Load_LBX_Entry("VORTEX", 1);
+    hall_of_fame_button = Load_LBX_Entry("VORTEX", 2);
+    load_button = Load_LBX_Entry("VORTEX", 5);
+    new_game_button = Load_LBX_Entry("VORTEX", 4);
+    quit_button = Load_LBX_Entry("VORTEX", 3);
+    main_menu_background = Load_LBX_Entry("MAINSCRN", 5);
     Load_LBX_To_Reserved_EMM("WIZARDS");
     for (i = 0; i < 14; i++)
-        wizard_portraits[i] = ((int (far *)(char *, int))Load_LBX_Entry)("WIZARDS", i);
+        wizard_portraits[i] = Load_LBX_Entry("WIZARDS", i);
     Load_LBX_To_Reserved_EMM("SPELLDAT");
 }
 
@@ -547,9 +547,9 @@ void far Load_Spell_Data(void)
     spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT", 0, 0, 215, 36));
 }
 
-/* Loads 4 help entries (records 0..3 of "hlpentry" entry 25) into help_regions and registers them
-   with Set_Help_Regions; nothing calls it, so the screen they belong to is unknown. */
-void far Unused_Set_Help_Entry_25(void)
+/* Sets the main menu's help from HLPENTRY.LBX entry 25: 4 regions, most likely an older menu's Continue,
+   Load, New Game and Quit, without Hall of Fame. Nothing calls it; Run_Main_Menu builds its five regions itself. */
+void far Unused_Set_Main_Menu_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry", 25, (char *)help_regions, 0, 4, 10);
     Set_Help_Regions(help_regions, 4);

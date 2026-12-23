@@ -3978,7 +3978,7 @@
   "Run_Main_Menu": {"MAGIC.EXE": "0x5FEA"},
   "Draw_Main_Menu": {"MAGIC.EXE": "0x64BA"},
   "Load_Terrain_Move_Costs": {"MAGIC.EXE": "0x6694"},
-  "Unused_Set_Help_Entry_25": {"MAGIC.EXE": "0x66EE"},
+  "Unused_Set_Main_Menu_Help": {"MAGIC.EXE": "0x66EE"},
   "Run_New_Game_Screens": {"MAGIC.EXE": "0x303A0"},
   "Start_Game_From_Save": {"MAGIC.EXE": "0x304CF"},
   "Run_Load_Screen": {"MAGIC.EXE": "0x30516"},
