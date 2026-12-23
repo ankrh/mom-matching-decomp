@@ -1030,8 +1030,10 @@ void far Load_Producing_Unit_Figure(void)
 }
 
 /*
- * Draws building's picture into bitmap as the city shows it (Trade Goods, the race's Housing, the
- * City Walls build picture) and returns the solid box of its widest frame, to centre it by.
+ * Draws building's picture into bitmap as city shows it (Trade Goods, the city race's Housing, the
+ * City Walls build picture) at its current frame, and returns in left, top, width and height the
+ * solid box of its largest frame, to centre it by in the city screen's production box and the
+ * build screen's panel.
  */
 void far Draw_Building_To_Bitmap(int city, register int building, int *left, int *top, int *width, int *height, register unsigned bitmap)
 {
@@ -1079,7 +1081,9 @@ void far Draw_Building_To_Bitmap(int city, register int building, int *left, int
             break;
         }
         Get_Bitmap_Solid_Bounds(bitmap, &frame_left, &frame_top, &frame_width, &frame_height);
-        /* the original compares the height with the widest width, not the tallest height */
+        /* BUG: compares the height with the widest width, not the tallest height, so in a
+           building taller than wide a later, smaller frame replaces the largest frame's box, and
+           an animated building can be centred a little off. */
         if (frame_width > best_width || frame_height > best_width) {
             best_left = frame_left;
             best_top = frame_top;

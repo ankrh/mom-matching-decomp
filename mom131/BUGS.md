@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (393)
+## Bugs (394)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -15,6 +15,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack and can quit the game where the driver's own settings would work
 - [`Quit_With_Sound_Error`](ROUTINES.md#quit_with_sound_error) in `S23F10.C`: errors 0..8 build their message with strcpy where strcat was meant, each part overwriting the last, so the game quits saying only "reconfigure hardware options" and never what went wrong
 - [`Allocate_City_Screen_Buffers`](ROUTINES.md#allocate_city_screen_buffers) in `S3A900.C`: room for 72 area controls, but Draw_City_View gives each building and feature but City Walls three areas, so a city showing more than 24 of them has Add_City_View_Area_Controls write the rest over city_spell_controls (and on): clicking such a building can offer to turn off a shown city spell of the human player's, and clicking that spell in the list does nothing.
+- [`Draw_Building_To_Bitmap`](ROUTINES.md#draw_building_to_bitmap) in `S3A900.C`: compares the height with the widest width, not the tallest height, so in a building taller than wide a later, smaller frame replaces the largest frame's box, and an animated building can be centred a little off.
 - [`Damage_City`](ROUTINES.md#damage_city) in `S3D460.C`: >= 1 takes in a building already sold or destroyed this turn (2), so the spell's or battle's report can list it among the buildings destroyed.
 - [`Run_Resource_Breakdown`](ROUTINES.md#run_resource_breakdown) in `S3D460.C`: the ticks per frame are left out, so while the window is open a frame of its redraw lasts as many timer ticks as the stray word on the stack says (2 unless it is 1 to 9). The cast is kept because the bytes push only the routine.
 - [`Run_Build_Screen`](ROUTINES.md#run_build_screen) in `S418B0.C`: when what the city is producing is not listed (Spearmen dropped from 12 or more units, or a building whose needed building was sold this turn), build_choice_idx keeps the last build screen's choice, so another entry, perhaps one past this city's list, is shown chosen and Ok sets it

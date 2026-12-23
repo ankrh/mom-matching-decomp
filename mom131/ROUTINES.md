@@ -3564,7 +3564,7 @@ Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it. Unu
   WIZARDS.EXE 0x3CC78  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture).  
   Called by [`Run_City_Screen`](#run_city_screen).
-- <a id="draw_building_to_bitmap"></a>**`Draw_Building_To_Bitmap`**: Draws building's picture into bitmap as the city shows it (Trade Goods, the race's Housing, the City Walls build picture) and returns the solid box of its widest frame, to centre it by.  
+- <a id="draw_building_to_bitmap"></a>**`Draw_Building_To_Bitmap`**: Draws building's picture into bitmap as city shows it (Trade Goods, the city race's Housing, the City Walls build picture) at its current frame, and returns in left, top, width and height the solid box of its largest frame, to centre it by in the city screen's production box and the build screen's panel.  
   `void far Draw_Building_To_Bitmap(int city, register int building, int *left, int *top, int *width, int *height, register unsigned bitmap)`  
   WIZARDS.EXE 0x3CCCF  
   Calls [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds), [`Get_Picture_Frame`](#get_picture_frame), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Set_Picture_Frame`](#set_picture_frame).  
