@@ -175,7 +175,7 @@ void far Draw_New_Item_Screen(void)
     Set_Font_Style_Shadow_Down(3, 15, 4, 4);
     Set_Text_Shadow_Color(0x11);
     x = Draw_String(198, 185, "Cost: ");
-    reduction = Spell_Cost_Reduction(0, 0xCF);
+    reduction = Spell_Cost_Reduction(0, SPELL_ENCHANT_ITEM);
     cost = new_item_cost;
     cost -= (long)cost * reduction / 100;
     x = Draw_Number(x - 1, 185, cost);
@@ -371,7 +371,7 @@ void far List_Known_Embeddable_Spells(void)
 
     scratch_count = 0;
     for (i = 0; i < 0x5C; i++) {   /* only 92 of the 120 entries: see the BUG in Choose_Spell_Charges */
-        known_embeddable_spells[i] = 0;
+        known_embeddable_spells[i] = SPELL_NONE;
     }
     for (i = 0; i < 6; i++) {   /* i: realm */
         for (realm_spell = 0; realm_spell < 40; realm_spell++) {
@@ -553,7 +553,7 @@ again:
                 if (listed_item_powers[i] == 65) {   /* Spell Charges */
                     List_Known_Embeddable_Spells();
                     j = (unsigned char)Choose_Spell_Charges();
-                    if (j > 0) {
+                    if (j > SPELL_NONE) {
                         item_list[0x89].spell = j;
                         unused_item_spell_embedded = 1;
                         chosen_item_powers[num_chosen_item_powers] = listed_item_powers[i];
@@ -561,7 +561,7 @@ again:
                         listed_power_chosen[i] = 1 - listed_power_chosen[i];
                     } else {
                         item_list[0x89].charges = 0;
-                        item_list[0x89].spell = 0;
+                        item_list[0x89].spell = SPELL_NONE;
                         unused_item_spell_embedded = 0;
                     }
                     Set_Redraw_Routine(Draw_New_Item_Screen, 2);
@@ -604,7 +604,7 @@ again:
                     if (chosen_item_powers[k] > -1) {
                         if (chosen_item_powers[k] == 65) {   /* Spell Charges */
                             item_list[0x89].charges = 0;
-                            item_list[0x89].spell = 0;
+                            item_list[0x89].spell = SPELL_NONE;
                         }
                         item_list[0x89].powers = item_list[0x89].powers
                             ^ ((struct Item_Power_Record *)itempow_records)[chosen_item_powers[k]].power_bit;
@@ -649,7 +649,7 @@ again:
             screen_transition = 0;
         }
     }
-    reduction = Spell_Cost_Reduction(0, 207);   /* Enchant Item's, for Create Artifact too */
+    reduction = Spell_Cost_Reduction(0, SPELL_ENCHANT_ITEM);   /* Enchant Item's, for Create Artifact too */
     new_item_cost -= (long)new_item_cost * reduction / 100;
     /* an item without powers is confirmed, and then costs nothing */
     if (num_chosen_item_powers == 0) {
@@ -918,7 +918,7 @@ unsigned char far Choose_Spell_Charges(void)
     while (done == 0) {
         input = Get_Input();
         if (input == done_button) {
-            spell = 0;
+            spell = SPELL_NONE;
             done = 1;
         }
         if (input == next_page_button && first_shown_spell_entry + 28 < scratch_count) {
@@ -931,7 +931,7 @@ unsigned char far Choose_Spell_Charges(void)
             /* BUG: List_Known_Embeddable_Spells clears only the first 92 of the list's 120 entries, so
                on a fourth page (more than 84 embeddable spells known) a blank row past the list may
                embed as a spell whatever byte the buffer held there */
-            if (fields[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry] > 0) {
+            if (fields[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry] > SPELL_NONE) {
                 spell = (unsigned char)known_embeddable_spells[i + first_shown_spell_entry];
                 chosen_spell_list_entry = i;
                 item_list[0x89].charges = 0;
@@ -1060,7 +1060,7 @@ void far Build_Random_Item(int mode, int budget)
     item_type = Roll_Die(10) - 1;
     item_type_bit = 1 << item_type;
     new_item_picture = type_pictures[item_type][0] + Roll_Die(type_pictures[item_type][1]) - 1;
-    item_list[0x88].spell = 0;
+    item_list[0x88].spell = SPELL_NONE;
     item_list[0x88].charges = 0;
     item_list[0x88].type = item_type;
     item_list[0x88].picture = new_item_picture;
