@@ -37,7 +37,7 @@ void far Play_Intro_Animation(void)
             if (scene == 1) Fade_Out_20_Steps();
             if (scene == 2) Fade_Out_10_Steps();
         }
-        for (frame = 0; intro_scene_frame_counts[scene] > frame; frame++) {
+        for (frame = 0; frame < intro_scene_frame_counts[scene]; frame++) {
             Mark_Time();
             input = Get_Input();
             if (input == screen_area || input == escape_hotkey) skip = 1;
