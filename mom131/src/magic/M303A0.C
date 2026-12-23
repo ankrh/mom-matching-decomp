@@ -2322,6 +2322,10 @@ void far Set_Up_Preset_Wizard(int portrait)
         starting_spells[0].death_common_spells[i] = 0;
     }
     /* each realm with 2 or more books gets as many default spells of each rarity as its books pick */
+    /* BUG: the tables are read at books, where Select_Starting_Spells reads them at books - 1, so a
+       preset wizard starts with the spells of one book more than a custom wizard with the same books:
+       one more common spell in each realm of 2 to 9 books, and in a realm of 10 (Jafar, Freya, Tauron,
+       Ariel) all 10 commons, 2 uncommons and a rare, as only 11 books give. */
     books = wizard_records[0].spell_books[0];
     if (books > 1) {
         for (i = 0; i < common_spell_picks[books]; i++)

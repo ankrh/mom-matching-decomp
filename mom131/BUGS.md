@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (329)
+## Bugs (330)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -308,6 +308,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Set_Mode`](ROUTINES.md#ai_set_mode) in `SF2EF0.C`: the second test compares the wizard's spell count with itself and is never true; it likely meant the human's (as the skill test below), so falling behind the human in spells known never makes a computer wizard turn to research (mode 1)
 - [`Select_Wizard`](ROUTINES.md#select_wizard) in `M303A0.C`: right_column_buttons is 7 or 8 here, never 0, so NEWGAME.LBX 8 is never loaded and Select Wizard always shows NEWGAME.LBX 39, the Select Picture screen's panel.
 - [`Choose_Custom_Picks`](ROUTINES.md#choose_custom_picks) in `M303A0.C`: with 1 or 2 picks left the warning (pick_error 6) says Myrran needs 2 picks, though it costs 3.
+- [`Set_Up_Preset_Wizard`](ROUTINES.md#set_up_preset_wizard) in `M303A0.C`: the tables are read at books, where Select_Starting_Spells reads them at books - 1, so a preset wizard starts with the spells of one book more than a custom wizard with the same books: one more common spell in each realm of 2 to 9 books, and in a realm of 10 (Jafar, Freya, Tauron, Ariel) all 10 commons, 2 uncommons and a rare, as only 11 books give.
 - [`Add_Land_Around_Island_Sites`](ROUTINES.md#add_land_around_island_sites) in `M364B0.C`: the number should be dx + dy * 3 + 5; as it is, only the squares east and south of the site (cases 2 and 4) and the one southwest (case 3, when a square beyond it is land) are ever turned, never those to the north or west, so the land always grows to one side.
 - [`Place_Towers`](ROUTINES.md#place_towers) in `M364B0.C`: tries is never set to 0, so it starts at whatever the stack holds: from more than 500 the towers may stand closer than 10 squares at once, and from a large negative number the distance never shrinks.
 - [`Place_Fortresses_And_Capitals`](ROUTINES.md#place_fortresses_and_capitals) in `M364B0.C`: a High Elf capital is meant only in Forest, but x, y and plane are the last fortress's square, not this player's, and the goto re-enters the fortress loop with wizard at 6: it places a seventh fortress past the six, then founds every capital anew with new rolls, so High Elf capitals still stand outside Forest.
