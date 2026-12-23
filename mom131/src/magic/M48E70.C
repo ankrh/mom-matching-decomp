@@ -5,7 +5,7 @@ int intro_scene_frame_counts[13] = {15, 12, 30, 18, 25, 32, 24, 32, 30, 37, 30, 
    copyright line; a click anywhere or Esc skips the rest. */
 void far Play_Intro_Animation(void)
 {
-    int screen_field;
+    int screen_area;
     int input;
     int skip;
     int music;
@@ -25,7 +25,7 @@ void far Play_Intro_Animation(void)
     if (background_music == 1) Play_Music_Or_Sound(music);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
-    screen_field = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
+    screen_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
     escape_hotkey = Add_Hotkey("\x1b");
     for (scene = 0; scene < 13; scene++) {
         Open_EMM_Animation("INTRO.LBX", scene);
@@ -40,7 +40,7 @@ void far Play_Intro_Animation(void)
         for (frame = 0; intro_scene_frame_counts[scene] > frame; frame++) {
             Mark_Time();
             input = Get_Input();
-            if (input == screen_field || input == escape_hotkey) skip = 1;
+            if (input == screen_area || input == escape_hotkey) skip = 1;
             Set_Draw_To_Back_Page();
             if (frame == 0) VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             Draw_EMM_Animation();
