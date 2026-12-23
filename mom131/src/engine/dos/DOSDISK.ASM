@@ -85,8 +85,11 @@ floppy_drive_set:
         push    ax
 
         ; Put the critical-error vector back (but DS = CS here: see the header)
-        ; LATENT BUG: DS still holds CS, so these read two words of this code segment, not the
-        ; vector saved in DGROUP, and DOS's critical errors then jump to a garbage address.
+        ; LATENT BUG: after a floppy check, a disk error (an empty drive, a write-protected disk)
+        ; would jump to a garbage address and hang or crash the game. DS still holds CS, so these
+        ; read the words at _saved_critical_error_off's and _saved_critical_error_seg's offsets
+        ; from CS, not the vector saved in DGROUP, and make them the INT_CRITICAL_ERROR handler.
+        ; Unused_Check_Floppy_Disk has no caller.
         mov     dx, word ptr _saved_critical_error_off
         mov     ds, word ptr _saved_critical_error_seg
         mov     al, INT_CRITICAL_ERROR
@@ -151,7 +154,11 @@ _Unused_Delete_File PROC FAR
         mov     dx, path                        ; DS:DX = path
         mov     ah, DOS_DELETE_FILE
         int     INT_DOS
-        xor     ah, ah                          ; LATENT BUG: ignores CF, so success and failure can return alike
+        xor     ah, ah                          ; LATENT BUG: a file that was deleted could be reported
+                                                ; as one that was not, or the reverse. AX returns AL as
+                                                ; DOS left it and CF, DOS's failure flag, is not read, so
+                                                ; a success can return the same value as a failure.
+                                                ; Unused_Delete_File has no caller.
         pop     si
         pop     ds
         pop     di
@@ -290,7 +297,11 @@ _Unused_Get_File_Time_Stamp PROC FAR
         mov     cx, DOS_ATTR_NORMAL
         mov     dx, path                        ; DS:DX = path
         int     INT_DOS
-        pop     ds                              ; LATENT BUG: CF not checked, so a missing file returns a stale stamp
+        pop     ds                              ; LATENT BUG: a missing file would return a stale time
+                                                ; stamp, such as that of the last file DOS found. CF from
+                                                ; DOS_FIND_FIRST is not checked, so the stamp is read from
+                                                ; the DTA even when nothing matched.
+                                                ; Unused_Get_File_Time_Stamp has no caller.
 
         ; Read the time and the date that follows it from the DTA
         mov     ax, word ptr found_time+2
