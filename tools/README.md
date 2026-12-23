@@ -21,6 +21,11 @@ Each tool's docstring says what it does and how to run it.
   after `matching/rename_dos.py` has renamed routines, globals, fields and files; the tools that
   match routines (batch, layout, seed) find unmatched routines, their globals and a segment
   nothing of is matched in yet by these names.
+- For `matching/fixes_dos.py`, which maps a later release's changes to the version's routines: the
+  later release's executables keep the version's file offsets, but for overlaid segments whose
+  bodies change length, and its patch files are in the Community Patch's format (a `;` title,
+  then lines of file offset, old byte and new byte, in hex; W or M in the name for WIZARDS.EXE or
+  MAGIC.EXE).
 - `setup_toolchain.py` for the paths of Borland C++ 3.1, DOSBox-X and the game, kept in an
   untracked `toolchain.json` at the root.
 
