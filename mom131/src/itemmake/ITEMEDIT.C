@@ -53,14 +53,14 @@ int warning_sound;
 char g_I1F36[76];
 int spell_list_next_picture;
 int spell_list_prev_picture;
-char g_I1F86[2];
+char itemmake_city_spell_view_picture[2];   /* unused here: the space of WIZARDS.EXE's city_spell_view_picture */
 int spell_list_picture;
 char g_I1F8A[992];
 int show_frame_time;   /* nonzero: each page flip prints the timer ticks since the mark */
-char g_I236C[106];
+char itemmake_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EXE's main_screen_background_picture through g_998A, mostly Load_Main_Screen_Pictures' */
 int work_picture_buf;   /* a picture is decoded here to be recoloured and drawn */
 int screen_space;   /* the current screen's pictures and sounds are loaded here */
-char g_I23DA[2];
+char itemmake_cur_screen[2];   /* unused here: the space of WIZARDS.EXE's cur_screen */
 int itemmake_transition_zoom_steps;   /* frames of the zoom transition */
 int itemmake_transition_zoom_y;   /* screen y the zoom transition starts from */
 int itemmake_transition_zoom_x;   /* screen x the zoom transition starts from */
@@ -106,7 +106,7 @@ char itemmake_save_game_names[20][20];   /* rows 0-7 the save slots' names; MAGI
 char g_I4918[2];
 char itemmake_banner_colors[68] = "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";   /* [7][5] as in WIZARDS.EXE, then the neutral banner colour and 16 colour words; not used here */
 struct Mouse_Region standard_mouse_regions[7] = {{1, 0, 0, 0, 0x13F, 199}, {0, 0, 0, 0, 0x13F, 199}, {1, 0, 0, 0, 0x13F, 199}, {7, 4, 0, 0, 0x13F, 158}, {0x201, 0x804, 0x2010, 0x2F2, 0x2FA, 0x302}, {0x310, 0x31F, 0x32F, 0x33E, 0x34B, 0x357}, {0x361, 0x368, 0x371, 0x37F, 0x38C, 0x393}};
-char g_I0142[8] = {-98, 3, -89, 3, -77, 3, 1, 0};
+char itemmake_last_retort_names[8] = {-98, 3, -89, 3, -77, 3, 1, 0};   /* not used here: the pointers of retort_names[15..17] (Conjurer, Charismatic, Artificer) as in WIZARDS.EXE, then random_events_on (1) */
 unsigned char itemmake_realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
 int itemmake_item_type_bit = 1;   /* 1 << the edited item's type (sword 0 ... plate mail 9) */
 char item_editor_text_colors[4] = {17, 9, 8, 8};   /* font colours of the name field, cost and item number */

@@ -2537,7 +2537,7 @@ extern char banner_font_colors[];
 void far Unused_Picture_Load_Step_2(void);
 void far Unused_Picture_Load_Step_3(void);
 extern char itemmake_banner_colors[];
-extern char g_I0142[];
+extern char itemmake_last_retort_names[];
 
 extern int g_M34C2;
 
@@ -2747,7 +2747,7 @@ extern char magic_exe_transition_zoom[];
 /* CITYSCR.C */
 extern int cur_screen;
 /* ITEMEDIT.C */
-extern char g_I23DA[];
+extern char itemmake_cur_screen[];
 /* CITYSCR.C */
 extern int screen_space, work_picture_buf;
 /* MAINMENU.C */
@@ -2790,11 +2790,11 @@ extern int game_warning_sound;
 extern char g_9416[];
 extern int button_click_sound;
 /* ITEMEDIT.C */
-extern char g_I236C[];
+extern char itemmake_main_screen_pictures[];
 extern int show_frame_time;
 extern char g_I1F8A[];
 extern int spell_list_picture;
-extern char g_I1F86[];
+extern char itemmake_city_spell_view_picture[];
 extern int spell_list_prev_picture, spell_list_next_picture;
 extern char g_I1F36[];
 extern int warning_sound;
