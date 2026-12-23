@@ -12,27 +12,32 @@
 ; bitmap's pixels there as they were.
 
         INCLUDE HARDWARE.INC
+        INCLUDE TYPES.INC
 
 ; A bitmap's header, its first paragraph
 BMP_WIDTH       EQU     00h     ; word: width, the number of columns
 BMP_HEIGHT      EQU     02h     ; word: height, the bytes of each column
+BMP_MARK        EQU     04h     ; word: BMP_MARK_VALUE, which every routine making a bitmap writes
+BMP_FRAME       EQU     06h     ; word: the picture's frame it was decoded from (0 if made blank)
 BMP_REMAP_FLAG  EQU     08h     ; byte: nonzero if colours PIC_REMAP and up are remaps
 BMP_PIXELS      EQU     10h     ; offset of the first column's top pixel
+BMP_MARK_VALUE  EQU     0DE0Ah  ; the word at BMP_MARK
 
-; A picture's header: the first bytes of the picture, in conventional memory and, for a picture
-; in EMS, at the start of its data there
-PIC_WIDTH       EQU     00h     ; word: width, the number of columns
-PIC_EMM_HANDLE  EQU     0Ah     ; byte (conventional copy): EMS handle holding the picture's data
-PIC_EMM_PAGE    EQU     0Bh     ; byte (conventional copy): logical page where the data starts
-PIC_EMM_OFFSET  EQU     0Ch     ; word (conventional copy): the data's offset in that page
-PIC_FRAME_OFFSETS EQU   12h     ; dwords: each frame's offset from the picture's start; a
-                                ; frame's columns start one byte after it
+; A picture's header is TYPES.INC's Picture_Header: in conventional memory and, for a picture in
+; EMS, at the start of its data there. The frame offsets follow it, from size Picture_Header: a
+; dword per frame, its offset from the picture's start; a frame's columns start one byte after it.
 
 ; Pixel bytes of a frame or bitmap
 PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
+PIC_RUN_BYTES   EQU     7FFFh   ; else its first two bytes, high byte first: the bytes of its runs,
+                                ; with bit 15 set if the runs hold repeat codes
 PIC_REPEAT      EQU     0E0h    ; columns with repeat codes: this byte and up is a repeat code
+PIC_REPEAT_COUNT EQU    1Fh     ; a repeat code's bits that give the repeats less one
 PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
                                 ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
+
+; Get_Bitmap_Color_Brightness: a colour's byte in the table while the bitmap does not use it
+BRIGHT_UNUSED   EQU     0FFh
 
         EXTRN   _EMM_Map_Four_Pages_Multiple:FAR                  ; map 4 EMS pages of a handle (EMS.ASM)
         EXTRN   _Next_Random_Register:FAR                  ; AX = next value of a 16-bit shift register (VGADRAW.ASM)
@@ -56,56 +61,57 @@ BITMAP_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Mask_Bitmap_Columns, _Far_Zero_Bytes, _Shrink_Bitmap, _Enlarge_Bitmap, _Dissolve_Bitmap
         PUBLIC  _Greyscale_Bitmap, _Tint_Bitmap, _Unused_Tint_Bitmap_Copy, _Random_Number
 
-; Variables in the code segment (the words between the routines), which the routines use while
-; DS points elsewhere; the names below are those of the variables the hardware routines use
-cs_ems_page     EQU     <word ptr cs:L1707E>    ; Decode_EMM_Frame_To_Bitmap: logical page in physical page 0
-cs_ems_handle   EQU     <word ptr cs:L17080>    ; Decode_EMM_Frame_To_Bitmap: the picture's EMS handle
-cs_ems_columns  EQU     <word ptr cs:L17082>    ; Decode_EMM_Frame_To_Bitmap: columns left to decode
-cs_rows         EQU     <word ptr cs:L171DD>    ; Draw_Bitmap_Part: rows to draw in each column
-cs_skip         EQU     <word ptr cs:L171E1>    ; Draw_Bitmap_Part: bitmap bytes skipped between columns
+; The variables in the code segment (the words between the routines, each named cs_ and reached
+; through CS) hold what the routines need while DS points elsewhere.
 
 ; void far Prepare_Frame_Bitmap(unsigned pic, unsigned bitmap, int frame)
 ;
 ; Makes a blank bitmap the size of picture pic, ready for its frame to be decoded into it.
 ;
-; Game logic (no hardware). Copies the width and height of picture pic ([bp+6], the segment of
-; its header) into the header of bitmap ([bp+8], a segment), sets word 4 to DE0Ah, word 6 to
-; frame ([bp+0Ah]) and word 8 to 0 (so the bitmap has no remap flag), and clears its
-; width * height pixels to 0, rounded up to whole words.
+; Copies the width and height of picture pic (the segment of its header) into the header of
+; bitmap (a segment), sets its mark to BMP_MARK_VALUE, its BMP_FRAME word to frame and its
+; remap flag to 0, and clears its width * height pixels to 0, rounded up to whole words.
 ; Draw_Picture_To_Bitmap calls it before decoding the frame into the bitmap.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
 _Prepare_Frame_Bitmap PROC FAR
+        ARG     pic:WORD, bitmap:WORD, frame:WORD
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        mov     ax, word ptr [bp+6]
-        mov     bx, word ptr [bp+8]
-        mov     cx, word ptr [bp+0Ah]
+
+        ; DS:SI = the picture's header, ES:DI = the bitmap's
+        mov     ax, pic
+        mov     bx, bitmap
+        mov     cx, frame
         mov     ds, ax
         mov     es, bx
-        mov     si, 0
-        mov     di, 0
+        mov     si, Picture_Header_width
+        mov     di, BMP_WIDTH
+
+        ; The picture's width and height, then the mark, the frame and no remap flag
         movsw
         movsw
-        mov     ax, 0DE0Ah
+        mov     ax, BMP_MARK_VALUE
         stosw
         mov     ax, cx
         stosw
         mov     ax, 0
         stosw
-        mov     di, 10h
-        mov     si, 0
+
+        ; Clear the width * height pixels, a word at a time
+        mov     di, BMP_PIXELS
+        mov     si, Picture_Header_width
         lodsw
         mov     bx, ax
-        lodsw
+        lodsw                                   ; Picture_Header_height
         mul     bx
         mov     cx, ax
-        inc     cx
+        inc     cx                              ; an odd count's last byte too
         shr     cx, 1
         xor     ax, ax
         rep stosw
@@ -115,7 +121,7 @@ _Prepare_Frame_Bitmap PROC FAR
         pop     si
         pop     bp
         ret
-L16FD8 LABEL BYTE
+cs_frame_columns LABEL WORD
         db      0, 0                            ; Decode_Frame_To_Bitmap: columns left to decode
 _Prepare_Frame_Bitmap ENDP
 
@@ -123,41 +129,50 @@ _Prepare_Frame_Bitmap ENDP
 ;
 ; Decodes a frame of a picture in conventional memory over the pixels of a bitmap.
 ;
-; Game logic (no hardware). Decodes the frame whose first column is at frame_seg:frame_off
-; ([bp+8]:[bp+6]) into bitmap ([bp+0Ah], a segment), whose header gives the columns (its width)
-; and their length (its height): each run's pixels are copied in, repeat codes expanded, and
-; the gaps leave the bitmap's pixels as they were.
+; Decodes the frame whose first column is at frame_seg:frame_off into bitmap (a segment), whose
+; header gives the columns (its width) and their length (its height): each run's pixels are
+; copied in, repeat codes expanded, and the gaps leave the bitmap's pixels as they were.
 ; Draw_Picture_To_Bitmap calls it for the frame, after the frames before it where the picture asks for them.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and L16FD8; saves SI, DI, ES and DS.
-; Expects the direction flag clear.
+; Returns nothing. Changes AX, BX, CX, DX, the flags and cs_frame_columns; saves SI, DI, ES and
+; DS. Expects the direction flag clear.
 _Decode_Frame_To_Bitmap PROC FAR
+        ARG     frame_off:WORD, frame_seg:WORD, bitmap:WORD
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        mov     ax, word ptr [bp+0Ah]
+
+        ; ES:DI = the bitmap's first pixel, DS:SI = the frame's first column; its width is the
+        ; columns to decode
+        mov     ax, bitmap
         mov     es, ax
-        mov     di, 10h
-        mov     si, word ptr [bp+6]
-        mov     bx, word ptr [bp+8]
+        mov     di, BMP_PIXELS
+        mov     si, frame_off
+        mov     bx, frame_seg
         mov     ds, bx
-        mov     ax, word ptr es:[0]
-        mov     word ptr cs:L16FD8, ax
-L16FF9:
+        mov     ax, word ptr es:[BMP_WIDTH]
+        mov     cs:cs_frame_columns, ax
+
+        ; Next column: keep its start in the bitmap. PIC_EMPTY_COLUMN: nothing to decode. Else
+        ; DX = the bytes of runs that follow; bit 15 marks a column with repeat codes
+frame_next_column:
         push    di
         lodsb
-        cmp     al, 0FFh
-        je      L1701F
+        cmp     al, PIC_EMPTY_COLUMN
+        je      frame_column_done
         mov     dh, al
         lodsb
         mov     dl, al
         cmp     dh, 0
-        js      L17032
-L17009:
-        mov     cl, byte ptr [si+1]
+        js      frame_repeat_column
+
+        ; Plain column. Next run: move DI down past its gap, CX = its count; take the run's
+        ; two bytes and its pixels off DX, and copy the pixels
+frame_plain_run:
+        mov     cl, byte ptr [si+1]             ; the gap, after the count
         xor     ch, ch
         add     di, cx
         lodsb
@@ -168,21 +183,26 @@ L17009:
         sub     dx, cx
         rep movsb
         cmp     dx, 1
-        jns     L17009
-L1701F:
+        jns     frame_plain_run
+
+        ; Column done: DI = the next column's top, a bitmap height further on
+frame_column_done:
         pop     di
-        add     di, word ptr es:[2]
-        dec     word ptr cs:L16FD8
-        jne     L16FF9
+        add     di, word ptr es:[BMP_HEIGHT]
+        dec     cs:cs_frame_columns
+        jne     frame_next_column
         pop     ds
         pop     es
         pop     di
         pop     si
         pop     bp
         ret
-L17032:
-        and     dx, 7FFFh
-L17036:
+
+        ; Column with repeat codes. Next run: move DI down past its gap, CX = its count of
+        ; bytes, taken off DX with the run's two bytes
+frame_repeat_column:
+        and     dx, PIC_RUN_BYTES
+frame_repeat_run:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
         add     di, cx
@@ -192,26 +212,33 @@ L17036:
         dec     dx
         dec     dx
         sub     dx, cx
-L17045:
+
+        ; Copy the run's pixels, expanding repeat codes
+frame_repeat_pixel:
         lodsb
-        cmp     al, 0E0h
-        jae     L17065
+        cmp     al, PIC_REPEAT
+        jae     frame_repeat_code
         stosb
-        loop    L17045
+        loop    frame_repeat_pixel
         cmp     dx, 1
-        jns     L17036
+        jns     frame_repeat_run
+
+        ; Column done (as at frame_column_done)
         pop     di
-        add     di, word ptr es:[2]
-        dec     word ptr cs:L16FD8
-        jne     L16FF9
+        add     di, word ptr es:[BMP_HEIGHT]
+        dec     cs:cs_frame_columns
+        jne     frame_next_column
         pop     ds
         pop     es
         pop     di
         pop     si
         pop     bp
         ret
-L17065:
-        and     al, 1Fh
+
+        ; Repeat code: store the next byte (code AND 1Fh) + 1 times; the code and colour
+        ; bytes both count in the run (CX kept in BX meanwhile)
+frame_repeat_code:
+        and     al, PIC_REPEAT_COUNT
         inc     al
         mov     bx, cx
         mov     cl, al
@@ -220,31 +247,25 @@ L17065:
         rep stosb
         mov     cx, bx
         dec     cx
-        loop    L17045
+        loop    frame_repeat_pixel
         cmp     dx, 1
-        jns     L17036
-        jmp     short L1701F
-L1707E LABEL BYTE
-        db      0, 0                            ; cs_ems_page
-L17080 LABEL BYTE
-        db      0, 0                            ; cs_ems_handle
-L17082 LABEL BYTE
-        db      0, 0                            ; cs_ems_columns
+        jns     frame_repeat_run
+        jmp     short frame_column_done
+cs_ems_page LABEL WORD
+        db      0, 0                            ; Decode_EMM_Frame_To_Bitmap: logical page in physical page 0
+cs_ems_handle LABEL WORD
+        db      0, 0                            ; Decode_EMM_Frame_To_Bitmap: the picture's EMS handle
+cs_ems_columns LABEL WORD
+        db      0, 0                            ; Decode_EMM_Frame_To_Bitmap: columns left to decode
 _Decode_Frame_To_Bitmap ENDP
-
-; Stack slots of Decode_EMM_Frame_To_Bitmap, after its push bp; mov bp, sp
-; (far call: [bp+2] return offset, [bp+4] return segment)
-ems_pic         EQU     <word ptr [bp+6]>       ; segment of the picture's header
-ems_frame       EQU     <word ptr [bp+8]>       ; number of the frame to decode
-ems_bitmap      EQU     <word ptr [bp+0Ah]>     ; segment of the bitmap decoded into
 
 ; void far Decode_EMM_Frame_To_Bitmap(unsigned pic, int frame, unsigned bitmap)
 ;
 ; Decodes a frame of a picture held in EMM (expanded memory) over the pixels of a bitmap.
 ;
-; Decodes frame frame ([bp+8]) of a picture held in EMS, whose header in conventional memory is
-; at segment pic ([bp+6]), into bitmap ([bp+0Ah], a segment), as Decode_Frame_To_Bitmap does for a picture in
-; conventional memory. Maps the picture's first four pages into the EMS page frame (EMM_Map_Four_Pages_Multiple)
+; Decodes frame frame of a picture held in EMS, whose header in conventional memory is at segment
+; pic, into bitmap (a segment), as Decode_Frame_To_Bitmap does for a picture in conventional
+; memory. Maps the picture's first four pages into the EMS page frame (EMM_Map_Four_Pages_Multiple)
 ; to read the frame's offset, then the four pages from the frame's on, and moves the mapping on
 ; by three pages (Map_Next_EMM_Frame_Pages) whenever a column starts past the third. Draw_Picture_To_Bitmap calls it for
 ; pictures whose header has an EMS handle.
@@ -253,6 +274,7 @@ ems_bitmap      EQU     <word ptr [bp+0Ah]>     ; segment of the bitmap decoded 
 ; cs_ems_columns; saves SI, DI, ES and DS. Expects the direction flag clear. Leaves the frame's
 ; pages mapped in the page frame.
 _Decode_EMM_Frame_To_Bitmap PROC FAR
+        ARG     pic:WORD, frame:WORD, bitmap:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -261,21 +283,21 @@ _Decode_EMM_Frame_To_Bitmap PROC FAR
         push    ds
 
         ; DS = ES = the header in conventional memory; its width is the columns to decode
-        mov     ax, ems_pic
+        mov     ax, pic
         mov     ds, ax
         mov     es, ax
-        mov     ax, word ptr ds:[PIC_WIDTH]
-        mov     cs_ems_columns, ax
+        mov     ax, word ptr ds:[Picture_Header_width]
+        mov     cs:cs_ems_columns, ax
 
         ; DX = EMS handle, BX = the picture's first logical page, SI = DI = its offset there
-        mov     si, PIC_EMM_HANDLE
+        mov     si, Picture_Header_emm_handle
         lodsb
         xor     ah, ah
         mov     dx, ax
-        lodsb
+        lodsb                                   ; Picture_Header_emm_page
         xor     ah, ah
         mov     bx, ax
-        lodsw
+        lodsw                                   ; Picture_Header_emm_offset
         mov     si, ax
         mov     di, si
 
@@ -288,21 +310,24 @@ _Decode_EMM_Frame_To_Bitmap PROC FAR
         ; SI = the frame's entry in the header's frame table, at 12h + 4 * frame
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, ems_frame
+        mov     ax, frame
         shl     ax, 1
         shl     ax, 1
         add     si, ax
-        add     si, PIC_FRAME_OFFSETS
+        add     si, size Picture_Header
 
         ; Read the entry from the page frame: AX:DX = the frame's offset, plus one for the
-        ; byte before its columns (inc leaves CF alone, so the adc adds add si's carry instead)
+        ; byte before its columns
         mov     ax, word ptr _emm_page_frame
         mov     ds, ax
         lodsw
         mov     dx, ax
         lodsw
         inc     dx
-        adc     ax, 0
+        adc     ax, 0                           ; LATENT BUG: inc sets no carry, so this adds add si's
+                                                ; (clear) instead: a frame whose offset's low word is
+                                                ; FFFFh would be read 64K too early; no picture of the
+                                                ; game's is known to have one
 
         ; Split the offset into AX = 16K pages from the picture's start, DX = offset in page
         shl     dx, 1
@@ -313,26 +338,27 @@ _Decode_EMM_Frame_To_Bitmap PROC FAR
         shr     dx, 1
 
         ; AX = the frame's logical page, DX = its offset there, from the picture's start
-        add     al, byte ptr es:[PIC_EMM_PAGE]
+        add     al, byte ptr es:[Picture_Header_emm_page]
         adc     ah, 0
-        add     dx, word ptr es:[PIC_EMM_OFFSET]
+        add     dx, word ptr es:[Picture_Header_emm_offset]
 
-        ; An offset past the third page: start the mapping three pages later instead
+        ; An offset past the third page: start the mapping three pages later instead (two
+        ; offsets within a page never add up to that much, so this is never taken)
         cmp     dx, 3 * EMS_PAGE_SIZE
-        jb      L170F9
+        jb      emm_page_found
         and     dx, EMS_PAGE_SIZE - 1
         inc     ax
         inc     ax
         inc     ax
-L170F9:
-        mov     cs_ems_page, ax
+emm_page_found:
+        mov     cs:cs_ems_page, ax
 
         ; EMS: map the four pages from the frame's page on; DS:SI = the frame's first column
         mov     si, dx
         mov     bx, ax
-        mov     dx, word ptr es:[PIC_EMM_HANDLE]
+        mov     dx, word ptr es:[Picture_Header_emm_handle]
         xor     dh, dh
-        mov     cs_ems_handle, dx
+        mov     cs:cs_ems_handle, dx
         push    dx
         push    bx
         call    _EMM_Map_Four_Pages_Multiple
@@ -341,34 +367,34 @@ L170F9:
         ; ES:DI = the bitmap's first pixel; DS = the page frame again
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, ems_bitmap
+        mov     ax, bitmap
         mov     es, ax
         mov     di, BMP_PIXELS
         mov     bx, word ptr _emm_page_frame
         mov     ds, bx
 
         ; Next column: keep its start in the bitmap; past the third page, move the mapping on
-L1712A:
+emm_next_column:
         push    di
         cmp     si, 3 * EMS_PAGE_SIZE
-        jb      L17134
+        jb      emm_column_mapped
         call    _Map_Next_EMM_Frame_Pages
 
         ; PIC_EMPTY_COLUMN: nothing to decode. Else DX = the bytes of runs that follow; bit
         ; 15 marks a column with repeat codes
-L17134:
+emm_column_mapped:
         lodsb
         cmp     al, PIC_EMPTY_COLUMN
-        je      L17159
+        je      emm_column_done
         mov     dh, al
         lodsb
         mov     dl, al
         cmp     dh, 0
-        js      L1716C
+        js      emm_repeat_column
 
         ; Plain column. Next run: move DI down past its gap, CX = its count; take the run's
         ; two bytes and its pixels off DX, and copy the pixels
-L17143:
+emm_plain_run:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
         add     di, cx
@@ -380,14 +406,14 @@ L17143:
         sub     dx, cx
         rep movsb
         cmp     dx, 1
-        jns     L17143
+        jns     emm_plain_run
 
         ; Column done: DI = the next column's top, a bitmap height further on
-L17159:
+emm_column_done:
         pop     di
         add     di, word ptr es:[BMP_HEIGHT]
-        dec     cs_ems_columns
-        jne     L1712A
+        dec     cs:cs_ems_columns
+        jne     emm_next_column
         pop     ds
         pop     es
         pop     di
@@ -397,9 +423,9 @@ L17159:
 
         ; Column with repeat codes. Next run: move DI down past its gap, CX = its count of
         ; bytes, taken off DX with the run's two bytes
-L1716C:
-        and     dx, 7FFFh
-L17170:
+emm_repeat_column:
+        and     dx, PIC_RUN_BYTES
+emm_repeat_run:
         mov     cl, byte ptr [si+1]
         xor     ch, ch
         add     di, cx
@@ -411,20 +437,20 @@ L17170:
         sub     dx, cx
 
         ; Copy the run's pixels, expanding repeat codes
-L1717F:
+emm_repeat_pixel:
         lodsb
         cmp     al, PIC_REPEAT
-        jae     L1719F
+        jae     emm_repeat_code
         stosb
-        loop    L1717F
+        loop    emm_repeat_pixel
         cmp     dx, 1
-        jns     L17170
+        jns     emm_repeat_run
 
-        ; Column done (as at L17159)
+        ; Column done (as at emm_column_done)
         pop     di
         add     di, word ptr es:[BMP_HEIGHT]
-        dec     cs_ems_columns
-        jne     L1712A
+        dec     cs:cs_ems_columns
+        jne     emm_next_column
         pop     ds
         pop     es
         pop     di
@@ -434,8 +460,8 @@ L1717F:
 
         ; Repeat code: store the next byte (code AND 1Fh) + 1 times; the code and colour
         ; bytes both count in the run (CX kept in BX meanwhile)
-L1719F:
-        and     al, 1Fh
+emm_repeat_code:
+        and     al, PIC_REPEAT_COUNT
         inc     al
         mov     bx, cx
         mov     cl, al
@@ -444,10 +470,10 @@ L1719F:
         rep stosb
         mov     cx, bx
         dec     cx
-        loop    L1717F
+        loop    emm_repeat_pixel
         cmp     dx, 1
-        jns     L17170
-        jmp     short L17159
+        jns     emm_repeat_run
+        jmp     short emm_column_done
 _Decode_EMM_Frame_To_Bitmap ENDP
 
 ; Map_Next_EMM_Frame_Pages (near, no arguments)
@@ -456,10 +482,7 @@ _Decode_EMM_Frame_To_Bitmap ENDP
 ;
 ; Moves Decode_EMM_Frame_To_Bitmap's EMS mapping on by three pages, for a column that starts past the third page
 ; of the page frame: maps logical pages cs_ems_page + 3 to + 6 of handle DX, and moves SI, the
-; offset in the page frame (C000h or more), back by three pages. It then adds one more to
-; cs_ems_page, which holds the old page + 4, so a second move in one frame would map a page too
-; far. It takes the handle from DX, not cs_ems_handle: DX holds the handle only until Decode_EMM_Frame_To_Bitmap
-; has decoded a column with pixels, which leaves DX 0.
+; offset in the page frame (C000h or more), back by three pages.
 ;
 ; Returns SI less C000h. Changes SI, cs_ems_page and the flags; saves AX and BX (EMM_Map_Four_Pages_Multiple
 ; saves the rest).
@@ -468,56 +491,56 @@ _Map_Next_EMM_Frame_Pages PROC NEAR
         push    ax
 
         ; EMS: map the four pages from cs_ems_page + 3 on, of handle DX
-        mov     bx, cs_ems_page
+        mov     bx, cs:cs_ems_page
         add     bx, 3
-        mov     cs_ems_page, bx
-        push    dx
+        mov     cs:cs_ems_page, bx
+        push    dx                              ; BUG: the handle is taken from DX, not cs_ems_handle;
+                                                ; DX holds it only until a column with pixels has been
+                                                ; decoded, which leaves DX 0, so a frame long enough to
+                                                ; need this move maps handle 0's pages (or keeps the old
+                                                ; mapping if the driver refuses) and its later columns
+                                                ; are decoded from the wrong bytes. Decode_EMM_Frame_To_Bitmap
+                                                ; sets cs_ems_handle and nothing reads it; EMMFRM.ASM's
+                                                ; Advance_Clipped_EMM_Pages loads its own
         push    bx
         call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
         ; The same bytes now lie three pages lower in the page frame
         sub     si, 3 * EMS_PAGE_SIZE
-        inc     cs_ems_page
+        inc     cs:cs_ems_page                  ; LATENT BUG: one more, so cs_ems_page holds the old
+                                                ; page + 4, not + 3, and a second move in one frame
+                                                ; would map a page too far; only a frame of some 64K,
+                                                ; a whole screen unpacked, would need one
         pop     ax
         pop     bx
         ret
-L171DD LABEL BYTE
-        db      0, 0                            ; cs_rows; Copy_Bitmap_Part, Mask_Bitmap_Columns: rows per column
-L171DF LABEL BYTE
+cs_rows LABEL WORD
+        db      0, 0                            ; Draw_Bitmap_Part, Copy_Bitmap_Part, Mask_Bitmap_Columns: rows per column
+cs_columns LABEL WORD
         db      0, 0                            ; columns left (Copy_Bitmap_Part to Dissolve_Bitmap)
-L171E1 LABEL BYTE
-        db      0, 0                            ; cs_skip
+cs_skip LABEL WORD
+        db      0, 0                            ; Draw_Bitmap_Part: bitmap bytes skipped between columns
 _Map_Next_EMM_Frame_Pages ENDP
-
-; Stack slots of Draw_Bitmap_Part, after its push bp; mov bp, sp
-; (far call: [bp+2] return offset, [bp+4] return segment)
-bmp_x           EQU     <word ptr [bp+6]>       ; screen column of the first column drawn
-bmp_y           EQU     <word ptr [bp+8]>       ; screen row of the first row drawn
-bmp_start       EQU     <word ptr [bp+0Ah]>     ; offset in the bitmap of the first pixel drawn
-bmp_seg         EQU     <word ptr [bp+0Ch]>     ; segment of the bitmap
-bmp_columns     EQU     <word ptr [bp+0Eh]>     ; columns to draw
-bmp_rows        EQU     <word ptr [bp+10h]>     ; rows to draw
-bmp_skip        EQU     <word ptr [bp+12h]>     ; bitmap bytes from a column's last row drawn
-                                                ; to the next column's first
 
 ; void far Draw_Bitmap_Part(int x, int y, unsigned start, unsigned bitmap, int columns, int rows,
 ;                    int skip)
 ;
 ; Draws part of a bitmap (all of it, or the part a window clips it to) onto the drawing page.
 ;
-; Hardware (VGA sequencer). Draws a bitmap (segment bitmap, [bp+0Ch]) at screen column x
-; ([bp+6]), row y ([bp+8]) of the page at segment draw_page_seg: columns ([bp+0Eh]) columns of
-; rows ([bp+10h]) pixels, from offset start ([bp+0Ah]) in the bitmap, skipping skip ([bp+12h])
-; bitmap bytes after each column, so that a clipped part of the bitmap can be drawn. Colour 0
-; is transparent. A bitmap with the remap flag goes to Draw_Remap_Bitmap_Part, which also draws colours
-; PIC_REMAP and up as remaps. Draw_Bitmap calls it for a whole bitmap, Draw_Bitmap_Clipped clips one and
+; Hardware (VGA sequencer). Draws a bitmap (segment bitmap) at screen column x, row y of the page
+; at segment draw_page_seg: columns columns of rows pixels, from offset start in the bitmap,
+; skipping skip bitmap bytes (from a column's last row drawn to the next column's first) after
+; each column, so that a clipped part of the bitmap can be drawn. Colour 0 is transparent. A
+; bitmap with the remap flag goes to Draw_Remap_Bitmap_Part, which also draws colours PIC_REMAP
+; and up as remaps. Draw_Bitmap calls it for a whole bitmap, Draw_Bitmap_Clipped clips one and
 ; calls it.
 ;
-; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
-; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map mask at the
-; last column's plane.
+; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_rows and cs_skip; saves SI, DI, ES and
+; DS. Expects the direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map
+; mask at the last column's plane.
 _Draw_Bitmap_Part PROC FAR
+        ARG     x:WORD, y:WORD, start:WORD, bitmap:WORD, columns:WORD, rows:WORD, skip:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -531,7 +554,7 @@ _Draw_Bitmap_Part PROC FAR
         out     dx, al
 
         ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
-        mov     ax, bmp_y
+        mov     ax, y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
@@ -541,7 +564,7 @@ _Draw_Bitmap_Part PROC FAR
 
         ; DI = x / 4, the byte within the row; AH = plane x mod 4 in the high nibble and its
         ; map mask bit in the low nibble
-        mov     ax, bmp_x
+        mov     ax, x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
@@ -559,20 +582,20 @@ _Draw_Bitmap_Part PROC FAR
         or      ah, bl
 
         ; Keep the rows and the skip in the code segment, since DS is about to change
-        mov     cx, bmp_rows
-        mov     cs_rows, cx
-        mov     cx, bmp_skip
-        mov     cs_skip, cx
+        mov     cx, rows
+        mov     cs:cs_rows, cx
+        mov     cx, skip
+        mov     cs:cs_skip, cx
 
         ; DS:SI = the first pixel drawn, BX = columns left to draw
-        mov     si, bmp_start
-        mov     bx, bmp_columns
-        mov     cx, bmp_seg
+        mov     si, start
+        mov     bx, columns
+        mov     cx, bitmap
         mov     ds, cx
 
         ; Remap flag: Draw_Remap_Bitmap_Part draws it
         cmp     byte ptr ds:[BMP_REMAP_FLAG], 0
-        je      L1724E
+        je      draw_plain
         call    _Draw_Remap_Bitmap_Part
         pop     ds
         pop     es
@@ -582,38 +605,38 @@ _Draw_Bitmap_Part PROC FAR
         ret
 
         ; AH = the map mask bit alone
-L1724E:
+draw_plain:
         and     ah, SC_MAP_ALL
 
         ; Next column: keep its start on the page; enable writes to its plane only
-L17251:
+draw_next_column:
         push    di
         mov     dx, SC_DATA
         mov     al, ah
         out     dx, al
 
         ; Copy the column's pixels down the page, skipping colour 0
-        mov     cx, cs_rows
-L1725D:
+        mov     cx, cs:cs_rows
+draw_next_pixel:
         lodsb
         cmp     al, 0
-        je      L17281
+        je      draw_transparent
         stosb
         add     di, VGA_ROW_BYTES - 1           ; down a row (stosb moved DI on by one)
-        loop    L1725D
+        loop    draw_next_pixel
 
         ; Column done: skip the bitmap's clipped rows; next column, in the next plane; after
         ; plane 3, plane 0 of the next byte
-        add     si, cs_skip
+        add     si, cs:cs_skip
         pop     di
         shl     ah, 1
         cmp     ah, SC_MAP_PLANE3 + 1
-        js      L17278
+        js      draw_plane_set
         mov     ah, SC_MAP_PLANE0
         inc     di
-L17278:
+draw_plane_set:
         dec     bx
-        jne     L17251
+        jne     draw_next_column
         pop     ds
         pop     es
         pop     di
@@ -622,21 +645,21 @@ L17278:
         ret
 
         ; Colour 0: leave the page's pixel, down a row
-L17281:
+draw_transparent:
         add     di, VGA_ROW_BYTES
-        loop    L1725D
+        loop    draw_next_pixel
 
         ; Column done (as above)
-        add     si, cs_skip
+        add     si, cs:cs_skip
         pop     di
         shl     ah, 1
         cmp     ah, SC_MAP_PLANE3 + 1
-        js      L17296
+        js      draw_plane_set2
         mov     ah, SC_MAP_PLANE0
         inc     di
-L17296:
+draw_plane_set2:
         dec     bx
-        jne     L17251
+        jne     draw_next_column
         pop     ds
         pop     es
         pop     di
@@ -686,55 +709,55 @@ _Draw_Remap_Bitmap_Part PROC NEAR
         out     dx, al
 
         ; Copy the column's pixels down the page, skipping colour 0 and remapping E8h-FFh
-        mov     cx, cs_rows
-L172C3:
+        mov     cx, cs:cs_rows
+remap_next_pixel:
         lodsb
         cmp     al, 0
-        je      L172F7
+        je      remap_transparent
         cmp     al, PIC_REMAP
-        jae     L17306
+        jae     remap_colour
         stosb
         add     di, VGA_ROW_BYTES - 1           ; down a row (stosb moved DI on by one)
-        loop    L172C3
+        loop    remap_next_pixel
 
         ; Column done: skip the bitmap's clipped rows
-        add     si, cs_skip
+        add     si, cs:cs_skip
         pop     di
         dec     bx
-        je      L172F6
+        je      remap_done
 
         ; Next column, in the next plane (number + 10h in the high nibble, mask bit shifted
         ; left); after plane 3, plane 0 of the next byte
-L172DB:
+remap_next_plane:
         mov     cl, ah
         and     cl, 0F0h
         add     cl, 10h
         and     ah, SC_MAP_ALL
         shl     ah, 1
         cmp     ah, SC_MAP_PLANE3 + 1
-        js      L172F2
+        js      remap_plane_set
         mov     cl, 0
         mov     ah, SC_MAP_PLANE0
         inc     di
-L172F2:
+remap_plane_set:
         or      ah, cl
         jmp     short _Draw_Remap_Bitmap_Part
-L172F6:
+remap_done:
         ret
 
         ; Colour 0: leave the page's pixel, down a row; at the column's end, as above
-L172F7:
+remap_transparent:
         add     di, VGA_ROW_BYTES
-        loop    L172C3
-        add     si, cs_skip
+        loop    remap_next_pixel
+        add     si, cs:cs_skip
         pop     di
         dec     bx
-        jne     L172DB
+        jne     remap_next_plane
         ret
 
         ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
-L17306:
+remap_colour:
         sub     al, PIC_REMAP
         push    si
         push    ds
@@ -756,24 +779,24 @@ L17306:
         pop     si
         stosb
         add     di, VGA_ROW_BYTES - 1           ; down a row
-        loop    L172C3
+        loop    remap_next_pixel
 
-        ; Column done, and the next column's plane, as at L172DB
-        add     si, cs_skip
+        ; Column done, and the next column's plane, as at remap_next_plane
+        add     si, cs:cs_skip
         pop     di
         dec     bx
-        je      L172F6
+        je      remap_done
         mov     cl, ah
         and     cl, 0F0h
         add     cl, 10h
         and     ah, SC_MAP_ALL
         shl     ah, 1
         cmp     ah, SC_MAP_PLANE3 + 1
-        js      L17355
+        js      remap_plane_set2
         mov     cl, 0
         mov     ah, SC_MAP_PLANE0
         inc     di
-L17355:
+remap_plane_set2:
         or      ah, cl
         jmp     near ptr _Draw_Remap_Bitmap_Part
 _Draw_Remap_Bitmap_Part ENDP
@@ -783,47 +806,54 @@ _Draw_Remap_Bitmap_Part ENDP
 ;
 ; Copies the solid (nonzero) pixels of part of one bitmap onto another.
 ;
-; Game logic (no hardware). Copies part of bitmap src ([bp+0Ch], a segment) onto bitmap dst
-; ([bp+8]), colour 0 transparent: columns ([bp+12h]) columns of rows ([bp+14h]) pixels, from
-; offset src_off ([bp+0Ah]) to offset dst_off ([bp+6]), then skipping src_skip ([bp+10h]) and
-; dst_skip ([bp+0Eh]) bytes to the next column of each. Draw_Bitmap_To_Bitmap clips and calls it.
+; Copies part of bitmap src (a segment) onto bitmap dst (a segment), colour 0 transparent:
+; columns columns of rows pixels, from offset src_off to offset dst_off, then skipping src_skip
+; and dst_skip bytes to the next column of each. Draw_Bitmap_To_Bitmap clips and calls it.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DD and L171DF; saves SI, DI, ES and
-; DS. Expects the direction flag clear.
+; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_rows and cs_columns; saves SI, DI, ES
+; and DS. Expects the direction flag clear.
 _Copy_Bitmap_Part PROC FAR
+        ARG     dst_off:WORD, dst:WORD, src_off:WORD, src:WORD, dst_skip:WORD, src_skip:WORD, columns:WORD, rows:WORD
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        mov     di, word ptr [bp+6]
-        mov     si, word ptr [bp+0Ah]
-        mov     bx, word ptr [bp+0Eh]
-        mov     dx, word ptr [bp+10h]
-        mov     ax, word ptr [bp+14h]
-        mov     word ptr cs:L171DD, ax
-        mov     ax, word ptr [bp+12h]
-        mov     word ptr cs:L171DF, ax
-        mov     ax, word ptr [bp+8]
+
+        ; ES:DI = the first pixel of dst, DS:SI = that of src, BX and DX = their skips; the
+        ; rows and columns kept in the code segment
+        mov     di, dst_off
+        mov     si, src_off
+        mov     bx, dst_skip
+        mov     dx, src_skip
+        mov     ax, rows
+        mov     cs:cs_rows, ax
+        mov     ax, columns
+        mov     cs:cs_columns, ax
+        mov     ax, dst
         mov     es, ax
-        mov     ax, word ptr [bp+0Ch]
+        mov     ax, src
         mov     ds, ax
-L17385:
-        mov     cx, word ptr cs:L171DD
-L1738A:
+
+        ; Next column: copy each solid pixel, step past each colour 0 one
+copy_next_column:
+        mov     cx, cs:cs_rows
+copy_next_pixel:
         lodsb
-        inc     di
+        inc     di                              ; past the pixel, undone below for a solid one
         cmp     al, 0
-        je      L17392
+        je      copy_pixel_done
         dec     di
         stosb
-L17392:
-        loop    L1738A
+copy_pixel_done:
+        loop    copy_next_pixel
+
+        ; Column done: on to the next column of both bitmaps
         add     di, bx
         add     si, dx
-        dec     word ptr cs:L171DF
-        jne     L17385
+        dec     cs:cs_columns
+        jne     copy_next_column
         pop     ds
         pop     es
         pop     di
@@ -836,46 +866,56 @@ _Copy_Bitmap_Part ENDP
 ;
 ; Flips a bitmap left to right in place.
 ;
-; Game logic (no hardware). Swaps the first and last columns of bitmap ([bp+6], a segment), its
-; second and second last, and so on; with an odd width the middle column stays. Draw_Alchemy_Panel
-; calls it to turn the alchemy picture round for converting mana to gold.
+; Swaps the first and last columns of bitmap (a segment), its second and second last, and so on;
+; with an odd width the middle column stays. Draw_Alchemy_Panel calls it to turn the alchemy
+; picture round for converting mana to gold.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
 _Flip_Bitmap_Horizontally PROC FAR
+        ARG     bitmap:WORD
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        mov     ax, word ptr [bp+6]
+
+        ; DS = ES = the bitmap; SI = its last column's top, DI = its first's; BX = the pairs of
+        ; columns to swap, DX = the height
+        mov     ax, bitmap
         mov     ds, ax
         mov     es, ax
-        mov     bx, word ptr ds:[0]
-        mov     cx, word ptr ds:[2]
+        mov     bx, word ptr ds:[BMP_WIDTH]
+        mov     cx, word ptr ds:[BMP_HEIGHT]
         mov     ax, bx
         dec     ax
         mul     cx
-        add     ax, 10h
+        add     ax, BMP_PIXELS
         mov     si, ax
-        mov     di, 10h
-        shr     bx, 1
+        mov     di, BMP_PIXELS
+        shr     bx, 1                           ; LATENT BUG: a bitmap one column wide has no pairs,
+                                                ; and the dec below takes 0 to FFFFh, so it would swap
+                                                ; on past the bitmap; the alchemy picture is wide
         mov     dx, cx
-L173CC:
+
+        ; Next pair: swap the two columns pixel by pixel, top to bottom
+flip_next_pair:
         mov     cx, dx
-L173CE:
+flip_next_pixel:
         lodsb
         mov     ah, byte ptr es:[di]
         stosb
         dec     si
         mov     byte ptr es:[si], ah
         inc     si
-        loop    L173CE
+        loop    flip_next_pixel
+
+        ; SI back to the top of the column before; DI is at the next one's
         sub     si, dx
         sub     si, dx
         dec     bx
-        jne     L173CC
+        jne     flip_next_pair
         pop     ds
         pop     es
         pop     di
@@ -888,39 +928,44 @@ _Flip_Bitmap_Horizontally ENDP
 ;
 ; Recolours a bitmap: every pixel of colour from becomes colour to, as for a wizard's banner.
 ;
-; Game logic (no hardware). Bitmap ([bp+6], a segment), from (low byte of [bp+8]), to (low
-; byte of [bp+0Ah]).
+; Bitmap is a segment; from and to are colours, their low bytes taken.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
 _Replace_Bitmap_Color PROC FAR
+        ARG     bitmap:WORD, from:WORD, to:WORD
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        mov     bl, byte ptr [bp+8]
-        mov     bh, byte ptr [bp+0Ah]
-        mov     ax, word ptr [bp+6]
+
+        ; BL = from, BH = to; DS = ES = the bitmap, CX = its width * height pixels from
+        ; BMP_PIXELS
+        mov     bl, byte ptr from
+        mov     bh, byte ptr to
+        mov     ax, bitmap
         mov     ds, ax
         mov     es, ax
-        mov     ax, word ptr ds:[0]
-        mov     dx, word ptr ds:[2]
+        mov     ax, word ptr ds:[BMP_WIDTH]
+        mov     dx, word ptr ds:[BMP_HEIGHT]
         mul     dx
         mov     cx, ax
-        mov     si, 10h
-        mov     di, 10h
-L1740C:
+        mov     si, BMP_PIXELS
+        mov     di, BMP_PIXELS
+
+        ; Each pixel: colour from becomes to, any other is stepped over
+replace_next_pixel:
         lodsb
-        inc     di
+        inc     di                              ; past the pixel, undone below for one of colour from
         cmp     al, bl
-        jne     L17416
+        jne     replace_pixel_done
         dec     di
         mov     al, bh
         stosb
-L17416:
-        loop    L1740C
+replace_pixel_done:
+        loop    replace_next_pixel
         pop     ds
         pop     es
         pop     di
@@ -929,60 +974,71 @@ L17416:
         ret
 _Replace_Bitmap_Color ENDP
 
-; void far Get_Bitmap_Color_Brightness(unsigned bitmap, unsigned char *table)
+; void far Get_Bitmap_Color_Brightness(unsigned bitmap, unsigned char *brightness)
 ;
 ; Gets the brightness of each colour a bitmap uses, into a 256-byte table (FFh: not used).
 ;
-; Game logic (no hardware). Fills the 256 bytes at table ([bp+8], near, in DGROUP) with the
-; brightness of each colour that bitmap ([bp+6], a segment) uses: red + green + blue / 2 of its
-; entry in the shadow palette (palette_seg), 0 to 157; FFh for colours it does not use, and for
-; colour 0 always. Recolor_Bitmap_Brightness_Steps calls it.
+; Fills the 256 bytes at brightness (near, in DGROUP) with the brightness of each colour that
+; bitmap (a segment) uses: red + green + blue / 2 of its entry in the shadow palette
+; (palette_seg), 0 to 157; BRIGHT_UNUSED (FFh) for colours it does not use, and for colour 0
+; always. Recolor_Bitmap_Brightness_Steps calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear and DS = DGROUP.
 _Get_Bitmap_Color_Brightness PROC FAR
+        ARG     bitmap:WORD, brightness:WORD
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
+
+        ; ES:BX = the table, every colour unused to begin with
         mov     ax, ds
         mov     es, ax
-        mov     di, word ptr [bp+8]
+        mov     di, brightness
         mov     bx, di
-        mov     al, 0FFh
-        mov     cx, 100h
+        mov     al, BRIGHT_UNUSED
+        mov     cx, DAC_ENTRIES
         rep stosb
-        mov     ax, word ptr [bp+6]
+
+        ; DS:SI = the bitmap's pixels, CX = its width * height
+        mov     ax, bitmap
         mov     ds, ax
-        mov     si, 10h
-        mov     ax, word ptr ds:[0]
-        mov     dx, word ptr ds:[2]
+        mov     si, BMP_PIXELS
+        mov     ax, word ptr ds:[BMP_WIDTH]
+        mov     dx, word ptr ds:[BMP_HEIGHT]
         mul     dx
         mov     cx, ax
         xor     ah, ah
-L1744A:
+
+        ; Mark each colour a pixel has, but colour 0, used (0 for now)
+mark_next_pixel:
         lodsb
         cmp     al, 0
-        je      L17456
+        je      mark_pixel_done
         mov     di, bx
         add     di, ax
         xor     al, al
         stosb
-L17456:
-        loop    L1744A
+mark_pixel_done:
+        loop    mark_next_pixel
+
+        ; DS:SI = the shadow palette's first entry, ES:DI = the table's
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     si, 0
-        mov     cx, 100h
+        mov     cx, DAC_ENTRIES
         mov     di, bx
-L1746A:
+
+        ; Each used colour: red + green + blue / 2
+brightness_next_colour:
         mov     al, byte ptr es:[di]
-        cmp     al, 0FFh
-        je      L17488
+        cmp     al, BRIGHT_UNUSED
+        je      brightness_unused
         lodsb
         mov     ah, al
         lodsb
@@ -992,17 +1048,19 @@ L1746A:
         add     ah, al
         mov     byte ptr es:[di], ah
         inc     di
-        loop    L1746A
+        loop    brightness_next_colour
         pop     ds
         pop     es
         pop     di
         pop     si
         pop     bp
         ret
-L17488:
+
+        ; An unused colour keeps FFh; step past its palette entry
+brightness_unused:
         inc     di
-        add     si, 3
-        loop    L1746A
+        add     si, DAC_BYTES / DAC_ENTRIES
+        loop    brightness_next_colour
         pop     ds
         pop     es
         pop     di
@@ -1017,47 +1075,54 @@ _Get_Bitmap_Color_Brightness ENDP
 ; Masks part of bitmap dst by bitmap src: makes transparent each pixel of dst under a
 ; transparent pixel of src.
 ;
-; Game logic (no hardware). Takes the same arguments as Copy_Bitmap_Part: dst ([bp+8]) and src
-; ([bp+0Ch]) are segments; columns ([bp+12h]) columns of rows ([bp+14h]) pixels, from offset
-; src_off ([bp+0Ah]) and dst_off ([bp+6]), then skipping src_skip ([bp+10h]) and dst_skip
-; ([bp+0Eh]) bytes to the next column of each. Mask_Bitmap clips and calls it.
+; Takes the same arguments as Copy_Bitmap_Part: dst and src are segments; columns columns of rows
+; pixels, from offset src_off and dst_off, then skipping src_skip and dst_skip bytes to the next
+; column of each. Mask_Bitmap clips and calls it.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DD and L171DF; saves SI, DI, ES and
-; DS. Expects the direction flag clear.
+; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_rows and cs_columns; saves SI, DI, ES
+; and DS. Expects the direction flag clear.
 _Mask_Bitmap_Columns PROC FAR
+        ARG     dst_off:WORD, dst:WORD, src_off:WORD, src:WORD, dst_skip:WORD, src_skip:WORD, columns:WORD, rows:WORD
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        mov     di, word ptr [bp+6]
-        mov     si, word ptr [bp+0Ah]
-        mov     bx, word ptr [bp+0Eh]
-        mov     dx, word ptr [bp+10h]
-        mov     ax, word ptr [bp+14h]
-        mov     word ptr cs:L171DD, ax
-        mov     ax, word ptr [bp+12h]
-        mov     word ptr cs:L171DF, ax
-        mov     ax, word ptr [bp+8]
+
+        ; ES:DI = the first pixel of dst, DS:SI = that of src, BX and DX = their skips; the
+        ; rows and columns kept in the code segment
+        mov     di, dst_off
+        mov     si, src_off
+        mov     bx, dst_skip
+        mov     dx, src_skip
+        mov     ax, rows
+        mov     cs:cs_rows, ax
+        mov     ax, columns
+        mov     cs:cs_columns, ax
+        mov     ax, dst
         mov     es, ax
-        mov     ax, word ptr [bp+0Ch]
+        mov     ax, src
         mov     ds, ax
-L174BF:
-        mov     cx, word ptr cs:L171DD
-L174C4:
+
+        ; Next column: clear each pixel of dst under a colour 0 one of src
+mask_next_column:
+        mov     cx, cs:cs_rows
+mask_next_pixel:
         lodsb
-        inc     di
+        inc     di                              ; past the pixel, undone below to clear it
         cmp     al, 0
-        jne     L174CC
+        jne     mask_pixel_done
         dec     di
-        stosb
-L174CC:
-        loop    L174C4
+        stosb                                   ; AL is 0
+mask_pixel_done:
+        loop    mask_next_pixel
+
+        ; Column done: on to the next column of both bitmaps
         add     di, bx
         add     si, dx
-        dec     word ptr cs:L171DF
-        jne     L174BF
+        dec     cs:cs_columns
+        jne     mask_next_column
         pop     ds
         pop     es
         pop     di
@@ -1066,25 +1131,27 @@ L174CC:
         ret
 _Mask_Bitmap_Columns ENDP
 
-; void far Far_Zero_Bytes(unsigned off, unsigned seg, unsigned count)
+; void far Far_Zero_Bytes(unsigned dst_off, unsigned dst_seg, unsigned count)
 ;
-; Sets count bytes at seg:off to 0 (transparent, in a bitmap).
+; Sets count bytes at dst_seg:dst_off to 0 (transparent, in a bitmap).
 ;
-; Game logic (no hardware). count is [bp+0Ah], seg:off [bp+8]:[bp+6].
 ; Unused_Clear_Bitmap_Outside_Rect and Clear_Bitmap_Rectangle clear parts of a bitmap with it.
 ;
 ; Returns nothing. Changes AX, CX and the flags; saves SI, DI, ES and DS. Expects the direction
 ; flag clear.
 _Far_Zero_Bytes PROC FAR
+        ARG     dst_off:WORD, dst_seg:WORD, count:WORD
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        mov     cx, word ptr [bp+0Ah]
-        mov     di, word ptr [bp+6]
-        mov     ax, word ptr [bp+8]
+
+        ; ES:DI = the bytes, CX = their count; fill them with 0
+        mov     cx, count
+        mov     di, dst_off
+        mov     ax, dst_seg
         mov     es, ax
         xor     al, al
         rep stosb
@@ -1094,11 +1161,11 @@ _Far_Zero_Bytes PROC FAR
         pop     si
         pop     bp
         ret
-cs_scale_fraction LABEL BYTE
+cs_scale_fraction LABEL WORD
         db      0, 0                            ; Shrink_Bitmap, Enlarge_Bitmap: column step's fraction
-cs_scale_step LABEL BYTE
+cs_scale_step LABEL WORD
         db      0, 0                            ; Shrink_Bitmap, Enlarge_Bitmap: column step, 1/256ths
-cs_scale_old_height LABEL BYTE
+cs_scale_old_height LABEL WORD
         db      0, 0                            ; Shrink_Bitmap, Enlarge_Bitmap: the old height
 _Far_Zero_Bytes ENDP
 
@@ -1106,76 +1173,90 @@ _Far_Zero_Bytes ENDP
 ;
 ; Shrinks a bitmap in place to x_percent of its width and y_percent of its height (1 to 100).
 ;
-; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
-; writes the new size to its header: each new column and row takes the old one at its place,
-; stepping through the old in 1/256ths (25600 / percent), the row step kept at [bp-2]. The step
-; between old columns multiplies only the old height's low byte (mul ch), a quirk of the
-; original. Scale_Bitmap calls it.
+; Bitmap is a segment; writes the new size to its header. Each new column and row takes the old
+; one at its place, stepping through the old in 1/256ths (25600 / percent): the columns'
+; fraction in cs_scale_fraction, the rows' in BL. Scale_Bitmap calls it.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and cs_scale_fraction to
+; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_columns and cs_scale_fraction to
 ; cs_scale_old_height; saves SI, DI, ES and DS. Expects the direction flag clear.
 _Shrink_Bitmap PROC FAR
+        ARG     bitmap:WORD, x_percent:WORD, y_percent:WORD
+        LOCAL   row_step:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 2
+        sub     sp, LOCAL_SIZE
         push    si
         push    di
         push    es
         push    ds
-        mov     ax, word ptr [bp+6]
+
+        ; The new width, width * x_percent / 100; the column step, 25600 / x_percent
+        mov     ax, bitmap
         mov     es, ax
-        mov     ax, word ptr es:[0]
-        mov     bx, word ptr [bp+8]
+        mov     ax, word ptr es:[BMP_WIDTH]
+        mov     bx, x_percent
         mul     bx
-        mov     cx, 64h
+        mov     cx, 100
         div     cx
-        mov     word ptr es:[0], ax
-        mov     ax, 6400h
+        mov     word ptr es:[BMP_WIDTH], ax
+        mov     ax, 100 * 256
         xor     dx, dx
         div     bx
-        mov     word ptr cs:cs_scale_step, ax
-        mov     ax, word ptr es:[2]
-        mov     word ptr cs:cs_scale_old_height, ax
-        mov     bx, word ptr [bp+0Ah]
+        mov     cs:cs_scale_step, ax
+
+        ; The new height, height * y_percent / 100, keeping the old; the row step,
+        ; 25600 / y_percent
+        mov     ax, word ptr es:[BMP_HEIGHT]
+        mov     cs:cs_scale_old_height, ax
+        mov     bx, y_percent
         mul     bx
-        mov     cx, 64h
+        mov     cx, 100
         div     cx
-        mov     word ptr es:[2], ax
-        mov     ax, 6400h
+        mov     word ptr es:[BMP_HEIGHT], ax
+        mov     ax, 100 * 256
         mov     dx, 0
         div     bx
-        mov     word ptr [bp-2], ax
-        mov     si, 10h
-        mov     di, 10h
-        mov     bx, word ptr es:[0]
-        mov     word ptr cs:L171DF, bx
-        mov     word ptr cs:cs_scale_fraction, 0
-        mov     dx, word ptr [bp-2]
+        mov     row_step, ax
+
+        ; DS:SI = the old first pixel, ES:DI = the new; the new width the columns to make;
+        ; DX = the row step
+        mov     si, BMP_PIXELS
+        mov     di, BMP_PIXELS
+        mov     bx, word ptr es:[BMP_WIDTH]
+        mov     cs:cs_columns, bx
+        mov     cs:cs_scale_fraction, 0
+        mov     dx, row_step
         mov     ax, es
         mov     ds, ax
-L1756C:
+
+        ; Next new column: its new height pixels, each the old one at its row's place
+shrink_next_column:
         push    si
-        mov     cx, word ptr ds:[2]
+        mov     cx, word ptr ds:[BMP_HEIGHT]
         mov     bx, 0
-L17574:
+shrink_next_row:
         movsb
         dec     si
-        add     bx, dx
+        add     bx, dx                          ; on by the row step: BH whole rows, BL the fraction
         mov     al, bh
         xor     bh, bh
         xor     ah, ah
         add     si, ax
-        loop    L17574
+        loop    shrink_next_row
+
+        ; Back to the old column's top, then on by the column step's whole columns
         pop     si
-        mov     cx, word ptr cs:cs_scale_fraction
-        add     cx, word ptr cs:cs_scale_step
-        mov     ax, word ptr cs:cs_scale_old_height
-        mul     ch
+        mov     cx, cs:cs_scale_fraction
+        add     cx, cs:cs_scale_step
+        mov     ax, cs:cs_scale_old_height
+        mul     ch                              ; LATENT BUG: multiplies only the old height's low
+                                                ; byte, so a bitmap 256 or more tall would step to
+                                                ; the wrong columns; the game's are at most 200
         add     si, ax
         xor     ch, ch
-        mov     word ptr cs:cs_scale_fraction, cx
-        dec     word ptr cs:L171DF
-        jne     L1756C
+        mov     cs:cs_scale_fraction, cx
+        dec     cs:cs_columns
+        jne     shrink_next_column
         pop     ds
         pop     es
         pop     di
@@ -1189,86 +1270,103 @@ _Shrink_Bitmap ENDP
 ;
 ; Enlarges a bitmap in place to x_percent of its width and y_percent of its height (100 or more).
 ;
-; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
-; writes the new size to its header; as Shrink_Bitmap does, but from the last pixel back to the
-; first, so that no old pixel is overwritten before it is read. The bitmap's segment must have
-; room for the new size. Scale_Bitmap calls it.
+; Bitmap is a segment; writes the new size to its header. As Shrink_Bitmap does, but from the
+; last pixel back to the first, so that no old pixel is overwritten before it is read; a step of
+; at most one whole column or row (percent 100 or more) is assumed. The bitmap's segment must
+; have room for the new size. Scale_Bitmap calls it.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and cs_scale_fraction to
+; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_columns and cs_scale_fraction to
 ; cs_scale_old_height; saves SI, DI, ES and DS. Expects the direction flag clear.
 _Enlarge_Bitmap PROC FAR
+        ARG     bitmap:WORD, x_percent:WORD, y_percent:WORD
+        LOCAL   row_step:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 2
+        sub     sp, LOCAL_SIZE
         push    si
         push    di
         push    es
         push    ds
-        mov     ax, word ptr [bp+6]
+
+        ; SI = the old last pixel, at width * height + 0Fh
+        mov     ax, bitmap
         mov     es, ax
-        mov     ax, word ptr es:[0]
-        mov     bx, word ptr es:[2]
+        mov     ax, word ptr es:[BMP_WIDTH]
+        mov     bx, word ptr es:[BMP_HEIGHT]
         mul     bx
-        add     ax, 0Fh
+        add     ax, BMP_PIXELS - 1
         mov     si, ax
-        mov     ax, word ptr es:[0]
-        mov     bx, word ptr [bp+8]
+
+        ; The new width, width * x_percent / 100; the column step, 25600 / x_percent
+        mov     ax, word ptr es:[BMP_WIDTH]
+        mov     bx, x_percent
         mul     bx
-        mov     cx, 64h
+        mov     cx, 100
         div     cx
-        mov     word ptr es:[0], ax
-        mov     ax, 6400h
+        mov     word ptr es:[BMP_WIDTH], ax
+        mov     ax, 100 * 256
         xor     dx, dx
         div     bx
-        mov     word ptr cs:cs_scale_step, ax
-        mov     ax, word ptr es:[2]
-        mov     word ptr cs:cs_scale_old_height, ax
-        mov     bx, word ptr [bp+0Ah]
+        mov     cs:cs_scale_step, ax
+
+        ; The new height, height * y_percent / 100, keeping the old; the row step,
+        ; 25600 / y_percent
+        mov     ax, word ptr es:[BMP_HEIGHT]
+        mov     cs:cs_scale_old_height, ax
+        mov     bx, y_percent
         mul     bx
-        mov     cx, 64h
+        mov     cx, 100
         div     cx
-        mov     word ptr es:[2], ax
-        mov     ax, 6400h
+        mov     word ptr es:[BMP_HEIGHT], ax
+        mov     ax, 100 * 256
         mov     dx, 0
         div     bx
-        mov     word ptr [bp-2], ax
-        mov     ax, word ptr es:[0]
-        mov     bx, word ptr es:[2]
+        mov     row_step, ax
+
+        ; DI = the new last pixel; the new width the columns to make; DX = the row step;
+        ; DS = ES = the bitmap
+        mov     ax, word ptr es:[BMP_WIDTH]
+        mov     bx, word ptr es:[BMP_HEIGHT]
         mul     bx
-        add     ax, 0Fh
+        add     ax, BMP_PIXELS - 1
         mov     di, ax
-        mov     bx, word ptr es:[0]
-        mov     word ptr cs:L171DF, bx
-        mov     word ptr cs:cs_scale_fraction, 0
-        mov     dx, word ptr [bp-2]
+        mov     bx, word ptr es:[BMP_WIDTH]
+        mov     cs:cs_columns, bx
+        mov     cs:cs_scale_fraction, 0
+        mov     dx, row_step
         mov     ax, es
         mov     ds, ax
-L17630:
+
+        ; Next new column, from the last: its new height pixels bottom to top, each the old
+        ; one at its row's place
+enlarge_next_column:
         push    si
-        mov     cx, word ptr ds:[2]
+        mov     cx, word ptr ds:[BMP_HEIGHT]
         mov     bx, 0
-L17638:
+enlarge_next_row:
         movsb
-        dec     di
+        dec     di                              ; up a row of the new (movsb moved DI on by one)
         dec     di
         dec     si
-        add     bx, dx
+        add     bx, dx                          ; on by the row step: BH whole rows, BL the fraction
         mov     al, bh
         xor     bh, bh
         xor     ah, ah
         sub     si, ax
-        loop    L17638
+        loop    enlarge_next_row
+
+        ; Back to the old column's bottom; a whole column's step on: the old column before
         pop     si
-        mov     cx, word ptr cs:cs_scale_fraction
-        add     cx, word ptr cs:cs_scale_step
+        mov     cx, cs:cs_scale_fraction
+        add     cx, cs:cs_scale_step
         cmp     ch, 0
-        je      L1765F
-        sub     si, word ptr cs:cs_scale_old_height
+        je      enlarge_same_column
+        sub     si, cs:cs_scale_old_height
         xor     ch, ch
-L1765F:
-        mov     word ptr cs:cs_scale_fraction, cx
-        dec     word ptr cs:L171DF
-        jne     L17630
+enlarge_same_column:
+        mov     cs:cs_scale_fraction, cx
+        dec     cs:cs_columns
+        jne     enlarge_next_column
         pop     ds
         pop     es
         pop     di
@@ -1276,9 +1374,9 @@ L1765F:
         mov     sp, bp
         pop     bp
         ret
-L17673 LABEL BYTE
+cs_dissolve_register LABEL WORD
         db      0, 0                            ; Dissolve_Bitmap: its shift register's value
-L17675 LABEL BYTE                               ; Dissolve_Bitmap: 256 thresholds, 1 to 100
+dissolve_thresholds LABEL BYTE                  ; Dissolve_Bitmap: 256 thresholds, 1 to 100
         db      2Ah, 44h, 23h, 1, 46h, 19h
         db      4Fh, 3Bh, 3Fh, 41h, 6, 2Eh, 52h, 1Ch
         db      3Eh, 5Ch, 60h, 2Bh, 1Ch, 25h, 5Ch, 5
@@ -1319,61 +1417,74 @@ _Enlarge_Bitmap ENDP
 ; Dissolves a bitmap, keeping about percent of its pixels in a random pattern and clearing the rest:
 ; the callers fade a picture in or out by it, such as a new building in the city view.
 ;
-; Game logic (no hardware). Dissolves bitmap ([bp+6], a segment): sets to 0 each pixel whose
-; threshold, from the table at L17675, is above percent (low byte of [bp+8]), keeping about
-; percent of every 100. Each column reads the table from a random place, the high byte of the
-; next value of Next_Random_Register's shift register (seeded from Random_Number(1000) at each call), and on
-; through it, wrapping at its end.
+; Dissolves bitmap (a segment): sets to 0 each pixel whose threshold, from dissolve_thresholds,
+; is above percent (its low byte), keeping about percent of every 100. Each column reads the
+; table from a random place, the high byte of the next value of Next_Random_Register's shift
+; register (seeded from Random_Number(1000) at each call), and on through it, wrapping at its
+; end.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L17673, L171DF and Random_Number's state;
-; saves SI, DI, ES and DS. Expects the direction flag clear.
+; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_dissolve_register, cs_columns and
+; Random_Number's state; saves SI, DI, ES and DS. Expects the direction flag clear.
 _Dissolve_Bitmap PROC FAR
+        ARG     bitmap:WORD, percent:WORD
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        mov     ax, 3E8h
+
+        ; Seed the shift register: Random_Number(1000)
+        mov     ax, 1000
         push    ax
         call    far ptr _Random_Number
         add     sp, 2
-        mov     word ptr cs:L17673, ax
-        mov     ax, word ptr [bp+6]
+        mov     cs:cs_dissolve_register, ax
+
+        ; ES:DI = the bitmap's first pixel; its width the columns to do; DL = percent;
+        ; DS = the code segment, for the table
+        mov     ax, bitmap
         mov     es, ax
-        mov     di, 10h
-        mov     ax, word ptr es:[0]
-        mov     word ptr cs:L171DF, ax
-        mov     dx, word ptr [bp+8]
+        mov     di, BMP_PIXELS
+        mov     ax, word ptr es:[BMP_WIDTH]
+        mov     cs:cs_columns, ax
+        mov     dx, percent
         mov     ax, cs
         mov     ds, ax
-L177A3:
-        mov     ax, word ptr cs:L17673
+
+        ; Next column: BX = a random place in the table, the register's next value's high
+        ; byte; DS:SI = its threshold there
+dissolve_next_column:
+        mov     ax, cs:cs_dissolve_register
         call    _Next_Random_Register
-        mov     word ptr cs:L17673, ax
+        mov     cs:cs_dissolve_register, ax
         mov     al, ah
         xor     ah, ah
         mov     bx, ax
         mov     si, bx
-        add     si, offset L17675
-        mov     cx, word ptr es:[2]
-L177C1:
+        add     si, offset dissolve_thresholds
+        mov     cx, word ptr es:[BMP_HEIGHT]
+
+        ; Each pixel down the column: keep it if its threshold is percent or less, else clear it
+dissolve_next_pixel:
         lodsb
-        inc     di
+        inc     di                              ; past the pixel, undone below to clear it
         cmp     al, dl
-        je      L177CD
-        jb      L177CD
+        je      dissolve_pixel_done
+        jb      dissolve_pixel_done
         xor     al, al
         dec     di
         stosb
-L177CD:
+
+        ; The table's next threshold, wrapping after its 256th
+dissolve_pixel_done:
         inc     bx
         xor     bh, bh
         mov     si, bx
-        add     si, offset L17675
-        loop    L177C1
-        dec     word ptr cs:L171DF
-        jne     L177A3
+        add     si, offset dissolve_thresholds
+        loop    dissolve_next_pixel
+        dec     cs:cs_columns
+        jne     dissolve_next_column
         pop     ds
         pop     es
         pop     di
@@ -1388,31 +1499,35 @@ _Dissolve_Bitmap ENDP
 ; colour's brightness. Draw_Unit_Picture greys a unit's figure with it, Apply_Picture_Effect a picture; both with
 ; base 1.
 ;
-; Game logic (no hardware). bitmap ([bp+6]) is a segment, base [bp+8]. Builds in the first 256
-; bytes at segment grey_remap_seg, for each colour, base plus its brightness (1.5 * red + 1.5 *
-; green + blue of its shadow palette (palette_seg) entry) / 16, 0 to 15; then replaces each
-; pixel but colour 0 by its byte there.
+; Bitmap is a segment. Builds in the first 256 bytes at segment grey_remap_seg, for each colour,
+; base plus its brightness (1.5 * red + 1.5 * green + blue of its shadow palette (palette_seg)
+; entry) / 16, 0 to 15; then replaces each pixel but colour 0 by its byte there.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
 _Greyscale_Bitmap PROC FAR
+        ARG     bitmap:WORD, base:WORD
         push    bp
         mov     bp, sp
         push    ds
         push    di
         push    si
         push    es
-        push    ds
-        mov     dx, word ptr [bp+8]
+        push    ds                              ; DGROUP again, for after the table
+
+        ; DX = base; DS:SI = the shadow palette, ES:DI = the table
+        mov     dx, base
         mov     si, 0
         mov     ax, word ptr _grey_remap_seg
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     di, 0
-        mov     cx, 100h
+        mov     cx, DAC_ENTRIES
         xor     ah, ah
-L17805:
+
+        ; Each colour: base + (red + red / 2 + green + green / 2 + blue) / 16
+grey_next_colour:
         xor     bx, bx
         lodsb
         add     bx, ax
@@ -1431,36 +1546,40 @@ L17805:
         add     bx, dx
         mov     al, bl
         stosb
-        loop    L17805
+        loop    grey_next_colour
+
+        ; DS = the table, ES = the bitmap, CX = its width * height; nothing to do for none
         pop     ds
-        mov     ax, word ptr [bp+6]
+        mov     ax, bitmap
         mov     es, ax
         mov     bx, word ptr _grey_remap_seg
         mov     ds, bx
-        mov     ax, word ptr es:[0]
-        mov     bx, word ptr es:[2]
+        mov     ax, word ptr es:[BMP_WIDTH]
+        mov     bx, word ptr es:[BMP_HEIGHT]
         mul     bx
         mov     cx, ax
         cmp     cx, 0
-        je      L17861
+        je      grey_done
         xor     bh, bh
-        mov     di, 10h
+        mov     di, BMP_PIXELS
         mov     si, di
-L1784C:
+
+        ; Each pixel but colour 0 becomes its colour's byte in the table
+grey_next_pixel:
         mov     bl, byte ptr es:[si]
         cmp     bl, 0
-        je      L1785D
+        je      grey_transparent
         mov     al, byte ptr [bx]
         stosb
         inc     si
-        loop    L1784C
-        jmp     short L17861
-        db      90h
-L1785D:
+        loop    grey_next_pixel
+        jmp     short grey_done
+        db      90h                             ; nop: TASM's one pass sized the jump near first
+grey_transparent:
         inc     si
         inc     di
-        loop    L1784C
-L17861:
+        loop    grey_next_pixel
+grey_done:
         pop     es
         pop     si
         pop     di
@@ -1474,29 +1593,34 @@ _Greyscale_Bitmap ENDP
 ; Tints a bitmap: recolours each pixel to one of the 8 colours from base - 7 to base, by its
 ; colour's brightness, the brighter the lower. Apply_Picture_Effect calls it with base 68h and 28h.
 ;
-; Game logic (no hardware). As Greyscale_Bitmap (bitmap [bp+6], base [bp+8]), but each colour's byte
-; is base less its brightness / 32 (0 to 7).
+; As Greyscale_Bitmap (bitmap a segment), but each colour's byte is base less its brightness / 32
+; (0 to 7).
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
 _Tint_Bitmap PROC FAR
+        ARG     bitmap:WORD, base:WORD
         push    bp
         mov     bp, sp
         push    ds
         push    di
         push    si
         push    es
-        push    ds
-        mov     dx, word ptr [bp+8]
+        push    ds                              ; DGROUP again, for after the table
+
+        ; DL = base; DS:SI = the shadow palette, ES:DI = the table
+        mov     dx, base
         mov     si, 0
         mov     ax, word ptr _grey_remap_seg
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     di, 0
-        mov     cx, 100h
+        mov     cx, DAC_ENTRIES
         xor     ah, ah
-L17887:
+
+        ; Each colour: base - (red + red / 2 + green + green / 2 + blue) / 32
+tint_next_colour:
         xor     bx, bx
         lodsb
         add     bx, ax
@@ -1517,36 +1641,40 @@ L17887:
         sub     dh, bl
         mov     al, dh
         stosb
-        loop    L17887
+        loop    tint_next_colour
+
+        ; DS = the table, ES = the bitmap, CX = its width * height; nothing to do for none
         pop     ds
-        mov     ax, word ptr [bp+6]
+        mov     ax, bitmap
         mov     es, ax
         mov     bx, word ptr _grey_remap_seg
         mov     ds, bx
-        mov     ax, word ptr es:[0]
-        mov     bx, word ptr es:[2]
+        mov     ax, word ptr es:[BMP_WIDTH]
+        mov     bx, word ptr es:[BMP_HEIGHT]
         mul     bx
         mov     cx, ax
         cmp     cx, 0
-        je      L178E7
+        je      tint_done
         xor     bh, bh
-        mov     di, 10h
+        mov     di, BMP_PIXELS
         mov     si, di
-L178D2:
+
+        ; Each pixel but colour 0 becomes its colour's byte in the table
+tint_next_pixel:
         mov     bl, byte ptr es:[si]
         cmp     bl, 0
-        je      L178E3
+        je      tint_transparent
         mov     al, byte ptr [bx]
         stosb
         inc     si
-        loop    L178D2
-        jmp     short L178E7
-        db      90h
-L178E3:
+        loop    tint_next_pixel
+        jmp     short tint_done
+        db      90h                             ; nop: TASM's one pass sized the jump near first
+tint_transparent:
         inc     di
         inc     si
-        loop    L178D2
-L178E7:
+        loop    tint_next_pixel
+tint_done:
         pop     es
         pop     si
         pop     di
@@ -1560,26 +1688,33 @@ _Tint_Bitmap ENDP
 ; Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction. No routine in the
 ; source calls it.
 ;
+; Bitmap is a segment; base the brightest pixels' colour, as for Tint_Bitmap.
+;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
 _Unused_Tint_Bitmap_Copy PROC FAR
+        ARG     bitmap:WORD, base:WORD
         push    bp
         mov     bp, sp
         push    ds
         push    di
         push    si
         push    es
-        push    ds
-        mov     dx, word ptr [bp+8]
+        push    ds                              ; DGROUP again, for after the table
+
+        ; DL = base; DS:SI = the shadow palette, ES:DI = the table
+        mov     dx, base
         mov     si, 0
         mov     ax, word ptr _grey_remap_seg
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     di, 0
-        mov     cx, 100h
+        mov     cx, DAC_ENTRIES
         xor     ah, ah
-L1790D:
+
+        ; Each colour: base - (red + red / 2 + green + green / 2 + blue) / 32
+tint2_next_colour:
         xor     bx, bx
         lodsb
         add     bx, ax
@@ -1600,121 +1735,140 @@ L1790D:
         sub     dh, bl
         mov     al, dh
         stosb
-        loop    L1790D
+        loop    tint2_next_colour
+
+        ; DS = the table, ES = the bitmap, CX = its width * height; nothing to do for none
         pop     ds
-        mov     ax, word ptr [bp+6]
+        mov     ax, bitmap
         mov     es, ax
         mov     bx, word ptr _grey_remap_seg
         mov     ds, bx
-        mov     ax, word ptr es:[0]
-        mov     bx, word ptr es:[2]
+        mov     ax, word ptr es:[BMP_WIDTH]
+        mov     bx, word ptr es:[BMP_HEIGHT]
         mul     bx
         mov     cx, ax
         cmp     cx, 0
-        je      L1796D
+        je      tint2_done
         xor     bh, bh
-        mov     di, 10h
+        mov     di, BMP_PIXELS
         mov     si, di
-L17958:
+
+        ; Each pixel but colour 0 becomes its colour's byte in the table
+tint2_next_pixel:
         mov     bl, byte ptr es:[si]
         cmp     bl, 0
-        je      L17969
+        je      tint2_transparent
         mov     al, byte ptr [bx]
         stosb
         inc     si
-        loop    L17958
-        jmp     short L1796D
-        db      90h
-L17969:
+        loop    tint2_next_pixel
+        jmp     short tint2_done
+        db      90h                             ; nop: TASM's one pass sized the jump near first
+tint2_transparent:
         inc     di
         inc     si
-        loop    L17958
-L1796D:
+        loop    tint2_next_pixel
+tint2_done:
         pop     es
         pop     si
         pop     di
         pop     ds
         pop     bp
         ret
-cs_random_low LABEL BYTE
+cs_random_low LABEL WORD
         db      93h, 28h                        ; Random_Number: state, low word
-cs_random_high LABEL BYTE
+cs_random_high LABEL WORD
         db      0Ah, 0                          ; Random_Number: state, high word
 _Unused_Tint_Bitmap_Copy ENDP
 
 ; int far Random_Number(int n)
 ;
-; Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1); Dissolve_Bitmap seeds its
+; Returns a random number from 0 to n - 1 (an n of 0 taken as 1); Dissolve_Bitmap seeds its
 ; dissolve with it.
 ;
-; Game logic (no hardware). Steps a 32-bit linear feedback shift register
-; (cs_random_high:cs_random_low; new bit 31 = bits 0, 1, 2, 4, 6 and 31 XORed) nine times,
-; restarts it at 30BEh if it reaches 0, and gives its low 10 bits modulo n, so never more than
-; 1023. The word at [bp-2] gathers the new bits but is never read.
+; Steps a 32-bit linear feedback shift register (cs_random_high:cs_random_low; new bit 31 =
+; bits 0, 1, 2, 4, 6 and 31 XORed) nine times, restarts it at 30BEh if it reaches 0, and gives
+; its low 10 bits modulo n, so never more than 1023. The local unused_bits gathers the new bits
+; but is never read.
 ;
 ; Returns the number in AX. Changes BX, CX, DX, the flags, cs_random_low and cs_random_high;
 ; saves SI, DI, ES and DS.
 _Random_Number PROC FAR
+        ARG     n:WORD
+        LOCAL   unused_bits:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 2
+        sub     sp, LOCAL_SIZE
         push    ds
         push    di
         push    si
         push    es
-        cmp     word ptr [bp+6], 0
-        jne     L1798C
-        mov     word ptr [bp+6], 1
-L1798C:
-        mov     word ptr [bp-2], 0
-        mov     si, word ptr cs:cs_random_low
-        mov     di, word ptr cs:cs_random_high
+
+        ; n 0 counts as 1
+        cmp     n, 0
+        jne     random_n_set
+        mov     n, 1
+
+        ; DI:SI = the register
+random_n_set:
+        mov     unused_bits, 0
+        mov     si, cs:cs_random_low
+        mov     di, cs:cs_random_high
         mov     cx, 9
-L1799E:
+
+        ; Next step: AL bit 0 = bits 0, 1, 2, 4 and 6 of the register XORed (DX:BX shifted
+        ; right by one bit at a time), then bit 31 (DI's bit 15, DH's bit 0 after seven shifts)
+random_step:
         mov     ax, si
         mov     bx, si
         mov     dx, di
         shr     dx, 1
         rcr     bx, 1
-        xor     ax, bx
+        xor     ax, bx                          ; bit 1
         shr     dx, 1
         rcr     bx, 1
-        xor     ax, bx
-        shr     dx, 1
-        rcr     bx, 1
-        shr     dx, 1
-        rcr     bx, 1
-        xor     ax, bx
+        xor     ax, bx                          ; bit 2
         shr     dx, 1
         rcr     bx, 1
         shr     dx, 1
         rcr     bx, 1
-        xor     ax, bx
+        xor     ax, bx                          ; bit 4
         shr     dx, 1
-        xor     al, dh
+        rcr     bx, 1
+        shr     dx, 1
+        rcr     bx, 1
+        xor     ax, bx                          ; bit 6
+        shr     dx, 1
+        xor     al, dh                          ; bit 31
+
+        ; Shift the new bit in at bit 31 (and into unused_bits)
         mov     dx, ax
         shr     dx, 1
-        rcl     word ptr [bp-2], 1
+        rcl     unused_bits, 1
         shr     ax, 1
         rcr     di, 1
         rcr     si, 1
-        loop    L1799E
+        loop    random_step
+
+        ; A register of 0 would stay 0: restart it
         cmp     si, 0
-        jne     L179E4
+        jne     random_nonzero
         cmp     di, 0
-        jne     L179E4
+        jne     random_nonzero
         mov     si, 30BEh
-L179E4:
-        mov     word ptr cs:cs_random_low, si
-        mov     word ptr cs:cs_random_high, di
+random_nonzero:
+        mov     cs:cs_random_low, si
+        mov     cs:cs_random_high, di
+
+        ; AX = its low 10 bits, modulo n by subtraction
         mov     ax, si
         and     ax, 3FFh
-L179F3:
-        cmp     ax, word ptr [bp+6]
-        jb      L179FD
-        sub     ax, word ptr [bp+6]
-        jmp     short L179F3
-L179FD:
+random_reduce:
+        cmp     ax, n
+        jb      random_done
+        sub     ax, n
+        jmp     short random_reduce
+random_done:
         pop     es
         pop     si
         pop     di
