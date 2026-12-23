@@ -242,8 +242,9 @@ void far Set_Invisibility_Effect(int unit)
     int seen;
 
     owner = battle_units[unit].owner;
-    /* BUG: item_enchantments is left out, so a hero made invisible by an item is drawn in full,
-       though attacks on it treat it as invisible */
+    /* BUG: a hero made invisible by an item is drawn in full, an enemy one not hidden, though
+       attacks on it treat it as invisible. enchantments leaves out the battle unit's
+       item_enchantments, where Apply_Item_Enchantments puts the item's Invisibility. */
     enchantments = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     seen = 1;
     /* Invisibility, as an enchantment or an ability */
