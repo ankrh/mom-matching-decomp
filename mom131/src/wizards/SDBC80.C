@@ -4,8 +4,11 @@ int combat_path_neighbor_offsets[8] = {-20, 20, 22, -22, -21, 21, -1, 1}; /* cel
 int combat_path_left_edge_offsets[8] = {-20, -0x3E8, 22, -0x3E8, -21, 21, -0x3E8, 1}; /* for column 0; -1000 off the map */
 int combat_path_right_edge_offsets[8] = {-0x3E8, 20, -0x3E8, -22, -21, 21, -1, -0x3E8}; /* for column 20; -1000 off the map */
 
-/* Finds the cheapest combat path, diagonal steps costing 1 more, into combat_path_x/combat_path_y and
-   combat_path_length (0 if there is none); returns 0 only when the destination is impassable. */
+/* Finds the cheapest combat path from (from_x, from_y) to (to_x, to_y) over combat_move_costs, a diagonal
+   step costing 1 more: its squares after the start in combat_path_x and combat_path_y, their number in
+   combat_path_length (0 if there is none), and each square's cost from the start in combat_path_costs.
+   The path's cells, gathered in combat_path_reverse_cells, overwrite the start of combat_move_costs.
+   Returns 0 if the destination is impassable, else no value. */
 int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
 {
     int i;
@@ -31,6 +34,9 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
         combat_path_costs[i] = 0xFF;
     combat_path_costs[from_x + from_y * 21] = 0;
     changed = 1;
+    /* BUG: the sweeps go on only while some square comes to be reached from a new neighbor, not while
+       costs fall; a cost that falls through the same neighbor as before may never reach the squares
+       swept before it, so the path found is not always the cheapest */
     while (changed == 1) {
         changed = 0;
         /* each row: column 0, the 19 inner columns, column 20; only the first 20 of the 22 rows */
@@ -159,10 +165,14 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
         combat_path_x[i] = combat_path_reverse_cells[combat_path_length - 1 - i] % 21;
         combat_path_y[i] = combat_path_reverse_cells[combat_path_length - 1 - i] / 21;
     }
+    /* LATENT BUG: returns no value here; no caller reads it, but one that did would get a value
+       left to chance */
 }
 
-/* Marks in combat_path_from_cells (1, else 0) the squares a unit at (from_x, from_y) with moves left
-   can move into: those it reaches with less than moves spent before entering them. */
+/* Marks in combat_path_from_cells (1, else 0) the squares a battle unit at (from_x, from_y) with moves
+   left can move to over combat_move_costs, diagonal steps costing no more: those
+   it reaches having spent less than moves before entering them. combat_path_costs keeps each square's
+   cost from the start. */
 void far Mark_Combat_Reach(int from_x, int from_y, int moves)
 {
     int x;
@@ -189,8 +199,12 @@ void far Mark_Combat_Reach(int from_x, int from_y, int moves)
         combat_path_costs[i] = 0xFF;
     combat_path_costs[from_x + from_y * 21] = 0;
     changed = 1;
+    /* BUG: as in Find_Combat_Path, the sweeps stop once no square is reached from a new neighbor, so
+       a cost that fell through the same neighbor may never reach the squares swept before it, and a
+       square the unit could reach may be left unmarked */
     while (changed == 1) {
         changed = 0;
+        /* each row: column 0, the 19 inner columns, column 20; only the first 20 of the 22 rows */
         cols = 19;
         rows = 20;
         cell = 0;

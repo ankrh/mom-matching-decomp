@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (383)
+## Bugs (385)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -293,6 +293,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Scatter_Combat_Decorations`](ROUTINES.md#scatter_combat_decorations) in `SD89F0.C`: tests the cluster's square, always on the grid, not the decoration's, up to 3 squares from it: one at (21, 11), off the grid, is checked against square (0, 12) and drawn at the screen's bottom right corner.
 - [`Place_Combat_Terrain_Features`](ROUTINES.md#place_combat_terrain_features) in `SD89F0.C`: the bracket closes after the first square, so only (8, 10) is kept free for a city's walls alone: (8, 11-13) and (5-7, 13) get no feature on any battlefield.
 - [`Apply_Earth_To_Mud`](ROUTINES.md#apply_earth_to_mud) in `SD89F0.C`: nothing keeps the 5x5 on the grid, and the spell may be aimed at any square on the screen. Within two squares of the west or east edge, the mud runs on into the row before or after, on the grid's far side, where most squares are off the battlefield and become passable; past the north or south edge it writes into the combat map's other grids and tables, such as the roads, the flying costs of off-map squares, and the positions of the decorations and of a city's houses, which then are drawn elsewhere.
+- [`Find_Combat_Path`](ROUTINES.md#find_combat_path) in `SDBC80.C`: the sweeps go on only while some square comes to be reached from a new neighbor, not while costs fall; a cost that falls through the same neighbor as before may never reach the squares swept before it, so the path found is not always the cheapest
+- [`Mark_Combat_Reach`](ROUTINES.md#mark_combat_reach) in `SDBC80.C`: as in Find_Combat_Path, the sweeps stop once no square is reached from a new neighbor, so a cost that fell through the same neighbor may never reach the squares swept before it, and a square the unit could reach may be left unmarked
 - [`AI_Pick_Research_Spell`](ROUTINES.md#ai_pick_research_spell) in `SDC440.C`: passes the spell's realm (0..5) where Spell_Research_Bonus takes a spell number, so every candidate gets the bonus of spells 0..5, Nature's, not its own realm's or Conjurer's; the computer wizards weigh their research choices on the wrong costs.
 - [`AI_Pick_Spell_Kind`](ROUTINES.md#ai_pick_spell_kind) in `SDC440.C`: Evil Omens, Nature's Wrath, Chaos Surge, Tranquility and Life Force below are weighed by the realms of i, the wizard who cast them, not of the wizard they would hurt, as Eternal Night is; the computer wizards rarely see these as worth a Disjunction.
 - [`AI_Pick_Spell_Kind`](ROUTINES.md#ai_pick_spell_kind) in `SDC440.C`: Aura of Majesty again, where Time Stop (6) or Nature Awareness (7) was surely meant: Aura of Majesty counts twice and those two not at all.
@@ -388,7 +390,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (171)
+## Latent bugs (172)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -537,6 +539,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
+- [`Find_Combat_Path`](ROUTINES.md#find_combat_path) in `SDBC80.C`: returns no value here; no caller reads it, but one that did would get a value left to chance
 - [`AI_List_Known_Spells`](ROUTINES.md#ai_list_known_spells) in `SDC440.C`: ai_known_spells has room for 50 spells, but a wizard may know more; the rest overwrite ai_landmass_own_strength, which nothing reads before AI_Evaluate_Landmasses fills it again, and nothing reads ai_known_spells.
 - [`Unused_Debug_List_Known_Spells`](ROUTINES.md#unused_debug_list_known_spells) in `SDC440.C`: stops before spell 0xD3, so Create Artifact, Summon Champion, Spell of Mastery and Spell of Return are never listed; only a debugging build calling this would show it.
 - [`Unused_AI_Pick_Enemy_Flat_Square`](ROUTINES.md#unused_ai_pick_enemy_flat_square) in `SDC440.C`: plane, not best_plane, as in AI_Pick_Enemy_Land_Square; a caller would get the plane of the last city tried, not of the square found.

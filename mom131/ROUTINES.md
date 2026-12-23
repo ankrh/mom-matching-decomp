@@ -9382,11 +9382,11 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 
 ## SDBC80.C
 
-- <a id="find_combat_path"></a>**`Find_Combat_Path`**: Finds the cheapest combat path, diagonal steps costing 1 more, into combat_path_x/combat_path_y and combat_path_length (0 if there is none); returns 0 only when the destination is impassable.  
+- <a id="find_combat_path"></a>**`Find_Combat_Path`**: Finds the cheapest combat path from (from_x, from_y) to (to_x, to_y) over combat_move_costs, a diagonal step costing 1 more: its squares after the start in combat_path_x and combat_path_y, their number in combat_path_length (0 if there is none), and each square's cost from the start in combat_path_costs.  
   `int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)`  
   WIZARDS.EXE 0xDBC80  
   Called by [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`Move_Battle_Unit`](#move_battle_unit).
-- <a id="mark_combat_reach"></a>**`Mark_Combat_Reach`**: Marks in combat_path_from_cells (1, else 0) the squares a unit at (from_x, from_y) with moves left can move into: those it reaches with less than moves spent before entering them.  
+- <a id="mark_combat_reach"></a>**`Mark_Combat_Reach`**: Marks in combat_path_from_cells (1, else 0) the squares a battle unit at (from_x, from_y) with moves left can move to over combat_move_costs, diagonal steps costing no more: those it reaches having spent less than moves before entering them. combat_path_costs keeps each square's cost from the start.  
   `void far Mark_Combat_Reach(int from_x, int from_y, int moves)`  
   WIZARDS.EXE 0xDC12F  
   Called by [`Fill_Combat_Grid`](#fill_combat_grid).
