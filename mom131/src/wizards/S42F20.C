@@ -2,7 +2,7 @@
 int g_C03E;
 int g_C040;
 int g_C042;
-int g_C044;
+int group_move_started;
 int g_C046;
 int g_C048;
 int g_C04A;
@@ -132,7 +132,7 @@ void far Run_Main_Screen(void)
     group_grid_top = 0x4F;
     cities_screen_first_row = 0;
     g_C03E = 0;
-    g_C044 = 0;
+    group_move_started = 0;
     g_C042 = 1;
     Reset_Map_Draw();
     Build_Main_Screen_Minimap();

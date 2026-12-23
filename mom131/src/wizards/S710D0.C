@@ -167,7 +167,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         Show_Spell_Ward_Warning();
     if (combat == 1 || forced_combat == 1) {
         lead_unit = unit;
-        g_C044 = 0;
+        group_move_started = 0;
         attack_lead_unit = lead_unit;
         attack_defender = defender;
         if (combat_target_type == 5) { /* a lair */

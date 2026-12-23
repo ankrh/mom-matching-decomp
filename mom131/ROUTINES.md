@@ -3889,7 +3889,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 ## S44E70.C
 
 - <a id="draw_group_units"></a>**`Draw_Group_Units`**: Draws each unit of the current group in the main screen's group window, on its backdrop, with its banner, damage, level and weapon, then steps the glow and weapon icon animations.  
-  `int far Draw_Group_Units(void)`  
+  `int far Draw_Group_Units(int grid_left, int grid_top)`  
   WIZARDS.EXE 0x44E70  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Get_Group_Unit_Box`](#get_group_unit_box), [`Step_Unit_Glow`](#step_unit_glow).  
   Called by [`Draw_Main_Screen`](#draw_main_screen).
@@ -3898,11 +3898,11 @@ The city's build screen, where the player chooses what a city is producing, and 
   WIZARDS.EXE 0x44F1A  
   Calls [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`Restore_Main_Screen`](#restore_main_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen).
-- <a id="empty_group_move_start_hook"></a>**`Empty_Group_Move_Start_Hook`**: Does nothing; Move_Group_To_Square calls it while g_C044 is 0.  
+- <a id="empty_group_move_start_hook"></a>**`Empty_Group_Move_Start_Hook`**: Does nothing; Move_Group_To_Square calls it as a group sets off while group_move_started is 0, as it always is: nothing sets it to anything else.  
   `void far Empty_Group_Move_Start_Hook(void)`  
   WIZARDS.EXE 0x44F2E  
   Called by [`Move_Group_To_Square`](#move_group_to_square).
-- <a id="unused_rearm_group_move_hook"></a>**`Unused_Rearm_Group_Move_Hook`**: Clears g_C044; nothing calls it.  
+- <a id="unused_rearm_group_move_hook"></a>**`Unused_Rearm_Group_Move_Hook`**: Clears group_move_started; nothing calls it.  
   `void far Unused_Rearm_Group_Move_Hook(void)`  
   WIZARDS.EXE 0x44F33
 - <a id="check_background_music"></a>**`Check_Background_Music`**: At the end of a turn, every fifth turn, restarts the background music when the player's Historian standing calls for another track.  

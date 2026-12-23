@@ -3,8 +3,9 @@ int background_music_track; /* MUSIC.LBX entry last played: 99 leading, 100 midd
 int music_check_turns = 0; /* turns since the last check, 0..4 */
 /* Draws each unit of the current group in the main screen's group window, on its backdrop, with its
    banner, damage, level and weapon, then steps the glow and weapon icon animations. Returns 0 when
-   there is no group, else nothing; Draw_Main_Screen passes group_grid_left and group_grid_top, ignored. */
-int far Draw_Group_Units(void)
+   there is no group, else nothing. Draw_Main_Screen passes the window's corner, group_grid_left and
+   group_grid_top, but the boxes come from Get_Group_Unit_Box, which reads those globals itself. */
+int far Draw_Group_Units(int grid_left, int grid_top)
 {
     int left, top, right, bottom;
     int i, unit;
@@ -30,15 +31,16 @@ void far Set_Standard_Cursor(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
-/* Does nothing; Move_Group_To_Square calls it while g_C044 is 0. */
+/* Does nothing; Move_Group_To_Square calls it as a group sets off while group_move_started is 0, as it always is:
+   nothing sets it to anything else. */
 void far Empty_Group_Move_Start_Hook(void)
 {
 }
 
-/* Clears g_C044; nothing calls it. */
+/* Clears group_move_started; nothing calls it. */
 void far Unused_Rearm_Group_Move_Hook(void)
 {
-    g_C044 = 0;
+    group_move_started = 0;
 }
 
 /* At the end of a turn, every fifth turn, restarts the background music when the player's

@@ -86,9 +86,9 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
     cur_unit = units[0];
     if (g_C042 == 1) {
         g_C042 = 0;
-        g_C044 = 0;
+        group_move_started = 0;
     }
-    if (g_C044 == 0)
+    if (group_move_started == 0)
         Empty_Group_Move_Start_Hook();
     Move_Group_Toward(player, dest_x, dest_y, path_mode, view_x, view_y, *plane, num_units, units);
     unit = cur_unit;

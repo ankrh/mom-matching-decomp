@@ -3095,7 +3095,7 @@
   "g_C03E": {"WIZARDS.EXE": "ds:0xC03E"},
   "g_C040": {"WIZARDS.EXE": "ds:0xC040"},
   "g_C042": {"WIZARDS.EXE": "ds:0xC042"},
-  "g_C044": {"WIZARDS.EXE": "ds:0xC044"},
+  "group_move_started": {"WIZARDS.EXE": "ds:0xC044"},
   "g_C046": {"WIZARDS.EXE": "ds:0xC046"},
   "g_C048": {"WIZARDS.EXE": "ds:0xC048"},
   "g_C04A": {"WIZARDS.EXE": "ds:0xC04A"},

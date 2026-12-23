@@ -932,7 +932,7 @@ extern struct Defeat_Frame defeat_frames[];
 extern char next_turn_hotkey[];
 extern char no_label[];
 extern char plane_hotkey[];
-int far Draw_Group_Units();
+int far Draw_Group_Units(int, int);
 void far Set_Standard_Cursor(void);
 void far Empty_Group_Move_Start_Hook(void);
 void far Unused_Rearm_Group_Move_Hook(void);
@@ -2872,7 +2872,7 @@ extern char *building_description;
 extern int g_C088, minimap_picture, group_grid_left, group_grid_top;
 extern char g_C080[];
 extern int game_control, spells_control, armies_control, cities_control, magic_control, info_control, plane_control, special_action_control, patrol_control, wait_control, done_control;
-extern int path_shown, num_path_steps, g_C064, group_unit_controls[], next_turn_control, special_action, g_C04C, g_C04A, g_C048, g_C046, g_C044;
+extern int path_shown, num_path_steps, g_C064, group_unit_controls[], next_turn_control, special_action, g_C04C, g_C04A, g_C048, g_C046, group_move_started;
 extern int g_C042, g_C040, g_C03E;
 /* S44E70.C */
 extern int background_music_track;
