@@ -1610,7 +1610,9 @@ void far Edit_Text_Entry(int control)
     strcpy(buf, (char *)control_table[control].f_16);
     while (buf[len] != 0) len++;
     while (Get_String_Width(buf) > width && len > 0) {
-        len -= len;  /* the original's: empties a text too wide, rather than shortening it */
+        /* LATENT BUG: len -= len, not len--: a text already too wide for the box is emptied rather
+           than cut to fit; every text the game puts in a box was typed in it or fits it. */
+        len -= len;
         buf[len] = 0;
     }
     text_entry_cursor = len;
@@ -1769,7 +1771,9 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
     strcpy(buf, text);
     while (buf[len] != 0) len++;
     while (Get_String_Width(buf) > width && len > 0) {
-        len -= len;  /* the original's: empties a text too wide, rather than shortening it */
+        /* LATENT BUG: len -= len, not len--: a name already too wide for the box is emptied rather
+           than cut to fit; every name the game passes fits its box. */
+        len -= len;
         buf[len] = 0;
     }
     text_entry_cursor = len;
@@ -2187,7 +2191,7 @@ int far Add_Button(int x, int y, char *label, int picture, char *key, int help_e
     return control_count - 1;
 }
 /* Adds a toggle button (type 1): picking it flips the int at address `variable` between 0 and 1, and it
-   is drawn pressed while that is 1. Returns its index. */
+   is drawn pressed while that is nonzero. Returns its index. */
 int far Add_Toggle_Button(int x, int y, char *label, int picture, int variable, char *key, int help_entry)
 {
     Init_Button_Control(x, y, label, picture, key, help_entry);
@@ -2289,7 +2293,7 @@ int far Add_Hotkey(char *key)
     return control_count - 1;
 }
 /* Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address
-   `variable` and makes Get_Mouse_Input return return_value. Returns its index. */
+   `variable` and makes Get_Input return return_value rather than its index. Returns its index. */
 int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,
                   int help_entry)
 {
@@ -2333,7 +2337,8 @@ int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols
     return control_count - 1;
 }
 /* Adds a slider control for the int *value in the data segment (Add_Far_Slider_Control with segment 0). Declared
-   void, yet Add_Far_Slider_Control's control index stays in AX, and Choose_Custom_Picks reads it through t_1E2E5. */
+   void, yet Add_Far_Slider_Control's control index stays in AX, and Choose_Custom_Picks reads it through t_1E2E5;
+   the bytes need the void: returning the index adds a jump. */
 void far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,
                    int h, int *value, char *key, int help_entry)
 {
@@ -2406,7 +2411,10 @@ void far Set_Slider_From_Pointer(int control)
         } else if (control_table[control].y1 >= pointer) {
             value = (int)control_table[control].f_1E;
         } else {
-            value = (int)scaled;  /* the original leaves out f_1C here, unlike the horizontal case */
+            /* LATENT BUG: leaves out the range's start f_1C, unlike the horizontal case, so a
+               vertical slider whose range does not start at 0 sets too low a value; the game's
+               only vertical sliders, the magic screen's power distribution staffs, start at 0. */
+            value = (int)scaled;
         }
     }
     if (control_table[control].f_16 > value) {

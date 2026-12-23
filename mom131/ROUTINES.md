@@ -2714,7 +2714,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   WIZARDS.EXE 0x1DB79, MAGIC.EXE 0x1C0BB, ITEMMAKE.EXE 0x225CF; also in `I1DB90.C`  
   Calls [`Init_Button_Control`](#init_button_control).  
   Called by [`Add_Ability_Arrow_Buttons`](#add_ability_arrow_buttons), [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_City_Buttons`](#add_city_buttons), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Group_Order_Buttons`](#add_group_order_buttons), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons), [`Add_New_Item_Controls`](#add_new_item_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls) and 21 more.
-- <a id="add_toggle_button"></a>**`Add_Toggle_Button`**: Adds a toggle button (type 1): picking it flips the int at address `variable` between 0 and 1, and it is drawn pressed while that is 1.  
+- <a id="add_toggle_button"></a>**`Add_Toggle_Button`**: Adds a toggle button (type 1): picking it flips the int at address `variable` between 0 and 1, and it is drawn pressed while that is nonzero.  
   `int far Add_Toggle_Button(int x, int y, char *label, int picture, int variable, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DBB8, MAGIC.EXE 0x1C0FA, ITEMMAKE.EXE 0x2260E; also in `I1DB90.C`  
   Calls [`Init_Button_Control`](#init_button_control).
@@ -2738,7 +2738,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Add_Hotkey(char *key)`  
   WIZARDS.EXE 0x1DF57, MAGIC.EXE 0x1C499, ITEMMAKE.EXE 0x229AD; also in `I1DB90.C`  
   Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Combat`](#run_combat), [`Run_Hero_Items_Screen`](#run_hero_items_screen) and 15 more.
-- <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Mouse_Input return return_value.  
+- <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Input return return_value rather than its index.  
   `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
   Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas).
