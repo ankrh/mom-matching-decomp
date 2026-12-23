@@ -257,7 +257,7 @@ def build(d, parts=None):
         head = SEGMENT.sub('', heads[f] or '')
         where = os.path.relpath(version_path(d, f), src).replace(os.sep, '/').split('/')[:-1] or ['']
         data.append({'f': f, 'folder': where[0], 'sub': '/'.join(where[1:]),
-                     'progs': [e.split('.')[0].title() for e in EXES if f in man.files(e)],
+                     'progs': [e for e in EXES if f in man.files(e)],
                      'head': head[:1].upper() + head[1:], 'b': bugs.get(None, []) + bugs.get('', []), 'r': rs})
     groups = [[SHARED_DIR, 'Shared']] + [[os.path.splitext(e)[0].lower(), e] for e in EXES]
     title = f'{PROJECT["game"]} ({os.path.basename(os.path.normpath(d))}): routines and bugs'
