@@ -24,8 +24,10 @@ Master of Magic 1.31, the version sold today as Master of Magic Classic, comes f
 - **Later:** a second pass over what still reads oddly, naming the source files, then the rest of
   the assembly; later versions of the game, such as the community patches, after that.
 
-`mom131/ROUTINES.md` lists every routine, file by file, with what it does. `mom131/BUGS.md` lists the bugs of the original that the source
-marks, including latent ones that the game never sets off.
+`mom131/ROUTINES.html`, a page to open in a browser, lists every routine, file by file, with what it
+does, the bugs of the original that the source marks (including latent ones that the game never
+sets off), and what each routine calls and is called by; it can be searched and narrowed to the
+bugs.
 
 ## What is here
 
