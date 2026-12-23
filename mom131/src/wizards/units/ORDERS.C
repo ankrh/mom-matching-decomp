@@ -303,6 +303,10 @@ int far Square_Room_For_Unit(int x, int y, int plane, int owner, int unit)
             }
         }
         if (!allowed) {
+            /* BUG: a non-corporeal unit, such as one under Wraith Form, pushed out of a full stack
+               is never put on water nearby, and is lost when only water has room for it, though it
+               walks on water. Neither Unit_Is_Flying nor Unit_Can_Cross_Water counts
+               Unit_Is_Non_Corporeal. Fixed in CP 1.60 (W433FIX). */
             if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1)
                 allowed = 1;
         }
@@ -421,6 +425,10 @@ int far Group_Can_Change_Planes_At(int x, int y, int plane)
     }
     if (Find_Lair_At(x, y, other_plane) != -1)
         return 0;
+    /* BUG: a computer player's group never crosses to the other plane onto a city of its own
+       there, but crosses onto another wizard's unguarded city, standing in it without taking it.
+       Find_Owned_City_At with owner finds only the group's own cities, where another wizard's
+       was meant. Fixed in CP 1.60 (W341AI). */
     if (Find_Owned_City_At(x, y, other_plane, owner) != -1)
         return 0;
     allowed = 0;
