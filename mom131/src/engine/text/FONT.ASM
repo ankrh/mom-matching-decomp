@@ -738,14 +738,14 @@ wgt_run_pixel:
 wgt_transparent:
         ; Index 0: pass over a pixel, a row down
         add     di, VGA_ROW_BYTES
-        loop    wgt_run_pixel                   ; LATENT BUG: loops back into the drawing loop, not
-                                                ; to wgt_transparent, so a run of index 0 longer
-                                                ; than a pixel passes over only its first pixel and
-                                                ; draws the rest in DAC entry (run << 4), the run's
-                                                ; own byte, as a streak in the shadow or outline of
-                                                ; styled text; the fonts mark their glyphs'
-                                                ; transparent stretches with skips, so no such run
-                                                ; reaches it
+        loop    wgt_run_pixel                   ; LATENT BUG: a run of colour index 0 longer than a
+                                                ; pixel would streak the shadow or outline of styled
+                                                ; text in DAC entry (length << 4) below its first
+                                                ; pixel. This loop goes back to wgt_run_pixel, not
+                                                ; to wgt_transparent, so after one pixel it stores
+                                                ; AL, still the run's own byte, for the rest; the
+                                                ; fonts mark their glyphs' transparent stretches
+                                                ; with skips, so no such run reaches it
         jmp     short wgt_next_byte
 wgt_skip:
         ; A skip: move byte & 7Fh rows down (DI += n * VGA_ROW_BYTES); 80h ends the column
