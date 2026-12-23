@@ -9,8 +9,9 @@ int far Unused_Return_2(void)
 }
 
 /* Gives the straight line of squares from start to dest on plane, with each step's movement cost for a group of the
-   given move types (as Get_Group_Move_Types sets them); returns its number of steps, 0 if dest cannot be entered. */
-int far Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying)
+   given move types (as Get_Group_Move_Types sets them); returns its number of steps, 0 if dest cannot be entered.
+   Nothing in the three executables calls it. */
+int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying)
 {
     int num_steps, i;
     Map_EMM_Data();
@@ -145,6 +146,8 @@ void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, i
         *bottom = start_y + y_margin;
     }
     if (*top < 0) *top = 0;
+    /* LATENT BUG: *bottom (up to row 48) was meant, not *top (never past row 39); the rows past 39 that
+       Find_Group_Path then blocks lie in path_map's pad960, which Find_Cheapest_Paths sets afresh */
     if (*top >= 40) *top = 39;
     x_span = abs(start_x - dest_x);
     if (x_span > 30) {
@@ -171,8 +174,9 @@ void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, i
 }
 
 /* Lists the steps, with their movement costs, of the cheapest path Find_Cheapest_Paths found to (dest_x, dest_y), or for a
-   flying group the straight line from (start_x, start_y) at 2 (one move) a step; returns the number of steps. */
-int far Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, int dest_y, signed char *step_x, signed char *step_y, signed char *step_move_cost)
+   flying group the straight line from (start_x, start_y) at 2 (one move) a step; returns the number of steps.
+   Nothing in the three executables calls it. */
+int far Unused_Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, int dest_y, signed char *step_x, signed char *step_y, signed char *step_move_cost)
 {
     int square, num_line_steps, x, y;
     int i, num_steps;
@@ -201,8 +205,9 @@ int far Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, in
 }
 
 /* Fills path_map's move costs for a group of the given move types (as Get_Group_Move_Types sets them) on plane: flying 2
-   a square, 0 on an enchanted road; sailing the sailing costs; forester and mountaineer 1 a land square (any square if also
-   swimming); else the cheapest of the square_movement_costs layers of its types (layer 0 for move_type_0, walking for none). */
+   a square, 0 on an enchanted road; sailing the sailing costs; forester and mountaineer 1 a square walking enters, 0 where
+   walking costs nothing (1 any square if also swimming); else the cheapest of the square_movement_costs layers of its
+   types (layer 0 for move_type_0, walking for none). */
 void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int plane)
 {
     int x;
@@ -219,7 +224,7 @@ void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer,
         flags = (char far *)square_flags[plane];
         move_costs = (char far *)path_map;
         num_squares = 0x960;
-        enchanted_road = 0x18;     /* road (8) and enchanted (0x10) */
+        enchanted_road = SQUARE_ROAD | SQUARE_ENCHANTED_ROAD;
         for (i = 0; i < num_squares; i++) {
             if ((flags[i] & enchanted_road) == enchanted_road)
                 move_costs[i] = 0;
@@ -262,9 +267,12 @@ void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer,
     }
 }
 
-/* Frees the path_cache record path_cache_idx (called once a moved group has no orders left); record 0 is never freed here. */
+/* Frees the path_cache record path_cache_idx (called once a moved group has no orders left). */
 void far Free_Cached_Path(void)
 {
+    /* BUG: > 0 where >= 0 was meant: record 0 is never freed, so its path stays cached after its group
+       arrives, and a computer wizard's group later setting out from the same square to the same
+       destination follows it without a new search, even where the way has since been blocked */
     if (path_cache_idx > 0 && path_cache_idx < 140)
         path_cache[path_cache_idx].start_x = -1;
 }

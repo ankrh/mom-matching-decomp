@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (379)
+## Bugs (380)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -273,6 +273,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold (half of it without Alchemy) instead of adding it, so each turn a banished computer wizard loses the mana it had saved
 - [`AI_Set_Neutral_City_Farmers`](ROUTINES.md#ai_set_neutral_city_farmers) in `SCAAF0.C`: City_Minimum_Farmers is already a count of farmers, not food, yet it is divided by the food a farmer grows too, so the city gets a half or a third of the farmers its people need
 - [`AI_Trim_Settlers_And_Engineers`](ROUTINES.md#ai_trim_settlers_and_engineers) in `SCAAF0.C`: the counts go by landmass number alone, though each plane numbers its landmasses from 1, so a settler or engineer on Arcanus and one on the same-numbered landmass of Myrror share a count, and the computer disbands the second of them
+- [`Free_Cached_Path`](ROUTINES.md#free_cached_path) in `SCE470.C`: > 0 where >= 0 was meant: record 0 is never freed, so its path stays cached after its group arrives, and a computer wizard's group later setting out from the same square to the same destination follows it without a new search, even where the way has since been blocked
 - [`Show_Confirm_Box`](ROUTINES.md#show_confirm_box) in `SCF300.C`: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the Yes button (the first control added), so the test for -1 is never true: playing without a mouse, Esc answers Yes instead of No ("Do you wish to flee?" flees the battle, for one)
 - [`Show_List_Box`](ROUTINES.md#show_list_box) in `SCF300.C`: playing without a mouse, Get_Input gives -1 for Esc before it looks at cancel_area's Esc key, and -1 is no control here, so Esc does not close the list box
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: the third line draws the left side again where the top side belongs, so the beam has no top edge
@@ -384,7 +385,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (169)
+## Latent bugs (170)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -523,6 +524,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: 0 even when a square beside the fortress was stored
 - [`Change_Square_To_Forest`](ROUTINES.md#change_square_to_forest) in `SC4570.C`: a roll of 3 reads forest_terrains[3], past the array's end; the word there, desert_terrains[0], 184, happens to be a Forest tile
 - [`Draw_Outpost_View_Scene`](ROUTINES.md#draw_outpost_view_scene) in `SC60E0.C`: sets the mountains' frame, not the hills', so the hills are drawn from whatever frame they were left at; harmless while the hills picture has one frame.
+- [`Get_Path_Search_Box`](ROUTINES.md#get_path_search_box) in `SCE470.C`: *bottom (up to row 48) was meant, not *top (never past row 39); the rows past 39 that Find_Group_Path then blocks lie in path_map's pad960, which Find_Cheapest_Paths sets afresh
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
 - [`Draw_Map_Cities`](ROUTINES.md#draw_map_cities) in `SD24E0.C`: the city screen's window is the overland one moved by (0xD7, -0x10), running off the screen, not its 5 x 5 map's (0xD7, 4)-(0x13A, 0x5D), so a city just right of or below that map is drawn past it; the city screen's background, drawn after, covers what spills over.
 - [`Find_Cheapest_Grid_Path`](ROUTINES.md#find_cheapest_grid_path) in `SD4040.C`: a path winding through the 225 cells of Find_Local_Map_Path's window can be longer than reverse_path_cells' 100, running on into path_cell_costs (done with by then); only Find_Local_Map_Path, called only by Unused_Find_Map_Path, which nothing calls, asks for so big a grid (Build_Block_Exits' grids have 35 cells)

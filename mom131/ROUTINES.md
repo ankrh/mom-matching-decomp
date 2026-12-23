@@ -1689,7 +1689,7 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
 - <a id="get_wrapped_line_path"></a>**`Get_Wrapped_Line_Path`**: As Unused_Get_Line_Path, but going the shorter way round a map that wraps east-west every width squares (60 overland), with the x values brought back into 0..width-1.  
   `int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys, int width)`  
   WIZARDS.EXE 0x10C2A, MAGIC.EXE 0x10106  
-  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Find_Go_To_Path`](#find_go_to_path), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs), [`Move_Group_Toward`](#move_group_toward), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Trace_Cheapest_Path`](#trace_cheapest_path), [`Unused_Find_Map_Path`](#unused_find_map_path).
+  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Find_Go_To_Path`](#find_go_to_path), [`Move_Group_Toward`](#move_group_toward), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Unused_Find_Map_Path`](#unused_find_map_path), [`Unused_Get_Line_Path_Move_Costs`](#unused_get_line_path_move_costs), [`Unused_Trace_Cheapest_Path`](#unused_trace_cheapest_path).
 
 ## S10E60.C
 
@@ -8904,8 +8904,8 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="unused_return_2"></a>**`Unused_Return_2`**: Returns 2; nothing in the three executables calls it.  
   `int far Unused_Return_2(void)`  
   WIZARDS.EXE 0xCE470
-- <a id="get_line_path_move_costs"></a>**`Get_Line_Path_Move_Costs`**: Gives the straight line of squares from start to dest on plane, with each step's movement cost for a group of the given move types (as Get_Group_Move_Types sets them); returns its number of steps, 0 if dest cannot be entered.  
-  `int far Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying)`  
+- <a id="unused_get_line_path_move_costs"></a>**`Unused_Get_Line_Path_Move_Costs`**: Gives the straight line of squares from start to dest on plane, with each step's movement cost for a group of the given move types (as Get_Group_Move_Types sets them); returns its number of steps, 0 if dest cannot be entered.  
+  `int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying)`  
   WIZARDS.EXE 0xCE47A  
   Calls [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`Map_EMM_Data`](#map_emm_data), [`Set_Path_Map_Move_Costs`](#set_path_map_move_costs).
 - <a id="find_group_path"></a>**`Find_Group_Path`**: Finds the cheapest path for a player's group of the given move types (as Get_Group_Move_Types sets them) from start to dest on plane, a computer wizard's from path_cache when there; returns its number of steps, 0 if there is none.  
@@ -8917,16 +8917,16 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top, int *right, int *bottom)`  
   WIZARDS.EXE 0xCEA78  
   Called by [`Find_Group_Path`](#find_group_path).
-- <a id="trace_cheapest_path"></a>**`Trace_Cheapest_Path`**: Lists the steps, with their movement costs, of the cheapest path Find_Cheapest_Paths found to (dest_x, dest_y), or for a flying group the straight line from (start_x, start_y) at 2 (one move) a step; returns the number of steps.  
-  `int far Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, int dest_y, signed char *step_x, signed char *step_y, signed char *step_move_cost)`  
+- <a id="unused_trace_cheapest_path"></a>**`Unused_Trace_Cheapest_Path`**: Lists the steps, with their movement costs, of the cheapest path Find_Cheapest_Paths found to (dest_x, dest_y), or for a flying group the straight line from (start_x, start_y) at 2 (one move) a step; returns the number of steps.  
+  `int far Unused_Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, int dest_y, signed char *step_x, signed char *step_y, signed char *step_move_cost)`  
   WIZARDS.EXE 0xCEB6B  
   Calls [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`Map_EMM_Data`](#map_emm_data).
-- <a id="set_path_map_move_costs"></a>**`Set_Path_Map_Move_Costs`**: Fills path_map's move costs for a group of the given move types (as Get_Group_Move_Types sets them) on plane: flying 2 a square, 0 on an enchanted road; sailing the sailing costs; forester and mountaineer 1 a land square (any square if also swimming); else the cheapest of the square_movement_costs layers of its types (layer 0 for move_type_0, walking for none).  
+- <a id="set_path_map_move_costs"></a>**`Set_Path_Map_Move_Costs`**: Fills path_map's move costs for a group of the given move types (as Get_Group_Move_Types sets them) on plane: flying 2 a square, 0 on an enchanted road; sailing the sailing costs; forester and mountaineer 1 a square walking enters, 0 where walking costs nothing (1 any square if also swimming); else the cheapest of the square_movement_costs layers of its types (layer 0 for move_type_0, walking for   
   `void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int plane)`  
   WIZARDS.EXE 0xCEC7F  
   Calls [`Far_Copy`](#far_copy), [`Far_Fill`](#far_fill), [`Far_Min_Bytes`](#far_min_bytes), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Find_Group_Path`](#find_group_path), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs).
-- <a id="free_cached_path"></a>**`Free_Cached_Path`**: Frees the path_cache record path_cache_idx (called once a moved group has no orders left); record 0 is never freed here.  
+  Called by [`Find_Group_Path`](#find_group_path), [`Unused_Get_Line_Path_Move_Costs`](#unused_get_line_path_move_costs).
+- <a id="free_cached_path"></a>**`Free_Cached_Path`**: Frees the path_cache record path_cache_idx (called once a moved group has no orders left).  
   `void far Free_Cached_Path(void)`  
   WIZARDS.EXE 0xCF036  
   Called by [`Continue_Group_Move`](#continue_group_move).
