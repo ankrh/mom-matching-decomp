@@ -389,7 +389,7 @@ struct Combat_Map {
     unsigned char roads[22][21];          /* [y][x] COMBAT_ROAD_ bits: a road's pieces, or Floating Island */
     unsigned char walking_costs[22][21];  /* [y][x] walking cost, 0xFF impassable */
     unsigned char flying_costs[22][21];   /* [y][x] flying cost, 0xFF off the map */
-    unsigned char f_AD4[22][21];
+    unsigned char unused_walking_costs[22][21];          /* [y][x] the walking costs again, for a move kind (3) no unit has */
     unsigned char sailing_costs[22][21];  /* [y][x] sailing cost, 0xFF impassable */
     int num_decorations;
     int decoration_x[100];                /* screen x */

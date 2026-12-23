@@ -9336,7 +9336,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xDAC50  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Build_Combat_Map`](#build_combat_map).
-- <a id="set_combat_move_costs"></a>**`Set_Combat_Move_Costs`**: Sets the combat map's four move cost grids from each square's terrain and roads, makes the corners off the diamond-shaped battlefield impassable and, except on open land or at a city (structure 0 or 2), the middle square (6, 11) too. site_kind and city_walls go unused.  
+- <a id="set_combat_move_costs"></a>**`Set_Combat_Move_Costs`**: Sets the combat map's four move cost grids from each square's terrain, roads and Floating Islands, makes the corners off the diamond-shaped battlefield impassable and, except on open land or at a city (structure 0 or 2), the middle square (6, 11) too, where the outpost, fortress, tower, node or lair stands. site_kind and city_walls go unused.  
   `void far Set_Combat_Move_Costs(int site_kind, int city_walls)`  
   WIZARDS.EXE 0xDB3C8  
   Called by [`Build_Combat_Map`](#build_combat_map).
@@ -9345,11 +9345,11 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xDB7D5  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Build_Combat_Map`](#build_combat_map).
-- <a id="combat_square_to_screen"></a>**`Combat_Square_To_Screen`**: Gives the screen position of combat square (x, y), offset by (sub_x, sub_y) eighths of a square along its sides: the squares are 32x16-pixel diamonds, (0, 0) at the top.  
+- <a id="combat_square_to_screen"></a>**`Combat_Square_To_Screen`**: Gives the screen position of a point of combat square (x, y): its top corner, moved (sub_x, sub_y) eighths of a square along its sides, so that (4, 4) is its centre.  
   `void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen_x, int *screen_y)`  
   WIZARDS.EXE 0xDB8CE  
   Called by [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Figure`](#add_combat_figure), [`Add_Combat_Spell_Effect`](#add_combat_spell_effect), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Wrack`](#apply_wrack) and 9 more.
-- <a id="apply_earth_to_mud"></a>**`Apply_Earth_To_Mud`**: Earth to Mud: turns the squares of terrain 0 or 2 in the 5x5 around combat square (x, y) to mud, which costs 12 to cross except in flight.  
+- <a id="apply_earth_to_mud"></a>**`Apply_Earth_To_Mud`**: Earth to Mud: turns the squares of terrain 0 or 2 in the 5x5 around combat square (x, y) to mud, which costs 12 to cross by any movement but flying.  
   `void far Apply_Earth_To_Mud(int x, int y)`  
   WIZARDS.EXE 0xDB912  
   Called by [`Apply_Combat_Spell`](#apply_combat_spell).
@@ -9374,7 +9374,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xDBAA0  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Read_File`](#dos_read_file).  
   Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Run_Combat`](#run_combat), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Show_Victory_Scene`](#show_victory_scene).
-- <a id="save_world_data_space"></a>**`Save_World_Data_Space`**: Saves the world data space (cities, map squares) to COMBAT.TMP, so that diplomacy, combat or the victory scene can load pictures there; Load_World_Data_Space loads it back.  
+- <a id="save_world_data_space"></a>**`Save_World_Data_Space`**: Saves the world data space (cities, map squares) to COMBAT.TMP, so that diplomacy, combat, the Spell of Mastery or a victory scene can load pictures and music there; Load_World_Data_Space loads it back.  
   `void far Save_World_Data_Space(void)`  
   WIZARDS.EXE 0xDBB1E  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file).  

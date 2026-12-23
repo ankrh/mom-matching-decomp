@@ -524,8 +524,8 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
                 combat_map->decoration_y[combat_map->num_decorations] = screen_y;
                 if (combat_map->walking_costs[y][x] < 4)
                     combat_map->walking_costs[y][x] = combat_map->walking_costs[y][x] + 1;
-                if (combat_map->f_AD4[y][x] < 4)
-                    combat_map->f_AD4[y][x] = combat_map->f_AD4[y][x] + 1;
+                if (combat_map->unused_walking_costs[y][x] < 4)
+                    combat_map->unused_walking_costs[y][x] = combat_map->unused_walking_costs[y][x] + 1;
                 combat_map->decoration_kinds[combat_map->num_decorations] = Roll_Die(5) - 1;
                 combat_map->num_decorations++;
             } else {
@@ -597,8 +597,8 @@ void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
             combat_map->feature_y[combat_map->num_features] = screen_y;
             if (combat_map->walking_costs[y][x] < 4)
                 combat_map->walking_costs[y][x] = combat_map->walking_costs[y][x] + 1;
-            if (combat_map->f_AD4[y][x] < 4)
-                combat_map->f_AD4[y][x] = combat_map->f_AD4[y][x] + 1;
+            if (combat_map->unused_walking_costs[y][x] < 4)
+                combat_map->unused_walking_costs[y][x] = combat_map->unused_walking_costs[y][x] + 1;
             combat_map->feature_pictures[combat_map->num_features] = terrain_feature_pictures[Roll_Die(5) - 1];
             combat_map->num_features++;
         } else
@@ -1187,9 +1187,10 @@ void far Set_Combat_Map_Tiles(int terrain_kind)
     }
 }
 
-/* Sets the combat map's four move cost grids from each square's terrain and roads, makes the
-   corners off the diamond-shaped battlefield impassable and, except on open land or at a city
-   (structure 0 or 2), the middle square (6, 11) too. site_kind and city_walls go unused. */
+/* Sets the combat map's four move cost grids from each square's terrain, roads and Floating
+   Islands, makes the corners off the diamond-shaped battlefield impassable and, except on open
+   land or at a city (structure 0 or 2), the middle square (6, 11) too, where the outpost,
+   fortress, tower, node or lair stands. site_kind and city_walls go unused. */
 void far Set_Combat_Move_Costs(int site_kind, int city_walls)
 {
     register int y;
@@ -1203,31 +1204,31 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
             case 0:
                 combat_map->walking_costs[y][x] = 2;
                 combat_map->flying_costs[y][x] = 2;
-                combat_map->f_AD4[y][x] = 2;
+                combat_map->unused_walking_costs[y][x] = 2;
                 combat_map->sailing_costs[y][x] = 0xFF;
                 break;
             case 1:
                 combat_map->walking_costs[y][x] = 4;
                 combat_map->flying_costs[y][x] = 2;
-                combat_map->f_AD4[y][x] = 4;
+                combat_map->unused_walking_costs[y][x] = 4;
                 combat_map->sailing_costs[y][x] = 0xFF;
                 break;
             case 2:
                 combat_map->walking_costs[y][x] = 2;
                 combat_map->flying_costs[y][x] = 2;
-                combat_map->f_AD4[y][x] = 2;
+                combat_map->unused_walking_costs[y][x] = 2;
                 combat_map->sailing_costs[y][x] = 0xFF;
                 break;
             case 3:
                 combat_map->walking_costs[y][x] = 4;
                 combat_map->flying_costs[y][x] = 2;
-                combat_map->f_AD4[y][x] = 4;
+                combat_map->unused_walking_costs[y][x] = 4;
                 combat_map->sailing_costs[y][x] = 2;
                 break;
             case 4:
                 combat_map->walking_costs[y][x] = 0xFF;
                 combat_map->flying_costs[y][x] = 2;
-                combat_map->f_AD4[y][x] = 0xFF;
+                combat_map->unused_walking_costs[y][x] = 0xFF;
                 combat_map->sailing_costs[y][x] = 2;
                 break;
             }
@@ -1237,10 +1238,11 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
             square = combat_map->roads[y][x];
-            if (square != 0 && square != 0x81) {
+            /* a Floating Island's picture square, beside the island, gives no footing */
+            if (square != 0 && square != (COMBAT_ROAD_FLOATING_ISLAND | COMBAT_ROAD_ISLAND_PICTURE)) {
                 combat_map->walking_costs[y][x] = 1;
                 combat_map->flying_costs[y][x] = 2;
-                combat_map->f_AD4[y][x] = 1;
+                combat_map->unused_walking_costs[y][x] = 1;
                 combat_map->sailing_costs[y][x] = 0xFF;
             }
         }
@@ -1250,7 +1252,7 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
         for (x = 0; x < 11 - y; x++) {
             combat_map->walking_costs[y][x] = 0xFF;
             combat_map->flying_costs[y][x] = 0xFF;
-            combat_map->f_AD4[y][x] = 0xFF;
+            combat_map->unused_walking_costs[y][x] = 0xFF;
             combat_map->sailing_costs[y][x] = 0xFF;
         }
     }
@@ -1258,7 +1260,7 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
         for (x = 0; x < y - 9; x++) {
             combat_map->walking_costs[y][x] = 0xFF;
             combat_map->flying_costs[y][x] = 0xFF;
-            combat_map->f_AD4[y][x] = 0xFF;
+            combat_map->unused_walking_costs[y][x] = 0xFF;
             combat_map->sailing_costs[y][x] = 0xFF;
         }
     }
@@ -1266,7 +1268,7 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
         for (x = y + 10; x < 21; x++) {
             combat_map->walking_costs[y][x] = 0xFF;
             combat_map->flying_costs[y][x] = 0xFF;
-            combat_map->f_AD4[y][x] = 0xFF;
+            combat_map->unused_walking_costs[y][x] = 0xFF;
             combat_map->sailing_costs[y][x] = 0xFF;
         }
     }
@@ -1274,7 +1276,7 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
         for (x = 32 - y; x < 21; x++) {
             combat_map->walking_costs[y][x] = 0xFF;
             combat_map->flying_costs[y][x] = 0xFF;
-            combat_map->f_AD4[y][x] = 0xFF;
+            combat_map->unused_walking_costs[y][x] = 0xFF;
             combat_map->sailing_costs[y][x] = 0xFF;
         }
     }
@@ -1282,7 +1284,7 @@ void far Set_Combat_Move_Costs(int site_kind, int city_walls)
     if (combat_map->structure != 0 && combat_map->structure != 2) {
         combat_map->walking_costs[11][6] = 0xFF;
         combat_map->flying_costs[11][6] = 0xFF;
-        combat_map->f_AD4[11][6] = 0xFF;
+        combat_map->unused_walking_costs[11][6] = 0xFF;
         combat_map->sailing_costs[11][6] = 0xFF;
     }
 }
@@ -1330,8 +1332,9 @@ void far Scatter_Combat_Terrain(int terrain, int num_patches, int step_range, in
 }
 
 
-/* Gives the screen position of combat square (x, y), offset by (sub_x, sub_y) eighths of a
-   square along its sides: the squares are 32x16-pixel diamonds, (0, 0) at the top. */
+/* Gives the screen position of a point of combat square (x, y): its top corner, moved (sub_x,
+   sub_y) eighths of a square along its sides, so that (4, 4) is its centre. The squares are
+   32x16-pixel diamonds, square (0, 0) at the grid's top. */
 void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen_x, int *screen_y)
 {
     register int sx;
@@ -1346,7 +1349,7 @@ void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen
 }
 
 /* Earth to Mud: turns the squares of terrain 0 or 2 in the 5x5 around combat square (x, y)
-   to mud, which costs 12 to cross except in flight. */
+   to mud, which costs 12 to cross by any movement but flying. */
 void far Apply_Earth_To_Mud(int x, int y)
 {
     register int dx;
@@ -1354,13 +1357,19 @@ void far Apply_Earth_To_Mud(int x, int y)
     register int center_x;
 
     center_x = x;  /* the original's register copy of x */
+    /* BUG: nothing keeps the 5x5 on the grid, and the spell may be aimed at any square on the
+       screen. Within two squares of the west or east edge, the mud runs on into the row before
+       or after, on the grid's far side, where most squares are off the battlefield and become
+       passable; past the north or south edge it writes into the combat map's other grids and
+       tables, such as the roads, the flying costs of off-map squares, and the positions of the
+       decorations and of a city's houses, which then are drawn elsewhere. */
     for (dy = -2; dy < 3; dy++) {
         for (dx = -2; dx < 3; dx++) {
             if (combat_map->terrain[y + dy][center_x + dx] == 0 ||
                 combat_map->terrain[y + dy][center_x + dx] == 2) {
                 combat_map->mud[y + dy][center_x + dx] = 1;
                 combat_map->walking_costs[y + dy][center_x + dx] = 12;
-                combat_map->f_AD4[y + dy][center_x + dx] = 12;
+                combat_map->unused_walking_costs[y + dy][center_x + dx] = 12;
                 combat_map->sailing_costs[y + dy][center_x + dx] = 12;
             }
         }
@@ -1428,8 +1437,9 @@ void far Load_World_Data_Space(void)
     DOS_Close_File(handle);
 }
 
-/* Saves the world data space (cities, map squares) to COMBAT.TMP, so that diplomacy, combat
-   or the victory scene can load pictures there; Load_World_Data_Space loads it back. */
+/* Saves the world data space (cities, map squares) to COMBAT.TMP, so that diplomacy, combat,
+   the Spell of Mastery or a victory scene can load pictures and music there;
+   Load_World_Data_Space loads it back. */
 void far Save_World_Data_Space(void)
 {
     int rest_paragraphs;

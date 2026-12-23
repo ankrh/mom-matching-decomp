@@ -131,7 +131,7 @@ void far Load_Combat_Move_Costs(int unit)
         Far_Copy(combat_move_costs, combat_map->flying_costs, sizeof combat_map->flying_costs);
         break;
     case 3:     /* Get_Move_Kind never gives it */
-        Far_Copy(combat_move_costs, combat_map->f_AD4, sizeof combat_map->f_AD4);
+        Far_Copy(combat_move_costs, combat_map->unused_walking_costs, sizeof combat_map->unused_walking_costs);
         break;
     case 4:     /* sailing */
         Far_Copy(combat_move_costs, combat_map->sailing_costs, sizeof combat_map->sailing_costs);
