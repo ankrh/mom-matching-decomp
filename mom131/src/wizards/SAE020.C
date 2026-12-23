@@ -102,8 +102,7 @@ void far Apply_Wrack(int player)
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
         for (hit = 0; hit < num_hits; hit++) {
-            if (hit > i) continue;
-            if (hit + Get_Picture_Frame_Count(spell_animation) >= i) {
+            if (hit <= i && hit + Get_Picture_Frame_Count(spell_animation) >= i) {
                 Combat_Square_To_Screen(battle_units[hit_units[hit]].x, battle_units[hit_units[hit]].y, 4, 4, &screen_x, &screen_y);
                 if (big == 0) {
                     screen_x -= 14;
@@ -147,16 +146,14 @@ void far Apply_Call_Lightning(int player)
         enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
         if (battle_units[unit].owner == player) continue;
         if (battle_units[unit].status != 0) continue;
-        if (!(enchantments & ENCHANTMENT_WRAITH_FORM)) {
-            if (Roll_Die(2) == 1) {
-                Mark_Time();
-                Roll_Spell_Damage(3, unit, damage, 0);    /* the bolt's strength from spell 3's record, Wall of Stone's */
-                Animate_Lightning_Bolt(battle_units[unit].x, battle_units[unit].y, -1);
-                Apply_Battle_Unit_Damage(unit, damage);
-                Wait_Ticks_After_Mark(Roll_Die(10) + 3);
-                bolts--;
-                tries = 0;
-            }
+        if (!(enchantments & ENCHANTMENT_WRAITH_FORM) && Roll_Die(2) == 1) {
+            Mark_Time();
+            Roll_Spell_Damage(3, unit, damage, 0);    /* the bolt's strength from spell 3's record, Wall of Stone's */
+            Animate_Lightning_Bolt(battle_units[unit].x, battle_units[unit].y, -1);
+            Apply_Battle_Unit_Damage(unit, damage);
+            Wait_Ticks_After_Mark(Roll_Die(10) + 3);
+            bolts--;
+            tries = 0;
         }
     }
     Mark_Time();
@@ -798,7 +795,7 @@ void far Set_Vortex_Move_Cursor(int vortex)
     active_tile_x = vortexes[vortex].x;
     active_tile_y = vortexes[vortex].y;
     tile_cursor_frame = (tile_cursor_frame + 1) % 3;
-    if (offset + 0xA8 > pointer_y) {  /* above the combat panel */
+    if (pointer_y < offset + 0xA8) {  /* above the combat panel */
         mouse_tile_shown = 0;
         x = Screen_To_Combat_Square_X(pointer_x, pointer_y);
         y = Screen_To_Combat_Square_Y(pointer_x, pointer_y);
