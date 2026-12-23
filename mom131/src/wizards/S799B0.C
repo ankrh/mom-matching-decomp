@@ -40,7 +40,7 @@ void far Show_Combat_Info_Panel(void)
 {
     int done;
     int key;
-    int field;
+    int screen_area;    /* the whole screen, so that any click closes the panel */
     register int i;
     register int height;
 
@@ -95,9 +95,9 @@ void far Show_Combat_Info_Panel(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        field = Add_Click_Area(0, 0, 0x13F, 0xC7, escape_hotkey, -1);
+        screen_area = Add_Click_Area(0, 0, 0x13F, 0xC7, escape_hotkey, -1);
         key = Get_Input();
-        if (key == field) {
+        if (key == screen_area) {
             done = -1;
         }
         if (done == 0) {
@@ -445,7 +445,8 @@ void far Find_Combat_Node_Aura(void)
 }
 
 /* Draws a live battle unit's figures together into unit_figures_picture (allocated in
-   world_data_space even for a dead unit), facing 7, for the animations that fade it out and in. */
+   world_data_space even for a dead unit), always facing 7, for the animations that teleport it,
+   sink it into or raise it from the battlefield. */
 void far Draw_Unit_Figures_Picture(int unit)
 {
     int num_figures;
@@ -467,13 +468,17 @@ void far Draw_Unit_Figures_Picture(int unit)
     int figure;
     int facing;
 
-    unit_figures_picture = ((int (far *)(int, int))Allocate_Next_Space_Block)(world_data_space, 0x7C);
+    unit_figures_picture = Allocate_Next_Space_Block(world_data_space, 0x7C);
     if (battle_units[unit].status != 0) {
         return;
     }
+    /* LATENT BUG: a 47 by 42 bitmap and its header take 1990 bytes, 6 more than the 0x7C paragraphs
+       allocated for it: the foot of its last column spills past the block into world_data_space's free rest,
+       where nothing lies while the fade uses the picture. */
     Create_Blank_Bitmap(47, 42, unit_figures_picture);
     num_figures = battle_units[unit].figures;
     max_figures = battle_units[unit].max_figures;
+    /* spell 111, Hydra: its unit is one figure, its figures are its heads */
     if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].effect.w) {
         num_figures = 1;
         max_figures = 1;
@@ -545,8 +550,9 @@ void far Draw_Unit_Figures_Picture(int unit)
     }
 }
 
-/* Makes the owner's next unit with moves left the active one, setting no_unit_can_move if none
-   has any; then, if the active unit is not human_side's, makes the attacker's first unit active. */
+/* Makes active the owner's unit with moves left nearest the active one (Activate_Nearest_Battle_Unit),
+   setting no_unit_can_move if none has any; then, if the active unit is not human_side's, makes the
+   attacker's first battle unit active, without Set_Active_Battle_Unit. */
 void far Activate_Next_Battle_Unit(int owner)
 {
     int none_can_move;
@@ -564,7 +570,7 @@ void far Activate_Next_Battle_Unit(int owner)
         }
         done = 1;
     }
-    if (all_units_moved == 0) {
+    if (all_units_moved == 0) {    /* the overland map's flag, not a combat one */
         if (battle_units[active_battle_unit].moves > 0 && battle_units[active_battle_unit].owner == human_side) {
             units_immobilized = 0;
         }
@@ -748,7 +754,7 @@ void far Allocate_Combat_Tables_And_Icons(void)
     combat_spell_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x17, screen_space);
     combat_wait_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x18, screen_space);
     combat_done_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1C, screen_space);
-    g_C428 = Append_LBX_Entry_To_Space(compix_lbx, 0x1A, screen_space);
+    combat_auto_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1A, screen_space);
     combat_info_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x19, screen_space);
     combat_flee_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1B, screen_space);
     for (i = 0; i < 9; i++) {
@@ -793,6 +799,8 @@ void far Cast_Spell_As_Wizard_Or_Unit(int unit)
     char *choices[4];
     register int result;            /* Cast_Combat_Spell's: 0 nothing castable, 2 cast; 1 on Cancel */
 
+    /* Cast_Combat_Spell takes only the caster; the original passes the combat square too, so the
+       calls keep the cast for those bytes */
     if (wizard_can_cast == 1) {
         choices[0] = wizard_records[0].name;
         choices[1] = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name;

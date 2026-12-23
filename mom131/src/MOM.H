@@ -2972,7 +2972,7 @@ extern signed char *combat_grid[];
 extern struct Mouse_Region *combat_mouse_region;
 extern int combat_terrain,no_unit_can_move, combat_turn, combat_enchantment_icons[], attacker_enchantment_icons[][2], defender_enchantment_icons[][2], num_defender_enchantment_icons, num_attacker_enchantment_icons;
 extern int combat_x, combat_y, combat_plane, attacker_enchantment_controls[], defender_enchantment_controls[], combat_opponent, first_attacker_enchantment_icon, first_defender_enchantment_icon, wizard_can_cast, human_side;
-extern int computer_side, auto_combat, computer_side_moved, combat_spell_button_disabled, combat_wait_button_disabled, combat_done_button_disabled, g_C428, combat_flee_button_disabled, combat_info_button_disabled, combat_cancel_button, attacker_sees_invisible;
+extern int computer_side, auto_combat, computer_side_moved, combat_spell_button_disabled, combat_wait_button_disabled, combat_done_button_disabled, combat_auto_button_disabled, combat_flee_button_disabled, combat_info_button_disabled, combat_cancel_button, attacker_sees_invisible;
 extern int defender_sees_invisible, combat_music, silent_sound, collateral_damage;
 extern char combat_city_name[];
 extern int wizard_city_combat, units_immobilized;

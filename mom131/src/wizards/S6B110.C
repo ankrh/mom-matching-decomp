@@ -10,7 +10,7 @@ int attacker_sees_invisible;
 int combat_cancel_button;
 int combat_info_button_disabled;
 int combat_flee_button_disabled;
-int g_C428;
+int combat_auto_button_disabled;
 int combat_done_button_disabled;
 int combat_wait_button_disabled;
 int combat_spell_button_disabled;

@@ -6173,12 +6173,12 @@ Combat: setting up the battle units at its start, the turns passing between the 
   `void far Find_Combat_Node_Aura(void)`  
   WIZARDS.EXE 0x7A46B  
   Called by [`Run_Combat`](#run_combat).
-- <a id="draw_unit_figures_picture"></a>**`Draw_Unit_Figures_Picture`**: Draws a live battle unit's figures together into unit_figures_picture (allocated in world_data_space even for a dead unit), facing 7, for the animations that fade it out and in.  
+- <a id="draw_unit_figures_picture"></a>**`Draw_Unit_Figures_Picture`**: Draws a live battle unit's figures together into unit_figures_picture (allocated in world_data_space even for a dead unit), always facing 7, for the animations that teleport it, sink it into or raise it from the battlefield.  
   `void far Draw_Unit_Figures_Picture(int unit)`  
   WIZARDS.EXE 0x7A50E  
   Calls [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Picture_Effect`](#apply_picture_effect), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Combat_Figure_Position`](#get_combat_figure_position), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Battle_Unit_Animation`](#set_battle_unit_animation) and 3 more.  
   Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting).
-- <a id="activate_next_battle_unit"></a>**`Activate_Next_Battle_Unit`**: Makes the owner's next unit with moves left the active one, setting no_unit_can_move if none has any; then, if the active unit is not human_side's, makes the attacker's first unit active.  
+- <a id="activate_next_battle_unit"></a>**`Activate_Next_Battle_Unit`**: Makes active the owner's unit with moves left nearest the active one (Activate_Nearest_Battle_Unit), setting no_unit_can_move if none has any; then, if the active unit is not human_side's, makes the attacker's first battle unit active, without Set_Active_Battle_Unit.  
   `void far Activate_Next_Battle_Unit(int owner)`  
   WIZARDS.EXE 0x7A80A  
   Calls [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit).  

@@ -3388,7 +3388,7 @@
   "combat_cancel_button": {"WIZARDS.EXE": "ds:0xC422"},
   "combat_info_button_disabled": {"WIZARDS.EXE": "ds:0xC424"},
   "combat_flee_button_disabled": {"WIZARDS.EXE": "ds:0xC426"},
-  "g_C428": {"WIZARDS.EXE": "ds:0xC428"},
+  "combat_auto_button_disabled": {"WIZARDS.EXE": "ds:0xC428"},
   "combat_done_button_disabled": {"WIZARDS.EXE": "ds:0xC42A"},
   "combat_wait_button_disabled": {"WIZARDS.EXE": "ds:0xC42C"},
   "combat_spell_button_disabled": {"WIZARDS.EXE": "ds:0xC42E"},
