@@ -5816,7 +5816,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
   WIZARDS.EXE 0x719EF  
   Calls [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Build_Road`](#build_road), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Hide_Active_Group`](#hide_active_group), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Wind_Walking`](#items_give_wind_walking) and 17 more.  
   Called by [`Move_Group_Toward`](#move_group_toward).
-- <a id="make_contacts_in_scouting_range"></a>**`Make_Contacts_In_Scouting_Range`**: A player's units at (x, y, plane) see within scouting_range squares: each other wizard's unit or city seen makes the two computer wizards contacted, and each city seen (or within 3 squares) becomes known to the player.  
+- <a id="make_contacts_in_scouting_range"></a>**`Make_Contacts_In_Scouting_Range`**: A player's units at (x, y, plane) see within scouting_range squares: a computer wizard that sees another computer wizard's unit or city makes contact with it, both ways, and each other wizard's city seen (or within 3 squares) becomes known to the player.  
   `int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int scouting_range)`  
   WIZARDS.EXE 0x7216E  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Wrapped_Distance`](#wrapped_distance).  

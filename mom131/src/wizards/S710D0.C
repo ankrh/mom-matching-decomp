@@ -13,7 +13,8 @@ signed char path_x[186]; /* [180..184]: 1 where each of the five Spell Wards bar
  * Moves a player's group of num_units units toward (dest_x, dest_y) as far as its moves go (path_mode
  * 0 or 3: the cheapest path; 2: one square along the road its Engineers build), fighting the lair, city
  * or units met at the end, charging the moves and setting go-to orders; *view_x, *view_y: the map
- * view. Returns 1 if the group moved, else 0.
+ * view. Returns 0 when the group has no moves left, no path, or is still building its road, else 1
+ * (also when it is stopped before its first square).
  */
 int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int *view_x, int *view_y, int plane,
                   int num_units, int *units)
@@ -111,9 +112,10 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         }
         /* a unit still building waits a turn; at the road's end the road is finished and the order
            ends; else the unit moves one square and starts on that square's road (step: 1 if it moves). */
-        /* BUG: num_steps, the path's length, is overwritten for each unit, so after a unit that stays
-           the next one takes the road to have ended: in a group whose units have different turns
-           left, a unit listed after one still building finishes its road there and drops its order */
+        /* LATENT BUG: num_steps, the path's length, is overwritten for each unit, so after a unit
+           that stays the next one takes the road to have ended: in a group whose units had different
+           turns left, a unit listed after one still building would finish its road there and drop its
+           order; but List_Units_Ordered_To groups only units with the same turns left */
         step = 1;
         for (i = 0; i < num_units; i++) {
             if (unit_list[units[i]].road_turns_left > 0) {
@@ -216,7 +218,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             unit_list[unit].dest_y = 0;
             keep_going = 0;
         }
-        if (keep_going == 1 && unit_list[unit].order != 0x10) {
+        if (keep_going == 1 && unit_list[unit].order != 0x10) { /* not on a move order */
             unit_list[unit].order = 3; /* go to */
             unit_list[unit].dest_x = dest_x;
             unit_list[unit].dest_y = dest_y;
@@ -471,10 +473,10 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
     Reset_Window();
     Reset_Map_Draw();
 }
-/* A player's units at (x, y, plane) see within scouting_range squares: each other wizard's unit
-   or city seen makes the two computer wizards contacted, and each city seen (or within 3 squares)
-   becomes known to the player. Returns the last other wizard's unit seen, or -1
-   (0 if scouting_range is 0). */
+/* A player's units at (x, y, plane) see within scouting_range squares: a computer wizard that sees
+   another computer wizard's unit or city makes contact with it, both ways, and each other
+   wizard's city seen (or within 3 squares) becomes known to the player. Returns the last other
+   wizard's unit seen, or -1 (0 if scouting_range is 0). */
 int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int scouting_range)
 {
     int max_dist;
@@ -687,7 +689,9 @@ int far Patrol_Transported_Units(int num_units, int *units)
     y = unit_list[units[0]].y;
     plane = unit_list[units[0]].plane;
     player = -1;
-    /* reads one unit past the list, as the original does; the break, not a second loop
+    /* LATENT BUG: i > num_units, not >=, reads units[num_units], one past the list; that happens
+       only when every listed unit has died attacking, and the stack then looked for, on the dead
+       units' plane -1, holds none of the owner found there. The break, not a second loop
        condition, gives the original's bytes */
     for (i = 0; player == -1; i++) {
         if (i > num_units)

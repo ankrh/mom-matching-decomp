@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (330)
+## Bugs (329)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -66,7 +66,6 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: while an attacker's Wall Crusher is active, a standing city wall is 99 in combat_grid, which passes this test: right-clicking an empty wall square reads battle unit 99, far past the 36 there are, and by whatever lies there may open the unit view on a stray unit or make that "unit" the active one.
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: redraw is not set before the loop: on the first pass, if nothing above set it, a stale stack value can skip drawing the combat screen and the move cursor once.
 - [`Start_Combat_Turn`](ROUTINES.md#start_combat_turn) in `S6C580.C`: Apply_Combat_Effects has already put its side's Resistance To All bonus (Prayermaster, Holy Bonus) in its resistance, so against Terror the bonus counts twice
-- [`Move_Group_Toward`](ROUTINES.md#move_group_toward) in `S710D0.C`: num_steps, the path's length, is overwritten for each unit, so after a unit that stays the next one takes the road to have ended: in a group whose units have different turns left, a unit listed after one still building finishes its road there and drops its order
 - [`Get_Ranged_Attack_Cursor`](ROUTINES.md#get_ranged_attack_cursor) in `S744A0.C`: attacker_sees_invisible is the attacking side's, whichever side aims: when the human player defends, the cursor over an invisible attacking unit shows a ranged attack only if the attacking side has a unit with Illusions Immunity, not if the human's side has one.
 - [`Add_Summoned_Battle_Unit`](ROUTINES.md#add_summoned_battle_unit) in `S744A0.C`: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and put it back in play: a dead or fled last battle unit returns to the combat where it stood, while the summoned unit appears without its animation. With no combat summon's slot free, the summoned unit never enters the combat at all.
 - [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: only the units in play get a weight; the winner's units left aboard ship keep stack garbage in weights, so the winner's hits below may fall on them, where Apply_Battle_Unit_Damage ignores them and they are lost, and a garbage weight skews which of the others are hit
@@ -335,7 +334,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (136)
+## Latent bugs (138)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -403,6 +402,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here
 - [`Move_Group_Toward`](ROUTINES.md#move_group_toward) in `S710D0.C`: any other path_mode leaves num_steps unset; no caller passes one
+- [`Move_Group_Toward`](ROUTINES.md#move_group_toward) in `S710D0.C`: num_steps, the path's length, is overwritten for each unit, so after a unit that stays the next one takes the road to have ended: in a group whose units had different turns left, a unit listed after one still building would finish its road there and drop its order; but List_Units_Ordered_To groups only units with the same turns left
+- [`Patrol_Transported_Units`](ROUTINES.md#patrol_transported_units) in `S710D0.C`: i > num_units, not >=, reads units[num_units], one past the list; that happens only when every listed unit has died attacking, and the stack then looked for, on the dead units' plane -1, holds none of the owner found there. The break, not a second loop condition, gives the original's bytes
 - [`Attack_Unit_With_Human_Group`](ROUTINES.md#attack_unit_with_human_group) in `S72D60.C`: an attack on a group (combat_target_type 0) takes a unit_list index as its target, but this passes the target's owner: the attack would go against whatever group holds unit 0..5, on that unit's square. Nothing in the game calls this routine.
 - [`Show_Combat_Square_Briefly`](ROUTINES.md#show_combat_square_briefly) in `S72D60.C`: view_x, view_y are never set before Show_Square_In_Map_View reads them as the current view; if the stack garbage happened to hold the square in view, the view would be scrolled from that garbage instead of centred. Nothing in the game calls this routine.
 - [`Set_Up_Battle_Units`](ROUTINES.md#set_up_battle_units) in `S744A0.C`: record 6 lies past the neutral player's: a combat with no defending player (combat_defender -1, made 6 above) would zero a word of the data after the wizard records, as one with no attacking player would write its skill there above.
