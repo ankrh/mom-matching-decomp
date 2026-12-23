@@ -132,12 +132,15 @@ next_pass:                                      ; a pass: first sweep the start 
 
         ; Point SI, BX and DI at column 0 of the start row in move_cost, the total costs and
         ; prev_square (words, so the row's index twice)
-        ; LATENT BUG: a start on row 0 or 39 has that row swept, and its neighbours north of row 0
-        ; or south of row 39 are read from outside the total costs: row 39's move costs, or the
-        ; low bytes of prev_square's first words, taken as totals, can give its squares totals
+        ; BUG: moving a group from the map's top or bottom row, where Engineers can stand after
+        ; building a road there, can give it a false path running off the map, or hang the game.
+        ; A start on row 0 or 39 has that row swept, and its neighbours north of row 0 or south of
+        ; row 39 are read from outside the total costs: row 39's move costs, or the bytes of
+        ; prev_square's first 30 words (0 to 29, and 0), taken as totals, give its squares totals
         ; below any real path's and prev_square entries outside the map (-60 to -1, or 2400 to
-        ; 2460) that the callers then follow. No path starts there in the game, since no group
-        ; is moved onto row 0 or 39 (Move_Group_To_Square) and so no city stands there either.
+        ; 2459) that Find_Group_Path then follows. Move_Group_To_Square sends no group onto row 0
+        ; or 39, but a human player's road-building group follows Get_Wrapped_Line_Path's straight
+        ; line (Move_Group_Toward, path_mode 2) to wherever Plot_Road_Path ends the road.
         mov     si, Path_Map_move_cost
         mov     bx, Path_Map_pad960
         mov     di, Path_Map_prev_square
