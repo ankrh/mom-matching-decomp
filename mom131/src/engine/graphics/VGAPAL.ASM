@@ -8,25 +8,27 @@
 ; the flagged entries (the cycling ones a range) and then clear every flag.
 
         INCLUDE HARDWARE.INC
+        INCLUDE TYPES.INC
 
 ; The shadow palette's segment (palette_seg)
 PAL_FLAGS       EQU     DAC_BYTES       ; offset of the flag bytes, one per DAC entry
 PAL_RETRACE_ENTRIES EQU 80h             ; DAC entries written in one vertical retrace
 PAL_PERCENT_MAX EQU     100             ; a fade's percent: 0 the palette as it is, 100 all target
+PAL_SHARE_ONE   EQU     100h            ; a share of a colour, in 256ths: 100h is all of it
 
-; A picture's header (EMMANIM.ASM), at its segment's offset 0, or in the EMS page frame
-PIC_EMM_HANDLE  EQU     0Ah             ; byte: EMS handle holding the picture, 0 if in memory
-PIC_EMM_PAGE    EQU     0Bh             ; byte: logical page where the picture starts
-PIC_EMM_OFFSET  EQU     0Ch             ; word: the picture's offset in that page
-PIC_PALETTE     EQU     0Eh             ; word: offset of the palette record from the header
+; Build_Remap_Table's search for the nearest entry
+REMAP_NEAR      EQU     21              ; an entry is a candidate only if each of its red, green
+                                        ; and blue is less than this from the colour's
+REMAP_FAR       EQU     10000           ; a squared distance more than any candidate's (3 * 20 * 20)
 
-; A picture's palette record (offsets are from the header)
+; A picture's palette record (offsets are from the picture's header, Picture_Header, whose
+; palette_offset gives the record's)
 PALR_COLOURS    EQU     00h             ; word: offset of the colours, 3 bytes each
 PALR_FIRST      EQU     02h             ; word: first DAC entry they replace
 PALR_COUNT      EQU     04h             ; word: number of entries
 PALR_PER_FRAME  EQU     06h             ; byte: nonzero if frames 1 on have their own colours
 PALR_FRAMES     EQU     08h             ; frame n's record (n from 1) at 4 * (n - 1) from here:
-                                        ; word: offset of its colours, byte: first, byte: count
+PALR_FRAME_SIZE EQU     4               ; word: offset of its colours, byte: first, byte: count
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -41,88 +43,50 @@ VGAPAL_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Build_Remap_Table, _Load_Picture_Palette
 
 ; Variables in the code segment, which the routines use while DS points at the shadow palette
-L0F7EC LABEL BYTE
-        db      0, 0                            ; Apply_Tinted_Palette: tint red; Build_Remap_Table: target red
-L0F7EE LABEL BYTE
-        db      0, 0                            ; Apply_Tinted_Palette: tint blue; Build_Remap_Table: target blue
-L0F7F0 LABEL BYTE
-        db      0, 0                            ; Apply_Tinted_Palette: tint green; Build_Remap_Table: target green
-L0F7F2 LABEL BYTE
+cs_tint_red LABEL WORD
+        db      0, 0                            ; Apply_Tinted_Palette: the tint's share of red; Build_Remap_Table: target red
+cs_tint_blue LABEL WORD
+        db      0, 0                            ; Apply_Tinted_Palette: the tint's share of blue; Build_Remap_Table: target blue
+cs_tint_green LABEL WORD
+        db      0, 0                            ; Apply_Tinted_Palette: the tint's share of green; Build_Remap_Table: target green
+cs_upper_dest LABEL WORD
         db      0, 0                            ; Apply_Rotated_Palette: first DAC entry of the upper part
-L0F7F4 LABEL BYTE
+cs_upper_count LABEL WORD
         db      0, 0                            ; Apply_Rotated_Palette: entries in the upper part
-L0F7F6 LABEL BYTE
+cs_upper_src LABEL WORD
         db      0, 0                            ; Apply_Rotated_Palette: its first colour in the shadow
-L0F7F8 LABEL BYTE
+cs_lower_dest LABEL WORD
         db      0, 0                            ; Apply_Rotated_Palette: first DAC entry of the lower part
-L0F7FA LABEL BYTE
+cs_lower_count LABEL WORD
         db      0, 0                            ; Apply_Rotated_Palette: entries in the lower part
-L0F7FC LABEL BYTE
+cs_lower_src LABEL WORD
         db      0, 0                            ; Apply_Rotated_Palette: its first colour in the shadow
-L0F7FE LABEL BYTE
+cs_range_first LABEL WORD
         db      0, 0                            ; Unused_Apply_Bounced_Palette: first entry of the range
-L0F800 LABEL BYTE
+cs_range_count LABEL WORD
         db      0, 0                            ; Unused_Apply_Bounced_Palette: entries in the range
-L0F802 LABEL BYTE
+cs_range_shift LABEL WORD
         db      0, 0                            ; Unused_Apply_Bounced_Palette: step, modulo twice the entries
-L0F804 LABEL BYTE
+cs_nearest LABEL WORD
         db      0, 0                            ; Build_Remap_Table: nearest entry found so far
-L0F806 LABEL BYTE
+cs_nearest_dist LABEL WORD
         db      0, 0                            ; Build_Remap_Table: its squared distance
-L0F808 LABEL BYTE
+cs_blend_red LABEL WORD
         db      0, 0                            ; Build_Remap_Table: blended colour's red
-L0F80A LABEL BYTE
+cs_blend_green LABEL WORD
         db      0, 0                            ; Build_Remap_Table: blended colour's green
-L0F80C LABEL BYTE
+cs_blend_blue LABEL WORD
         db      0, 0                            ; Build_Remap_Table: blended colour's blue
-L0F80E LABEL BYTE
+cs_keep LABEL WORD
         db      0, 0                            ; share of the palette's own colour, of 256
-L0F810 LABEL BYTE
+cs_color LABEL WORD
         db      0, 0                            ; Build_Remap_Table: colour being remapped
-L0F812 LABEL BYTE
+cs_tint_red_share LABEL WORD
         db      0, 0                            ; Build_Remap_Table: red of the target's share
-L0F814 LABEL BYTE
+cs_tint_green_share LABEL WORD
         db      0, 0                            ; Build_Remap_Table: green of the target's share
-L0F816 LABEL BYTE
+cs_tint_blue_share LABEL WORD
         db      0, 0                            ; Build_Remap_Table: blue of the target's share
-cs_tint_red     EQU     <cs:L0F7EC>
-cs_tint_blue    EQU     <cs:L0F7EE>
-cs_tint_green   EQU     <cs:L0F7F0>
-cs_upper_dest   EQU     <cs:L0F7F2>
-cs_upper_count  EQU     <cs:L0F7F4>
-cs_upper_src    EQU     <cs:L0F7F6>
-cs_lower_dest   EQU     <cs:L0F7F8>
-cs_lower_count  EQU     <cs:L0F7FA>
-cs_lower_src    EQU     <cs:L0F7FC>
-cs_range_first  EQU     <cs:L0F7FE>
-cs_range_count  EQU     <cs:L0F800>
-cs_range_shift  EQU     <cs:L0F802>
-cs_keep         EQU     <cs:L0F80E>
-cs_nearest      EQU     <cs:L0F804>
-cs_nearest_dist EQU     <cs:L0F806>
-cs_blend_red    EQU     <cs:L0F808>
-cs_blend_green  EQU     <cs:L0F80A>
-cs_blend_blue   EQU     <cs:L0F80C>
-cs_color        EQU     <cs:L0F810>
-cs_tint_red_share EQU   <cs:L0F812>
-cs_tint_green_share EQU <cs:L0F814>
-cs_tint_blue_share EQU  <cs:L0F816>
-
-; Stack slots, after push bp; mov bp, sp (far call: [bp+2] return offset, [bp+4] segment)
-fade_percent    EQU     <word ptr [bp+6]>       ; Apply_Faded_Palette, Apply_Tinted_Palette: how far to fade, 0-100
-tint_red        EQU     <word ptr [bp+8]>       ; Apply_Tinted_Palette: colour faded toward, 0-63 each
-tint_green      EQU     <word ptr [bp+0Ah]>
-tint_blue       EQU     <word ptr [bp+0Ch]>
-cycle_first     EQU     <word ptr [bp+6]>       ; Apply_Rotated_Palette, Unused_Apply_Bounced_Palette: first entry cycled
-cycle_count     EQU     <word ptr [bp+8]>       ; entries cycled
-cycle_step      EQU     <word ptr [bp+0Ah]>     ; how far the cycle has moved
-remap_table     EQU     <[bp+6]>                ; Build_Remap_Table, word: the colour-remap table built, 0-23
-remap_red       EQU     <[bp+8]>                ; word each: colour the table fades toward, 0-63 each
-remap_green     EQU     <[bp+0Ah]>
-remap_blue      EQU     <[bp+0Ch]>
-remap_percent   EQU     <[bp+0Eh]>              ; word: how far toward it, 0-100
-pal_pic         EQU     <word ptr [bp+6]>       ; Load_Picture_Palette: segment of the picture's header
-pal_frame       EQU     <word ptr [bp+8]>       ; Load_Picture_Palette: frame being drawn, from 0
 
 ; void far Apply_Palette(void)
 ;
@@ -147,25 +111,25 @@ _Apply_Palette PROC FAR
         mov     cx, 0
 
         ; Batch used up: wait for the end of any retrace, then for the next to begin
-L0F82D:
+pal_entry:
         cmp     cx, 0
-        jne     L0F842
+        jne     pal_test_flag
         mov     dx, INPUT_STATUS_1
         mov     cx, PAL_RETRACE_ENTRIES
-L0F838:
+pal_wait_end:
         in      al, dx
         and     al, IS1_VRETRACE
-        jne     L0F838
-L0F83D:
+        jne     pal_wait_end
+pal_wait_start:
         in      al, dx
         and     al, IS1_VRETRACE
-        je      L0F83D
+        je      pal_wait_start
 
         ; Step SI past the entry; if it is flagged, step back and write its red, green, blue
-L0F842:
+pal_test_flag:
         add     si, 3
         cmp     byte ptr [di], 0
-        je      L0F85D
+        je      pal_next
         mov     dx, DAC_WRITE_INDEX
         sub     si, 3
         cli
@@ -182,11 +146,11 @@ L0F842:
         sti
 
         ; Next entry, until all 256 are done
-L0F85D:
+pal_next:
         inc     di
         inc     bx
         cmp     bh, 0
-        je      L0F82D
+        je      pal_entry
 
         ; Clear the flags
         mov     ax, ds
@@ -206,12 +170,15 @@ _Apply_Palette ENDP
 ;
 ; Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its
 ; colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.
-; The shadow palette keeps its colours. percent ([bp+6]) 0 or less loads the palette as it is
-; (Apply_Palette); 100 or more (unsigned, so a negative percent too) writes the entries black.
+; The shadow palette keeps its colours.
+;
+; percent (stack): how far to fade, 0-100. 0 or less loads the palette as it is (Apply_Palette);
+; 100 or more (unsigned, so a negative percent too) writes the entries black.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Turns
 ; interrupts off for each entry's four writes. Expects the direction flag clear.
 _Apply_Faded_Palette PROC FAR
+        ARG     percent:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -221,13 +188,13 @@ _Apply_Faded_Palette PROC FAR
 
         ; AX = 100 - percent: black at 100 or more, the palette as it is at 0
         mov     ax, PAL_PERCENT_MAX
-        sub     ax, fade_percent
-        jbe     L0F900
+        sub     ax, percent
+        jbe     fade_black
         cmp     ax, PAL_PERCENT_MAX
-        jns     L0F8F6
+        jns     fade_none
 
         ; AL = the share of each colour kept, of 256
-        mov     bx, 100h
+        mov     bx, PAL_SHARE_ONE
         mul     bx
         mov     bx, PAL_PERCENT_MAX
         div     bx
@@ -243,26 +210,26 @@ _Apply_Faded_Palette PROC FAR
         mov     cx, 0
 
         ; Batch used up: wait for the end of any retrace, then for the next to begin
-L0F8A9:
+fade_entry:
         cmp     cx, 0
-        jne     L0F8BE
+        jne     fade_test_flag
         mov     dx, INPUT_STATUS_1
         mov     cx, PAL_RETRACE_ENTRIES
-L0F8B4:
+fade_wait_end:
         in      al, dx
         and     al, IS1_VRETRACE
-        jne     L0F8B4
-L0F8B9:
+        jne     fade_wait_end
+fade_wait_start:
         in      al, dx
         and     al, IS1_VRETRACE
-        je      L0F8B9
+        je      fade_wait_start
 
         ; Step SI past the entry; if it is flagged, step back and write its red, green, blue,
         ; each times the share / 256
-L0F8BE:
+fade_test_flag:
         add     si, 3
         cmp     byte ptr [di], 0
-        je      L0F8E5
+        je      fade_next
         mov     dx, DAC_WRITE_INDEX
         sub     si, 3
         cli
@@ -285,18 +252,18 @@ L0F8BE:
         dec     cx
 
         ; Next entry, until all 256 are done
-L0F8E5:
+fade_next:
         inc     di
         inc     bh
         cmp     bh, 0
-        jne     L0F8A9
-        jmp     short L0F947
+        jne     fade_entry
+        jmp     short fade_clear_flags
         ; TASM's pad after the short jump, then an epilogue that is never reached:
         ; pop ds, es, di, si, bp; retf
         db      90h, 1Fh, 7, 5Fh, 5Eh, 5Dh, 0CBh
 
         ; No fade: load the shadow palette as it is
-L0F8F6:
+fade_none:
         call    _Apply_Palette
         pop     ds
         pop     es
@@ -306,7 +273,7 @@ L0F8F6:
         ret
 
         ; Full fade: DS:DI = the flags, BX = the entry, CX = writes left before a wait
-L0F900:
+fade_black:
         mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     si, 0
@@ -315,25 +282,25 @@ L0F900:
         mov     cx, 0
 
         ; Batch used up: wait for the end of any retrace, then for the next to begin
-L0F911:
+black_entry:
         cmp     cx, 0
-        jne     L0F926
+        jne     black_test_flag
         mov     dx, INPUT_STATUS_1
         mov     cx, PAL_RETRACE_ENTRIES
-L0F91C:
+black_wait_end:
         in      al, dx
         and     al, IS1_VRETRACE
-        jne     L0F91C
-L0F921:
+        jne     black_wait_end
+black_wait_start:
         in      al, dx
         and     al, IS1_VRETRACE
-        je      L0F921
+        je      black_wait_start
 
         ; A flagged entry becomes black
-L0F926:
+black_test_flag:
         add     si, 3
         cmp     byte ptr [di], 0
-        je      L0F940
+        je      black_next
         mov     dx, DAC_WRITE_INDEX
         sub     si, 3
         cli
@@ -348,14 +315,14 @@ L0F926:
         dec     cx
 
         ; Next entry, until all 256 are done
-L0F940:
+black_next:
         inc     di
         inc     bx
         cmp     bh, 0
-        je      L0F911
+        je      black_entry
 
         ; Clear the flags
-L0F947:
+fade_clear_flags:
         mov     ax, ds
         mov     es, ax
         mov     di, PAL_FLAGS
@@ -376,15 +343,18 @@ _Apply_Faded_Palette ENDP
 ; colour times (100 - percent) / 100 plus red, green, blue times percent / 100, 128 entries per
 ; vertical retrace, and clears all the flags. The shadow palette keeps its colours. Entry n is
 ; written if entry n + 2's flag is set (n = 254 and 255 test the two bytes after the flags).
-; percent at [bp+6], red at [bp+8], green at [bp+0Ah], blue at [bp+0Ch], each 0-63.
-; percent 0 or less loads the palette as it is (Apply_Palette). At 100 or more (unsigned) it writes
-; every flagged entry, entry 0 too, as the tint kept in the code segment by the last call that
-; blended, not as red, green, blue, which it never reads then.
+; A combat spell's flash of its realm's colour calls it.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and the words at L0F7EC to L0F7F0 and
-; L0F80E; saves SI, DI, ES and DS. Turns interrupts off for each entry's four writes. Expects the
+; percent (stack): how far toward the colour, 0-100; 0 or less loads the palette as it is
+; (Apply_Palette). red, green, blue (stack): the colour, 0-63 each. At percent 100 or more
+; (unsigned) it writes every flagged entry, entry 0 too, as the tint left in cs_tint_red to
+; cs_tint_green by the last call that blended or by Build_Remap_Table, not as red, green, blue.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_tint_red to cs_tint_green and cs_keep;
+; saves SI, DI, ES and DS. Turns interrupts off for each entry's four writes. Expects the
 ; direction flag clear.
 _Apply_Tinted_Palette PROC FAR
+        ARG     percent:WORD, red:WORD, green:WORD, blue:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -394,80 +364,79 @@ _Apply_Tinted_Palette PROC FAR
 
         ; AX = 100 - percent: all tint at 100 or more, the palette as it is at 0
         mov     ax, PAL_PERCENT_MAX
-        sub     ax, fade_percent
-        ja      L0F96E
-        jmp     near ptr L0FA2F
-L0F96E:
+        sub     ax, percent
+        ja      tint_not_full
+        jmp     near ptr tint_full
+tint_not_full:
         cmp     ax, PAL_PERCENT_MAX
-        js      L0F976
-        jmp     near ptr L0FA25
+        js      tint_blend
+        jmp     near ptr tint_none
 
         ; Keep the share of each colour kept, of 256
-L0F976:
-        mov     bx, 100h
+tint_blend:
+        mov     bx, PAL_SHARE_ONE
         mul     bx
         mov     bx, PAL_PERCENT_MAX
         div     bx
-        mov     word ptr cs_keep, ax
+        mov     word ptr cs:cs_keep, ax
 
         ; BL = the tint's share, of 256; keep red, green, blue times it / 256
-        mov     ax, fade_percent
-        mov     bx, 100h
+        mov     ax, percent
+        mov     bx, PAL_SHARE_ONE
         mul     bx
         mov     bx, PAL_PERCENT_MAX
         div     bx
         mov     bx, ax
-        mov     ax, tint_red
+        mov     ax, red
         mul     bl
         mov     al, ah
         xor     ah, ah
-        mov     word ptr cs_tint_red, ax
-        mov     ax, tint_green
+        mov     word ptr cs:cs_tint_red, ax
+        mov     ax, green
         mul     bl
         mov     al, ah
         xor     ah, ah
-        mov     word ptr cs_tint_green, ax
-        mov     ax, tint_blue
+        mov     word ptr cs:cs_tint_green, ax
+        mov     ax, blue
         mul     bl
         mov     al, ah
         xor     ah, ah
-        mov     word ptr cs_tint_blue, ax
+        mov     word ptr cs:cs_tint_blue, ax
 
         ; DS:SI = the colours from entry 1, BL = the share kept, BH = the entry, CX = writes
         ; left before a wait, DS:DI = the flags
-        ; BUG: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested
-        ; by the flag of the entry two after it: in the flash of a combat spell's realm colour,
-        ; the only use, every flag is set, but colours 254 and 255 are tinted only if the two
-        ; bytes after the flags happen to be nonzero
         mov     si, 3
-        mov     bx, word ptr cs_keep
+        mov     bx, word ptr cs:cs_keep
         mov     bh, 1
-        mov     di, PAL_FLAGS + 3
+        mov     di, PAL_FLAGS + 3               ; BUG: 3 bytes on (as for the colours) rather than 1, so each entry is tested
+                                                ; by the flag of the entry two after it: in the flash of a combat spell's realm
+                                                ; colour, the only use, every flag is set, but colours 254 and 255 are tinted
+                                                ; only if the two bytes after the flags happen to be nonzero
         mov     cx, 0
         mov     ax, word ptr _palette_seg
         mov     ds, ax
 
         ; Batch used up: wait for the end of any retrace, then for the next to begin
-L0F9CF:
+tint_entry:
         cmp     cx, 0
-        jne     L0F9E4
+        jne     tint_test_flag
         mov     dx, INPUT_STATUS_1
         mov     cx, PAL_RETRACE_ENTRIES
-L0F9DA:
+tint_wait_end:
         in      al, dx
         and     al, IS1_VRETRACE
-        jne     L0F9DA
-L0F9DF:
+        jne     tint_wait_end
+tint_wait_start:
         in      al, dx
         and     al, IS1_VRETRACE
-        je      L0F9DF
+        je      tint_wait_start
 
         ; Step SI past the entry; if it is flagged, step back and write its red, green, blue,
         ; each times the share kept / 256, plus the tint's
-L0F9E4:
+tint_test_flag:
         add     si, 3
         cmp     byte ptr [di], 0
-        je      L0FA1A
+        je      tint_next
         mov     dx, DAC_WRITE_INDEX
         sub     si, 3
         cli
@@ -477,32 +446,32 @@ L0F9E4:
         lodsb
         mul     bl
         mov     al, ah
-        add     al, byte ptr cs_tint_red
+        add     al, byte ptr cs:cs_tint_red
         out     dx, al
         lodsb
         mul     bl
         mov     al, ah
-        add     al, byte ptr cs_tint_green
+        add     al, byte ptr cs:cs_tint_green
         out     dx, al
         lodsb
         mul     bl
         mov     al, ah
-        add     al, byte ptr cs_tint_blue
+        add     al, byte ptr cs:cs_tint_blue
         out     dx, al
         sti
         dec     cx
 
         ; Next entry, until entry 255 is done
-L0FA1A:
+tint_next:
         inc     di
         inc     bh
         cmp     bh, 0
-        jne     L0F9CF
-        jmp     short L0FA7D
+        jne     tint_entry
+        jmp     short tint_clear_flags
         db      90h                             ; TASM's pad after a short forward jump
 
         ; No fade: load the shadow palette as it is
-L0FA25:
+tint_none:
         call    _Apply_Palette
         pop     ds
         pop     es
@@ -512,7 +481,7 @@ L0FA25:
         ret
 
         ; Full fade: DS:DI = the flags, BX = the entry, CX = writes left before a wait
-L0FA2F:
+tint_full:
         mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     bx, 0
@@ -520,49 +489,52 @@ L0FA2F:
         mov     cx, 0
 
         ; Batch used up: wait for the end of any retrace, then for the next to begin
-L0FA3D:
+full_entry:
         cmp     cx, 0
-        jne     L0FA52
+        jne     full_test_flag
         mov     dx, INPUT_STATUS_1
         mov     cx, PAL_RETRACE_ENTRIES
-L0FA48:
+full_wait_end:
         in      al, dx
         and     al, IS1_VRETRACE
-        jne     L0FA48
-L0FA4D:
+        jne     full_wait_end
+full_wait_start:
         in      al, dx
         and     al, IS1_VRETRACE
-        je      L0FA4D
+        je      full_wait_start
 
-        ; A flagged entry becomes the kept tint
-L0FA52:
+        ; A flagged entry becomes the kept tint (SI, the caller's, is stepped but never read)
+full_test_flag:
         add     si, 3
         cmp     byte ptr [di], 0
-        je      L0FA76
+        je      full_next
         mov     dx, DAC_WRITE_INDEX
         sub     si, 3
         cli
         mov     al, bl
         out     dx, al
         inc     dx                              ; DAC_DATA
-        mov     al, byte ptr cs_tint_red
+        mov     al, byte ptr cs:cs_tint_red     ; LATENT BUG: red, green and blue are never read at 100 percent,
+                                                ; so the entries take the tint left by an earlier call (or by
+                                                ; Build_Remap_Table); the flash of a combat spell's realm colour,
+                                                ; the only use, goes no further than 40 percent
         out     dx, al
-        mov     al, byte ptr cs_tint_green
+        mov     al, byte ptr cs:cs_tint_green
         out     dx, al
-        mov     al, byte ptr cs_tint_blue
+        mov     al, byte ptr cs:cs_tint_blue
         out     dx, al
         sti
         dec     cx
 
         ; Next entry, until all 256 are done
-L0FA76:
+full_next:
         inc     di
         inc     bx
         cmp     bh, 0
-        je      L0FA3D
+        je      full_entry
 
         ; Clear the flags
-L0FA7D:
+tint_clear_flags:
         mov     ax, ds
         mov     es, ax
         mov     di, PAL_FLAGS
@@ -584,12 +556,16 @@ _Apply_Tinted_Palette ENDP
 ; first + (i + step) mod count. The shadow palette keeps its colours, so each call gives the
 ; cycle's position anew. Writes the part that moves up after one start of a vertical retrace and
 ; the part that wraps round after the next, then clears all 256 flags, those outside the range
-; too. first at [bp+6], count at [bp+8], step at [bp+0Ah] (unsigned); count 0 divides by zero.
+; too. The notices' cycling colours use it.
+;
+; first, count, step (stack): the first entry cycled, how many, and how far the cycle has moved
+; (unsigned); count 0 divides by zero.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, step's stack slot (to step mod count) and
-; the words at L0F7F2 to L0F7FC; saves SI, DI, ES and DS. Turns interrupts off for each entry's
+; cs_upper_dest to cs_lower_src; saves SI, DI, ES and DS. Turns interrupts off for each entry's
 ; four writes. Expects the direction flag clear.
 _Apply_Rotated_Palette PROC FAR
+        ARG     first:WORD, count:WORD, step:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -599,54 +575,54 @@ _Apply_Rotated_Palette PROC FAR
 
         ; step = step mod count
         mov     dx, 0
-        mov     ax, cycle_step
-        mov     bx, cycle_count
+        mov     ax, step
+        mov     bx, count
         div     bx
-        mov     cycle_step, dx
+        mov     step, dx
 
         ; Upper part: colours first.. (count - step of them) to entries first + step..
-        add     dx, cycle_first
-        mov     word ptr cs_upper_dest, dx
-        mov     ax, cycle_count
-        sub     ax, cycle_step
-        mov     word ptr cs_upper_count, ax
-        mov     ax, cycle_first
-        mov     word ptr cs_upper_src, ax
+        add     dx, first
+        mov     word ptr cs:cs_upper_dest, dx
+        mov     ax, count
+        sub     ax, step
+        mov     word ptr cs:cs_upper_count, ax
+        mov     ax, first
+        mov     word ptr cs:cs_upper_src, ax
 
         ; Lower part: colours first + count - step.. (step of them) to entries first..
-        mov     ax, cycle_first
-        mov     word ptr cs_lower_dest, ax
-        mov     ax, cycle_step
-        mov     word ptr cs_lower_count, ax
-        mov     ax, cycle_count
-        sub     ax, cycle_step
-        add     ax, cycle_first
-        mov     word ptr cs_lower_src, ax
+        mov     ax, first
+        mov     word ptr cs:cs_lower_dest, ax
+        mov     ax, step
+        mov     word ptr cs:cs_lower_count, ax
+        mov     ax, count
+        sub     ax, step
+        add     ax, first
+        mov     word ptr cs:cs_lower_src, ax
 
         ; DS:SI = the upper part's colours (3 bytes each), BX = its first entry, CX = its count
         mov     ax, word ptr _palette_seg
         mov     ds, ax
-        mov     si, word ptr cs_upper_src
+        mov     si, word ptr cs:cs_upper_src
         mov     ax, si
         shl     si, 1
         add     si, ax
-        mov     bx, word ptr cs_upper_dest
-        mov     cx, word ptr cs_upper_count
+        mov     bx, word ptr cs:cs_upper_dest
+        mov     cx, word ptr cs:cs_upper_count
 
         ; Wait for the end of any retrace, then for the next to begin
         mov     dx, INPUT_STATUS_1
-L0FAF8:
+rot_upper_wait_end:
         in      al, dx
         and     al, IS1_VRETRACE
-        jne     L0FAF8
-L0FAFD:
+        jne     rot_upper_wait_end
+rot_upper_wait_start:
         in      al, dx
         and     al, IS1_VRETRACE
-        je      L0FAFD
+        je      rot_upper_wait_start
 
         ; Write the upper part's red, green, blue
         mov     dx, DAC_WRITE_INDEX
-L0FB05:
+rot_upper_entry:
         cli
         mov     al, bl
         out     dx, al
@@ -660,33 +636,33 @@ L0FB05:
         sti
         dec     dx                              ; DAC_WRITE_INDEX
         inc     bx
-        loop    L0FB05
+        loop    rot_upper_entry
 
         ; DS:SI = the lower part's colours, BX = its first entry, CX = its count (none if step
         ; is 0)
-        mov     si, word ptr cs_lower_src
+        mov     si, word ptr cs:cs_lower_src
         mov     ax, si
         shl     si, 1
         add     si, ax
-        mov     bx, word ptr cs_lower_dest
-        mov     cx, word ptr cs_lower_count
+        mov     bx, word ptr cs:cs_lower_dest
+        mov     cx, word ptr cs:cs_lower_count
         cmp     cx, 0
-        je      L0FB4F
+        je      rot_clear_flags
 
         ; Wait for the end of any retrace, then for the next to begin
         mov     dx, INPUT_STATUS_1
-L0FB32:
+rot_lower_wait_end:
         in      al, dx
         and     al, IS1_VRETRACE
-        jne     L0FB32
-L0FB37:
+        jne     rot_lower_wait_end
+rot_lower_wait_start:
         in      al, dx
         and     al, IS1_VRETRACE
-        je      L0FB37
+        je      rot_lower_wait_start
 
         ; Write the lower part's red, green, blue
         mov     dx, DAC_WRITE_INDEX
-L0FB3F:
+rot_lower_entry:
         cli
         mov     al, bl
         out     dx, al
@@ -700,10 +676,10 @@ L0FB3F:
         sti
         dec     dx                              ; DAC_WRITE_INDEX
         inc     bx
-        loop    L0FB3F
+        loop    rot_lower_entry
 
         ; Clear the flags
-L0FB4F:
+rot_clear_flags:
         mov     ax, ds
         mov     es, ax
         mov     di, PAL_FLAGS
@@ -727,13 +703,16 @@ _Apply_Rotated_Palette ENDP
 ; colour of entry first + k for k < count, first + 2 * count - 1 - k for k < 2 * count, else
 ; first + k - 2 * count. So the colours run up the range and back with a period of 2 * count
 ; steps. The shadow palette keeps its colours. Writes the whole range after one start of a
-; vertical retrace, then clears all 256 flags. first at [bp+6], count at [bp+8], step at
-; [bp+0Ah] (unsigned); count 0 divides by zero.
+; vertical retrace, then clears all 256 flags.
+;
+; first, count, step (stack): the first entry cycled, how many, and how far the cycle has moved
+; (unsigned); count 0 divides by zero.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, step's stack slot (to step mod 2 * count)
-; and the words at L0F7FE to L0F802; saves SI, DI, ES and DS. Turns interrupts off for each
+; and cs_range_first to cs_range_shift; saves SI, DI, ES and DS. Turns interrupts off for each
 ; entry's four writes. Expects the direction flag clear.
 _Unused_Apply_Bounced_Palette PROC FAR
+        ARG     first:WORD, count:WORD, step:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -743,16 +722,16 @@ _Unused_Apply_Bounced_Palette PROC FAR
 
         ; step = step mod (2 * count); keep it, first and count while DS is the palette
         mov     dx, 0
-        mov     ax, cycle_step
-        mov     bx, cycle_count
+        mov     ax, step
+        mov     bx, count
         shl     bx, 1
         div     bx
-        mov     cycle_step, dx
-        mov     word ptr cs_range_shift, dx
-        mov     bx, cycle_first
-        mov     word ptr cs_range_first, bx
-        mov     cx, cycle_count
-        mov     word ptr cs_range_count, cx
+        mov     step, dx
+        mov     word ptr cs:cs_range_shift, dx
+        mov     bx, first
+        mov     word ptr cs:cs_range_first, bx
+        mov     cx, count
+        mov     word ptr cs:cs_range_count, cx
 
         ; DI = i, BX = DAC entry first + i, CX = entries left, DS = the shadow palette
         mov     di, 0
@@ -761,37 +740,38 @@ _Unused_Apply_Bounced_Palette PROC FAR
 
         ; Wait for the end of any retrace, then for the next to begin
         mov     dx, INPUT_STATUS_1
-L0FB9B:
+bounce_wait_end:
         in      al, dx
         and     al, IS1_VRETRACE
-        jne     L0FB9B
-L0FBA0:
+        jne     bounce_wait_end
+bounce_wait_start:
         in      al, dx
         and     al, IS1_VRETRACE
-        je      L0FBA0
+        je      bounce_wait_start
         mov     dx, DAC_WRITE_INDEX
 
-        ; AX = k = i + step, folded into the range: as is, mirrored, or wrapped
-L0FBA8:
-        mov     si, word ptr cs_range_count
+        ; AX = k = i + step, folded into the range: as is below count, mirrored below
+        ; 2 * count, else wrapped
+bounce_entry:
+        mov     si, word ptr cs:cs_range_count
         mov     ax, di
-        add     ax, word ptr cs_range_shift
+        add     ax, word ptr cs:cs_range_shift
         cmp     ax, si
-        js      L0FBC8
+        js      bounce_write
         sub     ax, si
         cmp     ax, si
-        js      L0FBC3
+        js      bounce_mirror
         sub     ax, si
-        jmp     short L0FBC8
+        jmp     short bounce_write
         db      90h                             ; TASM's pad after a short forward jump
-L0FBC3:
-        sub     si, ax
+bounce_mirror:
+        sub     si, ax                          ; count - 1 - (k - count)
         dec     si
         mov     ax, si
 
         ; DS:SI = colour first + AX, 3 bytes each; write its red, green, blue to entry BX
-L0FBC8:
-        add     ax, word ptr cs_range_first
+bounce_write:
+        add     ax, word ptr cs:cs_range_first
         mov     si, ax
         shl     si, 1
         add     si, ax
@@ -809,7 +789,7 @@ L0FBC8:
         dec     dx                              ; DAC_WRITE_INDEX
         inc     di
         inc     bx
-        loop    L0FBA8
+        loop    bounce_entry
 
         ; Clear the flags
         mov     ax, ds
@@ -836,12 +816,16 @@ _Unused_Apply_Bounced_Palette ENDP
 ; With percent 1 to 99 only the colours flagged in the shadow palette get a new byte, and only
 ; flagged entries are candidates. With percent 0 the table becomes the identity; with 100 or more
 ; (unsigned, so a negative percent too) every byte becomes the entry nearest red, green, blue
-; themselves, from all 256. table at [bp+6], red at [bp+8], green at [bp+0Ah], blue at [bp+0Ch],
-; percent at [bp+0Eh].
+; themselves, from all 256.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and the words at L0F7EC to L0F816; saves SI,
-; DI, ES and DS. Expects the direction flag clear.
+; table (stack, named remap_table, since TABLE is a TASM directive): the table built, 0-23.
+; red, green, blue (stack): the colour it fades toward, 0-63 each. percent (stack): how far
+; toward it, 0-100.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags and cs_tint_red to cs_tint_blue_share;
+; saves SI, DI, ES and DS. Expects the direction flag clear.
 _Build_Remap_Table PROC FAR
+        ARG     remap_table:WORD, red:WORD, green:WORD, blue:WORD, percent:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -850,47 +834,47 @@ _Build_Remap_Table PROC FAR
         push    ds
 
         ; Keep the target colour while DS is the palette
-        mov     ax, word ptr remap_red
-        mov     bx, word ptr remap_green
-        mov     cx, word ptr remap_blue
-        mov     word ptr cs_tint_red, ax
-        mov     word ptr cs_tint_green, bx
-        mov     word ptr cs_tint_blue, cx
+        mov     ax, word ptr red
+        mov     bx, word ptr green
+        mov     cx, word ptr blue
+        mov     word ptr cs:cs_tint_red, ax
+        mov     word ptr cs:cs_tint_green, bx
+        mov     word ptr cs:cs_tint_blue, cx
 
         ; AX = 100 - percent: all target at 100 or more, the identity at 0
         mov     ax, PAL_PERCENT_MAX
-        sub     ax, word ptr remap_percent
-        ja      L0FC22
-        jmp     near ptr L0FD8F
-L0FC22:
+        sub     ax, word ptr percent
+        ja      remap_not_full
+        jmp     near ptr remap_full
+remap_not_full:
         cmp     ax, PAL_PERCENT_MAX
-        js      L0FC2A
-        jmp     near ptr L0FD6B
+        js      remap_blend_shares
+        jmp     near ptr remap_identity
 
         ; Keep the share of each colour kept, of 256
-L0FC2A:
-        mov     bx, 100h
+remap_blend_shares:
+        mov     bx, PAL_SHARE_ONE
         mul     bx
         mov     bx, PAL_PERCENT_MAX
         div     bx
-        mov     word ptr cs_keep, ax
+        mov     word ptr cs:cs_keep, ax
 
         ; BL = the target's share, of 256; keep red, green, blue times it / 256
-        mov     ax, word ptr remap_percent
-        mov     bx, 100h
+        mov     ax, word ptr percent
+        mov     bx, PAL_SHARE_ONE
         mul     bx
         mov     bx, PAL_PERCENT_MAX
         div     bx
         mov     bx, ax
-        mov     al, byte ptr remap_red
+        mov     al, byte ptr red
         mul     bl
-        mov     byte ptr cs_tint_red_share, ah
-        mov     al, byte ptr remap_green
+        mov     byte ptr cs:cs_tint_red_share, ah
+        mov     al, byte ptr green
         mul     bl
-        mov     byte ptr cs_tint_green_share, ah
-        mov     al, byte ptr remap_blue
+        mov     byte ptr cs:cs_tint_green_share, ah
+        mov     al, byte ptr blue
         mul     bl
-        mov     byte ptr cs_tint_blue_share, ah
+        mov     byte ptr cs:cs_tint_blue_share, ah
 
         ; ES = the table (16 paragraphs each), DS = the shadow palette; from colour 0
         mov     bx, word ptr remap_table
@@ -903,80 +887,81 @@ L0FC2A:
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
-        mov     word ptr cs_color, 0
+        mov     word ptr cs:cs_color, 0
 
         ; A colour not flagged keeps its byte
-L0FC83:
-        mov     si, word ptr cs_color
+remap_color:
+        mov     si, word ptr cs:cs_color
         add     si, PAL_FLAGS
         lodsb
         or      al, al
-        jne     L0FC94
-        jmp     near ptr L0FD54
+        jne     remap_blend
+        jmp     near ptr remap_next_color
 
         ; Blend it: its red, green, blue times the share kept / 256, plus the target's share
-L0FC94:
-        mov     si, word ptr cs_color
+remap_blend:
+        mov     si, word ptr cs:cs_color
         mov     ax, si
         shl     si, 1
         add     si, ax
-        mov     bl, byte ptr cs_keep
+        mov     bl, byte ptr cs:cs_keep
         lodsb
         mul     bl
-        add     ah, byte ptr cs_tint_red_share
-        mov     byte ptr cs_blend_red, ah
+        add     ah, byte ptr cs:cs_tint_red_share
+        mov     byte ptr cs:cs_blend_red, ah
         lodsb
         mul     bl
-        add     ah, byte ptr cs_tint_green_share
-        mov     byte ptr cs_blend_green, ah
+        add     ah, byte ptr cs:cs_tint_green_share
+        mov     byte ptr cs:cs_blend_green, ah
         lodsb
         mul     bl
-        add     ah, byte ptr cs_tint_blue_share
-        mov     byte ptr cs_blend_blue, ah
+        add     ah, byte ptr cs:cs_tint_blue_share
+        mov     byte ptr cs:cs_blend_blue, ah
 
         ; Nearest so far entry 0, at a distance more than any; DS:SI = the colours, DI = the
         ; entry, CX = entries left
-        mov     word ptr cs_nearest, 0
-        mov     word ptr cs_nearest_dist, 10000
+        mov     word ptr cs:cs_nearest, 0
+        mov     word ptr cs:cs_nearest_dist, REMAP_FAR
         mov     cx, DAC_ENTRIES
         mov     si, 0
         mov     di, 0
 
         ; Step SI past the entry; if it is flagged, step back and take its distance in red,
-        ; green, blue (BL, BH, AL), skipping it as soon as one is more than 20
-L0FCE2:
+        ; green, blue (BL, BH, AL), skipping it as soon as one is more than 20 (SI stepped
+        ; past the entry first)
+remap_candidate:
         mov     al, byte ptr [di+PAL_FLAGS]
         add     si, 3
         or      al, al
-        je      L0FD47
+        je      remap_next_candidate
         sub     si, 3
         lodsb
-        sub     al, byte ptr cs_blend_red
-        jns     L0FCFA
+        sub     al, byte ptr cs:cs_blend_red
+        jns     remap_red_diff
         neg     al
-L0FCFA:
+remap_red_diff:
         add     si, 2
-        cmp     al, 21
-        jns     L0FD47
+        cmp     al, REMAP_NEAR
+        jns     remap_next_candidate
         sub     si, 2
         mov     bl, al
         lodsb
-        sub     al, byte ptr cs_blend_green
-        jns     L0FD10
+        sub     al, byte ptr cs:cs_blend_green
+        jns     remap_green_diff
         neg     al
-L0FD10:
+remap_green_diff:
         inc     si
-        cmp     al, 21
-        jns     L0FD47
+        cmp     al, REMAP_NEAR
+        jns     remap_next_candidate
         dec     si
         mov     bh, al
         lodsb
-        sub     al, byte ptr cs_blend_blue
-        jns     L0FD22
+        sub     al, byte ptr cs:cs_blend_blue
+        jns     remap_blue_diff
         neg     al
-L0FD22:
-        cmp     al, 21
-        jns     L0FD47
+remap_blue_diff:
+        cmp     al, REMAP_NEAR
+        jns     remap_next_candidate
 
         ; DX = the squared distance; keep the entry if it is nearer than the nearest so far
         mul     al
@@ -987,28 +972,28 @@ L0FD22:
         mov     al, bh
         mul     al
         add     dx, ax
-        cmp     dx, word ptr cs_nearest_dist
-        jae     L0FD47
-        mov     word ptr cs_nearest_dist, dx
-        mov     word ptr cs_nearest, di
+        cmp     dx, word ptr cs:cs_nearest_dist
+        jae     remap_next_candidate
+        mov     word ptr cs:cs_nearest_dist, dx
+        mov     word ptr cs:cs_nearest, di
 
         ; Next entry, until all 256 are done; then the colour's byte is the nearest
-L0FD47:
+remap_next_candidate:
         inc     di
-        loop    L0FCE2
-        mov     di, word ptr cs_color
-        mov     al, byte ptr cs_nearest
+        loop    remap_candidate
+        mov     di, word ptr cs:cs_color
+        mov     al, byte ptr cs:cs_nearest
         stosb
 
         ; Next colour, until all 256 are done
-L0FD54:
-        mov     ax, word ptr cs_color
+remap_next_color:
+        mov     ax, word ptr cs:cs_color
         inc     ax
-        mov     word ptr cs_color, ax
+        mov     word ptr cs:cs_color, ax
         cmp     ah, 0
-        jne     L0FD65
-        jmp     near ptr L0FC83
-L0FD65:
+        jne     remap_done
+        jmp     near ptr remap_color
+remap_done:
         pop     ds
         pop     es
         pop     di
@@ -1017,7 +1002,7 @@ L0FD65:
         ret
 
         ; No fade: the identity, each colour its own byte
-L0FD6B:
+remap_identity:
         mov     ax, word ptr remap_table
         shl     ax, 1
         shl     ax, 1
@@ -1028,10 +1013,10 @@ L0FD6B:
         mov     di, 0
         mov     al, 0
         mov     cx, DAC_ENTRIES
-L0FD84:
+remap_identity_entry:
         stosb
         inc     al
-        loop    L0FD84
+        loop    remap_identity_entry
         pop     ds
         pop     es
         pop     di
@@ -1041,7 +1026,7 @@ L0FD84:
 
         ; Full fade: ES = the table, DS:SI = the colours, DI = the entry, CX = entries left;
         ; nearest so far entry 0, at a distance more than any
-L0FD8F:
+remap_full:
         mov     bx, word ptr remap_table
         shl     bx, 1
         shl     bx, 1
@@ -1052,44 +1037,45 @@ L0FD8F:
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
-        mov     word ptr cs_nearest, 0
-        mov     word ptr cs_nearest_dist, 10000
+        mov     word ptr cs:cs_nearest, 0
+        mov     word ptr cs:cs_nearest_dist, REMAP_FAR
         mov     cx, DAC_ENTRIES
         mov     si, 0
         mov     di, 0
 
         ; The entry's distance from the target in red, green, blue (BL, BH, AL), skipping it as
-        ; soon as one is more than 20; flags are not looked at
-L0FDBD:
+        ; soon as one is more than 20 (SI stepped past the entry first); flags are not looked at
+remap_full_candidate:
         lodsb
-        sub     al, byte ptr cs_tint_red
-        jns     L0FDC7
+        sub     al, byte ptr cs:cs_tint_red
+        jns     remap_full_red_diff
         neg     al
-L0FDC7:
+remap_full_red_diff:
         add     si, 2
-        cmp     al, 21
-        jns     L0FE14
+        cmp     al, REMAP_NEAR
+        jns     remap_full_next
         sub     si, 2
         mov     bl, al
         lodsb
-        sub     al, byte ptr cs_tint_green
-        jns     L0FDDD
+        sub     al, byte ptr cs:cs_tint_green
+        jns     remap_full_green_diff
         neg     al
-L0FDDD:
+remap_full_green_diff:
         inc     si
-        cmp     al, 21
-        jns     L0FE14
+        cmp     al, REMAP_NEAR
+        jns     remap_full_next
         dec     si
         mov     bh, al
         lodsb
-        sub     al, byte ptr cs_tint_blue
-        jns     L0FDEF
+        sub     al, byte ptr cs:cs_tint_blue
+        jns     remap_full_blue_diff
         neg     al
-L0FDEF:
-        cmp     al, 21
-        jns     L0FE14
+remap_full_blue_diff:
+        cmp     al, REMAP_NEAR
+        jns     remap_full_next
 
         ; DX = the squared distance; keep the entry if it is nearer than the nearest so far
+        ; (a signed test, but every distance is far below 8000h)
         mul     al
         mov     dx, ax
         mov     al, bl
@@ -1098,17 +1084,17 @@ L0FDEF:
         mov     al, bh
         mul     al
         add     dx, ax
-        cmp     dx, word ptr cs_nearest_dist
-        jns     L0FE14
-        mov     word ptr cs_nearest_dist, dx
-        mov     word ptr cs_nearest, di
+        cmp     dx, word ptr cs:cs_nearest_dist
+        jns     remap_full_next
+        mov     word ptr cs:cs_nearest_dist, dx
+        mov     word ptr cs:cs_nearest, di
 
         ; Next entry, until all 256 are done; then every byte of the table is the nearest
-L0FE14:
+remap_full_next:
         inc     di
-        loop    L0FDBD
+        loop    remap_full_candidate
         mov     di, 0
-        mov     al, byte ptr cs_nearest
+        mov     al, byte ptr cs:cs_nearest
         mov     cx, DAC_ENTRIES
         rep stosb
         pop     ds
@@ -1122,20 +1108,19 @@ _Build_Remap_Table ENDP
 ; void far Load_Picture_Palette(unsigned pic, int frame)
 ;
 ; Copies a picture's palette into the shadow palette (palette_seg) and flags the entries it sets, for
-; Apply_Palette to load. Called for pictures whose header has a palette record (PIC_PALETTE nonzero).
-; pic ([bp+6]) is the segment of the picture's header; frame ([bp+8]), from 0, picks the colours:
-; frame 0, or any frame of a picture without per-frame colours, takes the record's own colours,
-; and frame n of one with them takes frame record n, which may change no colours at all.
-; A picture held in expanded memory (PIC_EMM_HANDLE nonzero) is read through the EMS page frame
+; Apply_Palette to load. Called for pictures whose header has a palette record (palette_offset
+; nonzero). Frame 0, or any frame of a picture without per-frame colours, takes the record's own
+; colours, and frame n of one with them takes frame record n, which may change no colours at all.
+; A picture held in expanded memory (emm_handle nonzero) is read through the EMS page frame
 ; (emm_page_frame), its first logical page mapped into physical pages 0 and 1 both.
-; LATENT BUG: page 1 should get the next logical page, as Draw_EMM_Animation_Frame maps it, so a
-; palette past the first 16K would read the wrong bytes; the game's pictures in expanded memory
-; keep their palettes within it
+;
+; pic (stack): the segment of the picture's header. frame (stack): the frame being drawn, from 0.
 ;
 ; Returns nothing; EMS errors are ignored, and the mapping is left in place. Changes AX, BX, CX,
 ; DX and the flags; saves SI, DI, ES and DS. Does not check that the entries fit in the 256.
 ; Expects the direction flag clear.
 _Load_Picture_Palette PROC FAR
+        ARG     pic:WORD, frame:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -1144,21 +1129,21 @@ _Load_Picture_Palette PROC FAR
         push    ds
 
         ; DS = the picture's header, ES = the shadow palette, CX = frame
-        mov     cx, pal_frame
-        mov     ax, pal_pic
+        mov     cx, frame
+        mov     ax, pic
         mov     dx, word ptr _palette_seg
         mov     ds, ax
         mov     es, dx
 
         ; In expanded memory: map it in first; else DS:DI = the header at pic:0
-        mov     bl, byte ptr ds:[PIC_EMM_HANDLE]
+        mov     bl, byte ptr ds:[Picture_Header_emm_handle]
         cmp     bl, 0
-        jne     L0FE99
+        jne     ppal_emm
         mov     di, 0
 
         ; DS:SI = DS:BX = the palette record (offset from the header)
-L0FE4A:
-        mov     si, PIC_PALETTE
+ppal_record:
+        mov     si, Picture_Header_palette_offset
         add     si, di
         lodsw
         add     ax, di
@@ -1167,11 +1152,11 @@ L0FE4A:
 
         ; Frame 0, or no per-frame colours: take the record's own colours
         cmp     cx, 0
-        je      L0FE89
+        je      ppal_own_colours
         cmp     byte ptr [bx+PALR_PER_FRAME], 0
-        je      L0FE89
+        je      ppal_own_colours
 
-        ; Frame n: DS:SI = frame record n (4 bytes each, from n = 1)
+        ; Frame n: DS:SI = frame record n (PALR_FRAME_SIZE bytes each, from n = 1)
         dec     cx
         shl     cx, 1
         shl     cx, 1
@@ -1184,7 +1169,7 @@ L0FE4A:
         add     dx, di
         lodsw
         cmp     ah, 0
-        je      L0FE83
+        je      ppal_no_colours
 
         ; CX = count, DI = first entry, SI = the colours
         mov     cl, ah
@@ -1192,9 +1177,9 @@ L0FE4A:
         xor     ah, ah
         mov     di, ax
         mov     si, dx
-        jmp     short L0FEC5
+        jmp     short ppal_copy
         db      90h                             ; TASM's pad after a short forward jump
-L0FE83:
+ppal_no_colours:
         pop     ds
         pop     es
         pop     di
@@ -1202,8 +1187,9 @@ L0FE83:
         pop     bp
         ret
 
-        ; The record's own colours: SI = colours' offset, DI = first entry, CX = count
-L0FE89:
+        ; The record's own colours: SI = the colours (PALR_COLOURS), DI = first entry
+        ; (PALR_FIRST), CX = count (PALR_COUNT)
+ppal_own_colours:
         lodsw
         mov     dx, ax
         add     dx, di
@@ -1212,23 +1198,26 @@ L0FE89:
         lodsw
         mov     cx, ax
         mov     si, dx
-        jmp     short L0FEC5
+        jmp     short ppal_copy
         db      90h                             ; TASM's pad after a short forward jump
 
         ; Expanded memory: DI = the header's offset in its page, DX = the handle
-L0FE99:
-        mov     di, word ptr ds:[PIC_EMM_OFFSET]
+ppal_emm:
+        mov     di, word ptr ds:[Picture_Header_emm_offset]
         xor     bh, bh
         mov     dx, bx
 
         ; EMS: map the picture's first logical page into physical page 0, then page 1 as well
         push    dx
         mov     ax, EMS_MAP_PAGE SHL 8 OR 0
-        mov     bl, byte ptr ds:[PIC_EMM_PAGE]
+        mov     bl, byte ptr ds:[Picture_Header_emm_page]
         xor     bh, bh
         int     INT_EMS
         pop     dx
-        mov     bl, byte ptr ds:[PIC_EMM_PAGE]
+        mov     bl, byte ptr ds:[Picture_Header_emm_page] ; LATENT BUG: page 1 should get the next logical page,
+                                                ; as Draw_EMM_Animation_Frame maps it, so a palette past the first
+                                                ; 16K would read the wrong bytes; the game's pictures in expanded
+                                                ; memory keep their palettes within it
         xor     bh, bh
         mov     ax, EMS_MAP_PAGE SHL 8 OR 1
         int     INT_EMS
@@ -1238,20 +1227,20 @@ L0FE99:
         mov     ds, ax
         mov     ax, word ptr _emm_page_frame
         mov     ds, ax
-        jmp     short L0FE4A
+        jmp     short ppal_record
 
         ; Copy CX colours from DS:SI to entries DI.. of the shadow palette, flagging each
-L0FEC5:
+ppal_copy:
         mov     bx, di
         shl     di, 1
         add     di, bx
         add     bx, PAL_FLAGS
-L0FECF:
+ppal_copy_entry:
         movsw
         movsb
         mov     byte ptr es:[bx], 1
         inc     bx
-        loop    L0FECF
+        loop    ppal_copy_entry
         pop     ds
         pop     es
         pop     di
