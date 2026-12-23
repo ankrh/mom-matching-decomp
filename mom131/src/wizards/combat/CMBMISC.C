@@ -45,6 +45,10 @@ void far Block_Moves_Through_City_Walls(int unit)
             combat_move_costs[13 * 21 + 8] = 0xFF;
         }
     }
+    /* BUG: on open land a unit the computer moves never steps onto the middle square (6, 11),
+       where nothing stands, nor reaches a unit standing there to attack it. Only structure 2 (a
+       city without fortress) is spared, not 0 (no structure), which Set_Combat_Move_Costs and
+       Move_Battle_Unit leave passable. Fixed in CP 1.60 (W348FIX). */
     if (combat_map->structure != 2) {
         combat_move_costs[11 * 21 + 6] = 0xFF;
     }
@@ -467,6 +471,11 @@ int far Calculate_Battle_Unit_Movement(int unit)
         }
     }
     movement = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].movement;
+    /* BUG: a unit can have other moves in combat than on the map: a hero with Flight loses its
+       items' movement up to Flight's 3 moves, and a ship under Wind Mastery gets Endurance's move
+       unchanged by it. The items' movement and Wind Mastery come before the Flight and Demon
+       Wings minimums and Endurance, where Calculate_Unit_Movement adds them after.
+       Fixed in CP 1.60 (W698FIX). */
     movement += item_movement;
     /* a ship gains half again for each wizard's Wind Mastery that is its owner's, loses half for another's */
     if (unit_types[unit_list[battle_units[unit].unit_idx].unit_type].transport_capacity > 0) {
@@ -719,6 +728,11 @@ int far Computer_Should_Raze_City(int wizard, int city)
     own_units = 0;
     enemy_units = 0;
     for (i = 0; i < unit_count; i++) {
+        /* BUG: a computer wizard deciding whether to raze a city it has conquered also counts its
+           own and the old owner's units on the other plane, on the landmass there that bears the
+           city's landmass number. Each plane numbers its landmasses from 1 (Clear_Landmasses), and
+           square_landmass is compared without unit_list[i].plane == city_list[city].plane.
+           Fixed in CP 1.60 (IW095). */
         if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass) {
             if (unit_list[i].owner == wizard) {
                 own_units++;
