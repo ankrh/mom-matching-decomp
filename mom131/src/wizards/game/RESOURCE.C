@@ -335,7 +335,7 @@ void far Set_Unit_Type_Upkeep(void)
 {
     register int unit_type;
     /* spell 201, Magic Spirit, summons the first fantastic unit type */
-    for (unit_type = 0; unit_type < spell_data[201].effect.w; unit_type++) {
+    for (unit_type = 0; unit_type < spell_data[SPELL_MAGIC_SPIRIT].effect.w; unit_type++) {
         if (unit_type < 35)
             unit_types[unit_type].upkeep = unit_types[unit_type].cost / 100;
         else
