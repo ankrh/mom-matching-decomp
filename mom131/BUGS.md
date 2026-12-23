@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (376)
+## Bugs (377)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -32,6 +32,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Group_Blink`](ROUTINES.md#draw_group_blink) in `S4D7A0.C`: x and y are the square's screen position in pixels by now, not its place in the view, so the test reads the wrong word, mostly one outside map_view_squares: a steadily drawn group is drawn over what the map view shows on its square, or left out where that square is empty, and marked on the minimap or not, as that word happens to be -1 or not.
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Explore_Block_Corner`](ROUTINES.md#explore_block_corner) in `S4E4C0.C`: neither is wrapped nor kept on the map. For a block at column 59 (Explore_Square gives one for a square on column 1 or 58) the east squares are those of column 0 one row further south, and for one on row 39 (a square on row 38 or 39) the south squares are past the plane: Myrror's row 0 for Arcanus, the memory after the map for Myrror. Where those are partly explored, they can gain corners the player never explored, or the memory after the map is changed.
+- [`Draw_Road_Path`](ROUTINES.md#draw_road_path) in `S4F4F0.C`: only a square more than 30 columns west of the view is wrapped, not one more than 30 east: with the view scrolled to just east of column 0 and the road starting west of column 0, the squares west of column 0 are placed 60 columns too far east and a stray line crosses the whole map view.
 - [`Pick_Spell_Target`](ROUTINES.md#pick_spell_target) in `S50200.C`: redraw is not set before the loop, so the first pass draws the screen only if the stack happens to hold 0 there; else the first frame is shown a pass late.
 - [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: skip_draw is first set at the end of the first pass, so that pass reads whatever the stack holds, and may skip its drawing: opened in combat, the view can show a frame late
 - [`Draw_Unit_Upkeep`](ROUTINES.md#draw_unit_upkeep) in `S52040.C`: > 0x23 leaves out the Trireme (0x23), which Army_Food_Upkeep and the build screen count: a Trireme's unit view shows no food in its Upkeep, though it eats 1

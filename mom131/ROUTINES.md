@@ -4538,7 +4538,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
 
 ## S4F4F0.C
 
-- <a id="run_road_building_screen"></a>**`Run_Road_Building_Screen`**: Runs the Road Building screen: sums the group's Construction, lets the player plot a road on the map and on OK orders the group's builders to build it.  
+- <a id="run_road_building_screen"></a>**`Run_Road_Building_Screen`**: Runs the Road Building screen (cur_screen 7): sums the group's Construction (+1 for each builder with Endurance), lets the player plot a road on the map, on OK orders the group's builders to build it, and leaves for the main screen (cur_screen 5) on OK or Cancel.  
   `int far Run_Road_Building_Screen(void)`  
   WIZARDS.EXE 0x4F4F0  
   Calls [`Add_Road_Building_Controls`](#add_road_building_controls), [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Continue_Group_Move`](#continue_group_move), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares) and 23 more.  

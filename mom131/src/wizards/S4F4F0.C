@@ -1,6 +1,6 @@
 #include "MOM.H"
 int road_construction_total;
-int road_builder_unit;
+int road_builder_unit; /* the group's last unit with Construction (else its first); set but never read */
 int road_ok_control;
 int road_path_color_phase; /* 0..3: first of the 4 cycling colors the path is drawn with */
 int map_cancel_control;
@@ -10,8 +10,9 @@ int road_dest_y;
 int road_dest_x;
 int road_start_y;
 int road_start_x;
-/* Runs the Road Building screen: sums the group's Construction, lets the player plot a road on the map
-   and on OK orders the group's builders to build it. Returns 0 at sea, else no value (unused). */
+/* Runs the Road Building screen (cur_screen 7): sums the group's Construction (+1 for each builder with
+   Endurance), lets the player plot a road on the map, on OK orders the group's builders to build it, and
+   leaves for the main screen (cur_screen 5) on OK or Cancel. Returns 0 at sea, else no value (unused). */
 int far Run_Road_Building_Screen(void)
 {
     int done;
@@ -223,6 +224,9 @@ void far Draw_Road_Path(void)
     center_x = 10; /* half a 20 x 18 map square */
     center_y = 9;
     start_col = road_start_x - map_view_x;
+    /* BUG: only a square more than 30 columns west of the view is wrapped, not one more than 30 east:
+       with the view scrolled to just east of column 0 and the road starting west of column 0, the squares
+       west of column 0 are placed 60 columns too far east and a stray line crosses the whole map view. */
     if (start_col < -30) /* wrap around the world; "+= 60" compiles shorter, here and below */
         start_col = start_col + 60;
     start_row = road_start_y - map_view_y;
