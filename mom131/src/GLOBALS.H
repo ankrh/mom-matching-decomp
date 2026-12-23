@@ -2913,7 +2913,7 @@ extern int army_hero_slots_top, g_C0D0, g_C0CE, num_army_unit_controls, army_num
 extern char g_C0BC[];
 extern int army_list_selected;
 /* MAPVIEW.C */
-extern char g_C124[];
+extern char unused_C124[];
 extern int minimap_x, minimap_y, minimap_width, minimap_height;
 /* EXPLORE.C */
 extern int minimap_mark_blink_count;

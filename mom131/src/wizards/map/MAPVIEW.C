@@ -7,7 +7,7 @@ int minimap_height; /* in map squares */
 int minimap_width; /* in map squares */
 int minimap_y; /* map square of the minimap's top row */
 int minimap_x; /* map square of the minimap's left column */
-char g_C124[2];
+char unused_C124[2];
 /* Scrolls the map view (*view_x, *view_y) one square toward (target_x, target_y), the short way round
    the 60 columns, then rebuilds its minimap and draws it, width x height squares at (left, top),
    with the active group's blink when it did not move; the human player's view is also kept in
