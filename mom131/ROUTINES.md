@@ -7970,12 +7970,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xAFBDC  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Draw_Combat_Screen`](#draw_combat_screen), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Roll_Spell_Damage`](#roll_spell_damage), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
   Called by [`Move_Vortexes`](#move_vortexes), [`Player_Move_Vortex`](#player_move_vortex).
-- <a id="cast_call_chaos"></a>**`Cast_Call_Chaos`**: Casts Call Chaos for caster (a battle unit or 20 + the wizard): a random effect on each unit of the caster's foes in play, each with its animation, starting a random 0-4 frames late, the effects dealt halfway through; animate 0 deals them unseen.  
+- <a id="cast_call_chaos"></a>**`Cast_Call_Chaos`**: Casts Call Chaos for caster (a battle unit or 20 + the wizard): a random effect on each unit of the caster's foes in play, each with its animation, starting a random 0-4 frames late, the effects dealt halfway through; animate 0 is meant to deal them unseen.  
   `int far Cast_Call_Chaos(int caster, int animate)`  
   WIZARDS.EXE 0xAFE51  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Call_Chaos`](#apply_call_chaos), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time) and 10 more.  
   Called by [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units).
-- <a id="apply_call_chaos"></a>**`Apply_Call_Chaos`**: Call Chaos's effects on each unit in play that player does not own: effects[unit] is 0 none, 1 Healing, 2 Chaos Channels, 3 Warp Creature, 4 Fire Bolt, 5 Warp Lightning, 6 Doom Bolt, 7 Disintegrate.  
+- <a id="apply_call_chaos"></a>**`Apply_Call_Chaos`**: Deals Call Chaos's effects to each unit in play that player does not own: effects[unit] is 0 none, 1 Healing, 2 Chaos Channels, 3 Warp Creature, 4 Fire Bolt, 5 Warp Lightning, 6 Doom Bolt, 7 Disintegrate.  
   `void far Apply_Call_Chaos(int player, int *effects)`  
   WIZARDS.EXE 0xB02BC  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist), [`Roll_Spell_Damage`](#roll_spell_damage), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  

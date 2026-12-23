@@ -948,8 +948,8 @@ void far Move_Vortex(int vortex, int x, int y)
     for (i = 0; i < num_battle_units; i++) {
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].x == x && battle_units[i].y == y &&
-            !(battle_units[i].immunities & 0x20) &&     /* Magic Immunity */
-            !(enchantments & 0x40000000L)) {            /* Righteousness */
+            !(battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) &&
+            !(enchantments & ENCHANTMENT_RIGHTEOUSNESS)) {
             damage[0] = 5;
             damage[1] = 0;
             damage[2] = 0;
@@ -967,7 +967,7 @@ void far Move_Vortex(int vortex, int x, int y)
 /*
  * Casts Call Chaos for caster (a battle unit or 20 + the wizard): a random effect on each unit of
  * the caster's foes in play, each with its animation, starting a random 0-4 frames late, the
- * effects dealt halfway through; animate 0 deals them unseen.
+ * effects dealt halfway through; animate 0 is meant to deal them unseen. Returns nothing useful.
  */
 int far Cast_Call_Chaos(int caster, int animate)
 {
@@ -1082,8 +1082,9 @@ int far Cast_Call_Chaos(int caster, int animate)
        reads it, but one that did would get whatever the last call left */
 }
 /*
- * Call Chaos's effects on each unit in play that player does not own: effects[unit] is 0 none, 1 Healing,
- * 2 Chaos Channels, 3 Warp Creature, 4 Fire Bolt, 5 Warp Lightning, 6 Doom Bolt, 7 Disintegrate.
+ * Deals Call Chaos's effects to each unit in play that player does not own: effects[unit] is 0 none,
+ * 1 Healing, 2 Chaos Channels, 3 Warp Creature, 4 Fire Bolt, 5 Warp Lightning, 6 Doom Bolt,
+ * 7 Disintegrate.
  */
 void far Apply_Call_Chaos(int player, int *effects)
 {
