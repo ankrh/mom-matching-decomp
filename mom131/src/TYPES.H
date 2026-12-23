@@ -328,6 +328,8 @@ struct Battle_Unit {
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
 #define ABILITY_MAGIC_IMMUNITY      0x0020
 #define ABILITY_DEATH_IMMUNITY      0x0040
+#define ABILITY_CASTER_20           0x2000  /* Caster: 20 mana for spells in combat */
+#define ABILITY_CASTER_40           0x4000  /* Caster: 40 mana for spells in combat */
 /* Battle_Unit spell_abilities bits; ABILITY_FIREBALL_SPELL and ABILITY_DOOM_BOLT_SPELL as a unit type's */
 #define ABILITY_HEALING_SPELL       0x01
 #define ABILITY_WEB_SPELL           0x10

@@ -259,7 +259,7 @@
       "Add_New_Item", "Build_Random_Item", "Create_Random_Item"],
     "S8DBD0.C": ["Apply_Hero_Items", "Apply_Item_Enchantments", "Apply_Item_Attack_Powers", "Unit_Hit_Points", "Battle_Unit_Hit_Points", "Load_Battle_Unit",
       "Calculate_Battle_Unit_Stats", "Apply_Unit_Enchantments", "Apply_Level_Bonuses", "Apply_Hero_Abilities", "Apply_Combat_Effects", "Unit_Has_Spell_Enchantment"],
-    "S90C20.C": ["List_Wizard_Spells", "List_Realm_Combat_Spells", "Count_Spell_Book_Groups", "Build_Overland_Spell_Book", "Turns_To_Cast_Spell", "Build_Combat_Spell_Book",
+    "S90C20.C": ["List_Wizard_Spells", "List_Realm_Combat_Spells", "Count_Spell_Book_Groups", "Build_Overland_Spell_Book", "Unused_Turns_To_Cast_Spell", "Build_Combat_Spell_Book",
       "Draw_Overland_Spell_Book_Page", "Draw_Combat_Spell_Book_Page", "Draw_Overland_Spell_Book", "Draw_Combat_Spell_Book", "Animate_Casting_Book_Page_Turn", "Add_Spell_Book_Pages", "Build_Spell_Book_Pages"],
     "S932C0.C": ["Animate_Spell_Book_Page_Turn", "Draw_Spell_Book_Screen", "Draw_Wizlab_Frame", "Blank_Screen", "Load_Wizlab_Pictures", "Show_Learned_Spell",
       "Draw_Learned_Spell_Frame", "Load_Spell_Descriptions", "Run_Apprentice_Screen", "Draw_Spell_Book_Page", "Choose_Research_Spell", "Replace_Known_Research_Spell"],

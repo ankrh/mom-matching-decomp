@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (294)
+## Bugs (295)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -91,6 +91,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_New_Item_Screen`](ROUTINES.md#run_new_item_screen) in `S8B3D0.C`: removed is read below before it is first set: on the screen's first power click, whatever the stack holds there decides, and a 1 leaves the power unchosen
 - [`Choose_Spell_Charges`](ROUTINES.md#choose_spell_charges) in `S8B3D0.C`: List_Known_Embeddable_Spells clears only the first 92 of the list's 120 entries, so on a fourth page (more than 84 spells known) a blank row may pick a stale spell
 - [`Build_Random_Item`](ROUTINES.md#build_random_item) in `S8B3D0.C`: item_type is read here before it is rolled below, so whether the item may have 3 or 4 powers goes by a stray value, not by its type
+- [`Build_Combat_Spell_Book`](ROUTINES.md#build_combat_spell_book) in `S90C20.C`: > where >= was meant: a book exactly combat_spell_book_page pages long, as a caster's with fewer spells after a longer book was left at its last two pages, opens at two blank pages past its end
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: the right-hand page always exists, so this is always true: turning forward onto the last two pages shows the next-page corner until the turn ends
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: compares sections even when the book is ordered by realm (spell_book_ordering 0), so the title of a right-hand page starting a realm is missing while the leaf turns if its first spell is of the same section as the page before's
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: a left-hand page is always titled, but only the one turned to going forward (two pages on) is let through here: turning back, the lifting left-hand page loses its title in the first two frames unless its first spell is of another section than the page before's; a right-hand page on the leaf is tested by section as above
@@ -299,7 +300,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (131)
+## Latent bugs (132)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -376,7 +377,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Move_Battle_Unit_Along_Path`](ROUTINES.md#ai_move_battle_unit_along_path) in `S886A0.C`: with no target (-1 or -666) this reads battle_units[target], memory before the table; were it to hold a live unit's status on a square of the path, the unit would attack a battle unit that does not exist.
 - [`Make_New_Item_Name`](ROUTINES.md#make_new_item_name) in `S8B3D0.C`: name is on this routine's stack, freed as it returns; it holds only because every caller copies it at once
 - [`Run_New_Item_Screen`](ROUTINES.md#run_new_item_screen) in `S8B3D0.C`: a gap's -1 reads the group of itempow_records[-1], a byte of the near buffer's message text, a 0 or a character, so the search passes the gaps. Were it the clicked power's group, the search would stop at an earlier gap and leave two powers of that group chosen.
-- [`Draw_Combat_Spell_Book_Page`](ROUTINES.md#draw_combat_spell_book_page) in `S90C20.C`: battle unit 19 is costed as the human wizard (< 0x14 was meant); only a spellcasting battle unit 19 would set it off, and the two sides bring at most 18 units, those summoned in battle casting no spells
+- [`Draw_Combat_Spell_Book_Page`](ROUTINES.md#draw_combat_spell_book_page) in `S90C20.C`: battle unit 19 is costed as the human wizard (< 20 was meant); only a spellcasting battle unit 19 would set it off, and the two sides bring at most 18 units, those summoned in battle casting no spells
+- [`Add_Spell_Book_Pages`](ROUTINES.md#add_spell_book_pages) in `S90C20.C`: the page holding the spell (num_spell_book_pages) was meant, not its slot on the page; every caller sets cur_spell_book_page itself afterwards, so no book opens at it
 - [`Show_Learned_Spell`](ROUTINES.md#show_learned_spell) in `S932C0.C`: the realm should be (spell - 1) / 40; for the first spell of a realm this would make the first spell of the realm before it learnable instead. The callers have already marked the spell known, so it is always found and this never runs.
 - [`Replace_Known_Research_Spell`](ROUTINES.md#replace_known_research_spell) in `S932C0.C`: with no spell being researched (0) this reads spell_status[0][-1], the high byte of researching_spell itself; that is then 0, never 2, so nothing goes wrong
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: returns no value here and at the returns above but the first; no caller reads it, but one that did would get whatever the last calculation left

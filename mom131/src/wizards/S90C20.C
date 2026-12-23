@@ -133,8 +133,9 @@ void far Count_Spell_Book_Groups(void)
 }
 
 /* Builds the human wizard's overland spell book: its research per realm, mana income and casting_limit,
-   and the pages of the List_Wizard_Spells list of mode, spells_per_page to a page; the research book
-   (4 to a page) ends with the "Research" and "Spells" pages of the research candidates. */
+   and the pages of the List_Wizard_Spells list of mode, spells_per_page to a page: the casting book
+   (mode 0, 6 to a page), or the Apprentice and research book (mode 2, 4 to a page), which ends with the
+   "Research" and "Spells" pages of the research candidates. */
 void far Build_Overland_Spell_Book(int mode, int spells_per_page)
 {
     register int i;
@@ -209,8 +210,9 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
 }
 
 /* Returns how many turns the player needs to cast the spell overland: its casting cost over the mana it
-   may spend a turn (its skill, but at most its mana plus mana income); 999 if it may spend none. */
-int far Turns_To_Cast_Spell(int player, int spell)
+   may spend a turn (its skill, but at most its mana plus mana income), rounded down; 999 if it may spend
+   none. */
+int far Unused_Turns_To_Cast_Spell(int player, int spell)
 {
     register int wizard;    /* this copy of player is needed for the bytes */
     register int per_turn;
@@ -265,7 +267,7 @@ int far Build_Combat_Spell_Book(int caster)
         casting_limit = battle_units[caster].mana;
     }
     if (caster < 20) {
-        if (battle_units[caster].immunities & 0x6000) {
+        if (battle_units[caster].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40)) {
             /* a Caster creature casts its realm's spells */
             List_Realm_Combat_Spells(spell_list, battle_units[caster].race - 16);
         } else {
@@ -311,8 +313,8 @@ int far Build_Combat_Spell_Book(int caster)
         for (i = 0; i < g_C926; i++) {
             if (Calculate_Spell_Cost(caster - 20, abs(spell_list[i]), 1) <= casting_limit &&
                 (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
-                 (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & 8) != 0 ||
-                 (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & 0x800)) &&
+                 (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
+                 (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
                 (spell_list[i] != 11 || combat_terrain != 6))
                 can_cast = 1;
         }
@@ -322,8 +324,8 @@ int far Build_Combat_Spell_Book(int caster)
         for (i = 0; i < g_C926; i++) {
             if (spell_data[abs(spell_list[i])].cost <= casting_limit &&
                 (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
-                 (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & 8) != 0 ||
-                 (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & 0x800)) &&
+                 (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
+                 (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
                 (spell_list[i] != 11 || combat_terrain != 6))
                 can_cast = 1;
         }
@@ -345,6 +347,8 @@ int far Build_Combat_Spell_Book(int caster)
     }
     Build_Spell_Book_Pages(6);
     Undo_Space_To_Mark(screen_space);
+    /* BUG: > where >= was meant: a book exactly combat_spell_book_page pages long, as a caster's with
+       fewer spells after a longer book was left at its last two pages, opens at two blank pages past its end */
     if (combat_spell_book_page > num_spell_book_pages)
         combat_spell_book_page = num_spell_book_pages - 2;
     return can_cast;
@@ -462,14 +466,14 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
     for (row = 0; row < 6; row++) {
         if (page.num_spells > row) {
             spell = page.spells[row];
-            /* LATENT BUG: battle unit 19 is costed as the human wizard (< 0x14 was meant); only a
+            /* LATENT BUG: battle unit 19 is costed as the human wizard (< 20 was meant); only a
                spellcasting battle unit 19 would set it off, and the two sides bring at most 18
                units, those summoned in battle casting no spells */
-            cost = caster < 0x13 ? spell_data[abs(spell)].cost : Calculate_Spell_Cost(0, abs(spell), 1);
+            cost = caster < 19 ? spell_data[abs(spell)].cost : Calculate_Spell_Cost(0, abs(spell), 1);
             if (cost == 0) {
                 casts = 40;
             } else {
-                if (caster > 0x13) {
+                if (caster > 19) {
                     casts = Combat_Cost_Multiplier(0);
                     width = wizard_records[0].combat_skill_left;
                     if ((int)(wizard_records[0].mana * 10L / casts) < width)
@@ -495,8 +499,8 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                         casts = 0;
                 }
                 if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
-                    (unit_types[spell_data[abs(spell)].effect.w].movement_flags & 8) == 0 &&
-                    !(unit_types[spell_data[abs(spell)].effect.w].abilities & 0x800))
+                    (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
+                    !(unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL))
                     casts = 0;
                 if (spell == 11 && combat_terrain == 6)
                     casts = 0;
@@ -773,7 +777,7 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
 
 /* Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1)
    or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.
-   Outside the research book (4 to a page) it sets cur_spell_book_page to the slot of the spell being cast. */
+   Outside the Apprentice and research book (4 to a page) it sets cur_spell_book_page to the slot of the spell being cast. */
 void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)
 {
     int entry;
@@ -812,6 +816,8 @@ void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_
                 }
             }
             count--;
+            /* LATENT BUG: the page holding the spell (num_spell_book_pages) was meant, not its slot on
+               the page; every caller sets cur_spell_book_page itself afterwards, so no book opens at it */
             if (spells_per_page != 4 && abs(spell_list[entry]) == wizard_records[0].casting_spell)
                 cur_spell_book_page = slot;
             spell_book_pages[num_spell_book_pages].spells[slot - 1] = spell_list[entry];

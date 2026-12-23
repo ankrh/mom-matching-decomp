@@ -6882,13 +6882,13 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Count_Spell_Book_Groups(void)`  
   WIZARDS.EXE 0x90DA1  
   Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Overland_Spell_Book`](#build_overland_spell_book).
-- <a id="build_overland_spell_book"></a>**`Build_Overland_Spell_Book`**: Builds the human wizard's overland spell book: its research per realm, mana income and casting_limit, and the pages of the List_Wizard_Spells list of mode, spells_per_page to a page; the research book (4 to a page) ends with the "Research" and "Spells" pages of the research candidates.  
+- <a id="build_overland_spell_book"></a>**`Build_Overland_Spell_Book`**: Builds the human wizard's overland spell book: its research per realm, mana income and casting_limit, and the pages of the List_Wizard_Spells list of mode, spells_per_page to a page: the casting book (mode 0, 6 to a page), or the Apprentice and research book (mode 2, 4 to a page), which ends with the "Research" and "Spells" pages of the research candidates.  
   `void far Build_Overland_Spell_Book(int mode, int spells_per_page)`  
   WIZARDS.EXE 0x90E8B  
   Calls [`Add_Spell_Book_Pages`](#add_spell_book_pages), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Spell_Book_Groups`](#count_spell_book_groups), [`Distribute_Power`](#distribute_power), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`List_Wizard_Spells`](#list_wizard_spells), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 2 more.  
   Called by [`Choose_Research_Spell`](#choose_research_spell), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Learned_Spell`](#show_learned_spell).
-- <a id="turns_to_cast_spell"></a>**`Turns_To_Cast_Spell`**: Returns how many turns the player needs to cast the spell overland: its casting cost over the mana it may spend a turn (its skill, but at most its mana plus mana income); 999 if it may spend none.  
-  `int far Turns_To_Cast_Spell(int player, int spell)`  
+- <a id="unused_turns_to_cast_spell"></a>**`Unused_Turns_To_Cast_Spell`**: Returns how many turns the player needs to cast the spell overland: its casting cost over the mana it may spend a turn (its skill, but at most its mana plus mana income), rounded down; 999 if it may spend none.  
+  `int far Unused_Turns_To_Cast_Spell(int player, int spell)`  
   WIZARDS.EXE 0x91158  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Total_Mana_Upkeep`](#total_mana_upkeep).
 - <a id="build_combat_spell_book"></a>**`Build_Combat_Spell_Book`**: Builds the combat spell book of caster (a battle unit below 20, else player caster - 20), 6 spells to a page: a creature's realm spells, or the wizard's with a hero's own and its item's; returns 1 if it can cast any now.  
@@ -7050,7 +7050,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Total_Mana_Upkeep(int player)`  
   WIZARDS.EXE 0x966A2  
   Calls [`City_Spells_Upkeep`](#city_spells_upkeep), [`Enchantments_Upkeep`](#enchantments_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`AI_Set_Mode`](#ai_set_mode), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Pay_Upkeep`](#pay_upkeep), [`Run_Army_List_Screen`](#run_army_list_screen), [`Turns_To_Cast_Spell`](#turns_to_cast_spell), [`Unused_Mana_Upkeep_Shortfall`](#unused_mana_upkeep_shortfall), [`Wizard_Net_Income`](#wizard_net_income).
+  Called by [`AI_Set_Mode`](#ai_set_mode), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Pay_Upkeep`](#pay_upkeep), [`Run_Army_List_Screen`](#run_army_list_screen), [`Unused_Mana_Upkeep_Shortfall`](#unused_mana_upkeep_shortfall), [`Unused_Turns_To_Cast_Spell`](#unused_turns_to_cast_spell), [`Wizard_Net_Income`](#wizard_net_income).
 - <a id="unit_mana_upkeep"></a>**`Unit_Mana_Upkeep`**: A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or the Chosen (0x22), cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'.  
   `int far Unit_Mana_Upkeep(int unit)`  
   WIZARDS.EXE 0x96718  
@@ -7135,7 +7135,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
-  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Set_Mode`](#ai_set_mode), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Banish_Wizard`](#banish_wizard), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`Init_Loaded_Game`](#init_loaded_game), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Set_Mode`](#ai_set_mode), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Banish_Wizard`](#banish_wizard), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`Init_Loaded_Game`](#init_loaded_game), [`Power_Cheat`](#power_cheat), [`Unused_Turns_To_Cast_Spell`](#unused_turns_to_cast_spell).
 - <a id="calculate_spell_cost"></a>**`Calculate_Spell_Cost`**: Returns the wizard's casting cost for spell, in combat (in_combat 1) or overland (0): half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.  
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
