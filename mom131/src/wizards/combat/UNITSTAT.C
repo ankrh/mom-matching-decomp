@@ -337,9 +337,9 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
         unit->weapon_quality = weapon + 1;
     }
     /* Chaos Surge: +2 to every Chaos creature.
-       BUG: the loop looks at wizard_records[0] each time, not wizard_records[player], so only
-       the human player's Chaos Surge counts; a computer wizard's raises no creature. Fixed in
-       CP 1.60 (W141FIX). */
+       BUG: a computer wizard's Chaos Surge raises no Chaos creature; only the human player's
+       counts. The loop tests wizard_records[0].enchantments[10] each time, not
+       wizard_records[player]. Fixed in CP 1.60 (W141FIX). */
     chaos_surge = 0;
     for (player = 0; player < num_players; player++) {
         if (wizard_records[0].enchantments[10] > 0) chaos_surge = 1;
@@ -368,8 +368,9 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
     Apply_Unit_Enchantments(unit, enchantments, mutations);
     unit->moves = Calculate_Unit_Movement(unit_idx);
     /* Flight: at least 3 moves (6 half moves).
-       BUG: moves is in half moves, so the test raises only a unit of under 1.5 moves, which no
-       flyer has; a flying ship that another wizard's Wind Mastery halves keeps 1.5 moves. */
+       BUG: in combat a flying ship that other wizards' Wind Mastery halves has 1.5 moves, not
+       Flight's 3. moves is in half moves, so moves < 3 holds only under 1.5 moves, which
+       Calculate_Unit_Movement's own Flight floor of 6, even halved, never gives. */
     enchantments = unit_list[unit_idx].enchantments | unit->item_enchantments;
     if (unit->moves < 3 && (enchantments & ENCHANTMENT_FLIGHT)) unit->moves = 6;
     unit->hit_points = Unit_Hit_Points(unit_idx);
@@ -768,8 +769,9 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
         unit->defense_penalty = unit->defense_penalty + 1;
     }
     /* Mind Twist.
-       LATENT BUG: the lost point of resistance is added to resistance_bonus, not
-       resistance_penalty, so the unit view would show it as a gold bonus; no spell sets Mind Twist. */
+       LATENT BUG: the unit view would show a Mind Twisted unit's lost point of Resist as a gold
+       bonus icon. It is added to resistance_bonus, not resistance_penalty; no spell's effect
+       sets COMBAT_SPELL_MIND_TWIST. */
     if (unit->combat_spells & COMBAT_SPELL_MIND_TWIST) {
         unit->to_hit = unit->to_hit - 1;
         unit->resistance = unit->resistance - 1;
@@ -781,8 +783,9 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
         unit->defense_penalty = unit->defense_penalty + 1;
     }
     /* Weakness: -2 melee, and -2 to a missile or thrown attack.
-       BUG: "/ 10 == 100" can never hold (Thrown is ranged_attack_type 100 itself), so Weakness
-       leaves a thrown attack at full strength. Fixed in CP 1.60 (W638FIX). */
+       BUG: Weakness leaves a thrown attack at full strength. The test
+       ranged_attack_type / 10 == 100 can never hold; Thrown is ranged_attack_type 100 itself.
+       Fixed in CP 1.60 (W638FIX). */
     if (unit->combat_spells & COMBAT_SPELL_WEAKNESS) {
         unit->melee = unit->melee - 2;
         unit->melee_penalty = unit->melee_penalty + 2;
@@ -803,9 +806,10 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     }
     /* only the enchantments cast in this combat; Calculate_Battle_Unit_Stats applied the unit's own */
     enchantments = unit_list[unit->unit_idx].enchantments;
-    /* BUG: mutations are passed in full, though Calculate_Battle_Unit_Stats has already applied
-       them, so a Chaos Channels unit's Demon Skin gives +6 defense in combat, not +3. Fixed in
-       CP 1.60 (IW073). */
+    /* BUG: in combat Chaos Channels' Demon Skin gives +6 defense, not +3, and its Fire Breath
+       is set back to 2, undoing a Chaos node's bonus and Black Prayer's and Mind Storm's
+       penalties to it. mutations are passed in full to Apply_Unit_Enchantments, though
+       Calculate_Battle_Unit_Stats has already applied them. Fixed in CP 1.60 (IW073). */
     enchantments = (enchantments ^ unit->combat_enchantments) & unit->combat_enchantments;
     Apply_Unit_Enchantments(unit, enchantments, mutations);
     /* Warp Creature: halves melee, halves defense or takes all resistance */
@@ -822,9 +826,9 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
         unit->resistance = 0;
     }
     /* Shatter: melee and ranged attack down to 1.
-       BUG: each penalty is taken after its attack is set to 1, so it is 0, and the unit view
-       shows the shattered attack without the darkened icons of the strength it lost. Fixed in
-       CP 1.60 (W639FIX). */
+       BUG: the unit view shows a Shattered unit's Melee and Range without the darkened icons
+       of the strength they lost. melee_penalty and range_penalty are set to melee - 1 and
+       range - 1 after the attack is set to 1, so to 0. Fixed in CP 1.60 (W639FIX). */
     if (unit->combat_spells & COMBAT_SPELL_SHATTER) {
         if (unit->melee > 1) {
             unit->melee = 1;
