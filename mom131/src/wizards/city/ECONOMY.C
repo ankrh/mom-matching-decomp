@@ -90,7 +90,7 @@ void far Compute_Wizards_Power(void)
             wizard_records[city_list[i].owner].power += city_list[i].power;
     }
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].casting_spell == 0xd6) {  /* banished, casting Spell of Return */
+        if (wizard_records[i].casting_spell == SPELL_SPELL_OF_RETURN) {  /* banished, casting Spell of Return */
             wizard_records[i].power = 0;
         } else {
             wizard_records[i].power += wizard_records[i].volcanoes;
@@ -474,7 +474,7 @@ void far Mana_Research_Skill_Income(int *mana, int *research, int *skill, int pl
     int research_share;
     int skill_share;
 
-    if (wizard_records[player].casting_spell != 0xd6) {
+    if (wizard_records[player].casting_spell != SPELL_SPELL_OF_RETURN) {
         Distribute_Power(&mana_share, &skill_share, &research_share, player);
         bonus = Spell_Research_Bonus(player, wizard_records[player].researching_spell);
         if (research_share < 0)
@@ -606,7 +606,7 @@ int far Calc_Unit_Level(int unit)
 
     level = unit_list[unit].level;
     /* spell 201, Magic Spirit, summons the first fantastic unit type */
-    if (unit_list[unit].unit_type < spell_data[201].effect.w) {
+    if (unit_list[unit].unit_type < spell_data[SPELL_MAGIC_SPIRIT].effect.w) {
         for (i = 0; i < 4; i++) {
             if (unit_list[unit].experience >= level_experience[i])
                 level = i;
@@ -646,7 +646,7 @@ int far Calc_Unit_Base_Level(int unit)
 
     level = unit_list[unit].level;
     /* spell 201, Magic Spirit, summons the first fantastic unit type */
-    if (unit_list[unit].unit_type < spell_data[201].effect.w) {
+    if (unit_list[unit].unit_type < spell_data[SPELL_MAGIC_SPIRIT].effect.w) {
         for (i = 0; i < 4; i++) {
             if (unit_list[unit].experience >= level_experience[i])
                 level = i;
