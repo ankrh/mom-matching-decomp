@@ -2,10 +2,11 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (382)
+## Bugs (383)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
+- [`Save_Screen_Dump`](ROUTINES.md#save_screen_dump) in `S10E60.C`: from dump 100 on the name has nine characters, which DOS cuts to eight (SCRDMP100.FLI is found as SCRDMP10.FLI), so once SCRDMP00-99 exist every name is found and the search never ends: the next dump hangs the program (ITEMMAKE.EXE, which leaves debug on).
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: a quick click (made and released between two calls) on the text field being typed in, such as a save slot's name on the load/save screen, ends its typing but leaves text_field_active set, with text_field_control -1: a control read from far past the control table's end in its segment. Keys typed next go by that control's length, and Enter, or a click on a control that is no text field, copies the typed name to wherever its f_16 points in the data segment, overwriting what lies there (Enter also returns -1).
@@ -387,7 +388,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (170)
+## Latent bugs (171)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -427,6 +428,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Short_Pause`](ROUTINES.md#short_pause) in `S0FED0.C`: asks for 30 ticks (about 1.6 seconds), but Wait_Ticks_After_Mark never waits past 4 ticks after the mark, so the pause lasts about 0.2 seconds.
 - [`Unused_Move_Point_Toward`](ROUTINES.md#unused_move_point_toward) in `S10900.C`: Scale_By_Cosine and Scale_By_Sine round toward 0, so a step whose x and y shares both round to 0 (a step of 1 at 45 degrees) moves the point not at all, and repeated calls never reach the target; nothing calls this routine
 - [`Unused_Move_Point_Toward`](ROUTINES.md#unused_move_point_toward) in `S10900.C`: a move falls off the end with no return value, so the caller gets whatever AX last held, which can be 0 as for a point already there; nothing calls this routine
+- [`Copy_Screen_Rectangle_To_Bitmap`](ROUTINES.md#copy_screen_rectangle_to_bitmap) in `S10E60.C`: corners given right to left or bottom to top get a size 2 short of the true one, and Read_Screen_Rectangle is still passed them unswapped, so it would copy past the bitmap; every caller gives the top left corner first.
 - [`Shear_Bitmap_Columns`](ROUTINES.md#shear_bitmap_columns) in `S13120.C`: x2 is held to the width, one past the last column, so a shear that reaches the right edge also shifts the height bytes after the bitmap's pixels; the spell book's turning leaf, narrowed to 55%, does, but those bytes are the unused rest of the leaf's own block
 - [`Shear_Bitmap_Columns`](ROUTINES.md#shear_bitmap_columns) in `S13120.C`: a column moved by exactly its height (kept 0) is left as it was, not cleared; the leaf and the Spell of Mastery loss shear by less
 - [`Shift_Bitmap_Columns`](ROUTINES.md#shift_bitmap_columns) in `S13120.C`: a column moved by exactly its height (kept 0) is left as it was, not cleared; the warped node, the only user, moves them by 1 at most

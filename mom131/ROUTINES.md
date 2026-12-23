@@ -1698,20 +1698,20 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
   WIZARDS.EXE 0x10E66, MAGIC.EXE 0x10342, ITEMMAKE.EXE 0x15C2C  
   Calls [`Quit_With_Memory_Report`](#quit_with_memory_report).  
   Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Wait_For_Input`](#wait_for_input).
-- <a id="save_screen_dump"></a>**`Save_Screen_Dump`**: debug key: saves the shown screen and its palette as a one-frame FLI animation in the first free SCRDMP00.FLI, SCRDMP01.FLI, ...  
+- <a id="save_screen_dump"></a>**`Save_Screen_Dump`**: debug key (0x92 at the input loops): saves the shown screen and its palette as a one-frame FLI animation in the first free SCRDMP00.FLI, SCRDMP01.FLI, ...  
   `int far Save_Screen_Dump(void)`  
   WIZARDS.EXE 0x10E7B, MAGIC.EXE 0x10357, ITEMMAKE.EXE 0x15C41  
   Calls [`Find_File`](#find_file), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Read_Palette_Quarter`](#read_palette_quarter), [`Read_Screen_Row`](#read_screen_row), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Wait_For_Input`](#wait_for_input).
 - <a id="read_palette_quarter"></a>**`Read_Palette_Quarter`**: reads palette colours quarter * 64 to quarter * 64 + 63 (quarter 0-3) from the VGA DAC through the BIOS into buffer, a DS offset, as 192 bytes of red, green, blue (0-63 each).  
-  `void far Read_Palette_Quarter(int quarter, int buffer)`  
+  `void far Read_Palette_Quarter(int quarter, char *buffer)`  
   WIZARDS.EXE 0x1127E, MAGIC.EXE 0x1075A, ITEMMAKE.EXE 0x16044  
   Called by [`Save_Screen_Dump`](#save_screen_dump).
 - <a id="read_screen_row"></a>**`Read_Screen_Row`**: reads pixel row (0-199) of the planar (unchained) screen at draw_page_seg into buffer, a DS offset, as 320 bytes left to right.  
-  `void far Read_Screen_Row(int row, int buffer)`  
+  `void far Read_Screen_Row(int row, char *buffer)`  
   WIZARDS.EXE 0x112A7, MAGIC.EXE 0x10783, ITEMMAKE.EXE 0x1606D  
   Called by [`Save_Screen_Dump`](#save_screen_dump).
-- <a id="disable_debug"></a>**`Disable_Debug`**: turns debug mode off, as the game does at startup: no debug keys (memory report, screen capture), no debug output, no fixed random seed.  
+- <a id="disable_debug"></a>**`Disable_Debug`**: turns debug mode off, as WIZARDS.EXE and MAGIC.EXE do at startup: no debug keys (memory report, screen dump, control outlines), no debug output, no fixed random seed.  
   `void far Disable_Debug(void)`  
   WIZARDS.EXE 0x11302, MAGIC.EXE 0x107DE, ITEMMAKE.EXE 0x160C8  
   Called by [`main`](#main).
@@ -1725,7 +1725,7 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Read_Screen_Rectangle`](#read_screen_rectangle), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`Capture_Square_Without_Units`](#capture_square_without_units), [`Draw_Map_Node_Auras`](#draw_map_node_auras).
 - <a id="read_screen_rectangle"></a>**`Read_Screen_Rectangle`**: copies the rectangle (left, top)-(right, bottom) of the planar screen at draw_page_seg to dest:0 (a segment), column by column, top to bottom: a picture's pixel layout.  
-  `void far Read_Screen_Rectangle(int dest, int left, int top, int right, int bottom)`  
+  `void far Read_Screen_Rectangle(unsigned dest, int left, int top, int right, int bottom)`  
   WIZARDS.EXE 0x11371, MAGIC.EXE 0x1084D, ITEMMAKE.EXE 0x16137  
   Called by [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Zoom_Window_To`](#zoom_window_to).
 

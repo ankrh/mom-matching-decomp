@@ -2,7 +2,7 @@
 
 #include "HARDWARE.H"
 
-int debug_disabled = 0;    /* 1: debug keys and debug output off */
+int debug_disabled = 0;    /* 1: debug keys and debug output off; ITEMMAKE.EXE leaves it 0 */
 
 /*
  * Debug_Quit_With_Memory_Report: debug key (0x91 at the input loops): leaves the game with the memory report
@@ -16,8 +16,9 @@ int far Debug_Quit_With_Memory_Report(void)
 }
 
 /*
- * Save_Screen_Dump: debug key: saves the shown screen and its palette as a one-frame FLI animation in
- * the first free SCRDMP00.FLI, SCRDMP01.FLI, ... Does nothing, and returns 0, with debug off.
+ * Save_Screen_Dump: debug key (0x92 at the input loops): saves the shown screen and its palette as a
+ * one-frame FLI animation in the first free SCRDMP00.FLI, SCRDMP01.FLI, ... Does nothing, and returns
+ * 0, with debug off; returns no value otherwise (the callers use none).
  */
 int far Save_Screen_Dump(void)
 {
@@ -35,6 +36,9 @@ int far Save_Screen_Dump(void)
     Set_Draw_To_Shown_Page();
     Hold_Cursor_Drawing();
     /* Find the first SCRDMPnn.FLI that does not exist yet (Find_File: DOS find first). */
+    /* BUG: from dump 100 on the name has nine characters, which DOS cuts to eight (SCRDMP100.FLI is
+       found as SCRDMP10.FLI), so once SCRDMP00-99 exist every name is found and the search never
+       ends: the next dump hangs the program (ITEMMAKE.EXE, which leaves debug on). */
     dump_number = 0;
     strcpy(file_name, "SCRDMP00.FLI");
     while (Find_File(file_name, buffer)) {
@@ -77,14 +81,14 @@ int far Save_Screen_Dump(void)
     word = 1; fwrite(&word, 2, 1, file);
     word = 0; fwrite(&word, 2, 1, file);
     for (i = 0; i < 4; i++) {
-        Read_Palette_Quarter(i, (int)buffer);
+        Read_Palette_Quarter(i, buffer);
         fwrite(buffer, 0xc0, 1, file);
     }
     /* FLI_COPY (16) chunk: the 64000 pixels, row by row out of the four planes. */
     dword = 0xfa06L; fwrite(&dword, 4, 1, file);
     word = 16; fwrite(&word, 2, 1, file);
     for (i = 0; i < 200; i++) {
-        Read_Screen_Row(i, (int)buffer);
+        Read_Screen_Row(i, buffer);
         fwrite(buffer, 320, 1, file);
     }
     /* Ring frame: a 16-byte frame header with no chunks. */
@@ -104,7 +108,7 @@ int far Save_Screen_Dump(void)
  * Read_Palette_Quarter: reads palette colours quarter * 64 to quarter * 64 + 63 (quarter 0-3) from the VGA
  * DAC through the BIOS into buffer, a DS offset, as 192 bytes of red, green, blue (0-63 each).
  */
-void far Read_Palette_Quarter(int quarter, int buffer)
+void far Read_Palette_Quarter(int quarter, char *buffer)
 {
     int first_color;
 
@@ -127,7 +131,7 @@ void far Read_Palette_Quarter(int quarter, int buffer)
  * Read_Screen_Row: reads pixel row (0-199) of the planar (unchained) screen at draw_page_seg into
  * buffer, a DS offset, as 320 bytes left to right. Leaves the VGA read map at plane 3.
  */
-void far Read_Screen_Row(int row, int buffer)
+void far Read_Screen_Row(int row, char *buffer)
 {
     /* Assembly: DS switched, ES saved around a far access, register work in drawing code (ASSEMBLY.md). */
     asm push si
@@ -190,8 +194,8 @@ copy_planes:
 }
 
 /*
- * Disable_Debug: turns debug mode off, as the game does at startup: no debug keys (memory report,
- * screen capture), no debug output, no fixed random seed.
+ * Disable_Debug: turns debug mode off, as WIZARDS.EXE and MAGIC.EXE do at startup: no debug keys
+ * (memory report, screen dump, control outlines), no debug output, no fixed random seed.
  */
 void far Disable_Debug(void)
 {
@@ -207,8 +211,9 @@ int far Is_Debug_Disabled(void)
 }
 
 /*
- * Copy_Screen_Rectangle_To_Bitmap: copies the rectangle (left, top)-(right, bottom) of the back page into a new bitmap
- * at segment bitmap, its pixels in the paragraph after the bitmap's header.
+ * Copy_Screen_Rectangle_To_Bitmap: copies the rectangle (left, top)-(right, bottom) of the back page into
+ * a new bitmap at segment bitmap, its pixels in the paragraph after the bitmap's header. Plane
+ * Shift's animation and the warped nodes take a map square off the screen with it.
  */
 void far Copy_Screen_Rectangle_To_Bitmap(int left, int top, int right, int bottom, unsigned bitmap)
 {
@@ -217,6 +222,9 @@ void far Copy_Screen_Rectangle_To_Bitmap(int left, int top, int right, int botto
     Set_Draw_To_Back_Page();
     width = right - left + 1;
     height = bottom - top + 1;
+    /* LATENT BUG: corners given right to left or bottom to top get a size 2 short of the true
+       one, and Read_Screen_Rectangle is still passed them unswapped, so it would copy past the
+       bitmap; every caller gives the top left corner first. */
     if (width < 0) width = -width;
     if (height < 0) height = -height;
     Create_Blank_Bitmap(width, height, bitmap);
@@ -228,7 +236,7 @@ void far Copy_Screen_Rectangle_To_Bitmap(int left, int top, int right, int botto
  * draw_page_seg to dest:0 (a segment), column by column, top to bottom: a picture's pixel layout.
  * Needs right >= left and bottom >= top; start is the offset of (left, top) in a plane.
  */
-void far Read_Screen_Rectangle(int dest, int left, int top, int right, int bottom)
+void far Read_Screen_Rectangle(unsigned dest, int left, int top, int right, int bottom)
 {
     int width, height, start;
 
