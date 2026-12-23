@@ -139,7 +139,11 @@ number generator whose 32-bit arithmetic is slow in 16-bit C.
 Short pieces that recur in the same shape, such as the DS copy and the far access that saves ES,
 may have been macros in the original. Borland C++ 3.1 accepts inline assembly in a macro, as
 `asm` statements separated by semicolons or as an `asm { }` block, and compiles it to the same
-bytes as the lines written out, so the program cannot tell. This source writes them out.
+bytes as the lines written out, so the program cannot tell. Where every use of a piece is
+alike, as the far reads and writes of `INPUT.C` are, this source makes it a macro
+(`READ_FAR_WORD`, `WRITE_FAR_WORD`); the read in Draw_Controls loads the segment through AX
+instead, which a macro would not give, so it is written out. The DS copy, two instructions, is
+written out too.
 
 Why so much of the engine saves ES the code does not show. Its drawing routines keep ES on the
 draw page across calls to their own helpers, but those helpers leave ES alone rather than save
