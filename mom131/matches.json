@@ -403,7 +403,7 @@
       "Node_Aura_Overlaps", "Choose_Node_Realm", "Set_Square_Landmass", "Generate_Lairs", "Generate_Lair", "Random_Unit_Type_Of_Race",
       "Fit_Desert_Tiles", "Fit_Shore_Mountain_Tundra_Hills", "Vary_Terrain_Tiles", "Try_Lay_River", "Set_River_And_Mouth_Tiles", "Place_Neutral_Cities",
       "Pick_City_Name", "Build_Neutral_City_Roads", "Build_Plane_Block_Exits", "Place_Terrain_Specials", "Random_Desert_Terrain_Special", "Random_Hills_Terrain_Special",
-      "Random_Mountain_Terrain_Special", "Explore_Starting_Area", "Set_Square_Explored", "Set_Square_Movement_Costs", "Square_Is_Shore_Range_1", "Draw_Building_Worlds_Progress",
+      "Random_Mountain_Terrain_Special", "Explore_Starting_Area", "Set_Square_Explored", "Set_Square_Movement_Costs", "Is_Shore_Without_River_Mouth", "Draw_Building_Worlds_Progress",
       "Create_Unit", "Vary_Ocean_Squares", "Square_Is_Ocean_Or_Shore", "Node_At_Square", "Tower_At_Square", "Is_Forest_Square",
       "Is_River_Square", "Unused_Shore_Test", "Unused_Ocean_Or_Shore_Test", "Is_Mountain_Square", "Is_Hills_Square", "Is_Swamp_Square",
       "Is_Desert_Square", "Is_Grasslands_Square", "Square_Food_In_Halves", "Get_City_Area_Food", "Get_City_Area_Squares", "Unused_City_Area_Stub"],

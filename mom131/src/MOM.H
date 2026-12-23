@@ -647,7 +647,7 @@ int far Random_Mountain_Terrain_Special(int);
 void far Explore_Starting_Area(void);
 void far Set_Square_Explored(int, int, int, int);
 void far Set_Square_Movement_Costs(int);
-int far Square_Is_Shore_Range_1(int, int, int);
+int far Is_Shore_Without_River_Mouth(int, int, int);
 int far Draw_Building_Worlds_Progress(int);
 int far Create_Unit(int, int, int, int, int, int);
 void far Vary_Ocean_Squares(void);

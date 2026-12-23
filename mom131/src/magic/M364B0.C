@@ -1,13 +1,4 @@
 /*
- * Unused_City_Area_Stub is empty and called from nowhere.
- * Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest.
- * Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares.
- * Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number.
- * Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1).
- * Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3).
- * Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node.
- * Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress.
- * Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display.
  * Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start.
  * Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1.
  * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura, of either plane.
@@ -1030,21 +1021,6 @@ void far Set_Square_Landmass(int plane, int x, int y)
     square_landmass[plane][y][x] = landmass;
 }
 
-/*
- * Unused_Shore_Test returns whether the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or
- * 0x1D9-0x258; no routine calls it. Set_Square_Movement_Costs(plane): fills the 6 square_movement_costs layers of
- * the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where
- * square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
- * Unused_Ocean_Or_Shore_Test returns whether the square is one of the ocean or shore tiles 2-0xA1, 0xC9-0xE8,
- * 0x1C4-0x1D3 or 0x1D9-0x258; no routine calls it. Is_Mountain_Square returns whether the square
- * is Mountain (tiles 0xA4, 0x103-0x112). Create_Unit(unit_type, owner, x, y, plane, home_city):
- * adds a unit of the type for the owner at the square (magic weapons with Alchemy); with a home
- * city, its Fighters Guild or War College raises the level (the city read is an uninitialized
- * local), and Warlord adds one; returns 0 for type 0. Is_Hills_Square returns whether the square
- * is Hills (tiles 0xAB, 0x113-0x123). Is_Swamp_Square returns whether the square is Swamp (tiles
- * 0xA6, 0xB1, 0xB2).
- */
-
 /* Fills the 102 lair_sites records: the 6 towers on Arcanus (0-5) and their Myrror copies (6-11), the 30
    nodes (12-41), 25 lairs (42-66) and 32 weaker ones (67-98) on random land squares at least 2 from
    every earlier site; 99-101 stay empty. */
@@ -1435,10 +1411,6 @@ void far Fit_Desert_Tiles(void)
     }
 }
 
-/*
- * Vary_Ocean_Squares randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
- */
-
 /* On both planes gives Ocean squares their Shore tiles, then Mountain, Tundra and Hills squares their
    edge tiles, each by a mask of its eight neighbours and the TERRTYPE records. */
 void far Fit_Shore_Mountain_Tundra_Hills(void)
@@ -1617,15 +1589,12 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
  * landmass and less than 11 apart with a road (enchanted on Myrror) along the straight path
  * between them, unless a path square holds tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally gives
  * every city's square a road (the Myrror enchantment there reuses the last path square).
- * Node_At_Square returns whether one of the 30 nodes stands on the square. Tower_At_Square returns
- * whether one of the 6 towers stands on the square (on either plane). Add_Land_Around_Island_Sites(plane): for each
+ * Add_Land_Around_Island_Sites(plane): for each
  * inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours
  * all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way,
  * skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions
  * with Set_Square_Landmass) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets
- * 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted). Is_River_Square
- * returns whether the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8) or 1000, the
- * mark of a river being laid.
+ * 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
  */
 
 /* On both planes gives plain Grasslands, Forest, Desert, Swamp and Tundra squares one of their tiles at
@@ -1775,11 +1744,11 @@ int far Try_Lay_River(int plane)
     if (length < 4) return 0;
     end_x = xs[length - 1];
     end_y = ys[length - 1];
-    if (Square_Is_Shore_Range_1(end_x, end_y - 1, plane) == 1) return 0;
-    if (Square_Is_Shore_Range_1(end_x - 1, end_y, plane) == 1) return 0;
-    if (Square_Is_Shore_Range_1(end_x, end_y, plane) == 1) return 0;
-    if (Square_Is_Shore_Range_1(end_x + 1, end_y, plane) == 1) return 0;
-    if (Square_Is_Shore_Range_1(end_x, end_y + 1, plane) == 1) return 0;
+    if (Is_Shore_Without_River_Mouth(end_x, end_y - 1, plane) == 1) return 0;
+    if (Is_Shore_Without_River_Mouth(end_x - 1, end_y, plane) == 1) return 0;
+    if (Is_Shore_Without_River_Mouth(end_x, end_y, plane) == 1) return 0;
+    if (Is_Shore_Without_River_Mouth(end_x + 1, end_y, plane) == 1) return 0;
+    if (Is_Shore_Without_River_Mouth(end_x, end_y + 1, plane) == 1) return 0;
     for (i = 0; i < length; i++)
         square_terrain[plane][ys[i]][xs[i]] = 1000;
     return 1;
@@ -2652,11 +2621,12 @@ void far Build_Plane_Block_Exits(int plane)
     Build_Block_Exits((unsigned char far *)square_movement_costs[plane][5], (unsigned char far *)(sailing_block_exits + plane * 96));
 }
 
-/* Clears the plane's terrain specials and square_flags, then picks a random square near every 4th
-   (Arcanus) or 3rd (Myrror) row and column; one holding no lair, tower or city, if Grasslands or (half
-   the time) Forest, becomes Mountain, Hills or Swamp, and gets the terrain special of its terrain:
-   Wild Game (0x40) in Forest, Nightshade (0x80) in Swamp, ores and crystals by Random_Mountain_Terrain_Special, Random_Hills_Terrain_Special
-   and Random_Desert_Terrain_Special in Mountain, Hills and Desert. */
+/* Clears the plane's terrain specials and square_flags, then at every 4th (Arcanus) or 3rd (Myrror)
+   row and column picks a random square 1-8 (or 1-6) rows south and columns east of it. One holding
+   no lair, tower or city, if Grasslands or (half the time) Forest, first becomes Mountain (3 in 7),
+   Hills (3 in 7) or Swamp; then it gets the terrain special of its terrain: Wild Game in Forest,
+   Nightshade in Swamp, an ore by Random_Mountain_Terrain_Special or Random_Hills_Terrain_Special in
+   Mountain or Hills, Gems or crystals by Random_Desert_Terrain_Special in Desert. */
 void far Place_Terrain_Specials(int plane)
 {
     int i;
@@ -2693,10 +2663,11 @@ void far Place_Terrain_Specials(int plane)
                 if (city_list[i].plane == plane && city_list[i].x == x && city_list[i].y == y)
                     on_city = 1;
             /* BUG: || where && was meant makes the edge test always true, so specials, with the Mountain,
-               Hills or Swamp they bring, land by the map's edges and on the squares picked past them:
-               past the east edge, the next row's west end; past Arcanus's bottom, Myrror's top rows,
-               given Arcanus tiles; past Myrror's, the bytes after its maps, so a special may land in the
-               square flags of Arcanus's top rows */
+               Hills or Swamp they bring, land beside the map's edges and on the squares picked past
+               them, which the lair, tower and city tests above never match: past the east edge, the
+               next row's west end, where a city's or lair's square may turn Mountain, Hills or Swamp;
+               past Arcanus's bottom, Myrror's top rows, whose terrain may change (Myrror's own pass
+               then clears their specials); past Myrror's, the memory after its maps */
             if (square_terrain_specials[plane][y][x] == 0 && on_city == 0 && on_site == 0
                 && (y > 2 || y < 38 || x > 2 || x < 58)) {
                 if (Is_Grasslands_Square(x, y, plane) == 1
@@ -2726,13 +2697,13 @@ void far Place_Terrain_Specials(int plane)
                     }
                 }
                 if (Is_Forest_Square(x, y, plane) == 1)
-                    square_terrain_specials[plane][y][x] = 0x40;
+                    square_terrain_specials[plane][y][x] = SPECIAL_WILD_GAME;
                 if (Is_Mountain_Square(x, y, plane) == 1)
                     square_terrain_specials[plane][y][x] = Random_Mountain_Terrain_Special(plane);
                 if (Is_Hills_Square(x, y, plane) == 1)
                     square_terrain_specials[plane][y][x] = Random_Hills_Terrain_Special(plane);
                 if (Is_Swamp_Square(x, y, plane) == 1)
-                    square_terrain_specials[plane][y][x] = 0x80;
+                    square_terrain_specials[plane][y][x] = SPECIAL_NIGHTSHADE;
                 if (Is_Desert_Square(x, y, plane) == 1)
                     square_terrain_specials[plane][y][x] = Random_Desert_Terrain_Special(plane);
             }
@@ -2834,8 +2805,10 @@ int far Random_Mountain_Terrain_Special(int plane)
     return special;
 }
 
-/* Leaves both planes unexplored but round the human player's fortress: its square and the 4 beside
-   it explored whole (15), the 4 diagonal squares and the ring beyond them in part (1-14), a rounded patch. */
+/* Leaves both planes unexplored but round the human player's fortress, a rounded patch: its square
+   and the 4 beside it explored whole (15), the 4 diagonal squares but for their outer corner, and the
+   ring beyond them in the corners they share with the patch (square_explored corners: 1 SW, 2 NW,
+   4 NE, 8 SE). Squares off the map's edges are dropped, not wrapped. */
 void far Explore_Starting_Area(void)
 {
     register int x, y;
@@ -2871,16 +2844,18 @@ void far Explore_Starting_Area(void)
     Set_Square_Explored(plane, x + 1, y - 1, 11);
 }
 
-/* Sets square (x, y)'s square_explored value (0 unexplored, 15 explored, 1-14 in part) if the square
-   is on the map. */
-void far Set_Square_Explored(int plane, int x, int y, int explored)
+/* Sets square (x, y)'s square_explored value to corners, the mask of its explored corners (1 SW,
+   2 NW, 4 NE, 8 SE: 0 unexplored, 15 explored whole), if the square is on the map. */
+void far Set_Square_Explored(int plane, int x, int y, int corners)
 {
     if (x >= 0 && x < 60 && y >= 0 && y < 40)
-        square_explored[plane][y][x] = explored;
+        square_explored[plane][y][x] = corners;
 }
 
-/* Fills the plane's 6 square_movement_costs layers from each square's terrain_move_costs (TERRSTAT)
-   record; a road square costs 1 to move on Arcanus, 0 on Myrror (enchanted), and cannot be sailed (-1). */
+/* Fills the plane's 6 square_movement_costs layers (0 from f_0, 1 walking, 2 forester,
+   3 mountaineer, 4 swimming, 5 sailing) from each square's terrain_move_costs (TERRSTAT) record; a
+   road square costs 1 in layers 0-4 on Arcanus, 0 on Myrror (its roads all enchanted), and cannot be
+   sailed (-1). */
 void far Set_Square_Movement_Costs(int plane)
 {
     int y;
@@ -2897,7 +2872,7 @@ void far Set_Square_Movement_Costs(int plane)
             square_movement_costs[plane][3][y][x] = terrain_move_costs[tile].mountaineer_cost;
             square_movement_costs[plane][4][y][x] = terrain_move_costs[tile].swimming_cost;
             square_movement_costs[plane][5][y][x] = terrain_move_costs[tile].sailing_cost;
-            if (square_flags[plane][y][x] & 8) {  /* road */
+            if (square_flags[plane][y][x] & SQUARE_ROAD) {
                 if (plane == 0) {
                     square_movement_costs[plane][1][y][x] = 1;
                     square_movement_costs[plane][0][y][x] = 1;
@@ -2917,9 +2892,10 @@ void far Set_Square_Movement_Costs(int plane)
     }
 }
 
-/* Returns 1 if the square is one of the shore tiles 0x62-0xA1, else 0; Try_Lay_River lays no river
-   that ends beside one. */
-int far Square_Is_Shore_Range_1(int x, int y, int plane)
+/* Returns 1 if the square is one of the Shore tiles 0x62-0xA1, which Set_River_And_Mouth_Tiles has
+   no River Mouth tile for (it turns only 3-0x61), else 0; Try_Lay_River lays no river that ends on
+   or beside one. */
+int far Is_Shore_Without_River_Mouth(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x62 && tile <= 0xA1)
@@ -2945,10 +2921,11 @@ int far Draw_Building_Worlds_Progress(int percent)
     Draw_Controls_And_Flip();
 }
 
-/* Adds a unit of unit_type at square (x, y) of the plane for the owner, with magic weapons if the owner
-   has Alchemy. With a home city (home_city >= 0), a Fighters Guild there makes it Regular and a War
-   College Veteran, Warlord one level more (but see the BUG below). Returns 0
-   for unit type 0, else nothing. */
+/* Adds a unit of unit_type at square (x, y) of the plane for the owner (5 neutral), with magic weapons
+   if the owner has Alchemy. With a home city (home_city >= 0: a capital, or the neutral city it
+   guards), a Fighters Guild there makes it Regular and a War College Veteran, and Warlord raises its
+   level, not its experience, one more (but see the BUG below). Returns 0 for unit type 0, else
+   nothing. */
 int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)
 {
     int city_idx;  /* never set: see the BUG below */
@@ -3003,8 +2980,9 @@ int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_
     unit_count++;
 }
 
-/* Turns about one in five open Ocean squares of both planes (tile 0, or 0x2FA) into the other open
-   Ocean tile (0x259, or 0x2FA + 0x259). */
+/* Turns about one in five open Ocean squares (tile 0) of both planes into the other open Ocean tile,
+   0x259. Its second test, for Myrror's Ocean as the map's drawing numbers it (0x2FA, turned into
+   0x2FA + 0x259), matches no square: square_terrain numbers both planes' tiles alike. */
 void far Vary_Ocean_Squares(void)
 {
     register int plane, y;
@@ -3012,8 +2990,9 @@ void far Vary_Ocean_Squares(void)
 
     /* LATENT BUG: <= takes in one row and one column past the map's edges. The extra column is the next
        row's first square and Arcanus's extra row is Myrror's first, which only get a second roll;
-       Myrror's extra row lies past its maps, where words of 0 or 0x2FA, in the next block's header and
-       the walking block-exit map walking_block_exits, may change, but nothing reads that map */
+       Myrror's extra row lies past its maps, where words of 0 or 0x2FA, in the spare end of their
+       block, the next block's header and Arcanus's walking_block_exits, may change, but nothing reads
+       those */
     for (plane = 0; plane < 2; plane++)
         for (y = 0; y <= 40; y++)
             for (x = 0; x <= 60; x++) {
@@ -3076,8 +3055,9 @@ int far Is_Forest_Square(int x, int y, int plane)
     return 0;
 }
 
-/* Returns 1 if the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8: Square_Is_River's and
-   0xC5) or 1000, which Try_Lay_River marks a new river's squares with; else 0. */
+/* Returns 1 if the square is a River (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8: Square_Is_River's and
+   0xC5) or 1000, which Try_Lay_River marks a new river's squares with; else 0. 1000 counts only as
+   1000 mod 0x2FA, river tile 0xEE: the test for 1000 itself, after the mod, never holds. */
 int far Is_River_Square(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
@@ -3169,8 +3149,9 @@ int far Is_Grasslands_Square(int x, int y, int plane)
     return 0;
 }
 
-/* The square's food in halves, by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 rivers (and
-   the shore tiles 0xC5-0xE8 among them) and Sorcery and Nature nodes, 0 open Ocean and the rest. */
+/* Returns the square's food in halves, by its terrain: 3 Grasslands, 1 Forest, Hills and Shore, 4
+   River (the River Mouth tiles 0xC5-0xE8 among them) and Sorcery and Nature nodes, 0 open Ocean and
+   the rest. */
 int far Square_Food_In_Halves(int x, int y, int plane)
 {
     int half_food;
@@ -3197,7 +3178,7 @@ int far Square_Food_In_Halves(int x, int y, int plane)
         half_food = 1;
     else if (tile > 0x102)   /* Mountain */
         return 0;
-    else if (tile > 0xB8)    /* river, and shore 0xC5-0xE8 */
+    else if (tile > 0xB8)    /* River, and River Mouth 0xC5-0xE8 */
         half_food = 4;
     else switch (tile) {
     case 0xA2: case 0xAC: case 0xAD: case 0xB4:  /* Grasslands */
@@ -3237,8 +3218,8 @@ int far Square_Food_In_Halves(int x, int y, int plane)
     return half_food;
 }
 
-/* Food of the city area around square (x, y) of the plane, in whole units: Square_Food_In_Halves gives each
-   square's food in halves (Grasslands 3, Forest 1, River 4). Rates a wizard's fortress site. */
+/* Returns the food of the city area around square (x, y) of the plane, in whole units, from each
+   square's Square_Food_In_Halves (Grasslands 3, Forest 1, River 4); rates a wizard's fortress site. */
 int far Get_City_Area_Food(int x, int y, int plane)
 {
     int num_squares, xs[25], ys[25];

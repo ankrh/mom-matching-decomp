@@ -10533,7 +10533,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 
 ## M364B0.C
 
-Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura, of either plane. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. Pick_City_Name selects a random city name, retrying names already in use.
+Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura, of either plane. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. Pick_City_Name selects a random city name, retrying names already in use.
 
 - <a id="build_the_worlds"></a>**`Build_The_Worlds`**: Makes the computer wizards and their spells, then builds Arcanus and Myrror for a new game behind the "Building The Worlds..." progress bar: land, terrain, nodes, towers, lairs, fortresses, cities, rivers and movement, and explores the human player's starting area.  
   `void far Build_The_Worlds(void)`  
@@ -10638,7 +10638,7 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
 - <a id="try_lay_river"></a>**`Try_Lay_River`**: Tries to lay one river on the plane: from a random inland square it walks, mostly in the one direction it starts in, to the sea or another river, then marks its squares 1000 on square_terrain for Set_River_And_Mouth_Tiles to tile.  
   `int far Try_Lay_River(int plane)`  
   MAGIC.EXE 0x3BB93  
-  Calls [`Is_Desert_Square`](#is_desert_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_River_Square`](#is_river_square), [`Node_At_Square`](#node_at_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore), [`Square_Is_Shore_Range_1`](#square_is_shore_range_1).  
+  Calls [`Is_Desert_Square`](#is_desert_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_River_Square`](#is_river_square), [`Is_Shore_Without_River_Mouth`](#is_shore_without_river_mouth), [`Node_At_Square`](#node_at_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
 - <a id="set_river_and_mouth_tiles"></a>**`Set_River_And_Mouth_Tiles`**: Gives every river square of the plane (Try_Lay_River's new ones marked 1000 among them) a random one of its river_tiles by which of its neighbours are river or water, then turns each lake (0x12) and shore tile (3-0x61) that a river meets into a River Mouth tile, and a lake that none meets into Desert (0x134).  
   `void far Set_River_And_Mouth_Tiles(int plane)`  
@@ -10661,7 +10661,7 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   MAGIC.EXE 0x3EE54  
   Calls [`Build_Block_Exits`](#build_block_exits), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
-- <a id="place_terrain_specials"></a>**`Place_Terrain_Specials`**: Clears the plane's terrain specials and square_flags, then picks a random square near every 4th (Arcanus) or 3rd (Myrror) row and column; one holding no lair, tower or city, if Grasslands or (half the time) Forest, becomes Mountain, Hills or Swamp, and gets the terrain special of its terrain: Wild Game (0x40) in Forest, Nightshade (0x80) in Swamp, ores and crystals by Random_Mountain_Terrain_Speci  
+- <a id="place_terrain_specials"></a>**`Place_Terrain_Specials`**: Clears the plane's terrain specials and square_flags, then at every 4th (Arcanus) or 3rd (Myrror) row and column picks a random square 1-8 (or 1-6) rows south and columns east of it.  
   `void far Place_Terrain_Specials(int plane)`  
   MAGIC.EXE 0x3EEC3  
   Calls [`Is_Desert_Square`](#is_desert_square), [`Is_Forest_Square`](#is_forest_square), [`Is_Grasslands_Square`](#is_grasslands_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_Swamp_Square`](#is_swamp_square), [`Random_Desert_Terrain_Special`](#random_desert_terrain_special), [`Random_Hills_Terrain_Special`](#random_hills_terrain_special), [`Random_Mountain_Terrain_Special`](#random_mountain_terrain_special), [`Roll_Die`](#roll_die).  
@@ -10681,22 +10681,22 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   MAGIC.EXE 0x3F39D  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Place_Terrain_Specials`](#place_terrain_specials).
-- <a id="explore_starting_area"></a>**`Explore_Starting_Area`**: Leaves both planes unexplored but round the human player's fortress: its square and the 4 beside it explored whole (15), the 4 diagonal squares and the ring beyond them in part (1-14), a rounded patch.  
+- <a id="explore_starting_area"></a>**`Explore_Starting_Area`**: Leaves both planes unexplored but round the human player's fortress, a rounded patch: its square and the 4 beside it explored whole (15), the 4 diagonal squares but for their outer corner, and the ring beyond them in the corners they share with the patch (square_explored corners: 1 SW, 2 NW, 4 NE, 8 SE).  
   `void far Explore_Starting_Area(void)`  
   MAGIC.EXE 0x3F42A  
   Calls [`Set_Square_Explored`](#set_square_explored).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
-- <a id="set_square_explored"></a>**`Set_Square_Explored`**: Sets square (x, y)'s square_explored value (0 unexplored, 15 explored, 1-14 in part) if the square is on the map.  
-  `void far Set_Square_Explored(int plane, int x, int y, int explored)`  
+- <a id="set_square_explored"></a>**`Set_Square_Explored`**: Sets square (x, y)'s square_explored value to corners, the mask of its explored corners (1 SW, 2 NW, 4 NE, 8 SE: 0 unexplored, 15 explored whole), if the square is on the map.  
+  `void far Set_Square_Explored(int plane, int x, int y, int corners)`  
   MAGIC.EXE 0x3F68E  
   Called by [`Explore_Starting_Area`](#explore_starting_area).
-- <a id="set_square_movement_costs"></a>**`Set_Square_Movement_Costs`**: Fills the plane's 6 square_movement_costs layers from each square's terrain_move_costs (TERRSTAT) record; a road square costs 1 to move on Arcanus, 0 on Myrror (enchanted), and cannot be sailed (-1).  
+- <a id="set_square_movement_costs"></a>**`Set_Square_Movement_Costs`**: Fills the plane's 6 square_movement_costs layers (0 from f_0, 1 walking, 2 forester, 3 mountaineer, 4 swimming, 5 sailing) from each square's terrain_move_costs (TERRSTAT) record; a road square costs 1 in layers 0-4 on Arcanus, 0 on Myrror (its roads all enchanted), and cannot be sailed (-1).  
   `void far Set_Square_Movement_Costs(int plane)`  
   MAGIC.EXE 0x3F6CC  
   Calls [`Map_EMM_Data`](#map_emm_data).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
-- <a id="square_is_shore_range_1"></a>**`Square_Is_Shore_Range_1`**: Returns 1 if the square is one of the shore tiles 0x62-0xA1, else 0; Try_Lay_River lays no river that ends beside one.  
-  `int far Square_Is_Shore_Range_1(int x, int y, int plane)`  
+- <a id="is_shore_without_river_mouth"></a>**`Is_Shore_Without_River_Mouth`**: Returns 1 if the square is one of the Shore tiles 0x62-0xA1, which Set_River_And_Mouth_Tiles has no River Mouth tile for (it turns only 3-0x61), else 0; Try_Lay_River lays no river that ends on or beside one.  
+  `int far Is_Shore_Without_River_Mouth(int x, int y, int plane)`  
   MAGIC.EXE 0x3F9DF  
   Called by [`Try_Lay_River`](#try_lay_river).
 - <a id="draw_building_worlds_progress"></a>**`Draw_Building_Worlds_Progress`**: Fills the "Building The Worlds..." box's progress bar (x 90-225, y 89-94) to percent of its width, at most all of it, and shows it.  
@@ -10704,11 +10704,11 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   MAGIC.EXE 0x3FA23  
   Calls [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`Build_The_Worlds`](#build_the_worlds), [`Init_New_Game`](#init_new_game).
-- <a id="create_unit"></a>**`Create_Unit`**: Adds a unit of unit_type at square (x, y) of the plane for the owner, with magic weapons if the owner has Alchemy.  
+- <a id="create_unit"></a>**`Create_Unit`**: Adds a unit of unit_type at square (x, y) of the plane for the owner (5 neutral), with magic weapons if the owner has Alchemy.  
   `int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)`  
   MAGIC.EXE 0x3FA85  
   Called by [`Place_Fortresses_And_Capitals`](#place_fortresses_and_capitals), [`Place_Neutral_Cities`](#place_neutral_cities).
-- <a id="vary_ocean_squares"></a>**`Vary_Ocean_Squares`**: Turns about one in five open Ocean squares of both planes (tile 0, or 0x2FA) into the other open Ocean tile (0x259, or 0x2FA + 0x259).  
+- <a id="vary_ocean_squares"></a>**`Vary_Ocean_Squares`**: Turns about one in five open Ocean squares (tile 0) of both planes into the other open Ocean tile, 0x259.  
   `void far Vary_Ocean_Squares(void)`  
   MAGIC.EXE 0x3FD65  
   Calls [`Roll_Die`](#roll_die).  
@@ -10726,7 +10726,7 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   `int far Is_Forest_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x3FF5B  
   Called by [`Place_Fortresses_And_Capitals`](#place_fortresses_and_capitals), [`Place_Neutral_Cities`](#place_neutral_cities), [`Place_Terrain_Specials`](#place_terrain_specials).
-- <a id="is_river_square"></a>**`Is_River_Square`**: Returns 1 if the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8: Square_Is_River's and 0xC5) or 1000, which Try_Lay_River marks a new river's squares with; else 0.  
+- <a id="is_river_square"></a>**`Is_River_Square`**: Returns 1 if the square is a River (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8: Square_Is_River's and 0xC5) or 1000, which Try_Lay_River marks a new river's squares with; else 0. 1000 counts only as 1000 mod 0x2FA, river tile 0xEE: the test for 1000 itself, after the mod, never holds.  
   `int far Is_River_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x3FFA6  
   Called by [`Set_River_And_Mouth_Tiles`](#set_river_and_mouth_tiles), [`Try_Lay_River`](#try_lay_river).
@@ -10756,11 +10756,11 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   `int far Is_Grasslands_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x4021C  
   Called by [`Place_Terrain_Specials`](#place_terrain_specials).
-- <a id="square_food_in_halves"></a>**`Square_Food_In_Halves`**: The square's food in halves, by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 rivers (and the shore tiles 0xC5-0xE8 among them) and Sorcery and Nature nodes, 0 open Ocean and the rest.  
+- <a id="square_food_in_halves"></a>**`Square_Food_In_Halves`**: Returns the square's food in halves, by its terrain: 3 Grasslands, 1 Forest, Hills and Shore, 4 River (the River Mouth tiles 0xC5-0xE8 among them) and Sorcery and Nature nodes, 0 open Ocean and the rest.  
   `int far Square_Food_In_Halves(int x, int y, int plane)`  
   MAGIC.EXE 0x40272  
   Called by [`Get_City_Area_Food`](#get_city_area_food).
-- <a id="get_city_area_food"></a>**`Get_City_Area_Food`**: Food of the city area around square (x, y) of the plane, in whole units: Square_Food_In_Halves gives each square's food in halves (Grasslands 3, Forest 1, River 4).  
+- <a id="get_city_area_food"></a>**`Get_City_Area_Food`**: Returns the food of the city area around square (x, y) of the plane, in whole units, from each square's Square_Food_In_Halves (Grasslands 3, Forest 1, River 4); rates a wizard's fortress site.  
   `int far Get_City_Area_Food(int x, int y, int plane)`  
   MAGIC.EXE 0x40378  
   Calls [`Get_City_Area_Squares`](#get_city_area_squares), [`Square_Food_In_Halves`](#square_food_in_halves).  
