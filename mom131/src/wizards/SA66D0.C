@@ -884,7 +884,8 @@ int far Cast_Enchant_Road(int player)
 }
 
 /* Spell Ward: the player picks one of their cities and a realm whose ward it lacks (the computer
-   player as AI_Pick_Spell_Ward_Target), and the city gets that realm's ward. */
+   player as AI_Pick_Spell_Ward_Target), and the city gets that realm's ward. Meant to return 1 if
+   cast, 0 if cancelled; it returns no value. */
 int far Cast_Spell_Ward(int player)
 {
     int i;
@@ -985,16 +986,16 @@ int far Cast_Spell_Ward(int player)
        such as Spell Ward does not set off. */
 }
 
-/* Holy Arms: removes the Holy Weapon enchantment (0x800000) from every unit of the player,
-   since Holy Arms now gives it to them all. */
+/* Holy Arms: removes the Holy Weapon enchantment from every unit of the player, since Holy Arms
+   now gives it to them all. */
 void far Remove_Holy_Weapon_Enchantments(int player)
 {
     register int unit;
 
     for (unit = 0; unit < unit_count; unit++) {
-        if (unit_list[unit].owner == player && (unit_list[unit].enchantments & 0x800000L)) {
+        if (unit_list[unit].owner == player && (unit_list[unit].enchantments & ENCHANTMENT_HOLY_WEAPON)) {
             /* spelled out, not ^=: the compiler needs it so for the bytes */
-            unit_list[unit].enchantments = unit_list[unit].enchantments ^ 0x800000L;
+            unit_list[unit].enchantments = unit_list[unit].enchantments ^ ENCHANTMENT_HOLY_WEAPON;
         }
     }
 }
@@ -1015,7 +1016,9 @@ void far Apply_Consecration(int city)
     city_list[city].city_spells[5] = 0;     /* Pestilence */
     plane = city_list[city].plane;
     for (x = city_list[city].x - 2; x <= city_list[city].x + 2; x++) {
-        /* the map is 60 squares wide; the original wraps only past 60, not at it */
+        /* BUG: should be x >= 60; column 60, past the east edge, is column 0 of the next row, so
+           for a city in columns 58-59 the area's column 0 lies one row too far south: Corruption
+           on its top square stays and the square below its bottom is cleansed */
         if (x < 0) {
             map_x = x + 60;
         } else if (x > 60) {
@@ -1024,6 +1027,9 @@ void far Apply_Consecration(int city)
             map_x = x;
         }
         for (y = city_list[city].y - 2; y <= city_list[city].y + 2; y++) {
+            /* BUG: should be y >= 40; row 40 lies past the plane, so a city in rows 38-39 of
+               Arcanus cleanses Corruption from Myrror's north edge, and one on Myrror reads and
+               changes memory past the map */
             if (y < 0 || y > 40) continue;
             if (Square_Has_Corruption(map_x, y, plane)) {
                 Remove_Corruption(map_x, y, plane);
@@ -1033,8 +1039,9 @@ void far Apply_Consecration(int city)
     screen_transition = 3;
 }
 
-/* Subversion: every other computer wizard that has met the target wizard drops its Relations
-   with it by 25 (to Hate, -100, at worst), both sides alike, and any peace treaty between them ends. */
+/* Subversion: every computer wizard but the target that has met it (the caster too, when a
+   computer wizard casts it) drops its Relations with the target by 25 (to Hate, -100, at worst),
+   both sides alike, and any peace treaty between them ends. */
 void far Apply_Subversion(int target)
 {
     register int wizard;

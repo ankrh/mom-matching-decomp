@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (389)
+## Bugs (391)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -187,6 +187,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Cast_Enchant_Road`](ROUTINES.md#cast_enchant_road) in `SA66D0.C`: should be square_x >= 60; column 60, past the east edge, is column 0 of the next row, so for a square in columns 58-59 the area's column 0 lies one row too far south: its top square stays plain and the one below its bottom is enchanted
 - [`Cast_Enchant_Road`](ROUTINES.md#cast_enchant_road) in `SA66D0.C`: should be square_y >= 40; row 40 lies past the plane, so for a square in rows 38-39 of Arcanus a road on Myrror's north edge zeroes movement costs on Arcanus's north edge, and on Myrror memory past the map is read and written
 - [`Cast_Spell_Ward`](ROUTINES.md#cast_spell_ward) in `SA66D0.C`: items has no room for the empty string that ends the list, so for a city with no ward at all Show_List_Box counts on past it into this routine's other locals and can size the box to whatever they point at
+- [`Apply_Consecration`](ROUTINES.md#apply_consecration) in `SA66D0.C`: should be x >= 60; column 60, past the east edge, is column 0 of the next row, so for a city in columns 58-59 the area's column 0 lies one row too far south: Corruption on its top square stays and the square below its bottom is cleansed
+- [`Apply_Consecration`](ROUTINES.md#apply_consecration) in `SA66D0.C`: should be y >= 40; row 40 lies past the plane, so a city in rows 38-39 of Arcanus cleanses Corruption from Myrror's north edge, and one on Myrror reads and changes memory past the map
 - [`Apply_Disenchant_Area`](ROUTINES.md#apply_disenchant_area) in `SA90F0.C`: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the side of whichever unit i happens to name, so a hero may dispel its own side's spells instead
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster: the side of whichever unit it happens to name, so a hero may dispel its own side's spells
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: j stops at 30, though enchantment_spells[31] holds Invulnerability's spell (and the signed "> 0" would fail its top bit anyway): Invulnerability is never dispelled, here or in the loop below

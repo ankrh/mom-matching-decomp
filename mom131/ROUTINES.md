@@ -7709,7 +7709,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA889C  
   Calls [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Pick_Spell_Target`](#pick_spell_target), [`Reset_Screen_Space`](#reset_screen_space), [`Run_City_Spell_View`](#run_city_spell_view), [`Show_List_Box`](#show_list_box), [`Show_Warning`](#show_warning).  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).
-- <a id="remove_holy_weapon_enchantments"></a>**`Remove_Holy_Weapon_Enchantments`**: Holy Arms: removes the Holy Weapon enchantment (0x800000) from every unit of the player, since Holy Arms now gives it to them all.  
+- <a id="remove_holy_weapon_enchantments"></a>**`Remove_Holy_Weapon_Enchantments`**: Holy Arms: removes the Holy Weapon enchantment from every unit of the player, since Holy Arms now gives it to them all.  
   `void far Remove_Holy_Weapon_Enchantments(int player)`  
   WIZARDS.EXE 0xA8C53  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).
@@ -7718,7 +7718,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA8CC9  
   Calls [`Remove_Corruption`](#remove_corruption), [`Square_Has_Corruption`](#square_has_corruption).  
   Called by [`Advance_Cities`](#advance_cities), [`Cast_Overland_Spell`](#cast_overland_spell).
-- <a id="apply_subversion"></a>**`Apply_Subversion`**: Subversion: every other computer wizard that has met the target wizard drops its Relations with it by 25 (to Hate, -100, at worst), both sides alike, and any peace treaty between them ends.  
+- <a id="apply_subversion"></a>**`Apply_Subversion`**: Subversion: every computer wizard but the target that has met it (the caster too, when a computer wizard casts it) drops its Relations with the target by 25 (to Hate, -100, at worst), both sides alike, and any peace treaty between them ends.  
   `void far Apply_Subversion(int target)`  
   WIZARDS.EXE 0xA8E11  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
