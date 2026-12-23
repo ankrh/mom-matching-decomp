@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (372)
+## Bugs (373)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -71,7 +71,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is always 0, so this only stops a wizard it and the human have not both met, never one at war with the human, which may then still propose a spell exchange; the treaty test and Empty_Wizard_Refuses_Offers never run
 - [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: interest - 125 is already in mood and is added again, so the roll falls at least 70 short and the wizard values the human's spell far below its worth
 - [`Consider_War_Or_Propose_Peace`](ROUTINES.md#consider_war_or_propose_peace) in `S695A0.C`: divides by the human's population rating unchecked: a human whose cities hold fewer than 10,000 people stops the game with a divide error when wizard offers peace
-- [`List_Wind_Walking_Passengers`](ROUTINES.md#list_wind_walking_passengers) in `S6A210.C`: group and group_count are never filled: this lacks the List_Owner_Units_At call that Disband_Stranded_Unit makes, so both are read uninitialized, and which units drown with a Wind Walking unit disbanded at sea for upkeep goes by stray values
+- [`Ask_Turn_Off_Unit_Enchantment`](ROUTINES.md#ask_turn_off_unit_enchantment) in `S6A210.C`: turning off Wind Walking always warns that this unit and other units will die, whether any will or not: Yes disbands only the group's units, this one too, that can neither fly nor cross water, which may be none
+- [`List_Wind_Walking_Passengers`](ROUTINES.md#list_wind_walking_passengers) in `S6A210.C`: group and group_count are never filled: this lacks the List_Owner_Units_At call that Unused_Disband_Stranded_Unit makes, so both are read uninitialized, and which units drown with a Wind Walking unit disbanded at sea for upkeep goes by stray values: its passengers may stay at sea, or stray unit numbers be removed
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: the test is i < the count, not i + the first shown < it: on a later page with fewer than 4 icons, the controls past those shown are an earlier screen's, which may now be another control's (an icon, the panel, the map), so a click on that one turns the page too.
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: the pages go 0, 4, 8 and back to 0 whatever the count, so a side with more than 12 combat enchantments (of the 15 there are) never shows those past the 12th.
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: while an attacker's Wall Crusher is active, a standing city wall is 99 in combat_grid, which passes this test: right-clicking an empty wall square reads battle unit 99, far past the 36 there are, and by whatever lies there may open the unit view on a stray unit or make that "unit" the active one.
@@ -377,7 +378,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (161)
+## Latent bugs (162)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -458,6 +459,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Wizard_Initiated_Diplomacy`](ROUTINES.md#run_wizard_initiated_diplomacy) in `S67690.C`: the loop has no case for diplomacy_mode 1, so had the wizard refused to talk (Choose_Diplomacy_Opening, with no message pending) the screen could never be left; the turn's end opens this screen only for a wizard with a message pending.
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here
+- [`Unused_Disband_Stranded_Unit`](ROUTINES.md#unused_disband_stranded_unit) in `S6A210.C`: this cannot run, since a ship in the group, the only source of capacity, cleared at_sea above; if it did, it would disband the non-hero units past the ships' capacity that can cross water or fly, the ones that would not drown, and keep those that would
 - [`Move_Battle_Unit`](ROUTINES.md#move_battle_unit) in `S6C580.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
 - [`Add_Collateral_Damage`](ROUTINES.md#add_collateral_damage) in `S6C580.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
 - [`Square_Next_To_Ocean_Or_Shore`](ROUTINES.md#square_next_to_ocean_or_shore) in `S6FA80.C`: y - 1 > 0 never checks row 0, the square north of a row 1 river; but the map's top row is all Tundra, never ocean or shore

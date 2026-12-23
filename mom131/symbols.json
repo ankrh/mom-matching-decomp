@@ -1140,7 +1140,7 @@
   "Get_Figure_Position": {"WIZARDS.EXE": "0x6A5E2"},
   "Ask_Turn_Off_Unit_Enchantment": {"WIZARDS.EXE": "0x6A7C0"},
   "Toggle_Unit_Enchantment": {"WIZARDS.EXE": "0x6AB74"},
-  "Disband_Stranded_Unit": {"WIZARDS.EXE": "0x6ABAE"},
+  "Unused_Disband_Stranded_Unit": {"WIZARDS.EXE": "0x6ABAE"},
   "List_Wind_Walking_Passengers": {"WIZARDS.EXE": "0x6AEA4"},
   "Run_Combat": {"WIZARDS.EXE": "0x6B110"},
   "Unused_Load_Battle_Unit_Figures": {"WIZARDS.EXE": "0x6C580"},

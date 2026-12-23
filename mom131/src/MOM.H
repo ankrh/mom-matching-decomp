@@ -278,7 +278,7 @@ void far Draw_Unit_Figures(int, int, int, int);
 void far Get_Figure_Position(int, int, int *, int *);
 int far Ask_Turn_Off_Unit_Enchantment(int, long, char *);
 void far Toggle_Unit_Enchantment(int, long);
-void far Disband_Stranded_Unit(int);
+void far Unused_Disband_Stranded_Unit(int);
 int far List_Wind_Walking_Passengers(int, int *, int *);
 void far Unused_AI_Group_Settle(int);
 void far Unused_AI_Group_Purify(int);

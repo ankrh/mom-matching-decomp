@@ -3,7 +3,9 @@
    the city's build screen to show a unit it can build. */
 void far Load_Battle_Unit_From_Unit_Type(int unit_type, struct Battle_Unit far *record)
 {
-    /* A battle unit's first 0x24 bytes take the unit type's stats from melee on. */
+    /* A battle unit's first 0x22 bytes take the unit type's stats from melee on; the copy's last
+       2 bytes lie past the record (the next unit type's name) and fill combat_spells, which
+       Load_Battle_Unit clears and this does not. */
     Far_Copy(record, &unit_types[unit_type].melee, 0x24);
     record->front_figure_damage = 0;
     record->weapon_quality = 0;
@@ -24,12 +26,13 @@ void far Load_Battle_Unit_From_Unit_Type(int unit_type, struct Battle_Unit far *
 void far Allocate_Unit_View_Buffers(void)
 {
     text_buf = Near_Allocate_First(100);
-    unit_abilities = Near_Allocate_Next(0x5F0);
+    unit_abilities = Near_Allocate_Next(sizeof(struct Ability_List));
     unit_item_picture_buf = Allocate_Next_Space_Block(screen_space, 30);
 }
 
-/* Loads a unit's figure picture (direction 2) for the unit view and the build screens into
-   unit_figure_picture; with is_unit_type 1, unit_or_type is a unit type, else a unit. */
+/* Loads a unit's figure picture (direction 2) into unit_figure_picture, for the unit view, the
+   city and build screens and the hire screen to draw; with is_unit_type 1, unit_or_type is a
+   unit type, else a unit. */
 void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)
 {
     int entry;
@@ -53,7 +56,7 @@ void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)
 }
 
 /* Copies into names the names of a unit's enchantments, then of its Chaos Channels abilities,
-   and stores how many in count. */
+   and stores how many in count, for the Army List to show under the unit's name. */
 void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
 {
     long enchantments;
@@ -78,8 +81,9 @@ void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
 }
 
 /* Draws a unit's figures in their formation at x, y, in its owner's banner colors, shown
-   invisible and glowing with its enchantments; with is_unit 0, unit_or_type is a unit type,
-   drawn in the human player's banner, as the city screen shows what it builds. */
+   invisible and glowing with its enchantments, as the unit view shows it; with is_unit 0 (the
+   unit view's mode for a build choice), unit_or_type is a unit type, drawn in the human
+   player's banner, as the city and build screens show what is built. */
 void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
 {
     int figure, figures, unused, unit_type, owner, banner, figure_x, figure_y;
@@ -94,8 +98,7 @@ void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
         figures = battle_unit->figures;
         owner = unit_list[unit].owner;
         banner = wizard_records[owner].banner;
-        /* the unit type spell 111 summons is drawn as one figure; the unit view counts its
-           figures as Heads (the Hydra) */
+        /* spell 111, Hydra: its unit is drawn as one figure, its figures being its heads */
         if (spell_data[111].effect.w == unit_type)
             figures = 1;
     }
@@ -109,7 +112,7 @@ void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
             if (Unit_Has_Invisibility(unit) == 1)
                 Silhouette_Bitmap(unit_picture_buf, 0xE9);
             Add_Unit_Spell_Glow(unit);
-        } else if (unit_types[unit_type].abilities & 0x40)
+        } else if (unit_types[unit_type].abilities & ABILITY_INVISIBILITY)
             Silhouette_Bitmap(unit_picture_buf, 0xE9);
         Set_Bitmap_Remap_Flag(unit_picture_buf);
         Get_Figure_Position(figures, figure, &figure_x, &figure_y);
@@ -212,8 +215,7 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
     strcat(message, "\001 spell?");
     units_die = 0;
     group_dies = 0;
-    /* Flight, Water Walking, Wind Walking */
-    if ((enchantment & 0x20000L) || (enchantment & 0x100L) || (enchantment & 0x10000L)) {
+    if ((enchantment & ENCHANTMENT_FLIGHT) || (enchantment & ENCHANTMENT_WATER_WALKING) || (enchantment & ENCHANTMENT_WIND_WALKING)) {
         /* at sea, and neither a ship itself nor in a group with one */
         at_sea = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
@@ -238,15 +240,18 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
                 units_die = 1;
                 /* Unit_Is_Flying counts Flight and Unit_Can_Cross_Water counts Water Walking,
                    the spell being turned off, so each case asks only about the other way */
-                if (enchantment & 0x20000L) {
+                if (enchantment & ENCHANTMENT_FLIGHT) {
                     if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || self_wind_walker == 1)
                         units_die = 0;
                 }
-                if (enchantment & 0x100L) {
+                if (enchantment & ENCHANTMENT_WATER_WALKING) {
                     if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self_wind_walker == 1)
                         units_die = 0;
                 }
-                if (enchantment & 0x10000L)
+                /* BUG: turning off Wind Walking always warns that this unit and other units will
+                   die, whether any will or not: Yes disbands only the group's units, this one
+                   too, that can neither fly nor cross water, which may be none */
+                if (enchantment & ENCHANTMENT_WIND_WALKING)
                     group_dies = 1;
             }
         }
@@ -285,8 +290,8 @@ void far Toggle_Unit_Enchantment(int unit, long enchantment)
 }
 
 /* Disbands a unit left at sea with nothing to carry it: no ship and no Wind Walking unit in
-   its group, and it can neither cross water nor fly. Nothing in the game calls it. */
-void far Disband_Stranded_Unit(int unit)
+   its group, and it can neither cross water nor fly. */
+void far Unused_Disband_Stranded_Unit(int unit)
 {
     int stranded;
     int group_count;
@@ -329,9 +334,10 @@ void far Disband_Stranded_Unit(int unit)
                 || Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1)
                 stranded = 0;
         }
-        /* Never runs: a ship in the group, the only source of capacity, cleared at_sea above.
-           It would disband the non-hero units past the ships' capacity that can cross water
-           or fly. */
+        /* LATENT BUG: this cannot run, since a ship in the group, the only source of capacity,
+           cleared at_sea above; if it did, it would disband the non-hero units past the ships'
+           capacity that can cross water or fly, the ones that would not drown, and keep
+           those that would */
         if (capacity > 0) {
             passengers = 0;
             for (i = 0; i < group_count; i++) {
@@ -349,13 +355,11 @@ void far Disband_Stranded_Unit(int unit)
         Disband_Unit(unit);
 }
 
-/* Lists the units a disbanded Wind Walking unit at sea would leave stranded: its group's units
-   that can neither fly nor cross water, when no other unit of the group has Wind Walking. */
+/* Lists in passengers the units that drown with a Wind Walking unit at sea when upkeep
+   disbands it: its group's units that can neither fly nor cross water, when no other unit of
+   the group has Wind Walking. */
 int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passengers)
 {
-    /* BUG: group and group_count are never filled: this lacks the List_Owner_Units_At call that
-       Disband_Stranded_Unit makes, so both are read uninitialized, and which units drown with a Wind
-       Walking unit disbanded at sea for upkeep goes by stray values */
     int group_count;
     int at_sea;
     int other_wind_walker;
@@ -379,6 +383,10 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
             if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
                 self_wind_walker = 1;
             other_wind_walker = 0;
+            /* BUG: group and group_count are never filled: this lacks the List_Owner_Units_At
+               call that Unused_Disband_Stranded_Unit makes, so both are read uninitialized, and which
+               units drown with a Wind Walking unit disbanded at sea for upkeep goes by stray
+               values: its passengers may stay at sea, or stray unit numbers be removed */
             for (i = 0; i < group_count; i++) {
                 if (group[i] != unit) {
                     if (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1)
