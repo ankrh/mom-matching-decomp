@@ -133,9 +133,11 @@ int far Unused_AI_Send_Settlers(int group, int dest_x, int dest_y, int limit1, i
     y = ai_own_groups[group].y;
     plane = ai_own_groups[group].plane;
     if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
-    /* LATENT BUG: both passes test for Create Outpost, so this one sends every settler and spends
-       the limits on them, and the second then calls back to patrol all but as many as the smaller
-       limit exceeds their number: with as many settlers as that limit or more, none goes */
+    /* LATENT BUG: a group would send off only as many of its Settlers as the smaller limit exceeds
+       their number, the rest patrolling, and none with as many as that limit or more. Both passes
+       test for Create Outpost, so this one sends every settler and spends limit1 and limit2 on
+       them, and the second then orders all but that many back to patrol (1). Nothing calls
+       Unused_AI_Send_Settlers. */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
@@ -378,8 +380,10 @@ int far Unused_AI_Send_To_Join(register int group, int dest_x, int dest_y)
     plane = ai_own_groups[group].plane;
     room = 9;
     if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
-    /* LATENT BUG: the groups are counted to unit_count, not ai_num_own_groups, so the stale records
-       past the last group, and the memory past the table's 80, take room at dest_x, dest_y too */
+    /* LATENT BUG: fewer units would be sent than the square has room for, as groups that no longer
+       stand there, or are no groups at all, take room at dest_x, dest_y. The groups are counted to
+       unit_count, not ai_num_own_groups, so stale records past the last group, and memory past
+       ai_own_groups' 80, count too. Nothing calls Unused_AI_Send_To_Join. */
     for (i = 0; i < unit_count; i++) {
         if (ai_own_groups[i].x == dest_x && ai_own_groups[i].y == dest_y)
             room -= ai_own_groups[i].num_units;
@@ -638,9 +642,10 @@ int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *
     register int i;
 
     for (i = 0; i < 60; i++) {
-        /* LATENT BUG: bit i is counted from byte i, not from the plane's first byte, so the test
-           reads past the plane's 8 bytes of ai_outpost_landmasses, as far as unused_8FC4, unused_8FC6 and the AI's target
-           values and strengths, and a landmass is counted claimed whenever the bit it lands on is set */
+        /* LATENT BUG: landmasses would be passed over as claimed by unrelated bits. Bit i is
+           counted from byte i, not from the plane's first byte, so Near_Test_Bit reads past the
+           plane's 8 bytes of ai_outpost_landmasses, as far as unused_8FC4, unused_8FC6,
+           ai_target_value and ai_target_strength. Nothing calls Unused_AI_New_Landmass_Square. */
         if (Near_Test_Bit(i, &ai_outpost_landmasses[plane][i]))
             claimed[i] = 1;
         else
@@ -650,8 +655,9 @@ int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *
         if ((ai_own_groups[i].flags & AI_GROUP_CREATE_OUTPOST) && (int)ai_own_groups[i].landmass < 60)
             claimed[ai_own_groups[i].landmass] = 1;
     }
-    /* LATENT BUG: nothing sets enemy_groups' landmass, so the landmass each marks is whatever its
-       record's byte last held */
+    /* LATENT BUG: the landmasses passed over for enemy groups would not be those they stand on.
+       Nothing sets enemy_groups' landmass, so each marks whatever its record's byte last held.
+       Nothing calls Unused_AI_New_Landmass_Square. */
     for (i = 0; i < ai_num_enemy_groups; i++) {
         if ((int)enemy_groups[i].landmass < 60)
             claimed[enemy_groups[i].landmass] = 1;
@@ -703,8 +709,9 @@ int far Unused_AI_Square_Threat(int player, int x, int y, int plane)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner != player && unit_list[i].x == x && unit_list[i].y == y
             && unit_list[i].plane == plane) {
-            /* LATENT BUG: Unit_Rating is passed the unit's type, not the unit, so each unit counts
-               with the rating of whichever unit has its type's number in unit_list */
+            /* LATENT BUG: each unit on the square would count with another unit's rating. Unit_Rating
+               is passed unit_type, not the unit i, so it rates the unit whose index in unit_list is
+               the type's number. Nothing calls Unused_AI_Square_Threat. */
             strength += Unit_Rating(unit_list[i].unit_type) / 10;
         }
     }
@@ -723,8 +730,9 @@ int far Unused_Enemy_Group_On_Landmass(int landmass)
 {
     int i;
     for (i = 0; i < ai_num_enemy_groups; i++) {
-        /* LATENT BUG: nothing sets enemy_groups' landmass, so this compares with whatever that byte of
-           the group's record last held */
+        /* LATENT BUG: an enemy group would be found on a landmass, or not, regardless of where it
+           stands. Nothing sets enemy_groups' landmass, so this compares with whatever that byte of
+           its record last held. Nothing calls Unused_Enemy_Group_On_Landmass. */
         if (enemy_groups[i].landmass == landmass)
             return 1;
     }
@@ -737,7 +745,10 @@ int far Unused_Enemy_Group_On_Landmass(int landmass)
 int far Unused_AI_Find_Free_Node_City(int player, int *city_out)
 {
     int city, i;
-    /* LATENT BUG: with no city at the summoning circle, the city numbered as `player` is tried */
+    /* LATENT BUG: a wizard with no city at its Summoning Circle would have the landmass of a city
+       perhaps not its own tried first. city starts at `player`, the index of the wizard's
+       starting city, which by then need not be the wizard's. Nothing calls
+       Unused_AI_Find_Free_Node_City. */
     city = player;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].x == wizard_records[player].summoning_circle_x &&
@@ -751,7 +762,8 @@ int far Unused_AI_Find_Free_Node_City(int player, int *city_out)
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player && AI_Landmass_Has_Node_To_Meld(player, i) == 1) {
-            /* LATENT BUG: `city`, not i: the city given back is the one tried above, not this one */
+            /* LATENT BUG: the city given back would be the one already turned down, not the one
+               found. *city_out is set to city, not i. Nothing calls Unused_AI_Find_Free_Node_City. */
             *city_out = city;
             return 1;
         }
@@ -824,8 +836,9 @@ int far Unused_AI_Weak_Landmass_Square(int group, int unused, int x, int y, int 
         has_settlers = 0;
     for (i = 0; i < 60; i++)
         held[i] = 0;
-    /* LATENT BUG: the loop reuses `plane` for each group's, so the squares are then looked for on
-       the plane of the last group, not the one asked */
+    /* LATENT BUG: the square would be looked for on the plane of the AI's last group, not the one
+       asked. The loop sets the parameter plane to each group's. Nothing calls
+       Unused_AI_Weak_Landmass_Square. */
     for (i = 0; i < ai_num_own_groups; i++) {
         plane = ai_own_groups[i].plane;
         group_landmass = ai_own_groups[i].landmass;
@@ -1058,9 +1071,10 @@ int far AI_Update_Landmass_Plans(int player)
     ai_landmass_plan_countdown[player] = Roll_Die(10) + Roll_Die(10) + 25;
     /* the player's units but Engineers forget their orders unless they are headed for a threatened square */
     for (i = 0; i < unit_count; i++) {
-        /* BUG: plane is 2 here, left over from the loop above, so this reads past the two planes'
-           ai_square_threats into city_area_squares: which units keep their orders depends on
-           unrelated bytes, not on the threat at their destination. */
+        /* BUG: which of a computer wizard's units keep their orders when it rebuilds its landmass
+           plans depends on unrelated bytes, not on the threat at their destination. plane is 2
+           here, left over from the loop above, so ai_square_threats[plane] is the next global,
+           city_area_squares, and its table is read instead. */
         if (unit_list[i].owner == player && unit_types[unit_list[i].unit_type].construction == 0 &&
             ai_square_threats[plane][unit_list[i].dest_y * 60 + unit_list[i].dest_x] == 0)
             unit_list[i].order = 0;
@@ -1117,10 +1131,10 @@ int far AI_Update_Landmass_Plans(int player)
        without: to settle */
     for (plane = 0; plane < 2; plane++) {
         for (i = 0; i < 60; i++) {
-            /* BUG: status was cleared above and now counts the player's cities, so this test for
-               6 (no targets) only catches a landmass with exactly six of the player's cities and no
-               other wizard's or neutral units, which then stays 6, no targets, instead of being
-               rated held or contested. Fixed in CP 1.60 (W301AI). */
+            /* BUG: a landmass with exactly six of a computer wizard's cities and no other wizard's
+               or neutral units is marked as having no targets instead of rated held or contested.
+               status was cleared above and now counts the player's cities, so this test for 6 (no
+               targets) meets that count. Fixed in CP 1.60 (W301AI). */
             if (ai_landmass_plans[plane].status[player * 180 + i] == 6 && enemy_total[plane][i] == 0)
                 continue;
             if (ai_landmass_plans[plane].status[player * 180 + i] > 0) {
@@ -1151,17 +1165,18 @@ int far AI_Update_Landmass_Plans(int player)
         best_distance = 1000;
         for (landmass = 1; landmass < 60; landmass++) {
             if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3 && enemy_total[plane][landmass] == 0) {
-                /* BUG: threatened is still 1 when a threatened landmass forced this rebuild, and
-                   then no square is looked at: the wizard is left with no new landmass to settle.
-                   Fixed in CP 1.60 (W462FIX). */
+                /* BUG: when a threat to a landmass it means to settle makes a computer wizard
+                   rebuild its plans early, it is left with no new landmass to settle. threatened
+                   is still 1 from that test, and this loop runs only while it is 0, so no square
+                   is looked at. Fixed in CP 1.60 (W462FIX). */
                 for (square = landmass_square_heads[plane][landmass]; square != -1 && threatened == 0; square = landmass_square_next[plane][square]) {
                     sx = landmass_square_x[plane][square];
                     sy = landmass_square_y[plane][square];
                     square_index = sy * 60 + sx;
                     if (ai_square_threats[plane][square_index] == 0) {
-                        /* BUG: center_x, center_y are not set yet (they hold whatever the stack
-                           held), so the landmass chosen is nearest no square in particular. Fixed
-                           in CP 1.60 (W320AI). */
+                        /* BUG: a computer wizard's new landmass to settle is the one nearest no
+                           square in particular. center_x, center_y are not set yet and hold
+                           whatever the stack held. Fixed in CP 1.60 (W320AI). */
                         distance = Wrapped_Distance(sx, sy, center_x, center_y, 60) + Roll_Die(20);
                         if (distance < best_distance) {
                             best_distance = distance;
@@ -1414,9 +1429,9 @@ void far AI_Choose_Target_Landmass(int player)
                 for (i = 0; i < 6; i++)
                     cities[i] = 0;
                 for (i = 0; i < city_count; i++) {
-                    /* BUG: the city's plane is not tested, so a city on the other plane under a
-                       square of the target landmass counts as on it and can keep the target. Fixed
-                       in CP 1.60. */
+                    /* BUG: a computer wizard can keep attacking a landmass for a city on the other
+                       plane at the same place. The city's plane is not tested, so a city under a
+                       square of target_landmass on either plane counts as on it. Fixed in CP 1.60. */
                     if (square_landmass[plane][city_list[i].y][city_list[i].x] == target_landmass &&
                         city_list[i].owner != player) {
                         owner = city_list[i].owner;
@@ -1454,9 +1469,11 @@ void far AI_Choose_Target_Landmass(int player)
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].plane == plane) {
                     owner = city_list[i].owner;
-                    /* BUG: unlike elsewhere in the AI, the landmass is not checked to be below 60:
-                       a city on a landmass numbered 60 or more (numbers are not reused when landmasses
-                       merge) adds to a count past the end of cities[], into this routine's other locals. */
+                    /* BUG: an enemy or neutral city on a landmass numbered 60 or more (numbers are
+                       not reused when landmasses merge) overwrites what a computer wizard is working
+                       out when it chooses a landmass to attack. Unlike elsewhere in the AI, the
+                       landmass is not checked to be below 60, so the count goes past the end of
+                       cities[], into this routine's other locals. */
                     if (owner == player) {
                         center_x += city_list[i].x;
                         center_y += city_list[i].y;
@@ -1484,9 +1501,10 @@ void far AI_Choose_Target_Landmass(int player)
                 while (square != -1) {
                     x = coastal_square_x[plane][square];
                     y = coastal_square_y[plane][square];
-                    /* BUG: only an unthreatened square's distance is measured, but the test below is
-                       made for every square: a threatened one counts at the last distance measured
-                       (at first the player's city count), so a guarded coast can seem next door. */
+                    /* BUG: a computer wizard can rate a landmass with a guarded coast as next door
+                       when it chooses one to attack. Only an unthreatened square's distance is
+                       measured, but the test below is made for every square, so a threatened one
+                       counts at the last distance measured (at first the player's city count). */
                     if (ai_square_threats[plane][y * 60 + x] == 0)
                         distance = Wrapped_Distance(x, y, center_x, center_y, 60);
                     if (distance < nearest)
@@ -1517,8 +1535,9 @@ void far AI_Choose_Target_Landmass(int player)
                 /* no city to attack: any landmass of 10 squares or more not held, without targets
                    or the player's fortress, by its size */
                 for (i = 0; i < 60; i++) {
-                    /* BUG: the fortress's plane is not tested, so on the plane without it the
-                       landmass under the fortress's square is never chosen. Fixed in CP 1.60. */
+                    /* BUG: with no city to attack, a computer wizard never chooses the landmass under
+                       its fortress's square on the plane without its fortress. The fortress's
+                       plane is not tested. Fixed in CP 1.60. */
                     if (ai_landmass_plans[plane].status[player * 180 + i] != 1 &&
                         ai_landmass_plans[plane].status[player * 180 + i] != 6 &&
                         (wizard_fortresses[player].active == 0 ||
