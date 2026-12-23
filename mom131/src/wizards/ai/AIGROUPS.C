@@ -629,7 +629,7 @@ int far AI_Free_Land_Square_Near(int x, int y, int plane, int *out_x, int *out_y
 
 /* Finds the square free of threats (ai_square_threats 0) nearest to (x, y) on `plane`, away from
    the map's edge, on a landmass that holds no Create Outpost group of the AI, no enemy group and
-   no city of `player`, nor is marked in g_8FB4 (a bit per landmass, which nothing sets); stores it
+   no city of `player`, nor is marked in ai_outpost_landmasses (a bit per landmass, which nothing sets); stores it
    in *out_x, *out_y and returns 1, else stores x, y and returns 0. */
 int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *out_x, int *out_y)
 {
@@ -639,9 +639,9 @@ int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *
 
     for (i = 0; i < 60; i++) {
         /* LATENT BUG: bit i is counted from byte i, not from the plane's first byte, so the test
-           reads past the plane's 8 bytes of g_8FB4, as far as g_8FC4, g_8FC6 and the AI's target
+           reads past the plane's 8 bytes of ai_outpost_landmasses, as far as g_8FC4, g_8FC6 and the AI's target
            values and strengths, and a landmass is counted claimed whenever the bit it lands on is set */
-        if (Near_Test_Bit(i, &g_8FB4[plane][i]))
+        if (Near_Test_Bit(i, &ai_outpost_landmasses[plane][i]))
             claimed[i] = 1;
         else
             claimed[i] = 0;
@@ -806,7 +806,7 @@ int far AI_Landmass_Has_Node_To_Meld(int player, int city)
 
 /* Finds the first square free of threats (ai_square_threats 0) among (x, y) and the eight around
    it, not wrapping, on a landmass where no AI group stands with a positive ai_landmass_surplus
-   and, when AI group `group` can Create Outpost, one marked in g_8FB4 (which nothing sets);
+   and, when AI group `group` can Create Outpost, one marked in ai_outpost_landmasses (which nothing sets);
    stores it in *out_x, *out_y and returns 1, else 0. */
 int far Unused_AI_Weak_Landmass_Square(int group, int unused, int x, int y, int plane, int *out_x, int *out_y)
 {
@@ -836,7 +836,7 @@ int far Unused_AI_Weak_Landmass_Square(int group, int unused, int x, int y, int 
                 if (sx >= 0 && sx < 60) {
                     landmass = square_landmass[plane][sy][sx];
                     if (held[landmass] == 0 &&
-                        (has_settlers == 0 || Near_Test_Bit(landmass, g_8FB4[plane]) != 0) &&
+                        (has_settlers == 0 || Near_Test_Bit(landmass, ai_outpost_landmasses[plane]) != 0) &&
                         ai_square_threats[plane][sy * 60 + sx] == 0) {
                         *out_x = sx;
                         *out_y = sy;
