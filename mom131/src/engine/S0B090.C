@@ -19,7 +19,8 @@ int clip_top = 0;
 int clip_right = 0x13F;
 int clip_bottom = 199;
 /* At start-up, sets up EMM, the unchained 256-colour screen, the fonts from font_file, the sound drivers (as
-   Init_Sound_Drivers takes them) and the mouse or keyboard input, then seeds the random numbers; input_mode -1 asks for defaults. */
+   Init_Sound_Drivers takes them) and the mouse or keyboard input (Init_Input's input_mode), then seeds the random numbers and
+   leaves drawing on the back page; input_mode -1 asks for defaults. */
 void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *font_file, int music_drv, int music_io, int music_irq,
     int music_dma, int digi_drv, int digi_io, int digi_irq, int digi_dma)
 {
@@ -28,8 +29,9 @@ void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *fon
     Set_Graphics_Mode();
     if (input_mode == -1) {
         Load_Font_File("FONTS.LBX");
-        /* LATENT BUG: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no
-           driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1. */
+        /* LATENT BUG: the digi driver is passed as -1, not 0 (none): no driver loads, yet the sound is set to
+           digitised sound only. Every caller passes input_mode 1.
+           The cast lets the call pass eleven arguments for Init_Sound_Drivers' nine (the last two go unread). */
         ((int (far *)())Init_Sound_Drivers)(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);
         Init_Input(1);
     } else {
@@ -50,7 +52,8 @@ void far Init_Sound_And_Input(int input_mode, int music_drv, int sound_mode, cha
     if (input_mode == -1) {
         Load_Font_File("FONTS.LBX");
         /* LATENT BUG: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the
-           digi driver are whatever lies on the stack. Nothing calls this routine. */
+           digi driver are whatever lies on the stack. Nothing calls this routine. The casts let the calls
+           pass the two. */
         ((int (far *)(int, int))Init_Sound_Drivers)(2, 2);
         Init_Input(1);
     } else {
@@ -150,7 +153,7 @@ void far Draw_Clipped_Pattern_Line(int x1, int y1, int x2, int y2, int pattern, 
 }
 
 /* Clips the line from (x1, y1) to (x2, y2) to the clip window and draws what is left: mode 0 in color,
-   mode 1 in the len colours at pattern from colour phase on, moved on past the pixels clipped off its start. */
+   mode 1 in the len colours at pattern from colour phase on, moved on by the columns clipped off its left end. */
 void far Clip_And_Draw_Line(int x1, int y1, int x2, int y2, int mode, int color, char *pattern, int len, int phase)
 {
     int outside;
@@ -245,7 +248,7 @@ void far Clip_And_Draw_Line(int x1, int y1, int x2, int y2, int mode, int color,
 }
 
 /* Draws the outline of the rectangle from (x1, y1) to (x2, y2): top and left edges in top_left_color,
-   bottom and right in bottom_right_color. Unclipped. */
+   bottom and right in bottom_right_color. Unclipped. Nothing calls it. */
 void far Draw_Two_Color_Outline(register int x1, register int y1, int x2, int y2, int top_left_color, int bottom_right_color)
 {
     VGA_Draw_Line(x1, y1, x2, y1, top_left_color);
@@ -254,7 +257,8 @@ void far Draw_Two_Color_Outline(register int x1, register int y1, int x2, int y2
     VGA_Draw_Line(x2, y1 + 1, x2, y2, bottom_right_color);
 }
 
-/* Draws in color the outline of the rectangle width by height pixels with its top left corner at (x, y). Unclipped. */
+/* Draws in color the outline of the rectangle width by height pixels with its top left corner at (x, y). Unclipped.
+   Nothing calls it. */
 void far Draw_Sized_Outline(register int x, register int y, int width, int height, int color)
 {
     int right = x + width - 1;
@@ -266,7 +270,7 @@ void far Draw_Sized_Outline(register int x, register int y, int width, int heigh
 }
 
 /* Draw_Sized_Outline clipped to the clip window: draws in color the outline of the rectangle width by height
-   pixels with its top left corner at (x, y). */
+   pixels with its top left corner at (x, y). Nothing calls it. */
 void far Draw_Clipped_Sized_Outline(register int x, register int y, int width, int height, int color)
 {
     int right = x + width - 1;
@@ -277,7 +281,7 @@ void far Draw_Clipped_Sized_Outline(register int x, register int y, int width, i
     Draw_Clipped_Line(right, y + 1, right, bottom, color);
 }
 
-/* Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as the text dialog's boxes have:
+/* Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as Three_Button_Dialog's frame, title and buttons have:
    Draw_Two_Color_Outline's outline in the outer colours and, one pixel in, another in the inner colours. Unclipped. */
 void far Draw_Double_Outline(register int x1, register int y1, int x2, int y2, int outer_top_left_color,
     int inner_top_left_color, int outer_bottom_right_color, int inner_bottom_right_color)

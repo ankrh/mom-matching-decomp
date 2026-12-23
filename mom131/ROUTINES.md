@@ -849,7 +849,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 
 The start-up of the screen, fonts, palette tables, sound and input; the clip window and the drawing of pixels, lines, outlines and rectangles clipped to it or not; and printing a message to the DOS console.
 
-- <a id="init_graphics_sound_and_input"></a>**`Init_Graphics_Sound_And_Input`**: At start-up, sets up EMM, the unchained 256-colour screen, the fonts from font_file, the sound drivers (as Init_Sound_Drivers takes them) and the mouse or keyboard input, then seeds the random numbers; input_mode -1 asks for defaults.  
+- <a id="init_graphics_sound_and_input"></a>**`Init_Graphics_Sound_And_Input`**: At start-up, sets up EMM, the unchained 256-colour screen, the fonts from font_file, the sound drivers (as Init_Sound_Drivers takes them) and the mouse or keyboard input (Init_Input's input_mode), then seeds the random numbers and leaves drawing on the back page; input_mode -1 asks for defaults.  
   `void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *font_file, int music_drv, int music_io, int music_irq,`  
   WIZARDS.EXE 0xB091, MAGIC.EXE 0xA56D, ITEMMAKE.EXE 0x103BB  
   Calls [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Init_Sound_Drivers`](#init_sound_drivers), [`Load_Font_File`](#load_font_file), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Graphics_Mode`](#set_graphics_mode), [`Startup_Hook`](#startup_hook).  
@@ -890,7 +890,7 @@ The start-up of the screen, fonts, palette tables, sound and input; the clip win
   WIZARDS.EXE 0xB3A6, MAGIC.EXE 0xA882, ITEMMAKE.EXE 0x106D0  
   Calls [`Clip_And_Draw_Line`](#clip_and_draw_line).  
   Called by [`Draw_Road_Path`](#draw_road_path).
-- <a id="clip_and_draw_line"></a>**`Clip_And_Draw_Line`**: Clips the line from (x1, y1) to (x2, y2) to the clip window and draws what is left: mode 0 in color, mode 1 in the len colours at pattern from colour phase on, moved on past the pixels clipped off its start.  
+- <a id="clip_and_draw_line"></a>**`Clip_And_Draw_Line`**: Clips the line from (x1, y1) to (x2, y2) to the clip window and draws what is left: mode 0 in color, mode 1 in the len colours at pattern from colour phase on, moved on by the columns clipped off its left end.  
   `void far Clip_And_Draw_Line(int x1, int y1, int x2, int y2, int mode, int color, char *pattern, int len, int phase)`  
   WIZARDS.EXE 0xB3CF, MAGIC.EXE 0xA8AB, ITEMMAKE.EXE 0x106F9  
   Calls [`VGA_Draw_Line`](#vga_draw_line), [`VGA_Draw_Pattern_Line`](#vga_draw_pattern_line).  
@@ -907,7 +907,7 @@ The start-up of the screen, fonts, palette tables, sound and input; the clip win
   `void far Draw_Clipped_Sized_Outline(register int x, register int y, int width, int height, int color)`  
   WIZARDS.EXE 0xB76E, MAGIC.EXE 0xAC4A, ITEMMAKE.EXE 0x10A98  
   Calls [`Draw_Clipped_Line`](#draw_clipped_line).
-- <a id="draw_double_outline"></a>**`Draw_Double_Outline`**: Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as the text dialog's boxes have: Draw_Two_Color_Outline's outline in the outer colours and, one pixel in, another in the inner colours.  
+- <a id="draw_double_outline"></a>**`Draw_Double_Outline`**: Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as Three_Button_Dialog's frame, title and buttons have: Draw_Two_Color_Outline's outline in the outer colours and, one pixel in, another in the inner colours.  
   `void far Draw_Double_Outline(register int x1, register int y1, int x2, int y2, int outer_top_left_color,`  
   WIZARDS.EXE 0xB7E2, MAGIC.EXE 0xACBE, ITEMMAKE.EXE 0x10B0C  
   Calls [`VGA_Draw_Line`](#vga_draw_line).  
