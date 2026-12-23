@@ -123,7 +123,8 @@ int far Show_Confirm_Box(char *question)
         /* abs() lets a right-click on a button (-its control) count as a click on it. */
         /* BUG: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the Yes button
            (the first control added), so the test for -1 is never true: playing without a mouse,
-           Esc answers Yes instead of No ("Do you wish to flee?" flees the battle, for one) */
+           Esc answers Yes instead of No ("Do you wish to flee?" flees the battle, for one). Fixed
+           in CP 1.60. */
         if (picked == -1 || picked == no_button) {
             done = 1;
             answer = 0;
@@ -304,7 +305,8 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
     while (!done) {
         picked = Get_Input();
         /* BUG: playing without a mouse, Get_Input gives -1 for Esc before it looks at cancel_area's
-           Esc key, and -1 is no control here, so Esc does not close the list box */
+           Esc key, and -1 is no control here, so Esc does not close the list box. Fixed in CP
+           1.60. */
         if (picked == cancel_area) {
             done = 1;
             choice = -1;

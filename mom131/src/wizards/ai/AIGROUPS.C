@@ -1113,7 +1113,7 @@ int far AI_Update_Landmass_Plans(int player)
             /* BUG: status was cleared above and now counts the player's cities, so this test for
                6 (no targets) only catches a landmass with exactly six of the player's cities and no
                other wizard's or neutral units, which then stays 6, no targets, instead of being
-               rated held or contested. */
+               rated held or contested. Fixed in CP 1.60 (W301AI). */
             if (ai_landmass_plans[plane].status[player * 180 + i] == 6 && enemy_total[plane][i] == 0)
                 continue;
             if (ai_landmass_plans[plane].status[player * 180 + i] > 0) {
@@ -1145,14 +1145,16 @@ int far AI_Update_Landmass_Plans(int player)
         for (landmass = 1; landmass < 60; landmass++) {
             if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3 && enemy_total[plane][landmass] == 0) {
                 /* BUG: threatened is still 1 when a threatened landmass forced this rebuild, and
-                   then no square is looked at: the wizard is left with no new landmass to settle. */
+                   then no square is looked at: the wizard is left with no new landmass to settle.
+                   Fixed in CP 1.60 (W462FIX). */
                 for (square = landmass_square_heads[plane][landmass]; square != -1 && threatened == 0; square = landmass_square_next[plane][square]) {
                     sx = landmass_square_x[plane][square];
                     sy = landmass_square_y[plane][square];
                     square_index = sy * 60 + sx;
                     if (ai_square_threats[plane][square_index] == 0) {
                         /* BUG: center_x, center_y are not set yet (they hold whatever the stack
-                           held), so the landmass chosen is nearest no square in particular. */
+                           held), so the landmass chosen is nearest no square in particular. Fixed
+                           in CP 1.60 (W320AI). */
                         distance = Wrapped_Distance(sx, sy, center_x, center_y, 60) + Roll_Die(20);
                         if (distance < best_distance) {
                             best_distance = distance;
@@ -1396,7 +1398,8 @@ void far AI_Choose_Target_Landmass(int player)
                     cities[i] = 0;
                 for (i = 0; i < city_count; i++) {
                     /* BUG: the city's plane is not tested, so a city on the other plane under a
-                       square of the target landmass counts as on it and can keep the target. */
+                       square of the target landmass counts as on it and can keep the target. Fixed
+                       in CP 1.60. */
                     if (square_landmass[plane][city_list[i].y][city_list[i].x] == target_landmass &&
                         city_list[i].owner != player) {
                         owner = city_list[i].owner;
@@ -1498,7 +1501,7 @@ void far AI_Choose_Target_Landmass(int player)
                    or the player's fortress, by its size */
                 for (i = 0; i < 60; i++) {
                     /* BUG: the fortress's plane is not tested, so on the plane without it the
-                       landmass under the fortress's square is never chosen. */
+                       landmass under the fortress's square is never chosen. Fixed in CP 1.60. */
                     if (ai_landmass_plans[plane].status[player * 180 + i] != 1 &&
                         ai_landmass_plans[plane].status[player * 180 + i] != 6 &&
                         (wizard_fortresses[player].active == 0 ||

@@ -132,7 +132,7 @@ next_column:
 
         ; LATENT BUG: past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by
         ; FC00h, but the first and last moves are the wrong way round, so DS gets CX instead;
-        ; only a frame of over 63K drawn clipped would set it off
+        ; only a frame of over 63K drawn clipped would set it off. Fixed in CP 1.60.
         cmp     si, 0FC00h
         jb      L164D9
         mov     ds, cx
@@ -547,7 +547,7 @@ L16701:
 
         ; LATENT BUG: past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by
         ; FC00h, but the first and last moves are the wrong way round, so DS gets CX instead;
-        ; only a frame of over 63K drawn clipped would set it off
+        ; only a frame of over 63K drawn clipped would set it off. Fixed in CP 1.60.
         cmp     si, 0FC00h
         jb      L16732
         mov     ds, cx

@@ -528,7 +528,8 @@ void far Army_List_Fill_Rows(void)
         for (unit = 0; unit < unit_count; unit++) {
             /* BUG: Army_List_Find_Groups puts the units in a Tower on either plane in one
                group, but only those of the group's plane are listed: units that entered
-               the Tower from the other plane are missing from the Army List */
+               the Tower from the other plane are missing from the Army List. Fixed in CP 1.60
+               (W587FIX). */
             if (unit_list[unit].owner == human_player &&
                 unit_list[unit].x == army_group_x[row + first_shown_row] &&
                 unit_list[unit].y == army_group_y[row + first_shown_row] &&

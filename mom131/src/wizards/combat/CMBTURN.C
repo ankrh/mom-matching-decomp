@@ -619,6 +619,10 @@ void far Load_Summoned_Battle_Unit(int battle_unit_idx, int owner, int unit_idx,
 {
     int figure_pictures_idx;
 
+    /* BUG: unlike Raise Dead and Animate Dead, this does not apply the combat's effects
+       (Apply_Combat_Effects) to the new unit: until the next turn begins it fights without the
+       node's aura, Leadership, Holy Bonus, combat enchantments and the like. Fixed in CP 1.60
+       (W701FIX). */
     Load_Battle_Unit(unit_idx, &battle_units[battle_unit_idx]);
     figure_pictures_idx = Get_Free_Figure_Pictures_Idx();
     battle_units[battle_unit_idx].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[unit_idx].unit_type, figure_pictures_idx);

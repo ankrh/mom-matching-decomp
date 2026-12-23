@@ -209,7 +209,8 @@ void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
                    the height is cleared instead of moved, by exactly the height is left as it was,
                    and by the width or more (but less than the height) has zeros written past the
                    bitmap's end; moved left by exactly the width (kept 0 above), it is left as it
-                   was too. The warped node, the only user, moves rows by 1 at most. */
+                   was too. The warped node, the only user, moves rows by 1 at most. Fixed in
+                   CP 1.60. */
                 /* Slips with no effect: the read below uses i before it is set, and the copy reads before
                    the first column, which the loop after it clears. */
                 kept = height - offset;
@@ -2028,7 +2029,7 @@ void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int
     /* LATENT BUG: the pixels are indexed from the header's start, not after it, a column is
        stepped by box_height, not the bitmap's height, and the bitmap's row 0 and column 0 are
        left out (> 0, not >= 0), so the rectangle would land in the wrong place and could overwrite
-       the header; nothing calls this routine */
+       the header; nothing calls this routine. Fixed in CP 1.60. */
     pixels = (char far *)Segment_To_Far_Pointer(bitmap);
     if (left < width && left > 0) {
         for (y = top; y < top + box_height; y++) {

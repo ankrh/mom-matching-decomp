@@ -161,6 +161,9 @@ void far Build_Overland_Spell_Book(int mode, register int spells_per_page)
         research_per_realm[i] = research + (int)((long)research * count / 100L);
     }
     wizard_records[0].skill = Calculate_Wizard_Skill(0);
+    /* BUG: mana_percent times power overflows an int past 32767 (power above 327 with all of it to
+       mana), so mana_income goes negative and the book's turns to cast come from too little mana.
+       Fixed in CP 1.60 (W450FIX). */
     mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100 - Total_Mana_Upkeep(0);
     hero_skill = Hero_Caster_Skill_Bonus(0);
     if (mana_income + wizard_records[0].mana > wizard_records[0].skill + hero_skill)
@@ -466,7 +469,7 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
             spell = page.spells[row];
             /* LATENT BUG: battle unit 19 is costed as the human wizard (< 20 was meant); only a
                spellcasting battle unit 19 would set it off, and the two sides bring at most 18
-               units, those summoned in battle casting no spells */
+               units, those summoned in battle casting no spells. Fixed in CP 1.60 (W720FIX). */
             cost = caster < 19 ? spell_data[abs(spell)].cost : Calculate_Spell_Cost(0, abs(spell), 1);
             if (cost == 0) {
                 casts = 40;
@@ -688,7 +691,7 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
         Set_Font_Colors(4, colors);
         /* BUG: compares sections even when the book is ordered by realm (spell_book_ordering 0), so the
            title of a right-hand page starting a realm is missing while the leaf turns if its first spell
-           is of the same section as the page before's */
+           is of the same section as the page before's. Fixed in CP 1.60 (W703FIX). */
         if (spell_data[spell_book_pages[page - 1].spells[0]].section != spell_data[spell_book_pages[page].spells[0]].section)
             Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[page].title);
         if (forward == 0)
@@ -716,7 +719,7 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
         /* BUG: a left-hand page is always titled, but only the one turned to going forward (two pages on)
            is let through here: turning back, the lifting left-hand page loses its title in the first two
            frames unless its first spell is of another section than the page before's; a right-hand
-           page on the leaf is tested by section as above */
+           page on the leaf is tested by section as above. Fixed in CP 1.60 (W703FIX). */
         if (abs(page - cur_spell_book_page) == 2 ||
             spell_data[spell_book_pages[page - 1].spells[0]].section != spell_data[spell_book_pages[page].spells[0]].section)
             Draw_String_Centered_To_Bitmap(0x3E, 0x1E, spell_book_pages[page].title, turning_bitmap);

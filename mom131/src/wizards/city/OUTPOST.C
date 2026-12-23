@@ -142,7 +142,8 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
             Play_Click_Sound();
             first_shown_city_spell -= 6;
             /* BUG: with 12 city spells (any multiple of 6) scrolling up from the first page shows
-               an empty page; the copy in CITYSCR.C steps back to the last full page */
+               an empty page; the copy in CITYSCR.C steps back to the last full page. Fixed in
+               CP 1.60. */
             if (first_shown_city_spell < 0) first_shown_city_spell = num_city_spells / 6 * 6;
             redraw = 1;
         }

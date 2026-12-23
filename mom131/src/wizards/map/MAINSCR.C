@@ -345,7 +345,8 @@ void far Run_Main_Screen(void)
                 /* BUG: group_x, group_y are set only by right-clicking an own unit on the map; for a
                    group the game chose itself they hold an earlier click's square or stack garbage, so
                    this selects another square's units (waking any that Wait there) instead of the
-                   melded group's, before Advance_To_Next_Unit picks the next unit anyway. */
+                   melded group's, before Advance_To_Next_Unit picks the next unit anyway. Fixed in
+                   CP 1.60. */
                 Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, group_x, group_y);
                 Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 Restore_Main_Screen();
@@ -365,7 +366,8 @@ void far Run_Main_Screen(void)
             case 1:
                 if (Selected_Units_Create_Outpost() == 1) {
                     Empty_Player_Group_Hook(human_player);
-                    /* BUG: group_x, group_y may be stale or unset, as for Meld above. */
+                    /* BUG: group_x, group_y may be stale or unset, as for Meld above. Fixed in
+                       CP 1.60. */
                     Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, group_x, group_y);
                     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                     Restore_Main_Screen();
@@ -999,7 +1001,7 @@ void far Move_Group_One_Square(int direction)
     }
     /* BUG: unlike a click on the map, this skips the test of the group's plane for a group that
        cannot change planes: one Change_Planes leaves selected on the plane not shown is moved by
-       key with its path found over the shown plane's terrain. */
+       key with its path found over the shown plane's terrain. Fixed in CP 1.60 (W796FIX). */
     if (Selected_Units_Can_Change_Planes() == 0) {
         Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
     } else if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {

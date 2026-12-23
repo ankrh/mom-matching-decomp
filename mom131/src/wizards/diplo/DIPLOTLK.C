@@ -107,7 +107,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                     }
                     /* BUG: only the player learns a spell: the wizard is never given the spell it
                        asked for (exchange_spell_wanted), so a spell exchange it proposes hands the
-                       player one of its spells for nothing */
+                       player one of its spells for nothing. Fixed in CP 1.60 (W075DIPL). */
                     if (input > -1 && cur_message == 48)
                         Learn_Diplomacy_Spell(0, wizard_records[0].exchange_spells[diplomacy_wizard][input]);
                 }
@@ -194,7 +194,8 @@ int far Computer_Wizard_Diplomacy(void)
             if (wizard_records[wizard].treaty[other_wizard] == 2)
                 score += 20;
             /* BUG: an alliance that scores over 150 again fails the first test and falls to the
-               second, so two allied computer wizards who like each other most drop to a wizard pact */
+               second, so two allied computer wizards who like each other most drop to a wizard pact.
+               Fixed in CP 1.60 (W078DIPL). */
             if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != 2) {
                 Set_Treaty(wizard, other_wizard, 2);
             } else if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != 1) {
@@ -206,7 +207,8 @@ int far Computer_Wizard_Diplomacy(void)
                 spell_other_lacks = tradable_spells[0];
                 if (num_wizard_lacks > 0 && num_other_lacks > 0) {
                     /* BUG: each wizard is given the spell it already knows, not the one it lacks,
-                       so the computer wizards' spell exchanges teach neither of them anything */
+                       so the computer wizards' spell exchanges teach neither of them anything.
+                       Fixed in CP 1.60 (W544DIPL). */
                     Learn_Diplomacy_Spell(other_wizard, spell_wizard_lacks);
                     Learn_Diplomacy_Spell(wizard, spell_other_lacks);
                 }
@@ -215,7 +217,7 @@ int far Computer_Wizard_Diplomacy(void)
                 Change_Relations(Roll_Die(5) + 5, wizard, other_wizard, 1, 0, 0);
             /* BUG: adds message_variant, the diplomacy screen's last message variant (-1 to 14), where
                score is meant, so two computer wizards at war make peace only on a peace interest over
-               about 100 and their mood plays no part */
+               about 100 and their mood plays no part. Fixed in CP 1.60 (W078DIPL). */
             if (wizard_records[wizard].treaty[other_wizard] == 3 && message_variant + wizard_records[wizard].peace_interest[other_wizard] > 100)
                 Make_Peace_Treaty(wizard, other_wizard);
             Lower_Diplomacy_Interest(wizard, other_wizard);

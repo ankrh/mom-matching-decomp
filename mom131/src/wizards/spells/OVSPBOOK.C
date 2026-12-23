@@ -255,7 +255,8 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 0);
                 /* BUG: the item screen designs in item_list[0x89]; 136 is the scratch record of random
                    and premade items, so the full cost is the last such item's. A rival's Suppress Magic
-                   counters the spell by that cost, not the new item's, and always when it is 0 */
+                   counters the spell by that cost, not the new item's, and always when it is 0.
+                   Fixed in CP 1.60. */
                 wizard_records[player].casting_cost = item_list[136].cost;
                 Reset_Screen_Space();
             } else {
@@ -263,7 +264,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
                 wizard_records[player].casting_cost = item_list[item].cost;
                 /* BUG: the cost left is the old one (0 after the last spell) less an unset percent, not the
                    item's cost less the wizard's reduction: so the spell is dropped below and a computer
-                   wizard never makes an item */
+                   wizard never makes an item. Fixed in CP 1.60. */
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * reduction / 100);
                 Far_Copy(&item_list[136 - player], &item_list[item], 50);
@@ -273,12 +274,14 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
         if (spell == SPELL_CREATE_ARTIFACT) {
             if (player == 0) {
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 1);
-                wizard_records[player].casting_cost = item_list[136].cost;     /* BUG: as for Enchant Item above */
+                wizard_records[player].casting_cost = item_list[136].cost;     /* BUG: as for Enchant Item above.
+                                                                                  Fixed in CP
+                                                                                  1.60. */
                 Reset_Screen_Space();
             } else {
                 item = Create_Random_Item(2, wizard_records[player].spell_books, 30000);
                 wizard_records[player].casting_cost = item_list[item].cost;
-                /* BUG: as for Enchant Item above */
+                /* BUG: as for Enchant Item above. Fixed in CP 1.60. */
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * reduction / 100);
                 Far_Copy(&item_list[136 - player], &item_list[item], 50);

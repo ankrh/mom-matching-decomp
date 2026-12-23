@@ -495,6 +495,8 @@ int far City_Population_Growth(int city)
         return 0;
     }
     max_population = City_Maximum_Population(city);
+    /* BUG: returns before the food is looked at, so a city at its maximum population never shrinks
+       for lack of food, as a smaller city would. Fixed in CP 1.60 (W220FIX). */
     if (city_list[city].population == max_population) {
         return 0;
     }
@@ -812,6 +814,9 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
         count = 1;
     }
     cost = cost * count;
+    /* BUG: the gold is compared with the cost before Charismatic halves it, so a Charismatic wizard
+       is offered no mercenaries that it could afford at the halved price. Fixed in CP 1.60
+       (IW098). */
     if (wizard_records[player].gold <= cost) {
         count = 0;
     }
@@ -1157,7 +1162,7 @@ int far City_Rebels(int city)
     }
     /* BUG: another wizard's Great Wasting (12) or Armageddon (14) sets calmed to -1 or -2 instead of
        taking 1 or 2 off it, so every other wizard's city also loses the calming of its religious
-       buildings, Oracle and Animists Guild */
+       buildings, Oracle and Animists Guild. Fixed in CP 1.60 (IW128, W770REV). */
     for (k = 0; k < num_players; k++) {
         if (k != owner && wizard_records[k].enchantments[12] != 0) {
             calmed = -1;
@@ -1275,6 +1280,10 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
                         /* in another city's area: half of everything */
                         quarters = Square_Food_In_Quarters(wx, square_y, plane);
                         if (square_terrain_specials[plane][square_y][wx] & SPECIAL_WILD_GAME) {
+                            /* BUG: here and below, Wild Game adds 2 quarters, half a food, not the
+                               2 food City_Wild_Game_Food gives, so the Surveyor shows a site with
+                               Wild Game a lower maximum population than the city would have. Fixed
+                               in CP 1.60 (W528FIX). */
                             quarters += 2;
                         }
                         *max_population += (quarters + odd_quarter) / 2;
@@ -1445,6 +1454,8 @@ int far Square_Is_Shared(int x, int y, int plane)
 void far Remove_Road(int x, int y, int plane)
 {
     Map_EMM_Data();
+    /* BUG: 2 whatever the terrain, so the square of a razed city costs every kind of movement what
+       grassland does, even on forest, hills, mountains or swamp. Fixed in CP 1.60 (W818FIX). */
     square_movement_costs[plane][0][y][x] = 2;
     square_movement_costs[plane][1][y][x] = 2;
     square_movement_costs[plane][2][y][x] = 2;
@@ -1494,6 +1505,9 @@ int far City_Food_Breakdown(int city, int *breakdown)
     breakdown[0] = food;
     breakdown[1] = total - food;
     if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+        /* BUG: the food is compared without the Guild's 2, so when the farmers' food comes to the
+           terrain's food or one less, the row shows 2 though the Guild adds only 1. Fixed in
+           CP 1.60 (W669FIX). */
         if (food > terrain_food) {
             breakdown[4] = 1;
         } else {
@@ -1505,7 +1519,7 @@ int far City_Food_Breakdown(int city, int *breakdown)
         terrain_food = City_Terrain_Food(city);
         /* BUG: += with Halflings or an Animists Guild, = without: with them the farmers' food is
            added to the farmers' food already counted, so the Gaia's Blessing row shows far more
-           food than the spell gives */
+           food than the spell gives. Fixed in CP 1.60 (W670FIX). */
         if (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0) {
             food += city_list[city].farmers * 3;
         } else {
@@ -1517,6 +1531,9 @@ int far City_Food_Breakdown(int city, int *breakdown)
         breakdown[6] = food - breakdown[0] - breakdown[1];
     }
     if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
+        /* BUG: halves the food after it is cut above the terrain's food, though City_Food halves it
+           before the cut, so when the farmers make more than the terrain's food the Famine row
+           shows a larger loss than the city suffers. Fixed in CP 1.60 (W669FIX). */
         breakdown[7] = food / 2;
     }
     if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
@@ -1599,7 +1616,7 @@ int far City_Gold_Breakdown(int city, int *gold)
         total += Square_Gems_Gold(square_x[idx], square_y[idx], plane, miners_guild, dwarven);
     }
     /* BUG: total took the taxes before they are doubled here, so a Dwarven city's roads,
-       Marketplace and Bank rows show less than City_Gold gives */
+       Marketplace and Bank rows show less than City_Gold gives. Fixed in CP 1.60 (W666FIX). */
     if (city_list[city].race == 4) {
         gold[0] += gold[0];
     }
@@ -1620,13 +1637,14 @@ int far City_Gold_Breakdown(int city, int *gold)
     }
     if (city_list[city].buildings[0x1C] == 1 || city_list[city].buildings[0x1C] == 0) {
         /* BUG: the taxes alone, though the guild doubles the terrain specials' gold too, so the
-           row shows less than it gives in a city with Silver Ore, Gold Ore or Gems */
+           row shows less than it gives in a city with Silver Ore, Gold Ore or Gems. Fixed in
+           CP 1.60 (W666FIX). */
         gold[9] = gold[0];                  /* Merchants Guild */
     }
     if ((signed char)city_list[city].city_spells[0x13] > 0) {   /* Prosperity */
         gold[10] = gold[0] + gold[2] + gold[3] + gold[4] + gold[5];
         /* BUG: gold[0] is already doubled for Dwarven, so this counts their taxes twice over
-           and the row shows more than Prosperity gives */
+           and the row shows more than Prosperity gives. Fixed in CP 1.60 (W666FIX). */
         if (city_list[city].race == 4) {
             gold[10] += gold[0];
         }

@@ -485,7 +485,8 @@ void far Hero_Items_Place_New_Items(int num_items, int *items)
 {
     int i;
     /* BUG: a combat, a spell or an Earthquake may hand over up to 18 items of slain heroes; those
-       past the sixth are placed nowhere, lost to the player, and their item_list records stay in use */
+       past the sixth are placed nowhere, lost to the player, and their item_list records stay in use.
+       Fixed in CP 1.60 (W291FIX). */
     if (num_items > 6) num_items = 6;
     has_pending_items = 1;
     num_pending_items = num_items;

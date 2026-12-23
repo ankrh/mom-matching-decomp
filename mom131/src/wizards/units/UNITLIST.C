@@ -436,6 +436,9 @@ int far Check_Planar_Travel(int lead_unit, int plane)
                     result = -2;
                 } else {
                     List_Owner_Units_At(x, y, plane, unit_list[unit].owner, &count, units);
+                    /* BUG: num_cur_group_units counts the whole group, though only its selected
+                       units travel, so units left behind count against the 9 a square holds (here
+                       and below). Fixed in CP 1.60 (W599FIX). */
                     if (num_cur_group_units + count > 9)
                         result = -2;
                 }

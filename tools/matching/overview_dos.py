@@ -153,13 +153,22 @@ def scan(path, names):
     return out, opening_comment(text, asm, names)
 
 
+def c_comment_open(text, opened):
+    """Whether a C comment is open at the end of text, given whether one was at its start."""
+    for tok in re.findall(r'/\*|\*/', text):
+        opened = tok == '/*' if not opened else tok != '*/'
+    return opened
+
+
 def bugs(lines, asm, starts):
     """[(routine or '', latent, text)] of the BUG: and LATENT BUG: comments of a file's lines,
     starts its routines' (line, name). A comment just above a routine is that routine's."""
     out = []
+    opened = False                              # a C comment is open where the line starts
     for i, ln in enumerate(lines):
         m = MARK.search(ln)
-        if not m or (';' if asm else '/*') not in ln[:m.start()] and not ln.lstrip().startswith(('*', ';')):
+        was, opened = opened, c_comment_open(ln, opened) if not asm else False
+        if not m or (';' not in ln[:m.start()] if asm else not c_comment_open(ln[:m.start()], was)):
             continue
         if asm:
             text = [ln[m.end():]]

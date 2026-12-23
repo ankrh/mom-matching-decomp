@@ -90,6 +90,10 @@ int far Cast_Combat_Spell(int caster)
     } else {
         Calculate_Realm_Threats();
         /* a hero told to use its item casts the item's spell */
+        /* BUG: heroes is indexed by player, the side the hero fights for, not its own wizard's,
+           here and in the charge tests below (and in Run_Combat_Spell_Book): a hero fighting for
+           another side (Possession, Confusion) is matched with that wizard's hero in its slot, so
+           it cannot use its own item's charges. Fixed in CP 1.60 (W721FIX). */
         if (caster < 20 && battle_units[caster].charges > 0 && battle_units[caster].action == 0x6b)
             spell = item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell;
         else
@@ -126,7 +130,8 @@ int far Cast_Combat_Spell(int caster)
                 /* the computer's additional power: up to 4 times the cost, as far as skill and mana go */
                 if (caster > 19) {
                     /* BUG: the base cost is not taken off the casting skill left, as it is off the mana
-                       just below, so a computer wizard may spend up to the spell's cost beyond its skill */
+                       just below, so a computer wizard may spend up to the spell's cost beyond its skill.
+                       Fixed in CP 1.60 (W720FIX). */
                     strength = wizard_records[player].combat_skill_left;
                     if (spell_data[spell].cost << 2 < strength)
                         strength = spell_data[spell].cost << 2;
@@ -181,7 +186,8 @@ int far Cast_Combat_Spell(int caster)
                     if (caster > 19) {
                         /* BUG: n, the Counter Magic slot, now holds the wizard's cost multiplier (5 to 30), so the
                            5 strength Counter Magic should lose below comes off another combat enchantment, which
-                           may end it, or at 30 off the byte past the table's end; Counter Magic keeps its strength */
+                           may end it, or at 30 off the byte past the table's end; Counter Magic keeps its strength.
+                           Fixed in CP 1.60 (IW056). */
                         n = Combat_Cost_Multiplier(caster - 20);
                         wizard_records[caster - 20].combat_skill_left -= cost;
                         wizard_records[caster - 20].mana -= cost * n / 10;
@@ -232,7 +238,8 @@ int far Cast_Combat_Spell(int caster)
                     Show_Spell_Fizzle_Message(caster, 5, spell, "");
                     if (caster > 19) {
                         /* BUG: the wizard pays strength, without the cost reduction that the cast and
-                           Counter Magic's fizzle take off, so a spell a node fizzles costs more */
+                           Counter Magic's fizzle take off, so a spell a node fizzles costs more.
+                           Fixed in CP 1.60 (W720FIX). */
                         n = Combat_Cost_Multiplier(caster - 20);
                         wizard_records[caster - 20].combat_skill_left -= strength;
                         wizard_records[caster - 20].mana -= strength * n / 10;
@@ -308,6 +315,9 @@ int far Cast_Combat_Spell(int caster)
     if (caster < 20) {
         battle_units[caster].mana = mana;
         /* a caster whose ranged attack is its magic loses it below 3 mana */
+        /* BUG: this does not check that the ranged attack is magical, so a unit or hero with Thrown
+           or Breath and no ammo or mana to speak of loses it for the rest of the combat whenever it
+           casts a spell (from an item, say). Fixed in CP 1.60 (W705FIX). */
         if (mana < 3 && battle_units[caster].ammo == 0) {
             battle_units[caster].range = 0;
             battle_units[caster].ranged_attack_type = -1;
@@ -413,7 +423,8 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             }
             /* LATENT BUG: battle unit 19 is costed as the human wizard (< 20 was meant), as in
                Draw_Combat_Spell_Book_Page; only a spellcasting battle unit 19 would set it off, and the
-               two sides bring at most 18 units, those summoned in battle casting no spells */
+               two sides bring at most 18 units, those summoned in battle casting no spells. Fixed
+               in CP 1.60 (W720FIX). */
             if (caster < 19)
                 cost = spell_data[abs(spell)].cost;
             else
@@ -565,6 +576,9 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
         }
     }
     /* a combat enchantment (not Holy Word, Death Spell, Flame Strike or Call Chaos) already on the player's side */
+    /* BUG: Mass Healing (0x95), an instant spell like these four, is left out, so the player cannot
+       cast it while True Light, the combat enchantment its effect value names, is on the player's
+       side. Fixed in CP 1.60 (W370FIX). */
     if ((spell_data[spell].type == 10 || spell_data[spell].type == 0x15) &&
         spell != SPELL_HOLY_WORD && spell != SPELL_DEATH_SPELL && spell != SPELL_FLAME_STRIKE && spell != SPELL_CALL_CHAOS) {
         if (combat_attacker == 0)       /* found here is the player's side: 0 attacker, 1 defender */
@@ -743,7 +757,7 @@ int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
     if (combat_defender != player && combat_map->city_walls == 1) {
         /* BUG: indexed [y][x], not [y - 10][x - 5] as the field is laid out, so these read combat-map
            bytes past wall_sections, not the walls: the computer aims Disrupt at one of these squares
-           only when such a byte happens to be 1, wall or no wall */
+           only when such a byte happens to be 1, wall or no wall. Fixed in CP 1.60 (W585AI). */
         if (combat_map->wall_sections[13][8] == 1) {
             *target_x = 8;
             *target_y = 13;
@@ -860,6 +874,10 @@ int far Pick_Recall_Hero_Target(int player)
 
     best = 0;
     result = -1;
+    /* BUG: tests the fortress, but Recall Hero sends a hero to the summoning circle: once the
+       circle has moved, the computer may recall a hero from a battle at the circle to the square it
+       stands on, and never recalls one from a battle at its fortress. Fixed in CP 1.60
+       (W717FIX). */
     if (wizard_fortresses[player].x == combat_x && wizard_fortresses[player].y == combat_y &&
         wizard_fortresses[player].plane == combat_plane)
         return result;

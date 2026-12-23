@@ -51,7 +51,8 @@ int far AI_Pick_Research_Spell(int player)
             research_costs[i] = spell_data[candidates[i]].research_cost;
         /* BUG: passes the spell's realm (0..5) where Spell_Research_Bonus takes a spell number, so
            every candidate gets the bonus of spells 0..5, Nature's, not its own realm's or Conjurer's;
-           the computer wizards weigh their research choices on the wrong costs. */
+           the computer wizards weigh their research choices on the wrong costs. Fixed in CP 1.60
+           (W651FIX). */
         bonus = Spell_Research_Bonus(player, spell_data[candidates[i]].realm);
         research_costs[i] = research_costs[i] * 100L / (bonus + 100L);
     }
@@ -369,7 +370,7 @@ int far AI_Pick_Spell_Kind(int player)
     if (wizard_records[player].target_wizard_idx != -1) {
         /* BUG: wizard_records[player].historian[0x53], one of the Historian graph's scores, stands
            among the AI groups where an ai_known_spell_groups entry was surely meant; a score of 1
-           there counts as a known spell against the target wizard. */
+           there counts as a known spell against the target wizard. Fixed in CP 1.60 (W229AI). */
         if (ai_known_spell_groups[0x0E] == 1 || ai_known_spell_groups[0x21] == 1 || ai_known_spell_groups[0x39] == 1 || ai_known_spell_groups[0x4F] == 1
             || ai_known_spell_groups[0x29] == 1 || ai_known_spell_groups[0x27] == 1 || ai_known_spell_groups[0x09] == 1 || ai_known_spell_groups[0x1C] == 1
             || ai_known_spell_groups[0x34] == 1 || ai_known_spell_groups[0x4A] == 1 || ai_known_spell_groups[0x54] == 1
@@ -417,7 +418,8 @@ int far AI_Pick_Spell_Kind(int player)
     if (spell_status[SPELL_AURA_OF_MAJESTY] == 2 && wizard_records[player].enchantments[3] == 0)
         kind_weights[9] += 100;
     /* BUG: Suppress Magic weighs kind 8, but AI_Pick_Opposing_Enchantment never picks it (AI_Pick_Enchantment, kind 9, does): the
-       wizard casts Nature's Wrath, Life Force, Tranquility or Evil Omens instead, or nothing. */
+       wizard casts Nature's Wrath, Life Force, Tranquility or Evil Omens instead, or nothing. Fixed
+       in CP 1.60 (W229AI). */
     if (spell_status[SPELL_SUPPRESS_MAGIC] == 2 && wizard_records[player].enchantments[5] == 0)
         kind_weights[8] += 100;
     if (spell_status[SPELL_SPELL_BINDING] == 2)
@@ -503,7 +505,8 @@ void far AI_List_Known_Spells(int player)
                     && ai_group != 0x00) {
                     /* LATENT BUG: unused_ai_known_spells has room for 50 spells, but a wizard may know more;
                        the rest overwrite ai_landmass_own_strength, which nothing reads before
-                       AI_Evaluate_Landmasses fills it again, and nothing reads unused_ai_known_spells. */
+                       AI_Evaluate_Landmasses fills it again, and nothing reads unused_ai_known_spells.
+                       Fixed in CP 1.60 (IW143). */
                     unused_ai_known_spells[ai_num_known_spells] = spell;
                     ai_known_spell_groups[ai_group] = 1;
                     ai_num_known_spells++;
@@ -595,7 +598,8 @@ int far AI_Pick_Summoning_Spell(int player)
     if (spell_status[SPELL_DEMON_LORD] == 2)
         ai_spell_weights[34] = spell_data[SPELL_DEMON_LORD].cost / 10;
     /* BUG: Storm Giant (slot 11) is left out of the squaring, so its weight stays a tenth of its
-       cost while the other creatures' are squared; the computer wizards almost never summon it. */
+       cost while the other creatures' are squared; the computer wizards almost never summon it.
+       Fixed in CP 1.60 (IW144). */
     ai_spell_weights[1] *= ai_spell_weights[1];
     ai_spell_weights[2] *= ai_spell_weights[2];
     ai_spell_weights[3] *= ai_spell_weights[3];
@@ -659,7 +663,7 @@ int far AI_Pick_Summoning_Spell(int player)
     }
     /* BUG: unit type 0x27 is Barbarian Spearmen, which has nothing to do with Incarnation (it
        summons Torin the Chosen, 0x22): the computer wizards weigh Incarnation only while they own
-       Barbarian Spearmen. */
+       Barbarian Spearmen. Fixed in CP 1.60 (IW144). */
     owns_spearmen = 0;
     for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner == player && unit_list[i].unit_type == 0x27)
@@ -971,7 +975,8 @@ int far AI_Pick_Opposing_Enchantment(int player)
     for (i = 0; i < 50; i++)
         ai_spell_weights[i] = 0;
     /* BUG: unlike AI_Pick_Enchantment, none of these skips an Enchantment the wizard already has:
-       once one of them is in effect the computer may cast it again, spending its mana for nothing. */
+       once one of them is in effect the computer may cast it again, spending its mana for nothing.
+       Fixed in CP 1.60 (W231AI). */
     if (spell_status[SPELL_NATURES_WRATH] == 2)
         ai_spell_weights[1] = spell_data[SPELL_NATURES_WRATH].cost / 10;
     if (spell_status[SPELL_LIFE_FORCE] == 2)
@@ -1585,7 +1590,8 @@ int far AI_Find_Flying_Fortress_City(int player, int *city)
             && city_list[i].plane == wizard_fortresses[player].plane)
             fortress_city = i;
     /* BUG: the test is the wrong way round: the computer aims Flying Fortress only at a fortress city
-       that already has it, never at one without, so it never gives itself a Flying Fortress */
+       that already has it, never at one without, so it never gives itself a Flying Fortress. Fixed
+       in CP 1.60 (W235AI). */
     if (city_list[fortress_city].city_spells[8] == 0)  /* Flying Fortress */
         result = -1;
     else
@@ -2252,7 +2258,8 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
     max = 0;
     /* BUG: group is not checked for -1: when player has no group with strength outside its cities and
        none at its fortress, the square is read from the bytes before ai_own_groups, and as the owner
-       is not checked either, the spell may go on any unit, even another wizard's, that stands there. */
+       is not checked either, the spell may go on any unit, even another wizard's, that stands there.
+       Fixed in CP 1.60 (W303AI). */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x != ai_own_groups[group].x)
             continue;
@@ -2281,7 +2288,7 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
         if (movement_spell == 1) {
             /* BUG: units that can Create Outpost were passed over above, so this never applies: the
                computer never casts Water Walking, Flight or Planar Travel on its Settlers, as the
-               weight is meant to make it do. */
+               weight is meant to make it do. Fixed in CP 1.60 (W303AI). */
             if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)
                 value *= 20;
             if (unit_types[unit_list[i].unit_type].movement_flags & ABILITY_FLYING || unit_types[unit_list[i].unit_type].movement_flags & ABILITY_SWIMMING)
@@ -2316,13 +2323,14 @@ int far AI_Pick_Warp_Node_Target(int *node, int spell)
     else
         /* BUG: takes the roll, 1 to ai_num_hostile_wizards, as a wizard number instead of
            ai_hostile_wizards[roll - 1] (as AI_Pick_Wizard_Spell_Target does), so the computer may aim Warp Node at
-           a wizard it is at peace with, or at its own nodes. */
+           a wizard it is at peace with, or at its own nodes. Fixed in CP 1.60 (W510AI). */
         target_wizard = Roll_Die(ai_num_hostile_wizards);
     best_node = -1;
     max_power = 0;
     for (i = 0; i < 30; i++)
         /* BUG: takes only nodes already warped (NODE_WARPED, which Warp Node sets and the human
-           player's own casting refuses), so the computer's Warp Node never warps a fresh node. */
+           player's own casting refuses), so the computer's Warp Node never warps a fresh node.
+           Fixed in CP 1.60 (W510AI). */
         if (magic_nodes[i].owner == target_wizard && magic_nodes[i].power > max_power && (magic_nodes[i].flags & NODE_WARPED) == 1) {
             max_power = magic_nodes[i].power;
             best_node = i;
@@ -2347,7 +2355,8 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
     int max_weight;
     /* BUG: signed char, as the code compares it: the weights of 200 and 250 wrap below 0 and never
        win, so the computer's Disjunction never ends the Enchantments it rates highest (Suppress
-       Magic, and those that work against its realms, as Tranquility against a Chaos wizard). */
+       Magic, and those that work against its realms, as Tranquility against a Chaos wizard). Fixed
+       in CP 1.60 (W238FIX). */
     char weights[6][25];
 
     for (i = 0; i < 6; i++)
@@ -2602,7 +2611,8 @@ int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_p
                 /* BUG: city_list[i], the city with the enemy group's own index, not city j, and below
                    unit_list[i], not unit j: the computer measures the distance from the wrong city or
                    unit (from past the last city once i reaches city_count), so it targets groups
-                   far from its cities and units and passes over ones near them. */
+                   far from its cities and units and passes over ones near them. Fixed in CP 1.60
+                   (W468FIX). */
                 if (Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60) <= range) {
                     best_strength = enemy_groups[i].strength;
                     best_x = x;
@@ -2907,7 +2917,8 @@ int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_pl
         *out_x = best_x;
         *out_y = best_y;
         /* BUG: plane, not best_plane: the plane of the last city tried, so when a later, more
-           valuable city on the other plane gave no square, the spell lands on the other plane. */
+           valuable city on the other plane gave no square, the spell lands on the other plane.
+           Fixed in CP 1.60 (W441AI). */
         *out_plane = plane;
         return 1;
     }
@@ -3063,7 +3074,7 @@ int far AI_Pick_Wizard_Spell_Target(int *wizard, int spell, int player)
         *wizard = Roll_Die(2) == 1 ? ai_hostile_wizards[0] : ai_hostile_wizards[Roll_Die(ai_num_hostile_wizards) - 1];
         /* BUG: Spell Blast's test, made for all four spells: Drain Power, Subversion and Cruel
            Unminding, which need no spell to blast, find no target unless the wizard is casting an
-           overland spell that player could pay to blast. */
+           overland spell that player could pay to blast. Fixed in CP 1.60 (W239FIX). */
         if (wizard_records[*wizard].casting_spell == SPELL_NONE)
             return 0;
         if (spell_data[wizard_records[*wizard].casting_spell].cost - wizard_records[*wizard].casting_cost_left > wizard_records[player].mana - 50)

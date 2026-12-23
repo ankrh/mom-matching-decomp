@@ -192,6 +192,9 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     /* the cost, a quarter more for each level; a hero the wizard cannot pay for (before
      * Charismatic halves the price) goes unseen, and comes again a level higher, up to Champion */
     hire_price = unit_types[hero].cost + unit_list[unit_count - 1].level * unit_types[hero].cost / 4;
+    /* BUG: the gold is tested against the full price before Charismatic halves it, so a Charismatic
+       wizard with enough gold for the halved price but not the full one is never offered the hero.
+       Fixed in CP 1.60 (IW098). */
     if (wizard_records[0].gold < hire_price && offer_type == 0) {
         if (unit_list[unit_count - 1].level < 4) {
             unit_list[unit_count - 1].level += 1; /* not ++: the bytes need it */

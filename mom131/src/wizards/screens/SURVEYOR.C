@@ -53,7 +53,7 @@ void far Run_Surveyor_Screen(void)
             Play_Click_Sound();
             /* BUG: this is the main screen's Plane button, so selected units that can change planes
                go to the other plane with the view; but map_plane is put back on leaving, and the main
-               screen then shows the plane they have left */
+               screen then shows the plane they have left. Fixed in CP 1.60. */
             Change_Planes(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();

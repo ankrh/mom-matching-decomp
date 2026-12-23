@@ -135,7 +135,8 @@ int far Random_Treasure_Spell(int player, int rarity)
     found = 0;
     /* BUG: i == 6 never holds (i == 5, Arcane, was surely meant), so Arcane counts only if
        spell_books[5], the bytes past the array (alchemy and warlord), is positive: only a wizard
-       with Alchemy or Warlord can find an Arcane spell as treasure */
+       with Alchemy or Warlord can find an Arcane spell as treasure. Fixed in CP 1.60 (W507FIX,
+       W329FIX). */
     for (i = 0; i < 6; i++) {
         if (i == 6 || wizard_records[player].spell_books[i] > 0) {
             num_realms++;
@@ -230,7 +231,7 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
             continue;
         /* BUG: nothing keeps num_listed under 60: when, late in a game, the other wizard knows more
            than 60 spells the wizard lacks in Arcane and the realms both have books in, the rest are
-           written past list's end, over what else lies on the stack */
+           written past list's end, over what else lies on the stack. Fixed in CP 1.60 (W683FIX). */
         list[num_listed++] = i;
     }
     count = 0;
@@ -428,7 +429,7 @@ void far Add_Spell_Book(int wizard, int realm)
        creation make every spell of the realm learnable, so then there is nothing to add; but a
        wizard that came to 11 books through lairs may still have unknown spells, and its next
        book of the realm makes as many of them learnable as that stack value gives, counting
-       it down. */
+       it down. Fixed in CP 1.60 (W170FIX). */
     if (num_books != 10) {
         for (rarity = 0; rarity < 4; rarity++) {
             num_unknown = 0;
@@ -498,7 +499,7 @@ int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
            the near address to copy each spell's name to: the name lands in the first or last 128
            bytes of the data segment, wherever that stack byte points, overwriting what lies there
            (possibly Borland's null-pointer check area, so "Null pointer assignment" on exit). The
-           message reads it back from there. */
+           message reads it back from there. Fixed in CP 1.60 (W684FIX). */
         switch (num_found) {
         case 0:
             strcpy(message_buffer, "You find no new spells in the ruins.");

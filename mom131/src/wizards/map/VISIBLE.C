@@ -97,7 +97,7 @@ void far Update_Visible_Squares(void)
                     if (city_list[i].city_spells[14] != 0)  /* Nature's Eye */
                         range = 5;
                     /* BUG: tested after Nature's Eye, so a city with an Oracle under Nature's
-                       Eye sees 4 squares, not Nature's Eye's 5 */
+                       Eye sees 4 squares, not Nature's Eye's 5. Fixed in CP 1.60 (W636FIX). */
                     if (city_list[i].buildings[18] != -1)  /* Oracle */
                         range = 4;
                     Set_Squares_Visible_In_Range(city_list[i].x, city_list[i].y, plane, range);

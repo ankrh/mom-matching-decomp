@@ -419,6 +419,9 @@ void far Build_Combat_Draw_List(void)
                       formation_size, battle_units[unit].owner, battle_units[unit].enchantment_outline,
                       battle_units[unit].hit_severity, battle_units[unit].moving, battle_units[unit].figures_hit, 0);
         }
+        /* BUG: drawn even for an invisible unit its enemy cannot see (picture_effect 5), so a
+           curse's animation such as Confusion or Weakness shows where the hidden unit stands. Fixed
+           in CP 1.60 (W688FIX). */
         if (spell_effect != -1) {
             Add_Combat_Spell_Effect(battle_units[unit].x, battle_units[unit].y, battle_units[unit].facing_x,
                       battle_units[unit].facing_y, battle_units[unit].move_step, spell_effect);

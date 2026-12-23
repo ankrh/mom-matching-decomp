@@ -548,6 +548,10 @@ void far Block_Path_Map_Squares(char (far *move_cost)[60], int unused_num_to_car
     int i;
 
     for (i = 0; i < unit_count; i++) {
+        /* BUG: a unit in a tower stands on both planes, but one recorded on the other plane is
+           skipped here, so the path search takes the tower's square for free and plans paths
+           through the enemy there (Draw_Group_Blink lets in_tower units through). Fixed in CP 1.60
+           (W407FIX). */
         if (unit_list[i].plane != plane)
             continue;
         if (unit_list[i].owner == -1)

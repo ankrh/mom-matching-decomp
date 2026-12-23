@@ -45,7 +45,8 @@ void far AI_Give_Unit_Orders(int player)
     AI_Move_Groups_Off_Home_Plane(player);
     AI_Send_Transports_To_Sea();
     /* BUG: `plane` is not yet set here, so only weak cities on whatever plane the stack leaves
-       in it halt the groups beside them, and none if it holds neither 0 nor 1 */
+       in it halt the groups beside them, and none if it holds neither 0 nor 1. Fixed in CP 1.60
+       (IW156). */
     AI_Halt_Near_Weak_Cities(plane, player);
     for (plane = 0; plane < 2; plane++) {
         ai_landmass_target_x = ai_landmass_plans[plane].target_x + player * 180;
@@ -346,7 +347,8 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
             for (i = 0; i < ai_num_pickup_points; i++) {
                 /* BUG: the transport capacity is read for unit i, the pickup point's number, not for
                    the unit going there, so the room each pickup point has left is figured wrongly
-                   and more or fewer transports are sent to it than it can take */
+                   and more or fewer transports are sent to it than it can take. Fixed in CP 1.60
+                   (W266FIX). */
                 if (unit_list[mover].dest_x == ai_pickup_x[i] && unit_list[mover].dest_y == ai_pickup_y[i] && ai_pickup_plane[i] == plane)
                     point_room[i] -= unit_types[unit_list[i].unit_type].transport_capacity + 1;
             }
@@ -392,7 +394,8 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
                    or after, and the units may be sent to column -1 or 60, off the map */
                 /* BUG: the threat's square is read as dy + y * 60, not (dy + y) * 60: for the rows
                    above and below it tests a square of the transport's own row, one column off,
-                   so units may land among others' units or pass over a free square */
+                   so units may land among others' units or pass over a free square. Fixed in
+                   CP 1.60 (W330AI). */
                 for (dy = -1; dy < 2; dy++) {
                     for (dx = -1; dx < 2; dx++) {
                         if (square_landmass[plane][dy + y][dx + x] != 0 &&
@@ -849,7 +852,8 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
                 war_factor = 1;
             /* BUG: the strength is read at x, y before they are set, so each fortress is judged by
                the guards of the fortress listed before it, and the first by an unset square: the
-               AI may march on a fortress far too strong for it, or pass up a weak one */
+               AI may march on a fortress far too strong for it, or pass up a weak one. Fixed in
+               CP 1.60 (W246AI). */
             if (i == 0)
                 strength = (ai_square_threats[plane][y * 60 + x] & 0x3fff) * 5 / 4;
             else
@@ -884,7 +888,7 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
                 if (square_landmass[plane][city_y][city_x] == landmass) {
                     /* BUG: the test above already asks hostility 3, so the branch for hostility 2
                        never runs: the cities of a wizard the player is merely hostile to are
-                       never targets */
+                       never targets. Fixed in CP 1.60. */
                     if (wizard_records[player].hostility[owner] >= 3)
                         AI_Add_Target(city_x, city_y, strength, ((city_list[i].population + city_list[i].num_buildings) * 10 + 100) * war_factor);
                     else if (wizard_records[player].hostility[owner] >= 2) {
@@ -1293,7 +1297,7 @@ void far AI_Disband_Unaffordable_Units(int player)
             if (landmass > 0) {
                 /* BUG: rates the unit whose index is this one's unit type, not this one, so the
                    fantastic unit the AI disbands is not its weakest but one whose type number
-                   happens to index a weak or empty unit */
+                   happens to index a weak or empty unit. Fixed in CP 1.60 (IW164). */
                 rating = Unit_Rating(unit_list[i].unit_type) / 10;
                 if (ai_landmass_surplus[plane][landmass] == 0) rating = rating * 2;
                 if (rating < best_rating) {
@@ -1477,7 +1481,7 @@ void far AI_Add_Strongest_Of_Group(int group, int group_size, int max_units)
             slots[count] = group_slot;
             units[count] = unit;
             /* BUG: rates the unit whose index is this one's unit type, not this one, so the units
-               the AI picks as its strongest are not */
+               the AI picks as its strongest are not. Fixed in CP 1.60 (W249FIX). */
             strengths[count] = Unit_Rating(type) / 10;
             count++;
         }
@@ -1533,7 +1537,7 @@ void far AI_Add_Strongest_Of_Group(int group, int group_size, int max_units)
                 ai_num_water_crossers++;
                 /* BUG: the least is set from the unit's own rating, not the strength listed, so it
                    may match no entry; a unit stronger than it then replaces the first entry, often the
-                   strongest water crosser, in place of the weakest */
+                   strongest water crosser, in place of the weakest. Fixed in CP 1.60 (W581AI). */
                 if (strength < ai_water_crosser_min_strength)
                     ai_water_crosser_min_strength = Unit_Rating(unit) / 10;
             } else if (strength > ai_water_crosser_min_strength) {
@@ -1734,7 +1738,8 @@ int far AI_Send_Settlers(int player, int landmass)
                 if (dist == 0)
                     continue;
                 /* BUG: survey_plane is never set, so the site is surveyed on whatever plane the
-                   stack holds, not `plane`: the settlers' choice of site goes by the wrong map */
+                   stack holds, not `plane`: the settlers' choice of site goes by the wrong map.
+                   Fixed in CP 1.60 (W448AI). */
                 Survey_City_Site(square_x, square_y, survey_plane, &max_population, &production_bonus, &gold_bonus,
                           &unit_cost_reduction, &terrain_special_gold, &terrain_special_power, &nightshade,
                           &mithril_ore, &adamantium_ore, &sailable_nearby, &unexplored);
@@ -1992,7 +1997,7 @@ int far Other_Unit_Nearby(int x, int y, int plane, int range, int player)
     bottom = y + range;
     for (i = 0; i < unit_count; i++) {
         /* BUG: the column is not wrapped round the world, so beside the map's west or east edge
-           others' units just across it are missed */
+           others' units just across it are missed. Fixed in CP 1.60 (W250AI). */
         if (unit_list[i].x >= left && unit_list[i].x <= right &&
             unit_list[i].y >= top && unit_list[i].y <= bottom &&
             unit_list[i].plane == plane && unit_list[i].owner != player)
@@ -2012,7 +2017,7 @@ int far Other_Unit_Nearby_On_Landmass(int x, int y, int plane, int range, int pl
     bottom = y + range;
     for (i = 0; i < unit_count; i++) {
         /* BUG: as in Other_Unit_Nearby, the column is not wrapped, so beside the map's west or
-           east edge others' units just across it are missed */
+           east edge others' units just across it are missed. Fixed in CP 1.60 (W590AI). */
         if (unit_list[i].x >= left && unit_list[i].x <= right &&
             unit_list[i].y >= top && unit_list[i].y <= bottom &&
             unit_list[i].plane == plane && unit_list[i].owner != player &&
@@ -2204,7 +2209,8 @@ int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)
     if (ai_landmass_plans[other_plane].status[player * 180 + landmass] != 1 &&
         ai_landmass_plans[other_plane].status[player * 180 + landmass] != 4) {
         /* BUG: the cities are not kept to the other plane, so a neutral or hostile city on the
-           tower's own plane, on a landmass of that number, makes the tower worth crossing */
+           tower's own plane, on a landmass of that number, makes the tower worth crossing. Fixed in
+           CP 1.60. */
         for (i = 0; i < city_count && found == 0; i++) {
             if (square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == landmass) {
                 owner = city_list[i].owner;
@@ -2254,7 +2260,7 @@ void far AI_Replan_Landmass(int player, int landmass, register int plane)
 
     Map_AI_Tables();
     /* BUG: the landmass number is matched on each unit's own plane, so the player's units on the
-       other plane's landmass of that number lose their orders too */
+       other plane's landmass of that number lose their orders too. Fixed in CP 1.60 (W571FIX). */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && unit_types[unit_list[i].unit_type].construction == 0 &&
             square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass)
@@ -2266,7 +2272,7 @@ void far AI_Replan_Landmass(int player, int landmass, register int plane)
     /* BUG: `plane` is overwritten with each city's plane here and each unit's plane below, so the
        rest rates and retargets the landmass of this number on the plane of the last unit in the
        list without Create Outpost (often the wrong one), counting cities and units of both
-       planes' landmasses */
+       planes' landmasses. Fixed in CP 1.60 (W571FIX). */
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
             plane = city_list[i].plane;
@@ -2379,7 +2385,8 @@ void far AI_Replan_Landmass(int player, int landmass, register int plane)
             square_x++;
         }
         /* BUG: with no target landmass on the plane (0, the sea, has no coastal squares) the count
-           is 0 and this divides by zero, ending the game with a divide error */
+           is 0 and this divides by zero, ending the game with a divide error. Fixed in CP 1.60
+           (W571FIX). */
         mid_x /= square_x;
         mid_y /= square_x;
         best_dist = 1000;

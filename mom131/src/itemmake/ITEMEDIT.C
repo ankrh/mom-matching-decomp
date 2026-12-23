@@ -773,7 +773,7 @@ void far Store_Edited_Item(void)
     for (i = 0; i < 5; i++) item_data[cur_item].required_spell_books[i] = 0;
     /* BUG: required_spell_books is indexed here by the power's place among the chosen ones, not by
        its realm, so the item maker saves each item's spell books needed under the wrong realms, and
-       the game (Create_Random_Item) gives premade items out by those */
+       the game (Create_Random_Item) gives premade items out by those. Fixed in CP 1.60. */
     for (i = 0; i < 4; i++) {
         if (chosen_powers[i] > 33 && item_data[cur_item].required_spell_books[i] < item_power_records[chosen_powers[i]].spell_books)
             item_data[cur_item].required_spell_books[i] = item_power_records[chosen_powers[i]].spell_books;

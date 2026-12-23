@@ -474,6 +474,10 @@ void far Damage_City(int city, int population_lost, int destroy_chance, int *des
     Check_Producing_Buildings(city);
     if (city_list[city].population < 1 || city_list[city].size < 1) {
         city_list[city].size = 0;
+        /* BUG: an outpost has no population, so any damage removes it here, and the later cities
+           move down in city_list; the spell's caller goes on with the index, so after Earthquake
+           the relations penalty, the found items and the spell's view go to the next city's owner.
+           Fixed in CP 1.60 (W648FIX). */
         Remove_City(city);
     }
 }
@@ -1448,7 +1452,8 @@ void far Run_Resource_Breakdown(int page)
     Clear_Help_Regions();
     Disable_Redraw_Routine();
     /* BUG: the ticks per frame are left out, so while the window is open a frame of its redraw
-       lasts as many timer ticks as the stray word on the stack says (2 unless it is 1 to 9). */
+       lasts as many timer ticks as the stray word on the stack says (2 unless it is 1 to 9). Fixed
+       in CP 1.60. */
     Set_Redraw_Routine(Draw_Resource_Breakdown);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();

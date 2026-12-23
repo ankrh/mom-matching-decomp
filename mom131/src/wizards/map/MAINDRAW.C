@@ -455,6 +455,9 @@ int far Selected_Units_Moves(void)
                 moves = unit_list[unit].moves;
                 break;
             }
+            /* BUG: no break, as for a transport: a unit listed after the Wind Walking one with
+               fewer Moves lowers moves again, so the group carried by a Wind Walker is given the
+               slowest unit's Moves. Fixed in CP 1.60 (IW017). */
             if (Unit_Has_Wind_Walking(unit) == 1) {
                 unused_has_wind_walker = 1;
                 unused_wind_walker = unit;

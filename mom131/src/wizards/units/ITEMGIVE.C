@@ -168,7 +168,8 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
             }
             /* BUG: no break: a stave slot is searched again as an armor slot, so a computer
                wizard's hero gets the pool's costliest shield or armor in its stave slot, or here
-               nothing; a staff or wand only from AI_Fill_Empty_Hero_Slots when no armor is left */
+               nothing; a staff or wand only from AI_Fill_Empty_Hero_Slots when no armor is left.
+               Fixed in CP 1.60 (W293FIX). */
         case 5:  /* armor: shield, chain mail or plate mail */
             best = -1;
             best_worth = 0;

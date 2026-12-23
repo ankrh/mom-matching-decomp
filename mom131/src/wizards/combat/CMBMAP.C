@@ -387,7 +387,7 @@ void far Add_Combat_Terrain_Features(void)
     /* BUG: counts by num_decorations and picks by decoration_kinds, not num_features and
        feature_pictures: a battlefield shows as many features as it has decorations, those past
        num_features at stale places left in screen_space, and those past num_decorations not at
-       all, though they still make walking over their squares dearer. */
+       all, though they still make walking over their squares dearer. Fixed in CP 1.60 (W686FIX). */
     for (i = 0; i < combat_map->num_decorations; i++) {
         Add_Combat_Draw_Entry(combat_map->feature_x[i], combat_map->feature_y[i],
                   terrain_feature_pictures[combat_map->decoration_kinds[i]], 6, 12, 0, 4, 0, 0, 0, 0, 0, 0);
@@ -1054,6 +1054,10 @@ void far Add_Combat_Missiles(void)
    pixels from its square's position. */
 void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int *y)
 {
+    /* BUG: from 4 figures up the order, and some positions, differ from Add_Combat_Figure's, so in
+       the pictures and missiles drawn by these positions (Teleport, merging, summoning, Raise Dead,
+       Animate Dead, ranged attacks) figures stand elsewhere than on the map, and a unit short of
+       figures shows other ones. Fixed in CP 1.60 (W711FIX). */
     switch (num_figures) {
     case 1:
         *x = 1;

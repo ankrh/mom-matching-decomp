@@ -98,7 +98,8 @@ void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items,
                     *num_items = *num_items + 1;
                 }
                 /* BUG: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys
-                   its "items" and so wipes out item 0, whoever holds it */
+                   its "items" and so wipes out item 0, whoever holds it. Fixed in CP 1.60
+                   (W618FIX). */
                 wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] = 0;
             }
         }
@@ -153,7 +154,8 @@ void far Apply_Black_Wind(int x, int y, int plane, int spell)
                     num_items++;
                 }
                 /* BUG: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys
-                   its "items" and so wipes out item 0, whoever holds it */
+                   its "items" and so wipes out item 0, whoever holds it. Fixed in CP 1.60
+                   (W618FIX). */
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
         }
@@ -799,7 +801,8 @@ void far Apply_Natures_Wrath(int caster)
                             num_items++;
                         }
                         /* BUG: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys
-                           its "items" and so wipes out item 0, whoever holds it */
+                           its "items" and so wipes out item 0, whoever holds it. Fixed in CP 1.60
+                           (W618FIX). */
                         wizard_records[unit_list[garrison[k]].owner].heroes[unit_list[garrison[k]].hero_idx].items[j] = 0;
                     }
                 }

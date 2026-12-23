@@ -960,7 +960,8 @@ void far Scroll_Unit_Abilities(register int input, register int *num_shown)
                 first_shown_ability = 0;
             else
                 /* BUG: a list of 16, 24, 32 or 40 abilities wraps from its first page to an
-                   empty page past its last; the hero's wrap above steps back for this case */
+                   empty page past its last; the hero's wrap above steps back for this case. Fixed
+                   in CP 1.60. */
                 first_shown_ability = (num_abilities / 8) * 8;
         }
     }

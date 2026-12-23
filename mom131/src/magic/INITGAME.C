@@ -162,7 +162,7 @@ void far Set_Realms_And_Personalities(void)
     secondary = 0;
     /* BUG: starting from Nature's books, the search finds no other realm when Nature is the
        primary realm, so such a wizard's secondary realm is Nature as well: the computer
-       wizards choose their spells against it as if it had no second realm */
+       wizards choose their spells against it as if it had no second realm. Fixed in CP 1.60. */
     most_books = wizard_records[0].spell_books[0];
     for (i = 1; i < 5; i++) {
         if (wizard_records[0].spell_books[i] > most_books && primary != i) {
@@ -193,7 +193,7 @@ void far Set_Realms_And_Personalities(void)
             /* BUG: every case but Nature's tests the Nature spell in the summon's place (Basilisk;
                for Life, Path Finding) instead of the summon: the summon is not made learnable when
                the wizard may learn or knows that Nature spell, and a summon among its starting
-               spells can become merely learnable again */
+               spells can become merely learnable again. Fixed in CP 1.60 (IM197). */
             switch (primary) {
             case 0:  /* Basilisk */
                 if (wizard_records[player].spell_status[0][19] == 0) wizard_records[player].spell_status[0][19] = 1;
@@ -213,7 +213,8 @@ void far Set_Realms_And_Personalities(void)
             }
         }
         secondary = 0;
-        most_books = wizard_records[player].spell_books[0];  /* BUG: as for the human wizard above */
+        most_books = wizard_records[player].spell_books[0];  /* BUG: as for the human wizard above.
+                                                                Fixed in CP 1.60 (M803FIX). */
         for (i = 1; i < 5; i++) {
             if (wizard_records[player].spell_books[i] > most_books && primary != i) {
                 secondary = i;
@@ -312,6 +313,9 @@ void far Init_Wizard_Starting_Values(void)
         if (wizard_records[i].archmage != 0) starting_skill += 5;
         starting_skill += starting_skill;
         wizard_records[i].skill = 0;
+        /* BUG: skill_left is not set, so every wizard begins the game with no casting skill for its
+           first turn: a spell chosen then has none of its cost paid at that turn's end. Fixed in
+           CP 1.60 (M802FIX). */
         wizard_records[i].skill_points = 0;
         while (wizard_records[i].skill < starting_skill) {
             wizard_records[i].skill_points++;
@@ -441,7 +445,8 @@ restart:
             case 6:
                 retorts = &wizard_records[player].alchemy;
                 /* BUG: clears retorts[j], the retort numbered as this removal, 18 times, not each
-                   retort: the preset's retort is lost only when its number happens to match */
+                   retort: the preset's retort is lost only when its number happens to match. Fixed
+                   in CP 1.60. */
                 for (k = 0; k < 18; k++) retorts[j] = 0;
                 break;
             }
@@ -915,6 +920,10 @@ void far Init_Hero_Stats(void)
                         mage_picks--;
                     }
                     break;
+                /* BUG: only the Knight is barred from Arcane Power: a hero with no magical ranged
+                   attack can take it, for nothing, and one that has it but whose attack lies
+                   outside 31-38 spends each further roll of it on nothing. Fixed in CP 1.60
+                   (M801FIX). */
                 case 7:  /* not for the Knight (31); super only with a magical ranged attack, so a
                             hero without one who has Arcane Power spends the pick for nothing */
                     if (!(abilities & HERO_SUPER_ARCANE_POWER) && mage_picks > 0 && hero_type != 31) {

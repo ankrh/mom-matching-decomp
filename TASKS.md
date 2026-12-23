@@ -4,11 +4,6 @@ Each starts when the one before it is done, unless it says otherwise.
 
 ## Readability (AGENTS.md: Names)
 
-- **BUG-FIXES** Find where CP 1.60 (Steam's Community Patch) and Caster of Magic (Steam's DOS
-  DLC) fix 1.31's bugs, and mark each fix at its bug in the 1.31 source, which `ROUTINES.html`
-  then shows. A tool maps each changed byte of their executables to its 1.31 routine: the CP's patch files
-  (`Patches/Patches.zip`, each with its title, kind and 1.31 offsets) first, a binary compare for
-  the rest, aligned where Caster of Magic moves code (user, 2026-12-23).
 - **BUG-REVIEW** Check that each `BUG:` and `LATENT BUG:` note is real and rightly marked, and give
   their symptoms one consistent wording, in the game's terms (user, 2026-12-23).
 - **ASM-GAME** Comment the rest of the assembly as the hardware and DOS assembly is: per routine

@@ -242,7 +242,8 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     if (ammo_kind == 1 || ammo_kind == 2 || ammo_kind == 3) {
         /* BUG: reads battle_units, the combat units' scratch memory, at the unit type's index, not
            unit_types[type]: whether a unit with a magical ranged attack lists its Spell shots or
-           not hangs on whatever lies there, not on its Caster ability */
+           not hangs on whatever lies there, not on its Caster ability. Fixed in CP 1.60
+           (W749FIX). */
         if ((ammo_kind == 3 && (battle_units[type].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) ||
             (unit_list[unit].hero_idx != -1 && hero_stats[unit_list[unit].owner][type].caster > 0)) {
             /* empty: the compiler needs this form for the bytes */

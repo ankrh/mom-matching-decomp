@@ -899,7 +899,8 @@ int far Run_Target_Wizard_Screen(int spell)
     Dissolve_To_Main_Screen();
     /* BUG: called without screen_space, so the DI register
        this routine saved on the stack is taken for the space's segment: a word of whatever memory
-       that points at is overwritten, and the screen's pictures are not freed from screen_space */
+       that points at is overwritten, and the screen's pictures are not freed from screen_space.
+       Fixed in CP 1.60. */
     Undo_Space_To_Mark();
     Disable_Redraw_Routine();
     Clear_Help_Regions();

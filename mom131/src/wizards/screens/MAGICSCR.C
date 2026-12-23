@@ -438,6 +438,10 @@ void far Draw_Magic_Screen(void)
     Draw_String(0x64, 0xb1, "Casting:");
     Draw_Far_String(0x9c, 0xb1, &spell_data[wizard_records[human_player].casting_spell]);
     Draw_String(0x64, 0xb9, "Researching:");
+    /* BUG: researching_spell is negative from when the spell being researched is taken from a
+       fallen wizard (Take_Fallen_Wizard_Spells, which calls no Replace_Known_Research_Spell) until
+       the turn's end; the magic screen then shows RP for it and names spell_data[-spell], a record
+       before the table: garbage text, a crash by CP 1.60's account. Fixed in CP 1.60 (W483FIX). */
     Draw_Far_String(0x9c, 0xb9, &spell_data[wizard_records[human_player].researching_spell]);
     Draw_String(0x64, 0xc1, "Summon To:");
     if (summoning_circle_city == -1)

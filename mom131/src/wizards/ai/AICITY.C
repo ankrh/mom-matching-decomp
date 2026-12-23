@@ -62,7 +62,7 @@ int far AI_Choose_City_Production(int player, int city)
         if (city_list[i].owner == player) {
             /* BUG: tests `city`, not city `i`: every city of the wizard's counts as making Trade
                Goods when this one does and none otherwise, so the chance of Trade Goods below
-               does not fall as more of its cities make them */
+               does not fall as more of its cities make them. Fixed in CP 1.60 (IW149). */
             if (city_list[city].producing == 1)  /* Trade Goods */
                 num_trade_goods++;
             num_cities++;
