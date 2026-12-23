@@ -272,9 +272,11 @@ void far Draw_Final_Score_Screen(void)
     Draw_String(left, 180, text_buf);
     /* a framed bar below it, one pixel per 40 points, at most 200 */
     points = total / 40;
-    if (points > 200) points = 200;  /* BUG: nothing stops it below 0: a Final Score of -80 or less (late years
-                                      *   cost points) gives the bar a right end left of its start, and
-                                      *   VGA_Fill_Rectangle then floods the screen with the bar's colour */
+    if (points > 200) points = 200;  /* BUG: a Final Score of -80 or less (late years cost points) floods the
+                                      *   screen with the bar's colour. points = total / 40 is capped at 200
+                                      *   but not kept from going below 0, so the bar's right end, points + 49,
+                                      *   lies left of its start at 49, and VGA_Fill_Rectangle fills far
+                                      *   beyond it */
     Draw_Rectangle_Effect(47, 189, 251, 189, 3);
     Draw_Rectangle_Effect(47, 190, 47, 197, 3);
     Draw_Rectangle_Effect(48, 197, 251, 197, 15, 1);
