@@ -24,10 +24,11 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
     int mood, roll, enemy, unused_gold, price_divisor, found, min_cost, bonus, interest;
     register int i, wizard = player;
 
-    /* BUG: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is
-       always 0, so only a wizard that has not met the human, or that the human has not met, is
-       stopped; one at war with the human is not, and may still propose a spell exchange. The treaty
-       test and Empty_Wizard_Refuses_Offers never run */
+    /* BUG: a computer wizard at war with the human may still propose a spell exchange. The test
+       reads wizard_records[0].diplomacy_reaction[0], the human's reaction to itself and always 0,
+       where [wizard] is meant, and joins its halves with && where || is meant, so only a wizard
+       that has not met the human, or that the human has not met, is stopped; the treaty test and
+       Empty_Wizard_Refuses_Offers never run. */
     if ((wizard_records[human_player].contacted[wizard] == 0 || wizard_records[wizard].contacted[human_player] == 0) &&
         (wizard_records[0].diplomacy_reaction[0] == 0 || wizard_records[0].treaty[wizard] >= 3 || Empty_Wizard_Refuses_Offers(wizard) == 1)) {
         wizard_records[0].diplomacy_message[wizard] = 0;
@@ -67,9 +68,10 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
             if (interest > 30) interest = 30;
             if (wizard_records[wizard].treaty[target] == 2) interest += 25;
             mood = wizard_records[target].hidden_relations[wizard] + wizard_records[target].relations[wizard] / 2 + bonus + personality_relation_bonus[wizard_records[wizard].personality] + interest - 125;
-            /* BUG: interest - 125 is already in mood and is added again, so the roll falls at
-               least 70 short and the wizard values the human's spell far below its worth. Fixed in
-               CP 1.60 (W609DIPL). */
+            /* BUG: a computer wizard proposing a spell exchange prices the human's spell it asks
+               for far below its research cost, and offers in return only spells of that lower
+               cost. interest - 125 is already in mood and is added again, so roll falls at least
+               70 short and price_divisor grows. Fixed in CP 1.60 (W609DIPL). */
             roll = mood + Roll_Die(100) + interest - 125;
             price_divisor = roll < 0 ? abs(roll) + 100 : 20000 / (roll + 200);
             if (price_divisor < 50) price_divisor = 50;
@@ -182,8 +184,10 @@ int far Consider_War_Or_Propose_Peace(int wizard)
         roll = mood + Roll_Die(100) + wizard_records[0].peace_interest[wizard];
         if (roll >= 50 && Roll_Die(8) == 1) {
             wizard_records[0].diplomacy_message[wizard] = 49;
-            /* BUG: divides by the human's population rating unchecked: a human whose cities hold
-               fewer than 10,000 people stops the game with a divide error when wizard offers peace */
+            /* BUG: the game stops with a divide error when a computer wizard proposes peace to a
+               human whose cities hold fewer than 10,000 people. The incentive roll divides by
+               wizard_records[0].population_rating, a tenth of the human's population in thousands
+               and then 0, unchecked. */
             if (Roll_Die(100) <= wizard_records[wizard].population_rating * 30 / wizard_records[0].population_rating) {
                 if (Roll_Die(4) > 1)
                     wizard_records[0].incentive_gold[wizard] = ((wizard_records[wizard].population_rating / (Roll_Die(3) + 1) + game_turn) / 25) * 25;
