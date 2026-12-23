@@ -342,6 +342,7 @@ struct Battle_Unit {
 #define ABILITY_MOUNTAINEER         0x40
 #define ABILITY_MERGING             0x80
 /* Battle_Unit immunities bits */
+#define ABILITY_MISSILES_IMMUNITY   0x0004
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
 #define ABILITY_MAGIC_IMMUNITY      0x0020
 #define ABILITY_DEATH_IMMUNITY      0x0040
@@ -426,6 +427,11 @@ struct Combat_Map {
 #define COMBAT_ROAD_SOUTH_EAST      0x20
 #define COMBAT_ROAD_SOUTH_WEST      0x40
 #define COMBAT_ROAD_FLOATING_ISLAND 0x80
+/* ai_wall_flags bits: the walls of the combat map (Combat_Map city_walls, wall_of_fire,
+   wall_of_darkness) the computer fights by this turn */
+#define AI_WALLS_CITY_WALLS         0x01
+#define AI_WALLS_WALL_OF_FIRE       0x02
+#define AI_WALLS_WALL_OF_DARKNESS   0x04
 struct Destroyed_Building {
     char city;
     char pad1;

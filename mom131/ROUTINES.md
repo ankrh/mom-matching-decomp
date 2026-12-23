@@ -6701,7 +6701,7 @@ Casting spells in combat: the combat spell book the player picks from and the ch
   `void far Sort_Battle_Units_By_Moves(int *list, int count)`  
   WIZARDS.EXE 0x89448  
   Called by [`AI_Take_Combat_Turn`](#ai_take_combat_turn).
-- <a id="find_battle_unit_destination"></a>**`Find_Battle_Unit_Destination`**: Finds the square a computer battle unit would reach this turn heading for its target, around other units and vortexes; a unit ordered 0x65 or 0x67 gives its own square and returns 0, else no value.  
+- <a id="find_battle_unit_destination"></a>**`Find_Battle_Unit_Destination`**: Finds the square a computer battle unit would reach this turn heading for its target, around other units and vortexes, in *dest_x, *dest_y (AI_Take_Combat_Turn's front square); a unit ordered 0x65 or 0x67 gives its own square and returns 0, else no value.  
   `int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)`  
   WIZARDS.EXE 0x89505  
   Calls [`Find_Combat_Path`](#find_combat_path), [`Load_Combat_Move_Costs`](#load_combat_move_costs).  
@@ -6711,12 +6711,12 @@ Casting spells in combat: the combat spell book the player picks from and the ch
   WIZARDS.EXE 0x8972C  
   Calls [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Sort_Battle_Units_By_Moves`](#sort_battle_units_by_moves).  
   Called by [`AI_Cast_Then_Take_Combat_Turn`](#ai_cast_then_take_combat_turn).
-- <a id="ai_set_battle_unit_target"></a>**`AI_Set_Battle_Unit_Target`**: Gives a computer battle unit its order and target_idx: AI_Pick_Battle_Unit_Target's pick, in melee when its ranged attack finds none, then a nearer enemy or an earlier ally's target of the same unit type and Defense. has_cast 1: it has just cast, so no order 0x6C to cast again.  
-  `int far AI_Set_Battle_Unit_Target(int unit, int has_cast)`  
+- <a id="ai_set_battle_unit_target"></a>**`AI_Set_Battle_Unit_Target`**: Gives a computer battle unit its order and target_idx: AI_Pick_Battle_Unit_Target's pick, in melee when its ranged attack finds none, then a nearer enemy or an earlier ally's target of the same unit type and Defense. no_cast 1: its cast has just come to nothing (Cast_Combat_Spell), so no order 0x6C to cast again.  
+  `int far AI_Set_Battle_Unit_Target(int unit, int no_cast)`  
   WIZARDS.EXE 0x89AED  
   Calls [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack).  
   Called by [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`AI_Take_Combat_Turn`](#ai_take_combat_turn).
-- <a id="ai_pick_battle_unit_target"></a>**`AI_Pick_Battle_Unit_Target`**: Picks a computer battle unit's order and its target: Summon Demons, a Doombolt, Fire Ball, Healing or Web Spell, its hero's item spell or a cast (*order 0x6D, 0x68-0x6C, 0x6E), else the enemy AI_Rate_Attack_Target rates best for a ranged (ranged 1) or melee attack (*order 0).  
+- <a id="ai_pick_battle_unit_target"></a>**`AI_Pick_Battle_Unit_Target`**: Picks a computer battle unit's order and its target: Summon Demons, a Doombolt, Fire Ball, Healing or Web Spell, its hero's item spell or a cast (*order 0x6D, 0x68-0x6C, 0x6E), else the enemy AI_Rate_Attack_Target rates best for a ranged (ranged 1) or melee attack (*order 0). *order 0x14D on entry: no cast (0x6C).  
   `int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)`  
   WIZARDS.EXE 0x89ED6  
   Calls [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die).  
