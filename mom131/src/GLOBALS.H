@@ -2562,9 +2562,9 @@ extern char magic_exe_ai_objective_bonus_8_2[];
 extern char g_M206A[];
 extern char magic_exe_outpost_name[];
 extern char name_cursor_colors[];
-extern int g_M2C1A[];
+extern int unused_M2C1A[];
 extern char g_M2AD4[];
-extern char g_M2C24[];
+extern char unused_M2C24[];
 extern char g_M354A[];
 
 /* Uninitialized globals, by the file that defines them. Borland C++ 3.1 lays a file's
@@ -2585,9 +2585,9 @@ extern char g_M9042[];
 extern int next_landmass;
 /* NEWGAME.C */
 extern int save_button_disabled, ok_button_disabled, all_picks_made;
-extern char g_M8EA6[];
+extern char unused_M8EA6[];
 extern int starting_race, save_slot_box, load_screen_settings_button, load_screen_settings_control, spell_pick_realm;
-extern char g_M8E9A[];
+extern char unused_M8E9A[];
 extern int last_selection, selection_mark, picks_left, new_game_ok_control, load_screen_load_button, back_button;
 /* MAINMENU.C */
 extern int fade_in_pending;
@@ -2595,7 +2595,7 @@ extern int fade_in_pending;
 extern int retort_controls[], new_game_panel, new_game_pictures_5_to_15[];
 extern int magic_setting_button, land_size_setting_button, opponents_setting_button, new_game_pictures, shown_wizard, new_game_controls[], difficulty_setting_control, opponents_setting_control, magic_setting_control;
 extern int land_size_setting_control, new_game_book_pictures[];
-extern char g_M8DE4[];
+extern char unused_M8DE4[];
 extern int wizard_screen_mode, life_book_slider, death_book_slider, chaos_book_slider, nature_book_slider, sorcery_book_slider, building_worlds_picture, chaos_book_variants[], sorcery_book_variants[];
 extern int nature_book_variants[], life_book_variants[], death_book_variants[], portrait_book_variants[], pick_error, unmet_retort;
 extern struct Starting_Spells starting_spells[];

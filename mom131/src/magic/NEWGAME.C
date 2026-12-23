@@ -19,7 +19,7 @@ int chaos_book_slider; /* slider position in pixels; / 8 is the books asked for 
 int death_book_slider; /* slider position in pixels; / 8 is the books asked for */
 int life_book_slider; /* slider position in pixels; / 8 is the books asked for */
 int wizard_screen_mode; /* 8 Select Wizard (with Custom), 7 Select Picture for a custom wizard, 0 a preset wizard once named */
-char g_M8DE4[2];
+char unused_M8DE4[2];
 int new_game_book_pictures[15]; /* NEWGAME.LBX 24-38: 3 pictures each of Life, Sorcery, Nature, Death, Chaos books */
 int land_size_setting_control;
 int magic_setting_control;
@@ -40,13 +40,13 @@ int new_game_ok_control; /* -1000 on the load screen */
 int picks_left;
 int selection_mark; /* LOAD.LBX 10 on the chosen save slot; NEWGAME.LBX 52 beside chosen retorts and spells */
 int last_selection; /* load screen: chosen save slot, -1 none; picks screen: control under the mouse last frame */
-char g_M8E9A[2];
+char unused_M8E9A[2];
 int spell_pick_realm; /* index into spell_books: 0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death */
 int load_screen_settings_control;
 int load_screen_settings_button; /* LOAD.LBX 12 */
 int save_slot_box; /* LOAD.LBX 9, behind each save slot */
 int starting_race; /* race of player 0's first city */
-char g_M8EA6[4];
+char unused_M8EA6[4];
 int all_picks_made; /* 1 when no picks are left, enabling OK */
 int ok_button_disabled; /* LOAD.LBX 8 or NEWGAME.LBX 43: the greyed OK button */
 int save_button_disabled; /* LOAD.LBX 7 */
@@ -58,8 +58,8 @@ struct Preset_Wizard preset_wizards[15] = {
     {"Rjak", {0, 0, 0, 9, 0}, 5}, {"Sss'ra", {4, 0, 0, 0, 4}, 9}, {"Tauron", {0, 0, 0, 0, 10}, 2},
     {"Freya", {0, 0, 10, 0, 0}, 3}, {"Horus", {5, 5, 0, 0, 0}, 10}, {"Ariel", {10, 0, 0, 0, 0}, 16},
     {"Tlaloc", {0, 0, 4, 5, 0}, 1}, {"Kali", {0, 5, 0, 5, 0}, 17}, {"Custom", {0, 0, 0, 0, 0}, -1}};
-int g_M2C1A[5] = {2, 3, 4, 5, 6};
-char g_M2C24[8] = {7, 0, 8, 0, 9, 0, 10, 0};
+int unused_M2C1A[5] = {2, 3, 4, 5, 6};
+char unused_M2C24[8] = {7, 0, 8, 0, 9, 0, 10, 0};
 /* spell picks of each rarity by the realm's spell books - 1; 11 books reads on into the next table */
 int common_spell_picks[10] = {11, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 int uncommon_spell_picks[10] = {10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
