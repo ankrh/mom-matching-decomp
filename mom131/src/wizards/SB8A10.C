@@ -2,15 +2,16 @@
 int casting_wizard_picture;
 int spell_of_mastery_winner; /* wizard who won by the Spell of Mastery, -1 none */
 int losing_wizard_animation;
-int g_CA5A;
+int mastery_loss_effect_animation;
 int raised_unit_picture;
-int g_CA5E;
-int g_CA60;
-int g_CA62;
+int raise_near_layer_picture;
+int raise_far_layer_picture;
+int raise_rise_overlay_picture;
 int raise_background_picture;
 /*
  * Sets up the screen of the human player's loss to another wizard's Spell of Mastery: draws its
- * background, loads the pictures of the player's portrait and familiar, and words the message.
+ * background, loads the familiar of the player's realm, the effect the wizard is drawn into
+ * (mastery_loss_effect_animation) and portrait's two pictures, and words the winner's message.
  */
 void far Load_Mastery_Loss_Screen(int portrait)
 {
@@ -23,7 +24,7 @@ void far Load_Mastery_Loss_Screen(int portrait)
     Save_Back_Page_To_Page_2();
     strcpy(message_buffer, wizard_records[spell_of_mastery_winner].name);
     strcat(message_buffer, " has cast the");
-    g_CA5A = Load_LBX_Entry_Into_Space("spellose", 0x1D, screen_space);
+    mastery_loss_effect_animation = Load_LBX_Entry_Into_Space("spellose", 0x1D, screen_space);
     losing_wizard_animation = Append_LBX_Entry_To_Space("spellose", portrait, screen_space);
     wizard_picture = Append_LBX_Entry_To_Space("spellose", portrait + 0xE, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 900);
@@ -31,7 +32,8 @@ void far Load_Mastery_Loss_Screen(int portrait)
 
 /*
  * Draws frame animation_frame of the human player's defeat by another wizard's Spell of Mastery:
- * the winner's message, the player's wizard warped and shrunk as losing_wizard_animation fades in.
+ * the winner's message over the effect mastery_loss_effect_animation opening beside the player's wizard, who is then
+ * warped, shrunk and drawn into it as losing_wizard_animation fades in there and plays.
  */
 void far Draw_Spell_Of_Mastery_Loss_Frame(void)
 {
@@ -56,15 +58,17 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
     Set_Font_Colors(5, font_colors);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0xF, 0, 0);
+    /* the cast passes a fourth argument, 2, which Draw_String_Centered does not take; the bytes
+       need it */
     ((int (far *)(int, int, char *, int))Draw_String_Centered)(0xA0, 5, message_buffer, 2);
     Draw_String_Centered(0xA0, 0x19, "Spell of Mastery");
     if (animation_frame < 0xC) {
         Draw_Picture(0x3D, 0x44, wizard_picture);
-        Set_Picture_Frame(g_CA5A, animation_frame / 2);
-        Draw_Picture(effect_x, 0x22, g_CA5A);
+        Set_Picture_Frame(mastery_loss_effect_animation, animation_frame / 2);
+        Draw_Picture(effect_x, 0x22, mastery_loss_effect_animation);
     } else if (animation_frame < 0x18) {
-        Set_Picture_Frame(g_CA5A, 5);
-        Draw_Picture(effect_x, 0x22, g_CA5A);
+        Set_Picture_Frame(mastery_loss_effect_animation, 5);
+        Draw_Picture(effect_x, 0x22, mastery_loss_effect_animation);
         wizard_x = 0x3D;  /* unused, but the original stores it */
         lift = -y;
         if ((animation_frame - 0xC) / 2 < 2) {
@@ -79,7 +83,9 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
             Shear_Bitmap_Columns(x + w * 3 / 4 + 1, lift / 4, x + w, 0, work_picture_buf1);
         } else {
             Shear_Bitmap_Columns(x, 0, x + w / 4, lift / 2, work_picture_buf1);
-            /* the original starts this piece at w / 2, not w / 4 */
+            /* BUG: this piece starts at w / 2 + 1, past its end, not at w / 4 + 1: in the warp's
+               last four frames the wizard's second quarter stays down, torn from the lifted
+               pieces beside it, and the column after w / 2 is lifted twice. */
             Shear_Bitmap_Columns(x + w / 2 + 1, lift / 2, x + w / 2, lift, work_picture_buf1);
             Shear_Bitmap_Columns(x + w / 2 + 1, lift, x + w * 3 / 4, lift / 2, work_picture_buf1);
             Shear_Bitmap_Columns(x + w * 3 / 4 + 1, lift / 2, x + w, 0, work_picture_buf1);
@@ -154,6 +160,8 @@ void far Draw_Mastery_Started_Frame(void)
         Draw_EMM_Animation();
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 5, 0, 0);
+    /* the cast passes a fourth argument, 2, which Draw_String_Centered does not take; the bytes
+       need it */
     ((int (far *)(int, int, char *, int))Draw_String_Centered)(0xA0, 0xA0, message_buffer, 2);
     Draw_String_Centered(0xA0, 0xB4, "Spell of Mastery");
     combat_x++;
@@ -251,9 +259,9 @@ void far Draw_Spell_Of_Mastery_Frame(void)
         else
             Set_Picture_Frame(casting_wizard_picture, 4);
         Draw_Picture(0x45, 0x4B, casting_wizard_picture);
-        /* BUG: this counts banished wizards too, which End_Game_By_Spell_Of_Mastery skips. With any banished, the last
-         * 6 frames, over the final picture, still play the animation End_Game_By_Spell_Of_Mastery opened for the
-         * wizard record after the players', a stray portrait, with its flash. */
+        /* BUG: this counts banished wizards too, which End_Game_By_Spell_Of_Mastery skips. With
+         * any banished, the last 6 frames, over the closing picture, still play the animation it
+         * opens then for the wizard record after the players', a stray portrait, with its flash. */
         if (animation_frame < (num_players - 1) * 60 + 6) {
             Draw_EMM_Animation();
             if ((animation_frame - 6) % 60 < 9)
@@ -267,8 +275,8 @@ void far Draw_Spell_Of_Mastery_Frame(void)
 
 /*
  * Ends the game by caster's Spell of Mastery: a computer wizard's beats the human player
- * (Lose_To_Spell_Of_Mastery); the human's shows each opponent not banished in turn, then the victory scene, the
- * Final Score screen and MAGIC.EXE.
+ * (Lose_To_Spell_Of_Mastery); the human's shows each opponent not banished in turn, then the
+ * victory scene, the Final Score screen and MAGIC.EXE; never returns.
  */
 void far End_Game_By_Spell_Of_Mastery(int caster)
 {
@@ -348,17 +356,18 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
 }
 
 /*
- * Loads the pictures of the screen of units raised from the dead after combat: the grave and the
- * "Monster" picture of unit_type (Zombies, or the units' creator; 10 for none has its own picture).
- * Marks screen_space first, for the caller to free them.
+ * Loads the pictures of the screen of units raised from the dead after combat: its background,
+ * the layers rising out of the ground and the "Monster" picture of unit_type (Zombies, or the
+ * units' creator; 10, for none, has its own picture, and the types below 10, which no caller
+ * passes, share another). Marks screen_space first, for the caller to free them.
  */
 void far Load_Raise_Undead_Pictures(register int unit_type)
 {
     Mark_Space(screen_space);
     raise_background_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1B, screen_space);
-    g_CA62 = Append_LBX_Entry_To_Space("cmbtfx", 0x1D, screen_space);
-    g_CA60 = Append_LBX_Entry_To_Space("cmbtfx", 0x1E, screen_space);
-    g_CA5E = Append_LBX_Entry_To_Space("cmbtfx", 0x1F, screen_space);
+    raise_rise_overlay_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1D, screen_space);
+    raise_far_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1E, screen_space);
+    raise_near_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1F, screen_space);
     /* spell_data[201]'s unit is the first fantastic unit, Monster entry 0 */
     if (unit_type > 10)
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster", unit_type - spell_data[201].effect.w, screen_space);
@@ -369,8 +378,9 @@ void far Load_Raise_Undead_Pictures(register int unit_type)
 }
 
 /*
- * Draws frame animation_frame of fallen units raised as undead after combat: the raised unit's
- * picture climbs out of the ground over rise_frames frames, with message_buffer below.
+ * Draws frame animation_frame of fallen units raised as undead after combat: the scene's layers
+ * raise_far_layer_picture and raise_near_layer_picture (under raise_rise_overlay_picture) and the raised unit's picture climb out of the ground over
+ * rise_frames frames, with message_buffer below.
  */
 void far Draw_Raise_Undead_Frame(void)
 {
@@ -382,13 +392,13 @@ void far Draw_Raise_Undead_Frame(void)
     Draw_Picture(x, y, raise_background_picture);
     Set_Window(0, 0, 0x13F, y + 0x6D);
     if (animation_frame < rise_frames) {
-        Draw_Clipped_Picture(x, y + 0x11 - animation_frame * 0x11 / rise_frames, g_CA60);
-        Draw_Clipped_Picture(x, y + 0x28 - animation_frame * 0x28 / rise_frames, g_CA5E);
-        Draw_Picture(x, y, g_CA62);
+        Draw_Clipped_Picture(x, y + 0x11 - animation_frame * 0x11 / rise_frames, raise_far_layer_picture);
+        Draw_Clipped_Picture(x, y + 0x28 - animation_frame * 0x28 / rise_frames, raise_near_layer_picture);
+        Draw_Picture(x, y, raise_rise_overlay_picture);
         Draw_Clipped_Picture(x + 0x4E, y + 0x6E - animation_frame * 0x50 / rise_frames, raised_unit_picture);
     } else {
-        Draw_Picture(x, y, g_CA60);
-        Draw_Picture(x, y, g_CA5E);
+        Draw_Picture(x, y, raise_far_layer_picture);
+        Draw_Picture(x, y, raise_near_layer_picture);
         Draw_Picture(x + 0x4E, y + 0x1E, raised_unit_picture);
     }
     Reset_Window();

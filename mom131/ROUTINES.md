@@ -8208,12 +8208,12 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
 
 ## SB8A10.C
 
-- <a id="load_mastery_loss_screen"></a>**`Load_Mastery_Loss_Screen`**: Sets up the screen of the human player's loss to another wizard's Spell of Mastery: draws its background, loads the pictures of the player's portrait and familiar, and words the message.  
+- <a id="load_mastery_loss_screen"></a>**`Load_Mastery_Loss_Screen`**: Sets up the screen of the human player's loss to another wizard's Spell of Mastery: draws its background, loads the familiar of the player's realm, the effect the wizard is drawn into (mastery_loss_effect_animation) and portrait's two pictures, and words the winner's message.  
   `void far Load_Mastery_Loss_Screen(int portrait)`  
   WIZARDS.EXE 0xB8A10  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery).
-- <a id="draw_spell_of_mastery_loss_frame"></a>**`Draw_Spell_Of_Mastery_Loss_Frame`**: Draws frame animation_frame of the human player's defeat by another wizard's Spell of Mastery: the winner's message, the player's wizard warped and shrunk as losing_wizard_animation fades in.  
+- <a id="draw_spell_of_mastery_loss_frame"></a>**`Draw_Spell_Of_Mastery_Loss_Frame`**: Draws frame animation_frame of the human player's defeat by another wizard's Spell of Mastery: the winner's message over the effect mastery_loss_effect_animation opening beside the player's wizard, who is then warped, shrunk and drawn into it as losing_wizard_animation fades in there and plays.  
   `void far Draw_Spell_Of_Mastery_Loss_Frame(void)`  
   WIZARDS.EXE 0xB8AF2  
   Calls [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds), [`Reset_Picture_Frame`](#reset_picture_frame), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Scale_Bitmap`](#scale_bitmap), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Picture_Frame`](#set_picture_frame) and 2 more.  
@@ -8243,17 +8243,17 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xB93AB  
   Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Reset_Picture_Frame`](#reset_picture_frame), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery).
-- <a id="end_game_by_spell_of_mastery"></a>**`End_Game_By_Spell_Of_Mastery`**: Ends the game by caster's Spell of Mastery: a computer wizard's beats the human player (Lose_To_Spell_Of_Mastery); the human's shows each opponent not banished in turn, then the victory scene, the Final Score screen and MAGIC.EXE.  
+- <a id="end_game_by_spell_of_mastery"></a>**`End_Game_By_Spell_Of_Mastery`**: Ends the game by caster's Spell of Mastery: a computer wizard's beats the human player (Lose_To_Spell_Of_Mastery); the human's shows each opponent not banished in turn, then the victory scene, the Final Score screen and MAGIC.EXE; never returns.  
   `void far End_Game_By_Spell_Of_Mastery(int caster)`  
   WIZARDS.EXE 0xB94AC  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Empty_Exit_Hook`](#empty_exit_hook), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 19 more.  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).
-- <a id="load_raise_undead_pictures"></a>**`Load_Raise_Undead_Pictures`**: Loads the pictures of the screen of units raised from the dead after combat: the grave and the "Monster" picture of unit_type (Zombies, or the units' creator; 10 for none has its own picture).  
+- <a id="load_raise_undead_pictures"></a>**`Load_Raise_Undead_Pictures`**: Loads the pictures of the screen of units raised from the dead after combat: its background, the layers rising out of the ground and the "Monster" picture of unit_type (Zombies, or the units' creator; 10, for none, has its own picture, and the types below 10, which no caller passes, share another).  
   `void far Load_Raise_Undead_Pictures(register int unit_type)`  
   WIZARDS.EXE 0xB970E  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space).  
   Called by [`Show_Raise_Undead_Screen`](#show_raise_undead_screen).
-- <a id="draw_raise_undead_frame"></a>**`Draw_Raise_Undead_Frame`**: Draws frame animation_frame of fallen units raised as undead after combat: the raised unit's picture climbs out of the ground over rise_frames frames, with message_buffer below.  
+- <a id="draw_raise_undead_frame"></a>**`Draw_Raise_Undead_Frame`**: Draws frame animation_frame of fallen units raised as undead after combat: the scene's layers raise_far_layer_picture and raise_near_layer_picture (under raise_rise_overlay_picture) and the raised unit's picture climb out of the ground over rise_frames frames, with message_buffer below.  
   `void far Draw_Raise_Undead_Frame(void)`  
   WIZARDS.EXE 0xB97C9  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Set_Window`](#set_window).  

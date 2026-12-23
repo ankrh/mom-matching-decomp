@@ -3052,7 +3052,7 @@ extern int g_CA52, g_CA50, showing_prompt, leave_screen;
 extern char g_CA46[];
 extern int casting_wizard_mood_picture, g_CA42, g_CA40, summon_back_picture, summon_background_picture, summon_front_picture, summoned_picture, work_picture_buf2, work_picture_buf1, wizard_target_background;
 /* SB8A10.C */
-extern int raise_background_picture, g_CA62, g_CA60, g_CA5E, raised_unit_picture, g_CA5A, losing_wizard_animation, spell_of_mastery_winner, casting_wizard_picture;
+extern int raise_background_picture, raise_rise_overlay_picture, raise_far_layer_picture, raise_near_layer_picture, raised_unit_picture, mastery_loss_effect_animation, losing_wizard_animation, spell_of_mastery_winner, casting_wizard_picture;
 /* SBC4A0.C */
 extern char g_CA6A[], far *unit_heal_divisors;
 /* SBFB20.C */
