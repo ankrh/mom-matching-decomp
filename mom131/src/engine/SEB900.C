@@ -4,8 +4,9 @@ char help_title_colors[5] = "\271////";
 char help_text_colors[5] = "\2707777";
 
 /*
- * Shows the help for a control: the chain of HELP.LBX entry 2 records from first_record, each with
- * its picture, title and text, in a box until a key or click; screen_space and controls are kept.
+ * Shows the help of a help region (Show_Help_At_Pointer): record first_record of HELP.LBX entry 2
+ * and the records chained after it, each with its picture, title and text, in one box until a key
+ * or click. screen_space, the near buffer and the controls are saved and then restored.
  */
 void far Show_Help(int first_record)
 {
@@ -18,8 +19,8 @@ void far Show_Help(int first_record)
 
     Copy_Shown_Page_To_Back_Page();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    /* Saves screen_space to EMM, as Save_Screen_Space_To_EMM does; the count goes on the stack
-       as a long, hence the cast. */
+    /* Saves screen_space to EMM, as Save_Screen_Space_To_EMM does. The bytes need the cast: they
+       push the count as a long, where Far_Copy's prototype pushes a word. */
     page_frame = Map_VGA_File_Pages();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)page_frame + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
@@ -49,6 +50,7 @@ void far Show_Help(int first_record)
             pictures[record_count] = Append_LBX_Entry_To_Space(help_record->picture_lbx, help_record->picture_entry, screen_space);
             Reset_Picture_Frame(pictures[record_count]);
             Draw_Picture_To_Bitmap(pictures[record_count], bitmap);
+            /* Only the width and height are wanted here; picture_dy is set below. */
             Get_Bitmap_Solid_Bounds(bitmap, &picture_left, &picture_dy, &picture_width, &picture_height);
             if (picture_width > max_picture_width) max_picture_width = picture_width;
             if (picture_height > max_picture_height) max_picture_height = picture_height;
@@ -112,6 +114,8 @@ void far Show_Help(int first_record)
             Reset_Picture_Frame(pictures[i]);
             Draw_Picture_To_Bitmap(pictures[i], bitmap);
             Get_Bitmap_Solid_Bounds(bitmap, &picture_left, &picture_top, &picture_width, &picture_height);
+            /* The pictures of records below 250 draw their colours E8h and up as remaps of
+               the box beneath them. */
             if (this_record < 250) Set_Bitmap_Remap_Flag(bitmap);
             Draw_Bitmap(box_x + (max_picture_width - picture_width - 6) / 2 + 20 - picture_left,
                         y + picture_dy - picture_top, bitmap);
@@ -133,7 +137,8 @@ void far Show_Help(int first_record)
     Restore_Redraw_Routine();
     Far_Copy((void _seg *)0 + (void near *)near_buffer, (void _seg *)near_buffer_copy + (void near *)0, 0xfa0);
     Near_Allocate_Undo();
-    /* Restores screen_space from EMM, as Restore_Screen_Space_From_EMM does. */
+    /* Restores screen_space from EMM, as Restore_Screen_Space_From_EMM does; the bytes need the
+       cast, as above. */
     page_frame = Map_VGA_File_Pages();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)screen_space + (void near *)0, (void _seg *)page_frame + (void near *)0, 0x8000L);
@@ -149,8 +154,9 @@ void far Help_Redraw_Nothing(void)
 {
 }
 
-/* Maps pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment:
-   the 64K where Show_Help, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save and restore screen_space. */
+/* Maps logical pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's
+   segment: the 64K where Show_Help, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save
+   and restore screen_space. */
 int far Map_VGA_File_Pages(void)
 {
     EMM_Map_Four_Pages_Multiple(1, vga_file_handle);

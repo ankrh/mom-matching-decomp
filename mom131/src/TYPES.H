@@ -1013,12 +1013,13 @@ struct Group_Unit {
     int unit;      /* index into unit_list */
     int selected;  /* 1 moves with the group, 0 stays */
 };
+/* One record of HELP.LBX entry 2: an item of help, which Show_Help shows with those chained after it. */
 struct Help_Record {
-    char title[0x1E];
+    char title[0x1E];        /* drawn beside the picture */
     char picture_lbx[0x0E];  /* LBX file of its picture; "" none */
     int picture_entry;       /* entry of the picture in that LBX */
     int next_record;         /* record shown after it: -1 the following one, 0 none */
-    char text[0x3E8];
+    char text[0x3E8];        /* wrapped below the title, 180 pixels wide; "" none */
 };
 struct Starting_Spells {
     int nature_common_spells[10];        /* spell numbers, 0 none */

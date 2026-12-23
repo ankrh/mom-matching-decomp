@@ -9872,7 +9872,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 
 ## SEB900.C
 
-- <a id="show_help"></a>**`Show_Help`**: Shows the help for a control: the chain of HELP.LBX entry 2 records from first_record, each with its picture, title and text, in a box until a key or click; screen_space and controls are kept.  
+- <a id="show_help"></a>**`Show_Help`**: Shows the help of a help region (Show_Help_At_Pointer): record first_record of HELP.LBX entry 2 and the records chained after it, each with its picture, title and text, in one box until a key or click. screen_space, the near buffer and the controls are saved and then restored.  
   `void far Show_Help(int first_record)`  
   WIZARDS.EXE 0xEB900, MAGIC.EXE 0x493B0, ITEMMAKE.EXE 0xC175  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_Copy`](#far_copy), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds) and 18 more.  
@@ -9881,7 +9881,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Help_Redraw_Nothing(void)`  
   WIZARDS.EXE 0xEBE7B, MAGIC.EXE 0x4992B, ITEMMAKE.EXE 0xC6F0  
   Called by [`Show_Help`](#show_help).
-- <a id="map_vga_file_pages"></a>**`Map_VGA_File_Pages`**: Maps pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment: the 64K where Show_Help, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save and restore screen_space.  
+- <a id="map_vga_file_pages"></a>**`Map_VGA_File_Pages`**: Maps logical pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment: the 64K where Show_Help, Save_Screen_Space_To_EMM and Restore_Screen_Space_From_EMM save and restore screen_space.  
   `int far Map_VGA_File_Pages(void)`  
   WIZARDS.EXE 0xEBE80, MAGIC.EXE 0x49930, ITEMMAKE.EXE 0xC6F5  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple).  
