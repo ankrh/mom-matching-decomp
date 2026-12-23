@@ -390,7 +390,7 @@ int far Unsealed_Tower_At_Square(int, int, int);
 int far Unused_Copy_Argument(int);
 void far Unused_Game_Hook(void);
 void far Empty_Loaded_Game_Hook(void);
-void far Empty_Main_Screen_Idle_Hook(void);
+void far Empty_Main_Screen_Draw_Hook(void);
 void far Run_Army_List_Screen(void);
 void far Army_List_Draw(void);
 void far Army_List_Add_Controls(void);

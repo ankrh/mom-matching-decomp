@@ -6432,17 +6432,17 @@ The end of the game: the Final Score screen, and the entry of the score into the
 
 ## S7DAD0.C
 
-Unused_Game_Hook is an empty stub; nothing calls it. Empty_Loaded_Game_Hook is an empty stub, called near the end of Init_Loaded_Game's game set-up. Empty_Main_Screen_Idle_Hook is an empty stub, called on each pass of the overland map's input loop that does not redraw.
+Empty hooks of the overland game: one left uncalled, one for setting up a loaded game and one for drawing the overland map's frames.
 
-- <a id="unused_game_hook"></a>**`Unused_Game_Hook`**: Empty stub; nothing calls it.  
+- <a id="unused_game_hook"></a>**`Unused_Game_Hook`**: Does nothing; nothing calls it.  
   `void far Unused_Game_Hook(void)`  
   WIZARDS.EXE 0x7DAD0
-- <a id="empty_loaded_game_hook"></a>**`Empty_Loaded_Game_Hook`**: Empty stub: Init_Loaded_Game calls it near the end of setting up the game.  
+- <a id="empty_loaded_game_hook"></a>**`Empty_Loaded_Game_Hook`**: Does nothing; Init_Loaded_Game calls it near the end of setting up a loaded game, after choosing the first unit to move.  
   `void far Empty_Loaded_Game_Hook(void)`  
   WIZARDS.EXE 0x7DAD5  
   Called by [`Init_Loaded_Game`](#init_loaded_game).
-- <a id="empty_main_screen_idle_hook"></a>**`Empty_Main_Screen_Idle_Hook`**: Empty stub: the overland map's input loop (Run_Main_Screen) calls it on each pass that does not redraw.  
-  `void far Empty_Main_Screen_Idle_Hook(void)`  
+- <a id="empty_main_screen_draw_hook"></a>**`Empty_Main_Screen_Draw_Hook`**: Does nothing; the overland map's input loop (Run_Main_Screen) calls it each time it draws a frame, just after Empty_Main_Screen_Frame_Hook and before the page flip.  
+  `void far Empty_Main_Screen_Draw_Hook(void)`  
   WIZARDS.EXE 0x7DADA  
   Called by [`Run_Main_Screen`](#run_main_screen).
 

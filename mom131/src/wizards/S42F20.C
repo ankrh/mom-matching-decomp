@@ -706,7 +706,7 @@ void far Run_Main_Screen(void)
                 starting_city_named = 1;
             }
             Empty_Main_Screen_Frame_Hook();
-            Empty_Main_Screen_Idle_Hook();
+            Empty_Main_Screen_Draw_Hook();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }

@@ -1311,7 +1311,7 @@
   "Draw_Final_Score_Screen": {"WIZARDS.EXE": "0x7D1A1"},
   "Unused_Game_Hook": {"WIZARDS.EXE": "0x7DAD0"},
   "Empty_Loaded_Game_Hook": {"WIZARDS.EXE": "0x7DAD5"},
-  "Empty_Main_Screen_Idle_Hook": {"WIZARDS.EXE": "0x7DADA"},
+  "Empty_Main_Screen_Draw_Hook": {"WIZARDS.EXE": "0x7DADA"},
   "Give_Items_To_Player": {"WIZARDS.EXE": "0x7DAF0"},
   "Destroy_Item": {"WIZARDS.EXE": "0x7DB64"},
   "AI_Distribute_Hero_Items": {"WIZARDS.EXE": "0x7DB7D"},
