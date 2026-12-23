@@ -4956,8 +4956,8 @@ The magic screen: the power distribution among mana, research and skill, the oth
   WIZARDS.EXE 0x59AA4  
   Calls [`Draw_Historian_Graph_Line`](#draw_historian_graph_line), [`Draw_Number`](#draw_number), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 1 more.  
   Called by [`Run_Historian_Screen`](#run_historian_screen).
-- <a id="draw_historian_graph_line"></a>**`Draw_Historian_Graph_Line`**: Draws the wizard player's line on the Historian graph: one pixel to the right per turn, from the score of turn first_turn up to that of turn end - 1, in the wizard's banner colour.  
-  `void far Draw_Historian_Graph_Line(int player, int end, int first_turn)`  
+- <a id="draw_historian_graph_line"></a>**`Draw_Historian_Graph_Line`**: Draws the wizard player's line on the Historian graph: one pixel to the right per turn, from the score at historian[first_turn] up to that at historian[num_turns - 1], in the wizard's banner colour.  
+  `void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)`  
   WIZARDS.EXE 0x5A027  
   Calls [`VGA_Draw_Line`](#vga_draw_line).  
   Called by [`Draw_Historian_Screen`](#draw_historian_screen).

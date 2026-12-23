@@ -313,9 +313,10 @@ void far Draw_Historian_Screen(void)
     }
 }
 
-/* Draws the wizard player's line on the Historian graph: one pixel to the right per turn,
-   from the score of turn first_turn up to that of turn end - 1, in the wizard's banner colour. */
-void far Draw_Historian_Graph_Line(int player, int end, int first_turn)
+/* Draws the wizard player's line on the Historian graph: one pixel to the right per turn, from
+   the score at historian[first_turn] up to that at historian[num_turns - 1], in the wizard's
+   banner colour. */
+void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)
 {
     int prev_x, x, y, last, col;
     unsigned char banner_colors[5];
@@ -326,7 +327,7 @@ void far Draw_Historian_Graph_Line(int player, int end, int first_turn)
     banner_colors[2] = 0x7c;
     banner_colors[3] = 0xc9;
     banner_colors[4] = 0xd3;
-    last = end;     /* a local copy of end: the compiler needs it for the bytes */
+    last = num_turns;   /* a local copy of num_turns: the compiler needs it for the bytes */
     col = 0;
     for (turn = first_turn; turn < last; turn++) {
         x = col + 16;
@@ -337,8 +338,9 @@ void far Draw_Historian_Graph_Line(int player, int end, int first_turn)
             prev_x = x;
             prev_y = y;
         } else {
-            /* BUG: the first point reads turn 0's score, not first_turn's: once the history is longer than
-               the graph, its line starts at the height of the game's first turn */
+            /* BUG: the first point reads historian[0], not historian[first_turn]: after 24 years, when
+               the graph skips the oldest scores to start on a year, the line's first pixel is at the
+               height of the oldest kept score, up to 23 turns older than the graph's first */
             prev_x = 16;
             prev_y = 181 - (unsigned char)wizard_records[player].historian[0];
             if (prev_y < 22) prev_y = 22;
@@ -478,6 +480,7 @@ void far Run_Cartographer_Screen(void)
     register int done, input;
 
     text_buf = Near_Allocate_First(100);
+    /* the cast: Draw_Cartographer_Screen returns int, as its return 0s need for the bytes */
     Set_Redraw_Routine((void (far *)(void))Draw_Cartographer_Screen, 1);
     Clear_Help_Regions();
     cartographer_plane = map_plane;
