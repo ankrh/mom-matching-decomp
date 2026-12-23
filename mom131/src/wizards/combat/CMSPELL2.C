@@ -9,9 +9,10 @@ void far Apply_Warp_Creature(int unit)
     int effect;
 
     effect = -2;
-    /* BUG: a unit that already has all three effects rolls forever and the game hangs; nothing
-       stops the player's Warp Creature, or any Call Chaos, warping such a unit, which, its
-       resistance now 0, will hardly resist. Fixed in CP 1.60 (W275FIX). */
+    /* BUG: Warp Creature, or Call Chaos's, on a unit that already has all three of its effects
+       hangs the game. The loop rolls Roll_Die(3) again while the effect rolled is one the unit
+       has, and none is left; nothing stops the player's Warp Creature, or any Call Chaos, warping
+       such a unit, which, its resistance now 0, will hardly resist. Fixed in CP 1.60 (W275FIX). */
     while (effect < 0) {    /* a negative effect: already warped that way, roll again */
         effect = Roll_Die(3);
         switch (effect) {
@@ -78,9 +79,11 @@ void far Apply_Wrack(int player)
         if (!(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
             for (j = 0; j < battle_units[i].figures; j++) {
                 if (Roll_Resist(battle_units[i], 1, 4) > 0) {
-                    /* BUG: hit_units holds 36 hits, one per figure that fails, but an army of
-                       many-figure units can fail more often: the rest write past it over the
-                       other locals. Fixed in CP 1.60 (W697FIX). */
+                    /* BUG: when more than 36 of the foes' figures fail against Wrack, the hits
+                       past the 36th are written over Apply_Wrack's other locals, and the damage
+                       it deals can go wrong. hit_units holds 36 hits, one per figure that fails,
+                       and num_hits is never checked against it; an army of many-figure units can
+                       fail more often. Fixed in CP 1.60 (W697FIX). */
                     hit_units[num_hits] = i;
                     unit_hits[i] = unit_hits[i] + 1;
                     num_hits++;
@@ -93,9 +96,9 @@ void far Apply_Wrack(int player)
         if ((Get_Picture_Frame_Count(spell_animation) + num_hits) / 2 == i) {
             for (j = 0; j < num_hits; j++) {
                 if (unit_hits[hit_units[j]] > 0) {
-                    /* BUG: this runs once for each of the unit's hits and deals all its hits each
-                       time: a unit whose n figures fail takes n * n damage, not n. Fixed in CP 1.60
-                       (W697FIX). */
+                    /* BUG: a unit n of whose figures fail against Wrack takes n * n damage, not n.
+                       This runs once for each of the unit's n entries in hit_units and deals all
+                       its unit_hits each time. Fixed in CP 1.60 (W697FIX). */
                     damage[0] = unit_hits[hit_units[j]];
                     Apply_Battle_Unit_Damage(hit_units[j], damage);
                 }
@@ -896,9 +899,10 @@ void far Move_Vortexes(void)
             tries = 0;
             /* not onto or beside the square it last left (on a turn's first step, unless the player
                moved it, the one it stands on, so diagonally), unless 50 tries find no such square */
-            /* LATENT BUG: the bounds let x reach 21 and y 22, one past the map, and flying_costs is
-               read before them; x 21 reads the next row's x 0, always off the map (0xFF), and no
-               vortex reaches the off-map bottom row, so no step leaves the map */
+            /* LATENT BUG: a Magic Vortex would step one square off the map's right or bottom edge.
+               The bounds let x reach 21 and y 22, one past the map, and flying_costs is read
+               before them; nothing sets it off, as x 21 reads the next row's x 0, always off the
+               map (0xFF), and no vortex reaches the off-map bottom row, from which y 22 is rolled */
             while ((x == vortex_x && y == vortex_y) || combat_map->flying_costs[y][x] == 0xFF ||
                    x < 0 || x > 21 || y < 0 || y > 22 ||
                    (abs(x - vortexes[i].prev_x) + abs(y - vortexes[i].prev_y) <= 1 && tries < 50)) {
@@ -993,8 +997,10 @@ int far Cast_Call_Chaos(int caster, int animate)
     player = caster > 19 ? caster - 20 : battle_units[caster].owner;
     longest = 0;
     if (animate == 0) {
-        /* LATENT BUG: effects[] is not yet rolled here, so the units would get whatever effects
-           the stack held; every caller animates. Fixed in CP 1.60 (W737FIX). */
+        /* LATENT BUG: Call Chaos cast unseen would deal its foes whatever effects the stack held,
+           not random ones. effects[] is passed to Apply_Call_Chaos before it is rolled; nothing
+           sets it off, as every call of Apply_Combat_Spell passes animate 1. Fixed in CP 1.60
+           (W737FIX). */
         Apply_Call_Chaos(player, effects);
         return 0;
     }
@@ -1084,8 +1090,9 @@ int far Cast_Call_Chaos(int caster, int animate)
     }
     Restore_Screen_Space_From_EMM();
     Draw_Combat_Background();
-    /* LATENT BUG: falls off the end with no return value, though it returns 0 above; no caller
-       reads it, but one that did would get whatever the last call left */
+    /* LATENT BUG: a caller that used Call Chaos's result would get a leftover value. The
+       routine falls off the end with no return value, though it returns 0 above; its one
+       caller, Cast_Spell_On_All_Units, ignores the result */
 }
 /*
  * Deals Call Chaos's effects to each unit in play that player does not own: effects[unit] is 0 none,
@@ -1138,9 +1145,9 @@ void far Apply_Call_Chaos(int player, int *effects)
                 damage[1] = 0;
                 damage[2] = 200;
             }
-            /* BUG: a unit that resists Disintegrate is still dealt damage[], left as it was: it
-               takes again the hits an earlier unit took from this Call Chaos, or whatever the
-               stack held. Fixed in CP 1.60 (W177FIX). */
+            /* BUG: a unit that resists Call Chaos's Disintegrate still takes damage: the hits an
+               earlier unit took from this Call Chaos, or whatever the stack held. damage[] is set
+               only below Chaos resistance 10, but is dealt either way. Fixed in CP 1.60 (W177FIX). */
             Apply_Battle_Unit_Damage(i, damage);
             break;
         }
