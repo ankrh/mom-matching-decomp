@@ -7929,7 +7929,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   WIZARDS.EXE 0x90DA1  
   Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Overland_Spell_Book`](#build_overland_spell_book).
 - <a id="build_overland_spell_book"></a>**`Build_Overland_Spell_Book`**: Builds the human wizard's overland spell book: its research per realm, mana income and casting_limit, and the pages of the List_Wizard_Spells list of mode, spells_per_page to a page: the casting book (mode 0, 6 to a page), or the Apprentice and research book (mode 2, 4 to a page), which ends with the "Research" and "Spells" pages of the research candidates.  
-  `void far Build_Overland_Spell_Book(int mode, int spells_per_page)`  
+  `void far Build_Overland_Spell_Book(int mode, register int spells_per_page)`  
   WIZARDS.EXE 0x90E8B  
   Calls [`Add_Spell_Book_Pages`](#add_spell_book_pages), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Spell_Book_Groups`](#count_spell_book_groups), [`Distribute_Power`](#distribute_power), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`List_Wizard_Spells`](#list_wizard_spells), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 2 more.  
   Called by [`Choose_Research_Spell`](#choose_research_spell), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Learned_Spell`](#show_learned_spell).
@@ -7953,7 +7953,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors).  
   Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book).
 - <a id="draw_overland_spell_book"></a>**`Draw_Overland_Spell_Book`**: Draws at (x, y) the open overland spell book: its page-turn corners and its two current pages, drawn by Draw_Overland_Spell_Book_Page in a scratch bitmap, with their titles; the spell being cast's colour pulses.  
-  `void far Draw_Overland_Spell_Book(int x, int y)`  
+  `void far Draw_Overland_Spell_Book(register int x, int y)`  
   WIZARDS.EXE 0x921A7  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Mark_Space`](#mark_space), [`Set_Font_Colors`](#set_font_colors), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen).

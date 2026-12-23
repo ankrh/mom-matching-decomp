@@ -136,16 +136,14 @@ void far Count_Spell_Book_Groups(void)
    and the pages of the List_Wizard_Spells list of mode, spells_per_page to a page: the casting book
    (mode 0, 6 to a page), or the Apprentice and research book (mode 2, 4 to a page), which ends with the
    "Research" and "Spells" pages of the research candidates. */
-void far Build_Overland_Spell_Book(int mode, int spells_per_page)
+void far Build_Overland_Spell_Book(int mode, register int spells_per_page)
 {
     register int i;
-    register int per_page;  /* this copy of spells_per_page is needed for the bytes */
     int research;
     int count;      /* also the unused mana and skill shares, and a realm's research bonus */
     int j;          /* also the empty research slots skipped */
     int hero_skill;
 
-    per_page = spells_per_page;
     spell_list = Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0xD));
     research_per_realm = Near_Allocate_First(0xC);
     num_city_spell_or_death = 0;
@@ -174,21 +172,21 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
     List_Wizard_Spells(mode, spell_list);
     Count_Spell_Book_Groups();
     /* pages: each group's, rounded up, and room for three more */
-    count = (num_city_spell_or_death + per_page - 1) / per_page;
-    count += (num_special_or_chaos + per_page - 1) / per_page;
-    count += (num_summoning_or_arcane + per_page - 1) / per_page;
-    count += (num_enchantment_or_life + per_page - 1) / per_page;
-    count += (num_unit_spell_or_nature + per_page - 1) / per_page;
-    count += (num_combat_spell_or_sorcery + per_page - 1) / per_page;
+    count = (num_city_spell_or_death + spells_per_page - 1) / spells_per_page;
+    count += (num_special_or_chaos + spells_per_page - 1) / spells_per_page;
+    count += (num_summoning_or_arcane + spells_per_page - 1) / spells_per_page;
+    count += (num_enchantment_or_life + spells_per_page - 1) / spells_per_page;
+    count += (num_unit_spell_or_nature + spells_per_page - 1) / spells_per_page;
+    count += (num_combat_spell_or_sorcery + spells_per_page - 1) / spells_per_page;
     spell_book_pages = Near_Allocate_Next((count + 3) * sizeof(struct Spell_Book_Page));
     for (i = 0; i < count + 3; i++) {
         spell_book_pages[i].num_spells = 0;
         strcpy(spell_book_pages[i].title, "");
-        for (j = 0; j < per_page; j++)
+        for (j = 0; j < spells_per_page; j++)
             spell_book_pages[i].spells[j] = 0;
     }
-    Build_Spell_Book_Pages(per_page);
-    if (per_page == 4) {
+    Build_Spell_Book_Pages(spells_per_page);
+    if (spells_per_page == 4) {
         research_spell_book_page = num_spell_book_pages;
         j = 0;
         for (i = 0; i < 4; i++) {
@@ -197,7 +195,7 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
             else
                 j++;
         }
-        Add_Spell_Book_Pages(4 - j, -1, "Research", per_page);
+        Add_Spell_Book_Pages(4 - j, -1, "Research", spells_per_page);
         j = 0;
         for (i = 0; i < 4; i++) {
             if (wizard_records[0].research_spells[i + 4] > 0)
@@ -205,7 +203,7 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
             else
                 j++;
         }
-        Add_Spell_Book_Pages(4 - j, -1, "Spells", per_page);
+        Add_Spell_Book_Pages(4 - j, -1, "Spells", spells_per_page);
     }
 }
 
@@ -494,10 +492,9 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                     }
                 }
                 /* spells that cannot be cast in this combat get no bar */
-                if (spell_data[abs(spell)].type == 2 || abs(spell) == 3) {
-                    if (combat_attacker == 0 || combat_target_type != 1)
-                        casts = 0;
-                }
+                if ((spell_data[abs(spell)].type == 2 || abs(spell) == 3) &&
+                    (combat_attacker == 0 || combat_target_type != 1))
+                    casts = 0;
                 if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
                     (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
                     !(unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL))
@@ -554,14 +551,12 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
 
 /* Draws at (x, y) the open overland spell book: its page-turn corners and its two current pages, drawn by
    Draw_Overland_Spell_Book_Page in a scratch bitmap, with their titles; the spell being cast's colour pulses. */
-void far Draw_Overland_Spell_Book(int x, int y)
+void far Draw_Overland_Spell_Book(register int x, int y)
 {
     register int i;
-    register int left;  /* this copy of x is needed for the bytes */
     char colors[5];
     int page_bitmap;
 
-    left = x;
     Mark_Space(screen_space);
     page_bitmap = Allocate_Next_Space_Block(screen_space, 0x41A);
     /* the realm bar segments as bitmaps, for Draw_Overland_Spell_Book_Page */
@@ -570,28 +565,28 @@ void far Draw_Overland_Spell_Book(int x, int y)
         Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     Cycle_Palette_Color(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
-    Draw_Picture(left, y, spell_book_picture);
+    Draw_Picture(x, y, spell_book_picture);
     if (spell_book_mode == 1) {
         if (cur_spell_book_page != 0)
-            Draw_Picture(left + 0xD, y + 4, realm_bar_segment_pictures[11]);
+            Draw_Picture(x + 0xD, y + 4, realm_bar_segment_pictures[11]);
         if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
-            Draw_Picture(left + 0x102, y + 4, realm_bar_segment_pictures[10]);
+            Draw_Picture(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
     }
     Draw_Overland_Spell_Book_Page(spell_book_pages[cur_spell_book_page], page_bitmap);
-    Draw_Bitmap(left + 0x10, y + 0x15, page_bitmap);
+    Draw_Bitmap(x + 0x10, y + 0x15, page_bitmap);
     colors[0] = 0x35;
     for (i = 1; i < 5; i++)
         colors[i] = 0x2E;
     Set_Font_Colors(4, colors);
-    Draw_String_Centered(left + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
+    Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
     Draw_Picture_To_Bitmap(spell_book_page_picture, page_bitmap);
     Draw_Overland_Spell_Book_Page(spell_book_pages[cur_spell_book_page + 1], page_bitmap);
-    Draw_Bitmap(left + 0x94, y + 0x15, page_bitmap);
+    Draw_Bitmap(x + 0x94, y + 0x15, page_bitmap);
     colors[0] = 0x35;
     for (i = 1; i < 5; i++)
         colors[i] = 0x2E;
     Set_Font_Colors(4, colors);
-    Draw_String_Centered(left + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
+    Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
     Undo_Space_To_Mark(screen_space);
 }
 
