@@ -63,7 +63,7 @@ struct Spelldat_Record {
 struct Preset_Wizard {
     char name[10];
     int spell_books[5];  /* by realm: Life, Sorcery, Nature, Death, Chaos */
-    int retort;          /* RETORT_ number; -1 none */
+    int retort;          /* index in magic_exe_retort_names; -1 none */
 };
 /* A mouse region: the cursor shown while the pointer is in a screen rectangle (Set_Mouse_Regions). */
 struct Mouse_Region {

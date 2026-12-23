@@ -10450,7 +10450,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   MAGIC.EXE 0x32DAA  
   Calls [`Add_List_Separator`](#add_list_separator), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing).  
   Called by [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Spells_Screen`](#draw_select_spells_screen), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen).
-- <a id="draw_preset_spell_books"></a>**`Draw_Preset_Spell_Books`**: Draws a preset wizard's spell books under the portrait: those of its first realm, then those of its second. preset is the wizard's index in preset_wizards (also its portrait).  
+- <a id="draw_preset_spell_books"></a>**`Draw_Preset_Spell_Books`**: Draws a preset wizard's spell books under the portrait: those of its first realm, then those of its second (no preset has more than two). preset is the wizard's index in preset_wizards (also its portrait); 14, Custom, has no books and draws none.  
   `void far Draw_Preset_Spell_Books(int preset)`  
   MAGIC.EXE 0x32EF4  
   Calls [`Draw_Picture`](#draw_picture).  

@@ -937,7 +937,8 @@ void far Draw_Select_Banner_Screen(void)
 }
 
 /* The Select Race screen: the player picks starting_race, an Arcanian race or, with the Myrran
-   retort, a Myrran one, whose name then blinks. Returns 7, on to Select Banner, or -1 on Esc. */
+   retort, a Myrran one, whose name then blinks. Returns 7, on to Select Banner, or -1 on Esc, back to
+   the spells screen for a custom wizard or to Wizard's Name for a preset one. */
 int far Select_Race(void)
 {
     int arcanian_races[9] = { 0, 5, 6, 7, 8, 9, 10, 11, 12 };
@@ -949,7 +950,7 @@ int far Select_Race(void)
     char hovered_colors[2] = { 0x14, 0xb0 };
     char race_colors[2] = { 0x19, 0x32 };
     char race_shadow_colors[2] = { 0x02, 0x02 };
-    signed char *retorts; /* player 0's, from alchemy on, in RETORT_ order */
+    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in magic_exe_retort_names' order */
     int esc;
     register int i, j;
 
@@ -1066,7 +1067,7 @@ void far Draw_Select_Race_Screen(void)
     char race_colors[2] = { 0x19, 0x32 };
     char disabled_colors[2] = { 0x19, 0x16 };
     char race_shadow_colors[2] = { 0x02, 0x02 };
-    signed char *retorts; /* player 0's, from alchemy on, in RETORT_ order */
+    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in magic_exe_retort_names' order */
     register int i, j;
 
     Draw_Picture(0, 0, screen_background);
@@ -1144,7 +1145,7 @@ void far Draw_Retort_List(void)
 {
     char shadow_colors[4] = { 0xBB, 0xBB, 0xBB, 0xBB };
     char text_colors[2] = { 0xB7, 0xB2 };
-    signed char *retorts; /* player 0's, from alchemy on, in RETORT_ order */
+    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in magic_exe_retort_names' order */
     int unused;
     int listed;
     int y;
@@ -1185,13 +1186,14 @@ void far Draw_Retort_List(void)
 
 /*
  * Draws a preset wizard's spell books under the portrait: those of its first realm, then those
- * of its second. preset is the wizard's index in preset_wizards (also its portrait).
+ * of its second (no preset has more than two). preset is the wizard's index in preset_wizards
+ * (also its portrait); 14, Custom, has no books and draws none.
  */
 void far Draw_Preset_Spell_Books(int preset)
 {
     int first_realm_pictures, second_realm_pictures, *spell_books, first_realm_books, second_realm_books, first_realm, second_realm;
     register int i, x;
-    /* new_game_book_pictures holds 3 pictures of each realm in the order of spell_books */
+    /* new_game_book_pictures holds 3 pictures of each realm in the order of Preset_Wizard's spell_books */
     first_realm_pictures = -1;
     second_realm_pictures = -1;
     first_realm_books = 0;
@@ -1239,7 +1241,7 @@ int far Choose_Custom_Picks(void)
     int num_retorts;
     int *requirements; /* retort_requirements as one row of 18 * 7 */
     int realms_listed;
-    signed char *retorts; /* player 0's, from alchemy on, in RETORT_ order */
+    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in magic_exe_retort_names' order */
     char number_text[6];
     int two_pick_retorts[5] = { 1, 2, 8, 9, 15 }; /* screen places of the retorts costing 2 picks */
     int esc;
@@ -1273,6 +1275,7 @@ int far Choose_Custom_Picks(void)
     requirements = retort_requirements[0];
     for (i = 0; i < 18; i++)
         retorts[i] = 0;
+    /* Add_Slider_Control is void; the cast reads the control index it leaves in AX (the bytes need it) */
     new_game_controls[0] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x2F, 0, 0x60, 0, 0x5F, 0x60, 0x16, &life_book_slider, wizards_exe_name + 11, -1);
     new_game_controls[1] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x49, 0, 0x60, 0, 0x5F, 0x60, 0x16, &death_book_slider, wizards_exe_name + 11, -1);
     new_game_controls[2] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x63, 0, 0x60, 0, 0x5F, 0x60, 0x16, &chaos_book_slider, wizards_exe_name + 11, -1);
@@ -1452,7 +1455,7 @@ void far Draw_Custom_Picks_Screen(void)
     char disabled_colors[2] = { 0x19, 0x16 };
     char picked_colors[2] = { 0x16, 0xb2 };
     char retort_shadow_colors[2] = { 0x10, 0x10 };
-    signed char *retorts; /* player 0's, from alchemy on, in RETORT_ order */
+    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in magic_exe_retort_names' order */
     char text[20];
     /* by screen place: 1 where the retort needs no books, else set below when the books allow it */
     char retort_allowed[18] = { 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 };
