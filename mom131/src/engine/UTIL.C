@@ -42,8 +42,9 @@ int far Unused_Read_Key(void)
 void far Unused_Short_Pause(void)
 {
     Mark_Time();
-    /* LATENT BUG: asks for 30 ticks (about 1.6 seconds), but Wait_Ticks_After_Mark never waits
-       past 4 ticks after the mark, so the pause lasts about 0.2 seconds. */
+    /* LATENT BUG: the pause would last about 0.2 seconds, not the 1.6 seconds asked for.
+       Wait_Ticks_After_Mark gives up 4 ticks after the mark, before the 30 ticks pass; nothing in
+       the game calls Unused_Short_Pause. */
     Wait_Ticks_After_Mark(30);
 }
 
