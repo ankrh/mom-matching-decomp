@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (259)
+## Bugs (262)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
@@ -250,6 +250,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Balance_Node_Realms`](ROUTINES.md#balance_node_realms) in `M364B0.C`: excess, the Sorcery nodes too many, is never counted down as nodes are turned, so a single one too many raises the Chaos and Nature nodes to 6 (or 3) each.
 - [`Add_Tundra_Desert_And_Swamp`](ROUTINES.md#add_tundra_desert_and_swamp) in `M364B0.C`: the rows wrap like the columns, though the map does not wrap north and south: a walk that leaves it at the bottom goes on at the top, laying Desert among the Tundra there (and the other way round).
 - [`Place_Nodes`](ROUTINES.md#place_nodes) in `M364B0.C`: the land test reads Arcanus's square, not Myrror's, so Myrror's nodes are kept off Arcanus's oceans instead of their own and may stand in Myrror's sea.
+- [`Generate_Lair`](ROUTINES.md#generate_lair) in `M364B0.C`: the cases have no breaks, so each falls through to the last: every cave, dungeon, keep and monster lair gets Nature guards, never the Death or Chaos ones its rolls give.
+- [`Fit_Shore_Mountain_Tundra_Hills`](ROUTINES.md#fit_shore_mountain_tundra_hills) in `M364B0.C`: row < 40 lets Myrror's bottom row read a row below it from memory past the map, so its Tundra may get south edges toward nothing; and the east test's col + 1 < 60, though the column wraps, gives Tundra in the last column no edge toward the first.
+- [`Vary_Terrain_Tiles`](ROUTINES.md#vary_terrain_tiles) in `M364B0.C`: the cases are 1, 3 and 4 for a roll of 1-3, so Tundra keeps its plain tile 2 times in 3 and never gets its tile 0xB6.
 - [`Build_Neutral_City_Roads`](ROUTINES.md#build_neutral_city_roads) in `M364B0.C`: x and y still hold the last path square looked at, not the city's square: on Myrror the cities' squares keep a plain road, not an enchanted one, and that path square gets it instead
 - [`Place_Terrain_Specials`](ROUTINES.md#place_terrain_specials) in `M364B0.C`: || where && was meant makes the edge test always true, so specials, with the Mountain, Hills or Swamp they bring, land by the map's edges and on the squares picked past them: past the east edge, the next row's west end; past Arcanus's bottom, Myrror's top rows, given Arcanus tiles; past Myrror's, the bytes after its maps, so a special may land in the square flags of Arcanus's top rows
 - [`Create_Unit`](ROUTINES.md#create_unit) in `M364B0.C`: city_idx, never set, where home_city was meant: whether a wizard's starting units and a neutral city's garrison start Regular or Veteran goes by whatever city its stray value names, not by their own city's Fighters Guild and War College
@@ -264,7 +267,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (91)
+## Latent bugs (92)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -354,6 +357,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: wall_rise_pictures holds 13, so the 14th frame goes into hit_pictures[0], where the wall's 14th section reads it back; only a hit of severity 0, which is never drawn, would clash.
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: as for Wall of Fire, the 14th frame goes into hit_pictures[0]
 - [`Add_Tundra_Desert_And_Swamp`](ROUTINES.md#add_tundra_desert_and_swamp) in `M364B0.C`: y is 11-30, so this test of rows 35-45 (the map ends at row 39) is never true; it would act only if y could reach row 35.
+- [`Random_Unit_Type_Of_Race`](ROUTINES.md#random_unit_type_of_race) in `M364B0.C`: the limit drops, not rises, as tries fail, so the longer the search the fewer unit types it accepts.
 - [`Vary_Ocean_Squares`](ROUTINES.md#vary_ocean_squares) in `M364B0.C`: <= takes in one row and one column past the map's edges. The extra column is the next row's first square and Arcanus's extra row is Myrror's first, which only get a second roll; Myrror's extra row lies past its maps, where words of 0 or 0x2FA, in the next block's header and the walking block-exit map g_9CD8, may change, but nothing reads that map
 - [`Build_Block_Exits`](ROUTINES.md#build_block_exits) in `M44E70.C`: tests row < 11, not col < 11, so the east edge's exit opens the next row's west block (and, from the last row, the byte after the grid); nothing reads the block-exit maps
 - [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: a gap's -1 reads item_power_records[-1], whose group is the near buffer's message text just before the table. It reads 0, the Attack bonuses' group, so the search only steps over one gap; were it another group's, the search would stop at a gap short of that group and leave two of it chosen.

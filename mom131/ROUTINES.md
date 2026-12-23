@@ -10535,7 +10535,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 
 ## M364B0.C
 
-Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. Pick_City_Name selects a random city name, retrying names already in use.
+Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura, of either plane. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. Pick_City_Name selects a random city name, retrying names already in use.
 
 - <a id="build_the_worlds"></a>**`Build_The_Worlds`**: Makes the computer wizards and their spells, then builds Arcanus and Myrror for a new game behind the "Building The Worlds..." progress bar: land, terrain, nodes, towers, lairs, fortresses, cities, rivers and movement, and explores the human player's starting area.  
   `void far Build_The_Worlds(void)`  
@@ -10595,11 +10595,11 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   MAGIC.EXE 0x38A72  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Place_Nodes`](#place_nodes).
-- <a id="node_aura_overlaps"></a>**`Node_Aura_Overlaps`**: Returns 1 if one of node node_idx's aura squares is also an aura square of an earlier node, else 0.  
+- <a id="node_aura_overlaps"></a>**`Node_Aura_Overlaps`**: Returns 1 if one of node node_idx's aura squares is also an aura square of an earlier node, of either plane, else 0.  
   `int far Node_Aura_Overlaps(int node_idx)`  
   MAGIC.EXE 0x38C0F  
   Called by [`Place_Nodes`](#place_nodes).
-- <a id="choose_node_realm"></a>**`Choose_Node_Realm`**: Chooses a node's realm at random (Sorcery 3 in 5, Nature and Chaos 1 in 5 each), stores it in node_type (0 Sorcery, 1 Nature, 2 Chaos) and gives the node's own square its node tile and landmass.  
+- <a id="choose_node_realm"></a>**`Choose_Node_Realm`**: Chooses a node's realm at random (Sorcery about 3 in 5, Nature and Chaos about 1 in 5 each), stores it in node_type (0 Sorcery, 1 Nature, 2 Chaos) and gives the node's own square its node tile and landmass.  
   `void far Choose_Node_Realm(int num_squares, signed char far *aura_x, signed char far *aura_y, int plane, signed char far *node_type)`  
   MAGIC.EXE 0x38CF9  
   Calls [`Roll_Die`](#roll_die), [`Set_Square_Landmass`](#set_square_landmass).  
@@ -10608,7 +10608,7 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   `void far Set_Square_Landmass(int plane, int x, int y)`  
   MAGIC.EXE 0x38F59  
   Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Balance_Node_Realms`](#balance_node_realms), [`Choose_Node_Realm`](#choose_node_realm), [`Place_Towers`](#place_towers), [`Raise_Land`](#raise_land).
-- <a id="generate_lairs"></a>**`Generate_Lairs`**: Fills the 102 lair_sites records: the 6 towers on Arcanus (0-5) and their Myrror copies (6-11), the 30 nodes (12-41), 25 lairs (42-66) and 32 weaker ones (67-98) on random land squares; 99-101 stay empty.  
+- <a id="generate_lairs"></a>**`Generate_Lairs`**: Fills the 102 lair_sites records: the 6 towers on Arcanus (0-5) and their Myrror copies (6-11), the 30 nodes (12-41), 25 lairs (42-66) and 32 weaker ones (67-98) on random land squares at least 2 from every earlier site; 99-101 stay empty.  
   `void far Generate_Lairs(void)`  
   MAGIC.EXE 0x39336  
   Calls [`Far_Copy`](#far_copy), [`Generate_Lair`](#generate_lair), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore), [`Wrapped_Distance`](#wrapped_distance).  
@@ -10632,12 +10632,12 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   MAGIC.EXE 0x3A56F  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
-- <a id="vary_terrain_tiles"></a>**`Vary_Terrain_Tiles`**: On both planes gives plain Grasslands, Forest, Desert, Swamp and Tundra squares one of their tiles at random; the Tundra switch has a case 4 for a roll of 1-3, so its tile 0xB6 never comes up.  
+- <a id="vary_terrain_tiles"></a>**`Vary_Terrain_Tiles`**: On both planes gives plain Grasslands, Forest, Desert, Swamp and Tundra squares one of their tiles at random.  
   `void far Vary_Terrain_Tiles(void)`  
   MAGIC.EXE 0x3B751  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die).  
   Called by [`Build_The_Worlds`](#build_the_worlds).
-- <a id="try_lay_river"></a>**`Try_Lay_River`**: Tries to lay one river on the plane: from a random inland square it walks, mostly straight, to the sea or another river, then marks its squares 1000 on square_terrain for Set_River_And_Mouth_Tiles to tile.  
+- <a id="try_lay_river"></a>**`Try_Lay_River`**: Tries to lay one river on the plane: from a random inland square it walks, mostly in the one direction it starts in, to the sea or another river, then marks its squares 1000 on square_terrain for Set_River_And_Mouth_Tiles to tile.  
   `int far Try_Lay_River(int plane)`  
   MAGIC.EXE 0x3BB93  
   Calls [`Is_Desert_Square`](#is_desert_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_River_Square`](#is_river_square), [`Node_At_Square`](#node_at_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore), [`Square_Is_Shore_Range_1`](#square_is_shore_range_1).  

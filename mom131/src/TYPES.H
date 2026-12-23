@@ -427,6 +427,8 @@ struct Lair_Site {
     int item_value_2;
     int item_value_3;
 };
+/* Bits of a lair's flags. */
+#define LAIR_PRISONER 0x01  /* a hero held prisoner, who asks to join */
 struct Tower_Site {
     signed char x, y;
     signed char owner;  /* wizard who cleared it, -1 none */

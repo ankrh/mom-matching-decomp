@@ -10,7 +10,7 @@
  * Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display.
  * Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start.
  * Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1.
- * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura.
+ * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura, of either plane.
  * Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it.
  * Pick_City_Name selects a random city name, retrying names already in use.
  */
@@ -928,7 +928,8 @@ void far Place_Node_Aura(int num_squares, signed char far *aura_x, signed char f
     }
 }
 
-/* Returns 1 if one of node node_idx's aura squares is also an aura square of an earlier node, else 0. */
+/* Returns 1 if one of node node_idx's aura squares is also an aura square of an earlier node, of
+   either plane, else 0. */
 int far Node_Aura_Overlaps(int node_idx)
 {
     int num_squares, aura_x[20], aura_y[20];
@@ -950,7 +951,7 @@ int far Node_Aura_Overlaps(int node_idx)
     return 0;
 }
 
-/* Chooses a node's realm at random (Sorcery 3 in 5, Nature and Chaos 1 in 5 each), stores it in
+/* Chooses a node's realm at random (Sorcery about 3 in 5, Nature and Chaos about 1 in 5 each), stores it in
    *node_type (0 Sorcery, 1 Nature, 2 Chaos) and gives the node's own square its node tile and landmass. */
 void far Choose_Node_Realm(int num_squares, signed char far *aura_x, signed char far *aura_y, int plane, signed char far *node_type)
 {
@@ -1045,7 +1046,8 @@ void far Set_Square_Landmass(int plane, int x, int y)
  */
 
 /* Fills the 102 lair_sites records: the 6 towers on Arcanus (0-5) and their Myrror copies (6-11), the 30
-   nodes (12-41), 25 lairs (42-66) and 32 weaker ones (67-98) on random land squares; 99-101 stay empty. */
+   nodes (12-41), 25 lairs (42-66) and 32 weaker ones (67-98) on random land squares at least 2 from
+   every earlier site; 99-101 stay empty. */
 void far Generate_Lairs(void)
 {
     int num_strong_lairs;
@@ -1113,7 +1115,7 @@ void far Generate_Lairs(void)
 void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, int kind, int budget)
 {
     int i;
-    int guard_race;  /* the guards' realm: 16 Nature, 17 Sorcery, 18 Chaos, 19 Life, 20 Death */
+    int guard_realm;  /* the guards' realm, as a Unit_Type race: 16 Nature, 17 Sorcery, 18 Chaos, 19 Life, 20 Death */
     int roll;
     int best_type;
     int best_cost;
@@ -1153,61 +1155,62 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
     lair_sites[lair_idx].guard1_count = 0;
     lair_sites[lair_idx].guard2_count = 0;
     if (kind == 1) {
-        guard_race = 0x11;
+        guard_realm = 0x11;
     } else if (kind == 3) {
-        guard_race = 0x12;
+        guard_realm = 0x12;
     } else if (kind == 2) {
-        guard_race = 0x10;
+        guard_realm = 0x10;
     } else if (kind == 0) {
         /* the gotos, not shared case labels, give the original's code: its repeated cases jump to
            the first */
         switch (Roll_Die(6) - 1) {
         case 0:
         death_tower:
-            guard_race = 0x14;
+            guard_realm = 0x14;
             break;
         case 1:
             goto death_tower;
         case 2:
-            guard_race = 0x12;
+            guard_realm = 0x12;
             break;
         case 3:
-            guard_race = 0x13;
+            guard_realm = 0x13;
             break;
         case 4:
-            guard_race = 0x10;
+            guard_realm = 0x10;
             break;
         case 5:
-            guard_race = 0x11;
+            guard_realm = 0x11;
             break;
         }
     } else if (lair_sites[lair_idx].type == 6 || lair_sites[lair_idx].type == 9 || lair_sites[lair_idx].type == 10) {
         switch (Roll_Die(4) - 1) {
         case 0:
         death_temple:
-            guard_race = 0x14;
+            guard_realm = 0x14;
             break;
         case 1:
             goto death_temple;
         case 2:
             goto death_temple;
         case 3:
-            guard_race = 0x13;
+            guard_realm = 0x13;
             break;
         }
     } else {
-        /* the original has no breaks here, so every other lair gets Nature guards */
+        /* BUG: the cases have no breaks, so each falls through to the last: every cave, dungeon,
+           keep and monster lair gets Nature guards, never the Death or Chaos ones its rolls give. */
         switch (Roll_Die(5) - 1) {
         case 0:
-            guard_race = 0x14;
+            guard_realm = 0x14;
         case 1:
-            guard_race = 0x14;
+            guard_realm = 0x14;
         case 2:
-            guard_race = 0x12;
+            guard_realm = 0x12;
         case 3:
-            guard_race = 0x12;
+            guard_realm = 0x12;
         case 4:
-            guard_race = 0x10;
+            guard_realm = 0x10;
         }
     }
     /* the first guard: the dearest monster of the realm costing less than a random share of the budget */
@@ -1217,7 +1220,7 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
         best_cost = 0;
         best_type = -1;
         for (i = 150; i < 198; i++) {
-            if (magic_exe_unit_types[i].race == guard_race && magic_exe_unit_types[i].transport_capacity == 0
+            if (magic_exe_unit_types[i].race == guard_realm && magic_exe_unit_types[i].transport_capacity == 0
                 && magic_exe_unit_types[i].cost > best_cost && magic_exe_unit_types[i].cost < max_cost) {
                 best_cost = magic_exe_unit_types[i].cost;
                 best_type = i;
@@ -1242,7 +1245,7 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
             best_cost = 0;
             best_type = -1;
             for (i = 150; i < 198; i++) {
-                if (magic_exe_unit_types[i].race == guard_race && magic_exe_unit_types[i].transport_capacity == 0
+                if (magic_exe_unit_types[i].race == guard_realm && magic_exe_unit_types[i].transport_capacity == 0
                     && magic_exe_unit_types[i].cost > best_cost && magic_exe_unit_types[i].cost < max_cost
                     && lair_sites[lair_idx].guard1_unit_type != i) {
                     best_cost = magic_exe_unit_types[i].cost;
@@ -1316,7 +1319,7 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
             break;
         case 9:
             if (treasure >= 400 && lair_sites[lair_idx].flags == 0) {
-                lair_sites[lair_idx].flags = 1;  /* a prisoner */
+                lair_sites[lair_idx].flags = LAIR_PRISONER;
                 treasure -= 1000;
             }
             break;
@@ -1370,6 +1373,8 @@ int far Random_Unit_Type_Of_Race(int race, int max_upkeep)
             magic_exe_unit_types[unit_type].upkeep <= upkeep_limit &&
             magic_exe_unit_types[unit_type].melee != 0)
             return unit_type;
+        /* LATENT BUG: the limit drops, not rises, as tries fail, so the longer the search the
+           fewer unit types it accepts. */
         if (i > 50 && i % 10 == 0 && upkeep_limit > 0)
             upkeep_limit--;
     }
@@ -1445,8 +1450,9 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
     int (*terrain_types)[256];  /* the TERRTYPE records: 0 Shore, Desert and Tundra, 1 Mountain and Hills */
     register int row;
 
-    /* Ocean and Tundra wrap the columns and Mountain and Hills do not; the original checks
-       row < 40 where it means row + 1 < 40 */
+    /* Ocean and Tundra wrap the columns and Mountain and Hills do not; the tests of the row below
+       check row < 40 where they mean row + 1 < 40, which matters only for the Tundra, since the
+       bottom row is all Tundra */
     terrain_types = (int (*)[256])Near_Allocate_First(0xA00);
     Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_types, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
@@ -1523,6 +1529,10 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
                 if (square_terrain[plane][row][col] == 0xA7) {
+                    /* BUG: row < 40 lets Myrror's bottom row read a row below it from memory past
+                       the map, so its Tundra may get south edges toward nothing; and the east test's
+                       col + 1 < 60, though the column wraps, gives Tundra in the last column no
+                       edge toward the first. */
                     mask = 0;
                     wrapped_col = col - 1;
                     if (wrapped_col < 0) wrapped_col += 60;
@@ -1619,7 +1629,7 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
  */
 
 /* On both planes gives plain Grasslands, Forest, Desert, Swamp and Tundra squares one of their tiles at
-   random; the Tundra switch has a case 4 for a roll of 1-3, so its tile 0xB6 never comes up. */
+   random. */
 void far Vary_Terrain_Tiles(void)
 {
     int plane;
@@ -1669,6 +1679,8 @@ void far Vary_Terrain_Tiles(void)
                 }
                 if (square_terrain[plane][row][col] == 0xA7) {
                     roll = Roll_Die(3);
+                    /* BUG: the cases are 1, 3 and 4 for a roll of 1-3, so Tundra keeps its plain
+                       tile 2 times in 3 and never gets its tile 0xB6. */
                     switch (roll) {
                     case 1: square_terrain[plane][row][col] = 0xA7; break;
                     case 3: square_terrain[plane][row][col] = 0xB5; break;
@@ -1680,8 +1692,8 @@ void far Vary_Terrain_Tiles(void)
     }
 }
 
-/* Tries to lay one river on the plane: from a random inland square it walks, mostly straight, to
-   the sea or another river, then marks its squares 1000 on square_terrain for Set_River_And_Mouth_Tiles to tile.
+/* Tries to lay one river on the plane: from a random inland square it walks, mostly in the one
+   direction it starts in, to the sea or another river, then marks its squares 1000 on square_terrain for Set_River_And_Mouth_Tiles to tile.
    Returns 1 if a river was laid, 0 if this try failed (a bad start, too short, too long, or ending
    on or beside a shore tile 0x62-0xA1). */
 int far Try_Lay_River(int plane)
