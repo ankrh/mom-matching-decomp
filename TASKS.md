@@ -17,6 +17,9 @@ Each starts when the one before it is done, unless it says otherwise.
   global rather than by file: each agent reads every use of its batch across the version.
 - **SPELL-NAMES** Spell numbers compared or passed as bare numbers (`spell == 0x63`) as named
   constants, named by `GLOSSARY.md`.
+- **ROUTINES-PROSE** Each routine's comment gains a sentence or two on its role in the game (when
+  it runs, what uses it and what for), and `ROUTINES.md` shows that prose, grouped by the source's
+  folders, without its lists of callers and callees (user, 2026-12-23).
 - **BUG-FIXES** Find where CP 1.60 (Steam's Community Patch) and Caster of Magic (Steam's DOS
   DLC) fix 1.31's bugs, and mark each fix at its bug in the 1.31 source and in `BUGS.md`. A tool
   maps each changed byte of their executables to its 1.31 routine: the CP's patch files
