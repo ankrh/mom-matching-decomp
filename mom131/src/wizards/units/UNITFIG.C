@@ -99,7 +99,7 @@ void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
         owner = unit_list[unit].owner;
         banner = wizard_records[owner].banner;
         /* spell 111, Hydra: its unit is drawn as one figure, its figures being its heads */
-        if (spell_data[111].effect.w == unit_type)
+        if (spell_data[SPELL_HYDRA].effect.w == unit_type)
             figures = 1;
     }
     unused = figures - 1;
