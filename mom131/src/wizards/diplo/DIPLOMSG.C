@@ -28,7 +28,7 @@ int far Choose_Diplomacy_Messages(void)
     register int wizard;
     register int chance;   /* percent; twice the change of mood behind the pending message */
 
-    if (wizard_records[human_player].casting_spell == 214) return 0;
+    if (wizard_records[human_player].casting_spell == SPELL_SPELL_OF_RETURN) return 0;
     Clamp_Treaty_Interest();
     for (wizard = 1; wizard < num_players; wizard++) {
         if (wizard_fortresses[wizard].active == 0) {
@@ -232,7 +232,7 @@ void far Choose_War_Request_Target(register int wizard)
 int far Deliver_Diplomacy_Messages(void)
 {
     int wizard;
-    if (wizard_records[human_player].casting_spell == 214) return 0;
+    if (wizard_records[human_player].casting_spell == SPELL_SPELL_OF_RETURN) return 0;
     for (wizard = 1; wizard < num_players; wizard++) {
         if (wizard_records[0].diplomacy_message[wizard]) {
             diplomacy_wizard = wizard;
