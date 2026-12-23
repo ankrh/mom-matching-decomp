@@ -101,8 +101,9 @@ void far Run_Overland_Spell_Book(void)
         }
         for (i = 0; i < 6; i++) {
             if (spell_book_pages[cur_spell_book_page + 1].num_spells > i) {
-                /* BUG: tests the left page's spell in the same row, not the right page's: a right-page row
-                   beside Spell of Return gets its help, and Spell of Return on the right page gets record 0xD6's */
+                /* BUG: a right-page spell in the row of a left-page Spell of Return shows Spell of Return's
+                   help, and Spell of Return on the right page shows HELP.LBX record 0xD6's. The test reads
+                   spell_book_pages[cur_spell_book_page].spells[i], the left page's, not cur_spell_book_page + 1's. */
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 9].help_entry = 0x291;
                 else
@@ -255,18 +256,19 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
         if (spell == SPELL_ENCHANT_ITEM) {
             if (player == 0) {
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 0);
-                /* BUG: the item screen designs in item_list[0x89]; 136 is the scratch record of random
-                   and premade items, so the full cost is the last such item's. A rival's Suppress Magic
-                   counters the spell by that cost, not the new item's, and always when it is 0.
-                   Fixed in CP 1.60. */
+                /* BUG: a rival's Suppress Magic counters the player's Enchant Item by the cost of the last
+                   random or premade item, not the new item's, and always when that is 0. casting_cost is
+                   read from item_list[136], the scratch record of random and premade items, while
+                   Run_New_Item_Screen designs the item in item_list[0x89]. Fixed in CP 1.60. */
                 wizard_records[player].casting_cost = item_list[136].cost;
                 Reset_Screen_Space();
             } else {
                 item = Create_Random_Item(1, wizard_records[player].spell_books, 1000);
                 wizard_records[player].casting_cost = item_list[item].cost;
-                /* BUG: the cost left is the old one (0 after the last spell) less an unset percent, not the
-                   item's cost less the wizard's reduction: so the spell is dropped below and a computer
-                   wizard never makes an item. Fixed in CP 1.60. */
+                /* BUG: a computer wizard's Enchant Item is dropped at once, so it never makes an item.
+                   casting_cost_left is set to its old value, 0 once the last spell is done, less the
+                   never-set percent reduction of it, not to the item's cost less the reduction; at 0 the
+                   spell is dropped below. Fixed in CP 1.60. */
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * reduction / 100);
                 Far_Copy(&item_list[136 - player], &item_list[item], 50);
@@ -276,14 +278,18 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
         if (spell == SPELL_CREATE_ARTIFACT) {
             if (player == 0) {
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 1);
-                wizard_records[player].casting_cost = item_list[136].cost;     /* BUG: as for Enchant Item above.
-                                                                                  Fixed in CP
-                                                                                  1.60. */
+                wizard_records[player].casting_cost = item_list[136].cost;     /* BUG: a rival's Suppress Magic counters
+                                                                                  the player's Create Artifact by the cost
+                                                                                  of the last random or premade item in
+                                                                                  item_list[136], as for Enchant Item
+                                                                                  above. Fixed in CP 1.60. */
                 Reset_Screen_Space();
             } else {
                 item = Create_Random_Item(2, wizard_records[player].spell_books, 30000);
                 wizard_records[player].casting_cost = item_list[item].cost;
-                /* BUG: as for Enchant Item above. Fixed in CP 1.60. */
+                /* BUG: a computer wizard's Create Artifact is dropped at once, so it never makes an
+                   artifact: casting_cost_left is its old value less the never-set reduction, as for Enchant
+                   Item above. Fixed in CP 1.60. */
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * reduction / 100);
                 Far_Copy(&item_list[136 - player], &item_list[item], 50);
@@ -376,9 +382,11 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
             cast = Show_Confirm_Box(message_buffer);
         }
     }
-    /* BUG: Run_Overland_Spell_Book also calls this with spell -1, once the player has chosen to keep the spell in
-       progress; the type tests below then read the bytes before spell_data's first record, so a stray
-       warning can come up, and a yes to it replaces the spell in progress with spell -1, which is no spell. */
+    /* BUG: when the player picks another spell but chooses to keep the one in progress, a stray warning
+       can come up, and a yes to it replaces the spell in progress with spell -1, which is no spell.
+       Run_Overland_Spell_Book still calls this then, with spell -1, and the type tests below read
+       spell_data[-1]: the far pointer's offset wraps, so they read whatever lies near 64K past
+       spell_data's start. */
     if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {   /* aimed at another wizard */
         found = 0;                                      /* none met with a fortress standing */
         for (player = 1; player < num_players; player++) {
@@ -483,8 +491,9 @@ int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, 
     Fade_Music_And_Stop_Sound();
     Play_Background_Music();
     Undo_Space_To_Mark(screen_space);
-    /* LATENT BUG: ends without a return value, so whatever AX holds is returned; harmless while
-       every caller ignores the result. */
+    /* LATENT BUG: once the message is shown, a caller reading the result would get an arbitrary
+       value. The routine ends without a return value, so it returns whatever AX holds; every caller
+       ignores the result. */
 }
 
 /*
