@@ -64,10 +64,10 @@ int far Choose_Diplomacy_Messages(void)
             diplomacy_wizard = wizard;
             lowest_interest = Lowest_Diplomacy_Interest();
             mood = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + lowest_interest + personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
-            /* BUG: counts the relations twice and is the wrong way round (Choose_Diplomacy_Opening
-               refuses to talk at mood less relations <= -100): the wizard opens a talk only when its
-               mood plus its relations again comes to below -100, so a friendly wizard all but never
-               proposes a treaty, peace or spell exchange, and one that would refuse to talk does.
+            /* BUG: a friendly wizard all but never proposes a treaty, peace or spell exchange to the
+               human, and one too hostile to talk still does. The test lets the wizard act only at
+               mood + relations below -100, counting relations twice and the wrong way round, where
+               Choose_Diplomacy_Opening refuses to talk at mood - relations <= -100.
                Fixed in CP 1.60 (W082DIPL). */
             if (mood + wizard_records[0].relations[diplomacy_wizard] >= -100) {
                 wizard_records[0].diplomacy_message[wizard] = 0;
@@ -148,7 +148,8 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
     } else {
         /* a Militarist or Expansionist that is not Lawful compares armies */
         if (Roll_Die(20) == 1 && (wizard_records[wizard].objective == 1 || wizard_records[wizard].objective == 4) && wizard_records[wizard].personality != 4 && (target != 0 || wizard_records[target].peace_turns[wizard] < 1)) {
-            /* LATENT BUG: target_cost is zeroed twice and wizard_cost not at all; harmless while
+            /* LATENT BUG: wizard's army would be weighed with a leftover value added to its units'
+               cost. target_cost is zeroed twice and wizard_cost not at all; nothing sets it off, as
                Fortress_Landmass_Unit_Costs zeroes both before anything else. Fixed in CP 1.60
                (W089DIPL). */
             target_cost = 0; target_cost = 0;
@@ -165,7 +166,9 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
             if (score <= -150) Break_Treaty_Or_Declare_War(target, wizard);
         }
         if (Roll_Die(20) == 1 && (target != 0 || wizard_records[target].peace_turns[wizard] < 1)) {
-            /* LATENT BUG: as above, wizard_cost is never zeroed here. Fixed in CP 1.60
+            /* LATENT BUG: wizard's army would be weighed with a leftover value added to its units'
+               cost. target_cost is zeroed twice and wizard_cost not at all; nothing sets it off, as
+               Fortress_Landmass_Unit_Costs zeroes both before anything else. Fixed in CP 1.60
                (W089DIPL). */
             target_cost = 0; target_cost = 0;
             Fortress_Landmass_Unit_Costs(target, wizard, &target_cost, &wizard_cost);
@@ -181,9 +184,9 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
         }
     }
     for (i = 1; i < num_players; i++) {
-        /* BUG: tests the human's wars (wizard_records[0]), not target's: a computer wizard turns on
-           another computer wizard because the human is at war with its ally. Fixed in CP 1.60
-           (W090DIPL). */
+        /* BUG: a computer wizard turns on another computer wizard because the human is at war with
+           its ally, not because the other wizard is. The test reads the human's wars,
+           wizard_records[0].treaty[i], where target's are meant. Fixed in CP 1.60 (W090DIPL). */
         if (wizard_records[0].treaty[i] == 3 && wizard_records[wizard].treaty[i] == 2 && wizard_records[target].peace_turns[wizard] < 1 && Roll_Die(10) == 1 && wizard_records[wizard].treaty[target] != 2) Break_Treaty_Or_Declare_War(target, wizard);
     }
     if (game_difficulty < 2) return 0;
