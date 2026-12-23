@@ -1,10 +1,9 @@
 """Writes a version's routine overview (project.json's `overview`, in the version's directory):
-every routine of every source file, in the files' order, with its declaration, what it does (the
-first sentence of the comment just above its definition, or after its prototype line in an
-assembly file), its address in each executable, the routines it calls and those that call it,
-and each file's opening comment. Beside it, the bug list (project.json's `bugs`): every comment
-in the source that begins `BUG:` or `LATENT BUG:`, with its routine. Both are made from the source
-alone; nothing in them is written by hand.
+every source file, in the files' order, with its opening comment, and each of its routines with
+what it does (the first sentence of the comment just above its definition, or after its prototype
+line in an assembly file). Beside it, the bug list (project.json's `bugs`): every comment in the
+source that begins `BUG:` or `LATENT BUG:`, with its routine. Both are made from the source alone;
+nothing in them is written by hand.
 
     overview_dos.py [--version DIR] [--check]
 
@@ -22,7 +21,7 @@ from version_dos import EXES, PROJECT, VERSION, Manifest, Symbols, version_path 
 NAME = PROJECT.get('overview', 'ROUTINES.md')
 BUGS = PROJECT.get('bugs', 'BUGS.md')
 MARK = re.compile(r'\b(LATENT )?BUG:\s*')
-MAX_LINKS = 12                  # callers or callees listed before "and N more"
+SEGMENT = re.compile(r'^Segment at file offset 0x[0-9A-F]+(?:, written in assembly \([^)]*\))?[.:]\s*')
 
 
 def read(path):
@@ -254,48 +253,22 @@ def build(d, parts=None):
     """The routine overview's text."""
     parts = parts or gather(d)
     files, homes, routines, info, heads, marks, syms = parts
-    calls = {n: sorted(cs, key=str.lower) for n, cs in call_graph(parts).items()}
-    callers = {n: [] for n in routines}
-    for n, cs in calls.items():
-        for c in cs:
-            callers[c].append(n)
-
-    def links(ns):
-        ns = sorted(ns, key=str.lower)
-        out = ', '.join(f'[`{x}`](#{x.lower()})' for x in ns[:MAX_LINKS])
-        return out + (f' and {len(ns) - MAX_LINKS} more' if len(ns) > MAX_LINKS else '')
-
-    named = sum(1 for n in routines if not n.startswith('FUN_'))
-    described = sum(1 for v in info.values() if v[1])
     out = [f'# Routines of {PROJECT["game"]} ({os.path.basename(os.path.normpath(d))})', '',
-           f'Made by `tools/matching/overview_dos.py` from the source: change the comments in the '
-           f'source, not this file. {named} of {len(routines)} routines are named, {described} '
-           f'described.', '', '## Files', '']
+           'Made by `tools/matching/overview_dos.py` from the source: change the comments in the '
+           'source, not this file.', '', '## Files', '']
     for f in files:
-        n_named = sum(1 for n in files[f] if not n.startswith('FUN_'))
-        out.append(f'- [`{f}`](#{f.lower().replace(".", "")}): {len(files[f])} routines, '
-                   f'{n_named} named')
+        out.append(f'- [`{f}`](#{f.lower().replace(".", "")}): {len(files[f])} routines')
     for f in files:
         out += ['', f'## {f}', '']
-        if heads[f]:
-            out += [heads[f], '']
+        head = SEGMENT.sub('', heads[f] or '')
+        if head:
+            out += [head[0].upper() + head[1:], '']
         for n in files[f]:
             if homes[n][0] != f:
-                out.append(f'- [`{n}`](#{n.lower()}): compiled here too, from the same code as in '
-                           f'`{homes[n][0]}`.')
+                out.append(f'- [`{n}`](#{n.lower()}): the same code as in `{homes[n][0]}`.')
                 continue
-            proto, desc, _ = info.get(n, ('', '', ''))
-            where = ', '.join(f'{e} 0x{syms.address(n, e)[1]:X}' for e in EXES
-                              if syms.address(n, e) and syms.address(n, e)[0] == 'code')
-            also = [g for g in homes[n][1:]]
-            item = [f'- <a id="{n.lower()}"></a>**`{n}`**: {desc or "(no description yet)"}',
-                    f'  `{proto}`' if proto else '  (no declaration found)',
-                    f'  {where}' + (f'; also in {", ".join(f"`{g}`" for g in also)}' if also else '')]
-            if calls.get(n):
-                item.append(f'  Calls {links(calls[n])}.')
-            if callers.get(n):
-                item.append(f'  Called by {links(callers[n])}.')
-            out.append('  \n'.join(item))      # a line break within the item
+            desc = info.get(n, ('', '', ''))[1]
+            out.append(f'- <a id="{n.lower()}"></a>**`{n}`**: {desc or "(no description yet)"}')
     return '\n'.join(out) + '\n'
 
 
