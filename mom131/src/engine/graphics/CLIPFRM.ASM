@@ -122,9 +122,12 @@ L164C4:
 next_column:
         push    di
 
-        ; LATENT BUG: past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by
-        ; FC00h, but the first and last moves are the wrong way round, so DS gets CX instead;
-        ; only a frame of over 63K drawn clipped would set it off. Fixed in CP 1.60.
+        ; LATENT BUG: a frame drawn clipped would be drawn as garbage from the first column
+        ; starting more than 63K into it on. Meant to move DS on by FC0h paragraphs and SI back by
+        ; FC00h once SI reaches FC00h, the code has the first and last moves the wrong way round,
+        ; so DS gets CX (a count below 100h) and the columns are read from the bottom of memory;
+        ; Draw_Clipped_Picture passes a frame_off of 1 to 10h, and no picture of the game's drawn
+        ; clipped is known to have a frame that large. Fixed in CP 1.60.
         cmp     si, 0FC00h
         jb      L164D9
         mov     ds, cx
@@ -543,9 +546,12 @@ L16701:
         and     al, 0Fh
         out     dx, al
 
-        ; LATENT BUG: past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by
-        ; FC00h, but the first and last moves are the wrong way round, so DS gets CX instead;
-        ; only a frame of over 63K drawn clipped would set it off. Fixed in CP 1.60.
+        ; LATENT BUG: a frame drawn clipped would be drawn as garbage from the first column
+        ; starting more than 63K into it on. Meant to move DS on by FC0h paragraphs and SI back by
+        ; FC00h once SI reaches FC00h, the code has the first and last moves the wrong way round,
+        ; so DS gets CX (a count below 100h) and the columns are read from the bottom of memory;
+        ; Draw_Clipped_Picture passes a frame_off of 1 to 10h, and no picture of the game's drawn
+        ; clipped is known to have a frame that large. Fixed in CP 1.60.
         cmp     si, 0FC00h
         jb      L16732
         mov     ds, cx
