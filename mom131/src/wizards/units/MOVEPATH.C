@@ -2,7 +2,7 @@
 int spell_ward_blocked; /* 1 when a city's Spell Ward barred the stack from entering */
 int attack_from_y;
 int attack_from_x;
-char g_C5E2[10];
+char unused_C5E2[10];
 int attack_defender; /* the attacked unit, or the city's owner, or 5 for a lair */
 int attack_lead_unit;
 signed char path_move_costs[120]; /* per path step: halves of a move, or turns when building a road */

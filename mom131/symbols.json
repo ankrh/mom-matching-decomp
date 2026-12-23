@@ -3462,7 +3462,7 @@
   "spell_ward_blocked": {"WIZARDS.EXE": "ds:0xC5DC"},
   "attack_from_y": {"WIZARDS.EXE": "ds:0xC5DE"},
   "attack_from_x": {"WIZARDS.EXE": "ds:0xC5E0"},
-  "g_C5E2": {"WIZARDS.EXE": "ds:0xC5E2"},
+  "unused_C5E2": {"WIZARDS.EXE": "ds:0xC5E2"},
   "attack_defender": {"WIZARDS.EXE": "ds:0xC5EC"},
   "attack_lead_unit": {"WIZARDS.EXE": "ds:0xC5EE"},
   "path_move_costs": {"WIZARDS.EXE": "ds:0xC5F0"},

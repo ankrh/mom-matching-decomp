@@ -2999,7 +2999,7 @@ extern char *surveyor_site_name, *surveyor_guard1_text, *surveyor_guard2_name;
 /* MOVEPATH.C */
 extern signed char path_x[], path_y[], path_move_costs[];
 extern int attack_lead_unit, attack_defender;
-extern char g_C5E2[];
+extern char unused_C5E2[];
 extern int attack_from_x, attack_from_y, spell_ward_blocked;
 /* CMBTURN.C */
 extern int combat_turn_started;
