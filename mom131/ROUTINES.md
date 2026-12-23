@@ -1545,15 +1545,13 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 
 Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the random number generator and its seeding from the BIOS timer, case conversion, byte-block copies, fills and compares in near and far memory, bit arrays, a three-button dialog, and a zoom-in animation of a full screen together with the copy of the screen's planes it starts from.
 
-Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits for a keystroke and returns it from the BIOS (scan code and character). Short_Pause(): pauses briefly: asks for 30 timer ticks, but the wait gives up after about 4. Clear_Both_Pages(): clears the shown and the back screen page to colour 0, leaving drawing on the back page. Set_Random_Seed(seed): sets the random number generator's state random_seed to seed. Get_Random_Seed(): returns random_seed, to be restored later with Set_Random_Seed. Seed_Random_From_Timer(): seeds random_seed from the BIOS timer tick count. Roll_Die(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1. String_To_Upper(str): upper-cases a string in place, ASCII letters only. String_To_Lower(str): lower-cases a string in place, ASCII letters only. Near_Copy(dst, src, n): copies n bytes in DS. Near_Min_Bytes(dst, src, n): lowers each of n bytes of dst to src's where that is smaller, in DS. Near_Clear(dst, n): clears n bytes in DS. Near_Fill(dst, n, value): fills n bytes in DS with value. Near_Delete_Record(idx, table, record_size, count): deletes record idx of a table in DS, clearing the last. Far_Delete_Record(idx, table, record_size, count): deletes record idx of a far table. Far_Min_Bytes(dst, src, n): Near_Min_Bytes for far pointers. Far_Clear(dst, n): clears n far bytes. Far_Fill(dst, n, value): fills n far bytes with value. Swap_Ints(a, b): swaps the integers pointed to by a and b. Near_Swap(a, b, n): swaps n bytes between a and b in DS. Far_Copy(dst, src, n): copies n far bytes, by words when n is even. Far_Test_Bit(bit, bits): tests the indexed bit in a far byte array. Far_Set_Bit(bit, bits): sets the indexed bit in a far byte array. Far_Clear_Bit(bit, bits): clears the indexed bit in a far byte array. Near_Test_Bit(bit, bits): tests the indexed bit in a near byte array. Near_Set_Bit(bit, bits): sets the indexed bit in a near byte array. Near_Toggle_Bit(bit, bits): toggles the indexed bit in a near byte array. Set_Dialog_Style(box_color, unused_setting, font, color_set): sets the colours and font of Three_Button_Dialog's dialog. Three_Button_Dialog(title, label1, label2, label3, cancel_result, result1, result2, result3): a dialog of up to three buttons under a title; returns result1..result3 for a button, cancel_result for a click elsewhere or escape. Zoom_To_Back_Page(x, y, steps, page): animates a screen image expanding from position (x, y). Copy_Screen_To_Bitmap(dest): copies the planar screen at draw_page_seg to dest as a bitmap's pixels, column by column.
-
 - <a id="beep"></a>**`Beep`**: Beeps the PC speaker by writing the bell character through the BIOS teletype, on page 0.  
   `void far Beep(void)`  
   WIZARDS.EXE 0xFEDE, MAGIC.EXE 0xF3BA, ITEMMAKE.EXE 0x15208
 - <a id="read_key"></a>**`Read_Key`**: Waits for a keystroke and returns it from the BIOS: the scan code in the high byte, the character in the low (0 for a key such as a cursor key).  
   `int far Read_Key(void)`  
   WIZARDS.EXE 0xFEEA, MAGIC.EXE 0xF3C6, ITEMMAKE.EXE 0x15214
-- <a id="short_pause"></a>**`Short_Pause`**: Pauses briefly: asks for 30 timer ticks from a fresh mark, but Wait_Ticks_After_Mark gives up 4 ticks after the mark, so the pause is about 0.2 seconds.  
+- <a id="short_pause"></a>**`Short_Pause`**: Pauses briefly, about 0.2 seconds, from a fresh mark of the timer; nothing in the game calls it.  
   `void far Short_Pause(void)`  
   WIZARDS.EXE 0xFEF3, MAGIC.EXE 0xF3CF, ITEMMAKE.EXE 0x1521D  
   Calls [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).
@@ -1600,7 +1598,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Near_Fill(void *dst, int n, int value)`  
   WIZARDS.EXE 0x10124, MAGIC.EXE 0xF600, ITEMMAKE.EXE 0x1544E
 - <a id="near_delete_record"></a>**`Near_Delete_Record`**: Deletes record idx of the count records of record_size bytes in table (in DS): moves the records after it up one and clears the last.  
-  `int far Near_Delete_Record(int idx, char *table, int record_size, int count)`  
+  `int far Near_Delete_Record(int idx, void *table, int record_size, int count)`  
   WIZARDS.EXE 0x1014C, MAGIC.EXE 0xF628, ITEMMAKE.EXE 0x15476  
   Called by [`Add_Spell_Book`](#add_spell_book), [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`Learn_Spell`](#learn_spell), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Item_Editor`](#run_item_editor), [`Run_New_Item_Screen`](#run_new_item_screen).
 - <a id="far_delete_record"></a>**`Far_Delete_Record`**: Deletes record idx of the count records of record_size bytes in the far table (segment 0 means DS), moving the records after it up one; the last stays as it was.  
@@ -1624,22 +1622,22 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   WIZARDS.EXE 0x102E1, MAGIC.EXE 0xF7BD, ITEMMAKE.EXE 0x1560B  
   Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`List_City_Spells`](#list_city_spells), [`Shear_Bitmap_Columns`](#shear_bitmap_columns), [`Zoom_Window_To`](#zoom_window_to).
 - <a id="near_swap"></a>**`Near_Swap`**: Swaps n bytes (at least 1) between a and b in DS, as two neighbouring records of a list.  
-  `int far Near_Swap(char *a, char *b, int n)`  
+  `int far Near_Swap(void *a, void *b, int n)`  
   WIZARDS.EXE 0x10303, MAGIC.EXE 0xF7DF, ITEMMAKE.EXE 0x1562D  
   Called by [`Sort_Group_Set_Cur_Unit`](#sort_group_set_cur_unit).
 - <a id="far_copy"></a>**`Far_Copy`**: Copies n bytes from the far pointer src to the far pointer dst (segment 0 in either means DS), by words when n is even.  
   `int far Far_Copy(void far *dst, void far *src, unsigned n)`  
   WIZARDS.EXE 0x10336, MAGIC.EXE 0xF812, ITEMMAKE.EXE 0x15660  
   Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Find_Group_Path`](#find_group_path), [`Generate_Lairs`](#generate_lairs) and 14 more.
-- <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.  
+- <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a square in sight or in a city's area.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
   Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Send_Engineers`](#ai_send_engineers), [`City_Wild_Game_Food`](#city_wild_game_food), [`Road_Gold_Bonus`](#road_gold_bonus), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Square_Is_Shared`](#square_is_shared), [`Square_Is_Visible`](#square_is_visible), [`Survey_City_Site`](#survey_city_site), [`Surveyor_Lair_At`](#surveyor_lair_at), [`Surveyor_Node_At`](#surveyor_node_at) and 2 more.
-- <a id="far_set_bit"></a>**`Far_Set_Bit`**: Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3): a city known to a wizard, a road connection, a lair flag, a visible square.  
+- <a id="far_set_bit"></a>**`Far_Set_Bit`**: Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3): a city known to a wizard, a road connection, a lair flag, a square in sight or in a city's area.  
   `void far Far_Set_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103D1, MAGIC.EXE 0xF8AD, ITEMMAKE.EXE 0x156FB  
   Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Set_Square_Visible`](#set_square_visible), [`Update_City_Areas`](#update_city_areas), [`Update_Landmass_Road_Connections`](#update_landmass_road_connections), [`Update_Road_Connections`](#update_road_connections).
-- <a id="far_clear_bit"></a>**`Far_Clear_Bit`**: Clears bit number bit of the far bit array bits: a square no longer visible.  
+- <a id="far_clear_bit"></a>**`Far_Clear_Bit`**: Clears bit number bit_number of the far bit array bits: a square no longer in sight.  
   `void far Far_Clear_Bit(int bit_number, char far *bits)`  
   WIZARDS.EXE 0x103FE, MAGIC.EXE 0xF8DA, ITEMMAKE.EXE 0x15728  
   Called by [`Clear_Square_Visible`](#clear_square_visible).
@@ -1654,7 +1652,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="near_toggle_bit"></a>**`Near_Toggle_Bit`**: Toggles bit number bit of the near bit array bits (bit bit & 7 of byte bit >> 3).  
   `void far Near_Toggle_Bit(unsigned bit, unsigned char *bits)`  
   WIZARDS.EXE 0x10492, MAGIC.EXE 0xF96E, ITEMMAKE.EXE 0x157BC
-- <a id="set_dialog_style"></a>**`Set_Dialog_Style`**: Sets the look of Three_Button_Dialog's dialog: the boxes' colour, its font and the colour set given to Set_Font. unused_setting goes to g_785C, which nothing reads.  
+- <a id="set_dialog_style"></a>**`Set_Dialog_Style`**: Sets the look of Three_Button_Dialog's dialog: the boxes' colour, its font and the colour set given to Set_Font; nothing in the game calls it. unused_setting goes to g_785C, which nothing reads.  
   `void far Set_Dialog_Style(int box_color, int unused_setting, int font, int color_set)`  
   WIZARDS.EXE 0x104BC, MAGIC.EXE 0xF998, ITEMMAKE.EXE 0x157E6
 - <a id="three_button_dialog"></a>**`Three_Button_Dialog`**: Shows a dialog of up to three buttons, labelled label1 to label3 (an empty label leaves its button out), under a boxed title on a cleared screen; nothing in the game calls it.  

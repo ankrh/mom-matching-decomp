@@ -3,39 +3,6 @@
  * generator and its seeding from the BIOS timer, case conversion, byte-block copies, fills and
  * compares in near and far memory, bit arrays, a three-button dialog, and a zoom-in animation of
  * a full screen together with the copy of the screen's planes it starts from.
- *
- * Beep(): beeps the PC speaker through the BIOS teletype bell.
- * Read_Key(): waits for a keystroke and returns it from the BIOS (scan code and character).
- * Short_Pause(): pauses briefly: asks for 30 timer ticks, but the wait gives up after about 4.
- * Clear_Both_Pages(): clears the shown and the back screen page to colour 0, leaving drawing on the back page.
- * Set_Random_Seed(seed): sets the random number generator's state random_seed to seed.
- * Get_Random_Seed(): returns random_seed, to be restored later with Set_Random_Seed.
- * Seed_Random_From_Timer(): seeds random_seed from the BIOS timer tick count.
- * Roll_Die(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
- * String_To_Upper(str): upper-cases a string in place, ASCII letters only.
- * String_To_Lower(str): lower-cases a string in place, ASCII letters only.
- * Near_Copy(dst, src, n): copies n bytes in DS.
- * Near_Min_Bytes(dst, src, n): lowers each of n bytes of dst to src's where that is smaller, in DS.
- * Near_Clear(dst, n): clears n bytes in DS.
- * Near_Fill(dst, n, value): fills n bytes in DS with value.
- * Near_Delete_Record(idx, table, record_size, count): deletes record idx of a table in DS, clearing the last.
- * Far_Delete_Record(idx, table, record_size, count): deletes record idx of a far table.
- * Far_Min_Bytes(dst, src, n): Near_Min_Bytes for far pointers.
- * Far_Clear(dst, n): clears n far bytes.
- * Far_Fill(dst, n, value): fills n far bytes with value.
- * Swap_Ints(a, b): swaps the integers pointed to by a and b.
- * Near_Swap(a, b, n): swaps n bytes between a and b in DS.
- * Far_Copy(dst, src, n): copies n far bytes, by words when n is even.
- * Far_Test_Bit(bit, bits): tests the indexed bit in a far byte array.
- * Far_Set_Bit(bit, bits): sets the indexed bit in a far byte array.
- * Far_Clear_Bit(bit, bits): clears the indexed bit in a far byte array.
- * Near_Test_Bit(bit, bits): tests the indexed bit in a near byte array.
- * Near_Set_Bit(bit, bits): sets the indexed bit in a near byte array.
- * Near_Toggle_Bit(bit, bits): toggles the indexed bit in a near byte array.
- * Set_Dialog_Style(box_color, unused_setting, font, color_set): sets the colours and font of Three_Button_Dialog's dialog.
- * Three_Button_Dialog(title, label1, label2, label3, cancel_result, result1, result2, result3): a dialog of up to three buttons under a title; returns result1..result3 for a button, cancel_result for a click elsewhere or escape.
- * Zoom_To_Back_Page(x, y, steps, page): animates a screen image expanding from position (x, y).
- * Copy_Screen_To_Bitmap(dest): copies the planar screen at draw_page_seg to dest as a bitmap's pixels, column by column.
  */
 #include "MOM.H"
 
@@ -71,13 +38,12 @@ int far Read_Key(void)
     asm int INT_KEYBOARD
 }
 
-/*
- * Pauses briefly: asks for 30 timer ticks from a fresh mark, but Wait_Ticks_After_Mark gives up
- * 4 ticks after the mark, so the pause is about 0.2 seconds.
- */
+/* Pauses briefly, about 0.2 seconds, from a fresh mark of the timer; nothing in the game calls it. */
 void far Short_Pause(void)
 {
     Mark_Time();
+    /* LATENT BUG: asks for 30 ticks (about 1.6 seconds), but Wait_Ticks_After_Mark never waits
+       past 4 ticks after the mark, so the pause lasts about 0.2 seconds. */
     Wait_Ticks_After_Mark(30);
 }
 
@@ -131,7 +97,7 @@ void far Seed_Random_From_Timer(void)
 
 /*
  * Rolls a die of faces sides: returns a random number from 1 to faces, and stops the game with
- * "RND no 0's" if faces is 0.
+ * "RND no 0's" if faces is 0. The roll comes from nine random bits, 0 to 511, taken mod faces.
  */
 int far Roll_Die(int faces)
 {
@@ -312,7 +278,7 @@ int far Near_Fill(void *dst, int n, int value)
  * Deletes record idx of the count records of record_size bytes in table (in DS): moves the
  * records after it up one and clears the last. Returns 0 if idx lies past the last record.
  */
-int far Near_Delete_Record(int idx, char *table, int record_size, int count)
+int far Near_Delete_Record(int idx, void *table, int record_size, int count)
 {
     int record_offset;
     int bytes_after;
@@ -539,7 +505,7 @@ void far Swap_Ints(int *a, int *b)
  * Swaps n bytes (at least 1) between a and b in DS, as two neighbouring records of a list.
  * Returns 0 if a and b are the same, otherwise nothing useful.
  */
-int far Near_Swap(char *a, char *b, int n)
+int far Near_Swap(void *a, void *b, int n)
 {
     if (a == b)
         return 0;
@@ -631,7 +597,8 @@ int far Far_Copy(void far *dst, void far *src, unsigned n)
 
 /*
  * Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte
- * bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.
+ * bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a square in sight
+ * or in a city's area.
  */
 int far Far_Test_Bit(int bit, char far *bits)
 {
@@ -642,7 +609,7 @@ int far Far_Test_Bit(int bit, char far *bits)
 
 /*
  * Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3):
- * a city known to a wizard, a road connection, a lair flag, a visible square.
+ * a city known to a wizard, a road connection, a lair flag, a square in sight or in a city's area.
  */
 void far Far_Set_Bit(int bit, char far *bits)
 {
@@ -651,7 +618,7 @@ void far Far_Set_Bit(int bit, char far *bits)
     bits[index] = bits[index] | bit_masks[bit & 7];
 }
 
-/* Clears bit number bit of the far bit array bits: a square no longer visible. */
+/* Clears bit number bit_number of the far bit array bits: a square no longer in sight. */
 void far Far_Clear_Bit(int bit_number, char far *bits)
 {
     /* A register copy, not a register parameter: the game has bit in SI and index in DI. */
@@ -740,7 +707,7 @@ done:
 
 /*
  * Sets the look of Three_Button_Dialog's dialog: the boxes' colour, its font and the colour set given to
- * Set_Font. unused_setting goes to g_785C, which nothing reads.
+ * Set_Font; nothing in the game calls it. unused_setting goes to g_785C, which nothing reads.
  */
 void far Set_Dialog_Style(int box_color, int unused_setting, int font, int color_set)
 {

@@ -273,7 +273,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (117)
+## Latent bugs (118)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -297,6 +297,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Debug_Labeled_Number`](ROUTINES.md#draw_debug_labeled_number) in `S0C540.C`: restores only the font and its colour set 0: Set_Font clears the font's style and takes colour blocks 1 and 2 from the stack, so the caller's text would lose its shadow or outline and its highlight colours; the game never draws debug output
 - [`Draw_Debug_String_Box`](ROUTINES.md#draw_debug_string_box) in `S0C540.C`: restores only the font and its colour set 0, as Draw_Debug_Labeled_Number does: the caller's text would lose its style and colour blocks 1 and 2; the game never draws debug output
 - [`Load_Picture_Palette`](ROUTINES.md#load_picture_palette) in `S0F7E0.ASM`: page 1 should get the next logical page, as Draw_EMM_Animation_Frame maps it, so a palette past the first 16K would read the wrong bytes; the game's pictures in expanded memory keep their palettes within it
+- [`Short_Pause`](ROUTINES.md#short_pause) in `S0FED0.C`: asks for 30 ticks (about 1.6 seconds), but Wait_Ticks_After_Mark never waits past 4 ticks after the mark, so the pause lasts about 0.2 seconds.
 - [`Shift_Bitmap_Rows`](ROUTINES.md#shift_bitmap_rows) in `S13120.C`: kept takes the height, not the width, so a shift as large as the bitmap's width or height goes wrong; the warped node, the only user, shifts by 1 at most
 - [`Draw_Bitmap_Along_Line`](ROUTINES.md#draw_bitmap_along_line) in `S13120.C`: the shift to centre the bitmap on the line leaves out the 12/10 that the far edge below gets, so a bitmap along a steep line sits off centre across it, by up to a tenth of its height; nothing calls this routine
 - [`Clear_Bitmap_Outside_Rectangle`](ROUTINES.md#clear_bitmap_outside_rectangle) in `S13120.C`: starts at row bottom, not below it, so it clears row bottom and leaves the last row; nothing calls this routine
