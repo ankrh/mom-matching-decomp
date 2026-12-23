@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (252)
+## Bugs (254)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
@@ -192,7 +192,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: the third line draws the left side again where the top side belongs, so the beam has no top edge
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: top and bottom go by the left edges, which misplaces them (and divides by zero if the left edges are equal), and the third line is a dot where the bottom side belongs
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: right works out to x itself instead of the left edge, so the top and bottom sides are dots and only the right side is drawn
-- [`Draw_Combat_Map`](ROUTINES.md#draw_combat_map) in `SD5A00.C`: Combat_Square_To_Screen puts the node's square 14 pixels right of x, and undoing the offsets does not bring x back, so on a sorcery or chaos node a road or a spell's animation on square (6, 11) is drawn 14 pixels too far right.
+- [`Draw_Combat_Map`](ROUTINES.md#draw_combat_map) in `SD5A00.C`: a square of mud is drawn as mud alone, so Earth to Mud over square (6, 11) takes away a sorcery or chaos node's picture or an outpost's ground, over (8, 13) a city's ground or Flying Fortress's cloud, and on mud Cracks Call's and an appearing unit's animations are not drawn.
+- [`Draw_Combat_Map`](ROUTINES.md#draw_combat_map) in `SD5A00.C`: Combat_Square_To_Screen puts the node's square 14 pixels right of x, and undoing the offsets does not bring x back, so on a sorcery or chaos node a road, Cracks Call's or an appearing unit's animation on square (6, 11) is drawn 14 pixels too far right.
+- [`Add_Combat_Terrain_Features`](ROUTINES.md#add_combat_terrain_features) in `SD5A00.C`: counts by num_decorations and picks by decoration_kinds, not num_features and feature_pictures: a battlefield shows as many features as it has decorations, those past num_features at stale places left in screen_space, and those past num_decorations not at all, though they still make walking over their squares dearer.
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: city_walls_style goes back to 0 only for a desert or mountain: after a battle on Myrror, a city's walls on any other Arcanus terrain are drawn in Myrror's style, until a battle on an Arcanus desert or mountain.
 - [`Scatter_Combat_Decorations`](ROUTINES.md#scatter_combat_decorations) in `SD89F0.C`: tests the cluster's square, always on the grid, not the decoration's, up to 3 squares from it: one at (21, 11), off the grid, is checked against square (0, 12) and drawn at the screen's bottom right corner.
 - [`Place_Combat_Terrain_Features`](ROUTINES.md#place_combat_terrain_features) in `SD89F0.C`: the bracket closes after the first square, so only (8, 10) is kept free for a city's walls alone: (8, 11-13) and (5-7, 13) get no feature on any battlefield.

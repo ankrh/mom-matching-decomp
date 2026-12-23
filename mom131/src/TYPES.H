@@ -293,7 +293,7 @@ struct Battle_Unit {
 struct Combat_Map {
     int tiles[22][21];                    /* [y][x] tile picture: < 0x30 still, 0x38.. river */
     unsigned char terrain[22][21];        /* [y][x] 0 open, 1 and 2 rough ground, 3 river, 4 ocean */
-    unsigned char roads[22][21];          /* [y][x] road connection bits; 0x80 Floating Island */
+    unsigned char roads[22][21];          /* [y][x] COMBAT_ROAD_ bits: a road's pieces, or Floating Island */
     unsigned char walking_costs[22][21];  /* [y][x] walking cost, 0xFF impassable */
     unsigned char flying_costs[22][21];   /* [y][x] flying cost, 0xFF off the map */
     unsigned char f_AD4[22][21];
@@ -323,6 +323,17 @@ struct Combat_Map {
     signed char city_enchantments[26];    /* the city's, owner + 1 or 0 */
     char pad1598[0x15F8 - 0x1598];
 };
+/* Combat_Map.roads bits. A road square's pieces join it to the neighbouring road squares, north
+   being y - 1 and west x - 1; a Floating Island's squares have COMBAT_ROAD_FLOATING_ISLAND. */
+#define COMBAT_ROAD_FIRST_STYLE     0x01  /* a road drawn with the first 7 of its 14 road_pictures, else the other 7 */
+#define COMBAT_ROAD_ISLAND_PICTURE  0x01  /* with COMBAT_ROAD_FLOATING_ISLAND: the square its picture is drawn from */
+#define COMBAT_ROAD_WEST_EAST       0x02
+#define COMBAT_ROAD_NORTH_SOUTH     0x04
+#define COMBAT_ROAD_NORTH_WEST      0x08
+#define COMBAT_ROAD_NORTH_EAST      0x10
+#define COMBAT_ROAD_SOUTH_EAST      0x20
+#define COMBAT_ROAD_SOUTH_WEST      0x40
+#define COMBAT_ROAD_FLOATING_ISLAND 0x80
 struct Destroyed_Building {
     char city;
     char pad1;

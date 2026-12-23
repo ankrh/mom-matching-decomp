@@ -10,7 +10,7 @@ int terrain_feature_pictures[5]; /* terrain file entries 53-57 */
 int terrain_decoration_pictures[5]; /* [decoration_kinds], terrain file entries 48-52 */
 int arcanus_river_pictures[12]; /* [tile - 0x38] */
 int myrror_river_pictures[12]; /* [tile - 0x38] */
-int road_pictures[28]; /* [enchanted * 14 + (bit 0 clear) * 7 + connection], connections by roads bits 0x02-0x40 */
+int road_pictures[28]; /* [enchanted * 14 + (COMBAT_ROAD_FIRST_STYLE clear) * 7 + piece], pieces COMBAT_ROAD_WEST_EAST to _SOUTH_WEST */
 int arcanus_ocean_pictures[4]; /* [tile - 0x30] */
 int myrror_ocean_pictures[4]; /* [tile - 0x30] */
 int flying_fortress_pictures[4]; /* [0] the cloud under a Flying Fortress city; also drawn for tiles 0x34-0x37 */
@@ -91,10 +91,10 @@ void far Allocate_And_Set_Up_Combat_Map(int x, int y, int plane)
 }
 
 /*
- * Draws the combat map: readies each battle unit's figure picture, draws the animated terrain square
- * by square (mud, rivers, ocean, nodes, roads, Floating Island, city ground, a spell's square
- * animation), the mouse and active unit's square cursors, steps the animation frames, and draws the
- * combat draw list over it.
+ * Draws the combat map over the background kept on page 2: readies each battle unit's figure
+ * picture, draws the animated terrain square by square (mud, rivers, ocean, nodes, roads, Floating
+ * Island, city ground, a spell's square animation), the mouse and active unit's square cursors,
+ * steps the animation frames, and draws the combat draw list over it.
  */
 void far Draw_Combat_Map(void)
 {
@@ -106,7 +106,7 @@ void far Draw_Combat_Map(void)
     int square_x;
     int square_y;
     int road_set;   /* 14 for enchanted roads, else 0 */
-    int road_style; /* 0 where roads bit 0 is set, else 7 */
+    int road_style; /* 0 where COMBAT_ROAD_FIRST_STYLE is set, else 7 */
     unsigned char roads;
     register int screen_row;
     register int tile;
@@ -125,6 +125,10 @@ void far Draw_Combat_Map(void)
             x = screen_col * 32 - (screen_row & 1) * 16;
             y = screen_row * 8 - 8;
             if (square_x >= 0 && square_x < 21 && square_y >= 0 && square_y < 22) {
+                /* BUG: a square of mud is drawn as mud alone, so Earth to Mud over square (6, 11)
+                   takes away a sorcery or chaos node's picture or an outpost's ground, over (8, 13) a
+                   city's ground or Flying Fortress's cloud, and on mud Cracks Call's and an
+                   appearing unit's animations are not drawn. */
                 if (combat_map->mud[square_y][square_x] != 0) {
                     Set_Picture_Frame(mud_picture, (square_x + square_y + mud_frame) % 8);
                     Draw_Clipped_Picture(x, y, mud_picture);
@@ -151,8 +155,9 @@ void far Draw_Combat_Map(void)
                         Draw_Clipped_Picture(x, y, flying_fortress_pictures[tile - 0x34]);
                     }
                     /* BUG: Combat_Square_To_Screen puts the node's square 14 pixels right of x, and
-                       undoing the offsets does not bring x back, so on a sorcery or chaos node a road
-                       or a spell's animation on square (6, 11) is drawn 14 pixels too far right. */
+                       undoing the offsets does not bring x back, so on a sorcery or chaos node a road,
+                       Cracks Call's or an appearing unit's animation on square (6, 11) is drawn 14
+                       pixels too far right. */
                     if (combat_map->structure == 9 && square_x == 6 && square_y == 11) {
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 46;
@@ -172,7 +177,7 @@ void far Draw_Combat_Map(void)
                     }
                     roads = combat_map->roads[square_y][square_x];
                     if (roads != 0) {
-                        if ((roads & 0x80) && (roads & 1)) {
+                        if ((roads & COMBAT_ROAD_FLOATING_ISLAND) && (roads & COMBAT_ROAD_ISLAND_PICTURE)) {
                             Set_Picture_Frame(floating_island_picture, road_frame);
                             Draw_Clipped_Picture(x - 32, y - 48, floating_island_picture);
                         } else {
@@ -181,32 +186,32 @@ void far Draw_Combat_Map(void)
                             } else {
                                 road_set = 0;
                             }
-                            if (roads & 1) {
+                            if (roads & COMBAT_ROAD_FIRST_STYLE) {
                                 road_style = 0;
                             } else {
                                 road_style = 7;
                             }
-                            if (roads & 2) {
+                            if (roads & COMBAT_ROAD_WEST_EAST) {
                                 Set_Picture_Frame(road_pictures[road_set + road_style], road_frame);
                                 Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style]);
                             }
-                            if (roads & 4) {
+                            if (roads & COMBAT_ROAD_NORTH_SOUTH) {
                                 Set_Picture_Frame(road_pictures[road_set + road_style + 1], road_frame);
                                 Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 1]);
                             }
-                            if (roads & 8) {
+                            if (roads & COMBAT_ROAD_NORTH_WEST) {
                                 Set_Picture_Frame(road_pictures[road_set + road_style + 2], road_frame);
                                 Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 2]);
                             }
-                            if (roads & 0x10) {
+                            if (roads & COMBAT_ROAD_NORTH_EAST) {
                                 Set_Picture_Frame(road_pictures[road_set + road_style + 3], road_frame);
                                 Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 3]);
                             }
-                            if (roads & 0x20) {
+                            if (roads & COMBAT_ROAD_SOUTH_EAST) {
                                 Set_Picture_Frame(road_pictures[road_set + road_style + 4], road_frame);
                                 Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 4]);
                             }
-                            if (roads & 0x40) {
+                            if (roads & COMBAT_ROAD_SOUTH_WEST) {
                                 Set_Picture_Frame(road_pictures[road_set + road_style + 5], road_frame);
                                 Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 5]);
                             }
@@ -374,20 +379,24 @@ void far Add_Combat_Decorations(void)
                   terrain_decoration_pictures[combat_map->decoration_kinds[i]], 8, 13, 0, 4, 0, 0, 0, 0, 0, 0);
     }
 }
-/* Adds the combat map's terrain features to the combat draw list. The original counts them by
-   num_decorations and picks their pictures by decoration_kinds, not num_features and feature_pictures. */
+/* Adds the combat map's terrain features to the combat draw list. */
 void far Add_Combat_Terrain_Features(void)
 {
     int i;
 
+    /* BUG: counts by num_decorations and picks by decoration_kinds, not num_features and
+       feature_pictures: a battlefield shows as many features as it has decorations, those past
+       num_features at stale places left in screen_space, and those past num_decorations not at
+       all, though they still make walking over their squares dearer. */
     for (i = 0; i < combat_map->num_decorations; i++) {
         Add_Combat_Draw_Entry(combat_map->feature_x[i], combat_map->feature_y[i],
                   terrain_feature_pictures[combat_map->decoration_kinds[i]], 6, 12, 0, 4, 0, 0, 0, 0, 0, 0);
     }
 }
 
-/* Adds the combat map's structures to the combat draw list: the outpost, fortress, lair or node
-   picture at its centre, a city's houses, then the far and near sections of the walls standing. */
+/* Adds the combat map's structures to the combat draw list: the outpost, fortress, lair or nature
+   node picture at its centre, a city's houses, then the far and the near sections of the City Walls,
+   Wall of Darkness and Wall of Fire that stand. */
 void far Add_Combat_Structures(void)
 {
     int x;
@@ -632,6 +641,8 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
             Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
+    /* section 13's rising frame, past wall_rise_pictures' end, is hit_pictures[0], where
+       Load_Wall_Rise_Pictures put it */
     for (section = 13; section < 14 && near_side == 1; section++) {
         Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
         y += 14;
@@ -711,6 +722,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
             Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
         }
     }
+    /* section 13's rising frame, as for Wall of Darkness, is hit_pictures[0] */
     for (section = 13; section < 14 && near_side == 1; section++) {
         Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
         y += 14;
@@ -727,31 +739,32 @@ void far Add_Combat_Vortexes(void)
 {
     int x;
     int y;
-    int square_x;
-    int to_x;
-    int square_y;
-    int to_y;
+    int screen_x;
+    int to_screen_x;
+    int screen_y;
+    int to_screen_y;
     register int i;
 
     for (i = 0; i < num_vortexes; i++) {
-        Combat_Square_To_Screen(vortexes[i].x, vortexes[i].y, 0, 0, &square_x, &square_y);
-        Combat_Square_To_Screen(vortexes[i].prev_x, vortexes[i].prev_y, 0, 0, &to_x, &to_y);
-        square_y += 8;
-        to_y += 8;
-        x = vortexes[i].move_frame * (to_x - square_x) / 8 + square_x;
-        y = vortexes[i].move_frame * (to_y - square_y) / 8 + square_y;
+        Combat_Square_To_Screen(vortexes[i].x, vortexes[i].y, 0, 0, &screen_x, &screen_y);
+        Combat_Square_To_Screen(vortexes[i].prev_x, vortexes[i].prev_y, 0, 0, &to_screen_x, &to_screen_y);
+        screen_y += 8;
+        to_screen_y += 8;
+        x = vortexes[i].move_frame * (to_screen_x - screen_x) / 8 + screen_x;
+        y = vortexes[i].move_frame * (to_screen_y - screen_y) / 8 + screen_y;
         Add_Combat_Draw_Entry(x, y, vortex_picture, 13, 25, (vortex_frame + i) % Get_Picture_Frame_Count(vortex_picture),
                   0, 0, 0, 0, 0, 0, 0);
     }
 }
 
 /*
- * Adds figure figure_idx of a battle unit of num_figures (1-8) figures to the combat draw list, at
- * its place in the square, move_step eighths of the way to the square it faces and facing it; the
- * first figures_hit figures step through their hit animation (side 1 counts from figure_hit_frames[10]).
+ * Adds figure figure_idx of a battle unit to the combat draw list, at its place in the square's
+ * formation of formation_size (1-8, the unit's full number of figures), move_step eighths of the way
+ * to the square it faces and facing it; the first figures_hit figures step through their hit
+ * animation (side 1 would count from figure_hit_frames[10]; the one caller passes side 0).
  */
 void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, int facing_x, int facing_y,
-                   int move_step, int figure_idx, int num_figures, int owner, int enchantment_outline,
+                   int move_step, int figure_idx, int formation_size, int owner, int enchantment_outline,
                    int hit_severity, int moving, int figures_hit, int side)
 {
     int screen_x;
@@ -770,7 +783,7 @@ void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, 
     figure = figure_idx;
     Combat_Square_To_Screen(square_x, square_y, 0, 0, &screen_x, &screen_y);
     Combat_Square_To_Screen(facing_x, facing_y, 0, 0, &facing_screen_x, &facing_screen_y);
-    switch (num_figures) {
+    switch (formation_size) {
     case 1:
         figure_dx = 1;
         figure_dy = 8;

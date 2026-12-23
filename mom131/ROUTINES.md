@@ -9184,7 +9184,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far Allocate_And_Set_Up_Combat_Map(int x, int y, int plane)`  
   WIZARDS.EXE 0xD5A00  
   Calls [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Set_Up_Combat_Map`](#set_up_combat_map).
-- <a id="draw_combat_map"></a>**`Draw_Combat_Map`**: Draws the combat map: readies each battle unit's figure picture, draws the animated terrain square by square (mud, rivers, ocean, nodes, roads, Floating Island, city ground, a spell's square animation), the mouse and active unit's square cursors, steps the animation frames, and draws the combat draw list over it.  
+- <a id="draw_combat_map"></a>**`Draw_Combat_Map`**: Draws the combat map over the background kept on page 2: readies each battle unit's figure picture, draws the animated terrain square by square (mud, rivers, ocean, nodes, roads, Floating Island, city ground, a spell's square animation), the mouse and active unit's square cursors, steps the animation frames, and draws the combat draw list over it.  
   `void far Draw_Combat_Map(void)`  
   WIZARDS.EXE 0xD5A1B  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Picture`](#draw_picture), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Window`](#set_window).  
@@ -9208,7 +9208,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xD663D  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry).  
   Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
-- <a id="add_combat_structures"></a>**`Add_Combat_Structures`**: Adds the combat map's structures to the combat draw list: the outpost, fortress, lair or node picture at its centre, a city's houses, then the far and near sections of the walls standing.  
+- <a id="add_combat_structures"></a>**`Add_Combat_Structures`**: Adds the combat map's structures to the combat draw list: the outpost, fortress, lair or nature node picture at its centre, a city's houses, then the far and the near sections of the City Walls, Wall of Darkness and Wall of Fire that stand.  
   `void far Add_Combat_Structures(void)`  
   WIZARDS.EXE 0xD66B0  
   Calls [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width).  
@@ -9233,7 +9233,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xD78AA  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Picture_Frame_Count`](#get_picture_frame_count).  
   Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
-- <a id="add_combat_figure"></a>**`Add_Combat_Figure`**: Adds figure figure_idx of a battle unit of num_figures (1-8) figures to the combat draw list, at its place in the square, move_step eighths of the way to the square it faces and facing it; the first figures_hit figures step through their hit animation (side 1 counts from figure_hit_frames[10]).  
+- <a id="add_combat_figure"></a>**`Add_Combat_Figure`**: Adds figure figure_idx of a battle unit to the combat draw list, at its place in the square's formation of formation_size (1-8, the unit's full number of figures), move_step eighths of the way to the square it faces and facing it; the first figures_hit figures step through their hit animation (side 1 would count from figure_hit_frames[10]; the one caller passes side 0).  
   `void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, int facing_x, int facing_y,`  
   WIZARDS.EXE 0xD79CA  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen).  
