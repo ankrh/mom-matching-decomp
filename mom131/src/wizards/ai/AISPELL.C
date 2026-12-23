@@ -30,10 +30,10 @@ int far AI_Pick_Research_Spell(int player)
     unused_spell_books = wizard_records[player].spell_books;
     num_candidates = 0;
     for (i = 0; i < 8; i++)
-        if (candidates[i] != 0)
+        if (candidates[i] != SPELL_NONE)
             num_candidates++;
     if (num_candidates == 0) {
-        wizard_records[player].researching_spell = 0;
+        wizard_records[player].researching_spell = SPELL_NONE;
         wizard_records[player].research_percent = 0;
         wizard_records[player].mana_percent = 50;
         wizard_records[player].skill_percent = 50;
@@ -45,7 +45,7 @@ int far AI_Pick_Research_Spell(int player)
     AI_Set_Power_Distribution(player);
     Mana_Research_Skill_Income(&mana, &research, &skill, player);
     for (i = 0; i < num_candidates; i++) {
-        if (candidates[i] == 0xD5)  /* Spell of Mastery */
+        if (candidates[i] == SPELL_SPELL_OF_MASTERY)
             research_costs[i] = wizard_records[player].spell_of_mastery_research;
         else
             research_costs[i] = spell_data[candidates[i]].research_cost;
@@ -90,20 +90,20 @@ int far AI_Pick_Research_Spell(int player)
         if (known_groups[ai_group] == 0 && ai_group == 0x51)
             weights[i] /= 3;
         /* Consecration while the human player's main realm is Death or Chaos; Spell Ward always */
-        if (((wizard_records[0].primary_realm == 4 || wizard_records[0].primary_realm == 2) && candidates[i] == 0x9B)
-            || candidates[i] == 0x48)
+        if (((wizard_records[0].primary_realm == 4 || wizard_records[0].primary_realm == 2) && candidates[i] == SPELL_CONSECRATION)
+            || candidates[i] == SPELL_SPELL_WARD)
             weights[i] /= 2;
-        if (candidates[i] == 0xCC)  /* Disenchant Area */
+        if (candidates[i] == SPELL_DISENCHANT_AREA)
             weights[i] /= 2;
-        if (candidates[i] == 0xD2)  /* Disjunction */
+        if (candidates[i] == SPELL_DISJUNCTION)
             weights[i] /= 2;
-        if (candidates[i] == 0x34)  /* Disenchant True */
+        if (candidates[i] == SPELL_DISENCHANT_TRUE)
             weights[i] /= 5;
-        if (candidates[i] == 0x3D)  /* Disjunction True */
+        if (candidates[i] == SPELL_DISJUNCTION_TRUE)
             weights[i] /= 5;
-        if (candidates[i] == 0xD0)  /* Summon Hero */
+        if (candidates[i] == SPELL_SUMMON_HERO)
             weights[i] /= 5;
-        if (candidates[i] == 0xCB)  /* Summoning Circle */
+        if (candidates[i] == SPELL_SUMMONING_CIRCLE)
             weights[i] <<= 1;
         if (known_groups[spell_data[candidates[i]].ai_group] == 1)
             weights[i] *= 3;
@@ -152,7 +152,7 @@ void far AI_Pick_Overland_Spell(int player)
     kind = AI_Pick_Spell_Kind(player);
     switch (kind) {
     case 0:
-        spell = 0;
+        spell = SPELL_NONE;
         break;
     case 1:
         spell = AI_Pick_Summoning_Spell(player);
@@ -170,7 +170,7 @@ void far AI_Pick_Overland_Spell(int player)
         spell = AI_Pick_Disjunction(player);
         break;
     case 6:
-        spell = 0xCB;  /* Summoning Circle */
+        spell = SPELL_SUMMONING_CIRCLE;
         break;
     case 7:
         spell = AI_Pick_Hostile_Spell(player);
@@ -182,13 +182,13 @@ void far AI_Pick_Overland_Spell(int player)
         spell = AI_Pick_Enchantment(player);
         break;
     case 10:
-        spell = 0xD5;  /* Spell of Mastery */
+        spell = SPELL_SPELL_OF_MASTERY;
         break;
     }
     Wizard_Net_Income(player, &gold, &food, &mana);
     affordable = wizard_records[player].mana / 10 + mana;
     if (spell_data[spell].cost / 50 > affordable)
-        spell = 0;
+        spell = SPELL_NONE;
     Start_Casting_Overland_Spell(player, spell, slot);
 }
 /*
@@ -257,7 +257,7 @@ int far AI_Pick_Spell_Kind(int player)
         kind_weights[1] *= 5;
     /* Disenchant: curses on the wizard's own cities, its warped nodes, the human player's Flying
        Fortresses and enchanted units on the landmass of the wizard's fortress */
-    if (spell_status[0xCC] == 2 || spell_status[0x34] == 2) {  /* Disenchant Area, Disenchant True */
+    if (spell_status[SPELL_DISENCHANT_AREA] == 2 || spell_status[SPELL_DISENCHANT_TRUE] == 2) {
         for (i = 0; i < city_count; i++) {
             if (city_list[i].owner == player) {
                 if (city_list[i].city_spells[1])  /* Chaos Rift */
@@ -284,7 +284,7 @@ int far AI_Pick_Spell_Kind(int player)
                 kind_weights[4] += 5;
     }
     /* Disjunction: the other wizards' enchantments */
-    if (spell_status[0xD2] == 2 || spell_status[0x3D] == 2) {  /* Disjunction, Disjunction True */
+    if (spell_status[SPELL_DISJUNCTION] == 2 || spell_status[SPELL_DISJUNCTION_TRUE] == 2) {
         for (i = 0; i < num_players; i++) {
             if (i == player)
                 continue;
@@ -347,7 +347,7 @@ int far AI_Pick_Spell_Kind(int player)
                 kind_weights[5] += 200;
         }
     }
-    if (spell_status[0xD5] == 2)  /* Spell of Mastery */
+    if (spell_status[SPELL_SPELL_OF_MASTERY] == 2)
         kind_weights[10] = 500;
     /* the target wizard: the likelier the worse the relations, at war, and the human player by difficulty */
     if (ai_num_hostile_wizards > 0) {
@@ -405,67 +405,67 @@ int far AI_Pick_Spell_Kind(int player)
     }
     /* enchantments the wizard knows and has not cast, and Spell Binding, Great Unsummoning and Death
        Wish: 8 those that AI_Pick_Opposing_Enchantment casts, mostly against the human player's realms, 9 the rest */
-    if (spell_status[0x26] == 2 && wizard_records[player].enchantments[9] == 0)  /* Herb Mastery */
+    if (spell_status[SPELL_HERB_MASTERY] == 2 && wizard_records[player].enchantments[9] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0x28] == 2 && wizard_records[player].enchantments[8] == 0  /* Nature's Wrath */
+    if (spell_status[SPELL_NATURES_WRATH] == 2 && wizard_records[player].enchantments[8] == 0
         && (wizard_records[0].primary_realm == 4 || wizard_records[0].secondary_realm == 4 || wizard_records[0].primary_realm == 2 || wizard_records[0].secondary_realm == 2))
         kind_weights[8] += 100;
-    if (spell_status[0x39] == 2 && wizard_records[player].enchantments[4] == 0)  /* Wind Mastery */
+    if (spell_status[SPELL_WIND_MASTERY] == 2 && wizard_records[player].enchantments[4] == 0)
         kind_weights[9] += 75;
-    if (spell_status[0xD1] == 2 && wizard_records[player].enchantments[23] == 0)  /* Awareness */
+    if (spell_status[SPELL_AWARENESS] == 2 && wizard_records[player].enchantments[23] == 0)
         kind_weights[9] += 500;
-    if (spell_status[0x3B] == 2 && wizard_records[player].enchantments[3] == 0)  /* Aura of Majesty */
+    if (spell_status[SPELL_AURA_OF_MAJESTY] == 2 && wizard_records[player].enchantments[3] == 0)
         kind_weights[9] += 100;
     /* BUG: Suppress Magic weighs kind 8, but AI_Pick_Opposing_Enchantment never picks it (AI_Pick_Enchantment, kind 9, does): the
        wizard casts Nature's Wrath, Life Force, Tranquility or Evil Omens instead, or nothing. */
-    if (spell_status[0x4F] == 2 && wizard_records[player].enchantments[5] == 0)  /* Suppress Magic */
+    if (spell_status[SPELL_SUPPRESS_MAGIC] == 2 && wizard_records[player].enchantments[5] == 0)
         kind_weights[8] += 100;
-    if (spell_status[0x4C] == 2)  /* Spell Binding */
+    if (spell_status[SPELL_SPELL_BINDING] == 2)
         kind_weights[9] += 100;
-    if (spell_status[0x72] == 2 && wizard_records[player].enchantments[12] == 0)  /* Great Wasting */
+    if (spell_status[SPELL_GREAT_WASTING] == 2 && wizard_records[player].enchantments[12] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0x74] == 2 && wizard_records[player].enchantments[10] == 0)  /* Chaos Surge */
+    if (spell_status[SPELL_CHAOS_SURGE] == 2 && wizard_records[player].enchantments[10] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0x75] == 2 && wizard_records[player].enchantments[11] == 0)  /* Doom Mastery */
+    if (spell_status[SPELL_DOOM_MASTERY] == 2 && wizard_records[player].enchantments[11] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0x71] == 2 && wizard_records[player].enchantments[13] == 0)  /* Meteor Storm */
+    if (spell_status[SPELL_METEOR_STORM] == 2 && wizard_records[player].enchantments[13] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0x78] == 2 && wizard_records[player].enchantments[14] == 0)  /* Armageddon */
+    if (spell_status[SPELL_ARMAGEDDON] == 2 && wizard_records[player].enchantments[14] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0x7F] == 2 && wizard_records[player].enchantments[18] == 0)  /* Just Cause */
+    if (spell_status[SPELL_JUST_CAUSE] == 2 && wizard_records[player].enchantments[18] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0x9A] == 2 && wizard_records[player].enchantments[19] == 0)  /* Holy Arms */
+    if (spell_status[SPELL_HOLY_ARMS] == 2 && wizard_records[player].enchantments[19] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0xA0] == 2 && wizard_records[player].enchantments[21] == 0)  /* Charm of Life */
+    if (spell_status[SPELL_CHARM_OF_LIFE] == 2 && wizard_records[player].enchantments[21] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0x9E] == 2 && wizard_records[player].enchantments[17] == 0)  /* Crusade */
+    if (spell_status[SPELL_CRUSADE] == 2 && wizard_records[player].enchantments[17] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0x4B] == 2)  /* Great Unsummoning */
+    if (spell_status[SPELL_GREAT_UNSUMMONING] == 2)
         kind_weights[9] += 100;
-    if (spell_status[0xC7] == 2)  /* Death Wish */
+    if (spell_status[SPELL_DEATH_WISH] == 2)
         kind_weights[9] += 100;
-    if (spell_status[0x9C] == 2 && wizard_records[player].enchantments[16] == 0  /* Life Force */
+    if (spell_status[SPELL_LIFE_FORCE] == 2 && wizard_records[player].enchantments[16] == 0
         && (wizard_records[0].primary_realm == 4 || wizard_records[0].secondary_realm == 4))
         kind_weights[8] += 100;
-    if (spell_status[0x9D] == 2 && wizard_records[player].enchantments[15] == 0  /* Tranquility */
+    if (spell_status[SPELL_TRANQUILITY] == 2 && wizard_records[player].enchantments[15] == 0
         && (wizard_records[0].primary_realm == 2 || wizard_records[0].secondary_realm == 2))
         kind_weights[8] += 100;
-    if (spell_status[0xC5] == 2 && wizard_records[player].enchantments[0] == 0)  /* Eternal Night */
+    if (spell_status[SPELL_ETERNAL_NIGHT] == 2 && wizard_records[player].enchantments[0] == 0)
         kind_weights[9] += 100;
-    if (spell_status[0xC6] == 2 && wizard_records[player].enchantments[1] == 0  /* Evil Omens */
+    if (spell_status[SPELL_EVIL_OMENS] == 2 && wizard_records[player].enchantments[1] == 0
         && (wizard_records[0].primary_realm == 3 || wizard_records[0].secondary_realm == 3 || wizard_records[0].primary_realm == 0 || wizard_records[0].secondary_realm == 0))
         kind_weights[8] += 100;
-    if (spell_status[0xBC] == 2 && wizard_records[player].enchantments[2] == 0)  /* Zombie Mastery */
+    if (spell_status[SPELL_ZOMBIE_MASTERY] == 2 && wizard_records[player].enchantments[2] == 0)
         kind_weights[9] += 100;
     if (kind_weights[9] > 400)
         kind_weights[9] = 300;
-    if (spell_status[0x87] == 2 && wizard_records[player].enchantments[20] == 0 && More_Myrror_Cities_Than_Human(player) == 1)  /* Planar Seal */
+    if (spell_status[SPELL_PLANAR_SEAL] == 2 && wizard_records[player].enchantments[20] == 0 && More_Myrror_Cities_Than_Human(player) == 1)
         kind_weights[9] += 50;
     if (wizard_records[player].mana < 200) {
         kind_weights[9] = 0;
         kind_weights[8] = 0;
     }
-    if (spell_status[0xCB] == 2 && summoning_circle_countdown[player] < 0) {  /* Summoning Circle */
+    if (spell_status[SPELL_SUMMONING_CIRCLE] == 2 && summoning_circle_countdown[player] < 0) {
         num_cities = 0;
         for (i = 0; i < city_count; i++)
             if (city_list[i].owner == player)
@@ -528,72 +528,72 @@ int far AI_Pick_Summoning_Spell(int player)
     for (i = 0; i < 50; i++)
         ai_spell_weights[i] = 0;
     /* the creatures: a tenth of the casting cost, squared below */
-    if (spell_status[0x06] == 2)  /* War Bears */
-        ai_spell_weights[1] = spell_data[0x06].cost / 10;
-    if (spell_status[0x09] == 2)  /* Sprites */
-        ai_spell_weights[2] = spell_data[0x09].cost / 10;
-    if (spell_status[0x0E] == 2)  /* Giant Spiders */
-        ai_spell_weights[3] = spell_data[0x0E].cost / 10;
-    if (spell_status[0x14] == 2)  /* Basilisk */
-        ai_spell_weights[4] = spell_data[0x14].cost / 10;
-    if (spell_status[0x17] == 2)  /* Stone Giant */
-        ai_spell_weights[5] = spell_data[0x17].cost / 10;
-    if (spell_status[0x1B] == 2)  /* Gorgons */
-        ai_spell_weights[6] = spell_data[0x1B].cost / 10;
-    if (spell_status[0x20] == 2)  /* Behemoth */
-        ai_spell_weights[7] = spell_data[0x20].cost / 10;
-    if (spell_status[0x24] == 2)  /* Colossus */
-        ai_spell_weights[8] = spell_data[0x24].cost / 10;
-    if (spell_status[0x27] == 2)  /* Great Wyrm */
-        ai_spell_weights[9] = spell_data[0x27].cost / 10;
+    if (spell_status[SPELL_WAR_BEARS] == 2)
+        ai_spell_weights[1] = spell_data[SPELL_WAR_BEARS].cost / 10;
+    if (spell_status[SPELL_SPRITES] == 2)
+        ai_spell_weights[2] = spell_data[SPELL_SPRITES].cost / 10;
+    if (spell_status[SPELL_GIANT_SPIDERS] == 2)
+        ai_spell_weights[3] = spell_data[SPELL_GIANT_SPIDERS].cost / 10;
+    if (spell_status[SPELL_BASILISK] == 2)
+        ai_spell_weights[4] = spell_data[SPELL_BASILISK].cost / 10;
+    if (spell_status[SPELL_STONE_GIANT] == 2)
+        ai_spell_weights[5] = spell_data[SPELL_STONE_GIANT].cost / 10;
+    if (spell_status[SPELL_GORGONS] == 2)
+        ai_spell_weights[6] = spell_data[SPELL_GORGONS].cost / 10;
+    if (spell_status[SPELL_BEHEMOTH] == 2)
+        ai_spell_weights[7] = spell_data[SPELL_BEHEMOTH].cost / 10;
+    if (spell_status[SPELL_COLOSSUS] == 2)
+        ai_spell_weights[8] = spell_data[SPELL_COLOSSUS].cost / 10;
+    if (spell_status[SPELL_GREAT_WYRM] == 2)
+        ai_spell_weights[9] = spell_data[SPELL_GREAT_WYRM].cost / 10;
     /* Floating Island: while the wizard has fewer than 10 transports and fewer than one per 60 turns */
-    if (spell_status[0x2B] == 2 && ai_num_transports < 10 && game_turn / 60 > ai_num_transports)
-        ai_spell_weights[10] = spell_data[0x2B].cost / 5;
-    if (spell_status[0x41] == 2)  /* Storm Giant */
-        ai_spell_weights[11] = spell_data[0x41].cost / 10;
-    if (spell_status[0x47] == 2)  /* Djinn */
-        ai_spell_weights[12] = spell_data[0x47].cost / 10;
-    if (spell_status[0x4E] == 2)  /* Sky Drake */
-        ai_spell_weights[13] = spell_data[0x4E].cost / 10;
-    if (spell_status[0x54] == 2)  /* Hell Hounds */
-        ai_spell_weights[14] = spell_data[0x54].cost / 10;
-    if (spell_status[0x5F] == 2)  /* Gargoyles */
-        ai_spell_weights[15] = spell_data[0x5F].cost / 10;
-    if (spell_status[0x61] == 2)  /* Doom Bat */
-        ai_spell_weights[16] = spell_data[0x61].cost / 10;
-    if (spell_status[0x67] == 2)  /* Chaos Spawn */
-        ai_spell_weights[17] = spell_data[0x67].cost / 10;
-    if (spell_status[0x5C] == 2)  /* Fire Giant */
-        ai_spell_weights[18] = spell_data[0x5C].cost / 10;
-    if (spell_status[0x64] == 2)  /* Chimeras */
-        ai_spell_weights[19] = spell_data[0x64].cost / 10;
-    if (spell_status[0x6A] == 2)  /* Efreet */
-        ai_spell_weights[20] = spell_data[0x6A].cost / 10;
-    if (spell_status[0x6F] == 2)  /* Hydra */
-        ai_spell_weights[21] = spell_data[0x6F].cost / 10;
-    if (spell_status[0x76] == 2)  /* Great Drake */
-        ai_spell_weights[22] = spell_data[0x76].cost / 10;
-    if (spell_status[0x88] == 2)  /* Unicorns */
-        ai_spell_weights[23] = spell_data[0x88].cost / 10;
-    if (spell_status[0x93] == 2)  /* Angel */
-        ai_spell_weights[24] = spell_data[0x93].cost / 10;
-    if (spell_status[0x9F] == 2)  /* Arch Angel */
-        ai_spell_weights[25] = spell_data[0x9F].cost / 10;
+    if (spell_status[SPELL_FLOATING_ISLAND] == 2 && ai_num_transports < 10 && game_turn / 60 > ai_num_transports)
+        ai_spell_weights[10] = spell_data[SPELL_FLOATING_ISLAND].cost / 5;
+    if (spell_status[SPELL_STORM_GIANT] == 2)
+        ai_spell_weights[11] = spell_data[SPELL_STORM_GIANT].cost / 10;
+    if (spell_status[SPELL_DJINN] == 2)
+        ai_spell_weights[12] = spell_data[SPELL_DJINN].cost / 10;
+    if (spell_status[SPELL_SKY_DRAKE] == 2)
+        ai_spell_weights[13] = spell_data[SPELL_SKY_DRAKE].cost / 10;
+    if (spell_status[SPELL_HELL_HOUNDS] == 2)
+        ai_spell_weights[14] = spell_data[SPELL_HELL_HOUNDS].cost / 10;
+    if (spell_status[SPELL_GARGOYLES] == 2)
+        ai_spell_weights[15] = spell_data[SPELL_GARGOYLES].cost / 10;
+    if (spell_status[SPELL_DOOM_BAT] == 2)
+        ai_spell_weights[16] = spell_data[SPELL_DOOM_BAT].cost / 10;
+    if (spell_status[SPELL_CHAOS_SPAWN] == 2)
+        ai_spell_weights[17] = spell_data[SPELL_CHAOS_SPAWN].cost / 10;
+    if (spell_status[SPELL_FIRE_GIANT] == 2)
+        ai_spell_weights[18] = spell_data[SPELL_FIRE_GIANT].cost / 10;
+    if (spell_status[SPELL_CHIMERAS] == 2)
+        ai_spell_weights[19] = spell_data[SPELL_CHIMERAS].cost / 10;
+    if (spell_status[SPELL_EFREET] == 2)
+        ai_spell_weights[20] = spell_data[SPELL_EFREET].cost / 10;
+    if (spell_status[SPELL_HYDRA] == 2)
+        ai_spell_weights[21] = spell_data[SPELL_HYDRA].cost / 10;
+    if (spell_status[SPELL_GREAT_DRAKE] == 2)
+        ai_spell_weights[22] = spell_data[SPELL_GREAT_DRAKE].cost / 10;
+    if (spell_status[SPELL_UNICORNS] == 2)
+        ai_spell_weights[23] = spell_data[SPELL_UNICORNS].cost / 10;
+    if (spell_status[SPELL_ANGEL] == 2)
+        ai_spell_weights[24] = spell_data[SPELL_ANGEL].cost / 10;
+    if (spell_status[SPELL_ARCH_ANGEL] == 2)
+        ai_spell_weights[25] = spell_data[SPELL_ARCH_ANGEL].cost / 10;
     ai_spell_weights[26] = 0;     /* an unused slot, as is 30 */
-    if (spell_status[0xA1] == 2)  /* Skeletons */
-        ai_spell_weights[27] = spell_data[0xA1].cost / 10;
-    if (spell_status[0xA6] == 2)  /* Ghouls */
-        ai_spell_weights[28] = spell_data[0xA6].cost / 10;
-    if (spell_status[0xB0] == 2)  /* Night Stalker */
-        ai_spell_weights[29] = spell_data[0xB0].cost / 10;
-    if (spell_status[0xB8] == 2)  /* Wraiths */
-        ai_spell_weights[31] = spell_data[0xB8].cost / 10;
-    if (spell_status[0xB4] == 2)  /* Shadow Demons */
-        ai_spell_weights[32] = spell_data[0xB4].cost / 10;
-    if (spell_status[0xC1] == 2)  /* Death Knights */
-        ai_spell_weights[33] = spell_data[0xC1].cost / 10;
-    if (spell_status[0xC8] == 2)  /* Demon Lord */
-        ai_spell_weights[34] = spell_data[0xC8].cost / 10;
+    if (spell_status[SPELL_SKELETONS] == 2)
+        ai_spell_weights[27] = spell_data[SPELL_SKELETONS].cost / 10;
+    if (spell_status[SPELL_GHOULS] == 2)
+        ai_spell_weights[28] = spell_data[SPELL_GHOULS].cost / 10;
+    if (spell_status[SPELL_NIGHT_STALKER] == 2)
+        ai_spell_weights[29] = spell_data[SPELL_NIGHT_STALKER].cost / 10;
+    if (spell_status[SPELL_WRAITHS] == 2)
+        ai_spell_weights[31] = spell_data[SPELL_WRAITHS].cost / 10;
+    if (spell_status[SPELL_SHADOW_DEMONS] == 2)
+        ai_spell_weights[32] = spell_data[SPELL_SHADOW_DEMONS].cost / 10;
+    if (spell_status[SPELL_DEATH_KNIGHTS] == 2)
+        ai_spell_weights[33] = spell_data[SPELL_DEATH_KNIGHTS].cost / 10;
+    if (spell_status[SPELL_DEMON_LORD] == 2)
+        ai_spell_weights[34] = spell_data[SPELL_DEMON_LORD].cost / 10;
     /* BUG: Storm Giant (slot 11) is left out of the squaring, so its weight stays a tenth of its
        cost while the other creatures' are squared; the computer wizards almost never summon it. */
     ai_spell_weights[1] *= ai_spell_weights[1];
@@ -629,29 +629,29 @@ int far AI_Pick_Summoning_Spell(int player)
     ai_spell_weights[33] *= ai_spell_weights[33];
     ai_spell_weights[34] *= ai_spell_weights[34];
     /* Resurrection, while a hero is dead and the wizard has room for one */
-    if (spell_status[0x85] == 2 && Count_Wizard_Heroes(player) < 6 && Count_Dead_Heroes(player) > 0)
+    if (spell_status[SPELL_RESURRECTION] == 2 && Count_Wizard_Heroes(player) < 6 && Count_Dead_Heroes(player) > 0)
         ai_spell_weights[35] = 100;
     ai_spell_weights[36] = 0;
     ai_spell_weights[37] = 0;
     /* a spirit to meld with nodes: Guardian Spirit, else Magic Spirit */
-    if (spell_status[0x81] == 2) {
+    if (spell_status[SPELL_GUARDIAN_SPIRIT] == 2) {
         if (ai_needs_melder == 1)
             ai_spell_weights[36] = 200;
         else
             ai_spell_weights[36] = 0;
-    } else if (spell_status[0xC9] == 2) {
+    } else if (spell_status[SPELL_MAGIC_SPIRIT] == 2) {
         if (ai_needs_melder == 1)
             ai_spell_weights[37] = 100;
         else
             ai_spell_weights[37] = 0;
     }
-    if (spell_status[0xCF] == 2) {  /* Enchant Item */
+    if (spell_status[SPELL_ENCHANT_ITEM] == 2) {
         if (wizard_records[player].artificer != 0)
             ai_spell_weights[38] = 30;
         else
             ai_spell_weights[38] = 20;
     }
-    if (spell_status[0xD3] == 2) {  /* Create Artifact */
+    if (spell_status[SPELL_CREATE_ARTIFACT] == 2) {
         if (wizard_records[player].artificer != 0)
             ai_spell_weights[39] = 40;
         else
@@ -665,15 +665,15 @@ int far AI_Pick_Summoning_Spell(int player)
         if (unit_list[i].owner == player && unit_list[i].unit_type == 0x27)
             owns_spearmen = 1;
     if (Count_Wizard_Heroes(player) < 6) {
-        if (spell_status[0x8E] == 2 && owns_spearmen == 1)  /* Incarnation */
+        if (spell_status[SPELL_INCARNATION] == 2 && owns_spearmen == 1)
             ai_spell_weights[40] = 500;
-        else if (spell_status[0xD4] == 2)  /* Summon Champion */
+        else if (spell_status[SPELL_SUMMON_CHAMPION] == 2)
             ai_spell_weights[41] = 400;
-        else if (spell_status[0xD0] == 2)  /* Summon Hero */
+        else if (spell_status[SPELL_SUMMON_HERO] == 2)
             ai_spell_weights[42] = 200;
     }
-    if (spell_status[0x11] == 2)  /* Cockatrices */
-        ai_spell_weights[43] = spell_data[0x11].cost / 5;
+    if (spell_status[SPELL_COCKATRICES] == 2)
+        ai_spell_weights[43] = spell_data[SPELL_COCKATRICES].cost / 5;
     if (AI_Life_Spells_Opposed() == 1) {
         ai_spell_weights[23] = ai_spell_weights[23] * 2 / 3;
         ai_spell_weights[24] = ai_spell_weights[24] * 2 / 3;
@@ -716,50 +716,50 @@ int far AI_Pick_Summoning_Spell(int player)
         }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
-    case 1: return 0x06;
-    case 2: return 0x09;
-    case 3: return 0x0E;
-    case 4: return 0x14;
-    case 5: return 0x17;
-    case 6: return 0x1B;
-    case 7: return 0x20;
-    case 8: return 0x24;
-    case 9: return 0x27;
-    case 10: return 0x2B;
-    case 11: return 0x41;
-    case 12: return 0x47;
-    case 13: return 0x4E;
-    case 14: return 0x54;
-    case 15: return 0x5F;
-    case 16: return 0x61;
-    case 17: return 0x67;
-    case 18: return 0x5C;
-    case 19: return 0x64;
-    case 20: return 0x6A;
-    case 21: return 0x6F;
-    case 22: return 0x76;
-    case 23: return 0x88;
-    case 24: return 0x93;
-    case 25: return 0x9F;
+    case 1: return SPELL_WAR_BEARS;
+    case 2: return SPELL_SPRITES;
+    case 3: return SPELL_GIANT_SPIDERS;
+    case 4: return SPELL_BASILISK;
+    case 5: return SPELL_STONE_GIANT;
+    case 6: return SPELL_GORGONS;
+    case 7: return SPELL_BEHEMOTH;
+    case 8: return SPELL_COLOSSUS;
+    case 9: return SPELL_GREAT_WYRM;
+    case 10: return SPELL_FLOATING_ISLAND;
+    case 11: return SPELL_STORM_GIANT;
+    case 12: return SPELL_DJINN;
+    case 13: return SPELL_SKY_DRAKE;
+    case 14: return SPELL_HELL_HOUNDS;
+    case 15: return SPELL_GARGOYLES;
+    case 16: return SPELL_DOOM_BAT;
+    case 17: return SPELL_CHAOS_SPAWN;
+    case 18: return SPELL_FIRE_GIANT;
+    case 19: return SPELL_CHIMERAS;
+    case 20: return SPELL_EFREET;
+    case 21: return SPELL_HYDRA;
+    case 22: return SPELL_GREAT_DRAKE;
+    case 23: return SPELL_UNICORNS;
+    case 24: return SPELL_ANGEL;
+    case 25: return SPELL_ARCH_ANGEL;
     case 26:
-    case 27: return 0xA1;
-    case 28: return 0xA6;
-    case 29: return 0xB0;
-    case 31: return 0xB8;
-    case 32: return 0xB4;
-    case 33: return 0xC1;
-    case 34: return 0xC8;
-    case 35: return 0x85;
-    case 36: return 0x81;
-    case 37: return 0xC9;
-    case 38: return 0xCF;
-    case 39: return 0xD3;
-    case 40: return 0x8E;
-    case 41: return 0xD4;
-    case 42: return 0xD0;
-    case 43: return 0x11;
+    case 27: return SPELL_SKELETONS;
+    case 28: return SPELL_GHOULS;
+    case 29: return SPELL_NIGHT_STALKER;
+    case 31: return SPELL_WRAITHS;
+    case 32: return SPELL_SHADOW_DEMONS;
+    case 33: return SPELL_DEATH_KNIGHTS;
+    case 34: return SPELL_DEMON_LORD;
+    case 35: return SPELL_RESURRECTION;
+    case 36: return SPELL_GUARDIAN_SPIRIT;
+    case 37: return SPELL_MAGIC_SPIRIT;
+    case 38: return SPELL_ENCHANT_ITEM;
+    case 39: return SPELL_CREATE_ARTIFACT;
+    case 40: return SPELL_INCARNATION;
+    case 41: return SPELL_SUMMON_CHAMPION;
+    case 42: return SPELL_SUMMON_HERO;
+    case 43: return SPELL_COCKATRICES;
     }
-    return 0;
+    return SPELL_NONE;
 }
 /*
  * The computer wizard's choice of a spell for its own units (most of them unit enchantments) or
@@ -775,85 +775,85 @@ int far AI_Pick_Unit_Spell(int player)
     spell_status = wizard_records[player].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
         ai_spell_weights[i] = 0;
-    if (spell_status[0x02] == 2)  /* Resist Elements */
+    if (spell_status[SPELL_RESIST_ELEMENTS] == 2)
         ai_spell_weights[1] = 5;
-    if (spell_status[0x07] == 2)  /* Stone Skin */
+    if (spell_status[SPELL_STONE_SKIN] == 2)
         ai_spell_weights[2] = 15;
-    if (spell_status[0x15] == 2)  /* Elemental Armor */
+    if (spell_status[SPELL_ELEMENTAL_ARMOR] == 2)
         ai_spell_weights[3] = 5;
-    if (spell_status[0x18] == 2)  /* Iron Skin */
+    if (spell_status[SPELL_IRON_SKIN] == 2)
         ai_spell_weights[4] = 30;
-    if (spell_status[0x1F] == 2)  /* Regeneration */
+    if (spell_status[SPELL_REGENERATION] == 2)
         ai_spell_weights[5] = 10;
-    if (spell_status[0x29] == 2)  /* Resist Magic */
+    if (spell_status[SPELL_RESIST_MAGIC] == 2)
         ai_spell_weights[6] = 5;
-    if (spell_status[0x33] == 2)  /* Blur, never chosen */
+    if (spell_status[SPELL_BLUR] == 2)  /* never chosen */
         ai_spell_weights[7] = 0;
-    if (spell_status[0x45] == 2)  /* Magic Immunity */
+    if (spell_status[SPELL_MAGIC_IMMUNITY] == 2)
         ai_spell_weights[9] = 20;
-    if (spell_status[0x5E] == 2)  /* Flame Blade */
+    if (spell_status[SPELL_FLAME_BLADE] == 2)
         ai_spell_weights[10] = 30;
-    if (spell_status[0x56] == 2)  /* Eldritch Weapon */
+    if (spell_status[SPELL_ELDRITCH_WEAPON] == 2)
         ai_spell_weights[11] = 15;
-    if (spell_status[0x63] == 2)  /* Immolation */
+    if (spell_status[SPELL_IMMOLATION] == 2)
         ai_spell_weights[12] = 10;
-    if (spell_status[0x7C] == 2)  /* Holy Weapon */
+    if (spell_status[SPELL_HOLY_WEAPON] == 2)
         ai_spell_weights[13] = 10;
-    if (spell_status[0x79] == 2)  /* Bless */
+    if (spell_status[SPELL_BLESS] == 2)
         ai_spell_weights[14] = 5;
-    if (spell_status[0x7E] == 2)  /* Holy Armor */
+    if (spell_status[SPELL_HOLY_ARMOR] == 2)
         ai_spell_weights[15] = 10;
-    if (spell_status[0x82] == 2)  /* Heroism */
+    if (spell_status[SPELL_HEROISM] == 2)
         ai_spell_weights[16] = 10;
-    if (spell_status[0x83] == 2)  /* True Sight */
+    if (spell_status[SPELL_TRUE_SIGHT] == 2)
         ai_spell_weights[17] = 5;
-    if (spell_status[0x8F] == 2)  /* Invulnerability */
+    if (spell_status[SPELL_INVULNERABILITY] == 2)
         ai_spell_weights[18] = 20;
-    if (spell_status[0x8D] == 2)  /* Lionheart */
+    if (spell_status[SPELL_LIONHEART] == 2)
         ai_spell_weights[19] = 30;
-    if (spell_status[0x90] == 2)  /* Righteousness */
+    if (spell_status[SPELL_RIGHTEOUSNESS] == 2)
         ai_spell_weights[20] = 5;
-    if (spell_status[0xA4] == 2)  /* Cloak of Fear */
+    if (spell_status[SPELL_CLOAK_OF_FEAR] == 2)
         ai_spell_weights[21] = 10;
-    if (spell_status[0xB5] == 2)  /* Wraith Form */
+    if (spell_status[SPELL_WRAITH_FORM] == 2)
         ai_spell_weights[23] = 5;
-    if (spell_status[0x08] == 2)  /* Water Walking */
+    if (spell_status[SPELL_WATER_WALKING] == 2)
         ai_spell_weights[24] = 30;
-    if (spell_status[0x10] == 2)  /* Path Finding */
+    if (spell_status[SPELL_PATH_FINDING] == 2)
         ai_spell_weights[25] = 5;
-    if (spell_status[0x21] == 2)  /* Entangle, never chosen */
+    if (spell_status[SPELL_ENTANGLE] == 2)  /* never chosen */
         ai_spell_weights[26] = 0;
-    if (spell_status[0x38] == 2)  /* Flight */
+    if (spell_status[SPELL_FLIGHT] == 2)
         ai_spell_weights[27] = 25;
-    if (spell_status[0x3F] == 2)  /* Wind Walking */
+    if (spell_status[SPELL_WIND_WALKING] == 2)
         ai_spell_weights[28] = 50;
-    if (spell_status[0x7B] == 2)  /* Endurance */
+    if (spell_status[SPELL_ENDURANCE] == 2)
         ai_spell_weights[29] = 10;
     /* Plane Shift, unless a wizard has Planar Seal (enchantment 20). */
     /* BUG: only wizards 0 to 3 are looked at; with four opponents wizard 4's Planar Seal goes
        unseen, and the computer may still cast Plane Shift, which the seal makes useless. */
-    if (spell_status[0x84] == 2 && wizard_records[0].enchantments[20] == 0 && wizard_records[1].enchantments[20] == 0
+    if (spell_status[SPELL_PLANE_SHIFT] == 2 && wizard_records[0].enchantments[20] == 0 && wizard_records[1].enchantments[20] == 0
         && wizard_records[2].enchantments[20] == 0 && wizard_records[3].enchantments[20] == 0)
         ai_spell_weights[30] = 20;
-    if (spell_status[0x8A] == 2)  /* Planar Travel */
+    if (spell_status[SPELL_PLANAR_TRAVEL] == 2)
         ai_spell_weights[31] = 5;
-    if (spell_status[0x13] == 2)  /* Nature's Cures */
+    if (spell_status[SPELL_NATURES_CURES] == 2)
         ai_spell_weights[32] = 5;
-    if (spell_status[0x37] == 2)  /* Enchant Road */
+    if (spell_status[SPELL_ENCHANT_ROAD] == 2)
         ai_spell_weights[33] = 10;
-    if (spell_status[0x36] == 2)  /* Spell Lock */
+    if (spell_status[SPELL_SPELL_LOCK] == 2)
         ai_spell_weights[34] = 10;
-    if (spell_status[0x3E] == 2)  /* Invisibility */
+    if (spell_status[SPELL_INVISIBILITY] == 2)
         ai_spell_weights[35] = 40;
-    if (spell_status[0x5D] == 2 && wizard_records[player].enchantments[11] == 0)  /* Chaos Channels, not under its own Doom Mastery */
+    if (spell_status[SPELL_CHAOS_CHANNELS] == 2 && wizard_records[player].enchantments[11] == 0)  /* not under its own Doom Mastery */
         ai_spell_weights[36] = 25;
-    if (spell_status[0xAD] == 2 && wizard_records[player].enchantments[2] == 0)  /* Lycanthropy, not under its own Zombie Mastery */
+    if (spell_status[SPELL_LYCANTHROPY] == 2 && wizard_records[player].enchantments[2] == 0)  /* not under its own Zombie Mastery */
         ai_spell_weights[37] = 25;
-    if (spell_status[0xAF] == 2)  /* Black Channels */
+    if (spell_status[SPELL_BLACK_CHANNELS] == 2)
         ai_spell_weights[38] = 25;
-    if (spell_status[0x2C] == 2)  /* Guardian Wind */
+    if (spell_status[SPELL_GUARDIAN_WIND] == 2)
         ai_spell_weights[39] = 10;
-    if (spell_status[0x04] == 2)  /* Giant Strength */
+    if (spell_status[SPELL_GIANT_STRENGTH] == 2)
         ai_spell_weights[40] = 10;
     if (AI_Life_Spells_Opposed() == 1) {
         for (i = 13; i <= 20; i++)
@@ -914,46 +914,46 @@ int far AI_Pick_Unit_Spell(int player)
     }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
-    case 1: return 0x02;
-    case 2: return 0x07;
-    case 3: return 0x15;
-    case 4: return 0x18;
-    case 5: return 0x1F;
-    case 6: return 0x29;
+    case 1: return SPELL_RESIST_ELEMENTS;
+    case 2: return SPELL_STONE_SKIN;
+    case 3: return SPELL_ELEMENTAL_ARMOR;
+    case 4: return SPELL_IRON_SKIN;
+    case 5: return SPELL_REGENERATION;
+    case 6: return SPELL_RESIST_MAGIC;
     case 7: break;
-    case 9: return 0x45;
-    case 10: return 0x5E;
-    case 11: return 0x56;
-    case 12: return 0x63;
-    case 13: return 0x7C;
-    case 14: return 0x79;
-    case 15: return 0x7E;
-    case 16: return 0x82;
-    case 17: return 0x83;
-    case 18: return 0x8F;
-    case 19: return 0x8D;
-    case 20: return 0x90;
-    case 21: return 0xA4;
-    case 23: return 0xB5;
-    case 24: return 0x08;
-    case 25: return 0x10;
-    case 26: return 0x21;
-    case 27: return 0x38;
-    case 28: return 0x3F;
-    case 29: return 0x7B;
-    case 30: return 0x84;
-    case 31: return 0x8A;
-    case 32: return 0x13;
-    case 33: return 0x37;
-    case 34: return 0x36;
-    case 35: return 0x3E;
-    case 36: return 0x5D;
-    case 37: return 0xAD;
-    case 38: return 0xAF;
-    case 39: return 0x2C;
-    case 40: return 0x04;
+    case 9: return SPELL_MAGIC_IMMUNITY;
+    case 10: return SPELL_FLAME_BLADE;
+    case 11: return SPELL_ELDRITCH_WEAPON;
+    case 12: return SPELL_IMMOLATION;
+    case 13: return SPELL_HOLY_WEAPON;
+    case 14: return SPELL_BLESS;
+    case 15: return SPELL_HOLY_ARMOR;
+    case 16: return SPELL_HEROISM;
+    case 17: return SPELL_TRUE_SIGHT;
+    case 18: return SPELL_INVULNERABILITY;
+    case 19: return SPELL_LIONHEART;
+    case 20: return SPELL_RIGHTEOUSNESS;
+    case 21: return SPELL_CLOAK_OF_FEAR;
+    case 23: return SPELL_WRAITH_FORM;
+    case 24: return SPELL_WATER_WALKING;
+    case 25: return SPELL_PATH_FINDING;
+    case 26: return SPELL_ENTANGLE;
+    case 27: return SPELL_FLIGHT;
+    case 28: return SPELL_WIND_WALKING;
+    case 29: return SPELL_ENDURANCE;
+    case 30: return SPELL_PLANE_SHIFT;
+    case 31: return SPELL_PLANAR_TRAVEL;
+    case 32: return SPELL_NATURES_CURES;
+    case 33: return SPELL_ENCHANT_ROAD;
+    case 34: return SPELL_SPELL_LOCK;
+    case 35: return SPELL_INVISIBILITY;
+    case 36: return SPELL_CHAOS_CHANNELS;
+    case 37: return SPELL_LYCANTHROPY;
+    case 38: return SPELL_BLACK_CHANNELS;
+    case 39: return SPELL_GUARDIAN_WIND;
+    case 40: return SPELL_GIANT_STRENGTH;
     }
-    return 0;
+    return SPELL_NONE;
 }
 
 /*
@@ -972,14 +972,14 @@ int far AI_Pick_Opposing_Enchantment(int player)
         ai_spell_weights[i] = 0;
     /* BUG: unlike AI_Pick_Enchantment, none of these skips an Enchantment the wizard already has:
        once one of them is in effect the computer may cast it again, spending its mana for nothing. */
-    if (spell_status[0x28] == 2)  /* Nature's Wrath */
-        ai_spell_weights[1] = spell_data[0x28].cost / 10;
-    if (spell_status[0x9C] == 2)  /* Life Force */
-        ai_spell_weights[2] = spell_data[0x9C].cost / 10;
-    if (spell_status[0x9D] == 2)  /* Tranquility */
-        ai_spell_weights[3] = spell_data[0x9D].cost / 10;
-    if (spell_status[0xC6] == 2)  /* Evil Omens */
-        ai_spell_weights[4] = spell_data[0xC6].cost / 10;
+    if (spell_status[SPELL_NATURES_WRATH] == 2)
+        ai_spell_weights[1] = spell_data[SPELL_NATURES_WRATH].cost / 10;
+    if (spell_status[SPELL_LIFE_FORCE] == 2)
+        ai_spell_weights[2] = spell_data[SPELL_LIFE_FORCE].cost / 10;
+    if (spell_status[SPELL_TRANQUILITY] == 2)
+        ai_spell_weights[3] = spell_data[SPELL_TRANQUILITY].cost / 10;
+    if (spell_status[SPELL_EVIL_OMENS] == 2)
+        ai_spell_weights[4] = spell_data[SPELL_EVIL_OMENS].cost / 10;
     if (AI_Life_Spells_Opposed() == 1)
         for (i = 2; i <= 3; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
@@ -997,12 +997,12 @@ int far AI_Pick_Opposing_Enchantment(int player)
         }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
-    case 1: return 0x28;
-    case 2: return 0x9C;
-    case 3: return 0x9D;
-    case 4: return 0xC6;
+    case 1: return SPELL_NATURES_WRATH;
+    case 2: return SPELL_LIFE_FORCE;
+    case 3: return SPELL_TRANQUILITY;
+    case 4: return SPELL_EVIL_OMENS;
     }
-    return 0;
+    return SPELL_NONE;
 }
 /*
  * The computer wizard's choice of an Enchantment it lacks, or of Great Unsummoning, Spell Binding
@@ -1018,46 +1018,46 @@ int far AI_Pick_Enchantment(int player)
     spell_status = wizard_records[player].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
         ai_spell_weights[i] = 0;
-    if (spell_status[0x26] == 2 && wizard_records[player].enchantments[9] == 0)  /* Herb Mastery */
-        ai_spell_weights[1] = spell_data[0x26].cost / 10;
-    if (spell_status[0x39] == 2 && wizard_records[player].enchantments[4] == 0)  /* Wind Mastery */
-        ai_spell_weights[2] = spell_data[0x39].cost / 10;
-    if (spell_status[0x3B] == 2 && wizard_records[player].enchantments[3] == 0)  /* Aura of Majesty */
-        ai_spell_weights[3] = spell_data[0x3B].cost / 10;
-    if (spell_status[0x4B] == 2)  /* Great Unsummoning */
-        ai_spell_weights[4] = spell_data[0x4B].cost / 10;
-    if (spell_status[0x4F] == 2 && wizard_records[player].enchantments[5] == 0)  /* Suppress Magic */
-        ai_spell_weights[5] = spell_data[0x4F].cost / 10;
-    if (spell_status[0x4C] == 2)  /* Spell Binding */
-        ai_spell_weights[6] = spell_data[0x4C].cost / 10;
-    if (spell_status[0x72] == 2 && wizard_records[player].enchantments[12] == 0)  /* Great Wasting */
-        ai_spell_weights[7] = spell_data[0x72].cost / 10;
-    if (spell_status[0x74] == 2 && wizard_records[player].enchantments[10] == 0)  /* Chaos Surge */
-        ai_spell_weights[8] = spell_data[0x74].cost / 10;
-    if (spell_status[0x75] == 2 && wizard_records[player].enchantments[11] == 0)  /* Doom Mastery */
-        ai_spell_weights[9] = spell_data[0x75].cost / 10;
-    if (spell_status[0x71] == 2 && wizard_records[player].enchantments[13] == 0)  /* Meteor Storm */
-        ai_spell_weights[10] = spell_data[0x71].cost / 10;
-    if (spell_status[0x78] == 2 && wizard_records[player].enchantments[14] == 0)  /* Armageddon */
-        ai_spell_weights[11] = spell_data[0x78].cost / 10;
-    if (spell_status[0x7F] == 2 && wizard_records[player].enchantments[18] == 0)  /* Just Cause */
-        ai_spell_weights[12] = spell_data[0x7F].cost / 10;
-    if (spell_status[0x87] == 2 && wizard_records[player].enchantments[20] == 0 && More_Myrror_Cities_Than_Human(player))  /* Planar Seal */
-        ai_spell_weights[13] = spell_data[0x87].cost / 20;
-    if (spell_status[0x9A] == 2 && wizard_records[player].enchantments[19] == 0)  /* Holy Arms */
-        ai_spell_weights[14] = spell_data[0x9A].cost / 10;
-    if (spell_status[0xA0] == 2 && wizard_records[player].enchantments[21] == 0)  /* Charm of Life */
-        ai_spell_weights[15] = spell_data[0xA0].cost / 10;
-    if (spell_status[0x9E] == 2 && wizard_records[player].enchantments[17] == 0)  /* Crusade */
-        ai_spell_weights[16] = spell_data[0x9E].cost / 10;
-    if (spell_status[0xC5] == 2 && wizard_records[player].enchantments[0] == 0)  /* Eternal Night */
-        ai_spell_weights[17] = spell_data[0xC5].cost / 10;
-    if (spell_status[0xC7] == 2)  /* Death Wish */
-        ai_spell_weights[18] = spell_data[0xC7].cost / 10;
-    if (spell_status[0xBC] == 2 && wizard_records[player].enchantments[2] == 0)  /* Zombie Mastery */
-        ai_spell_weights[19] = spell_data[0xBC].cost / 10;
-    if (spell_status[0xD1] == 2 && wizard_records[player].enchantments[23] == 0)  /* Awareness */
-        ai_spell_weights[20] = spell_data[0xD1].cost / 10;
+    if (spell_status[SPELL_HERB_MASTERY] == 2 && wizard_records[player].enchantments[9] == 0)
+        ai_spell_weights[1] = spell_data[SPELL_HERB_MASTERY].cost / 10;
+    if (spell_status[SPELL_WIND_MASTERY] == 2 && wizard_records[player].enchantments[4] == 0)
+        ai_spell_weights[2] = spell_data[SPELL_WIND_MASTERY].cost / 10;
+    if (spell_status[SPELL_AURA_OF_MAJESTY] == 2 && wizard_records[player].enchantments[3] == 0)
+        ai_spell_weights[3] = spell_data[SPELL_AURA_OF_MAJESTY].cost / 10;
+    if (spell_status[SPELL_GREAT_UNSUMMONING] == 2)
+        ai_spell_weights[4] = spell_data[SPELL_GREAT_UNSUMMONING].cost / 10;
+    if (spell_status[SPELL_SUPPRESS_MAGIC] == 2 && wizard_records[player].enchantments[5] == 0)
+        ai_spell_weights[5] = spell_data[SPELL_SUPPRESS_MAGIC].cost / 10;
+    if (spell_status[SPELL_SPELL_BINDING] == 2)
+        ai_spell_weights[6] = spell_data[SPELL_SPELL_BINDING].cost / 10;
+    if (spell_status[SPELL_GREAT_WASTING] == 2 && wizard_records[player].enchantments[12] == 0)
+        ai_spell_weights[7] = spell_data[SPELL_GREAT_WASTING].cost / 10;
+    if (spell_status[SPELL_CHAOS_SURGE] == 2 && wizard_records[player].enchantments[10] == 0)
+        ai_spell_weights[8] = spell_data[SPELL_CHAOS_SURGE].cost / 10;
+    if (spell_status[SPELL_DOOM_MASTERY] == 2 && wizard_records[player].enchantments[11] == 0)
+        ai_spell_weights[9] = spell_data[SPELL_DOOM_MASTERY].cost / 10;
+    if (spell_status[SPELL_METEOR_STORM] == 2 && wizard_records[player].enchantments[13] == 0)
+        ai_spell_weights[10] = spell_data[SPELL_METEOR_STORM].cost / 10;
+    if (spell_status[SPELL_ARMAGEDDON] == 2 && wizard_records[player].enchantments[14] == 0)
+        ai_spell_weights[11] = spell_data[SPELL_ARMAGEDDON].cost / 10;
+    if (spell_status[SPELL_JUST_CAUSE] == 2 && wizard_records[player].enchantments[18] == 0)
+        ai_spell_weights[12] = spell_data[SPELL_JUST_CAUSE].cost / 10;
+    if (spell_status[SPELL_PLANAR_SEAL] == 2 && wizard_records[player].enchantments[20] == 0 && More_Myrror_Cities_Than_Human(player))
+        ai_spell_weights[13] = spell_data[SPELL_PLANAR_SEAL].cost / 20;
+    if (spell_status[SPELL_HOLY_ARMS] == 2 && wizard_records[player].enchantments[19] == 0)
+        ai_spell_weights[14] = spell_data[SPELL_HOLY_ARMS].cost / 10;
+    if (spell_status[SPELL_CHARM_OF_LIFE] == 2 && wizard_records[player].enchantments[21] == 0)
+        ai_spell_weights[15] = spell_data[SPELL_CHARM_OF_LIFE].cost / 10;
+    if (spell_status[SPELL_CRUSADE] == 2 && wizard_records[player].enchantments[17] == 0)
+        ai_spell_weights[16] = spell_data[SPELL_CRUSADE].cost / 10;
+    if (spell_status[SPELL_ETERNAL_NIGHT] == 2 && wizard_records[player].enchantments[0] == 0)
+        ai_spell_weights[17] = spell_data[SPELL_ETERNAL_NIGHT].cost / 10;
+    if (spell_status[SPELL_DEATH_WISH] == 2)
+        ai_spell_weights[18] = spell_data[SPELL_DEATH_WISH].cost / 10;
+    if (spell_status[SPELL_ZOMBIE_MASTERY] == 2 && wizard_records[player].enchantments[2] == 0)
+        ai_spell_weights[19] = spell_data[SPELL_ZOMBIE_MASTERY].cost / 10;
+    if (spell_status[SPELL_AWARENESS] == 2 && wizard_records[player].enchantments[23] == 0)
+        ai_spell_weights[20] = spell_data[SPELL_AWARENESS].cost / 10;
     if (AI_Life_Spells_Opposed() == 1)
         for (i = 12; i <= 16; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
@@ -1084,28 +1084,28 @@ int far AI_Pick_Enchantment(int player)
         }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
-    case 1: return 0x26;
-    case 2: return 0x39;
-    case 3: return 0x3B;
-    case 4: return 0x4B;
-    case 5: return 0x4F;
-    case 6: return 0x4C;
-    case 7: return 0x72;
-    case 8: return 0x74;
-    case 9: return 0x75;
-    case 10: return 0x71;
-    case 11: return 0x78;
-    case 12: return 0x7F;
-    case 13: return 0x87;
-    case 14: return 0x9A;
-    case 15: return 0xA0;
-    case 16: return 0x9E;
-    case 17: return 0xC5;
-    case 18: return 0xC7;
-    case 19: return 0xBC;
-    case 20: return 0xD1;
+    case 1: return SPELL_HERB_MASTERY;
+    case 2: return SPELL_WIND_MASTERY;
+    case 3: return SPELL_AURA_OF_MAJESTY;
+    case 4: return SPELL_GREAT_UNSUMMONING;
+    case 5: return SPELL_SUPPRESS_MAGIC;
+    case 6: return SPELL_SPELL_BINDING;
+    case 7: return SPELL_GREAT_WASTING;
+    case 8: return SPELL_CHAOS_SURGE;
+    case 9: return SPELL_DOOM_MASTERY;
+    case 10: return SPELL_METEOR_STORM;
+    case 11: return SPELL_ARMAGEDDON;
+    case 12: return SPELL_JUST_CAUSE;
+    case 13: return SPELL_PLANAR_SEAL;
+    case 14: return SPELL_HOLY_ARMS;
+    case 15: return SPELL_CHARM_OF_LIFE;
+    case 16: return SPELL_CRUSADE;
+    case 17: return SPELL_ETERNAL_NIGHT;
+    case 18: return SPELL_DEATH_WISH;
+    case 19: return SPELL_ZOMBIE_MASTERY;
+    case 20: return SPELL_AWARENESS;
     }
-    return 0;
+    return SPELL_NONE;
 }
 /*
  * The computer wizard's choice of a spell against another wizard's cities, nodes, units or mana,
@@ -1122,44 +1122,44 @@ int far AI_Pick_Hostile_Spell(int player)
     spell_status = wizard_records[player].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
         ai_spell_weights[i] = 0;
-    if (spell_status[0x19] == 2)  /* Ice Storm */
-        ai_spell_weights[1] = spell_data[0x19].cost / 10;
-    if (spell_status[0x1A] == 2)  /* Earthquake */
-        ai_spell_weights[2] = spell_data[0x1A].cost / 10;
-    if (spell_status[0x3A] == 2)  /* Spell Blast */
-        ai_spell_weights[3] = spell_data[0x3A].cost / 2;
-    if (spell_status[0x44] == 2)  /* Stasis */
-        ai_spell_weights[4] = spell_data[0x44].cost / 5;
-    if (spell_status[0x50] == 2 && wizard_records[player].mana >= 3000)  /* Time Stop */
-        ai_spell_weights[5] = spell_data[0x50].cost / 10;
-    if (spell_status[0x55] == 2)  /* Corruption */
-        ai_spell_weights[6] = spell_data[0x55].cost / 5;
-    if (spell_status[0x6B] == 2)  /* Fire Storm */
-        ai_spell_weights[7] = spell_data[0x6B].cost / 10;
-    if (spell_status[0x62] == 2 && wizard_records[player].enchantments[14] == 0)  /* Raise Volcano, not under its own Armageddon */
-        ai_spell_weights[8] = spell_data[0x62].cost / 10;
-    if (spell_status[0x6E] == 2)  /* Chaos Rift */
-        ai_spell_weights[10] = spell_data[0x6E].cost / 3;
-    if (spell_status[0x77] == 2)  /* Call the Void */
-        ai_spell_weights[11] = spell_data[0x77].cost / 2;
-    if (spell_status[0xBD] == 2)  /* Famine */
-        ai_spell_weights[12] = spell_data[0xBD].cost / 5;
-    if (spell_status[0xBA] == 2)  /* Warp Node */
-        ai_spell_weights[13] = spell_data[0xBA].cost / 3;
-    if (spell_status[0xBB] == 2)  /* Black Wind */
-        ai_spell_weights[14] = spell_data[0xBB].cost / 10;
-    if (spell_status[0xAB] == 2)  /* Drain Power */
-        ai_spell_weights[15] = spell_data[0xAB].cost / 5;
-    if (spell_status[0xB7] == 2)  /* Evil Presence */
-        ai_spell_weights[16] = spell_data[0xB7].cost / 5;
-    if (spell_status[0xB1] == 2)  /* Subversion */
-        ai_spell_weights[17] = spell_data[0xB1].cost / 10;
-    if (spell_status[0xC4] == 2)  /* Pestilence */
-        ai_spell_weights[18] = spell_data[0xC4].cost / 2;
-    if (spell_status[0xBE] == 2)  /* Cursed Lands */
-        ai_spell_weights[19] = spell_data[0xBE].cost / 5;
-    if (spell_status[0xBF] == 2)  /* Cruel Unminding */
-        ai_spell_weights[20] = spell_data[0xBF].cost / 5;
+    if (spell_status[SPELL_ICE_STORM] == 2)
+        ai_spell_weights[1] = spell_data[SPELL_ICE_STORM].cost / 10;
+    if (spell_status[SPELL_EARTHQUAKE] == 2)
+        ai_spell_weights[2] = spell_data[SPELL_EARTHQUAKE].cost / 10;
+    if (spell_status[SPELL_SPELL_BLAST] == 2)
+        ai_spell_weights[3] = spell_data[SPELL_SPELL_BLAST].cost / 2;
+    if (spell_status[SPELL_STASIS] == 2)
+        ai_spell_weights[4] = spell_data[SPELL_STASIS].cost / 5;
+    if (spell_status[SPELL_TIME_STOP] == 2 && wizard_records[player].mana >= 3000)
+        ai_spell_weights[5] = spell_data[SPELL_TIME_STOP].cost / 10;
+    if (spell_status[SPELL_CORRUPTION] == 2)
+        ai_spell_weights[6] = spell_data[SPELL_CORRUPTION].cost / 5;
+    if (spell_status[SPELL_FIRE_STORM] == 2)
+        ai_spell_weights[7] = spell_data[SPELL_FIRE_STORM].cost / 10;
+    if (spell_status[SPELL_RAISE_VOLCANO] == 2 && wizard_records[player].enchantments[14] == 0)  /* not under its own Armageddon */
+        ai_spell_weights[8] = spell_data[SPELL_RAISE_VOLCANO].cost / 10;
+    if (spell_status[SPELL_CHAOS_RIFT] == 2)
+        ai_spell_weights[10] = spell_data[SPELL_CHAOS_RIFT].cost / 3;
+    if (spell_status[SPELL_CALL_THE_VOID] == 2)
+        ai_spell_weights[11] = spell_data[SPELL_CALL_THE_VOID].cost / 2;
+    if (spell_status[SPELL_FAMINE] == 2)
+        ai_spell_weights[12] = spell_data[SPELL_FAMINE].cost / 5;
+    if (spell_status[SPELL_WARP_NODE] == 2)
+        ai_spell_weights[13] = spell_data[SPELL_WARP_NODE].cost / 3;
+    if (spell_status[SPELL_BLACK_WIND] == 2)
+        ai_spell_weights[14] = spell_data[SPELL_BLACK_WIND].cost / 10;
+    if (spell_status[SPELL_DRAIN_POWER] == 2)
+        ai_spell_weights[15] = spell_data[SPELL_DRAIN_POWER].cost / 5;
+    if (spell_status[SPELL_EVIL_PRESENCE] == 2)
+        ai_spell_weights[16] = spell_data[SPELL_EVIL_PRESENCE].cost / 5;
+    if (spell_status[SPELL_SUBVERSION] == 2)
+        ai_spell_weights[17] = spell_data[SPELL_SUBVERSION].cost / 10;
+    if (spell_status[SPELL_PESTILENCE] == 2)
+        ai_spell_weights[18] = spell_data[SPELL_PESTILENCE].cost / 2;
+    if (spell_status[SPELL_CURSED_LANDS] == 2)
+        ai_spell_weights[19] = spell_data[SPELL_CURSED_LANDS].cost / 5;
+    if (spell_status[SPELL_CRUEL_UNMINDING] == 2)
+        ai_spell_weights[20] = spell_data[SPELL_CRUEL_UNMINDING].cost / 5;
     if (Wizard_Knows_Any_City(player) == 0) {
         ai_spell_weights[16] = 0;
         ai_spell_weights[19] = 0;
@@ -1197,27 +1197,27 @@ int far AI_Pick_Hostile_Spell(int player)
         }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
-    case 1: return 0x19;
-    case 2: return 0x1A;
-    case 3: return 0x3A;
-    case 4: return 0x44;
-    case 5: return 0x50;
-    case 6: return 0x55;
-    case 7: return 0x6B;
-    case 8: return 0x62;
-    case 10: return 0x6E;
-    case 11: return 0x77;
-    case 12: return 0xBD;
-    case 13: return 0xBA;
-    case 14: return 0xBB;
-    case 15: return 0xAB;
-    case 16: return 0xB7;
-    case 17: return 0xB1;
-    case 18: return 0xC4;
-    case 19: return 0xBE;
-    case 20: return 0xBF;
+    case 1: return SPELL_ICE_STORM;
+    case 2: return SPELL_EARTHQUAKE;
+    case 3: return SPELL_SPELL_BLAST;
+    case 4: return SPELL_STASIS;
+    case 5: return SPELL_TIME_STOP;
+    case 6: return SPELL_CORRUPTION;
+    case 7: return SPELL_FIRE_STORM;
+    case 8: return SPELL_RAISE_VOLCANO;
+    case 10: return SPELL_CHAOS_RIFT;
+    case 11: return SPELL_CALL_THE_VOID;
+    case 12: return SPELL_FAMINE;
+    case 13: return SPELL_WARP_NODE;
+    case 14: return SPELL_BLACK_WIND;
+    case 15: return SPELL_DRAIN_POWER;
+    case 16: return SPELL_EVIL_PRESENCE;
+    case 17: return SPELL_SUBVERSION;
+    case 18: return SPELL_PESTILENCE;
+    case 19: return SPELL_CURSED_LANDS;
+    case 20: return SPELL_CRUEL_UNMINDING;
     }
-    return 0;
+    return SPELL_NONE;
 }
 /*
  * The computer wizard's choice of a spell on its own cities or lands (a city enchantment, Move
@@ -1238,43 +1238,43 @@ int far AI_Pick_City_Spell(int player)
     spell_status = wizard_records[player].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
         ai_spell_weights[i] = 0;
-    if (spell_status[0x03] == 2 && AI_Find_Wall_Of_Stone_City(player, &city) == 1)
+    if (spell_status[SPELL_WALL_OF_STONE] == 2 && AI_Find_Wall_Of_Stone_City(player, &city) == 1)
         ai_spell_weights[1] = game_turn / 6;
-    if (spell_status[0x12] == 2 && AI_Find_Transmute_Square(player, &x, &y, &plane) == 1)
+    if (spell_status[SPELL_TRANSMUTE] == 2 && AI_Find_Transmute_Square(player, &x, &y, &plane) == 1)
         ai_spell_weights[2] = 200;
-    if (spell_status[0x0F] == 2 && AI_Find_Change_Terrain_Square(player, &x, &y, &plane) == 1)
+    if (spell_status[SPELL_CHANGE_TERRAIN] == 2 && AI_Find_Change_Terrain_Square(player, &x, &y, &plane) == 1)
         ai_spell_weights[3] = 50;
-    if (spell_status[0x1C] == 2 && AI_Find_Move_Fortress_City(player, &city) == 1)
+    if (spell_status[SPELL_MOVE_FORTRESS] == 2 && AI_Find_Move_Fortress_City(player, &city) == 1)
         ai_spell_weights[5] = game_turn / 15;
-    if (spell_status[0x25] == 2 && AI_Find_Earth_Gate_City(player, &city) == 1)
+    if (spell_status[SPELL_EARTH_GATE] == 2 && AI_Find_Earth_Gate_City(player, &city) == 1)
         ai_spell_weights[6] = game_turn / 15;
-    if (spell_status[0x1D] == 2 && AI_Find_Gaias_Blessing_City(player, &city) == 1)
+    if (spell_status[SPELL_GAIAS_BLESSING] == 2 && AI_Find_Gaias_Blessing_City(player, &city) == 1)
         ai_spell_weights[7] = 300;
-    if (spell_status[0x4D] == 2 && AI_Find_Flying_Fortress_City(player, &city) == 1)
+    if (spell_status[SPELL_FLYING_FORTRESS] == 2 && AI_Find_Flying_Fortress_City(player, &city) == 1)
         ai_spell_weights[8] = 100;
-    if (spell_status[0x57] == 2 && AI_Find_Wall_Of_Fire_City(player, &city) == 1)
+    if (spell_status[SPELL_WALL_OF_FIRE] == 2 && AI_Find_Wall_Of_Fire_City(player, &city) == 1)
         ai_spell_weights[9] = game_turn / 20;
-    if (spell_status[0x8B] == 2 && AI_Find_Heavenly_Light_City(player, &city) == 1)
+    if (spell_status[SPELL_HEAVENLY_LIGHT] == 2 && AI_Find_Heavenly_Light_City(player, &city) == 1)
         ai_spell_weights[10] = game_turn / 25;
-    if (spell_status[0x94] == 2 && AI_Find_Stream_Of_Life_City(player, &city) == 1)
+    if (spell_status[SPELL_STREAM_OF_LIFE] == 2 && AI_Find_Stream_Of_Life_City(player, &city) == 1)
         ai_spell_weights[11] = game_turn / 10;
-    if (spell_status[0x98] == 2 && AI_Find_Inspirations_City(player, &city) == 1)
+    if (spell_status[SPELL_INSPIRATIONS] == 2 && AI_Find_Inspirations_City(player, &city) == 1)
         ai_spell_weights[12] = 300;
-    if (spell_status[0x91] == 2 && AI_Find_Prosperity_City(player, &city) == 1)
+    if (spell_status[SPELL_PROSPERITY] == 2 && AI_Find_Prosperity_City(player, &city) == 1)
         ai_spell_weights[13] = 300;
-    if (spell_status[0x99] == 2 && AI_Pick_Astral_Gate_City(player, &city) == 1)  /* never chosen */
+    if (spell_status[SPELL_ASTRAL_GATE] == 2 && AI_Pick_Astral_Gate_City(player, &city) == 1)  /* never chosen */
         ai_spell_weights[14] = 0;
-    if (spell_status[0xA3] == 2 && AI_Pick_Dark_Rituals_City(player, &city) == 1)
+    if (spell_status[SPELL_DARK_RITUALS] == 2 && AI_Pick_Dark_Rituals_City(player, &city) == 1)
         ai_spell_weights[15] = 100;
-    if (spell_status[0xB9] == 2 && AI_Pick_Cloud_Of_Shadow_City(player, &city) == 1)
+    if (spell_status[SPELL_CLOUD_OF_SHADOW] == 2 && AI_Pick_Cloud_Of_Shadow_City(player, &city) == 1)
         ai_spell_weights[16] = game_turn / 20;
-    if (spell_status[0x48] == 2 && AI_Pick_Spell_Ward_City(player, &city, &realm) == 1)
+    if (spell_status[SPELL_SPELL_WARD] == 2 && AI_Pick_Spell_Ward_City(player, &city, &realm) == 1)
         ai_spell_weights[17] = 100;
-    if (spell_status[0x9B] == 2 && AI_Pick_Consecration_City(player, &city) == 1)
+    if (spell_status[SPELL_CONSECRATION] == 2 && AI_Pick_Consecration_City(player, &city) == 1)
         ai_spell_weights[18] = 100;
-    if (spell_status[0xB2] == 2 && AI_Find_Wall_Of_Darkness_City(player, &city) == 1)
+    if (spell_status[SPELL_WALL_OF_DARKNESS] == 2 && AI_Find_Wall_Of_Darkness_City(player, &city) == 1)
         ai_spell_weights[19] = game_turn / 20;
-    if (spell_status[0x92] == 2 && AI_Find_Altar_Of_Battle_City(player, &city) == 1)
+    if (spell_status[SPELL_ALTAR_OF_BATTLE] == 2 && AI_Find_Altar_Of_Battle_City(player, &city) == 1)
         ai_spell_weights[20] = 50;
     if (AI_Life_Spells_Opposed() == 1) {
         for (i = 10; i <= 14; i++)
@@ -1313,27 +1313,27 @@ int far AI_Pick_City_Spell(int player)
     }
     pick = Pick_By_Weight(ai_spell_weights, 50);
     switch (pick) {
-    case 1: return 0x03;
-    case 2: return 0x12;
-    case 3: return 0x0F;
-    case 5: return 0x1C;
-    case 6: return 0x25;
-    case 7: return 0x1D;
-    case 8: return 0x4D;
-    case 9: return 0x57;
-    case 10: return 0x8B;
-    case 11: return 0x94;
-    case 12: return 0x98;
-    case 13: return 0x91;
-    case 14: return 0x99;
-    case 15: return 0xA3;
-    case 16: return 0xB9;
-    case 17: return 0x48;
-    case 18: return 0x9B;
-    case 19: return 0xB2;
-    case 20: return 0x92;
+    case 1: return SPELL_WALL_OF_STONE;
+    case 2: return SPELL_TRANSMUTE;
+    case 3: return SPELL_CHANGE_TERRAIN;
+    case 5: return SPELL_MOVE_FORTRESS;
+    case 6: return SPELL_EARTH_GATE;
+    case 7: return SPELL_GAIAS_BLESSING;
+    case 8: return SPELL_FLYING_FORTRESS;
+    case 9: return SPELL_WALL_OF_FIRE;
+    case 10: return SPELL_HEAVENLY_LIGHT;
+    case 11: return SPELL_STREAM_OF_LIFE;
+    case 12: return SPELL_INSPIRATIONS;
+    case 13: return SPELL_PROSPERITY;
+    case 14: return SPELL_ASTRAL_GATE;
+    case 15: return SPELL_DARK_RITUALS;
+    case 16: return SPELL_CLOUD_OF_SHADOW;
+    case 17: return SPELL_SPELL_WARD;
+    case 18: return SPELL_CONSECRATION;
+    case 19: return SPELL_WALL_OF_DARKNESS;
+    case 20: return SPELL_ALTAR_OF_BATTLE;
     }
-    return 0;
+    return SPELL_NONE;
 }
 
 /* Global enchantments by index in a wizard's record: 1 Evil Omens, 8 Nature's Wrath,
@@ -1393,11 +1393,11 @@ int far AI_Pick_Disenchant(int player)
     char *spell_status;  /* by spell number */
 
     spell_status = wizard_records[player].spell_status[0] - 1;
-    if (spell_status[0x34] == 2)  /* Disenchant True */
-        return 0x34;
-    if (spell_status[0xCC] == 2)  /* Disenchant Area */
-        return 0xCC;
-    return 0;
+    if (spell_status[SPELL_DISENCHANT_TRUE] == 2)
+        return SPELL_DISENCHANT_TRUE;
+    if (spell_status[SPELL_DISENCHANT_AREA] == 2)
+        return SPELL_DISENCHANT_AREA;
+    return SPELL_NONE;
 }
 
 /* Returns the Disjunction the player knows, Disjunction True before Disjunction, else 0. */
@@ -1406,11 +1406,11 @@ int far AI_Pick_Disjunction(int player)
     char *spell_status;  /* by spell number */
 
     spell_status = wizard_records[player].spell_status[0] - 1;
-    if (spell_status[0x3D] == 2)  /* Disjunction True */
-        return 0x3D;
-    if (spell_status[0xD2] == 2)  /* Disjunction */
-        return 0xD2;
-    return 0;
+    if (spell_status[SPELL_DISJUNCTION_TRUE] == 2)
+        return SPELL_DISJUNCTION_TRUE;
+    if (spell_status[SPELL_DISJUNCTION] == 2)
+        return SPELL_DISJUNCTION;
+    return SPELL_NONE;
 }
 
 /* Wall of Stone's target: stores in *city the player's most valuable city without City Walls and
@@ -1979,7 +1979,7 @@ void far Unused_Debug_List_Known_Spells(int player)
     row = 0;
     /* LATENT BUG: stops before spell 0xD3, so Create Artifact, Summon Champion, Spell of Mastery
        and Spell of Return are never listed; only a debugging build calling this would show it. */
-    for (spell = 0; spell < 0xD3; spell++) {
+    for (spell = SPELL_NONE; spell < SPELL_CREATE_ARTIFACT; spell++) {
         if (spell_status[spell] == 2) {
             Far_String_Copy(near_buffer, 0, &spell_data[spell]);
             Draw_Debug_String(0x14, row, near_buffer);
@@ -2072,31 +2072,29 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
 
     if (target_kind == 5) {
         switch (spell) {
-        case 0xB2: return AI_Find_Wall_Of_Darkness_City(player, city);
-        case 0x03: return AI_Find_Wall_Of_Stone_City(player, city);
-        case 0x1C: return AI_Find_Move_Fortress_City(player, city);
-        case 0x25: return AI_Find_Earth_Gate_City(player, city);
-        case 0x4D: return AI_Find_Flying_Fortress_City(player, city);
-        case 0x57: return AI_Find_Wall_Of_Fire_City(player, city);
-        case 0x8B: return AI_Find_Heavenly_Light_City(player, city);
-        case 0x92: return AI_Find_Altar_Of_Battle_City(player, city);
-        case 0x98: return AI_Find_Inspirations_City(player, city);
-        case 0x94: return AI_Find_Stream_Of_Life_City(player, city);
-        case 0x99: return AI_Pick_Astral_Gate_City(player, city);
-        case 0x91: return AI_Find_Prosperity_City(player, city);
-        case 0x9B: return AI_Pick_Consecration_City(player, city);
-        case 0xB9: return AI_Pick_Cloud_Of_Shadow_City(player, city);
-        case 0xCB: return AI_Pick_Summoning_Circle_City(player, city);
-        case 0xA3: return AI_Pick_Dark_Rituals_City(player, city);
-        case 0x1D: return AI_Find_Gaias_Blessing_City(player, city);
+        case SPELL_WALL_OF_DARKNESS: return AI_Find_Wall_Of_Darkness_City(player, city);
+        case SPELL_WALL_OF_STONE: return AI_Find_Wall_Of_Stone_City(player, city);
+        case SPELL_MOVE_FORTRESS: return AI_Find_Move_Fortress_City(player, city);
+        case SPELL_EARTH_GATE: return AI_Find_Earth_Gate_City(player, city);
+        case SPELL_FLYING_FORTRESS: return AI_Find_Flying_Fortress_City(player, city);
+        case SPELL_WALL_OF_FIRE: return AI_Find_Wall_Of_Fire_City(player, city);
+        case SPELL_HEAVENLY_LIGHT: return AI_Find_Heavenly_Light_City(player, city);
+        case SPELL_ALTAR_OF_BATTLE: return AI_Find_Altar_Of_Battle_City(player, city);
+        case SPELL_INSPIRATIONS: return AI_Find_Inspirations_City(player, city);
+        case SPELL_STREAM_OF_LIFE: return AI_Find_Stream_Of_Life_City(player, city);
+        case SPELL_ASTRAL_GATE: return AI_Pick_Astral_Gate_City(player, city);
+        case SPELL_PROSPERITY: return AI_Find_Prosperity_City(player, city);
+        case SPELL_CONSECRATION: return AI_Pick_Consecration_City(player, city);
+        case SPELL_CLOUD_OF_SHADOW: return AI_Pick_Cloud_Of_Shadow_City(player, city);
+        case SPELL_SUMMONING_CIRCLE: return AI_Pick_Summoning_Circle_City(player, city);
+        case SPELL_DARK_RITUALS: return AI_Pick_Dark_Rituals_City(player, city);
+        case SPELL_GAIAS_BLESSING: return AI_Find_Gaias_Blessing_City(player, city);
         default: AI_Quit_Spell_Not_Found(spell);
         }
     } else if (target_kind == 6) {
-        /* Earthquake, Chaos Rift, Call the Void */
-        if (spell == 0x1A || spell == 0x6E || spell == 0x77)
+        if (spell == SPELL_EARTHQUAKE || spell == SPELL_CHAOS_RIFT || spell == SPELL_CALL_THE_VOID)
             death_curse = 0;
-        /* Evil Presence, Cursed Lands, Pestilence, Famine */
-        else if (spell == 0xB7 || spell == 0xBE || spell == 0xC4 || spell == 0xBD)
+        else if (spell == SPELL_EVIL_PRESENCE || spell == SPELL_CURSED_LANDS || spell == SPELL_PESTILENCE || spell == SPELL_FAMINE)
             death_curse = 1;
         else
             AI_Quit_Spell_Not_Found(spell);
@@ -2109,29 +2107,29 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
                     || (death_curse == 1 && city_list[i].city_spells[0x50 - 0x43] == 0))       /* Death Ward */
                 /* Evil Presence only on an owner with Death books, the only one it takes power from
                    (the human player's casting refuses those owners instead) */
-                && (spell != 0xB7 || wizard_records[city_list[i].owner].spell_books[4] != 0)
+                && (spell != SPELL_EVIL_PRESENCE || wizard_records[city_list[i].owner].spell_books[4] != 0)
                 && Far_Test_Bit(player, &city_list[i].known_to_wizards) != 0) {
                 has_curse = 0;
                 switch (spell) {
-                case 0x1A: break;
-                case 0x6E:  /* Chaos Rift */
+                case SPELL_EARTHQUAKE: break;
+                case SPELL_CHAOS_RIFT:
                     if (city_list[i].city_spells[0x44 - 0x43] != 0)
                         has_curse = 1;
                     break;
-                case 0x77: break;
-                case 0xB7:  /* Evil Presence */
+                case SPELL_CALL_THE_VOID: break;
+                case SPELL_EVIL_PRESENCE:
                     if (city_list[i].city_spells[0x46 - 0x43] != 0)
                         has_curse = 1;
                     break;
-                case 0xBE:  /* Cursed Lands */
+                case SPELL_CURSED_LANDS:
                     if (city_list[i].city_spells[0x47 - 0x43] != 0)
                         has_curse = 1;
                     break;
-                case 0xC4:  /* Pestilence */
+                case SPELL_PESTILENCE:
                     if (city_list[i].city_spells[0x48 - 0x43] != 0)
                         has_curse = 1;
                     break;
-                case 0xBD:  /* Famine */
+                case SPELL_FAMINE:
                     if (city_list[i].city_spells[0x4A - 0x43] != 0)
                         has_curse = 1;
                     break;
@@ -2171,40 +2169,40 @@ int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int pla
 {
     if (target_kind == 0) {
         switch (spell) {
-        case 0x02: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RESIST_ELEMENTS, unit, 0, 0, 0, 0, 0);
-        case 0x07: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_STONE_SKIN, unit, 0, 0, 0, 0, 0);
-        case 0x08: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_WATER_WALKING, unit, 0, 0, 0, 1, 0);
-        case 0x10: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_PATH_FINDING, unit, 0, 0, 0, 0, 0);
-        case 0x15: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_ELEMENTAL_ARMOR, unit, 0, 0, 0, 0, 0);
-        case 0x18: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_IRON_SKIN, unit, 0, 0, 0, 0, 0);
-        case 0x1F: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_REGENERATION, unit, 0, 0, 0, 0, 0);
-        case 0x29: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RESIST_MAGIC, unit, 0, 0, 0, 0, 0);
-        case 0x33: return 0;  /* Blur */
-        case 0x38: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_FLIGHT, unit, 0, 0, 0, 1, 0);
-        case 0x36: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_SPELL_LOCK, unit, 0, 1, 0, 0, 0);
-        case 0x3F: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_WIND_WALKING, unit, 0, 0, 0, 0, 0);
-        case 0x45: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_MAGIC_IMMUNITY, unit, 0, 0, 0, 0, 0);
-        case 0x3E: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_INVISIBILITY, unit, 0, 0, 0, 0, 0);
-        case 0x5D: return AI_Pick_Unit_Enchantment_Target(player, 0L, unit, 1, 0, 0, 0, 0);  /* Chaos Channels */
-        case 0x56: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_ELDRITCH_WEAPON, unit, 1, 0, 0, 0, 0);
-        case 0x63: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_IMMOLATION, unit, 0, 0, 0, 0, 0);
-        case 0x7C: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_HOLY_WEAPON, unit, 1, 0, 0, 0, 0);
-        case 0x04: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_GIANT_STRENGTH, unit, 1, 0, 0, 0, 0);
-        case 0x79: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_BLESS, unit, 0, 0, 0, 0, 0);
-        case 0x7B: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_ENDURANCE, unit, 0, 0, 0, 0, 0);
-        case 0x7E: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_HOLY_ARMOR, unit, 0, 0, 0, 0, 0);
-        case 0x82: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_HEROISM, unit, 0, 0, 0, 0, 0);
-        case 0x83: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_TRUE_SIGHT, unit, 0, 0, 0, 0, 0);
-        case 0x8F: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_INVULNERABILITY, unit, 0, 0, 0, 0, 0);
-        case 0x8A: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_PLANAR_TRAVEL, unit, 0, 0, 0, 1, 0);
-        case 0x8D: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_LIONHEART, unit, 0, 0, 0, 0, 0);
-        case 0x90: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RIGHTEOUSNESS, unit, 0, 0, 0, 0, 0);
-        case 0xA4: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_CLOAK_OF_FEAR, unit, 0, 0, 0, 0, 0);
-        case 0xAD: return AI_Pick_Unit_Enchantment_Target(player, 0L, unit, 1, 0, 1, 0, 0);  /* Lycanthropy */
-        case 0xAF: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_BLACK_CHANNELS, unit, 0, 0, 0, 0, 0);
-        case 0xB5: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_WRAITH_FORM, unit, 0, 0, 0, 0, 0);
-        case 0x5E: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_FLAME_BLADE, unit, 1, 0, 0, 0, 0);
-        case 0x2C: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_GUARDIAN_WIND, unit, 0, 0, 0, 0, 0);
+        case SPELL_RESIST_ELEMENTS: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RESIST_ELEMENTS, unit, 0, 0, 0, 0, 0);
+        case SPELL_STONE_SKIN: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_STONE_SKIN, unit, 0, 0, 0, 0, 0);
+        case SPELL_WATER_WALKING: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_WATER_WALKING, unit, 0, 0, 0, 1, 0);
+        case SPELL_PATH_FINDING: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_PATH_FINDING, unit, 0, 0, 0, 0, 0);
+        case SPELL_ELEMENTAL_ARMOR: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_ELEMENTAL_ARMOR, unit, 0, 0, 0, 0, 0);
+        case SPELL_IRON_SKIN: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_IRON_SKIN, unit, 0, 0, 0, 0, 0);
+        case SPELL_REGENERATION: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_REGENERATION, unit, 0, 0, 0, 0, 0);
+        case SPELL_RESIST_MAGIC: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RESIST_MAGIC, unit, 0, 0, 0, 0, 0);
+        case SPELL_BLUR: return 0;
+        case SPELL_FLIGHT: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_FLIGHT, unit, 0, 0, 0, 1, 0);
+        case SPELL_SPELL_LOCK: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_SPELL_LOCK, unit, 0, 1, 0, 0, 0);
+        case SPELL_WIND_WALKING: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_WIND_WALKING, unit, 0, 0, 0, 0, 0);
+        case SPELL_MAGIC_IMMUNITY: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_MAGIC_IMMUNITY, unit, 0, 0, 0, 0, 0);
+        case SPELL_INVISIBILITY: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_INVISIBILITY, unit, 0, 0, 0, 0, 0);
+        case SPELL_CHAOS_CHANNELS: return AI_Pick_Unit_Enchantment_Target(player, 0L, unit, 1, 0, 0, 0, 0);
+        case SPELL_ELDRITCH_WEAPON: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_ELDRITCH_WEAPON, unit, 1, 0, 0, 0, 0);
+        case SPELL_IMMOLATION: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_IMMOLATION, unit, 0, 0, 0, 0, 0);
+        case SPELL_HOLY_WEAPON: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_HOLY_WEAPON, unit, 1, 0, 0, 0, 0);
+        case SPELL_GIANT_STRENGTH: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_GIANT_STRENGTH, unit, 1, 0, 0, 0, 0);
+        case SPELL_BLESS: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_BLESS, unit, 0, 0, 0, 0, 0);
+        case SPELL_ENDURANCE: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_ENDURANCE, unit, 0, 0, 0, 0, 0);
+        case SPELL_HOLY_ARMOR: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_HOLY_ARMOR, unit, 0, 0, 0, 0, 0);
+        case SPELL_HEROISM: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_HEROISM, unit, 0, 0, 0, 0, 0);
+        case SPELL_TRUE_SIGHT: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_TRUE_SIGHT, unit, 0, 0, 0, 0, 0);
+        case SPELL_INVULNERABILITY: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_INVULNERABILITY, unit, 0, 0, 0, 0, 0);
+        case SPELL_PLANAR_TRAVEL: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_PLANAR_TRAVEL, unit, 0, 0, 0, 1, 0);
+        case SPELL_LIONHEART: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_LIONHEART, unit, 0, 0, 0, 0, 0);
+        case SPELL_RIGHTEOUSNESS: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RIGHTEOUSNESS, unit, 0, 0, 0, 0, 0);
+        case SPELL_CLOAK_OF_FEAR: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_CLOAK_OF_FEAR, unit, 0, 0, 0, 0, 0);
+        case SPELL_LYCANTHROPY: return AI_Pick_Unit_Enchantment_Target(player, 0L, unit, 1, 0, 1, 0, 0);
+        case SPELL_BLACK_CHANNELS: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_BLACK_CHANNELS, unit, 0, 0, 0, 0, 0);
+        case SPELL_WRAITH_FORM: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_WRAITH_FORM, unit, 0, 0, 0, 0, 0);
+        case SPELL_FLAME_BLADE: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_FLAME_BLADE, unit, 1, 0, 0, 0, 0);
+        case SPELL_GUARDIAN_WIND: return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_GUARDIAN_WIND, unit, 0, 0, 0, 0, 0);
         default: AI_Quit_Spell_Not_Found(spell);
         }
     } else
@@ -2311,7 +2309,7 @@ int far AI_Pick_Warp_Node_Target(int *node, int spell)
     int best_node;
     int i;
 
-    if (spell != 0xBA || ai_num_hostile_wizards == 0)
+    if (spell != SPELL_WARP_NODE || ai_num_hostile_wizards == 0)
         return 0;
     if (Roll_Die(2) == 1)
         target_wizard = 0;
@@ -2356,7 +2354,7 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
         for (j = 0; j < 25; j++)
             weights[i][j] = 0;
     other = 0;
-    if (spell == 0x4C) {  /* Spell Binding */
+    if (spell == SPELL_SPELL_BINDING) {
         for (i = 0; i < num_players; i++) {
             if (i == player)
                 continue;
@@ -2433,7 +2431,7 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
         *wizard = best_wizard;
         *enchantment = best_enchantment;
         return 1;
-    } else if (spell == 0xD2 || spell == 0x3D) {  /* Disjunction, Disjunction True */
+    } else if (spell == SPELL_DISJUNCTION || spell == SPELL_DISJUNCTION_TRUE) {
         for (i = 0; i < num_players; i++) {
             if (i == player)
                 continue;
@@ -2544,23 +2542,23 @@ int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int
 {
     int unused_kind;
 
-    if (spell == 0x12)  /* Transmute */
+    if (spell == SPELL_TRANSMUTE)
         return AI_Find_Transmute_Square(owner, out_x, out_y, out_plane);
-    else if (spell == 0x0F)  /* Change Terrain */
+    else if (spell == SPELL_CHANGE_TERRAIN)
         return AI_Find_Change_Terrain_Square(owner, out_x, out_y, out_plane);
-    else if (spell == 0x19 || spell == 0x6B || spell == 0xBB || spell == 0x44)  /* Ice Storm, Fire Storm, Black Wind, Stasis */
+    else if (spell == SPELL_ICE_STORM || spell == SPELL_FIRE_STORM || spell == SPELL_BLACK_WIND || spell == SPELL_STASIS)
         return AI_Pick_Enemy_Group_Square(owner, out_x, out_y, out_plane);
-    else if (spell == 0x2B)  /* Floating Island */
+    else if (spell == SPELL_FLOATING_ISLAND)
         return AI_Pick_Floating_Island_Square(owner, out_x, out_y, out_plane);
-    else if (spell == 0x37)  /* Enchant Road */
+    else if (spell == SPELL_ENCHANT_ROAD)
         return AI_Pick_Enchant_Road_Square(owner, out_x, out_y, out_plane);
-    else if (spell == 0x34 || spell == 0xCC)  /* Disenchant True, Disenchant Area */
+    else if (spell == SPELL_DISENCHANT_TRUE || spell == SPELL_DISENCHANT_AREA)
         return AI_Pick_Disenchant_Square(owner, out_x, out_y, out_plane);
-    else if (spell == 0x55 || spell == 0x62)  /* Corruption, Raise Volcano */
+    else if (spell == SPELL_CORRUPTION || spell == SPELL_RAISE_VOLCANO)
         return AI_Pick_Enemy_Land_Square(owner, out_x, out_y, out_plane, spell);
-    else if (spell == 0x84)  /* Plane Shift */
+    else if (spell == SPELL_PLANE_SHIFT)
         return AI_Pick_Plane_Shift_Square(owner, out_x, out_y, out_plane);
-    else if (spell == 0x13)  /* Nature's Cures */
+    else if (spell == SPELL_NATURES_CURES)
         return AI_Pick_Natures_Cures_Square(owner, out_x, out_y, out_plane);
     else
         AI_Quit_Spell_Not_Found(spell);
@@ -2893,7 +2891,7 @@ int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_pl
             if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
                 && Square_Is_Land(x, y, plane) == 1 && Square_Is_Volcano(x, y, plane) == 0
                 && Square_Has_Corruption(x, y, plane) == 0
-                && (spell == 0x55  /* Corruption */
+                && (spell == SPELL_CORRUPTION
                     || (Square_Is_Mountain(x, y, plane) == 0 && Square_Is_Hills(x, y, plane) == 0
                         && Square_Is_River(x, y, plane) == 0 && Square_Is_Node(x, y, plane) == 0))) {
                 best_city = i;
@@ -3061,12 +3059,12 @@ int far AI_Pick_Wizard_Spell_Target(int *wizard, int spell, int player)
 {
     if (ai_num_hostile_wizards == 0)
         return 0;
-    if (spell == 0xAB || spell == 0xB1 || spell == 0xBF || spell == 0x3A) {  /* Drain Power, Subversion, Cruel Unminding, Spell Blast */
+    if (spell == SPELL_DRAIN_POWER || spell == SPELL_SUBVERSION || spell == SPELL_CRUEL_UNMINDING || spell == SPELL_SPELL_BLAST) {
         *wizard = Roll_Die(2) == 1 ? ai_hostile_wizards[0] : ai_hostile_wizards[Roll_Die(ai_num_hostile_wizards) - 1];
         /* BUG: Spell Blast's test, made for all four spells: Drain Power, Subversion and Cruel
            Unminding, which need no spell to blast, find no target unless the wizard is casting an
            overland spell that player could pay to blast. */
-        if (wizard_records[*wizard].casting_spell == 0)
+        if (wizard_records[*wizard].casting_spell == SPELL_NONE)
             return 0;
         if (spell_data[wizard_records[*wizard].casting_spell].cost - wizard_records[*wizard].casting_cost_left > wizard_records[player].mana - 50)
             return 0;
