@@ -1,7 +1,7 @@
 /*
  * Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match.
  * Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1.
- * FUN_46204 is empty and never called.
+ * Unused_Turn_Stub is empty and never called.
  */
 #include "MOM.H"
 int completed_building;
@@ -49,7 +49,7 @@ int far Group_Scouting_Range(int player, int x, int y, int plane)
 }
 
 /* An empty routine; nothing calls it. */
-void far FUN_46204(void)
+void far Unused_Turn_Stub(void)
 {
 }
 
@@ -73,7 +73,7 @@ void far Run_Next_Turn(void)
     if (end_of_turn_summary == 1)
         Run_Chancellor_Screen(0);
     if (num_production_reports > 0) {
-        FUN_485E0(human_player);
+        Empty_Player_Group_Hook(human_player);
         for (report = 0; report < num_production_reports; report++) {
             if (production_reports[report].city != -1) {
                 cur_city = production_reports[report].city;
@@ -118,8 +118,8 @@ void far Run_Next_Turn(void)
     cur_screen = 5;
     num_production_reports = 0;
     Reset_Unit_Turns();
-    FUN_485E0(human_player);
-    FUN_45798();
+    Empty_Player_Group_Hook(human_player);
+    Empty_Overland_Update_Hook();
     if (wizard_records[human_player].casting_cost_left <= 0 && wizard_records[human_player].casting_spell > 0)
         Cast_Overland_Spell(human_player);
     all_units_moved = 0;

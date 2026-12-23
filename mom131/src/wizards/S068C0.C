@@ -215,7 +215,7 @@ void far main(void)
     Init_Resumed_Game();
     spell_of_mastery_winner = -1;
     Run_Game_Screens();
-    FUN_07241();
+    Empty_Exit_Hook();
     Quit_With_Memory_Report();
 }
 
@@ -352,8 +352,8 @@ void far Init_Resumed_Game(void)
     Update_City_Areas();
     Init_Loaded_Game();
     Set_Unit_Type_Upkeep_And_Sounds();
-    FUN_BFDD7();
-    FUN_C1A08();
+    Explore_Hook_Near_Human_Cities();
+    List_Squares_With_Flag_40();
     Update_All_Cities();
     num_cur_group_units = 0;
     Play_Background_Music();
@@ -482,12 +482,12 @@ int far Pick_Highest_Long_Plus_Random(long *values, int count, int amount)
 
 /* Empty: called by the help box's zoom (Zoom_Window_To) when expanding_help is off, in place of the
    zoom. */
-void far FUN_071F5(void)
+void far Empty_Help_No_Zoom_Hook(void)
 {
 }
 
 /* Empty: called by the help box's zoom (Zoom_Window_To) just before the zoom's five steps. */
-void far FUN_071FA(void)
+void far Empty_Help_Zoom_Start_Hook(void)
 {
 }
 
@@ -516,7 +516,7 @@ void far Play_Click_Sound_2(void)
 
 /* Empty: called each time WIZARDS.EXE is left, at the end of main and before running MAGIC.EXE
    on quitting, winning or losing. */
-void far FUN_07241(void)
+void far Empty_Exit_Hook(void)
 {
 }
 

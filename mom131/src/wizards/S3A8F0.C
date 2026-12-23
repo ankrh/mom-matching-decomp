@@ -1,14 +1,14 @@
-/* FUN_3A8F0 returns without doing anything; nothing calls it.
-   FUN_3A8F5 returns without doing anything; nothing calls it.
+/* Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it.
+   Unused_Picture_Load_Step_3 returns without doing anything; nothing calls it.
  */
 #include "MOM.H"
 /* An empty routine: nothing in the three executables calls it or takes its address. */
-void far FUN_3A8F0(void)
+void far Unused_Picture_Load_Step_2(void)
 {
 }
 
 /* An empty routine: nothing in the three executables calls it or takes its address. */
-void far FUN_3A8F5(void)
+void far Unused_Picture_Load_Step_3(void)
 {
 }
 

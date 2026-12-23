@@ -228,7 +228,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
             if (Show_Confirm_Box(text_buf) == 1) {
                 done = 1;
                 Disband_Unit(unit_view_unit);
-                FUN_485E0(human_player);
+                Empty_Player_Group_Hook(human_player);
                 Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane,
                           unit_list[unit_view_unit].x, unit_list[unit_view_unit].y);
                 Set_Unit_Draw_Priorities();

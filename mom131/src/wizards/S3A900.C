@@ -563,7 +563,7 @@ void far Run_City_Screen(void)
         }
         if (done == 0 && redraw == 0) {
             Draw_City_Screen();
-            FUN_CDC44();
+            Empty_City_Screen_Frame_Hook();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }

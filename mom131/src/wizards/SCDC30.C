@@ -1,38 +1,38 @@
-/* FUN_CDC30 is an empty stub; nothing calls it.
-   FUN_CDC35 is an empty stub; nothing calls it.
-   FUN_CDC3A is an empty stub; nothing calls it.
-   FUN_CDC3F is an empty stub, called each time the overland map's input loop draws a frame.
-   FUN_CDC44 is an empty stub, called each time the city screen's input loop draws a frame.
-   FUN_CDC49 is an empty stub; nothing calls it.
+/* Unused_Frame_Hook_1 is an empty stub; nothing calls it.
+   Unused_Frame_Hook_2 is an empty stub; nothing calls it.
+   Unused_Frame_Hook_3 is an empty stub; nothing calls it.
+   Empty_Main_Screen_Frame_Hook is an empty stub, called each time the overland map's input loop draws a frame.
+   Empty_City_Screen_Frame_Hook is an empty stub, called each time the city screen's input loop draws a frame.
+   Unused_Frame_Hook_4 is an empty stub; nothing calls it.
  */
 #include "MOM.H"
 /* Empty stub; nothing calls it. */
-void far FUN_CDC30(void)
+void far Unused_Frame_Hook_1(void)
 {
 }
 
 /* Empty stub; nothing calls it. */
-void far FUN_CDC35(void)
+void far Unused_Frame_Hook_2(void)
 {
 }
 
 /* Empty stub; nothing calls it. */
-void far FUN_CDC3A(void)
+void far Unused_Frame_Hook_3(void)
 {
 }
 
 /* Empty stub: the overland map's input loop (Run_Main_Screen) calls it each frame it draws, before the page flip. */
-void far FUN_CDC3F(void)
+void far Empty_Main_Screen_Frame_Hook(void)
 {
 }
 
 /* Empty stub: the city screen's input loop (Run_City_Screen) calls it each frame it draws, before the page flip. */
-void far FUN_CDC44(void)
+void far Empty_City_Screen_Frame_Hook(void)
 {
 }
 
 /* Empty stub; nothing calls it. */
-void far FUN_CDC49(void)
+void far Unused_Frame_Hook_4(void)
 {
 }
 

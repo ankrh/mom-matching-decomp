@@ -1189,17 +1189,17 @@ void far Draw_Glowing_Item_Picture(unsigned bitmap)
 }
 
 /* Does nothing; nothing in ITEMMAKE.EXE calls it. */
-void far FUN_I09202(void)
+void far Unused_Item_Stub_1(void)
 {
 }
 
 /* Does nothing; nothing in ITEMMAKE.EXE calls it. */
-void far FUN_I09207(void)
+void far Unused_Item_Stub_2(void)
 {
 }
 
 /* Reads one input and throws it away; nothing in ITEMMAKE.EXE calls it. */
-void far FUN_I0920C(void)
+void far Unused_Discard_Input(void)
 {
     Get_Input();
     return;   /* compiles to a jump to the epilogue, which the bytes have */
@@ -1258,12 +1258,12 @@ void far Default_Game_Settings(void)
 
 /* Empty: in WIZARDS.EXE and MAGIC.EXE called by the help box's zoom when expanding_help is off;
    not called here. */
-void far FUN_071F5(void)
+void far Empty_Help_No_Zoom_Hook(void)
 {
 }
 
 /* Empty: in WIZARDS.EXE and MAGIC.EXE called by the help box's zoom before its steps; not
    called here. */
-void far FUN_071FA(void)
+void far Empty_Help_Zoom_Start_Hook(void)
 {
 }

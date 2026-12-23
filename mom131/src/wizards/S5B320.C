@@ -48,7 +48,7 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
             city_list[city].plane = plane;
             city_list[city].owner = owner;
             city_list[city].race = race;
-            FUN_BFDD7();
+            Explore_Hook_Near_Human_Cities();
             Update_City_Economy(city);
             Build_Road(x, y, plane);
             Update_City_Areas();

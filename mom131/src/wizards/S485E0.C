@@ -1,15 +1,15 @@
-/* FUN_485E0 does nothing for a player and returns zero.
+/* Empty_Player_Group_Hook does nothing for a player and returns zero.
    Select_Group_At_Square selects units at a position, centers the map on the lead unit, and updates the selection.
    Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit.
    Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move.
    Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge.
-   FUN_48B72 does nothing with the list of the group's selected units and returns zero.
+   Empty_Selected_Units_Hook does nothing with the list of the group's selected units and returns zero.
    Move_Group_Through_Earth_Gate moves the group's selected units through Earth Gate to another of the owner's cities on the same plane.
    Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
  */
 #include "MOM.H"
 /* Does nothing and returns 0; callers pass it a player, often just before choosing that player's group. */
-int far FUN_485E0(int player)
+int far Empty_Player_Group_Hook(int player)
 {
     return 0;
 }
@@ -45,7 +45,7 @@ int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane
     Show_Square_In_Map_View(view_x, view_y, x, y, plane);
     Update_Special_Action();
     List_Selected_Group_Units(&count, selected_units);
-    FUN_48B72(count, selected_units);
+    Empty_Selected_Units_Hook(count, selected_units);
     Enter_Or_Leave_Tower(count, selected_units, plane);
     if (num_cur_group_units < 1) path_shown = 0;
 }
@@ -187,7 +187,7 @@ int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, in
 }
 
 /* Does nothing and returns 0; Select_Group_At_Square passes it the count and list of the group's selected units. */
-int far FUN_48B72(int count, int * list)
+int far Empty_Selected_Units_Hook(int count, int * list)
 {
     if (count < 1)
         return 0;

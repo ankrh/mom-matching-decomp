@@ -1,5 +1,5 @@
 /*
- * FUN_M40465 is empty and called from nowhere.
+ * Unused_City_Area_Stub is empty and called from nowhere.
  * Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest.
  * Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares.
  * Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number.
@@ -1030,11 +1030,11 @@ void far Set_Square_Landmass(int plane, int x, int y)
 }
 
 /*
- * FUN_M4000F returns whether the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or
+ * Unused_Shore_Test returns whether the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or
  * 0x1D9-0x258; no routine calls it. Set_Square_Movement_Costs(plane): fills the 6 square_movement_costs layers of
  * the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where
  * square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
- * FUN_M40070 returns whether the square is one of the ocean or shore tiles 2-0xA1, 0xC9-0xE8,
+ * Unused_Ocean_Or_Shore_Test returns whether the square is one of the ocean or shore tiles 2-0xA1, 0xC9-0xE8,
  * 0x1C4-0x1D3 or 0x1D9-0x258; no routine calls it. Is_Mountain_Square returns whether the square
  * is Mountain (tiles 0xA4, 0x103-0x112). Create_Unit(unit_type, owner, x, y, plane, home_city):
  * adds a unit of the type for the owner at the square (magic weapons with Alchemy); with a home
@@ -1763,11 +1763,11 @@ int far Try_Lay_River(int plane)
     if (length < 4) return 0;
     end_x = xs[length - 1];
     end_y = ys[length - 1];
-    if (FUN_M3F9DF(end_x, end_y - 1, plane) == 1) return 0;
-    if (FUN_M3F9DF(end_x - 1, end_y, plane) == 1) return 0;
-    if (FUN_M3F9DF(end_x, end_y, plane) == 1) return 0;
-    if (FUN_M3F9DF(end_x + 1, end_y, plane) == 1) return 0;
-    if (FUN_M3F9DF(end_x, end_y + 1, plane) == 1) return 0;
+    if (Square_Is_Shore_Range_1(end_x, end_y - 1, plane) == 1) return 0;
+    if (Square_Is_Shore_Range_1(end_x - 1, end_y, plane) == 1) return 0;
+    if (Square_Is_Shore_Range_1(end_x, end_y, plane) == 1) return 0;
+    if (Square_Is_Shore_Range_1(end_x + 1, end_y, plane) == 1) return 0;
+    if (Square_Is_Shore_Range_1(end_x, end_y + 1, plane) == 1) return 0;
     for (i = 0; i < length; i++)
         square_terrain[plane][ys[i]][xs[i]] = 1000;
     return 1;
@@ -2899,7 +2899,7 @@ void far Set_Square_Movement_Costs(int plane)
 
 /* Returns 1 if the square is one of the shore tiles 0x62-0xA1, else 0; Try_Lay_River lays no river
    that ends beside one. */
-int far FUN_M3F9DF(int x, int y, int plane)
+int far Square_Is_Shore_Range_1(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x62 && tile <= 0xA1)
@@ -3074,7 +3074,7 @@ int far Is_River_Square(int x, int y, int plane)
 
 /* Returns 1 if the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or 0x1D9-0x258,
    else 0; no routine calls it. */
-int far FUN_M4000F(int x, int y, int plane)
+int far Unused_Shore_Test(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile > 0xC8 && tile < 0xE9)
@@ -3088,7 +3088,7 @@ int far FUN_M4000F(int x, int y, int plane)
 
 /* Returns 1 if the square is one of the ocean or shore tiles 2-0xA1, 0xC9-0xE8, 0x1C4-0x1D3 or
    0x1D9-0x258 (Square_Is_Ocean_Or_Shore's less 0, 0xC5-0xC8 and 0x259), else 0; no routine calls it. */
-int far FUN_M40070(int x, int y, int plane)
+int far Unused_Ocean_Or_Shore_Test(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile > 1 && tile < 0xA2)
@@ -3260,7 +3260,7 @@ int far Get_City_Area_Squares(int x, int y, int unused_plane, int *xs, int *ys)
 }
 
 /* An empty routine, called from nowhere. */
-void far FUN_M40465(void)
+void far Unused_City_Area_Stub(void)
 {
 }
 

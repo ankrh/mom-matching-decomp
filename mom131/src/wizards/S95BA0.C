@@ -401,7 +401,7 @@ void far List_Square_Units(int x, int y, int plane, int *count, int *units)
 }
 /* Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its
    building_data f_28, whose meaning is unknown; nothing calls it. */
-int far FUN_96F0A(int player)
+int far Unused_Sum_Building_Field(int player)
 {
     int total;
     int city;

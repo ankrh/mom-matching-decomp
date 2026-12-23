@@ -17,9 +17,9 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
 
     /* BUG: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is
        always 0, so this only stops a wizard it and the human have not both met, never one at war with the
-       human, which may then still propose a spell exchange; the treaty test and FUN_69FAF never run */
+       human, which may then still propose a spell exchange; the treaty test and Empty_Wizard_Refuses_Offers never run */
     if ((wizard_records[human_player].contacted[wizard] == 0 || wizard_records[wizard].contacted[human_player] == 0) &&
-        (wizard_records[0].diplomacy_reaction[0] == 0 || wizard_records[0].treaty[wizard] >= 3 || FUN_69FAF(wizard) == 1)) {
+        (wizard_records[0].diplomacy_reaction[0] == 0 || wizard_records[0].treaty[wizard] >= 3 || Empty_Wizard_Refuses_Offers(wizard) == 1)) {
         wizard_records[0].diplomacy_message[wizard] = 0;
         return 0;
     }
@@ -214,7 +214,7 @@ void far Recover_Interests_Clear_Messages(void)
 }
 
 /* A stub that never answers yes: Propose_Treaty_Or_Exchange, lacking contact, also drops its offer to a player for whom this returns 1. */
-int far FUN_69FAF(int player)
+int far Empty_Wizard_Refuses_Offers(int player)
 {
     return 0;
 }

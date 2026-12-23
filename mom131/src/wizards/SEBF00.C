@@ -83,7 +83,7 @@ void far Run_Load_Save_Screen(void)
         }
         if (input == quit_game_control) {
             settings_screen_state = -1;
-            FUN_07241();
+            Empty_Exit_Hook();
             Save_Game(8);
             Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
             done = 1;
@@ -199,8 +199,8 @@ void far Init_Game_After_Load(void)
     Update_City_Areas();
     Init_Loaded_Game();
     Set_Unit_Type_Upkeep_And_Sounds();
-    FUN_BFDD7();
-    FUN_C1A08();
+    Explore_Hook_Near_Human_Cities();
+    List_Squares_With_Flag_40();
     Update_All_Cities();
     num_cur_group_units = 0;
     Play_Background_Music();

@@ -1010,7 +1010,7 @@ void far Clear_End_Of_Turn_Summary(void)
     magic_exe_num_grown_outposts = 0;
 }
 
-/* Fills slots[3] with the item slots of hero unit type unit_type by its slot kind, as FUN_A66D0
+/* Fills slots[3] with the item slots of hero unit type unit_type by its slot kind, as Set_Hero_Item_Slots
    does; a slot is 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc. */
 void far Get_Hero_Item_Slots(register int unit_type, register int *slots)
 {

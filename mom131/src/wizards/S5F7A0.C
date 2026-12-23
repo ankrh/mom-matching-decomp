@@ -323,7 +323,7 @@ void far Apply_Random_Events(void)
         city_list[city].sold_building = 0;
         if (player == human_player)
             Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 3);
-        FUN_BFDD7();
+        Explore_Hook_Near_Human_Cities();
         Update_City_Economy(city);
         Update_City_Areas();
         Update_Road_Connections();

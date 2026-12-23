@@ -435,7 +435,7 @@ void far Change_City_Owner(int city, int new_owner)
     city_list[city].sold_building = 0;
     Update_City_Economy(city);
     Update_Road_Connections();
-    FUN_BFDD7();
+    Explore_Hook_Near_Human_Cities();
     Update_City_Areas();
 }
 

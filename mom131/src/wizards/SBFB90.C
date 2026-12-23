@@ -35,12 +35,12 @@ void far Enchant_Road_Square(int x, int y, int plane)
     }
 }
 /* Does nothing: an empty stub, called for each square near the human player's
-   cities (FUN_BFDD7) and each square Earth Lore explores. */
-void far FUN_BFDD2(int x, int y, int plane)
+   cities (Explore_Hook_Near_Human_Cities) and each square Earth Lore explores. */
+void far Empty_Square_Explored_Hook(int x, int y, int plane)
 {
 }
-/* Calls FUN_BFDD2 on each square within 2 of each of the human player's cities. */
-void far FUN_BFDD7(void)
+/* Calls Empty_Square_Explored_Hook on each square within 2 of each of the human player's cities. */
+void far Explore_Hook_Near_Human_Cities(void)
 {
     int city;
     int wx;
@@ -70,7 +70,7 @@ void far FUN_BFDD7(void)
                     if (wx >= 60) {
                         wx -= 60;
                     }
-                    FUN_BFDD2(wx, ty, plane);
+                    Empty_Square_Explored_Hook(wx, ty, plane);
                 }
             }
         }
@@ -833,7 +833,7 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
 }
 /* Stores in g_9426/g_9421/g_941C the x, y and plane of the first five squares
    (Arcanus, then Myrror) with square_flags bit 0x40, and their count in g_942C. */
-void far FUN_C1A08(void)
+void far List_Squares_With_Flag_40(void)
 {
     int plane;
     int x;

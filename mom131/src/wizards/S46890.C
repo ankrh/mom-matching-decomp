@@ -89,15 +89,15 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
         g_C044 = 0;
     }
     if (g_C044 == 0)
-        FUN_44F2E();
+        Empty_Group_Move_Start_Hook();
     Move_Group_Toward(player, dest_x, dest_y, path_mode, view_x, view_y, *plane, num_units, units);
     unit = cur_unit;
     unit_x = unit_list[unit].x;
     unit_y = unit_list[unit].y;
     unit_plane = unit_list[unit].plane;  /* never used */
-    FUN_485E0(player);
+    Empty_Player_Group_Hook(player);
     moves_left = Update_Group_Moves();
-    FUN_485E0(player);
+    Empty_Player_Group_Hook(player);
     Select_Group_At_Square(player, view_x, view_y, *plane, unit_x, unit_y);
     moves_left = Update_Group_Moves();
     if (moves_left < 1) {
@@ -112,7 +112,7 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
     Fill_Map_View_Squares(*view_x, *view_y, *plane);
-    FUN_45798();
+    Empty_Overland_Update_Hook();
     Start_Group_Blink();
 }
 
@@ -169,7 +169,7 @@ int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, i
         }
     }
     if (player == human_player) {
-        FUN_485E0(player);
+        Empty_Player_Group_Hook(player);
         Set_Unit_Draw_Priorities();
         Clear_Group_Draw_Priority();
         Fill_Map_View_Squares(*view_x, *view_y, plane);
@@ -189,7 +189,7 @@ void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)
     none_left = 0;
     done = 0;
     Reset_Map_Draw();
-    FUN_485E0(player);
+    Empty_Player_Group_Hook(player);
     while (done == 0) {
         g_C064 = 0;
         none_left = Select_Next_Unit(player, plane);

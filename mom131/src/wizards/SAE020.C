@@ -469,7 +469,7 @@ void far Animate_Bolt_Spell(int x, int y, int spell, int caster)
 }
 
 /*
- * Plays a combat spell's animation (spell_animation, big as FUN_B1A03 returns it) over combat
+ * Plays a combat spell's animation (spell_animation, big as Load_Spell_Animation returns it) over combat
  * square (x, y), with its sound and the message that caster has cast spell.
  */
 void far Animate_Spell_On_Square(int x, int y, int big, int caster, int spell)

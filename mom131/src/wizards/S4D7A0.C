@@ -112,7 +112,7 @@ void far Clamp_Map_View_Target(void)
 
 /* Uncalled: stores its argument in a local and returns nothing, though declared int (AX holds the
    argument on return). */
-int far FUN_4D9C7(int value)
+int far Unused_Copy_Argument(int value)
 {
     int copy;
     copy = value;

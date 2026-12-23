@@ -387,7 +387,7 @@ int far Road_Building_Turns(register int x, register int y, int plane)
 
 /* A value by the square's terrain: 0 for ocean, shore and Grasslands, 2 Desert and rivers, 4 Forest,
    Swamp and Tundra, 6 Hills, 12 Mountain; no routine calls it. */
-int far FUN_ED4C4(int x, int y, int plane)
+int far Unused_Square_Terrain_Value(int x, int y, int plane)
 {
     register int tile;
     tile = square_terrain[plane][y][x] % 0x2FA;
@@ -474,7 +474,7 @@ int far Square_Is_Ocean(int x, int y, int plane)
 
 /* Returns 1 for ocean and some of the shore tiles (0x02-0x31 but 0x12, 0x62-0xA1, 0xD9-0xE8, 0x1D9-0x1F7),
    else 0; the computer players look for such a square to pick units up by ship. */
-int far FUN_ED75E(int x, int y, int plane)
+int far Square_Is_Ship_Pickup_Water(int x, int y, int plane)
 {
     register int tile;
     tile = square_terrain[plane][y][x] % 0x2FA;
@@ -600,7 +600,7 @@ int far Square_Has_Corruption(int x, int y, int plane)
 }
 
 /* Returns 1 if square (x, y) of a plane has square_flags bit 0x40 set, else 0. */
-int far FUN_EDB27(int x, int y, int plane)
+int far Unused_Square_Has_Flag_40(int x, int y, int plane)
 {
     if (square_flags[plane][y][x] & 0x40)  /* not "return ... != 0": that compiles differently */
         return 1;
@@ -694,7 +694,7 @@ int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
 
 /* A value by the square's terrain, halved if two cities share the square, meant as 10 for ocean and shore, 25 for
    rivers and 0 for other land (but see the LATENT BUG below); no routine calls it. */
-int far FUN_EDE68(int x, int y, int plane)
+int far Unused_Square_Water_Value(int x, int y, int plane)
 {
     register int value = 0;
     register int tile;

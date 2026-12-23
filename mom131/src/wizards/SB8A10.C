@@ -132,7 +132,7 @@ void far Lose_To_Spell_Of_Mastery(void)
     Load_World_Data_Space();
     Show_Defeat_Scene(0);
     Run_Final_Score_Screen();
-    FUN_07241();
+    Empty_Exit_Hook();
     Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
 }
 
@@ -343,7 +343,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     Load_World_Data_Space();
     Show_Victory_Scene(0);
     Run_Final_Score_Screen();
-    FUN_07241();
+    Empty_Exit_Hook();
     Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
 }
 

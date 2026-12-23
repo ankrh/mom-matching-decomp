@@ -549,7 +549,7 @@ void far Load_Spell_Data(void)
 
 /* Loads 4 help entries (records 0..3 of "hlpentry" entry 25) into help_regions and registers them
    with Set_Help_Regions; nothing calls it, so the screen they belong to is unknown. */
-void far FUN_M066EE(void)
+void far Unused_Set_Help_Entry_25(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry", 25, (char *)help_regions, 0, 4, 10);
     Set_Help_Regions(help_regions, 4);

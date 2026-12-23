@@ -266,7 +266,7 @@ int far Cast_Earth_Lore(int player)
             for (y = map_view_y; y <= map_view_y + 9; y++) {
                 if (y >= 40) continue;
                 Explore_Square(wrapped_x, y, plane);
-                FUN_BFDD2(wrapped_x, y, plane);
+                Empty_Square_Explored_Hook(wrapped_x, y, plane);
             }
         }
     }

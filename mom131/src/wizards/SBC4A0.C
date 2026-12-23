@@ -866,7 +866,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
                         map_focus_x = x;
                         map_focus_y = y;
                         map_plane = plane;
-                        FUN_485E0(i);
+                        Empty_Player_Group_Hook(i);
                     }
                 }
             }

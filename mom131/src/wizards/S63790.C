@@ -745,7 +745,7 @@ void far Play_Diplomacy_Opening_Animation(void)
 }
 
 /* An empty routine: does nothing, and nothing calls it. */
-void far FUN_650AD(void)
+void far Unused_Diplomacy_Stub(void)
 {
 }
 

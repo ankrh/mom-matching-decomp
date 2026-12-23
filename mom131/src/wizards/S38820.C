@@ -21,7 +21,7 @@ void far Init_Loaded_Game(void)
     wizard_records[0].skill = Calculate_Wizard_Skill(0);
     map_view_pixel_x = 0; map_view_pixel_y = 0; map_view_target_x = 0; map_view_target_y = 0;
     map_view_x = 0; map_view_y = 0;
-    FUN_485E0(human_player);
+    Empty_Player_Group_Hook(human_player);
     cur_unit = 0;
     map_focus_x = wizard_fortresses->x; map_focus_y = wizard_fortresses->y;
     group_grid_left = 247; group_grid_top = 79;
@@ -32,7 +32,7 @@ void far Init_Loaded_Game(void)
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Load_Pictures_For_Overland();
     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
-    FUN_7DAD5(); Update_All_City_Economies();
+    Empty_Loaded_Game_Hook(); Update_All_City_Economies();
     if (!Is_Debug_Disabled()) Set_Random_Seed(10039L);
 }
 

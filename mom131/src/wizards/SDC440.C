@@ -401,7 +401,7 @@ int far AI_Pick_Spell_Kind(int player)
             kind_weights[2] += 25;
     }
     /* enchantments the wizard knows and has not cast, and Spell Binding, Great Unsummoning and Death
-       Wish: 8 those that FUN_DECC8 casts, mostly against the human player's realms, 9 the rest */
+       Wish: 8 those that AI_Pick_Opposing_Enchantment casts, mostly against the human player's realms, 9 the rest */
     if (spell_status[0x26] == 2 && wizard_records[player].enchantments[9] == 0)  /* Herb Mastery */
         kind_weights[9] += 100;
     if (spell_status[0x28] == 2 && wizard_records[player].enchantments[8] == 0  /* Nature's Wrath */
@@ -413,7 +413,7 @@ int far AI_Pick_Spell_Kind(int player)
         kind_weights[9] += 500;
     if (spell_status[0x3B] == 2 && wizard_records[player].enchantments[3] == 0)  /* Aura of Majesty */
         kind_weights[9] += 100;
-    /* BUG: Suppress Magic weighs kind 8, but FUN_DECC8 never picks it (FUN_DEE53, kind 9, does): the
+    /* BUG: Suppress Magic weighs kind 8, but AI_Pick_Opposing_Enchantment never picks it (AI_Pick_Enchantment, kind 9, does): the
        wizard casts Nature's Wrath, Life Force, Tranquility or Evil Omens instead, or nothing. */
     if (spell_status[0x4F] == 2 && wizard_records[player].enchantments[5] == 0)  /* Suppress Magic */
         kind_weights[8] += 100;

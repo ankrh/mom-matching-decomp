@@ -37,8 +37,8 @@ S22610_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         PUBLIC  _Find_Driver_Function, _Call_Driver_Function, _Timer_Interrupt_Handler, _Reset_Timer_Tables, _Call_BIOS_Timer_Handler
         PUBLIC  _Install_Timer_Handler, _Remove_Timer_Handler, _Set_PIT_Divisor, _Set_PIT_Period, _Divide_Unsigned_Long
         PUBLIC  _Set_PIT_To_Shortest_Period, _AIL_Startup, _AIL_Shutdown, _AIL_Register_Timer, _AIL_Release_Timer_Handle
-        PUBLIC  _AIL_Release_All_Timers, _AIL_Start_Timer, _FUN_22F22, _AIL_Set_Timer_Period, _AIL_Set_Timer_Frequency
-        PUBLIC  _FUN_23012, _AIL_Interrupt_Divisor, _AIL_Register_Driver, _FUN_23114, _FUN_23150, _AIL_Describe_Driver
+        PUBLIC  _AIL_Release_All_Timers, _AIL_Start_Timer, _Unused_Stop_Timer_Flags, _AIL_Set_Timer_Period, _AIL_Set_Timer_Frequency
+        PUBLIC  _Unused_Timer_Divisor_Flags, _AIL_Interrupt_Divisor, _AIL_Register_Driver, _Unused_AIL_Release_Driver, _Unused_Release_Driver_Flags, _AIL_Describe_Driver
         PUBLIC  _AIL_Detect_Device, _AIL_Init_Driver, _AIL_Shutdown_Driver, _AIL_Play_VOC_File, _AIL_Format_VOC_File
         PUBLIC  _AIL_Start_Digital_Playback, _AIL_Stop_Digital_Playback, _AIL_State_Table_Size, _AIL_Register_Sequence, _AIL_Release_Sequence
         PUBLIC  _AIL_Timbre_Cache_Size, _AIL_Define_Timbre_Cache, _AIL_Timbre_Request, _AIL_Install_Timbre, _AIL_Start_Sequence
@@ -1111,16 +1111,16 @@ L22EDB:
         db      1, 0, 80h
 _AIL_Start_Timer ENDP
 
-; FUN_22F22: not a routine of its own but the iret of the flag restore (see the top) of the
+; Unused_Stop_Timer_Flags: not a routine of its own but the iret of the flag restore (see the top) of the
 ; unreferenced routine at 0x22F05, which ends here, followed by the one at 0x22F2D.
-_FUN_22F22 PROC NEAR
+_Unused_Stop_Timer_Flags PROC NEAR
         iret
         db      0, 0Eh, 0E8h, 0FAh, 0FFh, 5Fh, 5Eh, 1Fh
         db      5Dh, 0CBh, 1Eh, 56h, 57h, 9Ch, 0FAh, 0BEh
         db      0Fh, 0, 56h, 0Eh, 0E8h, 0CBh, 0FFh, 83h
         db      0C4h, 2, 4Eh, 7Dh, 0F5h, 80h, 0CFh, 0
         db      0Eh, 0E8h, 0FAh, 0FFh, 5Fh, 5Eh, 1Fh, 0CBh
-_FUN_22F22 ENDP
+_Unused_Stop_Timer_Flags ENDP
 
 ; Stack slots of AIL_Set_Timer_Period (far call: [bp+2] return offset, [bp+4] return segment)
 per_timer       EQU     <word ptr [bp+6]>       ; timer handle (0-16)
@@ -1232,7 +1232,7 @@ L22FD5:
         pop     ds
         pop     bp
         ret
-        ; Unreferenced code to FUN_23012's end: a routine that sets timer [bp+6]'s period from
+        ; Unreferenced code to Unused_Timer_Divisor_Flags's end: a routine that sets timer [bp+6]'s period from
         ; a PIT divisor [bp+8] (microseconds = divisor * 10000 / 11932; 0 gives
         ; PIT_PERIOD_MAX_US)
         db      55h, 8Bh, 0ECh, 1Eh, 56h, 57h, 9Ch, 0FAh
@@ -1244,13 +1244,13 @@ L22FD5:
         db      80h
 _AIL_Set_Timer_Frequency ENDP
 
-; FUN_23012: not a routine of its own but the iret of the flag restore (see the top) of the
+; Unused_Timer_Divisor_Flags: not a routine of its own but the iret of the flag restore (see the top) of the
 ; unreferenced routine at 0x22FE1, whose tail follows.
-_FUN_23012 PROC NEAR
+_Unused_Timer_Divisor_Flags PROC NEAR
         iret
         db      0, 0Eh, 0E8h, 0FAh, 0FFh, 5Fh, 5Eh, 1Fh
         db      5Dh, 0CBh
-_FUN_23012 ENDP
+_Unused_Timer_Divisor_Flags ENDP
 
 ; unsigned far AIL_Interrupt_Divisor(void)
 ;
@@ -1388,13 +1388,13 @@ L230D3:
         jmp     short L230C3
 _AIL_Register_Driver ENDP
 
-; void far FUN_23114(int driver)
+; void far Unused_AIL_Release_Driver(int driver)
 ;
 ; Releases driver handle [bp+6] (nothing for 16 or more): clears its function table, and the
 ; DIGPAK registration if it was the DIGPAK driver. Does not shut the driver down.
 ;
 ; Returns nothing. Changes AX and BX; saves DS, SI, DI and the flags.
-_FUN_23114 PROC FAR
+_Unused_AIL_Release_Driver PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1417,17 +1417,17 @@ _FUN_23114 PROC FAR
         mov     word ptr cs:L23430, 0
 L2314F:
         db      80h                     ; or bh, 0, whose operand byte is the iret the call
-_FUN_23150 LABEL NEAR                   ; below reaches: popf without the 286's bug
+_Unused_Release_Driver_Flags LABEL NEAR                   ; below reaches: popf without the 286's bug
         iret
         db      0
         push    cs
-        call    _FUN_23150
+        call    _Unused_Release_Driver_Flags
         pop     di
         pop     si
         pop     ds
         pop     bp
         ret
-_FUN_23114 ENDP
+_Unused_AIL_Release_Driver ENDP
 
 ; Stack slots of AIL_Describe_Driver (far call: [bp+2] return offset, [bp+4] return segment)
 desc_driver     EQU     <word ptr [bp+6]>       ; driver handle

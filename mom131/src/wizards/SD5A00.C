@@ -1267,7 +1267,7 @@ void far Reset_Combat_Tile_EMM_Space(void)
     Far_Poke_Word(emm_page_frame, 10, 1);
 }
 /* Does nothing, and nothing calls it: a stub. */
-void far FUN_D85F0(void)
+void far Unused_Combat_Draw_Stub(void)
 {
 }
 /*
@@ -1362,7 +1362,7 @@ void far Draw_Battle_Unit_Figure_Bitmaps(void)
     work_picture_buf = saved_work_picture_buf;
 }
 /* Does nothing: a stub, called once as a combat ends. */
-void far FUN_D887C(void)
+void far Empty_Combat_End_Hook(void)
 {
 }
 

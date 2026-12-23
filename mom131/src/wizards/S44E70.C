@@ -31,12 +31,12 @@ void far Set_Standard_Cursor(void)
 }
 
 /* Does nothing; Move_Group_To_Square calls it while g_C044 is 0. */
-void far FUN_44F2E(void)
+void far Empty_Group_Move_Start_Hook(void)
 {
 }
 
 /* Clears g_C044; nothing calls it. */
-void far FUN_44F33(void)
+void far Unused_Rearm_Group_Move_Hook(void)
 {
     g_C044 = 0;
 }
@@ -109,7 +109,7 @@ void far Play_Background_Music(void)
    starts it blinking. */
 void far Select_Group_Of_Unit(int unit)
 {
-    FUN_485E0(human_player);
+    Empty_Player_Group_Hook(human_player);
     /* BUG: every caller (Cast_Summon_Hero_Or_Champion, Cast_Incarnation, Cast_Resurrection, Cast_Overland_Spell) calls it
        with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's
        or hero's square, so unit is a stray word of the caller's stack and the group selected is that
@@ -126,7 +126,7 @@ void far Select_Group_Of_Unit(int unit)
    starts it blinking; done after units are lost so that no dead group stays selected. */
 void far Select_Summoning_Circle_Group(void)
 {
-    FUN_485E0(human_player);
+    Empty_Player_Group_Hook(human_player);
     Select_Group_At_Square(human_player, &map_view_x, &map_view_y, wizard_records[human_player].summoning_circle_plane, wizard_records[human_player].summoning_circle_x, wizard_records[human_player].summoning_circle_y);
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();

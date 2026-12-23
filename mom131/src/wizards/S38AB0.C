@@ -312,19 +312,19 @@ void far Load_Game_Resources(void)
     Load_LBX_To_Reserved_EMM("CMBTCITY.LBX");
     Load_LBX_To_Reserved_EMM("CITYWALL.LBX");
     Load_Terrain_And_Map_Pictures();
-    FUN_38F16();
+    Empty_Load_Step_1();
     Load_Main_Screen_Pictures();
-    FUN_395A4();
-    FUN_395AE();
-    FUN_3959F();
-    FUN_395B3();
+    Empty_Load_Step_2();
+    Empty_Load_Step_3();
+    Empty_Load_Step_4();
+    Empty_Load_Step_5();
     Load_Combat_Panel_Picture();
-    FUN_395B8();
-    FUN_395E5();
-    FUN_395EA();
+    Empty_Load_Step_6();
+    Empty_Load_Step_7();
+    Empty_Load_Step_8();
     Load_Spell_Data();
     Load_Building_Data();
-    FUN_39649();
+    Empty_Load_Step_9();
     Load_Interface_Sounds();
     Set_Unit_Type_Upkeep();
 }
@@ -399,7 +399,7 @@ void far Load_Terrain_And_Map_Pictures(void)
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */
-void far FUN_38F16(void)
+void far Empty_Load_Step_1(void)
 {
 }
 
@@ -504,32 +504,32 @@ void far Load_City_Screen_Pictures(void)
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */
-void far FUN_3959F(void)
+void far Empty_Load_Step_4(void)
 {
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */
-void far FUN_395A4(void)
+void far Empty_Load_Step_2(void)
 {
 }
 
 /* Empty, and called nowhere. */
-void far FUN_395A9(void)
+void far Unused_Load_Step(void)
 {
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */
-void far FUN_395AE(void)
+void far Empty_Load_Step_3(void)
 {
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */
-void far FUN_395B3(void)
+void far Empty_Load_Step_5(void)
 {
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */
-void far FUN_395B8(void)
+void far Empty_Load_Step_6(void)
 {
 }
 
@@ -541,12 +541,12 @@ void far Load_Interface_Sounds(void)
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */
-void far FUN_395E5(void)
+void far Empty_Load_Step_7(void)
 {
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */
-void far FUN_395EA(void)
+void far Empty_Load_Step_8(void)
 {
 }
 
@@ -563,7 +563,7 @@ void far Load_Building_Data(void)
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */
-void far FUN_39649(void)
+void far Empty_Load_Step_9(void)
 {
 }
 
@@ -655,7 +655,7 @@ void far Load_Combat_Map_Pictures(void)
 }
 
 /* Empty, and called nowhere. */
-void far FUN_39AF6(void)
+void far Unused_Picture_Load_Step_1(void)
 {
 }
 
@@ -741,7 +741,7 @@ void far Load_City_View_Pictures(void)
 }
 
 /* Empty: Clear_Pictures_For_Diplomacy's only loading step after Clear_Picture_Space, left with no body. */
-void far FUN_3A11B(void)
+void far Empty_Diplomacy_Load_Step(void)
 {
 }
 
@@ -860,11 +860,11 @@ void far Load_Pictures_For_Group_List(void)
 }
 
 /* Frees the pictures in picture_space for the diplomacy screen, which loads its own into other
-   spaces; its loading step, FUN_3A11B, is empty. */
+   spaces; its loading step, Empty_Diplomacy_Load_Step, is empty. */
 void far Clear_Pictures_For_Diplomacy(void)
 {
     Clear_Picture_Space();
-    FUN_3A11B();
+    Empty_Diplomacy_Load_Step();
 }
 
 /* Empties picture_space and loads the combat map's and the spell book's pictures into it. */

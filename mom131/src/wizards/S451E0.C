@@ -171,12 +171,12 @@ int far Check_Create_Outpost_Action(int count, int *units)
 }
 
 /* Empty; the overland turn code calls it in two places (S46070.C, S46890.C). */
-void far FUN_45798(void)
+void far Empty_Overland_Update_Hook(void)
 {
 }
 
 /* Empty, and never called. */
-void far FUN_4579D(void)
+void far Unused_Overland_Stub(void)
 {
 }
 
@@ -285,7 +285,7 @@ void far Apply_Nature_Awareness(void)
 }
 
 /* Empty, and never called. */
-void far FUN_45B1A(void)
+void far Unused_Scouting_Stub(void)
 {
 }
 

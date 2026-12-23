@@ -3,7 +3,7 @@ int path_cache_hits;
 int path_cache_misses;
 int path_cache_idx = -1; /* path_cache record found or being filled; -1 none */
 /* Returns 2; nothing in the three executables calls it. */
-int far FUN_CE470(void)
+int far Unused_Return_2(void)
 {
     return 2;
 }

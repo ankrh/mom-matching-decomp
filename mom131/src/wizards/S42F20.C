@@ -340,7 +340,7 @@ void far Run_Main_Screen(void)
             switch (special_action) {
             case 9:
                 Meld_Selected_Units();
-                FUN_485E0(human_player);
+                Empty_Player_Group_Hook(human_player);
                 /* BUG: group_x, group_y are set only by right-clicking an own unit on the map; for a
                    group the game chose itself they hold an earlier click's square or stack garbage, so
                    this selects another square's units (waking any that Wait there) instead of the
@@ -363,7 +363,7 @@ void far Run_Main_Screen(void)
                 break;
             case 1:
                 if (Selected_Units_Create_Outpost() == 1) {
-                    FUN_485E0(human_player);
+                    Empty_Player_Group_Hook(human_player);
                     /* BUG: group_x, group_y may be stale or unset, as for Meld above. */
                     Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, group_x, group_y);
                     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
@@ -704,8 +704,8 @@ void far Run_Main_Screen(void)
             } else {
                 starting_city_named = 1;
             }
-            FUN_CDC3F();
-            FUN_7DADA();
+            Empty_Main_Screen_Frame_Hook();
+            Empty_Main_Screen_Idle_Hook();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }

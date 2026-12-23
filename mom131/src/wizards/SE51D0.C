@@ -740,7 +740,7 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
                 x = col;
                 if (x < 0) x += 60;
                 if (x >= 60) x -= 60;
-                if (FUN_ED75E(x, y, plane)) {
+                if (Square_Is_Ship_Pickup_Water(x, y, plane)) {
                     found = 1;
                     found_x = col;
                     found_y = y;
@@ -2075,7 +2075,7 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
                         square_x += 60;
                     if (square_x >= 60)
                         square_x -= 60;
-                    if (FUN_ED75E(square_x, square_y, plane) != 0) {
+                    if (Square_Is_Ship_Pickup_Water(square_x, square_y, plane) != 0) {
                         found_water = 1;
                         dest_x = col;   /* the column before wrapping */
                         dest_y = square_y;

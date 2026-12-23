@@ -123,12 +123,12 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
     if (defeated == human_player) {
         Show_Defeat_Scene(defeated);
         Run_Final_Score_Screen();
-        FUN_07241();
+        Empty_Exit_Hook();
         Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
     } else if (All_Opponents_Defeated() == 1) {
         Show_Victory_Scene(human_player);
         Run_Final_Score_Screen();
-        FUN_07241();
+        Empty_Exit_Hook();
         Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
     }
 }

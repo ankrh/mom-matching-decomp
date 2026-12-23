@@ -19,9 +19,8 @@ Master of Magic 1.31, the version sold today as Master of Magic Classic, comes f
   byte for byte.
 - **Naming: first pass done.** The data, record fields and types have names in the game's own
   terms (`GLOSSARY.md`), and the routines are named and commented, from the bottom of the call
-  graph up, by AI agents whose every change is checked against the game's bytes. A few dozen
-  routines, mostly empty stubs nothing calls, are still called by their address, such as
-  `FUN_CDC30`.
+  graph up, by AI agents whose every change is checked against the game's bytes. Routines that
+  nothing calls are named `Unused_`, and empty ones that something calls, `Empty_`.
 - **Later:** a second pass over what still reads oddly, naming the source files, then the rest of
   the assembly; later versions of the game, such as the community patches, after that.
 

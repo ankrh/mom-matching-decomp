@@ -10,15 +10,6 @@ The rest in this order: each starts when the one before it is done, unless it sa
 
 ## Readability (AGENTS.md: Names)
 
-- **NAMES-CODE** Name and restructure the routines from the leaves up the call graph, so that a
-  routine is named when its callees are: the engine shared by the three executables first, then
-  the game's subsystems, combat first. A name rests on evidence (a string the routine prints, a
-  file it loads, the data it touches, what its callers use it for); each routine gets a one-line
-  comment saying what it does in game terms, its parameters and locals their names and types, and
-  its structure improved where that reads better (no `goto` where a loop, `break`, early return or
-  `switch` says it better; clearer conditions and expressions), a second agent judging whether it
-  does. A form the compiler needs for the bytes keeps a comment saying so. Batches as in matching,
-  one agent per source file, each change verified against the routine's present bytes.
 - **READABLE-2** A second pass over the routines where the source still
   shows forms no 1994 programmer would write: names and comments checked against what the callers,
   named after them, turned out to do; flag tests against bare hex as named flags in `TYPES.H`;

@@ -98,7 +98,7 @@ void far Run_Army_List_Screen(void)
             Play_Click_Sound();
             done = 1;
             cur_screen = 5; /* the main screen */
-            FUN_485E0(human_player);
+            Empty_Player_Group_Hook(human_player);
             if (no_group_selected == 1)
                 num_cur_group_units = 0;
             else

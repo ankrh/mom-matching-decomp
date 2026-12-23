@@ -196,7 +196,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
     }
     combat_target_idx = -1;
     combat_target_type = -1;
-    FUN_D887C();
+    Empty_Combat_End_Hook();
     Reset_Screen_Space();
     if (attacker == human_player || defender == human_player) {
         Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);

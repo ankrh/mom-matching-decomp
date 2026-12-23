@@ -12,7 +12,7 @@
    stores it in *x, *y and returns 99, else -1.
    Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y;
    failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1.
-   FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1.
+   Unused_Pick_Unit_To_Heal(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1.
    Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress. */
 #include "MOM.H"
 
@@ -837,7 +837,7 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
 }
 /* Picks player's live battle unit of cost 200 or more with the best Battle_Unit_Rating, the more so the
    more it is wounded, else -1. Nothing calls it; Pick_Recall_Hero_Target does the same for heroes. */
-int far FUN_854F9(int player)
+int far Unused_Pick_Unit_To_Heal(int player)
 {
     int best, result, full_hits, hits_left, i, score;
 
