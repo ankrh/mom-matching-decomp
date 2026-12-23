@@ -289,9 +289,10 @@ int far Show_Learned_Spell(int spell, int was_researched)
         }
         /* not found: list it as learnable and look again, the research page included */
         if (found == 0) {
-            /* LATENT BUG: the realm should be (spell - 1) / 40; for the first spell of a realm this
-               would make the first spell of the realm before it learnable instead. The callers have
-               already marked the spell known, so it is always found and this never runs. */
+            /* LATENT BUG: for the first spell of any realm but Nature, this would make the first spell
+               of the realm before it learnable (forgotten, if known) instead. The realm is taken as
+               (spell - 2) / 40, not (spell - 1) / 40. Learn_Spell, the only caller, has already marked
+               the spell known (spell_status 2), so the book always holds it and this never runs. */
             wizard_records[0].spell_status[(spell - 2) / 40][(spell - 1) % 40] = 1;
             Build_Overland_Spell_Book(2, 4);
             for (i = 0; i < num_spell_book_pages - 1 && found == 0; i++) {
@@ -814,8 +815,9 @@ void far Replace_Known_Research_Spell(int faded)
 {
     register int fade = faded, spell;   /* the copy, first in a register, is needed for the bytes */
     spell = abs(wizard_records[0].researching_spell);
-    /* LATENT BUG: with no spell being researched (0) this reads spell_status[0][-1], the high byte of
-       researching_spell itself; that is then 0, never 2, so nothing goes wrong */
+    /* LATENT BUG: with no spell being researched, the player could be made to choose research with
+       nothing left to choose. For researching_spell 0 this reads spell_status[0][-1], the high byte
+       of researching_spell itself, which is then 0, never 2 (known). */
     if (wizard_records[0].spell_status[(spell - 1) / 40][(spell - 1) % 40] == 2) {
         if (fade == 1) {
             Set_Draw_To_Back_Page();
