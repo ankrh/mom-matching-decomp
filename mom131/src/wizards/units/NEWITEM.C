@@ -324,8 +324,10 @@ char *far Make_New_Item_Name(int item_idx)
             Near_Delete_Record(0, name, 1, 30);
         }
     }
-    /* LATENT BUG: name is on this routine's stack, freed as it returns; it holds only because
-       every caller copies it at once. Fixed in CP 1.60. */
+    /* LATENT BUG: a caller that kept the returned item name would find it overwritten by its next
+       calls. name is an array on Make_New_Item_Name's stack, freed as it returns; every caller
+       (Run_New_Item_Screen, Build_Random_Item) passes it straight to strcpy into message_buffer.
+       Fixed in CP 1.60. */
     return name;
 }
 /* Returns the mana cost of the item being made, item_list[item_idx], from the item type and the
@@ -505,10 +507,12 @@ again:
             /* unchoose the other powers of its group; group 9's do not exclude each other */
             if (((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].group != 9) {
                 group = ((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].group;
-                /* LATENT BUG: a gap's -1 reads the group of itempow_records[-1], a byte of the near
-                   buffer's message text, a 0 or a character, so the search passes the gaps. Were it
-                   the clicked power's group, the search would stop at an earlier gap and leave two
-                   powers of that group chosen. Fixed in CP 1.60. */
+                /* LATENT BUG: choosing an item power could leave another power of its group chosen
+                   with it. A gap's -1 in listed_item_powers reads the group of itempow_records[-1],
+                   a byte of near_buffer's message text; were it the clicked power's group, the first
+                   search would stop at an earlier gap and the second at the power after it. That
+                   byte is 0, the Attack bonuses' group, which is listed first, before any gap, so the
+                   search passes the gaps. Fixed in CP 1.60. */
                 for (j = 0; ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].group != group; j++) {
                 }
                 for (; ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].group == group; j++) {
@@ -532,8 +536,11 @@ again:
             /* a chosen power clicked again is removed */
             for (k = 0; k < 4; k++) {
                 if (chosen_item_powers[k] == listed_item_powers[i]) {
-                    /* BUG: removing Spell Charges leaves the item's spell and charges, so the item is
-                       made with them at no cost and its hero casts the spell in combat. Fixed in
+                    /* BUG: Spell Charges chosen and then clicked off leaves its spell and charges on
+                       the item, which is made with them at no cost, and its hero can cast the spell
+                       in combat. Removing a power clears only its power_bit and chosen_item_powers
+                       entry, not item_list[0x89].spell and .charges, which Store_New_Item keeps;
+                       Calc_Item_Cost counts charges only while power 0x41 is chosen. Fixed in
                        CP 1.60. */
                     item_list[0x89].powers = item_list[0x89].powers
                         ^ ((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].power_bit;
@@ -544,9 +551,10 @@ again:
                     removed = 1;
                 }
             }
-            /* BUG: removed is read below before it is first set: on the screen's first power click,
-               whatever the stack holds there decides, and a 1 leaves the power unchosen. Fixed in
-               CP 1.60. */
+            /* BUG: the first item power clicked on the screen may not be chosen. removed is set
+               only by a removal above or the clearing after each click, so on the first click
+               this test reads whatever the stack held there, and a 1 leaves the power unchosen.
+               Fixed in CP 1.60. */
             if (num_chosen_item_powers == 4) {
                 Clear_Controls();
                 Load_LBX_Records_To_Buffer("message", 0, text, 0, 1, 150);   /* only four powers */
@@ -930,9 +938,11 @@ unsigned char far Choose_Spell_Charges(void)
             first_shown_spell_entry -= 28;
         }
         for (i = 0; i < 28; i++) {
-            /* BUG: List_Known_Embeddable_Spells clears only the first 92 of the list's 120 entries, so
-               on a fourth page (more than 84 embeddable spells known) a blank row past the list may
-               embed as a spell whatever byte the buffer held there. Fixed in CP 1.60. */
+            /* BUG: on the Spell Charges spell book's fourth page (more than 84 embeddable spells
+               known), a click on a blank row past the list may embed whatever spell a leftover byte
+               names. List_Known_Embeddable_Spells sets only entries 0-91 (0x5C) of the 120 in
+               known_embeddable_spells to SPELL_NONE, so this test reads entries 92-111 as the near
+               buffer last held them. Fixed in CP 1.60. */
             if (fields[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry] > SPELL_NONE) {
                 spell = (unsigned char)known_embeddable_spells[i + first_shown_spell_entry];
                 chosen_spell_list_entry = i;
@@ -1051,8 +1061,9 @@ void far Build_Random_Item(int mode, int budget)
         max_powers = 2;
     } else {
         max_power_cost = 20000;
-        /* BUG: item_type is read here before it is rolled below, so whether the item may have 3 or 4
-           powers goes by a stray value, not by its type. Fixed in CP 1.60. */
+        /* BUG: whether a random item may have 4 powers or only 3 goes by a stray value, not by its
+           item type. item_type is read here before Roll_Die sets it below, so the test sees
+           whatever its stack slot held. Fixed in CP 1.60. */
         if (item_type < 2 || item_type == 4 || item_type == 5) {
             max_powers = 4;
         } else {
