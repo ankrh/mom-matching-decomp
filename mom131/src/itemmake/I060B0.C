@@ -1151,9 +1151,9 @@ void far Step_Item_Glow(void)
 }
 
 /*
- * Draws the shown item's picture, itemmake_item_pictures[shown_item_picture], into the 19x19 bitmap
- * and, if it has a power of shown_item_powers, outlines it in the glow of the realm of the first
- * power found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
+ * Draws the item editor's item picture, itemmake_item_pictures[shown_item_picture], into the 19x19
+ * bitmap and, if the item has an item power (shown_item_powers), outlines it in the glow of the
+ * realm of the first power found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
  */
 void far Draw_Glowing_Item_Picture(unsigned bitmap)
 {
@@ -1165,38 +1165,38 @@ void far Draw_Glowing_Item_Picture(unsigned bitmap)
     powers = shown_item_powers;
     realm = -1;
     if (powers != 0) {
-        if (powers & 0x4000UL) realm = 4;
-        else if (powers & 0x800000UL) realm = 4;
-        else if (powers & 0x800UL) realm = 0;
-        else if (powers & 0x400000UL) realm = 2;
-        else if (powers & 0x4000000UL) realm = 2;
-        else if (powers & 0x40UL) realm = 3;
-        else if (powers & 0x8000UL) realm = 4;
-        else if (powers & 0x20UL) realm = 1;
-        else if (powers & 0x10000000UL) realm = 2;
-        else if (powers & 0x80000000UL) realm = 2;
-        else if (powers & 1UL) realm = 0;
-        else if (powers & 4UL) realm = 0;
-        else if (powers & 0x10UL) realm = 0;
-        else if (powers & 0x1000000UL) realm = 1;
-        else if (powers & 0x400UL) realm = 3;
-        else if (powers & 0x80000UL) realm = 4;
-        else if (powers & 0x40000000UL) realm = 2;
-        else if (powers & 0x20000000UL) realm = 3;
-        else if (powers & 0x20000UL) realm = 4;
-        else if (powers & 0x80UL) realm = 3;
-        else if (powers & 0x8000000UL) realm = 3;
-        else if (powers & 0x200000UL) realm = 2;
-        else if (powers & 0x10000UL) realm = 1;
-        else if (powers & 0x100000UL) realm = 0;
-        else if (powers & 2UL) realm = 4;
-        else if (powers & 0x200UL) realm = 3;
-        else if (powers & 0x1000UL) realm = 3;
-        else if (powers & 0x40000UL) realm = 4;
-        else if (powers & 8UL) realm = 1;
-        else if (powers & 0x2000000UL) realm = 2;
-        else if (powers & 0x2000UL) realm = 2;
-        else if (powers & 0x100UL) realm = 3;
+        if (powers & POWER_HASTE) realm = 4;
+        else if (powers & POWER_PHANTASMAL) realm = 4;
+        else if (powers & POWER_CHAOS) realm = 0;
+        else if (powers & POWER_TRUE_SIGHT) realm = 2;
+        else if (powers & POWER_LIONHEART) realm = 2;
+        else if (powers & POWER_REGENERATION) realm = 3;
+        else if (powers & POWER_INVISIBILITY) realm = 4;
+        else if (powers & POWER_WRAITH_FORM) realm = 1;
+        else if (powers & POWER_PLANAR_TRAVEL) realm = 2;
+        else if (powers & POWER_INVULNERABILITY) realm = 2;
+        else if (powers & POWER_VAMPIRIC) realm = 0;
+        else if (powers & POWER_LIGHTNING) realm = 0;
+        else if (powers & POWER_DESTRUCTION) realm = 0;
+        else if (powers & POWER_POWER_DRAIN) realm = 1;
+        else if (powers & POWER_ELEMENTAL_ARMOR) realm = 3;
+        else if (powers & POWER_MAGIC_IMMUNITY) realm = 4;
+        else if (powers & POWER_RIGHTEOUSNESS) realm = 2;
+        else if (powers & POWER_MERGING) realm = 3;
+        else if (powers & POWER_FLIGHT) realm = 4;
+        else if (powers & POWER_PATH_FINDING) realm = 3;
+        else if (powers & POWER_GIANT_STRENGTH) realm = 3;
+        else if (powers & POWER_HOLY_AVENGER) realm = 2;
+        else if (powers & POWER_DEATH) realm = 1;
+        else if (powers & POWER_FLAMING) realm = 0;
+        else if (powers & POWER_GUARDIAN_WIND) realm = 4;
+        else if (powers & POWER_RESIST_ELEMENTS) realm = 3;
+        else if (powers & POWER_STONING) realm = 3;
+        else if (powers & POWER_RESIST_MAGIC) realm = 4;
+        else if (powers & POWER_CLOAK_OF_FEAR) realm = 1;
+        else if (powers & POWER_BLESS) realm = 2;
+        else if (powers & POWER_ENDURANCE) realm = 2;
+        else if (powers & POWER_WATER_WALKING) realm = 3;
     }
     if (realm != -1) {
         Outline_Bitmap(bitmap, 255);

@@ -11031,7 +11031,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
   `void far Step_Item_Glow(void)`  
   ITEMMAKE.EXE 0x8E85  
   Called by [`Draw_Item_Editor`](#draw_item_editor).
-- <a id="draw_glowing_item_picture"></a>**`Draw_Glowing_Item_Picture`**: Draws the shown item's picture, itemmake_item_pictures[shown_item_picture], into the 19x19 bitmap and, if it has a power of shown_item_powers, outlines it in the glow of the realm of the first power found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).  
+- <a id="draw_glowing_item_picture"></a>**`Draw_Glowing_Item_Picture`**: Draws the item editor's item picture, itemmake_item_pictures[shown_item_picture], into the 19x19 bitmap and, if the item has an item power (shown_item_powers), outlines it in the glow of the realm of the first power found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).  
   `void far Draw_Glowing_Item_Picture(unsigned bitmap)`  
   ITEMMAKE.EXE 0x8EAD  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Outline_Bitmap`](#outline_bitmap), [`Replace_Bitmap_Color_Scattered`](#replace_bitmap_color_scattered).  
