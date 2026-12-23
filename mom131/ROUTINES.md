@@ -6139,7 +6139,7 @@ Combat: setting up the battle units at its start, the turns passing between the 
   WIZARDS.EXE 0x78C3C  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Set_Window`](#set_window).  
   Called by [`Show_Hero_Level_Up`](#show_hero_level_up).
-- <a id="list_hero_level_up_abilities"></a>**`List_Hero_Level_Up_Abilities`**: Lists what a hero gains at its new level for the level-up panel: the level, +1 To Hit at levels 2, 5 and 8, each hero ability's bonus where it grows, and the Caster mana; *count gets the entries.  
+- <a id="list_hero_level_up_abilities"></a>**`List_Hero_Level_Up_Abilities`**: Lists what a hero gains at its new level for the level-up panel: the level's name, +1 To Hit at Captain, Lord and Demi-God, each hero ability's bonus where it grows, and the Caster mana; *count gets the entries.  
   `void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *count)`  
   WIZARDS.EXE 0x78FA1  
   Called by [`Show_Hero_Level_Up`](#show_hero_level_up).
