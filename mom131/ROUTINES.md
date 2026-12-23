@@ -10922,7 +10922,7 @@ MAGIC.EXE's opening animation, played at start-up, and the palette fades it uses
 
 The game's credits, which scroll up through a window of the main menu: their lines, and the bitmap and scroll state they are drawn with.
 
-- <a id="draw_credits_frame"></a>**`Draw_Credits_Frame`**: Draws one frame of the main menu's scrolling credits, after a 70-frame delay, fading lines in at the bottom and out at the top; starts over after the last line.  
+- <a id="draw_credits_frame"></a>**`Draw_Credits_Frame`**: Draws one frame of the main menu's scrolling credits, after a 70-frame delay, fading lines in at the bottom and out at the top; after the last line, waits the 70 frames again and starts over.  
   `int far Draw_Credits_Frame(void)`  
   MAGIC.EXE 0x499B0  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Window`](#set_window).  

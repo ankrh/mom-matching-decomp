@@ -58,8 +58,9 @@ struct Credits_Line credits_lines[48] = {
 };
 
 /* Draws one frame of the main menu's scrolling credits, after a 70-frame delay, fading lines
-   in at the bottom and out at the top; starts over after the last line. Returns 0 while waiting,
-   else nothing: the original falls off the end of an int routine, and its caller ignores it. */
+   in at the bottom and out at the top; after the last line, waits the 70 frames again and starts
+   over. Returns 0 while waiting, else nothing: the original falls off the end of an int
+   routine, and its caller ignores it. */
 int far Draw_Credits_Frame(void)
 {
     char font_colors[4];
