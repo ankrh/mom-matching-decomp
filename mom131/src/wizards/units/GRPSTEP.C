@@ -281,11 +281,12 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 18) {
-                    /* BUG: this, and the same for the Death Ward below, writes -1 over the barred
-                       creature in the caller's list of the moving group, so Move_Group_Toward
-                       moves the rest of the group on without it (its moves left uncharged) and
-                       moves and charges a unit -1 in its place, writing over the memory just
-                       before unit_list */
+                    /* BUG: a Chaos fantastic unit that a Chaos Ward bars (and a Death one a Death
+                       Ward, below) is left behind with its Moves unspent while the rest of its
+                       group moves on up to the city. This writes -1 over it in Move_Group_Toward's
+                       list of the group, so Move_Group_Along_Path moves, and Move_Group_Toward
+                       charges, a unit -1 in its place, writing over the memory just before
+                       unit_list. */
                     units[i] = -1;
                     path_x[0xB6] = 1;
                     barred = 1;
