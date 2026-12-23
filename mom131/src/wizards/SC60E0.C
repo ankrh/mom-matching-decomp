@@ -130,7 +130,10 @@ void far Draw_City_Ground_And_Roads(int x, int y)
     }
     for (col = 14; col < 18; col++) {
         if (city_view_grid[1][col] > 0) {
-            /* row 5, not row 0: so in the original */
+            /* BUG: tests the cells below row 0's road from column 14 to 17 but keeps row 5's
+               stretch there instead, and no loop below tests row 5's own neighbours there: the
+               top road beside buildings at the right can be erased, and row 5's kept or erased
+               by the wrong cells. */
             for (j = 14; j < 18; j++) city_view_grid[5][j] = -5;
             col = 1000;
         }
@@ -161,6 +164,9 @@ void far Draw_City_Ground_And_Roads(int x, int y)
         }
     }
 
+    /* BUG: starts at column 2, where row 9 has no road (it begins at column 3): a house, tree
+       or rock in row 9, column 2 is marked as kept road and not drawn when a cell above or
+       below the stretch, such as the ship buildings' lot, is taken. */
     for (col = 2; col < 4; col++) {
         if (city_view_grid[8][col] > 0 || city_view_grid[10][col] > 0) {
             for (j = 2; j < 4; j++) city_view_grid[9][j] = -5;
@@ -400,7 +406,9 @@ void far Draw_City_Ground_And_Roads(int x, int y)
 
     Set_Picture_Frame(city_ground_picture, city_ground_frame);
     Draw_Picture_To_Bitmap(city_ground_picture, city_view_buf);
-    ((void (far *)(int, int))Reset_Picture_Frame)(g_CA80, 0);   /* a stray 0, as in the original */
+    /* The cast passes a 0 that Reset_Picture_Frame does not take; the bytes need it. g_CA80
+       (CITYSCAP entry 0x6D) goes to work_picture_buf, which nothing reads before it is drawn over. */
+    ((void (far *)(int, int))Reset_Picture_Frame)(g_CA80, 0);
     Draw_Picture_To_Bitmap(g_CA80, work_picture_buf);
     Erase_Unused_City_Roads(city_view_buf);
     Draw_Bitmap(x + 1, y + 0x11, city_view_buf);
@@ -820,64 +828,65 @@ void far Draw_City_View_Grid(int city, int x, int y, int reserved_building)
                     Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
                 }
             }
-            /* the features, 100 and up */
-            if (cell == 0x69 && reserved_building != 0x69) {
+            /* the features: 100 Summoning Circle, 101 Earth Gate, 102 Stream of Life,
+               103 Astral Gate, 104 Fortress, 105 Dark Rituals, 106 Altar of Battle */
+            if (cell == 105 && reserved_building != 105) {
                 Set_Picture_Frame(dark_rituals_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(dark_rituals_picture, work_picture_buf);
                 if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
                 Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
-                Add_City_View_Areas(screen_x, screen_y, 0x69, 1);
+                Add_City_View_Areas(screen_x, screen_y, 105, 1);
             }
-            if (cell == 0x64 && reserved_building != 0x64) {
+            if (cell == 100 && reserved_building != 100) {
                 /* the Summoning Circle, kept in city_rock_pictures[0] */
                 Set_Picture_Frame(city_rock_pictures[0], city_view_frame);
                 Draw_Picture_To_Bitmap(city_rock_pictures[0], work_picture_buf);
                 if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
                 Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
-                Add_City_View_Areas(screen_x, screen_y, 0x64, 1);
+                Add_City_View_Areas(screen_x, screen_y, 100, 1);
             }
-            if (cell == 0x65 && reserved_building != 0x65) {
+            if (cell == 101 && reserved_building != 101) {
                 Set_Picture_Frame(earth_gate_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(earth_gate_picture, work_picture_buf);
                 if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
                 Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
-                Add_City_View_Areas(screen_x, screen_y, 0x65, 0);
+                Add_City_View_Areas(screen_x, screen_y, 101, 0);
             }
-            if (cell == 0x66 && reserved_building != 0x66) {
+            if (cell == 102 && reserved_building != 102) {
                 Set_Picture_Frame(stream_of_life_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(stream_of_life_picture, work_picture_buf);
                 if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
-                Set_Bitmap_Remap_Flag(work_picture_buf);   /* twice: so in the original */
+                Set_Bitmap_Remap_Flag(work_picture_buf);   /* twice, to no further effect */
                 Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
-                Add_City_View_Areas(screen_x, screen_y, 0x66, 0);
+                Add_City_View_Areas(screen_x, screen_y, 102, 0);
             }
-            if (cell == 0x67 && reserved_building != 0x67) {
+            if (cell == 103 && reserved_building != 103) {
                 Set_Picture_Frame(astral_gate_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(astral_gate_picture, work_picture_buf);
                 if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
                 Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
-                Add_City_View_Areas(screen_x, screen_y, 0x67, 0);
+                Add_City_View_Areas(screen_x, screen_y, 103, 0);
             }
-            if (cell == 0x68 && reserved_building != 0x68) {
+            if (cell == 104 && reserved_building != 104) {
                 Set_Picture_Frame(fortress_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(fortress_picture, work_picture_buf);
                 if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
                 Draw_Bitmap(screen_x, screen_y - 0x2F, work_picture_buf);
-                Add_City_View_Areas(screen_x, screen_y, 0x68, 4);
+                Add_City_View_Areas(screen_x, screen_y, 104, 4);
             }
-            if (cell == 0x6A && reserved_building != 0x6A) {
+            if (cell == 106 && reserved_building != 106) {
                 Set_Picture_Frame(altar_of_battle_picture, city_view_frame);
                 Draw_Picture_To_Bitmap(altar_of_battle_picture, work_picture_buf);
                 if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
                 Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
-                Add_City_View_Areas(screen_x, screen_y, 0x6A, 1);
+                Add_City_View_Areas(screen_x, screen_y, 106, 1);
             }
         }
     }
@@ -885,12 +894,12 @@ void far Draw_City_View_Grid(int city, int x, int y, int reserved_building)
     if (city_list[city].buildings[0x42 - 0x1F] == 1) {
         Set_Picture_Frame(city_walls_picture, 0);
         Draw_Picture_To_Bitmap(city_walls_picture, work_picture_buf);
-        /* BUG: tests cell, still the last grid cell (a road), not City Walls (35), so new
-           City Walls never dissolve in */
+        /* BUG: tests cell, still the last grid cell (row 14's road), not City Walls (35), so
+           newly built City Walls appear at once instead of dissolving in */
         if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap(x, y + 0x52, work_picture_buf);
-        city_view_areas[num_city_view_areas].building = 0x23;
+        city_view_areas[num_city_view_areas].building = 35;   /* City Walls */
         city_view_areas[num_city_view_areas].x1 = x;
         city_view_areas[num_city_view_areas].y1 = y + 0x52;
         city_view_areas[num_city_view_areas].x2 = x + 0xCC;

@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (262)
+## Bugs (264)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
@@ -187,7 +187,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`City_Rebels`](ROUTINES.md#city_rebels) in `SBFB90.C`: another wizard's Great Wasting (12) or Armageddon (14) sets calmed to -1 or -2 instead of taking 1 or 2 off it, so the city also loses all the calming counted above
 - [`City_Food_Breakdown`](ROUTINES.md#city_food_breakdown) in `SBFB90.C`: += with the Animists Guild or Halflings, = without: with them the farmers' food is added again to what was counted, so the breakdown shows Gaia's Blessing giving far more food than it does
 - [`Add_Random_Terrain_Special`](ROUTINES.md#add_random_terrain_special) in `SC4570.C`: & 0xE0 keeps only the top three bits, dropping the special: on the byte its one caller, Change_Square_To_Volcano, has cleared, a new Volcano never gets its mineral
-- [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
+- [`Draw_City_Ground_And_Roads`](ROUTINES.md#draw_city_ground_and_roads) in `SC60E0.C`: tests the cells below row 0's road from column 14 to 17 but keeps row 5's stretch there instead, and no loop below tests row 5's own neighbours there: the top road beside buildings at the right can be erased, and row 5's kept or erased by the wrong cells.
+- [`Draw_City_Ground_And_Roads`](ROUTINES.md#draw_city_ground_and_roads) in `SC60E0.C`: starts at column 2, where row 9 has no road (it begins at column 3): a house, tree or rock in row 9, column 2 is marked as kept road and not drawn when a cell above or below the stretch, such as the ship buildings' lot, is taken.
+- [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (row 14's road), not City Walls (35), so newly built City Walls appear at once instead of dissolving in
 - [`AI_Survey_Cities_And_Groups`](ROUTINES.md#ai_survey_cities_and_groups) in `SCAAF0.C`: `unit`, not yet set here, indexes city_list where `city` was likely meant, so whether the computer values a human city double goes by whatever city the register's leftover value names
 - [`AI_Survey_Cities_And_Groups`](ROUTINES.md#ai_survey_cities_and_groups) in `SCAAF0.C`: the enemy-group count bounds a city loop, and the last city's owner stands for each one's: the threat to as many cities as there are enemy groups, from the first, is doubled by the computer's hostility to the last city's owner, not to each city's own
 - [`AI_Survey_Cities_And_Groups`](ROUTINES.md#ai_survey_cities_and_groups) in `SCAAF0.C`: `j`, left from the loops above, where `unit` was meant: a group with Wind Walking is not marked as able to cross water, and group j, the city count after those loops, is instead
