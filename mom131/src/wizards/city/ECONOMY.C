@@ -168,9 +168,11 @@ void far All_Armies_Food_Upkeep(int *upkeep)
     for (i = 0; i < 6; i++)
         upkeep[i] = 0;
     for (i = 0; i < unit_count; i++) {
-        /* LATENT BUG: a unit removed earlier in the turn (owner -1 until Delete_Dead_Units), as
-           Disband_Cheap_Units does, passes owner <= num_players and is counted in upkeep[-1], the
-           stack word below the six counts, which is set again before anything reads it */
+        /* LATENT BUG: each unit lost earlier in the turn would add one food upkeep to a value outside
+           the six counts by owner. Remove_Unit, as Disband_Cheap_Units calls it, leaves its owner -1
+           until Delete_Dead_Units, and -1 passes owner <= num_players, so it is counted in
+           upkeep[-1], the stack word below the six counts; in Collect_Gold_Income, the only caller,
+           that word is set again before anything reads it. */
         if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > 0x22 &&
             unit_list[i].owner <= num_players && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
             upkeep[unit_list[i].owner]++;
