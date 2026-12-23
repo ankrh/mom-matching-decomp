@@ -7000,7 +7000,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 
 The end of a turn, and recomputing the cities' economy and farmers.
 
-- <a id="process_end_of_turn"></a>**`Process_End_Of_Turn`**: Ends the overland turn: the computer wizards move, then income, research, events, upkeep, city growth, diplomacy and healing; under Time Stop the economy, cities and diplomacy stand still.  
+- <a id="process_end_of_turn"></a>**`Process_End_Of_Turn`**: Ends the overland turn: the computer wizards move, then income, research, events, upkeep, city growth, diplomacy and healing, and gold and mana are capped at 30000; under Time Stop the economy, cities and diplomacy stand still.  
   `void far Process_End_Of_Turn(void)`  
   WIZARDS.EXE 0x957C0  
   Calls [`Advance_Cities`](#advance_cities), [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Take_Overland_Turn`](#ai_take_overland_turn), [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`Apply_Random_Events`](#apply_random_events), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income) and 32 more.  
@@ -7010,8 +7010,8 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0x95A5C  
   Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Update_City_Economy`](#update_city_economy).  
   Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
-- <a id="update_wizard_cities"></a>**`Update_Wizard_Cities`**: As Update_All_Cities, for the cities of one wizard only.  
-  `void far Update_Wizard_Cities(int wizard)`  
+- <a id="unused_update_wizard_cities"></a>**`Unused_Update_Wizard_Cities`**: As Update_All_Cities, for the cities of one wizard only.  
+  `void far Unused_Update_Wizard_Cities(int wizard)`  
   WIZARDS.EXE 0x95AB6  
   Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Update_City_Economy`](#update_city_economy).
 
@@ -7021,7 +7021,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Update_City_Economy(int city)`  
   WIZARDS.EXE 0x95BA0  
   Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Food`](#city_food), [`City_Gold`](#city_gold), [`City_Power`](#city_power), [`City_Production`](#city_production), [`City_Research`](#city_research), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Advance_Cities`](#advance_cities), [`Apply_Random_Events`](#apply_random_events), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
+  Called by [`Advance_Cities`](#advance_cities), [`Apply_Random_Events`](#apply_random_events), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Unused_Update_Wizard_Cities`](#unused_update_wizard_cities), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies).
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
@@ -8540,7 +8540,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far City_Minimum_Farmers(int city)`  
   WIZARDS.EXE 0xC1A99  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`Advance_Cities`](#advance_cities), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`Draw_Townsfolk`](#draw_townsfolk), [`Run_City_Screen`](#run_city_screen), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
+  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`Advance_Cities`](#advance_cities), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`Draw_Townsfolk`](#draw_townsfolk), [`Run_City_Screen`](#run_city_screen), [`Unused_Update_Wizard_Cities`](#unused_update_wizard_cities), [`Update_All_Cities`](#update_all_cities).
 - <a id="update_outpost_growth"></a>**`Update_Outpost_Growth`**: At each turn's end, lets every outpost grow by d3 houses (population_tens) with a percent chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled by the difficulty), and shrink by d2 with 5 percent plus more for each curse on it.  
   `void far Update_Outpost_Growth(void)`  
   WIZARDS.EXE 0xC1C0B  
@@ -8571,7 +8571,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
 - <a id="city_rebels"></a>**`City_Rebels`**: Returns the city's rebels: its population times its unrest percent (from the tax rate, its race against the owner's capital's, and Famine), less those its buildings, spells and garrison calm; also cuts its farmers to fit beside them.  
   `int far City_Rebels(int city)`  
   WIZARDS.EXE 0xC22BC  
-  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Population_Growth`](#city_population_growth), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`Draw_Townsfolk`](#draw_townsfolk), [`Run_City_Screen`](#run_city_screen), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
+  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Population_Growth`](#city_population_growth), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`Draw_Townsfolk`](#draw_townsfolk), [`Run_City_Screen`](#run_city_screen), [`Unused_Update_Wizard_Cities`](#unused_update_wizard_cities), [`Update_All_Cities`](#update_all_cities).
 - <a id="survey_city_site"></a>**`Survey_City_Site`**: Surveys the explored squares of a city site's area, for the Surveyor and the computer players' settlers: maximum population, production and gold bonus, unit cost reduction, terrain special gold and power, and whether Nightshade, Mithril or Adamantium Ore, sailable water beside the site or unexplored squares are there.  
   `void far Survey_City_Site(int x, int y, int plane, int *max_population, int *production_bonus, int *gold_bonus,`  
   WIZARDS.EXE 0xC2746  

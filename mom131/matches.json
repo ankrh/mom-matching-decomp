@@ -263,7 +263,7 @@
       "Draw_Overland_Spell_Book_Page", "Draw_Combat_Spell_Book_Page", "Draw_Overland_Spell_Book", "Draw_Combat_Spell_Book", "Animate_Casting_Book_Page_Turn", "Add_Spell_Book_Pages", "Build_Spell_Book_Pages"],
     "S932C0.C": ["Animate_Spell_Book_Page_Turn", "Draw_Spell_Book_Screen", "Draw_Wizlab_Frame", "Blank_Screen", "Load_Wizlab_Pictures", "Show_Learned_Spell",
       "Draw_Learned_Spell_Frame", "Load_Spell_Descriptions", "Run_Apprentice_Screen", "Draw_Spell_Book_Page", "Choose_Research_Spell", "Replace_Known_Research_Spell"],
-    "S957C0.C": ["Process_End_Of_Turn", "Update_All_Cities", "Update_Wizard_Cities"],
+    "S957C0.C": ["Process_End_Of_Turn", "Update_All_Cities", "Unused_Update_Wizard_Cities"],
     "S95BA0.C": ["Update_City_Economy", "Compute_Wizards_Power", "Unit_Gold_Upkeep", "Army_Gold_Upkeep", "Army_Food_Upkeep", "All_Armies_Food_Upkeep",
       "Wizard_Net_Income", "Total_Mana_Upkeep", "Unit_Mana_Upkeep", "City_Spells_Upkeep", "Enchantments_Upkeep", "Units_On_Same_Square", "Remove_Unit",
       "Sort_Bytes_Descending", "List_Square_Units", "Unused_Sum_Building_Field", "Distribute_Power", "Mana_Research_Skill_Income", "Spell_Research_Bonus", "Wizard_Fame",

@@ -6,7 +6,8 @@ char g_5E90[2] = {0, 0};
 long turn_random_seed = 0x2A57; /* random number state kept from one turn's end to the next */
 
 /* Ends the overland turn: the computer wizards move, then income, research, events, upkeep,
-   city growth, diplomacy and healing; under Time Stop the economy, cities and diplomacy stand still. */
+   city growth, diplomacy and healing, and gold and mana are capped at 30000; under Time Stop
+   the economy, cities and diplomacy stand still. Every fourth turn the game is autosaved. */
 void far Process_End_Of_Turn(void)
 {
     int i;
@@ -99,7 +100,8 @@ void far Process_End_Of_Turn(void)
 }
 
 /* Recomputes every city's economy, raises its farmers to the fewest that feed it, then
-   lowers them to leave room for its rebels (City_Rebels; its count is not kept). */
+   lowers them to leave room for its rebels (City_Rebels; its count is not kept). Run when a
+   saved game is loaded, at startup or on the load/save screen. */
 void far Update_All_Cities(void)
 {
     int min_farmers;
@@ -114,7 +116,7 @@ void far Update_All_Cities(void)
 }
 
 /* As Update_All_Cities, for the cities of one wizard only. */
-void far Update_Wizard_Cities(int wizard)
+void far Unused_Update_Wizard_Cities(int wizard)
 {
     int min_farmers;
     int i;

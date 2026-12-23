@@ -1424,7 +1424,7 @@
   "Replace_Known_Research_Spell": {"WIZARDS.EXE": "0x9545B"},
   "Process_End_Of_Turn": {"WIZARDS.EXE": "0x957C0"},
   "Update_All_Cities": {"WIZARDS.EXE": "0x95A5C"},
-  "Update_Wizard_Cities": {"WIZARDS.EXE": "0x95AB6"},
+  "Unused_Update_Wizard_Cities": {"WIZARDS.EXE": "0x95AB6"},
   "Update_City_Economy": {"WIZARDS.EXE": "0x95BA0"},
   "Compute_Wizards_Power": {"WIZARDS.EXE": "0x95E3B"},
   "Unit_Gold_Upkeep": {"WIZARDS.EXE": "0x961F3"},

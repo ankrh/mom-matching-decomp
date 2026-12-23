@@ -164,7 +164,7 @@ void far Update_Wizard_Contacts(void);
 void far Reset_Overland_View(void);
 void far Process_End_Of_Turn(void);
 void far Update_All_Cities(void);
-void far Update_Wizard_Cities(int);
+void far Unused_Update_Wizard_Cities(int);
 int far List_Uncorrupted_City_Squares(int, int, int, int *, int *);
 void far Build_Road(int, int, int);
 void far Enchant_Road_Square(int, int, int);
