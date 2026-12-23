@@ -999,18 +999,21 @@ void far Allocate_City_Screen_Buffers(void)
     producing_name = Near_Allocate_Next(40);
     unused_buildings_sellable = Near_Allocate_Next(72);
     max_view_areas = 72;
-    /* BUG: room for 72 area controls, but Draw_City_View gives each building and feature but City
-       Walls three areas, so a city showing more than 24 of them has Add_City_View_Area_Controls
-       write the rest over city_spell_controls (and on): clicking such a building can offer to turn
-       off a shown city spell of the human player's, and clicking that spell in the list does
-       nothing. */
+    /* BUG: in a city showing more than 24 buildings and features (24 if it also has City Walls),
+       clicking one past the 24th can first offer to turn off one of the human player's shown city
+       spells, and clicking that spell in the list does nothing. Draw_City_View_Grid gives each
+       building and feature three areas and City Walls one, but city_view_area_controls has room
+       for max_view_areas, 72, so Add_City_View_Area_Controls writes the rest over
+       city_spell_controls (and on), which Add_City_Spell_List_Controls has just filled. */
     city_view_area_controls = Near_Allocate_Next(max_view_areas * 2);
     city_spell_controls = Near_Allocate_Next(52);
     city_spell_list = Near_Allocate_Next(52);
     city_spell_owners = Near_Allocate_Next(52);
-    /* LATENT BUG: room for 20 townsfolk controls, but a city grows to 25; for more than 20 who are
-       not rebels, Add_Townsfolk_Controls writes the rest past the last allocation, into near
-       buffer space nothing else uses meanwhile. */
+    /* LATENT BUG: the controls of townsfolk past the 20th would overwrite whatever followed them in
+       the near buffer. townsfolk_controls has room for 20, but a city grows to 25 and
+       Add_Townsfolk_Controls adds one for each who is not a rebel; it is the last of these
+       allocations, and nothing else holds the near buffer space past it while the city screen
+       uses the controls, so the extra ones harm nothing. */
     townsfolk_controls = Near_Allocate_Next(40);
 }
 
@@ -1079,9 +1082,10 @@ void far Draw_Building_To_Bitmap(int city, register int building, int *left, int
             break;
         }
         Get_Bitmap_Solid_Bounds(bitmap, &frame_left, &frame_top, &frame_width, &frame_height);
-        /* BUG: compares the height with the widest width, not the tallest height, so in a
-           building taller than wide a later, smaller frame replaces the largest frame's box, and
-           an animated building can be centred a little off. */
+        /* BUG: an animated building taller than wide can be centred a little off in the city
+           screen's production box and the build screen's panel. The test compares frame_height
+           with best_width, not best_height, so a later frame no larger than the largest takes its
+           box whenever it is taller than the largest frame is wide. */
         if (frame_width > best_width || frame_height > best_width) {
             best_left = frame_left;
             best_top = frame_top;
