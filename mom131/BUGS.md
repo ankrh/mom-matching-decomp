@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (343)
+## Bugs (345)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -22,6 +22,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Select_Group_Of_Unit`](ROUTINES.md#select_group_of_unit) in `S44E70.C`: every caller (Cast_Summon_Hero_Or_Champion, Cast_Incarnation, Cast_Resurrection, Cast_Overland_Spell) calls it with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's or hero's square, so unit is a stray word of the caller's stack and the group selected is that of whatever unit it indexes, not the new one.
 - [`Change_Planes`](ROUTINES.md#change_planes) in `S451E0.C`: *plane was turned above and nothing since has turned it back, so this is never true: when the units cannot change planes, the view turns but their group is not dropped and stays selected on the plane no longer shown.
 - [`Run_Army_List_Screen`](ROUTINES.md#run_army_list_screen) in `S4C040.C`: on the first pass it is read before it is set, so whatever the stack holds there can leave the Army List undrawn until the next pass
+- [`Army_List_Scroll_To_Unit`](ROUTINES.md#army_list_scroll_to_unit) in `S4C040.C`: only as many positions are searched as there were units shown when the click areas were added; a hero not shown, and further into its group than that, is never found, and the list scrolls on past its last group
+- [`Army_List_Fill_Rows`](ROUTINES.md#army_list_fill_rows) in `S4C040.C`: Army_List_Find_Groups puts the units in a Tower on either plane in one group, but only those of the group's plane are listed: units that entered the Tower from the other plane are missing from the Army List
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Pick_Spell_Target`](ROUTINES.md#pick_spell_target) in `S50200.C`: redraw is not set before the loop, so the first pass draws the screen only if the stack happens to hold 0 there; else the first frame is shown a pass late.
 - [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: skip_draw is first set at the end of the first pass, so that pass reads whatever the stack holds, and may skip its drawing: opened in combat, the view can show a frame late
@@ -348,7 +350,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (141)
+## Latent bugs (142)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -407,6 +409,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Move_Group_One_Square`](ROUTINES.md#move_group_one_square) in `S42F20.C`: a direction of 5 or outside 1-9 leaves x and y unset; no caller passes one.
 - [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: passes a row number as a city index, listing the garrison of whichever city has that index; the list is never used, so nothing shows.
 - [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: as above
+- [`Unused_Draw_Hyphenated_Text`](ROUTINES.md#unused_draw_hyphenated_text) in `S4C040.C`: part holds 12 characters, so a text of more than 21 overruns it
 - [`Run_Road_Building_Screen`](ROUTINES.md#run_road_building_screen) in `S4F4F0.C`: this leaves cur_screen at 7, so Run_Game_Screens would reopen the screen without end and the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares.
 - [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: steps back a page of 8, though a hero's second page starts at 4: if the enchantment were all a hero listed past its first page, the list would start at -4, before its first entry; but every hero has an ability of its own listed there
 - [`Apply_Random_Events`](ROUTINES.md#apply_random_events) in `S5F7A0.C`: the finder may return -1 with no square found (it always does as written), and the mineral at an unset square is removed anyway; Depletion never strikes, so harmless

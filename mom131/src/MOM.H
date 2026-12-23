@@ -401,7 +401,7 @@ void far Army_List_Find_Groups(void);
 void far Army_List_Fill_Rows(void);
 void far Army_List_Set_Shown_Rows(void);
 void far Army_List_Allocate_And_Load(void);
-void far Draw_Hyphenated_Text(int, int, int, int, int, char *);
+void far Unused_Draw_Hyphenated_Text(int, int, int, int, int, char *);
 void far Army_List_Hero_Rect(int, int *, int *, int *, int *);
 int far Found_Outpost(int, int, int, int, int, int);
 void far Run_Outpost_Screen(int, int, int);

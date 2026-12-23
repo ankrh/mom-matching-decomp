@@ -340,7 +340,9 @@ void far Army_List_Draw(void)
         n = unit_list[unit].hero_idx;
         if (n != -1) {
             strcpy(text_buf, wizard_records[human_player].heroes[unit_list[unit].hero_idx].name); /* not [n], for the bytes */
-        } else if (unit_types[unit_type].immunities & 0x8000) { /* named with its race first */
+        } else if (unit_types[unit_type].immunities & ABILITY_RACE_IN_NAME) {
+            /* the race's adjective first; races 15-20 (Arcane and the realms) take the names
+               that lie just before city_spell_names, race - 21 back */
             race = unit_types[unit_type].race;
             if (race >= 15)
                 strcpy(text_buf, city_spell_names[race - 21]);
@@ -462,6 +464,9 @@ int far Army_List_Scroll_To_Unit(int unit)
     started = 0;
     found = 0;
     while (!found) {
+        /* BUG: only as many positions are searched as there were units shown when the click
+           areas were added; a hero not shown, and further into its group than that, is never
+           found, and the list scrolls on past its last group */
         for (i = 0; i < num_army_unit_controls; i++) {
             if (army_list_units[i] == unit) {
                 position = i;
@@ -521,6 +526,9 @@ void far Army_List_Fill_Rows(void)
     for (row = 0; row < num_shown_rows; row++) {
         army_row_unit_counts[row] = 0;
         for (unit = 0; unit < unit_count; unit++) {
+            /* BUG: Army_List_Find_Groups puts the units in a Tower on either plane in one
+               group, but only those of the group's plane are listed: units that entered
+               the Tower from the other plane are missing from the Army List */
             if (unit_list[unit].owner == human_player &&
                 unit_list[unit].x == army_group_x[row + first_shown_row] &&
                 unit_list[unit].y == army_group_y[row + first_shown_row] &&
@@ -578,14 +586,15 @@ void far Army_List_Allocate_And_Load(void)
 }
 
 /* Draws text wrapped within width; if it cannot be wrapped there at all (a single word too wide),
-   draws its first half with a hyphen and its second half line_height lower. Not called. */
-void far Draw_Hyphenated_Text(int x, int y, int width, int line_height, int align, char *text)
+   draws its first half with a hyphen and its second half line_height lower. */
+void far Unused_Draw_Hyphenated_Text(int x, int y, int width, int line_height, int align, char *text)
 {
     int text_width, second_len;
     char part[12];
     register int i, first_len;
     text_width = Get_Wrapped_Text_Width(width, text, align);
     if (text_width < 1) {
+        /* LATENT BUG: part holds 12 characters, so a text of more than 21 overruns it */
         first_len = strlen(text) / 2;
         second_len = strlen(text) - first_len;
         for (i = 0; i < first_len; i++)

@@ -1399,7 +1399,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Wrapped_Text_Width(int width, char *text, int align)`  
   WIZARDS.EXE 0xED06, MAGIC.EXE 0xE1E2, ITEMMAKE.EXE 0x14030  
   Calls [`Get_String_Width`](#get_string_width), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Unused_Draw_Hyphenated_Text`](#unused_draw_hyphenated_text).
 - <a id="clear_wrap_boxes"></a>**`Clear_Wrap_Boxes`**: Removes every box that Wrap_Text lays text out around.  
   `void far Clear_Wrap_Boxes(void)`  
   WIZARDS.EXE 0xEE34, MAGIC.EXE 0xE310, ITEMMAKE.EXE 0x1415E  
@@ -4410,8 +4410,8 @@ The Army List: the screen of the human player's groups and heroes, with their up
   WIZARDS.EXE 0x4D351  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`Run_Army_List_Screen`](#run_army_list_screen).
-- <a id="draw_hyphenated_text"></a>**`Draw_Hyphenated_Text`**: Draws text wrapped within width; if it cannot be wrapped there at all (a single word too wide), draws its first half with a hyphen and its second half line_height lower.  
-  `void far Draw_Hyphenated_Text(int x, int y, int width, int line_height, int align, char *text)`  
+- <a id="unused_draw_hyphenated_text"></a>**`Unused_Draw_Hyphenated_Text`**: Draws text wrapped within width; if it cannot be wrapped there at all (a single word too wide), draws its first half with a hyphen and its second half line_height lower.  
+  `void far Unused_Draw_Hyphenated_Text(int x, int y, int width, int line_height, int align, char *text)`  
   WIZARDS.EXE 0x4D509  
   Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
 - <a id="army_list_hero_rect"></a>**`Army_List_Hero_Rect`**: Gives the rectangle of one of the Army List's six hero portraits, three down each side.  
