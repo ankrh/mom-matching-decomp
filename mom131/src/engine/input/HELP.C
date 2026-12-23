@@ -41,8 +41,10 @@ void far Show_Help(int first_record)
     next_record = 1;
     max_picture_width = 0;
     max_picture_height = 0;
-    /* LATENT BUG: nothing checks record_count against the 10 entries of pictures; a help chain
-       of more than 10 records would write past it. */
+    /* LATENT BUG: help that chains more than 10 records would write past pictures on the stack,
+       corrupting the help box or crashing the game. Nothing checks record_count against the 10
+       entries of pictures; but no chain in HELP.LBX is that long, and 11 records, even without
+       text, would make the box taller than the screen. */
     for (record = first_record; next_record != 0; record_count++) {
         Load_LBX_Records_To_Buffer("HELP", 2, (char *)help_record, record, 1, sizeof(struct Help_Record));
         next_record = help_record->next_record;
