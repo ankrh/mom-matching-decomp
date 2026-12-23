@@ -740,7 +740,7 @@ void far Advance_Purify_Orders(void)
         for (j = 0; j < num_units; j++) {
             if (unit_list[units[j]].order == 0x6F) {
                 purify_turns += unit_list[units[j]].dest_x;
-                unit_list[units[j]].dest_x = unit_list[units[j]].dest_x + 1;  /* not ++: the bytes */
+                unit_list[units[j]].dest_x += 1;
                 unit_list[units[j]].order = 8;
             }
         }
