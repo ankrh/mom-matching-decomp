@@ -378,10 +378,8 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
                 if (heal_attacker)
                     Heal_Battle_Unit(attacker, j, 1);
             }
-            if (attack_flags & ABILITY_DESTRUCTION) {
-                if (Roll_Resist(battle_units[defender], 0, 2) > 0)
-                    effect_damage[2] += battle_units[defender].hit_points;
-            }
+            if ((attack_flags & ABILITY_DESTRUCTION) && Roll_Resist(battle_units[defender], 0, 2) > 0)
+                effect_damage[2] += battle_units[defender].hit_points;
         }
         if (attack_flags & ABILITY_AUTOMATIC_DAMAGE) {  /* a Chaos item's is half the strength */
             damage = (item_attack_flags & ABILITY_AUTOMATIC_DAMAGE) ? strength / 2 : strength;
@@ -500,7 +498,7 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
             defense += 3;
     }
     if (attack_flags & ABILITY_ARMOR_PIERCING)
-        defense = defense / 2;
+        defense /= 2;
     if (immune == 1 && defense < 10)
         defense = 10;
     if (immune == 2)
@@ -584,7 +582,7 @@ void far Calc_Combat_Bonuses(int terrain)
         if (battle_units[i].status != 0)
             continue;
         if (terrain == 1 && battle_units[i].owner == combat_defender)
-            battle_units[i].defense = battle_units[i].defense + 3;
+            battle_units[i].defense += 3;
         owner = battle_units[i].owner;
         if ((battle_units[i].spell_abilities & ABILITY_HOLY_BONUS) && battle_units[i].ability_strength > holy_bonus[owner])
             holy_bonus[owner] = battle_units[i].ability_strength;
@@ -667,7 +665,7 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
         battle_units[attacker].facing_x = battle_units[target].x;
         battle_units[attacker].facing_y = battle_units[target].y;
         Roll_Attack_Exchange_Damage(attacker, target, target_damage, attacker_damage, ranged, 1);
-        battle_units[target].times_attacked = battle_units[target].times_attacked + 1;  /* not "++", which compiles otherwise */
+        battle_units[target].times_attacked += 1;  /* not "++", which compiles otherwise */
         attacker_total = 0;
         target_total = 0;
         for (i = 0; i < 3; i++) {
@@ -691,7 +689,7 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
                     battle_units[attacker].range = 0;
                 }
             } else {
-                battle_units[attacker].ammo = battle_units[attacker].ammo - 1;  /* not "--", which compiles otherwise */
+                battle_units[attacker].ammo -= 1;  /* not "--", which compiles otherwise */
                 if (battle_units[attacker].ammo <= 0) {
                     battle_units[attacker].ranged_attack_type = -1;
                     battle_units[attacker].range = 0;
@@ -729,7 +727,7 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
                         battle_units[attacker].range = 0;
                     }
                 } else {
-                    battle_units[attacker].ammo = battle_units[attacker].ammo - 1;
+                    battle_units[attacker].ammo -= 1;
                     if (battle_units[attacker].ammo <= 0) {
                         battle_units[attacker].ranged_attack_type = -1;
                         battle_units[attacker].range = 0;
@@ -846,10 +844,8 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
             else
                 score += 5;
         }
-        if (battle_units[target].x == 6 || battle_units[target].x == 7) {
-            if (battle_units[target].y == 11 || battle_units[target].y == 12)
-                score = -20;
-        }
+        if ((battle_units[target].x == 6 || battle_units[target].x == 7) && (battle_units[target].y == 11 || battle_units[target].y == 12))
+            score = -20;
     }
 
     /* Wall of Fire: in melee, an attacker shuns a target inside it when a roll of the wall's fire
