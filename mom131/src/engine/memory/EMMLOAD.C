@@ -156,9 +156,11 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
             }
         }
     }
-    /* LATENT BUG: handle is never set when the file is missing or empty, EMM is not ready or
-       emm_handles is full, so the routine neither loads nor quits and returns a stray handle; the
-       game's LBX files are always there and it holds far fewer than 40 handles. */
+    /* LATENT BUG: were TERRAIN.LBX missing or empty, EMM not set up or emm_handles full, the
+       overland map's terrain would be drawn through a stray EMM handle. handle is set only where
+       Allocate_EMM_Handle is called and is returned unset otherwise; Load_Terrain_And_Map_Pictures,
+       the one caller that keeps it, has just loaded entries of TERRAIN.LBX, Init_EMM sets EMM up
+       or quits, and the game holds far fewer than 40 handles. */
     return handle;
 }
 /* Loads entry of LBX file name into unreserved EMM under its own handle, named emm_name.
@@ -233,9 +235,9 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
             page++;
         }
         if (left > 0) {
-            /* LATENT BUG: the last part's size modulo 16, not the size, so an entry whose size is not a
-               multiple of 16K would be loaded short; nothing calls Unused_Load_Entry_To_EMM or
-               Unused_Load_2nd_Hdr_Entry_To_EMM, the only ways here */
+            /* LATENT BUG: an entry whose size is not a multiple of 16K would be loaded short, its last
+               part cut to fewer than 16 bytes. chunk is left % 0x10L, not left; nothing calls
+               Unused_Load_Entry_To_EMM or Unused_Load_2nd_Hdr_Entry_To_EMM, the only ways here. */
             chunk = left % 0x10L;
             EMM_Map_Four_Pages(handle, page);
             LBX_Read_Segment(page_frame, chunk, file_handle);
@@ -304,10 +306,10 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
         num_pages = size / 0x4000L;
         if (size % 0x4000L)
             num_pages++;
-        /* LATENT BUG: passes no reserved flag, so Allocate_EMM_Handle takes whatever word is on the
-           stack for it, and the handle may by chance count against the EMM reserve or be freed before
-           another program runs; nothing calls Unused_Load_Entry_Part_To_EMM or Unused_Load_2nd_Hdr_Part_To_EMM,
-           the only ways here. */
+        /* LATENT BUG: part of an entry loaded this way could by chance count against the EMM reserve
+           and be freed before another of the game's programs runs. Allocate_EMM_Handle is passed no
+           reserved flag and takes whatever word is on the stack for it; nothing calls
+           Unused_Load_Entry_Part_To_EMM or Unused_Load_2nd_Hdr_Part_To_EMM, the only ways here. */
         handle = Allocate_EMM_Handle(num_pages, padded_emm_name);
         if (handle == 0)
             Quit_With_LBX_Error(lbx_name, 12, 0);
@@ -369,9 +371,9 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
             size -= start;
             if (size > 0) {
                 num_blocks = size / 16;
-                /* LATENT BUG: rounds up on the quotient, not the remainder, so an entry whose size is not
-                   a multiple of 16 bytes can get a paragraph too few and overrun what follows its space;
-                   the game loads no LBX file into unreserved EMM, the only way here */
+                /* LATENT BUG: an entry whose size is not a multiple of 16 bytes could get a paragraph too
+                   few and overrun the memory after it. num_blocks & 0xF tests the quotient, not size's
+                   remainder; the game loads no LBX file into unreserved EMM, the only way here. */
                 if (num_blocks & 0xF)
                     num_blocks++;
                 switch (mode) {
@@ -389,9 +391,10 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
                     Far_Poke_Word(space, 10, num_blocks + 1);
                     break;
                 case 2:
-                    /* LATENT BUG: tests space == 0, not space, so this checks the signature at segment 0
-                       (or 1) rather than space's and never refuses a corrupted space; the game loads
-                       no LBX file into unreserved EMM, the only way here */
+                    /* LATENT BUG: an entry appended to a corrupted space would be loaded into it instead
+                       of refused. Check_Space_Signature is passed space == 0, not space, so it tests
+                       segment 0 (or 1), which has no signature; the game loads no LBX file into
+                       unreserved EMM, the only way here. */
                     if (Check_Space_Signature(space == 0) != 0)
                         return 0;
                     if (Space_Free_Blocks(space) < num_blocks)
@@ -457,9 +460,10 @@ int far Load_Reserved_EMM_Picture(int handle, int name, int entry, unsigned seg,
         Far_Poke_Word(space, 10, num_blocks + 1);
         break;
     case 2:
-        /* LATENT BUG: tests space == 0, not space, so this checks the signature at segment 0 (or 1)
-           rather than space's and never reports a corrupted space; the game appends pictures only to
-           spaces it has set up */
+        /* LATENT BUG: a picture appended to a corrupted space would be loaded into it instead of the
+           game quitting with an error. Check_Space_Signature is passed space == 0, not space, so it
+           tests segment 0 (or 1), which has no signature; the game appends pictures only to spaces
+           it has set up. */
         if (Check_Space_Signature(space == 0) != 0)
             Quit_With_LBX_Error(name, 4, entry);
         if (Space_Free_Blocks(space) < num_blocks)
@@ -534,9 +538,10 @@ int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int fi
                 Far_Poke_Word(seg, 10, paras + 1);
                 break;
             case 2:
-                /* LATENT BUG: tests seg == 0, not seg, so this checks the signature at segment 0 (or 1)
-                   rather than seg's and never refuses a corrupted space; the game appends records only
-                   to spaces it has set up */
+                /* LATENT BUG: records appended to a corrupted space would be loaded into it instead of
+                   refused. Check_Space_Signature is passed seg == 0, not seg, so it tests segment 0
+                   (or 1), which has no signature; nothing calls Unused_Append_Records_To_Space, the
+                   only way here. */
                 if (Check_Space_Signature(seg == 0) != 0)
                     return 0;
                 if (Space_Free_Blocks(seg) < paras)
@@ -676,9 +681,9 @@ void far Unused_Unload_LBX_From_EMM(char *name)
         reserved_emm_left += EMM_Get_Handle_Pages(handle);
     }
     EMM_Release_Handle(handle);
-    /* LATENT BUG: closes the table up from index handle, the EMM handle's number, not from the
-       file's own entry, so a wrong entry is dropped and the file stays listed under its freed
-       handle; nothing calls Unused_Unload_LBX_From_EMM. */
+    /* LATENT BUG: an unloaded LBX file would stay listed in emm_handles under its freed handle,
+       and another entry would be dropped instead. The table is closed up from index handle, the
+       EMM handle's number, not from the file's own entry; nothing calls Unused_Unload_LBX_From_EMM. */
     for (i = handle; i < num_emm_handles - 1; i++) {
         strcpy(emm_handles[i].name, emm_handles[i + 1].name);
         emm_handles[i].handle = emm_handles[i + 1].handle;
@@ -742,8 +747,10 @@ int far Allocate_EMM_Handle(int num_pages, register char *name, int reserved)
         /* Already in EMM: quit if its handle is smaller than now asked for. */
         handle = emm_handles[found].handle;
         if (EMM_Get_Handle_Pages(handle) < num_pages) {
-            /* LATENT BUG: the message gives the handle twice, where the handle's size in pages was
-               surely meant; the game allocates each named handle once per program. */
+            /* LATENT BUG: the "reloaded into EMM, diff size" message would give the handle's number
+               twice, where its size in pages was surely meant. itoa is given emm_handles[found].handle
+               and handle, the same value; the game allocates each named handle once per program, and
+               its loaders quit on a name already in EMM before they get here. */
             itoa(emm_handles[found].handle, near_number_text, 10);
             itoa(handle, near_number_text2, 10);
             itoa(num_pages, near_number_text3, 10);
@@ -907,8 +914,8 @@ void far Unused_Reload_LBX_To_EMM(char *name, int handle)
     page_frame = EMM_Get_Page_Frame();
     page = 0;
     if (page_frame != 0) {
-        /* LATENT BUG: opens name as given, not file_name, so a name given without ".LBX" does not
-           open and nothing is reloaded; nothing calls Unused_Reload_LBX_To_EMM. */
+        /* LATENT BUG: an LBX file named without ".LBX" would not be reloaded, and no error would say
+           so. LBX_Open is given name as passed, not file_name; nothing calls Unused_Reload_LBX_To_EMM. */
         file_handle = LBX_Open(name);
         if (file_handle != 0) {
             offset = 0;
