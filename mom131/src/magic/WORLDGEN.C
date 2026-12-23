@@ -8,7 +8,7 @@
 #include "GLOBALS.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
 int next_landmass; /* square_landmass number the next new landmass gets */
-char g_M9042[10];
+char unused_M9042[10];
 int map_direction_dx[5] = { 0, -1, 0, 1, 0 }; /* square x step of direction 0 south, 1 west, 2 north, 3 east */
 int map_direction_dy[5] = { 1, 0, -1, 0, 0 }; /* square y step of the same directions */
 int opposite_direction[4] = { 2, 3, 0, 1 }; /* the direction opposite each direction */

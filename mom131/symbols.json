@@ -4268,7 +4268,7 @@
   "save_button_disabled": {"MAGIC.EXE": "ds:0x8EAE"},
   "landmass_races": {"MAGIC.EXE": "ds:0x8EB0"},
   "next_landmass": {"MAGIC.EXE": "ds:0x9040"},
-  "g_M9042": {"MAGIC.EXE": "ds:0x9042"},
+  "unused_M9042": {"MAGIC.EXE": "ds:0x9042"},
   "unused_dialog_word": {"MAGIC.EXE": "ds:0x9116", "ITEMMAKE.EXE": "ds:0x49E2"},
   "g_M9488": {"MAGIC.EXE": "ds:0x9488"},
   "credits_bitmap": {"MAGIC.EXE": "ds:0x948C"},

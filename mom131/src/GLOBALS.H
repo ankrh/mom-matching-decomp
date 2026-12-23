@@ -2581,7 +2581,7 @@ extern struct Building_Type far *magic_exe_building_data;
 /* CREDITS.C */
 extern int credits_bitmap;
 /* WORLDGEN.C */
-extern char g_M9042[];
+extern char unused_M9042[];
 extern int next_landmass;
 /* NEWGAME.C */
 extern int save_button_disabled, ok_button_disabled, all_picks_made;
