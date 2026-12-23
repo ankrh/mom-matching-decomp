@@ -307,8 +307,8 @@ void far Count_Down_Peace_Turns(void)
     for (player = 0; player < num_players; player++) {
         for (other = 0; other < num_players; other++) {
             if (player != other) {
-                /* not --: the compiler needs the load, subtract and store for the bytes */
-                wizard_records[player].peace_turns[other] = wizard_records[player].peace_turns[other] - 1;
+                /* not --, which compiles to other bytes */
+                wizard_records[player].peace_turns[other] -= 1;
                 if (wizard_records[player].peace_turns[other] < 0)
                     wizard_records[player].peace_turns[other] = 0;
             }
