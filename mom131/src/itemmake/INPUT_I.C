@@ -159,9 +159,10 @@ int far Get_Mouse_Input(void)
                     return i;
                 }
                 i = Find_Control_At_Pointer();
-                /* LATENT BUG: with no control under the pointer Enter returns here, and the list code below,
-                   which only i 0 can reach, never runs: with a mouse, Enter would not pick a list's selected
-                   entry, as it does without one (Get_Keyboard_Input); the item maker shows no lists. */
+                /* LATENT BUG: with a mouse, Enter with the pointer off a list would not pick the list's
+                   selected entry, as it does without a mouse (Get_Keyboard_Input). With no control under
+                   the pointer (i 0) Enter returns here, so the list code below, which only i 0 can reach,
+                   never runs; the item maker shows no lists. */
                 if (i == 0) {
                     return 0;
                 }
@@ -360,17 +361,19 @@ int far Get_Mouse_Input(void)
                         cursor_shown = 0;
                         text_field_control = control;
                     } else {
-                        /* LATENT BUG: a quick click (made and released between two calls) on the text field being
-                           typed in ends its typing but leaves text_field_active set, with text_field_control -1:
-                           a control read from far past the control table's end in its segment. Keys typed next
-                           would go by that control's length, and Enter, or a click on a control that is no text
-                           field, would copy the typed text to wherever its text points in the data segment (Enter
-                           also returning -1); the item maker has no text fields. */
+                        /* LATENT BUG: a quick click on the text field being typed in would end its typing but
+                           not the text field: keys typed next would go by a stray control's length, and Enter
+                           (which would also return -1, as for Esc) or a click on a control that is no text field
+                           would copy the typed text to wherever that control's text points in the data segment,
+                           overwriting what lies there. This branch, for a click made and released between two
+                           calls, sets text_field_control to -1 but leaves text_field_active set, so the code then
+                           reads control -1, far past the control table's end in its segment; the item maker has
+                           no text fields. */
                         for (j = 0; text_field_buffer[j] != 0 && control_table[control].u.text_field.max_len > j; j++) {
                         }
-                        /* LATENT BUG: an empty text (j 0) reads the byte before text_field_buffer, here and in each
-                           copy of this test; only were that byte (click_x's high byte, 0 or 1) '_' would the
-                           text's end go before it. */
+                        /* LATENT BUG: leaving a text field with an empty text would write the text's end over
+                           click_x's high byte, were that byte '_'. With j 0 this test, here and in each copy of
+                           it, reads text_field_buffer[-1], click_x's high byte, which is 0 or 1, never '_'. */
                         if (text_field_buffer[j - 1] == '_') {
                             j--;
                         }
@@ -460,8 +463,9 @@ int far Get_Mouse_Input(void)
             if (control != highlighted_control && control_table[control].type != 4 && control_table[control].type != 11
                 && (highlighted_control == -1 || control_table[control].type != 12
                     || control_table[highlighted_control].type != 12)) {
-                /* LATENT BUG: with no control highlighted yet (each press's first pass) this reads control -1's type,
-                   far past the control table's end in its segment; were that word 6, the redraw routine would only run once more. */
+                /* LATENT BUG: a press would run the screen's redraw routine once more, which shows nothing, were a
+                   stray word 6. With no control highlighted yet (highlighted_control -1, each press's first pass)
+                   this reads the type of control -1, far past the control table's end in its segment. */
                 if (control_table[highlighted_control].type == 6) {
                     Call_Redraw_Routine();
                 }
@@ -552,8 +556,9 @@ int far Get_Mouse_Input(void)
     }
     Mouse_Moves_And_Clicks();
     highlighted_control = -1;
-    /* BUG: no case for both buttons held (3): a press with both buttons ends the routine without a
-       return value, and the screen takes whatever is left in AX for the control picked. */
+    /* BUG: after a press with both mouse buttons held, the screen takes whatever is left in AX for
+       the control picked. This switch has no case for both buttons (buttons 3), so the routine ends
+       without a return value. */
     switch (buttons) {
     case 0:
         return 0;
@@ -839,8 +844,9 @@ int far Get_Keyboard_Input(void)
                         }
                     } else if (text_field_active != 0 && control_table[i].type != 11) {
                         /* Leaves the text field for another control, dropping the '_' cursor from the end of its text.
-                           BUG: the loop stops at control j's max_len, not the text field's, so without a mouse, Enter on
-                           another control (as on the save screen) stores the name typed cut short, or empty. */
+                           LATENT BUG: without a mouse, Enter on another control while a text field is typed in would
+                           store the text cut short, or empty. The loop stops at control j's max_len, not the text
+                           field's (text_field_control); the item maker has no text fields. */
                         for (j = 0; text_field_buffer[j] != 0 && control_table[j].u.text_field.max_len > j; j++) {
                         }
                         if (text_field_buffer[j - 1] == '_') {
@@ -869,8 +875,9 @@ int far Get_Keyboard_Input(void)
                     case 9:
                         return control_table[i].u.set_value.return_value;
                     case 1:
-                        /* LATENT BUG: tests the variable of control (here 0, never set up), not of control i, so
-                           Enter would set a toggle by a stray word instead of flipping it; nothing adds a toggle button. */
+                        /* LATENT BUG: without a mouse, Enter on a toggle button would set it by a stray word
+                           instead of flipping it. This tests the variable of control (here 0, never set up), not of
+                           control i; nothing adds a toggle button (Unused_Add_Toggle_Button). */
                         if (*control_table[control].u.button.variable == 0) {
                             *control_table[i].u.button.variable = 1;
                         } else {
@@ -1631,8 +1638,9 @@ void far Edit_Text_Entry(int control)
     strcpy(buf, control_table[control].u.text_entry.text);
     while (buf[len] != 0) len++;
     while (Get_String_Width(buf) > width && len > 0) {
-        /* LATENT BUG: len -= len, not len--: a text already too wide for the box is emptied rather
-           than cut to fit; every text the game puts in a box was typed in it or fits it. */
+        /* LATENT BUG: a text already too wide for its box would be emptied as it is edited, rather
+           than cut to fit. The loop takes len -= len, not len--; every text the game puts in a box was
+           typed in it or fits it. */
         len -= len;
         buf[len] = 0;
     }
@@ -1792,8 +1800,8 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
     strcpy(buf, text);
     while (buf[len] != 0) len++;
     while (Get_String_Width(buf) > width && len > 0) {
-        /* LATENT BUG: len -= len, not len--: a name already too wide for the box is emptied rather
-           than cut to fit; every name the game passes fits its box. */
+        /* LATENT BUG: a name already too wide for its box would be emptied, rather than cut to fit.
+           The loop takes len -= len, not len--; every name the game passes fits its box. */
         len -= len;
         buf[len] = 0;
     }
@@ -2431,8 +2439,8 @@ void far Set_Slider_From_Pointer(int control)
         } else if (control_table[control].y1 >= pointer) {
             value = control_table[control].u.slider.range_max;
         } else {
-            /* LATENT BUG: leaves out the range's start range_min, unlike the horizontal case, so a
-               vertical slider whose range does not start at 0 sets too low a value; the game's
+            /* LATENT BUG: a vertical slider whose range does not start at 0 would set too low a value.
+               This leaves out the range's start range_min, unlike the horizontal case; the game's
                only vertical sliders, the magic screen's power distribution staffs, start at 0. */
             value = (int)scaled;
         }
@@ -2644,8 +2652,10 @@ int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *li
     }
     shown = row;
     if (*selection < 0 || *selection >= count) {
-        /* LATENT BUG: this selects the top entry shown, selectable or not, where Run_List_Menu selects the
-           first selectable one; and none when that is entry 0, since picked starts at 0, not -1. */
+        /* LATENT BUG: a scrolling list shown with no entry selected would select its top entry shown,
+           selectable or not, and none when its first selectable entry is entry 0. This sets *selection to
+           top where Run_List_Menu takes the first selectable entry, and tests picked > 0 though picked
+           starts at 0, not -1; nothing calls Unused_Run_Scrolling_List. */
         if (picked > 0 && picked < count) *selection = top;
         else *selection = -1;
     }
@@ -2766,8 +2776,9 @@ int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *li
             Clear_Controls();
             Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), entry_color_set);
             i = top + 1;
-            /* LATENT BUG: with no selectable flags (selectable 0) the "|| selectable == 0" keeps this
-               loop going for ever, hanging the list at the first line scrolled down. */
+            /* LATENT BUG: a scrolling list with no selectable flags (selectable 0) would hang at the first
+               line it scrolls down. The "|| selectable == 0" keeps this loop going for ever; nothing calls
+               Unused_Run_Scrolling_List. */
             for (shown = top + rows; (selectable[shown] == 0 && shown < count) || selectable == 0; i++, shown++) {
             }
             if (shown >= count) i = top;
@@ -2809,8 +2820,9 @@ int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *li
             Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), entry_color_set);
             i = top - 1;
             if (i < 0) i = 0;
-            /* LATENT BUG: with no selectable flags (selectable 0) this loop never ends, hanging the list
-               at the first line scrolled up. */
+            /* LATENT BUG: a scrolling list with no selectable flags (selectable 0) would hang at the first
+               line it scrolls up. The "|| selectable == 0" keeps this loop going for ever; nothing calls
+               Unused_Run_Scrolling_List. */
             for (; (selectable[i] == 0 && i > 0) || selectable == 0; i--) {
             }
             top = i;
@@ -3021,8 +3033,9 @@ int far Move_To_Adjacent_List_Entry(int direction)
         }
     } else if (*control_table[1].u.list_entry.selection >= 0) {
         /* Not over the list: start from the entry of its selection (entries follow control 0).
-           LATENT BUG: in a Unused_Run_Scrolling_List scrolled down, the selected entry's control is the selection
-           less the top entry shown, plus 1, so the keys step from the wrong entry, or the first; nothing calls
+           LATENT BUG: in a scrolling list scrolled down, the up and down keys with the pointer off the list
+           would step from the wrong entry, or from the first. The selected entry's control there is the
+           selection less the top entry shown, plus 1, not the selection plus 1; nothing calls
            Unused_Run_Scrolling_List. */
         from_control = *control_table[1].u.list_entry.selection + 1;
         if (from_control < 0 || from_control > control_count - 1) from_control = 0;
