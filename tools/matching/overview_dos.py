@@ -249,11 +249,61 @@ def call_graph(parts):
             for n, v in info.items()}
 
 
+def split(d, parts):
+    """gather()'s parts with each routine that several files define, but not all with the same
+    code, split into one routine per code, keyed `name@home file`; a call to such a name goes to
+    the one in the caller's file, else in an executable the caller's file builds into."""
+    files, homes, routines, info, heads, marks, syms = parts
+    man, scanned = Manifest(d), {}
+    def found(f):
+        if f not in scanned:
+            scanned[f] = scan(version_path(d, f), set(files[f]))[0]
+        return scanned[f]
+    key = {}                                    # (name, file): its key
+    nhomes, ninfo = {}, {}
+    for n, fs in homes.items():
+        groups = []                             # [(code, [files])]
+        for f in fs:
+            code = re.sub(r'\s+', ' ', found(f).get(n, ('', '', ''))[2]).strip() if len(fs) > 1 else ''
+            g = next((g for g in groups if g[0] == code), None)
+            if g:
+                g[1].append(f)
+            else:
+                groups.append((code, [f]))
+        for code, gfs in groups:
+            k = n if len(groups) == 1 else f'{n}@{gfs[0]}'
+            nhomes[k] = gfs
+            ninfo[k] = info[n] if gfs[0] == fs[0] else found(gfs[0])[n]
+            for f in gfs:
+                key[(n, f)] = k
+    nfiles = {f: [key[(n, f)] for n in ns] for f, ns in files.items()}
+    nmarks = {f: [(key.get((n, f), n), latent, text) for n, latent, text in ms] for f, ms in marks.items()}
+    exes = {f: {e for e in EXES if f in man.files(e)} for f in files}
+    byname = {}
+    for k in nhomes:
+        byname.setdefault(k.split('@')[0], []).append(k)
+    word = re.compile(r'\b_?(\w+)\b')
+    calls = {}
+    for k, v in ninfo.items():
+        f = nhomes[k][0]
+        out = set()
+        for m in word.finditer(v[2]):
+            ks = byname.get(m.group(1))
+            if not ks:
+                continue
+            pick = next((c for c in ks if f in nhomes[c]), None) or \
+                next((c for c in ks if any(exes[f] & exes[g] for g in nhomes[c])), ks[0])
+            if pick != k:
+                out.add(pick)
+        calls[k] = out
+    return (nfiles, nhomes, set(nhomes), ninfo, heads, nmarks, syms), calls
+
+
 def build(d, parts=None):
     """The overview page's text."""
-    parts = parts or gather(d)
+    parts, graph = split(d, parts or gather(d))
     files, homes, routines, info, heads, marks, syms = parts
-    calls = {n: sorted(cs, key=str.lower) for n, cs in call_graph(parts).items()}
+    calls = {n: sorted(cs, key=str.lower) for n, cs in graph.items()}
     callers = {n: [] for n in routines}
     for n in sorted(calls, key=str.lower):
         for c in calls[n]:

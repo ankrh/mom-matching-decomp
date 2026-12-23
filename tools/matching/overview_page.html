@@ -64,7 +64,8 @@ function render() {
   const change = x => `<div class="x">${hl(x)}</div>`;
   const bug = b => `<div class="b ${b.latent ? 'latent' : ''}"><em>${b.latent ? 'Latent bug' : 'Bug'}:</em> ${hl(b.text)}</div>`;
   const links = (label, ns) => ns && ns.length ? `<details><summary>${label} (${ns.length})</summary>` +
-    ns.map(n => `<a href="#${n.toLowerCase()}">${n}</a>`).join(', ') + `</details>` : '';
+    ns.map(n => `<a href="#${n.toLowerCase()}">${n.replace(/@(.*)/, ' ($1)')}</a>`).join(', ') + `</details>` : '';
+  const bare = n => n.split('@')[0];         // a routine that differs between files is keyed name@file
   let nf = 0, nr = 0, nb = 0, nl = 0, nav = '', main = '';
   for (const folder of GROUPS) {
     let part = '', sub = null;
@@ -83,8 +84,8 @@ function render() {
         f.progs.map(p => `<span class="chip">${p}</span>`).join('') + `</div>` +
         (f.head ? `<p class="head">${hl(f.head)}</p>` : '') + fb.map(bug).join('') +
         rs.map(r => r.copy
-          ? `<div class="r copy"><span class="n">${hl(r.n)}</span> &mdash; the same code as in <a href="#${r.n.toLowerCase()}">${r.copy}</a></div>`
-          : `<div class="r" id="${r.n.toLowerCase()}"><a class="n" href="#${r.n.toLowerCase()}">${hl(r.n)}</a> &mdash; ` +
+          ? `<div class="r copy"><span class="n">${hl(bare(r.n))}</span> &mdash; the same code as in <a href="#${r.n.toLowerCase()}">${r.copy}</a></div>`
+          : `<div class="r" id="${r.n.toLowerCase()}"><a class="n" href="#${r.n.toLowerCase()}">${hl(bare(r.n))}</a> &mdash; ` +
             `${hl(r.d || '(no description yet)')}${(r.b || []).map(bug).join('')}${(r.x || []).map(change).join('')}${links('Calls', r.c)}${links('Called by', r.k)}</div>`).join('') + `</section>`;
     }
     if (part) nav += `<h3>${folder}/</h3>` + part;
