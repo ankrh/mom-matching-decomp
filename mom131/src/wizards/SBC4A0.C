@@ -62,9 +62,8 @@ void far Advance_City_Production(int city)
                         city_list[city].buildings[building_data[city_list[city].producing].replaces] = 0;
                     }
                 } else {
-                    /* written out, not ++, as the original compiles */
-                    city_list[city].buildings[city_list[city].producing] =
-                        city_list[city].buildings[city_list[city].producing] + 1;
+                    /* += 1, not ++: ++ compiles to other bytes */
+                    city_list[city].buildings[city_list[city].producing] += 1;
                 }
                 if (city_list[city].producing == 18 && city_list[city].owner == 0) {  /* Oracle */
                     Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 6);
@@ -459,7 +458,7 @@ int far Dissipate_City_Spells(int player, int mana_upkeep)
             }
             if (player == 0 && num_city_spells_dissipated < 20) {
                 city_spells_dissipated[num_city_spells_dissipated] = city;
-                num_city_spells_dissipated = num_city_spells_dissipated + 1;
+                num_city_spells_dissipated += 1;  /* not ++: ++ compiles to other bytes */
             }
         }
     }
@@ -535,7 +534,7 @@ int far Dissipate_Unit_Spells(int player, int mana_upkeep)
             }
             if (player == 0 && num_unit_spells_dissipated < 20) {
                 unit_spells_dissipated[num_unit_spells_dissipated] = unit;
-                num_unit_spells_dissipated = num_unit_spells_dissipated + 1;
+                num_unit_spells_dissipated += 1;  /* not ++: ++ compiles to other bytes */
             }
         }
     }
@@ -598,7 +597,8 @@ void far Advance_Cities(void)
             if (city_list[city].population_tens <= 0) {
                 if (city_list[city].owner == 0 && num_deserted_outposts < 20) {
                     Far_String_Copy(deserted_outpost_names[num_deserted_outposts], 0, &city_list[city]);
-                    num_deserted_outposts = num_deserted_outposts + 1;
+                    /* += 1 and -= 1, here and below, not ++ and --: those compile to other bytes */
+                    num_deserted_outposts += 1;
                 }
                 Remove_City(city);
                 /* BUG: the next city has moved down into this slot: it is tested below as an outpost
@@ -613,7 +613,7 @@ void far Advance_Cities(void)
                 Update_City_Economy(city);
                 if (city_list[city].owner == 0 && num_grown_outposts < 20) {
                     grown_outposts[num_grown_outposts] = city;
-                    num_grown_outposts = num_grown_outposts + 1;
+                    num_grown_outposts += 1;
                 }
             }
         } else {
@@ -622,7 +622,7 @@ void far Advance_Cities(void)
             if (city_list[city].population_tens >= 100 && city_list[city].population < 25) {
                 extra_farmers = City_Minimum_Farmers(city);  /* in two steps, as the bytes need */
                 extra_farmers = city_list[city].farmers - extra_farmers;
-                city_list[city].population = city_list[city].population + 1;
+                city_list[city].population += 1;
                 city_list[city].population_tens = 0;
                 min_farmers = City_Minimum_Farmers(city);
                 city_list[city].farmers = min_farmers + extra_farmers;
@@ -640,12 +640,12 @@ void far Advance_Cities(void)
                 }
                 if (city_list[city].owner == 0 && num_grown_cities < 20) {
                     grown_cities[num_grown_cities] = city;
-                    num_grown_cities = num_grown_cities + 1;
+                    num_grown_cities += 1;
                 }
             }
             if (city_list[city].population_tens < 0) {
                 if (city_list[city].population > 1) {
-                    city_list[city].population = city_list[city].population - 1;
+                    city_list[city].population -= 1;
                     /* BUG: not capped at 5 as on growth above: a city that starves down to 21 to 24
                        gets size 6, past a capital, and is named a Summoning Circle. */
                     city_list[city].size = (city_list[city].population + 3) / 4;
@@ -662,7 +662,7 @@ void far Advance_Cities(void)
                 city_list[city].population > Roll_Die(10)) {
                 /* BUG: unlike a death from hunger, the size is not set anew, so a city that
                    Pestilence shrinks below its size (a village of 5 to 4) keeps the larger name. */
-                city_list[city].population = city_list[city].population - 1;
+                city_list[city].population -= 1;
                 if (city_list[city].owner == 0 && num_city_deaths < 20) {
                     city_deaths[num_city_deaths] = city;
                     num_city_deaths++;
