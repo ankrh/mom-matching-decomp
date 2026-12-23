@@ -58,8 +58,10 @@ _EMM_Detect PROC FAR
         mov     bx, ax
 
         ; DOS: a device, not a disk file that happens to have the name?
-        ; BUG: here and at the ready test below, a failure leaves the device's DOS file handle
-        ; open, so a game run on a machine without a usable driver has one file handle fewer.
+        ; LATENT BUG: where EMMXXXX0 is a disk file or the driver is not ready, the game would
+        ; run with one DOS file handle fewer. These failures, here and at the ready test below,
+        ; jump to detect_failed without DOS_CLOSE_FILE; but Init_EMM, the one caller, quits
+        ; whenever EMM_Detect fails, and DOS closes the handle as the game exits.
         mov     ax, DOS_IOCTL SHL 8 OR DOS_IOCTL_GET_INFO
         int     INT_DOS
         jb      detect_failed
@@ -84,7 +86,7 @@ _EMM_Detect PROC FAR
         cmp     ah, EMS_OK
         jne     detect_failed
         cmp     al, EMS_VERSION_4
-        js      detect_failed                   ; LATENT BUG: a signed test, so a version 12.0 (0C0h) or later would count as too old; no such driver exists
+        js      detect_failed                   ; LATENT BUG: an EMS driver of version 12.0 or later would count as too old, and the game would quit for want of EMS. js tests AL - EMS_VERSION_4 as a signed byte, negative from 0C0h up; no such driver exists
 
         ; EMS: record the page frame's segment in emm_page_frame
         mov     ah, EMS_GET_FRAME
@@ -267,7 +269,7 @@ _EMM_Allocate_Named_Handle PROC FAR
         mov     si, handle_name
         int     INT_EMS
         cmp     ah, EMS_OK
-        jne     allocate_failed                 ; BUG: the pages stay allocated under a handle the caller never learns, so they are lost to the game, and to later runs, until the machine restarts (a name another handle already has makes EMS 4.0 refuse it)
+        jne     allocate_failed                 ; BUG: where EMS refuses the name, as it does one another handle already has (such as a reserved handle a crashed run left), the pages are lost to the game, and to every later run, until the machine restarts. The failure returns 0 without EMS_DEALLOCATE of new_handle, so the caller cannot free it, and Init_EMM's scan skips the unnamed handle
 
         ; Done: return the handle
         mov     ax, new_handle
