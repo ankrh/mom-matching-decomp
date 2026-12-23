@@ -981,13 +981,11 @@ void far Add_Combat_Spell_Effect(int square_x, int square_y, int facing_x, int f
     int screen_y;
     int facing_screen_y;
     int y;
-    register int step;    /* a register copy of move_step, which the compiled code keeps */
 
-    step = move_step;
     Combat_Square_To_Screen(square_x, square_y, 0, 0, &screen_x, &screen_y);
     Combat_Square_To_Screen(facing_x, facing_y, 0, 0, &facing_screen_x, &facing_screen_y);
-    x = (facing_screen_x - screen_x) * step / 8 + screen_x;
-    y = (facing_screen_y - screen_y) * step / 8 + screen_y;
+    x = (facing_screen_x - screen_x) * move_step / 8 + screen_x;
+    y = (facing_screen_y - screen_y) * move_step / 8 + screen_y;
     Add_Combat_Draw_Entry(x, y, combat_spell_pictures[spell_effect], 13, 15, combat_spell_frame, 2, 0, 0, 0, 0, 0, 0);
 }
 /* Empties the combat draw list before the combat scene is filled again, resetting its draw order. */
