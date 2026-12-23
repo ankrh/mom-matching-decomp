@@ -79,9 +79,11 @@ int far AI_Choose_City_Production(int player, int city)
     num_cities = 0;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
-            /* BUG: tests `city`, not city `i`: every city of the wizard's counts as making Trade
-               Goods when this one does and none otherwise, so the chance of Trade Goods below
-               does not fall as more of its cities make them. Fixed in CP 1.60 (IW149). */
+            /* BUG: a computer wizard's city chooses Trade Goods at a chance that ignores how many
+               of the wizard's cities make them: 40 percent or more if it is not on Trade Goods,
+               30 percent or less (none once the wizard has 4 cities) if it is. The loop tests
+               `city_list[city].producing`, not city `i`'s, so `num_trade_goods` is `num_cities`
+               or 0. Fixed in CP 1.60 (IW149). */
             if (city_list[city].producing == 1)  /* Trade Goods */
                 num_trade_goods++;
             num_cities++;
@@ -169,8 +171,9 @@ int far AI_Choose_City_Production(int player, int city)
                 + ai_building_objective_bonus[building_data[choices[i]].category][wizard_records[player].objective];
         }
     }
-    /* BUG: `i` is num_choices here, not `city`: Housing is weighed double by the population of
-       whichever city has that index, not this one's */
+    /* BUG: whether Housing is weighed double depends not on this city's population being under
+       5 but on that of the city whose index is the number of its build choices. After the loop
+       above `i` is `num_choices`, so `city_list[i]` is read, not `city_list[city]`. */
     if (city_list[i].population < 5) {
         for (i = 0; i < num_choices; i++) {
             if (choices[i] == 2)  /* Housing */
@@ -382,8 +385,9 @@ int far Grand_Vizier_Choose_Production(int city)
                 + ai_building_objective_bonus[building_data[choices[i]].category][wizard_records[player].objective];
         }
     }
-    /* BUG: `i` is num_choices here, not `city`: Housing is weighed double by the population of
-       whichever city has that index, not this one's */
+    /* BUG: whether Housing is weighed double depends not on this city's population being under
+       5 but on that of the city whose index is the number of its build choices. After the loop
+       above `i` is `num_choices`, so `city_list[i]` is read, not `city_list[city]`. */
     if (city_list[i].population < 5) {
         for (i = 0; i < num_choices; i++) {
             if (choices[i] == 2)  /* Housing */
