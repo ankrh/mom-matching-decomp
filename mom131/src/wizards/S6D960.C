@@ -43,7 +43,7 @@ void far Set_Square_Visible(int x, int y, int plane)
 }
 
 /* Takes square (x, y) of a plane out of the human player's sight. */
-void far Clear_Square_Visible(int x, int y, int plane)
+void far Unused_Clear_Square_Visible(int x, int y, int plane)
 {
     register int bit = y * 60 + x;
     if (plane == 0)
@@ -96,6 +96,8 @@ void far Update_Visible_Squares(void)
                         range = 3;
                     if (city_list[i].city_spells[14] != 0)  /* Nature's Eye */
                         range = 5;
+                    /* BUG: tested after Nature's Eye, so a city with an Oracle under Nature's
+                       Eye sees 4 squares, not Nature's Eye's 5 */
                     if (city_list[i].buildings[18] != -1)  /* Oracle */
                         range = 4;
                     Set_Squares_Visible_In_Range(city_list[i].x, city_list[i].y, plane, range);
@@ -127,6 +129,8 @@ int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)
     if (width == 0)
         return 0;
     top = y - width;
+    /* BUG: cutting the top at the north edge keeps the full height, so near the north edge
+       up to range extra rows to the south come into sight */
     if (top < 0)
         top = 0;
     left = x - width;
@@ -144,14 +148,14 @@ int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)
     }
 }
 
-/* If another wizard's unit is on plane (or in a tower), in the human player's sight there, and
-   not invisible (enchantment 0x8000, Invisibility), the human player and that wizard have met. */
+/* Marks the human player and another wizard as having met if that wizard's unit is on plane (or
+   in a tower), in the human player's sight there, and not under Invisibility. */
 void far Contact_Visible_Unit_Owner(register int unit, register int plane)
 {
     if (unit_list[unit].owner != human_player && unit_list[unit].owner != -1 &&
         unit_list[unit].owner != 5 &&
         (unit_list[unit].plane == plane || unit_list[unit].in_tower == 1) &&
-        (unit_list[unit].enchantments & 0x8000L) == 0 &&
+        (unit_list[unit].enchantments & ENCHANTMENT_INVISIBILITY) == 0 &&
         Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, plane) == 1) {
         wizard_records[human_player].contacted[unit_list[unit].owner] = 1;
         wizard_records[unit_list[unit].owner].contacted[human_player] = 1;

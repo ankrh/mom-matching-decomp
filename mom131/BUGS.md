@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (391)
+## Bugs (393)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -84,6 +84,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Start_Combat_Turn`](ROUTINES.md#start_combat_turn) in `S6C580.C`: Apply_Combat_Effects has already put its side's Resistance To All bonus (Prayermaster, Holy Bonus) in its resistance, so against Terror the bonus counts twice
 - [`Battle_Unit_Move_Or_Attack`](ROUTINES.md#battle_unit_move_or_attack) in `S6C580.C`: meant to let it only shoot over the City Walls, but Battle_Unit_Attack melees a target next to it unless its range beats half its melee and the target is not immune to the shot, so such a unit still melees over the walls
 - [`Battle_Unit_Is_Visible`](ROUTINES.md#battle_unit_is_visible) in `S6C580.C`: item_enchantments is left out, so the computer aims its spells and its melee at a hero made invisible by an item as though it saw the hero
+- [`Update_Visible_Squares`](ROUTINES.md#update_visible_squares) in `S6D960.C`: tested after Nature's Eye, so a city with an Oracle under Nature's Eye sees 4 squares, not Nature's Eye's 5
+- [`Set_Squares_Visible_In_Range`](ROUTINES.md#set_squares_visible_in_range) in `S6D960.C`: cutting the top at the north edge keeps the full height, so near the north edge up to range extra rows to the south come into sight
 - [`Run_Surveyor_Screen`](ROUTINES.md#run_surveyor_screen) in `S6FA80.C`: this is the main screen's Plane button, so selected units that can change planes go to the other plane with the view; but map_plane is put back on leaving, and the main screen then shows the plane they have left
 - [`Draw_Surveyor_Panel`](ROUTINES.md#draw_surveyor_panel) in `S6FA80.C`: y / 18 - 1 takes the map view's squares to start at screen row 18, not 20, so over the bottom two pixel lines of each square the panel describes the square below it
 - [`Find_Barring_Spell_Wards`](ROUTINES.md#find_barring_spell_wards) in `S73940.C`: this, and the same for the Death Ward below, writes -1 over the barred creature in the caller's list of the moving group, so Move_Group_Toward moves the rest of the group on without it (its moves left uncharged) and moves and charges a unit -1 in its place, writing over the memory just before unit_list

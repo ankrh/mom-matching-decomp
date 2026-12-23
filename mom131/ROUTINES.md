@@ -1640,7 +1640,7 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
 - <a id="far_clear_bit"></a>**`Far_Clear_Bit`**: Clears bit number bit_number of the far bit array bits: a square no longer in sight.  
   `void far Far_Clear_Bit(int bit_number, char far *bits)`  
   WIZARDS.EXE 0x103FE, MAGIC.EXE 0xF8DA, ITEMMAKE.EXE 0x15728  
-  Called by [`Clear_Square_Visible`](#clear_square_visible).
+  Called by [`Unused_Clear_Square_Visible`](#unused_clear_square_visible).
 - <a id="near_test_bit"></a>**`Near_Test_Bit`**: Returns 1 if bit number bit of the near bit array bits is set (bit bit & 7 of byte bit >> 3), else 0.  
   `int far Near_Test_Bit(unsigned bit, char *bits)`  
   WIZARDS.EXE 0x10431, MAGIC.EXE 0xF90D, ITEMMAKE.EXE 0x1575B  
@@ -5639,8 +5639,8 @@ The human player's sight on the overland map: which squares of each plane its un
   WIZARDS.EXE 0x6DA0F  
   Calls [`Far_Set_Bit`](#far_set_bit).  
   Called by [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Update_Visible_Squares`](#update_visible_squares).
-- <a id="clear_square_visible"></a>**`Clear_Square_Visible`**: Takes square (x, y) of a plane out of the human player's sight.  
-  `void far Clear_Square_Visible(int x, int y, int plane)`  
+- <a id="unused_clear_square_visible"></a>**`Unused_Clear_Square_Visible`**: Takes square (x, y) of a plane out of the human player's sight.  
+  `void far Unused_Clear_Square_Visible(int x, int y, int plane)`  
   WIZARDS.EXE 0x6DA44  
   Calls [`Far_Clear_Bit`](#far_clear_bit).
 - <a id="update_visible_squares"></a>**`Update_Visible_Squares`**: Works out anew which squares of both planes are in the human player's sight, from Nature Awareness or its units' and cities' scouting ranges, and marks the wizards it sees (under Nature Awareness, all of them) as met.  
@@ -5653,7 +5653,7 @@ The human player's sight on the overland map: which squares of each plane its un
   WIZARDS.EXE 0x6DDF3  
   Calls [`Set_Square_Visible`](#set_square_visible), [`Square_Is_Explored`](#square_is_explored).  
   Called by [`Update_Visible_Squares`](#update_visible_squares).
-- <a id="contact_visible_unit_owner"></a>**`Contact_Visible_Unit_Owner`**: If another wizard's unit is on plane (or in a tower), in the human player's sight there, and not invisible (enchantment 0x8000, Invisibility), the human player and that wizard have met.  
+- <a id="contact_visible_unit_owner"></a>**`Contact_Visible_Unit_Owner`**: Marks the human player and another wizard as having met if that wizard's unit is on plane (or in a tower), in the human player's sight there, and not under Invisibility.  
   `void far Contact_Visible_Unit_Owner(register int unit, register int plane)`  
   WIZARDS.EXE 0x6DE9D  
   Calls [`Square_Is_Visible`](#square_is_visible).  

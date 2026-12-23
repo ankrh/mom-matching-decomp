@@ -210,7 +210,7 @@
     "S6B110.C": ["Run_Combat"],
     "S6C580.C": ["Unused_Load_Battle_Unit_Figures", "Start_Combat_Turn", "Load_Combat_Move_Costs", "Move_Battle_Unit", "Set_Active_Battle_Unit", "Battle_Unit_Move_Or_Attack",
       "Fill_Combat_Grid", "Battle_Unit_Is_Visible", "Add_Collateral_Damage", "Get_Teleporting_Or_Merging"],
-    "S6D960.C": ["Clear_Visible_Squares", "Square_Is_Visible", "Set_Square_Visible", "Clear_Square_Visible", "Update_Visible_Squares", "Set_Squares_Visible_In_Range",
+    "S6D960.C": ["Clear_Visible_Squares", "Square_Is_Visible", "Set_Square_Visible", "Unused_Clear_Square_Visible", "Update_Visible_Squares", "Set_Squares_Visible_In_Range",
       "Contact_Visible_Unit_Owner", "Square_Is_Explored"],
     "S6E000.C": ["Defeat_Wizard", "Show_Conquest_Scene", "Draw_Conquest_Scene_Frame", "Draw_Conqueror_Approaching", "Start_Conquest_Effect", "Draw_Conquest_Effect",
       "Draw_Conquest_Animation", "Draw_Conqueror_Arrived", "All_Opponents_Defeated", "Show_Victory_Scene", "Draw_Victory_Scene_Frame", "Show_Defeat_Scene", "Draw_Defeat_Scene_Frame",
