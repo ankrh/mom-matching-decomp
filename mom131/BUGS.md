@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (360)
+## Bugs (361)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -58,6 +58,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Break_Treaty`](ROUTINES.md#break_treaty) in `S65490.C`: subtracting the negative penalty raises these, so the betrayed wizard's hidden relations with the breaker, and after an Alliance both base relations, rise by 10 or 20 (twice that for a Lawful breaker) instead of falling
 - [`List_Exchange_Spells_And_Costs`](ROUTINES.md#list_exchange_spells_and_costs) in `S65490.C`: research costs run past 255, but the table holds bytes, so a cost is kept only modulo 256: the least cost a spell given in an exchange or as tribute must have, and the price a computer wizard sets on the human player's spell, are mostly wrong
 - [`Offer_Tribute`](ROUTINES.md#offer_tribute) in `S65490.C`: i is still num_amounts here, so the least research cost is a cost left over from an earlier spell exchange, the player's or a computer wizard's proposal, not 0: spells cheaper for the wizard than that are not offered, and the player may be told there is nothing to give though the Offer Tribute option let them in
+- [`Run_Wizard_Initiated_Diplomacy`](ROUTINES.md#run_wizard_initiated_diplomacy) in `S67690.C`: only the player learns a spell: the wizard is never given the spell it asked for (exchange_spell_wanted), so a spell exchange it proposes hands the player one of its spells for nothing
 - [`Computer_Wizard_Diplomacy`](ROUTINES.md#computer_wizard_diplomacy) in `S67690.C`: an alliance that scores over 150 again fails the first test and falls to the second, so two allied computer wizards who like each other most drop to a wizard pact
 - [`Computer_Wizard_Diplomacy`](ROUTINES.md#computer_wizard_diplomacy) in `S67690.C`: each wizard is given the spell it already knows, not the one it lacks, so the computer wizards' spell exchanges teach neither of them anything
 - [`Computer_Wizard_Diplomacy`](ROUTINES.md#computer_wizard_diplomacy) in `S67690.C`: adds message_variant, the diplomacy screen's last message variant (-1 to 14), where score is meant, so two computer wizards at war make peace only on a peace interest over about 100 and their mood plays no part

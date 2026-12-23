@@ -481,8 +481,8 @@ int far Break_Treaty(int wizard, int other_wizard)
     }
     wizard_records[wizard].treaty[other_wizard] = 0;
     wizard_records[other_wizard].treaty[wizard] = 0;
-    wizard_records[wizard].f_194[other_wizard] = 0;
-    wizard_records[other_wizard].f_194[wizard] = 0;
+    wizard_records[wizard].proposed_enemy[other_wizard] = 0;
+    wizard_records[other_wizard].proposed_enemy[wizard] = 0;
     if (wizard_records[wizard].relations[other_wizard] < -100) wizard_records[wizard].relations[other_wizard] = -100;
     wizard_records[other_wizard].relations[wizard] = wizard_records[wizard].relations[other_wizard];
     wizard_records[wizard].treaty_interest[other_wizard] = -200;

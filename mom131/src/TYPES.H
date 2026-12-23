@@ -725,7 +725,7 @@ struct Wizard_Record {
     signed char base_relations[6];    /* per wizard: the mood (-100..100) drifts toward it */
     signed char greeting_state[6];    /* per wizard: 0 not met, 1 met (greeting due), 2 greeted */
     signed char broken_treaty[6];     /* per wizard: the pact (1) or alliance (2) last broken */
-    int f_194[6];
+    int proposed_enemy[6];                     /* per wizard: the wizard named by a message's code 135; the game only clears it */
     signed char hidden_relations[6];  /* per wizard: added to the mood in every diplomacy roll */
     signed char break_alliance_target[6];
     signed char reply_message[6];
@@ -737,7 +737,7 @@ struct Wizard_Record {
     int incentive_gold[6];
     signed char war_request_target[6];
     char pad230[0x23C - 0x230];
-    int f_23C[6];
+    int proposed_gold[6];                     /* per wizard: the gold a message's codes 136 and 138 name; the game never sets it */
     char f_248[6];
     signed char threats[6];
     char border_warnings[6];          /* per wizard: 0, 1 warned, 2 warned twice; then the pact or alliance breaks */

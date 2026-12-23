@@ -42,7 +42,7 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
         enemy = 0;
         for (i = 1; i < num_players; i++)
             if (i != wizard && wizard_records[wizard].treaty[i] >= 3 && wizard_records[human_player].contacted[i] != 1) enemy = i;
-        if (enemy != 0 && Roll_Die(10) == 1 && wizard_records[target].f_194[wizard] == 0) {
+        if (enemy != 0 && Roll_Die(10) == 1 && wizard_records[target].proposed_enemy[wizard] == 0) {
             List_Exchange_Spells_And_Costs(wizard, 0, 0);
             gold = 0;
             if (num_tradable_spells == 0) gold = (Roll_Die(3) + 1) * game_turn / 50 * 50;
@@ -202,7 +202,7 @@ void far Recover_Interests_Clear_Messages(void)
             wizard_records[other].diplomacy_reaction[target] = 0;
             wizard_records[other].diplomacy_message[target] = 0;
             if (wizard_records[other].f_248[target] != 0) {
-                wizard_records[other].f_194[target] = 0;
+                wizard_records[other].proposed_enemy[target] = 0;
                 wizard_records[other].f_248[target] = 0;
             }
             wizard_records[other].num_exchange_spells[target] = 0;

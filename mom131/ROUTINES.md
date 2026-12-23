@@ -5431,8 +5431,8 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   WIZARDS.EXE 0x6823F  
   Calls [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`Get_Proposal_Reply`](#get_proposal_reply).
-- <a id="build_diplomacy_message"></a>**`Build_Diplomacy_Message`**: Puts diplomacy message `message` from wizard `player` into message_text.  
-  `void far Build_Diplomacy_Message(int message, int player)`  
+- <a id="build_diplomacy_message"></a>**`Build_Diplomacy_Message`**: Puts diplomacy message `message` from wizard `wizard` into message_text.  
+  `void far Build_Diplomacy_Message(int message, int wizard)`  
   WIZARDS.EXE 0x682D9  
   Calls [`Far_String_Copy`](#far_string_copy), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Play_Diplomacy_Music`](#play_diplomacy_music), [`Roll_Die`](#roll_die).  
   Called by [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Get_Proposal_Reply`](#get_proposal_reply), [`Show_Diplomacy_Reply`](#show_diplomacy_reply).
