@@ -311,8 +311,8 @@ int far Build_Combat_Spell_Book(int caster)
         for (i = 0; i < g_C926; i++) {
             if (Calculate_Spell_Cost(caster - 20, abs(spell_list[i]), 1) <= casting_limit &&
                 (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
-                 (unit_types[spell_data[abs(spell_list[i])].f_20.w].movement_flags & 8) != 0 ||
-                 (unit_types[spell_data[abs(spell_list[i])].f_20.w].abilities & 0x800)) &&
+                 (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & 8) != 0 ||
+                 (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & 0x800)) &&
                 (spell_list[i] != 11 || combat_terrain != 6))
                 can_cast = 1;
         }
@@ -322,8 +322,8 @@ int far Build_Combat_Spell_Book(int caster)
         for (i = 0; i < g_C926; i++) {
             if (spell_data[abs(spell_list[i])].cost <= casting_limit &&
                 (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
-                 (unit_types[spell_data[abs(spell_list[i])].f_20.w].movement_flags & 8) != 0 ||
-                 (unit_types[spell_data[abs(spell_list[i])].f_20.w].abilities & 0x800)) &&
+                 (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & 8) != 0 ||
+                 (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & 0x800)) &&
                 (spell_list[i] != 11 || combat_terrain != 6))
                 can_cast = 1;
         }
@@ -495,8 +495,8 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                         casts = 0;
                 }
                 if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
-                    (unit_types[spell_data[abs(spell)].f_20.w].movement_flags & 8) == 0 &&
-                    !(unit_types[spell_data[abs(spell)].f_20.w].abilities & 0x800))
+                    (unit_types[spell_data[abs(spell)].effect.w].movement_flags & 8) == 0 &&
+                    !(unit_types[spell_data[abs(spell)].effect.w].abilities & 0x800))
                     casts = 0;
                 if (spell == 11 && combat_terrain == 6)
                     casts = 0;

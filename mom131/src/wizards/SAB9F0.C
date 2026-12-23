@@ -823,7 +823,7 @@ void far Cast_Floating_Island(int player_arg)
             Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
-        Add_Unit(spell_data[43].f_20.w, player, x, y, plane, -1);     /* Floating Island's unit type */
+        Add_Unit(spell_data[43].effect.w, player, x, y, plane, -1);     /* Floating Island's unit type */
     }
 }
 
@@ -900,7 +900,7 @@ int far Cast_Lycanthropy(register int player)
             Play_Overland_Spell_Animation(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
             Redraw_And_Show_Main_Screen();
         }
-        unit_list[unit].unit_type = spell_data[173].f_20.b;    /* Werewolves */
+        unit_list[unit].unit_type = spell_data[173].effect.b;    /* Werewolves */
         unit_list[unit].experience = 0;
         unit_list[unit].level = 0;
     }

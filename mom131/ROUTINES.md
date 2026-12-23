@@ -6607,7 +6607,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 
 ## S858B0.C
 
-- <a id="set_spell_target_cursor"></a>**`Set_Spell_Target_Cursor`**: While a combat spell's target is picked: sets the cursor over the whole screen for the square under the pointer, by spell_target_mode, the animated target cursor (9-13) where the spell may be aimed and 3 where not.  
+- <a id="set_spell_target_cursor"></a>**`Set_Spell_Target_Cursor`**: While the human player aims a combat spell: sets the cursor over the whole screen for the square under the pointer, by spell_target_mode, the animated target cursor (9-13) where the spell may be aimed and 3 where not.  
   `void far Set_Spell_Target_Cursor(void)`  
   WIZARDS.EXE 0x858B0  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Screen_To_Combat_Square_X`](#screen_to_combat_square_x), [`Screen_To_Combat_Square_Y`](#screen_to_combat_square_y), [`Set_Mouse_Regions`](#set_mouse_regions), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
@@ -6622,13 +6622,13 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x85BF7  
   Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Clear_Controls`](#clear_controls), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Far_String_Copy`](#far_string_copy), [`Get_Input`](#get_input), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Time`](#mark_time), [`Screen_To_Combat_Square_X`](#screen_to_combat_square_x), [`Screen_To_Combat_Square_Y`](#screen_to_combat_square_y), [`Set_Redraw_Routine`](#set_redraw_routine) and 4 more.  
   Called by [`Cast_Combat_Spell`](#cast_combat_spell).
-- <a id="animate_ranged_attack"></a>**`Animate_Ranged_Attack`**: Animates a battle unit's ranged attack on target, or on square (x, y) when target is 99: turns the shooter, plays its missiles' flight and sound, and shows the target's hit with damage.  
-  `void far Animate_Ranged_Attack(int unit, int target, int damage, int x, int y)`  
+- <a id="animate_ranged_attack"></a>**`Animate_Ranged_Attack`**: Animates battle unit attacker's ranged attack on target, or on the city wall on square (x, y) when target is 99: turns the shooter, plays its missiles' flight and sound, and shows the target's hit with target_damage, the damage it takes.  
+  `void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int x, int y)`  
   WIZARDS.EXE 0x86989  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Battle_Unit_Distance`](#battle_unit_distance), [`Clear_Figures_Hit`](#clear_figures_hit), [`Draw_Combat_Screen`](#draw_combat_screen), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Show_Back_Page`](#show_back_page), [`Start_Battle_Unit_Hit_Animation`](#start_battle_unit_hit_animation), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`Battle_Unit_Attack`](#battle_unit_attack).
-- <a id="animate_melee_attack"></a>**`Animate_Melee_Attack`**: Animates a battle unit's melee attack on target, or on square (x, y) when target is 99: the two face and strike each other, with the attack sound, showing the damage each takes.  
-  `void far Animate_Melee_Attack(int unit, int target, int unit_damage, int target_damage, int x, int y)`  
+- <a id="animate_melee_attack"></a>**`Animate_Melee_Attack`**: Animates battle unit attacker's melee attack on target, or on the city wall on square (x, y) when target is 99: the two face and strike each other, with the attack sound, showing attacker_damage and target_damage, the damage each takes.  
+  `void far Animate_Melee_Attack(int attacker, int target, int attacker_damage, int target_damage, int x, int y)`  
   WIZARDS.EXE 0x86E69  
   Calls [`Clear_Figures_Hit`](#clear_figures_hit), [`Draw_Combat_Screen`](#draw_combat_screen), [`Load_Battle_Unit_Attack_Sound`](#load_battle_unit_attack_sound), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page), [`Start_Battle_Unit_Hit_Animation`](#start_battle_unit_hit_animation), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`Battle_Unit_Attack`](#battle_unit_attack).

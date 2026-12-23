@@ -399,7 +399,7 @@ void far Build_Combat_Draw_List(void)
         figures_shown = battle_units[unit].figures;
         formation_size = battle_units[unit].max_figures;
         /* spell 111, Hydra: its unit is one figure, its figures are its heads */
-        if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].f_20.w) {
+        if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].effect.w) {
             figures_shown = 1;
             formation_size = 1;
         }

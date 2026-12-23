@@ -189,7 +189,7 @@ int far Keep_Units_Aboard_Ships(int player)
             if (battle_units[i].owner == player) {
                 if ((battle_units[i].abilities & 0x1000)  /* Wind Walking, its type's or cast */
                     || (unit_list[battle_units[i].unit_idx].enchantments & 0x10000L)
-                    || unit_list[battle_units[i].unit_idx].unit_type == spell_data[43].f_20.w) {  /* Floating Island */
+                    || unit_list[battle_units[i].unit_idx].unit_type == spell_data[43].effect.w) {  /* Floating Island */
                     return 0;
                 }
             }
@@ -391,19 +391,19 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
     int unit_type;
 
     unit_type = unit_list[battle_units[unit].unit_idx].unit_type;
-    if (spell_data[90].f_20.w == unit_type) {
+    if (spell_data[90].effect.w == unit_type) {
         return 1;
     }
-    if (spell_data[30].f_20.w == unit_type) {
+    if (spell_data[30].effect.w == unit_type) {
         return 1;
     }
-    if (spell_data[60].f_20.w == unit_type) {
+    if (spell_data[60].effect.w == unit_type) {
         return 1;
     }
-    if (spell_data[45].f_20.w == unit_type) {
+    if (spell_data[45].effect.w == unit_type) {
         return 1;
     }
-    if (spell_data[66].f_20.w == unit_type) {
+    if (spell_data[66].effect.w == unit_type) {
         return 1;
     }
     if (unit_type == 0xA9) {

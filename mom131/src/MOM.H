@@ -770,7 +770,7 @@ extern int glow_step;
 extern int glow_delay;
 extern unsigned char realm_glow_colors[][8][8];
 extern int tile_cursor_frame;
-extern int g_7084;
+extern int unused_missile_frame;
 extern int missile_frame;
 extern int vortex_frame;
 extern int tile_spell_frame;

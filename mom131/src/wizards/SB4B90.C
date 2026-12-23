@@ -638,9 +638,9 @@ void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
     if (Roll_Die(0xFA) <= chance) {
         success = 1;
         enchantments = wizard_records[wizard].enchantments;
-        enchantments[spell_data[enchantment].f_20.w] = 0;
+        enchantments[spell_data[enchantment].effect.w] = 0;
         enchantments = wizard_records[player].enchantments;
-        enchantments[spell_data[enchantment].f_20.w] = player + 1;
+        enchantments[spell_data[enchantment].effect.w] = player + 1;
     }
     g_CA50 = success;
     line_x = left + 0x49;
@@ -719,7 +719,7 @@ void far Apply_Disjunction(int line, int player, int spell, int wizard)
     if (Roll_Die(0xFA) <= chance) {
         success = 1;
         enchantments = wizard_records[wizard].enchantments;
-        enchantments[spell_data[enchantment].f_20.w] = 0;
+        enchantments[spell_data[enchantment].effect.w] = 0;
     }
     g_CA50 = success;
     line_x = left + 0x49;

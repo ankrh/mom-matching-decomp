@@ -209,11 +209,11 @@ struct Spell_Data {
         int w;
         unsigned char b;
         struct {
-            unsigned char f_20;
+            unsigned char strength;        /* a damage spell's attack strength */
             unsigned char immunity_flags;  /* the battle-unit immunities that resist its damage */
             int attack_flags;              /* bits as for a battle unit's attacks */
         } s;
-    } f_20;
+    } effect;
 };
 struct Item_Record {
     char pad0[0x1E];
@@ -320,14 +320,25 @@ struct Battle_Unit {
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
 #define ABILITY_MAGIC_IMMUNITY      0x0020
 #define ABILITY_DEATH_IMMUNITY      0x0040
+/* Battle_Unit spell_abilities bits */
+#define ABILITY_IMMOLATION          0x08
+#define ABILITY_CAUSE_FEAR_SPELL    0x20
 /* Battle_Unit abilities bits */
+#define ABILITY_PLANE_SHIFT         0x0004
 #define ABILITY_INVISIBILITY        0x0040
 #define ABILITY_NON_CORPOREAL       0x0800
+/* Battle_Unit attack_flags bits, and those of a damage spell's record (Spell_Data f_20) */
+#define ABILITY_AUTOMATIC_DAMAGE    0x0010  /* every point of strength hits, and none is blocked */
+#define ATTACK_EACH_FIGURE          0x1000  /* a spell: one hit on each figure, as Fireball */
+#define ATTACK_NO_CARRY_OVER        0x2000  /* a hit kills one figure at most */
+#define ABILITY_ELDRITCH_WEAPON     0x4000  /* the target's To Block is one less */
+#define ATTACK_WEAKENING_HITS       0x8000  /* a spell: one hit per point of strength, each a point weaker, as Warp Lightning */
 /* Battle_Unit combat_spells bits */
 #define COMBAT_SPELL_CONFUSION         0x0002
 #define COMBAT_SPELL_WARP_MELEE        0x0080  /* Warp Creature: melee halved */
 #define COMBAT_SPELL_WARP_DEFENSE      0x0100  /* Warp Creature: defense halved */
 #define COMBAT_SPELL_WARP_RESISTANCE   0x0200  /* Warp Creature: resistance 0 */
+#define COMBAT_SPELL_BLACK_SLEEP       0x0040
 #define COMBAT_SPELL_HASTE             0x0800
 #define COMBAT_SPELL_WEB               0x1000
 #define COMBAT_SPELL_CREATURE_BINDING  0x2000
@@ -520,6 +531,7 @@ struct Overland_Unit {
 #define ENCHANTMENT_IRON_SKIN        0x00001000L
 #define ENCHANTMENT_SPELL_LOCK       0x00004000L
 #define ENCHANTMENT_INVISIBILITY     0x00008000L
+#define ENCHANTMENT_TRUE_SIGHT       0x00400000L
 #define ENCHANTMENT_HOLY_WEAPON      0x00800000L
 #define ENCHANTMENT_RIGHTEOUSNESS    0x40000000L
 #define ENCHANTMENT_INVULNERABILITY  0x80000000L

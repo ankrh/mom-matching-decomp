@@ -834,7 +834,7 @@ int far Unit_Has_Spell_Enchantment(int unit_idx, int spell)
 
     Load_Battle_Unit(unit_idx, battle_unit);
     enchantments = unit_list[unit_idx].enchantments | battle_unit->item_enchantments;
-    if (enchantments & spell_data[spell].f_20.l) has_enchantment = 1;
+    if (enchantments & spell_data[spell].effect.l) has_enchantment = 1;
     else has_enchantment = 0;
     return has_enchantment;
 }

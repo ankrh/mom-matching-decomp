@@ -665,7 +665,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
     num_battle_units = 0;
     for (i = 0; i < num_attackers; i++) {
         Load_Battle_Unit(attacker_units[i], &battle_units[num_battle_units]);
-        if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {  /* Floating Island */
+        if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].effect.w) {  /* Floating Island */
             attacker_floating_island = 1;
             battle_units[num_battle_units].status = 3;
         }
@@ -686,7 +686,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
             if (unit_list[i].owner != human_player)
                 unit_list[i].order = 0;
             Load_Battle_Unit(i, &battle_units[num_battle_units]);
-            if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {  /* Floating Island */
+            if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].effect.w) {  /* Floating Island */
                 defender_floating_island = 1;
                 battle_units[num_battle_units].status = 3;
             }

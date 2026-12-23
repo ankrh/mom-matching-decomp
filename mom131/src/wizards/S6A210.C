@@ -96,7 +96,7 @@ void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
         banner = wizard_records[owner].banner;
         /* the unit type spell 111 summons is drawn as one figure; the unit view counts its
            figures as Heads (the Hydra) */
-        if (spell_data[111].f_20.w == unit_type)
+        if (spell_data[111].effect.w == unit_type)
             figures = 1;
     }
     unused = figures - 1;

@@ -432,8 +432,8 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             /* BUG: unlike Build_Combat_Spell_Book and Draw_Combat_Spell_Book_Page, nothing here refuses
                Cracks Call (11) at sea, so the player can cast it in a sea battle although the book shows it uncastable */
             if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
-                (unit_types[spell_data[abs(spell)].f_20.w].movement_flags & 8) == 0 &&
-                (unit_types[spell_data[abs(spell)].f_20.w].abilities & 0x800) == 0)
+                (unit_types[spell_data[abs(spell)].effect.w].movement_flags & 8) == 0 &&
+                (unit_types[spell_data[abs(spell)].effect.w].abilities & 0x800) == 0)
                 spell = -1;
             /* city enchantments and Wall of Stone only for the player defending a city */
             if ((spell_data[abs(spell)].type == 2 || abs(spell) == 3) &&
@@ -581,7 +581,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             found = 0;
         else
             found = 1;
-        if (combat_wide_enchantments[spell_data[spell].f_20.w + found] > 0) {
+        if (combat_wide_enchantments[spell_data[spell].effect.w + found] > 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x52, 1, 0x96);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;

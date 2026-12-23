@@ -602,7 +602,7 @@ int far Calc_Unit_Level(int unit)
 
     level = unit_list[unit].level;
     /* spell 201, Magic Spirit, summons the first fantastic unit type */
-    if (unit_list[unit].unit_type < spell_data[201].f_20.w) {
+    if (unit_list[unit].unit_type < spell_data[201].effect.w) {
         for (i = 0; i < 4; i++) {
             if (unit_list[unit].experience >= level_experience[i])
                 level = i;
@@ -642,7 +642,7 @@ int far Calc_Unit_Base_Level(int unit)
 
     level = unit_list[unit].level;
     /* spell 201, Magic Spirit, summons the first fantastic unit type */
-    if (unit_list[unit].unit_type < spell_data[201].f_20.w) {
+    if (unit_list[unit].unit_type < spell_data[201].effect.w) {
         for (i = 0; i < 4; i++) {
             if (unit_list[unit].experience >= level_experience[i])
                 level = i;

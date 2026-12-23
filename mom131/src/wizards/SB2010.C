@@ -13,7 +13,7 @@ int far City_Spell_To_Spell(int slot)
     if (slot >= 9 && slot <= 13)
         spell = 72;  /* Spell Ward */
     for (i = 1; i < 215 && spell == 0; i++) {
-        if ((spell_data[i].type == 2 || spell_data[i].type == 3) && spell_data[i].f_20.w == slot)
+        if ((spell_data[i].type == 2 || spell_data[i].type == 3) && spell_data[i].effect.w == slot)
             spell = i;
     }
     return spell;
@@ -288,13 +288,13 @@ int far Cast_Overland_Spell(int player)
                         ai_refresh_needed = 1;
                         Cast_Floating_Island(player);
                     } else {
-                        Add_Unit(spell_data[spell].f_20.w, player, wizard_records[player].summoning_circle_x, wizard_records[player].summoning_circle_y, wizard_records[player].summoning_circle_plane, -1);
+                        Add_Unit(spell_data[spell].effect.w, player, wizard_records[player].summoning_circle_x, wizard_records[player].summoning_circle_y, wizard_records[player].summoning_circle_plane, -1);
                         Make_Room_In_Group(unit_count - 1);
                     }
                     valid = (spell - 1) % 40;  /* the spell's rarity, 0 Common .. 3 Very Rare */
                     valid = valid / 10;
                     if (spell != 0x2b && (player == 0 || (enemy_spells == 1 && wizard_records[0].contacted[player] == 1 && wizard_records[0].enchantments[22] > 0))) {  /* Detect Magic */
-                        Run_Summoning_Screen(spell_data[spell].f_20.w, valid, player);
+                        Run_Summoning_Screen(spell_data[spell].effect.w, valid, player);
                         ai_refresh_needed = 1;
                     }
                     /* BUG: when Floating Island's square pick is cancelled or finds none, no unit is added, yet
@@ -352,7 +352,7 @@ int far Cast_Overland_Spell(int player)
                         valid = 1;
                         ok = Pick_Spell_Target(0, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
                         if (ok == 1) {
-                            if (unit_list[target].enchantments & spell_data[spell].f_20.l) {
+                            if (unit_list[target].enchantments & spell_data[spell].effect.l) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -482,7 +482,7 @@ int far Cast_Overland_Spell(int player)
                         Play_Overland_Spell_Animation(unit_list[target].x, unit_list[target].y, unit_list[target].plane);
                         Redraw_And_Show_Main_Screen();
                     }
-                    unit_list[target].enchantments = unit_list[target].enchantments | spell_data[spell].f_20.l;
+                    unit_list[target].enchantments = unit_list[target].enchantments | spell_data[spell].effect.l;
                     if (spell == 0x82)  /* Heroism */
                         unit_list[target].level = Calc_Unit_Level(target);
                     if (spell == 0xaf)  /* Black Channels makes the unit undead */
@@ -507,7 +507,7 @@ int far Cast_Overland_Spell(int player)
                                 }
                             } else {
                                 spells = city_list[target].city_spells;
-                                if (spells[spell_data[spell].f_20.w] > 0) {
+                                if (spells[spell_data[spell].effect.w] > 0) {
                                     valid = 0;
                                     Redraw_And_Show_Main_Screen();
                                     strcpy(message_buffer, "That city already has ");
@@ -532,7 +532,7 @@ int far Cast_Overland_Spell(int player)
                         wizard_records[player].summoning_circle_plane = city_list[target].plane;
                     } else {
                         spells = city_list[target].city_spells;
-                        tmp = spell_data[spell].f_20.w;  /* via tmp, as the bytes need */
+                        tmp = spell_data[spell].effect.w;  /* via tmp, as the bytes need */
                         spells[tmp] = player + 1;
                     }
                     if (player == 0 || city_list[target].owner == 0 ||
@@ -564,7 +564,7 @@ int far Cast_Overland_Spell(int player)
                         ok = Pick_Spell_Target(6, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
                         if (ok == 1) {
                             spells = city_list[target].city_spells;
-                            if (spells[spell_data[spell].f_20.w] > 0) {
+                            if (spells[spell_data[spell].effect.w] > 0) {
                                 Redraw_And_Show_Main_Screen();
                                 strcpy(message_buffer, "That city already has ");
                                 strcat(message_buffer, spell_name);
@@ -592,7 +592,7 @@ int far Cast_Overland_Spell(int player)
                         Open_City_Spell_View(target, spell, player);
                     }
                     spells = city_list[target].city_spells;
-                    tmp = spell_data[spell].f_20.w;
+                    tmp = spell_data[spell].effect.w;
                     spells[tmp] = player + 1;
                     if (player == 0 || city_list[target].owner == 0 ||
                         (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[22] > 0))
@@ -608,7 +608,7 @@ int far Cast_Overland_Spell(int player)
                 Run_Global_Spell_Screen(player, spell);
                 ok = 1;
                 spells = (unsigned char far *)wizard_records[player].enchantments;
-                tmp = spell_data[spell].f_20.w;
+                tmp = spell_data[spell].effect.w;
                 spells[tmp] = player + 1;
                 if (spell == 0x50)  /* Time Stop */
                     time_stop_player = player + 1;
@@ -705,7 +705,7 @@ int far Cast_Overland_Spell(int player)
                 } else {
                     ok = AI_Pick_Wizard_Spell_Target(&target, spell, player);
                     if (ok == 1) {
-                        switch (spell_data[spell].f_20.w) {
+                        switch (spell_data[spell].effect.w) {
                         case 0:  /* Spell Blast: costs the mana the target has put into its spell, and ends it */
                             blast_cost = spell_data[wizard_records[target].casting_spell].cost - wizard_records[target].casting_cost_left;
                             if (wizard_records[player].mana >= blast_cost) {
@@ -815,7 +815,7 @@ int far Cast_Overland_Spell(int player)
                         item = 250L * wizard_records[player].casting_cost / item;
                         if (Roll_Die(250) <= item) {
                             spells = (unsigned char far *)wizard_records[target].enchantments;
-                            spells[spell_data[tmp].f_20.w] = 0;
+                            spells[spell_data[tmp].effect.w] = 0;
                             Show_Overland_Fizzle_Message(target, player, tmp, "Disjunction");
                         }
                     }

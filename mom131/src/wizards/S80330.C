@@ -85,7 +85,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)
             if (battle_units[i].owner != player) continue;
             if (battle_units[i].status != 0) continue;
             enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-            if ((enchantments & spell_data[spell].f_20.l) != 0) continue;     /* has it already */
+            if ((enchantments & spell_data[spell].effect.l) != 0) continue;     /* has it already */
             if (spell == 7 && (enchantments & 0x1000L) != 0) continue;        /* Stone Skin: has Iron Skin */
             if (spell == 2 && (enchantments & 0x400L) != 0) continue;         /* Resist Elements: has Elemental Armor */
             if (spell == 0x29 && (enchantments & 0x20L) != 0) continue;       /* Resist Magic: has Wraith Form */
@@ -108,7 +108,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)
             if (battle_units[i].status != 0) continue;
             if (battle_units[i].race >= 0x0F) continue;
             enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-            if ((enchantments & spell_data[spell].f_20.l) != 0) continue;
+            if ((enchantments & spell_data[spell].effect.l) != 0) continue;
             if (spell == 0x82 && unit_list[battle_units[i].unit_idx].level > 2) continue;  /* Heroism: below Elite */
             score = battle_units[i].figures * 10 + battle_units[i].melee;
             if (score > best) {
@@ -121,7 +121,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player) continue;
             if (battle_units[i].status != 0) continue;
-            if (battle_units[i].combat_spells & spell_data[spell].f_20.w) continue;
+            if (battle_units[i].combat_spells & spell_data[spell].effect.w) continue;
             if (battle_units[i].immunities & 0x20) continue;
             if (spell_data[spell].realm == 1 && (battle_units[i].immunities & 8)) continue;     /* Sorcery: Illusions Immunity */
             if (spell_data[spell].realm == 4 && (battle_units[i].immunities & 0x40)) continue;  /* Death: Death Immunity */
@@ -146,7 +146,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)
     case 16:    /* a resisted curse of normal units and heroes, picked as for 13 without the spell's modifier */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].immunities & 0x20) continue;
-            if ((battle_units[i].combat_spells & spell_data[spell].f_20.l) != 0) continue;
+            if ((battle_units[i].combat_spells & spell_data[spell].effect.l) != 0) continue;
             if (spell_data[spell].realm == 1 && (battle_units[i].immunities & 8)) continue;
             enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((enchantments & 0x40000000L) != 0
@@ -173,7 +173,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)
                 if (battle_units[i].abilities & 0x800) continue;
                 if (battle_units[i].web_hit_points > 0) continue;
             } else {
-                if ((battle_units[i].combat_spells & spell_data[spell].f_20.l) != 0) continue;
+                if ((battle_units[i].combat_spells & spell_data[spell].effect.l) != 0) continue;
                 if (battle_units[i].immunities & 0x20) continue;
                 if (spell_data[spell].realm == 1 && (battle_units[i].immunities & 8)) continue;
             }
@@ -198,7 +198,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)
         } else {
             n = 1;
         }
-        if (combat_wide_enchantments[spell_data[spell].f_20.w + n] > 0) {
+        if (combat_wide_enchantments[spell_data[spell].effect.w + n] > 0) {
             return -1;
         }
         if (spell == 0x80 || spell == 0xA9) {           /* True Light, Darkness */
@@ -567,21 +567,21 @@ apply:
         }
         /* Fire Bolt, Ice Bolt, Lightning Bolt: 1 more per extra mana */
         if (spell == 0x53 || spell == 0x0D || spell == 0x5B) {
-            value = spell_data[spell].f_20.b;
+            value = spell_data[spell].effect.b;
             if (strength > 0) {
                 value += strength - spell_data[spell].cost;
             }
             Roll_Spell_Damage(spell, unit, damage, value);
         }
         if (spell == 0x32) {    /* Psionic Blast: 1 more per 2 extra mana */
-            value = spell_data[spell].f_20.b;
+            value = spell_data[spell].effect.b;
             if (strength > 0) {
                 value += (strength - spell_data[spell].cost) / 2;
             }
             Roll_Spell_Damage(spell, unit, damage, value);
         }
         if (spell == 0x60) {    /* Fireball: 1 more per 3 extra mana */
-            value = spell_data[spell].f_20.b;
+            value = spell_data[spell].effect.b;
             if (strength > 0) {
                 value += (strength - spell_data[spell].cost) / 3;
             }
@@ -634,7 +634,7 @@ apply:
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
         if (resisted > 0) {
-            battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].f_20.w;
+            battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].effect.w;
             if (spell == 0xAC || spell == 0x49) {   /* Possession, Creature Binding: it changes sides */
                 if (battle_units[unit].owner == combat_attacker) {
                     battle_units[unit].owner = combat_defender;
@@ -679,7 +679,7 @@ apply:
             && ((spell_data[spell].realm != 2 && spell_data[spell].realm != 4) || !(enchantments & 0x40000000L))
             && (spell_data[spell].realm != 1 || !(battle_units[unit].immunities & 8))) {
             Animate_Combat_Spell(x, y, spell, owner, animate, caster);
-            battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].f_20.w;
+            battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].effect.w;
             if (spell == 5) {   /* Web */
                 battle_units[unit].web_hit_points = 12;
                 battle_units[unit].action = 4;
@@ -715,7 +715,7 @@ apply:
         if (spell == 0x46) {    /* Haste */
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x800;
         } else {
-            battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments | spell_data[spell].f_20.l;
+            battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments | spell_data[spell].effect.l;
         }
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
@@ -744,7 +744,7 @@ apply:
            Word, Death Spell, Call Chaos and Mass Healing take effect in their animation */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         if (spell != 0x6D && spell != 0x96 && spell != 0xC2 && spell != 0x73 && spell != 0x95) {
-            resisted = spell_data[spell].f_20.w;
+            resisted = spell_data[spell].effect.w;
             if (owner != combat_attacker) {
                 resisted++;
             }
@@ -921,7 +921,7 @@ apply:
         }
         break;
     case 0:     /* a summoning: the unit joins the battle if Add_Unit returns 1 */
-        count = Add_Unit(spell_data[spell].f_20.w, owner, 0, 0, 9, 2000);
+        count = Add_Unit(spell_data[spell].effect.w, owner, 0, 0, 9, 2000);
         if (count == 1) {
             Add_Summoned_Battle_Unit(owner, unit_count - 1, x, y);
             Animate_Unit_Appearing(num_battle_units - 1, x, y, spell, caster);

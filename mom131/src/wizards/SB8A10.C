@@ -361,7 +361,7 @@ void far Load_Raise_Undead_Pictures(register int unit_type)
     g_CA5E = Append_LBX_Entry_To_Space("cmbtfx", 0x1F, screen_space);
     /* spell_data[201]'s unit is the first fantastic unit, Monster entry 0 */
     if (unit_type > 10)
-        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", unit_type - spell_data[201].f_20.w, screen_space);
+        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", unit_type - spell_data[201].effect.w, screen_space);
     else if (unit_type == 10)
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 0x2E, screen_space);
     else

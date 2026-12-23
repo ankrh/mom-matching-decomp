@@ -387,7 +387,7 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
     }
     if (spell_data[spell].type == 9) {                  /* an Enchantment: does the player have it already? */
         enchantments = (unsigned char far *)wizard_records[0].enchantments;
-        if (enchantments[spell_data[spell].f_20.w] > 0) {
+        if (enchantments[spell_data[spell].effect.w] > 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 16, 1, 150);
             cast = Show_Confirm_Box(message_buffer);
         }

@@ -146,11 +146,11 @@ void far Run_Magic_Screen(void)
                 strcat(text_buf, "\001 spell.");
                 if (Show_Confirm_Box(text_buf) == 1) {
                     enchantments = wizard_records[0].enchantments;
-                    enchantments[spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w] = 0;
+                    enchantments[spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w] = 0;
                     /* Nature Awareness */
-                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 7) Update_Visible_Squares();
+                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w == 7) Update_Visible_Squares();
                     /* Time Stop */
-                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 6) time_stop_player = 0;
+                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w == 6) time_stop_player = 0;
                     first_shown_enchantment = 0;
                     List_Active_Enchantments();
                     show_more = 0;
@@ -595,7 +595,7 @@ void far List_Active_Enchantments(void)
             if ((int)enchantments[enchantment] > 0) {  /* the original's bytes need the (int) */
                 /* the enchantment spell (type 9) whose f_20 is this enchantment's index */
                 for (spell = 0; spell < 215; spell++) {
-                    if (spell_data[spell].f_20.w == enchantment && spell_data[spell].type == 9) {
+                    if (spell_data[spell].effect.w == enchantment && spell_data[spell].type == 9) {
                         active_enchantment_spells[num_active_enchantments] = spell;
                         break;
                     }

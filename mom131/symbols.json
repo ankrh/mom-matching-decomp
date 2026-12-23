@@ -2375,7 +2375,7 @@
   "node_frame": {"WIZARDS.EXE": "ds:0x707E"},
   "tile_cursor_frame": {"WIZARDS.EXE": "ds:0x7080"},
   "g_7082": {"WIZARDS.EXE": "ds:0x7082"},
-  "g_7084": {"WIZARDS.EXE": "ds:0x7084"},
+  "unused_missile_frame": {"WIZARDS.EXE": "ds:0x7084"},
   "missile_frame": {"WIZARDS.EXE": "ds:0x7086"},
   "vortex_frame": {"WIZARDS.EXE": "ds:0x7088"},
   "tile_spell_frame": {"WIZARDS.EXE": "ds:0x708A"},

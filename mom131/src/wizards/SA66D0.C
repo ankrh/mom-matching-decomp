@@ -301,9 +301,9 @@ int far Cast_Spell_Binding(int player)
     chance = (long)wizard_records[player].casting_cost * 250 / chance;
     if (Roll_Die(250) <= chance) {
         enchantments = wizard_records[wizard].enchantments;
-        enchantments[spell_data[enchantment].f_20.w] = 0;
+        enchantments[spell_data[enchantment].effect.w] = 0;
         enchantments = wizard_records[player].enchantments;
-        enchantments[spell_data[enchantment].f_20.w] = player + 1;
+        enchantments[spell_data[enchantment].effect.w] = player + 1;
     }
     /* LATENT BUG: the computer's path returns no value, so the caster's ok is whatever is left in
        AX; harmless only because the caller uses ok for Chaos and Death spells alone */

@@ -474,7 +474,7 @@ void far Draw_Unit_Figures_Picture(int unit)
     Create_Blank_Bitmap(47, 42, unit_figures_picture);
     num_figures = battle_units[unit].figures;
     max_figures = battle_units[unit].max_figures;
-    if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].f_20.w) {
+    if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].effect.w) {
         num_figures = 1;
         max_figures = 1;
     }

@@ -73,7 +73,7 @@ void far Load_Summoning_Screen(int unit_type, int player)
     summon_front_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 11, screen_space);
     if (unit_type > 0) {
         /* MONSTER.LBX's pictures begin with Magic Spirit's, the unit spell 201 summons */
-        summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, unit_type - spell_data[201].f_20.w, screen_space);
+        summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, unit_type - spell_data[201].effect.w, screen_space);
     } else {
         if (unit_type == -1) {
             summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, 46, screen_space);
@@ -118,7 +118,7 @@ void far Draw_Summoning_Screen(void)
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(190);
     if (g_CA2C > 0) {
-        strcpy(message_buffer, unit_types[spell_data[wizard_records[g_CA50].casting_spell].f_20.w].name);
+        strcpy(message_buffer, unit_types[spell_data[wizard_records[g_CA50].casting_spell].effect.w].name);
         strcat(message_buffer, summoned_text);
     } else if (g_CA2C == -1) {
         strcpy(message_buffer, item_enchanted_text);
@@ -429,7 +429,7 @@ void far Load_Global_Spell_Pictures(register int spell, int player)
     } else if (spell == 209) {      /* Awareness */
         animation = 41;
     } else {
-        animation = spell_data[spell].f_20.w;   /* an enchantment's index */
+        animation = spell_data[spell].effect.w;   /* an enchantment's index */
     }
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x302);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x302);
@@ -536,7 +536,7 @@ void far Run_Global_Spell_Screen(int player, int spell)
     } else if (spell == 75) {   /* Great Unsummoning */
         animation = 24;
     } else {
-        animation = spell_data[spell].f_20.w;
+        animation = spell_data[spell].effect.w;
     }
     if (animation > 21) {
         spell_music = Load_LBX_Entry_Into_Space(music_lbx, 40, music_buf);
@@ -701,7 +701,7 @@ void far Draw_Target_Wizard_Screen(void)
         strcat(message_buffer, spell_text);
     } else {
         strcpy(message_buffer, wizard_records[g_CA50].name);
-        switch (spell_data[cur_spell].f_20.w) {    /* the spell's effect, as Run_Target_Wizard_Screen applies it */
+        switch (spell_data[cur_spell].effect.w) {    /* the spell's effect, as Run_Target_Wizard_Screen applies it */
         case 0:
             strcat(message_buffer, spell_blasted_text);
             break;
@@ -855,7 +855,7 @@ int far Run_Target_Wizard_Screen(int spell)
         }
         Clear_Controls();
         cancel_control = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
-        switch (spell_data[spell].f_20.w) {
+        switch (spell_data[spell].effect.w) {
         case 0:     /* Spell Blast */
             blast_cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
             if (blast_cost <= wizard_records[0].mana) {
