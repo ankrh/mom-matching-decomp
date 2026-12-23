@@ -26,9 +26,10 @@ int far Cost_Against_Dispel(int cost, int wizard, int realm)
     int multiplier;
 
     multiplier = 1;
-    /* LATENT BUG: only -1 is taken for no wizard, so the neutral player (5) has the Mastery and
-       Archmage bytes of wizard_records[5] read; nothing but saving and loading touches them, so
-       they stay 0. Fixed in CP 1.60 (W550FIX). */
+    /* LATENT BUG: a neutral unit's spell would count once more against a dispel for each Mastery
+       or Archmage the neutral player's record held. Only -1 is taken for no wizard, so for the
+       neutral player (5) the Mastery and Archmage bytes of wizard_records[5] are read; nothing but
+       saving and loading touches them, so they stay 0. Fixed in CP 1.60 (W550FIX). */
     if (wizard != -1) {
         switch (realm) {
         case 2:
@@ -148,9 +149,9 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                     if (Roll_Die(250) <= chance)
                         unit_list[i].enchantments = unit_list[i].enchantments ^ ENCHANTMENT_SPELL_LOCK;
                 } else {
-                    /* BUG: stops before bit 31, so Invulnerability is never dispelled; and as
-                       enchantments is signed, the > 0 test below would miss that bit anyway. Fixed
-                       in CP 1.60 (W444FIX). */
+                    /* BUG: Disenchant Area never dispels Invulnerability. The loop stops before
+                       slot 31, Invulnerability's bit; and as enchantments is signed, the > 0 test
+                       below would miss that bit anyway. Fixed in CP 1.60 (W444FIX). */
                     for (slot = 0; slot < 31; slot++) {
                         bit = 1L << slot;
                         if ((unit_list[i].enchantments & bit) > 0) {
@@ -175,9 +176,9 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                 chance = Cost_Against_Dispel(spell_data[SPELL_STASIS].cost, unit_list[i].owner, spell_data[SPELL_STASIS].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
-                    /* BUG: tests mutations == MUTATION_STASIS_FIRST_TURN, not & it: a unit in its first turn
-                       of Stasis that also has magic weapons, Chaos Channels or is undead gets MUTATION_STASIS
-                       set as well, and stays in Stasis. */
+                    /* BUG: a unit in its first turn of Stasis that has magic weapons, Chaos Channels or
+                       is undead stays in Stasis when Disenchant Area dispels it. The test is mutations ==
+                       MUTATION_STASIS_FIRST_TURN, not & it, so such a unit gets MUTATION_STASIS set as well. */
                     unit_list[i].mutations = unit_list[i].mutations == MUTATION_STASIS_FIRST_TURN ? unit_list[i].mutations ^ MUTATION_STASIS_FIRST_TURN : unit_list[i].mutations ^ MUTATION_STASIS;
                     if (caster == 0) {
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x14, 1, 0x96);
@@ -304,9 +305,10 @@ int far Cast_Overland_Spell(int player)
                         Run_Summoning_Screen(spell_data[spell].effect.w, valid, player);
                         ai_refresh_needed = 1;
                     }
-                    /* BUG: when Floating Island's square pick is cancelled or finds none, no unit is added, yet
-                       the last unit in unit_list, anyone's, gets its moves back and, for the human player,
-                       the map view jumps to it. */
+                    /* BUG: when Floating Island's square pick is cancelled or finds none, the last unit
+                       in unit_list, anyone's, gets its moves back and, for the human player, the map view
+                       jumps to it. Cast_Floating_Island then adds no unit, yet unit_list[unit_count - 1]
+                       is readied as the new one. */
                     unit_list[unit_count - 1].finished = 0;
                     unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
                     if (player == 0) {
@@ -325,9 +327,10 @@ int far Cast_Overland_Spell(int player)
                 }
                 break;
             case 4:  /* Ice Storm, Fire Storm: strikes an enemy group */
-                /* BUG: the computer's picker gives the group's square, x in target, but target is used
-                   below as a unit index: the computer's storm strikes the group of the unit numbered x.
-                   Fixed in CP 1.60 (W468FIX). */
+                /* BUG: a computer wizard's Ice Storm or Fire Storm strikes not the enemy group it chose
+                   but the group of the unit whose unit_list index is that group's x, which may be its
+                   own. AI_Pick_Square_Spell_Target stores the square's x in target, but target is used
+                   below as a unit index. Fixed in CP 1.60 (W468FIX). */
                 ok = player == 0 ? Pick_Spell_Target(3, &target, &target_y, &target_plane, &target_left, &target_top, spell_name)
                                  : AI_Pick_Square_Spell_Target(3, &target, &target_y, &target_plane, spell, player);
                 if (ok == 1) {
@@ -383,10 +386,10 @@ int far Cast_Overland_Spell(int player)
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x17, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
-                            /* BUG: tests Wraith Form where, like the two tests above, the stronger spell, Magic
-                               Immunity (bit 19), is meant: Resist Magic cannot be cast on a unit with Wraith
-                               Form, but can be on one that already has Magic Immunity. Fixed in
-                               CP 1.60 (W525FIX). */
+                            /* BUG: Resist Magic cannot be cast on a unit with Wraith Form, but can be on one
+                               that already has Magic Immunity. The test is of ENCHANTMENT_WRAITH_FORM where,
+                               as in the two tests above, the stronger spell, ENCHANTMENT_MAGIC_IMMUNITY, is
+                               meant. Fixed in CP 1.60 (W525FIX). */
                             if (spell == SPELL_RESIST_MAGIC && (unit_list[target].enchantments & ENCHANTMENT_WRAITH_FORM)) {
                                 valid = 0;
                                 Reset_Screen_Space();
@@ -607,9 +610,10 @@ int far Cast_Overland_Spell(int player)
                         (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[22] > 0))
                         Run_City_Spell_View(target, spell, player);
                 }
-                /* BUG: outside the ok test: when the human player cancels the pick (target -1) or the
-                   computer finds no city (target unset), a curse still reads city_list[target].owner and
-                   may lower that stray wizard's relations toward the caster. */
+                /* BUG: a city curse that is cancelled or finds no city may still lower some wizard's
+                   relations toward the caster. City_Attack_Spell_Relations is called outside the ok
+                   test, so with target -1 (the human player cancelled the pick) or unset (the computer
+                   found no city) it reads a stray city_list[target].owner. */
                 City_Attack_Spell_Relations(player, spell, target);
                 break;
             case 9:  /* global enchantment */
