@@ -67,9 +67,9 @@ int far Cast_Death_Wish(int player)
                     items[num_items] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
                     num_items++;
                 }
-                /* BUG: 0 is an item, not an empty slot (-1); when Death Wish slays the Chosen,
-                   Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it. Fixed
-                   in CP 1.60 (W618FIX). */
+                /* BUG: when Death Wish slays the Chosen, item 0 is destroyed, whoever holds it.
+                   The emptied slots are set to 0, an item, not -1, and Remove_Unit destroys the
+                   items in the Chosen's slots. Fixed in CP 1.60 (W618FIX). */
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
         }
@@ -80,8 +80,9 @@ int far Cast_Death_Wish(int player)
         Remove_Unit(i, 0);
         Give_Items_To_Player(owner, num_items, items);
     }
-    /* BUG: returns no value, so the caster's ok is whatever is left in AX, and Nature's Wrath
-       strikes back at a Death Wish only when that happens to be 1 */
+    /* BUG: Nature's Wrath strikes back at a Death Wish only by chance. The routine returns no
+       value, so Cast_Overland_Spell's ok is whatever is left in AX, and Apply_Natures_Wrath runs
+       only when that happens to be 1 */
 }
 
 /*
@@ -128,9 +129,10 @@ int far Cast_Great_Unsummoning(int player)
                     items[num_items] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
                     num_items++;
                 }
-                /* LATENT BUG: 0 is an item, not an empty slot (-1); were the Chosen fantastic,
-                   Remove_Unit would destroy its "items" and so wipe out item 0. Fixed in CP 1.60
-                   (W618FIX). */
+                /* BUG: when Great Unsummoning unsummons the Chosen under Black Channels (which
+                   Load_Battle_Unit makes fantastic), item 0 is destroyed, whoever holds it. The
+                   emptied slots are set to 0, an item, not -1, and Remove_Unit destroys the items
+                   in the Chosen's slots. Fixed in CP 1.60 (W618FIX). */
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
             if (num_items > 0) {
@@ -143,8 +145,10 @@ int far Cast_Great_Unsummoning(int player)
         }
         Remove_Unit(i, 0);
     }
-    /* LATENT BUG: returns no value, so the caster's ok is whatever is left in AX; harmless only
-       because the caller uses ok for Chaos and Death spells alone */
+    /* LATENT BUG: were Great Unsummoning a Chaos or Death spell, Nature's Wrath would strike back
+       at it only by chance. The routine returns no value, so Cast_Overland_Spell's ok is whatever
+       is left in AX; it reads ok only for Nature's Wrath after a Chaos or Death spell, and Great
+       Unsummoning is Sorcery */
 }
 
 /*
@@ -178,9 +182,9 @@ int far Cast_Black_Wind(int player)
         }
     }
     if (ok == 1) {
-        /* BUG: x is the target's map column by now, not a unit, here and in Change_Relations
-           below: the animation also shows whenever unit number x is the human player's, and
-           the owner of unit number x, not of the group struck, takes the relations penalty */
+        /* BUG: the owner of unit number x, not of the group struck, takes Black Wind's relations
+           penalty, and the animation also shows whenever that unit is the human player's. x is
+           the target's map column by now, not a unit, here and in Change_Relations below */
         if (player == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, plane) != 0) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
@@ -295,11 +299,12 @@ int far Cast_Spell_Binding(int player)
     }
     ok = AI_Pick_Enemy_Enchantment(&wizard, &enchantment, SPELL_SPELL_BINDING, player);
     if (ok != 1) return;
-    /* BUG: enchantment is a slot of the wizard's enchantments (0..23), not a spell, as the computer's
-       Disjunction knows (Enchantment_To_Spell); here cost, realm and slot are those of one of the
-       first Nature spells, so the computer clears and takes some other slot, or a byte of the
-       wizard records beyond the enchantments, while the enchantment it picked stays with its rival.
-       Fixed in CP 1.60 (W171FIX). */
+    /* BUG: the computer's Spell Binding does not take the enchantment it picked, which stays with
+       its rival: it clears and takes some other slot, or a byte of the wizard records beyond the
+       enchantments, at odds worked from some other spell. enchantment is a slot of the wizard's
+       enchantments (0..23), not a spell, as the computer's Disjunction knows
+       (Enchantment_To_Spell); here cost, realm and slot are those of spell 0..23, none or one of
+       the first Nature spells. Fixed in CP 1.60 (W171FIX). */
     chance = Cost_Against_Dispel(spell_data[enchantment].cost, wizard, spell_data[enchantment].realm) + wizard_records[player].casting_cost;
     chance = (long)wizard_records[player].casting_cost * 250 / chance;
     if (Roll_Die(250) <= chance) {
@@ -308,8 +313,10 @@ int far Cast_Spell_Binding(int player)
         enchantments = wizard_records[player].enchantments;
         enchantments[spell_data[enchantment].effect.w] = player + 1;
     }
-    /* LATENT BUG: the computer's path returns no value, so the caster's ok is whatever is left in
-       AX; harmless only because the caller uses ok for Chaos and Death spells alone */
+    /* LATENT BUG: were Spell Binding a Chaos or Death spell, Nature's Wrath would strike back at
+       the computer's casting of it only by chance. The computer's path returns no value, so
+       Cast_Overland_Spell's ok is whatever is left in AX; it reads ok only for Nature's Wrath
+       after a Chaos or Death spell, and Spell Binding is Sorcery */
 }
 
 /*
@@ -501,9 +508,10 @@ int far Cast_Raise_Volcano(int player)
     if (ok == 1) {
         num_nearby = 0;
         for (i = 0; i < city_count && human_city_near == 0; i++) {
-            /* BUG: nothing stops a third city within 2 squares (cities 4 squares apart can stand
-               at three or four corners of the 5x5 area) from going past nearby_cities, over
-               another of this routine's locals */
+            /* BUG: where three or four cities stand within 2 squares of the square, Raise Volcano
+               stores the city numbers beyond the second past nearby_cities, over its other locals.
+               Nothing stops num_nearby passing 2, and cities may stand 4 squares apart, as at
+               the corners of the 5x5 area */
             if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
                 abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
                 nearby_cities[num_nearby] = i;
@@ -515,14 +523,17 @@ int far Cast_Raise_Volcano(int player)
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
                 ok = Spell_Passes_City_Defenses(SPELL_RAISE_VOLCANO, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
                 if (ok == 1) {
-                    /* BUG: destroyed is never zeroed, as Damage_City expects, so whatever the
-                       stack held past the buildings it lists also goes in the turn's report */
+                    /* BUG: Raise Volcano on a city of the human player's can list in the turn's
+                       report buildings it did not destroy. destroyed is never zeroed, as
+                       Damage_City expects, so whatever the stack held past the buildings it lists
+                       is reported too */
                     Damage_City(i, 0, 0xF, destroyed);
                     if (city_list[i].owner == 0) {
                         for (j = 0; j < 36; j++) {
                             if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
-                                /* BUG: x, the city's map column, not the city i: the report
-                                   names city number x as the one that lost the building */
+                                /* BUG: the report names city number x, not the city struck,
+                                   as the one that lost the building. x is the city's map
+                                   column, not the city i */
                                 destroyed_buildings[destroyed_buildings_count].city = x;
                                 destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
                                 destroyed_buildings_count++;
@@ -697,14 +708,16 @@ int far Cast_Corruption(int player)
     } else {
         ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_CORRUPTION, player);
     }
-    /* BUG: the cities are searched even when no square was picked; a computer wizard that found
-       none leaves x, y and plane unset, and should they be a city's square, its defenses check
-       can turn ok to 1 and corrupt that square */
+    /* BUG: a computer wizard's Corruption that found no square can still corrupt a city's
+       square, should the x, y and plane the stack held be one. The cities are searched even when
+       no square was picked; AI_Pick_Square_Spell_Target leaves x, y and plane unset, and that
+       city's Spell_Passes_City_Defenses can turn ok to 1 */
     num_nearby = 0;
     for (i = 0; i < city_count; i++) {
-        /* BUG: nothing stops a third city within 2 squares (cities 4 squares apart can stand
-           at three or four corners of the 5x5 area) from going past nearby_cities, over
-           another of this routine's locals */
+        /* BUG: where three or four cities stand within 2 squares of the square, Corruption
+           stores the third and fourth city's numbers past nearby_cities, over other locals of
+           this routine. Nothing stops num_nearby passing 2, and cities may stand 4 squares
+           apart, as at the corners of the 5x5 area */
         if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
             abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
             nearby_cities[num_nearby] = i;
@@ -863,9 +876,10 @@ int far Cast_Enchant_Road(int player)
             Play_Music_Or_Sound(sound);
         }
         for (square_x = x - 2; square_x <= x + 2; square_x++) {
-            /* BUG: should be square_x >= 60; column 60, past the east edge, is column 0 of the
-               next row, so for a square in columns 58-59 the area's column 0 lies one row too
-               far south: its top square stays plain and the one below its bottom is enchanted */
+            /* BUG: Enchant Road on a square in columns 58-59 leaves a road on the top square of
+               the area's column 0 plain and enchants one on the square below its bottom. The test
+               should be square_x >= 60; column 60, past the east edge, is column 0 of the next
+               row */
             if (square_x < 0) {
                 wrapped_x = square_x + 60;
             } else if (square_x > 60) {
@@ -874,9 +888,10 @@ int far Cast_Enchant_Road(int player)
                 wrapped_x = square_x;
             }
             for (square_y = y - 2; square_y <= y + 2; square_y++) {
-                /* BUG: should be square_y >= 40; row 40 lies past the plane, so for a square in
-                   rows 38-39 of Arcanus a road on Myrror's north edge zeroes movement costs on
-                   Arcanus's north edge, and on Myrror memory past the map is read and written */
+                /* BUG: Enchant Road on a square in rows 38-39 of Arcanus marks a road on Myrror's
+                   north edge enchanted and zeroes the movement costs of the square below it on
+                   Arcanus's north edge; on Myrror it reads and writes memory past the map. The
+                   test should be square_y >= 40; row 40 lies past the plane */
                 if (square_y < 0 || square_y > 40) continue;
                 Enchant_Road_Square(wrapped_x, square_y, plane);
             }
@@ -931,9 +946,10 @@ int far Cast_Spell_Ward(int player)
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2C, 1, 0x96);
                     Show_Warning(message_buffer);
                 } else {
-                    /* BUG: items has no room for the empty string that ends the list, so for a
-                       city with no ward at all Show_List_Box counts on past it into this
-                       routine's other locals and can size the box to whatever they point at */
+                    /* BUG: for a city with no ward at all, the list of wards can be drawn wider
+                       than its names need. items has no room for the empty string that ends the
+                       list, so Show_List_Box (Center_List_Box) counts on past it into this
+                       routine's other locals and sizes the box to whatever they point at */
                     for (i = 0; i < 5; i++) {
                         items[i] = "";
                         item_realms[i] = -1;
@@ -988,9 +1004,10 @@ int far Cast_Spell_Ward(int player)
             Run_City_Spell_View(city, SPELL_SPELL_WARD, player);
         }
     }
-    /* LATENT BUG: no return ok, so the caller's ok, whether the spell was cast, is whatever the
-       last call left in AX; the caller tests it only for Nature's Wrath, which a Sorcery spell
-       such as Spell Ward does not set off. */
+    /* LATENT BUG: were Spell Ward a Chaos or Death spell, Nature's Wrath would strike back at it
+       only by chance. There is no return ok, so Cast_Overland_Spell's ok is whatever the last call
+       left in AX; it reads ok only for Nature's Wrath after a Chaos or Death spell, and Spell Ward
+       is Sorcery. */
 }
 
 /* Holy Arms: removes the Holy Weapon enchantment from every unit of the player, since Holy Arms
@@ -1023,9 +1040,9 @@ void far Apply_Consecration(int city)
     city_list[city].city_spells[5] = 0;     /* Pestilence */
     plane = city_list[city].plane;
     for (x = city_list[city].x - 2; x <= city_list[city].x + 2; x++) {
-        /* BUG: should be x >= 60; column 60, past the east edge, is column 0 of the next row, so
-           for a city in columns 58-59 the area's column 0 lies one row too far south: Corruption
-           on its top square stays and the square below its bottom is cleansed */
+        /* BUG: Consecration on a city in columns 58-59 leaves Corruption on the top square of
+           the area's column 0 and cleanses the square below its bottom instead. The test should
+           be x >= 60; column 60, past the east edge, is column 0 of the next row */
         if (x < 0) {
             map_x = x + 60;
         } else if (x > 60) {
@@ -1034,9 +1051,9 @@ void far Apply_Consecration(int city)
             map_x = x;
         }
         for (y = city_list[city].y - 2; y <= city_list[city].y + 2; y++) {
-            /* BUG: should be y >= 40; row 40 lies past the plane, so a city in rows 38-39 of
-               Arcanus cleanses Corruption from Myrror's north edge, and one on Myrror reads and
-               changes memory past the map */
+            /* BUG: Consecration on a city in rows 38-39 of Arcanus cleanses Corruption from
+               Myrror's north edge, and on one of Myrror reads and changes memory past the map. The
+               test should be y >= 40; row 40 lies past the plane */
             if (y < 0 || y > 40) continue;
             if (Square_Has_Corruption(map_x, y, plane)) {
                 Remove_Corruption(map_x, y, plane);
