@@ -34,10 +34,10 @@ int *ai_new_landmass_y_arcanus;
 int *ai_new_landmass_y_myrror;
 int *ai_new_landmass_x_arcanus;
 int *ai_new_landmass_x_myrror;
-int *g_8FA2;
-int *g_8FA4;
-int *g_8FA6;
-int *g_8FA8;
+int *unused_8FA2;
+int *unused_8FA4;
+int *unused_8FA6;
+int *unused_8FA8;
 int *ai_landmass_plan_countdown; /* per player, turns until the landmass plans are rebuilt; 0 when a target is threatened */
 int *ai_new_landmass_arcanus; /* per player, square_landmass index of the free landmass to settle; 0 none */
 int *ai_new_landmass_myrror; /* per player, square_landmass index of the free landmass to settle; 0 none */

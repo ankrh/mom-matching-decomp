@@ -2831,7 +2831,7 @@ extern int music_buf;
 extern struct Terrain_Move_Cost far *terrain_move_costs;
 extern char g_M5A36[];
 /* GAME.C */
-extern int *ai_target_landmass_myrror, *ai_target_landmass_arcanus, *ai_new_landmass_myrror, *ai_new_landmass_arcanus, *ai_landmass_plan_countdown, *g_8FA8, *g_8FA6, *g_8FA4, *g_8FA2, *ai_new_landmass_x_myrror;
+extern int *ai_target_landmass_myrror, *ai_target_landmass_arcanus, *ai_new_landmass_myrror, *ai_new_landmass_arcanus, *ai_landmass_plan_countdown, *unused_8FA8, *unused_8FA6, *unused_8FA4, *unused_8FA2, *ai_new_landmass_x_myrror;
 extern int *ai_new_landmass_x_arcanus, *ai_new_landmass_y_myrror, *ai_new_landmass_y_arcanus, *summoning_circle_countdown;
 /* MAINMENU.C */
 extern int save_slots[], num_saved_games, pending_menu_choice;
