@@ -2778,16 +2778,16 @@ extern char g_9490[];
 extern int alchemy_ok_button_picture, alchemy_cancel_button_picture, alchemy_to_mana_button_picture, alchemy_to_gold_button_picture, alchemy_bar_picture, alchemy_mana_to_gold_picture, skill_locked, research_locked, mana_locked;
 extern char g_9472[];
 extern int report_scroll_bottom_picture, spell_book_picture, city_spell_view_picture, spell_book_left_arrow_picture, spell_book_right_arrow_picture;
-extern char g_9462[];
+extern char unused_9462[];
 extern int spell_book_screen_picture, realm_bar_segment_pictures[], spell_book_page_picture;
-extern char g_944E[];
+extern char unused_944E[];
 /* MAINMENU.C */
 extern char g_M5C6E[];
 /* RESOURCE.C */
-extern int combat_spell_book_page, casting_spell_book_page, research_spell_book_page, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], g_942E[], num_flag_40_squares;
+extern int combat_spell_book_page, casting_spell_book_page, research_spell_book_page, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], unused_main_pictures[], num_flag_40_squares;
 extern char flag_40_square_x[], flag_40_square_y[], flag_40_square_plane[];
 extern int game_warning_sound;
-extern char g_9416[];
+extern char unused_9416[];
 extern int button_click_sound;
 /* ITEMEDIT.C */
 extern char itemmake_main_screen_pictures[];
@@ -2847,16 +2847,16 @@ extern struct Ai_Landmass_Plan ai_landmass_plans[];
 /* RESOURCE.C */
 extern struct Building_Type far *building_data;
 extern int myrror_city_backdrop_picture, myrror_city_hills_picture, myrror_city_mountain_picture, myrror_city_plains_picture, myrror_heavenly_light_picture, myrror_cloud_of_shadow_picture, myrror_chaos_rift_picture, arcanus_city_plains_picture, myrror_city_ocean_picture, myrror_city_river_picture, arcanus_city_backdrop_picture;
-extern int small_flying_fortress_picture, small_gaias_blessing_picture, g_9370, small_cursed_lands_picture, arcanus_city_river_picture, arcanus_city_ocean_picture, arcanus_city_hills_picture, arcanus_city_mountain_picture, arcanus_cloud_of_shadow_picture, arcanus_heavenly_light_picture, arcanus_chaos_rift_picture;
+extern int small_flying_fortress_picture, small_gaias_blessing_picture, unused_small_city_spell_picture, small_cursed_lands_picture, arcanus_city_river_picture, arcanus_city_ocean_picture, arcanus_city_hills_picture, arcanus_city_mountain_picture, arcanus_cloud_of_shadow_picture, arcanus_heavenly_light_picture, arcanus_chaos_rift_picture;
 extern int small_famine_picture, death_ward_picture, chaos_ward_picture, nature_ward_picture, life_ward_picture, sorcery_ward_picture, natures_eye_picture, inspirations_picture, prosperity_picture, consecration_picture, wall_of_fire_picture;
-extern char g_9348[];
+extern char unused_9348[];
 extern int wall_of_darkness_picture, city_ground_picture;
-extern char g_9342[];
+extern char unused_9342[];
 extern int city_house_pictures[][5], city_tree_pictures[], city_rock_pictures[], earth_gate_picture, stream_of_life_picture, astral_gate_picture, dark_rituals_picture, evil_presence_picture, altar_of_battle_picture, city_walls_picture;
 extern int fortress_picture, building_pictures[], unit_land_backdrop, num_city_view_areas;
 extern struct City_View_Area far *city_view_areas;
 extern int attacker_spell_realms, defender_spell_realms, attacker_realm_strength[], defender_realm_strength[], attacker_spell_threat, defender_spell_threat;
-extern char g_9288[];
+extern char unused_9288[];
 extern int combat_target_idx, combat_target_type, mouse_tile_shown, mouse_tile_x, mouse_tile_y, active_tile_shown, active_tile_x, active_tile_y;
 extern struct Combat_Map far *combat_map;
 extern int wall_spell_animating, wall_spell_frame, combat_stat_icons[], opponent_fled;

@@ -23,7 +23,7 @@ int mouse_tile_x;
 int mouse_tile_shown;
 int combat_target_type; /* -1 none, 0 a unit's stack, 1 a city, 5 a lair */
 int combat_target_idx; /* city_list index (city) or lair_sites index (lair) */
-char g_9288[12];
+char unused_9288[12];
 int defender_spell_threat;
 int attacker_spell_threat;
 int defender_realm_strength[5]; /* per realm, percent of the defender's units' strength */
@@ -45,10 +45,10 @@ int earth_gate_picture;
 int city_rock_pictures[3]; /* [0] the summoning circle, [1] .. [3] rocks */
 int city_tree_pictures[3]; /* [1] .. [3] */
 int city_house_pictures[3][5]; /* [house_type][1] .. [5] */
-char g_9342[2];
+char unused_9342[2]; /* takes city_house_pictures[2][5], written past that table's end */
 int city_ground_picture; /* frame 0 Cursed Lands, 1 Flying Fortress, 2 Famine, 3 Gaia's Blessing, 4 none */
 int wall_of_darkness_picture;
-char g_9348[2];
+char unused_9348[2];
 int wall_of_fire_picture;
 int consecration_picture;
 int prosperity_picture;
@@ -68,7 +68,7 @@ int arcanus_city_hills_picture;
 int arcanus_city_ocean_picture;
 int arcanus_city_river_picture;
 int small_cursed_lands_picture;
-int g_9370;
+int unused_small_city_spell_picture; /* CITYSCAP 89, loaded with the small city spell pictures; nothing draws it */
 int small_gaias_blessing_picture;
 int small_flying_fortress_picture;
 int arcanus_city_backdrop_picture; /* frame city_ground_frame in the city view, 0 in the small view */
@@ -89,13 +89,13 @@ char far *square_visible_arcanus;
 int combat_tile_pictures[55]; /* by combat_map tile, 0 .. 0x2F loaded */
 int notice_realm_pictures[6];
 int button_click_sound;
-char g_9416[4];
+char unused_9416[4];
 int game_warning_sound;
 char flag_40_square_plane[5];
 char flag_40_square_y[5];
 char flag_40_square_x[6];
 int num_flag_40_squares;
-int g_942E[6];
+int unused_main_pictures[6]; /* MAIN 59 .. 64, loaded with the main screen's pictures; nothing draws them */
 int sold_building_pictures[4]; /* by building_data shape */
 int group_blink_frame; /* 0 .. 7, the active group drawn at 4 .. 7; -1 drawn steadily, -2 not drawn */
 int all_units_moved; /* 1 when the player has no unit left to move */
@@ -103,11 +103,11 @@ int group_newly_selected; /* 1 until a click on a unit of the newly selected gro
 int research_spell_book_page;
 int casting_spell_book_page;
 int combat_spell_book_page;
-char g_944E[4];
+char unused_944E[4];
 int spell_book_page_picture;
 int realm_bar_segment_pictures[6]; /* by realm; [8] .. [11], past its end, the page arrows */
 int spell_book_screen_picture;
-char g_9462[6];
+char unused_9462[6];
 int spell_book_right_arrow_picture; /* realm_bar_segment_pictures[10] */
 int spell_book_left_arrow_picture; /* realm_bar_segment_pictures[11] */
 int city_spell_view_picture;
@@ -458,7 +458,7 @@ void far Load_Main_Screen_Pictures(void)
     mirror_background_picture = Load_LBX_Entry("BACKGRND", 4);
     path_marker_picture = Load_LBX_Entry("MAIN", 50);
     for (i = 0; i < 6; i++)
-        g_942E[i] = Load_LBX_Entry("MAIN", i + 59);
+        unused_main_pictures[i] = Load_LBX_Entry("MAIN", i + 59);
 }
 
 /* Loads into picture_space the city screen's BACKGRND.LBX pictures: its background and buttons,
@@ -669,7 +669,7 @@ void far Load_City_View_Pictures(void)
     arcanus_city_backdrop_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0, picture_space);
     small_flying_fortress_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x57, picture_space);
     small_gaias_blessing_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5A, picture_space);
-    g_9370 = Append_LBX_Entry_To_Space("CITYSCAP", 0x59, picture_space);
+    unused_small_city_spell_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x59, picture_space);
     small_cursed_lands_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x56, picture_space);
     arcanus_city_river_picture = Append_LBX_Entry_To_Space("CITYSCAP", 3, picture_space);
     arcanus_city_ocean_picture = Append_LBX_Entry_To_Space("CITYSCAP", 4, picture_space);
@@ -708,7 +708,7 @@ void far Load_City_View_Pictures(void)
     city_ground_picture = Append_LBX_Entry_To_Space("CITYSCAP", 5, picture_space);
     /* LATENT BUG: the house, tree and rock tables are filled and drawn from 1 but declared one
        short, so each last entry lands on the unused [0] of the table after it, and the last
-       house row's on g_9342. The city view draws right; a variable kept in g_9342 would be lost. */
+       house row's on unused_9342. The city view draws right; a variable kept in unused_9342 would be lost. */
     for (i = 0; i < 3; i++)
         for (j = 0; j < 5; j++)
             city_house_pictures[i][j + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i * 5 + j + 0x19, picture_space);
