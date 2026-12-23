@@ -1,24 +1,24 @@
 #include "GLOBALS.H"
 int wizlab_background;
 int spell_of_mastery_wizard;
-char g_C9F8[2];
+char unused_C9F8[2];
 int num_wizard_enchantments[6]; /* by wizard: how many global enchantments they hold */
 int *wizard1_enchantments;
 int *wizard2_enchantments;
 int *wizard3_enchantments;
 int *wizard4_enchantments;
-char g_CA0E[2];
+char unused_CA0E[2];
 int max_additional_power;
-int g_CA12;
+int spell_strength; /* cost plus extra power; also the global spell screen's stage (0-119) and the points a target wizard loses */
 int animation_frame;
 int cur_spell;
 int additional_power_slider; /* 3 + percent of the most extra power (4 times the spell's cost) */
 int enchantment_list_scroll[5]; /* per wizard 1..4: first of their enchantments shown in their row */
 int mastery_transition_animation;
 int background_picture;
-int g_CA28;
+int dissolve_mask_picture; /* SPECFX.LBX 54 or 55; also the combat Additional Power panel's caster (battle unit, over 0x13 the wizard) */
 int cancel_button;
-int g_CA2C;
+int hovered_spell_screen_control; /* Get_Hovered_Control's result; the summoning screen keeps the summoned unit type in it */
 int selection_highlight;
 int spell_screen_picture;
 char the_text[5] = " the ";
@@ -102,7 +102,7 @@ void far Load_Overland_Additional_Power(void)
 
 /*
  * Draws the overland spell book with the Additional Power slider over spell slot g_CA50: sets
- * g_CA12 to the spell's cost plus the extra power picked (up to 4 times the cost) and the human
+ * spell_strength to the spell's cost plus the extra power picked (up to 4 times the cost) and the human
  * wizard's casting_cost to it, casting_cost_left to it less their spell cost reduction.
  */
 void far Draw_Overland_Additional_Power(void)
@@ -122,9 +122,9 @@ void far Draw_Overland_Additional_Power(void)
     Restore_Back_Page_From_Page_2();
     Draw_Overland_Spell_Book(0x10, 0xA);
     Draw_Picture(x - 4, y + 1, background_picture);
-    g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
+    spell_strength = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
     strcpy(power_text, plus_text);
-    itoa(g_CA12, digits, 10);
+    itoa(spell_strength, digits, 10);
     strcat(power_text, digits);
     Set_Text_Shadow_Color(0xF6);
     Set_Font_Style_Shadow_Up(4, 4, 4, 4);
@@ -136,9 +136,9 @@ void far Draw_Overland_Additional_Power(void)
     Set_Text_Background_Color(6);
     Draw_String(x + 4, y + 8, additional_power_text);
     Draw_String_Right(x + 0x90, y + 8, power_text);
-    g_CA12 += spell_data[cur_spell].cost;
-    wizard_records[0].casting_cost = g_CA12;
-    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
+    spell_strength += spell_data[cur_spell].cost;
+    wizard_records[0].casting_cost = spell_strength;
+    wizard_records[0].casting_cost_left = spell_strength - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
     Draw_Picture_To_Bitmap(g_CA40, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
     Draw_Bitmap_Clipped(x + animation_frame + 8, y + 0x17, work_picture_buf2);
@@ -168,7 +168,7 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     y = slot % 6 * 0x16 + 0x15;
     Load_Overland_Additional_Power();
     animation_frame = 0;
-    g_CA12 = spell_data[spell].cost;
+    spell_strength = spell_data[spell].cost;
     additional_power_slider = 3;
     cur_spell = spell;
     Clear_Controls();
@@ -176,10 +176,10 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     ok_button = Add_Button(x + 0x7B, y + 0x12, blank_text, spell_screen_picture, ok_hotkey, -1);
     Set_Redraw_Routine(Draw_Overland_Additional_Power, 2);
     leave_screen = 0;
-    g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
-    g_CA12 += spell_data[cur_spell].cost;
-    wizard_records[0].casting_cost = g_CA12;
-    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
+    spell_strength = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
+    spell_strength += spell_data[cur_spell].cost;
+    wizard_records[0].casting_cost = spell_strength;
+    wizard_records[0].casting_cost_left = spell_strength - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
     while (leave_screen == 0) {
         Mark_Time();
         input = Get_Input();
@@ -223,10 +223,10 @@ void far Load_Combat_Additional_Power(void)
 }
 
 /*
- * Draws the combat spell book of caster g_CA28 with the Additional Power slider over spell slot
- * g_CA50: sets g_CA12 to the spell's cost plus the extra power picked (up to max_additional_power)
+ * Draws the combat spell book of caster dissolve_mask_picture with the Additional Power slider over spell slot
+ * g_CA50: sets spell_strength to the spell's cost plus the extra power picked (up to max_additional_power)
  * and wizard_records[0].casting_cost_left to it, less the wizard's spell cost reduction only when
- * the wizard casts (g_CA28 over 0x13, past the battle units).
+ * the wizard casts (dissolve_mask_picture over 0x13, past the battle units).
  */
 void far Draw_Combat_Additional_Power(void)
 {
@@ -243,11 +243,11 @@ void far Draw_Combat_Additional_Power(void)
     y = g_CA50 % 6 * 0x16 + 0x15;
     animation_frame = (animation_frame + 1) % 8;
     Restore_Back_Page_From_Page_2();
-    Draw_Combat_Spell_Book(0x10, 0xA, g_CA28);
+    Draw_Combat_Spell_Book(0x10, 0xA, dissolve_mask_picture);
     Draw_Picture(x - 4, y + 1, background_picture);
-    g_CA12 = (additional_power_slider - 3L) * max_additional_power / 100;
+    spell_strength = (additional_power_slider - 3L) * max_additional_power / 100;
     strcpy(power_text, plus_text);
-    itoa(g_CA12, digits, 10);
+    itoa(spell_strength, digits, 10);
     strcat(power_text, digits);
     Set_Text_Shadow_Color(0xF6);
     Set_Font_Style_Shadow_Up(4, 4, 4, 4);
@@ -259,11 +259,11 @@ void far Draw_Combat_Additional_Power(void)
     Set_Text_Background_Color(6);
     Draw_String(x + 4, y + 8, additional_power_text);
     Draw_String_Right(x + 0x90, y + 8, power_text);
-    g_CA12 += spell_data[cur_spell].cost;
-    if (g_CA28 > 0x13) {
-        wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
+    spell_strength += spell_data[cur_spell].cost;
+    if (dissolve_mask_picture > 0x13) {
+        wizard_records[0].casting_cost_left = spell_strength - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
     } else {
-        wizard_records[0].casting_cost_left = g_CA12;
+        wizard_records[0].casting_cost_left = spell_strength;
     }
     Draw_Picture_To_Bitmap(g_CA40, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
@@ -286,7 +286,7 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
     int x;  /* also the wizard's cost reduction percent, then their combat cost multiplier */
 
     g_CA50 = slot;
-    g_CA28 = caster;
+    dissolve_mask_picture = caster;
     cur_spell = spell;
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
@@ -319,7 +319,7 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
     y = slot % 6 * 0x16 + 0x15;
     Load_Combat_Additional_Power();
     animation_frame = 0;
-    g_CA12 = spell_data[spell].cost;
+    spell_strength = spell_data[spell].cost;
     additional_power_slider = 3;
     Clear_Controls();
     Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
@@ -343,7 +343,7 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
     Disable_Redraw_Routine();
     Undo_Space_To_Mark(screen_space);
     Draw_Combat_Background();
-    return g_CA12;
+    return spell_strength;
 }
 
 /*
@@ -436,9 +436,9 @@ void far Draw_Disjunction_Screen(void)
         colors[line] = line + 0xB1;
     }
     Restore_Back_Page_From_Page_2();
-    /* g_CA2C: the enchantment line pointed at, 3 * (wizard - 1) + line + 1; 0 for none */
-    if (g_CA2C > 0 && g_CA2C <= (num_players - 1) * 3) {
-        Draw_Picture(left + 0x49, top + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
+    /* hovered_spell_screen_control: the enchantment line pointed at, 3 * (wizard - 1) + line + 1; 0 for none */
+    if (hovered_spell_screen_control > 0 && hovered_spell_screen_control <= (num_players - 1) * 3) {
+        Draw_Picture(left + 0x49, top + (hovered_spell_screen_control - 1) * 0xD + (hovered_spell_screen_control - 1) / 3 * 7 + 0x10, selection_highlight);
     }
     for (wizard = 1; wizard < num_players; wizard++) {
         row_x = left + 8;
@@ -474,7 +474,7 @@ void far Draw_Disjunction_Screen(void)
     } else if (g_CA50 == 1) {
         strcpy(message_buffer, cur_spell != 0x4C ? spell_dispelled_text : spell_bound_text);
         if (g_CA52 == 1) {
-            Draw_Picture(left + 0x49, top + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
+            Draw_Picture(left + 0x49, top + (hovered_spell_screen_control - 1) * 0xD + (hovered_spell_screen_control - 1) / 3 * 7 + 0x10, selection_highlight);
         }
     } else {
         strcpy(message_buffer, cur_spell != 0x4C ? disjunction_failed_text : spell_binding_failed_text);
@@ -538,12 +538,12 @@ int far Run_Disjunction_Screen(int spell, int player)
         while (leave_screen == 0) {
             input = Get_Input();
             /* the line pointed at, if it holds an enchantment */
-            g_CA2C = Get_Hovered_Control();
-            if ((g_CA2C - 1) % 3 >= num_wizard_enchantments[(g_CA2C - 1) / 3 + 1]) {
-                g_CA2C = 0;
+            hovered_spell_screen_control = Get_Hovered_Control();
+            if ((hovered_spell_screen_control - 1) % 3 >= num_wizard_enchantments[(hovered_spell_screen_control - 1) / 3 + 1]) {
+                hovered_spell_screen_control = 0;
             }
             for (i = 0; i < (num_players - 1) * 3; i++) {
-                if (line_areas[i] == input && g_CA2C != 0) {
+                if (line_areas[i] == input && hovered_spell_screen_control != 0) {
                     Play_Click_Sound();
                     enchantment = (&wizard1_enchantments)[i / 3][i % 3 + enchantment_list_scroll[i / 3]];
                     wizard = i / 3 + 1;

@@ -177,7 +177,7 @@ void far Show_Mastery_Started_Screen(int player)
     strcat(message_buffer, " has started casting the");
     spell_music = Load_LBX_Entry_Into_Space("music", 0xC, music_buf);
     Open_EMM_Animation("spellscr", 0x43);
-    g_CA2C = 0x43;
+    hovered_spell_screen_control = 0x43;
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Fade_Out_4_Steps();
     Set_Draw_To_Shown_Page();
