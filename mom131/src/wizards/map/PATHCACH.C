@@ -150,8 +150,10 @@ void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, i
         *bottom = start_y + y_margin;
     }
     if (*top < 0) *top = 0;
-    /* LATENT BUG: *bottom (up to row 48) was meant, not *top (never past row 39); the rows past 39 that
-       Find_Group_Path then blocks lie in path_map's pad960, which Find_Cheapest_Paths sets afresh */
+    /* LATENT BUG: a computer wizard's search box reaching below the map's bottom row would block
+       squares past the map's end, over the path search's total costs. *bottom (up to row 48) was
+       meant here, not *top (never past row 39); but the rows past 39 that Find_Group_Path then
+       blocks lie in path_map's pad960, which Find_Cheapest_Paths sets afresh before reading it. */
     if (*top >= 40) *top = 39;
     x_span = abs(start_x - dest_x);
     if (x_span > 30) {
@@ -274,9 +276,10 @@ void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer,
 /* Frees the path_cache record path_cache_idx (called once a moved group has no orders left). */
 void far Free_Cached_Path(void)
 {
-    /* BUG: > 0 where >= 0 was meant: record 0 is never freed, so its path stays cached after its group
-       arrives, and a computer wizard's group later setting out from the same square to the same
-       destination follows it without a new search, even where the way has since been blocked */
+    /* BUG: after the computer wizard's group whose path is in path_cache record 0 arrives, a computer
+       wizard's group later setting out from the same square to the same destination follows that old
+       path without a new search, even where the way has since been blocked. path_cache_idx > 0 is
+       tested where >= 0 was meant, so record 0 is never freed. */
     if (path_cache_idx > 0 && path_cache_idx < 140)
         path_cache[path_cache_idx].start_x = -1;
 }
