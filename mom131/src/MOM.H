@@ -146,8 +146,7 @@ void far Show_Building_Completed(int, int, int, int);
 void far Name_Starting_City(int);
 void far Draw_Name_Starting_City_Dialog(void);
 void far Set_Buildings_Sellable(int);
-/* Draw_City_Screen_Details passes two words although Draw_City_Units reads no parameters. */
-int far Draw_City_Units();
+int far Draw_City_Units(int, int);
 void far Allocate_City_Screen_Buffers(void);
 void far Load_Producing_Unit_Figure(void);
 void far Draw_Building_To_Bitmap(int, int, int *, int *, int *, int *, unsigned);

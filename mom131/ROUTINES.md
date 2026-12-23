@@ -3494,7 +3494,7 @@ Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it. Unu
 
 ## S3A900.C
 
-- <a id="run_city_screen"></a>**`Run_City_Screen`**: Runs the city screen of city cur_city until the player leaves it: resource breakdowns, the Change, Buy and OK buttons, the spell list (scrolling, turning off the player's own), selling back a building, the units in the city, setting the farmers, and a debug dump on the X key.  
+- <a id="run_city_screen"></a>**`Run_City_Screen`**: Runs the city screen of city cur_city until the player leaves it for the main screen (cur_screen 5), by OK, Esc or a click on one of the units in the city: resource breakdowns, the Change, Buy and OK buttons, the spell list (scrolling, turning off the player's own), selling back a building, the unit view of a unit (right click), setting the farmers, and a debug dump on the X key.  
   `void far Run_City_Screen(void)`  
   WIZARDS.EXE 0x3A900  
   Calls [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Hotkey`](#add_hotkey), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Building_Unneeded_By_Producing`](#building_unneeded_by_producing), [`Buy_Production`](#buy_production), [`Can_Sell_Building`](#can_sell_building), [`Center_City_Map`](#center_city_map), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Production_Left`](#city_production_left), [`City_Production_Turns`](#city_production_turns), [`City_Rebels`](#city_rebels), [`Clear_Both_Pages`](#clear_both_pages) and 43 more.  
@@ -3549,8 +3549,8 @@ Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it. Unu
   WIZARDS.EXE 0x3CB30  
   Calls [`Can_Sell_Building`](#can_sell_building).  
   Called by [`Run_City_Screen`](#run_city_screen).
-- <a id="draw_city_units"></a>**`Draw_City_Units`**: Draws the units in the city, cur_group_units, in the city screen's unit grid and steps their enchantment glow; draws nothing when cur_unit is -1.  
-  `int far Draw_City_Units(void)`  
+- <a id="draw_city_units"></a>**`Draw_City_Units`**: Draws the units in the city, cur_group_units, in the city screen's unit grid and steps their enchantment glow; draws nothing when cur_unit is -1. left and top, the grid's corner, go unused: Get_City_Unit_Box places each unit from city_unit_grid_left and city_unit_grid_top, which are what the caller passes.  
+  `int far Draw_City_Units(int left, int top)`  
   WIZARDS.EXE 0x3CB90  
   Calls [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Get_City_Unit_Box`](#get_city_unit_box), [`Step_Unit_Glow`](#step_unit_glow).  
   Called by [`Draw_City_Screen_Details`](#draw_city_screen_details).

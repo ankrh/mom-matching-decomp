@@ -187,9 +187,11 @@ int city_screen_new_building;    /* building_data index just completed, which th
 int build_screen_caller;    /* screen that opened the build screen: 1 cities screen, 2 city screen */
 char g_BFB8[2];
 /*
- * Runs the city screen of city cur_city until the player leaves it: resource breakdowns, the
+ * Runs the city screen of city cur_city until the player leaves it for the main screen
+ * (cur_screen 5), by OK, Esc or a click on one of the units in the city: resource breakdowns, the
  * Change, Buy and OK buttons, the spell list (scrolling, turning off the player's own), selling
- * back a building, the units in the city, setting the farmers, and a debug dump on the X key.
+ * back a building, the unit view of a unit (right click), setting the farmers, and a debug dump
+ * on the X key.
  */
 void far Run_City_Screen(void)
 {
@@ -971,8 +973,10 @@ void far Set_Buildings_Sellable(int city)
 }
 
 /* Draws the units in the city, cur_group_units, in the city screen's unit grid and steps their
-   enchantment glow; draws nothing when cur_unit is -1. Returns 0 then, else nothing meaningful. */
-int far Draw_City_Units(void)
+   enchantment glow; draws nothing when cur_unit is -1. left and top, the grid's corner, go
+   unused: Get_City_Unit_Box places each unit from city_unit_grid_left and city_unit_grid_top,
+   which are what the caller passes. Returns 0 when it draws nothing, else nothing meaningful. */
+int far Draw_City_Units(int left, int top)
 {
     int unit, x1, y1, x2, y2;
     register int i;
@@ -997,10 +1001,18 @@ void far Allocate_City_Screen_Buffers(void)
     producing_name = Near_Allocate_Next(40);
     buildings_sellable = Near_Allocate_Next(72);
     max_view_areas = 72;
+    /* BUG: room for 72 area controls, but Draw_City_View gives each building and feature but City
+       Walls three areas, so a city showing more than 24 of them has Add_City_View_Area_Controls
+       write the rest over city_spell_controls (and on): clicking such a building can offer to turn
+       off a shown city spell of the human player's, and clicking that spell in the list does
+       nothing. */
     city_view_area_controls = Near_Allocate_Next(max_view_areas * 2);
     city_spell_controls = Near_Allocate_Next(52);
     city_spell_list = Near_Allocate_Next(52);
     city_spell_owners = Near_Allocate_Next(52);
+    /* LATENT BUG: room for 20 townsfolk controls, but a city grows to 25; for more than 20 who are
+       not rebels, Add_Townsfolk_Controls writes the rest past the last allocation, into near
+       buffer space nothing else uses meanwhile. */
     townsfolk_controls = Near_Allocate_Next(40);
 }
 
