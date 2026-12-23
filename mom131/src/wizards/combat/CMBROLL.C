@@ -93,9 +93,9 @@ int far Attack_Immunity_Flags(int unit, int attack_mode)
             immunities = immunities | ABILITY_FIRE_IMMUNITY;
         if (battle_units[unit].ranged_attack_type / 10 == 3)  /* a magical attack */
             immunities = immunities | ABILITY_MAGIC_IMMUNITY;
-        /* BUG: "/ 10 == 100" never holds for a signed char; Thrown, type 100, was likely meant: Weapon
-           Immunity does not guard against a Thrown attack with normal weapons. Fixed in CP 1.60
-           (W152FIX). */
+        /* BUG: Weapon Immunity does not guard against a Thrown attack with normal weapons. The test
+           "ranged_attack_type / 10 == 100" never holds for a signed char (Thrown, type 100, gives
+           10), so no Thrown attack gets ABILITY_WEAPON_IMMUNITY. Fixed in CP 1.60 (W152FIX). */
         if ((battle_units[unit].ranged_attack_type / 10 < 3 || battle_units[unit].ranged_attack_type / 10 == 100) && battle_units[unit].weapon_quality == 0)
             immunities = immunities | ABILITY_WEAPON_IMMUNITY;
     } else {
@@ -134,9 +134,10 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
                 defender_damage[i] += new_damage[i];
             if (battle_units[attacker].combat_spells & COMBAT_SPELL_HASTE) {  /* a second shot, paid for here */
                 second_shot = 0;
-                /* BUG: indexes battle_units by i, 3 after the loop above, so a Hasted unit's second
-                   shot costs mana or ammo by battle unit 3's ranged attack, not by its own. Fixed
-                   in CP 1.60 (W744FIX). */
+                /* BUG: a Hasted unit's second shot costs mana or ammo by battle unit 3's ranged
+                   attack, not by its own, so it may cost the wrong one or not be made. The test
+                   reads battle_units[i], and i is 3 after the loop above, not attacker. Fixed in
+                   CP 1.60 (W744FIX). */
                 if (battle_units[i].ranged_attack_type / 10 == 3 || (battle_units[attacker].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) {  /* a magical attack */
                     if (battle_units[attacker].mana > 6) {
                         battle_units[attacker].mana -= 3;
@@ -193,14 +194,16 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
         /* First Strike, unless the defender has Negate First Strike: the attacker's melee before
            the counter attack */
         if ((battle_units[attacker].attack_flags & ABILITY_FIRST_STRIKE) && !(battle_units[defender].abilities & ABILITY_NEGATE_FIRST_STRIKE)) {
-            /* BUG: Count_Feared_Figures(attacker, defender) is the defender's figures that the
-               attacker's Fear stops, so an attacker with Fear holds back its own figures as the
-               defender fails to resist, and a defender's Fear never stops the attacker's. Fixed in
+            /* BUG: an attacker with Fear holds back one of its own figures for each defending
+               figure that fails to resist it, and a defender's Fear never stops the attacker's
+               figures. Count_Feared_Figures(attacker, defender) counts the defender's figures that
+               the attacker's Fear stops, yet they come off the attacker's figures. Fixed in
                CP 1.60 (IW079). */
             if (real_attack == 1)
                 lost_figures = Count_Feared_Figures(attacker, defender);
-            /* BUG: the figures the Gaze killed leave out the front figure's earlier wounds and
-               count each kind of damage apart, so dead figures may still strike. Fixed in CP 1.60
+            /* BUG: with First Strike, figures that the defender's Gaze has just killed may still
+               strike. The dead are counted as attacker_damage[i] / hit_points for each kind apart,
+               leaving out front_figure_damage, the front figure's earlier wounds. Fixed in CP 1.60
                (W746FIX). */
             for (i = 0; i < 3; i++)
                 lost_figures += attacker_damage[i] / battle_units[attacker].hit_points;
@@ -235,8 +238,12 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
         /* the attacker's melee, at once with the counter attack, by the figures the Gaze left */
         if (!(battle_units[attacker].attack_flags & ABILITY_FIRST_STRIKE) || (battle_units[defender].abilities & ABILITY_NEGATE_FIRST_STRIKE)) {
             if (real_attack == 1)
-                lost_figures = Count_Feared_Figures(attacker, defender);  /* BUG: as above, the wrong way round.
-                                                                             Fixed in CP 1.60
+                lost_figures = Count_Feared_Figures(attacker, defender);  /* BUG: as with First Strike, an
+                                                                             attacker with Fear holds back
+                                                                             its own figures, and a
+                                                                             defender's Fear stops none.
+                                                                             The arguments are the wrong
+                                                                             way round. Fixed in CP 1.60
                                                                              (IW079). */
             gaze_damage += battle_units[attacker].front_figure_damage;
             lost_figures += gaze_damage / battle_units[attacker].hit_points;
@@ -406,13 +413,13 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
         } else {
             damage += Roll_Attack_Hits(strength, to_hit);
             /* Blur, cast by the defender's side, stops each hit on a roll of 10. */
-            /* BUG: it tests the defender's Illusions Immunity, not the attacker's, so Blur fails to
-               guard a unit with Illusions Immunity yet works against an attacker that has it. Fixed
-               in CP 1.60 (W156FIX). */
+            /* BUG: Blur does not guard a unit that has Illusions Immunity, yet works against an
+               attacker that has it. The test reads battle_units[defender].immunities, not
+               battle_units[attacker].immunities. Fixed in CP 1.60 (W156FIX). */
             if ((battle_units[defender].owner == combat_attacker && combat_wide_enchantments[0x1C] > 0 && !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY)) ||
                 (battle_units[defender].owner == combat_defender && combat_wide_enchantments[0x1D] > 0 && !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY))) {
-                /* BUG: each hit stopped also shortens the loop, so the last hits go unrolled and
-                   Blur stops fewer hits than its one in ten. Fixed in CP 1.60 (W156FIX). */
+                /* BUG: Blur stops fewer hits than its one in ten. Each hit it stops lowers damage,
+                   the loop's bound, so the last hits go unrolled. Fixed in CP 1.60 (W156FIX). */
                 for (k = 0; k < damage; k++) {
                     if (Roll_Die(10) == 10)
                         damage--;
@@ -476,8 +483,9 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
             effect_damage[j] = 0;
         }
     }
-    /* LATENT BUG: returns no value here and at the returns above but the first; no caller
-       reads it, but one that did would get whatever the last calculation left */
+    /* LATENT BUG: a caller that read the result would get whatever the last calculation left.
+       Only the return for figures <= 0 gives a value; the two bare returns above and this end
+       give none. No caller of Roll_Attack_Damage reads it. */
 }
 /* Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee; a
    damage spell passes 0x26, a magical attack's), with the immunities that guard against it
@@ -499,9 +507,9 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
         defense += 2;
     if ((battle_units[unit].immunities & immunities) && attack_type)
         immune = 2;
-    /* BUG: this overwrites the 2 that a matching Missiles Immunity set just above, so a unit with
-       both Missiles and Weapon Immunity defends against a normal missile at 10, not 50. Fixed in
-       CP 1.60 (IW083). */
+    /* BUG: a unit with both Missiles and Weapon Immunity defends at only 10 against a missile
+       attack with normal weapons, not 50. The immune = 1 for Weapon Immunity overwrites the
+       immune = 2 that Missiles Immunity set just above. Fixed in CP 1.60 (IW083). */
     if ((immunities & battle_units[unit].immunities) & ABILITY_WEAPON_IMMUNITY)
         immune = 1;
     if ((battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY) && realm > -1 && attack_type)
@@ -509,9 +517,10 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
     if (realm == 2 || realm == 4) {  /* Chaos and Death */
         if (enchantments & ENCHANTMENT_BLESS)
             defense += 3;
-        /* BUG: leaves out item_enchantments, so a hero's Righteousness item, unlike the spell, does
-           not make it immune to Chaos and Death ranged attacks, breath, gaze and damage spells.
-           Fixed in CP 1.60 (W694FIX). */
+        /* BUG: a hero's Righteousness item, unlike the spell, does not make it immune to Chaos and
+           Death ranged attacks, breath, gaze and damage spells. The test reads only unit_list's
+           enchantments and combat_enchantments, leaving out item_enchantments. Fixed in CP 1.60
+           (W694FIX). */
         if (((unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_RIGHTEOUSNESS) ||
              (battle_units[unit].combat_enchantments & ENCHANTMENT_RIGHTEOUSNESS)) && attack_type)
             immune = 2;
@@ -619,9 +628,9 @@ void far Calc_Combat_Bonuses(int terrain)
             resistance_to_all_bonus[owner] = battle_units[i].ability_strength;
         if (unit_list[battle_units[i].unit_idx].hero_idx < 0)
             continue;
-        /* BUG: hero_stats is indexed by the battle unit's owner, so a hero fighting for another
-           side (Possession, Confusion) gets the Prayermaster and Leadership of that side's hero of
-           its type, not its own. Fixed in CP 1.60 (W725FIX). */
+        /* BUG: a hero fighting for another side (Possession, Confusion) gets the Prayermaster and
+           Leadership of that side's hero of its type, not its own. hero_stats is indexed by
+           battle_units[i].owner, not by the hero's unit_list owner. Fixed in CP 1.60 (W725FIX). */
         if (hero_stats[owner][unit_list[battle_units[i].unit_idx].unit_type].abilities & HERO_PRAYERMASTER) {
             resistance = unit_list[battle_units[i].unit_idx].level + 1;
             if (resistance_to_all_bonus[owner] < resistance)
@@ -639,8 +648,9 @@ void far Calc_Combat_Bonuses(int terrain)
         if (leadership_bonus[owner] < leadership)
             leadership_bonus[owner] = leadership;
     }
-    /* BUG: the neutral player (5) is past num_players, so the Holy Bonus of neutral units raises
-       their melee and defense but not their resistance. Fixed in CP 1.60 (W425FIX). */
+    /* BUG: the Holy Bonus of neutral units raises their melee and defense but not their
+       resistance. This loop runs to num_players, and the neutral player (5) is past it. Fixed in
+       CP 1.60 (W425FIX). */
     for (i = 0; i < num_players; i++)
         resistance_to_all_bonus[i] += holy_bonus[i];
 }
@@ -748,9 +758,10 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
                     wall_broken = 1;
                 Animate_Ranged_Attack(attacker, target, target_total, x, y);  /* target_total unset, but unused for 99 */
                 battle_units[attacker].moves -= 20;
-                /* LATENT BUG: unlike a shot at a unit, a Caster's magical attack costs ammo here, not
-                   mana, and a hero loses its magical attack below 5 mana, not below 3; would show
-                   only if a hero or a Caster were a Wall Crusher, and none is */
+                /* LATENT BUG: a Caster's magical shot at a wall would cost ammo, not mana, and a
+                   hero would lose its magical attack below 5 mana, not below 3. Unlike the shot at
+                   a unit above, the test leaves out ABILITY_CASTER_20 and ABILITY_CASTER_40 and the
+                   mana is compared with 5; no hero or Caster is a Wall Crusher. */
                 if (unit_list[battle_units[attacker].unit_idx].hero_idx > -1 && battle_units[attacker].ranged_attack_type / 10 == 3) {
                     if (battle_units[attacker].mana > 3)
                         battle_units[attacker].mana -= 3;
@@ -770,9 +781,9 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
             } else {
                 if (Roll_Die(100) <= 50)
                     wall_broken = 1;
-                /* BUG: attacker_total is never set when the target is a wall, so the Wall Crusher
-                   is shown hit by whatever the stack held, though it takes no damage. Fixed in
-                   CP 1.60 (W477FIX). */
+                /* BUG: a Wall Crusher striking a city wall in melee is shown hit, though it takes
+                   no damage. attacker_total is set only when target is not 99, so
+                   Animate_Melee_Attack gets whatever the stack held. Fixed in CP 1.60 (W477FIX). */
                 Animate_Melee_Attack(attacker, target, attacker_total, target_total, x, y);
                 battle_units[attacker].moves -= (Calculate_Battle_Unit_Movement(attacker) + 1) / 2;
             }
@@ -791,8 +802,9 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
     Set_Draw_To_Back_Page();
     Draw_Combat_Screen();
     Show_Back_Page();
-    /* LATENT BUG: returns no value here; no caller reads it, but one that did would get whatever
-       the last call left */
+    /* LATENT BUG: a caller that read the result of an attack made would get whatever the last
+       call left. Only the returns for a hidden target give a value (0); this end gives none. No
+       caller of Battle_Unit_Attack reads it. */
 }
 
 /* The distance in squares between battle units unit and other: the larger of |dx| and |dy|. */
@@ -827,9 +839,10 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
     int wall_damage[3];
 
     /* a Flying target, out of reach of a unit that neither flies nor shoots */
-    /* BUG: the test ignores ranged, so rating a melee attack on a flier, a unit that neither flies
-       nor has Thrown, Breath or Gaze escapes the -200 if it has a missile or magical attack: the
-       computer may send it to melee a flier it cannot hit. Fixed in CP 1.60 (W471FIX). */
+    /* BUG: the computer may send a unit with a missile or magical attack, that neither flies nor
+       has Thrown, Breath or Gaze, to melee a flier it cannot hit. The -200 test ignores ranged and
+       asks only for ranged_attack_type -1, so rating a melee attack (ranged 0) such a unit escapes
+       it. Fixed in CP 1.60 (W471FIX). */
     if ((battle_units[target].movement_flags & ABILITY_FLYING) && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && battle_units[unit].ranged_attack_type == -1)
         return -200;
 
