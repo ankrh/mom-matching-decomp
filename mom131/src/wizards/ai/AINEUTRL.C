@@ -381,6 +381,11 @@ int far AI_Set_Hostility(int player)
         wizard_records[player].hostility[other] = 0;
         if (other == player) continue;
         if (wizard_records[player].contacted[other] != 1) continue;
+        /* BUG: a computer wizard does not go to war with a wizard casting Spell of Mastery; it
+           turns hostile to it only by the roll below. The test is for the wizard's own
+           casting_spell being SPELL_FIRE_ELEMENTAL (90), a combat spell no wizard casts overland,
+           where the other's being SPELL_SPELL_OF_MASTERY (213) was meant, as in the tests below
+           and in AI_Choose_Target_Landmass. Fixed in CP 1.60 (W252AI, W661DIPL). */
         if (wizard_records[player].treaty[other] == 3 || wizard_records[player].casting_spell == SPELL_FIRE_ELEMENTAL) {  /* War, Fire Elemental */
             wizard_records[player].hostility[other] = 3;
             /* Maniacal 40%, Ruthless 20%, Chaotic, Lawful and Peaceful 10%; Aggressive never */
