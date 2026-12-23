@@ -215,7 +215,7 @@ void far Run_Magic_Screen(void)
         /* a left click on one opens diplomacy with them, unless the player is banished */
         for (i = 0; i < num_opponent_wizards; i++) {
             if (opponent_controls[i] == input && opponent_wizards[i] > 0) {
-                if (wizard_records[human_player].casting_spell == 214) {  /* Spell of Return */
+                if (wizard_records[human_player].casting_spell == SPELL_SPELL_OF_RETURN) {
                     Show_Alt_Warning("You may not contact other wizards while you are banished.");
                 } else {
                     Play_Click_Sound();
@@ -400,7 +400,7 @@ void far Draw_Magic_Screen(void)
     itoa(mana_points, text_buf, 10);
     strcat(text_buf, " MP");
     Draw_String_Right(0x36, 0xa0, text_buf);
-    if (wizard_records[human_player].researching_spell == 0)
+    if (wizard_records[human_player].researching_spell == SPELL_NONE)
         Draw_String(0x43, 0xa0, "No Spell");
     else {
         itoa(research_points, text_buf, 10);
@@ -519,7 +519,7 @@ void far Draw_Magic_Screen(void)
     } else {
         for (i = 0; i < 18; i++) help_regions[i + 25].help_entry = -1;
         for (i = 0; i < num_enchantment_controls; i++) {
-            if (active_enchantment_spells[i + first_shown_enchantment] > 0) {
+            if (active_enchantment_spells[i + first_shown_enchantment] > SPELL_NONE) {
                 font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
                 font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
                 font_colors[2] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
@@ -596,7 +596,7 @@ void far List_Active_Enchantments(void)
         for (enchantment = 0; enchantment < 24; enchantment++) {
             if ((int)enchantments[enchantment] > 0) {  /* the original's bytes need the (int) */
                 /* the global enchantment spell (type 9) whose effect is this enchantment's index */
-                for (spell = 0; spell < 215; spell++) {
+                for (spell = SPELL_NONE; spell < 215; spell++) {
                     if (spell_data[spell].effect.w == enchantment && spell_data[spell].type == 9) {
                         active_enchantment_spells[num_active_enchantments] = spell;
                         break;
@@ -626,7 +626,7 @@ void far Load_Magic_Screen(void)
     enchantment_controls = Near_Allocate_Next(20 * sizeof(int));
     opponent_controls = Near_Allocate_Next(6 * sizeof(int));
     for (i = 0; i < 96; i++) {
-        active_enchantment_spells[i] = 0;
+        active_enchantment_spells[i] = SPELL_NONE;
         active_enchantment_owners[i] = -1;
     }
     magic_background_picture = Load_LBX_Entry_Into_Space("MAGIC", 0, screen_space);
