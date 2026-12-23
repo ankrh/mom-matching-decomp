@@ -118,10 +118,12 @@ _Draw_Clipped_EMM_Frame PROC FAR
         mov     dx, ax
         lodsw
         inc     dx
-        adc     ax, 0                           ; LATENT BUG: inc sets no carry, so this adds add si's
-                                                ; (clear) instead: a frame whose offset's low word is
-                                                ; FFFFh would be read 64K too early; no picture of the
-                                                ; game's is known to have one
+        adc     ax, 0                           ; LATENT BUG: a picture in EMS with a frame at an offset
+                                                ; whose low word is FFFFh would be drawn from the bytes
+                                                ; 64K before that frame. inc dx sets no carry, so adc
+                                                ; adds that of add si, size Picture_Header, which is
+                                                ; clear, not the low word's wrap to 0; no picture of the
+                                                ; game's is known to have such a frame.
 
         ; Split the offset into AX = 16K pages from the picture's start, DX = offset in page
         shl     dx, 1
@@ -585,9 +587,11 @@ _Advance_Clipped_EMM_Pages PROC NEAR
 
         ; The same bytes now lie three pages lower in the page frame
         sub     si, 3 * EMS_PAGE_SIZE
-        ; LATENT BUG: one more, so cs_ems_page holds the old page + 4, not + 3, and a second move in
-        ; one frame would map a page too far; only a frame of some 64K, a whole screen unpacked,
-        ; would need one. Fixed in CP 1.60.
+        ; LATENT BUG: a frame of a picture in EMS that needed a second move of the mapping would be
+        ; drawn from a page too far on after it. This inc makes cs_ems_page the old page + 4, not
+        ; + 3; a second move needs a column more than 64K into the frame (it starts below 8000h in
+        ; the page frame), and no frame of the game's pictures is known to be that large. Fixed in
+        ; CP 1.60.
         inc     cs_ems_page
         pop     dx
         pop     ax
@@ -709,10 +713,12 @@ L16D25:
         and     al, SC_MAP_ALL
         out     dx, al
 
-        ; LATENT BUG: past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by
-        ; FC00h, but, as in Draw_Clipped_Remap_Frame, the first and last moves are the wrong way
-        ; round, so DS gets CX instead; only a remap frame of over 31K would set it off. Fixed in
-        ; CP 1.60.
+        ; LATENT BUG: a frame with remap colours of a picture in EMS would be drawn as garbage from
+        ; the first column starting past offset FC00h of the page frame on. Meant to move DS on by
+        ; FC0h paragraphs and SI back by FC00h, the code, as in Draw_Clipped_Remap_Frame, has the
+        ; first and last moves the wrong way round, so DS gets CX (0 to 30h here) and the columns are
+        ; read from the bottom of memory; such a column starts more than 31K into the frame, and no
+        ; remap picture of the game's is known to be that large. Fixed in CP 1.60.
         cmp     si, 0FC00h
         jb      L16D56
         mov     ds, cx
