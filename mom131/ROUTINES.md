@@ -8637,8 +8637,8 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xC4786  
   Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square), [`Roll_Die`](#roll_die).  
   Called by [`Cast_Change_Terrain`](#cast_change_terrain).
-- <a id="change_square_to_desert"></a>**`Change_Square_To_Desert`**: Turns a square into Desert, a tile of desert_terrains at random, as Change_Square_To_Grasslands does.  
-  `void far Change_Square_To_Desert(int x, int y, int plane)`  
+- <a id="unused_change_square_to_desert"></a>**`Unused_Change_Square_To_Desert`**: Turns a square into Desert, a tile of desert_terrains at random, as Change_Square_To_Grasslands does.  
+  `void far Unused_Change_Square_To_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4812  
   Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square), [`Roll_Die`](#roll_die).
 - <a id="change_square_to_mountain"></a>**`Change_Square_To_Mountain`**: Turns a square into Mountain (Change Terrain on a Volcano, a Volcano dying out), as Change_Square_To_Grasslands does.  
@@ -8655,7 +8655,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Fit_Terrain_Around_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4992  
   Calls [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first).  
-  Called by [`Change_Square_To_Desert`](#change_square_to_desert), [`Change_Square_To_Forest`](#change_square_to_forest), [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Change_Square_To_Volcano`](#change_square_to_volcano).
+  Called by [`Change_Square_To_Forest`](#change_square_to_forest), [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Change_Square_To_Volcano`](#change_square_to_volcano), [`Unused_Change_Square_To_Desert`](#unused_change_square_to_desert).
 - <a id="fit_terrain_to_neighbors"></a>**`Fit_Terrain_To_Neighbors`**: Gives a Desert, Tundra, Mountain or Hills square the tile that joins it to the like squares among its eight neighbours; other terrain stays.  
   `int far Fit_Terrain_To_Neighbors(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4A65  

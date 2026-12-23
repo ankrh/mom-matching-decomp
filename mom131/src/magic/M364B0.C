@@ -2548,7 +2548,7 @@ retry:
     tries++;
     pick = Roll_Die(20) - 1;
     for (city = 0; city < city_count; city++) {
-        Far_String_Copy(other_name, 0, &city_list[city]);    /* segment 0: DS */
+        Far_String_Copy(other_name, 0, city_list[city].name);    /* segment 0: DS */
         if (stricmp(other_name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;

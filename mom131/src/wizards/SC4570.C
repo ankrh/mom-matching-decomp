@@ -59,12 +59,14 @@ void far Change_Square_To_Grasslands(int x, int y, int plane)
    Change_Square_To_Grasslands does. */
 void far Change_Square_To_Forest(int x, int y, int plane)
 {
+    /* LATENT BUG: a roll of 3 reads forest_terrains[3], past the array's end; the word there,
+       desert_terrains[0], 184, happens to be a Forest tile */
     square_terrain[plane][y][x] = forest_terrains[Roll_Die(3)];
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 /* Turns a square into Desert, a tile of desert_terrains at random, as Change_Square_To_Grasslands does. */
-void far Change_Square_To_Desert(int x, int y, int plane)
+void far Unused_Change_Square_To_Desert(int x, int y, int plane)
 {
     square_terrain[plane][y][x] = desert_terrains[Roll_Die(3)];
     Fit_Terrain_Around_Square(x, y, plane);
@@ -106,13 +108,15 @@ void far Fit_Terrain_Around_Square(int x, int y, int plane)
 }
 /*
  * Gives a Desert, Tundra, Mountain or Hills square the tile that joins it to the like squares among
- * its eight neighbours; other terrain stays. The return value means nothing. Only Terrain_Class
- * wraps x, so for an x just past the map's east or west edge the tile is stored one row off.
+ * its eight neighbours; other terrain stays. The return value means nothing.
  */
 int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
 {
     register int mask;    /* one bit per neighbour, clockwise from the northwest */
 
+    /* BUG: only Terrain_Class wraps x: when a square at x 0 or 59 changes, the tile fitted to the
+       square across the map's east or west edge is stored one row off, at x 59 of the row above
+       or x 0 of the row below, which can turn into Desert, Tundra, Mountain or Hills */
     if (y < 0) {    /* two tests, not one with ||, which compiles differently */
         return 0;
     }
@@ -311,7 +315,7 @@ retry:
     tries++;
     pick = Roll_Die(20) - 1;
     for (city = 0; city < city_count; city++) {
-        Far_String_Copy(other_name, 0, &city_list[city]);    /* segment 0: DS */
+        Far_String_Copy(other_name, 0, city_list[city].name);    /* segment 0: DS */
         if (stricmp(other_name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;
@@ -326,7 +330,6 @@ retry:
 /*
  * Finds the square of the Depletion event: a mineral (terrain special 1-7) in the city area of a
  * random city of `player`; returns the city, or -1, and sets x, y, plane and the mineral in special.
- * As written its outer loop runs only while city_found == 0, so it returns -1 at once.
  */
 int far Find_Depletion_Square(int player, register int *x, register int *y, int *plane, int *special)
 {
@@ -336,6 +339,8 @@ int far Find_Depletion_Square(int player, register int *x, register int *y, int 
     int square_tries;
 
     city_found = -1;
+    /* BUG: city_found == 0 where -1 is meant: the loop never runs and -1 is returned at once,
+       so the Depletion event never strikes */
     for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {
         city = Roll_Die(city_count) - 1;
         if (city_list[city].owner == player) {
@@ -383,7 +388,8 @@ int far Find_New_Mine_Square(int player, register int *x, register int *y, int *
     int square_tries;
 
     city_found = -1;
-    for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {    /* never runs, as in Find_Depletion_Square */
+    /* BUG: as in Find_Depletion_Square, the loop never runs, so the New Mine event never strikes */
+    for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {
         city = Roll_Die(city_count) - 1;
         if (city_list[city].owner == player) {
             for (square_tries = 0; square_tries < 50 && city_found == -1; square_tries++) {
@@ -468,9 +474,12 @@ void far Update_Road_Connections(void)
         city_y = city_list[city].y;
         landmass = square_landmass[plane][city_y][city_x];
         road_nearby = 0;
+        /* BUG: x is not wrapped: for a city at x 0 or 59, a road across the map's east or west
+           edge is missed (a square of the row above or below is read instead), so the city can
+           lose road connections and their gold bonus */
         for (y = -1; y < 2; y++) {
             for (x = -1; x < 2; x++) {
-                if ((x != 0 || y != 0) && (square_flags[plane][y + city_y][x + city_x] & 8)) {
+                if ((x != 0 || y != 0) && (square_flags[plane][y + city_y][x + city_x] & SQUARE_ROAD)) {
                     road_nearby = 1;
                 }
             }
@@ -492,7 +501,7 @@ void far Update_Road_Connections(void)
         }
         for (y = 0; y < 40; y++) {
             for (x = 0; x < 60; x++) {
-                if (square_flags[plane][y][x] & 8) {    /* a road; another landmass's keeps its old cost */
+                if (square_flags[plane][y][x] & SQUARE_ROAD) {    /* another landmass's keeps its old cost */
                     if (square_landmass[plane][y][x] == landmass) {
                         path_map->move_cost[y][x] = 1;
                     }
@@ -556,10 +565,11 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
             continue;
         }
         road_nearby = 0;
+        /* BUG: as in Update_Road_Connections, col is not wrapped for a city at x 0 or 59 */
         for (row = -1; row < 2; row++) {
             for (col = -1; col < 2; col++) {
                 if ((col != 0 || row != 0)
-                    && (square_flags[city_plane][row + city_y][col + city_x] & 8)) {
+                    && (square_flags[city_plane][row + city_y][col + city_x] & SQUARE_ROAD)) {
                     road_nearby = 1;
                 }
             }
@@ -581,7 +591,7 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
         }
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
-                if (square_flags[city_plane][row][col] & 8) {    /* a road, as in Update_Road_Connections */
+                if (square_flags[city_plane][row][col] & SQUARE_ROAD) {    /* as in Update_Road_Connections */
                     if (square_landmass[city_plane][row][col] == city_landmass) {
                         path_map->move_cost[row][col] = 1;
                     }
@@ -626,7 +636,7 @@ int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int 
     for (y = 0; y < 40; y++) {
         for (x = 0; x < 60; x++) {
             if (square_landmass[plane][y][x] == landmass) {
-                if (square_flags[plane][y][x] & 8) {    /* a road */
+                if (square_flags[plane][y][x] & SQUARE_ROAD) {
                     path_map->move_cost[y][x] = 1;
                 } else {
                     path_map->move_cost[y][x] = 2;

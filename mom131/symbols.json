@@ -1749,7 +1749,7 @@
   "Count_Volcanoes": {"WIZARDS.EXE": "0xC4655"},
   "Change_Square_To_Grasslands": {"WIZARDS.EXE": "0xC46FA"},
   "Change_Square_To_Forest": {"WIZARDS.EXE": "0xC4786"},
-  "Change_Square_To_Desert": {"WIZARDS.EXE": "0xC4812"},
+  "Unused_Change_Square_To_Desert": {"WIZARDS.EXE": "0xC4812"},
   "Change_Square_To_Mountain": {"WIZARDS.EXE": "0xC489E"},
   "Change_Square_To_Hills": {"WIZARDS.EXE": "0xC4918"},
   "Fit_Terrain_Around_Square": {"WIZARDS.EXE": "0xC4992"},

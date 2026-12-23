@@ -323,7 +323,7 @@
       "Update_Outpost_Growth", "Update_Astrologer_And_Historian", "Magic_Power_Rating", "Army_Strength_Rating", "Spell_Research_Rating", "Population_Rating", "City_Rebels",
       "Survey_City_Site", "Update_City_Areas", "Square_Is_Shared", "Remove_Road", "City_Food_Breakdown", "City_Gold_Breakdown", "City_Production_Breakdown",
       "City_Research_Breakdown", "City_Power_Breakdown"],
-    "SC4570.C": ["Change_Square_To_Volcano", "Count_Volcanoes", "Change_Square_To_Grasslands", "Change_Square_To_Forest", "Change_Square_To_Desert", "Change_Square_To_Mountain",
+    "SC4570.C": ["Change_Square_To_Volcano", "Count_Volcanoes", "Change_Square_To_Grasslands", "Change_Square_To_Forest", "Unused_Change_Square_To_Desert", "Change_Square_To_Mountain",
       "Change_Square_To_Hills", "Fit_Terrain_Around_Square", "Fit_Terrain_To_Neighbors", "Terrain_Class", "Add_Random_Terrain_Special", "Pick_City_Name", "Find_Depletion_Square",
       "Find_New_Mine_Square", "Set_Terrain_Special", "Remove_Terrain_Special", "Update_Road_Connections", "Update_Landmass_Road_Connections", "Find_Road_Building_Path"],
     "SC60E0.C": ["Start_Building_Dissolve", "Draw_City_View", "Draw_City_Ground_And_Roads", "Erase_Unused_City_Roads", "Erase_Row_Road_Piece", "Erase_Crossing_Road_Piece",

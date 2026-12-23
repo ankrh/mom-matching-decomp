@@ -456,7 +456,7 @@ struct Race_Type {
     int house_type;              /* 0 normal houses, 1 tree houses, 2 mud huts */
 };
 struct City_Data {
-    char pad0[0x0E];
+    char name[0x0E];                         /* a "CITYNAME" name, which Pick_City_Name gives it */
     char race;
     char x, y, plane, owner;                 /* the last is a wizard index, 5 neutral */
     char size;                               /* 0 outpost .. 5 capital */
