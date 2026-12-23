@@ -66,7 +66,9 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         move_types[i] = 0;
     Get_Group_Move_Types(move_types, units, num_units);
     num_to_carry = List_Units_Needing_Transport(num_units, units, need_transport);
-    /* LATENT BUG: any other path_mode leaves num_steps unset; no caller passes one */
+    /* LATENT BUG: a group sent with any other path_mode would move along a path of no set length.
+       Only cases 0, 2 and 3 set num_steps; but Move_Group_To_Square passes only 0 and
+       Continue_Group_Move only 0 or 2. */
     switch (path_mode) {
     case 0:
     case 3:
@@ -121,10 +123,12 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         }
         /* a unit still building waits a turn; at the road's end the road is finished and the order
            ends; else the unit moves one square and starts on that square's road (step: 1 if it moves). */
-        /* LATENT BUG: num_steps, the path's length, is overwritten for each unit, so after a unit
-           that stays the next one takes the road to have ended: in a group whose units had different
-           turns left, a unit listed after one still building would finish its road there and drop its
-           order; but List_Units_Ordered_To groups only units with the same turns left */
+        /* LATENT BUG: in a road-building group whose units had different turns left, a unit listed
+           after one still building would finish the road on its square and drop its order, though
+           the road goes on. num_steps, the path's length, is overwritten with 0 or 1 after each unit,
+           so after one that stays the next finds it 0; but path_mode 2 comes only from
+           Continue_Group_Move, whose List_Units_Ordered_To groups only units with lead_unit's
+           road_turns_left. */
         step = 1;
         for (i = 0; i < num_units; i++) {
             if (unit_list[units[i]].road_turns_left > 0) {
@@ -569,10 +573,11 @@ void far Block_Path_Map_Squares(char (far *move_cost)[60], int unused_num_to_car
     int i;
 
     for (i = 0; i < unit_count; i++) {
-        /* BUG: a unit in a tower stands on both planes, but one recorded on the other plane is
-           skipped here, so the path search takes the tower's square for free and plans paths
-           through the enemy there (Draw_Group_Blink lets in_tower units through). Fixed in CP 1.60
-           (W407FIX). */
+        /* BUG: a group's path is planned across a Tower held by units that came from the other
+           plane as though the square were empty, so the group runs into them there and attacks,
+           or a human player's Go To ends beside it. A unit whose plane is not plane is skipped
+           without testing in_tower, though a unit in a Tower stands on both planes and
+           Cut_Group_Path's List_Enemy_Units_At finds it. Fixed in CP 1.60 (W407FIX). */
         if (unit_list[i].plane != plane)
             continue;
         if (unit_list[i].owner == -1)
@@ -709,10 +714,13 @@ int far Patrol_Transported_Units(int num_units, int *units)
     y = unit_list[units[0]].y;
     plane = unit_list[units[0]].plane;
     player = -1;
-    /* LATENT BUG: i > num_units, not >=, reads units[num_units], one past the list; that happens
-       only when every listed unit has died attacking, and the stack then looked for, on the dead
-       units' plane -1, holds none of the owner found there. The break, not a second loop
-       condition, gives the original's bytes */
+    /* BUG: when every unit of a group dies attacking a Tower, and the stale entry after the
+       group's list is a unit of the Tower's holder, the holder's units in the Tower are put on
+       Patrol, their turn over, if a transport with moves left stands among them. With every
+       listed unit's owner -1, the test i > num_units, not >=, reads units[num_units] and takes its
+       owner as player; List_Owner_Units_At, though the dead units' plane is -1, still finds the
+       units in_tower on their square. The break, not a second loop condition, gives the
+       original's bytes */
     for (i = 0; player == -1; i++) {
         if (i > num_units)
             break;
