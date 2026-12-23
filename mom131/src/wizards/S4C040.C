@@ -534,7 +534,7 @@ void far Army_List_Fill_Rows(void)
                 unit_list[unit].y == army_group_y[row + first_shown_row] &&
                 unit_list[unit].plane == army_group_plane[row + first_shown_row]) {
                 army_list_units[position++] = unit;
-                army_row_unit_counts[row] = army_row_unit_counts[row] + 1; /* not ++, for the bytes */
+                army_row_unit_counts[row] += 1; /* not ++, for the bytes */
             }
         }
     }
