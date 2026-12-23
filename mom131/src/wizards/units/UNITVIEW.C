@@ -418,7 +418,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         if (mode != 0) {
             temp = type;
             /* spell 111, Hydra: the unit it summons shows its heads, its figures */
-            if (spell_data[111].effect.w == temp) {
+            if (spell_data[SPELL_HYDRA].effect.w == temp) {
                 Draw_String(indent + unit_view_x + 0x79, unit_view_y + 0x1b, "Heads");
                 Draw_Number_Right(indent + unit_view_x + 0x99, unit_view_y + 0x1b, battle_unit->figures);
             }
