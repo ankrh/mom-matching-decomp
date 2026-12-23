@@ -2513,7 +2513,7 @@ extern char g_7072[];
 extern char g_707C[];
 extern char g_708C[];
 extern char g_7114[];
-extern char g_7278[];
+extern char unused_alloc_bytes[];
 extern char emm_device_name[];
 extern char emm_page_map[];
 extern int shown_page;

@@ -2403,7 +2403,7 @@
   "saved_critical_error_off": {"WIZARDS.EXE": "ds:0x71E6", "MAGIC.EXE": "ds:0x3CBE", "ITEMMAKE.EXE": "ds:0x660"},
   "saved_critical_error_seg": {"WIZARDS.EXE": "ds:0x71E8", "MAGIC.EXE": "ds:0x3CC0", "ITEMMAKE.EXE": "ds:0x662"},
   "worst_free_kb": {"WIZARDS.EXE": "ds:0x71EA", "MAGIC.EXE": "ds:0x3CC2", "ITEMMAKE.EXE": "ds:0x664"},
-  "g_7278": {"WIZARDS.EXE": "ds:0x7278", "MAGIC.EXE": "ds:0x3D50", "ITEMMAKE.EXE": "ds:0x6F2"},
+  "unused_alloc_bytes": {"WIZARDS.EXE": "ds:0x7278", "MAGIC.EXE": "ds:0x3D50", "ITEMMAKE.EXE": "ds:0x6F2"},
   "near_buffer_used": {"WIZARDS.EXE": "ds:0x727C", "MAGIC.EXE": "ds:0x3D54", "ITEMMAKE.EXE": "ds:0x6F6"},
   "lbx_header_allocated": {"WIZARDS.EXE": "ds:0x738E", "MAGIC.EXE": "ds:0x3E66", "ITEMMAKE.EXE": "ds:0x7C0"},
   "lbx_file_handle": {"WIZARDS.EXE": "ds:0x7390", "MAGIC.EXE": "ds:0x3E68", "ITEMMAKE.EXE": "ds:0x7C2"},

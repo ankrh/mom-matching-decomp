@@ -6,7 +6,7 @@ char near_number_text[20];
 char near_number_text2[30];
 char near_number_text3[4250];         /* rest of the near buffer */
 void far *last_far_alloc;
-char g_7278[4] = {0, 0, 0, 0};
+char unused_alloc_bytes[4] = {0, 0, 0, 0};
 unsigned near_buffer_used = 0x100;   /* byte offset of the next free byte of near_buffer */
 /* Marks how far the near buffer is used, for Near_Allocate_Undo to return to. */
 void far Near_Allocate_Mark(void)
