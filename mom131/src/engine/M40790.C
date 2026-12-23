@@ -379,33 +379,52 @@ void far Draw_List_Box(void)
     Draw_Clipped_Picture(list_box_left, list_box_top, list_box_left_picture);
     Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture), list_box_top, list_box_top_picture);
     Set_Window(list_box_left, list_box_top, list_box_right - 5, list_box_bottom);
-    /* A row's two pictures show frame 1 when lit, else 0; setting both in one nested call gives the bytes. */
     if (list_box_scrolling == 0) {
         for (i = 0; i < list_box_rows - 1; i++) {
-            Set_Picture_Frame(list_box_row_right_pictures[i], i == list_box_highlighted_row ? (Set_Picture_Frame(list_box_row_pictures[i], 1), 1)
-                                             : (Set_Picture_Frame(list_box_row_pictures[i], 0), 0));
+            if (i == list_box_highlighted_row) {
+                Set_Picture_Frame(list_box_row_pictures[i], 1);
+                Set_Picture_Frame(list_box_row_right_pictures[i], 1);
+            } else {
+                Set_Picture_Frame(list_box_row_pictures[i], 0);
+                Set_Picture_Frame(list_box_row_right_pictures[i], 0);
+            }
             Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
                       list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
             Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
                       list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
         }
-        Set_Picture_Frame(list_box_last_row_right_picture, list_box_rows - 1 == list_box_highlighted_row ? (Set_Picture_Frame(list_box_last_row_picture, 1), 1)
-                                               : (Set_Picture_Frame(list_box_last_row_picture, 0), 0));
+        if (list_box_rows - 1 == list_box_highlighted_row) {
+            Set_Picture_Frame(list_box_last_row_picture, 1);
+            Set_Picture_Frame(list_box_last_row_right_picture, 1);
+        } else {
+            Set_Picture_Frame(list_box_last_row_picture, 0);
+            Set_Picture_Frame(list_box_last_row_right_picture, 0);
+        }
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
                   list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_picture);
         Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
                   list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_right_picture);
     } else {
         for (i = 0; i < list_box_rows - 1; i++) {
-            Set_Picture_Frame(list_box_row_right_pictures[i], i == list_box_highlighted_row ? (Set_Picture_Frame(list_box_row_pictures[i], 1), 1)
-                                             : (Set_Picture_Frame(list_box_row_pictures[i], 0), 0));
+            if (i == list_box_highlighted_row) {
+                Set_Picture_Frame(list_box_row_pictures[i], 1);
+                Set_Picture_Frame(list_box_row_right_pictures[i], 1);
+            } else {
+                Set_Picture_Frame(list_box_row_pictures[i], 0);
+                Set_Picture_Frame(list_box_row_right_pictures[i], 0);
+            }
             Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture),
                       list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
             Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
                       list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
         }
-        Set_Picture_Frame(list_box_last_row_right_picture, list_box_rows - 1 == list_box_highlighted_row ? (Set_Picture_Frame(list_box_last_row_picture, 1), 1)
-                                               : (Set_Picture_Frame(list_box_last_row_picture, 0), 0));
+        if (list_box_rows - 1 == list_box_highlighted_row) {
+            Set_Picture_Frame(list_box_last_row_picture, 1);
+            Set_Picture_Frame(list_box_last_row_right_picture, 1);
+        } else {
+            Set_Picture_Frame(list_box_last_row_picture, 0);
+            Set_Picture_Frame(list_box_last_row_right_picture, 0);
+        }
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture),
                   list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_picture);
         Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
@@ -432,7 +451,13 @@ void far Draw_List_Box(void)
     Reset_Window();
     Set_Font_Style_Shadow_Down(4, 1);
     for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
-        Set_Text_Background_Color(i == list_box_highlighted_row ? (Set_Text_Shadow_Color(0xB2), 0xB6) : (Set_Text_Shadow_Color(0xB6), 0x35));
+        if (i == list_box_highlighted_row) {
+            Set_Text_Shadow_Color(0xB2);
+            Set_Text_Background_Color(0xB6);
+        } else {
+            Set_Text_Shadow_Color(0xB6);
+            Set_Text_Background_Color(0x35);
+        }
         if (list_box_scrolling == 1)
             Draw_String(list_box_left + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture) + 4,
                       list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i + 2,
