@@ -52,7 +52,7 @@ void far Start_Combat_Turn(void)
            Holy Bonus) in its resistance, so against Terror the bonus counts twice */
         if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[0x11] && battle_units[i].owner == combat_attacker)) {
-            roll = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[168].realm);
+            roll = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[SPELL_TERROR].realm);
             if (roll > 0) {
                 battle_units[i].action = 4;
                 battle_units[i].moves = 0;
