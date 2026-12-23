@@ -480,11 +480,14 @@ void far Hero_Items_Add_Controls(void)
     full_screen_field = Add_Click_Area(0, 0, 319, 199, "", -1);
 }
 
-/* Runs the hero item screen with new items (item_list indexes, at most six: treasure, a gift, a
-   merchant's or a newly made item) queued to be placed one by one among the heroes and the vault. */
+/* Runs the hero item screen with new items (item_list indexes, at most six: a lair's treasure, a
+   Gift, a merchant's, a newly made item or slain heroes' items) queued to be placed one by one
+   among the heroes and the vault. */
 void far Hero_Items_Place_New_Items(int num_items, int *items)
 {
     int i;
+    /* BUG: a combat, a spell or an Earthquake may hand over up to 18 items of slain heroes; those
+       past the sixth are placed nowhere, lost to the player, and their item_list records stay in use */
     if (num_items > 6) num_items = 6;
     has_pending_items = 1;
     num_pending_items = num_items;
@@ -529,13 +532,13 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
             if (units[i] != unit && unit_types[unit_list[units[i]].unit_type].transport_capacity > 0)
                 stranded = 0;
     }
-    /* nor if another of its items gives Water Walking (0x100) or Flight (0x20000) */
+    /* nor if another of its items gives Water Walking or Flight */
     if (stranded == 1) {
         for (i = 0; i < 3; i++) {
             other_item = wizard_records[human_player].heroes[hero].items[i];
             if (other_item > -1 && other_item != item) {
                 powers = item_list[other_item].powers;
-                if ((powers & 0x100) || (powers & 0x20000L))
+                if ((powers & POWER_WATER_WALKING) || (powers & POWER_FLIGHT))
                     stranded = 0;
             }
         }
@@ -543,7 +546,7 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
     /* nor if the held item, which takes the removed item's place, gives one */
     if (stranded == 1 && held_item > -1) {
         powers = item_list[held_item].powers;
-        if ((powers & 0x100) || (powers & 0x20000L))
+        if ((powers & POWER_WATER_WALKING) || (powers & POWER_FLIGHT))
             stranded = 0;
     }
     if (stranded == 1) {
@@ -565,10 +568,10 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
             /* BUG: Items_Give_Water_Walking and Items_Give_Flight count the hero's items with the one
                being removed still among them, so an item with both Flight and Water Walking may be
                taken from a hero on water without a warning, leaving it there with neither. */
-            if (powers & 0x20000L)
+            if (powers & POWER_FLIGHT)
                 if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || wind_walks == 1)
                     drowns = 0;
-            if (powers & 0x100)
+            if (powers & POWER_WATER_WALKING)
                 if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || wind_walks == 1)
                     drowns = 0;
             /* BUG: Wraith Form, by spell or by another item, is not looked for, though it carries a hero

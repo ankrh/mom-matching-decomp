@@ -4919,7 +4919,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   WIZARDS.EXE 0x58B3D  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Hero_Items_Hero_Rect`](#hero_items_hero_rect).  
   Called by [`Run_Hero_Items_Screen`](#run_hero_items_screen).
-- <a id="hero_items_place_new_items"></a>**`Hero_Items_Place_New_Items`**: Runs the hero item screen with new items (item_list indexes, at most six: treasure, a gift, a merchant's or a newly made item) queued to be placed one by one among the heroes and the vault.  
+- <a id="hero_items_place_new_items"></a>**`Hero_Items_Place_New_Items`**: Runs the hero item screen with new items (item_list indexes, at most six: a lair's treasure, a Gift, a merchant's, a newly made item or slain heroes' items) queued to be placed one by one among the heroes and the vault.  
   `void far Hero_Items_Place_New_Items(int num_items, int *items)`  
   WIZARDS.EXE 0x58D6D  
   Calls [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Set_Mouse_Regions`](#set_mouse_regions).  

@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (351)
+## Bugs (352)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -34,6 +34,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
 - [`Load_Magic_Screen`](ROUTINES.md#load_magic_screen) in `S54860.C`: room for only 96 active global enchantments, though five wizards of 24 each can hold 120; past 96, List_Active_Enchantments writes the later spells over the first ones' owners and the later owners over the enchantment controls, so the list colours entries by the wrong wizard and offers to cancel rivals' enchantments as the player's own.
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas
+- [`Hero_Items_Place_New_Items`](ROUTINES.md#hero_items_place_new_items) in `S578B0.C`: a combat, a spell or an Earthquake may hand over up to 18 items of slain heroes; those past the sixth are placed nowhere, lost to the player, and their item_list records stay in use
 - [`Can_Remove_Item_Without_Drowning`](ROUTINES.md#can_remove_item_without_drowning) in `S578B0.C`: Items_Give_Water_Walking and Items_Give_Flight count the hero's items with the one being removed still among them, so an item with both Flight and Water Walking may be taken from a hero on water without a warning, leaving it there with neither.
 - [`Can_Remove_Item_Without_Drowning`](ROUTINES.md#can_remove_item_without_drowning) in `S578B0.C`: Wraith Form, by spell or by another item, is not looked for, though it carries a hero over water: such a hero on water may give up none of its other items, "This unit will drown".
 - [`Draw_Historian_Graph_Line`](ROUTINES.md#draw_historian_graph_line) in `S59350.C`: the first point reads historian[0], not historian[first_turn]: after 24 years, when the graph skips the oldest scores to start on a year, the line's first pixel is at the height of the oldest kept score, up to 23 turns older than the graph's first

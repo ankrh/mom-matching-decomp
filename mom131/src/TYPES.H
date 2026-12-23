@@ -253,7 +253,9 @@ struct Item_Record {
 };
 /* Bits of an item's powers (item_powers). */
 #define POWER_VAMPIRIC 0x00000001L
+#define POWER_WATER_WALKING 0x00000100L  /* the wearer has Water Walking */
 #define POWER_ENDURANCE 0x00002000L  /* the wearer has Endurance */
+#define POWER_FLIGHT 0x00020000L  /* the wearer has Flight */
 struct Battle_Unit {
     signed char melee;
     signed char range;
