@@ -1637,11 +1637,11 @@ void far AI_Send_Melders(int player)
 }
 
 /*
- * Sends out the player's Settlers on `landmass`: each settles where it stands at a chance its
- * wizard's objective sets (Expansionist most), if the site is good and, from turn 100, no
- * other's units are near (or 1 in 5); else crosses at a tower, goes to the best city site of the landmass
- * for its distance, or heads for a new landmass (AI_Send_Settlers_To_New_Landmass).
- * Returns 0, or nothing.
+ * Sends out the units with Create Outpost in the player's AI groups on `landmass`: each settles
+ * where it stands at a chance in 5 its wizard's objective sets (Expansionist most), if the site
+ * is good and, from turn 100, no other's units are within 3 squares (or 1 in 5); else crosses at
+ * a tower (AI_Find_Crossing_Tower), goes to the landmass's best city site for its distance, or
+ * heads for a new landmass (AI_Send_Settlers_To_New_Landmass). Returns 0, or nothing.
  */
 int far AI_Send_Settlers(int player, int landmass)
 {
@@ -1694,7 +1694,7 @@ int far AI_Send_Settlers(int player, int landmass)
             unit = ai_group_units[group][slot];
             if (unit == -1)
                 continue;
-            if (!(unit_types[unit_list[unit].unit_type].abilities & 0x20))   /* Create Outpost */
+            if (!(unit_types[unit_list[unit].unit_type].abilities & ABILITY_CREATE_OUTPOST))
                 continue;
             x = unit_list[unit].x;
             y = unit_list[unit].y;
@@ -1743,10 +1743,12 @@ int far AI_Send_Settlers(int player, int landmass)
     /* no return value here, as in the original */
 }
 
-/* Finds the first corrupted square of `landmass` on `plane` free of others' units with an
-   unguarded city, lair or node (ai_square_threats exactly 0x8000) within 2 squares; returns 0 if
-   there is none. Else each unit with Purify (0x4000) in the AI's groups of type 0 purifies the
-   corrupted square it stands on (AI_Order_Purify) or goes to the one found. */
+/* Finds the first corrupted square of `landmass` on `plane` free of others' units that has
+   within 2 squares an unguarded site (ai_square_threats exactly AI_THREAT_SITE: one of the
+   player's cities, or a node or lair, with no other's units or guards); returns 0 if there is
+   none. Else each unit with Purify in the AI's groups of type 0 (mostly lone units in the open)
+   purifies the corrupted square it stands on (AI_Order_Purify) or goes to the one found. Returns
+   nothing then. */
 int far AI_Send_Purifiers(int landmass, register int plane)
 {
     int x;
@@ -1768,10 +1770,13 @@ int far AI_Send_Purifiers(int landmass, register int plane)
     for (square = landmass_square_heads[plane][landmass]; square != -1 && found == 0; square = landmass_square_next[plane][square]) {
         square_x = landmass_square_x[plane][square];
         square_y = landmass_square_y[plane][square];
-        if ((square_flags[plane][square_y][square_x] & 0x20) && !(ai_square_threats[plane][square_y * 60 + square_x] & 0x3fff)) {
+        if ((square_flags[plane][square_y][square_x] & SQUARE_CORRUPTION) && !(ai_square_threats[plane][square_y * 60 + square_x] & 0x3fff)) {
+            /* BUG: the squares round it are not wrapped: beside the west or east edge the row runs
+               on into the next one, so a site a row out of place counts and one just across the
+               edge may be missed, and beside the top or bottom edge memory off the map is read */
             for (dy = -2; dy < 3; dy++) {
                 for (dx = -2; dx < 3; dx++) {
-                    if (ai_square_threats[plane][(dy + square_y) * 60 + dx + square_x] == 0x8000) {
+                    if (ai_square_threats[plane][(dy + square_y) * 60 + dx + square_x] == AI_THREAT_SITE) {
                         found = 1;
                         target_x = square_x;
                         target_y = square_y;
@@ -1790,10 +1795,10 @@ int far AI_Send_Purifiers(int landmass, register int plane)
             unit = ai_group_units[i][j];
             if (unit == -1)
                 continue;
-            if (unit_types[unit_list[unit].unit_type].abilities & 0x4000) {
+            if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_PURIFY) {
                 x = unit_list[unit].x;
                 y = unit_list[unit].y;
-                if (square_flags[plane][y][x] & 0x20)
+                if (square_flags[plane][y][x] & SQUARE_CORRUPTION)
                     AI_Order_Purify(unit, i, j);
                 else
                     AI_Order_Go_To(unit, target_x, target_y, i, j);
@@ -1802,9 +1807,10 @@ int far AI_Send_Purifiers(int landmass, register int plane)
     }
 }
 
-/* Sends each of the AI's units with Construction to the nearest city on its plane (on `landmass`
-   unless its ai_own_groups entry has flag 8); within a square of it, has the unit build a road
-   (AI_Order_Build_Road) to the nearest city of the same landmass not yet joined to it by road. */
+/* Sends each unit with Construction in the AI's groups to the nearest city on its plane, of any
+   owner (on `landmass` unless its group crosses water); within a square
+   of it, has the unit build a road (AI_Order_Build_Road) to the nearest city of that city's
+   landmass not yet joined to it by road. */
 void far AI_Send_Engineers(int landmass)
 {
     int i;
@@ -1843,7 +1849,10 @@ void far AI_Send_Engineers(int landmass)
             for (other = 0; other < city_count; other++) {
                 if (city_list[other].plane != plane)
                     continue;
-                if ((ai_own_groups[i].flags & 8)
+                /* BUG: i numbers the landmass's AI groups (ai_group_units), not ai_own_groups, so
+                   this reads an unrelated group's flags: engineers that cannot cross water may be
+                   sent to a city on another landmass, and ones that can are kept to this one */
+                if ((ai_own_groups[i].flags & AI_GROUP_CROSSES_WATER)
                     || square_landmass[plane][city_list[other].y][city_list[other].x] == want_landmass) {
                     dist = Wrapped_Distance(x, y, city_list[other].x, city_list[other].y, 60);
                     if (dist < best_dist) {
@@ -1884,8 +1893,9 @@ void far AI_Send_Engineers(int landmass)
 }
 
 /* Orders the unit to go to x, y and takes it out of AI group `group` (its ai_group_units slot
-   `slot`): order 16 (move) onto others' units in the open, else 3 (go to). The test lets unit
-   1000 through, where the other order routines stop at 999. */
+   `slot`): order 16 (move, to attack) onto others' units away from any city, lair or node, else
+   3 (go to). An empty slot (-1) is passed over. The test lets unit 1000 through, where the other
+   order routines stop at 999. */
 int far AI_Order_Go_To(int unit, int x, int y, int group, int slot)
 {
     int plane;
@@ -1893,7 +1903,7 @@ int far AI_Order_Go_To(int unit, int x, int y, int group, int slot)
     if (unit < 0 || unit > 1000) return 0;
     plane = unit_list[unit].plane;
     threat = ai_square_threats[plane][y * 60 + x];
-    if (!(threat & 0x8000) && (threat & 0x3fff))
+    if (!(threat & AI_THREAT_SITE) && (threat & 0x3fff))
         unit_list[unit].order = 16;
     else
         unit_list[unit].order = 3;
@@ -1957,8 +1967,7 @@ int far AI_Order_Purify(int unit, int group, int slot)
     ai_group_units[group][slot] = -1;
 }
 
-/* Returns 1 if a unit not of `player` stands on `plane` within `range` squares of x, y (the
-   column not wrapping), else 0. */
+/* Returns 1 if a unit not of `player` stands on `plane` within `range` squares of x, y, else 0. */
 int far Other_Unit_Nearby(int x, int y, int plane, int range, int player)
 {
     int left, right, top, bottom;
@@ -1968,6 +1977,8 @@ int far Other_Unit_Nearby(int x, int y, int plane, int range, int player)
     right = x + range;
     bottom = y + range;
     for (i = 0; i < unit_count; i++) {
+        /* BUG: the column is not wrapped round the world, so beside the map's west or east edge
+           others' units just across it are missed */
         if (unit_list[i].x >= left && unit_list[i].x <= right &&
             unit_list[i].y >= top && unit_list[i].y <= bottom &&
             unit_list[i].plane == plane && unit_list[i].owner != player)
@@ -1986,6 +1997,8 @@ int far Other_Unit_Nearby_On_Landmass(int x, int y, int plane, int range, int pl
     right = x + range;
     bottom = y + range;
     for (i = 0; i < unit_count; i++) {
+        /* BUG: as in Other_Unit_Nearby, the column is not wrapped, so beside the map's west or
+           east edge others' units just across it are missed */
         if (unit_list[i].x >= left && unit_list[i].x <= right &&
             unit_list[i].y >= top && unit_list[i].y <= bottom &&
             unit_list[i].plane == plane && unit_list[i].owner != player &&
@@ -2050,10 +2063,11 @@ int far AI_Find_Crossing_Tower(int player, int unit, int *tower_x, int *tower_y,
 }
 
 /*
- * Sends a Settlers unit at x, y toward the player's new landmass to settle, if there is one:
- * straight there if it flies or crosses water; else to the coast, or from beside water onto a
- * transport next to it, or with none there has it wait and makes the water a pickup point.
- * `group` and `slot` are its AI group and slot.
+ * Sends a unit with Create Outpost at x, y toward the player's new landmass to settle on its
+ * plane (ai_new_landmass_arcanus), if there is one: straight there if it flies or crosses water;
+ * else to a free land square by the nearest coast, or from beside water onto a transport next
+ * to it, or with none there has it wait and makes the water a pickup point. `group` and `slot`
+ * are its AI group and slot. Returns 0, or nothing.
  */
 int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int player, int group, int slot)
 {
@@ -2099,7 +2113,10 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
                         square_x -= 60;
                     if (Square_Is_Ship_Pickup_Water(square_x, square_y, plane) != 0) {
                         found_water = 1;
-                        dest_x = col;   /* the column before wrapping */
+                        /* BUG: the column before wrapping is kept, so beside the map's west or
+                           east edge the pickup point is column -1 or 60, off the map, rather
+                           than the water beside the settlers */
+                        dest_x = col;
                         dest_y = square_y;
                     }
                 }
@@ -2112,7 +2129,7 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
         } else {
             found_transport = 0;
             for (i = 0; i < ai_num_own_groups && found_transport == 0; i++) {
-                if (ai_own_groups[i].plane == plane && (ai_own_groups[i].flags & 1)) {   /* has a transport */
+                if (ai_own_groups[i].plane == plane && (ai_own_groups[i].flags & AI_GROUP_TRANSPORT)) {
                     square_x = ai_own_groups[i].x;
                     square_y = ai_own_groups[i].y;
                     if (abs(x - square_x) < 2 && abs(y - square_y) < 2) {
@@ -2157,7 +2174,7 @@ int far AI_Add_Pickup_Point(int x, int y, int plane)
 /* Whether the player's units should pass through the tower at x, y on `plane`: returns 1 if the
    landmass it leads to on the other plane holds a neutral or hostile city (unless the player's
    plan holds it or avoids it, status 1 or 4) or more than 10 squares (unless the plan is to
-   settle it, status 3), else 0. A city counts by its square's landmass on its own plane. */
+   settle it, status 3), else 0. */
 int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)
 {
     int i;
@@ -2172,6 +2189,8 @@ int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)
     landmass = square_landmass[other_plane][y][x];
     if (ai_landmass_plans[other_plane].status[player * 180 + landmass] != 1 &&
         ai_landmass_plans[other_plane].status[player * 180 + landmass] != 4) {
+        /* BUG: the cities are not kept to the other plane, so a neutral or hostile city on the
+           tower's own plane, on a landmass of that number, makes the tower worth crossing */
         for (i = 0; i < city_count && found == 0; i++) {
             if (square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == landmass) {
                 owner = city_list[i].owner;
@@ -2195,8 +2214,9 @@ int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)
 
 /*
  * Replans the player's landmass `landmass` of `plane` at once, as AI_Update_Landmass_Plans replans them all:
- * clears its units' orders, rates it held, contested, to settle or to avoid (status 1 to 4) by
- * the cities and the cost of the units on it, and picks a free target square for it anew.
+ * clears the orders of its units without Construction, rates it held, contested, to settle or
+ * to avoid (status 1 to 4) by the cities and the cost of the units on it, and picks a free
+ * target square for it anew.
  */
 void far AI_Replan_Landmass(int player, int landmass, register int plane)
 {
@@ -2231,7 +2251,8 @@ void far AI_Replan_Landmass(int player, int landmass, register int plane)
     enemy_strength = 0;
     /* BUG: `plane` is overwritten with each city's plane here and each unit's plane below, so the
        rest rates and retargets the landmass of this number on the plane of the last unit in the
-       list (often the wrong one), counting cities and units of both planes' landmasses */
+       list without Create Outpost (often the wrong one), counting cities and units of both
+       planes' landmasses */
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
             plane = city_list[i].plane;
@@ -2251,7 +2272,7 @@ void far AI_Replan_Landmass(int player, int landmass, register int plane)
        each city's column counts toward the player's strength and its row toward the enemy's */
     for (i = 0; i < unit_count; i++) {
         type = unit_list[i].unit_type;
-        if (!(unit_types[type].abilities & 0x20)) {   /* not Create Outpost */
+        if (!(unit_types[type].abilities & ABILITY_CREATE_OUTPOST)) {
             plane = unit_list[i].plane;
             if (square_landmass[plane][unit_list[i].y][unit_list[i].x] == landmass) {
                 if (unit_list[i].owner == player)

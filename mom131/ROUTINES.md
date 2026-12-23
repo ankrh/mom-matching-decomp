@@ -9797,22 +9797,22 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xE956F  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Meld`](#ai_order_meld), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea).
-- <a id="ai_send_settlers"></a>**`AI_Send_Settlers`**: Sends out the player's Settlers on `landmass`: each settles where it stands at a chance its wizard's objective sets (Expansionist most), if the site is good and, from turn 100, no other's units are near (or 1 in 5); else crosses at a tower, goes to the best city site of the landmass for its distance, or heads for a new landmass (AI_Send_Settlers_To_New_Landmass).  
+- <a id="ai_send_settlers"></a>**`AI_Send_Settlers`**: Sends out the units with Create Outpost in the player's AI groups on `landmass`: each settles where it stands at a chance in 5 its wizard's objective sets (Expansionist most), if the site is good and, from turn 100, no other's units are within 3 squares (or 1 in 5); else crosses at a tower (AI_Find_Crossing_Tower), goes to the landmass's best city site for its distance, or heads for a new landmass  
   `int far AI_Send_Settlers(int player, int landmass)`  
   WIZARDS.EXE 0xE9831  
   Calls [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Settle`](#ai_order_settle), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`Approximate_Distance`](#approximate_distance), [`City_Site_Problem`](#city_site_problem), [`Map_AI_Tables`](#map_ai_tables), [`Other_Unit_Nearby`](#other_unit_nearby), [`Roll_Die`](#roll_die), [`Survey_City_Site`](#survey_city_site).  
   Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
-- <a id="ai_send_purifiers"></a>**`AI_Send_Purifiers`**: Finds the first corrupted square of `landmass` on `plane` free of others' units with an unguarded city, lair or node (ai_square_threats exactly 0x8000) within 2 squares; returns 0 if there is none.  
+- <a id="ai_send_purifiers"></a>**`AI_Send_Purifiers`**: Finds the first corrupted square of `landmass` on `plane` free of others' units that has within 2 squares an unguarded site (ai_square_threats exactly AI_THREAT_SITE: one of the player's cities, or a node or lair, with no other's units or guards); returns 0 if there is none.  
   `int far AI_Send_Purifiers(int landmass, register int plane)`  
   WIZARDS.EXE 0xE9BF0  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Purify`](#ai_order_purify).  
   Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
-- <a id="ai_send_engineers"></a>**`AI_Send_Engineers`**: Sends each of the AI's units with Construction to the nearest city on its plane (on `landmass` unless its ai_own_groups entry has flag 8); within a square of it, has the unit build a road (AI_Order_Build_Road) to the nearest city of the same landmass not yet joined to it by road.  
+- <a id="ai_send_engineers"></a>**`AI_Send_Engineers`**: Sends each unit with Construction in the AI's groups to the nearest city on its plane, of any owner (on `landmass` unless its group crosses water); within a square of it, has the unit build a road (AI_Order_Build_Road) to the nearest city of that city's landmass not yet joined to it by road.  
   `void far AI_Send_Engineers(int landmass)`  
   WIZARDS.EXE 0xE9DF8  
   Calls [`AI_Order_Build_Road`](#ai_order_build_road), [`AI_Order_Go_To`](#ai_order_go_to), [`Far_Test_Bit`](#far_test_bit), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders).
-- <a id="ai_order_go_to"></a>**`AI_Order_Go_To`**: Orders the unit to go to x, y and takes it out of AI group `group` (its ai_group_units slot `slot`): order 16 (move) onto others' units in the open, else 3 (go to).  
+- <a id="ai_order_go_to"></a>**`AI_Order_Go_To`**: Orders the unit to go to x, y and takes it out of AI group `group` (its ai_group_units slot `slot`): order 16 (move, to attack) onto others' units away from any city, lair or node, else 3 (go to).  
   `int far AI_Order_Go_To(int unit, int x, int y, int group, int slot)`  
   WIZARDS.EXE 0xEA19B  
   Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Noncombat_Units_Out`](#ai_send_noncombat_units_out), [`AI_Send_Purifiers`](#ai_send_purifiers), [`AI_Send_Settlers`](#ai_send_settlers), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Strongest_To_Target`](#ai_send_strongest_to_target) and 1 more.
@@ -9836,7 +9836,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far AI_Order_Purify(int unit, int group, int slot)`  
   WIZARDS.EXE 0xEA3CA  
   Called by [`AI_Send_Purifiers`](#ai_send_purifiers).
-- <a id="other_unit_nearby"></a>**`Other_Unit_Nearby`**: Returns 1 if a unit not of `player` stands on `plane` within `range` squares of x, y (the column not wrapping), else 0.  
+- <a id="other_unit_nearby"></a>**`Other_Unit_Nearby`**: Returns 1 if a unit not of `player` stands on `plane` within `range` squares of x, y, else 0.  
   `int far Other_Unit_Nearby(int x, int y, int plane, int range, int player)`  
   WIZARDS.EXE 0xEA419  
   Called by [`AI_Send_Settlers`](#ai_send_settlers).
@@ -9849,7 +9849,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xEA600  
   Calls [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`AI_Send_Settlers`](#ai_send_settlers).
-- <a id="ai_send_settlers_to_new_landmass"></a>**`AI_Send_Settlers_To_New_Landmass`**: Sends a Settlers unit at x, y toward the player's new landmass to settle, if there is one: straight there if it flies or crosses water; else to the coast, or from beside water onto a transport next to it, or with none there has it wait and makes the water a pickup point.  
+- <a id="ai_send_settlers_to_new_landmass"></a>**`AI_Send_Settlers_To_New_Landmass`**: Sends a unit with Create Outpost at x, y toward the player's new landmass to settle on its plane (ai_new_landmass_arcanus), if there is one: straight there if it flies or crosses water; else to a free land square by the nearest coast, or from beside water onto a transport next to it, or with none there has it wait and makes the water a pickup point.  
   `int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int player, int group, int slot)`  
   WIZARDS.EXE 0xEA86D  
   Calls [`AI_Free_Land_Square_Near`](#ai_free_land_square_near), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Wait`](#ai_order_wait), [`Square_Is_Ship_Pickup_Water`](#square_is_ship_pickup_water), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).  
@@ -9862,7 +9862,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)`  
   WIZARDS.EXE 0xEABBF  
   Called by [`AI_List_Landmass_Targets`](#ai_list_landmass_targets).
-- <a id="ai_replan_landmass"></a>**`AI_Replan_Landmass`**: Replans the player's landmass `landmass` of `plane` at once, as AI_Update_Landmass_Plans replans them all: clears its units' orders, rates it held, contested, to settle or to avoid (status 1 to 4) by the cities and the cost of the units on it, and picks a free target square for it anew.  
+- <a id="ai_replan_landmass"></a>**`AI_Replan_Landmass`**: Replans the player's landmass `landmass` of `plane` at once, as AI_Update_Landmass_Plans replans them all: clears the orders of its units without Construction, rates it held, contested, to settle or to avoid (status 1 to 4) by the cities and the cost of the units on it, and picks a free target square for it anew.  
   `void far AI_Replan_Landmass(int player, int landmass, register int plane)`  
   WIZARDS.EXE 0xEAD51  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  

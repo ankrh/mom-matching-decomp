@@ -16,6 +16,8 @@ struct Terrain_Move_Cost { char f_0, walking_cost, forester_cost, mountaineer_co
 #define SPECIAL_NIGHTSHADE 0x80
 /* Bit of a tile's first byte in terrain_picture_table (its low seven bits hold its first EMS page). */
 #define TERRAIN_PICTURE_ANIMATED 0x80  /* an animated tile: its 4 frames follow one another, terrain_frame picking one */
+/* A bit of an ai_square_threats entry (its low 14 bits hold others' strength there / 10). */
+#define AI_THREAT_SITE     0x8000  /* a city, lair or node stands on the square */
 struct Credits_Line { char *role; char *name; };
 /* A hero's starting stats, one per hero unit type, from which Init_Hero_Stats fills hero_stats. */
 struct Hero_Template {
