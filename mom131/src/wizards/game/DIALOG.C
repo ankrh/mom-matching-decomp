@@ -121,10 +121,10 @@ int far Show_Confirm_Box(char *question)
     while (!done) {
         picked = abs(Get_Input());
         /* abs() lets a right-click on a button (-its control) count as a click on it. */
-        /* BUG: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the Yes button
-           (the first control added), so the test for -1 is never true: playing without a mouse,
-           Esc answers Yes instead of No ("Do you wish to flee?" flees the battle, for one). Fixed
-           in CP 1.60. */
+        /* BUG: playing without a mouse, Esc in a Yes/No confirmation box answers Yes instead of No
+           ("Do you wish to flee?" flees the battle, for one). abs() turns the -1 Get_Input gives
+           for Esc into 1, yes_button (the first control added), so the test for -1 is never true.
+           Fixed in CP 1.60. */
         if (picked == -1 || picked == no_button) {
             done = 1;
             answer = 0;
@@ -304,9 +304,9 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
     cancel_area = -1000;
     while (!done) {
         picked = Get_Input();
-        /* BUG: playing without a mouse, Get_Input gives -1 for Esc before it looks at cancel_area's
-           Esc key, and -1 is no control here, so Esc does not close the list box. Fixed in CP
-           1.60. */
+        /* BUG: playing without a mouse, Esc does not close a list box. Get_Input gives -1 for Esc
+           before it looks at cancel_area's Esc hotkey, and -1 is none of the controls tested here.
+           Fixed in CP 1.60. */
         if (picked == cancel_area) {
             done = 1;
             choice = -1;
@@ -775,8 +775,10 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
     unused_done = 0;
     if (notice_draw_mode == 1) {
         Set_Draw_To_Back_Page();
-        /* LATENT BUG: draws Show_Notice's box, without the realm picture and with its text and side
-           misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1 */
+        /* LATENT BUG: a realm notice drawn once without waiting would come out as Show_Notice's box,
+           its realm picture left out (in style 2, at Show_Notice's place) and its text and side
+           misplaced. With notice_draw_mode 1 it calls Draw_Notice_Box where Draw_Realm_Notice_Box
+           belongs; nothing sets notice_draw_mode to 1. */
         Draw_Notice_Box();
     } else
         Wait_For_Input();
@@ -1021,8 +1023,9 @@ void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int star
                 VGA_Draw_Pattern_Line(x, top, right, top, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
         } else if (start_right > end_right) {
-            /* BUG: the third line draws the left side again where the top side belongs, so the
-               beam has no top edge */
+            /* BUG: an Expanding Help beam to a window below and left of where it starts has no top
+               edge. The third line draws the left side, left, top to left, bottom, again where the
+               top side, left, top to x, top, belongs. */
             for (x = start_right - 2; x > end_right; x -= 2) {
                 top = (x - start_right) * (end_top - start_top) / (end_right - start_right) + start_top;
                 bottom = (x - start_right) * (end_bottom - start_bottom) / (end_right - start_right) + start_bottom;
@@ -1055,8 +1058,13 @@ void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int star
                 VGA_Draw_Pattern_Line(x, bottom, right, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
         } else if (start_right > end_right) {
-            /* BUG: top and bottom go by the left edges, which misplaces them (and divides by zero
-               if the left edges are equal), and the third line is a dot where the bottom side belongs */
+            /* LATENT BUG: an Expanding Help beam to a window above and left of where it starts would
+               be drawn out of shape, its sides' ends misplaced and its bottom edge missing (or would
+               stop the game with a divide error if their left edges lined up). top and bottom go by
+               the left edges, x - start_left over end_left - start_left, where the right edges
+               belong, and the third line, x, top to x, top, is a dot where the bottom side belongs.
+               No window zooms out of a place reaching below and right of it: the unit view's ends at
+               248, 190, the Mirror's at 254, 197, and the group list's at 283, right of the map. */
             for (x = start_right - 2; x > end_right; x -= 2) {
                 top = (x - start_left) * (end_top - start_top) / (end_left - start_left) + start_top;
                 bottom = (x - start_left) * (end_bottom - start_bottom) / (end_left - start_left) + start_bottom;
@@ -1088,8 +1096,10 @@ void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int star
                 VGA_Draw_Pattern_Line(x, top, x, bottom, patterns[0][Roll_Die(4) - 1], 12, 0);
             }
         } else {
-            /* BUG: right works out to x itself instead of the left edge, so the top and bottom
-               sides are dots and only the right side is drawn */
+            /* BUG: an Expanding Help beam to a window left of where it starts (a unit view opened
+               from the main screen's units, for one) has only its right sides, no top or bottom
+               edges. right works out to x itself, from end_right and start_right, where the left
+               edge, from end_left and start_left, belongs, so the top and bottom lines are dots. */
             for (x = start_right - 2; x > end_right; x -= 2) {
                 top = (x - start_right) * (end_top - start_top) / (end_right - start_right) + start_top;
                 bottom = (x - start_right) * (end_bottom - start_bottom) / (end_right - start_right) + start_bottom;
@@ -1125,9 +1135,11 @@ void far Step_Bitmap_Growth(int x, int y, unsigned bitmap, int steps, int *draw_
     top = y - height;
     right = left + width - 1;
     bottom = top + height - 1;
-    /* LATENT BUG: holding the left or top side on the screen puts the opposite side half the
-       bitmap's size from it instead of its whole size; that side is only tested against the
-       screen's far edge, which no bitmap the game grows comes near. */
+    /* LATENT BUG: a bitmap over 311 pixels wide or tall, held off the screen's left or top edge,
+       would not then be held off the right or bottom one. Holding left or top at 5 sets right to
+       width / 2 + 4 and bottom to height / 2 + 4, half the bitmap's size from it instead of its
+       whole; only the tests against 315 below read them, and the item popups, the only bitmaps
+       grown, are far smaller. */
     if (left < 5) {
         left = 5;
         right = width / 2 + 4;
@@ -1140,9 +1152,10 @@ void far Step_Bitmap_Growth(int x, int y, unsigned bitmap, int steps, int *draw_
         right = 315;
         left = 315 - width + 1;
     }
-    /* LATENT BUG: the bottom is held to 315, the right edge's limit, not to the 200-line screen's;
-       the bitmap ends just above its point, which lies on the screen, so it never runs off the
-       bottom either way. */
+    /* LATENT BUG: a bitmap growing out of a point in the screen's bottom 5 lines would end nearer
+       than 5 pixels to its bottom edge. The bottom is held to 315, the right edge's limit, where
+       the 200-line screen's 195 belongs; the bitmap ends just above its point, and the item
+       popups, the only bitmaps grown, grow out of points no lower than line 181. */
     if (bottom > 315) {
         bottom = 315;
         top = 315 - height + 1;
