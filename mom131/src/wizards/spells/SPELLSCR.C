@@ -718,8 +718,9 @@ void far Draw_Target_Wizard_Screen(void)
             strcat(message_buffer, " points of mana");
             break;
         case 3:
-            /* BUG: the possessive ends in a space and the text after it begins with one, so the
-               message reads "<wizard>'s  relations have been subverted", with two spaces */
+            /* BUG: the Subversion message reads "<wizard>'s  relations have been subverted", with
+               two spaces. The possessive ("' " or "'s ") ends in a space and the text strcat'd
+               after it begins with one. */
             strcat(message_buffer, message_buffer[strlen(message_buffer) - 1] == 's' ? "' " : "'s ");
             strcat(message_buffer, " relations have been subverted");
             break;
@@ -897,14 +898,16 @@ int far Run_Target_Wizard_Screen(int spell)
         }
     }
     Dissolve_To_Main_Screen();
-    /* BUG: called without screen_space, so the DI register
-       this routine saved on the stack is taken for the space's segment: a word of whatever memory
-       that points at is overwritten, and the screen's pictures are not freed from screen_space.
+    /* BUG: leaving the target wizard screen overwrites a word of memory at a stray address, which
+       can corrupt whatever lies there. Undo_Space_To_Mark is called without screen_space, so it
+       takes the DI register this routine saved on the stack for the space's segment and copies
+       its word 14 over its word 10, and the screen's pictures are not freed from screen_space.
        Fixed in CP 1.60. */
     Undo_Space_To_Mark();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
-    /* LATENT BUG: target is never set when the player cancels; the one caller stores the result
-       but reads it no further */
+    /* LATENT BUG: when the player cancels, the screen would return no target but an unset value,
+       or the last wizard clicked. target is set only by clicking a wizard's portrait; the one
+       caller, Cast_Overland_Spell, stores the result but never reads it. */
     return target;
 }
