@@ -97,9 +97,9 @@ void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items,
                     items[*num_items] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j];
                     *num_items = *num_items + 1;
                 }
-                /* BUG: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys
-                   its "items" and so wipes out item 0, whoever holds it. Fixed in CP 1.60
-                   (W618FIX). */
+                /* BUG: when the Chosen is slain, a magic item (item 0) is destroyed, whoever holds
+                   it. The emptied slots are set to 0, an item, not to -1, and Remove_Unit destroys
+                   the Chosen's items. Fixed in CP 1.60 (W618FIX). */
                 wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] = 0;
             }
         }
@@ -153,9 +153,9 @@ void far Apply_Black_Wind(int x, int y, int plane, int spell)
                     items[num_items] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
                     num_items++;
                 }
-                /* BUG: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys
-                   its "items" and so wipes out item 0, whoever holds it. Fixed in CP 1.60
-                   (W618FIX). */
+                /* BUG: when the Chosen is slain, a magic item (item 0) is destroyed, whoever holds
+                   it. The emptied slots are set to 0, an item, not to -1, and Remove_Unit destroys
+                   the Chosen's items. Fixed in CP 1.60 (W618FIX). */
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
         }
@@ -220,13 +220,16 @@ int far Apply_Call_The_Void(int city)
 
     for (i = city_list[city].x - 2; i <= city_list[city].x + 2; i++) {
         if (i < 0) wrapped_x = i + 60;
-        /* BUG: should be i >= 60; for a city in the last two columns, column 60 is left
-           unwrapped and corrupts the westmost square of the row below instead */
+        /* BUG: Call the Void on a city in the two eastmost columns may corrupt the westmost
+           square of the next row south instead of column 0 across the map's edge. The test is
+           i > 60, not i >= 60, so column 60 is left unwrapped: square_flags[plane][j][60] is
+           square [j + 1][0]. */
         else if (i > 60) wrapped_x = i - 60;
         else wrapped_x = i;
         for (j = city_list[city].y - 2; j <= city_list[city].y + 2; j++) {
-            /* BUG: should be j >= 40; for a city in the two southmost rows, row 40 lies past the
-               plane, so Myrror's north edge (from Arcanus) or memory past the map gets corrupted */
+            /* BUG: Call the Void on a city in the two southmost rows may also corrupt a square on
+               Myrror's north edge (cast on Arcanus) or memory past the map (on Myrror). The test
+               is j > 40, not j >= 40, so row 40, past the plane, is let through. */
             if (j < 0 || j > 40) continue;
             if (Roll_Die(2) != 1) continue;
             if (Square_Is_Sailable(wrapped_x, j, city_list[city].plane) != 1)
@@ -504,10 +507,11 @@ int far Cast_Stasis(int player)
             }
             Undo_Space_To_Mark(screen_space);
         }
-        /* BUG: the animation plays even when a city's defenses stopped the spell. */
-        /* BUG: x is the map column by now, not a unit, and the test is the wrong way round: a
-           computer wizard's Stasis shows when unit number x is the human's or the square is out of
-           the human's sight, and not for a group the human sees. */
+        /* BUG: Stasis's animation plays even when a city's defenses stopped the spell. It lies
+           outside the if (ok == 1) that follows Spell_Passes_City_Defenses. */
+        /* BUG: a computer wizard's Stasis is shown when unit number x is the human's or the
+           square is out of the human's sight, and not on a group the human sees. x is the map
+           column by now, not a unit, and Square_Is_Visible is tested == 0, the wrong way round. */
         if (player == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, plane) == 0) {
             Load_Spell_Sound(SPELL_STASIS);
             Load_Spell_Animation(SPELL_STASIS);
@@ -534,14 +538,16 @@ int far Cast_Natures_Cures(int player)
 
     if (player == 0) ok = Pick_Spell_Target(1, &x, &y, &plane, &left, &top, "Nature's Cures");
     else ok = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, SPELL_NATURES_CURES, player);
-    /* BUG: for a computer wizard x, y and plane are already a square, so x is taken as a unit
-       here too: its Nature's Cures heals the group of unit number x (the column) instead. */
+    /* BUG: a computer wizard's Nature's Cures heals the group of unit number x (its target's map
+       column) instead of the group it aimed at. AI_Pick_Square_Spell_Target has already stored
+       a square in x, y and plane, but x is taken as a unit here too. */
     y = unit_list[x].y;
     plane = unit_list[x].plane;
     x = unit_list[x].x;
     if (ok == 1) {
-        /* BUG: x is a map column by now, not a unit: whether the human sees the spell depends on
-           the square of unit number x, not on the group healed. */
+        /* BUG: whether the human is shown a computer wizard's Nature's Cures depends on the
+           square of unit number x, not on the group healed. x is a map column by now, not a
+           unit. */
         if (player == 0 || Square_Is_Visible(unit_list[x].x, unit_list[x].y, unit_list[x].plane) != 0) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
@@ -802,9 +808,9 @@ void far Apply_Natures_Wrath(int caster)
                             items[num_items] = wizard_records[unit_list[garrison[k]].owner].heroes[unit_list[garrison[k]].hero_idx].items[j];
                             num_items++;
                         }
-                        /* BUG: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys
-                           its "items" and so wipes out item 0, whoever holds it. Fixed in CP 1.60
-                           (W618FIX). */
+                        /* BUG: when the Chosen is slain, a magic item (item 0) is destroyed, whoever
+                           holds it. The emptied slots are set to 0, an item, not to -1, and
+                           Remove_Unit destroys the Chosen's items. Fixed in CP 1.60 (W618FIX). */
                         wizard_records[unit_list[garrison[k]].owner].heroes[unit_list[garrison[k]].hero_idx].items[j] = 0;
                     }
                 }
