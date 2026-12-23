@@ -29,7 +29,7 @@ from tkinter import ttk
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from batch_dos import DEFAULT_RUNS, MODELS  # noqa: E402
-from version_dos import EXES, FILE_PREFIX, fun_name  # noqa: E402
+from version_dos import EXES, fun_name  # noqa: E402
 
 REFRESH_MS = 3000
 WHEEL_ROWS = 4                              # rows one notch of the mouse wheel scrolls
@@ -146,8 +146,8 @@ def snapshot(runs_dir):
     plan = read_json(os.path.join(runs_dir, 'plan.json'), None)
     since = when(plan['started']) if plan else dt.datetime.now() - dt.timedelta(hours=6)
     latest = {}                             # routine: its newest run directory since the start
-    for d in (d for d in glob.glob(os.path.join(runs_dir, '*', 'FUN_*'))     # any executable's
-              if re.match(FILE_PREFIX, os.path.basename(os.path.dirname(d)))):  # segment folder
+    for d in (d for d in glob.glob(os.path.join(runs_dir, '*', '*'))   # a segment folder's runs:
+              if os.path.exists(os.path.join(d, 'match.json'))):           # a matching run has one
         m = STAMP.search(d)
         if m and when(m.group(1)) >= since - dt.timedelta(seconds=5):
             name = os.path.basename(d).split('-')[0]

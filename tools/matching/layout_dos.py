@@ -6,8 +6,9 @@ only at its own address.
 
     layout_dos.py EXE [--version DIR] [FILE...]
 
-EXE is the executable whose segments the files are named for (WIZARDS.EXE's S*.C, MAGIC.EXE's
-M*.C, ITEMMAKE.EXE's I*.C). Each FILE (default: every such file of the version) is laid out in
+EXE is the executable whose segments the files hold. Each FILE (default: the C files
+matches.json lists for EXE and no other, and those named for its segments that it lists for none,
+such as a new S80330.C; a file several build is laid out for the one FILE is given with) is laid out in
 place; a matched routine whose
 compiled length is not its length in the executable is reported, and the routines after it are
 left where they fall. An inventory entry inside a matched routine's compiled extent is taken to be
@@ -232,17 +233,25 @@ def segment_spans(exe):
 
 
 def lay_out_file(name, text, version, exe):
-    """lay_out() for segment file `name` of `version`, named for its segment in exe (a path), with
-    `text` as its source (LF line ends) and the version's MOM.H and matches.json."""
+    """lay_out() for segment file `name` of `version` in exe (a path), with `text` as its source
+    (LF line ends) and the version's MOM.H and matches.json. The file's segment is the one its
+    matched routines lie in, else the one its name gives (a file nothing of is matched yet)."""
     man, x = Manifest(version), exe_name(exe)
+    syms = Symbols(os.path.join(version, 'symbols.json'))
     mom_h = open(version_path(version, HEADER), encoding='latin1').read().replace('\r\n', '\n')
     headers = {f: open(p, encoding='latin1').read().replace('\r\n', '\n')
                for f, p in source_files(version).items()
                if f.upper().endswith('.H') and f.upper() != HEADER}
-    start, end, entries = segment_spans(exe)[int(name[1:-2], 16)]
+    spans = segment_spans(exe)
+    base = {f.upper(): b for f, b in man.file_segments(x, syms, spans).items()}.get(name.upper())
+    if base is None:
+        m = re.fullmatch(re.escape(PREFIX[x]) + r'([0-9A-F]{5})\.C', name.upper())
+        if not m or int(m.group(1), 16) not in spans:
+            raise SystemExit(f'{name}: no segment of {x} holds its routines or has its name')
+        base = int(m.group(1), 16)
+    start, end, entries = spans[base]
     matched = set(man.names(x, name))
-    where = {n: v for (k, v), n in Symbols(os.path.join(version, 'symbols.json')).of(x).items()
-             if k == 'code'}
+    where = {n: v for (k, v), n in syms.of(x).items() if k == 'code'}
     return lay_out(text, mom_h, name, start, end, entries, matched, man.bcc, x, where,
                    exact_end=not no_table(exe), headers=headers)
 
@@ -255,7 +264,11 @@ def main():
     a = p.parse_args()
     a.exe = game_exe(a.exe)
     lead = PREFIX[exe_name(a.exe)]
-    files = a.files or [f for f in source_files(a.version) if re.match(lead + r'[0-9A-F]{5}\.C$', f)]
+    man, x = Manifest(a.version), exe_name(a.exe)
+    alone = {f for f in man.files(x) if f.upper().endswith('.C') and
+             not any(f in man.files(e) for e in man.exes() if e != x)}
+    files = a.files or sorted(alone | {f for f in source_files(a.version) if re.match(lead + r'[0-9A-F]{5}\.C$', f)
+                                       and not any(f in man.files(e) for e in man.exes())})
     bad = 0
     for f in files:
         path = version_path(a.version, f, a.exe)

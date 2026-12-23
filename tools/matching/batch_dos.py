@@ -135,8 +135,18 @@ def at_of(name):
     return int(m.group(2), 16)
 
 
+_segfiles = {}
+
+
 def segfile(base):
-    return file_stem(EXE, base) + '.C'
+    """The source file of EXE's segment at base: the first that matches.json lists with routines
+    there, else the C file named for it (a segment nothing of is matched yet, or a new one)."""
+    if EXE not in _segfiles:
+        from layout_dos import segment_spans
+        _segfiles[EXE] = {}
+        for f, b in manifest().file_segments(EXE, symbols(), segment_spans(game_exe(EXE))).items():
+            _segfiles[EXE].setdefault(b, f)
+    return _segfiles[EXE].get(base) or file_stem(EXE, base) + '.C'
 
 
 def read_lf(path):
@@ -200,7 +210,7 @@ def queue(inv, base, matched):
     """The segment's unmatched routines, library code and needs_module ones aside, each after the
     routines of the segment it calls. A segment written as an .ASM file is whole: what the
     inventory finds there beyond its matched routines is data or a label inside one of them."""
-    if os.path.exists(vpath(file_stem(EXE, base) + '.ASM')):
+    if segfile(base).upper().endswith('.ASM') or os.path.exists(vpath(file_stem(EXE, base) + '.ASM')):
         return []
     left = {at for at, r in inv.routines.items()
             if inv.seg_of(at)[1] == base and at not in matched and not r['library']
@@ -1109,7 +1119,7 @@ class Batch:
             slots.release()
         try:
             stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
-            run_dir = os.path.join(self.a.runs_dir, segfile(base)[:-2],
+            run_dir = os.path.join(self.a.runs_dir, os.path.splitext(segfile(base))[0],
                                    f'{fun(at)}-{stamp}' if agent == AGENT else f'{fun(at)}-{agent}-{stamp}')
             with self.lock.first():             # the version's files as of one integration
                 prompt = prepare(run_dir, base, at, self.a.exe,     # judge-only runs start unseeded
@@ -1422,7 +1432,7 @@ def repair(a):
 SWEEPS = ('uncontort', 'asm_hw', 'names_data', 'names_code', 'readable', 'control_flow')
 NAMING = ('names_data', 'names_code', 'readable')
 REVIEWED = ('names_code', 'readable', 'control_flow')
-SHARED = ('MOM.H', 'TYPES.H', 'symbols.json')  # files any subject may edit, merged without a guard
+SHARED = (HEADER, TYPES, 'symbols.json')        # files any subject may edit, merged without a guard
 MAX_WAIT_H = 12
 
 

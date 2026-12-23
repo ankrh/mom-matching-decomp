@@ -48,7 +48,7 @@ sys.path[:0] = [_here, os.path.dirname(_here)]
 import link_dos  # noqa: E402
 from data_dos import account, publics  # noqa: E402
 from layout_dos import LEADING, segment_spans  # noqa: E402
-from version_dos import (HEADER, NAME_PREFIX, FILE_PREFIX, TYPES, VERSION,  # noqa: E402
+from version_dos import (HEADER, NAME_PREFIX, TYPES, VERSION,  # noqa: E402
                          Manifest, Symbols, data_name, source_files)
 from match_dos import (Obj, check_tree, compile_candidate, data_problems, game_exe,  # noqa: E402
                        scratch)
@@ -1010,7 +1010,7 @@ BSS_NOTE = ("/* Uninitialized globals, by the file that defines them. Borland C+
             "   global two files define is in the group of the first executable's. */")
 NOTE = re.compile(r'/\* Uninitialized globals, by the files? that defines? them\..*?\*/[^\S\n]*\n?',
                   re.S)
-GROUP = re.compile(r'^/\* ' + FILE_PREFIX + r'[0-9A-F]{5}\.C \*/[^\S\n]*\n?', re.M)
+GROUP = re.compile(r'^/\* [A-Z0-9_]{1,8}\.C \*/[^\S\n]*\n?', re.M)      # a group's file
 DEFINITION = re.compile(r'^(?!extern\b|static\b|typedef\b)[A-Za-z][^;={}]*;[^\S\n]*$')
 
 
