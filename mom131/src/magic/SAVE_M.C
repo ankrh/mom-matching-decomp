@@ -82,27 +82,27 @@ int g_B93E[10];
 int ai_landmass_plan_countdown_buf[8];
 int ai_target_landmass_myrror_buf[6];
 int ai_target_landmass_arcanus_buf[6];
-char g_M8132[538];
-int g_M8130;
-char g_M80E8[72];
+char neutral_record_rest[538];    /* wizard_records[5] at 0x4A to 0x264, where ai_target_landmass_arcanus_buf begins; only saved and loaded */
+int neutral_rampaging_counter;    /* wizard_records[5] at 0x48: WIZARDS.EXE's rampaging_monsters_counter; cleared for a new game */
+char neutral_record_start[72];    /* wizard_records[5] (the neutrals'), 0 to 0x48; only saved and loaded */
 struct Wizard_Record wizard_records[5];
 struct Player_Hero far *player_heroes;
 struct Overland_Unit far *unit_list;
 int contxxx_emm_handle;
-char g_M675A[412];
+char unused_M675A[412];
 int grand_vizier;                             /* 1 if the Grand Vizier picks the player's buildings */
 int world_data_space;
 int picture_space;
 int world_data_rest_block;
 int world_data_space_size;                             /* in paragraphs */
-char g_M6716[58];
+char unused_M6716[58];
 struct Building_Type far *magic_exe_building_data;
-char g_M6630[226];
+char unused_M6630[226];
 struct Spell_Data far *spell_data;
 struct Hero_Stats far *hero_stats[32];
-char g_M65A4[8];
+char unused_M65A4[8];
 struct Battle_Unit far *battle_unit;
-char g_M64B8[232];
+char unused_M64B8[232];
 char far *premade_items_used;                       /* [250]: 1 once that ITEMDATA.LBX item has been given out */
 struct Item_Record far *item_list;
 #include "GLOBALS.H"

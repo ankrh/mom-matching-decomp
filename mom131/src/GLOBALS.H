@@ -2576,7 +2576,7 @@ extern char g_M354A[];
 /* SAVE_M.C */
 extern int config_digi_io;
 extern char save_game_names[][20], g_M843C;
-extern int g_M8130, config_midi_dma, config_midi_irq, config_midi_driver, config_midi_io, config_digi_irq, config_digi_driver;
+extern int neutral_rampaging_counter, config_midi_dma, config_midi_irq, config_midi_driver, config_midi_io, config_digi_irq, config_digi_driver;
 extern struct Building_Type far *magic_exe_building_data;
 /* CREDITS.C */
 extern int credits_bitmap;
@@ -3196,5 +3196,5 @@ extern int blaster_dma_channel, blaster_irq, blaster_io_port;
 extern char unused_E8B2[];
 extern unsigned timbre_size;
 /* SAVE_M.C */
-extern char g_M64B8[], g_M65A4[], g_M6630[], g_M6716[], g_M675A[], g_M80E8[], g_M8132[], g_M843D[];
+extern char unused_M64B8[], unused_M65A4[], unused_M6630[], unused_M6716[], unused_M675A[], neutral_record_start[], neutral_record_rest[], g_M843D[];
 extern char g_M87B2[], g_M89AA[], g_M89BE[];
