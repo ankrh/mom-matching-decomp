@@ -324,7 +324,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
             Open_EMM_Animation("splmastr", wizard_records[shown_wizard].portrait);
             Reset_Picture_Frame(mastery_transition_animation);
         }
-        if (frames - 6 == animation_frame) {
+        if (animation_frame == frames - 6) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
             lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 0x1F, screen_space);
