@@ -831,6 +831,9 @@ void far Cast_Floating_Island(int player_arg)
     } else
         picked = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_FLOATING_ISLAND, player);
     if (picked == 1) {
+        /* BUG: a computer wizard's Floating Island is shown to the human on a visible square even
+           with the Enemy Spells option off. Unlike the other spells' tests, this one does not
+           test enemy_spells. Fixed in CP 1.60 (W754FIX). */
         if ((player == 0 || Square_Is_Visible(x, y, plane) != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
@@ -924,6 +927,9 @@ int far Cast_Lycanthropy(register int player)
            AI_Pick_Unit_Spell_Target does not refuse units with those mutations. */
         picked = AI_Pick_Unit_Spell_Target(0, &unit, SPELL_LYCANTHROPY, player);
     if (picked == 1) {
+        /* BUG: a computer wizard's Lycanthropy is shown to the human on a visible square even with
+           the Enemy Spells option off. Unlike the other spells' tests, this one does not test
+           enemy_spells. Fixed in CP 1.60 (W754FIX). */
         if (player == 0 || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) != 0) {
             Load_Spell_Sound(SPELL_LYCANTHROPY);
             Load_Spell_Animation(SPELL_LYCANTHROPY);
