@@ -815,8 +815,8 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
         }
     }
     first = 1;
-    if (((battle_units[unit].combat_enchantments & 0x8000) || (battle_units[unit].item_enchantments & 0x8000) || (battle_units[unit].abilities & 0x40)
-            || (unit_list[battle_units[unit].unit_idx].enchantments & 0x8000))
+    if (((battle_units[unit].combat_enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[unit].item_enchantments & ENCHANTMENT_INVISIBILITY)
+            || (battle_units[unit].abilities & ABILITY_INVISIBILITY) || (unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_INVISIBILITY))
         && battle_units[unit].owner != 0) {
         /* shown only when each side owns it or sees invisible units */
         if ((battle_units[unit].owner == combat_attacker || attacker_sees_invisible == 1)
@@ -828,7 +828,7 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
         shown = 1;
     /* Teleporting or Merging: one jump, to the square before the target or to the destination */
     start = 0;
-    if ((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80)) {
+    if ((battle_units[unit].movement_flags & ABILITY_TELEPORTING) || (battle_units[unit].movement_flags & ABILITY_MERGING)) {
         if (target > -1 && combat_path_x[combat_path_length - 1] == battle_units[target].x
             && combat_path_y[combat_path_length - 1] == battle_units[target].y) {
             if (combat_path_length > 1)
@@ -848,9 +848,9 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
         battle_units[unit].facing_x = combat_path_x[step];
         battle_units[unit].facing_y = combat_path_y[step];
         reached = 0;
-        /* LATENT BUG: with no target (-1 or -666) this reads battle_units[target], memory before the
-           table; were it to hold a live unit's status on a square of the path, the unit would attack
-           a battle unit that does not exist. */
+        /* LATENT BUG: with no target (-1 or -666) this reads battle_units[target], which is no battle unit:
+           the far index wraps to memory far past the table, in its segment; were that to hold a live
+           unit's status on a square of the path, the unit would attack a battle unit that does not exist. */
         if (battle_units[unit].facing_x == battle_units[target].x && battle_units[unit].facing_y == battle_units[target].y
             && battle_units[target].status == 0)
             reached = 1;
@@ -868,7 +868,7 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
             && Battle_Unit_Within_City_Walls(unit) == 1)
             break;
         if (shown == 1) {
-            if (!((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80))) {
+            if (!((battle_units[unit].movement_flags & ABILITY_TELEPORTING) || (battle_units[unit].movement_flags & ABILITY_MERGING))) {
                 if (sound_effects == 1) {
                     Play_Music_Or_Sound(silent_sound);
                     Mark_Space(world_data_space);
@@ -892,7 +892,7 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
                 }
                 if (sound_effects == 1)
                     Play_Music_Or_Sound(silent_sound);
-            } else if (battle_units[unit].movement_flags & 0x10)
+            } else if (battle_units[unit].movement_flags & ABILITY_TELEPORTING)
                 Move_By_Teleporting(unit, combat_path_x[step], combat_path_y[step]);
             else
                 Move_By_Merging(unit, combat_path_x[step], combat_path_y[step]);
@@ -921,7 +921,7 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
         battle_units[unit].facing_x = last_x + dx;
         battle_units[unit].facing_y = last_y + dy;
     }
-    if (!((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80)))
+    if (!((battle_units[unit].movement_flags & ABILITY_TELEPORTING) || (battle_units[unit].movement_flags & ABILITY_MERGING)))
         battle_units[unit].moves = battle_units[unit].moves - combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x];
     else
         battle_units[unit].moves = battle_units[unit].moves - 2;
