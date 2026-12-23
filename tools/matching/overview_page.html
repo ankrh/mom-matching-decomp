@@ -21,7 +21,6 @@ nav { position:sticky; top:var(--hh); height:calc(100vh - var(--hh)); overflow:a
       border-right:1px solid var(--line); font-size:13.5px }
 nav h3 { margin:14px 0 4px; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--soft) }
 nav h4 { margin:8px 0 2px 8px; font-size:12px; font-weight:600; color:var(--soft) }
-.path { font:12px var(--code); color:var(--soft); margin-left:4px; align-self:center }
 nav a { display:flex; justify-content:space-between; padding:2px 8px; border-radius:6px; color:var(--ink);
         text-decoration:none; font-family:var(--code); font-size:12.5px }
 nav a:hover { background:var(--chip) } nav a span { color:var(--soft) }
@@ -29,6 +28,7 @@ main { padding:6px 32px 80px; max-width:1000px; min-width:0 }
 section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:18px 0 }
 section, .r { scroll-margin-top:calc(var(--hh) + 14px) }
 section h2 { margin:0 0 4px; font:600 17px var(--code) }
+section h2 a { color:inherit; text-decoration:none } section h2 a:hover { text-decoration:underline }
 .meta { display:flex; gap:6px; margin-bottom:10px }
 .chip { font-size:11.5px; padding:1px 8px; border-radius:99px; background:var(--chip); color:var(--accent) }
 .head { color:var(--soft); margin:0 0 12px }
@@ -64,10 +64,10 @@ function render() {
   const links = (label, ns) => ns && ns.length ? `<details><summary>${label} (${ns.length})</summary>` +
     ns.map(n => `<a href="#${n.toLowerCase()}">${n}</a>`).join(', ') + `</details>` : '';
   let nf = 0, nr = 0, nb = 0, nl = 0, nav = '', main = '';
-  for (const [folder, title] of GROUPS) {
+  for (const folder of GROUPS) {
     let part = '', sub = null;
     for (const f of DATA.filter(x => x.folder === folder)) {
-      const fileHit = re && test(f.f + ' ' + f.head);
+      const fileHit = re && test(f.path + ' ' + f.head);
       const rs = f.r.filter(r => (!bugsOnly || (r.b && r.b.length)) &&
                                  (fileHit || test(r.n + ' ' + (r.d || '') + ' ' + (r.b || []).map(b => b.text).join(' '))));
       const fb = (f.b || []).filter(b => !bugsOnly || true).filter(b => fileHit || test(b.text));
@@ -75,17 +75,17 @@ function render() {
       nf++; nr += rs.length;
       for (const r of rs) for (const b of r.b || []) b.latent ? nl++ : nb++;
       for (const b of fb) b.latent ? nl++ : nb++;
-      if (f.sub !== sub) { sub = f.sub; if (sub) part += `<h4>${sub}</h4>`; }
+      if (f.sub !== sub) { sub = f.sub; if (sub) part += `<h4>${folder}/${sub}/</h4>`; }
       part += `<a href="#${fid(f.f)}">${f.f}<span>${rs.length}</span></a>`;
-      main += `<section id="${fid(f.f)}"><h2>${hl(f.f)}</h2><div class="meta">` +
-        f.progs.map(p => `<span class="chip">${p}</span>`).join('') + `<span class="path">${[f.folder, f.sub].filter(x => x).join('/')}/</span></div>` +
+      main += `<section id="${fid(f.f)}"><h2><a href="${f.path}" title="the source file">${hl(f.path)}</a></h2><div class="meta">` +
+        f.progs.map(p => `<span class="chip">${p}</span>`).join('') + `</div>` +
         (f.head ? `<p class="head">${hl(f.head)}</p>` : '') + fb.map(bug).join('') +
         rs.map(r => r.copy
           ? `<div class="r copy"><span class="n">${hl(r.n)}</span> &mdash; the same code as in <a href="#${r.n.toLowerCase()}">${r.copy}</a></div>`
           : `<div class="r" id="${r.n.toLowerCase()}"><a class="n" href="#${r.n.toLowerCase()}">${hl(r.n)}</a> &mdash; ` +
             `${hl(r.d || '(no description yet)')}${(r.b || []).map(bug).join('')}${links('Calls', r.c)}${links('Called by', r.k)}</div>`).join('') + `</section>`;
     }
-    if (part) nav += `<h3>${title}</h3>` + part;
+    if (part) nav += `<h3>${folder}/</h3>` + part;
   }
   document.getElementById('nav').innerHTML = nav;
   document.getElementById('main').innerHTML = main || '<p>No match.</p>';

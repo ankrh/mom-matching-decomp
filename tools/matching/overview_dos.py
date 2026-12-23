@@ -242,7 +242,10 @@ def build(d, parts=None):
             callers[c].append(n)
     man, src = Manifest(d), os.path.join(d, SOURCE_DIR)
     data = []
-    for f in sorted(files, key=lambda f: os.path.relpath(version_path(d, f), src).replace(os.sep, '/').lower()):
+    def place(f):                                       # a folder's own files before its subfolders
+        parts = os.path.relpath(version_path(d, f), src).replace(os.sep, '/').lower().split('/')
+        return parts[0], len(parts) > 2, parts
+    for f in sorted(files, key=place):
         bugs = {}
         for n, latent, text in marks[f]:
             if not n or homes.get(n, [f])[0] == f:      # a copy's note is listed at its home
@@ -256,10 +259,11 @@ def build(d, parts=None):
                            'c': calls.get(n, []), 'k': callers.get(n, [])})
         head = SEGMENT.sub('', heads[f] or '')
         where = os.path.relpath(version_path(d, f), src).replace(os.sep, '/').split('/')[:-1] or ['']
-        data.append({'f': f, 'folder': where[0], 'sub': '/'.join(where[1:]),
+        data.append({'f': f, 'path': os.path.relpath(version_path(d, f), d).replace(os.sep, '/'),
+                     'folder': where[0], 'sub': '/'.join(where[1:]),
                      'progs': [e for e in EXES if f in man.files(e)],
                      'head': head[:1].upper() + head[1:], 'b': bugs.get(None, []) + bugs.get('', []), 'r': rs})
-    groups = [[SHARED_DIR, 'Shared']] + [[os.path.splitext(e)[0].lower(), e] for e in EXES]
+    groups = [SHARED_DIR] + [os.path.splitext(e)[0].lower() for e in EXES]
     title = f'{PROJECT["game"]} ({os.path.basename(os.path.normpath(d))}): routines and bugs'
     return (read(PAGE).replace('__TITLE__', title).replace('__GROUPS__', json.dumps(groups))
             .replace('__DATA__', json.dumps(data, separators=(',', ':'))))

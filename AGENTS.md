@@ -11,8 +11,7 @@
 | `GLOSSARY.md` | REFERENCE: the game's terms, from MoMwiki and the game's own strings, each with the identifier form names use; agents keep it current |
 | `tools/README.md` | REFERENCE: what the tools assume and how another project adapts them (`project.json`); agents keep it current |
 | `mom131/ASSEMBLY.md` | REFERENCE: the evidence for each kind of assembly in the version's source; agents keep it current |
-| `mom131/ROUTINES.md` | GENERATED: every routine with what it does, its addresses, callers and callees; `tools/matching/overview_dos.py` makes it from the source, nobody edits it |
-| `mom131/BUGS.md` | GENERATED: every bug and latent bug the source's comments mark, with its routine; `tools/matching/overview_dos.py` makes it from the source, nobody edits it |
+| `mom131/ROUTINES.html` | GENERATED: a page of every routine, file by file, with what it does, the bugs and latent bugs the source's comments mark, and what it calls and is called by; `tools/matching/overview_dos.py` makes it from the source, nobody edits it |
 | `PROPOSALS.md` | channel: agents append, only the user merges, edits or deletes |
 
 ## Purpose
@@ -82,15 +81,15 @@ include.
 Each routine's comment begins with one sentence on what it does in the game's terms: in C
 just above its definition, in assembly in the `;` comment above its `PROC`, after a line
 giving its C prototype. A file's opening comment says what the file holds as a whole and
-lists no routines. The version's `ROUTINES.md`, the overview of every routine, is made from
+lists no routines. The version's `ROUTINES.html`, the overview of every routine, is made from
 these comments (user, 2026-12-22).
 Where the code does what its author cannot have meant, a comment beside it begins `BUG:` if
 its effect can show in the game, or `LATENT BUG:` if nothing the game does can set it off, and
-says what goes wrong in the game's terms; the code stays as it is. The version's `BUGS.md` is
-made from these comments (user, 2026-12-22).
+says what goes wrong in the game's terms; the code stays as it is. The version's
+`ROUTINES.html` lists these comments (user, 2026-12-22).
 A bug that a later version fixes ends its note with the versions that fix it, and the patch
-file where the version names one: `Fixed in CP 1.60 (W143FIX) and CoM.` The version's `BUGS.md`
-lists them with the bug (user, 2026-12-23).
+file where the version names one: `Fixed in CP 1.60 (W143FIX) and CoM.` The version's
+`ROUTINES.html` shows them with the bug (user, 2026-12-23).
 
 ## Names
 
