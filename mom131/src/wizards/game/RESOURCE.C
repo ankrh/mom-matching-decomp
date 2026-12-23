@@ -380,11 +380,11 @@ void far Load_Terrain_And_Map_Pictures(void)
     corruption_picture = Load_LBX_Entry("MAPBACK", 77);
     g_CB68 = Load_LBX_Entry("MAPBACK", 87);
     g_CB8E = Load_LBX_Entry("MAPBACK", 88);
-    g_CBC2 = Load_LBX_Entry("MAPBACK", 45);
+    road_center_picture = Load_LBX_Entry("MAPBACK", 45);
     /* road_n_picture .. road_nw_picture, eight globals in a row, filled as one table */
     for (i = 0; i < 8; i++)
         (&road_n_picture)[i] = Load_LBX_Entry("MAPBACK", i + 46);
-    g_CBB0 = Load_LBX_Entry("MAPBACK", 54);
+    enchanted_road_center_picture = Load_LBX_Entry("MAPBACK", 54);
     /* enchanted_road_n_picture .. enchanted_road_nw_picture, likewise */
     for (i = 0; i < 8; i++)
         (&enchanted_road_n_picture)[i] = Load_LBX_Entry("MAPBACK", i + 55);
