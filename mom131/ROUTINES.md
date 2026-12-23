@@ -5443,12 +5443,12 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `void far Queue_New_Contact_Greetings(void)`  
   WIZARDS.EXE 0x687F0  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="choose_diplomacy_messages"></a>**`Choose_Diplomacy_Messages`**: At each turn's end, picks the DIPLOMSG message each computer wizard whose fortress stands opens its next talk with the human by: a greeting once met, a declaration of war, a complaint, a peace or treaty proposal or a war request; with none, it may still turn on the human or react to the human's units near its cities.  
+- <a id="choose_diplomacy_messages"></a>**`Choose_Diplomacy_Messages`**: At each turn's end, picks the DIPLOMSG message each computer wizard whose fortress stands opens its next talk with the human by: none at final war, its greeting once met, proposal 2 while f_248 is set, a pending declaration of war or broken treaty kept; else, angered, a threat, broken treaty or declaration of war, at war a peace proposal, and pleased a treaty or spell exchange proposal, or it pick  
   `int far Choose_Diplomacy_Messages(void)`  
   WIZARDS.EXE 0x6885B  
   Calls [`Choose_War_Request_Target`](#choose_war_request_target), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Propose_Treaty_Or_Exchange`](#propose_treaty_or_exchange), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die).  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="consider_treaty_break_or_war"></a>**`Consider_Treaty_Break_Or_War`**: wizard weighs turning on target (met, not at war, the human not before turn 100): a Chaotic wizard may declare war outright, else its army against target's on its fortress's landmass may decide; then an ally at war with the human or a low mood may also make it break its treaty or declare war (Break_Treaty_Or_Declare_War).  
+- <a id="consider_treaty_break_or_war"></a>**`Consider_Treaty_Break_Or_War`**: wizard weighs turning on target (met, not at war, target's fortress standing, the human not before turn 100): a Chaotic wizard may declare war outright, else, 1 in 20 each, for a Militarist or Expansionist that is not Lawful and then for any, its army against target's on its fortress's landmass may decide; then an ally of wizard's at war with the human or, from Normal difficulty up and while the h  
   `int far Consider_Treaty_Break_Or_War(int target, int wizard)`  
   WIZARDS.EXE 0x68A41  
   Calls [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Declare_War`](#declare_war), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`Roll_Die`](#roll_die).  
@@ -5458,17 +5458,17 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   WIZARDS.EXE 0x68EE4  
   Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
   Called by [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war).
-- <a id="choose_war_request_target"></a>**`Choose_War_Request_Target`**: If allied with the human, on a 1 in 10 roll the wizard picks the last wizard at war with it that the human has met and is not at war with (-1 none) as its war request; then clears its diplomacy message.  
+- <a id="choose_war_request_target"></a>**`Choose_War_Request_Target`**: If allied with the human, on a 1 in 10 roll the wizard picks the last wizard at war with it that the human has met and is not at war with (-1 none) as the wizard it asks the human to war on (message code 133); then clears its diplomacy message.  
   `void far Choose_War_Request_Target(register int wizard)`  
   WIZARDS.EXE 0x6903C  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages).
-- <a id="deliver_diplomacy_messages"></a>**`Deliver_Diplomacy_Messages`**: At each turn's end, each computer wizard with a pending diplomacy message opens the diplomacy screen to give it to the human, and the message is cleared.  
+- <a id="deliver_diplomacy_messages"></a>**`Deliver_Diplomacy_Messages`**: At each turn's end, each computer wizard with a pending diplomacy message opens the diplomacy screen to give it to the human (Run_Wizard_Initiated_Diplomacy opens none for messages 1 and 54), and the message is cleared.  
   `int far Deliver_Diplomacy_Messages(void)`  
   WIZARDS.EXE 0x690DF  
   Calls [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="react_to_units_near_cities"></a>**`React_To_Units_Near_Cities`**: wizard reacts to intruder's units, other than settlers and engineers, within 2 squares of one of its cities, unless at war: under a treaty it warns (DIPLOMSG 73), and the third time running breaks the treaty (message 5); with none its mood falls a little 1 time in 20.  
+- <a id="react_to_units_near_cities"></a>**`React_To_Units_Near_Cities`**: wizard reacts to intruder's units, other than Settlers and Engineers, within 2 squares of one of its cities on their plane (or in a tower), unless at war: under a treaty it warns (DIPLOMSG 73), and the third turn running breaks the treaty (message 5); with none its mood falls a little 1 time in 20.  
   `int far React_To_Units_Near_Cities(int wizard, int intruder)`  
   WIZARDS.EXE 0x6911D  
   Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  

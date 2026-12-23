@@ -15,9 +15,12 @@ void far Queue_New_Contact_Greetings(void)
 
 /*
  * At each turn's end, picks the DIPLOMSG message each computer wizard whose fortress stands opens its
- * next talk with the human by: a greeting once met, a declaration of war, a complaint, a peace or treaty
- * proposal or a war request; with none, it may still turn on the human or react to the human's units near its cities.
- * Does nothing while the human is banished (casting the Spell of Return, spell 214). Returns 0 then, else nothing.
+ * next talk with the human by: none at final war, its greeting once met, proposal 2 while f_248 is set,
+ * a pending declaration of war or broken treaty kept; else, angered, a threat, broken treaty or
+ * declaration of war, at war a peace proposal, and pleased a treaty or spell exchange proposal, or it
+ * picks whom to ask the human to war on. With none, it may still turn on the human or react to the
+ * human's units near its cities. Does nothing while the human is banished (casting the Spell of
+ * Return, spell 214). Returns 0 then, else nothing.
  */
 int far Choose_Diplomacy_Messages(void)
 {
@@ -50,8 +53,8 @@ int far Choose_Diplomacy_Messages(void)
             mood = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + lowest_interest + personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
             /* BUG: counts the relations twice and is the wrong way round (Choose_Diplomacy_Opening
                refuses to talk at mood less relations <= -100): the wizard opens a talk only when its
-               mood and interest have sunk below -100, so a friendly wizard all but never proposes a
-               treaty or asks for help in its wars, and one that would refuse to talk does */
+               mood plus its relations again comes to below -100, so a friendly wizard all but never
+               proposes a treaty, peace or spell exchange, and one that would refuse to talk does */
             if (mood + wizard_records[0].relations[diplomacy_wizard] >= -100) {
                 wizard_records[0].diplomacy_message[wizard] = 0;
             } else {
@@ -86,9 +89,12 @@ int far Choose_Diplomacy_Messages(void)
 }
 
 /*
- * wizard weighs turning on target (met, not at war, the human not before turn 100): a Chaotic wizard
- * may declare war outright, else its army against target's on its fortress's landmass may decide; then
- * an ally at war with the human or a low mood may also make it break its treaty or declare war (Break_Treaty_Or_Declare_War).
+ * wizard weighs turning on target (met, not at war, target's fortress standing, the human not before
+ * turn 100): a Chaotic wizard may declare war outright, else, 1 in 20 each, for a Militarist or
+ * Expansionist that is not Lawful and then for any, its army against target's on its fortress's
+ * landmass may decide; then an ally of wizard's at war with the human or, from Normal difficulty up
+ * and while the human is at war with fewer wizards than the difficulty level, a low mood may also
+ * make it break its treaty or declare war (Break_Treaty_Or_Declare_War).
  */
 int far Consider_Treaty_Break_Or_War(int target, int wizard)
 {
@@ -192,7 +198,8 @@ int far Break_Treaty_Or_Declare_War(int target, int wizard)
 
 /*
  * If allied with the human, on a 1 in 10 roll the wizard picks the last wizard at war with it that the
- * human has met and is not at war with (-1 none) as its war request; then clears its diplomacy message.
+ * human has met and is not at war with (-1 none) as the wizard it asks the human to war on (message
+ * code 133); then clears its diplomacy message.
  */
 void far Choose_War_Request_Target(register int wizard)
 {
@@ -218,8 +225,9 @@ void far Choose_War_Request_Target(register int wizard)
 
 /*
  * At each turn's end, each computer wizard with a pending diplomacy message opens the diplomacy screen
- * to give it to the human, and the message is cleared. Does nothing while the human is banished
- * (casting the Spell of Return, spell 214). Returns 0 then, else nothing.
+ * to give it to the human (Run_Wizard_Initiated_Diplomacy opens none for messages 1 and 54), and the
+ * message is cleared. Does nothing while the human is banished (casting the Spell of Return, spell
+ * 214). Returns 0 then, else nothing.
  */
 int far Deliver_Diplomacy_Messages(void)
 {
@@ -235,9 +243,10 @@ int far Deliver_Diplomacy_Messages(void)
 }
 
 /*
- * wizard reacts to intruder's units, other than settlers and engineers, within 2 squares of one of
- * its cities, unless at war: under a treaty it warns (DIPLOMSG 73), and the third time running
- * breaks the treaty (message 5); with none its mood falls a little 1 time in 20.
+ * wizard reacts to intruder's units, other than Settlers and Engineers, within 2 squares of one of
+ * its cities on their plane (or in a tower), unless at war: under a treaty it warns (DIPLOMSG 73),
+ * and the third turn running breaks the treaty (message 5); with none its mood falls a little 1 time
+ * in 20.
  */
 int far React_To_Units_Near_Cities(int wizard, int intruder)
 {
@@ -249,7 +258,7 @@ int far React_To_Units_Near_Cities(int wizard, int intruder)
         if (unit_list[unit].owner != intruder) continue;
         if (unit_list[unit].owner == -1) continue;
         if (unit_list[unit].owner == 5) continue;
-        if (unit_types[unit_list[unit].unit_type].abilities & 0x20) continue;  /* Create Outpost */
+        if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_CREATE_OUTPOST) continue;
         if (unit_types[unit_list[unit].unit_type].construction >= 1) continue;
         for (city = 0; city < city_count && !found; city++) {
             if (city_list[city].owner != wizard) continue;
