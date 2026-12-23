@@ -228,10 +228,13 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     if (music_driver > 1) {
         if (AIL_Detect_Device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
             if (music_settings_given) {
-                /* BUG: restores all three settings, though only the given ones were saved; the
-                   game gives the music drivers no DMA channel and most of them no IRQ, so after
-                   a wrong setting the retry runs with a stray DMA channel (and IRQ) from the
-                   stack, and can quit the game where the driver's own settings would work */
+                /* BUG: when the music card is not found at the settings INSTALL gave it, the
+                   retry meant to use the driver's own settings uses stray ones, and can quit the
+                   game where the driver's own would find the card. music_dma_default,
+                   music_io_default and music_irq_default are all restored, though only those of
+                   the given settings were saved; the game gives a music driver no DMA channel,
+                   and only the Roland ones an IRQ, unless the second card is code 0x20, so the
+                   rest are unset locals */
                 music_driver_description->dma_channel = music_dma_default;
                 music_driver_description->io_port = music_io_default;
                 music_driver_description->irq = music_irq_default;
@@ -251,9 +254,12 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     if (digi_driver > 0) {
         if (AIL_Detect_Device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq) == 0) {
             if (digi_settings_given) {
-                /* BUG: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel
-                   but no I/O port, so the retry probes a stray port from the stack and can quit
-                   the game where the driver's own settings would work */
+                /* BUG: when the card of digi driver 6 or 7 is not found at the settings INSTALL
+                   gave it, the retry meant to use the driver's own settings probes a stray I/O
+                   port, and can quit the game where the driver's own would find the card.
+                   digi_dma_default, digi_io_default and digi_irq_default are all restored, though
+                   only those of the given settings were saved; the game gives these drivers an
+                   IRQ and DMA channel but no I/O port, so digi_io_default is an unset local */
                 digi_driver_description->dma_channel = digi_dma_default;
                 digi_driver_description->io_port = digi_io_default;
                 digi_driver_description->irq = digi_irq_default;
@@ -276,9 +282,12 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     if (music_driver > 1) {
         AIL_Init_Driver(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
     }
-    /* LATENT BUG: the music's state table, timbre file name and timbre cache are set up even
-       with no music driver, from handle -1 and the unset description pointer (the interrupt
-       vectors at 0:0); harmless only because no music is then played */
+    /* LATENT BUG: with only a digi driver, the music would get a state table, timbre file name
+       and timbre cache made for no driver: a one-paragraph table and a FAT. name read from the
+       interrupt vectors. They are set up without a music_driver > 1 test, from
+       music_driver_handle -1 (for which the AIL calls return 0) and the unset
+       music_driver_description (0:0); nothing uses them, as playback_mode then stays below 2
+       and no music plays */
     state_table_size = AIL_State_Table_Size(music_driver_handle);
     state_table_seg = Allocate_Far_Space((state_table_size >> 4) + 1);
     sequence_state_table = (long)Segment_To_Far_Pointer(state_table_seg);
@@ -525,9 +534,10 @@ void far Shutdown_Sound_Drivers(void)
    drivers allow; modes 0 and 1 stop the music. */
 void far Unused_Set_Playback_Mode(int mode)
 {
-    /* LATENT BUG: with no music driver (music_driver 0) but a digi driver, which
-       Init_Sound_Drivers plays as digitised sound only, mode 0 leaves the sound on and modes 1
-       and 2 turn it off; nothing calls this routine */
+    /* LATENT BUG: with no music driver but a digi driver, mode 0 would leave the digitised
+       sound on and modes 1 and 2 would turn it off. The cases test music_driver != 0 for any
+       sound, though Init_Sound_Drivers plays music_driver 0 with a digi driver as digitised
+       sound only (playback_mode 1); nothing calls this routine */
     switch (mode) {
     case 0:
         if (music_driver != 0) {
@@ -620,9 +630,9 @@ void far Quit_With_Sound_Error(int error)
 {
     char msg[120];
 
-    /* BUG: errors 0..8 build their message with strcpy where strcat was meant, each part
-       overwriting the last, so the game quits saying only "reconfigure hardware options" and
-       never what went wrong */
+    /* BUG: when the sound drivers fail to start, the game quits saying only "reconfigure
+       hardware options", never what went wrong. Errors 0..8 build msg with strcpy where
+       strcat was meant, so each part overwrites the last */
     switch (error) {
     case 0:
         strcpy(msg, "You selected an invalid sound driver, ");
