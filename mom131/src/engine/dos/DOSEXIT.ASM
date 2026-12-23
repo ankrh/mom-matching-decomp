@@ -13,9 +13,6 @@ DOSEXIT_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Set_Text_Mode, _Exit_With_Message, _Unused_Print_Message, _Dos_Free_KB, _Startup_Hook
         PUBLIC  _Shutdown_Hook
 
-; Stack slot of Exit_With_Message and Unused_Print_Message, after their push bp; mov bp, sp
-message EQU     <word ptr [bp+6]>       ; near pointer (DS) to the NUL-terminated text
-
 ; void far Set_Text_Mode(void)
 ;
 ; Puts the screen back in 80x25 colour text mode for DOS, clearing it, before the game prints
@@ -36,21 +33,22 @@ _Set_Text_Mode ENDP
 ;
 ; message, at [bp+6]: a near pointer (DS) to NUL-terminated text. The routine writes CR LF CR LF
 ; and '$' over the NUL and the four bytes after it, so the text must have five bytes of room
-; from its NUL on (Unused_Quit_With_Text_Screen passes a string literal and writes past its end into the data that
-; follows). Uses DS:SI with the direction flag clear.
+; from its NUL on (Unused_Quit_With_Text_Screen passes a string literal and writes past its end
+; into the data that follows). Uses DS:SI with the direction flag clear.
 ;
 ; Does not return. The program's return code is what DOS leaves in AL after printing, '$'
 ; (24h). Changes AX, DX and SI on the way.
 _Exit_With_Message PROC FAR
+        ARG     message:WORD
         push    bp
         mov     bp, sp
 
         ; Find the NUL ending the text; SI ends one past it
         mov     si, message
-L0790E:
+exit_find_nul:
         lodsb
         cmp     al, 0
-        jne     L0790E
+        jne     exit_find_nul
 
         ; Replace the NUL with CR LF CR LF and DOS's '$' terminator
         dec     si
@@ -81,8 +79,8 @@ _Exit_With_Message ENDP
 
 ; void far Unused_Print_Message(char *message)
 ;
-; Prints a message on the DOS console followed by CR LF CR LF, as Exit_With_Message does, but returns
-; instead of ending the program. No routine of the game calls it.
+; Prints a message on the DOS console followed by CR LF CR LF, as Exit_With_Message does, but
+; returns instead of ending the program. No routine of the game calls it.
 ;
 ; message, at [bp+6]: a near pointer (DS) to NUL-terminated text, which must have five bytes of
 ; room from its NUL on: the routine writes CR LF CR LF '$' there and leaves them. Uses DS:SI
@@ -91,15 +89,16 @@ _Exit_With_Message ENDP
 ; Returns nothing useful (AL = '$' from DOS). Changes AX, DX and SI; SI is not saved, although
 ; Borland C expects it kept for a register variable.
 _Unused_Print_Message PROC FAR
+        ARG     message:WORD
         push    bp
         mov     bp, sp
 
         ; Find the NUL ending the text; SI ends one past it
-        mov     si, message
-L0793B:
+        mov     si, message             ; LATENT BUG: SI is never saved, so a C caller's register variable in SI would come back changed; nothing calls the routine
+print_find_nul:
         lodsb
         cmp     al, 0
-        jne     L0793B
+        jne     print_find_nul
 
         ; Replace the NUL with CR LF CR LF and DOS's '$' terminator
         dec     si
@@ -126,11 +125,13 @@ _Unused_Print_Message ENDP
 ; unsigned far Dos_Free_KB(void)
 ;
 ; Returns the size of DOS's largest free memory block in KB: the "Memory Free" of the memory
-; report (Quit_With_Memory_Report), and the low-water mark Update_Worst_Free keeps in worst_free_kb.
+; report (Quit_With_Memory_Report), and the low-water mark Update_Worst_Free keeps in
+; worst_free_kb.
 ;
 ; Takes no arguments. Returns the KB in AX. Changes BX and the flags; saves ES, DS, SI and DI,
 ; which it does not touch.
 _Dos_Free_KB PROC FAR
+        ; Save the registers C expects kept, as the file's routines all do
         push    es
         push    ds
         push    si
@@ -160,16 +161,21 @@ _Dos_Free_KB ENDP
 
 ; void far Startup_Hook(void)
 ;
-; An empty start-up hook, called first when the graphics start up (Init_Graphics_Sound_And_Input, Unused_Init_Sound_And_Input): it
-; saves and restores ES, DS, SI and DI and does nothing between. Not hardware or DOS code as it
-; stands.
+; An empty start-up hook, called first when the graphics start up
+; (Init_Graphics_Sound_And_Input, Unused_Init_Sound_And_Input), that does nothing.
 ;
-; Takes no arguments, returns nothing, changes no register.
+; Takes no arguments, returns nothing, changes no register: it saves ES, DS, SI and DI and
+; restores them with nothing between.
 _Startup_Hook PROC FAR
+        ; Save the registers C expects kept, ready for start-up code that was never written
         push    es
         push    ds
         push    si
         push    di
+
+        ; (no start-up work here)
+
+        ; Restore them and return
         pop     di
         pop     si
         pop     ds
@@ -180,15 +186,21 @@ _Startup_Hook ENDP
 ; void far Shutdown_Hook(void)
 ;
 ; An empty shut-down hook, called on the way out of the game just before Set_Text_Mode restores
-; text mode (Quit_With_Message, Unused_Quit_With_Number, Unused_Quit_With_Text_Screen): it saves and restores ES, DS, SI and DI and does
-; nothing between. Not hardware or DOS code as it stands.
+; text mode (Quit_With_Message, Unused_Quit_With_Number, Unused_Quit_With_Text_Screen), that
+; does nothing.
 ;
-; Takes no arguments, returns nothing, changes no register.
+; Takes no arguments, returns nothing, changes no register: it saves ES, DS, SI and DI and
+; restores them with nothing between.
 _Shutdown_Hook PROC FAR
+        ; Save the registers C expects kept, ready for shut-down code that was never written
         push    es
         push    ds
         push    si
         push    di
+
+        ; (no shut-down work here)
+
+        ; Restore them and return
         pop     di
         pop     si
         pop     ds
