@@ -109,6 +109,7 @@ struct Unit_Type {
 #define ABILITY_CREATE_OUTPOST 0x0020
 #define ABILITY_WIND_WALKING 0x1000
 #define ABILITY_REGENERATION 0x2000
+#define ABILITY_MELD_WITH_NODE 0x0400
 #define ABILITY_PURIFY 0x4000
 /* Bits of a unit type's spell_abilities (spell_ability_table). */
 #define ABILITY_FIREBALL_SPELL  0x02
@@ -174,7 +175,7 @@ struct Picture_Header {
 };
 struct Enemy_Group {
     char x, y, plane;
-    signed char f_03;
+    signed char landmass;   /* square_landmass land region of its square, as Ai_Group's; nothing sets it */
     unsigned strength;  /* sum of its units' AI combat values; transports, settlers and engineers add 0 */
 };
 /* One of the AI wizard's own groups, the units on one map square (AI_Survey_Cities_And_Groups). */
@@ -187,6 +188,9 @@ struct Ai_Group {
     char landmass;        /* square_landmass land region of its square */
     char group_order;     /* an Overland_Unit order: 2 build road, 3 go to, 11 AI wait */
 };
+/* Bits of an Ai_Group's flags (AI_Survey_Cities_And_Groups). */
+#define AI_GROUP_WIND_WALKING   0x10  /* a unit with Wind Walking carries the group over water */
+#define AI_GROUP_CREATE_OUTPOST 0x80  /* a unit can Create Outpost; for the neutral player, also a fantastic unit */
 struct Spell_Data {
     char pad0[0x13];
     char ai_group;                         /* the AI's grouping of spells (0..90); 0 never chosen */

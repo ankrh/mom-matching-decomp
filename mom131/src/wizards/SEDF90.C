@@ -1,7 +1,7 @@
 #include "MOM.H"
 /* Orders the Create Outpost units of AI group `group` to settle (order 10) and its other units to
    patrol (1), and marks the group as given orders (strength -1). */
-void far AI_Group_Settle(int group)
+void far Unused_AI_Group_Settle(int group)
 {
     int i;
     int x, y, plane;
@@ -11,7 +11,7 @@ void far AI_Group_Settle(int group)
     plane = ai_own_groups[group].plane;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x20) {  /* Create Outpost */
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) {
                 unit_list[i].order = 10;
             } else {
                 unit_list[i].order = 1;
@@ -23,7 +23,7 @@ void far AI_Group_Settle(int group)
 
 /* Orders every unit of AI group `group` to purify its square (order 8) and marks the group as
    given orders. */
-void far AI_Group_Purify(int group)
+void far Unused_AI_Group_Purify(int group)
 {
     int i;
     int x, y, plane;
@@ -41,7 +41,7 @@ void far AI_Group_Purify(int group)
 
 /* Orders every unit of AI group `group` to wait for 10 turns (AI order 11, counted in dest_x), as
    the group's order too. Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
-int far AI_Group_Wait(register int group)
+int far Unused_AI_Group_Wait(register int group)
 {
     register int i;
     int x, y, plane;
@@ -62,7 +62,7 @@ int far AI_Group_Wait(register int group)
 
 /* Orders the Meld With Node units of AI group `group` to meld with the node they stand on
    (order 9) and its other units to patrol (1), and marks the group as given orders. */
-void far AI_Group_Meld(int group)
+void far Unused_AI_Group_Meld(int group)
 {
     int i;
     int x, y, plane;
@@ -72,7 +72,7 @@ void far AI_Group_Meld(int group)
     plane = ai_own_groups[group].plane;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x400) {  /* Meld With Node */
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE) {
                 unit_list[i].order = 9;
             } else {
                 unit_list[i].order = 1;
@@ -84,7 +84,7 @@ void far AI_Group_Meld(int group)
 
 /* Orders every unit of AI group `group` to patrol (order 1). Unlike the others here, it does not
    mark the group as given orders. */
-void far AI_Group_Patrol(int group)
+void far Unused_AI_Group_Patrol(int group)
 {
     int i;
     int x, y, plane;
@@ -101,7 +101,7 @@ void far AI_Group_Patrol(int group)
 
 /* Moves every unit of AI group `group` to the same square of the other plane, clearing its order
    (0), and marks the group as given orders; does nothing if Group_Can_Change_Planes_At forbids it. */
-void far AI_Group_Change_Planes(register int group)
+void far Unused_AI_Group_Change_Planes(register int group)
 {
     int x, y, plane;
     register int i;
@@ -119,11 +119,10 @@ void far AI_Group_Change_Planes(register int group)
     }
 }
 
-/* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3). Both passes
-   test for Create Outpost, as in the original, so the first spends one of each limit per settler
-   and the second sends a settler on only while what is left lasts, ordering the rest to patrol.
-   Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
-int far AI_Group_Send_Settlers(int group, int dest_x, int dest_y, int limit1, int limit2)
+/* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), while two
+   limits last, and orders those beyond them to patrol. Returns 0, ordering nothing, if
+   AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_Settlers(int group, int dest_x, int dest_y, int limit1, int limit2)
 {
     int x;
     int y;
@@ -134,9 +133,12 @@ int far AI_Group_Send_Settlers(int group, int dest_x, int dest_y, int limit1, in
     y = ai_own_groups[group].y;
     plane = ai_own_groups[group].plane;
     if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    /* LATENT BUG: both passes test for Create Outpost, so this one sends every settler and spends
+       the limits on them, and the second then calls back to patrol all but as many as the smaller
+       limit exceeds their number: with as many settlers as that limit or more, none goes */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-            (unit_types[unit_list[i].unit_type].abilities & 0x20)) {  /* Create Outpost */
+            (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
             unit_list[i].order = 3;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
@@ -146,7 +148,7 @@ int far AI_Group_Send_Settlers(int group, int dest_x, int dest_y, int limit1, in
     }
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-            (unit_types[unit_list[i].unit_type].abilities & 0x20)) {
+            (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
             if (limit1 > 0 && limit2 > 0) {
                 unit_list[i].order = 3;
                 unit_list[i].dest_x = dest_x;
@@ -164,7 +166,7 @@ int far AI_Group_Send_Settlers(int group, int dest_x, int dest_y, int limit1, in
 /* Sends units of AI group `group` to dest_x, dest_y (order 3) while both limits stay positive,
    each unit spending one of each, and orders the rest to patrol. Returns 0, ordering nothing, if
    AI_Group_May_Leave_City keeps the group in its city. */
-int far AI_Group_Send_Some_Patrol_Rest(register int group, int dest_x, int dest_y, int limit1, int limit2)
+int far Unused_AI_Send_Some_Patrol_Rest(register int group, int dest_x, int dest_y, int limit1, int limit2)
 {
     int x, y, plane;
     register int i;
@@ -190,10 +192,10 @@ int far AI_Group_Send_Some_Patrol_Rest(register int group, int dest_x, int dest_
 }
 
 /* Sends the units of AI group `group` that can cross water (flying or Unit_Can_Cross_Water, or all
-   of them when a Wind Walking unit carries the group, flag 0x10) to dest_x, dest_y (order 3) and
+   of them when a Wind Walking unit carries the group) to dest_x, dest_y (order 3) and
    orders the rest to patrol. Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the
    group in its city. */
-int far AI_Group_Send_Water_Crossers(register int group, int dest_x, int dest_y)
+int far Unused_AI_Send_Water_Crossers(register int group, int dest_x, int dest_y)
 {
     int x, y, plane;
     register int i;
@@ -204,7 +206,7 @@ int far AI_Group_Send_Water_Crossers(register int group, int dest_x, int dest_y)
     if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-            if ((ai_own_groups[group].flags & 0x10) || Unit_Is_Flying(i) || Unit_Can_Cross_Water(i)) {
+            if ((ai_own_groups[group].flags & AI_GROUP_WIND_WALKING) || Unit_Is_Flying(i) || Unit_Can_Cross_Water(i)) {
                 unit_list[i].order = 3;
                 unit_list[i].dest_x = dest_x;
                 unit_list[i].dest_y = dest_y;
@@ -219,7 +221,7 @@ int far AI_Group_Send_Water_Crossers(register int group, int dest_x, int dest_y)
 /* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), escorted by up
    to a third of the group's units that are no transport. Returns 0, ordering nothing, if
    AI_Group_May_Leave_City keeps the group in its city. */
-int far AI_Group_Send_Escorted_Settlers(int group, int dest_x, int dest_y)
+int far Unused_AI_Send_Escorted_Settlers(int group, int dest_x, int dest_y)
 {
     int x;
     int y;
@@ -238,7 +240,7 @@ int far AI_Group_Send_Escorted_Settlers(int group, int dest_x, int dest_y)
         if (unit_list[i].x != x) continue;
         if (unit_list[i].y != y) continue;
         if (unit_list[i].plane != plane) continue;
-        if (unit_types[unit_list[i].unit_type].abilities & 0x20) {  /* Create Outpost */
+        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) {
             unit_list[i].order = 3;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
@@ -255,7 +257,7 @@ int far AI_Group_Send_Escorted_Settlers(int group, int dest_x, int dest_y)
 /* Sends up to `count` units of AI group `group` to dest_x, dest_y (order 3): those without Create
    Outpost or Meld With Node that are no engineer or transport. Returns 0, ordering nothing, if
    AI_Group_May_Leave_City keeps the group in its city. */
-int far AI_Group_Send_Combat_Units(int group, int dest_x, int dest_y, int count)
+int far Unused_AI_Send_Combat_Units(int group, int dest_x, int dest_y, int count)
 {
     int i;
     int x, y, plane;
@@ -267,10 +269,10 @@ int far AI_Group_Send_Combat_Units(int group, int dest_x, int dest_y, int count)
         return 0;
     for (i = 0; i < unit_count && count > 0; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-            !(unit_types[unit_list[i].unit_type].abilities & 0x20) &&
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) &&
             unit_types[unit_list[i].unit_type].construction == 0 &&
             unit_types[unit_list[i].unit_type].transport_capacity == 0 &&
-            !(unit_types[unit_list[i].unit_type].abilities & 0x400)) {
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE)) {
             unit_list[i].order = 3;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
@@ -280,10 +282,11 @@ int far AI_Group_Send_Combat_Units(int group, int dest_x, int dest_y, int count)
     ai_own_groups[group].strength = -1;
 }
 
-/* Sends the units of AI group `group` but its Create Outpost ones to attack dest_x, dest_y on its
-   plane (order 3). Returns 0, ordering nothing, if the first unit there belongs to a wizard (not
-   the neutral player 5) that `player` has a wizard pact, alliance or peace with, or if AI_Group_May_Leave_City
-   keeps the group in its city. */
+/* Sends the units of AI group `group` of `player` (the neutral player 5, for AI_Send_Neutral_Groups)
+   but its Create Outpost ones to attack dest_x, dest_y on its plane (order 3). Returns 0,
+   ordering nothing, if the first unit there belongs to a wizard (not the neutral player) that
+   `player` has a wizard pact, alliance or peace with, or if AI_Group_May_Leave_City keeps the group
+   in its city. */
 int far AI_Group_Attack(int group, int dest_x, int dest_y, int player)
 {
     int x;
@@ -311,7 +314,7 @@ int far AI_Group_Attack(int group, int dest_x, int dest_y, int player)
     if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-            !(unit_types[unit_list[i].unit_type].abilities & 0x20)) {  /* Create Outpost */
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
             unit_list[i].order = 3;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
@@ -322,7 +325,7 @@ int far AI_Group_Attack(int group, int dest_x, int dest_y, int player)
 
 /* Sends the engineers (construction > 0) of AI group `group` to dest_x, dest_y (order 3).
    Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
-int far AI_Group_Send_Engineers(register int group, int dest_x, int dest_y)
+int far Unused_AI_Send_Engineers(register int group, int dest_x, int dest_y)
 {
     int x, y, plane;
     register int i;
@@ -344,7 +347,7 @@ int far AI_Group_Send_Engineers(register int group, int dest_x, int dest_y)
 
 /* Sends the units of AI group `group` that are no transport to dest_x, dest_y (order 3), without
    asking AI_Group_May_Leave_City about the city's garrison. */
-void far AI_Group_Send_Non_Transports(register int group, int dest_x, int dest_y)
+void far Unused_AI_Send_Non_Transports(register int group, int dest_x, int dest_y)
 {
     int x, y, plane;
     register int i;
@@ -364,10 +367,9 @@ void far AI_Group_Send_Non_Transports(register int group, int dest_x, int dest_y
 }
 
 /* Sends units of AI group `group` but its Create Outpost ones to dest_x, dest_y (order 3), as many
-   as the 9 places of a square leave after the AI groups already there. The count of those groups
-   runs to unit_count, not ai_num_own_groups, as in the original. Returns 0, ordering nothing, if
-   AI_Group_May_Leave_City keeps the group in its city. */
-int far AI_Group_Send_To_Join(register int group, int dest_x, int dest_y)
+   as the 9 places of a square leave after the AI groups already there. Returns 0, ordering
+   nothing, if AI_Group_May_Leave_City keeps the group in its city. */
+int far Unused_AI_Send_To_Join(register int group, int dest_x, int dest_y)
 {
     int x, y, plane, room;
     register int i;
@@ -377,13 +379,15 @@ int far AI_Group_Send_To_Join(register int group, int dest_x, int dest_y)
     plane = ai_own_groups[group].plane;
     room = 9;
     if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
+    /* LATENT BUG: the groups are counted to unit_count, not ai_num_own_groups, so the stale records
+       past the last group, and the memory past the table's 80, take room at dest_x, dest_y too */
     for (i = 0; i < unit_count; i++) {
         if (ai_own_groups[i].x == dest_x && ai_own_groups[i].y == dest_y)
             room -= ai_own_groups[i].num_units;
     }
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-            !(unit_types[unit_list[i].unit_type].abilities & 0x20) && room > 0) {
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) && room > 0) {
             unit_list[i].order = 3;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
@@ -396,7 +400,7 @@ int far AI_Group_Send_To_Join(register int group, int dest_x, int dest_y)
 /* Sends the Meld With Node units of AI group `group` to dest_x, dest_y (order 3) with one unit
    that is no transport as escort, unless the group stands in a city with fewer than 3 units.
    Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
-int far AI_Group_Send_Melders(int group, int dest_x, int dest_y)
+int far Unused_AI_Send_Melders(int group, int dest_x, int dest_y)
 {
     int x, y, plane;
     int escort_sent;
@@ -420,7 +424,7 @@ int far AI_Group_Send_Melders(int group, int dest_x, int dest_y)
     if (in_city == 1 && num_units < 3) escort_sent = 1;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x400) {  /* Meld With Node */
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE) {
                 unit_list[i].order = 3;
                 unit_list[i].dest_x = dest_x;
                 unit_list[i].dest_y = dest_y;
@@ -438,7 +442,7 @@ int far AI_Group_Send_Melders(int group, int dest_x, int dest_y)
 /* Orders the engineers (construction > 0) of AI group `group` to build a road from the group's
    square to dest_x, dest_y (order 2). Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group
    in its city. */
-int far AI_Group_Build_Road(register int group, int dest_x, int dest_y)
+int far Unused_AI_Group_Build_Road(register int group, int dest_x, int dest_y)
 {
     int x, y, plane;
     register int i;
@@ -462,7 +466,7 @@ int far AI_Group_Build_Road(register int group, int dest_x, int dest_y)
 
 /* Sends up to `count` units of AI group `group` but its Create Outpost ones to dest_x, dest_y
    (order 3). Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
-int far AI_Group_Send_Non_Settlers(register int group, int dest_x, int dest_y, int count)
+int far Unused_AI_Send_Non_Settlers(register int group, int dest_x, int dest_y, int count)
 {
     int x, y, plane;
     register int i;
@@ -473,7 +477,7 @@ int far AI_Group_Send_Non_Settlers(register int group, int dest_x, int dest_y, i
     if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-            !(unit_types[unit_list[i].unit_type].abilities & 0x20) && count > 0) {
+            !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) && count > 0) {
             unit_list[i].order = 3;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
@@ -506,7 +510,7 @@ void far AI_Group_Send_Transports(register int group, int dest_x, int dest_y)
 
 /* Returns the distance from x, y to the nearest unit of the human player (wizard 0) on `plane`,
    the larger of the column and row differences without wrapping, at most 100. */
-int far Nearest_Human_Unit_Distance(int x, int y, int plane)
+int far Unused_Nearest_Human_Distance(int x, int y, int plane)
 {
     int nearest, distance, dy;
     register int i, dx;
@@ -566,7 +570,7 @@ void far AI_Nearest_Coastal_Square(int x, int y, int plane_arg, int *out_x, int 
 /* Finds the land square of `landmass` nearest to (x, y) within 10 squares (the larger of the
    column and row differences, x wrapping round the map but the distance not), and stores it in
    *out_x, *out_y and returns 1; with none, stores x, y and returns 0. */
-int far Nearest_Landmass_Square(int x, int y, int plane, int landmass, int *out_x, int *out_y)
+int far Unused_Nearest_Landmass_Square(int x, int y, int plane, int landmass, int *out_x, int *out_y)
 {
     int best_x, best_y, distance, best, dx, dy, col;
     register int sx, sy;
@@ -625,29 +629,33 @@ int far AI_Free_Land_Square_Near(int x, int y, int plane, int *out_x, int *out_y
 }
 
 /* Finds the square free of threats (ai_square_threats 0) nearest to (x, y) on `plane`, away from
-   the map's edge, on a landmass that holds no Create Outpost group of the AI (flag 0x80), no
-   enemy group and no city of `player`, nor is marked in g_8FB4; stores it in *out_x, *out_y and
-   returns 1, else stores x, y and returns 0. */
-int far AI_Nearest_New_Landmass_Square(int player, int x, int y, int plane, int *out_x, int *out_y)
+   the map's edge, on a landmass that holds no Create Outpost group of the AI, no enemy group and
+   no city of `player`, nor is marked in g_8FB4 (a bit per landmass, which nothing sets); stores it
+   in *out_x, *out_y and returns 1, else stores x, y and returns 0. */
+int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *out_x, int *out_y)
 {
     int landmass, best, best_x, best_y, distance, dx, dy, sx, sy;
     char claimed[60];  /* by landmass; landmass 0 is the sea */
     register int i;
 
     for (i = 0; i < 60; i++) {
-        /* tests bit i from byte i, not from the plane's first byte, as in the original */
+        /* LATENT BUG: bit i is counted from byte i, not from the plane's first byte, so the test
+           reads past the plane's 8 bytes of g_8FB4, as far as g_8FC4, g_8FC6 and the AI's target
+           values and strengths, and a landmass is counted claimed whenever the bit it lands on is set */
         if (Near_Test_Bit(i, &g_8FB4[plane][i]))
             claimed[i] = 1;
         else
             claimed[i] = 0;
     }
     for (i = 0; i < ai_num_own_groups; i++) {
-        if ((ai_own_groups[i].flags & 0x80) && (int)ai_own_groups[i].landmass < 60)
+        if ((ai_own_groups[i].flags & AI_GROUP_CREATE_OUTPOST) && (int)ai_own_groups[i].landmass < 60)
             claimed[ai_own_groups[i].landmass] = 1;
     }
+    /* LATENT BUG: nothing sets enemy_groups' f_03, so the landmass each marks is whatever its
+       record's byte last held */
     for (i = 0; i < ai_num_enemy_groups; i++) {
-        if ((int)enemy_groups[i].f_03 < 60)
-            claimed[enemy_groups[i].f_03] = 1;
+        if ((int)enemy_groups[i].landmass < 60)
+            claimed[enemy_groups[i].landmass] = 1;
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player && city_list[i].plane == plane) {
@@ -686,8 +694,8 @@ int far AI_Nearest_New_Landmass_Square(int player, int x, int y, int plane, int 
 
 /* Returns the strength that `player` faces on square (x, y) of `plane`, as ai_square_threats
    rates it: a tenth of the rating of each unit there not the player's, and of each guard left in
-   a standing lair there. As in the original, Unit_Rating is passed a unit's type, not the unit. */
-int far AI_Square_Threat(int player, int x, int y, int plane)
+   a standing lair there. */
+int far Unused_AI_Square_Threat(int player, int x, int y, int plane)
 {
     int strength;
     int i;
@@ -695,6 +703,8 @@ int far AI_Square_Threat(int player, int x, int y, int plane)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner != player && unit_list[i].x == x && unit_list[i].y == y
             && unit_list[i].plane == plane) {
+            /* LATENT BUG: Unit_Rating is passed the unit's type, not the unit, so each unit counts
+               with the rating of whichever unit has its type's number in unit_list */
             strength += Unit_Rating(unit_list[i].unit_type) / 10;
         }
     }
@@ -708,25 +718,26 @@ int far AI_Square_Threat(int player, int x, int y, int plane)
     return strength;
 }
 
-/* Returns 1 if an enemy group stands on the landmass (enemy_groups f_03, a square_landmass
-   region), else 0. */
-int far Enemy_Group_On_Landmass(int landmass)
+/* Returns 1 if an enemy group stands on `landmass`, a square_landmass land region, else 0. */
+int far Unused_Enemy_Group_On_Landmass(int landmass)
 {
     int i;
     for (i = 0; i < ai_num_enemy_groups; i++) {
-        if (enemy_groups[i].f_03 == landmass)
+        /* LATENT BUG: nothing sets enemy_groups' f_03, so this compares with whatever that byte of
+           the group's record last held */
+        if (enemy_groups[i].landmass == landmass)
             return 1;
     }
     return 0;
 }
 
-/* Looks for a city of `player` from which AI_Landmass_Has_Node_To_Meld finds a free node on its landmass: the city of
-   the summoning circle first, then the player's others. Returns 1 and the city in *city_out, else
-   0. As in the original, it stores the summoning circle's city (or, with none, the player number)
-   even when another city passes. */
-int far AI_Find_Free_Node_City(int player, int *city_out)
+/* Looks for a city of `player` on whose landmass AI_Landmass_Has_Node_To_Meld finds a node to
+   meld with: the city of the summoning circle first, then the player's others. Returns 1 and the
+   city in *city_out, else 0. */
+int far Unused_AI_Find_Free_Node_City(int player, int *city_out)
 {
     int city, i;
+    /* LATENT BUG: with no city at the summoning circle, the city numbered as `player` is tried */
     city = player;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].x == wizard_records[player].summoning_circle_x &&
@@ -740,6 +751,7 @@ int far AI_Find_Free_Node_City(int player, int *city_out)
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player && AI_Landmass_Has_Node_To_Meld(player, i) == 1) {
+            /* LATENT BUG: `city`, not i: the city given back is the one tried above, not this one */
             *city_out = city;
             return 1;
         }
@@ -747,8 +759,8 @@ int far AI_Find_Free_Node_City(int player, int *city_out)
     return 0;
 }
 
-/* Returns 1 if city's landmass holds a node not player's, unguarded and with no enemy group
-   on it, and player has no Meld With Node unit (ability 0x400) on that landmass yet. */
+/* Returns 1 if the landmass of `city` holds a node not `player`'s, with no standing lair or enemy
+   group on it, while the player has no Meld With Node unit on that landmass yet, else 0. */
 int far AI_Landmass_Has_Node_To_Meld(int player, int city)
 {
     int unused;  /* set and never read, but the original's code stores to it */
@@ -784,7 +796,7 @@ int far AI_Landmass_Has_Node_To_Meld(int player, int city)
         if (blocked != 0) continue;
         for (unit = 0; unit < unit_count; unit++) {
             if (unit_list[unit].owner == player && unit_list[unit].plane == plane &&
-                (unit_types[unit_list[unit].unit_type].abilities & 0x400) &&
+                (unit_types[unit_list[unit].unit_type].abilities & ABILITY_MELD_WITH_NODE) &&
                 square_landmass[plane][unit_list[unit].y][unit_list[unit].x] == landmass)
                 blocked = 1;
         }
@@ -795,22 +807,23 @@ int far AI_Landmass_Has_Node_To_Meld(int player, int city)
 
 /* Finds the first square free of threats (ai_square_threats 0) among (x, y) and the eight around
    it, not wrapping, on a landmass where no AI group stands with a positive ai_landmass_surplus
-   and, when AI group `group` can Create Outpost (flag 0x80), one marked in g_8FB4; stores it in
-   *out_x, *out_y and returns 1, else 0. As in the original, the loop over the groups leaves
-   `plane` the last group's plane. */
-int far AI_Free_Square_On_Weak_Landmass(int group, int unused, int x, int y, int plane, int *out_x, int *out_y)
+   and, when AI group `group` can Create Outpost, one marked in g_8FB4 (which nothing sets);
+   stores it in *out_x, *out_y and returns 1, else 0. */
+int far Unused_AI_Weak_Landmass_Square(int group, int unused, int x, int y, int plane, int *out_x, int *out_y)
 {
     int sy, has_settlers, group_landmass, landmass;
     char held[60];  /* by landmass; landmass 0 is the sea */
     register int i;
     register int sx;
 
-    if (ai_own_groups[group].flags & 0x80)
+    if (ai_own_groups[group].flags & AI_GROUP_CREATE_OUTPOST)
         has_settlers = 1;
     else
         has_settlers = 0;
     for (i = 0; i < 60; i++)
         held[i] = 0;
+    /* LATENT BUG: the loop reuses `plane` for each group's, so the squares are then looked for on
+       the plane of the last group, not the one asked */
     for (i = 0; i < ai_num_own_groups; i++) {
         plane = ai_own_groups[i].plane;
         group_landmass = ai_own_groups[i].landmass;
@@ -837,7 +850,7 @@ int far AI_Free_Square_On_Weak_Landmass(int group, int unused, int x, int y, int
     return 0;
 }
 
-/* Returns the number of units on the square of the AI's own group. */
+/* Returns the number of units on the square of AI group `group`. */
 int far AI_Count_Group_Units(register int group)
 {
     int x, y, plane, count;
@@ -855,7 +868,7 @@ int far AI_Count_Group_Units(register int group)
 
 /* Returns the number of units on (x, y) and the eight squares around it on the plane
    (no wrapping at the map's edge). */
-int far Count_Units_Near_Square(int x, int y, int plane)
+int far Unused_Count_Units_Near_Square(int x, int y, int plane)
 {
     int count;
     register int dx, dy, unit;

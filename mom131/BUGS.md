@@ -275,7 +275,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (118)
+## Latent bugs (127)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -389,6 +389,15 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Show_Help`](ROUTINES.md#show_help) in `SEB900.C`: nothing checks record_count against the 10 entries of pictures; a help chain of more than 10 records would write past it.
 - [`Run_Load_Save_Screen`](ROUTINES.md#run_load_save_screen) in `SEBF00.C`: this test repeats the one above and can never be true here, so coming back from the settings screen never resets settings_screen_state; harmless, as every way off this screen sets it.
 - [`Unused_Square_Water_Value`](ROUTINES.md#unused_square_water_value) in `SEC810.C`: with no "else" between these the last test that holds decides, so every tile over 0xB8 gets 25 and Grasslands (tile 1) 10; nothing calls this routine
+- [`Unused_AI_Send_Settlers`](ROUTINES.md#unused_ai_send_settlers) in `SEDF90.C`: both passes test for Create Outpost, so this one sends every settler and spends the limits on them, and the second then calls back to patrol all but as many as the smaller limit exceeds their number: with as many settlers as that limit or more, none goes
+- [`Unused_AI_Send_To_Join`](ROUTINES.md#unused_ai_send_to_join) in `SEDF90.C`: the groups are counted to unit_count, not ai_num_own_groups, so the stale records past the last group, and the memory past the table's 80, take room at dest_x, dest_y too
+- [`Unused_AI_New_Landmass_Square`](ROUTINES.md#unused_ai_new_landmass_square) in `SEDF90.C`: bit i is counted from byte i, not from the plane's first byte, so the test reads past the plane's 8 bytes of g_8FB4, as far as g_8FC4, g_8FC6 and the AI's target values and strengths, and a landmass is counted claimed whenever the bit it lands on is set
+- [`Unused_AI_New_Landmass_Square`](ROUTINES.md#unused_ai_new_landmass_square) in `SEDF90.C`: nothing sets enemy_groups' f_03, so the landmass each marks is whatever its record's byte last held
+- [`Unused_AI_Square_Threat`](ROUTINES.md#unused_ai_square_threat) in `SEDF90.C`: Unit_Rating is passed the unit's type, not the unit, so each unit counts with the rating of whichever unit has its type's number in unit_list
+- [`Unused_Enemy_Group_On_Landmass`](ROUTINES.md#unused_enemy_group_on_landmass) in `SEDF90.C`: nothing sets enemy_groups' f_03, so this compares with whatever that byte of the group's record last held
+- [`Unused_AI_Find_Free_Node_City`](ROUTINES.md#unused_ai_find_free_node_city) in `SEDF90.C`: with no city at the summoning circle, the city numbered as `player` is tried
+- [`Unused_AI_Find_Free_Node_City`](ROUTINES.md#unused_ai_find_free_node_city) in `SEDF90.C`: `city`, not i: the city given back is the one tried above, not this one
+- [`Unused_AI_Weak_Landmass_Square`](ROUTINES.md#unused_ai_weak_landmass_square) in `SEDF90.C`: the loop reuses `plane` for each group's, so the squares are then looked for on the plane of the last group, not the one asked
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: wall_rise_pictures holds 13, so the 14th frame goes into hit_pictures[0], where the wall's 14th section reads it back; only a hit of severity 0, which is never drawn, would clash.
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: as for Wall of Fire, the 14th frame goes into hit_pictures[0]
 - [`Random_Unit_Type_Of_Race`](ROUTINES.md#random_unit_type_of_race) in `M364B0.C`: the limit drops, not rises, as tries fail, so the longer the search the fewer unit types it accepts.

@@ -1644,7 +1644,7 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
 - <a id="near_test_bit"></a>**`Near_Test_Bit`**: Returns 1 if bit number bit of the near bit array bits is set (bit bit & 7 of byte bit >> 3), else 0.  
   `int far Near_Test_Bit(unsigned bit, char *bits)`  
   WIZARDS.EXE 0x10431, MAGIC.EXE 0xF90D, ITEMMAKE.EXE 0x1575B  
-  Called by [`AI_Free_Square_On_Weak_Landmass`](#ai_free_square_on_weak_landmass), [`AI_Nearest_New_Landmass_Square`](#ai_nearest_new_landmass_square), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Run_Final_Score_Screen`](#run_final_score_screen).
+  Called by [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Unused_AI_New_Landmass_Square`](#unused_ai_new_landmass_square), [`Unused_AI_Weak_Landmass_Square`](#unused_ai_weak_landmass_square).
 - <a id="near_set_bit"></a>**`Near_Set_Bit`**: Sets bit number bit of the near bit array bits (bit bit & 7 of byte bit >> 3).  
   `void far Near_Set_Bit(unsigned bit, char *bits)`  
   WIZARDS.EXE 0x10468, MAGIC.EXE 0xF944, ITEMMAKE.EXE 0x15792  
@@ -4668,7 +4668,7 @@ Pick_Spell_Target runs the map view's spell target picker for one selection kind
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
-  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path) and 12 more.
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit) and 12 more.
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
@@ -4676,7 +4676,7 @@ Pick_Spell_Target runs the map view's spell target picker for one selection kind
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
-  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups) and 5 more.
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Find_Neutral_Groups`](#find_neutral_groups), [`List_Units_Needing_Transport`](#list_units_needing_transport) and 5 more.
 - <a id="unit_is_sailing"></a>**`Unit_Is_Sailing`**: 1 if the unit's type sails (movement flag 2), as ships do; else 0.  
   `int far Unit_Is_Sailing(int unit)`  
   WIZARDS.EXE 0x51D11  
@@ -6117,7 +6117,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `int far Group_Can_Change_Planes_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x785E8  
   Calls [`Find_Lair_At`](#find_lair_at), [`Find_Owned_City_At`](#find_owned_city_at), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Units_On_Plane_At`](#list_units_on_plane_at), [`Planar_Seal_In_Effect`](#planar_seal_in_effect), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`AI_Group_Change_Planes`](#ai_group_change_planes), [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane).
+  Called by [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane), [`Unused_AI_Group_Change_Planes`](#unused_ai_group_change_planes).
 
 ## S788C0.C
 
@@ -7175,12 +7175,12 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Unit_Type_Rating(int unit_type)`  
   WIZARDS.EXE 0x987FF  
   Calls [`Defense_Rating`](#defense_rating), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Square_Threat`](#ai_square_threat).
+  Called by [`AI_Build_Square_Threats`](#ai_build_square_threats), [`Unused_AI_Square_Threat`](#unused_ai_square_threat).
 - <a id="unit_rating"></a>**`Unit_Rating`**: Returns a unit's combat rating, as the AI weighs its armies: like Unit_Type_Rating, but from the unit as it stands (Load_Battle_Unit), less its damage; 0 for no unit.  
   `int far Unit_Rating(int unit)`  
   WIZARDS.EXE 0x98918  
   Calls [`Defense_Rating`](#defense_rating), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Square_Threat`](#ai_square_threat), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups).
+  Called by [`AI_Add_Strongest_Of_Group`](#ai_add_strongest_of_group), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Pick_Group_Target`](#ai_pick_group_target), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Unused_AI_Square_Threat`](#unused_ai_square_threat).
 - <a id="set_unit_type_upkeep_and_sounds"></a>**`Set_Unit_Type_Upkeep_And_Sounds`**: Sets the gold upkeep of the heroes and normal unit types (all before the first fantastic one, 0x9A) to cost / 50 rounded up, none for each race's Spearmen, and every unit type's sounds.  
   `void far Set_Unit_Type_Upkeep_And_Sounds(void)`  
   WIZARDS.EXE 0x98A30  
@@ -10079,7 +10079,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_land"></a>**`Square_Is_Land`**: Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 counts as land).  
   `int far Square_Is_Land(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDD57  
-  Called by [`AI_Free_Land_Square_Near`](#ai_free_land_square_near), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`Nearest_Landmass_Square`](#nearest_landmass_square).
+  Called by [`AI_Free_Land_Square_Near`](#ai_free_land_square_near), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`Unused_Nearest_Landmass_Square`](#unused_nearest_landmass_square).
 - <a id="wrapped_square_is_ocean_or_shore"></a>**`Wrapped_Square_Is_Ocean_Or_Shore`**: Returns 1 if square (x, y) of a plane is ocean or shore, x wrapping round the 60-square map and rows off the map giving 0; unlike Square_Is_Ocean_Or_Shore, tile 0x12 does not count.  
   `int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xEDDC7  
@@ -10091,88 +10091,88 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 
 ## SEDF90.C
 
-- <a id="ai_group_settle"></a>**`AI_Group_Settle`**: Orders the Create Outpost units of AI group `group` to settle (order 10) and its other units to patrol (1), and marks the group as given orders (strength -1).  
-  `void far AI_Group_Settle(int group)`  
+- <a id="unused_ai_group_settle"></a>**`Unused_AI_Group_Settle`**: Orders the Create Outpost units of AI group `group` to settle (order 10) and its other units to patrol (1), and marks the group as given orders (strength -1).  
+  `void far Unused_AI_Group_Settle(int group)`  
   WIZARDS.EXE 0xEDF90
-- <a id="ai_group_purify"></a>**`AI_Group_Purify`**: Orders every unit of AI group `group` to purify its square (order 8) and marks the group as given orders.  
-  `void far AI_Group_Purify(int group)`  
+- <a id="unused_ai_group_purify"></a>**`Unused_AI_Group_Purify`**: Orders every unit of AI group `group` to purify its square (order 8) and marks the group as given orders.  
+  `void far Unused_AI_Group_Purify(int group)`  
   WIZARDS.EXE 0xEE083
-- <a id="ai_group_wait"></a>**`AI_Group_Wait`**: Orders every unit of AI group `group` to wait for 10 turns (AI order 11, counted in dest_x), as the group's order too.  
-  `int far AI_Group_Wait(register int group)`  
+- <a id="unused_ai_group_wait"></a>**`Unused_AI_Group_Wait`**: Orders every unit of AI group `group` to wait for 10 turns (AI order 11, counted in dest_x), as the group's order too.  
+  `int far Unused_AI_Group_Wait(register int group)`  
   WIZARDS.EXE 0xEE13E  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
-- <a id="ai_group_meld"></a>**`AI_Group_Meld`**: Orders the Meld With Node units of AI group `group` to meld with the node they stand on (order 9) and its other units to patrol (1), and marks the group as given orders.  
-  `void far AI_Group_Meld(int group)`  
+- <a id="unused_ai_group_meld"></a>**`Unused_AI_Group_Meld`**: Orders the Meld With Node units of AI group `group` to meld with the node they stand on (order 9) and its other units to patrol (1), and marks the group as given orders.  
+  `void far Unused_AI_Group_Meld(int group)`  
   WIZARDS.EXE 0xEE236
-- <a id="ai_group_patrol"></a>**`AI_Group_Patrol`**: Orders every unit of AI group `group` to patrol (order 1).  
-  `void far AI_Group_Patrol(int group)`  
+- <a id="unused_ai_group_patrol"></a>**`Unused_AI_Group_Patrol`**: Orders every unit of AI group `group` to patrol (order 1).  
+  `void far Unused_AI_Group_Patrol(int group)`  
   WIZARDS.EXE 0xEE329
-- <a id="ai_group_change_planes"></a>**`AI_Group_Change_Planes`**: Moves every unit of AI group `group` to the same square of the other plane, clearing its order (0), and marks the group as given orders; does nothing if Group_Can_Change_Planes_At forbids it.  
-  `void far AI_Group_Change_Planes(register int group)`  
+- <a id="unused_ai_group_change_planes"></a>**`Unused_AI_Group_Change_Planes`**: Moves every unit of AI group `group` to the same square of the other plane, clearing its order (0), and marks the group as given orders; does nothing if Group_Can_Change_Planes_At forbids it.  
+  `void far Unused_AI_Group_Change_Planes(register int group)`  
   WIZARDS.EXE 0xEE3D2  
   Calls [`Group_Can_Change_Planes_At`](#group_can_change_planes_at).
-- <a id="ai_group_send_settlers"></a>**`AI_Group_Send_Settlers`**: Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3).  
-  `int far AI_Group_Send_Settlers(int group, int dest_x, int dest_y, int limit1, int limit2)`  
+- <a id="unused_ai_send_settlers"></a>**`Unused_AI_Send_Settlers`**: Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), while two limits last, and orders those beyond them to patrol.  
+  `int far Unused_AI_Send_Settlers(int group, int dest_x, int dest_y, int limit1, int limit2)`  
   WIZARDS.EXE 0xEE4C8  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
-- <a id="ai_group_send_some_patrol_rest"></a>**`AI_Group_Send_Some_Patrol_Rest`**: Sends units of AI group `group` to dest_x, dest_y (order 3) while both limits stay positive, each unit spending one of each, and orders the rest to patrol.  
-  `int far AI_Group_Send_Some_Patrol_Rest(register int group, int dest_x, int dest_y, int limit1, int limit2)`  
+- <a id="unused_ai_send_some_patrol_rest"></a>**`Unused_AI_Send_Some_Patrol_Rest`**: Sends units of AI group `group` to dest_x, dest_y (order 3) while both limits stay positive, each unit spending one of each, and orders the rest to patrol.  
+  `int far Unused_AI_Send_Some_Patrol_Rest(register int group, int dest_x, int dest_y, int limit1, int limit2)`  
   WIZARDS.EXE 0xEE6C5  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
-- <a id="ai_group_send_water_crossers"></a>**`AI_Group_Send_Water_Crossers`**: Sends the units of AI group `group` that can cross water (flying or Unit_Can_Cross_Water, or all of them when a Wind Walking unit carries the group, flag 0x10) to dest_x, dest_y (order 3) and orders the rest to patrol.  
-  `int far AI_Group_Send_Water_Crossers(register int group, int dest_x, int dest_y)`  
+- <a id="unused_ai_send_water_crossers"></a>**`Unused_AI_Send_Water_Crossers`**: Sends the units of AI group `group` that can cross water (flying or Unit_Can_Cross_Water, or all of them when a Wind Walking unit carries the group) to dest_x, dest_y (order 3) and orders the rest to patrol.  
+  `int far Unused_AI_Send_Water_Crossers(register int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEE7ED  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).
-- <a id="ai_group_send_escorted_settlers"></a>**`AI_Group_Send_Escorted_Settlers`**: Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), escorted by up to a third of the group's units that are no transport.  
-  `int far AI_Group_Send_Escorted_Settlers(int group, int dest_x, int dest_y)`  
+- <a id="unused_ai_send_escorted_settlers"></a>**`Unused_AI_Send_Escorted_Settlers`**: Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), escorted by up to a third of the group's units that are no transport.  
+  `int far Unused_AI_Send_Escorted_Settlers(int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEE92F  
   Calls [`AI_Count_Group_Units`](#ai_count_group_units), [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
-- <a id="ai_group_send_combat_units"></a>**`AI_Group_Send_Combat_Units`**: Sends up to `count` units of AI group `group` to dest_x, dest_y (order 3): those without Create Outpost or Meld With Node that are no engineer or transport.  
-  `int far AI_Group_Send_Combat_Units(int group, int dest_x, int dest_y, int count)`  
+- <a id="unused_ai_send_combat_units"></a>**`Unused_AI_Send_Combat_Units`**: Sends up to `count` units of AI group `group` to dest_x, dest_y (order 3): those without Create Outpost or Meld With Node that are no engineer or transport.  
+  `int far Unused_AI_Send_Combat_Units(int group, int dest_x, int dest_y, int count)`  
   WIZARDS.EXE 0xEEAD2  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
-- <a id="ai_group_attack"></a>**`AI_Group_Attack`**: Sends the units of AI group `group` but its Create Outpost ones to attack dest_x, dest_y on its plane (order 3).  
+- <a id="ai_group_attack"></a>**`AI_Group_Attack`**: Sends the units of AI group `group` of `player` (the neutral player 5, for AI_Send_Neutral_Groups) but its Create Outpost ones to attack dest_x, dest_y on its plane (order 3).  
   `int far AI_Group_Attack(int group, int dest_x, int dest_y, int player)`  
   WIZARDS.EXE 0xEEC69  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).  
   Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups).
-- <a id="ai_group_send_engineers"></a>**`AI_Group_Send_Engineers`**: Sends the engineers (construction > 0) of AI group `group` to dest_x, dest_y (order 3).  
-  `int far AI_Group_Send_Engineers(register int group, int dest_x, int dest_y)`  
+- <a id="unused_ai_send_engineers"></a>**`Unused_AI_Send_Engineers`**: Sends the engineers (construction > 0) of AI group `group` to dest_x, dest_y (order 3).  
+  `int far Unused_AI_Send_Engineers(register int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEEE4F  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
-- <a id="ai_group_send_non_transports"></a>**`AI_Group_Send_Non_Transports`**: Sends the units of AI group `group` that are no transport to dest_x, dest_y (order 3), without asking AI_Group_May_Leave_City about the city's garrison.  
-  `void far AI_Group_Send_Non_Transports(register int group, int dest_x, int dest_y)`  
+- <a id="unused_ai_send_non_transports"></a>**`Unused_AI_Send_Non_Transports`**: Sends the units of AI group `group` that are no transport to dest_x, dest_y (order 3), without asking AI_Group_May_Leave_City about the city's garrison.  
+  `void far Unused_AI_Send_Non_Transports(register int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEEF72
-- <a id="ai_group_send_to_join"></a>**`AI_Group_Send_To_Join`**: Sends units of AI group `group` but its Create Outpost ones to dest_x, dest_y (order 3), as many as the 9 places of a square leave after the AI groups already there.  
-  `int far AI_Group_Send_To_Join(register int group, int dest_x, int dest_y)`  
+- <a id="unused_ai_send_to_join"></a>**`Unused_AI_Send_To_Join`**: Sends units of AI group `group` but its Create Outpost ones to dest_x, dest_y (order 3), as many as the 9 places of a square leave after the AI groups already there.  
+  `int far Unused_AI_Send_To_Join(register int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEF07A  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
-- <a id="ai_group_send_melders"></a>**`AI_Group_Send_Melders`**: Sends the Meld With Node units of AI group `group` to dest_x, dest_y (order 3) with one unit that is no transport as escort, unless the group stands in a city with fewer than 3 units.  
-  `int far AI_Group_Send_Melders(int group, int dest_x, int dest_y)`  
+- <a id="unused_ai_send_melders"></a>**`Unused_AI_Send_Melders`**: Sends the Meld With Node units of AI group `group` to dest_x, dest_y (order 3) with one unit that is no transport as escort, unless the group stands in a city with fewer than 3 units.  
+  `int far Unused_AI_Send_Melders(int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEF1F6  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
-- <a id="ai_group_build_road"></a>**`AI_Group_Build_Road`**: Orders the engineers (construction > 0) of AI group `group` to build a road from the group's square to dest_x, dest_y (order 2).  
-  `int far AI_Group_Build_Road(register int group, int dest_x, int dest_y)`  
+- <a id="unused_ai_group_build_road"></a>**`Unused_AI_Group_Build_Road`**: Orders the engineers (construction > 0) of AI group `group` to build a road from the group's square to dest_x, dest_y (order 2).  
+  `int far Unused_AI_Group_Build_Road(register int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEF413  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
-- <a id="ai_group_send_non_settlers"></a>**`AI_Group_Send_Non_Settlers`**: Sends up to `count` units of AI group `group` but its Create Outpost ones to dest_x, dest_y (order 3).  
-  `int far AI_Group_Send_Non_Settlers(register int group, int dest_x, int dest_y, int count)`  
+- <a id="unused_ai_send_non_settlers"></a>**`Unused_AI_Send_Non_Settlers`**: Sends up to `count` units of AI group `group` but its Create Outpost ones to dest_x, dest_y (order 3).  
+  `int far Unused_AI_Send_Non_Settlers(register int group, int dest_x, int dest_y, int count)`  
   WIZARDS.EXE 0xEF55F  
   Calls [`AI_Group_May_Leave_City`](#ai_group_may_leave_city).
 - <a id="ai_group_send_transports"></a>**`AI_Group_Send_Transports`**: Sends the transports (transport_capacity > 0) of AI group `group` to dest_x, dest_y (order 3).  
   `void far AI_Group_Send_Transports(register int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEF68C  
   Called by [`AI_Send_Transports_To_Sea`](#ai_send_transports_to_sea).
-- <a id="nearest_human_unit_distance"></a>**`Nearest_Human_Unit_Distance`**: Returns the distance from x, y to the nearest unit of the human player (wizard 0) on `plane`, the larger of the column and row differences without wrapping, at most 100.  
-  `int far Nearest_Human_Unit_Distance(int x, int y, int plane)`  
+- <a id="unused_nearest_human_distance"></a>**`Unused_Nearest_Human_Distance`**: Returns the distance from x, y to the nearest unit of the human player (wizard 0) on `plane`, the larger of the column and row differences without wrapping, at most 100.  
+  `int far Unused_Nearest_Human_Distance(int x, int y, int plane)`  
   WIZARDS.EXE 0xEF794
 - <a id="ai_nearest_coastal_square"></a>**`AI_Nearest_Coastal_Square`**: Finds the coastal square of the landmass of (x, y) nearest to it, by Wrapped_Distance, that has a land square free of threats (ai_square_threats 0) among its own and the eight around it, and stores it in *out_x, *out_y; with none, stores x, y.  
   `void far AI_Nearest_Coastal_Square(int x, int y, int plane_arg, int *out_x, int *out_y)`  
   WIZARDS.EXE 0xEF84A  
   Calls [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass).
-- <a id="nearest_landmass_square"></a>**`Nearest_Landmass_Square`**: Finds the land square of `landmass` nearest to (x, y) within 10 squares (the larger of the column and row differences, x wrapping round the map but the distance not), and stores it in out_x, *out_y and returns 1; with none, stores x, y and returns 0.  
-  `int far Nearest_Landmass_Square(int x, int y, int plane, int landmass, int *out_x, int *out_y)`  
+- <a id="unused_nearest_landmass_square"></a>**`Unused_Nearest_Landmass_Square`**: Finds the land square of `landmass` nearest to (x, y) within 10 squares (the larger of the column and row differences, x wrapping round the map but the distance not), and stores it in out_x, *out_y and returns 1; with none, stores x, y and returns 0.  
+  `int far Unused_Nearest_Landmass_Square(int x, int y, int plane, int landmass, int *out_x, int *out_y)`  
   WIZARDS.EXE 0xEF9B6  
   Calls [`Square_Is_Land`](#square_is_land).
 - <a id="ai_free_land_square_near"></a>**`AI_Free_Land_Square_Near`**: Finds the first land square free of threats (ai_square_threats 0) among (x, y) and the eight around it, x wrapping round the map, and stores it in *out_x, *out_y and returns 1, else 0.  
@@ -10180,35 +10180,35 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xEFACC  
   Calls [`Square_Is_Land`](#square_is_land).  
   Called by [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass).
-- <a id="ai_nearest_new_landmass_square"></a>**`AI_Nearest_New_Landmass_Square`**: Finds the square free of threats (ai_square_threats 0) nearest to (x, y) on `plane`, away from the map's edge, on a landmass that holds no Create Outpost group of the AI (flag 0x80), no enemy group and no city of `player`, nor is marked in g_8FB4; stores it in *out_x, *out_y and returns 1, else stores x, y and returns 0.  
-  `int far AI_Nearest_New_Landmass_Square(int player, int x, int y, int plane, int *out_x, int *out_y)`  
+- <a id="unused_ai_new_landmass_square"></a>**`Unused_AI_New_Landmass_Square`**: Finds the square free of threats (ai_square_threats 0) nearest to (x, y) on `plane`, away from the map's edge, on a landmass that holds no Create Outpost group of the AI, no enemy group and no city of `player`, nor is marked in g_8FB4 (a bit per landmass, which nothing sets); stores it in *out_x, *out_y and returns 1, else stores x, y and returns 0.  
+  `int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *out_x, int *out_y)`  
   WIZARDS.EXE 0xEFB62  
   Calls [`Near_Test_Bit`](#near_test_bit).
-- <a id="ai_square_threat"></a>**`AI_Square_Threat`**: Returns the strength that `player` faces on square (x, y) of `plane`, as ai_square_threats rates it: a tenth of the rating of each unit there not the player's, and of each guard left in a standing lair there.  
-  `int far AI_Square_Threat(int player, int x, int y, int plane)`  
+- <a id="unused_ai_square_threat"></a>**`Unused_AI_Square_Threat`**: Returns the strength that `player` faces on square (x, y) of `plane`, as ai_square_threats rates it: a tenth of the rating of each unit there not the player's, and of each guard left in a standing lair there.  
+  `int far Unused_AI_Square_Threat(int player, int x, int y, int plane)`  
   WIZARDS.EXE 0xEFDBD  
   Calls [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
-- <a id="enemy_group_on_landmass"></a>**`Enemy_Group_On_Landmass`**: Returns 1 if an enemy group stands on the landmass (enemy_groups f_03, a square_landmass region), else 0.  
-  `int far Enemy_Group_On_Landmass(int landmass)`  
+- <a id="unused_enemy_group_on_landmass"></a>**`Unused_Enemy_Group_On_Landmass`**: Returns 1 if an enemy group stands on `landmass`, a square_landmass land region, else 0.  
+  `int far Unused_Enemy_Group_On_Landmass(int landmass)`  
   WIZARDS.EXE 0xEFF3A
-- <a id="ai_find_free_node_city"></a>**`AI_Find_Free_Node_City`**: Looks for a city of `player` from which AI_Landmass_Has_Node_To_Meld finds a free node on its landmass: the city of the summoning circle first, then the player's others.  
-  `int far AI_Find_Free_Node_City(int player, int *city_out)`  
+- <a id="unused_ai_find_free_node_city"></a>**`Unused_AI_Find_Free_Node_City`**: Looks for a city of `player` on whose landmass AI_Landmass_Has_Node_To_Meld finds a node to meld with: the city of the summoning circle first, then the player's others.  
+  `int far Unused_AI_Find_Free_Node_City(int player, int *city_out)`  
   WIZARDS.EXE 0xEFF69  
   Calls [`AI_Landmass_Has_Node_To_Meld`](#ai_landmass_has_node_to_meld).
-- <a id="ai_landmass_has_node_to_meld"></a>**`AI_Landmass_Has_Node_To_Meld`**: Returns 1 if city's landmass holds a node not player's, unguarded and with no enemy group on it, and player has no Meld With Node unit (ability 0x400) on that landmass yet.  
+- <a id="ai_landmass_has_node_to_meld"></a>**`AI_Landmass_Has_Node_To_Meld`**: Returns 1 if the landmass of `city` holds a node not `player`'s, with no standing lair or enemy group on it, while the player has no Meld With Node unit on that landmass yet, else 0.  
   `int far AI_Landmass_Has_Node_To_Meld(int player, int city)`  
   WIZARDS.EXE 0xF0046  
-  Called by [`AI_Find_Free_Node_City`](#ai_find_free_node_city).
-- <a id="ai_free_square_on_weak_landmass"></a>**`AI_Free_Square_On_Weak_Landmass`**: Finds the first square free of threats (ai_square_threats 0) among (x, y) and the eight around it, not wrapping, on a landmass where no AI group stands with a positive ai_landmass_surplus and, when AI group `group` can Create Outpost (flag 0x80), one marked in g_8FB4; stores it in out_x, *out_y and returns 1, else 0.  
-  `int far AI_Free_Square_On_Weak_Landmass(int group, int unused, int x, int y, int plane, int *out_x, int *out_y)`  
+  Called by [`Unused_AI_Find_Free_Node_City`](#unused_ai_find_free_node_city).
+- <a id="unused_ai_weak_landmass_square"></a>**`Unused_AI_Weak_Landmass_Square`**: Finds the first square free of threats (ai_square_threats 0) among (x, y) and the eight around it, not wrapping, on a landmass where no AI group stands with a positive ai_landmass_surplus and, when AI group `group` can Create Outpost, one marked in g_8FB4 (which nothing sets); stores it in *out_x, *out_y and returns 1, else 0.  
+  `int far Unused_AI_Weak_Landmass_Square(int group, int unused, int x, int y, int plane, int *out_x, int *out_y)`  
   WIZARDS.EXE 0xF034B  
   Calls [`Near_Test_Bit`](#near_test_bit).
-- <a id="ai_count_group_units"></a>**`AI_Count_Group_Units`**: Returns the number of units on the square of the AI's own group.  
+- <a id="ai_count_group_units"></a>**`AI_Count_Group_Units`**: Returns the number of units on the square of AI group `group`.  
   `int far AI_Count_Group_Units(register int group)`  
   WIZARDS.EXE 0xF04BA  
-  Called by [`AI_Group_Send_Escorted_Settlers`](#ai_group_send_escorted_settlers).
-- <a id="count_units_near_square"></a>**`Count_Units_Near_Square`**: Returns the number of units on (x, y) and the eight squares around it on the plane (no wrapping at the map's edge).  
-  `int far Count_Units_Near_Square(int x, int y, int plane)`  
+  Called by [`Unused_AI_Send_Escorted_Settlers`](#unused_ai_send_escorted_settlers).
+- <a id="unused_count_units_near_square"></a>**`Unused_Count_Units_Near_Square`**: Returns the number of units on (x, y) and the eight squares around it on the plane (no wrapping at the map's edge).  
+  `int far Unused_Count_Units_Near_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0xF055F
 - <a id="find_empty_adjacent_land_square"></a>**`Find_Empty_Adjacent_Land_Square`**: Finds the first of the eight land squares around (x, y), not wrapping, with no unit, active lair or city on it, and stores it in *out_x, *out_y and returns 1, else 0.  
   `int far Find_Empty_Adjacent_Land_Square(int x, int y, int plane, int *out_x, int *out_y)`  
@@ -10223,7 +10223,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="ai_group_may_leave_city"></a>**`AI_Group_May_Leave_City`**: Returns 1 if units may leave the AI group's square (x, y, plane): it holds no city, or the city has 1-3 fighting units there (by game_difficulty, the group's own counted) and is not their wizard's fortress after turn 120.  
   `int far AI_Group_May_Leave_City(int group, int x, int y, int plane)`  
   WIZARDS.EXE 0xF0909  
-  Called by [`AI_Group_Attack`](#ai_group_attack), [`AI_Group_Build_Road`](#ai_group_build_road), [`AI_Group_Send_Combat_Units`](#ai_group_send_combat_units), [`AI_Group_Send_Engineers`](#ai_group_send_engineers), [`AI_Group_Send_Escorted_Settlers`](#ai_group_send_escorted_settlers), [`AI_Group_Send_Melders`](#ai_group_send_melders), [`AI_Group_Send_Non_Settlers`](#ai_group_send_non_settlers), [`AI_Group_Send_Settlers`](#ai_group_send_settlers), [`AI_Group_Send_Some_Patrol_Rest`](#ai_group_send_some_patrol_rest), [`AI_Group_Send_To_Join`](#ai_group_send_to_join), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Group_Wait`](#ai_group_wait).
+  Called by [`AI_Group_Attack`](#ai_group_attack), [`Unused_AI_Group_Build_Road`](#unused_ai_group_build_road), [`Unused_AI_Group_Wait`](#unused_ai_group_wait), [`Unused_AI_Send_Combat_Units`](#unused_ai_send_combat_units), [`Unused_AI_Send_Engineers`](#unused_ai_send_engineers), [`Unused_AI_Send_Escorted_Settlers`](#unused_ai_send_escorted_settlers), [`Unused_AI_Send_Melders`](#unused_ai_send_melders), [`Unused_AI_Send_Non_Settlers`](#unused_ai_send_non_settlers), [`Unused_AI_Send_Settlers`](#unused_ai_send_settlers), [`Unused_AI_Send_Some_Patrol_Rest`](#unused_ai_send_some_patrol_rest), [`Unused_AI_Send_To_Join`](#unused_ai_send_to_join), [`Unused_AI_Send_Water_Crossers`](#unused_ai_send_water_crossers).
 - <a id="ai_update_landmass_plans"></a>**`AI_Update_Landmass_Plans`**: Every 27-45 turns, or at once when a landmass it means to settle is threatened, rebuilds AI wizard `player`'s landmass plans on both planes: each landmass's status and target square, and the free landmass to settle.  
   `int far AI_Update_Landmass_Plans(int player)`  
   WIZARDS.EXE 0xF0AB2  
