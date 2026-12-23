@@ -342,9 +342,11 @@ void far Run_Main_Screen(void)
             case 9:
                 Meld_Selected_Units();
                 Empty_Player_Group_Hook(human_player);
-                /* BUG: group_x, group_y are set only by right-clicking an own unit on the map; for a
-                   group the game chose itself they hold an earlier click's square or stack garbage, so
-                   this selects another square's units (waking any that Wait there) instead of the
+                /* BUG: after a Meld, units on Wait on the square of the last own unit right-clicked on
+                   the map lose their Wait, when that is not the melding group's square. group_x,
+                   group_y are set only by that right-click, so for a group the game chose or one moved
+                   since, they hold another square or stack garbage, and Select_Group_At_Square selects
+                   that square's units (Build_Group_At_Square wakes those on Wait) instead of the
                    melded group's, before Advance_To_Next_Unit picks the next unit anyway. Fixed in
                    CP 1.60. */
                 Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, group_x, group_y);
@@ -366,8 +368,9 @@ void far Run_Main_Screen(void)
             case 1:
                 if (Selected_Units_Create_Outpost() == 1) {
                     Empty_Player_Group_Hook(human_player);
-                    /* BUG: group_x, group_y may be stale or unset, as for Meld above. Fixed in
-                       CP 1.60. */
+                    /* BUG: after an outpost is founded, units on Wait on the square of the last own
+                       unit right-clicked on the map lose their Wait, as after a Meld above: group_x,
+                       group_y may hold another square or be unset. Fixed in CP 1.60. */
                     Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, group_x, group_y);
                     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                     Restore_Main_Screen();
@@ -955,10 +958,11 @@ void far Move_Group_One_Square(int direction)
     if (all_units_moved != 0) {  /* a test of its own, not joined with ||: the bytes */
         return;
     }
-    /* BUG: (x - 1) % 60 is -1, not 59, when the group stands in the map's leftmost column: the
-       path search takes column -1 for column 59 of the row above, so the keys 7, 4 and 1 send the
-       group a row higher than meant (4 up and left, 1 straight left) instead of across the edge. */
-    /* LATENT BUG: a direction of 5 or outside 1-9 leaves x and y unset; no caller passes one. */
+    /* BUG: in the map's leftmost column, the keys 7, 4 and 1 send the group across the edge one
+       row higher than meant: 7 two rows up, 4 up and left, 1 straight left. (x - 1) % 60 is -1,
+       not 59, and the path search reads column -1 of a row as column 59 of the row above. */
+    /* LATENT BUG: a direction of 5 or outside 1-9 would send the group toward a garbage square:
+       no case sets x and y. Run_Main_Screen, the only caller, passes only 1-4 and 6-9. */
     switch (direction) {
     case 1:
         x = (unit_list[cur_group_units[0].unit].x - 1) % 60;
@@ -999,9 +1003,11 @@ void far Move_Group_One_Square(int direction)
     if (y >= 40) {
         y = 39;
     }
-    /* BUG: unlike a click on the map, this skips the test of the group's plane for a group that
-       cannot change planes: one Change_Planes leaves selected on the plane not shown is moved by
-       key with its path found over the shown plane's terrain. Fixed in CP 1.60 (W796FIX). */
+    /* BUG: a group that cannot change planes, which the Plane button leaves selected on the plane
+       no longer shown, still moves by key, its path found over the shown plane's terrain, where a
+       click on the map warns that it cannot move on this plane. The plane is tested only when
+       Selected_Units_Can_Change_Planes returns 1; Run_Main_Screen's map click tests it either way.
+       Fixed in CP 1.60 (W796FIX). */
     if (Selected_Units_Can_Change_Planes() == 0) {
         Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
     } else if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
