@@ -5870,15 +5870,15 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 
 ## S73940.C
 
-Cut_Group_Path walks a group's move path, stopping where its moves run out, at lairs, cities, enemies, full squares or ships. Find_Enemy_City_At finds the city at a square that a given player does not own. Find_City_On_Square finds the city at a square. Listed_Units_Moves sets and returns group_moves, the Moves a list of units has left. Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so. Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does. Draw_Half_Moves draws a Moves value given in half moves.
+Overland movement: how far along its path a group of units gets before its moves run out or a lair, a city, its Spell Wards, enemy units, a full square or a ship stops it, and drawing Moves.
 
 - <a id="cut_group_path"></a>**`Cut_Group_Path`**: Walks player's group of units along its path of *num_steps squares and cuts the path where the group must stop: its moves run out, a Spell Ward, a lair, an enemy city or enemy units (the last three giving combat), a square where it would make more than 9 units, or boarding a ship.  
   `void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, int plane,`  
   WIZARDS.EXE 0x73940  
   Calls [`Find_City_On_Square`](#find_city_on_square), [`Find_Lair_At`](#find_lair_at), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Enemy_Units_At`](#list_enemy_units_at), [`List_Owner_Units_At`](#list_owner_units_at), [`Spell_Ward_Bars_Group`](#spell_ward_bars_group), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`Move_Group_Toward`](#move_group_toward).
-- <a id="find_enemy_city_at"></a>**`Find_Enemy_City_At`**: Returns the index in city_list of the city at x, y on plane that player does not own, or -1.  
-  `int far Find_Enemy_City_At(int x, int y, int plane, int player)`  
+- <a id="unused_find_enemy_city_at"></a>**`Unused_Find_Enemy_City_At`**: Returns the index in city_list of the city at x, y on plane that player does not own, or -1.  
+  `int far Unused_Find_Enemy_City_At(int x, int y, int plane, int player)`  
   WIZARDS.EXE 0x73F07
 - <a id="find_city_on_square"></a>**`Find_City_On_Square`**: Returns the index in city_list of the city at x, y on plane, or -1 if there is none (the movement code's own copy of Find_City_At).  
   `int far Find_City_On_Square(int x, int y, int plane)`  
@@ -5894,7 +5894,7 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
   WIZARDS.EXE 0x74096  
   Calls [`Find_Barring_Spell_Wards`](#find_barring_spell_wards).  
   Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path).
-- <a id="find_barring_spell_wards"></a>**`Find_Barring_Spell_Wards`**: Marks, in path_x[0xB4..0xB8] (which Show_Spell_Ward_Warning lists), each of city's Nature, Sorcery, Chaos, Life and Death Wards that bars one of units: a fantastic unit of its realm, and for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's fantastic units to -1 in units.  
+- <a id="find_barring_spell_wards"></a>**`Find_Barring_Spell_Wards`**: Marks, in path_x[0xB4..0xB8] (which Show_Spell_Ward_Warning lists), each of city's Nature, Sorcery, Chaos, Life and Death Wards that bars one of the *num_units units: a fantastic unit of its realm, and for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's fantastic units to -1 in units.  
   `int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, int *unused, int *unused_list)`  
   WIZARDS.EXE 0x740F9  
   Called by [`Spell_Ward_Bars_Group`](#spell_ward_bars_group).
@@ -5903,7 +5903,7 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
   WIZARDS.EXE 0x7433F  
   Calls [`Add_List_Separator`](#add_list_separator), [`Show_Warning`](#show_warning).  
   Called by [`Move_Group_Toward`](#move_group_toward).
-- <a id="draw_half_moves"></a>**`Draw_Half_Moves`**: Draws Moves given in half moves at x, y as "3", "3.5" or ".5"; align 0 draws from x, 1 ends at x.  
+- <a id="draw_half_moves"></a>**`Draw_Half_Moves`**: Draws Moves given in half moves at x, y as "3", "3.5" or ".5" (nothing for 0); align 0 draws from x, 1 ends at x.  
   `void far Draw_Half_Moves(int x, int y, int half_moves, int align)`  
   WIZARDS.EXE 0x743C3  
   Calls [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right).  

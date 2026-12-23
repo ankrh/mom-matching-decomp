@@ -1201,7 +1201,7 @@
   "Provoke_Hostility": {"WIZARDS.EXE": "0x737AA"},
   "Show_Combat_Square_Briefly": {"WIZARDS.EXE": "0x73838"},
   "Cut_Group_Path": {"WIZARDS.EXE": "0x73940"},
-  "Find_Enemy_City_At": {"WIZARDS.EXE": "0x73F07"},
+  "Unused_Find_Enemy_City_At": {"WIZARDS.EXE": "0x73F07"},
   "Find_City_On_Square": {"WIZARDS.EXE": "0x73F83"},
   "Listed_Units_Moves": {"WIZARDS.EXE": "0x73FE8"},
   "Spell_Ward_Bars_Group": {"WIZARDS.EXE": "0x74096"},

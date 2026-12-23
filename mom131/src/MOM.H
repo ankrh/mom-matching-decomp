@@ -484,7 +484,7 @@ void far Empty_Window_Zoom_Start_Hook(void);
 void far Empty_Expanding_Help_Off_Hook(void);
 void far Show_Back_Page(void);
 void far Cut_Group_Path(int, signed char *, signed char *, int, signed char *, int, int *, int *, int *, int *, int *, int);
-int far Find_Enemy_City_At(int, int, int, int);
+int far Unused_Find_Enemy_City_At(int, int, int, int);
 int far Find_City_On_Square(int, int, int);
 int far Listed_Units_Moves(int *, int);
 int far Spell_Ward_Bars_Group(int, int *, int *);

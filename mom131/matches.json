@@ -219,7 +219,7 @@
       "Surveyor_Node_At", "Surveyor_City_At", "Set_Surveyor_Title_Font", "Set_Surveyor_Detail_Font", "Square_Next_To_Ocean_Or_Shore"],
     "S710D0.C": ["Move_Group_Toward", "Move_Group_Along_Path", "Make_Contacts_In_Scouting_Range", "Block_Path_Map_Squares", "List_Units_Needing_Transport", "Patrol_Transported_Units"],
     "S72D60.C": ["Resolve_Group_Attack", "Create_Lair_Guards", "Attack_Lair", "Attack_Unit_With_Human_Group", "Provoke_Hostility", "Show_Combat_Square_Briefly"],
-    "S73940.C": ["Cut_Group_Path", "Find_Enemy_City_At", "Find_City_On_Square", "Listed_Units_Moves", "Spell_Ward_Bars_Group", "Find_Barring_Spell_Wards",
+    "S73940.C": ["Cut_Group_Path", "Unused_Find_Enemy_City_At", "Find_City_On_Square", "Listed_Units_Moves", "Spell_Ward_Bars_Group", "Find_Barring_Spell_Wards",
       "Show_Spell_Ward_Warning", "Draw_Half_Moves"],
     "S744A0.C": ["List_Combat_Enchantment_Icons", "Battle_Unit_Can_Cast_Spells", "Unused_Greater_Leadership_Side", "AI_Cast_Then_Take_Combat_Turn", "End_Combat_Turn", "Resolve_Fleeing_Units",
       "Find_Owned_City_At", "Move_Fleeing_Units_To_Square", "Move_Unit_If_Room", "Set_Combat_Move_Cursor", "Get_Ranged_Attack_Cursor", "Add_Combat_Enchantment_Controls", "Get_Move_Kind",

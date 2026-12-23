@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (377)
+## Bugs (378)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -85,6 +85,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Battle_Unit_Is_Visible`](ROUTINES.md#battle_unit_is_visible) in `S6C580.C`: item_enchantments is left out, so the computer aims its spells and its melee at a hero made invisible by an item as though it saw the hero
 - [`Run_Surveyor_Screen`](ROUTINES.md#run_surveyor_screen) in `S6FA80.C`: this is the main screen's Plane button, so selected units that can change planes go to the other plane with the view; but map_plane is put back on leaving, and the main screen then shows the plane they have left
 - [`Draw_Surveyor_Panel`](ROUTINES.md#draw_surveyor_panel) in `S6FA80.C`: y / 18 - 1 takes the map view's squares to start at screen row 18, not 20, so over the bottom two pixel lines of each square the panel describes the square below it
+- [`Find_Barring_Spell_Wards`](ROUTINES.md#find_barring_spell_wards) in `S73940.C`: this, and the same for the Death Ward below, writes -1 over the barred creature in the caller's list of the moving group, so Move_Group_Toward moves the rest of the group on without it (its moves left uncharged) and moves and charges a unit -1 in its place, writing over the memory just before unit_list
 - [`Get_Ranged_Attack_Cursor`](ROUTINES.md#get_ranged_attack_cursor) in `S744A0.C`: attacker_sees_invisible is the attacking side's, whichever side aims: when the human player defends, the cursor over an invisible attacking unit shows a ranged attack only if the attacking side has a unit with Illusions Immunity, not if the human's side has one.
 - [`Add_Summoned_Battle_Unit`](ROUTINES.md#add_summoned_battle_unit) in `S744A0.C`: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and put it back in play: a dead or fled last battle unit returns to the combat where it stood, while the summoned unit appears without its animation. With no combat summon's slot free, the summoned unit never enters the combat at all.
 - [`Set_Invisibility_Effect`](ROUTINES.md#set_invisibility_effect) in `S7B750.C`: item_enchantments is left out, so a hero made invisible by an item is drawn in full, though attacks on it treat it as invisible

@@ -1,11 +1,5 @@
-/* Cut_Group_Path walks a group's move path, stopping where its moves run out, at lairs, cities, enemies, full squares or ships.
-   Find_Enemy_City_At finds the city at a square that a given player does not own.
-   Find_City_On_Square finds the city at a square.
-   Listed_Units_Moves sets and returns group_moves, the Moves a list of units has left.
-   Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so.
-   Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does.
-   Draw_Half_Moves draws a Moves value given in half moves.
- */
+/* Overland movement: how far along its path a group of units gets before its moves run out or a
+   lair, a city, its Spell Wards, enemy units, a full square or a ship stops it, and drawing Moves. */
 #include "MOM.H"
 /* Walks player's group of units along its path of *num_steps squares and cuts the path where the
    group must stop: its moves run out, a Spell Ward, a lair, an enemy city or enemy units (the last
@@ -183,7 +177,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
 }
 
 /* Returns the index in city_list of the city at x, y on plane that player does not own, or -1. */
-int far Find_Enemy_City_At(int x, int y, int plane, int player)
+int far Unused_Find_Enemy_City_At(int x, int y, int plane, int player)
 {
     int city = -1;
     int i;
@@ -236,7 +230,8 @@ int far Listed_Units_Moves(int *units, int num_units)
 }
 
 /* Returns 1, and sets spell_ward_blocked, if a Spell Ward of city bars any of the *num_units
-   units from entering it, else 0. */
+   units from entering it, else 0. Through Find_Barring_Spell_Wards, a Chaos or Death Ward also
+   writes -1 in units over each creature of its realm. */
 int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
 {
     int owner, count, unused, barred, ward_bars, unused_list[9];
@@ -252,9 +247,10 @@ int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
 }
 
 /* Marks, in path_x[0xB4..0xB8] (which Show_Spell_Ward_Warning lists), each of city's Nature, Sorcery, Chaos,
-   Life and Death Wards that bars one of units: a fantastic unit of its realm, and for the Chaos
-   and Death Wards also a Chaos Channels or undead unit, those two setting the realm's fantastic
-   units to -1 in units. Returns 1 if any ward bars a unit, else 0. The last two parameters go unused. */
+   Life and Death Wards that bars one of the *num_units units: a fantastic unit of its realm, and
+   for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's
+   fantastic units to -1 in units. Returns 1 if any ward bars a unit, else 0. The last two
+   parameters go unused. */
 int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, int *unused, int *unused_list)
 {
     int count, barred, mutations;
@@ -285,12 +281,17 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 18) {
+                    /* BUG: this, and the same for the Death Ward below, writes -1 over the barred
+                       creature in the caller's list of the moving group, so Move_Group_Toward
+                       moves the rest of the group on without it (its moves left uncharged) and
+                       moves and charges a unit -1 in its place, writing over the memory just
+                       before unit_list */
                     units[i] = -1;
                     path_x[0xB6] = 1;
                     barred = 1;
                 } else {
                     mutations = unit_list[units[i]].mutations;
-                    if (mutations & 0x1C) {     /* Chaos Channels */
+                    if (mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS | MUTATION_FIRE_BREATH)) {
                         path_x[0xB6] = 1;
                         barred = 1;
                     }
@@ -315,7 +316,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
                     barred = 1;
                 } else {
                     mutations = unit_list[units[i]].mutations;
-                    if (mutations & 0x20) {     /* undead */
+                    if (mutations & MUTATION_UNDEAD) {
                         path_x[0xB8] = 1;
                         barred = 1;
                     }
@@ -348,7 +349,8 @@ void far Show_Spell_Ward_Warning(void)
     Show_Warning(message_buffer);
 }
 
-/* Draws Moves given in half moves at x, y as "3", "3.5" or ".5"; align 0 draws from x, 1 ends at x. */
+/* Draws Moves given in half moves at x, y as "3", "3.5" or ".5" (nothing for 0); align 0 draws
+   from x, 1 ends at x. */
 void far Draw_Half_Moves(int x, int y, int half_moves, int align)
 {
     char text[8], number[8];
