@@ -106,7 +106,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         for (i = 0; i < num_steps; i++) {
             path_move_costs[i] = Road_Building_Turns(path_x[i], path_y[i], plane);
             if (total_construction > 0)
-                path_move_costs[i] = path_move_costs[i] / total_construction;
+                path_move_costs[i] /= total_construction;
             if (path_move_costs[i] == 0)
                 path_move_costs[i] = 1;
         }
@@ -207,7 +207,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             continue;
         if (unit_list[unit].order == 1) /* patrol */
             continue;
-        unit_list[unit].moves = unit_list[unit].moves - total_cost;
+        unit_list[unit].moves -= total_cost;
         if (unit_list[unit].moves < 1) {
             unit_list[unit].finished = 1;
             unit_list[unit].moves = 0;
@@ -555,7 +555,7 @@ void far Block_Path_Map_Squares(char (far *move_cost)[60], int num_to_carry, int
         ux = unit_list[i].x;
         uy = unit_list[i].y;
         if (unit_list[i].owner == 5) { /* the neutral player */
-            /* here and below, the empty branches, not a negated test, give the original's bytes */
+            /* the empty branches, not a negated test or a continue, give the original's bytes */
             if (player == 5) {
                 if (unit_list[i].x == from_x && unit_list[i].y == from_y)
                     ;
@@ -614,11 +614,7 @@ void far Block_Path_Map_Squares(char (far *move_cost)[60], int num_to_carry, int
                 }
             }
         } else {
-            if (ux == dest_x && uy == dest_y)
-                ;
-            else if (move_cost[uy][ux] == -1)
-                ;
-            else {
+            if ((ux != dest_x || uy != dest_y) && move_cost[uy][ux] != -1) {
                 /* j > 2: the owner's relations toward the player are -40 or more */
                 j = (wizard_records[unit_list[i].owner].relations[player] + 100) / 20;
                 if (j > 2)
@@ -634,17 +630,15 @@ void far Block_Path_Map_Squares(char (far *move_cost)[60], int num_to_carry, int
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1) {
             if (lair_sites[i].y == dest_y && lair_sites[i].x == dest_x)
-                ;
-            else
-                move_cost[lair_sites[i].y][lair_sites[i].x] = -1;
+                continue;
+            move_cost[lair_sites[i].y][lair_sites[i].x] = -1;
         }
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == plane && city_list[i].owner != player) {
             if (city_list[i].y == dest_y && city_list[i].x == dest_x)
-                ;
-            else
-                move_cost[city_list[i].y][city_list[i].x] = -1;
+                continue;
+            move_cost[city_list[i].y][city_list[i].x] = -1;
         }
     }
 }
@@ -663,11 +657,9 @@ int far List_Units_Needing_Transport(int num_units, int *units, int *need_transp
             return 0;
         if (Unit_Is_Flying(units[i]) == 1 || Unit_Can_Cross_Water(units[i]) == 1
             || Items_Give_Flight(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1)
-            ;
-        else {
-            need_transport[num_need] = units[i];
-            num_need++;
-        }
+            continue;
+        need_transport[num_need] = units[i];
+        num_need++;
     }
     return num_need;
 }
