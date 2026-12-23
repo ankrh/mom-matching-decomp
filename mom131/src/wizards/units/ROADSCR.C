@@ -32,8 +32,9 @@ int far Run_Road_Building_Screen(void)
     unit = cur_group_units[0].unit;
     road_start_x = unit_list[unit].x;
     road_start_y = unit_list[unit].y;
-    /* LATENT BUG: this leaves cur_screen at 7, so Run_Game_Screens would reopen the screen without end and
-       the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares. */
+    /* LATENT BUG: opening Road Building for a group at sea would hang the game. This return leaves
+       cur_screen at 7, so Run_Game_Screens calls Run_Road_Building_Screen again without end; nothing sets
+       it off, as Check_Build_Road_Action offers Build Road only off sailable squares. */
     if (Square_Is_Sailable(road_start_x, road_start_y, unit_list[unit].plane) == 1)
         return 0;
     unused_road_builder_unit = unit;
@@ -224,9 +225,10 @@ void far Draw_Road_Path(void)
     center_x = 10; /* half a 20 x 18 map square */
     center_y = 9;
     start_col = road_start_x - map_view_x;
-    /* BUG: only a square more than 30 columns west of the view is wrapped, not one more than 30 east:
-       with the view scrolled to just east of column 0 and the road starting west of column 0, the squares
-       west of column 0 are placed 60 columns too far east and a stray line crosses the whole map view. */
+    /* BUG: with the map view's left edge just east of column 0 (as when the group stands in columns 6 to
+       11), a planned road with squares west of column 0 is drawn with a stray line across the whole map
+       view. A view column (road_start_x or path_x minus map_view_x) is wrapped only when below -30, not
+       when above 30, so those squares are placed 60 columns too far east. */
     if (start_col < -30) /* wrap around the world; "+= 60" compiles shorter, here and below */
         start_col = start_col + 60;
     start_row = road_start_y - map_view_y;
