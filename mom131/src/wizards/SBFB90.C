@@ -147,31 +147,27 @@ int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)
     count = 0;
     for (dy = -2; dy <= 2; dy++) {
         ty = y + dy;
-        if (ty < 0) {
-            continue;
-        }
-        if (ty >= 40) {     /* a test of its own: joined with || the bytes differ */
-            continue;
-        }
-        dx_min = -2;
-        dx_max = 2;
-        if (dy == -2 || dy == 2) {
-            dx_min = -1;
-            dx_max = 1;
-        }
-        flags_row = square_flags[plane][ty];
-        for (dx = dx_min; dx <= dx_max; dx++) {
-            wx = x + dx;
-            if (wx < 0) {
-                wx += 60;
+        if (ty >= 0 && ty < 40) {
+            dx_min = -2;
+            dx_max = 2;
+            if (dy == -2 || dy == 2) {
+                dx_min = -1;
+                dx_max = 1;
             }
-            if (wx >= 60) {
-                wx -= 60;
-            }
-            if ((flags_row[wx] & SQUARE_CORRUPTION) == 0) {
-                xs[count] = wx;
-                ys[count] = ty;
-                count++;
+            flags_row = square_flags[plane][ty];
+            for (dx = dx_min; dx <= dx_max; dx++) {
+                wx = x + dx;
+                if (wx < 0) {
+                    wx += 60;
+                }
+                if (wx >= 60) {
+                    wx -= 60;
+                }
+                if ((flags_row[wx] & SQUARE_CORRUPTION) == 0) {
+                    xs[count] = wx;
+                    ys[count] = ty;
+                    count++;
+                }
             }
         }
     }
@@ -679,16 +675,12 @@ int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, 
         if (dy < 0) {
             dy = -dy;
         }
-        if (dx > 1) {
-            continue;
-        }
-        if (dy > 1) {
-            continue;
-        }
-        if (unit_list[idx].owner != player) {
-            units_on[unit_list[idx].y - y + 1][unit_list[idx].x - x + 1] = 1000;
-        } else {
-            units_on[unit_list[idx].y - y + 1][unit_list[idx].x - x + 1]++;
+        if (dx <= 1 && dy <= 1) {
+            if (unit_list[idx].owner != player) {
+                units_on[unit_list[idx].y - y + 1][unit_list[idx].x - x + 1] = 1000;
+            } else {
+                units_on[unit_list[idx].y - y + 1][unit_list[idx].x - x + 1]++;
+            }
         }
     }
     if (units_on[1][1] < 9) {
@@ -704,12 +696,11 @@ int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, 
     }
     for (row = -1; row <= 1; row++) {
         for (col = -1; col <= 1; col++) {
-            if (units_on[row + 1][col + 1] < 9) {
-                if (Square_Is_Sailable(x + col, y + row, plane) == 0 || any_terrain == 1) {
-                    *out_x = x + col;
-                    *out_y = y + row;
-                    *out_plane = plane;
-                }
+            if (units_on[row + 1][col + 1] < 9
+                && (Square_Is_Sailable(x + col, y + row, plane) == 0 || any_terrain == 1)) {
+                *out_x = x + col;
+                *out_y = y + row;
+                *out_plane = plane;
             }
         }
     }
@@ -802,10 +793,8 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
         if (myrror == 0) {
             goto retry;
         }
-    } else {
-        if (arcanus == 0) {
-            goto retry;
-        }
+    } else if (arcanus == 0) {
+        goto retry;
     }
     /* BUG: cost is not set before this test on any try, so half the turn is compared with
        whatever was left in it: the limit on the mercenaries' cost never works as meant, and a
@@ -829,10 +818,8 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
     if (wizard_records[player].charismatic != 0) {
         cost = cost / 2;
     }
-    if (player != 0) {
-        if (AI_Will_Hire_Mercenary(player, cost) == 0) {
-            count = 0;
-        }
+    if (player != 0 && AI_Will_Hire_Mercenary(player, cost) == 0) {
+        count = 0;
     }
     *out_count = count;
     *out_unit_type = unit_type;
