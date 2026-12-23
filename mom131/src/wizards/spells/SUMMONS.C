@@ -153,7 +153,7 @@ void far Chaos_Rift_Strike_City(int city)
     for (i = 0; i < 5 && count > 0; i++) {
         pick = Roll_Die(count) - 1;
         if (garrison[pick] > -1) {
-            Strike_Unit_With_Spell(garrison[pick], 0x5B, &num_items, items, 8);    /* Lightning Bolt */
+            Strike_Unit_With_Spell(garrison[pick], SPELL_LIGHTNING_BOLT, &num_items, items, 8);
         }
         List_City_Garrison(city, &count, garrison);
     }
@@ -173,7 +173,7 @@ void far Chaos_Rift_Strike_City(int city)
                 if (num_killed_units < 20) {
                     killed_units[num_killed_units].unit_type = unit_list[old_garrison[i]].unit_type;
                     killed_units[num_killed_units].city = city;
-                    killed_units[num_killed_units].spell = 110;     /* Chaos Rift */
+                    killed_units[num_killed_units].spell = SPELL_CHAOS_RIFT;
                     num_killed_units = num_killed_units + 1;
                 }
             } else {
@@ -220,7 +220,7 @@ void far Meteor_Storm_Strike(int player)
             in_city[garrison[j]] = 1;
         /* BUG: passes the human (0) as the caster, not player, so a city's Nightshade stops a
            computer wizard's storm by the human's casting cost and retorts rather than the caster's. */
-        if (Spell_Passes_City_Defenses(0x71, i, 0, 0) == 0)
+        if (Spell_Passes_City_Defenses(SPELL_METEOR_STORM, i, 0, 0) == 0)
             continue;
         if (city_list[i].owner == player)
             continue;
@@ -246,12 +246,12 @@ void far Meteor_Storm_Strike(int player)
         found_items_x = unit_list[i].x;
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
-        Strike_Unit_With_Spell(i, 0x73, &num_items, items, 0);     /* with Call Chaos's damage */
+        Strike_Unit_With_Spell(i, SPELL_CALL_CHAOS, &num_items, items, 0);     /* with Call Chaos's damage */
         Give_Items_To_Player(owner, num_items, items);
         if (owner == 0 && unit_list[i].owner == -1 && num_killed_units < 20) {     /* the human's, slain */
             killed_units[num_killed_units].unit_type = unit_list[i].unit_type;
             killed_units[num_killed_units].city = -1;
-            killed_units[num_killed_units].spell = 0x71;    /* Meteor Storm */
+            killed_units[num_killed_units].spell = SPELL_METEOR_STORM;
             num_killed_units = num_killed_units + 1;
         }
     }
@@ -369,8 +369,8 @@ int far Cast_Resurrection(register int player)
             unit_list[unit_count - 1].y = wizard_records[player].summoning_circle_y;
             unit_list[unit_count - 1].plane = wizard_records[player].summoning_circle_plane;
             Make_Room_In_Group(unit_count - 1);
-            Load_Spell_Animation(0x85);     /* Resurrection */
-            Load_Spell_Sound(0x85);
+            Load_Spell_Animation(SPELL_RESURRECTION);
+            Load_Spell_Sound(SPELL_RESURRECTION);
             Play_Overland_Spell_Animation(wizard_records[player].summoning_circle_x, wizard_records[player].summoning_circle_y, wizard_records[player].summoning_circle_plane);
             unit_list[unit_count - 1].finished = 0;
             unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
@@ -506,7 +506,7 @@ int far Cast_Plane_Shift(register int player)
         plane = unit_list[x].plane;
         x = unit_list[x].x;
     } else
-        picked = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, 0x84, player);
+        picked = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, SPELL_PLANE_SHIFT, player);
     other_plane = (plane + 1) % 2;
     if (picked == 1) {
         List_Square_Units(x, y, plane, &count, units);
@@ -516,7 +516,7 @@ int far Cast_Plane_Shift(register int player)
             Reset_Screen_Space();
             Mark_Space(screen_space);
             sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
-            Load_Spell_Sound(0x84);
+            Load_Spell_Sound(SPELL_PLANE_SHIFT);
             spell_animation = Allocate_Next_Space_Block(screen_space, 30);
             frame = Allocate_Next_Space_Block(screen_space, 30);
             Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, plane);
@@ -817,19 +817,19 @@ void far Cast_Floating_Island(int player_arg)
             }
         }
     } else
-        picked = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, 0x2B, player);
+        picked = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_FLOATING_ISLAND, player);
     if (picked == 1) {
         if ((player == 0 || Square_Is_Visible(x, y, plane) != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            Load_Spell_Animation(0x2B);
-            Load_Spell_Sound(0x2B);
+            Load_Spell_Animation(SPELL_FLOATING_ISLAND);
+            Load_Spell_Sound(SPELL_FLOATING_ISLAND);
             Play_Overland_Spell_Animation(x, y, plane);
             Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
-        Add_Unit(spell_data[43].effect.w, player, x, y, plane, -1);     /* Floating Island's unit type */
+        Add_Unit(spell_data[SPELL_FLOATING_ISLAND].effect.w, player, x, y, plane, -1);     /* Floating Island's unit type */
     }
 }
 
@@ -909,15 +909,15 @@ int far Cast_Lycanthropy(register int player)
         /* BUG: unlike the human's pick, the computer's does not refuse Chaos Channeled or undead
            units, so a computer wizard may turn one into Werewolves that keep their Demon Skin,
            Demon Wings, Fire Breath or undeath. */
-        picked = AI_Pick_Unit_Spell_Target(0, &unit, 0xAD, player);
+        picked = AI_Pick_Unit_Spell_Target(0, &unit, SPELL_LYCANTHROPY, player);
     if (picked == 1) {
         if (player == 0 || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) != 0) {
-            Load_Spell_Sound(0xAD);
-            Load_Spell_Animation(0xAD);
+            Load_Spell_Sound(SPELL_LYCANTHROPY);
+            Load_Spell_Animation(SPELL_LYCANTHROPY);
             Play_Overland_Spell_Animation(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
             Redraw_And_Show_Main_Screen();
         }
-        unit_list[unit].unit_type = spell_data[173].effect.b;    /* Werewolves */
+        unit_list[unit].unit_type = spell_data[SPELL_LYCANTHROPY].effect.b;    /* Werewolves */
         unit_list[unit].experience = 0;
         unit_list[unit].level = 0;
     }
@@ -956,19 +956,19 @@ int far Cast_Wall_Of_Stone(register int player)
             }
         }
     } else
-        picked = AI_Pick_City_Spell_Target(5, &city, 3, player);
+        picked = AI_Pick_City_Spell_Target(5, &city, SPELL_WALL_OF_STONE, player);
     if (picked == 1) {
         if (player == 0 || city_list[city].owner == 0
             || (enemy_spells == 1
                 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0
                 && wizard_records[0].enchantments[22] > 0))     /* Detect Magic */
-            Open_City_Spell_View(city, 3, player);
+            Open_City_Spell_View(city, SPELL_WALL_OF_STONE, player);
         city_list[city].buildings[35] = 1;
         if (player == 0 || city_list[city].owner == 0
             || (enemy_spells == 1
                 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0
                 && wizard_records[0].enchantments[22] > 0))
-            Run_City_Spell_View(city, 3, player);
+            Run_City_Spell_View(city, SPELL_WALL_OF_STONE, player);
     }
     Undo_Space_To_Mark(screen_space);
     return picked;
@@ -1000,9 +1000,9 @@ int far Cast_Spell_Of_Return(int player_arg)
         /* BUG: Move Fortress's pick (0x1C) takes only a city whose own units rate above those at the
            old fortress, so a banished computer wizard with no units in its cities finds none: the
            spell is then spent with no effect and the wizard stays banished. */
-        picked = AI_Pick_City_Spell_Target(5, &city, 0x1C, player);
+        picked = AI_Pick_City_Spell_Target(5, &city, SPELL_MOVE_FORTRESS, player);
     if (picked == 1) {
-        Open_City_Spell_View(city, 0xD6, player);
+        Open_City_Spell_View(city, SPELL_SPELL_OF_RETURN, player);
         wizard_records[player].summoning_circle_x = city_list[city].x;
         wizard_records[player].summoning_circle_y = city_list[city].y;
         wizard_records[player].summoning_circle_plane = city_list[city].plane;
@@ -1011,7 +1011,7 @@ int far Cast_Spell_Of_Return(int player_arg)
         wizard_fortresses[player].plane = city_list[city].plane;
         wizard_fortresses[player].active = 1;
         wizard_records[player].capital_race = city_list[city].race;
-        Run_City_Spell_View(city, 0xD6, player);
+        Run_City_Spell_View(city, SPELL_SPELL_OF_RETURN, player);
     }
     Undo_Space_To_Mark(screen_space);
     return picked;
