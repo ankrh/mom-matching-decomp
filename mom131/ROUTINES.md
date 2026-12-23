@@ -292,7 +292,7 @@ Every routine is far, takes its arguments on the stack in C's order (near pointe
   `long far Get_File_Size(char *path)`  
   WIZARDS.EXE 0x7396, MAGIC.EXE 0x6872, ITEMMAKE.EXE 0xC85E  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`Load_Game`](#load_game), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_Settings_File`](#load_settings_file), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`Load_Game`](#load_game), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_Settings_File`](#load_settings_file), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm), [`Unused_Quit_With_Text_Screen`](#unused_quit_with_text_screen).
 - <a id="get_file_time_stamp"></a>**`Get_File_Time_Stamp`**: Returns the time a file was last written, found with DOS's find first.  
   `long far Get_File_Time_Stamp(char *path)`  
   WIZARDS.EXE 0x73FE, MAGIC.EXE 0x68DA, ITEMMAKE.EXE 0xC8C6  
@@ -329,8 +329,8 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   WIZARDS.EXE 0x7689, MAGIC.EXE 0x6B65, ITEMMAKE.EXE 0xCB51  
   Calls [`Exit_With_Message`](#exit_with_message), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
   Called by [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Allocate_EMM_Handle`](#allocate_emm_handle), [`Allocation_Error`](#allocation_error), [`Init_EMM`](#init_emm), [`main`](#main), [`Near_Allocation_Error`](#near_allocation_error), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Quit_With_Memory_Report`](#quit_with_memory_report), [`Quit_With_Sound_Error`](#quit_with_sound_error), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm), [`Roll_Die`](#roll_die) and 2 more.
-- <a id="quit_with_number"></a>**`Quit_With_Number`**: Leaves the game as Quit_With_Message does, with value in decimal as its message.  
-  `void far Quit_With_Number(int value)`  
+- <a id="unused_quit_with_number"></a>**`Unused_Quit_With_Number`**: Leaves the game as Quit_With_Message does, with value in decimal as its message.  
+  `void far Unused_Quit_With_Number(int value)`  
   WIZARDS.EXE 0x76B5, MAGIC.EXE 0x6B91, ITEMMAKE.EXE 0xCB7D  
   Calls [`Exit_With_Message`](#exit_with_message), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).
 - <a id="run_game_program"></a>**`Run_Game_Program`**: Runs another of the game's programs (such as MAGIC.EXE or WIZARDS.EXE) in this one's place: shuts the game down, then runs name with arguments arg1 to arg3 (execl); should DOS not run it, quits with "Error- game file <name> could not be found".  
@@ -338,19 +338,19 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   WIZARDS.EXE 0x76FA, MAGIC.EXE 0x6BD6, ITEMMAKE.EXE 0xCBC2  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Get_Draw_Page`](#get_draw_page), [`Quit_With_Message`](#quit_with_message), [`Release_Reserved_EMM`](#release_reserved_emm), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
   Called by [`Defeat_Wizard`](#defeat_wizard), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Start_Game_From_Save`](#start_game_from_save).
-- <a id="update_worst_free"></a>**`Update_Worst_Free`**: keeps the memory report's "Worst Free", the low-water mark of DOS's largest free block: lowers worst_free_kb (KB) to Dos_Free_KB's value when that is smaller.  
+- <a id="update_worst_free"></a>**`Update_Worst_Free`**: Keeps the memory report's "Worst Free", the low-water mark of DOS's largest free block: lowers worst_free_kb (KB) to Dos_Free_KB's value when that is smaller.  
   `void far Update_Worst_Free(void)`  
   WIZARDS.EXE 0x7795, MAGIC.EXE 0x6C71, ITEMMAKE.EXE 0xCC5D  
   Calls [`Dos_Free_KB`](#dos_free_kb).  
   Called by [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).
-- <a id="quit_with_text_screen"></a>**`Quit_With_Text_Screen`**: Leaves the game as Quit_With_Message does, showing the text screen in file name first.  
-  `void far Quit_With_Text_Screen(char *name)`  
+- <a id="unused_quit_with_text_screen"></a>**`Unused_Quit_With_Text_Screen`**: Leaves the game as Quit_With_Message does, showing the text screen in file name first.  
+  `void far Unused_Quit_With_Text_Screen(char *name)`  
   WIZARDS.EXE 0x77AD, MAGIC.EXE 0x6C89, ITEMMAKE.EXE 0xCC75  
   Calls [`Exit_With_Message`](#exit_with_message), [`Get_File_Size`](#get_file_size), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music), [`Text_Mode_Print`](#text_mode_print).
 - <a id="text_mode_print"></a>**`Text_Mode_Print`**: Prints text at (column 0-79, row 0-24) straight into text-mode screen memory (TEXT_SEGMENT) in foreground color 0-15 on background 0-7 (8-15 blinks); text_seg is the text's segment, 0 for DS.  
   `void far Text_Mode_Print(int column, volatile int row, int color, int background, char *text, unsigned text_seg)`  
   WIZARDS.EXE 0x78A9, MAGIC.EXE 0x6D85, ITEMMAKE.EXE 0xCD71  
-  Called by [`Quit_With_Text_Screen`](#quit_with_text_screen).
+  Called by [`Unused_Quit_With_Text_Screen`](#unused_quit_with_text_screen).
 
 ## S07900.ASM
 
@@ -359,11 +359,11 @@ Segment at file offset 0x7900, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="set_text_mode"></a>**`Set_Text_Mode`**: Puts the screen back in 80x25 colour text mode for DOS, clearing it, before the game prints its last message and exits.  
   `void far Set_Text_Mode(void)`  
   WIZARDS.EXE 0x7902, MAGIC.EXE 0x6DDE, ITEMMAKE.EXE 0xCDCA  
-  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Unused_Quit_With_Number`](#unused_quit_with_number), [`Unused_Quit_With_Text_Screen`](#unused_quit_with_text_screen).
 - <a id="exit_with_message"></a>**`Exit_With_Message`**: Prints a message on the DOS console, followed by two blank-line breaks, and ends the program: the game's last word, after Set_Text_Mode has restored text mode.  
   `void far Exit_With_Message(char *message)`  
   WIZARDS.EXE 0x7908, MAGIC.EXE 0x6DE4, ITEMMAKE.EXE 0xCDD0  
-  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Unused_Quit_With_Number`](#unused_quit_with_number), [`Unused_Quit_With_Text_Screen`](#unused_quit_with_text_screen).
 - <a id="print_message"></a>**`Print_Message`**: Prints a message on the DOS console followed by CR LF CR LF, as Exit_With_Message does, but returns instead of ending the program.  
   `void far Print_Message(char *message)`  
   WIZARDS.EXE 0x7935, MAGIC.EXE 0x6E11, ITEMMAKE.EXE 0xCDFD
@@ -375,10 +375,10 @@ Segment at file offset 0x7900, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Startup_Hook(void)`  
   WIZARDS.EXE 0x797C, MAGIC.EXE 0x6E58, ITEMMAKE.EXE 0xCE44  
   Called by [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input).
-- <a id="shutdown_hook"></a>**`Shutdown_Hook`**: An empty shut-down hook, called on the way out of the game just before Set_Text_Mode restores text mode (Quit_With_Message, Quit_With_Number, Quit_With_Text_Screen): it saves and restores ES, DS, SI and DI and does nothing between.  
+- <a id="shutdown_hook"></a>**`Shutdown_Hook`**: An empty shut-down hook, called on the way out of the game just before Set_Text_Mode restores text mode (Quit_With_Message, Unused_Quit_With_Number, Unused_Quit_With_Text_Screen): it saves and restores ES, DS, SI and DI and does nothing between.  
   `void far Shutdown_Hook(void)`  
   WIZARDS.EXE 0x7985, MAGIC.EXE 0x6E61, ITEMMAKE.EXE 0xCE4D  
-  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Unused_Quit_With_Number`](#unused_quit_with_number), [`Unused_Quit_With_Text_Screen`](#unused_quit_with_text_screen).
 
 ## S07980.ASM
 
@@ -777,7 +777,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Release_EMM_Handles(void)`  
   WIZARDS.EXE 0xA92A, MAGIC.EXE 0x9E06, ITEMMAKE.EXE 0xFC54  
   Calls [`EMM_Release_Handle`](#emm_release_handle).  
-  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Unused_Quit_With_Number`](#unused_quit_with_number), [`Unused_Quit_With_Text_Screen`](#unused_quit_with_text_screen).
 - <a id="release_reserved_emm"></a>**`Release_Reserved_EMM`**: Releases the reserved EMM handles, before another of the game's programs runs; the LBX files loaded unreserved stay in EMM for it.  
   `void far Release_Reserved_EMM(void)`  
   WIZARDS.EXE 0xA960, MAGIC.EXE 0x9E3C, ITEMMAKE.EXE 0xFC8A  
@@ -2369,7 +2369,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Shutdown_Mouse(void)`  
   WIZARDS.EXE 0x1839A, MAGIC.EXE 0x168DC, ITEMMAKE.EXE 0x1CEC2  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Wait_Mouse_Buttons_Up`](#wait_mouse_buttons_up).  
-  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Run_Game_Program`](#run_game_program), [`Unused_Quit_With_Number`](#unused_quit_with_number), [`Unused_Quit_With_Text_Screen`](#unused_quit_with_text_screen).
 - <a id="mouse_moves_only"></a>**`Mouse_Moves_Only`**: With a mouse, installs Mouse_Event_Handler as the handler of pointer moves only, so that the cursor follows the pointer but the handler records no presses, and lets it draw the cursor (cursor_drawing_on).  
   `void far Mouse_Moves_Only(void)`  
   WIZARDS.EXE 0x183E2, MAGIC.EXE 0x16924, ITEMMAKE.EXE 0x1CF0A  
@@ -3272,12 +3272,12 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Stop_Music(void)`  
   WIZARDS.EXE 0x24AEF, MAGIC.EXE 0x23031, ITEMMAKE.EXE 0x29545  
   Calls [`AIL_Release_Sequence`](#ail_release_sequence), [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Stop_Sequence`](#ail_stop_sequence).  
-  Called by [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Run_Game_Screens`](#run_game_screens), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Start_Game_From_Save`](#start_game_from_save), [`Unused_Set_Playback_Mode`](#unused_set_playback_mode).
+  Called by [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Run_Game_Program`](#run_game_program), [`Run_Game_Screens`](#run_game_screens), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Start_Game_From_Save`](#start_game_from_save), [`Unused_Quit_With_Number`](#unused_quit_with_number), [`Unused_Quit_With_Text_Screen`](#unused_quit_with_text_screen), [`Unused_Set_Playback_Mode`](#unused_set_playback_mode).
 - <a id="shutdown_sound_drivers"></a>**`Shutdown_Sound_Drivers`**: Shuts the sound drivers down (AIL_Shutdown) and marks the sound as not started.  
   `void far Shutdown_Sound_Drivers(void)`  
   WIZARDS.EXE 0x24B6C, MAGIC.EXE 0x230AE, ITEMMAKE.EXE 0x295C2  
   Calls [`AIL_Shutdown`](#ail_shutdown).  
-  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Start_Game_From_Save`](#start_game_from_save).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Run_Game_Program`](#run_game_program), [`Start_Game_From_Save`](#start_game_from_save), [`Unused_Quit_With_Number`](#unused_quit_with_number), [`Unused_Quit_With_Text_Screen`](#unused_quit_with_text_screen).
 - <a id="unused_set_playback_mode"></a>**`Unused_Set_Playback_Mode`**: Sets playback_mode from mode (0 silent, 1 digitised sound only, 2 music too), as far as the drivers allow; modes 0 and 1 stop the music.  
   `void far Unused_Set_Playback_Mode(int mode)`  
   WIZARDS.EXE 0x24BA4, MAGIC.EXE 0x230E6, ITEMMAKE.EXE 0x295FA  

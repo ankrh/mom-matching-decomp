@@ -2,7 +2,7 @@
 
 #include "HARDWARE.H"
 
-int worst_free_kb = 64000; /* lowest DOS largest free block seen, in KB */
+unsigned worst_free_kb = 64000; /* lowest DOS largest free block seen, in KB */
 
 /*
  * Quit_With_Memory_Report: Leaves the game with the memory report, "Data Free: n bytes   Memory Free: nk
@@ -11,8 +11,8 @@ int worst_free_kb = 64000; /* lowest DOS largest free block seen, in KB */
  */
 void far Quit_With_Memory_Report(void)
 {
-    int memory_free_kb;
-    int worst_free;
+    unsigned memory_free_kb;
+    unsigned worst_free;
     unsigned data_free;
     char message[120];
     char number[20];
@@ -56,10 +56,10 @@ void far Quit_With_Message(char *message)
 }
 
 /*
- * Quit_With_Number: Leaves the game as Quit_With_Message does, with value in decimal as its message. Does not
+ * Unused_Quit_With_Number: Leaves the game as Quit_With_Message does, with value in decimal as its message. Does not
  * return.
  */
-void far Quit_With_Number(int value)
+void far Unused_Quit_With_Number(int value)
 {
     char number[10];
 
@@ -114,24 +114,24 @@ void far Run_Game_Program(char *name, char *arg1, char *arg2, char *arg3)
 }
 
 /*
- * Update_Worst_Free: keeps the memory report's "Worst Free", the low-water mark of DOS's largest free
+ * Update_Worst_Free: Keeps the memory report's "Worst Free", the low-water mark of DOS's largest free
  * block: lowers worst_free_kb (KB) to Dos_Free_KB's value when that is smaller.
  */
 void far Update_Worst_Free(void)
 {
     unsigned free_kb = Dos_Free_KB();
 
-    if (free_kb < (unsigned)worst_free_kb)
+    if (free_kb < worst_free_kb)
         worst_free_kb = free_kb;
 }
 
 /*
- * Quit_With_Text_Screen: Leaves the game as Quit_With_Message does, showing the text screen in file name first. The
+ * Unused_Quit_With_Text_Screen: Leaves the game as Quit_With_Message does, showing the text screen in file name first. The
  * file is 82-byte records, each a column word and 80 bytes of text: a first byte below 16 sets
  * the foreground colour to it and the background to the second byte; 16 goes back to the top
  * row; 17 is a blank row; any other is text for the next row. Does not return.
  */
-void far Quit_With_Text_Screen(char *name)
+void far Unused_Quit_With_Text_Screen(char *name)
 {
     long file_size;
     int record_count, column, color, background, file;
@@ -153,6 +153,9 @@ void far Quit_With_Text_Screen(char *name)
     for (record = 0; record < record_count; record++) {
         fread(&column, 2, 1, file);
         fread(text, 80, 1, file);
+        /* LATENT BUG: text is signed char, so a row starting with a character 128-255 (such as a
+           box-drawing one) is taken for a colour record: it is not shown, and the rows after it
+           get wrong colours. Nothing calls this routine. */
         if (text[0] < 16) {
             color = text[0];
             background = text[1];

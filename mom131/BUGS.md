@@ -393,10 +393,11 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (176)
+## Latent bugs (177)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
+- [`Unused_Quit_With_Text_Screen`](ROUTINES.md#unused_quit_with_text_screen) in `S07550.C`: text is signed char, so a row starting with a character 128-255 (such as a box-drawing one) is taken for a colour record: it is not shown, and the rows after it get wrong colours. Nothing calls this routine.
 - [`Near_Allocation_Error`](ROUTINES.md#near_allocation_error) in `S07AA0.C`: strcat is given only " bytes", so the message lacks it, and the string that a stale stack word points at is copied over the data after the " bytes" text; no near allocation the game makes is too large. The cast is kept: the bytes push one argument, which strcat's prototype cannot give
 - [`Allocate_First_Space_Block`](ROUTINES.md#allocate_first_space_block) in `S07AA0.C`: the space's own header block is left out of the test, so a block one paragraph too large passes and runs 16 bytes past the end of the space, into the next allocation; every space the game allocates from is far larger than what it asks of it
 - [`Load_LBX_Entry_By_Mode`](ROUTINES.md#load_lbx_entry_by_mode) in `S08240.C`: error 4 ("not properly allocated"), not 5 as in the EMM loader, so the shortfall passed is never shown; the game's spaces are large enough.
