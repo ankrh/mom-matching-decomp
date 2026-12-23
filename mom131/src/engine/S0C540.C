@@ -1010,6 +1010,10 @@ int far Draw_Clipped_Char(int x, int y, int ch)
         } else {
             first_row = 0;
         }
+        /* LATENT BUG: y has already been moved down to clip_top, so for a character cut at the
+           top in a window shorter than the font, end_row falls up to first_row rows short and
+           rows of the character inside the window are not drawn; the game draws clipped text
+           only in taller windows */
         end_row = (y + height > clip_bottom) ? clip_bottom + 1 - y : height;
         Draw_Clipped_Glyph(x, y, glyph, skip_cols, cols, first_row, end_row);
     }
@@ -1017,7 +1021,8 @@ int far Draw_Clipped_Char(int x, int y, int ch)
 }
 
 /*
- * Get_Current_Font: game logic. Returns the current font, 0-7, as Set_Font recorded it (cur_font).
+ * Returns the current font, 0-7, as Set_Font recorded it (cur_font), for a control that draws
+ * its text in the font current when it was added, or to set the font again with other colours.
  */
 int far Get_Current_Font(void)
 {
@@ -1029,8 +1034,8 @@ int far Get_Current_Font(void)
 }
 
 /*
- * Get_Font_Color_Set_0: game logic. Returns the colour set (0-15) of the current font's current colours and
- * colour block 0 (font_color_set_0).
+ * Returns the colour set (0-15) of the current font's current colours and colour block 0
+ * (font_color_set_0), as Set_Font recorded it.
  */
 int far Get_Font_Color_Set_0(void)
 {
@@ -1042,8 +1047,8 @@ int far Get_Font_Color_Set_0(void)
 }
 
 /*
- * Get_Font_Color_Set_1: game logic. Returns the colour set (0-15) of the current font's colour block 1
- * (font_color_set_1).
+ * Returns the colour set (0-15) of the current font's colour block 1 (font_color_set_1), as
+ * Set_Font recorded it.
  */
 int far Get_Font_Color_Set_1(void)
 {
@@ -1055,8 +1060,8 @@ int far Get_Font_Color_Set_1(void)
 }
 
 /*
- * Get_Font_Color_Set_2: game logic. Returns the colour set (0-15) of the current font's colour block 2
- * (font_color_set_2).
+ * Returns the colour set (0-15) of the current font's colour block 2 (font_color_set_2), as
+ * Set_Font recorded it.
  */
 int far Get_Font_Color_Set_2(void)
 {
@@ -1077,8 +1082,8 @@ void far Copy_Far_String_To_Near_Buffer(int offset, void far *text)
 }
 
 /*
- * The gap between lines that Set_Font_Line_Spacing sets: the current font's line advance less
- * its height. It reads only the advance's low byte.
+ * Returns the gap between lines that Set_Font_Line_Spacing sets: the current font's line advance
+ * (44h) less its height (10h). It reads only the advance's low byte.
  */
 int far Get_Font_Line_Spacing(void)
 {
@@ -1089,9 +1094,9 @@ int far Get_Font_Line_Spacing(void)
 }
 
 /*
- * Trim_String: game logic. Trims the string str (near, DS) in place: moves it left past its
- * leading spaces and cuts off its trailing space (the last character, if a space). Used on a
- * typed-in wizard's or city's name.
+ * Trims the string str (near, DS) in place: moves it left past its leading spaces and cuts off
+ * its last character if that is a space. Used on the name the player types for the wizard, a
+ * starting city or a new outpost.
  */
 void far Trim_String(char *str)
 {
@@ -1102,6 +1107,8 @@ void far Trim_String(char *str)
     for (leading = 0; str[leading] == ' '; leading++)
         ;
     strcpy(str, str + leading);
+    /* BUG: trailing_space moves on to each space of a run of them, so only the last space is
+       cut: a name typed with two or more spaces after it keeps all of them but one */
     for (i = 0, trailing_space = -1; str[i] != 0; i++) {
         if (str[i] == ' ')
             trailing_space = i;
@@ -1114,18 +1121,24 @@ void far Trim_String(char *str)
 
 /*
  * Draw_String into a bitmap: draws text (near, DS) at (x, y) in the current font with its style,
- * not justified (Draw_Styled_String_To_Bitmap), into the bitmap at segment bitmap_seg.
+ * not justified (Draw_Styled_String_To_Bitmap), into the bitmap at segment bitmap_seg: a spell's
+ * name and cost in the spell book, an item's name and powers in its popup, the credits' lines.
+ * Returns the end x.
  */
-void far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)
+int far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)
 {
+    /* no return statement: callers take Draw_Styled_String_To_Bitmap's AX, the end x */
     Draw_Styled_String_To_Bitmap(x, y, text, 0, bitmap_seg);
 }
 
 /*
  * Draw_Styled_String into the bitmap at segment bitmap_seg: draws the style's copies of text in
- * text_shadow_color and then the text at (x, y), justified to width unless 0, with Draw_Unstyled_String_To_Bitmap.
+ * text_shadow_color, then restores the colour block in use, and draws the text at (x, y), its
+ * colour codes obeyed, justified to width pixels unless width is 0, each with
+ * Draw_Unstyled_String_To_Bitmap. Colour index 0 is drawn in the copies too. Returns the end x,
+ * which the last Draw_Unstyled_String_To_Bitmap leaves in AX (it has no return statement).
  */
-void far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)
+int far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)
 {
     int style;
     int i;
@@ -1164,9 +1177,11 @@ void far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsig
 }
 
 /*
- * Draw_Unstyled_String into the bitmap at segment bitmap_seg, a character at a time with
- * Draw_Char_To_Bitmap. Obeys the same text codes except 19h, which it draws as a character.
- * Returns the x after the last character.
+ * Draw_Unstyled_String into the bitmap at segment bitmap_seg: draws one copy of text (near, DS)
+ * at (x, y), without the font's style, a character at a time with Draw_Char_To_Bitmap (colour
+ * index 0 drawn). Obeys the same text codes but 19h, the colour codes only when use_color_codes
+ * is nonzero, and justifies the first line to width pixels unless width is 0. Returns the x
+ * after the last character, the pen's x (pen_x).
  */
 int far Draw_Unstyled_String_To_Bitmap(int x, int y, char *text, int use_color_codes, int width, unsigned bitmap_seg)
 {
@@ -1233,6 +1248,9 @@ int far Draw_Unstyled_String_To_Bitmap(int x, int y, char *text, int use_color_c
             pen_y += Far_Peek_Word(fonts_seg, 0x44);
             pen_x = x;
             break;
+        /* LATENT BUG: 19h, a tab to Draw_Unstyled_String and to the space count above, has no
+           case here, so the tab's x byte after it is drawn as a character; no text the game
+           draws into a bitmap holds 19h */
         case 0x1D:
             /* tab: x to the line's start plus the next byte */
             pen_x = x + (unsigned char)text[pos + 1];
@@ -1258,7 +1276,8 @@ int far Draw_Unstyled_String_To_Bitmap(int x, int y, char *text, int use_color_c
 
 /*
  * Draw_String_Right into a bitmap: draws text into the bitmap at segment bitmap_seg so that its
- * last pixel column is x (Draw_String_To_Bitmap). Returns the AX that Draw_String_To_Bitmap leaves.
+ * last pixel column is x (Draw_String_To_Bitmap), as a spell's cost in the spell book. Returns
+ * the end x.
  */
 int far Draw_String_Right_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)
 {
@@ -1266,14 +1285,13 @@ int far Draw_String_Right_To_Bitmap(int x, int y, char *text, unsigned bitmap_se
     int end_x;
 
     width_less_1 = Get_String_Width(text) - 1;
-    /* Draw_String_To_Bitmap is defined void, but this routine returns the AX it leaves */
-    end_x = ((int (far *)(int, int, char *, unsigned))Draw_String_To_Bitmap)(x - width_less_1, y, text, bitmap_seg);
+    end_x = Draw_String_To_Bitmap(x - width_less_1, y, text, bitmap_seg);
     return end_x;
 }
 
 /*
  * Draw_String_Centered into a bitmap: draws text into the bitmap at segment bitmap_seg centred on
- * x (Draw_String_To_Bitmap). Returns the AX that Draw_String_To_Bitmap leaves.
+ * x (Draw_String_To_Bitmap), as a spell book page's title. Returns the end x.
  */
 int far Draw_String_Centered_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)
 {
@@ -1281,14 +1299,14 @@ int far Draw_String_Centered_To_Bitmap(int x, int y, char *text, unsigned bitmap
     int end_x;
 
     width = Get_String_Width(text);
-    /* Draw_String_To_Bitmap is defined void, but this routine returns the AX it leaves */
-    end_x = ((int (far *)(int, int, char *, unsigned))Draw_String_To_Bitmap)(x - width / 2, y, text, bitmap_seg);
+    end_x = Draw_String_To_Bitmap(x - width / 2, y, text, bitmap_seg);
     return end_x;
 }
 
 /*
  * Draw_Justified_String into a bitmap: draws text into the bitmap at segment bitmap_seg justified
- * to width pixels (Draw_Styled_String_To_Bitmap), a negative width taken as 0.
+ * to width pixels (Draw_Styled_String_To_Bitmap), a negative width taken as 0 (not justified).
+ * Draw_Wrapped_Text_To_Bitmap draws each line but the last of justified text with it.
  */
 void far Draw_Justified_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)
 {
@@ -1300,7 +1318,8 @@ void far Draw_Justified_String_To_Bitmap(int x, int y, char *text, int width, un
 
 /*
  * Draw_Far_String into a bitmap: copies the far string text into near_buffer and draws it at
- * (x, y) into the bitmap at segment bitmap_seg (Draw_String_To_Bitmap).
+ * (x, y) into the bitmap at segment bitmap_seg (Draw_String_To_Bitmap); its caller passes a
+ * record whose name comes first (an item, in its popup).
  */
 void far Draw_Far_String_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)
 {

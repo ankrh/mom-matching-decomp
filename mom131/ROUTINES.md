@@ -1245,19 +1245,19 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   WIZARDS.EXE 0xD6D3, MAGIC.EXE 0xCBAF, ITEMMAKE.EXE 0x129FD  
   Calls [`Draw_Char`](#draw_char), [`Draw_Clipped_Glyph`](#draw_clipped_glyph).  
   Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string).
-- <a id="get_current_font"></a>**`Get_Current_Font`**: Returns the current font, 0-7, as Set_Font recorded it (cur_font).  
+- <a id="get_current_font"></a>**`Get_Current_Font`**: Returns the current font, 0-7, as Set_Font recorded it (cur_font), for a control that draws its text in the font current when it was added, or to set the font again with other colours.  
   `int far Get_Current_Font(void)`  
   WIZARDS.EXE 0xD7F5, MAGIC.EXE 0xCCD1, ITEMMAKE.EXE 0x12B1F  
   Called by [`Add_List_Entry`](#add_list_entry), [`Add_Text_Entry`](#add_text_entry), [`Add_Text_Field`](#add_text_field), [`Init_Button_Control`](#init_button_control), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list).
-- <a id="get_font_color_set_0"></a>**`Get_Font_Color_Set_0`**: Returns the colour set (0-15) of the current font's current colours and colour block 0 (font_color_set_0).  
+- <a id="get_font_color_set_0"></a>**`Get_Font_Color_Set_0`**: Returns the colour set (0-15) of the current font's current colours and colour block 0 (font_color_set_0), as Set_Font recorded it.  
   `int far Get_Font_Color_Set_0(void)`  
   WIZARDS.EXE 0xD80A, MAGIC.EXE 0xCCE6, ITEMMAKE.EXE 0x12B34  
   Called by [`Add_List_Entry`](#add_list_entry), [`Add_Text_Entry`](#add_text_entry), [`Add_Text_Field`](#add_text_field), [`Init_Button_Control`](#init_button_control), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list).
-- <a id="get_font_color_set_1"></a>**`Get_Font_Color_Set_1`**: Returns the colour set (0-15) of the current font's colour block 1 (font_color_set_1).  
+- <a id="get_font_color_set_1"></a>**`Get_Font_Color_Set_1`**: Returns the colour set (0-15) of the current font's colour block 1 (font_color_set_1), as Set_Font recorded it.  
   `int far Get_Font_Color_Set_1(void)`  
   WIZARDS.EXE 0xD81F, MAGIC.EXE 0xCCFB, ITEMMAKE.EXE 0x12B49  
   Called by [`Add_List_Entry`](#add_list_entry), [`Add_Text_Entry`](#add_text_entry), [`Add_Text_Field`](#add_text_field), [`Run_Scrolling_List`](#run_scrolling_list).
-- <a id="get_font_color_set_2"></a>**`Get_Font_Color_Set_2`**: Returns the colour set (0-15) of the current font's colour block 2 (font_color_set_2).  
+- <a id="get_font_color_set_2"></a>**`Get_Font_Color_Set_2`**: Returns the colour set (0-15) of the current font's colour block 2 (font_color_set_2), as Set_Font recorded it.  
   `int far Get_Font_Color_Set_2(void)`  
   WIZARDS.EXE 0xD834, MAGIC.EXE 0xCD10, ITEMMAKE.EXE 0x12B5E  
   Called by [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list).
@@ -1265,46 +1265,46 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Copy_Far_String_To_Near_Buffer(int offset, void far *text)`  
   WIZARDS.EXE 0xD849, MAGIC.EXE 0xCD25, ITEMMAKE.EXE 0x12B73  
   Calls [`Far_String_Copy`](#far_string_copy).
-- <a id="get_font_line_spacing"></a>**`Get_Font_Line_Spacing`**: The gap between lines that Set_Font_Line_Spacing sets: the current font's line advance less its height.  
+- <a id="get_font_line_spacing"></a>**`Get_Font_Line_Spacing`**: Returns the gap between lines that Set_Font_Line_Spacing sets: the current font's line advance (44h) less its height (10h).  
   `int far Get_Font_Line_Spacing(void)`  
   WIZARDS.EXE 0xD866, MAGIC.EXE 0xCD42, ITEMMAKE.EXE 0x12B90  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Far_Peek_Word`](#far_peek_word).  
   Called by [`Draw_Controls`](#draw_controls), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list), [`Set_Control_Highlight`](#set_control_highlight).
-- <a id="trim_string"></a>**`Trim_String`**: Trims the string str (near, DS) in place: moves it left past its leading spaces and cuts off its trailing space (the last character, if a space).  
+- <a id="trim_string"></a>**`Trim_String`**: Trims the string str (near, DS) in place: moves it left past its leading spaces and cuts off its last character if that is a space.  
   `void far Trim_String(char *str)`  
   WIZARDS.EXE 0xD89A, MAGIC.EXE 0xCD76, ITEMMAKE.EXE 0x12BC4  
   Called by [`Enter_Wizards_Name`](#enter_wizards_name), [`Name_New_Outpost`](#name_new_outpost), [`Name_Starting_City`](#name_starting_city).
-- <a id="draw_string_to_bitmap"></a>**`Draw_String_To_Bitmap`**: Draw_String into a bitmap: draws text (near, DS) at (x, y) in the current font with its style, not justified (Draw_Styled_String_To_Bitmap), into the bitmap at segment bitmap_seg.  
-  `void far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
+- <a id="draw_string_to_bitmap"></a>**`Draw_String_To_Bitmap`**: Draw_String into a bitmap: draws text (near, DS) at (x, y) in the current font with its style, not justified (Draw_Styled_String_To_Bitmap), into the bitmap at segment bitmap_seg: a spell's name and cost in the spell book, an item's name and powers in its popup, the credits' lines.  
+  `int far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD8F9, MAGIC.EXE 0xCDD5, ITEMMAKE.EXE 0x12C23  
   Calls [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).  
   Called by [`Apply_Spell_Binding`](#apply_spell_binding), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Show_Learned_Spell`](#show_learned_spell).
-- <a id="draw_styled_string_to_bitmap"></a>**`Draw_Styled_String_To_Bitmap`**: Draw_Styled_String into the bitmap at segment bitmap_seg: draws the style's copies of text in text_shadow_color and then the text at (x, y), justified to width unless 0, with Draw_Unstyled_String_To_Bitmap.  
-  `void far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
+- <a id="draw_styled_string_to_bitmap"></a>**`Draw_Styled_String_To_Bitmap`**: Draw_Styled_String into the bitmap at segment bitmap_seg: draws the style's copies of text in text_shadow_color, then restores the colour block in use, and draws the text at (x, y), its colour codes obeyed, justified to width pixels unless width is 0, each with Draw_Unstyled_String_To_Bitmap.  
+  `int far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD915, MAGIC.EXE 0xCDF1, ITEMMAKE.EXE 0x12C3F  
   Calls [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
   Called by [`Draw_Justified_String_To_Bitmap`](#draw_justified_string_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap).
-- <a id="draw_unstyled_string_to_bitmap"></a>**`Draw_Unstyled_String_To_Bitmap`**: Draw_Unstyled_String into the bitmap at segment bitmap_seg, a character at a time with Draw_Char_To_Bitmap.  
+- <a id="draw_unstyled_string_to_bitmap"></a>**`Draw_Unstyled_String_To_Bitmap`**: Draw_Unstyled_String into the bitmap at segment bitmap_seg: draws one copy of text (near, DS) at (x, y), without the font's style, a character at a time with Draw_Char_To_Bitmap (colour index 0 drawn).  
   `int far Draw_Unstyled_String_To_Bitmap(int x, int y, char *text, int use_color_codes, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDB23, MAGIC.EXE 0xCFFF, ITEMMAKE.EXE 0x12E4D  
   Calls [`Draw_Char_To_Bitmap`](#draw_char_to_bitmap), [`Far_Peek_Word`](#far_peek_word), [`Get_String_Width`](#get_string_width), [`Select_Color_Block_0`](#select_color_block_0), [`Toggle_Color_Block_1`](#toggle_color_block_1), [`Toggle_Color_Block_2`](#toggle_color_block_2).  
   Called by [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).
-- <a id="draw_string_right_to_bitmap"></a>**`Draw_String_Right_To_Bitmap`**: Draw_String_Right into a bitmap: draws text into the bitmap at segment bitmap_seg so that its last pixel column is x (Draw_String_To_Bitmap).  
+- <a id="draw_string_right_to_bitmap"></a>**`Draw_String_Right_To_Bitmap`**: Draw_String_Right into a bitmap: draws text into the bitmap at segment bitmap_seg so that its last pixel column is x (Draw_String_To_Bitmap), as a spell's cost in the spell book.  
   `int far Draw_String_Right_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDCCC, MAGIC.EXE 0xD1A8, ITEMMAKE.EXE 0x12FF6  
   Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width).  
   Called by [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Far_String_Right_To_Bitmap`](#draw_far_string_right_to_bitmap), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Show_Learned_Spell`](#show_learned_spell).
-- <a id="draw_string_centered_to_bitmap"></a>**`Draw_String_Centered_To_Bitmap`**: Draw_String_Centered into a bitmap: draws text into the bitmap at segment bitmap_seg centred on x (Draw_String_To_Bitmap).  
+- <a id="draw_string_centered_to_bitmap"></a>**`Draw_String_Centered_To_Bitmap`**: Draw_String_Centered into a bitmap: draws text into the bitmap at segment bitmap_seg centred on x (Draw_String_To_Bitmap), as a spell book page's title.  
   `int far Draw_String_Centered_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD03, MAGIC.EXE 0xD1DF, ITEMMAKE.EXE 0x1302D  
   Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width).  
   Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap).
-- <a id="draw_justified_string_to_bitmap"></a>**`Draw_Justified_String_To_Bitmap`**: Draw_Justified_String into a bitmap: draws text into the bitmap at segment bitmap_seg justified to width pixels (Draw_Styled_String_To_Bitmap), a negative width taken as 0.  
+- <a id="draw_justified_string_to_bitmap"></a>**`Draw_Justified_String_To_Bitmap`**: Draw_Justified_String into a bitmap: draws text into the bitmap at segment bitmap_seg justified to width pixels (Draw_Styled_String_To_Bitmap), a negative width taken as 0 (not justified).  
   `void far Draw_Justified_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD40, MAGIC.EXE 0xD21C, ITEMMAKE.EXE 0x1306A  
   Calls [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).  
   Called by [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap).
-- <a id="draw_far_string_to_bitmap"></a>**`Draw_Far_String_To_Bitmap`**: Draw_Far_String into a bitmap: copies the far string text into near_buffer and draws it at (x, y) into the bitmap at segment bitmap_seg (Draw_String_To_Bitmap).  
+- <a id="draw_far_string_to_bitmap"></a>**`Draw_Far_String_To_Bitmap`**: Draw_Far_String into a bitmap: copies the far string text into near_buffer and draws it at (x, y) into the bitmap at segment bitmap_seg (Draw_String_To_Bitmap); its caller passes a record whose name comes first (an item, in its popup).  
   `void far Draw_Far_String_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD64, MAGIC.EXE 0xD240, ITEMMAKE.EXE 0x1308E  
   Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy).  

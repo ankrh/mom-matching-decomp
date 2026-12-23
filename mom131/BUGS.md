@@ -2,8 +2,9 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (374)
+## Bugs (375)
 
+- [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
@@ -379,7 +380,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (163)
+## Latent bugs (165)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -406,6 +407,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Clipped_Long_Number_Right`](ROUTINES.md#draw_clipped_long_number_right) in `S0C540.C`: as in Draw_Long_Number, a value of ten characters or more overruns number
 - [`Draw_Debug_Labeled_Number`](ROUTINES.md#draw_debug_labeled_number) in `S0C540.C`: restores only the font and its colour set 0: Set_Font clears the font's style and takes colour blocks 1 and 2 from the stack, so the caller's text would lose its shadow or outline and its highlight colours; the game never draws debug output
 - [`Draw_Debug_String_Box`](ROUTINES.md#draw_debug_string_box) in `S0C540.C`: restores only the font and its colour set 0, as Draw_Debug_Labeled_Number does: the caller's text would lose its style and colour blocks 1 and 2; the game never draws debug output
+- [`Draw_Clipped_Char`](ROUTINES.md#draw_clipped_char) in `S0C540.C`: y has already been moved down to clip_top, so for a character cut at the top in a window shorter than the font, end_row falls up to first_row rows short and rows of the character inside the window are not drawn; the game draws clipped text only in taller windows
+- [`Draw_Unstyled_String_To_Bitmap`](ROUTINES.md#draw_unstyled_string_to_bitmap) in `S0C540.C`: 19h, a tab to Draw_Unstyled_String and to the space count above, has no case here, so the tab's x byte after it is drawn as a character; no text the game draws into a bitmap holds 19h
 - [`Unused_Add_Marked_Text_Areas`](ROUTINES.md#unused_add_marked_text_areas) in `S0E3D0.C`: slack keeps the line before's value here, so on the last line of justified text, which is drawn left aligned, each space is still widened and the areas fall to the right of their words
 - [`Unused_Add_Marked_Text_Areas`](ROUTINES.md#unused_add_marked_text_areas) in `S0E3D0.C`: p, not text[p], is tested against 0x1D, so the count of the line's spaces runs on past a 0x1D code, or stops at the string's 30th character, and the areas on a justified line fall off its words
 - [`Wrap_Text`](ROUTINES.md#wrap_text) in `S0E3D0.C`: the first digit is read twice and the second never, so the line goes to 11 times the first digit ("12" gives 11, not 12); no text the game wraps uses these codes
