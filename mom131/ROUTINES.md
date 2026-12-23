@@ -2530,7 +2530,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 
 ## S19060.C
 
-- <a id="get_mouse_input"></a>**`Get_Mouse_Input`**: With a mouse, Get_Input's input: handles one key, click or press on the screen's controls.  
+- <a id="get_mouse_input"></a>**`Get_Mouse_Input`**: Handles one key, click or press on the screen's controls, Get_Input's input with a mouse.  
   `int far Get_Mouse_Input(void)`  
   WIZARDS.EXE 0x1906C, MAGIC.EXE 0x175AE, ITEMMAKE.EXE 0x1DB94; also in `I1DB90.C`  
   Calls [`Call_Redraw_Routine`](#call_redraw_routine), [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Last_Click_Buttons`](#get_last_click_buttons), [`Get_Last_Click_X`](#get_last_click_x), [`Get_Last_Click_Y`](#get_last_click_y), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Highlight_Control`](#highlight_control), [`Hold_Cursor_Drawing`](#hold_cursor_drawing) and 21 more.  
@@ -2559,48 +2559,48 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Save_Recording(char *file_name)`  
   WIZARDS.EXE 0x1A0BD, MAGIC.EXE 0x185FF, ITEMMAKE.EXE 0x1EB14; also in `I1DB90.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file).
-- <a id="disable_cancel"></a>**`Disable_Cancel`**: Esc and a right-click no longer cancel the controls (Get_Mouse_Input does not return -1 for them).  
+- <a id="disable_cancel"></a>**`Disable_Cancel`**: Stops Esc and a right-click from cancelling a screen with a mouse (Get_Mouse_Input returning -1): Esc then goes on to a screen's Esc hotkey, and a right-click picks the control under it, negated.  
   `void far Disable_Cancel(void)`  
   WIZARDS.EXE 0x1A104, MAGIC.EXE 0x18646, ITEMMAKE.EXE 0x1EB5B; also in `I1DB90.C`  
   Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`main`](#main), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit).
-- <a id="enable_cancel"></a>**`Enable_Cancel`**: Esc and a right-click cancel the controls again.  
+- <a id="enable_cancel"></a>**`Enable_Cancel`**: Lets Esc and a right-click cancel a screen again (Get_Mouse_Input returns -1 for them).  
   `void far Enable_Cancel(void)`  
   WIZARDS.EXE 0x1A10F, MAGIC.EXE 0x18651, ITEMMAKE.EXE 0x1EB66; also in `I1DB90.C`
-- <a id="enable_return_on_press"></a>**`Enable_Return_On_Press`**: Get_Mouse_Input returns a control as soon as it is pressed, without waiting for its release.  
+- <a id="enable_return_on_press"></a>**`Enable_Return_On_Press`**: Makes Get_Mouse_Input return a control as soon as it is pressed, without waiting for its release.  
   `void far Enable_Return_On_Press(void)`  
   WIZARDS.EXE 0x1A11A, MAGIC.EXE 0x1865C, ITEMMAKE.EXE 0x1EB71; also in `I1DB90.C`
-- <a id="disable_return_on_press"></a>**`Disable_Return_On_Press`**: Get_Mouse_Input waits again for a pressed control's release.  
+- <a id="disable_return_on_press"></a>**`Disable_Return_On_Press`**: Makes Get_Mouse_Input wait again for a pressed control's release.  
   `void far Disable_Return_On_Press(void)`  
   WIZARDS.EXE 0x1A125, MAGIC.EXE 0x18667, ITEMMAKE.EXE 0x1EB7C; also in `I1DB90.C`
-- <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer).  
+- <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer); the regions are kept by address, not copied.  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
   Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_Research_Spell`](#choose_research_spell), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Main_Menu`](#run_main_menu), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Select_Race`](#select_race), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Set_Alchemy_Help`](#set_alchemy_help), [`Set_Army_List_Help`](#set_army_list_help) and 34 more.
-- <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
+- <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set, so that a right-click shows no help.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
   Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Pick_Spell_Target`](#pick_spell_target), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Advisor`](#run_advisor), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen) and 35 more.
-- <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.  
+- <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help, for a right-click (Get_Mouse_Input).  
   `int far Show_Help_At_Pointer(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Show_Help`](#show_help).  
   Called by [`Get_Mouse_Input`](#get_mouse_input).
-- <a id="get_control_width"></a>**`Get_Control_Width`**: Width in pixels of control |control| (as Get_Mouse_Input returns it, negated for a right-click); 0 if there is no such control.  
+- <a id="get_control_width"></a>**`Get_Control_Width`**: Returns the width in pixels of control |control| (as Get_Mouse_Input returns it, negated for a right-click); 0 if there is no such control.  
   `int far Get_Control_Width(int control)`  
   WIZARDS.EXE 0x1A221, MAGIC.EXE 0x18763, ITEMMAKE.EXE 0x1EC78; also in `I1DB90.C`
-- <a id="get_control_height"></a>**`Get_Control_Height`**: Height in pixels of control |control|; 0 if there is no such control.  
+- <a id="get_control_height"></a>**`Get_Control_Height`**: Returns the height in pixels of control |control|; 0 if there is no such control.  
   `int far Get_Control_Height(int control)`  
   WIZARDS.EXE 0x1A26E, MAGIC.EXE 0x187B0, ITEMMAKE.EXE 0x1ECC5; also in `I1DB90.C`
-- <a id="get_click_x"></a>**`Get_Click_X`**: The pointer position and mouse buttons of the last click on a control.  
+- <a id="get_click_x"></a>**`Get_Click_X`**: Returns the pointer x of the last click on a control with a mouse (click_x).  
   `int far Get_Click_X(void)`  
   WIZARDS.EXE 0x1A2BC, MAGIC.EXE 0x187FE, ITEMMAKE.EXE 0x1ED13; also in `I1DB90.C`
-- <a id="get_click_y"></a>**`Get_Click_Y`**: Returns the pointer y of the last click on a control (click_y).  
+- <a id="get_click_y"></a>**`Get_Click_Y`**: Returns the pointer y of the last click on a control with a mouse (click_y).  
   `int far Get_Click_Y(void)`  
   WIZARDS.EXE 0x1A2C6, MAGIC.EXE 0x18808, ITEMMAKE.EXE 0x1ED1D; also in `I1DB90.C`
-- <a id="get_click_button"></a>**`Get_Click_Button`**: Returns the mouse buttons of the last click on a control (click_button).  
+- <a id="get_click_button"></a>**`Get_Click_Button`**: Returns the mouse buttons of the last click on a control (click_button: 1 left, 2 right, 3 both).  
   `int far Get_Click_Button(void)`  
   WIZARDS.EXE 0x1A2D0, MAGIC.EXE 0x18812, ITEMMAKE.EXE 0x1ED27; also in `I1DB90.C`
-- <a id="get_pressed_control"></a>**`Get_Pressed_Control`**: The control being pressed, 0 for none.  
+- <a id="get_pressed_control"></a>**`Get_Pressed_Control`**: Returns the control held pressed under the pointer (pressed_control), 0 for none, so that a screen's redraw routine can draw it pressed.  
   `int far Get_Pressed_Control(void)`  
   WIZARDS.EXE 0x1A2DA, MAGIC.EXE 0x1881C, ITEMMAKE.EXE 0x1ED31; also in `I1DB90.C`  
   Called by [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Select_Spells_Screen`](#draw_select_spells_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Settings_Screen`](#draw_settings_screen).

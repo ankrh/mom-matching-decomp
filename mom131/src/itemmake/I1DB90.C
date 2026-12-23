@@ -1,6 +1,6 @@
 #include "MOM.H"
 struct Help_Region *cur_help_regions;
-int click_button;   /* 1 left, 2 right */
+int click_button;   /* 1 left, 2 right, 3 both */
 int click_y;
 int click_x;
 char text_field_buffer[30];
@@ -45,7 +45,7 @@ int help_regions_on = 0;
 int help_region_count = 0;
 int key_string_control = 0;   /* 0 none */
 
-/* With a mouse, Get_Input's input: handles one key, click or press on the screen's controls. Returns the
+/* Handles one key, click or press on the screen's controls, Get_Input's input with a mouse. Returns the
    control picked (negated for a right-click; a type 9 control's value), -1 for Esc or a cancelling right-click, 0 for none. */
 int far Get_Mouse_Input(void)
 {
@@ -159,13 +159,15 @@ int far Get_Mouse_Input(void)
                     return i;
                 }
                 i = Find_Control_At_Pointer();
-                /* BUG: with no control under the pointer Enter returns here, and the list code below, which
-                   only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry,
-                   as it does without one (Get_Keyboard_Input). */
+                /* LATENT BUG: with no control under the pointer Enter returns here, and the list code below,
+                   which only i 0 can reach, never runs: with a mouse, Enter would not pick a list's selected
+                   entry, as it does without one (Get_Keyboard_Input); the item maker shows no lists. */
                 if (i == 0) {
                     return 0;
                 }
                 if (i > 0) {
+                    /* Enter with a text field active has returned above, so text_field_active is 0 here and
+                       only the first branch below can run. */
                     if (control_table[i].type == 11) {
                         if (text_field_active == 0) {
                             strcpy(text_field_buffer, (char *)control_table[i].f_16);
@@ -182,8 +184,6 @@ int far Get_Mouse_Input(void)
                             /* Leaves the text field, dropping the '_' cursor from the end of its text. */
                             for (j = 0; text_field_buffer[j] != 0 && control_table[i].f_20 > j; j++) {
                             }
-                            /* LATENT BUG: an empty text (j 0) reads the byte before text_field_buffer, here and below;
-                               only were that byte (input_delay's high byte, always 0 here) '_' would the 0 go before it. */
                             if (text_field_buffer[j - 1] == '_') {
                                 j--;
                             }
@@ -360,12 +360,17 @@ int far Get_Mouse_Input(void)
                         cursor_shown = 0;
                         text_field_control = control;
                     } else {
-                        /* BUG: clicking the text field being typed in ends its typing but leaves text_field_active
-                           set with text_field_control -1, a control read from far past the control table's end: keys
-                           typed next go by its length, and Enter copies the text to where its f_16 points and returns
-                           -1, as Esc does. */
+                        /* LATENT BUG: a quick click (made and released between two calls) on the text field being
+                           typed in ends its typing but leaves text_field_active set, with text_field_control -1:
+                           a control read from far past the control table's end in its segment. Keys typed next
+                           would go by that control's length, and Enter, or a click on a control that is no text
+                           field, would copy the typed text to wherever its f_16 points in the data segment (Enter
+                           also returning -1); the item maker has no text fields. */
                         for (j = 0; text_field_buffer[j] != 0 && control_table[control].f_20 > j; j++) {
                         }
+                        /* LATENT BUG: an empty text (j 0) reads the byte before text_field_buffer, here and in each
+                           copy of this test; only were that byte (click_x's high byte, 0 or 1) '_' would the
+                           text's end go before it. */
                         if (text_field_buffer[j - 1] == '_') {
                             j--;
                         }
@@ -547,8 +552,8 @@ int far Get_Mouse_Input(void)
     }
     Mouse_Moves_And_Clicks();
     highlighted_control = -1;
-    /* BUG: no case for both buttons held (3): the routine then ends without a return value, and
-       its caller takes whatever is left in AX for the control picked. */
+    /* BUG: no case for both buttons held (3): a press with both buttons ends the routine without a
+       return value, and the screen takes whatever is left in AX for the control picked. */
     switch (buttons) {
     case 0:
         return 0;
@@ -559,7 +564,8 @@ int far Get_Mouse_Input(void)
     }
 }
 
-/* Starts recording the pointer and mouse buttons into an emptied recorder buffer, if Init_Recorder set one up. */
+/* Starts recording the pointer and mouse buttons into an emptied recorder buffer, if Init_Recorder set one up.
+   Nothing calls it. */
 void far Start_Recording(void)
 {
     if (recorder_ready != 0) {
@@ -568,7 +574,8 @@ void far Start_Recording(void)
         recorder_mode = 1;
     }
 }
-/* Starts playing back the recording from its start, if Init_Recorder set up a recorder buffer. */
+/* Starts playing back the recording from its start, if Init_Recorder set up a recorder buffer. Nothing
+   calls it. */
 void far Start_Playback(void)
 {
     if (recorder_ready != 0) {
@@ -577,7 +584,7 @@ void far Start_Playback(void)
         recorder_mode = -1;
     }
 }
-/* Stops recording or playing back. */
+/* Stops recording or playing back. Nothing calls it. */
 void far Stop_Recording_Or_Playback(void)
 {
     recorder_mode = 0;
@@ -593,7 +600,7 @@ void far Init_Recorder(int max_entries, int setting)
     recorder_max_entries = max_entries;
 }
 /* Loads a recording from file_name into the recorder buffer (4 bytes an entry), finds its end, and
-   leaves the recorder idle. */
+   leaves the recorder idle. Nothing calls it. */
 void far Load_Recording(char *file_name)
 {
     int file;
@@ -607,7 +614,8 @@ void far Load_Recording(char *file_name)
         recorder_mode = 0;
     }
 }
-/* Saves the whole recorder buffer (4 bytes an entry) to file_name and leaves the recorder idle. */
+/* Saves the whole recorder buffer (4 bytes an entry) to file_name and leaves the recorder idle. Nothing
+   calls it. */
 void far Save_Recording(char *file_name)
 {
     int file;
@@ -619,42 +627,47 @@ void far Save_Recording(char *file_name)
         recorder_mode = 0;
     }
 }
-/* Esc and a right-click no longer cancel the controls (Get_Mouse_Input does not return -1 for them). */
+/* Stops Esc and a right-click from cancelling a screen with a mouse (Get_Mouse_Input returning -1):
+   Esc then goes on to a screen's Esc hotkey, and a right-click picks the control under it, negated.
+   Lasts until Enable_Cancel or Init_Input. */
 void far Disable_Cancel(void)
 {
     cancel_disabled = 1;
 }
-/* Esc and a right-click cancel the controls again. */
+/* Lets Esc and a right-click cancel a screen again (Get_Mouse_Input returns -1 for them). Nothing calls it. */
 void far Enable_Cancel(void)
 {
     cancel_disabled = 0;
 }
-/* Get_Mouse_Input returns a control as soon as it is pressed, without waiting for its release. */
+/* Makes Get_Mouse_Input return a control as soon as it is pressed, without waiting for its release.
+   Nothing calls it. */
 void far Enable_Return_On_Press(void)
 {
     return_on_press = 1;
 }
-/* Get_Mouse_Input waits again for a pressed control's release. */
+/* Makes Get_Mouse_Input wait again for a pressed control's release. Nothing calls it. */
 void far Disable_Return_On_Press(void)
 {
     return_on_press = 0;
 }
-/* Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer). */
+/* Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer);
+   the regions are kept by address, not copied. Nothing in the item maker calls it. */
 void far Set_Help_Regions(struct Help_Region *regions, int count)
 {
     cur_help_regions = regions;
     help_regions_on = 1;
     help_region_count = count;
 }
-/* Removes the help regions Set_Help_Regions set. */
+/* Removes the help regions Set_Help_Regions set, so that a right-click shows no help. Nothing in the
+   item maker calls it. */
 void far Clear_Help_Regions(void)
 {
     help_regions_on = 0;
     help_region_count = 0;
     cur_help_regions = 0;
 }
-/* Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.
-   Returns 0 if it showed one, 1 if there was none. */
+/* Shows the help of the first help region (Set_Help_Regions) under the pointer that has help, for a
+   right-click (Get_Mouse_Input). Returns 0 if it showed one, 1 if there was none. */
 int far Show_Help_At_Pointer(void)
 {
     int unused;  /* the original stores it all the same */
@@ -682,7 +695,8 @@ int far Show_Help_At_Pointer(void)
     }
     return 1;
 }
-/* Width in pixels of control |control| (as Get_Mouse_Input returns it, negated for a right-click); 0 if there is no such control. */
+/* Returns the width in pixels of control |control| (as Get_Mouse_Input returns it, negated for a
+   right-click); 0 if there is no such control. Nothing calls it. */
 int far Get_Control_Width(int control)
 {
     int width;
@@ -692,7 +706,7 @@ int far Get_Control_Width(int control)
     width = control_table[control].x2 - control_table[control].x1 + 1;
     return width;
 }
-/* Height in pixels of control |control|; 0 if there is no such control. */
+/* Returns the height in pixels of control |control|; 0 if there is no such control. Nothing calls it. */
 int far Get_Control_Height(int control)
 {
     int height;
@@ -702,22 +716,24 @@ int far Get_Control_Height(int control)
     height = control_table[control].y2 - control_table[control].y1 + 1;
     return height;
 }
-/* The pointer position and mouse buttons of the last click on a control. */
+/* Returns the pointer x of the last click on a control with a mouse (click_x). Nothing calls it. */
 int far Get_Click_X(void)
 {
     return click_x;
 }
-/* Returns the pointer y of the last click on a control (click_y). */
+/* Returns the pointer y of the last click on a control with a mouse (click_y). Nothing calls it. */
 int far Get_Click_Y(void)
 {
     return click_y;
 }
-/* Returns the mouse buttons of the last click on a control (click_button). */
+/* Returns the mouse buttons of the last click on a control (click_button: 1 left, 2 right, 3 both).
+   Nothing calls it. */
 int far Get_Click_Button(void)
 {
     return click_button;
 }
-/* The control being pressed, 0 for none. */
+/* Returns the control held pressed under the pointer (pressed_control), 0 for none, so that a
+   screen's redraw routine can draw it pressed. Nothing in the item maker calls it. */
 int far Get_Pressed_Control(void)
 {
     return pressed_control;
