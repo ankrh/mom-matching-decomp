@@ -140,9 +140,9 @@ void far Unused_Set_Font_Color_Words(char *colors)
     int i;
 
     for (i = 0; i < 8; i++) {
-        /* LATENT BUG: reads colors a byte at a time but writes words, so it copies only
-           colors[0]-colors[7], to the even colours, and sets the odd colours to 0 or FFh
-           instead of copying all 16 colours; nothing calls it */
+        /* LATENT BUG: would set only the even current colours, to colors[0]-colors[7], and the
+           odd ones to 0 or FFh, instead of copying all 16. It reads colors a byte at a time but
+           writes each as a word with Far_Poke_Word; nothing calls it */
         Far_Poke_Word(fonts_seg, i + i, colors[i]);
     }
 }
@@ -300,8 +300,9 @@ int far Unused_Draw_Long_Number(int x, int y, long value)
     char number[10];
     int end_x;
 
-    /* LATENT BUG: number holds 9 characters, so a value of 1000000000 or more, or of
-       -100000000 or less, overruns it onto the stack; nothing calls it */
+    /* LATENT BUG: a value of 1000000000 or more, or of -100000000 or less, would overrun
+       number onto the stack. number holds 9 characters and the NUL, and ltoa writes ten
+       characters for such a value; nothing calls it */
     ltoa(value, number, 10);
     end_x = Draw_String(x, y, number);
     return end_x;
@@ -368,7 +369,8 @@ int far Unused_Draw_Long_Number_Right(int x, int y, long value)
     char number[10];
     int end_x;
 
-    /* LATENT BUG: as in Unused_Draw_Long_Number, a value of ten characters or more overruns number */
+    /* LATENT BUG: a value of ten characters or more would overrun number onto the stack, as in
+       Unused_Draw_Long_Number; nothing calls it */
     ltoa(value, number, 10);
     end_x = Draw_String_Right(x, y, number);
     return end_x;
@@ -397,7 +399,8 @@ int far Unused_Draw_Clipped_Long_Number(int x, int y, long value)
     char number[10];
     int end_x;
 
-    /* LATENT BUG: as in Unused_Draw_Long_Number, a value of ten characters or more overruns number */
+    /* LATENT BUG: a value of ten characters or more would overrun number onto the stack, as in
+       Unused_Draw_Long_Number; nothing calls it */
     ltoa(value, number, 10);
     end_x = Draw_Clipped_String(x, y, number);
     return end_x;
@@ -454,7 +457,8 @@ int far Unused_Draw_Clip_Long_Num_Right(int x, int y, long value)
     char number[10];
     int end_x;
 
-    /* LATENT BUG: as in Unused_Draw_Long_Number, a value of ten characters or more overruns number */
+    /* LATENT BUG: a value of ten characters or more would overrun number onto the stack, as in
+       Unused_Draw_Long_Number; nothing calls it */
     ltoa(value, number, 10);
     end_x = Draw_Clipped_String_Right(x, y, number);
     return end_x;
@@ -707,9 +711,11 @@ int far Draw_Debug_Labeled_Number(int x, int y, int value, char *label)
     label_cells = (Get_String_Width(label) + 2) / 10;
     itoa(value, number, 10);
     Draw_Debug_String_Box(x + label_cells + 1, y, number);
-    /* LATENT BUG: restores only the font and its colour set 0: Set_Font clears the font's
-       style and takes colour blocks 1 and 2 from the stack, so the caller's text would lose
-       its shadow or outline and its highlight colours; the game never draws debug output */
+    /* LATENT BUG: the caller's text after it would lose its shadow or outline and its
+       highlight colours. Only the font and its colour set 0 are restored, and Set_Font clears
+       the style and takes colour blocks 1 and 2 from the stack; the game never draws debug
+       output (WIZARDS.EXE and MAGIC.EXE call Disable_Debug, and nothing sets ITEMMAKE.EXE's
+       show_frame_time) */
     Set_Font(saved_font, saved_color_set);
 }
 
@@ -819,9 +825,9 @@ void far Draw_Debug_String_Box(int x, int y, char *text)
     Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     Draw_Clipped_String(x + 1, y + 1, text);
     Set_Window(saved_clip_left, saved_clip_top, saved_clip_right, saved_clip_bottom);
-    /* LATENT BUG: restores only the font and its colour set 0, as Draw_Debug_Labeled_Number
-       does: the caller's text would lose its style and colour blocks 1 and 2; the game never
-       draws debug output */
+    /* LATENT BUG: the caller's text after it would lose its shadow or outline and its
+       highlight colours. As in Draw_Debug_Labeled_Number, only the font and its colour set 0
+       are restored; only the debug routines call it, and the game never draws debug output */
     Set_Font(saved_font, saved_color_set);
     draw_page_seg = saved_draw_page_seg;
 }
@@ -1010,10 +1016,9 @@ int far Draw_Clipped_Char(int x, int y, int ch)
         } else {
             first_row = 0;
         }
-        /* LATENT BUG: y has already been moved down to clip_top, so for a character cut at the
-           top in a window shorter than the font, end_row falls up to first_row rows short and
-           rows of the character inside the window are not drawn; the game draws clipped text
-           only in taller windows */
+        /* LATENT BUG: a character cut at the top of a clip window no taller than the font would
+           lose up to first_row of its rows inside the window. end_row is reckoned from y after
+           y has been moved down to clip_top; the game draws clipped text only in taller windows */
         end_row = (y + height > clip_bottom) ? clip_bottom + 1 - y : height;
         Draw_Clipped_Glyph(x, y, glyph, skip_cols, cols, first_row, end_row);
     }
@@ -1107,8 +1112,9 @@ void far Trim_String(char *str)
     for (leading = 0; str[leading] == ' '; leading++)
         ;
     strcpy(str, str + leading);
-    /* BUG: trailing_space moves on to each space of a run of them, so only the last space is
-       cut: a name typed with two or more spaces after it keeps all of them but one */
+    /* BUG: a wizard, starting city or outpost name typed with two or more spaces after it
+       keeps all of them but one. trailing_space moves on to each space of a run of them, so
+       only the last space is cut */
     for (i = 0, trailing_space = -1; str[i] != 0; i++) {
         if (str[i] == ' ')
             trailing_space = i;
@@ -1246,9 +1252,10 @@ int far Draw_Unstyled_String_To_Bitmap(int x, int y, char *text, int use_color_c
             pen_y += Far_Peek_Word(fonts_seg, 0x44);
             pen_x = x;
             break;
-        /* LATENT BUG: 19h, a tab to Draw_Unstyled_String and to the space count above, has no
-           case here, so the tab's x byte after it is drawn as a character; no text the game
-           draws into a bitmap holds 19h */
+        /* LATENT BUG: a 19h tab in text drawn into a bitmap would not move x, and the tab's x
+           byte after it would be drawn as a character. 19h, a tab to Draw_Unstyled_String and
+           to the space count above, has no case here, and Draw_Char_To_Bitmap draws nothing for
+           it; no text the game draws into a bitmap holds 19h */
         case 0x1D:
             /* tab: x to the line's start plus the next byte */
             pen_x = x + (unsigned char)text[pos + 1];
