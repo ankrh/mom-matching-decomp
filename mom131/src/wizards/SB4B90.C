@@ -438,7 +438,7 @@ void far Draw_Disjunction_Screen(void)
     }
     Restore_Back_Page_From_Page_2();
     /* g_CA2C: the enchantment line pointed at, 3 * (wizard - 1) + line + 1; 0 for none */
-    if (g_CA2C > 0 && (num_players - 1) * 3 >= g_CA2C) {
+    if (g_CA2C > 0 && g_CA2C <= (num_players - 1) * 3) {
         Draw_Picture(left + 0x49, top + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
     }
     for (wizard = 1; wizard < num_players; wizard++) {
