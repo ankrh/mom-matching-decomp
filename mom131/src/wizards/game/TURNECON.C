@@ -184,7 +184,7 @@ void far Collect_Mana_Research_Skill(void)
     int i;
 
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].casting_spell == 0xD6) {
+        if (wizard_records[i].casting_spell == SPELL_SPELL_OF_RETURN) {
             continue;
         }
         Mana_Research_Skill_Income(&mana, &research, &skill, i);
@@ -739,7 +739,7 @@ void far Advance_Spell_Casting(void)
             if (wizard_records[i].casting_cost_left < spent) {
                 spent = wizard_records[i].casting_cost_left;
             }
-            if (i == 0 || wizard_records[i].casting_spell != 0xD6) {
+            if (i == 0 || wizard_records[i].casting_spell != SPELL_SPELL_OF_RETURN) {
                 wizard_records[i].casting_cost_left -= spent;
                 wizard_records[i].mana -= spent;
             } else {
@@ -807,7 +807,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
         spell_books[k] = 12;
     }
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].casting_spell == 0xD6 || wizard_fortresses[i].active == 0) {
+        if (wizard_records[i].casting_spell == SPELL_SPELL_OF_RETURN || wizard_fortresses[i].active == 0) {
             continue;
         }
         if (i == 0) {
@@ -939,7 +939,7 @@ void far Learn_Researched_Spells(void)
             } else {
                 AI_Pick_Research_Spell(i);
             }
-            wizard_records[i].research_left = wizard_records[i].researching_spell == 0xD5 /* Spell of Mastery */ ?
+            wizard_records[i].research_left = wizard_records[i].researching_spell == SPELL_SPELL_OF_MASTERY ?
                 wizard_records[i].spell_of_mastery_research : spell_data[wizard_records[i].researching_spell].research_cost;
         }
     }
@@ -1000,7 +1000,7 @@ void far Learn_Spell(int player, int spell, int notify)
     } else if (was_researched == 1 && player != 0) {
         /* a computer wizard chooses its next research at once */
         AI_Pick_Research_Spell(player);
-        wizard_records[player].research_left = wizard_records[player].researching_spell == 0xD5 /* Spell of Mastery */ ?
+        wizard_records[player].research_left = wizard_records[player].researching_spell == SPELL_SPELL_OF_MASTERY ?
             wizard_records[player].spell_of_mastery_research : spell_data[wizard_records[player].researching_spell].research_cost;
     }
 }
@@ -1121,71 +1121,71 @@ void far Apply_Enchantment_Turn_Effects(void)
         if (wizard_records[player].casting_spell == 0) {
             wizard_records[player].casting_cost = 0;
         }
-        if (wizard_records[player].casting_spell == 0xD5) {  /* Spell of Mastery */
-            Enchantment_Spell_Relations(player, 0xD5, 2);
+        if (wizard_records[player].casting_spell == SPELL_SPELL_OF_MASTERY) {
+            Enchantment_Spell_Relations(player, SPELL_SPELL_OF_MASTERY, 2);
         }
         if (wizard_records[player].enchantments[0] > 0) {
-            Enchantment_Spell_Relations(player, 0xC5, 10);  /* Eternal Night */
+            Enchantment_Spell_Relations(player, SPELL_ETERNAL_NIGHT, 10);
         }
         if (wizard_records[player].enchantments[1] > 0) {
-            Enchantment_Spell_Relations(player, 0xC6, 10);  /* Evil Omens */
+            Enchantment_Spell_Relations(player, SPELL_EVIL_OMENS, 10);
         }
         if (wizard_records[player].enchantments[2] > 0) {
-            Enchantment_Spell_Relations(player, 0xBC, 10);  /* Zombie Mastery */
+            Enchantment_Spell_Relations(player, SPELL_ZOMBIE_MASTERY, 10);
         }
         if (wizard_records[player].enchantments[3] > 0) {
-            Enchantment_Spell_Relations(player, 0x3B, 10);  /* Aura of Majesty */
+            Enchantment_Spell_Relations(player, SPELL_AURA_OF_MAJESTY, 10);
         }
         if (wizard_records[player].enchantments[4] > 0) {
-            Enchantment_Spell_Relations(player, 0x39, 10);  /* Wind Mastery */
+            Enchantment_Spell_Relations(player, SPELL_WIND_MASTERY, 10);
         }
         if (wizard_records[player].enchantments[5] > 0) {
-            Enchantment_Spell_Relations(player, 0x4F, 10);  /* Suppress Magic */
+            Enchantment_Spell_Relations(player, SPELL_SUPPRESS_MAGIC, 10);
         }
         if (wizard_records[player].enchantments[6] > 0) {
-            Enchantment_Spell_Relations(player, 0x50, 10);  /* Time Stop */
+            Enchantment_Spell_Relations(player, SPELL_TIME_STOP, 10);
         }
         if (wizard_records[player].enchantments[7] > 0) {
-            Enchantment_Spell_Relations(player, 0x22, 10);  /* Nature Awareness */
+            Enchantment_Spell_Relations(player, SPELL_NATURE_AWARENESS, 10);
         }
         if (wizard_records[player].enchantments[8] > 0) {
-            Enchantment_Spell_Relations(player, 0x28, 10);  /* Nature's Wrath */
+            Enchantment_Spell_Relations(player, SPELL_NATURES_WRATH, 10);
         }
         if (wizard_records[player].enchantments[9] > 0) {
-            Enchantment_Spell_Relations(player, 0x26, 10);  /* Herb Mastery */
+            Enchantment_Spell_Relations(player, SPELL_HERB_MASTERY, 10);
         }
         if (wizard_records[player].enchantments[10] > 0) {
-            Enchantment_Spell_Relations(player, 0x74, 10);  /* Chaos Surge */
+            Enchantment_Spell_Relations(player, SPELL_CHAOS_SURGE, 10);
         }
         if (wizard_records[player].enchantments[11] > 0) {
-            Enchantment_Spell_Relations(player, 0x75, 10);  /* Doom Mastery */
+            Enchantment_Spell_Relations(player, SPELL_DOOM_MASTERY, 10);
         }
         if (wizard_records[player].enchantments[12] > 0) {
             Great_Wasting_Corrupt_Land(player);
-            Enchantment_Spell_Relations(player, 0x72, 10);
+            Enchantment_Spell_Relations(player, SPELL_GREAT_WASTING, 10);
         }
         if (wizard_records[player].enchantments[13] > 0) {
             Meteor_Storm_Strike(player);
-            Enchantment_Spell_Relations(player, 0x71, 10);
+            Enchantment_Spell_Relations(player, SPELL_METEOR_STORM, 10);
         }
         if (wizard_records[player].enchantments[14] > 0) {
             Armageddon_Raise_Volcanoes(player);
-            Enchantment_Spell_Relations(player, 0x78, 10);
+            Enchantment_Spell_Relations(player, SPELL_ARMAGEDDON, 10);
         }
         if (wizard_records[player].enchantments[15] > 0) {
-            Enchantment_Spell_Relations(player, 0x9D, 10);  /* Tranquility */
+            Enchantment_Spell_Relations(player, SPELL_TRANQUILITY, 10);
         }
         if (wizard_records[player].enchantments[16] > 0) {
-            Enchantment_Spell_Relations(player, 0x9C, 10);  /* Life Force */
+            Enchantment_Spell_Relations(player, SPELL_LIFE_FORCE, 10);
         }
         if (wizard_records[player].enchantments[17] > 0) {
-            Enchantment_Spell_Relations(player, 0x9E, 10);  /* Crusade */
+            Enchantment_Spell_Relations(player, SPELL_CRUSADE, 10);
         }
         if (wizard_records[player].enchantments[18] > 0) {
-            Enchantment_Spell_Relations(player, 0x7F, 10);  /* Just Cause */
+            Enchantment_Spell_Relations(player, SPELL_JUST_CAUSE, 10);
         }
         if (wizard_records[player].enchantments[19] > 0) {
-            Enchantment_Spell_Relations(player, 0x9A, 10);  /* Holy Arms */
+            Enchantment_Spell_Relations(player, SPELL_HOLY_ARMS, 10);
         }
     }
 }
