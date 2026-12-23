@@ -6547,7 +6547,7 @@ Unused_Game_Hook is an empty stub; nothing calls it. Empty_Loaded_Game_Hook is a
 
 ## S83180.C
 
-Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). Cast_Combat_Spell(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. Warn_Combat_Spell_Not_Castable(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. Unused_Pick_Unit_To_Heal(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
+Casting spells in combat: the combat spell book the player picks from and the checks on the pick, the casting itself with its cost, Counter Magic and node fizzles, the wizard's cost by distance from the fortress, and the computer's targets for some special spells.
 
 - <a id="save_combat_spell_book_screen"></a>**`Save_Combat_Spell_Book_Screen`**: Draws the battlefield with the open spell book over it on the back page and saves it in page 2, for Draw_Combat_Spell_Book_Screen to restore while the combat spell book is open.  
   `void far Save_Combat_Spell_Book_Screen(void)`  
@@ -6559,7 +6559,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x831AD  
   Calls [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
   Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Run_Combat_Spell_Book`](#run_combat_spell_book).
-- <a id="cast_combat_spell"></a>**`Cast_Combat_Spell`**: Casts a combat spell for caster (a battle unit below 20, else wizard caster - 20): the player's from the spell book, or the computer's choice; prices it with any additional power, lets Counter Magic and a node try to fizzle it, then aims and casts it and charges its mana; a unit with Summon Demons summons instead.  
+- <a id="cast_combat_spell"></a>**`Cast_Combat_Spell`**: Casts a combat spell for caster (a battle unit below 20, else wizard caster - 20): the player's from the spell book, or the computer's choice; prices it with any additional power, lets Counter Magic and a node try to fizzle it, then aims and casts it and charges its mana; the player's unit with Summon Demons summons instead.  
   `int far Cast_Combat_Spell(int caster)`  
   WIZARDS.EXE 0x831CB  
   Calls [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Apply_Combat_Spell`](#apply_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`List_Combat_Enchantment_Icons`](#list_combat_enchantment_icons), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die) and 11 more.  
@@ -6582,15 +6582,15 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Combat_Cost_Multiplier(int player)`  
   WIZARDS.EXE 0x84EAD  
   Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Cast_Combat_Spell`](#cast_combat_spell), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Run_Combat_Additional_Power`](#run_combat_additional_power).
-- <a id="pick_earth_to_mud_target"></a>**`Pick_Earth_To_Mud_Target`**: Picks the combat square for player's Earth to Mud: the one with the most enemy and fewest own units (of those without movement flags 8, 0x10, 0x80 or ability 0x800) within 2 squares, nearer counting more.  
+- <a id="pick_earth_to_mud_target"></a>**`Pick_Earth_To_Mud_Target`**: The computer's target for player's Earth to Mud: the combat square with the most enemy and fewest own units within 2 squares, nearer counting more, counting only units not Flying, Teleporting, Merging or Non Corporeal.  
   `int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x84F81  
   Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
-- <a id="pick_disrupt_target"></a>**`Pick_Disrupt_Target`**: Picks the city wall square for the attacking player's Disrupt: meant as the first standing one of five fixed squares, stored in *target_x, *target_y with 99 returned; else returns -1.  
+- <a id="pick_disrupt_target"></a>**`Pick_Disrupt_Target`**: The computer's target for player's Disrupt, when player attacks a walled city: meant as the first standing city wall square of five, stored in *target_x, *target_y with 99 returned; else returns -1.  
   `int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x851E5  
   Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
-- <a id="pick_cracks_call_target"></a>**`Pick_Cracks_Call_Target`**: The computer's target for player's Cracks Call: the visible enemy battle unit, not Flying, Merging or Non Corporeal, with the best Battle_Unit_Rating (meant +30 on a standing wall), its square in *target_x, target_y; else Pick_Disrupt_Target's wall square, returning 99; else -1.  
+- <a id="pick_cracks_call_target"></a>**`Pick_Cracks_Call_Target`**: The computer's target for player's Cracks Call: returns the visible enemy battle unit, not Flying, Merging or Non Corporeal, with the best Battle_Unit_Rating (meant +30 on a standing wall), its square in *target_x, target_y; else Pick_Disrupt_Target's wall square, returning 99; else -1.  
   `int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x8528D  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating).  

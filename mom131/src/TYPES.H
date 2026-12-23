@@ -324,7 +324,9 @@ struct Battle_Unit {
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
 #define ABILITY_MAGIC_IMMUNITY      0x0020
 #define ABILITY_DEATH_IMMUNITY      0x0040
-/* Battle_Unit spell_abilities bits */
+/* Battle_Unit spell_abilities bits; ABILITY_FIREBALL_SPELL and ABILITY_DOOM_BOLT_SPELL as a unit type's */
+#define ABILITY_HEALING_SPELL       0x01
+#define ABILITY_WEB_SPELL           0x10
 #define ABILITY_IMMOLATION          0x08
 #define ABILITY_CAUSE_FEAR_SPELL    0x20
 #define ABILITY_RACE_IN_NAME        0x8000  /* named with its race first, as Barbarian Spearmen */

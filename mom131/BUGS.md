@@ -281,7 +281,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (127)
+## Latent bugs (128)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -352,6 +352,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Show_Combat_Square_Briefly`](ROUTINES.md#show_combat_square_briefly) in `S72D60.C`: view_x, view_y are never set before Show_Square_In_Map_View reads them as the current view; if the stack garbage happened to hold the square in view, the view would be scrolled from that garbage instead of centred. Nothing in the game calls this routine.
 - [`Set_Up_Battle_Units`](ROUTINES.md#set_up_battle_units) in `S744A0.C`: record 6 lies past the neutral player's: a combat with no defending player (combat_defender -1, made 6 above) would zero a word of the data after the wizard records.
 - [`Show_Hero_Level_Up`](ROUTINES.md#show_hero_level_up) in `S78920.C`: ends without a return value, so a hero that levels returns whatever AX holds; the one caller, End_Of_Turn_Unit_Effects, ignores it
+- [`Run_Combat_Spell_Book`](ROUTINES.md#run_combat_spell_book) in `S83180.C`: battle unit 19 is costed as the human wizard (< 20 was meant), as in Draw_Combat_Spell_Book_Page; only a spellcasting battle unit 19 would set it off, and the two sides bring at most 18 units, those summoned in battle casting no spells
 - [`Select_Combat_Spell_Target`](ROUTINES.md#select_combat_spell_target) in `S858B0.C`: Disrupt returns unit unset, on a first click a leftover stack value; Disrupt acts only on the square, but a leftover 999 would cancel the spell
 - [`Roll_Spell_Damage`](ROUTINES.md#roll_spell_damage) in `S858B0.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last calculation left
 - [`AI_Move_Battle_Unit_Along_Path`](ROUTINES.md#ai_move_battle_unit_along_path) in `S886A0.C`: with no target (-1 or -666) this reads battle_units[target], memory before the table; were it to hold a live unit's status on a square of the path, the unit would attack a battle unit that does not exist.

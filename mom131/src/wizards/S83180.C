@@ -1,19 +1,6 @@
-/* Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster).
-   Cast_Combat_Spell(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
-   picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
-   Warn_Combat_Spell_Not_Castable(spell): returns 1 and shows the matching warning message when spell cannot be cast
-   in this combat (no valid target, wrong place, already in effect, too many units), else 0.
-   Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none.
-   Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's
-   distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player).
-   Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units
-   within 2 squares; stores it in *x, *y and returns 99, else -1.
-   Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt;
-   stores it in *x, *y and returns 99, else -1.
-   Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y;
-   failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1.
-   Unused_Pick_Unit_To_Heal(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1.
-   Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress. */
+/* Casting spells in combat: the combat spell book the player picks from and the checks on the pick, the casting
+   itself with its cost, Counter Magic and node fizzles, the wizard's cost by distance from the fortress, and the
+   computer's targets for some special spells. */
 #include "MOM.H"
 
 /* Draws the battlefield with the open spell book over it on the back page and saves it in page 2,
@@ -36,8 +23,8 @@ void far Draw_Combat_Spell_Book_Screen(void)
 }
 /* Casts a combat spell for caster (a battle unit below 20, else wizard caster - 20): the player's from the
    spell book, or the computer's choice; prices it with any additional power, lets Counter Magic and a node try to
-   fizzle it, then aims and casts it and charges its mana; a unit with Summon Demons summons instead. Returns 0 if
-   caster can cast nothing (or the unit list is full), 2 if a spell was cast or fizzled, else 1. */
+   fizzle it, then aims and casts it and charges its mana; the player's unit with Summon Demons summons instead.
+   Returns 0 if caster can cast nothing (or the unit list is full), 2 if a spell was cast or fizzled, else 1. */
 int far Cast_Combat_Spell(int caster)
 {
     int spell, strength;            /* strength: the spell's base cost plus its additional power */
@@ -66,11 +53,12 @@ int far Cast_Combat_Spell(int caster)
         ability_spell = 0;
         if (caster < 20) {
             /* a unit's own spell ability is cast instead of the spell book */
-            if (battle_units[caster].spell_abilities & 4) { spell = 0x68; ability_spell = 1; }     /* Doom Bolt */
-            if (battle_units[caster].spell_abilities & 2) { spell = 0x60; ability_spell = 1; }     /* Fireball */
-            if (battle_units[caster].spell_abilities & 0x10) { spell = 5; ability_spell = 1; }     /* Web */
-            if (battle_units[caster].spell_abilities & 1) { spell = 0x7d; ability_spell = 1; }     /* Healing */
-            if (battle_units[caster].immunities & 0x1800) {                                        /* Summon Demons */
+            if (battle_units[caster].spell_abilities & ABILITY_DOOM_BOLT_SPELL) { spell = 0x68; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_FIREBALL_SPELL) { spell = 0x60; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_WEB_SPELL) { spell = 5; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_HEALING_SPELL) { spell = 0x7d; ability_spell = 1; }
+            /* Summon Demons: immunities 0x1800 holds its uses left, 0x800 each */
+            if (battle_units[caster].immunities & 0x1800) {
                 if (unit_count < 1000) {
                     Use_Summon_Demons(caster);
                     battle_units[caster].moves = 0;
@@ -199,9 +187,9 @@ int far Cast_Combat_Spell(int caster)
                         wizard_records[caster - 20].mana -= cost * n / 10;
                     } else {
                         if (ability_spell == 1) {
-                            if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 4;
-                            if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 2;
-                            if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 1;
+                            if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                            if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                            if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
                         } else {
                             if (battle_units[caster].charges > 0 &&
                                 item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
@@ -250,9 +238,9 @@ int far Cast_Combat_Spell(int caster)
                         wizard_records[caster - 20].mana -= strength * n / 10;
                     } else {
                         if (ability_spell == 1) {
-                            if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 4;
-                            if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 2;
-                            if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 1;
+                            if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                            if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                            if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
                         } else {
                             if (battle_units[caster].charges > 0 &&
                                 item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
@@ -299,10 +287,10 @@ int far Cast_Combat_Spell(int caster)
             } else {
                 /* a spell ability is used up; a hero pays with an item charge, else with its mana */
                 if (ability_spell == 1) {
-                    if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 4;
-                    if (spell == 5) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 0x10;
-                    if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 2;
-                    if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ 1;
+                    if (spell == 0x68) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                    if (spell == 5) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_WEB_SPELL;
+                    if (spell == 0x60) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                    if (spell == 0x7d) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
                 } else {
                     if (battle_units[caster].charges > 0 &&
                         item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
@@ -423,7 +411,9 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
                 } else
                     spell = -1;
             }
-            /* battle unit 19 is costed as the human wizard, as in Draw_Combat_Spell_Book_Page */
+            /* LATENT BUG: battle unit 19 is costed as the human wizard (< 20 was meant), as in
+               Draw_Combat_Spell_Book_Page; only a spellcasting battle unit 19 would set it off, and the
+               two sides bring at most 18 units, those summoned in battle casting no spells */
             if (caster < 19)
                 cost = spell_data[abs(spell)].cost;
             else
@@ -432,8 +422,8 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             /* BUG: unlike Build_Combat_Spell_Book and Draw_Combat_Spell_Book_Page, nothing here refuses
                Cracks Call (11) at sea, so the player can cast it in a sea battle although the book shows it uncastable */
             if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
-                (unit_types[spell_data[abs(spell)].effect.w].movement_flags & 8) == 0 &&
-                (unit_types[spell_data[abs(spell)].effect.w].abilities & 0x800) == 0)
+                (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
+                (unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL) == 0)
                 spell = -1;
             /* city enchantments and Wall of Stone only for the player defending a city */
             if ((spell_data[abs(spell)].type == 2 || abs(spell) == 3) &&
@@ -537,10 +527,10 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == 0)
                 num_own_units++;
-            /* fallen but not destroyed (6), not a Death creature, an enemy with Magic Immunity (0x20),
+            /* fallen but not destroyed (6), and not a Death creature, an enemy with Magic Immunity,
                a hero or a combat summon (plane 9) */
             if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 0x14 &&
-                ((battle_units[i].immunities & 0x20) == 0 || battle_units[i].owner == 0) &&
+                ((battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) == 0 || battle_units[i].owner == 0) &&
                 unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9)
                 found = 1;
         }
@@ -691,10 +681,9 @@ int far Combat_Cost_Multiplier(int player)
     }
     return dx;
 }
-/* Picks the combat square for player's Earth to Mud: the one with the most enemy and fewest own
-   units (of those without movement flags 8, 0x10, 0x80 or ability 0x800) within 2 squares, nearer
-   counting more. Stores it in *target_x, *target_y and returns 99; -1 if none scores above 0 or
-   combat_terrain is 6. */
+/* The computer's target for player's Earth to Mud: the combat square with the most enemy and fewest
+   own units within 2 squares, nearer counting more, counting only units not Flying, Teleporting, Merging
+   or Non Corporeal. Stores it in *target_x, *target_y and returns 99; -1 if none scores above 0, or at sea. */
 int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
 {
     int dx, dy, result, x, y, best, i, score;
@@ -708,8 +697,10 @@ int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
             score = 0;
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].owner != player && battle_units[i].status == 0 &&
-                    (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x80) == 0 &&
-                    (battle_units[i].movement_flags & 0x10) == 0 && (battle_units[i].abilities & 0x800) == 0) {
+                    (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_MERGING) == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0 &&
+                    (battle_units[i].abilities & ABILITY_NON_CORPOREAL) == 0) {
                     dx = abs(x - battle_units[i].x);
                     dy = abs(y - battle_units[i].y);
                     if (dx > dy) {
@@ -719,8 +710,10 @@ int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
                         score = score + 3 - dy;
                 }
                 if (battle_units[i].owner == player && battle_units[i].status == 0 &&
-                    (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x80) == 0 &&
-                    (battle_units[i].movement_flags & 0x10) == 0 && (battle_units[i].abilities & 0x800) == 0) {
+                    (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_MERGING) == 0 &&
+                    (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0 &&
+                    (battle_units[i].abilities & ABILITY_NON_CORPOREAL) == 0) {
                     dx = abs(x - battle_units[i].x);
                     dy = abs(y - battle_units[i].y);
                     if (dx > dy) {
@@ -740,8 +733,8 @@ int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
     }
     return result;
 }
-/* Picks the city wall square for the attacking player's Disrupt: meant as the first standing one of
-   five fixed squares, stored in *target_x, *target_y with 99 returned; else returns -1. */
+/* The computer's target for player's Disrupt, when player attacks a walled city: meant as the first
+   standing city wall square of five, stored in *target_x, *target_y with 99 returned; else returns -1. */
 int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
 {
     int result;
@@ -775,8 +768,8 @@ int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
     }
     return result;
 }
-/* The computer's target for player's Cracks Call: the visible enemy battle unit, not Flying, Merging or Non
-   Corporeal, with the best Battle_Unit_Rating (meant +30 on a standing wall), its square in *target_x,
+/* The computer's target for player's Cracks Call: returns the visible enemy battle unit, not Flying, Merging
+   or Non Corporeal, with the best Battle_Unit_Rating (meant +30 on a standing wall), its square in *target_x,
    *target_y; else Pick_Disrupt_Target's wall square, returning 99; else -1. */
 int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
 {
@@ -787,9 +780,9 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
         if (battle_units[i].owner != player && battle_units[i].status == 0 &&
-            (battle_units[i].movement_flags & 8) == 0 &&        /* Flying */
-            (battle_units[i].movement_flags & 0x80) == 0 &&     /* Merging */
-            (battle_units[i].abilities & 0x800) == 0) {         /* Non Corporeal */
+            (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
+            (battle_units[i].movement_flags & ABILITY_MERGING) == 0 &&
+            (battle_units[i].abilities & ABILITY_NON_CORPOREAL) == 0) {
             if (!Battle_Unit_Is_Visible(i))
                 continue;
             score = Battle_Unit_Rating(i);
