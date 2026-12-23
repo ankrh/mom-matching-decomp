@@ -60,35 +60,36 @@ int far AI_Set_Battle_Unit_Orders(int player)
     }
     margin = Roll_Die(3) - 4;
     for (i = 0; i < num_battle_units; i++) {
-        /* an enclosing if, not continue: the bytes need it */
-        if (battle_units[i].status == 0 && battle_units[i].owner == player) {
-            switch (odds) {
-            case 0:
-            case 1:
-                if (battle_units[i].action == 0x64 && firepower_lead > margin && own_firepower > 0)
+        if (battle_units[i].status != 0)
+            continue;
+        if (battle_units[i].owner != player)
+            continue;
+        switch (odds) {
+        case 0:
+        case 1:
+            if (battle_units[i].action == 0x64 && firepower_lead > margin && own_firepower > 0)
+                battle_units[i].action = 0x67;
+            break;
+        case 2:
+            /* the original divides before it checks melee_rating for 0: harmless, as a unit ordered 0x64
+               adds its rating, never 0 for a unit with hit points left, to melee_rating */
+            if (battle_units[i].action == 0x64 && enemy_rating / melee_rating > 2 && firepower_lead > margin && own_firepower > 0)
+                battle_units[i].action = 0x67;
+            if (battle_units[i].action == 0x65 && melee_rating != 0 && enemy_rating / melee_rating <= 2 && firepower_lead >= 0
+                && (ai_wall_flags == 0 || battle_units[i].owner == combat_attacker))
+                battle_units[i].action = 0x66;
+            break;
+        case 3:
+            if (battle_units[i].action == 0x64) {
+                if (firepower_lead > 0)
                     battle_units[i].action = 0x67;
-                break;
-            case 2:
-                /* the original divides before it checks melee_rating for 0: harmless, as a unit ordered 0x64
-                   adds its rating, never 0 for a unit with hit points left, to melee_rating */
-                if (battle_units[i].action == 0x64 && enemy_rating / melee_rating > 2 && firepower_lead > margin && own_firepower > 0)
-                    battle_units[i].action = 0x67;
-                if (battle_units[i].action == 0x65 && melee_rating != 0 && enemy_rating / melee_rating <= 2 && firepower_lead >= 0
-                    && (ai_wall_flags == 0 || battle_units[i].owner == combat_attacker))
-                    battle_units[i].action = 0x66;
-                break;
-            case 3:
-                if (battle_units[i].action == 0x64) {
-                    if (firepower_lead > 0)
-                        battle_units[i].action = 0x67;
-                } else if (firepower_lead < 0)
-                    battle_units[i].action = 0x66;
-                break;
-            default:
-                if (battle_units[i].action == 0x65 && Roll_Die(2) == 1)
-                    battle_units[i].action = 0x66;
-                break;
-            }
+            } else if (firepower_lead < 0)
+                battle_units[i].action = 0x66;
+            break;
+        default:
+            if (battle_units[i].action == 0x65 && Roll_Die(2) == 1)
+                battle_units[i].action = 0x66;
+            break;
         }
     }
 }
@@ -611,12 +612,11 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
             if (Battle_Unit_Is_Visible(i) == 0 && !(battle_units[i].x == 8 && battle_units[i].y == 12))
                 continue;
             /* a hero shuns melee with enemies stronger than itself, until ai_heroes_attack_all */
-            if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && ranged == 0 && ai_heroes_attack_all != 1) {
-                if (battle_units[unit].melee < battle_units[i].defense
+            if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && ranged == 0 && ai_heroes_attack_all != 1
+                && (battle_units[unit].melee < battle_units[i].defense
                     || battle_units[unit].defense < battle_units[i].melee * 2 / 3
-                    || (battle_units[i].ranged_attack_type >= 100 && battle_units[unit].defense < battle_units[i].range * 2 / 3))
-                    continue;
-            }
+                    || (battle_units[i].ranged_attack_type >= 100 && battle_units[unit].defense < battle_units[i].range * 2 / 3)))
+                continue;
             /* a defender within its walls leaves them only to fight next to it */
             if (ai_wall_flags > 0 && ranged == 0 && Battle_Unit_Distance(unit, i) != 1 && battle_units[unit].owner == combat_defender
                 && Battle_Unit_Within_City_Walls(unit) == 1
