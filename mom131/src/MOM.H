@@ -1621,7 +1621,7 @@ int far Add_Collateral_Damage(void);
 int far Get_Teleporting_Or_Merging(int);
 void far List_Combat_Enchantment_Icons(void);
 int far Battle_Unit_Can_Cast_Spells(int);
-int far Side_With_Greater_Leadership(void);
+int far Unused_Greater_Leadership_Side(void);
 void far AI_Cast_Then_Take_Combat_Turn(int);
 void far End_Combat_Turn(void);
 int far Resolve_Fleeing_Units(int);

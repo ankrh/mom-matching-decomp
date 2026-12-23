@@ -329,7 +329,7 @@ void far Set_Battle_Unit_Animation(int unit)
         always_animated = 1;
     }
     battle_units[unit].always_animated = always_animated;
-    battle_units[unit].f_62 = animated_moving;
+    battle_units[unit].animated_moving = animated_moving;
 }
 
 /* Returns the combat_stat_icons index of the battle unit's Melee icon, as Get_Melee_Icon picks it from

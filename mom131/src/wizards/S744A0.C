@@ -1,29 +1,6 @@
-/* Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell,
-   Summon Demons or Caster); else 0.
-   Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender.
-   Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1.
-   Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room
-   (under 9); else 0.
-   Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile
-   or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3.
-   Add_Combat_Enchantment_Controls(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0],
-   "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8).
-   Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester
-   or Mountaineer), else 1 walking.
-   Add_Summoned_Battle_Unit(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with Load_Summoned_Battle_Unit and increments num_battle_units;
-   else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
-   Load_Summoned_Battle_Unit(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to
-   Load_Figure_Picture_Set(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
-   Set_Up_Battle_Units(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane),
-   sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count.
-   Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it.
-   Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags)
-   and neither Web nor Black Sleep holds it.
-   Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack.
-   Get_Battle_Unit_Move_Sound(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by
-   Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space).
-   List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in
-   attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts. */
+/* Combat: setting up the battle units at its start, the turns passing between the sides, the
+   combat screen's cursor and enchantment icons, how battle units move, fly and are summoned in,
+   and, at its end, what becomes of the units that fled. */
 #include "MOM.H"
 int combat_turn_started; /* 1 once the new combat turn has started, 0 while the turn passes to the other side */
 
@@ -58,21 +35,23 @@ void far List_Combat_Enchantment_Icons(void)
         }
     }
 }
-/* 1 if the battle unit can cast spells of its own in combat: Healing, Fire Ball, Doombolt or
-   Web Spell, Summon Demons (immunities 0x1800) or Caster (0x4000, one of its two bits); else 0. */
+/* 1 if the battle unit has a spell of its own to cast in combat, which gives it the Spell button:
+   Healing, Fire Ball, Doombolt or Web Spell, Summon Demons uses left (immunities 0x1800) or
+   Caster 40; else 0. Caster 20 is not tested: the callers give either Caster the button by mana. */
 int far Battle_Unit_Can_Cast_Spells(int battle_unit_idx)
 {
-    if (battle_units[battle_unit_idx].spell_abilities & 1) return 1;     /* Healing Spell */
-    if (battle_units[battle_unit_idx].spell_abilities & 2) return 1;     /* Fire Ball Spell */
-    if (battle_units[battle_unit_idx].spell_abilities & 4) return 1;     /* Doombolt Spell */
-    if (battle_units[battle_unit_idx].spell_abilities & 0x10) return 1;  /* Web Spell */
+    if (battle_units[battle_unit_idx].spell_abilities & ABILITY_HEALING_SPELL) return 1;
+    if (battle_units[battle_unit_idx].spell_abilities & ABILITY_FIREBALL_SPELL) return 1;
+    if (battle_units[battle_unit_idx].spell_abilities & ABILITY_DOOM_BOLT_SPELL) return 1;
+    if (battle_units[battle_unit_idx].spell_abilities & ABILITY_WEB_SPELL) return 1;
     if (battle_units[battle_unit_idx].immunities & 0x1800) return 1;
-    if (battle_units[battle_unit_idx].immunities & 0x4000) return 1;
+    if (battle_units[battle_unit_idx].immunities & ABILITY_CASTER_40) return 1;
     return 0;
 }
 
-/* The side whose Leadership bonus is greater: combat_attacker, else (also on a tie) combat_defender. */
-int far Side_With_Greater_Leadership(void)
+/* The side whose Leadership bonus is greater: combat_attacker, else (also on a tie) combat_defender.
+   Nothing calls it. */
+int far Unused_Greater_Leadership_Side(void)
 {
     if (leadership_bonus[combat_attacker] > leadership_bonus[combat_defender])
         return combat_attacker;
@@ -88,7 +67,7 @@ void far AI_Cast_Then_Take_Combat_Turn(int player)
     if (player == human_side) {
         /* empty branch: the compiler needs it for the bytes */
     } else
-        /* the call passes the combat square too, which Cast_Combat_Spell does not take */
+        /* the original passes the combat square too, which Cast_Combat_Spell does not take: the cast keeps those bytes */
         ((int (far *)(int, int, int, int))Cast_Combat_Spell)(player + 20, combat_x, combat_y, combat_plane);
     winner = Check_Combat_End();
     if (winner == -1) {
@@ -188,9 +167,9 @@ int far Resolve_Fleeing_Units(int winner)
                     }
                 } else
                     battle_units[i].status = 0;
-                if ((battle_units[i].combat_spells & 0x40)       /* Black Sleep */
-                    || (battle_units[i].combat_spells & 2)        /* Confusion */
-                    || ((battle_units[i].combat_spells & 0x1000) && battle_units[i].web_hit_points > 0))  /* Web */
+                if ((battle_units[i].combat_spells & COMBAT_SPELL_BLACK_SLEEP)
+                    || (battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION)
+                    || ((battle_units[i].combat_spells & COMBAT_SPELL_WEB) && battle_units[i].web_hit_points > 0))
                     battle_units[i].status = 2;
             }
         }
@@ -279,9 +258,9 @@ int far Resolve_Fleeing_Units(int winner)
                         battle_units[i].status = 4;
                 }
             }
-            if ((battle_units[i].combat_spells & 0x40)       /* Black Sleep */
-                || (battle_units[i].combat_spells & 2)        /* Confusion */
-                || ((battle_units[i].combat_spells & 0x1000) && battle_units[i].web_hit_points > 0))  /* Web */
+            if ((battle_units[i].combat_spells & COMBAT_SPELL_BLACK_SLEEP)
+                || (battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION)
+                || ((battle_units[i].combat_spells & COMBAT_SPELL_WEB) && battle_units[i].web_hit_points > 0))
                 battle_units[i].status = 4;
             if (battle_units[i].status == 4) {
                 lost_unit_types[num_lost] = unit_list[battle_units[i].unit_idx].unit_type;
@@ -542,8 +521,8 @@ void far Set_Combat_Move_Cursor(void)
     combat_mouse_region->y2 = 0xC7;
     Set_Mouse_Regions(1, combat_mouse_region);
 }
-/* The mouse cursor for battle unit attacker_idx aiming at target_idx: 4 (ranged attack) if it
-   has a rock, missile or magical ranged attack and can see the target, else 3. An
+/* The mouse cursor for the human's battle unit attacker_idx aiming at target_idx: 4 (ranged
+   attack) if it has a rock, missile or magical ranged attack and can see the target, else 3. An
    invisible target is seen with True Sight or when attacker_sees_invisible is set. */
 int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
 {
@@ -559,9 +538,12 @@ int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
             | unit_list[battle_units[target_idx].unit_idx].enchantments;
         attacker_enchantments = battle_units[attacker_idx].combat_enchantments | battle_units[attacker_idx].item_enchantments
             | unit_list[battle_units[attacker_idx].unit_idx].enchantments;
-        if (attacker_enchantments & 0x400000L)  /* True Sight */
+        if (attacker_enchantments & ENCHANTMENT_TRUE_SIGHT)
             cursor = 4;
-        else if ((target_enchantments & 0x8000L) || (battle_units[target_idx].abilities & 0x40)) {  /* Invisibility */
+        else if ((target_enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[target_idx].abilities & ABILITY_INVISIBILITY)) {
+            /* BUG: attacker_sees_invisible is the attacking side's, whichever side aims: when the human
+               player defends, the cursor over an invisible attacking unit shows a ranged attack only if
+               the attacking side has a unit with Illusions Immunity, not if the human's side has one. */
             if (attacker_sees_invisible == 1)
                 cursor = 4;
             else
@@ -596,15 +578,15 @@ void far Add_Combat_Enchantment_Controls(void)
    (by land or water), 4 sailing, else 1 walking; a sailing unit with Forester or Mountaineer walks. */
 int far Get_Move_Kind(int battle_unit_idx)
 {
-    if (battle_units[battle_unit_idx].movement_flags & 8)
+    if (battle_units[battle_unit_idx].movement_flags & ABILITY_FLYING)
         return 2;
-    else if (battle_units[battle_unit_idx].movement_flags & 4)
+    else if (battle_units[battle_unit_idx].movement_flags & ABILITY_SWIMMING)
         return 5;
-    else if (battle_units[battle_unit_idx].movement_flags & 0x20)  /* Forester */
+    else if (battle_units[battle_unit_idx].movement_flags & ABILITY_FORESTER)
         goto walking;  /* the gotos give the original's jumps; an empty branch or || does not */
-    else if (battle_units[battle_unit_idx].movement_flags & 0x40)  /* Mountaineer */
+    else if (battle_units[battle_unit_idx].movement_flags & ABILITY_MOUNTAINEER)
         goto walking;
-    else if (battle_units[battle_unit_idx].movement_flags & 2)
+    else if (battle_units[battle_unit_idx].movement_flags & ABILITY_SAILING)
         return 4;
 walking:
     return 1;
@@ -621,8 +603,9 @@ void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
         num_battle_units++;
     } else {
         /* BUG: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and
-           put it back in play: a dead or fled last battle unit returns to the combat where it stood. With
-           no combat summon's slot free, the summoned unit never enters the combat at all. */
+           put it back in play: a dead or fled last battle unit returns to the combat where it stood,
+           while the summoned unit appears without its animation. With no combat summon's slot free,
+           the summoned unit never enters the combat at all. */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status > 0 && unit_list[battle_units[i].unit_idx].plane == 9) {  /* a combat summon */
                 Load_Summoned_Battle_Unit(i, owner, unit_idx, x, y);
@@ -726,9 +709,9 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         battle_units[i].always_animated = 0;
         battle_units[i].melee_animation = 0;
         battle_units[i].picture_effect = 0;
-        battle_units[i].f_62 = 0;
+        battle_units[i].animated_moving = 0;
         if (combat_target_type == 1 && unit_types[unit_list[battle_units[i].unit_idx].unit_type].transport_capacity > 0
-            && (battle_units[i].movement_flags & 2) && (battle_units[i].movement_flags & 8) == 0)
+            && (battle_units[i].movement_flags & ABILITY_SAILING) && (battle_units[i].movement_flags & ABILITY_FLYING) == 0)
             battle_units[i].status = 3;  /* a sailing transport sits out a city combat */
     }
     Deploy_Battle_Units(combat_attacker);
@@ -744,7 +727,8 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
             wizard_records[combat_defender].combat_skill_left = wizard_records[combat_defender].skill;
     } else
         /* LATENT BUG: record 6 lies past the neutral player's: a combat with no defending player
-           (combat_defender -1, made 6 above) would zero a word of the data after the wizard records. */
+           (combat_defender -1, made 6 above) would zero a word of the data after the wizard records,
+           as one with no attacking player would write its skill there above. */
         wizard_records[combat_defender].combat_skill_left = 0;
     return num_defenders;
 }
@@ -753,9 +737,9 @@ int far Battle_Unit_Has_Flying_Movement(int battle_unit_idx)
 {
     int flying = 0;
 
-    if (battle_units[battle_unit_idx].movement_flags & 8) flying = 1;
-    if (battle_units[battle_unit_idx].combat_spells & 0x1000) flying = 0;  /* Web */
-    if (battle_units[battle_unit_idx].combat_spells & 0x40) flying = 0;    /* Black Sleep */
+    if (battle_units[battle_unit_idx].movement_flags & ABILITY_FLYING) flying = 1;
+    if (battle_units[battle_unit_idx].combat_spells & COMBAT_SPELL_WEB) flying = 0;
+    if (battle_units[battle_unit_idx].combat_spells & COMBAT_SPELL_BLACK_SLEEP) flying = 0;
     return flying;
 }
 /* 1 if the battle unit flies (Wind Walking, Flight, its unit type's or its own movement flags)
@@ -767,12 +751,12 @@ int far Battle_Unit_Is_Flying(int battle_unit_idx, int unused)
 
     enchantments = battle_units[battle_unit_idx].combat_enchantments | unit_list[battle_units[battle_unit_idx].unit_idx].enchantments
         | battle_units[battle_unit_idx].item_enchantments;
-    if (enchantments & 0x10000L) flying = 1;  /* Wind Walking */
-    if (enchantments & 0x20000L) flying = 1;  /* Flight */
-    if (unit_types[unit_list[battle_units[battle_unit_idx].unit_idx].unit_type].movement_flags & 8) flying = 1;
-    if (battle_units[battle_unit_idx].movement_flags & 8) flying = 1;
-    if (battle_units[battle_unit_idx].combat_spells & 0x1000) flying = 0;  /* Web */
-    if (battle_units[battle_unit_idx].combat_spells & 0x40) flying = 0;    /* Black Sleep */
+    if (enchantments & ENCHANTMENT_WIND_WALKING) flying = 1;
+    if (enchantments & ENCHANTMENT_FLIGHT) flying = 1;
+    if (unit_types[unit_list[battle_units[battle_unit_idx].unit_idx].unit_type].movement_flags & ABILITY_FLYING) flying = 1;
+    if (battle_units[battle_unit_idx].movement_flags & ABILITY_FLYING) flying = 1;
+    if (battle_units[battle_unit_idx].combat_spells & COMBAT_SPELL_WEB) flying = 0;
+    if (battle_units[battle_unit_idx].combat_spells & COMBAT_SPELL_BLACK_SLEEP) flying = 0;
     return flying;
 }
 /* 1 if battle unit attacker_idx can reach target_idx: always, unless the target flies and the

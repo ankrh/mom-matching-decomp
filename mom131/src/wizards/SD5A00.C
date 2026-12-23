@@ -1318,7 +1318,7 @@ void far Draw_Battle_Unit_Figure_Bitmaps(void)
         if (battle_units[unit].always_animated == 1) {
             frame = animated_unit_frame;
         } else if (battle_units[unit].moving == 1) {
-            frame = battle_units[unit].f_62 == 1 ? animated_unit_frame : walk_frame;
+            frame = battle_units[unit].animated_moving == 1 ? animated_unit_frame : walk_frame;
         } else {
             frame = 1;
         }

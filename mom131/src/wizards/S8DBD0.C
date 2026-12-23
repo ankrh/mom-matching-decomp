@@ -262,7 +262,7 @@ void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)
     unit->action = 0;
     unit->always_animated = 0;
     unit->picture_effect = 0;
-    unit->f_62 = 0;
+    unit->animated_moving = 0;
     if (unit_list[unit_idx].hero_idx > -1) {
         if (wizard_records[unit_list[unit_idx].owner].heroes[unit_list[unit_idx].hero_idx].items[0] > -1) {
             item_charges = item_list[wizard_records[unit_list[unit_idx].owner].heroes[unit_list[unit_idx].hero_idx].items[0]].charges;

@@ -1210,7 +1210,7 @@
   "Draw_Half_Moves": {"WIZARDS.EXE": "0x743C3"},
   "List_Combat_Enchantment_Icons": {"WIZARDS.EXE": "0x744A0"},
   "Battle_Unit_Can_Cast_Spells": {"WIZARDS.EXE": "0x7458C"},
-  "Side_With_Greater_Leadership": {"WIZARDS.EXE": "0x74621"},
+  "Unused_Greater_Leadership_Side": {"WIZARDS.EXE": "0x74621"},
   "AI_Cast_Then_Take_Combat_Turn": {"WIZARDS.EXE": "0x7464F"},
   "End_Combat_Turn": {"WIZARDS.EXE": "0x74699"},
   "Resolve_Fleeing_Units": {"WIZARDS.EXE": "0x74727"},

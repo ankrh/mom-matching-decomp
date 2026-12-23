@@ -310,7 +310,7 @@ struct Battle_Unit {
     int always_animated;
     int melee_animation;
     int picture_effect;
-    int f_62;
+    int animated_moving;
     signed char melee_bonus;
     signed char range_bonus;
     signed char defense_bonus;
