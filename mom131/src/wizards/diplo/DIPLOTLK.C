@@ -70,9 +70,10 @@ int far Run_Wizard_Initiated_Diplomacy(void)
         requested_target = wizard_records[0].war_request_target[diplomacy_wizard];
     }
     click_area = -1000;
-    /* LATENT BUG: the loop has no case for diplomacy_mode 1, so had the wizard refused to talk
-       (Choose_Diplomacy_Opening, with no message pending) the screen could never be left; the
-       turn's end opens this screen only for a wizard with a message pending. */
+    /* LATENT BUG: a wizard that refused to talk would leave the player on a diplomacy screen that
+       could never be left. With no message pending (cur_message 0), Choose_Diplomacy_Opening may set
+       diplomacy_mode 1, for which the loop has no case that sets done; but Deliver_Diplomacy_Messages
+       calls this only for a wizard with a message pending. */
     while (!done) {
         Mark_Time();
         input = Get_Input();
@@ -107,9 +108,10 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                     } else if (cur_message == 47) {
                         Break_Treaty(diplomacy_wizard, 0);
                     }
-                    /* BUG: only the player learns a spell: the wizard is never given the spell it
-                       asked for (exchange_spell_wanted), so a spell exchange it proposes hands the
-                       player one of its spells for nothing. Fixed in CP 1.60 (W075DIPL). */
+                    /* BUG: a spell exchange a computer wizard proposes gives the player the spell
+                       chosen for nothing: the wizard never receives the spell it asked for. For
+                       message 48 only the player is passed to Learn_Diplomacy_Spell; nothing gives
+                       diplomacy_wizard its exchange_spell_wanted. Fixed in CP 1.60 (W075DIPL). */
                     if (input > -1 && cur_message == 48)
                         Learn_Diplomacy_Spell(0, wizard_records[0].exchange_spells[diplomacy_wizard][input]);
                 }
@@ -208,8 +210,9 @@ int far Computer_Wizard_Diplomacy(void)
                 score += 10;
             if (wizard_records[wizard].treaty[other_wizard] == 2)
                 score += 20;
-            /* BUG: an alliance that scores over 150 again fails the first test and falls to the
-               second, so two allied computer wizards who like each other most drop to a wizard pact.
+            /* BUG: two allied computer wizards whose talks go best drop their alliance to a wizard
+               pact. With score plus treaty_interest over 150 and treaty 2, the first test (treaty != 2)
+               fails and the second (treaty != 1) passes, so Set_Treaty sets 1.
                Fixed in CP 1.60 (W078DIPL). */
             if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != 2) {
                 Set_Treaty(wizard, other_wizard, 2);
@@ -221,8 +224,9 @@ int far Computer_Wizard_Diplomacy(void)
                 num_other_lacks = List_Exchange_Spells(other_wizard, wizard, 1, tradable_spells);
                 spell_other_lacks = tradable_spells[0];
                 if (num_wizard_lacks > 0 && num_other_lacks > 0) {
-                    /* BUG: each wizard is given the spell it already knows, not the one it lacks,
-                       so the computer wizards' spell exchanges teach neither of them anything.
+                    /* BUG: computer wizards' spell exchanges with each other teach neither of them
+                       anything. Learn_Diplomacy_Spell gives other_wizard spell_wizard_lacks and wizard
+                       spell_other_lacks, each the spell its receiver already knows.
                        Fixed in CP 1.60 (W544DIPL). */
                     Learn_Diplomacy_Spell(other_wizard, spell_wizard_lacks);
                     Learn_Diplomacy_Spell(wizard, spell_other_lacks);
@@ -230,9 +234,10 @@ int far Computer_Wizard_Diplomacy(void)
             }
             if (Roll_Die(20) == 1)
                 Change_Relations(Roll_Die(5) + 5, wizard, other_wizard, 1, 0, 0);
-            /* BUG: adds message_variant, the diplomacy screen's last message variant (-1 to 14), where
-               score is meant, so two computer wizards at war make peace only on a peace interest over
-               about 100 and their mood plays no part. Fixed in CP 1.60 (W078DIPL). */
+            /* BUG: two computer wizards at war make peace only on a peace interest over about 100,
+               and their mood plays no part. The test adds message_variant, the diplomacy screen's last
+               message variant (-1 to 14), to peace_interest where score is meant.
+               Fixed in CP 1.60 (W078DIPL). */
             if (wizard_records[wizard].treaty[other_wizard] == 3 && message_variant + wizard_records[wizard].peace_interest[other_wizard] > 100)
                 Make_Peace_Treaty(wizard, other_wizard);
             Lower_Diplomacy_Interest(wizard, other_wizard);
