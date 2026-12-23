@@ -312,7 +312,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (134)
+## Latent bugs (135)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -425,6 +425,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
+- [`AI_List_Known_Spells`](ROUTINES.md#ai_list_known_spells) in `SDC440.C`: ai_known_spells has room for 50 spells, but a wizard may know more; the rest overwrite ai_landmass_own_strength, which nothing reads before AI_Evaluate_Landmasses fills it again, and nothing reads ai_known_spells.
 - [`Unused_Debug_List_Known_Spells`](ROUTINES.md#unused_debug_list_known_spells) in `SDC440.C`: stops before spell 0xD3, so Create Artifact, Summon Champion, Spell of Mastery and Spell of Return are never listed; only a debugging build calling this would show it.
 - [`AI_Pick_Enemy_Flat_Land_Square`](ROUTINES.md#ai_pick_enemy_flat_land_square) in `SDC440.C`: plane, not best_plane, as in AI_Pick_Enemy_Land_Square; a caller would get the plane of the last city tried, not of the square found.
 - [`AI_Send_Settlers`](ROUTINES.md#ai_send_settlers) in `SE51D0.C`: every group holds at least the unit that made it, so this test is never true and the settlers are never held back for it

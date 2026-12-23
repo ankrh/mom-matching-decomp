@@ -9403,7 +9403,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xDCD26  
   Calls [`AI_List_Known_Spells`](#ai_list_known_spells), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Disenchant`](#ai_pick_disenchant), [`AI_Pick_Disjunction`](#ai_pick_disjunction), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind), [`AI_Pick_Summoning_Spell`](#ai_pick_summoning_spell), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell), [`Wizard_Net_Income`](#wizard_net_income).  
   Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
-- <a id="ai_pick_spell_kind"></a>**`AI_Pick_Spell_Kind`**: A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as AI_Pick_Overland_Spell goes on: 0 none, 1 summoning, 2 unit enchantments, 3 spells on its own cities and lands, 4 Disenchant, 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 and 9 enchantments, 10 Spell of Mastery.  
+- <a id="ai_pick_spell_kind"></a>**`AI_Pick_Spell_Kind`**: A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as AI_Pick_Overland_Spell goes on: 0 none, 1 summoning, 2 spells on its own units, 3 spells on its own cities and lands, 4 Disenchant, 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 Enchantments that hinder other realms, 9 its other Enchantments, 10 Spell of Mastery.  
   `int far AI_Pick_Spell_Kind(int player)`  
   WIZARDS.EXE 0xDCE25  
   Calls [`Count_Wizard_Heroes`](#count_wizard_heroes), [`More_Myrror_Cities_Than_Human`](#more_myrror_cities_than_human), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die), [`Summoning_Circle_At_Fortress`](#summoning_circle_at_fortress).  
@@ -9412,7 +9412,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far AI_List_Known_Spells(int player)`  
   WIZARDS.EXE 0xDDCC8  
   Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
-- <a id="ai_pick_summoning_spell"></a>**`AI_Pick_Summoning_Spell`**: A computer wizard picks the summoning to cast among those it knows, by weighted chance, the dearer creatures likelier; also Floating Island, the hero spells, Enchant Item and Create Artifact.  
+- <a id="ai_pick_summoning_spell"></a>**`AI_Pick_Summoning_Spell`**: A computer wizard picks the summoning to cast among those it knows, by weighted chance, the dearer creatures likelier; also Floating Island, a spirit to meld with nodes, the hero spells, Enchant Item and Create Artifact; lowered for realms an Enchantment hinders.  
   `int far AI_Pick_Summoning_Spell(int player)`  
   WIZARDS.EXE 0xDDDD5  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Count_Dead_Heroes`](#count_dead_heroes), [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Pick_By_Weight`](#pick_by_weight).  

@@ -39,6 +39,7 @@ int far AI_Pick_Research_Spell(int player)
         wizard_records[player].skill_percent = 50;
         return 0;
     }
+    /* a stand-in spell while it chooses, and the power distribution set anew at once */
     wizard_records[player].researching_spell = 1;
     wizard_records[player].power_distribution_timer = 0;
     AI_Set_Power_Distribution(player);
@@ -192,9 +193,10 @@ void far AI_Pick_Overland_Spell(int player)
 }
 /*
  * A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as AI_Pick_Overland_Spell
- * goes on: 0 none, 1 summoning, 2 unit enchantments, 3 spells on its own cities and lands, 4 Disenchant,
- * 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 and 9 enchantments, 10 Spell of Mastery.
- * Also sets target_wizard_idx and ai_needs_melder.
+ * goes on: 0 none, 1 summoning, 2 spells on its own units, 3 spells on its own cities and lands,
+ * 4 Disenchant, 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 Enchantments that
+ * hinder other realms, 9 its other Enchantments, 10 Spell of Mastery.
+ * Also sets target_wizard_idx (a place in ai_hostile_wizards) and ai_needs_melder.
  */
 int far AI_Pick_Spell_Kind(int player)
 {
@@ -224,7 +226,8 @@ int far AI_Pick_Spell_Kind(int player)
             && city_list[i].plane == wizard_records[player].summoning_circle_plane)
             circle_city = i;
     /* summoning: more for each hero short of six, more with no Meld With Node unit on the
-       summoning circle's plane while a node there is not the wizard's */
+       summoning circle's plane while a node there is not the wizard's, more for a Conjurer or
+       Channeler, and five times as much with the Summoning Circle away from the fortress */
     kind_weights[1] = 100;
     kind_weights[1] += (6 - Count_Wizard_Heroes(player)) * 10;
     if (wizard_records[player].ai_mode == 3)
@@ -233,7 +236,7 @@ int far AI_Pick_Spell_Kind(int player)
     ai_needs_melder = 0;
     for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner == player && unit_list[i].plane == circle_plane
-            && (unit_types[unit_list[i].unit_type].abilities & 0x400))  /* Meld With Node */
+            && (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE))
             has_melder = 1;
     if (has_melder == 0) {
         for (i = 0; i < 30 && ai_needs_melder == 0; i++)
@@ -272,7 +275,7 @@ int far AI_Pick_Spell_Kind(int player)
                 kind_weights[4] += 300;
         }
         for (i = 0; i < 30; i++)
-            if (magic_nodes[i].owner == player && (magic_nodes[i].flags & 1) > 0)  /* Warp Node */
+            if (magic_nodes[i].owner == player && (magic_nodes[i].flags & NODE_WARPED) > 0)
                 kind_weights[4] += 100;
         fortress_landmass = square_landmass[wizard_fortresses[player].plane][wizard_fortresses[player].y][wizard_fortresses[player].x];
         for (i = 0; i < unit_count; i++)
@@ -498,6 +501,9 @@ void far AI_List_Known_Spells(int player)
                     && ai_group != 0x11 && ai_group != 0x24 && ai_group != 0x3C && ai_group != 0x52
                     && ai_group != 0x01 && ai_group != 0x14 && ai_group != 0x2B && ai_group != 0x13
                     && ai_group != 0x00) {
+                    /* LATENT BUG: ai_known_spells has room for 50 spells, but a wizard may know more;
+                       the rest overwrite ai_landmass_own_strength, which nothing reads before
+                       AI_Evaluate_Landmasses fills it again, and nothing reads ai_known_spells. */
                     ai_known_spells[ai_num_known_spells] = spell;
                     ai_known_spell_groups[ai_group] = 1;
                     ai_num_known_spells++;
@@ -507,7 +513,8 @@ void far AI_List_Known_Spells(int player)
 }
 /*
  * A computer wizard picks the summoning to cast among those it knows, by weighted chance, the dearer
- * creatures likelier; also Floating Island, the hero spells, Enchant Item and Create Artifact.
+ * creatures likelier; also Floating Island, a spirit to meld with nodes, the hero spells, Enchant
+ * Item and Create Artifact; lowered for realms an Enchantment hinders.
  * Returns the spell number, 0 for none.
  */
 int far AI_Pick_Summoning_Spell(int player)
