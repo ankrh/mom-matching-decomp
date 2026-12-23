@@ -491,9 +491,10 @@ void far Hero_Items_Add_Controls(void)
 void far Hero_Items_Place_New_Items(int num_items, int *items)
 {
     int i;
-    /* BUG: a combat, a spell or an Earthquake may hand over up to 18 items of slain heroes; those
-       past the sixth are placed nowhere, lost to the player, and their item_list records stay in use.
-       Fixed in CP 1.60 (W291FIX). */
+    /* BUG: of the up to 18 items of heroes slain in a combat, by a spell or by an Earthquake, only
+       six are offered to place; the rest are lost to the player, their item_list records never freed.
+       num_items is cut to 6, the size of pending_items, and the items past it are neither queued nor
+       destroyed. Fixed in CP 1.60 (W291FIX). */
     if (num_items > 6) num_items = 6;
     has_pending_items = 1;
     num_pending_items = num_items;
@@ -570,17 +571,19 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
                wind_walks is 0 here, so its tests below are never true */
             powers = item_list[item].powers;
             drowns = 1;
-            /* BUG: Items_Give_Water_Walking and Items_Give_Flight count the hero's items with the one
-               being removed still among them, so an item with both Flight and Water Walking may be
-               taken from a hero on water without a warning, leaving it there with neither. */
+            /* BUG: an item with both Flight and Water Walking may be taken from a hero on water
+               without a warning, leaving it there with neither. Items_Give_Water_Walking and
+               Items_Give_Flight count the hero's items with the one being removed still among them. */
             if ((powers & POWER_FLIGHT) &&
                 (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || wind_walks == 1))
                 drowns = 0;
             if ((powers & POWER_WATER_WALKING) &&
                 (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || wind_walks == 1))
                 drowns = 0;
-            /* BUG: Wraith Form, by spell or by another item, is not looked for, though it carries a hero
-               over water: such a hero on water may give up none of its other items, "This unit will drown". */
+            /* BUG: a hero on water that only Wraith Form carries, by spell or by another of its items,
+               may give up no item: "This unit will drown if the item is removed."
+               Can_Remove_Item_Without_Drowning never looks for ENCHANTMENT_WRAITH_FORM or
+               POWER_WRAITH_FORM, though Wraith Form carries a unit over water. */
             if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1)
                 drowns = 0;
         }
