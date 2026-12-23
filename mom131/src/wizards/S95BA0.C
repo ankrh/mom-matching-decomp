@@ -42,7 +42,7 @@ void far Compute_Wizards_Power(void)
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].owner > -1) {
             owner = magic_nodes[i].owner;
-            if ((magic_nodes[i].f_2E & 1) > 0) {  /* bit 0: under Warp Node */
+            if ((magic_nodes[i].flags & 1) > 0) {  /* bit 0: under Warp Node */
                 wizard_records[owner].power -= 5;
             } else {
                 node_power = magic_nodes[i].power * (game_magic + 1) / 2;

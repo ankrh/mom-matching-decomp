@@ -396,7 +396,7 @@ int far Cast_Warp_Node(int player)
             ok = Pick_Spell_Target(7, &node, &target_y, &target_plane, &left, &top, "Warp Node");
             if (ok == 1) {
                 /* f_2E bit 0: warped already */
-                if (magic_nodes[node].f_2E & 1) {
+                if (magic_nodes[node].flags & 1) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1E, 1, 0x96);
                     Show_Warning(message_buffer);
                 } else if (magic_nodes[node].owner == -1) {
@@ -427,7 +427,7 @@ int far Cast_Warp_Node(int player)
             Play_Overland_Spell_Animation(magic_nodes[node].x, magic_nodes[node].y, magic_nodes[node].plane);
             Undo_Space_To_Mark(screen_space);
         }
-        magic_nodes[node].f_2E = magic_nodes[node].f_2E | 1;  /* warped */
+        magic_nodes[node].flags = magic_nodes[node].flags | 1;  /* warped */
         Redraw_And_Show_Main_Screen();
     }
     return ok;

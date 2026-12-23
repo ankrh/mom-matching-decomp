@@ -613,13 +613,13 @@ int far Check_Meld_Action(int count, int *group_units)
         }
         if (has_meld == 1) {
             if (magic_nodes[node].owner != owner) {
-                if (magic_nodes[node].f_2E & 1)
+                if (magic_nodes[node].flags & 1)
                     return 0;
                 else    /* the else, needless after a return, is needed for the bytes */
                     special_action = 9;
                 return 1;
             } else {
-                if (magic_nodes[node].f_2E & 2)
+                if (magic_nodes[node].flags & 2)
                     return 0;
                 else if (has_guardian_spirit == 1) {
                     special_action = 9;
@@ -662,7 +662,7 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
         return 0;
     unit = group_units[0];
     node = Find_Node_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
-    if (magic_nodes[node].f_2E & 1)
+    if (magic_nodes[node].flags & 1)
         return 0;
     owner = unit_list[unit].owner;
     node_owner = magic_nodes[node].owner;
@@ -684,11 +684,11 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
     melded = 0;
     if (node_owner == -1 || node_owner == owner)
         melded = 1;
-    else if (magic_nodes[node].f_2E & 2) {
+    else if (magic_nodes[node].flags & 2) {
         roll = Roll_Die(100);
         if (roll <= 25) {
             melded = 1;
-            magic_nodes[node].f_2E = magic_nodes[node].f_2E ^ 2;
+            magic_nodes[node].flags = magic_nodes[node].flags ^ 2;
         } else if (owner == human_player)
             Show_Warning("The Guardian Spirit occupying this node kills your spirit.");
     } else
@@ -696,7 +696,7 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
     if (melded == 1) {
         magic_nodes[node].owner = owner;
         if (is_guardian_spirit == 1)
-            magic_nodes[node].f_2E = magic_nodes[node].f_2E | 2;
+            magic_nodes[node].flags = magic_nodes[node].flags | 2;
     }
     Remove_Unit(melder, 1);
 }

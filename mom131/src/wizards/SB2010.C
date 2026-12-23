@@ -100,12 +100,12 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int
     enchantment_spells[31] = 0x8f;  /* Invulnerability */
 
     for (i = 0; i < 30; i++) {
-        if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
+        if ((magic_nodes[i].flags & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
             magic_nodes[i].plane == plane) {
             chance = Cost_Against_Dispel(spell_data[186].cost, -1, 2) + strength;  /* Warp Node */
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance)
-                magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
+                magic_nodes[i].flags = magic_nodes[i].flags ^ 1;
         }
     }
 
@@ -198,7 +198,7 @@ int far Square_Has_Dispel_Target(int x, int y, int plane)
     }
     if (!found) {
         for (i = 0; i < 30; i++) {
-            if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
+            if ((magic_nodes[i].flags & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
                 magic_nodes[i].plane == plane) {
                 found = 1;
                 break;

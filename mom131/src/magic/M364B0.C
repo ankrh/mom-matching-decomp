@@ -829,7 +829,7 @@ void far Place_Nodes(void)
         magic_nodes[node].x = x;
         magic_nodes[node].y = y;
         magic_nodes[node].plane = 0;
-        magic_nodes[node].f_2E = 0;
+        magic_nodes[node].flags = 0;
         magic_nodes[node].owner = -1;
         magic_nodes[node].power = Roll_Die(6) + 4;
         Place_Node_Aura(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, x, y);
@@ -871,7 +871,7 @@ void far Place_Nodes(void)
         magic_nodes[node].x = x;
         magic_nodes[node].y = y;
         magic_nodes[node].plane = 1;
-        magic_nodes[node].f_2E = 0;
+        magic_nodes[node].flags = 0;
         magic_nodes[node].owner = -1;
         magic_nodes[node].power = Roll_Die(11) + 9;
         Place_Node_Aura(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, x, y);

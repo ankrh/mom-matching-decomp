@@ -64,7 +64,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
                     if (i == 22) {  /* Mass Invisibility: the enemy's units lose Invisibility */
                         for (unit = 0; unit < num_battle_units; unit++) {
                             if (battle_units[unit].owner == enemy) {
-                                battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments ^ 0x8000L;
+                                battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments ^ ENCHANTMENT_INVISIBILITY;
                             }
                         }
                     }
@@ -90,13 +90,13 @@ void far Apply_Disenchant_Area(int caster, int strength)
 
     /* Warp Node (spell 186) on the caster's own node where the battle is */
     for (i = 0; i < 30; i++) {
-        if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].owner == side &&
+        if ((magic_nodes[i].flags & NODE_WARPED) > 0 && magic_nodes[i].owner == side &&
             magic_nodes[i].x == combat_x && magic_nodes[i].y == combat_y &&
             magic_nodes[i].plane == combat_plane) {
             chance = Cost_Against_Dispel(spell_data[186].cost, -1, spell_data[186].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
-                magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
+                magic_nodes[i].flags = magic_nodes[i].flags ^ NODE_WARPED;
             }
         }
     }
@@ -243,12 +243,12 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
         if (battle_units[unit].x != x) continue;
         if (battle_units[unit].y != y) continue;
         if (battle_units[unit].owner != side) {
-            /* an enemy unit: under Spell Lock (bit 14, spell 54) only the Spell Lock can go, unannounced */
-            if (unit_list[battle_units[unit].unit_idx].enchantments & 0x4000L) {
+            /* an enemy unit: under Spell Lock (spell 54) only the Spell Lock can go, unannounced */
+            if (unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_SPELL_LOCK) {
                 chance = Cost_Against_Dispel(150, battle_units[unit].owner, spell_data[54].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
-                    unit_list[battle_units[unit].unit_idx].enchantments = unit_list[battle_units[unit].unit_idx].enchantments ^ 0x4000L;
+                    unit_list[battle_units[unit].unit_idx].enchantments = unit_list[battle_units[unit].unit_idx].enchantments ^ ENCHANTMENT_SPELL_LOCK;
                 }
             } else {
                 /* the unit's lasting enchantments, at five times their cost */
@@ -267,7 +267,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                                 unit_list[battle_units[unit].unit_idx].level = Calc_Unit_Level(battle_units[unit].unit_idx);
                             }
                             if (j == 17) {  /* Flight: no longer flying */
-                                battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ 8;
+                                battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ ABILITY_FLYING;
                             }
                             if (*notices < 5) {
                                 Mark_Space(screen_space);
@@ -287,18 +287,18 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                     }
                 }
                 /* the enchantments cast on it in this battle, but not the Invisibility the enemy's Mass
-                   Invisibility gives nor the Holy Weapon (bit 23) that Holy Arms gives */
+                   Invisibility gives nor the Holy Weapon that Holy Arms gives */
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if (enemy == combat_attacker) {
-                        if (combat_wide_enchantments[0x16] > 0 && mask == 0x8000L) continue;
+                        if (combat_wide_enchantments[0x16] > 0 && mask == ENCHANTMENT_INVISIBILITY) continue;
                     } else {
-                        if (combat_wide_enchantments[0x17] > 0 && mask == 0x8000L) continue;
+                        if (combat_wide_enchantments[0x17] > 0 && mask == ENCHANTMENT_INVISIBILITY) continue;
                     }
                     /* BUG: tests the caster's Holy Arms, not the unit owner's: while the caster has Holy Arms
                        an enemy unit's Holy Weapon is never dispelled, and the one the enemy's Holy Arms
                        gives may be */
-                    if (mask == 0x800000L && wizard_records[side].enchantments[19] > 0) continue;
+                    if (mask == ENCHANTMENT_HOLY_WEAPON && wizard_records[side].enchantments[19] > 0) continue;
                     if ((long)(battle_units[unit].combat_enchantments & mask) > 0) {
                         chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[unit].owner,
                                            spell_data[enchantment_spells[j]].realm) + strength;
@@ -311,7 +311,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                                 unit_list[battle_units[unit].unit_idx].level = Calc_Unit_Level(battle_units[unit].unit_idx);
                             }
                             if (j == 17) {  /* Flight */
-                                battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ 8;
+                                battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ ABILITY_FLYING;
                             }
                             if (*notices < 5) {
                                 if (*notices < 4) {
@@ -330,13 +330,13 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 }
             }
             /* Haste (spell 70) */
-            if (battle_units[unit].combat_spells & 0x800) {
+            if (battle_units[unit].combat_spells & COMBAT_SPELL_HASTE) {
                 chance = Cost_Against_Dispel(spell_data[70].cost, battle_units[unit].owner, spell_data[70].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
                     picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
-                    battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ 0x800;
+                    battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ COMBAT_SPELL_HASTE;
                     if (*notices < 5) {
                         if (*notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[70]);
@@ -352,7 +352,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 }
             }
             /* Confusion (spell 46) that has made the unit change sides: it changes back */
-            if ((battle_units[unit].combat_spells & 2) && battle_units[unit].confusion == 2) {
+            if ((battle_units[unit].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[unit].confusion == 2) {
                 chance = Cost_Against_Dispel(spell_data[46].cost, battle_units[unit].owner, spell_data[46].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
@@ -363,7 +363,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                         battle_units[unit].owner = combat_attacker;
                     }
                     picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
-                    battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ 2;
+                    battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ COMBAT_SPELL_CONFUSION;
                     if (*notices < 5) {
                         if (*notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[46]);
@@ -383,13 +383,13 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                over from the enemy */
             for (j = 0; j < 14; j++) {
                 bit = 1 << j;
-                if ((battle_units[unit].combat_spells & bit) > 0 && bit != 0x800 &&
-                    (bit != 2 || battle_units[unit].confusion != 2)) {
+                if ((battle_units[unit].combat_spells & bit) > 0 && bit != COMBAT_SPELL_HASTE &&
+                    (bit != COMBAT_SPELL_CONFUSION || battle_units[unit].confusion != 2)) {
                     chance = Cost_Against_Dispel(spell_data[combat_spell_spells[j]].cost, enemy,
                                        spell_data[combat_spell_spells[j]].realm) + strength;
                     chance = 250L * strength / chance;
                     if (Roll_Die(250) <= chance + 500) {    /* + 500: the roll always succeeds */
-                        if (bit == 0x1000) {    /* Web */
+                        if (bit == COMBAT_SPELL_WEB) {
                             battle_units[unit].web_hit_points = 0;
                         }
                         Mark_Space(screen_space);
@@ -433,8 +433,8 @@ void far Apply_Cracks_Call(int x, int y)
             damage[j] = 0;
         }
         if (battle_units[i].x == x && battle_units[i].y == y &&
-            (battle_units[i].movement_flags & 8) == 0 &&    /* Flying */
-            !(battle_units[i].abilities & 0x800)) {         /* Non Corporeal */
+            (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
+            !(battle_units[i].abilities & ABILITY_NON_CORPOREAL)) {
             j = Roll_Die(4);    /* the roll kept in j, as the original does */
             if (j == 1) {
                 damage[2] = 200;
@@ -565,8 +565,8 @@ void far Apply_Flame_Strike(int side)
     for (i = 0; i < num_battle_units; i++) {
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == 0 &&
-            !(enchantments & 0x20) &&           /* Wraith Form */
-            !(enchantments & 0x40000000L)) {    /* Righteousness */
+            !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
+            !(enchantments & ENCHANTMENT_RIGHTEOUSNESS)) {
             Roll_Spell_Damage(0x6D, i, damage, 0);    /* Flame Strike */
             Apply_Battle_Unit_Damage(i, damage);
         }
@@ -591,11 +591,11 @@ void far Apply_Holy_Word(int side)
     for (i = 0; i < num_battle_units; i++) {
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == 0 &&
-            !(enchantments & 0x20) &&           /* Wraith Form */
-            !(enchantments & 0x4000L) &&        /* Spell Lock */
+            !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
+            !(enchantments & ENCHANTMENT_SPELL_LOCK) &&
             battle_units[i].race >= 15) {       /* fantastic */
             modifier = -2;
-            if (unit_list[battle_units[i].unit_idx].mutations & 0x20) {    /* undead */
+            if (unit_list[battle_units[i].unit_idx].mutations & MUTATION_UNDEAD) {
                 modifier += -5;     /* not -= 5, which compiles to other bytes */
             }
             num_figures = battle_units[i].figures;
@@ -627,8 +627,8 @@ void far Apply_Death_Spell(int side)
     for (i = 0; i < num_battle_units; i++) {
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == 0 &&
-            !(enchantments & 0x20) &&                   /* Wraith Form */
-            !(battle_units[i].immunities & 0x40)) {     /* Death Immunity */
+            !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
+            !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
             num_figures = battle_units[i].figures;
             for (figure = 0; figure < num_figures; figure++) {
                 damage[0] = 0;
@@ -642,9 +642,10 @@ void far Apply_Death_Spell(int side)
 }
 /*
  * Shows a combat spell being cast at combat square (x, y): a bolt, lightning, Cracks Call or the spell's
- * animation on the square; spells on every unit go to Cast_Spell_On_All_Units, which also deals them; combat-wide
- * enchantments and Disenchant Area/True flash the screen in their realm's colour. side is the casting
- * wizard; caster a battle unit or 20 + the wizard; animate 0 shows nothing. Returns nothing useful.
+ * animation on the square; spells on every unit go to Cast_Spell_On_All_Units, which also deals them;
+ * combat-wide enchantments, Disenchant Area/True, and Raise Dead and Animate Dead (which Apply_Combat_Spell
+ * never passes here) flash the screen in their realm's colour. side is the casting wizard; caster a
+ * battle unit or 20 + the wizard; animate 0 shows nothing. Returns nothing useful.
  */
 int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int caster)
 {
@@ -854,10 +855,10 @@ void far Apply_Animate_Dead(int side, int caster)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {
-        /* fallen but not destroyed (6), not a Death creature, an enemy with Magic Immunity (0x20),
+        /* fallen but not destroyed (6), not a Death creature, an enemy with Magic Immunity,
            a hero or a combat summon (plane 9) */
         if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 20 &&
-            (!(battle_units[i].immunities & 0x20) || battle_units[i].owner == side) &&
+            (!(battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) || battle_units[i].owner == side) &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9) {
             fallen[num_fallen] = i;
             /* BUG: names[] is never pointed at any buffer, so each unit's name is copied to wherever
@@ -899,8 +900,8 @@ void far Apply_Animate_Dead(int side, int caster)
     battle_units[unit].moving = 0;
     battle_units[unit].action = 0;
     unit_list[battle_units[unit].unit_idx].enchantments = 0;
-    /* undead; not |=, which compiles to other bytes */
-    unit_list[battle_units[unit].unit_idx].mutations = unit_list[battle_units[unit].unit_idx].mutations | 0x20;
+    /* not |=, which compiles to other bytes */
+    unit_list[battle_units[unit].unit_idx].mutations = unit_list[battle_units[unit].unit_idx].mutations | MUTATION_UNDEAD;
     battle_units[unit].x = x;
     battle_units[unit].y = y;
     battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());

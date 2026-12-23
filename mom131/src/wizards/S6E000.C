@@ -93,7 +93,7 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].owner == defeated) {
             magic_nodes[i].owner = -1;
-            magic_nodes[i].f_2E = 0;
+            magic_nodes[i].flags = 0;
         }
     }
     Add_Gold(conqueror, wizard_records[defeated].gold / 2);

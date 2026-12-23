@@ -272,7 +272,7 @@ int far AI_Pick_Spell_Kind(int player)
                 kind_weights[4] += 300;
         }
         for (i = 0; i < 30; i++)
-            if (magic_nodes[i].owner == player && (magic_nodes[i].f_2E & 1) > 0)  /* Warp Node */
+            if (magic_nodes[i].owner == player && (magic_nodes[i].flags & 1) > 0)  /* Warp Node */
                 kind_weights[4] += 100;
         fortress_landmass = square_landmass[wizard_fortresses[player].plane][wizard_fortresses[player].y][wizard_fortresses[player].x];
         for (i = 0; i < unit_count; i++)
@@ -2273,7 +2273,7 @@ int far AI_Pick_Warp_Node_Target(int *node, int spell)
     for (i = 0; i < 30; i++)
         /* BUG: takes only nodes already warped (f_2E bit 1, which Warp Node sets and the human
            player's own casting refuses), so the computer's Warp Node never warps a fresh node. */
-        if (magic_nodes[i].owner == target_wizard && magic_nodes[i].power > max_power && (magic_nodes[i].f_2E & 1) == 1) {
+        if (magic_nodes[i].owner == target_wizard && magic_nodes[i].power > max_power && (magic_nodes[i].flags & 1) == 1) {
             max_power = magic_nodes[i].power;
             best_node = i;
         }
@@ -2734,7 +2734,7 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
     best_node = -1;
     max = 0;
     for (i = 0; i < 30; i++)
-        if (magic_nodes[i].owner == owner && (magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].power > max) {  /* warped */
+        if (magic_nodes[i].owner == owner && (magic_nodes[i].flags & 1) > 0 && magic_nodes[i].power > max) {  /* warped */
             best_node = i;
             max = magic_nodes[i].power;
         }

@@ -458,7 +458,7 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
             }
         }
         /* f_2E bit 0: the node is warped. */
-        if ((magic_nodes[node].f_2E & 1) > 0) {
+        if ((magic_nodes[node].flags & 1) > 0) {
             x = magic_nodes[node].aura_x[0];
             y = magic_nodes[node].aura_y[0];
             if (square_explored[plane][y][x] == 0)

@@ -298,11 +298,15 @@ struct Battle_Unit {
 #define ABILITY_MERGING             0x80
 /* Battle_Unit immunities bits */
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
+#define ABILITY_MAGIC_IMMUNITY      0x0020
 #define ABILITY_DEATH_IMMUNITY      0x0040
 /* Battle_Unit abilities bits */
 #define ABILITY_INVISIBILITY        0x0040
+#define ABILITY_NON_CORPOREAL       0x0800
 /* Battle_Unit combat_spells bits */
+#define COMBAT_SPELL_CONFUSION         0x0002
 #define COMBAT_SPELL_HASTE             0x0800
+#define COMBAT_SPELL_WEB               0x1000
 #define COMBAT_SPELL_CREATURE_BINDING  0x2000
 #define COMBAT_SPELL_POSSESSION        0x4000
 struct Combat_Map {
@@ -449,9 +453,11 @@ struct Magic_Node {
     signed char aura_x[0x19 - 0x05];  /* map column of each aura square, the first the node's own */
     signed char aura_y[0x2D - 0x19];  /* map row of each aura square */
     signed char type;                 /* 0 sorcery, 1 nature, 2 chaos */
-    signed char f_2E;
+    signed char flags;
     char pad2F;
 };
+/* Bits of a Magic_Node's f_2E */
+#define NODE_WARPED 0x01  /* under Warp Node */
 /* A unit on the overland map (Add_Unit adds one). */
 struct Overland_Unit {
     char x, y, plane, owner;
@@ -480,10 +486,15 @@ struct Overland_Unit {
     char road_from_y;
     char pad1F;
 };
+/* Bits of an Overland_Unit's mutations */
+#define MUTATION_UNDEAD 0x20
 /* Unit enchantments: bits of Overland_Unit enchantments, and of a battle unit's combat_enchantments
    and item_enchantments */
+#define ENCHANTMENT_WRAITH_FORM      0x00000020L
+#define ENCHANTMENT_SPELL_LOCK       0x00004000L
 #define ENCHANTMENT_INVISIBILITY     0x00008000L
 #define ENCHANTMENT_HOLY_WEAPON      0x00800000L
+#define ENCHANTMENT_RIGHTEOUSNESS    0x40000000L
 #define ENCHANTMENT_INVULNERABILITY  0x80000000L
 struct Player_Hero {
     char pad0[0x0E];

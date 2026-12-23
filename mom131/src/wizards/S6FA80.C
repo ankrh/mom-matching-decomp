@@ -485,9 +485,9 @@ int far Surveyor_Node_At(int x, int y, int plane)
             strcpy(surveyor_guard1_text, "");
             strcpy(surveyor_guard2_name, "");
             if (magic_nodes[i].owner != -1) {
-                if (magic_nodes[i].f_2E & 1)
+                if (magic_nodes[i].flags & 1)
                     strcpy(surveyor_guard1_text, "Warped");
-                else if (magic_nodes[i].f_2E & 2)
+                else if (magic_nodes[i].flags & 2)
                     strcpy(surveyor_guard1_text, "Guardian Spirit");
                 else
                     strcpy(surveyor_guard1_text, "Magic Spirit");
