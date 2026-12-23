@@ -616,6 +616,12 @@ void far Activate_Next_Battle_Unit(int owner)
     }
     if (battle_units[active_battle_unit].owner != human_side) {
         for (i = 0; i < num_battle_units; i++) {
+            /* BUG: when none of a defending player's units can move, their battle turn ends at once,
+               without "All units are immobilized. Select an action.", so their wizard cannot cast a
+               spell in it. The test is combat_attacker, not human_side: for a defending human it
+               makes the computer's first unit active, and Run_Combat ends the turn (clearing
+               units_immobilized) while the active unit is not human_side's. Fixed in CP 1.60
+               (W495FIX). */
             if (battle_units[i].owner == combat_attacker) {
                 active_battle_unit = i;
                 break;
