@@ -62,10 +62,10 @@ void far Set_Spell_Target_Cursor(void)
             break;
         }
     }
-    /* BUG: below the map x and y are left unset, so for a summoning, Raise Dead, Disrupt or Dispel
-       Magic the checks below go by leftover values, and over the panel and its Cancel button the
-       cursor may be the no-target or the target cursor instead of the pointer. Fixed in CP 1.60
-       (W729FIX). */
+    /* BUG: while a summoning, Raise Dead, Animate Dead, Disrupt or Dispel Magic is aimed, the pointer
+       over the combat panel and its Cancel button may show as the no-target or the target cursor.
+       x and y are set only above the panel, so the tests of spell_target_mode 3, 4, 5 and 30 below
+       go by leftover stack values. Fixed in CP 1.60 (W729FIX). */
     if (spell_target_mode == 4 && x < 11)
         combat_mouse_region->cursor = 3;
     if (spell_target_mode == 5 && x > 10)
@@ -204,8 +204,11 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
             *square_x = Screen_To_Combat_Square_X(x + 4, y + 4);
             *square_y = Screen_To_Combat_Square_Y(x + 4, y + 4);
             if (spell_target_mode == 3 && Square_Has_Standing_City_Wall(*square_x, *square_y) != 0) {
-                /* LATENT BUG: Disrupt returns unit unset, on a first click a leftover stack value;
-                   Disrupt acts only on the square, but a leftover 999 would cancel the spell */
+                /* LATENT BUG: Disrupt aimed at a standing wall section would be cancelled if unit
+                   held a leftover 999. unit is not set here, on a first click a leftover stack value,
+                   and Cast_Combat_Spell takes 999 for a cancel; any other value is harmless, Disrupt
+                   acting only on the square, and Disrupt is always picked in the spell book, whose
+                   run just before (Run_Combat_Spell_Book) overwrites a 999 a cancelled aim left */
                 done = 1;
             } else {
                 if (spell_target_mode == 30) {
@@ -214,9 +217,10 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                             done = 1;
                     }
                 }
-                /* BUG: a Dispel Magic aimed at a vortex with no unit on its square returns the
-                   square's -1 or -2, not 99, and the spell then recalculates the stats of a
-                   battle unit before the table's start, overwriting the data there */
+                /* BUG: Dispel Magic aimed at a vortex with no unit on its square also has the
+                   stats of a battle unit before the start of battle_units recalculated, overwriting
+                   the memory there. unit is the square's combat_grid value, -1 or -2, not 99, and
+                   Apply_Combat_Spell recalculates battle_units[unit] after the dispel */
                 unit = combat_grid[*square_y][*square_x];
                 if (unit >= 0) {
                     enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].item_enchantments | battle_units[unit].combat_enchantments;
@@ -241,10 +245,10 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         }
                         /* Star Fires only on a Chaos or Death creature, Web not on a Non Corporeal
                            unit, Warp Wood only on a unit with a missile attack */
-                        /* BUG: Dispel Evil (0x86) is not tested with Star Fires, so the human can
-                           aim it at any unit, and it acts on one of any realm; the computer's
-                           choice (CMBTARG.C) keeps to Chaos and Death creatures. Fixed in CP 1.60
-                           (IW061). */
+                        /* BUG: the human player can aim Dispel Evil at an enemy unit of any realm,
+                           whose figures it destroys as a Chaos or Death creature's; the computer
+                           (CMBTARG.C) aims it only at Chaos and Death creatures. Dispel Evil (0x86)
+                           is not tested with Star Fires here. Fixed in CP 1.60 (IW061). */
                         if (spell == SPELL_STAR_FIRES && battle_units[unit].race != 0x12 && battle_units[unit].race != 0x14) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x46, 1, 0x96);
@@ -261,9 +265,10 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                             Show_Alt_Warning(message_buffer);
                         }
                         /* a curse the unit already has, or one of a realm it is immune to */
-                        /* BUG: Life Drain is not of these types, so it skips the Death Immunity
-                           test below: the human can aim it at a Death Immune unit, which the
-                           computer's choice (CMBTARG.C) never does. Fixed in CP 1.60 (IW062). */
+                        /* BUG: the human player can aim Life Drain at a Death Immune unit, which it
+                           then drains as any other; the computer (CMBTARG.C) never aims it at one.
+                           Life Drain is of type 22, not 13, 14 or 16, so it skips the Death Immunity
+                           test below. Fixed in CP 1.60 (IW062). */
                         if (spell_data[spell].type == 13 || spell_data[spell].type == 16
                             || spell_data[spell].type == 14) {
                             if (spell == SPELL_WEB) {
@@ -332,9 +337,10 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                                    Wraith Form, Wind Walking, Regeneration */
                                 if (spell == SPELL_IMMOLATION && (battle_units[unit].spell_abilities & ABILITY_IMMOLATION)) {
                                     done = 0;
-                                    /* BUG: record 0x5A of MESSAGE.LBX is empty; 0x57 is "That unit
-                                       already has that special ability.", so this and each warning
-                                       below shows an empty box. Fixed in CP 1.60 (W621FIX). */
+                                    /* BUG: this and each warning below shows an empty box, not "That
+                                       unit already has that special ability.". They load record 0x5A
+                                       of MESSAGE.LBX, which is empty; the message is record 0x57.
+                                       Fixed in CP 1.60 (W621FIX). */
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
@@ -386,10 +392,10 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         done = 1;
                         unit = 99;
                     }
-                    /* BUG: only the half is tested here and below, so a summoned creature can be
-                       put on a square off the battlefield's diamond, on the central structure's
-                       square (6, 11) or on a corner of the City Walls. Fixed in CP 1.60
-                       (W558FIX). */
+                    /* BUG: the human player can put a summoned creature on a square off the
+                       battlefield's diamond, on the central structure's square (6, 11) or on a
+                       corner of the City Walls. Only the square's half is tested, here and below.
+                       Fixed in CP 1.60 (W558FIX). */
                     /* a summoning: on the caster's own half, and not on an invisible unit's square */
                     if (spell_target_mode == 5 && *square_x < 11) {
                         done = 1;
@@ -715,8 +721,9 @@ int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)
     if (total_damage < 0)
         total_damage = 0;
     new_damage[0] = total_damage;
-    /* LATENT BUG: falls off the end with no return value, though it returns 0 above; no caller
-       reads it, but one that did would get whatever the last calculation left */
+    /* LATENT BUG: a caller that used the result of rolled damage would get a leftover value. The
+       routine falls off the end with no return value, though it returns 0 above; every caller
+       ignores the result */
 }
 
 /* Deals damage to a battle unit in play: new_damage[3] by kind (0 normal, 1 raising undead, 2
@@ -752,9 +759,9 @@ void far Apply_Battle_Unit_Damage(int unit, int *new_damage)
     if (battle_units[unit].figures > 0)
         return;
     battle_units[unit].figures = 0;
-    /* BUG: decided while the dying unit's status is still 0, so that it counts as in play: the
-       fall of a side's last unit leaves combat_winner -1, and a computer player's units go on
-       with their turn after it has won. Fixed in CP 1.60 (W561FIX). */
+    /* BUG: when a computer player has killed its enemy's last unit, its other units go on with
+       their turn. combat_winner is decided while the dying unit's status is still 0, so
+       Get_Combat_Winner counts it in play and returns -1. Fixed in CP 1.60 (W561FIX). */
     combat_winner = Get_Combat_Winner();
     if (Battle_Unit_Is_Combat_Summon(unit) != 0)
         unit_list[battle_units[unit].unit_idx].plane = 9;  /* gone with the combat */
@@ -872,9 +879,9 @@ void far Deploy_Battle_Units(int side)
             best_melee = -1;
             best_idx = -1;
             for (j = 0; j < num_back; j++) {
-                /* BUG: looks at battle unit j, not back_units[j], so the ranged units put in front
-                   are picked by the melee of the first battle units of the table, of either
-                   side, not by their own. Fixed in CP 1.60 (W454FEAT). */
+                /* BUG: the ranged units put in front are picked by the melee of the first battle
+                   units of the table, of either side, not by their own. The loop reads battle
+                   unit j, not back_units[j]. Fixed in CP 1.60 (W454FEAT). */
                 if (battle_units[j].melee > best_melee) {
                     best_melee = battle_units[j].melee;
                     best_idx = j;
@@ -939,13 +946,15 @@ void far Use_Summon_Demons(int unit)
     } else {  /* 3 uses left */
         battle_units[unit].immunities = battle_units[unit].immunities ^ 0x800;
     }
-    /* BUG: the side's units in play are not counted, so a Demon Lord summons a Demon even when its
-       side already has nine, the most the summoning spells allow (CMBTARG.C). Fixed in CP 1.60
-       (W129FIX). */
+    /* BUG: the human player's Demon Lord summons a Demon even when its side already has nine units
+       in play, the most the summoning spells allow. Neither this nor Cast_Combat_Spell, which calls
+       it for the human player's unit, counts them; the computer's (AI_Pick_Battle_Unit_Target)
+       does. Fixed in CP 1.60 (W129FIX). */
     Add_Unit(0xA9, battle_units[unit].owner, 0, 0, 9, 2000);  /* a Demon, as a combat summon */
     /* columns 11..13 for the attacker, 8..10 for the defender; rows 9..11; tried until one is empty */
-    /* BUG: combat_grid leaves out a unit hidden by Invisibility, so the Demon can appear on its
-       square; and with all nine squares taken the loop never ends and the game hangs */
+    /* BUG: the Demon can appear on the square of a unit hidden by Invisibility, and with all nine
+       squares of the block taken the game hangs. combat_grid leaves out invisible units, and the
+       loop has no limit on its tries */
     do {
         if (battle_units[unit].owner == combat_attacker)
             x = 14 - Roll_Die(3);
@@ -1074,9 +1083,9 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
         strcpy(message_buffer, wizard_records[caster - 20].name);
         strcat(message_buffer, " has cast ");
     } else if (unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
-        /* BUG: the hero is looked up in the heroes of battle_units' owner, the side that controls
-           it, not of the unit's own owner, so a hero under Confusion or Possession is named after
-           the other wizard's hero in that slot. Fixed in CP 1.60 (W719FIX). */
+        /* BUG: a hero under Confusion or Possession that casts is named after the other wizard's
+           hero in its slot. The hero is looked up in the heroes of battle_units' owner, the side
+           that controls it, not of its own wizard. Fixed in CP 1.60 (W719FIX). */
         strcpy(message_buffer,
                   wizard_records[battle_units[caster].owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].name);
         strcat(message_buffer, " has cast ");
@@ -1129,9 +1138,9 @@ int far Get_Free_Figure_Pictures_Idx(void)
         if (in_use[i] == 0)
             return i;
     }
-    /* BUG: with all 18 in use it falls off the end and returns no set at all. Summon Demons, which
-       ignores the limit of 9 units a side, can bring a 19th unit into play, and that unit's figures
-       are then drawn from whatever set the leftover value names */
+    /* BUG: a 19th unit in play, as the human player's Demon Lord can bring past the limit of 9
+       units a side (Use_Summon_Demons), has its figures drawn from whatever set a leftover value
+       names. With all 18 sets in use the routine falls off the end and returns no set at all */
 }
 
 /* Returns the side that has won the combat, the other having no units left in play (a unit
