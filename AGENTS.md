@@ -88,7 +88,7 @@ its effect can show in the game, or `LATENT BUG:` if nothing the game does can s
 says what goes wrong in the game's terms; the code stays as it is. The version's
 `ROUTINES.html` lists these comments (user, 2026-12-22).
 A bug that a later version fixes ends its note with the versions that fix it, and the patch
-file where the version names one: `Fixed in CP 1.60 (W143FIX) and CoM.` The version's
+file where the version names one: `Fixed in CP 1.60 (W143FIX).` The version's
 `ROUTINES.html` shows them with the bug (user, 2026-12-23).
 
 ## Names
