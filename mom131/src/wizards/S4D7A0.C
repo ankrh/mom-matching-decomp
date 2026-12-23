@@ -9,7 +9,9 @@ int minimap_y; /* map square of the minimap's top row */
 int minimap_x; /* map square of the minimap's left column */
 char g_C124[2];
 /* Scrolls the map view (*view_x, *view_y) one square toward (target_x, target_y), the short way round
-   the 60 columns, then draws it, width x height squares at (left, top), and rebuilds its minimap. */
+   the 60 columns, then rebuilds its minimap and draws it, width x height squares at (left, top),
+   with the active group's blink when it did not move; the human player's view is also kept in
+   map_view_x, map_view_y. */
 void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int *view_x, int *view_y, int plane, int target_x, int target_y, int player)
 {
     int east;
@@ -164,9 +166,12 @@ void far Draw_Group_Blink(int view_x, int view_y, int plane)
     /* hidden in frames 0..3 */
     if (group_blink_frame != -1 && group_blink_frame <= 3)
         return;
-    /* drawn steadily, it is left to the map view's draw unless its square there is empty; the
-       original indexes map_view_squares with the screen position, not the square. The roundabout
-       test is the original's: the plain one compiles differently. */
+    /* drawn steadily, it is left to the map view's draw unless its square there is empty. The
+       roundabout test is the original's: the plain one compiles differently. */
+    /* BUG: x and y are the square's screen position in pixels by now, not its place in the view,
+       so the test reads the wrong word, mostly one outside map_view_squares: a steadily drawn group
+       is drawn over what the map view shows on its square, or left out where that square is empty,
+       and marked on the minimap or not, as that word happens to be -1 or not. */
     if ((group_blink_frame != -1 || map_view_squares[y - view_y][x] != -1) && group_blink_frame == -1)
         return;
     if (in_view == 1) {

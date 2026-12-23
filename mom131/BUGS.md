@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (365)
+## Bugs (366)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -27,6 +27,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Army_List_Screen`](ROUTINES.md#run_army_list_screen) in `S4C040.C`: on the first pass it is read before it is set, so whatever the stack holds there can leave the Army List undrawn until the next pass
 - [`Army_List_Scroll_To_Unit`](ROUTINES.md#army_list_scroll_to_unit) in `S4C040.C`: only as many positions are searched as there were units shown when the click areas were added; a hero not shown, and further into its group than that, is never found, and the list scrolls on past its last group
 - [`Army_List_Fill_Rows`](ROUTINES.md#army_list_fill_rows) in `S4C040.C`: Army_List_Find_Groups puts the units in a Tower on either plane in one group, but only those of the group's plane are listed: units that entered the Tower from the other plane are missing from the Army List
+- [`Draw_Group_Blink`](ROUTINES.md#draw_group_blink) in `S4D7A0.C`: x and y are the square's screen position in pixels by now, not its place in the view, so the test reads the wrong word, mostly one outside map_view_squares: a steadily drawn group is drawn over what the map view shows on its square, or left out where that square is empty, and marked on the minimap or not, as that word happens to be -1 or not.
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Pick_Spell_Target`](ROUTINES.md#pick_spell_target) in `S50200.C`: redraw is not set before the loop, so the first pass draws the screen only if the stack happens to hold 0 there; else the first frame is shown a pass late.
 - [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: skip_draw is first set at the end of the first pass, so that pass reads whatever the stack holds, and may skip its drawing: opened in combat, the view can show a frame late

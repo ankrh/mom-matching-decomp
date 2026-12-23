@@ -4423,7 +4423,7 @@ The Army List: the screen of the human player's groups and heroes, with their up
 
 The overland map view: scrolling and drawing it with its minimap, the active group's blink, which unit, city or node each of its squares shows, and the units' draw priorities that decide it.
 
-- <a id="scroll_and_draw_map_view"></a>**`Scroll_And_Draw_Map_View`**: Scrolls the map view (*view_x, *view_y) one square toward (target_x, target_y), the short way round the 60 columns, then draws it, width x height squares at (left, top), and rebuilds its minimap.  
+- <a id="scroll_and_draw_map_view"></a>**`Scroll_And_Draw_Map_View`**: Scrolls the map view (*view_x, *view_y) one square toward (target_x, target_y), the short way round the 60 columns, then rebuilds its minimap and draws it, width x height squares at (left, top), with the active group's blink when it did not move; the human player's view is also kept in map_view_x, map_view_y.  
   `void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4D7A0  
   Calls [`Build_Minimap`](#build_minimap), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Map_Window`](#draw_map_window), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
