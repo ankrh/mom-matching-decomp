@@ -7876,7 +7876,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 
 ## SAE020.C
 
-- <a id="apply_warp_creature"></a>**`Apply_Warp_Creature`**: Gives the battle unit one of Warp Creature's three effects it does not yet have, at random: melee halved (0x80), defense halved (0x100) or resistance 0 (0x200) in its combat_spells.  
+- <a id="apply_warp_creature"></a>**`Apply_Warp_Creature`**: Gives the battle unit one of Warp Creature's three effects it does not yet have, at random: melee halved, defense halved or resistance 0 (the COMBAT_SPELL_WARP_ bits of its combat_spells).  
   `void far Apply_Warp_Creature(int unit)`  
   WIZARDS.EXE 0xAE020  
   Calls [`Roll_Die`](#roll_die).  
@@ -7891,7 +7891,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xAE3E9  
   Calls [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Roll_Spell_Damage`](#roll_spell_damage), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`Start_Combat_Turn`](#start_combat_turn).
-- <a id="apply_life_drain"></a>**`Apply_Life_Drain`**: Life Drain on a battle unit: a Death Resist roll, at -1 per 5 mana of strength over the cost; the margin of failure goes in damage[1] (undead-raising) and heals the casting unit by as much, or, cast by a wizard (caster 20 + player), adds three times it to the wizard's casting skill points.  
+- <a id="apply_life_drain"></a>**`Apply_Life_Drain`**: Life Drain on a battle unit: a Death Resist roll, at -1 per 5 mana spent (strength) over the cost; the margin of failure goes in damage[1] (undead-raising) and heals the casting unit by as much, the excess as extra hit points, or, cast by a wizard (caster 20 + the wizard), adds three times it to the wizard's casting skill points.  
   `void far Apply_Life_Drain(int unit, int *damage, int caster, int strength)`  
   WIZARDS.EXE 0xAE597  
   Calls [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist).  
@@ -7906,8 +7906,8 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xAE73A  
   Calls [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Screen`](#draw_combat_screen), [`Far_String_Copy`](#far_string_copy), [`Mark_Time`](#mark_time), [`Play_Warning_Sound`](#play_warning_sound), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Alt_Warning`](#show_alt_warning), [`Show_Back_Page`](#show_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`Cast_Combat_Spell`](#cast_combat_spell).
-- <a id="roll_spell_fizzle"></a>**`Roll_Spell_Fizzle`**: Rolls whether a combat spell of cost and realm, cast by wizard, fizzles against a counter of strength (Counter Magic, or a node's 50): 1 with chance strength / (strength + its dispel cost).  
-  `int far Roll_Spell_Fizzle(int strength, int cost, int wizard, int realm)`  
+- <a id="roll_spell_fizzle"></a>**`Roll_Spell_Fizzle`**: Rolls whether a combat spell of realm, cast by wizard with cost mana (extra mana included), fizzles against a counter of counter_strength (Counter Magic's, or a node's 50): 1 with chance counter_strength / (counter_strength + Cost_Against_Dispel of cost), else 0.  
+  `int far Roll_Spell_Fizzle(int counter_strength, int cost, int wizard, int realm)`  
   WIZARDS.EXE 0xAEA76  
   Calls [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die).  
   Called by [`Cast_Combat_Spell`](#cast_combat_spell).
@@ -7941,12 +7941,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xAF380  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 8 more.  
   Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Combat_Spell`](#apply_combat_spell), [`Apply_Raise_Dead`](#apply_raise_dead), [`Use_Summon_Demons`](#use_summon_demons).
-- <a id="animate_lightning_bolt"></a>**`Animate_Lightning_Bolt`**: Plays a lightning bolt striking combat square (x, y) from the top of the screen (Lightning Bolt, Call Lightning), with its sound; caster gets Lightning Bolt's cast message, none when -1.  
+- <a id="animate_lightning_bolt"></a>**`Animate_Lightning_Bolt`**: Plays a lightning bolt striking combat square (x, y) from the top of the screen (Lightning Bolt, Call Lightning), with spell_sound and the message that caster (a battle unit or 20 + the wizard) cast Lightning Bolt; caster -1 (Call Lightning) shows none.  
   `void far Animate_Lightning_Bolt(int x, int y, int caster)`  
   WIZARDS.EXE 0xAF5D2  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`Show_Back_Page`](#show_back_page).  
   Called by [`Animate_Combat_Spell`](#animate_combat_spell), [`Apply_Call_Lightning`](#apply_call_lightning).
-- <a id="add_vortex"></a>**`Add_Vortex`**: Magic Vortex: adds a vortex belonging to player owner at combat tile (x, y).  
+- <a id="add_vortex"></a>**`Add_Vortex`**: Adds a Magic Vortex of owner (the casting side's wizard) on combat square (x, y).  
   `void far Add_Vortex(int owner, int x, int y)`  
   WIZARDS.EXE 0xAF6CA  
   Called by [`Apply_Combat_Spell`](#apply_combat_spell).

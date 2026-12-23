@@ -321,6 +321,9 @@ struct Battle_Unit {
 #define ABILITY_NON_CORPOREAL       0x0800
 /* Battle_Unit combat_spells bits */
 #define COMBAT_SPELL_CONFUSION         0x0002
+#define COMBAT_SPELL_WARP_MELEE        0x0080  /* Warp Creature: melee halved */
+#define COMBAT_SPELL_WARP_DEFENSE      0x0100  /* Warp Creature: defense halved */
+#define COMBAT_SPELL_WARP_RESISTANCE   0x0200  /* Warp Creature: resistance 0 */
 #define COMBAT_SPELL_HASTE             0x0800
 #define COMBAT_SPELL_WEB               0x1000
 #define COMBAT_SPELL_CREATURE_BINDING  0x2000

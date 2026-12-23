@@ -2,36 +2,39 @@
 
 /*
  * Gives the battle unit one of Warp Creature's three effects it does not yet have, at random:
- * melee halved (0x80), defense halved (0x100) or resistance 0 (0x200) in its combat_spells.
+ * melee halved, defense halved or resistance 0 (the COMBAT_SPELL_WARP_ bits of its combat_spells).
  */
 void far Apply_Warp_Creature(int unit)
 {
     int effect;
 
     effect = -2;
+    /* BUG: a unit that already has all three effects rolls forever and the game hangs; nothing
+       stops the player's Warp Creature, or any Call Chaos, warping such a unit, which, its
+       resistance now 0, will hardly resist */
     while (effect < 0) {    /* a negative effect: already warped that way, roll again */
         effect = Roll_Die(3);
         switch (effect) {
         case 1:
-            if (battle_units[unit].combat_spells & 0x80) {
+            if (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_MELEE) {
                 effect = -1;
             } else {
                 /* not |=, which compiles differently */
-                battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x80;
+                battle_units[unit].combat_spells = battle_units[unit].combat_spells | COMBAT_SPELL_WARP_MELEE;
             }
             break;
         case 2:
-            if (battle_units[unit].combat_spells & 0x100) {
+            if (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_DEFENSE) {
                 effect = -2;
             } else {
-                battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x100;
+                battle_units[unit].combat_spells = battle_units[unit].combat_spells | COMBAT_SPELL_WARP_DEFENSE;
             }
             break;
         case 3:
-            if (battle_units[unit].combat_spells & 0x200) {
+            if (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_RESISTANCE) {
                 effect = -3;
             } else {
-                battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x200;
+                battle_units[unit].combat_spells = battle_units[unit].combat_spells | COMBAT_SPELL_WARP_RESISTANCE;
             }
             break;
         }
@@ -70,8 +73,8 @@ void far Apply_Wrack(int player)
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != 0) continue;
-        if (enchantments & 0x20) continue;                  /* Wraith Form */
-        if (!(battle_units[i].immunities & 0x40)) {         /* Death Immunity */
+        if (enchantments & ENCHANTMENT_WRAITH_FORM) continue;
+        if (!(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
             for (j = 0; j < battle_units[i].figures; j++) {
                 if (Roll_Resist(battle_units[i], 1, 4) > 0) {
                     /* BUG: hit_units holds 36 hits, one per figure that fails, but an army of
@@ -144,7 +147,7 @@ void far Apply_Call_Lightning(int player)
         enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
         if (battle_units[unit].owner == player) continue;
         if (battle_units[unit].status != 0) continue;
-        if (!(enchantments & 0x20)) {     /* Wraith Form */
+        if (!(enchantments & ENCHANTMENT_WRAITH_FORM)) {
             if (Roll_Die(2) == 1) {
                 Mark_Time();
                 Roll_Spell_Damage(3, unit, damage, 0);    /* the bolt's strength from spell 3's record, Wall of Stone's */
@@ -162,9 +165,10 @@ void far Apply_Call_Lightning(int player)
     Undo_Space_To_Mark(world_data_space);
 }
 /*
- * Life Drain on a battle unit: a Death Resist roll, at -1 per 5 mana of strength over the cost; the
- * margin of failure goes in damage[1] (undead-raising) and heals the casting unit by as much, or, cast
- * by a wizard (caster 20 + player), adds three times it to the wizard's casting skill points.
+ * Life Drain on a battle unit: a Death Resist roll, at -1 per 5 mana spent (strength) over the
+ * cost; the margin of failure goes in damage[1] (undead-raising) and heals the casting unit by as
+ * much, the excess as extra hit points, or, cast by a wizard (caster 20 + the wizard), adds three
+ * times it to the wizard's casting skill points.
  */
 void far Apply_Life_Drain(int unit, int *damage, int caster, int strength)
 {
@@ -334,16 +338,17 @@ void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, ch
 }
 
 /*
- * Rolls whether a combat spell of cost and realm, cast by wizard, fizzles against a counter of
- * strength (Counter Magic, or a node's 50): 1 with chance strength / (strength + its dispel cost).
+ * Rolls whether a combat spell of realm, cast by wizard with cost mana (extra mana included),
+ * fizzles against a counter of counter_strength (Counter Magic's, or a node's 50): 1 with chance
+ * counter_strength / (counter_strength + Cost_Against_Dispel of cost), else 0.
  */
-int far Roll_Spell_Fizzle(int strength, int cost, int wizard, int realm)
+int far Roll_Spell_Fizzle(int counter_strength, int cost, int wizard, int realm)
 {
     int total;
     int chance;
 
-    total = Cost_Against_Dispel(cost, wizard, realm) + strength;
-    chance = (long)strength * 250 / total;
+    total = Cost_Against_Dispel(cost, wizard, realm) + counter_strength;
+    chance = (long)counter_strength * 250 / total;
     if (Roll_Die(250) <= chance) {
         return 1;
     } else {
@@ -721,7 +726,8 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
 
 /*
  * Plays a lightning bolt striking combat square (x, y) from the top of the screen (Lightning Bolt,
- * Call Lightning), with its sound; caster gets Lightning Bolt's cast message, none when -1.
+ * Call Lightning), with spell_sound and the message that caster (a battle unit or 20 + the wizard)
+ * cast Lightning Bolt; caster -1 (Call Lightning) shows none.
  */
 void far Animate_Lightning_Bolt(int x, int y, int caster)
 {
@@ -762,7 +768,7 @@ void far Animate_Lightning_Bolt(int x, int y, int caster)
     Show_Back_Page();
 }
 
-/* Magic Vortex: adds a vortex belonging to player owner at combat tile (x, y). */
+/* Adds a Magic Vortex of owner (the casting side's wizard) on combat square (x, y). */
 void far Add_Vortex(int owner, int x, int y)
 {
     vortexes[num_vortexes].x = x;
