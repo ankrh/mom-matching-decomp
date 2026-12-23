@@ -386,6 +386,11 @@ void far Sort_Research_Spells(int player, int count)
     Compute_Wizards_Power();
     /* only the research share is wanted; bonus takes the mana and skill shares */
     Distribute_Power(&bonus, &bonus, &research, player);
+    /* BUG: a Conjurer's research choices are sorted out of the order of the turns they take:
+       summoning spells of Nature, Sorcery, Chaos and Life rank as if without Conjurer's bonus,
+       every Death and Arcane spell as if with it. Each realm's bonus is Spell_Research_Bonus's for
+       the realm's first spell (realm * 40 + 1), not each choice's own; of those, only Skeletons and
+       Magic Spirit are summonings. Fixed in CP 1.60 (W652FIX). */
     for (realm = 0; realm < 6; realm++) {
         bonus = Spell_Research_Bonus(player, realm * 40 + 1);
         realm_research[realm] = research + (long)research * bonus / 100;
