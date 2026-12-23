@@ -865,8 +865,10 @@ void far Nightshade_Dispel_City_Spells(register int city)
 }
 
 /*
- * Casts Lycanthropy for player: turns a normal unit (not a hero, fantastic, Chaos Channeled or
- * undead unit) into Werewolves with no experience. Returns 1 if a unit was picked, else 0.
+ * Casts Lycanthropy for player: turns one of their normal units into Werewolves with no experience.
+ * The human's pick refuses heroes, fantastic, Chaos Channeled and undead units; a computer wizard's
+ * refuses the first two but not the last two (see the BUG below). Returns 1 if a unit was picked,
+ * else 0.
  */
 int far Cast_Lycanthropy(register int player)
 {
@@ -891,11 +893,12 @@ int far Cast_Lycanthropy(register int player)
                 Redraw_And_Show_Main_Screen();
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3E, 1, 0x96);
                 Show_Warning(message_buffer);
-            } else if (unit_types[unit_list[unit].unit_type].abilities & 1) {  /* fantastic */
+            } else if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) {
                 Redraw_And_Show_Main_Screen();
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3F, 1, 0x96);
                 Show_Warning(message_buffer);
-            } else if (unit_list[unit].mutations & 0x3C) {    /* Chaos Channeled or undead */
+            } else if (unit_list[unit].mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS
+                                                    | MUTATION_FIRE_BREATH | MUTATION_UNDEAD)) {
                 Redraw_And_Show_Main_Screen();
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x40, 1, 0x96);
                 Show_Warning(message_buffer);
@@ -903,6 +906,9 @@ int far Cast_Lycanthropy(register int player)
                 ok = 1;
         }
     } else
+        /* BUG: unlike the human's pick, the computer's does not refuse Chaos Channeled or undead
+           units, so a computer wizard may turn one into Werewolves that keep their Demon Skin,
+           Demon Wings, Fire Breath or undeath. */
         picked = AI_Pick_Unit_Spell_Target(0, &unit, 0xAD, player);
     if (picked == 1) {
         if (player == 0 || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) != 0) {
@@ -971,7 +977,8 @@ int far Cast_Wall_Of_Stone(register int player)
 /*
  * Casts the Spell of Return for a banished player: moves their fortress and summoning circle to
  * one of their cities, whose race becomes their capital race. The human cannot cancel the pick;
- * a computer wizard picks the city as for Move Fortress. Returns 1 if a city was picked.
+ * a computer wizard picks the city as for Move Fortress. Returns 1 if a city was picked, else 0;
+ * its caller does not read it.
  */
 int far Cast_Spell_Of_Return(int player_arg)
 {
@@ -990,6 +997,9 @@ int far Cast_Spell_Of_Return(int player_arg)
             picked = Pick_Spell_Target(5, &city, &y, &plane, &screen_x, &screen_y, "Spell of Return");
         while (picked == 0);
     } else
+        /* BUG: Move Fortress's pick (0x1C) takes only a city whose own units rate above those at the
+           old fortress, so a banished computer wizard with no units in its cities finds none: the
+           spell is then spent with no effect and the wizard stays banished. */
         picked = AI_Pick_City_Spell_Target(5, &city, 0x1C, player);
     if (picked == 1) {
         Open_City_Spell_View(city, 0xD6, player);

@@ -7860,7 +7860,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xAD71F  
   Calls [`City_Spell_To_Spell`](#city_spell_to_spell), [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die).  
   Called by [`Advance_Cities`](#advance_cities).
-- <a id="cast_lycanthropy"></a>**`Cast_Lycanthropy`**: Casts Lycanthropy for player: turns a normal unit (not a hero, fantastic, Chaos Channeled or undead unit) into Werewolves with no experience.  
+- <a id="cast_lycanthropy"></a>**`Cast_Lycanthropy`**: Casts Lycanthropy for player: turns one of their normal units into Werewolves with no experience.  
   `int far Cast_Lycanthropy(register int player)`  
   WIZARDS.EXE 0xAD83C  
   Calls [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Pick_Spell_Target`](#pick_spell_target), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
