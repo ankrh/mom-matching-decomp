@@ -37,7 +37,7 @@ void far AI_Take_Overland_Turn(void)
        Spell of Return (0xD6) under way is out of the game */
     for (player = 1; player < num_players; player++) {
         if (time_stop_player != 0 && time_stop_player - 1 != player) continue;
-        if (wizard_fortresses[player].active != 1 && wizard_records[player].casting_spell != 0xD6) continue;
+        if (wizard_fortresses[player].active != 1 && wizard_records[player].casting_spell != SPELL_SPELL_OF_RETURN) continue;
         summoning_circle_countdown[player]--;
         AI_Set_Hostility(player);
         AI_Set_Mode(player);
@@ -46,18 +46,18 @@ void far AI_Take_Overland_Turn(void)
         AI_Survey_Cities_And_Groups(player);
         AI_Evaluate_Landmasses(player);
         AI_Choose_Target_Landmass(player);
-        if (wizard_records[player].casting_cost_left <= 0 && wizard_records[player].casting_spell != 0) {
+        if (wizard_records[player].casting_cost_left <= 0 && wizard_records[player].casting_spell != SPELL_NONE) {
             Cast_Overland_Spell(player);
             Map_EMM_Data();
-            wizard_records[player].casting_spell = 0;
+            wizard_records[player].casting_spell = SPELL_NONE;
             if (ai_refresh_needed == 1) {
                 AI_Allocate_Tables();
                 AI_List_Hostile_Wizards(player);
                 AI_Survey_Cities_And_Groups(player);
             }
-            if (wizard_records[player].casting_spell == 0) AI_Pick_Overland_Spell(player);
+            if (wizard_records[player].casting_spell == SPELL_NONE) AI_Pick_Overland_Spell(player);
         }
-        if (wizard_records[player].casting_spell == 0) AI_Pick_Overland_Spell(player);
+        if (wizard_records[player].casting_spell == SPELL_NONE) AI_Pick_Overland_Spell(player);
         Map_EMM_Data();
         AI_Set_Power_Distribution(player);
         AI_Cancel_Harmful_Enchantments(player);
@@ -80,7 +80,7 @@ void far AI_Take_Overland_Turn(void)
         if (unit_list[i].owner != 0) unit_list[i].move_blocked = 0;
     for (player = 1; player < num_players; player++)
         if ((time_stop_player == 0 || time_stop_player - 1 == player) &&
-            (wizard_fortresses[player].active == 1 || wizard_records[player].casting_spell == 0xD6))
+            (wizard_fortresses[player].active == 1 || wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN))
             Carry_Out_Unit_Orders(player);
     /* then the neutral player's (5) cities and units */
     Map_EMM_Data();
@@ -231,12 +231,12 @@ int far AI_Set_Power_Distribution(int player)
                 break;
             }
         }
-        if (wizard_records[player].researching_spell == 0x5A) {  /* Fire Elemental */
+        if (wizard_records[player].researching_spell == SPELL_FIRE_ELEMENTAL) {
             wizard_records[player].research_percent = 70;
             wizard_records[player].skill_percent = 10;
             wizard_records[player].mana_percent = 20;
         }
-        if (wizard_records[player].casting_spell == 0xD5) {  /* Spell of Mastery */
+        if (wizard_records[player].casting_spell == SPELL_SPELL_OF_MASTERY) {
             wizard_records[player].research_percent = 0;
             wizard_records[player].skill_percent = 10;
             wizard_records[player].mana_percent = 90;
@@ -254,7 +254,7 @@ int far AI_Set_Power_Distribution(int player)
 /* Returns 1 if wizard `player` knows spell `spell` (a spell_data index, 0 for none), else 0. */
 int far Wizard_Knows_Spell(int player, int spell)
 {
-    if (spell == 0)
+    if (spell == SPELL_NONE)
         return 0;
     if (wizard_records[player].spell_status[(spell - 1) / 40][(spell - 1) % 40] == 2)
         return 1;
@@ -586,7 +586,7 @@ void far AI_Balance_Gold_And_Mana(int player)
     long gold;
     long mana;
 
-    if (wizard_records[player].casting_spell == 0xD6) {  /* Spell of Return: banished */
+    if (wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN) {  /* Spell of Return: banished */
         /* BUG: sets mana to the gold (half of it without Alchemy) instead of adding it, so each
            turn a banished computer wizard loses the mana it had saved */
         if (wizard_records[player].alchemy == 1)
