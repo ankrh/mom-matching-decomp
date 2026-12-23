@@ -4,8 +4,6 @@ Each starts when the one before it is done, unless it says otherwise.
 
 ## Readability (AGENTS.md: Names)
 
-- **NAMES-OFFSETS** Name the globals and record fields still named by offset (`g_`, `f_`), by
-  global rather than by file: each agent reads every use of its batch across the version.
 - **SPELL-NAMES** Spell numbers compared or passed as bare numbers (`spell == 0x63`) as named
   constants, named by `GLOSSARY.md`.
 - **BUG-FIXES** Find where CP 1.60 (Steam's Community Patch) and Caster of Magic (Steam's DOS
