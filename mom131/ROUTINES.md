@@ -4018,7 +4018,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 
 ## S46070.C
 
-Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match. Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1. Unused_Turn_Stub is empty and never called.
+Next Turn and the start of a new overland turn: dead units cleared out of the unit list, the human player's production reports, every unit's moves and orders renewed, and the wizards met through Nature Awareness; also the scouting range of the units on a square.
 
 - <a id="delete_dead_units"></a>**`Delete_Dead_Units`**: Deletes from unit_list every dead unit (owner not a player 0..5; Remove_Unit sets -1), lowering by one each wizard's hero unit index above it.  
   `void far Delete_Dead_Units(void)`  
@@ -4032,7 +4032,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 - <a id="unused_turn_stub"></a>**`Unused_Turn_Stub`**: An empty routine; nothing calls it.  
   `void far Unused_Turn_Stub(void)`  
   WIZARDS.EXE 0x46204
-- <a id="run_next_turn"></a>**`Run_Next_Turn`**: Runs Next Turn: ends the overland turn, shows the human player's production reports (an item a city can no longer produce, or a building completed, each with the city screen), starts the new turn.  
+- <a id="run_next_turn"></a>**`Run_Next_Turn`**: Runs Next Turn: ends the overland turn, shows the human player's production reports, each with the city screen (an item a city can no longer produce, which it trades for Housing, or a building completed), and starts the new turn: the units' moves, an overland spell whose casting is done, and the next unit to move.  
   `void far Run_Next_Turn(void)`  
   WIZARDS.EXE 0x46209  
   Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Cast_Overland_Spell`](#cast_overland_spell), [`Center_Map_View`](#center_map_view), [`Delete_Dead_Units`](#delete_dead_units), [`Empty_Overland_Update_Hook`](#empty_overland_update_hook), [`Empty_Player_Group_Hook`](#empty_player_group_hook), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Indefinite_Article`](#indefinite_article), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Process_End_Of_Turn`](#process_end_of_turn), [`Reset_Map_Draw`](#reset_map_draw) and 9 more.  
@@ -4047,7 +4047,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
   WIZARDS.EXE 0x4663C  
   Calls [`Calculate_Unit_Movement`](#calculate_unit_movement), [`Update_Wizard_Contacts`](#update_wizard_contacts).  
   Called by [`Run_Next_Turn`](#run_next_turn).
-- <a id="update_wizard_contacts"></a>**`Update_Wizard_Contacts`**: Each wizard has met itself, and a wizard with Nature Awareness has met (both ways) every wizard with a unit that is not invisible; then the human player's sight is worked out anew.  
+- <a id="update_wizard_contacts"></a>**`Update_Wizard_Contacts`**: Marks each wizard as having met itself, and a wizard under Nature Awareness and every other wizard with a unit that is not under Invisibility as having met each other; then works out the human player's sight anew (Update_Visible_Squares).  
   `void far Update_Wizard_Contacts(void)`  
   WIZARDS.EXE 0x46755  
   Calls [`Update_Visible_Squares`](#update_visible_squares).  

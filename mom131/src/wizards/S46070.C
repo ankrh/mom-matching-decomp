@@ -1,7 +1,7 @@
 /*
- * Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match.
- * Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1.
- * Unused_Turn_Stub is empty and never called.
+ * Next Turn and the start of a new overland turn: dead units cleared out of the unit list, the
+ * human player's production reports, every unit's moves and orders renewed, and the wizards met
+ * through Nature Awareness; also the scouting range of the units on a square.
  */
 #include "MOM.H"
 int completed_building;
@@ -53,8 +53,10 @@ void far Unused_Turn_Stub(void)
 {
 }
 
-/* Runs Next Turn: ends the overland turn, shows the human player's production reports (an item a
-   city can no longer produce, or a building completed, each with the city screen), starts the new turn. */
+/* Runs Next Turn: ends the overland turn, shows the human player's production reports, each with
+   the city screen (an item a city can no longer produce, which it trades for Housing, or a building
+   completed), and starts the new turn: the units' moves, an overland spell whose casting is done,
+   and the next unit to move. */
 void far Run_Next_Turn(void)
 {
     register int report;
@@ -105,7 +107,7 @@ void far Run_Next_Turn(void)
                 } else {
                     completed_building = production_reports[report].producing;
                     Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
-                    Show_Building_Completed(5, 0x65, cur_city, completed_building);
+                    Show_Building_Completed(5, 101, cur_city, completed_building);
                 }
                 cur_screen = 0;
                 Run_City_Screen();
@@ -142,7 +144,7 @@ void far Reset_Computer_Unit_Turns(void)
                 unit_list[unit].order = 0;
             unit_list[unit].movement = Calculate_Unit_Movement(unit);
             unit_list[unit].moves = unit_list[unit].movement;
-            if (unit_list[unit].mutations & 0xC0) {    /* Stasis */
+            if (unit_list[unit].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) {
                 unit_list[unit].moves = 0;
                 unit_list[unit].finished = 1;
             }
@@ -165,7 +167,7 @@ void far Reset_Unit_Turns(void)
             unit_list[unit].order = 0;
         unit_list[unit].movement = Calculate_Unit_Movement(unit);
         unit_list[unit].moves = unit_list[unit].movement;
-        if (unit_list[unit].mutations & 0xC0) {    /* Stasis */
+        if (unit_list[unit].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) {
             unit_list[unit].moves = 0;
             unit_list[unit].finished = 1;
         }
@@ -173,8 +175,9 @@ void far Reset_Unit_Turns(void)
     Update_Wizard_Contacts();
 }
 
-/* Each wizard has met itself, and a wizard with Nature Awareness has met (both ways) every wizard
-   with a unit that is not invisible; then the human player's sight is worked out anew. */
+/* Marks each wizard as having met itself, and a wizard under Nature Awareness and every other
+   wizard with a unit that is not under Invisibility as having met each other; then works out the
+   human player's sight anew (Update_Visible_Squares). */
 void far Update_Wizard_Contacts(void)
 {
     register int player, unit;
@@ -184,7 +187,7 @@ void far Update_Wizard_Contacts(void)
             for (unit = 0; unit < unit_count; unit++) {
                 if (unit_list[unit].owner != -1 && unit_list[unit].owner != player &&
                     unit_list[unit].owner != 5 &&    /* neutral */
-                    !(unit_list[unit].enchantments & 0x8000L)) {    /* Invisibility */
+                    !(unit_list[unit].enchantments & ENCHANTMENT_INVISIBILITY)) {
                     wizard_records[player].contacted[unit_list[unit].owner] = 1;
                     wizard_records[unit_list[unit].owner].contacted[player] = 1;
                 }
