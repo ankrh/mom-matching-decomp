@@ -2480,7 +2480,7 @@ int far EMM_Get_Handle_Name(char *, int);
 void far Init_EMM(void);
 extern int lbx_header_allocated;
 extern int lbx_file_handle;
-extern int g_7392;
+extern int lbx_header_mode;
 int far Allocate_Space_No_Header(unsigned);
 long far Far_Peek_Dword(unsigned, unsigned);
 int far LBX_Read_Buffer(void *, unsigned, int);

@@ -6,7 +6,7 @@ int lbx_header_seg;  /* segment of the open LBX's header, its first 512 bytes */
 char lbx_open_name[16];
 int lbx_header_allocated = 0;
 int lbx_file_handle = -1;  /* -1 when no LBX is open */
-int g_7392 = 0;
+int lbx_header_mode = 0;  /* 2 makes every LBX load read the first header (at 0); never set, so always 0 */
 /* directory prefixed to NAME.LBX when it does not open as is; "" for none, and so always, since
    nothing calls Unused_Set_LBX_Fallback_Path */
 char lbx_fallback_path[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -70,7 +70,7 @@ int far Unused_Append_Header2_To_Space(char *name, int entry, unsigned space)
 /*
  * Loads an LBX entry, from EMM if it is loaded there: mode 0 into new memory, 1 into the start of
  * the given space, 2 after the blocks the space already uses. The entry is counted in the file's
- * second header (at 0x200) when second_header is set and g_7392 is not 2. Quits on any error;
+ * second header (at 0x200) when second_header is set and lbx_header_mode is not 2. Quits on any error;
  * returns the entry's segment.
  */
 int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, int second_header)
@@ -96,7 +96,7 @@ int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, 
         lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
-    if (second_header == 0 || g_7392 == 2) {
+    if (second_header == 0 || lbx_header_mode == 2) {
         use_second_header = 0;
     } else {
         use_second_header = 1;
@@ -448,7 +448,7 @@ void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int fir
 }
 /*
  * Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when
- * second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns
+ * second_header is set and lbx_header_mode is not 2), gives an entry's file offset and size, and returns
  * the file handle.
  */
 int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)
@@ -468,7 +468,7 @@ int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_siz
         lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
-    if (second_header == 0 || g_7392 == 2) {
+    if (second_header == 0 || lbx_header_mode == 2) {
         use_second_header = 0;
     } else {
         use_second_header = 1;

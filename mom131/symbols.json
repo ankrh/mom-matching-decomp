@@ -2407,7 +2407,7 @@
   "near_buffer_used": {"WIZARDS.EXE": "ds:0x727C", "MAGIC.EXE": "ds:0x3D54", "ITEMMAKE.EXE": "ds:0x6F6"},
   "lbx_header_allocated": {"WIZARDS.EXE": "ds:0x738E", "MAGIC.EXE": "ds:0x3E66", "ITEMMAKE.EXE": "ds:0x7C0"},
   "lbx_file_handle": {"WIZARDS.EXE": "ds:0x7390", "MAGIC.EXE": "ds:0x3E68", "ITEMMAKE.EXE": "ds:0x7C2"},
-  "g_7392": {"WIZARDS.EXE": "ds:0x7392", "MAGIC.EXE": "ds:0x3E6A", "ITEMMAKE.EXE": "ds:0x7C4"},
+  "lbx_header_mode": {"WIZARDS.EXE": "ds:0x7392", "MAGIC.EXE": "ds:0x3E6A", "ITEMMAKE.EXE": "ds:0x7C4"},
   "lbx_fallback_path": {"WIZARDS.EXE": "ds:0x7394", "MAGIC.EXE": "ds:0x3E6C"},
   "lbx_extension": {"WIZARDS.EXE": "ds:0x73C6", "MAGIC.EXE": "ds:0x3E9E", "ITEMMAKE.EXE": "ds:0x7C6"},
   "emm_page_frame": {"WIZARDS.EXE": "ds:0x760C", "MAGIC.EXE": "ds:0x40E4", "ITEMMAKE.EXE": "ds:0xA0C"},
