@@ -273,7 +273,7 @@ void far Draw_Historian_Screen(void)
         num_turns = game_turn;
     else
         num_turns = 287;
-    for (i = 0; i < num_turns; i++) {
+    for (i = 0; i < num_turns; turn++, i++) {
         if (turn % 12 == 0) {
             x = (turn / 12) * 12 + 16;
             y = 182;
@@ -281,7 +281,6 @@ void far Draw_Historian_Screen(void)
             if ((first_year + turn / 12) % 5 == 0)
                 Draw_Number((turn / 12) * 12 + 10, 186, first_year + turn / 12 + 1400);
         }
-        turn++;
     }
     for (i = 1; i < num_players; i++)
         if (wizard_fortresses[i].active == 1 && wizard_records[human_player].contacted[i] == 1)
@@ -328,8 +327,7 @@ void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)
     banner_colors[3] = 0xc9;
     banner_colors[4] = 0xd3;
     last = num_turns;   /* a local copy of num_turns: the compiler needs it for the bytes */
-    col = 0;
-    for (turn = first_turn; turn < last; turn++) {
+    for (col = 0, turn = first_turn; turn < last; col++, turn++) {
         x = col + 16;
         y = 181 - (unsigned char)wizard_records[player].historian[turn];
         if (y < 22) y = 22;
@@ -345,7 +343,6 @@ void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)
             prev_y = 181 - (unsigned char)wizard_records[player].historian[0];
             if (prev_y < 22) prev_y = 22;
         }
-        col++;
     }
 }
 
@@ -450,7 +447,7 @@ void far Draw_Astrologer_Screen(void)
             values[0] = wizard_records[i].astrologer_army_strength;
             values[1] = wizard_records[i].astrologer_magic_power;
             values[2] = wizard_records[i].astrologer_spell_research;
-            for (section = 0; section < 3; section++) {
+            for (section = 0; section < 3; section_top += 49, section++) {
                 if (values[section] > 200)
                     values[section] = 200;
                 y = astrologer_screen_y + section_top + row * 7;
@@ -458,7 +455,6 @@ void far Draw_Astrologer_Screen(void)
                 Draw_Rectangle_Effect(astrologer_screen_x + 64, y + 2, astrologer_screen_x + values[section] + 65, y + 3, 3);
                 VGA_Fill_Rectangle(astrologer_screen_x + 64, y + 1, astrologer_screen_x + values[section] + 64, y + 2,
                                    banner_colors[wizard_records[i].banner]);
-                section_top += 49;
             }
             row++;
         }
