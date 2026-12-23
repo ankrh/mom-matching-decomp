@@ -499,8 +499,9 @@ int far City_Population_Growth(int city)
         return 0;
     }
     max_population = City_Maximum_Population(city);
-    /* BUG: returns before the food is looked at, so a city at its maximum population never shrinks
-       for lack of food, as a smaller city would. Fixed in CP 1.60 (W220FIX). */
+    /* BUG: a city at its maximum population never shrinks for lack of food, as a smaller city
+       would. City_Population_Growth returns 0 when population equals max_population, before
+       city_list[city].food is looked at. Fixed in CP 1.60 (W220FIX). */
     if (city_list[city].population == max_population) {
         return 0;
     }
@@ -652,8 +653,9 @@ int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, 
     }
     city = -1;
     for (idx = 0; idx < city_count; idx++) {
-        /* LATENT BUG: the plane is not compared, so a city on the same square of the other
-           plane can be taken for the fortress city */
+        /* LATENT BUG: a city on the same square of the other plane could be taken for the fortress
+           city. Only x and y of wizard_fortresses[player] are compared, not the plane; nothing
+           calls the routine in this version. */
         if (wizard_fortresses[player].x == city_list[idx].x && wizard_fortresses[player].y == city_list[idx].y) {
             city = idx;
         }
@@ -671,8 +673,9 @@ int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, 
         if (unit_list[idx].owner == 5) {
             continue;
         }
-        /* LATENT BUG: x is not wrapped round the world, nor y kept on the map, here or below:
-           beside an edge, units across it are missed and a square off the map can be stored */
+        /* LATENT BUG: beside an edge of the map, units across it would be missed and a square off
+           the map could be stored. Here and below, x is not wrapped round the world nor y kept
+           within 0 to 39; nothing calls the routine in this version. */
         dx = unit_list[idx].x - x;
         dy = unit_list[idx].y - y;
         if (dx < 0) {
@@ -710,7 +713,9 @@ int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, 
             }
         }
     }
-    return 0;   /* LATENT BUG: 0 even when a square beside the fortress was stored */
+    return 0;   /* LATENT BUG: a caller would be told no square was found even when one beside the
+                   fortress was stored. The routine returns 0 after setting *out_x, *out_y and
+                   *out_plane; nothing calls it in this version. */
 }
 /* Picks the mercenaries offered to a wizard: 1-3 of a random normal unit type of a race from a
    plane where the wizard has units, cities or a tower, at a level rolled from Fame, and their cost.
@@ -802,9 +807,10 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
     } else if (arcanus == 0) {
         goto retry;
     }
-    /* BUG: cost is not set before this test on any try, so half the turn is compared with
-       whatever was left in it: the limit on the mercenaries' cost never works as meant, and a
-       large leftover value fails all 20 tries, so no mercenaries are offered that turn */
+    /* BUG: the mercenaries offered are not held to the cost the turn allows: by what was left on
+       the stack, units of any cost are offered, or none at all that turn. cost is set only after
+       the test game_turn / 2 < cost, so on every try half the turn is compared with a leftover
+       value, and one too large fails all 20 tries. */
     if (game_turn / 2 < cost) {
         goto retry;
     }
@@ -818,8 +824,8 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
         count = 1;
     }
     cost = cost * count;
-    /* BUG: the gold is compared with the cost before Charismatic halves it, so a Charismatic wizard
-       is offered no mercenaries that it could afford at the halved price. Fixed in CP 1.60
+    /* BUG: a Charismatic wizard is offered no mercenaries it could afford only at the halved
+       price. The gold is compared with the cost before Charismatic halves it. Fixed in CP 1.60
        (IW098). */
     if (wizard_records[player].gold <= cost) {
         count = 0;
@@ -935,9 +941,10 @@ void far Update_Outpost_Growth(void)
             plane = city_list[city].plane;
             num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
             for (k = 0; k < num_squares; k++) {
-                /* BUG: indexes the squares by the city, not k: the list's entry at the city's
-                   number (or, past the list's end, whatever the stack holds) counts once per
-                   square, so an outpost's growth from minerals goes by the wrong square */
+                /* BUG: an outpost's growth chance goes by the minerals of one wrong square,
+                   counted once for each square of its area, not by the minerals it has. The
+                   loop reads xs[city] and ys[city], not xs[k] and ys[k]: the entry at the
+                   outpost's city number, or past the list's end whatever the stack holds. */
                 mineral = square_terrain_specials[plane][ys[city]][xs[city]] & 0x0F;
                 if (mineral != 0) {
                     if (mineral == 1 || mineral == 3) {   /* Iron Ore, Silver Ore */
@@ -960,8 +967,10 @@ void far Update_Outpost_Growth(void)
             if (city_list[city].city_spells[0x01] != 0) {   /* Chaos Rift */
                 shrink_chance += 10;
             }
-            /* BUG: the computer players' percent is applied to every outpost, the human player's
-               and the neutral ones too, so on the harder levels those grow faster as well */
+            /* BUG: on Hard and above, the human player's and the neutral outposts grow faster too,
+               not only the computer players'. The computer players' growth chance percent,
+               ai_difficulty_percent[game_difficulty][1], is applied to every outpost, whatever
+               its owner. */
             grow_chance = (long)grow_chance * ai_difficulty_percent[game_difficulty][1] / 100;
             if (Roll_Die(100) <= grow_chance) {
                 city_list[city].population_tens += Roll_Die(3);
@@ -1178,9 +1187,10 @@ int far City_Rebels(int city)
     if (city_list[city].buildings[0x0A] == 1) {     /* Animists Guild */
         calmed++;
     }
-    /* BUG: another wizard's Great Wasting (12) or Armageddon (14) sets calmed to -1 or -2 instead of
-       taking 1 or 2 off it, so every other wizard's city also loses the calming of its religious
-       buildings, Oracle and Animists Guild. Fixed in CP 1.60 (IW128, W770REV). */
+    /* BUG: under Great Wasting or Armageddon, every city but the caster's also loses the calming
+       of its religious buildings, Oracle and Animists Guild. Another wizard's enchantments[12]
+       or [14] sets calmed to -1 or -2 instead of taking 1 or 2 off it. Fixed in CP 1.60 (IW128,
+       W770REV). */
     for (k = 0; k < num_players; k++) {
         if (k != owner && wizard_records[k].enchantments[12] != 0) {
             calmed = -1;
@@ -1276,8 +1286,9 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
     odd_quarter = 0;
     *gold_bonus = Square_Gold_Bonus(x, y, plane);
     /* the city area: 5 by 5 without the corners; *max_population sums food in quarters */
-    /* BUG: here and below, square_y > 0 leaves out the map's top row, so a site near it is
-       surveyed without the squares there */
+    /* BUG: a site within 2 squares of the map's top row is surveyed without the squares on that
+       row. Here and below, the test is square_y > 0, where List_Uncorrupted_City_Squares takes
+       ty >= 0. */
     for (square_y = y - 2; square_y < y + 3; square_y++) {
         if (square_y > 0 && square_y < 40) {
             for (square_x = x - 2; square_x < x + 3; square_x++) {
@@ -1298,10 +1309,10 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
                         /* in another city's area: half of everything */
                         quarters = Square_Food_In_Quarters(wx, square_y, plane);
                         if (square_terrain_specials[plane][square_y][wx] & SPECIAL_WILD_GAME) {
-                            /* BUG: here and below, Wild Game adds 2 quarters, half a food, not the
-                               2 food City_Wild_Game_Food gives, so the Surveyor shows a site with
-                               Wild Game a lower maximum population than the city would have. Fixed
-                               in CP 1.60 (W528FIX). */
+                            /* BUG: the Surveyor shows a site with Wild Game a lower maximum
+                               population than the city would have. Here and below, Wild Game adds
+                               2 quarters, half a food, not the 2 food City_Wild_Game_Food gives.
+                               Fixed in CP 1.60 (W528FIX). */
                             quarters += 2;
                         }
                         *max_population += (quarters + odd_quarter) / 2;
@@ -1434,9 +1445,10 @@ void far Update_City_Areas(void)
             if (y >= 0 && y < 40) {
                 for (dx = -2; dx < 3; dx++) {
                     x = city_x + dx;
-                    /* BUG: x is cut off at the map's east and west edges, not wrapped as the cities'
-                       squares are (List_Uncorrupted_City_Squares), so two cities sharing squares
-                       across the edge each get them in full */
+                    /* BUG: two cities sharing squares across the map's east-west edge each get
+                       them in full, not halved. x is cut off at 0 and 59, not wrapped as
+                       List_Uncorrupted_City_Squares wraps the cities' squares, so those squares
+                       are never set in city_area_squares or shared_city_area_squares. */
                     /* on the map and not one of the four corners */
                     if (x >= 0 && x < 60
                         && (dy != -2 || (dx != -2 && dx != 2))
@@ -1472,8 +1484,9 @@ int far Square_Is_Shared(int x, int y, int plane)
 void far Remove_Road(int x, int y, int plane)
 {
     Map_EMM_Data();
-    /* BUG: 2 whatever the terrain, so the square of a razed city costs every kind of movement what
-       grassland does, even on forest, hills, mountains or swamp. Fixed in CP 1.60 (W818FIX). */
+    /* BUG: the square of a razed city costs every kind of movement what grassland does, even on
+       forest, hills, mountains or swamp. square_movement_costs is set to 2 whatever the terrain.
+       Fixed in CP 1.60 (W818FIX). */
     square_movement_costs[plane][0][y][x] = 2;
     square_movement_costs[plane][1][y][x] = 2;
     square_movement_costs[plane][2][y][x] = 2;
@@ -1523,9 +1536,9 @@ int far City_Food_Breakdown(int city, int *breakdown)
     breakdown[0] = food;
     breakdown[1] = total - food;
     if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
-        /* BUG: the food is compared without the Guild's 2, so when the farmers' food comes to the
-           terrain's food or one less, the row shows 2 though the Guild adds only 1. Fixed in
-           CP 1.60 (W669FIX). */
+        /* BUG: when the farmers' food is within 1 of the terrain's food, the Foresters Guild row
+           shows 2 though the Guild adds only 1. food is compared with terrain_food without the
+           Guild's 2. Fixed in CP 1.60 (W669FIX). */
         if (food > terrain_food) {
             breakdown[4] = 1;
         } else {
@@ -1535,9 +1548,10 @@ int far City_Food_Breakdown(int city, int *breakdown)
     }
     if (city_list[city].city_spells[0x11] != 0) {   /* Gaia's Blessing */
         terrain_food = City_Terrain_Food(city);
-        /* BUG: += with Halflings or an Animists Guild, = without: with them the farmers' food is
-           added to the farmers' food already counted, so the Gaia's Blessing row shows far more
-           food than the spell gives. Fixed in CP 1.60 (W670FIX). */
+        /* BUG: in a Halfling city or one with an Animists Guild, the Gaia's Blessing row shows far
+           more food than the spell gives. With them the farmers' food is added (+=) to the
+           farmers' food already in food; without them it replaces it (=). Fixed in CP 1.60
+           (W670FIX). */
         if (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0) {
             food += city_list[city].farmers * 3;
         } else {
@@ -1549,9 +1563,9 @@ int far City_Food_Breakdown(int city, int *breakdown)
         breakdown[6] = food - breakdown[0] - breakdown[1];
     }
     if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
-        /* BUG: halves the food after it is cut above the terrain's food, though City_Food halves it
-           before the cut, so when the farmers make more than the terrain's food the Famine row
-           shows a larger loss than the city suffers. Fixed in CP 1.60 (W669FIX). */
+        /* BUG: when the farmers make more than the terrain's food, the Famine row shows a larger
+           loss than the city suffers. breakdown[7] halves the food after it is cut above the
+           terrain's food, though City_Food halves it before the cut. Fixed in CP 1.60 (W669FIX). */
         breakdown[7] = food / 2;
     }
     if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
@@ -1633,8 +1647,8 @@ int far City_Gold_Breakdown(int city, int *gold)
         total += Square_Gold_Ore_Gold(square_x[idx], square_y[idx], plane, miners_guild, dwarven);
         total += Square_Gems_Gold(square_x[idx], square_y[idx], plane, miners_guild, dwarven);
     }
-    /* BUG: total took the taxes before they are doubled here, so a Dwarven city's roads,
-       Marketplace and Bank rows show less than City_Gold gives. Fixed in CP 1.60 (W666FIX). */
+    /* BUG: a Dwarven city's roads, Marketplace and Bank rows show less gold than City_Gold gives.
+       total took the taxes before gold[0] doubles them here. Fixed in CP 1.60 (W666FIX). */
     if (city_list[city].race == 4) {
         gold[0] += gold[0];
     }
@@ -1654,15 +1668,16 @@ int far City_Gold_Breakdown(int city, int *gold)
         gold[8] = (long)total * 50 / 100;   /* Bank */
     }
     if (city_list[city].buildings[0x1C] == 1 || city_list[city].buildings[0x1C] == 0) {
-        /* BUG: the taxes alone, though the guild doubles the terrain specials' gold too, so the
-           row shows less than it gives in a city with Silver Ore, Gold Ore or Gems. Fixed in
-           CP 1.60 (W666FIX). */
+        /* BUG: in a city with Silver Ore, Gold Ore or Gems, the Merchants Guild row shows less gold
+           than the guild gives. gold[9] is the taxes alone, though the guild doubles the terrain
+           specials' gold too. Fixed in CP 1.60 (W666FIX). */
         gold[9] = gold[0];                  /* Merchants Guild */
     }
     if ((signed char)city_list[city].city_spells[0x13] > 0) {   /* Prosperity */
         gold[10] = gold[0] + gold[2] + gold[3] + gold[4] + gold[5];
-        /* BUG: gold[0] is already doubled for Dwarven, so this counts their taxes twice over
-           and the row shows more than Prosperity gives. Fixed in CP 1.60 (W666FIX). */
+        /* BUG: in a Dwarven city the Prosperity row shows more gold than the spell gives. gold[0]
+           is already doubled for Dwarven, so adding it again counts their taxes twice over.
+           Fixed in CP 1.60 (W666FIX). */
         if (city_list[city].race == 4) {
             gold[10] += gold[0];
         }
@@ -1873,10 +1888,10 @@ int far City_Power_Breakdown(int city, int *power)
         power[5] += power[5];
         power[13] += power[13];
     }
-    /* BUG: the test is the wrong way round: Evil Presence should take the religious power of an
-       owner without Death spell books (City_Unrest and the casting check spare those with them),
-       but this row shows the loss only for an owner with them; City_Power takes nothing for it
-       either way */
+    /* BUG: the Evil Presence row shows the religious buildings' power lost only in a city whose
+       owner has Death spell books, the owner the spell is meant to spare, though City_Power
+       takes nothing for it either way. The test of spell_books[4] is the wrong way round
+       (City_Rebels and the human player's casting spare an owner with Death spell books). */
     if (city_list[city].city_spells[3] != 0 && wizard_records[owner].spell_books[4] != 0) {
         power[14] = power[2] + power[3] + power[4] + power[5] + power[13];
     }
