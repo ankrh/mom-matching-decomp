@@ -459,6 +459,12 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
                             found = 0;
                     } else {
                         found = 0;
+                        /* BUG: when the computer has no target landmass, a loaded transport beside
+                           land does not land its units there: they are sent to a sea square beside
+                           it and the transport waits. With ai_target_landmass 0, a sea square
+                           (square_landmass 0) counts as the target landmass's, so found is set
+                           and the test for a landmass with no own or allied city is skipped.
+                           Fixed in CP 1.60 (W400AI). */
                         for (dy = -1; dy < 2; dy++) {
                             for (dx = -1; dx < 2; dx++) {
                                 if (square_landmass[plane][dy + y][dx + x] == (&ai_target_landmass_arcanus)[plane][player]) {
@@ -1144,6 +1150,10 @@ void far AI_List_Landmass_Groups(int player, int landmass, int plane)
         ai_group_sizes[i] = 0;
     }
     for (i = 0; i < unit_count; i++) {
+        /* BUG: once the computer has 80 groups on a landmass, its further units are left out even
+           where they stand with a group already listed: they get no orders with it, and those at
+           the target are not counted. The ai_num_groups < 80 test, which only a new group needs,
+           stops every unit after the 80th group. Fixed in CP 1.60 (W549AI). */
         if (ai_num_groups < 80 && unit_list[i].owner == player) {
             unit_plane = unit_list[i].plane;
             if (unit_plane == plane) {
