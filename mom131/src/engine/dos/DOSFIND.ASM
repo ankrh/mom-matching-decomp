@@ -24,19 +24,17 @@ DOSFIND_TEXT SEGMENT WORD PUBLIC 'CODE'
 ; Searches plain files only (no hidden, system or directory entries). Uses DOS's current disk
 ; transfer area for the search state, so a search must not be interleaved with other DTA users
 ; (Get_File_Size, Unused_Get_File_Time_Stamp). Arguments on the stack (near pointers into DGROUP):
-; pattern at [bp+6], found at [bp+8]. Changes BX, CX, DX and flags; saves SI, DI, DS and ES.
+; pattern at [bp+6], or "" for the next match; found at [bp+8], which receives the name.
+; dta_name, at [bp-4]: the far address of the found name in the DTA.
+; Changes BX, CX, DX and flags; saves SI, DI, DS and ES.
 ; The mouse handler's cursor redraw is held off around the DOS calls
 ; (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
-
-ff_pattern      EQU     word ptr [bp+6]         ; char *: pattern, or "" for the next match
-ff_found        EQU     word ptr [bp+8]         ; char *: receives the found name
-ff_dta_name_off EQU     word ptr [bp-4]         ; far address of the name in the DTA: offset
-ff_dta_name_seg EQU     word ptr [bp-2]         ; ... and segment
-
 _Find_File PROC FAR
+        ARG     pattern:WORD, found:WORD
+        LOCAL   dta_name:DWORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 4
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    ds
@@ -50,12 +48,12 @@ _Find_File PROC FAR
         mov     ah, DOS_GET_DTA
         int     INT_DOS                         ; ES:BX = DTA
         add     bx, DTA_FIND_NAME
-        mov     ff_dta_name_off, bx
+        mov     word ptr dta_name, bx
         mov     bx, es
-        mov     ff_dta_name_seg, bx
+        mov     word ptr dta_name+2, bx
 
         ; An empty pattern continues the last search
-        mov     si, ff_pattern
+        mov     si, pattern
         lodsb
         cmp     al, 0
         je      L074E8
@@ -64,7 +62,7 @@ _Find_File PROC FAR
         push    ds
         mov     ah, DOS_FIND_FIRST
         mov     cx, DOS_ATTR_NORMAL
-        mov     dx, ff_pattern                  ; DS:DX = pattern
+        mov     dx, pattern                     ; DS:DX = pattern
         int     INT_DOS
         pop     ds
         jb      L07516                          ; CF: no file matches
@@ -80,9 +78,9 @@ L074EE:
         ; Copy the found name, with its terminating 0, from the DTA to found
         mov     ax, ds
         mov     es, ax
-        mov     di, ff_found                    ; ES:DI = found, in DGROUP
-        mov     si, ff_dta_name_off
-        mov     ax, ff_dta_name_seg
+        mov     di, found                       ; ES:DI = found, in DGROUP
+        mov     si, word ptr dta_name
+        mov     ax, word ptr dta_name+2
         mov     ds, ax                          ; DS:SI = name in the DTA
 L074FD:
         lodsb
@@ -107,7 +105,7 @@ L074FD:
 L07516:
         ; Not found: found = "", restore DS and the cursor redraw, return 0
         mov     al, 0
-        mov     si, ff_found
+        mov     si, found
         mov     byte ptr [si], al
         mov     ax, 0
         pop     ds
