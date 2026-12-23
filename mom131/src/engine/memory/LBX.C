@@ -168,8 +168,11 @@ int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, 
             }
             /* space header word 8: its size in blocks; word 10: the blocks it uses */
             if (Far_Peek_Word(space, 8) - 1 < num_blocks) {
-                /* LATENT BUG: error 4 ("not properly allocated"), not 5 as in the EMM loader, so the
-                   shortfall passed is never shown; the game's spaces are large enough. */
+                /* LATENT BUG: an entry too large for the space it is loaded into would quit with
+                   "was not properly allocated or has been corrupted", not "Allocation too small by
+                   N pages". Quit_With_LBX_Error is passed error 4, which does not show the
+                   shortfall passed with it, where Load_Reserved_EMM_Picture passes 5; every space
+                   the game loads an entry into is large enough for it. */
                 Quit_With_LBX_Error(name, 4, entry, num_blocks - Far_Peek_Word(space, 8) + 1);
             }
             segment = space + 1;
@@ -316,8 +319,11 @@ int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode
             }
             /* space header word 8: its size in blocks; word 10: the blocks it uses */
             if (Far_Peek_Word(space, 8) - 1 < num_blocks) {
-                /* LATENT BUG: error 4 ("not properly allocated"), not 5 as in the EMM loader, so the
-                   shortfall passed is never shown; the game's spaces are large enough. */
+                /* LATENT BUG: records too large for the space they are loaded into would quit with
+                   "was not properly allocated or has been corrupted", not "Allocation too small by
+                   N pages". Quit_With_LBX_Error is passed error 4, which does not show the
+                   shortfall passed with it, where Load_Reserved_EMM_Picture passes 5; only
+                   Unused_Load_Records_Into_Space, which nothing calls, passes mode 1. */
                 Quit_With_LBX_Error(name, 4, entry, num_blocks - Far_Peek_Word(space, 8) + 1);
             }
             segment = space + 1;
@@ -440,9 +446,9 @@ void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int fir
             Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
         entry_size = (long)count * file_record_size;
-        /* LATENT BUG: modulo 60000, not capped at it: records of more than 60000 bytes would be
-           read only in part, the size past the last multiple of 60000, with no error. Every
-           caller reads a few thousand bytes at most. */
+        /* LATENT BUG: records of 60000 bytes or more would be read only in part, or not at all,
+           with no error. num_bytes is entry_size modulo 60000, not capped at it, so only the bytes
+           past the last multiple of 60000 are read; every caller reads a few thousand at most. */
         num_bytes = entry_size % 60000L;
         if (!LBX_Read_Buffer(buffer, num_bytes, lbx_file_handle)) {
             Quit_With_LBX_Error(name, 2, entry);
@@ -592,8 +598,9 @@ void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_sh
     case 14:
         strcat(message, " EMM loading error. Insufficient EMM.");
         strcat(message, " (Reserved EMM) ");
-        /* LATENT BUG: no break, so error 14's message runs on into error 15's text and says
-           "Insufficient EMM. (Reserved EMM)" twice; nothing raises error 14. */
+        /* LATENT BUG: error 14's message would run on into error 15's and say "EMM loading
+           error. Insufficient EMM. (Reserved EMM)" twice. Case 14 has no break; nothing passes
+           error 14 to Quit_With_LBX_Error. */
     case 15:
         strcat(message, " LBX to");
         strcat(message, " EMM loading error. Insufficient EMM.");
