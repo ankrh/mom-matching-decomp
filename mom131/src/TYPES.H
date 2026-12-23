@@ -359,7 +359,7 @@ struct Battle_Unit {
     unsigned char confusion;
     char pad57;
     int hit_severity;
-    int f_5A;
+    int unused_5A;
     int always_animated;
     int melee_animation;
     int picture_effect;
@@ -411,7 +411,7 @@ struct Battle_Unit {
 #define ABILITY_LONG_RANGE          0x0100  /* its shots lose at most 1 To Hit with distance */
 #define ABILITY_NON_CORPOREAL       0x0800
 #define ABILITY_NEGATE_FIRST_STRIKE 0x8000
-/* Battle_Unit attack_flags bits, and those of a damage spell's record (Spell_Data f_20) */
+/* Battle_Unit attack_flags bits, and those of a damage spell's record (Spell_Data effect) */
 #define ABILITY_ARMOR_PIERCING      0x0001  /* the target's defense is halved */
 #define ABILITY_FIRST_STRIKE        0x0002  /* strikes before the defender's counter attack */
 #define ABILITY_POISON              0x0004
@@ -812,9 +812,9 @@ struct Wizard_Record {
     int ai_mode_timer;                /* turns */
     int power_distribution_timer;     /* turns */
     signed char peace_turns[6];       /* per wizard: turns left without declaring war */
-    int f_4B6, f_4B8;
+    int unused_4B6, unused_4B8;
     int target_wizard_idx;            /* index into the list of hostile wizards, -1 none */
-    int f_4BC;
+    int unused_4BC;
     char pad4BE[0x4C4 - 0x4BE];
     int primary_realm;                /* realm with the most spell books, 0 Nature .. 4 Death */
     int secondary_realm;              /* realm with the next most */
@@ -890,7 +890,7 @@ struct Building_Type {
     char pad1A[0x20 - 0x1A];
     int maintenance;            /* gold per turn, stored negative */
     char pad22[0x28 - 0x22];
-    int f_28;
+    int unused_28;
     char pad2A[0x2C - 0x2A];
     int cost;                   /* production; sells for a third */
     char pad2E[0x30 - 0x2E];

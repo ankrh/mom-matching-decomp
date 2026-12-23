@@ -55,7 +55,7 @@ int casting_spell_book_page; /* page the overland spell book opens at when the s
 int combat_spell_book_page;
 char unused_spell_book_alchemy_space[66]; /* the space of WIZARDS.EXE's unused_944E through alchemy_ok_button_picture (spell book, magic screen and alchemy pictures); never used here */
 int new_game_ok_button;
-char unused_screen_pictures_space[438]; /* the space of WIZARDS.EXE's g_9490's last 2 bytes through unused_9646 (city, panel, army, hero item and magic screen pictures, cur_city); never used here */
+char unused_screen_pictures_space[438]; /* the space of WIZARDS.EXE's unused_9490's last 2 bytes through unused_9646 (city, panel, army, hero item and magic screen pictures, cur_city); never used here */
 int unit_picture_buf; /* a unit's picture copied and recoloured to its owner's banner */
 char unused_main_screen_picture_space[834]; /* the space of WIZARDS.EXE's unused_964A through unused_998A (map view, unit view and main screen pictures); never used here */
 int work_picture_buf;

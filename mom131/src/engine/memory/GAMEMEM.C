@@ -55,10 +55,10 @@ void far Allocate_Game_Data(unsigned screen_space_blocks)
     ai_target_landmass_arcanus = ai_target_landmass_arcanus_buf;
     unused_ai_target_landmass_myrror = ai_target_landmass_myrror_buf;
     ai_landmass_plan_countdown = ai_landmass_plan_countdown_buf;
-    unused_8FA6 = g_B93E;
-    unused_8FA8 = g_B952;
-    unused_8FA2 = g_B966;
-    unused_8FA4 = g_B97A;
+    unused_8FA6 = unused_B93E;
+    unused_8FA8 = unused_B952;
+    unused_8FA2 = unused_B966;
+    unused_8FA4 = unused_B97A;
     ai_new_landmass_arcanus = ai_new_landmass_arcanus_buf;
     unused_ai_new_landmass_myrror = ai_new_landmass_myrror_buf;
     ai_new_landmass_x_arcanus = ai_new_landmass_x_arcanus_buf;

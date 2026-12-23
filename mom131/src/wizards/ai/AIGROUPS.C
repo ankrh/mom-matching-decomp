@@ -650,7 +650,7 @@ int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *
         if ((ai_own_groups[i].flags & AI_GROUP_CREATE_OUTPOST) && (int)ai_own_groups[i].landmass < 60)
             claimed[ai_own_groups[i].landmass] = 1;
     }
-    /* LATENT BUG: nothing sets enemy_groups' f_03, so the landmass each marks is whatever its
+    /* LATENT BUG: nothing sets enemy_groups' landmass, so the landmass each marks is whatever its
        record's byte last held */
     for (i = 0; i < ai_num_enemy_groups; i++) {
         if ((int)enemy_groups[i].landmass < 60)
@@ -722,7 +722,7 @@ int far Unused_Enemy_Group_On_Landmass(int landmass)
 {
     int i;
     for (i = 0; i < ai_num_enemy_groups; i++) {
-        /* LATENT BUG: nothing sets enemy_groups' f_03, so this compares with whatever that byte of
+        /* LATENT BUG: nothing sets enemy_groups' landmass, so this compares with whatever that byte of
            the group's record last held */
         if (enemy_groups[i].landmass == landmass)
             return 1;

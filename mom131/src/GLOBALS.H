@@ -2496,7 +2496,7 @@ void far Draw_Unclipped_EMM_Frame(int, int, unsigned, int);
 void far Unused_Replace_Bitmap_Rect_Color(int, int, int, int, unsigned, int, int);
 int far Unused_Read_Key(void);
 extern char unused_012A[];
-extern char *g_012E[];
+extern char *unused_012E[];
 extern char unused_0170[];
 extern char *unused_blank_arcane_realm_names[];
 extern char unused_life_realm_name[];
@@ -2563,7 +2563,7 @@ extern char unused_M206A[];
 extern char unused_magic_exe_outpost_name[];
 extern char name_cursor_colors[];
 extern int unused_M2C1A[];
-extern char g_M2AD4[];
+extern char unused_M2AD4[];
 extern char unused_M2C24[];
 extern char unused_M354A[];
 
@@ -2672,8 +2672,8 @@ extern int unused_help_region17_entry;
 extern char unused_help_regions_after_14[];
 extern int unused_help_region14_entry;
 extern struct Help_Region help_regions[];
-extern int summoning_circle_countdown_buf[], ai_new_landmass_y_myrror_buf[], ai_new_landmass_y_arcanus_buf[], ai_new_landmass_x_myrror_buf[], ai_new_landmass_x_arcanus_buf[], ai_new_landmass_myrror_buf[], ai_new_landmass_arcanus_buf[], g_B97A[], g_B966[];
-extern int g_B952[], g_B93E[], ai_landmass_plan_countdown_buf[], ai_target_landmass_myrror_buf[], ai_target_landmass_arcanus_buf[];
+extern int summoning_circle_countdown_buf[], ai_new_landmass_y_myrror_buf[], ai_new_landmass_y_arcanus_buf[], ai_new_landmass_x_myrror_buf[], ai_new_landmass_x_arcanus_buf[], ai_new_landmass_myrror_buf[], ai_new_landmass_arcanus_buf[], unused_B97A[], unused_B966[];
+extern int unused_B952[], unused_B93E[], ai_landmass_plan_countdown_buf[], ai_target_landmass_myrror_buf[], ai_target_landmass_arcanus_buf[];
 extern char unused_neutral_after_raiders[];
 extern int raiders_counter;
 extern char unused_neutral_after_rampaging[];
@@ -2889,7 +2889,7 @@ extern int unused_main_screen_changed, minimap_picture, group_grid_left, group_g
 extern char unused_C080[];
 extern int game_control, spells_control, armies_control, cities_control, magic_control, info_control, plane_control, special_action_control, patrol_control, wait_control, done_control;
 extern int path_shown, num_path_steps, moving_on_go_to, group_unit_controls[], next_turn_control, special_action, unused_control_4, unused_control_3, unused_control_2, unused_control_1, group_move_started;
-extern int restart_group_move, g_C040, unused_C03E;
+extern int restart_group_move, unused_C040, unused_C03E;
 /* MAINUI.C */
 extern int background_music_track;
 /* NEXTTURN.C */

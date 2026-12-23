@@ -1,6 +1,6 @@
 #include "GLOBALS.H"
 int unused_C03E;
-int g_C040;
+int unused_C040;
 int restart_group_move; /* 1: the group's next move clears group_move_started */
 int group_move_started;
 int unused_control_1;
@@ -142,8 +142,8 @@ void far Run_Main_Screen(void)
     if (moving_on_go_to != 1) {
         moving_on_go_to = 0;
     }
-    if (g_C040 != 1) {
-        g_C040 = 0;
+    if (unused_C040 != 1) {
+        unused_C040 = 0;
     }
     skip_draw = 0;
     asked = 0;

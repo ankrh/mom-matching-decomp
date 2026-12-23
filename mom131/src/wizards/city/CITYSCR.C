@@ -86,10 +86,10 @@ char unused_neutral_after_raiders[530];    /* wizard_records[5] at 0x52 to 0x264
 int ai_target_landmass_arcanus_buf[6];
 int ai_target_landmass_myrror_buf[6];
 int ai_landmass_plan_countdown_buf[8];
-int g_B93E[10];
-int g_B952[10];
-int g_B966[10];
-int g_B97A[10];
+int unused_B93E[10];
+int unused_B952[10];
+int unused_B966[10];
+int unused_B97A[10];
 int ai_new_landmass_arcanus_buf[10];
 int ai_new_landmass_myrror_buf[10];
 int ai_new_landmass_x_arcanus_buf[10];

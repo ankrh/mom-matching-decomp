@@ -404,7 +404,7 @@ void far List_Square_Units(int x, int y, int plane, int *count, int *units)
     *count = n;
 }
 /* Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its
-   building_data f_28, whose meaning is unknown; nothing calls it. */
+   building_data unused_28, whose meaning is unknown; nothing calls it. */
 int far Unused_Sum_Building_Field(int player)
 {
     int total;
@@ -416,7 +416,7 @@ int far Unused_Sum_Building_Field(int player)
         if (city_list[city].owner == player) {
             for (building = 0; building < 36; building++) {
                 if (city_list[city].buildings[building] >= 1)
-                    total += city_list[city].buildings[building] * building_data[building].f_28;
+                    total += city_list[city].buildings[building] * building_data[building].unused_28;
             }
         }
     }

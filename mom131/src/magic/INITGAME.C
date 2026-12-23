@@ -274,7 +274,7 @@ void far Set_Realms_And_Personalities(void)
 }
 
 /* Clears each wizard's AI timers and sets to -1 its peace turns toward every wizard, its
-   target_wizard_idx (none) and the unknown f_4B6, f_4B8 and f_4BC. */
+   target_wizard_idx (none) and unused_4B6, unused_4B8 and unused_4BC. */
 void far Init_Wizard_AI_State(void)
 {
     register int i, j;
@@ -284,10 +284,10 @@ void far Init_Wizard_AI_State(void)
         wizard_records[i].power_distribution_timer = 0;
         for (j = 0; j < num_players; j++)
             wizard_records[i].peace_turns[j] = -1;
-        wizard_records[i].f_4B6 = -1;
-        wizard_records[i].f_4B8 = -1;
+        wizard_records[i].unused_4B6 = -1;
+        wizard_records[i].unused_4B8 = -1;
         wizard_records[i].target_wizard_idx = -1;
-        wizard_records[i].f_4BC = -1;
+        wizard_records[i].unused_4BC = -1;
     }
 }
 

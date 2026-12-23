@@ -704,7 +704,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         battle_units[i].moving = 0;
         battle_units[i].action = 0;
         battle_units[i].hit_severity = 0;
-        battle_units[i].f_5A = 0;
+        battle_units[i].unused_5A = 0;
         battle_units[i].always_animated = 0;
         battle_units[i].melee_animation = 0;
         battle_units[i].picture_effect = 0;

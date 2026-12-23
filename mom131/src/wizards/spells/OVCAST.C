@@ -4,7 +4,7 @@
 #include "GLOBALS.H"
 
 /* Returns the spell (spell_data index) of a city spell slot of city_spells, 0 if none: the city
-   enchantment or curse whose f_20 is that slot; slots 9..13, one per realm, are all Spell Ward. */
+   enchantment or curse whose effect is that slot; slots 9..13, one per realm, are all Spell Ward. */
 int far City_Spell_To_Spell(int slot)
 {
     int i, spell;

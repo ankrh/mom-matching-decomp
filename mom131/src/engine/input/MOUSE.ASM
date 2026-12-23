@@ -34,7 +34,7 @@ _mouse_assumed dw      0               ; nonzero: Unused_Mouse_Present reports a
 _pointer_x dw      9Eh             ; pointer x, 0-319 (158 at the start)
 _pointer_y dw      64h             ; pointer y, 0-199 (100 at the start)
 _mouse_region_count dw      1               ; number of cursor regions at cur_mouse_regions
-_region_hotspot dw      0               ; f_02 of the cursor's region, an offset callers add to the point
+_region_hotspot dw      0               ; hotspot of the cursor's region, an offset callers add to the point
 _click_waiting dw      0               ; nonzero: a click waits (Take_Click takes it)
 _last_click_x dw      0               ; x of the last click
 _last_click_y dw      0               ; y of the last click
