@@ -194,6 +194,32 @@ KEY_CTRL_GREY_LEFT EQU 73E0h    ; Ctrl with a grey arrow key
 KEY_CTRL_GREY_RIGHT EQU 74E0h
 KEY_CTRL_GREY_UP EQU 8DE0h
 KEY_CTRL_GREY_DOWN EQU 91E0h
+KEY_ALT_A       EQU 1E00h       ; Alt with a letter: the letter key's scan code, ASCII 0
+KEY_ALT_B       EQU 3000h
+KEY_ALT_C       EQU 2E00h
+KEY_ALT_D       EQU 2000h
+KEY_ALT_E       EQU 1200h
+KEY_ALT_F       EQU 2100h
+KEY_ALT_G       EQU 2200h
+KEY_ALT_H       EQU 2300h
+KEY_ALT_I       EQU 1700h
+KEY_ALT_J       EQU 2400h
+KEY_ALT_K       EQU 2500h
+KEY_ALT_L       EQU 2600h
+KEY_ALT_M       EQU 3200h
+KEY_ALT_N       EQU 3100h
+KEY_ALT_O       EQU 1800h
+KEY_ALT_P       EQU 1900h
+KEY_ALT_Q       EQU 1000h
+KEY_ALT_R       EQU 1300h
+KEY_ALT_S       EQU 1F00h
+KEY_ALT_T       EQU 1400h
+KEY_ALT_U       EQU 1600h
+KEY_ALT_V       EQU 2F00h
+KEY_ALT_W       EQU 1100h
+KEY_ALT_X       EQU 2D00h
+KEY_ALT_Y       EQU 1500h
+KEY_ALT_Z       EQU 2C00h
 SCAN_HOME       EQU 47h         ; 7, Home
 SCAN_UP         EQU 48h         ; 8, Up
 SCAN_PGUP       EQU 49h         ; 9, PgUp
