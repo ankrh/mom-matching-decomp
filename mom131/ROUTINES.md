@@ -8268,7 +8268,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
 
 ## SB9B60.C
 
-- <a id="ai_choose_combat_spell"></a>**`AI_Choose_Combat_Spell`**: Chooses the combat spell a computer-run caster (battle unit, or player + 20) casts: of the spells it can afford, the one AI_Score_Combat_Spell scores highest at the combat's odds; 0, no spell, if none scores above 0.  
+- <a id="ai_choose_combat_spell"></a>**`AI_Choose_Combat_Spell`**: Chooses the combat spell caster (a battle unit, or player + 20) casts for a computer player, or the human on auto combat: of the spells it can afford (a wizard's at its Combat_Cost_Multiplier), the one AI_Score_Combat_Spell scores highest at the player's Rate_Combat_Odds; 0, no spell, if none scores above 0.  
   `int far AI_Choose_Combat_Spell(int caster)`  
   WIZARDS.EXE 0xB9B60  
   Calls [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Rate_Combat_Odds`](#rate_combat_odds).  
