@@ -579,6 +579,7 @@ struct Hero_Stats {
 };
 /* Bits of a hero's abilities (Hero_Stats, Hero_Template). */
 #define HERO_NOBLE 0x20000000L  /* Noble: 10 gold a turn, and no gold upkeep */
+#define HERO_FEMALE 0x40000000L /* a heroine: summoned with MONSTER.LBX's female picture */
 struct Wizard_Hero {
     int unit_idx;       /* unit_list index, -1 for an empty place */
     char name[14];

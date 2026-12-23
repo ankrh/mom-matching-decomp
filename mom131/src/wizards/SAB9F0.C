@@ -28,9 +28,9 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
         }
         return 0;
     }
-    /* heroes with abilities bit 0x40000000 summon with the other MONSTER.LBX picture (-3, -30) */
+    /* a heroine is shown with the female summoning picture (-3, -30), a hero with the male (-2, -20) */
     if (player == 0) {
-        if (hero_stats[player][hero].abilities & 0x40000000L) {
+        if (hero_stats[player][hero].abilities & HERO_FEMALE) {
             if (kind == 1)
                 Run_Summoning_Screen(-3, 3, player);
             else
@@ -52,9 +52,9 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
     } else {
         /* shown with the Enemy Spells option on to a human with Detect Magic who has met player */
         /* BUG: kind is not tested here, so a computer wizard's Summon Champion is shown to the
-           human as "Hero Summoned" with the hero's picture (-2, -3), not the champion's. */
+           human as "Hero Summoned" (-2, -3), not "Champion Summoned" (-20, -30). */
         if (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[player] == 1) {
-            if (hero_stats[player][hero].abilities & 0x40000000L)
+            if (hero_stats[player][hero].abilities & HERO_FEMALE)
                 Run_Summoning_Screen(-3, 3, player);
             else
                 Run_Summoning_Screen(-2, 3, player);
@@ -86,6 +86,9 @@ int far Cast_Incarnation(register int player)
         }
         return 0;
     }
+    /* BUG: only -20 counts as already had, but a Chosen who has died is stored as -(level + 1), so
+       Incarnation calls it back, and Add_Hero takes that negative number for its level: the Chosen
+       returns at a level below 0, with experience read from before the start of level_experience. */
     if (hero_stats[player][34].level != -20)
         hero = 34;
     else
@@ -164,7 +167,8 @@ void far Chaos_Rift_Strike_City(int city)
         for (i = 0; i < old_count; i++) {
             /* BUG: List_City_Garrison leaves garrison[] past the new count as it was, so a slain unit
                can still match a stale entry there and go unreported in the human's turn summary:
-               one at the end of the list, and always the last to die if the whole garrison falls. */
+               such as one at the end of the list, and always the last to die if the whole
+               garrison falls. */
             if (garrison[survivor] != old_garrison[i]) {
                 if (num_killed_units < 20) {
                     killed_units[num_killed_units].unit_type = unit_list[old_garrison[i]].unit_type;
@@ -192,8 +196,8 @@ void far Chaos_Rift_Strike_City(int city)
     }
 }
 /*
- * Meteor Storm's effect each turn for the casting player: a 1% chance for each building of the
- * other wizards' cities to be destroyed, and a strike on every unit outside a city, any wizard's.
+ * Meteor Storm's effect each turn for the casting player: a 1% chance for each building of every
+ * city not theirs to be destroyed, and a strike on every unit outside a city, the caster's too.
  */
 void far Meteor_Storm_Strike(int player)
 {
@@ -252,8 +256,8 @@ void far Meteor_Storm_Strike(int player)
         }
     }
 }
-/* Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death units
-   (race 20) and undead ones (mutations bit 0x20). */
+/* Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death
+   fantastic units (race 20) and undead units. */
 void far Stream_Of_Life_Heal_Garrison(int city)
 {
     int count;
@@ -263,7 +267,7 @@ void far Stream_Of_Life_Heal_Garrison(int city)
     List_City_Garrison(city, &count, garrison);
     for (i = 0; i < count; i++) {
         if (unit_types[unit_list[garrison[i]].unit_type].race != 20
-            && (unit_list[garrison[i]].mutations & 0x20) == 0)
+            && (unit_list[garrison[i]].mutations & MUTATION_UNDEAD) == 0)
             unit_list[garrison[i]].damage = 0;
     }
 }
@@ -314,7 +318,8 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
 
 /*
  * Casts Resurrection for player: brings back one of their dead heroes (the human picks one, at the
- * summoning circle; a computer wizard gets its last). Returns 0 if no dead hero, slot or room.
+ * summoning circle; a computer wizard gets the last in hero order, at its fortress). Returns 0 if
+ * no dead hero, slot or room.
  */
 int far Cast_Resurrection(register int player)
 {
@@ -458,8 +463,9 @@ void far Capture_Square_Without_Units(register int x, int y, int plane)
 
 /*
  * Casts Plane Shift for player: moves the group on the picked square to the other plane, with its
- * animation, unless Planar Seal is in effect or Check_Plane_Shift bars it (then the human sees the
- * group bounce back and a message). Returns 1 if a target was picked, else 0.
+ * animation, unless Check_Plane_Shift bars it (then, if the human cast it, they see the group
+ * bounce back and a message). Returns 1 if a target was picked, 0 if none was or any wizard's
+ * Planar Seal is in effect.
  */
 int far Cast_Plane_Shift(register int player)
 {
@@ -677,7 +683,7 @@ void far Great_Wasting_Corrupt_Land(int player)
             if (Square_Has_Corruption(x, y, plane))
                 ok = 0;
             if (ok == 1)
-                square_flags[plane][y][x] = square_flags[plane][y][x] | 0x20;  /* not |=: that compiles differently */
+                square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_CORRUPTION;  /* not |=: that compiles differently */
         }
     }
 }
@@ -840,6 +846,11 @@ void far Nightshade_Dispel_City_Spells(register int city)
     register int i;
 
     city_spells = city_list[city].city_spells;
+    /* BUG: the loop takes in slot 0x5C - 0x43, the Nightshade count itself, as if wizard
+       count - 1 had cast a spell there, so a count other than the owner's number + 1 may dispel
+       itself to 0. Count_Nightshade_In_Cities counts it anew later in the turn, but Meteor Storm
+       strikes before that, past no Nightshade; and a city it skips (one that has lost its
+       Shrine, Temple, guilds and the like) keeps the 0. */
     for (i = 0; i < 26; i++) {
         if (city_spells[i] > 0 && city_spells[i] != city_list[city].owner + 1) {
             spell = City_Spell_To_Spell(i);

@@ -7798,12 +7798,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xABD91  
   Calls [`Damage_City`](#damage_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Near_Copy`](#near_copy), [`Roll_Die`](#roll_die), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`Advance_Cities`](#advance_cities).
-- <a id="meteor_storm_strike"></a>**`Meteor_Storm_Strike`**: Meteor Storm's effect each turn for the casting player: a 1% chance for each building of the other wizards' cities to be destroyed, and a strike on every unit outside a city, any wizard's.  
+- <a id="meteor_storm_strike"></a>**`Meteor_Storm_Strike`**: Meteor Storm's effect each turn for the casting player: a 1% chance for each building of every city not theirs to be destroyed, and a strike on every unit outside a city, the caster's too.  
   `void far Meteor_Storm_Strike(int player)`  
   WIZARDS.EXE 0xABFDD  
   Calls [`Damage_City`](#damage_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects).
-- <a id="stream_of_life_heal_garrison"></a>**`Stream_Of_Life_Heal_Garrison`**: Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death units (race 20) and undead ones (mutations bit 0x20).  
+- <a id="stream_of_life_heal_garrison"></a>**`Stream_Of_Life_Heal_Garrison`**: Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death fantastic units (race 20) and undead units.  
   `void far Stream_Of_Life_Heal_Garrison(int city)`  
   WIZARDS.EXE 0xAC22E  
   Calls [`List_City_Garrison`](#list_city_garrison).  
@@ -7813,7 +7813,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xAC2B6  
   Calls [`Add_Unit`](#add_unit), [`Calc_Unit_Level`](#calc_unit_level), [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Hero_Item_Slots`](#set_hero_item_slots).  
   Called by [`AI_Hire_Hero`](#ai_hire_hero), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Show_Hero_Offer`](#show_hero_offer).
-- <a id="cast_resurrection"></a>**`Cast_Resurrection`**: Casts Resurrection for player: brings back one of their dead heroes (the human picks one, at the summoning circle; a computer wizard gets its last).  
+- <a id="cast_resurrection"></a>**`Cast_Resurrection`**: Casts Resurrection for player: brings back one of their dead heroes (the human picks one, at the summoning circle; a computer wizard gets the last in hero order, at its fortress).  
   `int far Cast_Resurrection(register int player)`  
   WIZARDS.EXE 0xAC5A0  
   Calls [`Add_Hero`](#add_hero), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Make_Room_In_Group`](#make_room_in_group), [`Pick_Hero_To_Resurrect`](#pick_hero_to_resurrect), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Select_Group_Of_Unit`](#select_group_of_unit) and 3 more.  
@@ -7828,7 +7828,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xAC91B  
   Calls [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`List_Square_Units`](#list_square_units), [`Redraw_Main_Screen`](#redraw_main_screen), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Square_To_Map_View_Position`](#square_to_map_view_position).  
   Called by [`Cast_Plane_Shift`](#cast_plane_shift).
-- <a id="cast_plane_shift"></a>**`Cast_Plane_Shift`**: Casts Plane Shift for player: moves the group on the picked square to the other plane, with its animation, unless Planar Seal is in effect or Check_Plane_Shift bars it (then the human sees the group bounce back and a message).  
+- <a id="cast_plane_shift"></a>**`Cast_Plane_Shift`**: Casts Plane Shift for player: moves the group on the picked square to the other plane, with its animation, unless Check_Plane_Shift bars it (then, if the human cast it, they see the group bounce back and a message).  
   `int far Cast_Plane_Shift(register int player)`  
   WIZARDS.EXE 0xACA3D  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Check_Plane_Shift`](#check_plane_shift), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Group_Scouting_Range`](#group_scouting_range) and 18 more.  
