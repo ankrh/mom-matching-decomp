@@ -751,8 +751,9 @@ int far AI_Pick_Summoning_Spell(int player)
     return 0;
 }
 /*
- * The computer wizard's choice of a unit spell (or Enchant Road) to cast, by fixed weights among
- * those it knows, lowered for realms an Enchantment hinders; returns the spell number, or 0.
+ * The computer wizard's choice of a spell for its own units (most of them unit enchantments) or
+ * Enchant Road to cast, by fixed weights among those it knows, lowered for realms an Enchantment
+ * hinders; returns the spell number, or 0.
  */
 int far AI_Pick_Unit_Spell(int player)
 {
@@ -818,8 +819,8 @@ int far AI_Pick_Unit_Spell(int player)
     if (spell_status[0x7B] == 2)  /* Endurance */
         ai_spell_weights[29] = 10;
     /* Plane Shift, unless a wizard has Planar Seal (enchantment 20). */
-    /* BUG: only wizards 0 to 3 are looked at; with four opponents the fifth wizard's Planar Seal
-       goes unseen, and the computer may still choose Plane Shift, which the seal makes useless. */
+    /* BUG: only wizards 0 to 3 are looked at; with four opponents wizard 4's Planar Seal goes
+       unseen, and the computer may still cast Plane Shift, which the seal makes useless. */
     if (spell_status[0x84] == 2 && wizard_records[0].enchantments[20] == 0 && wizard_records[1].enchantments[20] == 0
         && wizard_records[2].enchantments[20] == 0 && wizard_records[3].enchantments[20] == 0)
         ai_spell_weights[30] = 20;
@@ -936,7 +937,8 @@ int far AI_Pick_Unit_Spell(int player)
 
 /*
  * The computer wizard's choice among the Enchantments that hinder other realms (Nature's Wrath,
- * Life Force, Tranquility, Evil Omens), weighted by cost; returns the spell number, or 0.
+ * Life Force, Tranquility, Evil Omens) it knows, weighted by cost, lowered for realms an
+ * Enchantment hinders; returns the spell number, or 0.
  */
 int far AI_Pick_Opposing_Enchantment(int player)
 {
@@ -947,6 +949,8 @@ int far AI_Pick_Opposing_Enchantment(int player)
     spell_status = wizard_records[player].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
         ai_spell_weights[i] = 0;
+    /* BUG: unlike AI_Pick_Enchantment, none of these skips an Enchantment the wizard already has:
+       once one of them is in effect the computer may cast it again, spending its mana for nothing. */
     if (spell_status[0x28] == 2)  /* Nature's Wrath */
         ai_spell_weights[1] = spell_data[0x28].cost / 10;
     if (spell_status[0x9C] == 2)  /* Life Force */
@@ -1151,6 +1155,8 @@ int far AI_Pick_Hostile_Spell(int player)
             else
                 ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
+    /* BUG: Corruption (6), a Chaos spell, lies outside the slots lowered here: under Tranquility or
+       Nature's Wrath the computer picks it as often as ever, while every other Chaos spell is cut. */
     if (AI_Chaos_Spells_Opposed() == 1)
         for (i = 7; i <= 11; i++) {
             if (ai_spell_weights[i] < 20)
@@ -1183,12 +1189,13 @@ int far AI_Pick_Hostile_Spell(int player)
     return 0;
 }
 /*
- * The computer wizard's choice of a city enchantment, Transmute or Change Terrain among those it
- * knows that have a target now, by fixed or turn-based weights; returns the spell number, or 0.
+ * The computer wizard's choice of a spell on its own cities or lands (a city enchantment, Move
+ * Fortress, Transmute or Change Terrain) among those it knows that have a target now, by fixed or
+ * turn-based weights, lowered for realms an Enchantment hinders; returns the spell number, or 0.
  */
 int far AI_Pick_City_Spell(int player)
 {
-    int x;      /* x to realm: the targets the searches find, not used here */
+    int x;      /* x, y, city, plane, realm: the targets the searches find, not used here */
     int y;
     int city;
     int plane;
@@ -1392,7 +1399,8 @@ int far AI_Find_Wall_Of_Stone_City(int player, int *city)
 }
 
 /* Transmute's target: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal
-   or Silver Ore by the most valuable city, stores its x, y and plane and returns 1; else 0. */
+   or Silver Ore (or more, see the BUG below) by the most valuable city, stores its x, y and plane
+   and returns 1; returns 0 if there is none. */
 int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_plane)
 {
     int best_city;
@@ -1425,9 +1433,10 @@ int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_pl
                     x += 60;
                 if (x >= 60)
                     x -= 60;
-                /* BUG: meant for specials 1 to 3, Iron Ore, Coal and Silver Ore, but the bit tests take any
-                   special with bit 0 or 1 set, so the computer may aim Transmute at Gems, Mithril or
-                   Adamantium Ore or Crysx Crystals too */
+                /* BUG: meant for specials 1 to 3, Iron Ore, Coal and Silver Ore, which Transmute turns
+                   into Gold Ore, Gems and Mithril Ore, but the bit tests take any special with bit 0 or
+                   1 set: the computer may also turn its Gems into Coal or its Mithril Ore into Silver
+                   Ore, or waste the spell on Adamantium Ore or Crysx Crystals, which it leaves as they are */
                 if ((square_terrain_specials[plane][y][x] & 2 || square_terrain_specials[plane][y][x] & 1 || square_terrain_specials[plane][y][x] & 3)
                     && ai_city_own_value[i] > best_value) {
                     best_city = i;
@@ -1447,9 +1456,9 @@ int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_pl
     return 1;
 }
 
-/* Change Terrain's target: of the Desert and Swamp squares within 2 of owner's cities, takes one by
-   the most valuable city, stores its x, y and plane and returns 1; else 0. */
-int far AI_Find_Change_Terrain_Square(int owner, int *out_x, int *out_y, int *out_plane)
+/* Change Terrain's target: of the Desert and Swamp squares within 2 of the player's cities, takes
+   one by the most valuable city, stores its x, y and plane and returns 1; returns 0 if there is none. */
+int far AI_Find_Change_Terrain_Square(int player, int *out_x, int *out_y, int *out_plane)
 {
     int best_city;
     int best_value;
@@ -1466,7 +1475,7 @@ int far AI_Find_Change_Terrain_Square(int owner, int *out_x, int *out_y, int *ou
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner != owner)
+        if (city_list[i].owner != player)
             continue;
         plane = city_list[i].plane;
         for (dy = -2; dy < 3; dy++) {
@@ -1539,7 +1548,7 @@ int far AI_Find_Flying_Fortress_City(int player, int *city)
             && city_list[i].plane == wizard_fortresses[player].plane)
             fortress_city = i;
     /* BUG: the test is the wrong way round: the computer aims Flying Fortress only at a fortress city
-       that already has it, never at one without */
+       that already has it, never at one without, so it never gives itself a Flying Fortress */
     if (city_list[fortress_city].city_spells[8] == 0)  /* Flying Fortress */
         result = -1;
     else

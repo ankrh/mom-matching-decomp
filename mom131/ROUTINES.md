@@ -9419,12 +9419,12 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xDDDD5  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Count_Dead_Heroes`](#count_dead_heroes), [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Pick_By_Weight`](#pick_by_weight).  
   Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
-- <a id="ai_pick_unit_spell"></a>**`AI_Pick_Unit_Spell`**: The computer wizard's choice of a unit spell (or Enchant Road) to cast, by fixed weights among those it knows, lowered for realms an Enchantment hinders; returns the spell number, or 0.  
+- <a id="ai_pick_unit_spell"></a>**`AI_Pick_Unit_Spell`**: The computer wizard's choice of a spell for its own units (most of them unit enchantments) or Enchant Road to cast, by fixed weights among those it knows, lowered for realms an Enchantment hinders; returns the spell number, or 0.  
   `int far AI_Pick_Unit_Spell(int player)`  
   WIZARDS.EXE 0xDE6E2  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Pick_By_Weight`](#pick_by_weight).  
   Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
-- <a id="ai_pick_opposing_enchantment"></a>**`AI_Pick_Opposing_Enchantment`**: The computer wizard's choice among the Enchantments that hinder other realms (Nature's Wrath, Life Force, Tranquility, Evil Omens), weighted by cost; returns the spell number, or 0.  
+- <a id="ai_pick_opposing_enchantment"></a>**`AI_Pick_Opposing_Enchantment`**: The computer wizard's choice among the Enchantments that hinder other realms (Nature's Wrath, Life Force, Tranquility, Evil Omens) it knows, weighted by cost, lowered for realms an Enchantment hinders; returns the spell number, or 0.  
   `int far AI_Pick_Opposing_Enchantment(int player)`  
   WIZARDS.EXE 0xDECC8  
   Calls [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Pick_By_Weight`](#pick_by_weight).  
@@ -9439,7 +9439,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xDF35C  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Pick_By_Weight`](#pick_by_weight), [`Wizard_Knows_Any_City`](#wizard_knows_any_city).  
   Called by [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell).
-- <a id="ai_pick_city_spell"></a>**`AI_Pick_City_Spell`**: The computer wizard's choice of a city enchantment, Transmute or Change Terrain among those it knows that have a target now, by fixed or turn-based weights; returns the spell number, or 0.  
+- <a id="ai_pick_city_spell"></a>**`AI_Pick_City_Spell`**: The computer wizard's choice of a spell on its own cities or lands (a city enchantment, Move Fortress, Transmute or Change Terrain) among those it knows that have a target now, by fixed or turn-based weights, lowered for realms an Enchantment hinders; returns the spell number, or 0.  
   `int far AI_Pick_City_Spell(int player)`  
   WIZARDS.EXE 0xDF758  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Find_Altar_Of_Battle_City`](#ai_find_altar_of_battle_city), [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`AI_Find_Earth_Gate_City`](#ai_find_earth_gate_city), [`AI_Find_Flying_Fortress_City`](#ai_find_flying_fortress_city), [`AI_Find_Gaias_Blessing_City`](#ai_find_gaias_blessing_city), [`AI_Find_Heavenly_Light_City`](#ai_find_heavenly_light_city), [`AI_Find_Inspirations_City`](#ai_find_inspirations_city), [`AI_Find_Move_Fortress_City`](#ai_find_move_fortress_city), [`AI_Find_Prosperity_City`](#ai_find_prosperity_city), [`AI_Find_Stream_Of_Life_City`](#ai_find_stream_of_life_city) and 12 more.  
@@ -9472,12 +9472,12 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Find_Wall_Of_Stone_City(int player, int *city)`  
   WIZARDS.EXE 0xDFD6C  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
-- <a id="ai_find_transmute_square"></a>**`AI_Find_Transmute_Square`**: Transmute's target: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal or Silver Ore by the most valuable city, stores its x, y and plane and returns 1; else 0.  
+- <a id="ai_find_transmute_square"></a>**`AI_Find_Transmute_Square`**: Transmute's target: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal or Silver Ore (or more, see the BUG below) by the most valuable city, stores its x, y and plane and returns 1; returns 0 if there is none.  
   `int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xDFDED  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
-- <a id="ai_find_change_terrain_square"></a>**`AI_Find_Change_Terrain_Square`**: Change Terrain's target: of the Desert and Swamp squares within 2 of owner's cities, takes one by the most valuable city, stores its x, y and plane and returns 1; else 0.  
-  `int far AI_Find_Change_Terrain_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
+- <a id="ai_find_change_terrain_square"></a>**`AI_Find_Change_Terrain_Square`**: Change Terrain's target: of the Desert and Swamp squares within 2 of the player's cities, takes one by the most valuable city, stores its x, y and plane and returns 1; returns 0 if there is none.  
+  `int far AI_Find_Change_Terrain_Square(int player, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xDFF6C  
   Calls [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Swamp`](#square_is_swamp).  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
