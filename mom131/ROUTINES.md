@@ -6540,8 +6540,8 @@ Unused_Game_Hook is an empty stub; nothing calls it. Empty_Loaded_Game_Hook is a
   WIZARDS.EXE 0x81DBE  
   Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Add_Vortex`](#add_vortex), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earth_To_Mud`](#apply_earth_to_mud) and 14 more.  
   Called by [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`Cast_Combat_Spell`](#cast_combat_spell).
-- <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
-  `int far Pick_Holy_Word_Target(int owner)`  
+- <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word, cast by player's side: looks for an enemy fantastic unit without Spell Lock, setting found to 0x63 (99, no unit target) if there is one, else 0.  
+  `int far Pick_Holy_Word_Target(int player)`  
   WIZARDS.EXE 0x82FA1  
   Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
 

@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (366)
+## Bugs (367)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -96,6 +96,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Pick_Dispel_Magic_Target`](ROUTINES.md#pick_dispel_magic_target) in `S80330.C`: both branches take the attacker's realms as player's, also when player defends: a defending computer wizard weighs the enemy's enchantments by the attacker's realms, not its own
 - [`Pick_Dispel_Magic_Target`](ROUTINES.md#pick_dispel_magic_target) in `S80330.C`: three tests below mask player_realms, which has bit 1 << realm, with the wrong bits, so the computer's bonuses for dispelling an enemy's protection go by the wrong realms of its spells: Elemental Armor's by Sorcery alone ("& 0" tests none), not Chaos and Nature; True Sight's by Nature, not Sorcery; Righteousness's by Sorcery and Life, not Chaos and Death
 - [`Apply_Combat_Spell`](ROUTINES.md#apply_combat_spell) in `S80330.C`: the combat and item enchantments are read from battle unit i, which is not yet set, not from unit, so Spell Lock or Righteousness cast on the target in combat, or from its items, need not stop Banish, Dispel Evil or a Chaos or Death curse, while another unit's may
+- [`Pick_Holy_Word_Target`](ROUTINES.md#pick_holy_word_target) in `S80330.C`: found is not returned, so Pick_Combat_Spell_Target takes whatever a register holds, not -1 for none, as Holy Word's target, and the test above stops no cast: a computer hero may use Holy Word from an item with no enemy fantastic unit to hit
 - [`Cast_Combat_Spell`](ROUTINES.md#cast_combat_spell) in `S83180.C`: the base cost is not taken off the casting skill left, as it is off the mana just below, so a computer wizard may spend up to the spell's cost beyond its skill
 - [`Cast_Combat_Spell`](ROUTINES.md#cast_combat_spell) in `S83180.C`: n, the Counter Magic slot, now holds the wizard's cost multiplier (5 to 30), so the 5 strength Counter Magic should lose below comes off another combat enchantment, which may end it, or at 30 off the byte past the table's end; Counter Magic keeps its strength
 - [`Cast_Combat_Spell`](ROUTINES.md#cast_combat_spell) in `S83180.C`: the wizard pays strength, without the cost reduction that the cast and Counter Magic's fizzle take off, so a spell a node fizzles costs more
@@ -371,7 +372,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (160)
+## Latent bugs (161)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -465,6 +466,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Show_Hero_Level_Up`](ROUTINES.md#show_hero_level_up) in `S78920.C`: ends without a return value, so a hero that levels returns whatever AX holds; the one caller, End_Of_Turn_Unit_Effects, ignores it
 - [`Draw_Unit_Figures_Picture`](ROUTINES.md#draw_unit_figures_picture) in `S799B0.C`: a 47 by 42 bitmap and its header take 1990 bytes, 6 more than the 0x7C paragraphs allocated for it: the foot of its last column spills past the block into world_data_space's free rest, where nothing lies while the fade uses the picture.
 - [`Unused_Pick_Disintegrate_Target`](ROUTINES.md#unused_pick_disintegrate_target) in `S80330.C`: "> 10", not ">= 10", so a unit of resistance 10, which Disintegrate cannot destroy, would be picked too
+- [`Pick_Holy_Word_Target`](ROUTINES.md#pick_holy_word_target) in `S80330.C`: status > 0 picks a unit that has died or left the battle, not one still in it (status 0); since found is never returned (below), the test changes nothing
 - [`Run_Combat_Spell_Book`](ROUTINES.md#run_combat_spell_book) in `S83180.C`: battle unit 19 is costed as the human wizard (< 20 was meant), as in Draw_Combat_Spell_Book_Page; only a spellcasting battle unit 19 would set it off, and the two sides bring at most 18 units, those summoned in battle casting no spells
 - [`Select_Combat_Spell_Target`](ROUTINES.md#select_combat_spell_target) in `S858B0.C`: Disrupt returns unit unset, on a first click a leftover stack value; Disrupt acts only on the square, but a leftover 999 would cancel the spell
 - [`Roll_Spell_Damage`](ROUTINES.md#roll_spell_damage) in `S858B0.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last calculation left

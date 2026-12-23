@@ -609,7 +609,7 @@ apply:
     case 23:
         /* a curse that destroys figures. Spell Lock wards off Banish and Dispel Evil; the empty
            branch is the original's, which a negated test does not compile to */
-        if ((spell == 0x40 || spell == 0x86) && (enchantments & 0x4000L)) {
+        if ((spell == 0x40 || spell == 0x86) && (enchantments & ENCHANTMENT_SPELL_LOCK)) {
         } else {
             Animate_Combat_Spell(x, y, spell, owner, animate, caster);
             if (spell == 0x70) {    /* Disintegrate: destroys a unit of Chaos resistance below 10 */
@@ -619,7 +619,7 @@ apply:
                 }
             } else {
                 /* Dispel Evil is 5 harder for undead to resist */
-                if (spell == 0x86 && (unit_list[battle_units[unit].unit_idx].mutations & 0x20)) {
+                if (spell == 0x86 && (unit_list[battle_units[unit].unit_idx].mutations & MUTATION_UNDEAD)) {
                     modifier -= 5;
                 }
                 /* Banish: 1 harder for each 15 mana spent above its cost */
@@ -628,7 +628,7 @@ apply:
                 }
                 /* Petrify cannot touch Stoning Immunity; empty branch as above. Else each figure
                    that fails to resist dies */
-                if (spell == 0x16 && (battle_units[unit].immunities & 2)) {
+                if (spell == 0x16 && (battle_units[unit].immunities & ABILITY_STONING_IMMUNITY)) {
                 } else {
                     count = battle_units[unit].figures;
                     for (i = 0; i < count; i++) {
@@ -692,9 +692,9 @@ apply:
     case 14:
         /* a curse with no Resist roll, which Magic Immunity (but not against Web), Righteousness against
            Chaos or Death, and Illusions Immunity against Sorcery ward off */
-        if ((!(battle_units[unit].immunities & 0x20) || spell == 5)
-            && ((spell_data[spell].realm != 2 && spell_data[spell].realm != 4) || !(enchantments & 0x40000000L))
-            && (spell_data[spell].realm != 1 || !(battle_units[unit].immunities & 8))) {
+        if ((!(battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY) || spell == 5)
+            && ((spell_data[spell].realm != 2 && spell_data[spell].realm != 4) || !(enchantments & ENCHANTMENT_RIGHTEOUSNESS))
+            && (spell_data[spell].realm != 1 || !(battle_units[unit].immunities & ABILITY_ILLUSIONS_IMMUNITY))) {
             Animate_Combat_Spell(x, y, spell, owner, animate, caster);
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].effect.w;
             if (spell == 5) {   /* Web */
@@ -730,7 +730,7 @@ apply:
         /* a unit enchantment */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         if (spell == 0x46) {    /* Haste */
-            battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x800;
+            battle_units[unit].combat_spells = battle_units[unit].combat_spells | COMBAT_SPELL_HASTE;
         } else {
             battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments | spell_data[spell].effect.l;
         }
@@ -887,7 +887,7 @@ apply:
         if (spell == 0x49) {    /* Creature Binding */
             resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
             if (resisted > 0) {
-                battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x2000;
+                battle_units[unit].combat_spells = battle_units[unit].combat_spells | COMBAT_SPELL_CREATURE_BINDING;
                 if (battle_units[unit].owner == combat_attacker) {
                     battle_units[unit].owner = combat_defender;
                 } else {
@@ -949,20 +949,25 @@ apply:
     Show_Back_Page();
 }
 
-/* The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without
-   the 0x4000 enchantment. It tests status > 0, not == 0, and returns nothing, both as in the original. */
-int far Pick_Holy_Word_Target(int owner)
+/* The computer's test for Holy Word, cast by player's side: looks for an enemy fantastic unit
+   without Spell Lock, setting found to 0x63 (99, no unit target) if there is one, else 0. */
+int far Pick_Holy_Word_Target(int player)
 {
     int i;
-    int found;  /* 0x63 when one is found, but never returned */
+    int found;  /* 0x63 when one is found */
 
     found = 0;
     for (i = 0; i < num_battle_units && found == 0; i++) {
-        if (battle_units[i].status > 0 && battle_units[i].owner != owner && battle_units[i].race >= 0x0F
-            && (battle_units[i].combat_enchantments & 0x4000L) == 0
-            && (unit_list[battle_units[i].unit_idx].enchantments & 0x4000L) == 0) {
+        /* LATENT BUG: status > 0 picks a unit that has died or left the battle, not one still in
+           it (status 0); since found is never returned (below), the test changes nothing */
+        if (battle_units[i].status > 0 && battle_units[i].owner != player && battle_units[i].race >= 0x0F
+            && (battle_units[i].combat_enchantments & ENCHANTMENT_SPELL_LOCK) == 0
+            && (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_SPELL_LOCK) == 0) {
             found = 0x63;
         }
     }
+    /* BUG: found is not returned, so Pick_Combat_Spell_Target takes whatever a register holds,
+       not -1 for none, as Holy Word's target, and the test above stops no cast: a computer hero
+       may use Holy Word from an item with no enemy fantastic unit to hit */
 }
 
