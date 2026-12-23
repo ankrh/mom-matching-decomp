@@ -1,6 +1,7 @@
 """Batch matching for the project's version (project.json): runs one matching agent per routine
-over chosen code segments of an executable (--exe, default the main one) and integrates each
-match into the version's source.
+over chosen code segments of an executable (--exe, else the one whose prefix letter in
+project.json SEGS gives: S80330 for WIZARDS.EXE) and integrates each match into the version's
+source.
 
     batch_dos.py plan SEGS [--only FUN_X,... | --only-for AGENT=FUN_X,... ...]
     batch_dos.py run SEGS [--jobs N] [--limit N] [--only FUN_X,...] [--commit] [--max-cost USD]
@@ -89,7 +90,7 @@ from match_dos import (SETTINGS, Exe, best_key, game_exe, listing, load_symbols,
                        table_extents, toolchain)
 import contorted_dos as contorted  # noqa: E402
 import overview_dos as overview  # noqa: E402
-from version_dos import (HEADER, MAIN_EXE, NAME_PREFIX, PROJECT, TYPES,  # noqa: E402
+from version_dos import (EXE_OF, HEADER, NAME_PREFIX, PREFIX, PROJECT, TYPES,  # noqa: E402
                          VERSION, Manifest, Symbols, exe_name, file_stem, fun_name, source_files,
                          version_path)
 from inventory_dos import KINDS, Inventory  # noqa: E402
@@ -99,7 +100,7 @@ from run_bench import (HERE as BENCH, MODELS, NOT_C, codex_home, codex_login_ref
                        ensure_python, parse_claude, parse_codex, run_agent, run_nudged)
 
 HEADERS = (HEADER, TYPES)                               # the headers a run may edit
-EXE = MAIN_EXE                                          # the executable worked on (--exe)
+EXE = None                                              # the executable worked on (--exe)
 AGENT = 'opus-high'                                     # the default matching agent
 MATCHERS = {'opus-high': 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',   # AGENTS.md:
             'terra-high': 'Matched by GPT-6.1 Terra on high effort.'}               # the agents whose
@@ -117,20 +118,21 @@ COMMENT = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
 
 
 def fun(at):
-    """The routine at `at` in EXE: symbols.json's name for it (a routine WIZARDS.EXE also holds
-    keeps its name there), else its FUN_ name."""
+    """The routine at `at` in EXE: symbols.json's name for it (a routine another executable also
+    holds keeps its name there), else its FUN_ name."""
     return symbols().of(EXE).get(('code', at)) or fun_name(EXE, at)
 
 
 def at_of(name):
-    """The address in EXE of a routine name: symbols.json's, else the one its FUN_ name gives."""
+    """The address in EXE of a routine name: symbols.json's, else the one its FUN_ name (EXE's
+    letter) or a bare file offset gives."""
     at = symbols().address(name, EXE)
     if at is not None and at[0] == 'code':
         return at[1]
-    m = re.fullmatch(r'(?:FUN_)?' + NAME_PREFIX + r'([0-9A-F]{5})', name.strip().upper())
-    if not m:
-        sys.exit(f'{name}: not a routine name')
-    return int(m.group(1), 16)
+    m = re.fullmatch(r'(?:FUN_)?(' + NAME_PREFIX + r')([0-9A-F]{5})', name.strip().upper())
+    if not m or m.group(1) not in ('', PREFIX[EXE]):
+        sys.exit(f'{name}: not a routine name of {EXE}')
+    return int(m.group(2), 16)
 
 
 def segfile(base):
@@ -178,7 +180,10 @@ def segments(inv, spec):
     bases = {s[1] for s in inv.segs}
     out = []
     for p in spec.split(','):
-        b = int(p[1:] if p.upper()[:1] in 'SMI' else p, 16)
+        letter = p.upper()[:1]
+        if letter in EXE_OF and EXE_OF[letter] != EXE:
+            sys.exit(f'{p}: a segment of {EXE_OF[letter]}, not of {EXE}')
+        b = int(p[1:] if letter in EXE_OF else p, 16)
         if b not in bases:
             sys.exit(f'{p}: no code segment starts at file offset {b:X}')
         out.append(b)
@@ -323,8 +328,9 @@ def task_dir(run_dir, exe_path, edits=None):
         write_lf(os.path.join(src, f), text)
         if not os.path.exists(os.path.join(base, f)):
             write_lf(os.path.join(base, f), '')
-    json.dump({str(b): v for b, v in segment_spans(exe_path).items()},
-              open(os.path.join(run_dir, 'spans.json'), 'w', encoding='utf-8'))
+    if exe_path:                                                # for match.py's check of one routine
+        json.dump({str(b): v for b, v in segment_spans(exe_path).items()},
+                  open(os.path.join(run_dir, 'spans.json'), 'w', encoding='utf-8'))
     os.makedirs(os.path.join(run_dir, 'spans'))                 # for `python match.py verify src`
     for e in manifest().exes():
         json.dump({str(b): v for b, v in segment_spans(game_exe(e)).items()},
@@ -1809,7 +1815,7 @@ def main():
         p = sub.add_parser(name)
         p.add_argument('segs')
         p.add_argument('--only', help='comma list of FUN_ names to restrict the work to')
-        p.add_argument('--exe', help="the game's executable to work on, WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE (default: the toolchain's WIZARDS.EXE)")
+        p.add_argument('--exe', help="the game's executable to work on (default: the one whose letter SEGS or the routine names give)")
         p.add_argument('--runs-dir', default=DEFAULT_RUNS)
         p.add_argument('--retry-failed', action='store_true')
     r = sub.choices['run']
@@ -1837,7 +1843,7 @@ def main():
     for name in ('repair', 'repair-plan'):
         p = sub.add_parser(name)
         p.add_argument('--files', help='comma list of source files (S8B3D0) to restrict it to')
-        p.add_argument('--exe', help="the game's executable to work on, WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE (default: the toolchain's WIZARDS.EXE)")
+        p.add_argument('--exe', help="the game's executable to work on (default: the one whose letter SEGS or the routine names give)")
         p.add_argument('--runs-dir', default=DEFAULT_RUNS)
         p.add_argument('--jobs', type=int, default=4)
         p.add_argument('--timeout', type=float, default=60, help='minutes per agent')
@@ -1848,7 +1854,7 @@ def main():
         p.add_argument('subjects', help='a JSON list of subjects (see SWEEPS)')
         p.add_argument('--plan', action='store_true', help='list the subjects, run nothing')
         p.add_argument('--only', help='comma list of subject names to restrict it to')
-        p.add_argument('--exe', help="the executable the merges' checks start from (default: the main one)")
+        p.add_argument('--exe', help="unused: a sweep's checks cover every executable")
         p.add_argument('--runs-dir', default=DEFAULT_RUNS)
         p.add_argument('--jobs', type=int, default=2)
         p.add_argument('--agent', default=AGENT, help='comma list of agents, given to subjects in turn')
@@ -1862,25 +1868,33 @@ def main():
     p = sub.add_parser('sweep-integrate')
     p.add_argument('kind', choices=SWEEPS)
     p.add_argument('dirs', nargs='+', help='run directories of the kind, judged')
-    p.add_argument('--exe', help="the executable the merges' checks start from (default: the main one)")
+    p.add_argument('--exe', help="unused: a sweep's checks cover every executable")
     p.add_argument('--runs-dir', default=DEFAULT_RUNS)
     p.add_argument('--commit', action='store_true', help='commit each integrated run')
     p = sub.add_parser('prepare')
     p.add_argument('routine')
     p.add_argument('dir')
-    p.add_argument('--exe', help="the game's executable to work on, WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE (default: the toolchain's WIZARDS.EXE)")
+    p.add_argument('--exe', help="the game's executable to work on (default: the one whose letter SEGS or the routine names give)")
     p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where earlier attempts are logged')
     p = sub.add_parser('integrate')
     p.add_argument('dirs', nargs='+', help='run directories')
-    p.add_argument('--exe', help="the game's executable to work on, WIZARDS.EXE, MAGIC.EXE or ITEMMAKE.EXE (default: the toolchain's WIZARDS.EXE)")
+    p.add_argument('--exe', help="the game's executable to work on (default: the one whose letter SEGS or the routine names give)")
     p.add_argument('--runs-dir', default=DEFAULT_RUNS, help='where batch.jsonl is')
     p.add_argument('--commit', action='store_true', help='commit each integrated routine')
     p.add_argument('--asm-ok', action='store_true',
                    help='accept assembly the inventory finds no sign of (the user reviewed it)')
     a = ap.parse_args()
     global EXE
-    a.exe = game_exe(a.exe)
-    EXE = exe_name(a.exe)
+    if not a.exe:                               # the executable SEGS's letters or a routine's name give
+        named = [x.strip().upper() for x in getattr(a, 'segs', '').split(',') if x.strip()] + \
+                [re.sub('^FUN_', '', x.strip().upper()) for x in (getattr(a, 'routine', '') or '').split(',') if x.strip()]
+        letters = {x[0] for x in named if x[0] in EXE_OF}
+        if len(letters) == 1:
+            a.exe = EXE_OF[letters.pop()]
+        elif a.cmd not in ('sweep', 'sweep-integrate'):
+            sys.exit(f'--exe: which executable ({", ".join(PREFIX)}); SEGS and the names do not say')
+    a.exe = a.exe and game_exe(a.exe)
+    EXE = a.exe and exe_name(a.exe)
     if getattr(a, 'only_for', None):
         if a.only or getattr(a, 'split', False):
             sys.exit('--only-for takes the place of --only and --split')

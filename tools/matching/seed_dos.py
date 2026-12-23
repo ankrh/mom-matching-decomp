@@ -1,7 +1,7 @@
 """Seed a segment file's placeholders with their routines' string literals, from the executable
 its name is for (WIZARDS.EXE's S*.C, MAGIC.EXE's M*.C, ITEMMAKE.EXE's I*.C).
 
-    seed_dos.py [--version DIR] [--exe EXE] [FILES...]
+    seed_dos.py [--version DIR] --exe EXE [FILES...]
 
 BCC stores a file's string literals one after another in order of first use (after its
 initialized data), once each, and with -d a literal that is the tail of an earlier one inside
@@ -164,7 +164,7 @@ def seed_text(text, lits, matched_names, exe):
 def main():
     p = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     p.add_argument('--version', default=VERSION)
-    p.add_argument('--exe')
+    p.add_argument('--exe', required=True)
     p.add_argument('files', nargs='*')
     a = p.parse_args()
     import subprocess
@@ -174,7 +174,7 @@ def main():
     inv.run()
     places = data_places(subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify',
                                          a.version, exe_path], capture_output=True, text=True).stdout)
-    lead = PREFIX[exe.name] or 'S'
+    lead = PREFIX[exe.name]
     files = a.files or [f for f in source_files(a.version) if re.fullmatch(lead + r'[0-9A-F]{5}\.C', f)]
     for sf in files:
         lits, held, changed = seed_file(a.version, sf, exe, inv, places)

@@ -1,17 +1,17 @@
-"""Relinks one of a version's executables from its source with Borland C++ 3.1's TLINK and
-compares it with the game's, byte for byte.
+"""Relinks a version's executables from its source with Borland C++ 3.1's TLINK and compares
+each with the game's, byte for byte: --exe's, else every one that matches.json lists.
 
     link_dos.py [DIR] [--exe EXE] [--out PATH] [--opts OPTIONS] [--libs LIBS]
 
 Every .C and .ASM file of DIR is built as `match_dos.py verify` builds it, and the files
-matches.json lists for the executable (default WIZARDS.EXE) are linked in the order it shows:
+matches.json lists for the executable are linked in the order it shows:
 C0M.OBJ, the first resident file, the overlaid files in address order between /o and /o-, then
 the other resident files in address order; then the libraries (CM.LIB, and OVERLAY.LIB where
-there are overlays). The result is written to --out (default: build/<EXE> in a scratch
-directory, kept only with --out, with TLINK's map beside it) and its differences with the game's
-are listed by region: the MZ header, the relocation table, the load module's segments and the
-overlays. TLINK stamps the overlay information with the date; DOS's date is set to the game's for
-the link.
+there are overlays). The result is written to --out, which takes --exe (default: build/<EXE> in a
+scratch directory, kept only with --out, with TLINK's map beside it), and its differences with
+the game's are listed by region: the MZ header, the relocation table, the load module's segments
+and the overlays. TLINK stamps the overlay information with the date; DOS's date is set to the
+game's for the link.
 """
 import argparse
 import os
@@ -154,7 +154,15 @@ def main():
     ap.add_argument('--all-messages', action='store_true')
     ap.add_argument('--regions', type=int, default=40, help='most differing regions to list')
     a = ap.parse_args()
-    game = Exe(game_exe(a.exe))
+    if a.out and not a.exe:
+        ap.error('--out takes --exe')
+    exes = [a.exe] if a.exe else Manifest(a.version).exes()
+    return max(link_one(a, e) for e in exes)
+
+
+def link_one(a, exe):
+    """Relink exe and compare it with the game's: 0 when they are the same."""
+    game = Exe(game_exe(exe))
     man = Manifest(a.version)
     cfg = {'bcc': man.bcc, 'tasm': man.tasm}
     res, ovl = link_order(game, a.version)

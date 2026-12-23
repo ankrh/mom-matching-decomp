@@ -30,8 +30,7 @@ Copy `tools/` and write a `project.json` at the repository's root:
 |---|---|
 | `game` | the game's name |
 | `version` | the version directory the tools default to |
-| `executables` | each executable, in the order names prefer them (the first is the main one), with its name prefix and the SHA-256 of the game's file |
-| `segment_file_prefix` | the letter of the main executable's segment files |
+| `executables` | each executable, with its prefix (its own letter from G to Z, which its placeholder names take after `FUN_`, `g_` or `s_` and its segment files begin with) and the SHA-256 of the game's file; the tools prefer none of them |
 | `source` | `dir`: the folder of a version's directory that holds its source; `shared`: the folder in it of the files built into more than one executable (each other file's folder is its executable's name in lower case) |
 | `headers` | `declarations` (globals and prototypes) and `types` (record layouts) |
 | `env_prefix` | the prefix of the environment variables the tools read (`<prefix>_BORLAND`, `_DOSBOX`, `_GAME`, `_OBJCACHE`) |

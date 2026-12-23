@@ -35,16 +35,19 @@ def _project():
 
 
 ROOT, PROJECT = _project()
-EXES = tuple(PROJECT['executables'])                # in the order names prefer them; the first main
-PREFIX = {e: x['prefix'] for e, x in PROJECT['executables'].items()}
-MAIN_EXE = EXES[0]
+EXES = tuple(PROJECT['executables'])                # each alike: the tools prefer none
+PREFIX = {e: x['prefix'] for e, x in PROJECT['executables'].items()}   # its names' and files' letter
 VERSION = os.path.join(ROOT, PROJECT['version'])    # the version directory the tools default to
 HEADER = PROJECT['headers']['declarations']         # every file includes it
 TYPES = PROJECT['headers']['types']                 # the record layouts, which HEADER includes first
 ENV = PROJECT['env_prefix']                         # of the environment variables the tools read
-SEGMENT = PROJECT['segment_file_prefix']            # the main executable's file names' letter
-NAME_PREFIX = '(?:' + '|'.join(re.escape(p) for p in PREFIX.values() if p) + ')?'   # in a regex
-FILE_PREFIX = '(?:' + '|'.join(re.escape(p or SEGMENT) for p in PREFIX.values()) + ')'
+if any(not re.fullmatch('[G-Z]', p) for p in PREFIX.values()) or len(set(PREFIX.values())) < len(PREFIX):
+    raise SystemExit("project.json: each executable's prefix is its own letter from G to Z")
+EXE_OF = {p: e for e, p in PREFIX.items()}           # the executable a prefix letter names
+# In a regex: a placeholder's letter. A name may lack one (an older version's names), and a
+# placeholder may be named by any executable that holds what it names (AGENTS.md: Names).
+NAME_PREFIX = '(?:' + '|'.join(re.escape(p) for p in PREFIX.values()) + ')?'
+FILE_PREFIX = '(?:' + '|'.join(re.escape(p) for p in PREFIX.values()) + ')'
 WIDTH = 100
 SOURCE_DIR = PROJECT['source']['dir']               # a version's source tree, in its directory
 SHARED_DIR = PROJECT['source']['shared']            # its folder of files built into several exes
@@ -149,7 +152,7 @@ def data_name(exe, off):
 
 def file_stem(exe, base):
     """The source file named for the segment at file offset base of exe, without extension."""
-    return f'{PREFIX[exe] or SEGMENT}{base:05X}'
+    return f'{PREFIX[exe]}{base:05X}'
 
 
 def _parse(addr):

@@ -254,7 +254,7 @@ def main():
     p.add_argument('files', nargs='*')
     a = p.parse_args()
     a.exe = game_exe(a.exe)
-    lead = PREFIX[exe_name(a.exe)] or 'S'
+    lead = PREFIX[exe_name(a.exe)]
     files = a.files or [f for f in source_files(a.version) if re.match(lead + r'[0-9A-F]{5}\.C$', f)]
     bad = 0
     for f in files:

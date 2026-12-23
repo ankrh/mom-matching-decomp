@@ -1,7 +1,7 @@
-"""Instrument: maps a version's data segment (DGROUP) against an executable's (default WIZARDS.EXE),
+"""Instrument: maps a version's data segment (DGROUP) against an executable's,
 read by the user and by agents working on the data.
 
-    data_dos.py DIR [EXE] [--gaps N]
+    data_dos.py DIR EXE [--gaps N]
 
 Builds and checks the version as `match_dos.py verify` does, then accounts for every byte of
 DGROUP. Its bounds are C0M.OBJ's: initialized data from ds:0 to its _BSS, uninitialized data from
@@ -178,7 +178,7 @@ def main():
     from layout_dos import segment_spans
     ap = argparse.ArgumentParser()
     ap.add_argument('dir')
-    ap.add_argument('exe', nargs='?')
+    ap.add_argument('exe')
     ap.add_argument('--gaps', type=int, default=20, help='how many unaccounted runs to list')
     a = ap.parse_args()
     exe = game_exe(a.exe)
