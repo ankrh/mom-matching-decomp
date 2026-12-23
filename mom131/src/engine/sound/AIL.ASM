@@ -1351,6 +1351,9 @@ _AIL_Interrupt_Divisor PROC FAR
         push    di
         pushf
         cli
+
+        ; The divisor Set_PIT_Divisor keeps in L22732, read with interrupts off as the
+        ; runtime's other reads of its data are
         mov     ax, word ptr cs:L22732
 
         ; Restore the flags
@@ -3107,7 +3110,9 @@ _DIGPAK_Detect_Device PROC FAR
         push    ds
         push    si
         push    di
-        mov     ax, 1                   ; found
+
+        ; Found, whatever the settings: the driver found its card when it was loaded
+        mov     ax, 1
         pop     di
         pop     si
         pop     ds
@@ -3429,9 +3434,11 @@ _DIGPAK_Register_Sound_Buffer PROC FAR
         push    si
         push    di
 
-        ; In VOC file mode: stop the sound (DIGPAK_Stop_Digital_Playback(0)) and turn to buffer mode
+        ; Already in buffer mode (L2346A 1): straight to the copy
         cmp     word ptr cs:L2346A, 0
         jne     short regbuf_copy
+
+        ; In VOC file mode: stop the file's sound (DIGPAK_Stop_Digital_Playback(0)) ...
         push    ax                      ; push 0
         push    bp
         mov     bp, sp
@@ -3440,22 +3447,33 @@ _DIGPAK_Register_Sound_Buffer PROC FAR
         push    cs
         call    near ptr _DIGPAK_Stop_Digital_Playback
         add     sp, 2
+
+        ; ... and turn to buffer mode
         mov     word ptr cs:L2346A, 1
 
-        ; Copy the buffer's time constant, samples and length, and set it waiting
+        ; DI: the buffer's index into the adapter's tables of words, buffer * 2; DS:SI: the
+        ; caller's sound buffer
 regbuf_copy:
         mov     di, buffer
         shl     di, 1
         lds     si, sound_buffer
+
+        ; Keep its VOC time constant (L23462), for Play_Sound_Buffer to turn into a rate
         mov     ax, word ptr [si+AIL_SB_RATE]
         mov     word ptr cs:L23462[di], ax
+
+        ; ... the far address of its samples (L23452, L23456) ...
         les     bx, dword ptr [si+AIL_SB_DATA]
         mov     word ptr cs:L23452[di], bx
         mov     word ptr cs:L23456[di], es
+
+        ; ... and their length in bytes, a dword (L2345A, L2345E)
         mov     ax, word ptr [si+AIL_SB_LEN]
         mov     word ptr cs:L2345A[di], ax
         mov     ax, word ptr [si+AIL_SB_LEN+2]
         mov     word ptr cs:L2345E[di], ax
+
+        ; Set it waiting to play (L23466), for Find_Waiting_Sound_Buffer to pick
         mov     word ptr cs:L23466[di], AIL_DAC_STOPPED
         pop     di
         pop     si
@@ -3480,8 +3498,10 @@ _DIGPAK_Sound_Buffer_Status PROC FAR
         push    ds
         push    si
         push    di
+
+        ; The buffer's status word in L23466, a word per buffer
         mov     bx, buffer
-        shl     bx, 1                   ; a word per buffer
+        shl     bx, 1
         mov     ax, word ptr cs:L23466[bx]
         pop     di
         pop     si
@@ -3810,24 +3830,34 @@ _DIGPAK_Start_Digital_Playback PROC FAR
         push    si
         push    di
 
-        ; Buffer mode: if none plays, play the one that waits
+        ; By the mode, L2346A: 0 for a VOC file
         cmp     word ptr cs:L2346A, 0
         je      short start_voc
+
+        ; Buffer mode: nothing to do while a buffer plays (L2346C), since its end starts the
+        ; next (Sound_Buffer_Piece_End_Callback)
         cmp     word ptr cs:L2346C, AIL_DAC_PLAYING
         je      short start_done
+
+        ; Else the buffer that waits to play, if any
         call    _Find_Waiting_Sound_Buffer
         cmp     ax, 0FFFFh
         je      short start_done
+
+        ; Mark the sound playing and start that buffer: Play_Sound_Buffer(buffer)
         mov     word ptr cs:L2346C, AIL_DAC_PLAYING
         push    ax
         call    _Play_Sound_Buffer
         add     sp, 2
         jmp     short start_done
 
-        ; VOC file mode: play the file if it is ready
+        ; VOC file mode: only a file DIGPAK_Play_VOC_File made ready (AIL_DAC_STOPPED), not one
+        ; playing or done
 start_voc:
         cmp     word ptr cs:L2346C, AIL_DAC_STOPPED
         jne     short start_done
+
+        ; Mark it playing and start its blocks from L23470
         mov     word ptr cs:L2346C, AIL_DAC_PLAYING
         call    _Play_VOC_Blocks
 start_done:
@@ -3904,6 +3934,9 @@ _DIGPAK_VOC_Playback_Status PROC FAR
         push    ds
         push    si
         push    di
+
+        ; The playback status L2346C, AIL_DAC_DONE once the sound has run out
+        ; (Find_Waiting_Sound_Buffer, Play_VOC_Blocks)
         mov     ax, word ptr cs:L2346C
         pop     di
         pop     si
