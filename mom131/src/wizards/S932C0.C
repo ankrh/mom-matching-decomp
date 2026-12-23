@@ -5,8 +5,8 @@ int g_C926;
 char far *spell_descriptions[16]; /* by row: 0-7 the two open pages, 8-15 the two pages being turned to */
 int wizard_picture; /* the player's wizard */
 int familiar_picture; /* by the player's primary realm */
-int g_C96C;
-int g_C96E;
+int lab_overlay_picture;
+int wizlab_picture;
 char g_C970[2];
 /*
  * Animates, in four frames of the "book" animation, the spell book's leaf turning from
@@ -168,11 +168,11 @@ void far Draw_Spell_Book_Screen(void)
 void far Draw_Wizlab_Frame(void)
 {
     Restore_Back_Page_From_Page_2();
-    Draw_Picture(0x95, 0x85, g_C96E);
+    Draw_Picture(0x95, 0x85, wizlab_picture);
     Reset_Picture_Frame(wizard_picture);
     Draw_Picture(0x45, 0x4B, wizard_picture);
     Draw_Picture(0xBE, 0xA0, familiar_picture);
-    Draw_Clipped_Picture(0x84, -3, g_C96C);
+    Draw_Clipped_Picture(0x84, -3, lab_overlay_picture);
 }
 
 /* Blanks the whole 320x200 screen to black (color 0); the redraw routine while a newly learned spell is announced. */
@@ -193,14 +193,14 @@ void far Load_Wizlab_Pictures(void)
     /* the portrait first only for its palette: the next load into screen_space replaces it */
     wizard_picture = Load_LBX_Entry_Into_Space("Wizlab", wizard_records[0].portrait, screen_space);
     Load_Picture_Base_Palette(wizard_picture);
-    g_C96E = Load_LBX_Entry_Into_Space("Wizlab", 19, screen_space);
+    wizlab_picture = Load_LBX_Entry_Into_Space("Wizlab", 19, screen_space);
     Set_Draw_To_Back_Page();
-    Draw_Picture(0, 0, g_C96E);
+    Draw_Picture(0, 0, wizlab_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    g_C96E = Load_LBX_Entry_Into_Space("Wizlab", 20, screen_space);
+    wizlab_picture = Load_LBX_Entry_Into_Space("Wizlab", 20, screen_space);
     familiar_picture = Append_LBX_Entry_To_Space("Wizlab", realm + 14, screen_space);
-    g_C96C = Append_LBX_Entry_To_Space("Wizlab", 21, screen_space);
+    lab_overlay_picture = Append_LBX_Entry_To_Space("Wizlab", 21, screen_space);
     wizard_picture = Append_LBX_Entry_To_Space("Wizlab", wizard_records[0].portrait, screen_space);
 }
 
@@ -267,8 +267,8 @@ int far Show_Learned_Spell(int spell, int was_researched)
         Draw_Picture(0, 0, spell_book_screen_picture);
         Save_Back_Page_To_Page_2();
         Set_Draw_To_Shown_Page();
-        /* the spell's place among the known spells' pages (all but the two research pages):
-           its pair from cur_spell_book_page, its side and its row g_C926 (j stops one past it) */
+        /* the spell's place among the known and learnable spells' pages (all but the two research
+           pages): its pair from cur_spell_book_page, its side and its row g_C926 (j stops one past it) */
         found = 0;
         for (i = 0; i < num_spell_book_pages - 2 && found == 0; i++) {
             for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
@@ -500,9 +500,9 @@ void far Load_Spell_Descriptions(int turn_to_page)
 }
 
 /*
- * Runs the Apprentice advisor: the player's whole spell book, known spells and research pages,
- * opened at the research pages, its pages turned with the corner arrows until a click below
- * them or Esc; each spell shown has its help.
+ * Runs the Apprentice advisor: the player's whole spell book, known and learnable spells and the
+ * research pages, opened at the research pages, its pages turned with the corner arrows until a
+ * click below them or Esc; each known spell and research choice shown has its help.
  */
 void far Run_Apprentice_Screen(void)
 {
@@ -536,8 +536,8 @@ void far Run_Apprentice_Screen(void)
     Set_Help_Regions(help_regions, 10);
     while (done == 0) {
         input = Get_Input();
-        /* the open pair's spells' help: regions 2-5 the left page's, 6-9 the right page's; spell
-           0xD6 has its help at record 0x291 */
+        /* the help of the open pair's spells but the learnable ones: regions 2-5 the left page's,
+           6-9 the right page's; Spell of Return (0xD6) has its help at record 0x291 */
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)
@@ -591,9 +591,10 @@ void far Run_Apprentice_Screen(void)
 }
 
 /*
- * Draws spell book page `page` into bitmap: each spell's name (highlighted if being researched), its
- * casting cost and turns, or on the research pages its research cost and turns, and its description,
- * then the page's title, centred for a left page (left_page 1) or a right one.
+ * Draws spell book page `page` into bitmap: each spell's name (highlighted if being researched, in
+ * other font styles if only learnable), its casting cost and turns, or on the research pages its
+ * research cost and turns, and its description, then the page's title, centred for a left page
+ * (left_page 1) or a right one.
  */
 void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
 {
