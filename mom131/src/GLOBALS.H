@@ -3075,7 +3075,7 @@ extern int g_CA74;
 /* TERRAIN.C */
 extern int (*terrain_type_tables)[256];
 /* CITYVIEW.C */
-extern int city_view_buf, city_has_fortress, city_has_summoning_circle, city_ground_frame, g_CA80, g_CA7E, (far *city_view_grid)[23], new_building;
+extern int city_view_buf, city_has_fortress, city_has_summoning_circle, city_ground_frame, cityscap_109_picture, cityscap_110_picture, (far *city_view_grid)[23], new_building;
 /* PATHCACH.C */
 extern int path_cache_misses, path_cache_hits;
 /* DIALOG_M.C */

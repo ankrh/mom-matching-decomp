@@ -734,8 +734,8 @@ void far Load_City_View_Pictures(void)
     building_pictures[35] = Append_LBX_Entry_To_Space("CITYSCAP", 0x68, picture_space);
     for (i = 0; i < 4; i++)
         sold_building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x69, picture_space);
-    g_CA80 = Append_LBX_Entry_To_Space("CITYSCAP", 0x6D, picture_space);
-    g_CA7E = Append_LBX_Entry_To_Space("CITYSCAP", 0x6E, picture_space);
+    cityscap_109_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x6D, picture_space);
+    cityscap_110_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x6E, picture_space);
     city_walls_build_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x72, picture_space);
     gold_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 0x49, picture_space);
 }

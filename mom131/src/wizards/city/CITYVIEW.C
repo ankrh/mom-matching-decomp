@@ -2,8 +2,8 @@
 int new_building; /* building_data index, or 100 and up for a feature, that dissolves in; -1 none */
 int (far *city_view_grid)[23]; /* [row][column], 15 rows: 0 empty, 1 lot, 2 house, -1 off the ground, -2 road, -3 tree,
                           -4 rock, -5 road kept beside a lot, 3 .. 34 building_data index, 100 .. 106 feature */
-int g_CA7E;
-int g_CA80;
+int cityscap_110_picture;
+int cityscap_109_picture;
 int city_ground_frame; /* 0 Cursed Lands, 1 Flying Fortress, 2 Famine, 3 Gaia's Blessing, 4 none */
 int city_has_summoning_circle;
 int city_has_fortress;
@@ -406,9 +406,9 @@ void far Draw_City_Ground_And_Roads(int x, int y)
 
     Set_Picture_Frame(city_ground_picture, city_ground_frame);
     Draw_Picture_To_Bitmap(city_ground_picture, city_view_buf);
-    /* g_CA80 (CITYSCAP entry 0x6D) goes to work_picture_buf, which nothing reads before it is drawn over. */
-    Reset_Picture_Frame(g_CA80, 0);
-    Draw_Picture_To_Bitmap(g_CA80, work_picture_buf);
+    /* cityscap_109_picture (CITYSCAP entry 0x6D) goes to work_picture_buf, which nothing reads before it is drawn over. */
+    Reset_Picture_Frame(cityscap_109_picture, 0);
+    Draw_Picture_To_Bitmap(cityscap_109_picture, work_picture_buf);
     Erase_Unused_City_Roads(city_view_buf);
     Draw_Bitmap(x + 1, y + 0x11, city_view_buf);
 }
