@@ -203,6 +203,11 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         Remove_City(combat_target_idx);
         city_razed = 0;
     }
+    /* BUG: when monsters take an undefended outpost and reduce it to ruins, the next city in
+       city_list vanishes from the map as well (unless the outpost was the last). An outpost's
+       population is 0, so Conquer_Undefended_City sets city_razed to 1, and its
+       Turn_City_Into_Ruins has already removed the city, moving the later cities down; this
+       removes city_list[combat_target_idx] again, now the next city. Fixed in CP 1.60 (W526FIX). */
     if (city_razed == 1) {
         Change_City_Owner(combat_target_idx, attacker);
         Remove_City(combat_target_idx);
