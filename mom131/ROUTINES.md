@@ -10804,7 +10804,7 @@ Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their hi
 
 ## M44E70.C
 
-- <a id="build_block_exits"></a>**`Build_Block_Exits`**: Builds the 12 x 8 block_exits that Find_Block_Route searches from the 60 x 40 square_costs (0xFF impassable): bits 1/4/8/2 open a block's exits north/south/west/east, 0x10/0x40/0x80/0x20 an open edge.  
+- <a id="build_block_exits"></a>**`Build_Block_Exits`**: Builds a plane's 12 x 8 block-exit map of 5 x 5 blocks, of the kind Find_Block_Route searches, from its 60 x 40 square_costs (0xFF impassable): a block's edge is open (BLOCK_EDGE_*) where a passable square of it touches a passable square of its neighbour, and its exit too (BLOCK_EXIT_*) where a path also leads across the block into the neighbour; west and east wrap round the map.  
   `void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *block_exits)`  
   MAGIC.EXE 0x44E70  
   Calls [`Find_Cheapest_Grid_Path`](#find_cheapest_grid_path).  
