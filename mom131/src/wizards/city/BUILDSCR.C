@@ -69,10 +69,11 @@ void far Run_Build_Screen(void)
     if (num_garrison == 9)
         city_garrison_full = 1;
     choice = city_list[cur_city].producing;
-    /* BUG: when what the city is producing is not listed (Spearmen dropped from 12 or more units,
-       or a building whose needed building was sold this turn), build_choice_idx keeps the last
-       build screen's choice, so another entry, perhaps one past this city's list, is shown
-       chosen and Ok sets it */
+    /* BUG: a city producing what the build screen no longer offers it, such as a building whose
+       terrain it has lost to Corruption, opens the screen with another choice shown chosen, the
+       place chosen on the last build screen or an entry past this city's list, and Ok sets the
+       city producing that. build_choice_idx is set only when the city's producing is found in
+       build_choices, and otherwise keeps its last value. */
     for (i = 0; i < num_build_choices; i++) {
         if (build_choices[i] == choice) {
             build_choice_idx = i;
@@ -244,9 +245,10 @@ void far Add_Build_Screen_Controls(void)
         help_regions[39].help_entry = -1;
         help_regions[40].help_entry = -1;
         help_regions[41].help_entry = -1;
-        /* BUG: runs on past the four ability regions 38-41 for a unit with more than four
-           abilities: while that unit is chosen, region 42 gives the fifth's help instead of its
-           own (0x1F0), and the rest fill regions past the 43 in use */
+        /* LATENT BUG: a unit with more than four abilities would, while chosen, give region 42
+           the fifth's help instead of its own (0x1F0), and fill regions past the 43 in use with
+           the rest. The loop runs to num_abilities, past the four ability regions 38-41, but no
+           unit a city can build has more than four (Paladins have four). */
         for (i = 0; i < num_abilities; i++)
             help_regions[i + 38].help_entry = build_abilities->help_entries[i];
     }
