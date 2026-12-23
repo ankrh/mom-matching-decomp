@@ -225,6 +225,12 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
         } else {
             n = 1;
         }
+        /* BUG: the computer does not cast Flame Strike, Holy Word, Death Spell, Call Chaos or Mass
+           Healing while whatever its effect value happens to name is set on its side: Mass Healing
+           not while its own True Light is in effect. These five are instant and Apply_Combat_Spell
+           sets no combat_wide_enchantments entry for them (Cast_Combat_Spell leaves the four out of
+           the same test), but here each one's spell_data effect.w is still read as an entry, Mass
+           Healing's being True Light's (0). Fixed in CP 1.60 (W122FIX). */
         if (combat_wide_enchantments[spell_data[spell].effect.w + n] > 0) {
             return -1;
         }
