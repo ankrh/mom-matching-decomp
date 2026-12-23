@@ -56,25 +56,4 @@ Document: AGENTS.md
 Section: Document tiers (the `mom131/ROUTINES.md` row)
 Change: addition
 Text:
-| `mom131/ROUTINES.md` | GENERATED: every routine, file by file in the source's folders, with what it does, its role in the game and its addresses; `tools/matching/overview_dos.py` makes it from the source, nobody edits it |
-
-Document: AGENTS.md
-Section: Source layout
-Change: deletion
-Text:
-Each routine's comment begins with one sentence on what it does in the game's terms: in C
-just above its definition, in assembly in the `;` comment above its `PROC`, after a line
-giving its C prototype. A file's opening comment says what the file holds as a whole and
-lists no routines. The version's `ROUTINES.md`, the overview of every routine, is made from
-these comments (user, 2026-12-22).
-
-Document: AGENTS.md
-Section: Source layout
-Change: addition
-Text:
-Each routine's comment begins with one sentence on what it does in the game's terms, then a
-sentence or two on its role: when the game uses it and what for (user, 2026-12-23). In C it is
-just above its definition, in assembly in the `;` comment above its `PROC`, after a line
-giving its C prototype. A file's opening comment says what the file holds as a whole and
-lists no routines. The version's `ROUTINES.md`, the overview of every routine, is made from
-these comments (user, 2026-12-22).
+| `mom131/ROUTINES.md` | GENERATED: every routine, file by file, with what it does; `tools/matching/overview_dos.py` makes it from the source, nobody edits it |
