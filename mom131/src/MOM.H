@@ -3041,7 +3041,7 @@ extern char *hero_name;
 extern char g_C9F2[];
 extern int ai_refresh_needed;
 /* SB4B90.C */
-extern int g_CA30, selection_highlight, g_CA2C, cancel_button, g_CA28, background_picture, mastery_transition_animation, enchantment_list_scroll[], additional_power_slider, cur_spell, animation_frame;
+extern int spell_screen_picture, selection_highlight, g_CA2C, cancel_button, g_CA28, background_picture, mastery_transition_animation, enchantment_list_scroll[], additional_power_slider, cur_spell, animation_frame;
 extern int g_CA12, max_additional_power;
 extern char g_CA0E[];
 extern int *wizard4_enchantments, *wizard3_enchantments, *wizard2_enchantments, *wizard1_enchantments, num_wizard_enchantments[];

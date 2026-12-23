@@ -20,7 +20,7 @@ int g_CA28;
 int cancel_button;
 int g_CA2C;
 int selection_highlight;
-int g_CA30;
+int spell_screen_picture;
 char the_text[5] = " the ";
 char blank_text[1] = {0};
 char select_hero_to_resurrect_text[27] = "Select a hero to Ressurect";
@@ -96,7 +96,7 @@ void far Load_Overland_Additional_Power(void)
     background_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 5, screen_space);
     g_CA42 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
     g_CA40 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
-    g_CA30 = Append_LBX_Entry_To_Space(spellscr_lbx, 0x2A, screen_space);
+    spell_screen_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 0x2A, screen_space);
     Reset_Color_Cycle();
 }
 
@@ -148,8 +148,9 @@ void far Draw_Overland_Additional_Power(void)
 }
 
 /*
- * Runs the overland Additional Power panel over the spell book for spell at slot (0..11, 6.. the
- * right page) until OK is picked, leaving its strength in wizard_records[0].casting_cost.
+ * Runs the human player's overland Additional Power panel for spell at spell book slot (0..11, 6..
+ * the right page; the panel goes on the other page) until OK is picked, leaving the spell's
+ * strength in wizard_records[0].casting_cost and what it costs them in casting_cost_left.
  */
 void far Run_Overland_Additional_Power(int spell, int slot)
 {
@@ -172,7 +173,7 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     cur_spell = spell;
     Clear_Controls();
     Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
-    ok_button = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
+    ok_button = Add_Button(x + 0x7B, y + 0x12, blank_text, spell_screen_picture, ok_hotkey, -1);
     Set_Redraw_Routine(Draw_Overland_Additional_Power, 2);
     leave_screen = 0;
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
@@ -195,7 +196,8 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     Clear_Controls();
     Disable_Redraw_Routine();
     /* BUG: called without screen_space: it undoes the mark of whatever segment number the stack
-       holds there, writing a stray word into memory, and leaves the panel's pictures in screen_space */
+       holds there, writing a stray word into memory, and leaves the panel's pictures in screen_space.
+       The cast is kept: the bytes push no argument, which the prototype cannot give */
     ((void (far *)(void))Undo_Space_To_Mark)();
 }
 
@@ -212,7 +214,7 @@ void far Load_Combat_Additional_Power(void)
     background_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 5, screen_space);
     g_CA42 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
     g_CA40 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
-    g_CA30 = Append_LBX_Entry_To_Space(spellscr_lbx, 0x2A, screen_space);
+    spell_screen_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 0x2A, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
@@ -273,8 +275,9 @@ void far Draw_Combat_Additional_Power(void)
 }
 
 /*
- * Runs the combat Additional Power panel for spell at slot, cast by battle unit caster (over 0x13:
- * the wizard), until OK is picked; returns the spell's cost plus the extra power picked.
+ * Runs the human player's combat Additional Power panel for spell at spell book slot, cast by
+ * battle unit caster (over 0x13: the wizard), until OK is picked; returns the spell's strength, its
+ * cost plus the extra power picked.
  */
 int far Run_Combat_Additional_Power(int spell, int slot, int caster)
 {
@@ -321,7 +324,7 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
     additional_power_slider = 3;
     Clear_Controls();
     Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
-    ok_button = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
+    ok_button = Add_Button(x + 0x7B, y + 0x12, blank_text, spell_screen_picture, ok_hotkey, -1);
     Set_Redraw_Routine(Draw_Combat_Additional_Power, 2);
     leave_screen = 0;
     while (leave_screen == 0) {
@@ -362,16 +365,16 @@ void far Load_Disjunction_Screen(int spell)
     active_enchantment_spells = Near_Allocate_Next(0x120);
     active_enchantment_owners = Near_Allocate_Next(0x90);
     Mark_Space(screen_space);
-    g_CA30 = Append_LBX_Entry_To_Space(spellscr_lbx, 1, screen_space);
+    spell_screen_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 1, screen_space);
     left = 0x32;
     top = (5 - num_players) * 0x17;
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
     /* the frame's top, then its bottom moved up to close it after the last wizard's row */
     Set_Window(0, 0, 0x13F, top + (num_players - 2) * 0x2E + 0x38);
-    Draw_Clipped_Picture(left, top, g_CA30);
+    Draw_Clipped_Picture(left, top, spell_screen_picture);
     Set_Window(0, top + (num_players - 2) * 0x2E + 0x38, 0x13F, 0xC7);
-    Draw_Clipped_Picture(left, top + (num_players - 2) * 0x2E - 0x8A, g_CA30);
+    Draw_Clipped_Picture(left, top + (num_players - 2) * 0x2E - 0x8A, spell_screen_picture);
     if (top > 0) {
         VGA_Draw_Line(left, top - 1, left + 0xD0, top - 1, 1);
         VGA_Draw_Line(left, top + (num_players - 2) * 0x2E + 0x3E, left + 0xD0,
@@ -598,9 +601,10 @@ int far Run_Disjunction_Screen(int spell, int player)
     Dissolve_To_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     Near_Allocate_Undo();
-    /* LATENT BUG: returns no value, though the overland spell casting stores it as whether the
-       spell was cast; it is read only for Chaos and Death spells, and Disjunction (Arcane) and
-       Disjunction True (Sorcery) are neither */
+    /* LATENT BUG: returns no value, though the overland spell casting stores it (for Spell
+       Binding, through Cast_Spell_Binding) as whether the spell was cast; it reads that only after
+       a Chaos or Death spell, for Nature's Wrath, and Disjunction (Arcane), Disjunction True and
+       Spell Binding (Sorcery) are neither */
 }
 /*
  * Resolves the human player's Spell Binding on the enchantment at line (3 * (wizard - 1) + its
@@ -631,7 +635,8 @@ void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
     success = 0;
     /* BUG: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and
        Archmage, as the computer's Spell Binding does; here it multiplies the chance itself, by the
-       target's Archmage and Mastery of Spell Binding's realm, so their enchantments are easier to take */
+       target's Archmage and Sorcery Mastery (Spell Binding's realm), so their enchantments are
+       easier to take */
     chance = spell_data[enchantment].cost + wizard_records[player].casting_cost;
     chance = wizard_records[player].casting_cost * 250L / chance;
     chance = Cost_Against_Dispel(chance, wizard, spell_data[spell].realm);
@@ -712,7 +717,8 @@ void far Apply_Disjunction(int line, int player, int spell, int wizard)
     success = 0;
     /* BUG: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and
        Archmage, as the computer's Disjunction does; here it multiplies the chance itself, by the
-       target's Archmage and Mastery of spell's realm, so their enchantments are easier to end */
+       target's Archmage and, for Disjunction True, Sorcery Mastery, so their enchantments are
+       easier to end */
     chance = spell_data[enchantment].cost + wizard_records[player].casting_cost;
     chance = wizard_records[player].casting_cost * 250L / chance;
     chance = Cost_Against_Dispel(chance, wizard, spell_data[spell].realm);

@@ -3634,7 +3634,7 @@
   "cancel_button": {"WIZARDS.EXE": "ds:0xCA2A"},
   "g_CA2C": {"WIZARDS.EXE": "ds:0xCA2C"},
   "selection_highlight": {"WIZARDS.EXE": "ds:0xCA2E"},
-  "g_CA30": {"WIZARDS.EXE": "ds:0xCA30"},
+  "spell_screen_picture": {"WIZARDS.EXE": "ds:0xCA30"},
   "wizard_target_background": {"WIZARDS.EXE": "ds:0xCA32"},
   "work_picture_buf1": {"WIZARDS.EXE": "ds:0xCA34"},
   "work_picture_buf2": {"WIZARDS.EXE": "ds:0xCA36"},
