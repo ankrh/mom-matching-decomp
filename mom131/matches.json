@@ -536,8 +536,8 @@
   "ITEMMAKE.EXE": {
     "I060B0.C": ["main", "Load_Spell_List_Pictures", "Init_Item_Editor", "Draw_Item_Editor", "Make_Item_Name", "Calculate_Item_Cost",
       "List_Embeddable_Spells", "Add_Item_Editor_Controls", "Run_Item_Editor", "Store_Edited_Item", "Load_Edited_Item", "List_Item_Powers",
-      "Draw_Embed_Spell_List", "Choose_Spell_To_Embed", "Add_Premade_Item", "Add_Item", "Choose_Random_Premade_Item", "Delete_Item",
-      "Play_Button_Click_Sound", "Play_Warning_Sound", "Play_Button_Click_Sound_2", "Show_Back_Page", "Fade_Out_4_Steps", "Fade_In_4_Steps", "Load_Item_Editor_Sounds",
+      "Draw_Embed_Spell_List", "Choose_Spell_To_Embed", "Unused_Add_Premade_Item", "Add_Item", "Unused_Choose_Premade_Item", "Unused_Delete_Item",
+      "Unused_Play_Button_Click_Sound", "Play_Warning_Sound", "Unused_Play_Button_Click_Sound_2", "Show_Back_Page", "Fade_Out_4_Steps", "Fade_In_4_Steps", "Load_Item_Editor_Sounds",
       "Step_Item_Glow", "Draw_Glowing_Item_Picture", "Unused_Item_Stub_1", "Unused_Item_Stub_2", "Unused_Discard_Input", "Load_Game_Settings",
       "Default_Game_Settings", "Empty_Help_No_Zoom_Hook", "Empty_Help_Zoom_Start_Hook"],
     "I0CF70.C": ["Near_Allocate_Mark", "Near_Allocate_Undo", "Near_Allocate_Reset", "Near_Allocate_First", "Near_Allocate_Next", "Near_Allocation_Error",

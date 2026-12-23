@@ -601,7 +601,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Add_Hero`](#add_hero), [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Battle_Unit_Attack`](#battle_unit_attack), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Build_Random_Item`](#build_random_item) and 79 more.
+  Called by [`Add_Hero`](#add_hero), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Battle_Unit_Attack`](#battle_unit_attack), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Build_Random_Item`](#build_random_item), [`Cast_Change_Terrain`](#cast_change_terrain) and 79 more.
 - <a id="open_lbx_entry"></a>**`Open_LBX_Entry`**: Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns the file handle.  
   `int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)`  
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
@@ -1628,7 +1628,7 @@ Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the r
 - <a id="far_copy"></a>**`Far_Copy`**: Copies n bytes from the far pointer src to the far pointer dst (segment 0 in either means DS), by words when n is even.  
   `int far Far_Copy(void far *dst, void far *src, unsigned n)`  
   WIZARDS.EXE 0x10336, MAGIC.EXE 0xF812, ITEMMAKE.EXE 0x15660  
-  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Add_Premade_Item`](#add_premade_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Find_Group_Path`](#find_group_path), [`Generate_Lairs`](#generate_lairs) and 14 more.
+  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Find_Group_Path`](#find_group_path), [`Generate_Lairs`](#generate_lairs), [`Load_Battle_Unit`](#load_battle_unit) and 14 more.
 - <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a square in sight or in a city's area.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
@@ -10947,7 +10947,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
   ITEMMAKE.EXE 0x676A  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Number`](#draw_number), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Far_Copy`](#far_copy), [`Far_String_Copy`](#far_string_copy), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up) and 2 more.  
   Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Run_Item_Editor`](#run_item_editor).
-- <a id="make_item_name"></a>**`Make_Item_Name`**: Makes the edited item's name from its type and chosen powers, as "+2 Sword of Flight" or "Staff of Fireball x3"; picture tells a Misc item's kind.  
+- <a id="make_item_name"></a>**`Make_Item_Name`**: Makes the edited item's name from its type and chosen powers, as "+2 Sword of Flight" or "Staff of Fireball x3"; picture, the item's ITEMS.LBX picture, tells a Misc item's kind.  
   `char *far Make_Item_Name(int picture)`  
   ITEMMAKE.EXE 0x6E5D  
   Calls [`Far_String_Copy`](#far_string_copy), [`Near_Delete_Record`](#near_delete_record).  
@@ -10956,7 +10956,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
   `int far Calculate_Item_Cost(void)`  
   ITEMMAKE.EXE 0x7201  
   Called by [`Load_Edited_Item`](#load_edited_item), [`Run_Item_Editor`](#run_item_editor).
-- <a id="list_embeddable_spells"></a>**`List_Embeddable_Spells`**: Lists in embeddable_spells the spells, of all six realms' 40 each, that may be embedded in an item, and counts them in num_embeddable_spells.  
+- <a id="list_embeddable_spells"></a>**`List_Embeddable_Spells`**: Lists in embeddable_spells the spells that may be embedded in an item, taking 40 from each of the five realms and Arcane, and counts them in num_embeddable_spells.  
   `void far List_Embeddable_Spells(void)`  
   ITEMMAKE.EXE 0x72FE  
   Called by [`Run_Item_Editor`](#run_item_editor).
@@ -10993,29 +10993,29 @@ The game's credits, which scroll up through a window of the main menu: their lin
   ITEMMAKE.EXE 0x8875  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Get_Input`](#get_input), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page).  
   Called by [`Run_Item_Editor`](#run_item_editor).
-- <a id="add_premade_item"></a>**`Add_Premade_Item`**: Gives out premade item premade_item: marks it used, loads its ITEMDATA.LBX record into the scratch record item_data[132] and adds a copy of it to the item list with Add_Item.  
-  `void far Add_Premade_Item(register int premade_item)`  
+- <a id="unused_add_premade_item"></a>**`Unused_Add_Premade_Item`**: Gives out premade item premade_item, as the game does: marks it used, loads its ITEMDATA.LBX record into item_data[132] and adds a copy of it with Add_Item.  
+  `void far Unused_Add_Premade_Item(register int premade_item)`  
   ITEMMAKE.EXE 0x8BCC  
   Calls [`Add_Item`](#add_item), [`Far_Copy`](#far_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).
-- <a id="add_item"></a>**`Add_Item`**: Copies item item_idx into the first unused item_data record of 0-132 (132 itself being the scratch record Add_Premade_Item fills); returns the new item's index, or -1 if none is free.  
+- <a id="add_item"></a>**`Add_Item`**: Copies item item_idx into the first unused item_data record of 0-132 (132 itself being the record Unused_Add_Premade_Item fills); returns the new item's index, or -1 if none is free.  
   `int far Add_Item(int item_idx)`  
   ITEMMAKE.EXE 0x8C29  
   Calls [`Far_Copy`](#far_copy).  
-  Called by [`Add_Premade_Item`](#add_premade_item).
-- <a id="choose_random_premade_item"></a>**`Choose_Random_Premade_Item`**: Chooses at random a premade ITEMDATA.LBX item not yet given out whose required spell books are within spell_books (by realm) and whose cost is within max_cost (0: any); returns its index.  
-  `int far Choose_Random_Premade_Item(int mode, int *spell_books, int max_cost)`  
+  Called by [`Unused_Add_Premade_Item`](#unused_add_premade_item).
+- <a id="unused_choose_premade_item"></a>**`Unused_Choose_Premade_Item`**: Chooses at random a premade ITEMDATA.LBX item not yet given out whose required spell books are within spell_books (by realm) and whose cost is within max_cost (0: any); returns its index.  
+  `int far Unused_Choose_Premade_Item(int mode, int *spell_books, int max_cost)`  
   ITEMMAKE.EXE 0x8C8D  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).
-- <a id="delete_item"></a>**`Delete_Item`**: Deletes an item: a cost of 0 marks its item_data record unused.  
-  `void far Delete_Item(int item_idx)`  
+- <a id="unused_delete_item"></a>**`Unused_Delete_Item`**: Deletes an item: a cost of 0 marks its item_data record unused.  
+  `void far Unused_Delete_Item(int item_idx)`  
   ITEMMAKE.EXE 0x8D1D
-- <a id="play_button_click_sound"></a>**`Play_Button_Click_Sound`**: Plays the button click sound (SOUNDFX.LBX entry 2); unlike WIZARDS.EXE's Play_Click_Sound it does not check the Sound Effects setting.  
-  `void far Play_Button_Click_Sound(void)`  
+- <a id="unused_play_button_click_sound"></a>**`Unused_Play_Button_Click_Sound`**: Plays the button click sound (SOUNDFX.LBX entry 2); unlike WIZARDS.EXE's Play_Click_Sound it does not check the Sound Effects setting.  
+  `void far Unused_Play_Button_Click_Sound(void)`  
   ITEMMAKE.EXE 0x8D36  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).
 - [`Play_Warning_Sound`](#play_warning_sound): compiled here too, from the same code as in `S068C0.C`.
-- <a id="play_button_click_sound_2"></a>**`Play_Button_Click_Sound_2`**: Plays the button click sound, the same as Play_Button_Click_Sound (as WIZARDS.EXE has Play_Click_Sound_2 beside Play_Click_Sound); nothing in ITEMMAKE.EXE calls either.  
-  `void far Play_Button_Click_Sound_2(void)`  
+- <a id="unused_play_button_click_sound_2"></a>**`Unused_Play_Button_Click_Sound_2`**: Plays the button click sound, the same as Unused_Play_Button_Click_Sound (as WIZARDS.EXE has Play_Click_Sound_2 beside Play_Click_Sound); nothing in ITEMMAKE.EXE calls either.  
+  `void far Unused_Play_Button_Click_Sound_2(void)`  
   ITEMMAKE.EXE 0x8D54  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).
 - [`Show_Back_Page`](#show_back_page): compiled here too, from the same code as in `S068C0.C`.

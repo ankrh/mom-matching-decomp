@@ -7,7 +7,7 @@ int prev_item_button;
 int next_item_button;
 int charges_button_pictures[4];
 int charges_picture;
-int *embeddable_spells;   /* spelldat_records indices, one byte each */
+unsigned char *embeddable_spells;   /* spelldat_records indices */
 int *selected_type_pictures;
 int *type_pictures;
 int *listed_power_selected;   /* 1 where the power at the same place in listed_powers is chosen */
@@ -398,8 +398,8 @@ void far Draw_Item_Editor(void)
 }
 
 /* Makes the edited item's name from its type and chosen powers, as "+2 Sword of Flight" or
-   "Staff of Fireball x3"; picture tells a Misc item's kind. Returns its own stack buffer, which
-   the caller copies at once. */
+   "Staff of Fireball x3"; picture, the item's ITEMS.LBX picture, tells a Misc item's kind.
+   Returns its own stack buffer, which the caller copies at once. */
 char *far Make_Item_Name(int picture)
 {
     int item_type, value, powers[4], has_bonus;   /* value: first the type bit, then the highest power */
@@ -442,6 +442,9 @@ char *far Make_Item_Name(int picture)
         }
     }
     if (has_bonus != 1) {
+        /* LATENT BUG: a Misc item's pictures are 72-106, which give 16-33 here, past type_names'
+           16, so its name would begin with a stray stack word read as a string; Run_Item_Editor
+           never makes a name (name_edited stays 1) */
         if (item_type == 6) strcpy(name, type_names[(picture - 39) / 2]);
         else strcpy(name, type_names[item_type + 6]);
     }
@@ -483,8 +486,9 @@ int far Calculate_Item_Cost(void)
         if (chosen_powers[i] > -1) {
             if (chosen_powers[i] == 65)
                 cost += spelldat_records[item_data[cur_item].spell].cost * item_data[cur_item].charges * 20;
-            /* BUG: bit is 1 here, never 6 (item_type == 6, Misc, was likely meant), so the item maker
-               never doubles the cost of a Misc item's bonuses as this branch means to */
+            /* BUG: bit is 1 here, never 6 (item_type == 6, Misc, was meant, as the game's
+               Calc_Item_Cost has it), so a Misc item's bonuses are not doubled and the item maker
+               saves every Misc item that has one with too low a cost */
             else if (bit == 6 && chosen_powers[i] < 33)
                 cost += item_power_records[chosen_powers[i]].cost * 2;
             else
@@ -496,20 +500,24 @@ int far Calculate_Item_Cost(void)
 
 char item_picture_ranges[0xF3] = { 0x00, 0x00, 0x09, 0x00, 0x09, 0x00, 0x0b, 0x00, 0x14, 0x00, 0x09, 0x00, 0x1d, 0x00, 0x09, 0x00, 0x26, 0x00, 0x09, 0x00, 0x6b, 0x00, 0x09, 0x00, 0x48, 0x00, 0x23, 0x00, 0x3e, 0x00, 0x0a, 0x00, 0x2f, 0x00, 0x08, 0x00, 0x37, 0x00, 0x07, 0x00, 0x41, 0x6c, 0x63, 0x68, 0x65, 0x6d, 0x79, 0x00, 0x57, 0x61, 0x72, 0x6c, 0x6f, 0x72, 0x64, 0x00, 0x43, 0x68, 0x61, 0x6f, 0x73, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x4e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x53, 0x6f, 0x72, 0x63, 0x65, 0x72, 0x79, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x49, 0x6e, 0x66, 0x65, 0x72, 0x6e, 0x61, 0x6c, 0x20, 0x50, 0x6f, 0x77, 0x65, 0x72, 0x00, 0x44, 0x69, 0x76, 0x69, 0x6e, 0x65, 0x20, 0x50, 0x6f, 0x77, 0x65, 0x72, 0x00, 0x53, 0x61, 0x67, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x00, 0x43, 0x68, 0x61, 0x6e, 0x6e, 0x65, 0x6c, 0x65, 0x72, 0x00, 0x4d, 0x79, 0x72, 0x72, 0x61, 0x6e, 0x00, 0x41, 0x72, 0x63, 0x68, 0x6d, 0x61, 0x67, 0x65, 0x00, 0x4d, 0x61, 0x6e, 0x61, 0x20, 0x46, 0x6f, 0x63, 0x75, 0x73, 0x69, 0x6e, 0x67, 0x00, 0x4e, 0x6f, 0x64, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x46, 0x61, 0x6d, 0x6f, 0x75, 0x73, 0x00, 0x52, 0x75, 0x6e, 0x65, 0x6d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x00, 0x43, 0x6f, 0x6e, 0x6a, 0x75, 0x72, 0x65, 0x72, 0x00, 0x43, 0x68, 0x61, 0x72, 0x69, 0x73, 0x6d, 0x61, 0x74, 0x69, 0x63, 0x00, 0x41, 0x72, 0x74, 0x69, 0x66, 0x69, 0x63, 0x65, 0x72, 0x00 };   /* by item type: int first picture, int count; then the retort names' strings */
 
-/* Lists in embeddable_spells the spells, of all six realms' 40 each, that may be embedded in an
-   item, and counts them in num_embeddable_spells. */
+/* Lists in embeddable_spells the spells that may be embedded in an item, taking 40 from each of
+   the five realms and Arcane, and counts them in num_embeddable_spells. */
 void far List_Embeddable_Spells(void)
 {
     int n, unused;
     unsigned char spell;
     register int realm;
     num_embeddable_spells = 0;
+    /* BUG: Arcane has only 14 spells (201-214) and main loads only records 0-211, so spells 212-240
+       (the last three Arcane spells and 26 that do not exist) are read from the memory past the
+       records, and each whose byte read as eligibility is below 1 is listed, under a name made of
+       that memory */
     for (realm = 0; realm < 6; realm++) {
         for (n = 0; n < 40; n++) {
             unused = 0;
             spell = realm * 40 + n + 1;
             if (spelldat_records[spell].eligibility < 1) {
-                ((char *)embeddable_spells)[num_embeddable_spells] = spell;
+                embeddable_spells[num_embeddable_spells] = spell;
                 num_embeddable_spells++;
             }
         }
@@ -674,7 +682,8 @@ int far Run_Item_Editor(void)
                     }
                 }
                 removed = 0;
-                /* strcpy is called with a third argument, 0, which the bytes push */
+                /* here and below, the cast stays: the bytes push a third argument, 0, which strcpy's
+                   prototype refuses */
                 if (name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
                 item_cost = Calculate_Item_Cost();
             }
@@ -764,7 +773,9 @@ void far Store_Edited_Item(void)
     item_type = 0;
     while (i > 1) { item_type++; i = i >> 1; }
     for (i = 0; i < 5; i++) item_data[cur_item].required_spell_books[i] = 0;
-    /* required_spell_books is indexed here by power, not by realm */
+    /* BUG: required_spell_books is indexed here by the power's place among the chosen ones, not by
+       its realm, so the item maker saves each item's spell books needed under the wrong realms, and
+       the game (Create_Random_Item) gives premade items out by those */
     for (i = 0; i < 4; i++) {
         if (chosen_powers[i] > 33 && item_data[cur_item].required_spell_books[i] < item_power_records[chosen_powers[i]].spell_books)
             item_data[cur_item].required_spell_books[i] = item_power_records[chosen_powers[i]].spell_books;
@@ -846,6 +857,7 @@ int far List_Item_Powers(void)
             }
             prev_group = item_power_records[power].group;
             column_lengths[column] = column_lengths[column] + 1;
+            /* a gap that would be the column's 17th entry is dropped */
             if (column_lengths[column] > 17 && listed_powers[num_listed - 1] == -1) {
                 num_listed--;
                 column_lengths[column] = column_lengths[column] - 1;
@@ -907,7 +919,7 @@ void far Draw_Embed_Spell_List(void)
     Set_Font_Colors(3, font_colors);
     Set_Font_Style_Shadow_Down(3, 15);
     for (i = first_spell_entry; first_spell_entry + 26 > i && i < num_embeddable_spells; i++) {
-        Far_String_Copy(spell_name, 0, &spelldat_records[((unsigned char *)embeddable_spells)[i]]);
+        Far_String_Copy(spell_name, 0, &spelldat_records[embeddable_spells[i]]);
         Draw_String(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, spell_name);
     }
     /* the Charges box goes in the other column, level with the chosen spell (row 1 for row 0,
@@ -967,10 +979,10 @@ unsigned char far Choose_Spell_To_Embed(void)
         }
         for (entry = 0; entry < 26; entry++) {
             if (spell_fields[entry] == input) {
-                spell = ((unsigned char *)embeddable_spells)[entry];   /* overwritten at once */
+                spell = embeddable_spells[entry];   /* overwritten at once */
                 chosen_spell_entry = entry;
-                item_data[cur_item].spell = ((unsigned char *)embeddable_spells)[entry + first_spell_entry];
-                spell = ((unsigned char *)embeddable_spells)[entry + first_spell_entry];
+                item_data[cur_item].spell = embeddable_spells[entry + first_spell_entry];
+                spell = embeddable_spells[entry + first_spell_entry];
                 item_data[cur_item].charges = 0;
                 Clear_Controls();
                 /* done serves here as the spell's column, 1 the right one, and entry as its row:
@@ -1002,9 +1014,10 @@ unsigned char far Choose_Spell_To_Embed(void)
     return spell;
 }
 
-/* Gives out premade item premade_item: marks it used, loads its ITEMDATA.LBX record into the
-   scratch record item_data[132] and adds a copy of it to the item list with Add_Item. */
-void far Add_Premade_Item(register int premade_item)
+/* Gives out premade item premade_item, as the game does: marks it used, loads its ITEMDATA.LBX
+   record into item_data[132] and adds a copy of it with Add_Item. Here item_data holds the
+   edited items, so this would overwrite Item #133. */
+void far Unused_Add_Premade_Item(register int premade_item)
 {
     struct Item_Data record;
     itemmake_premade_items_used[premade_item] = 1;
@@ -1015,7 +1028,7 @@ void far Add_Premade_Item(register int premade_item)
 }
 
 /* Copies item item_idx into the first unused item_data record of 0-132 (132 itself being the
-   scratch record Add_Premade_Item fills); returns the new item's index, or -1 if none is free. */
+   record Unused_Add_Premade_Item fills); returns the new item's index, or -1 if none is free. */
 int far Add_Item(int item_idx)
 {
     int i, new_item = -1;
@@ -1031,8 +1044,9 @@ int far Add_Item(int item_idx)
 
 /* Chooses at random a premade ITEMDATA.LBX item not yet given out whose required spell books
    are within spell_books (by realm) and whose cost is within max_cost (0: any); returns its
-   index. It tries until it finds one; mode, which WIZARDS.EXE's Create_Random_Item reads, goes unused here. */
-int far Choose_Random_Premade_Item(int mode, int *spell_books, int max_cost)
+   index. It tries until it finds one; mode, which WIZARDS.EXE's Create_Random_Item reads, goes
+   unused here. */
+int far Unused_Choose_Premade_Item(int mode, int *spell_books, int max_cost)
 {
     int cost_limit;
     struct Item_Data record;
@@ -1040,6 +1054,8 @@ int far Choose_Random_Premade_Item(int mode, int *spell_books, int max_cost)
     register int realm;
     if (max_cost == 0) cost_limit = 20000;
     else cost_limit = max_cost;
+    /* LATENT BUG: with no premade item left that fits, it loops for ever, where the game's
+       Create_Random_Item gives up after 50 tries; nothing calls it */
     while (premade_item == -1) {
         premade_item = Roll_Die(250) - 1;
         Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, (char *)&record, premade_item, 1, sizeof(struct Item_Data));
@@ -1052,14 +1068,14 @@ int far Choose_Random_Premade_Item(int mode, int *spell_books, int max_cost)
 }
 
 /* Deletes an item: a cost of 0 marks its item_data record unused. */
-void far Delete_Item(int item_idx)
+void far Unused_Delete_Item(int item_idx)
 {
     item_data[item_idx].cost = 0;
 }
 
 /* Plays the button click sound (SOUNDFX.LBX entry 2); unlike WIZARDS.EXE's Play_Click_Sound it
    does not check the Sound Effects setting. */
-void far Play_Button_Click_Sound(void)
+void far Unused_Play_Button_Click_Sound(void)
 {
     Play_Music_Or_Sound(itemmake_button_click_sound);
 }
@@ -1071,9 +1087,9 @@ void far Play_Warning_Sound(void)
     Play_Music_Or_Sound(warning_sound);
 }
 
-/* Plays the button click sound, the same as Play_Button_Click_Sound (as WIZARDS.EXE has Play_Click_Sound_2
+/* Plays the button click sound, the same as Unused_Play_Button_Click_Sound (as WIZARDS.EXE has Play_Click_Sound_2
    beside Play_Click_Sound); nothing in ITEMMAKE.EXE calls either. */
-void far Play_Button_Click_Sound_2(void)
+void far Unused_Play_Button_Click_Sound_2(void)
 {
     Play_Music_Or_Sound(itemmake_button_click_sound);
 }

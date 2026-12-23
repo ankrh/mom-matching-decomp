@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (283)
+## Bugs (285)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -281,14 +281,16 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: every case but Nature's tests the Nature spell in the summon's place (Basilisk, for Life Path Finding) instead of the summon: it is not made learnable when the wizard may learn or knows that Nature spell, and a known summon can become merely learnable again
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
-- [`Calculate_Item_Cost`](ROUTINES.md#calculate_item_cost) in `I060B0.C`: bit is 1 here, never 6 (item_type == 6, Misc, was likely meant), so the item maker never doubles the cost of a Misc item's bonuses as this branch means to
+- [`Calculate_Item_Cost`](ROUTINES.md#calculate_item_cost) in `I060B0.C`: bit is 1 here, never 6 (item_type == 6, Misc, was meant, as the game's Calc_Item_Cost has it), so a Misc item's bonuses are not doubled and the item maker saves every Misc item that has one with too low a cost
+- [`List_Embeddable_Spells`](ROUTINES.md#list_embeddable_spells) in `I060B0.C`: Arcane has only 14 spells (201-214) and main loads only records 0-211, so spells 212-240 (the last three Arcane spells and 26 that do not exist) are read from the memory past the records, and each whose byte read as eligibility is below 1 is listed, under a name made of that memory
 - [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: removing the embedded spell leaves the item's spell and charges, so the item is saved with them and shows the spell chosen again when it is next loaded
 - [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: removed is read before it is first set: on the editor's first power click, whatever the stack holds there decides, and a 1 leaves the power unchosen
 - [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: an embedded spell dropped here keeps the item's spell and charges too
+- [`Store_Edited_Item`](ROUTINES.md#store_edited_item) in `I060B0.C`: required_spell_books is indexed here by the power's place among the chosen ones, not by its realm, so the item maker saves each item's spell books needed under the wrong realms, and the game (Create_Random_Item) gives premade items out by those
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (129)
+## Latent bugs (131)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -418,4 +420,6 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Random_Unit_Type_Of_Race`](ROUTINES.md#random_unit_type_of_race) in `M364B0.C`: the limit drops, not rises, as tries fail, so the longer the search the fewer unit types it accepts.
 - [`Vary_Ocean_Squares`](ROUTINES.md#vary_ocean_squares) in `M364B0.C`: <= takes in one row and one column past the map's edges. The extra column is the next row's first square and Arcanus's extra row is Myrror's first, which only get a second roll; Myrror's extra row lies past its maps, where words of 0 or 0x2FA, in the next block's header and the walking block-exit map g_9CD8, may change, but nothing reads that map
 - [`Build_Block_Exits`](ROUTINES.md#build_block_exits) in `M44E70.C`: tests row < 11, not col < 11, so the east edge's exit opens the next row's west block (and, from the last row, the byte after the grid); nothing reads the block-exit maps
+- [`Make_Item_Name`](ROUTINES.md#make_item_name) in `I060B0.C`: a Misc item's pictures are 72-106, which give 16-33 here, past type_names' 16, so its name would begin with a stray stack word read as a string; Run_Item_Editor never makes a name (name_edited stays 1)
 - [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: a gap's -1 reads item_power_records[-1], whose group is the near buffer's message text just before the table. It reads 0, the Attack bonuses' group, so the search only steps over one gap; were it another group's, the search would stop at a gap short of that group and leave two of it chosen.
+- [`Unused_Choose_Premade_Item`](ROUTINES.md#unused_choose_premade_item) in `I060B0.C`: with no premade item left that fits, it loops for ever, where the game's Create_Random_Item gives up after 50 tries; nothing calls it
