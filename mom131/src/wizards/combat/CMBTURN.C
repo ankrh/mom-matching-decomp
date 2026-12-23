@@ -660,6 +660,10 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
 {
     int i, num_defenders;
 
+    /* BUG: once a battle has had a Floating Island in it, every later battle at sea has Floating
+       Island squares for that side, whether or not it brings one. attacker_floating_island and
+       defender_floating_island are set to 1 below but never back to 0, and Run_Combat builds the
+       combat map (Set_Up_Combat_Map) from them before this routine runs. Fixed in CP 1.60 (W456FIX). */
     for (i = 0; i < 36; i++) {
         battle_units[i].status = 6;
         battle_units[i].figure_pictures_idx = -1;
@@ -683,6 +687,10 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         combat_opponent = combat_attacker;
     num_defenders = 0;
     for (i = 0; i < unit_count; i++) {
+        /* BUG: when a Tower holds units that entered it from both planes, only those from the plane of
+           the unit attacked fight; the others sit the battle out. A unit in a Tower keeps the plane it
+           came from and has in_tower 1, but this test takes only units whose plane is combat_plane,
+           the attacked unit's (Resolve_Group_Attack), without in_tower. Fixed in CP 1.60 (W469FIX). */
         if (unit_list[i].x == combat_x && unit_list[i].y == combat_y && unit_list[i].plane == combat_plane
             && unit_list[i].owner == combat_defender) {
             if (unit_list[i].owner != human_player)
