@@ -387,8 +387,8 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
                 case 2:
                     /* LATENT BUG: tests space == 0, not space, so this checks the signature at segment 0
                        (or 1) rather than space's and never refuses a corrupted space; the game loads
-                       no LBX file into unreserved EMM, the only way here. The ?: form is the bytes'. */
-                    if (Check_Space_Signature(space == 0 ? 1 : 0) != 0)
+                       no LBX file into unreserved EMM, the only way here */
+                    if (Check_Space_Signature(space == 0) != 0)
                         return 0;
                     if (Space_Free_Blocks(space) < num_blocks)
                         return 0;
@@ -455,8 +455,8 @@ int far Load_Reserved_EMM_Picture(int handle, int name, int entry, unsigned seg,
     case 2:
         /* LATENT BUG: tests space == 0, not space, so this checks the signature at segment 0 (or 1)
            rather than space's and never reports a corrupted space; the game appends pictures only to
-           spaces it has set up. The ?: form is the bytes'. */
-        if (Check_Space_Signature(space == 0 ? 1 : 0) != 0)
+           spaces it has set up */
+        if (Check_Space_Signature(space == 0) != 0)
             Quit_With_LBX_Error(name, 4, entry);
         if (Space_Free_Blocks(space) < num_blocks)
             Quit_With_LBX_Error(name, 5, entry, 1);
