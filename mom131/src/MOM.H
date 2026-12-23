@@ -112,7 +112,8 @@ int far Can_Sell_Building(int, int, int *);
 int far Building_Unneeded_By_Producing(int, int);
 void far Check_Producing_Buildings(int);
 void far Stop_Producing(int);
-int far Get_Building_Sell_Price(int);
+/* No prototype: its caller passes the city as well, which it does not take. */
+int far Get_Building_Sell_Price();
 int far Unused_Can_Afford_Production(int, int);
 void far Buy_Production(int, int);
 int far Get_Buy_Price(int);
@@ -1168,8 +1169,10 @@ int far Calc_Unit_Base_Level(int);
 char *far itoa(int, char *, int);
 char *far ltoa(long, char *, int);
 char *far ultoa(unsigned long, char *, int);
-void far strcat(char *, char *);
-void far strcpy(char *, char *);
+/* No prototype: one caller passes only the text to add. */
+void far strcat();
+/* No prototype: the item makers pass a third argument, 0, as well. */
+void far strcpy();
 int far stricmp(char *, char *);
 int far strlen(char *);
 int far Ticks_Since_Mark(void);
@@ -1248,7 +1251,8 @@ void far Play_Click_Sound_2(void);
 void far Near_Allocate_Mark(void);
 void far Near_Allocate_Undo();  /* no parameter list: SA1BD0.C passes screen_space as well */
 void far Mark_Space(unsigned);
-void far Undo_Space_To_Mark(unsigned);
+/* No prototype: two callers pass no space. */
+void far Undo_Space_To_Mark();
 void far Mark_Time(void);
 void far Wait_Ticks_After_Mark(int);
 void *far Near_Allocate_First(unsigned);
@@ -1311,15 +1315,17 @@ void far Set_Text_Background_Color(int);
 int far Draw_Far_String(int, int, void far *);
 int far Draw_Far_String_Right(int, int, void far *);
 void far Draw_Far_String_Centered(int, int, void far *);
-int far Draw_String_Right(int, int, char *);
-int far Draw_String_Centered(int, int, char *);
+/* No prototype: some callers pass a width as well, which these do not take. */
+int far Draw_String_Right();
+int far Draw_String_Centered();
 int far Draw_Number_Right(int, int, int);
 int far Draw_Number_Centered(int, int, int);
 int far Draw_Long_Number_Right(int, int, long);
 int far Draw_Clipped_Number(int, int, int);
 int far Draw_Clipped_Long_Number(int, int, long);
-int far Draw_Clipped_String_Right(int, int, char *);
-int far Draw_Clipped_String_Centered(int, int, char *);
+/* No prototype: one caller passes a width as well, which these do not take. */
+int far Draw_Clipped_String_Right();
+int far Draw_Clipped_String_Centered();
 int far Draw_Clipped_Number_Right(int, int, int);
 int far Draw_Clipped_Long_Number_Right(int, int, long);
 void far Draw_Justified_String(int, int, char *, int);
@@ -1332,8 +1338,9 @@ int far Draw_Debug_String(int, int, char *);
 int far Draw_Debug_Far_String(int, int, void far *);
 int far Get_String_Width(char *);
 int far Draw_String_To_Bitmap(int, int, char *, unsigned);
-int far Draw_String_Right_To_Bitmap(int, int, char *, unsigned);
-int far Draw_String_Centered_To_Bitmap(int, int, char *, unsigned);
+/* No prototype: one caller passes a width before the bitmap's segment, which these do not take. */
+int far Draw_String_Right_To_Bitmap();
+int far Draw_String_Centered_To_Bitmap();
 void far Draw_Justified_String_To_Bitmap(int, int, char *, int, unsigned);
 void far Draw_Far_String_To_Bitmap(int, int, void far *, unsigned);
 void far Draw_Far_String_Right_To_Bitmap(int, int, void far *, unsigned);
@@ -1375,8 +1382,9 @@ int far Is_Debug_Disabled(void);
 void far Set_Draw_To_Shown_Page(void);
 void far Set_Draw_To_Back_Page(void);
 void far Copy_Shown_Page_To_Back_Page(void);
-void far Draw_Picture(int, int, unsigned);
-int far Draw_Clipped_Picture(int, int, unsigned);
+/* No prototype: some callers pass a fourth argument, 0, which these do not take. */
+void far Draw_Picture();
+int far Draw_Clipped_Picture();
 void far Draw_Clipped_Frame(int, int, int, int, int, int, unsigned, unsigned);
 void far Draw_Clipped_Remap_Frame(int, int, int, int, int, int, unsigned, unsigned);
 void far Draw_Clipped_EMM_Frame(int, int, int, int, int, int, unsigned, int);
@@ -1394,7 +1402,8 @@ int far Get_Picture_Frame_Count(unsigned);
 int far Get_Bitmap_Width(unsigned);
 int far Get_Bitmap_Height(unsigned);
 int far Get_Hovered_Control(void);
-void far Reset_Picture_Frame(unsigned);
+/* No prototype: two callers pass a second argument, 0, which it does not take. */
+void far Reset_Picture_Frame();
 extern int main_menu_frame;
 extern struct Mouse_Region main_menu_mouse_region[];
 extern char magic_exe_empty_name[];
@@ -1551,7 +1560,8 @@ int far Run_Scrolling_List(int, int, int, char *, char *, int, int *, int *, int
                   int, int, int *, int *, int, char *, int);
 int far Get_Input(void);
 int far Get_Control_Count(void);
-void far Set_Redraw_Routine(void (far *)(void), int);
+/* No prototype: one caller passes no ticks per frame. */
+void far Set_Redraw_Routine();
 void far Save_Redraw_Routine(void);
 void far Restore_Redraw_Routine(void);
 int far Wait_For_Input(void);
@@ -1636,7 +1646,8 @@ int far Get_Move_Kind(int);
 void far Add_Summoned_Battle_Unit(int, int, int, int);
 void far Load_Summoned_Battle_Unit(int, int, int, int, int);
 int far Set_Up_Battle_Units(int, int *);
-int far Battle_Unit_Has_Flying_Movement(int);
+/* No prototype: its caller passes a second argument, 0, which it does not take. */
+int far Battle_Unit_Has_Flying_Movement();
 int far Battle_Unit_Is_Flying(int, int);
 int far Attacker_Can_Reach_Target(int, int);
 int far Get_Battle_Unit_Move_Sound(int);
@@ -1703,7 +1714,8 @@ int far Unused_Pick_Unit_To_Heal(int);
 int far Pick_Recall_Hero_Target(int);
 void far Save_Combat_Spell_Book_Screen(void);
 void far Draw_Combat_Spell_Book_Screen(void);
-int far Cast_Combat_Spell(int);
+/* No prototype: its callers pass the combat square as well, which it does not take. */
+int far Cast_Combat_Spell();
 int far Run_Combat_Spell_Book(int, int *);
 int far Warn_Combat_Spell_Not_Castable(int);
 void far Apply_Disenchant_Area(int, int);
@@ -2193,7 +2205,8 @@ void far AIL_Init_Driver(int, int, int, int, int);
 unsigned far AIL_State_Table_Size(int);
 unsigned far AIL_Timbre_Cache_Size(int);
 void far AIL_Define_Timbre_Cache(int, int far *, unsigned);
-int far Init_Sound_Drivers(int, int, int, int, int, int, int, int, int);
+/* No prototype: three calls in S0B090.C pass two or eleven arguments for its nine. */
+int far Init_Sound_Drivers();
 void far Startup_Hook(void);
 void far Set_Graphics_Mode(void);
 void far Init_Graphics_Sound_And_Input(int, int, char *, int, int, int, int, int, int, int, int);
@@ -2415,7 +2428,8 @@ void far Set_Required_Free_Memory(int);
 int far Find_File(char *, char *);
 int far EMM_Get_Handle_Pages(int);
 int far EMM_Allocate_Named_Handle(int, char *);
-int far Allocate_EMM_Handle(int, char *, int);
+/* No prototype: one caller passes no reserved flag. */
+int far Allocate_EMM_Handle();
 void far Unload_LBX_From_EMM(char *);
 long far Get_File_Size(char *);
 unsigned far EMM_Get_Free_Pages(void);

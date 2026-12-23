@@ -303,8 +303,8 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
         /* LATENT BUG: passes no reserved flag, so Allocate_EMM_Handle takes whatever word is on the
            stack for it, and the handle may by chance count against the EMM reserve or be freed before
            another program runs; nothing calls Load_Entry_Part_To_EMM or Load_2nd_Header_Part_To_EMM,
-           the only ways here. The cast is kept: the bytes push two arguments. */
-        handle = ((int (far *)(int, char *))Allocate_EMM_Handle)(num_pages, padded_emm_name);
+           the only ways here. */
+        handle = Allocate_EMM_Handle(num_pages, padded_emm_name);
         if (handle == 0)
             Quit_With_LBX_Error(lbx_name, 12, 0);
         page_frame = EMM_Get_Page_Frame();

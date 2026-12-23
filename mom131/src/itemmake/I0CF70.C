@@ -57,9 +57,8 @@ void far Near_Allocation_Error(int excess_bytes)
     strcat(near_buffer, near_number_text);
     /* LATENT BUG: strcat is given only " bytes", so the message lacks it, and the string that a
        stale stack word points at is copied over the data after the " bytes" text; no near
-       allocation the game makes is too large. The cast is kept: the bytes push one argument,
-       which strcat's prototype cannot give */
-    ((void far (*)(char *))strcat)(" bytes");
+       allocation the game makes is too large. */
+    strcat(" bytes");
     Quit_With_Message(near_buffer);
 }
 

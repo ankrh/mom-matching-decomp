@@ -412,8 +412,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                         || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) {
                     Cast_Spell_As_Wizard_Or_Unit(active_battle_unit);
                 } else if (wizard_can_cast == 1) {
-                    /* the original passes the combat square too, which Cast_Combat_Spell does not take: the cast keeps those bytes */
-                    cast_result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(human_player + 20, combat_x,
+                    cast_result = Cast_Combat_Spell(human_player + 20, combat_x,
                         combat_y, combat_plane);
                     switch (cast_result) {
                     case 0:

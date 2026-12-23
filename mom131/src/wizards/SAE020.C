@@ -310,8 +310,8 @@ void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, ch
             }
         }
     } else {
-        /* &name[0], not name, which compiles differently */
-        strcat(message_buffer, &wizard_records[caster - 20].name[0]);
+        /* strlen's &name[0], not name, which compiles differently */
+        strcat(message_buffer, wizard_records[caster - 20].name);
         length = strlen(&wizard_records[caster - 20].name[0]);
         if (wizard_records[caster - 20].name[length - 1] == 's') {
             strcat(message_buffer, "' ");

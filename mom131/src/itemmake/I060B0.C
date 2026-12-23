@@ -682,9 +682,7 @@ int far Run_Item_Editor(void)
                     }
                 }
                 removed = 0;
-                /* here and below, the cast stays: the bytes push a third argument, 0, which strcpy's
-                   prototype refuses */
-                if (name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
+                if (name_edited == 0) strcpy(item_name, Make_Item_Name(item_picture), 0);
                 item_cost = Calculate_Item_Cost();
             }
         }
@@ -723,7 +721,7 @@ int far Run_Item_Editor(void)
                         chosen_powers[j] -= 100;
                     }
                 }
-                if (name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
+                if (name_edited == 0) strcpy(item_name, Make_Item_Name(item_picture), 0);
                 item_cost = Calculate_Item_Cost();
                 break;
             }
@@ -736,13 +734,13 @@ int far Run_Item_Editor(void)
             item_picture--;
             if (picture_ranges.r[item_type].first > item_picture)
                 item_picture = item_picture + picture_ranges.r[item_type].count;
-            if (itemmake_item_type_bit == 64 && name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
+            if (itemmake_item_type_bit == 64 && name_edited == 0) strcpy(item_name, Make_Item_Name(item_picture), 0);
         }
         if (input == next_picture_button) {
             item_picture++;
             if (picture_ranges.r[item_type].first + picture_ranges.r[item_type].count == item_picture)
                 item_picture = picture_ranges.r[item_type].first;
-            if (itemmake_item_type_bit == 64 && name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
+            if (itemmake_item_type_bit == 64 && name_edited == 0) strcpy(item_name, Make_Item_Name(item_picture), 0);
         }
         Add_Item_Editor_Controls();
         Store_Edited_Item();

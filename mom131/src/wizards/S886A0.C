@@ -224,8 +224,7 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
         break;
     case 0x6B:                  /* its hero's item spell */
     case 0x6C:                  /* a caster's spell */
-        /* the original passes the combat square too, which Cast_Combat_Spell does not take: the cast keeps those bytes */
-        cast_result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(unit, combat_x, combat_y, combat_plane);
+        cast_result = Cast_Combat_Spell(unit, combat_x, combat_y, combat_plane);
         if (cast_result == 1) {
             /* it cast nothing: it takes a target to fight instead, as for order 0x65; having cast, it is out of moves */
             AI_Set_Battle_Unit_Target(unit, 1);

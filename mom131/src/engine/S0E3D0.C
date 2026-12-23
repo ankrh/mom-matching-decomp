@@ -24,12 +24,10 @@ void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)
             Draw_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i]);
             break;
         case 1:
-            /* the cast passes width as a fourth argument, which Draw_String_Right and
-               Draw_String_Centered do not take; the bytes need it */
-            ((int (far *)(int, int, char *, int))Draw_String_Right)(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
+            Draw_String_Right(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 2:
-            ((int (far *)(int, int, char *, int))Draw_String_Centered)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width);
+            Draw_String_Centered((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 3:
             if (i != num_text_lines - 1) {
@@ -56,12 +54,10 @@ void far Unused_Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, i
             Draw_Clipped_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i]);
             break;
         case 1:
-            /* the cast passes width as a fourth argument, which Draw_Clipped_String_Right and
-               Draw_Clipped_String_Centered do not take; the bytes need it */
-            ((int (far *)(int, int, char *, int))Draw_Clipped_String_Right)(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
+            Draw_Clipped_String_Right(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 2:
-            ((int (far *)(int, int, char *, int))Draw_Clipped_String_Centered)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width);
+            Draw_Clipped_String_Centered((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width);
             break;
         }
     }
@@ -476,14 +472,14 @@ void far Draw_Wrapped_Text_To_Bitmap(int x, int y, int width, char *text, int al
             Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], bitmap_seg);
             break;
         case 1:
-            /* LATENT BUG: the cast passes width where Draw_String_Right_To_Bitmap and
+            /* LATENT BUG: passes width where Draw_String_Right_To_Bitmap and
                Draw_String_Centered_To_Bitmap take the bitmap's segment, so right-aligned or
                centred text would be drawn into the memory at segment width, not the bitmap;
-               every caller aligns its text left. The bytes need the cast. */
-            ((void (far *)(int, int, char *, int, unsigned))Draw_String_Right_To_Bitmap)(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
+               every caller aligns its text left. */
+            Draw_String_Right_To_Bitmap(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
             break;
         case 2:
-            ((void (far *)(int, int, char *, int, unsigned))Draw_String_Centered_To_Bitmap)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
+            Draw_String_Centered_To_Bitmap((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
             break;
         case 3:
             if (i != num_text_lines - 1) {

@@ -1049,7 +1049,7 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
     char spell_name[20];
 
     if (caster >= 20) {
-        strcpy(message_buffer, &wizard_records[caster - 20].name[0]);
+        strcpy(message_buffer, wizard_records[caster - 20].name);
         strcat(message_buffer, " has cast ");
     } else if (unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         strcpy(message_buffer,

@@ -325,9 +325,7 @@ void far Set_Battle_Unit_Animation(int unit)
     always_animated = 0;
     if ((battle_units[unit].immunities & ABILITY_FLYING_ANIMATION) != 0) {
         animated_moving = 1;
-        /* the bytes need the cast: the original pushes an extra 0, which the one-parameter
-           routine never reads */
-        always_animated = ((int (far *)(int, int))Battle_Unit_Has_Flying_Movement)(unit, 0);
+        always_animated = Battle_Unit_Has_Flying_Movement(unit, 0);
     }
     /* the units of Great Wyrm and Fire Elemental */
     if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[39].effect.w ||
