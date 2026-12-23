@@ -719,8 +719,10 @@ void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)
 /*
  * Draw_Bitmap_Quad: draws bitmap mapped onto the four-sided shape with corners (x1, y1) to (x4, y4),
  * clockwise from the bitmap's top left, in up to three vertical strips (Draw_Quad_Strip, or
- * Draw_Quad_Remap_Strip for a remap bitmap), clipped to columns clip_left to clip_right.
- * Returns 0 if the shape lies wholly outside the window; otherwise nothing.
+ * Draw_Quad_Remap_Strip for a remap bitmap), clipped to columns clip_left to clip_right but not
+ * to rows. Draw_Rotated_Bitmap draws the defeat scene's spinning portrait with it. Returns 0 if
+ * the shape lies wholly left or right of the window, or has a corner above the screen's top;
+ * otherwise nothing.
  */
 int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4, unsigned bitmap,
                   unsigned bitmap_height, unsigned bitmap_width)
@@ -752,9 +754,11 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
     corner[1] = 2;
     corner[2] = 3;
     corner[3] = 4;
-    /* LATENT BUG: the bounds start at 10000 and 0, not the other way round, so the test below never
-       finds a shape wholly above or below the window; the defeat scene's spinning portrait, the only
-       use, never lies wholly outside it */
+    /* BUG: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are
+       unsigned, so a row above the screen's top counts as one past 10000: the test below never
+       finds a shape wholly below the window, and skips any shape with even one corner above the
+       top. The defeat scene's spinning portrait vanishes in the frames that take it past the top
+       of the screen. */
     max_y = 10000;
     min_y = 0;
     /* Sort the corners from left to right. */
@@ -1169,6 +1173,7 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
 /*
  * Draw_Bitmap_Along_Line: draws bitmap stretched along the line from (x1, y1) to (x2, y2), its height
  * across the line and centred on it (Draw_Bitmap_Quad), x scaled by 12/10 for the screen's aspect.
+ * Nothing calls it.
  */
 void far Draw_Bitmap_Along_Line(register int x1, int y1, int x2, int y2, unsigned bitmap)
 {
@@ -1182,6 +1187,9 @@ void far Draw_Bitmap_Along_Line(register int x1, int y1, int x2, int y2, unsigne
     angle = Vector_Angle(dx, dy);
     across = 90 - angle;
     if (across < 0) across += 360;
+    /* LATENT BUG: the shift to centre the bitmap on the line leaves out the 12/10 that the far
+       edge below gets, so a bitmap along a steep line sits off centre across it, by up to a tenth
+       of its height; nothing calls this routine */
     half_x = Scale_By_Cosine(across, height) / 2;
     half_y = Scale_By_Sine(across, height) / 2;
     x1 += half_x;
@@ -1378,9 +1386,8 @@ clear_range_next:
 
 /*
  * Clear_Bitmap_Outside_Rectangle: clears (to 0) every pixel of bitmap outside the rectangle from (left, top) to
- * (right, bottom) inclusive, clipped to the bitmap; the last clear starts at column right
- * itself, so that column is cleared too. Clears the whole bitmap and returns 0 if the
- * rectangle lies outside it; otherwise nothing.
+ * (right, bottom) inclusive, clipped to the bitmap. Clears the whole bitmap and returns 0 if
+ * the rectangle lies outside it; otherwise nothing. Nothing calls it.
  */
 int far Clear_Bitmap_Outside_Rectangle(int left, int top, register int right, int bottom, unsigned bitmap)
 {
@@ -1404,6 +1411,8 @@ int far Clear_Bitmap_Outside_Rectangle(int left, int top, register int right, in
            row; nothing calls this routine */
         if (rows_below) Far_Zero_Bytes(x * height + bottom + 16, bitmap, rows_below);
     }
+    /* LATENT BUG: starts at column right, not right of it, so it clears the rectangle's last
+       column too; nothing calls this routine */
     if (width - 1 > right) Far_Zero_Bytes(right * height + 16, bitmap, (width - right) * height);
 }
 
@@ -1418,6 +1427,9 @@ int far Clear_Bitmap_Rectangle(int left, int top, int right, int bottom, unsigne
     int width, height, skip, start, columns, rows;
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
+    /* LATENT BUG: clears the whole bitmap, as Clear_Bitmap_Outside_Rectangle does, where a
+       rectangle wholly outside it should clear nothing; the spell book, its only user, never
+       gives one */
     if (left >= width || top >= height || right < 0 || bottom < 0) {
         Far_Zero_Bytes(16, bitmap, height * width);
         return 0;
@@ -1456,7 +1468,7 @@ clear_rectangle:
 
 /*
  * Recolor_Bitmap_By_Brightness: recolours bitmap by brightness into all num_steps colours of the table colors,
- * darkest to brightest (Recolor_Bitmap_Brightness_Steps with every step).
+ * darkest to brightest (Recolor_Bitmap_Brightness_Steps with every step). Nothing calls it.
  */
 void far Recolor_Bitmap_By_Brightness(unsigned bitmap, unsigned char *colors, register int num_steps)
 {
@@ -1465,7 +1477,7 @@ void far Recolor_Bitmap_By_Brightness(unsigned bitmap, unsigned char *colors, re
 
 /*
  * Recolor_Bitmap_Brightness_Range: as Recolor_Bitmap_By_Brightness, but recolours only the colours in brightness steps first_step to
- * last_step, clamped to 0 to num_steps - 1.
+ * last_step, clamped to 0 to num_steps - 1. Nothing calls it.
  */
 void far Recolor_Bitmap_Brightness_Range(unsigned bitmap, unsigned char *colors, register int num_steps,
                    register int first_step, int last_step)
@@ -1480,6 +1492,8 @@ void far Recolor_Bitmap_Brightness_Range(unsigned bitmap, unsigned char *colors,
  * from the least to the greatest, into num_steps steps and recolours (Replace_Bitmap_Color) each
  * colour in steps first_step to last_step to colors[its step]; all to colors[0] if they are equally
  * bright. Returns 0 if num_steps is 0, otherwise nothing (the int is for that return's bytes).
+ * Only Recolor_Bitmap_By_Brightness and Recolor_Bitmap_Brightness_Range call it, and nothing
+ * calls them.
  */
 int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, int num_steps, int first_step, int last_step)
 {
@@ -1517,6 +1531,9 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, 
         }
     }
     /* brightness[] now holds each colour's new colour, FFh to leave it. */
+    /* LATENT BUG: recolours one colour at a time, so pixels given a new colour that the bitmap
+       also uses, and that this loop reaches later, are recoloured again to that colour's new
+       colour; nothing calls the routines that call this one */
     for (color = 0; color < 256; color++) {
         if (brightness[color] != 0xFF) Replace_Bitmap_Color(bitmap, color, brightness[color]);
     }
@@ -1591,10 +1608,10 @@ void far Draw_EMM_Animation(void)
     if (frame_size > 0x10000L)
         Quit_With_LBX_Error(emm_animation_lbx_name, 16, emm_animation_entry);
     frame_in_page_1 = 0x4000L;
-    EMM_Write((int)&frame_in_page_1, 0, frame * 4 + 0x12, 4, vga_file_handle);
+    EMM_Write((unsigned)&frame_in_page_1, 0, frame * 4 + 0x12, 4, vga_file_handle);
     Load_EMM_Animation_Data(frame_start, frame_size, 1);
     Draw_EMM_Animation_Frame(0, 0, emm_animation_seg, frame);
-    EMM_Write((int)&frame_start, 0, frame * 4 + 0x12, 4, vga_file_handle);
+    EMM_Write((unsigned)&frame_start, 0, frame * 4 + 0x12, 4, vga_file_handle);
 }
 
 /*

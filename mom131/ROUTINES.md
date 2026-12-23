@@ -2050,7 +2050,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   WIZARDS.EXE 0x13DFC, MAGIC.EXE 0x1233E, ITEMMAKE.EXE 0x18924  
   Calls [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`Far_Peek_Word`](#far_peek_word), [`Rotate_Box_Corners`](#rotate_box_corners).  
   Called by [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame).
-- <a id="draw_bitmap_quad"></a>**`Draw_Bitmap_Quad`**: draws bitmap mapped onto the four-sided shape with corners (x1, y1) to (x4, y4), clockwise from the bitmap's top left, in up to three vertical strips (Draw_Quad_Strip, or Draw_Quad_Remap_Strip for a remap bitmap), clipped to columns clip_left to clip_right.  
+- <a id="draw_bitmap_quad"></a>**`Draw_Bitmap_Quad`**: draws bitmap mapped onto the four-sided shape with corners (x1, y1) to (x4, y4), clockwise from the bitmap's top left, in up to three vertical strips (Draw_Quad_Strip, or Draw_Quad_Remap_Strip for a remap bitmap), clipped to columns clip_left to clip_right but not to rows.  
   `int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4, unsigned bitmap,`  
   WIZARDS.EXE 0x13E7D, MAGIC.EXE 0x123BF, ITEMMAKE.EXE 0x189A5  
   Calls [`Draw_Quad_Remap_Strip`](#draw_quad_remap_strip), [`Draw_Quad_Strip`](#draw_quad_strip), [`Far_Peek_Byte`](#far_peek_byte), [`Swap_Ints`](#swap_ints).  
@@ -2089,7 +2089,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   WIZARDS.EXE 0x15708, MAGIC.EXE 0x13C4A, ITEMMAKE.EXE 0x1A230  
   Calls [`Far_Peek_Word`](#far_peek_word).  
   Called by [`Apply_Picture_Effect`](#apply_picture_effect).
-- <a id="clear_bitmap_outside_rectangle"></a>**`Clear_Bitmap_Outside_Rectangle`**: clears (to 0) every pixel of bitmap outside the rectangle from (left, top) to (right, bottom) inclusive, clipped to the bitmap; the last clear starts at column right itself, so that column is cleared too.  
+- <a id="clear_bitmap_outside_rectangle"></a>**`Clear_Bitmap_Outside_Rectangle`**: clears (to 0) every pixel of bitmap outside the rectangle from (left, top) to (right, bottom) inclusive, clipped to the bitmap.  
   `int far Clear_Bitmap_Outside_Rectangle(int left, int top, register int right, int bottom, unsigned bitmap)`  
   WIZARDS.EXE 0x1576E, MAGIC.EXE 0x13CB0, ITEMMAKE.EXE 0x1A296  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Zero_Bytes`](#far_zero_bytes).

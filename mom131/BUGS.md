@@ -2,9 +2,10 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (267)
+## Bugs (268)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
+- [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: no case for both buttons held (3): the routine then ends without a return value, and its caller takes whatever is left in AX for the control picked.
@@ -272,7 +273,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (114)
+## Latent bugs (117)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -297,8 +298,11 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Debug_String_Box`](ROUTINES.md#draw_debug_string_box) in `S0C540.C`: restores only the font and its colour set 0, as Draw_Debug_Labeled_Number does: the caller's text would lose its style and colour blocks 1 and 2; the game never draws debug output
 - [`Load_Picture_Palette`](ROUTINES.md#load_picture_palette) in `S0F7E0.ASM`: page 1 should get the next logical page, as Draw_EMM_Animation_Frame maps it, so a palette past the first 16K would read the wrong bytes; the game's pictures in expanded memory keep their palettes within it
 - [`Shift_Bitmap_Rows`](ROUTINES.md#shift_bitmap_rows) in `S13120.C`: kept takes the height, not the width, so a shift as large as the bitmap's width or height goes wrong; the warped node, the only user, shifts by 1 at most
-- [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start at 10000 and 0, not the other way round, so the test below never finds a shape wholly above or below the window; the defeat scene's spinning portrait, the only use, never lies wholly outside it
+- [`Draw_Bitmap_Along_Line`](ROUTINES.md#draw_bitmap_along_line) in `S13120.C`: the shift to centre the bitmap on the line leaves out the 12/10 that the far edge below gets, so a bitmap along a steep line sits off centre across it, by up to a tenth of its height; nothing calls this routine
 - [`Clear_Bitmap_Outside_Rectangle`](ROUTINES.md#clear_bitmap_outside_rectangle) in `S13120.C`: starts at row bottom, not below it, so it clears row bottom and leaves the last row; nothing calls this routine
+- [`Clear_Bitmap_Outside_Rectangle`](ROUTINES.md#clear_bitmap_outside_rectangle) in `S13120.C`: starts at column right, not right of it, so it clears the rectangle's last column too; nothing calls this routine
+- [`Clear_Bitmap_Rectangle`](ROUTINES.md#clear_bitmap_rectangle) in `S13120.C`: clears the whole bitmap, as Clear_Bitmap_Outside_Rectangle does, where a rectangle wholly outside it should clear nothing; the spell book, its only user, never gives one
+- [`Recolor_Bitmap_Brightness_Steps`](ROUTINES.md#recolor_bitmap_brightness_steps) in `S13120.C`: recolours one colour at a time, so pixels given a new colour that the bitmap also uses, and that this loop reaches later, are recoloured again to that colour's new colour; nothing calls the routines that call this one
 - [`Load_EMM_Animation_Data`](ROUTINES.md#load_emm_animation_data) in `S13120.C`: these two errors name lbx_name, never filled in, not the file; only an animation file too short or unreadable, which the game's are not, would show the garbled message
 - [`Draw_Rectangle_To_Bitmap`](ROUTINES.md#draw_rectangle_to_bitmap) in `S13120.C`: the pixels are indexed from the header's start, not after it, and a column is stepped by box_height, not the bitmap's height; nothing calls this routine
 - [`Draw_Clipped_Frame`](ROUTINES.md#draw_clipped_frame) in `S16440.ASM`: past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by FC00h, but the first and last moves are the wrong way round, so DS gets CX instead; only a frame of over 63K drawn clipped would set it off
