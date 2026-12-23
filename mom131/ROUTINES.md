@@ -3483,12 +3483,12 @@ Loading the game's pictures, sounds and data tables out of their LBX files: at s
 
 ## S3A8F0.C
 
-Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it. Unused_Picture_Load_Step_3 returns without doing anything; nothing calls it.
+Two empty routines, which nothing in the three executables calls or takes the address of.
 
-- <a id="unused_picture_load_step_2"></a>**`Unused_Picture_Load_Step_2`**: An empty routine: nothing in the three executables calls it or takes its address.  
+- <a id="unused_picture_load_step_2"></a>**`Unused_Picture_Load_Step_2`**: Empty, and called nowhere.  
   `void far Unused_Picture_Load_Step_2(void)`  
   WIZARDS.EXE 0x3A8F0
-- <a id="unused_picture_load_step_3"></a>**`Unused_Picture_Load_Step_3`**: An empty routine: nothing in the three executables calls it or takes its address.  
+- <a id="unused_picture_load_step_3"></a>**`Unused_Picture_Load_Step_3`**: Empty, and called nowhere.  
   `void far Unused_Picture_Load_Step_3(void)`  
   WIZARDS.EXE 0x3A8F5
 

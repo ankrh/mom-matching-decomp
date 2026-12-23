@@ -1,14 +1,12 @@
-/* Unused_Picture_Load_Step_2 returns without doing anything; nothing calls it.
-   Unused_Picture_Load_Step_3 returns without doing anything; nothing calls it.
+/* Two empty routines, which nothing in the three executables calls or takes the address of.
  */
 #include "MOM.H"
-/* An empty routine: nothing in the three executables calls it or takes its address. */
+/* Empty, and called nowhere. */
 void far Unused_Picture_Load_Step_2(void)
 {
 }
 
-/* An empty routine: nothing in the three executables calls it or takes its address. */
+/* Empty, and called nowhere. */
 void far Unused_Picture_Load_Step_3(void)
 {
 }
-
