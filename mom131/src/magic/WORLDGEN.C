@@ -142,11 +142,11 @@ void far Add_Land_Around_Island_Sites(int plane)
                             Node_At_Square(x + dx, y + dy, plane) == 0) {
                             /* the cases number the 3 by 3 squares 1-9 from the northwest, the site
                                itself 5: a side square is always land, a corner only beside land. */
-                            /* BUG: the number should be dx + dy * 3 + 5; as it is, only the squares
-                               east and south of the site (cases 2 and 4) and the one southwest
-                               (case 3, when a square beyond it is land) are ever turned, never those
-                               to the north or west, so the land always grows to one side. Fixed in
-                               CP 1.60. */
+                            /* BUG: the land added around a lone node or tower only ever grows east,
+                               south or southwest of it, never north, west or southeast. neighbour is
+                               dx + dy * 3 + 1 where dx + dy * 3 + 5 was meant, so only cases 2 (east),
+                               3 (southwest, when a square beyond it is land), 4 (south) and 5 (southeast,
+                               never turned) are reached. Fixed in CP 1.60. */
                             neighbour = dx + dy * 3 + 1;
                             add_land = 0;
                             switch (neighbour) {
@@ -212,9 +212,10 @@ void far Place_Towers(void)
     min_distance = 10;
     for (tower = 0; tower < 6; tower++) {
     retry:
-        /* BUG: tries is never set to 0, so it starts at whatever the stack holds: from more than
-           500 the towers may stand closer than 10 squares at once, and from a large negative
-           number the distance never shrinks. */
+        /* BUG: the towers may stand closer than 10 squares from the first try, or their distance
+           may never ease however long the search. tries is never set to 0, so it starts at
+           whatever the stack holds: from more than 500 min_distance drops at once, and from a
+           large negative number only after that many tries. */
         tries++;
         if (tries > 500) {
             tries = 450;
@@ -342,11 +343,10 @@ again:
                 case 9: city_list[city_count].race = 12; break;    /* Orc */
                 }
             }
-            /* BUG: a High Elf capital is meant only in Forest, but x, y and plane are the last
-               fortress's square, not this player's, and the goto re-enters the fortress loop with
-               wizard at 6: it places a seventh fortress past the six, then founds every capital
-               anew with new rolls, so High Elf capitals still stand outside Forest. Fixed in
-               CP 1.60. */
+            /* BUG: a computer wizard's High Elf capital is not kept to Forest, and a High Elf roll
+               founds every capital anew with new races. The Forest test reads x, y and plane, the
+               last fortress placed, not this player's, and its goto re-enters the fortress loop
+               with wizard at 6, placing a seventh fortress past the six. Fixed in CP 1.60. */
             if (city_list[city_count].race == 7 && Is_Forest_Square(x, y, plane) == 0)
                 goto retry;
         }
@@ -479,8 +479,9 @@ void far Balance_Node_Realms(int plane)
             }
         }
     }
-    /* BUG: excess, the Sorcery nodes too many, is never counted down as nodes are turned, so a
-       single one too many raises the Chaos and Nature nodes to 6 (or 3) each. */
+    /* BUG: a plane with even one Sorcery node too many has Sorcery nodes turned until it has 6
+       (Myrror 3) Chaos and 6 (3) Nature nodes. excess, the Sorcery nodes too many, is never
+       counted down in the loops that count chaos_to_add and nature_to_add. */
     chaos_to_add = 0;
     nature_to_add = 0;
     if (plane == 0) {
@@ -576,9 +577,10 @@ void far Add_Tundra_Desert_And_Swamp(int plane)
                 direction = Roll_Die(4) - 1;
                 col = walk_x + scatter_direction_dx[direction];
                 row = walk_y + scatter_direction_dy[direction];
-                /* BUG: the rows wrap like the columns, though the map does not wrap north and
-                   south: a walk that leaves it at the bottom goes on at the top, laying Desert
-                   among the Tundra there (and the other way round). Fixed in CP 1.60. */
+                /* BUG: a Desert walk that leaves the map at its south edge goes on at its north
+                   edge, laying Desert among the Tundra there, and the other way round. row wraps
+                   by 40 like col by 60, though the map does not wrap north and south. Fixed in
+                   CP 1.60. */
                 if (col >= 60) col = col - 60;
                 if (row >= 40) row = row - 40;
                 if (col < 0) col = col + 60;
@@ -853,8 +855,9 @@ void far Place_Nodes(void)
             goto retry_myrror;
         if (y >= 37)
             goto retry_myrror;
-        /* BUG: the land test reads Arcanus's square, not Myrror's, so Myrror's nodes are kept
-           off Arcanus's oceans instead of their own and may stand in Myrror's sea. */
+        /* BUG: Myrror's nodes are kept off the squares that are Ocean on Arcanus, not on Myrror,
+           so they may stand in Myrror's sea. The land test reads square_terrain[0], Arcanus's
+           square, where Myrror's was meant. */
         if (square_terrain[0][y][x] == 0 && Roll_Die(25) != 1)
             goto retry_myrror;
         for (other = 0; other < node; other++)
@@ -1181,9 +1184,9 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
             break;
         }
     } else {
-        /* BUG: the cases have no breaks, so each falls through to the last: every cave, dungeon,
-           keep and monster lair gets Nature guards, never the Death or Chaos ones its rolls give.
-           Fixed in CP 1.60. */
+        /* BUG: every mysterious cave, dungeon, abandoned keep and monster lair is guarded by
+           Nature creatures, never the Death or Chaos ones its roll gives. The cases have no
+           breaks, so each falls through to the last, guard_realm 0x10. Fixed in CP 1.60. */
         switch (Roll_Die(5) - 1) {
         case 0:
             guard_realm = 0x14;
@@ -1357,8 +1360,8 @@ int far Unused_Random_Unit_Type_Of_Race(int race, int max_upkeep)
             magic_exe_unit_types[unit_type].upkeep <= upkeep_limit &&
             magic_exe_unit_types[unit_type].melee != 0)
             return unit_type;
-        /* LATENT BUG: the limit drops, not rises, as tries fail, so the longer the search the
-           fewer unit types it accepts. */
+        /* LATENT BUG: the longer the search, the fewer unit types it would accept. upkeep_limit
+           drops, not rises, every 10 failed tries after 50; nothing calls the routine. */
         if (i > 50 && i % 10 == 0 && upkeep_limit > 0)
             upkeep_limit--;
     }
@@ -1509,10 +1512,12 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
                 if (square_terrain[plane][row][col] == 0xA7) {
-                    /* BUG: row < 40 lets Myrror's bottom row read a row below it from memory past
-                       the map, so its Tundra may get south edges toward nothing; and the east test's
-                       col + 1 < 60, though the column wraps, gives Tundra in the last column no
-                       edge toward the first. */
+                    /* BUG: Tundra in the bottom row may get south edges, toward Myrror's top row
+                       where it has Desert (Arcanus) or toward nothing (Myrror), and Tundra in the
+                       last column gets no edge toward the first. The south tests check row < 40
+                       where row + 1 < 40 was meant, so they read row 40: Myrror's top row, or the
+                       memory past Myrror's map; the east test checks col + 1 < 60, though the
+                       column wraps. */
                     mask = 0;
                     wrapped_col = col - 1;
                     if (wrapped_col < 0) wrapped_col += 60;
@@ -1656,8 +1661,8 @@ void far Vary_Terrain_Tiles(void)
                 }
                 if (square_terrain[plane][row][col] == 0xA7) {
                     roll = Roll_Die(3);
-                    /* BUG: the cases are 1, 3 and 4 for a roll of 1-3, so Tundra keeps its plain
-                       tile 2 times in 3 and never gets its tile 0xB6. Fixed in CP 1.60
+                    /* BUG: Tundra keeps its plain tile 2 times in 3 and never gets its tile 0xB6.
+                       The cases are 1, 3 and 4 for a Roll_Die(3) of 1-3. Fixed in CP 1.60
                        (M799FIX). */
                     switch (roll) {
                     case 1: square_terrain[plane][row][col] = 0xA7; break;
@@ -2292,9 +2297,9 @@ int far Place_Neutral_Cities(int plane)
             blocked = 1;
         if (square_terrain[plane][y][x] >= 2 && square_terrain[plane][y][x] <= 0xA1)  /* shore */
             blocked = 1;
-        /* BUG: unlike the tests below, this one does not test the plane, so no neutral city is founded
-           within 5 squares of where a wizard's fortress stands on the other plane either. Fixed in
-           CP 1.60. */
+        /* BUG: no neutral city is founded less than 5 squares from where a wizard's fortress stands on
+           the other plane either. Unlike the tests below, the fortress test does not compare
+           wizard_fortresses[i].plane with plane. Fixed in CP 1.60. */
         for (i = 0; i < num_players; i++)
             if (Approximate_Distance(x, y, wizard_fortresses[i].x, wizard_fortresses[i].y) < 5)
                 blocked = 1;
@@ -2613,10 +2618,10 @@ void far Build_Neutral_City_Roads(int plane)
 
     for (city = 0; city < city_count; city++) {
         square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] = square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] | SQUARE_ROAD;
-        /* BUG: x and y still hold the last path square looked at, not the city's square: on Myrror the
-           cities' squares keep a plain road, not an enchanted one, and that path square gets the
-           enchantment instead (or, if no path was looked at, x 60 and y 40, past the end of Myrror's flags).
-           Fixed in CP 1.60. */
+        /* BUG: on Myrror the cities' squares get a plain road, not an enchanted one, and the last path
+           square looked at gets the enchantment instead (or, if none was, x 60 and y 40, past the end of
+           Myrror's square_flags). x and y still hold that path square, not the city's square. Fixed in
+           CP 1.60. */
         if (plane == 1)
             square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_ENCHANTED_ROAD;
     }
@@ -2673,13 +2678,12 @@ void far Place_Terrain_Specials(int plane)
             for (i = 0; i < city_count; i++)
                 if (city_list[i].plane == plane && city_list[i].x == x && city_list[i].y == y)
                     on_city = 1;
-            /* BUG: || where && was meant makes the edge test always true, so specials, with the Mountain,
-               Hills or Swamp they bring, land beside the map's edges and on the squares picked past
-               them, which the lair, tower and city tests above never match: past the east edge, the
-               next row's west end, where a city's or lair's square may turn Mountain, Hills or Swamp;
-               past Arcanus's bottom, Myrror's top rows, whose terrain may change (Myrror's own pass
-               then clears their specials); past Myrror's, the memory after its maps. Fixed in
-               CP 1.60. */
+            /* BUG: terrain specials, with the Mountain, Hills or Swamp they bring, land beside the map's
+               edges and on the squares picked past them, which the lair, tower and city tests above
+               never match: past the east edge, the next row's west end, where a city's or lair's square
+               may turn Mountain, Hills or Swamp; past Arcanus's bottom, Myrror's top rows, whose terrain
+               may change (Myrror's own pass then clears their specials); past Myrror's, the memory after
+               its maps. || where && was meant makes the edge test always true. Fixed in CP 1.60. */
             if (square_terrain_specials[plane][y][x] == 0 && on_city == 0 && on_site == 0
                 && (y > 2 || y < 38 || x > 2 || x < 58)) {
                 if (Is_Grasslands_Square(x, y, plane) == 1
@@ -2970,9 +2974,10 @@ int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_
         unit_list[unit_count].mutations = 1;
     }
     if (home_city >= 0) {
-        /* BUG: city_idx, never set, where home_city was meant: whether a wizard's starting units and a
-           neutral city's garrison start Regular or Veteran goes by whatever city its stray value names,
-           not by their own city's Fighters Guild and War College. Fixed in CP 1.60 (M792FIX). */
+        /* BUG: a wizard's starting units and a neutral city's garrison may start Regular or Veteran,
+           though no city at the start has a Fighters Guild or War College. The tests read
+           city_list[city_idx], city_idx never set where home_city was meant, so they go by whatever
+           city its stray value names. Fixed in CP 1.60 (M792FIX). */
         if (city_list[city_idx].buildings[5] > 0) {  /* Fighters Guild: Regular */
             unit_list[unit_count].experience = magic_exe_level_experience[1];
             unit_list[unit_count].level = 1;
@@ -3000,11 +3005,12 @@ void far Vary_Ocean_Squares(void)
     register int plane, y;
     int x;
 
-    /* LATENT BUG: <= takes in one row and one column past the map's edges. The extra column is the next
-       row's first square and Arcanus's extra row is Myrror's first, which only get a second roll;
-       Myrror's extra row lies past its maps, where words of 0 or 0x2FA, in the spare end of their
-       block, the next block's header and Arcanus's walking_block_exits, may change, but nothing reads
-       those. Fixed in CP 1.60. */
+    /* BUG: Ocean squares in the westmost column turn into the other open Ocean tile 9 times in 25, not
+       1 in 5. The loops' <= take in one row and one column past the map's edges: the extra column is
+       the next row's first square, which so gets a second roll; Arcanus's extra row is Myrror's first,
+       which holds no Ocean; Myrror's extra row lies past its maps, where words of 0 or 0x2FA, in the
+       spare end of their block, the next block's header and Arcanus's walking_block_exits, may change,
+       but nothing reads those. Fixed in CP 1.60. */
     for (plane = 0; plane < 2; plane++)
         for (y = 0; y <= 40; y++)
             for (x = 0; x <= 60; x++) {
