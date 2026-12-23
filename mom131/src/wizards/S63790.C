@@ -6,7 +6,7 @@ int last_acceptance_score; /* below -75 refused, below 0 a counter-offer, else a
 char g_C310[2];
 char *g_C312[6];
 char *g_C31E;
-int g_4C44 = 0;
+int debug_diplomacy = 0;
 int num_war_targets = 0;
 char *diplomacy_menu_options[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute", "[ Exchange Spells", "[ Good Bye", "", ""};
 char *treaty_menu_options[7] = {"[ Wizard Pact", "[ Alliance", "[ Peace Treaty", "[ Declaration of War on Another Wizard", "[ Break Alliance With Another Wizard", "[ Forget It", ""};

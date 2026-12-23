@@ -14,7 +14,8 @@ char *exchange_spell_prompt = "What type of spell interests you?";
 char *exchange_offer_prompt = "What will you trade for it?";
 
 /* With no message pending, picks what diplomacy_wizard opens a talk with: by its mood with
-   the player, a warm (0x2A) or cool (0x2B) welcome, or a refusal to talk (0x2C, mode 1). */
+   the player, a warm (42) or cool (43) welcome, or, when its hidden relations, interest and
+   personality alone come to -100 or less, a refusal to talk (44, diplomacy_mode 1). */
 void far Choose_Diplomacy_Opening(void)
 {
     int lowest_interest;
@@ -27,21 +28,22 @@ void far Choose_Diplomacy_Opening(void)
         if (wizard_records[0].treaty[diplomacy_wizard] >= 3) {
         } else {
         }
-        cur_message = 0x2C;
+        cur_message = 44;
         diplomacy_mode = 1;
     } else {
         if (mood > -50) {
-            cur_message = 0x2A;
+            cur_message = 42;
         } else {
-            cur_message = 0x2B;
+            cur_message = 43;
         }
         diplomacy_mode = 0;
     }
 }
 /*
- * Each turn's change of relations: pacts and alliances warm them, the human player's army
- * outstripping a wizard's and (every other turn) the human player's too many cities sour them,
- * and every mood drifts toward its base relations; then both sides of each pair are made equal.
+ * Each turn's change of relations: wizard pacts and alliances warm them, the human player's army
+ * outstripping a wizard's and (every other turn) too many cities for the land size sour them, and
+ * each computer wizard's mood with no message pending rises toward its base relations, falling
+ * toward them only every tenth turn; then both sides of each pair are made equal.
  */
 void far Update_Relations(void)
 {
@@ -73,7 +75,9 @@ void far Update_Relations(void)
     }
     if (game_turn % 2 == 0) {
         for (i = 0; i < num_players; i++) {
-            /* counts the human player's cities, whichever wizard i is, as the game does */
+            /* BUG: counts the human player's cities whichever wizard i is, so when the human player
+               has too many, the wizards each computer wizard has met sour on it too, and a computer
+               wizard's own spread of cities never counts against it */
             num_cities = 0;
             for (j = 0; j < city_count; j++) {
                 if (city_list[j].owner == 0) num_cities++;
@@ -122,9 +126,9 @@ void far Update_Relations(void)
     }
 }
 /*
- * Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with,
- * it asks (message 47, Agree or Forget It) that the player break it. A refusal turns the two to
- * Hate and returns 0, which drops the proposal; else returns 1.
+ * Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with
+ * (the last such, if several), it asks (message 47, Agree or Forget It) that the player break it.
+ * A refusal turns the two to Hate and returns 0, which drops the proposal; else returns 1.
  */
 int far Ask_Break_Alliance_With_Enemy(void)
 {
@@ -139,7 +143,7 @@ int far Ask_Break_Alliance_With_Enemy(void)
     }
     enemy = last_enemy; /* a copy the bytes need */
     if (enemy == 0) return 1;
-    cur_message = 0x2F;
+    cur_message = 47;
     wizard_records[0].break_alliance_target[diplomacy_wizard] = enemy;
     message_variant = -1;
     reply = Get_Proposal_Reply();
@@ -156,8 +160,10 @@ int far Ask_Break_Alliance_With_Enemy(void)
     return 1;
 }
 /*
- * Rolls diplomacy_wizard's answer to the player's proposal: difficulty is what the proposal asks,
- * interest_kind the interest it uses up (0 treaty, 2 peace, 3 exchange); returns 0..3, 3 accepted.
+ * Rolls diplomacy_wizard's answer to the player's proposal, by its mood, the two armies on its
+ * fortress's landmass and an Alliance: difficulty is how much the proposal asks, interest_kind the
+ * interest it weighs and uses up (0 treaty, 2 peace, 3 exchange; Propose_Treaty passes only 0).
+ * Keeps the score in last_acceptance_score; returns 0..3, 3 accepted.
  */
 int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
 {
@@ -211,12 +217,12 @@ int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
     return 3;
 }
 /* Returns the lowest of the player's treaty, exchange and peace interest with diplomacy_wizard
-   (0 when g_4C44 is 3); below -100 the wizard will not talk. */
+   (0 when debug_diplomacy is 3); below -100 the wizard will not talk with the player. */
 int far Lowest_Diplomacy_Interest(void)
 {
     int lowest;
 
-    if (g_4C44 == 3) {
+    if (debug_diplomacy == 3) {
         lowest = -1000; /* a dead store the game has */
         return 0;
     }
@@ -247,8 +253,8 @@ void far Learn_Diplomacy_Spell(int wizard, int spell)
     Learn_Spell(wizard, spell, 0);
     if (wizard == human_player) Load_Diplomacy_Pictures();
 }
-/* A computer wizard allied with two wizards at war with each other breaks both alliances
-   (only for allies numbered above it). */
+/* A computer wizard allied with two computer wizards at war with each other breaks both
+   alliances (only for allies numbered above it). */
 void far Break_Conflicting_Alliances(void)
 {
     int wizard;
@@ -256,6 +262,8 @@ void far Break_Conflicting_Alliances(void)
     int other_ally;
 
     for (wizard = 1; wizard < num_players; wizard++) {
+        /* BUG: starts both allies above wizard, so a computer wizard allied with two wizards at war
+           with each other keeps both alliances when either ally is numbered below it */
         for (ally = wizard + 1; ally < num_players; ally++) {
             for (other_ally = wizard + 1; other_ally < num_players; other_ally++) {
                 if (wizard_records[ally].treaty[other_ally] == 3
@@ -320,10 +328,10 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
     int divisor;
 
     if (wizard_records[wizard].contacted[other_wizard] == 0) return 0;
-    if (g_4C44 == 3) {
+    if (debug_diplomacy == 3) {
         if (wizard != 0 && change < 0 && other_wizard == 0 && Roll_Die(100) <= abs(change) / 10) {
             wizard_records[0].diplomacy_reaction[0] = 100;
-            wizard_records[0].diplomacy_message[0] = 0x27;
+            wizard_records[0].diplomacy_message[0] = 39;
             wizard_records[0].diplomacy_subject[0] = subject;
             wizard_records[0].diplomacy_city[0] = city;
         }
@@ -359,6 +367,8 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
             change = change / divisor;
         }
     }
+    /* a Lawful wizard takes losses twice as hard; a Maniacal one takes losses half again as hard
+       and gains at three quarters */
     if (wizard_records[other_wizard].personality == 4 && change < 0) change = change * 2;
     if (wizard_records[other_wizard].personality == 0 && change < 0) change = change * 3 / 2;
     if (wizard_records[other_wizard].personality == 0 && change > 0) change = change * 3 / 4;
@@ -389,7 +399,9 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
         } else {
             wizard_records[other_wizard].peace_interest[wizard] += base_change;
         }
-        /* the game tests the subject here, though message 10 is the one for Spell of Mastery */
+        /* BUG: tests subject where message is meant: casting the Spell of Mastery (message 10)
+           never brings this chance of war, while a spell cast on unit 10 (or Black Wind on column
+           10) does */
         if (subject == 10 && Roll_Die(100) < 11) Declare_War(wizard, other_wizard);
         if (wizard == 0 && message != 0 && abs(change) > abs(wizard_records[0].diplomacy_reaction[other_wizard])) {
             wizard_records[0].diplomacy_reaction[other_wizard] = change;
@@ -408,7 +420,8 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
     wizard_records[other_wizard].hostility_timer = Roll_Die(10) + 15;
 }
 /* wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all
-   interest in talks ends; returns 0 when they are already at war. */
+   interest in talks ends; a human player who had not met the other is due its greeting.
+   Returns 0 when they are already at war. */
 int far Declare_War(int wizard, int enemy)
 {
     if (wizard == 0 && wizard_records[wizard].greeting_state[enemy] == 0) wizard_records[wizard].greeting_state[enemy] = 1;
@@ -435,7 +448,8 @@ int far Declare_War(int wizard, int enemy)
 }
 /*
  * wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is
- * remembered as broken, and relations sour; returns 0 when the two are already at war.
+ * remembered as broken, relations sour and all interest in talks ends; returns 0 when the two
+ * are already at war.
  */
 int far Break_Treaty(int wizard, int other_wizard)
 {
@@ -448,7 +462,9 @@ int far Break_Treaty(int wizard, int other_wizard)
     if (wizard_records[wizard].treaty[other_wizard] == 1) penalty = -10;
     if (wizard_records[wizard].treaty[other_wizard] == 2) penalty = -20;
     if (wizard_records[wizard].personality == 4) penalty = penalty * 2;
-    /* subtracting the negative penalty raises these, as the game does */
+    /* BUG: subtracting the negative penalty raises these, so the betrayed wizard's hidden
+       relations with the breaker, and after an Alliance both base relations, rise by 10 or 20
+       (twice that for a Lawful breaker) instead of falling */
     wizard_records[wizard].hidden_relations[other_wizard] -= penalty;
     for (i = 0; i < num_players; i++) {
         if (i != wizard && i != other_wizard) wizard_records[i].hidden_relations[other_wizard] -= 5;
@@ -494,13 +510,15 @@ int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)
     }
     num_tradable_spells = count;
     /* BUG: research costs run past 255, but the table holds bytes, so a cost is kept only modulo
-       256 and the costs the wizards weigh in exchanging spells are mostly wrong */
+       256: the least cost a spell given in an exchange or as tribute must have, and the price a
+       computer wizard sets on the human player's spell, are mostly wrong */
     for (i = 0; i < num_tradable_spells; i++) tradable_spell_costs[i] = Wizard_Research_Cost(receiver, tradable_spells[i]);
 }
 /*
  * The player offers diplomacy_wizard tribute: up to four gold amounts scaled to the wizard's own
  * gold (those the player cannot pay greyed out), or one of up to four spells; either raises its
- * Relations, a spell also its interest in peace. With no spell to give, reply 71 ends the talk.
+ * Relations, a spell also its interest in peace and hidden relations, and is kept as the tribute
+ * spell. With no spell to give, reply 71 ends the talk.
  */
 void far Offer_Tribute(void)
 {
@@ -571,9 +589,10 @@ void far Offer_Tribute(void)
         Show_Diplomacy_Reply(1, 3);
         return;
     }
-    /* BUG: i is still num_amounts here, so the least research cost is a cost left over from earlier
-       spell exchange talks, not 0: spells cheaper for the wizard than that are not offered, and the
-       player may be told there is nothing to give though the Tribute option let them in */
+    /* BUG: i is still num_amounts here, so the least research cost is a cost left over from an
+       earlier spell exchange, the player's or a computer wizard's proposal, not 0: spells cheaper
+       for the wizard than that are not offered, and the player may be told there is nothing to
+       give though the Offer Tribute option let them in */
     List_Exchange_Spells_And_Costs(0, diplomacy_wizard, exchange_wanted_costs[i]);
     if (num_tradable_spells > 0) {
         choice = 0;

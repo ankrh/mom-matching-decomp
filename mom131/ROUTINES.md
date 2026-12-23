@@ -5322,27 +5322,27 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
 
 ## S65490.C
 
-- <a id="choose_diplomacy_opening"></a>**`Choose_Diplomacy_Opening`**: With no message pending, picks what diplomacy_wizard opens a talk with: by its mood with the player, a warm (0x2A) or cool (0x2B) welcome, or a refusal to talk (0x2C, mode 1).  
+- <a id="choose_diplomacy_opening"></a>**`Choose_Diplomacy_Opening`**: With no message pending, picks what diplomacy_wizard opens a talk with: by its mood with the player, a warm (42) or cool (43) welcome, or, when its hidden relations, interest and personality alone come to -100 or less, a refusal to talk (44, diplomacy_mode 1).  
   `void far Choose_Diplomacy_Opening(void)`  
   WIZARDS.EXE 0x65490  
   Calls [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest).  
   Called by [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
-- <a id="update_relations"></a>**`Update_Relations`**: Each turn's change of relations: pacts and alliances warm them, the human player's army outstripping a wizard's and (every other turn) the human player's too many cities sour them, and every mood drifts toward its base relations; then both sides of each pair are made equal.  
+- <a id="update_relations"></a>**`Update_Relations`**: Each turn's change of relations: wizard pacts and alliances warm them, the human player's army outstripping a wizard's and (every other turn) too many cities for the land size sour them, and each computer wizard's mood with no message pending rises toward its base relations, falling toward them only every tenth turn; then both sides of each pair are made equal.  
   `void far Update_Relations(void)`  
   WIZARDS.EXE 0x6551B  
   Calls [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die).  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="ask_break_alliance_with_enemy"></a>**`Ask_Break_Alliance_With_Enemy`**: Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with, it asks (message 47, Agree or Forget It) that the player break it.  
+- <a id="ask_break_alliance_with_enemy"></a>**`Ask_Break_Alliance_With_Enemy`**: Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with (the last such, if several), it asks (message 47, Agree or Forget It) that the player break it.  
   `int far Ask_Break_Alliance_With_Enemy(void)`  
   WIZARDS.EXE 0x6593A  
   Calls [`Break_Treaty`](#break_treaty), [`Get_Proposal_Reply`](#get_proposal_reply), [`Roll_Die`](#roll_die).  
   Called by [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).
-- <a id="roll_proposal_acceptance"></a>**`Roll_Proposal_Acceptance`**: Rolls diplomacy_wizard's answer to the player's proposal: difficulty is what the proposal asks, interest_kind the interest it uses up (0 treaty, 2 peace, 3 exchange); returns 0..3, 3 accepted.  
+- <a id="roll_proposal_acceptance"></a>**`Roll_Proposal_Acceptance`**: Rolls diplomacy_wizard's answer to the player's proposal, by its mood, the two armies on its fortress's landmass and an Alliance: difficulty is how much the proposal asks, interest_kind the interest it weighs and uses up (0 treaty, 2 peace, 3 exchange; Propose_Treaty passes only 0).  
   `int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)`  
   WIZARDS.EXE 0x65A1E  
   Calls [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die).  
   Called by [`Propose_Treaty`](#propose_treaty).
-- <a id="lowest_diplomacy_interest"></a>**`Lowest_Diplomacy_Interest`**: Returns the lowest of the player's treaty, exchange and peace interest with diplomacy_wizard (0 when g_4C44 is 3); below -100 the wizard will not talk.  
+- <a id="lowest_diplomacy_interest"></a>**`Lowest_Diplomacy_Interest`**: Returns the lowest of the player's treaty, exchange and peace interest with diplomacy_wizard (0 when debug_diplomacy is 3); below -100 the wizard will not talk with the player.  
   `int far Lowest_Diplomacy_Interest(void)`  
   WIZARDS.EXE 0x65BFA  
   Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Run_Diplomacy_Menu`](#run_diplomacy_menu).
@@ -5355,7 +5355,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   WIZARDS.EXE 0x65CBF  
   Calls [`Learn_Spell`](#learn_spell), [`Load_Diplomacy_Pictures`](#load_diplomacy_pictures).  
   Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Exchange_Spells`](#exchange_spells), [`Offer_Tribute`](#offer_tribute), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
-- <a id="break_conflicting_alliances"></a>**`Break_Conflicting_Alliances`**: A computer wizard allied with two wizards at war with each other breaks both alliances (only for allies numbered above it).  
+- <a id="break_conflicting_alliances"></a>**`Break_Conflicting_Alliances`**: A computer wizard allied with two computer wizards at war with each other breaks both alliances (only for allies numbered above it).  
   `void far Break_Conflicting_Alliances(void)`  
   WIZARDS.EXE 0x65CE3  
   Calls [`Break_Treaty`](#break_treaty).  
@@ -5379,12 +5379,12 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   WIZARDS.EXE 0x65F71  
   Calls [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
   Called by [`Banish_Wizard`](#banish_wizard), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Overland_Spell`](#cast_overland_spell), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Defeat_Wizard`](#defeat_wizard), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Exchange_Spells`](#exchange_spells), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Resolve_Group_Attack`](#resolve_group_attack), [`Settle_Combat_Results`](#settle_combat_results) and 1 more.
-- <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; returns 0 when they are already at war.  
+- <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; a human player who had not met the other is due its greeting.  
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
   Calls [`Break_Treaty`](#break_treaty), [`Roll_Die`](#roll_die).  
   Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Propose_Treaty`](#propose_treaty), [`Resolve_Group_Attack`](#resolve_group_attack), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
-- <a id="break_treaty"></a>**`Break_Treaty`**: wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is remembered as broken, and relations sour; returns 0 when the two are already at war.  
+- <a id="break_treaty"></a>**`Break_Treaty`**: wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is remembered as broken, relations sour and all interest in talks ends; returns 0 when the two are already at war.  
   `int far Break_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x66736  
   Calls [`Roll_Die`](#roll_die).  
@@ -5394,7 +5394,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   WIZARDS.EXE 0x66A49  
   Calls [`List_Exchange_Spells`](#list_exchange_spells), [`Wizard_Research_Cost`](#wizard_research_cost).  
   Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Exchange_Spells`](#exchange_spells), [`Offer_Tribute`](#offer_tribute), [`Propose_Treaty_Or_Exchange`](#propose_treaty_or_exchange), [`Run_Diplomacy_Menu`](#run_diplomacy_menu), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
-- <a id="offer_tribute"></a>**`Offer_Tribute`**: The player offers diplomacy_wizard tribute: up to four gold amounts scaled to the wizard's own gold (those the player cannot pay greyed out), or one of up to four spells; either raises its Relations, a spell also its interest in peace.  
+- <a id="offer_tribute"></a>**`Offer_Tribute`**: The player offers diplomacy_wizard tribute: up to four gold amounts scaled to the wizard's own gold (those the player cannot pay greyed out), or one of up to four spells; either raises its Relations, a spell also its interest in peace and hidden relations, and is kept as the tribute spell.  
   `void far Offer_Tribute(void)`  
   WIZARDS.EXE 0x66AB0  
   Calls [`Add_Gold`](#add_gold), [`Far_String_Copy`](#far_string_copy), [`Learn_Diplomacy_Spell`](#learn_diplomacy_spell), [`List_Exchange_Spells_And_Costs`](#list_exchange_spells_and_costs), [`Roll_Die`](#roll_die), [`Run_List_Menu`](#run_list_menu), [`Set_Font`](#set_font), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Text_Background_Color`](#set_text_background_color), [`Show_Diplomacy_Reply`](#show_diplomacy_reply).  

@@ -94,8 +94,8 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
 {
     int score, num_wars, i, j, modifier;
     long target_cost, wizard_cost;
-    if (g_4C44) {
-        /* g_4C44, which the game never sets, allies every computer wizard with every other */
+    if (debug_diplomacy) {
+        /* debug_diplomacy, which the game never sets, allies every computer wizard with every other */
         for (i = 1; i < num_players; i++)
             for (j = 1; j < num_players; j++)
                 if (i != j) wizard_records[i].treaty[j] = 2;

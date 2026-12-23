@@ -2229,7 +2229,7 @@
   "mineral_names": {"WIZARDS.EXE": "ds:0x4A34"},
   "lair_site_names": {"WIZARDS.EXE": "ds:0x4AB4"},
   "lair_site_articles": {"WIZARDS.EXE": "ds:0x4ACA"},
-  "g_4C44": {"WIZARDS.EXE": "ds:0x4C44"},
+  "debug_diplomacy": {"WIZARDS.EXE": "ds:0x4C44"},
   "num_war_targets": {"WIZARDS.EXE": "ds:0x4C46"},
   "diplomacy_menu_options": {"WIZARDS.EXE": "ds:0x4C48"},
   "treaty_menu_options": {"WIZARDS.EXE": "ds:0x4C56"},

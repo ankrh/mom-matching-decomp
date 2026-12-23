@@ -902,7 +902,7 @@ extern char *tribute_prompt;
 extern char *exchange_spell_prompt;
 extern char *exchange_offer_prompt;
 extern int personality_relation_bonus[];
-extern int g_4C44;
+extern int debug_diplomacy;
 void far Choose_Diplomacy_Opening(void);
 void far Update_Relations(void);
 int far Ask_Break_Alliance_With_Enemy(void);
