@@ -764,7 +764,7 @@ void far List_Item_Popup_Powers(int item, register char (*names)[20], char (*des
         strcat(names[n], " Spell Save");
         n++;
     }
-    if (item_list[item].spell > 0 && n < 5) {
+    if (item_list[item].spell > SPELL_NONE && n < 5) {
         Far_String_Copy(buf, 0, &spell_data[item_list[item].spell]);
         strcpy(names[n], buf);
         strcat(names[n], times_text);
