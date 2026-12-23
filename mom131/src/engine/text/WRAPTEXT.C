@@ -100,9 +100,10 @@ void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int a
     slack = 0;
     for (i = 0; i < num_text_lines; i++) {
         text_width = Get_String_Width(text + text_line_starts[i]);
-        /* LATENT BUG: slack keeps the line before's value here, so on the last line of
-           justified text, which is drawn left aligned, each space is still widened and the
-           areas fall to the right of their words */
+        /* LATENT BUG: on the last line of justified text, which is drawn left aligned, the
+           areas would fall to the right of their words. slack keeps the line before's value
+           here, so each space is still widened by space_extra; no routine calls
+           Unused_Add_Marked_Text_Areas. */
         if (num_text_lines - 1 == i && align == 3) {
             align = 0;
         }
@@ -128,9 +129,10 @@ void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int a
                 spare_pixels = 0;
                 p = text_line_starts[i];
                 num_spaces = 0;
-                /* LATENT BUG: p, not text[p], is tested against 0x1D, so the count of the
-                   line's spaces runs on past a 0x1D code, or stops at the string's 30th
-                   character, and the areas on a justified line fall off its words */
+                /* LATENT BUG: on a justified line that holds a 0x1D code or the text's 30th
+                   character, the areas would fall off their words. p, not text[p], is tested
+                   against 0x1D, so the count of the line's spaces runs on past a 0x1D code, or
+                   stops at the 30th character; no routine calls Unused_Add_Marked_Text_Areas. */
                 while (text[p] != 0 && text[p] != 0x0D && text[p] != 0x14 && text[p] != 0x19 &&
                        text[p] != 0x15 && p != 0x1D) {
                     if (text[p] == ' ') {
@@ -275,9 +277,10 @@ int far Wrap_Text(int x, int y, int width, char *text)
                 text_line_tops[num_text_lines] = line_y;
                 text_line_starts[num_text_lines] = line_start;
                 num_text_lines++;
-                /* LATENT BUG: the first digit is read twice and the second never, so the line
-                   goes to 11 times the first digit ("12" gives 11, not 12); no text the game
-                   wraps uses these codes */
+                /* LATENT BUG: a 0x19 or 0x1D code would move the line to 11 times its first
+                   digit, not to its two-digit number ("12" gives 11, not 12). number adds
+                   text[p], the first digit, twice and never reads text[p + 1]; no text the
+                   game wraps uses these codes. */
                 if (end_char == 0x19) {
                     number = (text[p] - '0') * 10;
                     number += text[p] - '0';
@@ -323,9 +326,10 @@ int far Get_Wrapped_Text_Height(int width, char *text, int unused)
 
     font_height = Far_Peek_Byte(fonts_seg, 0x10);
     Wrap_Text(0, 0, width, text);
-    /* LATENT BUG: a text that runs past the screen's bottom returns here with the 0x15 marks
-       Wrap_Text put in it, so drawing it later would stop at its first wrap; no text the game
-       measures is that tall */
+    /* LATENT BUG: a text taller than the screen would be left with 0x15 marks in place of the
+       spaces where it wraps, so drawn later each line would end at the first old mark in it,
+       losing the words after. When Wrap_Text finds no lines, the routine returns 0 without
+       calling Restore_Wrapped_Spaces; no text the game measures is that tall. */
     if (num_text_lines < 1) {
         return 0;
     }
@@ -472,10 +476,10 @@ void far Draw_Wrapped_Text_To_Bitmap(int x, int y, int width, char *text, int al
             Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], bitmap_seg);
             break;
         case 1:
-            /* LATENT BUG: passes width where Draw_String_Right_To_Bitmap and
-               Draw_String_Centered_To_Bitmap take the bitmap's segment, so right-aligned or
-               centred text would be drawn into the memory at segment width, not the bitmap;
-               every caller aligns its text left. */
+            /* LATENT BUG: right-aligned or centred text would be drawn into the memory at
+               segment width, not into the bitmap. Draw_String_Right_To_Bitmap and
+               Draw_String_Centered_To_Bitmap are passed width where they take the bitmap's
+               segment; every caller aligns its text left. */
             Draw_String_Right_To_Bitmap(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
             break;
         case 2:
