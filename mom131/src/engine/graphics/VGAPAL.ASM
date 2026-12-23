@@ -408,10 +408,12 @@ tint_blend:
         mov     si, 3
         mov     bx, word ptr cs:cs_keep
         mov     bh, 1
-        mov     di, PAL_FLAGS + 3               ; BUG: 3 bytes on (as for the colours) rather than 1, so each entry is tested
-                                                ; by the flag of the entry two after it: in the flash of a combat spell's realm
-                                                ; colour, the only use, every flag is set, but colours 254 and 255 are tinted
-                                                ; only if the two bytes after the flags happen to be nonzero
+        mov     di, PAL_FLAGS + 3               ; BUG: in the flash of a combat spell's realm colour, colours
+                                                ; 254 and 255 stay untinted unless the two bytes after the
+                                                ; flags, which nothing writes, happen to be nonzero. DI starts
+                                                ; 3 bytes on, as SI does for the colours, rather than 1, so
+                                                ; entry n is tested by entry n + 2's flag; the flash, the only
+                                                ; caller, flags every entry first.
         mov     cx, 0
         mov     ax, word ptr _palette_seg
         mov     ds, ax
@@ -514,10 +516,12 @@ full_test_flag:
         mov     al, bl
         out     dx, al
         inc     dx                              ; DAC_DATA
-        mov     al, byte ptr cs:cs_tint_red     ; LATENT BUG: red, green and blue are never read at 100 percent,
-                                                ; so the entries take the tint left by an earlier call (or by
-                                                ; Build_Remap_Table); the flash of a combat spell's realm colour,
-                                                ; the only use, goes no further than 40 percent
+        mov     al, byte ptr cs:cs_tint_red     ; LATENT BUG: at 100 percent or more the flagged entries
+                                                ; would take the tint left by the last call that blended, or the
+                                                ; colour Build_Remap_Table last aimed at, not red, green, blue.
+                                                ; tint_full writes cs_tint_red, cs_tint_green and cs_tint_blue
+                                                ; and never reads the arguments; the flash of a combat spell's
+                                                ; realm colour, the only caller, goes no further than 40 percent.
         out     dx, al
         mov     al, byte ptr cs:cs_tint_green
         out     dx, al
@@ -1214,10 +1218,12 @@ ppal_emm:
         xor     bh, bh
         int     INT_EMS
         pop     dx
-        mov     bl, byte ptr ds:[Picture_Header_emm_page] ; LATENT BUG: page 1 should get the next logical page,
-                                                ; as Draw_EMM_Animation_Frame maps it, so a palette past the first
-                                                ; 16K would read the wrong bytes; the game's pictures in expanded
-                                                ; memory keep their palettes within it
+        mov     bl, byte ptr ds:[Picture_Header_emm_page] ; LATENT BUG: a picture in expanded memory
+                                                ; whose palette ran past the end of its first 16K page would get
+                                                ; wrong colours, read from that page's start. Physical page 1
+                                                ; gets the same logical page as page 0, not the next as
+                                                ; Draw_EMM_Animation_Frame maps it; the game's pictures in
+                                                ; expanded memory keep their palettes within their first page.
         xor     bh, bh
         mov     ax, EMS_MAP_PAGE SHL 8 OR 1
         int     INT_EMS
