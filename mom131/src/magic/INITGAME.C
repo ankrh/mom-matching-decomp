@@ -1151,6 +1151,10 @@ void far Concentrate_Spell_Books(int player)
             wizard_records[player].spell_books[1] = 0;
         }
     }
+    /* BUG: a computer wizard left with spell books in both Chaos and Nature keeps both realms:
+       Oberic, who has only those two, and one whose Death or Life books went into Chaos or
+       Nature with the other still held. The pairs end here with Sorcery against Nature; none
+       tests spell_books[2] against spell_books[0]. Fixed in CP 1.60 (M787FIX). */
     if (wizard_records[player].spell_books[1] != 0 && wizard_records[player].spell_books[0] != 0) {
         if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[1] += wizard_records[player].spell_books[0];
