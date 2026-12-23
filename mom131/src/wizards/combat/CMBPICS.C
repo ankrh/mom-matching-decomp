@@ -126,13 +126,17 @@ void far Load_Wall_Rise_Pictures(int wall_kind)
             wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", city_walls_style * 12 + i, screen_space);
         break;
     case 1:
-        /* LATENT BUG: wall_rise_pictures holds 13, so the 14th frame goes into hit_pictures[0], where the
-           wall's 14th section reads it back; only a hit of severity 0, which is never drawn, would clash. */
+        /* LATENT BUG: the rising Wall of Fire's last section, on square (8, 10), would share its picture
+           with a hit of no severity. wall_rise_pictures holds 13, so the 14th frame goes into
+           hit_pictures[0], from which Add_Combat_Wall_Of_Fire reads it back for section 13; nothing else
+           writes hit_pictures[0], and Draw_Combat_Draw_List draws no hit of hit_severity 0. */
         for (i = 0; i < 14; i++)
             wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", 36 + i, screen_space);
         break;
     case 2:
-        /* LATENT BUG: as for Wall of Fire, the 14th frame goes into hit_pictures[0] */
+        /* LATENT BUG: as for Wall of Fire, the rising Wall of Darkness's last section would share its
+           picture with a hit of no severity: the 14th frame goes into hit_pictures[0], from which
+           Add_Combat_Wall_Of_Darkness reads it back. */
         for (i = 0; i < 14; i++)
             wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", 50 + i, screen_space);
         break;
@@ -176,8 +180,9 @@ void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, i
 
     for (i = 0; i < num_figures; i++) {
         Get_Combat_Figure_Position(num_figures, i, &figure_x, &figure_y);
-        /* BUG: places the target figure by the shooter's num_figures, not num_target_figures, so where
-           the two differ (as at a lone hero or a city wall) the missiles land a few pixels off. */
+        /* BUG: where the shooter and its target have different numbers of figures (as at a lone hero or
+           a city wall), the missiles land a few pixels away from the target's figures. The target figure
+           is placed by Get_Combat_Figure_Position with the shooter's num_figures, not num_target_figures. */
         Get_Combat_Figure_Position(num_figures, i % num_target_figures, &target_figure_x, &target_figure_y);
         Combat_Square_To_Screen(from_x, from_y, 0, 0, &start_x, &start_y);
         Combat_Square_To_Screen(to_x, to_y, 0, 0, &target_x, &target_y);
