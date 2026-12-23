@@ -7,7 +7,7 @@
   name; a global declared, or a name bound, inside another global's bytes; an .ASM segment whose
   bytes outside its matched routines differ; a source file outside the folder of the programs
   matches.json builds it into.
-- `python tools/matching/link_dos.py mom131`: a relinked WIZARDS.EXE that differs from the game's
+- `python tools/matching/link_dos.py mom131 --exe WIZARDS.EXE`: a relinked WIZARDS.EXE that differs from the game's
   in any byte: link order, overlay stubs and the order of their thunks, the segment table, the
   order of relocations (BCC's object records, which a fixup the source lacks moves), and the
   library modules TLINK pulls in.
