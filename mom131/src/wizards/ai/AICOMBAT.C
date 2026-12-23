@@ -628,6 +628,10 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
     /* a hero's spell from the item in its first slot, while it has charges */
     if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && !done) {
         hits = unit_list[battle_units[unit].unit_idx].hero_idx;
+        /* BUG: a hero fighting for another side (Possession, Confusion) is set to cast the spell of
+           the item held by that side's wizard's hero in the same hero slot, or none, not its own
+           item's. heroes is indexed by battle_units owner, the side it fights for, not by its unit_list
+           owner, its own wizard. */
         value = item_list[wizard_records[battle_units[unit].owner].heroes[hits].items[0]].spell;
         if (value > 0 && battle_units[unit].charges > 0) {
             spell = value;
@@ -654,6 +658,11 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
                 || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[i].abilities & ABILITY_INVISIBILITY)))
                 continue;
             /* none through Wall of Darkness without Illusions Immunity */
+            /* BUG: a computer unit outside a Wall of Darkness raised in this combat may take an enemy
+               behind it for the target of its ranged attack, whose shot Battle_Unit_Attack then refuses,
+               and do nothing this turn. This reads city_enchantments[23], the city's own Wall of
+               Darkness, which Cast_Wall_Spell does not set; Target_Hidden_From_Attacker reads
+               wall_of_darkness. */
             if (ranged == 1 && combat_map->city_enchantments[23] > 0 && !(battle_units[unit].immunities & ABILITY_ILLUSIONS_IMMUNITY)
                 && Battle_Unit_Within_City_Walls(unit) == 0 && Battle_Unit_Within_City_Walls(i) == 1)
                 continue;
@@ -916,6 +925,9 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
             && (combat_path_x[step] < 5 || combat_path_x[step] > 8 || combat_path_y[step] < 10 || combat_path_y[step] > 13)
             && Battle_Unit_Within_City_Walls(unit) == 1)
             break;
+        /* BUG: a computer unit that walks into a city through its Wall of Fire takes no damage from
+           it, where the player's units are burned. Unlike Move_Battle_Unit, this loop never calls
+           Apply_Wall_Of_Fire_Damage for the step. Fixed in CP 1.60 (W569FIX). */
         if (shown == 1) {
             if (!((battle_units[unit].movement_flags & ABILITY_TELEPORTING) || (battle_units[unit].movement_flags & ABILITY_MERGING))) {
                 if (sound_effects == 1) {
@@ -970,6 +982,10 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
         battle_units[unit].facing_x = last_x + dx;
         battle_units[unit].facing_y = last_y + dy;
     }
+    /* BUG: a computer unit with Teleporting or Merging that attacks without moving, or does not
+       move at all, still loses 2 moves as if it had jumped, and may attack once less. The 2 are
+       taken whether or not the loop took a step; a walking unit that took none pays
+       combat_path_costs of its own square, 0. */
     if (!((battle_units[unit].movement_flags & ABILITY_TELEPORTING) || (battle_units[unit].movement_flags & ABILITY_MERGING)))
         battle_units[unit].moves = battle_units[unit].moves - combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x];
     else
