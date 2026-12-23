@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (385)
+## Bugs (386)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -355,6 +355,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: unlike elsewhere in the AI, the landmass is not checked to be below 60: a city on a landmass numbered 60 or more (numbers are not reused when landmasses merge) adds to a count past the end of cities[], into this routine's other locals.
 - [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: only an unthreatened square's distance is measured, but the test below is made for every square: a threatened one counts at the last distance measured (at first the player's city count), so a guarded coast can seem next door.
 - [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: the fortress's plane is not tested, so on the plane without it the landmass under the fortress's square is never chosen.
+- [`Start_Ranged_Attack_Missiles`](ROUTINES.md#start_ranged_attack_missiles) in `SF2710.C`: places the target figure by the shooter's num_figures, not num_target_figures, so where the two differ (as at a lone hero or a city wall) the missiles land a few pixels off.
 - [`AI_Spawn_Rampaging_Monsters`](ROUTINES.md#ai_spawn_rampaging_monsters) in `SF2EF0.C`: meant, two times in three, to pick again a lair not on the human's fortress's plane, but lair is not set back to -1, so the loop above picks nothing new and the first lair found stands: monsters rampage on the other plane as often as on the human's. With no lair found after 1000 tries it also reads lair_sites[-1], harmlessly.
 - [`AI_Spawn_Rampaging_Monsters`](ROUTINES.md#ai_spawn_rampaging_monsters) in `SF2EF0.C`: the fortresses' landmasses are compared with no test of their plane, but each plane numbers its landmasses from 1: a fortress on the same-numbered landmass of the other plane counts as on the lair's, and the monsters come at half or full strength wrongly.
 - [`AI_Spawn_Raiders`](ROUTINES.md#ai_spawn_raiders) in `SF2EF0.C`: the fortresses' and the cities' landmasses below are compared with no test of their plane, but each plane numbers its landmasses from 1: a city on the same-numbered landmass of the other plane lets raiders out where no wizard's city is near, and a fortress there makes them fewer.

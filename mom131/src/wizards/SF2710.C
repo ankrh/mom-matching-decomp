@@ -176,7 +176,8 @@ void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, i
 
     for (i = 0; i < num_figures; i++) {
         Get_Combat_Figure_Position(num_figures, i, &figure_x, &figure_y);
-        /* the original places the target figure by num_figures, not num_target_figures */
+        /* BUG: places the target figure by the shooter's num_figures, not num_target_figures, so where
+           the two differ (as at a lone hero or a city wall) the missiles land a few pixels off. */
         Get_Combat_Figure_Position(num_figures, i % num_target_figures, &target_figure_x, &target_figure_y);
         Combat_Square_To_Screen(from_x, from_y, 0, 0, &start_x, &start_y);
         Combat_Square_To_Screen(to_x, to_y, 0, 0, &target_x, &target_y);
