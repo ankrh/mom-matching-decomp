@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (341)
+## Bugs (343)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -179,9 +179,11 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Wrack`](ROUTINES.md#apply_wrack) in `SAE020.C`: this runs once for each of the unit's hits and deals all its hits each time: a unit whose n figures fail takes n * n damage, not n
 - [`Apply_Call_Chaos`](ROUTINES.md#apply_call_chaos) in `SAE020.C`: a unit that resists Disintegrate is still dealt damage[], left as it was: it takes again the hits an earlier unit took from this Call Chaos, or whatever the stack held
 - [`Run_Overland_Spell_Book`](ROUTINES.md#run_overland_spell_book) in `SB06C0.C`: tests the left page's spell in the same row, not the right page's: a right-page row beside Spell of Return gets its help, and Spell of Return on the right page gets record 0xD6's
+- [`Start_Casting_Overland_Spell`](ROUTINES.md#start_casting_overland_spell) in `SB06C0.C`: the item screen designs in item_list[0x89]; 136 is the scratch record of random and premade items, so the full cost is the last such item's. A rival's Suppress Magic counters the spell by that cost, not the new item's, and always when it is 0
 - [`Start_Casting_Overland_Spell`](ROUTINES.md#start_casting_overland_spell) in `SB06C0.C`: the cost left is the old one (0 after the last spell) less an unset percent, not the item's cost less the wizard's reduction: so the spell is dropped below and a computer wizard never makes an item
 - [`Start_Casting_Overland_Spell`](ROUTINES.md#start_casting_overland_spell) in `SB06C0.C`: as for Enchant Item above
-- [`Confirm_Overland_Spell_Choice`](ROUTINES.md#confirm_overland_spell_choice) in `SB06C0.C`: Run_Overland_Spell_Book also calls this with spell -1, once the player has chosen to keep the spell in progress; the type tests below then read the bytes before spell_data's first record, so a stray warning can come up, and a yes to it makes Run_Overland_Spell_Book cast spell -1.
+- [`Start_Casting_Overland_Spell`](ROUTINES.md#start_casting_overland_spell) in `SB06C0.C`: as for Enchant Item above
+- [`Confirm_Overland_Spell_Choice`](ROUTINES.md#confirm_overland_spell_choice) in `SB06C0.C`: Run_Overland_Spell_Book also calls this with spell -1, once the player has chosen to keep the spell in progress; the type tests below then read the bytes before spell_data's first record, so a stray warning can come up, and a yes to it replaces the spell in progress with spell -1, which is no spell.
 - [`Apply_Overland_Disenchant_Area`](ROUTINES.md#apply_overland_disenchant_area) in `SB2010.C`: stops before bit 31, so Invulnerability is never dispelled; and as enchantments is signed, the > 0 test below would miss that bit anyway.
 - [`Apply_Overland_Disenchant_Area`](ROUTINES.md#apply_overland_disenchant_area) in `SB2010.C`: tests mutations == MUTATION_STASIS_FIRST_TURN, not & it: a unit in its first turn of Stasis that also has magic weapons, Chaos Channels or is undead gets MUTATION_STASIS set as well, and stays in Stasis.
 - [`Cast_Overland_Spell`](ROUTINES.md#cast_overland_spell) in `SB2010.C`: when Floating Island's square pick is cancelled or finds none, no unit is added, yet the last unit in unit_list, anyone's, gets its moves back and, for the human player, the map view jumps to it.
@@ -346,7 +348,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (143)
+## Latent bugs (141)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -451,8 +453,6 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Move_Vortexes`](ROUTINES.md#move_vortexes) in `SAE020.C`: the bounds let x reach 21 and y 22, one past the map, and flying_costs is read before them; x 21 reads the next row's x 0, always off the map (0xFF), and no vortex reaches the off-map bottom row, so no step leaves the map
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: effects[] is not yet rolled here, so the units would get whatever effects the stack held; every caller animates
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last call left
-- [`Start_Casting_Overland_Spell`](ROUTINES.md#start_casting_overland_spell) in `SB06C0.C`: the item screen designs in item_list[0x89]; 136 is the random items' scratch record, so the full cost is a stale one. It would show only if something read the human player's full cost of an item spell, which nothing does
-- [`Start_Casting_Overland_Spell`](ROUTINES.md#start_casting_overland_spell) in `SB06C0.C`: as for Enchant Item above
 - [`Show_Overland_Fizzle_Message`](ROUTINES.md#show_overland_fizzle_message) in `SB06C0.C`: ends without a return value, so whatever AX holds is returned; harmless while every caller ignores the result.
 - [`Run_Disjunction_Screen`](ROUTINES.md#run_disjunction_screen) in `SB4B90.C`: returns no value, though the overland spell casting stores it (for Spell Binding, through Cast_Spell_Binding) as whether the spell was cast; it reads that only after a Chaos or Death spell, for Nature's Wrath, and Disjunction (Arcane), Disjunction True and Spell Binding (Sorcery) are neither
 - [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: target is never set when the player cancels; the one caller stores the result but reads it no further

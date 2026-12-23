@@ -8018,7 +8018,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xB16CC  
   Calls [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Transmute`](#cast_transmute), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Run_Summoning_Screen`](#run_summoning_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Merchant_Offer`](#show_merchant_offer) and 2 more.
-- <a id="show_overland_fizzle_message"></a>**`Show_Overland_Fizzle_Message`**: Tells the human player, with a picture and music, that counter_player's counter_spell (a ward, Consecration, Suppress Magic and the like) made caster's overland spell fizzle; nothing when neither wizard is the human player (player 0).  
+- <a id="show_overland_fizzle_message"></a>**`Show_Overland_Fizzle_Message`**: Tells the human player, with a picture and music, that counter_player's counter_spell (a Spell Ward, Consecration, Nightshade, Suppress Magic, Spell Blast, Disjunction and the like) made caster's overland spell fizzle; nothing when neither wizard is the human player (player 0).  
   `int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)`  
   WIZARDS.EXE 0xB16E5  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_String_Copy`](#far_string_copy), [`Mark_Space`](#mark_space), [`Play_Background_Music`](#play_background_music), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page), [`Show_Realm_Notice`](#show_realm_notice) and 1 more.  
@@ -8028,7 +8028,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xB1904  
   Calls [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space).  
   Called by [`Open_City_Spell_View`](#open_city_spell_view).
-- <a id="load_spell_animation"></a>**`Load_Spell_Animation`**: Loads spell's animation into spell_animation from CMBTFX.LBX or SPECFX.LBX: a set one for many spells, else the summoning one or its realm's.  
+- <a id="load_spell_animation"></a>**`Load_Spell_Animation`**: Sets aside a block of screen_space, then loads spell's animation after it into spell_animation from CMBTFX.LBX or SPECFX.LBX: a set one for many spells, else the summoning one or its realm's.  
   `int far Load_Spell_Animation(int spell)`  
   WIZARDS.EXE 0xB1A03  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  

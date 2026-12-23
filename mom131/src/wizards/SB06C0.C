@@ -253,9 +253,9 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
         if (spell == 0xCF) {                            /* Enchant Item */
             if (player == 0) {
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 0);
-                /* LATENT BUG: the item screen designs in item_list[0x89]; 136 is the random items' scratch
-                   record, so the full cost is a stale one. It would show only if something read the human
-                   player's full cost of an item spell, which nothing does */
+                /* BUG: the item screen designs in item_list[0x89]; 136 is the scratch record of random
+                   and premade items, so the full cost is the last such item's. A rival's Suppress Magic
+                   counters the spell by that cost, not the new item's, and always when it is 0 */
                 wizard_records[player].casting_cost = item_list[136].cost;
                 Reset_Screen_Space();
             } else {
@@ -273,7 +273,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
         if (spell == 0xD3) {                            /* Create Artifact */
             if (player == 0) {
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 1);
-                wizard_records[player].casting_cost = item_list[136].cost;     /* LATENT BUG: as for Enchant Item above */
+                wizard_records[player].casting_cost = item_list[136].cost;     /* BUG: as for Enchant Item above */
                 Reset_Screen_Space();
             } else {
                 item = Create_Random_Item(2, wizard_records[player].spell_books, 30000);
@@ -373,7 +373,7 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
     }
     /* BUG: Run_Overland_Spell_Book also calls this with spell -1, once the player has chosen to keep the spell in
        progress; the type tests below then read the bytes before spell_data's first record, so a stray
-       warning can come up, and a yes to it makes Run_Overland_Spell_Book cast spell -1. */
+       warning can come up, and a yes to it replaces the spell in progress with spell -1, which is no spell. */
     if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {   /* aimed at another wizard */
         found = 0;                                      /* none met with a fortress standing */
         for (player = 1; player < num_players; player++) {
@@ -419,9 +419,9 @@ void far Dissolve_To_Main_Screen(void)
 }
 
 /*
- * Tells the human player, with a picture and music, that counter_player's counter_spell (a ward,
- * Consecration, Suppress Magic and the like) made caster's overland spell fizzle; nothing when
- * neither wizard is the human player (player 0).
+ * Tells the human player, with a picture and music, that counter_player's counter_spell (a Spell
+ * Ward, Consecration, Nightshade, Suppress Magic, Spell Blast, Disjunction and the like) made
+ * caster's overland spell fizzle; nothing when neither wizard is the human player (player 0).
  */
 int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)
 {
@@ -504,8 +504,9 @@ void far Load_Spell_Music(int spell, int first_entry)
 }
 
 /*
- * Loads spell's animation into spell_animation from CMBTFX.LBX or SPECFX.LBX: a set one for many
- * spells, else the summoning one or its realm's. Returns 1 when it is a large animation, drawn further up and left.
+ * Sets aside a block of screen_space, then loads spell's animation after it into spell_animation
+ * from CMBTFX.LBX or SPECFX.LBX: a set one for many spells, else the summoning one or its realm's.
+ * Returns 1 when it is a large animation, drawn further up and left.
  */
 int far Load_Spell_Animation(int spell)
 {
