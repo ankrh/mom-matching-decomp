@@ -881,21 +881,22 @@ int far Battle_Unit_Has_Ranged_Attack(int unit)
 }
 
 /*
- * The figures of battle unit target that Fear stops from attacking: when battle unit unit causes
- * fear (Cause Fear Spell or Cloak of Fear) and target lacks Death Immunity, each figure that fails
- * a Resist roll against Death.
+ * The figures of battle unit target that battle unit unit's Fear stops from attacking in melee:
+ * when unit causes fear (Cause Fear Spell or Cloak of Fear) and target lacks Death Immunity, each
+ * of target's figures that fails a Resist roll against Death.
  */
 int far Count_Feared_Figures(int unit, int target)
 {
     int feared, i;
 
     feared = 0;
-    if (((battle_units[unit].spell_abilities & 0x20) ||  /* Cause Fear Spell */
-         (battle_units[unit].combat_enchantments & 8) || (battle_units[unit].item_enchantments & 8) ||
-         (unit_list[battle_units[unit].unit_idx].enchantments & 8)) &&  /* Cloak of Fear */
-        !(battle_units[target].immunities & 0x40)) {  /* Death Immunity */
+    if (((battle_units[unit].spell_abilities & ABILITY_CAUSE_FEAR_SPELL) ||
+         (battle_units[unit].combat_enchantments & ENCHANTMENT_CLOAK_OF_FEAR) ||
+         (battle_units[unit].item_enchantments & ENCHANTMENT_CLOAK_OF_FEAR) ||
+         (unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_CLOAK_OF_FEAR)) &&
+        !(battle_units[target].immunities & ABILITY_DEATH_IMMUNITY)) {
         for (i = 0; i < battle_units[target].figures; i++) {
-            if (Roll_Resist(battle_units[target], 0, 4) > 0)
+            if (Roll_Resist(battle_units[target], 0, 4) > 0)  /* realm 4: Death */
                 feared++;
         }
     }

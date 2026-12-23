@@ -7257,7 +7257,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Battle_Unit_Has_Ranged_Attack(int unit)`  
   WIZARDS.EXE 0x9BB03  
   Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Roll_Attack_Damage`](#roll_attack_damage).
-- <a id="count_feared_figures"></a>**`Count_Feared_Figures`**: The figures of battle unit target that Fear stops from attacking: when battle unit unit causes fear (Cause Fear Spell or Cloak of Fear) and target lacks Death Immunity, each figure that fails a Resist roll against Death.  
+- <a id="count_feared_figures"></a>**`Count_Feared_Figures`**: The figures of battle unit target that battle unit unit's Fear stops from attacking in melee: when unit causes fear (Cause Fear Spell or Cloak of Fear) and target lacks Death Immunity, each of target's figures that fails a Resist roll against Death.  
   `int far Count_Feared_Figures(int unit, int target)`  
   WIZARDS.EXE 0x9BB3E  
   Calls [`Roll_Resist`](#roll_resist).  
