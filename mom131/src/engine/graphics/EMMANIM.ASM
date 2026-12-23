@@ -14,15 +14,13 @@
 ; (byte AND 1Fh) + 1 copies of the byte after it, and the two bytes count in n.
 
         INCLUDE HARDWARE.INC
+        INCLUDE TYPES.INC
 
-; A picture's header, the first bytes of the picture both in conventional memory (Draw_EMM_Animation_Frame's
-; pic) and in the copy of its LBX entry in EMM
-PIC_WIDTH       EQU     00h     ; word: width, the number of columns
-PIC_EMM_HANDLE  EQU     0Ah     ; byte (conventional copy): EMS handle holding the picture's data
-PIC_EMM_PAGE    EQU     0Bh     ; byte (conventional copy): logical page where the data starts
-PIC_EMM_OFFSET  EQU     0Ch     ; word (conventional copy): the data's offset in that page
-PIC_REMAP_FLAG  EQU     11h     ; byte (EMM copy): nonzero if the frames hold remap pixels
-PIC_FRAME_OFFSETS EQU   12h     ; dwords (EMM copy): each frame's offset from the data's start
+; A picture's header is TYPES.INC's Picture_Header, both in conventional memory (Draw_EMM_Animation_Frame's
+; pic, which gives the width and where the data starts in EMM: Picture_Header_emm_handle, _emm_page,
+; _emm_offset) and at the start of the data, the copy of its LBX entry in EMM (which gives
+; Picture_Header_remap_colors). In the EMM copy the frame offsets follow it, from size Picture_Header:
+; a dword per frame, its offset from the data's start.
 
 ; Pixel bytes of a frame
 PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
@@ -54,13 +52,8 @@ frame_handle LABEL BYTE                 ; the EMS handle of the picture's data
 frame_columns LABEL BYTE                ; the picture's width, the number of columns to draw
         db      0, 0
 
-; Stack slots of Draw_EMM_Animation_Frame, after its push bp; mov bp, sp
-draw_x          EQU     <word ptr [bp+6]>       ; screen column of the left edge
-draw_y          EQU     <word ptr [bp+8]>       ; screen row of the top edge
-draw_pic        EQU     <word ptr [bp+0Ah]>     ; segment of the picture's header
-draw_frame      EQU     <word ptr [bp+0Ch]>     ; frame to draw, from 0
-
 ; void far Draw_EMM_Animation_Frame(int x, int y, unsigned pic, int frame)
+;
 ; Draws frame `frame` (from 0) of the EMM picture whose header is at segment pic, whole and unclipped,
 ; with its top left at (x, y) on the page at draw_page_seg; Draw_EMM_Animation draws the EMM animation with it.
 ;
@@ -68,10 +61,12 @@ draw_frame      EQU     <word ptr [bp+0Ch]>     ; frame to draw, from 0
 ; gives the frame's offset and the remap flag (a picture with remap colours goes to Draw_EMM_Animation_Remap_Frame).
 ; The frame is read through physical pages 0 and 1 of the page frame (emm_page_frame), which
 ; Map_Next_EMM_Frame_Page slides on as the decoding nears their end. EMS errors are ignored, and the window
-; stays mapped. Saves SI, DI, ES and DS; changes AX, BX, CX, DX, the flags, the VGA's indexes,
-; map mask and read map, and frame_page to frame_columns. Expects the direction flag clear, as
-; Borland C leaves it.
+; stays mapped. Takes x, y (the screen column and row of its top left), pic (the segment of the
+; picture's header) and frame on the stack. Returns nothing. Saves SI, DI, ES and DS; changes AX,
+; BX, CX, DX, the flags, the VGA's indexes, map mask and read map, and frame_page to frame_columns.
+; Expects the direction flag clear, as Borland C leaves it.
 _Draw_EMM_Animation_Frame PROC FAR
+        ARG     x:WORD, y:WORD, pic:WORD, frame:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -80,21 +75,21 @@ _Draw_EMM_Animation_Frame PROC FAR
         push    ds
 
         ; DS = ES = the picture's header; keep its width as the column count
-        mov     ax, draw_pic
+        mov     ax, pic
         mov     ds, ax
         mov     es, ax
-        mov     ax, word ptr ds:[PIC_WIDTH]
+        mov     ax, word ptr ds:[Picture_Header_width]
         mov     word ptr cs:frame_columns, ax
 
         ; DX = the data's EMS handle, BX = its first logical page, SI = DI = its offset there
-        mov     si, PIC_EMM_HANDLE
+        mov     si, Picture_Header_emm_handle
         lodsb
         xor     ah, ah
         mov     dx, ax
-        lodsb
+        lodsb                                   ; Picture_Header_emm_page
         xor     ah, ah
         mov     bx, ax
-        lodsw
+        lodsw                                   ; Picture_Header_emm_offset
         mov     si, ax
         mov     di, si
 
@@ -112,11 +107,11 @@ _Draw_EMM_Animation_Frame PROC FAR
         ; SI = the frame's entry in the data's table of frame offsets
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, draw_frame
+        mov     ax, frame
         shl     ax, 1
         shl     ax, 1
         add     si, ax
-        add     si, PIC_FRAME_OFFSETS
+        add     si, size Picture_Header
 
         ; AX:DX = the frame's offset in the data, past its first byte, read from the page frame
         mov     ax, word ptr _emm_page_frame
@@ -125,7 +120,10 @@ _Draw_EMM_Animation_Frame PROC FAR
         mov     dx, ax
         lodsw
         inc     dx
-        adc     ax, 0
+        adc     ax, 0                           ; LATENT BUG: inc sets no carry, so this adds add si's
+                                                ; (clear) instead: a frame whose offset's low word is
+                                                ; FFFFh would be read 64K too early; no animation of
+                                                ; the game's is known to have one
 
         ; Split it: AX = whole 16K pages, DX = the offset in the last one
         shl     dx, 1
@@ -136,19 +134,19 @@ _Draw_EMM_Animation_Frame PROC FAR
         shr     dx, 1
 
         ; Add where the data starts: AX = the frame's logical page, DX = its offset in it
-        add     al, byte ptr es:[PIC_EMM_PAGE]
+        add     al, byte ptr es:[Picture_Header_emm_page]
         adc     ah, 0
-        add     dx, word ptr es:[PIC_EMM_OFFSET]
+        add     dx, word ptr es:[Picture_Header_emm_offset]
         cmp     dx, EMS_PAGE_SIZE
         jb      draw_keep_page
         and     dx, EMS_PAGE_SIZE - 1
         inc     ax
 
-        ; Keep the page; DI = the picture's remap flag, read while the data's start is mapped;
-        ; SI = the frame's offset, BX = its page
+        ; Keep the page; DI = the picture's remap flag, read from the EMM copy of its header while
+        ; the data's start is mapped; SI = the frame's offset, BX = its page
 draw_keep_page:
         mov     word ptr cs:frame_page, ax
-        mov     bx, PIC_REMAP_FLAG
+        mov     bx, Picture_Header_remap_colors
         add     bx, di
         mov     bl, byte ptr [bx]
         xor     bh, bh
@@ -157,7 +155,7 @@ draw_keep_page:
         mov     bx, ax
 
         ; Keep the handle (DX) for Map_Next_EMM_Frame_Page
-        mov     dl, byte ptr es:[PIC_EMM_HANDLE]
+        mov     dl, byte ptr es:[Picture_Header_emm_handle]
         xor     dh, dh
         mov     word ptr cs:frame_handle, dx
 
@@ -175,10 +173,10 @@ draw_keep_page:
         ; Remap pixels: Draw_EMM_Animation_Remap_Frame draws the frame from SI and the window mapped here
         cmp     di, 0
         je      draw_columns
-        push    draw_pic
+        push    pic
         nop
-        push    draw_y
-        push    draw_x
+        push    y
+        push    x
         call    far ptr _Draw_EMM_Animation_Remap_Frame
         add     sp, 6
         pop     ds
@@ -197,7 +195,7 @@ draw_columns:
         out     dx, al
 
         ; ES = the screen page from row y (VGA_ROW_BYTES, 5 paragraphs, a row)
-        mov     ax, draw_y
+        mov     ax, y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
@@ -206,7 +204,7 @@ draw_columns:
         mov     es, ax
 
         ; DI = x / 4, the column's byte in its plane; AH = the map-mask bit of plane x mod 4
-        mov     ax, draw_x
+        mov     ax, x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
@@ -374,13 +372,16 @@ draw_done:
         ret
 _Draw_EMM_Animation_Frame ENDP
 
-; Map_Next_EMM_Frame_Page (near, registers only)
+; void near Map_Next_EMM_Frame_Page(void)
+;
 ; Maps the frame's next 16K page: logical pages frame_page + 1 and + 2 of frame_handle into physical
 ; pages 0 and 1, and moves SI, the next byte to decode, 16K back so that it points at the same byte.
 ;
-; Called by the decoders of Draw_EMM_Animation_Frame and Draw_EMM_Animation_Remap_Frame. Advances frame_page. Keeps AX (the plane
-; mask in AH) and BX (the column count); changes CX (to AX), DX and the flags. EMS errors are
-; ignored.
+; Called by the decoders of Draw_EMM_Animation_Frame and Draw_EMM_Animation_Remap_Frame, which pass
+; SI, the next byte's offset in the page frame (2 * EMS_PAGE_SIZE - 400h or more); C does not call
+; it, and it takes nothing on the stack. Returns SI less EMS_PAGE_SIZE. Advances frame_page. Keeps
+; AX (the plane mask in AH) and BX (the column count); changes CX (to AX), DX and the flags. EMS
+; errors are ignored.
 _Map_Next_EMM_Frame_Page PROC NEAR
         push    bx
         mov     cx, ax
@@ -406,28 +407,30 @@ _Map_Next_EMM_Frame_Page PROC NEAR
         ret
 _Map_Next_EMM_Frame_Page ENDP
 
-; Stack slots of Draw_EMM_Animation_Remap_Frame, after its push bp; mov bp, sp
-remap_x         EQU     <word ptr [bp+6]>       ; screen column of the left edge
-remap_y         EQU     <word ptr [bp+8]>       ; screen row of the top edge
-
-; void far Draw_EMM_Animation_Remap_Frame(int x, int y, unsigned pic)
+; void far Draw_EMM_Animation_Remap_Frame(int x, int y, unsigned unused_pic)
+;
 ; Draws the frame Draw_EMM_Animation_Frame has mapped (SI: its offset in the page frame) at (x, y) as Draw_EMM_Animation_Frame
 ; does, except that a colour of PIC_REMAP or more is a shade, which recolours the pixel under it.
 ;
 ; A shade picks one of the 24 colour-remap tables of 256 bytes at segment remap_tables_seg (16
 ; paragraphs each), and the screen pixel under it becomes its entry there; to read the screen
-; the graphics controller's read map follows each column's plane. pic ([bp+0Ah]) is not read.
+; the graphics controller's read map follows each column's plane. unused_pic, the segment of the
+; picture's header that Draw_EMM_Animation_Frame passes, is not read.
 ; Quirk: in a repeat-coded column only repeated pixels can be shades, since a single byte of
 ; PIC_REPEAT or more is always a repeat code, so the test for PIC_REMAP after it never succeeds.
-; Unlike Draw_EMM_Animation_Frame it saves no registers, leaving that to Draw_EMM_Animation_Frame, its only caller.
+; Takes x and y on the stack, SI and the mapped window, frame_page, frame_handle and frame_columns
+; from Draw_EMM_Animation_Frame. Returns nothing. Changes AX, BX, CX, DX, SI, DI, ES, DS, the flags
+; and the VGA's indexes, map mask and read map; unlike Draw_EMM_Animation_Frame it saves no
+; registers but BP, leaving that to Draw_EMM_Animation_Frame, its only caller.
 _Draw_EMM_Animation_Remap_Frame PROC FAR
+        ARG     x:WORD, y:WORD, unused_pic:WORD
         push    bp
         mov     bp, sp
 
         ; ES = the screen page from row y (VGA_ROW_BYTES, 5 paragraphs, a row)
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, remap_y
+        mov     ax, y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
@@ -437,7 +440,7 @@ _Draw_EMM_Animation_Remap_Frame PROC FAR
 
         ; DI = x / 4, the column's byte in its plane; AH = the map-mask bit of plane x mod 4 in
         ; its low nibble and the plane's number in its high nibble
-        mov     ax, remap_x
+        mov     ax, x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1

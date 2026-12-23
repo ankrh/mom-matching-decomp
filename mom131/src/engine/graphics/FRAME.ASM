@@ -15,16 +15,12 @@
 ; (code AND 1Fh) + 1 rows down, and the run's count counts bytes, not rows.
 
         INCLUDE HARDWARE.INC
+        INCLUDE TYPES.INC
 
-; A picture's header: the first bytes of the picture, in conventional memory and, for a picture
-; in EMS, at the start of its data there
-PIC_WIDTH       EQU     00h     ; word: width, the number of columns
-PIC_EMM_HANDLE  EQU     0Ah     ; byte (conventional copy): EMS handle holding the picture's data
-PIC_EMM_PAGE    EQU     0Bh     ; byte (conventional copy): logical page where the data starts
-PIC_EMM_OFFSET  EQU     0Ch     ; word (conventional copy): the data's offset in that page
-PIC_REMAP_FLAG  EQU     11h     ; byte: nonzero if the frames hold remap colours
-PIC_FRAME_OFFSETS EQU   12h     ; dwords: each frame's offset from the picture's start; a
-                                ; frame's columns start one byte after it
+; A picture's header is TYPES.INC's Picture_Header: in conventional memory and, for a picture in
+; EMS, at the start of its data there (the EMS handle, page and offset are read from the
+; conventional copy). The frame offsets follow it, from size Picture_Header: a dword per frame,
+; its offset from the picture's start; a frame's columns start one byte after it.
 
 ; Pixel bytes of a frame
 PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
@@ -48,24 +44,20 @@ FRAME_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:FRAME_TEXT, DS:DGROUP
         PUBLIC  _Draw_Unclipped_Frame, _Draw_Unclipped_Remap_Frame, _Draw_Unclipped_EMM_Frame, _Advance_Unclipped_EMM_Pages, _Draw_Unclipped_EMM_Remap_Frame
 
-; Stack slots of Draw_Unclipped_Frame and Draw_Unclipped_Remap_Frame, after their push bp; mov bp, sp
-; (far call: [bp+2] return offset, [bp+4] return segment)
-pic_x           EQU     <word ptr [bp+6]>       ; screen column of the frame's first column
-pic_y           EQU     <word ptr [bp+8]>       ; screen row of the frame's top row
-pic_width       EQU     <word ptr [bp+0Ah]>     ; columns to draw, the picture's width
-frame_off       EQU     <word ptr [bp+0Ch]>     ; the frame's first column: offset
-frame_seg       EQU     <word ptr [bp+0Eh]>     ; the frame's first column: segment
-
-; void far Draw_Unclipped_Frame(int x, int y, int width, unsigned frame_off, unsigned frame_seg)
+; void far Draw_Unclipped_Frame(int x, int y, int pic_width, unsigned frame_off, unsigned frame_seg)
 ;
 ; Draws a frame of a picture in conventional memory, whole and unclipped, with its top left at (x, y)
-; on the page at draw_page_seg: width columns, the frame's first column at frame_seg:frame_off.
-; Draw_Picture calls it for a picture whose header has no remap flag.
+; on the page at draw_page_seg.
+;
+; x and y: the screen column and row of the frame's top left. pic_width: the columns to draw,
+; the picture's width. frame_seg:frame_off: the frame's first column. Draw_Picture calls it for
+; a picture whose header has no remap flag.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map mask at the
 ; last column's plane.
 _Draw_Unclipped_Frame PROC FAR
+        ARG     x:WORD, y:WORD, pic_width:WORD, frame_off:WORD, frame_seg:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -79,7 +71,7 @@ _Draw_Unclipped_Frame PROC FAR
         out     dx, al
 
         ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
-        mov     ax, pic_y
+        mov     ax, y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
@@ -88,7 +80,7 @@ _Draw_Unclipped_Frame PROC FAR
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = the map mask bit of plane x mod 4
-        mov     ax, pic_x
+        mov     ax, x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
@@ -243,17 +235,22 @@ L12B64:
         ret
 _Draw_Unclipped_Frame ENDP
 
-; void far Draw_Unclipped_Remap_Frame(int x, int y, int width, unsigned frame_off, unsigned frame_seg)
+; void far Draw_Unclipped_Remap_Frame(int x, int y, int pic_width, unsigned frame_off, unsigned frame_seg)
 ;
-; Draws a frame with remap colours as Draw_Unclipped_Frame draws one without, with the same arguments: a
-; pixel of colour PIC_REMAP (E8h) or more recolours the pixel beneath through remap table
-; (colour - E8h), at segment remap_tables_seg + 16 * that number. Quirk: in a column with repeat
-; codes only repeated colours are remapped; a single remap pixel fails the repeat test first.
+; Draws a frame of a picture in conventional memory that has remap colours, whole and unclipped,
+; with its top left at (x, y) on the page at draw_page_seg.
+;
+; Takes the same arguments as Draw_Unclipped_Frame and draws as it does, but a pixel of colour
+; PIC_REMAP (E8h) or more recolours the pixel beneath through remap table (colour - E8h), at
+; segment remap_tables_seg + 16 * that number. Quirk: in a column with repeat codes only
+; repeated colours are remapped; a single remap pixel fails the repeat test first. Draw_Picture
+; calls it for a picture whose header has the remap flag.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK, the graphics controller's
 ; at GC_READ_MAP, and both registers at the last column's plane.
 _Draw_Unclipped_Remap_Frame PROC FAR
+        ARG     x:WORD, y:WORD, pic_width:WORD, frame_off:WORD, frame_seg:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -262,7 +259,7 @@ _Draw_Unclipped_Remap_Frame PROC FAR
         push    ds
 
         ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
-        mov     ax, pic_y
+        mov     ax, y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
@@ -272,7 +269,7 @@ _Draw_Unclipped_Remap_Frame PROC FAR
 
         ; DI = x / 4, the byte within the row; AH = plane x mod 4 in the high nibble and its
         ; map mask bit in the low nibble
-        mov     ax, pic_x
+        mov     ax, x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
@@ -550,41 +547,36 @@ L12D48:
         jmp     near ptr L12C16
         db      1Fh, 7, 5Fh, 5Eh, 5Dh, 0CBh     ; unreachable: pop ds, es, di, si, bp; retf
 
-; Variables in the code segment, which Draw_Unclipped_EMM_Frame, Advance_Unclipped_EMM_Pages and Draw_Unclipped_EMM_Remap_Frame use while DS points
-; at the EMS page frame
-L12D56 LABEL BYTE
+; Variables in the code segment, which Draw_Unclipped_EMM_Frame, Advance_Unclipped_EMM_Pages and
+; Draw_Unclipped_EMM_Remap_Frame use while DS points at the EMS page frame
+cs_ems_page LABEL WORD
         db      0, 0                            ; EMS: logical page in physical page 0
-L12D58 LABEL BYTE
+cs_ems_handle LABEL WORD
         db      0, 0                            ; EMS: the picture's handle
-L12D5A LABEL BYTE
+cs_pic_width LABEL WORD
         db      0, 0                            ; the picture's width, columns to draw
 _Draw_Unclipped_Remap_Frame ENDP
 
-cs_ems_page     EQU     <word ptr cs:L12D56>
-cs_ems_handle   EQU     <word ptr cs:L12D58>
-cs_pic_width    EQU     <word ptr cs:L12D5A>
-
-; Stack slots of Draw_Unclipped_EMM_Frame and Draw_Unclipped_EMM_Remap_Frame, after their push bp; mov bp, sp
-; (pic_x at [bp+6] and pic_y at [bp+8] as above)
-ems_header      EQU     <word ptr [bp+0Ah]>     ; segment of the picture's header in conventional
-                                                ; memory (Draw_Unclipped_EMM_Remap_Frame: passed, never read)
-ems_frame       EQU     <word ptr [bp+0Ch]>     ; Draw_Unclipped_EMM_Frame only: number of the frame to draw
-
 ; void far Draw_Unclipped_EMM_Frame(int x, int y, unsigned header, int frame)
 ;
-; Draws frame frame ([bp+0Ch]) of a picture in EMS, whose header in conventional memory is at
-; segment header ([bp+0Ah]), whole, at screen column x ([bp+6]), row y ([bp+8]) of the page at
-; segment draw_page_seg. Maps the picture's first pages to read its frame table, then maps the frame's
-; first two pages into physical pages 0 and 1 and draws as Draw_Unclipped_Frame does, moving the mapping on
-; by three pages (Advance_Unclipped_EMM_Pages) whenever a column starts past the third; a picture with remap
-; colours goes to Draw_Unclipped_EMM_Remap_Frame instead. Physical pages 2 and 3 keep the picture's pages 2 and 3
-; from the first mapping, which are the frame's own only when it starts in the picture's first
-; page. Draw_Picture calls it for pictures whose header has an EMS handle.
+; Draws a frame of a picture in EMS, whole and unclipped, with its top left at (x, y) on the page
+; at draw_page_seg.
 ;
-; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
-; direction flag clear. Leaves the frame's pages mapped in the page frame, the sequencer's
-; index at SC_MAP_MASK and the map mask at the last column's plane.
+; x and y: the screen column and row of the frame's top left. header: the segment of the
+; picture's header in conventional memory. frame: the number of the frame to draw. Maps the
+; picture's first pages to read its frame table, then maps the frame's first two pages into
+; physical pages 0 and 1 and draws as Draw_Unclipped_Frame does, moving the mapping on by three
+; pages (Advance_Unclipped_EMM_Pages) whenever a column starts past the third; a picture with
+; remap colours goes to Draw_Unclipped_EMM_Remap_Frame instead. Physical pages 2 and 3 keep the
+; picture's pages 2 and 3 from the first mapping, which are the frame's own only when it starts
+; in the picture's first page. Draw_Picture calls it for pictures whose header has an EMS handle.
+;
+; Returns nothing. Changes AX, BX, CX, DX, cs_ems_page, cs_ems_handle, cs_pic_width and the
+; flags; saves SI, DI, ES and DS. Expects the direction flag clear. Leaves the frame's pages
+; mapped in the page frame, the sequencer's index at SC_MAP_MASK and the map mask at the last
+; column's plane.
 _Draw_Unclipped_EMM_Frame PROC FAR
+        ARG     x:WORD, y:WORD, header:WORD, frame:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -593,21 +585,21 @@ _Draw_Unclipped_EMM_Frame PROC FAR
         push    ds
 
         ; DS = ES = the header in conventional memory; keep the width
-        mov     ax, ems_header
+        mov     ax, header
         mov     ds, ax
         mov     es, ax
-        mov     ax, word ptr ds:[PIC_WIDTH]
-        mov     cs_pic_width, ax
+        mov     ax, word ptr ds:[Picture_Header_width]
+        mov     cs:cs_pic_width, ax
 
         ; DX = EMS handle, BX = the picture's first logical page, SI = DI = its offset there
-        mov     si, PIC_EMM_HANDLE
+        mov     si, Picture_Header_emm_handle
         lodsb
         xor     ah, ah
         mov     dx, ax
-        lodsb
+        lodsb                                   ; Picture_Header_emm_page
         xor     ah, ah
         mov     bx, ax
-        lodsw
+        lodsw                                   ; Picture_Header_emm_offset
         mov     si, ax
         mov     di, si
 
@@ -620,11 +612,11 @@ _Draw_Unclipped_EMM_Frame PROC FAR
         ; SI = the frame's entry in the header's frame table, at 12h + 4 * frame
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, ems_frame
+        mov     ax, frame
         shl     ax, 1
         shl     ax, 1
         add     si, ax
-        add     si, PIC_FRAME_OFFSETS
+        add     si, size Picture_Header
 
         ; Read the entry from the page frame: AX:DX = the frame's offset, plus one for the
         ; byte before its columns
@@ -645,9 +637,9 @@ _Draw_Unclipped_EMM_Frame PROC FAR
         shr     dx, 1
 
         ; AX = the frame's logical page, DX = its offset there, from the picture's start
-        add     al, byte ptr es:[PIC_EMM_PAGE]
+        add     al, byte ptr es:[Picture_Header_emm_page]
         adc     ah, 0
-        add     dx, word ptr es:[PIC_EMM_OFFSET]
+        add     dx, word ptr es:[Picture_Header_emm_offset]
 
         ; An offset past the third page: start the mapping three pages later instead
         cmp     dx, 3 * EMS_PAGE_SIZE
@@ -657,10 +649,10 @@ _Draw_Unclipped_EMM_Frame PROC FAR
         inc     ax
         inc     ax
 L12DD1:
-        mov     cs_ems_page, ax
+        mov     cs:cs_ems_page, ax
 
         ; DI = the remap flag, from the picture's header in EMS
-        mov     bx, PIC_REMAP_FLAG
+        mov     bx, Picture_Header_remap_colors
         add     bx, di
         mov     bl, byte ptr [bx]
         xor     bh, bh
@@ -669,9 +661,9 @@ L12DD1:
         ; SI = the frame's offset in the page frame; keep the handle
         mov     si, dx
         mov     bx, ax
-        mov     dl, byte ptr es:[PIC_EMM_HANDLE]
+        mov     dl, byte ptr es:[Picture_Header_emm_handle]
         xor     dh, dh
-        mov     cs_ems_handle, dx
+        mov     cs:cs_ems_handle, dx
 
         ; EMS: map the frame's page into physical page 0 and the next into physical page 1
         push    bx
@@ -687,9 +679,9 @@ L12DD1:
         ; Remap colours: Draw_Unclipped_EMM_Remap_Frame draws it, from DS:SI, with x, y and header
         cmp     di, 0
         je      L12E1B
-        push    ems_header
-        push    pic_y
-        push    pic_x
+        push    header
+        push    y
+        push    x
         call    far ptr _Draw_Unclipped_EMM_Remap_Frame
         add     sp, 6
         pop     ds
@@ -708,7 +700,7 @@ L12E1B:
         out     dx, al
 
         ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
-        mov     ax, pic_y
+        mov     ax, y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
@@ -717,7 +709,7 @@ L12E1B:
         mov     es, ax
 
         ; DI = x / 4, the byte within the row; AH = the map mask bit of plane x mod 4
-        mov     ax, pic_x
+        mov     ax, x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
@@ -730,7 +722,7 @@ L12E1B:
         ; DS = the page frame again (SI is still the frame's first column); BX = columns left
         mov     bx, word ptr _emm_page_frame
         mov     ds, bx
-        mov     bx, cs_pic_width
+        mov     bx, cs:cs_pic_width
 
         ; Next column: keep its start on the page; past the third page, move the mapping on
 L12E57:
@@ -875,26 +867,28 @@ L12F19:
         ret
 _Draw_Unclipped_EMM_Frame ENDP
 
-; void near Advance_Unclipped_EMM_Pages(void), with SI the offset in the page frame
+; void near Advance_Unclipped_EMM_Pages(void)
 ;
-; Moves the EMS mapping of Draw_Unclipped_EMM_Frame and Draw_Unclipped_EMM_Remap_Frame on by three pages, for a column that starts
-; past the third page of the page frame: maps logical pages cs_ems_page + 3 to + 6 of handle
-; cs_ems_handle into physical pages 0 to 3, records the new first page in cs_ems_page, and moves
-; SI, the offset in the page frame (C000h or more), back by three pages.
+; Moves the EMS mapping of the frame Draw_Unclipped_EMM_Frame or Draw_Unclipped_EMM_Remap_Frame
+; is drawing on by three pages, once its columns pass the third page of the page frame.
+;
+; SI: the offset in the page frame of the next column (C000h or more). Maps logical pages
+; cs_ems_page + 3 to + 6 of handle cs_ems_handle into physical pages 0 to 3, records the new
+; first page in cs_ems_page, and moves SI back by three pages. No arguments on the stack.
 ;
 ; Returns SI less C000h. Changes CX, DX, SI, cs_ems_page and the flags; keeps AX (the plane in
 ; AH, through CX) and BX (the columns left); EMM_Map_Four_Pages_Multiple saves the rest.
 _Advance_Unclipped_EMM_Pages PROC NEAR
         push    bx
-        mov     cx, ax
+        mov     cx, ax                          ; keep the plane
 
         ; EMS: map the four pages from cs_ems_page + 3 on
-        mov     bx, cs_ems_page
+        mov     bx, cs:cs_ems_page
         inc     bx
         inc     bx
         inc     bx
-        mov     cs_ems_page, bx
-        mov     dx, cs_ems_handle
+        mov     cs:cs_ems_page, bx
+        mov     dx, cs:cs_ems_handle
         push    dx
         push    bx
         call    _EMM_Map_Four_Pages_Multiple
@@ -907,27 +901,33 @@ _Advance_Unclipped_EMM_Pages PROC NEAR
         ret
 _Advance_Unclipped_EMM_Pages ENDP
 
-; void far Draw_Unclipped_EMM_Remap_Frame(int x, int y, unsigned header)
+; void far Draw_Unclipped_EMM_Remap_Frame(int x, int y, unsigned unused_header)
 ;
-; Draws a whole frame whose first column is at DS:SI, which Draw_Unclipped_EMM_Frame has mapped into the EMS
-; page frame, as Draw_Unclipped_Remap_Frame does: at screen column x ([bp+6]), row y ([bp+8]) of the page at
-; segment draw_page_seg, cs_pic_width columns, a colour PIC_REMAP (E8h) or more recolouring the pixel
-; already on the page through colour-remap table (colour - E8h) at segment remap_tables_seg + 16 * that
-; number. Moves the mapping on by three pages (Advance_Unclipped_EMM_Pages) whenever a column starts past the
-; third. header ([bp+0Ah]) is not read. Draw_Unclipped_EMM_Frame calls it for pictures with remap colours.
+; Draws a frame of a picture in EMS that has remap colours, whole and unclipped, with its top
+; left at (x, y) on the page at draw_page_seg.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, SI, DI, ES, DS and the flags; its caller Draw_Unclipped_EMM_Frame
-; saves and restores SI, DI, ES and DS. Expects the direction flag clear. Leaves the
-; sequencer's index at SC_MAP_MASK, the graphics controller's at GC_READ_MAP, and both
-; registers at the last column's plane.
+; x and y: the screen column and row of the frame's top left. unused_header: the segment of the
+; picture's header in conventional memory, passed but not read. DS:SI: the frame's first column,
+; which Draw_Unclipped_EMM_Frame has mapped into the EMS page frame; cs_pic_width: the columns
+; to draw. Draws as Draw_Unclipped_Remap_Frame does, a colour PIC_REMAP (E8h) or more
+; recolouring the pixel already on the page through colour-remap table (colour - E8h) at
+; segment remap_tables_seg + 16 * that number, and moves the mapping on by three pages
+; (Advance_Unclipped_EMM_Pages) whenever a column starts past the third. Draw_Unclipped_EMM_Frame
+; calls it for pictures with remap colours.
+;
+; Returns nothing. Changes AX, BX, CX, DX, SI, DI, ES, DS, cs_ems_page and the flags; its caller
+; Draw_Unclipped_EMM_Frame saves and restores SI, DI, ES and DS. Expects the direction flag
+; clear. Leaves the sequencer's index at SC_MAP_MASK, the graphics controller's at GC_READ_MAP,
+; and both registers at the last column's plane.
 _Draw_Unclipped_EMM_Remap_Frame PROC FAR
+        ARG     x:WORD, y:WORD, unused_header:WORD
         push    bp
         mov     bp, sp
 
         ; ES = the page's row y: draw_page_seg + y * 5 (80 bytes, 5 paragraphs, a row)
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, pic_y
+        mov     ax, y
         mov     bx, ax
         shl     ax, 1
         shl     ax, 1
@@ -937,7 +937,7 @@ _Draw_Unclipped_EMM_Remap_Frame PROC FAR
 
         ; DI = x / 4, the byte within the row; AH = plane x mod 4 in the high nibble and its
         ; map mask bit in the low nibble
-        mov     ax, pic_x
+        mov     ax, x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
@@ -957,7 +957,7 @@ _Draw_Unclipped_EMM_Remap_Frame PROC FAR
         ; DS = the page frame again (SI is still the frame's first column); BX = columns left
         mov     bx, word ptr _emm_page_frame
         mov     ds, bx
-        mov     bx, cs_pic_width
+        mov     bx, cs:cs_pic_width
 
         ; Next column: keep its start on the page; past the third page, move the mapping on
 L12F8D:

@@ -9,12 +9,18 @@
 ; Mouse_Event_Handler draws it, a 16x16 shape from cursor_shapes_seg, on the shown page shown_page, while cursor_drawing_on allows.
 
         INCLUDE HARDWARE.INC
+        INCLUDE TYPES.INC
 
 ; The game's numbers for its cursor
 CURSOR_SIZE     EQU     16      ; cursor shapes are 16x16 pixels, column by column, 256 bytes,
                                 ; colour 0 transparent
 CURSOR_SAVE_WORDS EQU   3       ; words per plane row saved under the cursor: 24 pixels, enough
                                 ; for 16 at any x mod 4
+CURSOR_BACKGROUND_WORDS EQU 600 ; words of a saved background (cursor_background): its 3-word
+                                ; header and at most 4 planes x 3 words x 16 rows, with room to spare
+
+; The recorder's end mark
+RECORDER_END    EQU     0FFFFh  ; an entry's x word: the recording ends before this entry
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -46,10 +52,10 @@ _kept_pointer_x dw      9Eh             ; pointer x kept while the driver is shu
 _kept_pointer_y dw      64h             ; pointer y kept likewise
 _kept_cursor_drawing_on dw      0               ; cursor_drawing_on kept while Hold_Cursor_Drawing holds the handler's drawing off
 _cur_mouse_regions dw      0               ; near pointer to the cursor regions (Mouse_Region, 12 bytes each)
-_cursor_background dw      600 dup (0)     ; background under the cursor on the shown page: offset of its
+_cursor_background dw      CURSOR_BACKGROUND_WORDS dup (0) ; background under the cursor on the shown page: offset of its
                                 ; top-left byte, words per row, rows; then for each plane 0-3, for
                                 ; each word column, its rows' words
-_back_page_cursor_background dw      600 dup (0)     ; the same for the back page (Save_Back_Page_Under_Cursor)
+_back_page_cursor_background dw      CURSOR_BACKGROUND_WORDS dup (0) ; the same for the back page (Save_Back_Page_Under_Cursor)
 _record_offset dw      0               ; recorder: byte offset of the next entry to record (2 x entries)
 _playback_offset dw      0               ; recorder: byte offset of the next entry to play back
 _recorder_running dw      0               ; nonzero: recording or playing back
@@ -72,80 +78,94 @@ MOUSE_TEXT SEGMENT WORD PUBLIC 'CODE'
 
 ; Read_Game_Key's table of Alt+letter keystrokes, read through CS: each entry the BIOS keystroke word
 ; (scan code, ASCII 0) and the game's key code for it, A0h to B9h for Alt+A to Alt+Z
-L18194 LABEL BYTE
-        db      0, 1Eh, 0A0h, 0, 0, 30h, 0A1h, 0        ; Alt+A, Alt+B
-        db      0, 2Eh, 0A2h, 0, 0, 20h, 0A3h, 0        ; Alt+C, Alt+D
-        db      0, 12h, 0A4h, 0, 0, 21h, 0A5h, 0        ; Alt+E, Alt+F
-        db      0, 22h, 0A6h, 0, 0, 23h, 0A7h, 0        ; Alt+G, Alt+H
-        db      0, 17h, 0A8h, 0, 0, 24h, 0A9h, 0        ; Alt+I, Alt+J
-        db      0, 25h, 0AAh, 0, 0, 26h, 0ABh, 0        ; Alt+K, Alt+L
-        db      0, 32h, 0ACh, 0, 0, 31h, 0ADh, 0        ; Alt+M, Alt+N
-        db      0, 18h, 0AEh, 0, 0, 19h, 0AFh, 0        ; Alt+O, Alt+P
-        db      0, 10h, 0B0h, 0, 0, 13h, 0B1h, 0        ; Alt+Q, Alt+R
-        db      0, 1Fh, 0B2h, 0, 0, 14h, 0B3h, 0        ; Alt+S, Alt+T
-        db      0, 16h, 0B4h, 0, 0, 2Fh, 0B5h, 0        ; Alt+U, Alt+V
-        db      0, 11h, 0B6h, 0, 0, 2Dh, 0B7h, 0        ; Alt+W, Alt+X
-        db      0, 15h, 0B8h, 0                         ; Alt+Y
-L181F8 LABEL BYTE                                       ; the last entry
-        db      0, 2Ch, 0B9h, 0                         ; Alt+Z
-
-; Parameters of Set_Mouse_Regions, after its push bp; mov bp, sp
-smr_count       EQU     <word ptr [bp+6]>       ; number of regions
-smr_regions     EQU     <word ptr [bp+8]>       ; near pointer to the first
+alt_key_table LABEL WORD
+        dw      KEY_ALT_A, 0A0h, KEY_ALT_B, 0A1h
+        dw      KEY_ALT_C, 0A2h, KEY_ALT_D, 0A3h
+        dw      KEY_ALT_E, 0A4h, KEY_ALT_F, 0A5h
+        dw      KEY_ALT_G, 0A6h, KEY_ALT_H, 0A7h
+        dw      KEY_ALT_I, 0A8h, KEY_ALT_J, 0A9h
+        dw      KEY_ALT_K, 0AAh, KEY_ALT_L, 0ABh
+        dw      KEY_ALT_M, 0ACh, KEY_ALT_N, 0ADh
+        dw      KEY_ALT_O, 0AEh, KEY_ALT_P, 0AFh
+        dw      KEY_ALT_Q, 0B0h, KEY_ALT_R, 0B1h
+        dw      KEY_ALT_S, 0B2h, KEY_ALT_T, 0B3h
+        dw      KEY_ALT_U, 0B4h, KEY_ALT_V, 0B5h
+        dw      KEY_ALT_W, 0B6h, KEY_ALT_X, 0B7h
+        dw      KEY_ALT_Y, 0B8h
+alt_key_last LABEL WORD                                 ; the last entry
+        dw      KEY_ALT_Z, 0B9h
 
 ; void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)
 ;
-; Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions),
+; Sets the screen's cursor regions, which pick the cursor's shape by where the pointer is.
+;
+; count records at regions become the cursor regions (mouse_region_count, cur_mouse_regions),
 ; each a shape, a hotspot and a rectangle; region 0 is the default. Starts with the shape and
 ; hotspot (cursor_shape, region_hotspot) of the last region whose rectangle begins at 0,0, or of
-; region 0. Returns the shape in AX. Changes BX, CX, DX and the flags; saves DS.
+; region 0. count must be at least 1.
+;
+; count: the number of regions; regions: near pointer to the first.
+;
+; Returns the shape in AX. Changes BX, CX, DX and the flags; saves DS.
 _Set_Mouse_Regions PROC FAR
+        ARG     count:WORD, regions:WORD
         push    bp
         mov     bp, sp
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     cx, smr_count
+
+        ; Keep the count and the table; one region alone: it is the one
+        mov     cx, count
         mov     word ptr _mouse_region_count, cx
         sub     ax, ax
-        mov     bx, smr_regions
+        mov     bx, regions
         mov     word ptr _cur_mouse_regions, bx
         dec     cx
-        je      L18232
+        je      smr_found
+
+        ; BX = the last region; CX = the regions above region 0
         mov     dx, cx
-        mov     ax, 0Ch
+        mov     ax, size Mouse_Region
         mul     dx
         add     bx, ax
-L18221:
+
+        ; From the last region down to region 1, stop at one whose rectangle begins at 0,0;
+        ; none: region 0
+smr_next_region:
         sub     ax, ax
-        cmp     ax, word ptr [bx+4]                     ; x1
-        jne     L1822D
-        cmp     ax, word ptr [bx+6]                     ; y1
-        je      L18232
-L1822D:
-        sub     bx, 0Ch
-        loop    L18221
-L18232:
-        mov     ax, word ptr [bx+2]
+        cmp     ax, word ptr [bx].Mouse_Region_x1
+        jne     smr_not_origin
+        cmp     ax, word ptr [bx].Mouse_Region_y1
+        je      smr_found
+smr_not_origin:
+        sub     bx, size Mouse_Region
+        loop    smr_next_region
+
+        ; Its hotspot and shape are the cursor's
+smr_found:
+        mov     ax, word ptr [bx].Mouse_Region_hotspot
         mov     word ptr _region_hotspot, ax
-        mov     ax, word ptr [bx]
+        mov     ax, word ptr [bx].Mouse_Region_cursor
         mov     word ptr _cursor_shape, ax
         pop     ds
         pop     bp
         ret
 _Set_Mouse_Regions ENDP
 
-; Parameters of Set_Cursor_For_Point, after its push bp; mov bp, sp
-scp_x           EQU     <word ptr [bp+6]>       ; the point, in screen pixels
-scp_y           EQU     <word ptr [bp+8]>
-
 ; void far Set_Cursor_For_Point(unsigned x, unsigned y)
 ;
-; Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the
-; shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the
-; point (compared unsigned, edges included), or of region 0. Returns the shape in AX.
-; Changes BX, CX, DX and the flags; saves DS and ES.
+; Picks the cursor's shape for the point (x, y) from the cursor regions.
+;
+; Keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape,
+; region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges
+; included), or of region 0.
+;
+; x, y: the point, in screen pixels.
+;
+; Returns the shape in AX. Changes BX, CX, DX and the flags; saves DS and ES.
 _Set_Cursor_For_Point PROC FAR
+        ARG     x:WORD, y:WORD
         push    bp
         mov     bp, sp
         push    ds
@@ -153,36 +173,45 @@ _Set_Cursor_For_Point PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         mov     es, ax
+
+        ; The shape before, which tells the restore routines whether a background is saved
         mov     ax, word ptr _cursor_shape
         mov     word ptr _prev_cursor_shape, ax
+
+        ; One region alone: it is the one. Else BX = the last region, CX = the regions above 0
         mov     bx, word ptr _cur_mouse_regions
         mov     cx, word ptr _mouse_region_count
         dec     cx
-        je      L1828B
+        je      scp_found
         mov     dx, cx
-        mov     ax, 0Ch
+        mov     ax, size Mouse_Region
         mul     dx
         add     bx, ax
-L18266:
-        mov     ax, word ptr [bx+4]                     ; x1
-        cmp     scp_x, ax
-        jb      L18286
-        mov     ax, word ptr [bx+6]                     ; y1
-        cmp     scp_y, ax
-        jb      L18286
-        mov     ax, word ptr [bx+8]                     ; x2
-        cmp     ax, scp_x
-        jb      L18286
-        mov     ax, word ptr [bx+0Ah]                   ; y2
-        cmp     ax, scp_y
-        jae     L1828B
-L18286:
-        sub     bx, 0Ch
-        loop    L18266
-L1828B:
-        mov     ax, word ptr [bx+2]
+
+        ; From the last region down to region 1, stop at one with x1 <= x <= x2 and
+        ; y1 <= y <= y2; none: region 0
+scp_next_region:
+        mov     ax, word ptr [bx].Mouse_Region_x1
+        cmp     x, ax
+        jb      scp_outside
+        mov     ax, word ptr [bx].Mouse_Region_y1
+        cmp     y, ax
+        jb      scp_outside
+        mov     ax, word ptr [bx].Mouse_Region_x2
+        cmp     ax, x
+        jb      scp_outside
+        mov     ax, word ptr [bx].Mouse_Region_y2
+        cmp     ax, y
+        jae     scp_found
+scp_outside:
+        sub     bx, size Mouse_Region
+        loop    scp_next_region
+
+        ; Its hotspot and shape are the cursor's
+scp_found:
+        mov     ax, word ptr [bx].Mouse_Region_hotspot
         mov     word ptr _region_hotspot, ax
-        mov     ax, word ptr [bx]
+        mov     ax, word ptr [bx].Mouse_Region_cursor
         mov     word ptr _cursor_shape, ax
         pop     es
         pop     ds
@@ -190,9 +219,12 @@ L1828B:
         ret
 _Set_Cursor_For_Point ENDP
 
-; int far Get_Cursor_Shape(void)
+; int far Get_Cursor_Shape()
 ;
-; Returns the cursor shape (cursor_shape) in AX, 0 for none. Changes AX; saves DS.
+; Returns the cursor's shape (cursor_shape), 0 for none.
+;
+; Takes no arguments (Get_Keyboard_Input passes two, which it does not read). Returns the shape in
+; AX. Changes nothing else; saves DS.
 _Get_Cursor_Shape PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -204,7 +236,9 @@ _Get_Cursor_Shape ENDP
 
 ; int far Get_Cursor_Hotspot(void)
 ;
-; Returns the cursor's hotspot (region_hotspot, its region's hotspot) in AX. Changes AX; saves DS.
+; Returns the cursor's hotspot (region_hotspot), the hotspot of the region that gave its shape.
+;
+; Takes no arguments. Returns the hotspot in AX. Changes nothing else; saves DS.
 _Get_Cursor_Hotspot PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -229,8 +263,10 @@ _Mouse_Buttons PROC FAR
         mov     ds, ax
 
         ; No driver: return at once
+        ; LATENT BUG: AX still holds DGROUP's segment, which a caller takes for buttons held
+        ; down; the game calls Mouse_Buttons only with a mouse (mouse_input set).
         cmp     word ptr _mouse_installed, 0
-        je      L182D3
+        je      mb_done
 
         ; Driver: buttons down in BX, with interrupts off so the handler cannot break in
         mov     ax, MOUSE_GET_STATE
@@ -244,7 +280,7 @@ _Mouse_Buttons PROC FAR
         ; Return the left and right buttons only
         and     bx, MOUSE_BUTTON_LEFT OR MOUSE_BUTTON_RIGHT
         mov     ax, bx
-L182D3:
+mb_done:
         pop     ds
         pop     es
         ret
@@ -263,7 +299,7 @@ _Wait_Mouse_Buttons_Up PROC FAR
         push    ds
 
         ; Ask the driver for the buttons until the left and right are both up
-L182DA:
+wmbu_poll:
         mov     ax, MOUSE_GET_STATE
         mov     bx, 0
         mov     cx, 0
@@ -272,8 +308,9 @@ L182DA:
         int     INT_MOUSE
         sti
         and     bx, MOUSE_BUTTON_LEFT OR MOUSE_BUTTON_RIGHT
-        jne     L182DA
+        jne     wmbu_poll
 
+        ; Return 0, the buttons now up
         mov     ax, bx
         pop     ds
         pop     es
@@ -281,8 +318,6 @@ L182DA:
         pop     si
         ret
 _Wait_Mouse_Buttons_Up ENDP
-
-; Stack slot of Init_Mouse, after its push bp; mov bp, sp; sub sp, 2: [bp-2], never used
 
 ; int far Init_Mouse(void)
 ;
@@ -292,12 +327,14 @@ _Wait_Mouse_Buttons_Up ENDP
 ; for the buttons to be released and installs Mouse_Event_Handler as the handler of pointer moves, with
 ; the cursor drawing off (cursor_drawing_on) and no click waiting. Expects DS = DGROUP.
 ;
-; Takes no arguments. Returns AX = -1 (FFFFh) if a mouse driver is installed, 0 if not. Changes
+; Takes no arguments. unused_slot, at [bp-2]: a word of stack it reserves and never uses.
+; Returns AX = -1 (FFFFh) if a mouse driver is installed, 0 if not. Changes
 ; BX, CX, DX and the flags, and leaves interrupts enabled; saves SI, DI, ES and DS.
 _Init_Mouse PROC FAR
+        LOCAL   unused_slot:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 2
+        sub     sp, LOCAL_SIZE
         push    si
         push    di
         push    es
@@ -311,7 +348,7 @@ _Init_Mouse PROC FAR
         mov     dx, 0
         int     INT_MOUSE
         cmp     ax, 0
-        jne     L1831D
+        jne     im_driver
 
         ; No mouse: return 0
         sti
@@ -324,7 +361,7 @@ _Init_Mouse PROC FAR
         ret
 
         ; A mouse: read its state once (unused), mark it present, the handler idle
-L1831D:
+im_driver:
         mov     ax, MOUSE_GET_STATE
         int     INT_MOUSE
         mov     word ptr _mouse_installed, 1
@@ -376,8 +413,9 @@ _Init_Mouse ENDP
 
 ; void far Assume_Mouse(void)
 ;
-; Sets mouse_assumed, so that Unused_Mouse_Present reports a mouse although none is installed. Changes
-; AX; saves DS.
+; Sets mouse_assumed, so that Unused_Mouse_Present reports a mouse although none is installed.
+;
+; Takes no arguments, returns nothing. Changes AX; saves DS.
 _Assume_Mouse PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -404,7 +442,7 @@ _Shutdown_Mouse PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         cmp     word ptr _mouse_installed, 0
-        je      L183D7
+        je      sm_absent
 
         ; Buttons up; the handler stops drawing and no click waits
         call    _Wait_Mouse_Buttons_Up
@@ -423,7 +461,7 @@ _Shutdown_Mouse PROC FAR
         mov     ax, MOUSE_SOFT_RESET
         int     INT_MOUSE
         sti
-L183D7:
+sm_absent:
         mov     word ptr _mouse_installed, 0
         pop     ds
         pop     es
@@ -447,7 +485,7 @@ _Mouse_Moves_Only PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         cmp     word ptr _mouse_installed, 0
-        je      L18412
+        je      mmo_done
 
         ; Exchange the handler for Mouse_Event_Handler on moves; the old one, returned, is dropped
         cli
@@ -458,7 +496,7 @@ _Mouse_Moves_Only PROC FAR
         mov     dx, offset _Mouse_Event_Handler
         int     INT_MOUSE
 
-        ; The handler draws the cursor from now on
+        ; The handler draws the cursor from now on (AX = -1 is overwritten at once)
         mov     ax, 0FFFFh
         mov     word ptr _cursor_drawing_on, 1
 
@@ -466,7 +504,7 @@ _Mouse_Moves_Only PROC FAR
         mov     ax, MOUSE_GET_STATE
         int     INT_MOUSE
         sti
-L18412:
+mmo_done:
         pop     ds
         pop     es
         pop     di
@@ -489,7 +527,7 @@ _Mouse_Moves_And_Clicks PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         cmp     word ptr _mouse_installed, 0
-        je      L18447
+        je      mmac_done
 
         ; Exchange the handler for Mouse_Event_Handler on moves and presses
         cli
@@ -500,7 +538,7 @@ _Mouse_Moves_And_Clicks PROC FAR
         mov     dx, offset _Mouse_Event_Handler
         int     INT_MOUSE
 
-        ; The handler draws the cursor from now on
+        ; The handler draws the cursor from now on (AX = -1 is overwritten at once)
         mov     ax, 0FFFFh
         mov     word ptr _cursor_drawing_on, 1
 
@@ -508,20 +546,13 @@ _Mouse_Moves_And_Clicks PROC FAR
         mov     ax, MOUSE_GET_STATE
         int     INT_MOUSE
         sti
-L18447:
+mmac_done:
         pop     ds
         pop     es
         pop     di
         pop     si
         ret
 _Mouse_Moves_And_Clicks ENDP
-
-; Stack slots of Mouse_Event_Handler, after its push bp; mov bp, sp; sub sp, 0Ah ([bp-2] unused): the VGA
-; registers of the code the handler broke into, each in the low byte
-mh_map_mask     EQU     <word ptr [bp-4]>       ; sequencer map mask
-mh_read_map     EQU     <word ptr [bp-6]>       ; graphics controller read map
-mh_bit_mask     EQU     <word ptr [bp-8]>       ; graphics controller bit mask
-mh_gc_index     EQU     <word ptr [bp-0Ah]>     ; graphics controller index
 
 ; void far Mouse_Event_Handler(void)
 ;
@@ -536,11 +567,16 @@ mh_gc_index     EQU     <word ptr [bp-0Ah]>     ; graphics controller index
 ; registers that these change, sets the bit mask so that CPU writes go through whole, and
 ; restores them; it leaves the sequencer's index at SC_MAP_MASK.
 ;
+; The VGA registers of the code it broke into, each in the low byte of a local: map_mask (the
+; sequencer's map mask), read_map and bit_mask (the graphics controller's) and gc_index (the
+; graphics controller's index); unused_slot, at [bp-2], it never uses.
+;
 ; Returns nothing. Runs with interrupts off and returns with them enabled; saves every register.
 _Mouse_Event_Handler PROC FAR
+        LOCAL   unused_slot:WORD, map_mask:WORD, read_map:WORD, bit_mask:WORD, gc_index:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 0Ah
+        sub     sp, LOCAL_SIZE
         cli
         pushf
         push    ds
@@ -557,9 +593,9 @@ _Mouse_Event_Handler PROC FAR
 
         ; Already running: leave at once
         cmp     word ptr _mouse_handler_busy, 0
-        je      L18471
-        jmp     near ptr L18524
-L18471:
+        je      meh_not_busy
+        jmp     near ptr meh_leave
+meh_not_busy:
         push    si
         push    di
         push    es
@@ -578,11 +614,11 @@ L18471:
 
         ; Cursor drawing off: done
         cmp     word ptr _cursor_drawing_on, 0
-        jne     L18494
-        jmp     near ptr L18518
+        jne     meh_draw
+        jmp     near ptr meh_done
 
-        ; No drawing from within while this one draws
-L18494:
+        ; No drawing from within while this one draws; BX = y, as DX is wanted for the ports
+meh_draw:
         mov     word ptr _cursor_drawing_on, 0
         mov     bx, dx
 
@@ -592,35 +628,35 @@ L18494:
         out     dx, al
         inc     dx                                      ; SC_DATA
         in      al, dx
-        mov     mh_map_mask, ax
+        mov     map_mask, ax
         mov     dx, GC_INDEX
         in      al, dx
-        mov     mh_gc_index, ax
+        mov     gc_index, ax
         mov     ax, GC_READ_MAP
         out     dx, al
         inc     dx                                      ; GC_DATA
         in      al, dx
-        mov     mh_read_map, ax
+        mov     read_map, ax
         mov     dx, GC_INDEX
         mov     ax, GC_BIT_MASK
         out     dx, al
         inc     dx                                      ; GC_DATA
         in      al, dx
-        mov     mh_bit_mask, ax
+        mov     bit_mask, ax
 
         ; Every bit of a CPU write reaches the planes
         mov     al, GC_BM_CPU
         out     dx, al
 
-        ; Move the cursor to (x, y): the shape for the point, if regions differ, the old
-        ; background back, the new one saved, the cursor drawn
+        ; Move the cursor to (x, y), the arguments of all four calls: the shape for the point, if
+        ; regions differ, the old background back, the new one saved, the cursor drawn
         push    bx
         push    cx
         mov     ax, word ptr _mouse_region_count
         cmp     ax, 2
-        jb      L184D5
+        jb      meh_shape_known
         call    _Set_Cursor_For_Point
-L184D5:
+meh_shape_known:
         call    far ptr _Restore_Under_Cursor
         call    far ptr _Save_Under_Cursor
         call    far ptr _Draw_Cursor_Shown_Page
@@ -631,27 +667,29 @@ L184D5:
         mov     ax, SC_MAP_MASK
         out     dx, al
         inc     dx                                      ; SC_DATA
-        mov     ax, mh_map_mask
+        mov     ax, map_mask
         out     dx, al
         mov     dx, GC_INDEX
         mov     ax, GC_READ_MAP
         out     dx, al
         inc     dx                                      ; GC_DATA
-        mov     ax, mh_read_map
+        mov     ax, read_map
         out     dx, al
         mov     dx, GC_INDEX
         mov     ax, GC_BIT_MASK
         out     dx, al
         inc     dx                                      ; GC_DATA
-        mov     ax, mh_bit_mask
+        mov     ax, bit_mask
         out     dx, al
         mov     dx, GC_INDEX
-        mov     ax, mh_gc_index
+        mov     ax, gc_index
         out     dx, al
 
         ; Cursor drawing back on
         mov     word ptr _cursor_drawing_on, 1
-L18518:
+
+        ; The interrupted code's registers back; the handler free to run again
+meh_done:
         pop     dx
         pop     cx
         pop     bx
@@ -659,7 +697,7 @@ L18518:
         pop     di
         pop     si
         mov     word ptr _mouse_handler_busy, 0
-L18524:
+meh_leave:
         pop     ax
         pop     ds
         popf
@@ -671,13 +709,21 @@ _Mouse_Event_Handler ENDP
 
 ; void far Hold_Cursor_Drawing(void)
 ;
-; Holds the mouse handler's cursor drawing off: keeps cursor_drawing_on in kept_cursor_drawing_on and clears it,
-; until Resume_Cursor_Drawing. Changes only the flags; saves BX and DS.
+; Holds the mouse handler's cursor drawing off until Resume_Cursor_Drawing.
+;
+; Keeps cursor_drawing_on in kept_cursor_drawing_on and clears it. Holds do not nest: one inside
+; another keeps 0, so the outer Resume_Cursor_Drawing leaves the drawing off until
+; Mouse_Moves_Only or Mouse_Moves_And_Clicks turns it on again (Key_Waiting holds it while
+; Edit_Text_Entry does).
+;
+; Takes no arguments, returns nothing. Changes only the flags; saves BX and DS.
 _Hold_Cursor_Drawing PROC FAR
         push    ds
         push    bx
         mov     bx, DGROUP
         mov     ds, bx
+
+        ; Keep the drawing's state for Resume_Cursor_Drawing, then turn the drawing off
         mov     bx, word ptr _cursor_drawing_on
         mov     word ptr _kept_cursor_drawing_on, bx
         sub     bx, bx
@@ -690,12 +736,16 @@ _Hold_Cursor_Drawing ENDP
 ; void far Resume_Cursor_Drawing(void)
 ;
 ; Gives the mouse handler's cursor drawing back the state Hold_Cursor_Drawing kept (kept_cursor_drawing_on to
-; cursor_drawing_on). Changes only the flags; saves BX and DS.
+; cursor_drawing_on).
+;
+; Takes no arguments, returns nothing. Changes only the flags; saves BX and DS.
 _Resume_Cursor_Drawing PROC FAR
         push    ds
         push    bx
         mov     bx, DGROUP
         mov     ds, bx
+
+        ; The drawing back on, or off, as it was at the hold
         mov     bx, word ptr _kept_cursor_drawing_on
         mov     word ptr _cursor_drawing_on, bx
         pop     bx
@@ -705,18 +755,24 @@ _Resume_Cursor_Drawing ENDP
 
 ; int far Unused_Mouse_Present(void)
 ;
-; Returns in AX whether there is a mouse: mouse_installed if set, else mouse_assumed (Assume_Mouse).
-; Changes AX and the flags; saves DS.
+; Returns whether there is a mouse: mouse_installed if set, else mouse_assumed (Assume_Mouse).
+; Nothing in the three executables calls it.
+;
+; Takes no arguments. Returns the flag in AX, nonzero for a mouse. Changes the flags; saves DS.
 _Unused_Mouse_Present PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
+
+        ; A driver: mouse_installed's nonzero value
         mov     ax, word ptr _mouse_installed
         cmp     ax, 0
-        je      L18566
+        je      ump_none
         pop     ds
         ret
-L18566:
+
+        ; None: whether one is assumed
+ump_none:
         mov     ax, word ptr _mouse_assumed
         pop     ds
         ret
@@ -737,7 +793,7 @@ _Key_Waiting PROC FAR
         ; BIOS: ZF set if no keystroke waits
         mov     ah, KEYBOARD_PEEK_EXT
         int     INT_KEYBOARD
-        je      L18581
+        je      kw_none
 
         ; One waits: return 1
         mov     ax, 1
@@ -747,7 +803,7 @@ _Key_Waiting PROC FAR
         ret
 
         ; None: return 0
-L18581:
+kw_none:
         mov     ax, 0
         call    _Resume_Cursor_Drawing
         pop     es
@@ -762,7 +818,7 @@ _Key_Waiting ENDP
 ;   Home, End, Ins, Del; 0Bh Backspace; 0Ch Enter (either); 0Dh Tab; 0Eh-17h F1-F10; 91h, 92h
 ;   F11, F12; 19h, 1Ah, 1Ch, 1Dh, 1Eh keypad 9, 7, 1, 3, 5; 2Bh, 2Dh keypad + and -; 80h-83h
 ;   Ctrl+Right, Left, Up, Down; 84h-87h Ctrl+Home, PgUp, End, PgDn (keypad); 90h Ctrl+S;
-;   A0h-B9h Alt+A to Alt+Z (table L18194); 0 for '*' on the 8 key; any other keystroke as the
+;   A0h-B9h Alt+A to Alt+Z (table alt_key_table); 0 for '*' on the 8 key; any other keystroke as the
 ;   BIOS gives it, AL its ASCII.
 ;
 ; Takes no arguments. Changes AX, and BX, CX and DX for a keystroke not in the list above, and
@@ -775,412 +831,422 @@ _Read_Game_Key PROC FAR
         mov     ah, KEYBOARD_READ_EXT
         int     INT_KEYBOARD
 
-        ; Esc
+        ; Each case below compares the whole keystroke word, or the scan code (AH) alone for
+        ; the keypad, and returns the game's code for a match; else it falls to the next case
+
+        ; Esc: 1Bh, its ASCII
         cmp     ax, KEY_ESC
-        jne     L1859C
+        jne     rgk_grey_left
         mov     ax, 1Bh
         pop     ds
         pop     es
         ret
 
         ; The grey arrow and editing keys: 1 to 0Ah
-L1859C:
-        cmp     ax, KEY_GREY_LEFT
-        jne     L185A7
+rgk_grey_left:
+        cmp     ax, KEY_GREY_LEFT                       ; grey Left: 1
+        jne     rgk_grey_right
         mov     ax, 1
         pop     ds
         pop     es
         ret
-L185A7:
-        cmp     ax, KEY_GREY_RIGHT
-        jne     L185B2
+rgk_grey_right:
+        cmp     ax, KEY_GREY_RIGHT                      ; grey Right: 2
+        jne     rgk_grey_up
         mov     ax, 2
         pop     ds
         pop     es
         ret
-L185B2:
-        cmp     ax, KEY_GREY_UP
-        jne     L185BD
+rgk_grey_up:
+        cmp     ax, KEY_GREY_UP                         ; grey Up: 3
+        jne     rgk_grey_down
         mov     ax, 3
         pop     ds
         pop     es
         ret
-L185BD:
-        cmp     ax, KEY_GREY_DOWN
-        jne     L185C8
+rgk_grey_down:
+        cmp     ax, KEY_GREY_DOWN                       ; grey Down: 4
+        jne     rgk_grey_pgup
         mov     ax, 4
         pop     ds
         pop     es
         ret
-L185C8:
-        cmp     ax, KEY_GREY_PGUP
-        jne     L185D3
+rgk_grey_pgup:
+        cmp     ax, KEY_GREY_PGUP                       ; grey PgUp: 5
+        jne     rgk_grey_pgdn
         mov     ax, 5
         pop     ds
         pop     es
         ret
-L185D3:
-        cmp     ax, KEY_GREY_PGDN
-        jne     L185DE
+rgk_grey_pgdn:
+        cmp     ax, KEY_GREY_PGDN                       ; grey PgDn: 6
+        jne     rgk_grey_home
         mov     ax, 6
         pop     ds
         pop     es
         ret
-L185DE:
-        cmp     ax, KEY_GREY_HOME
-        jne     L185E9
+rgk_grey_home:
+        cmp     ax, KEY_GREY_HOME                       ; grey Home: 7
+        jne     rgk_grey_end
         mov     ax, 7
         pop     ds
         pop     es
         ret
-L185E9:
-        cmp     ax, KEY_GREY_END
-        jne     L185F4
+rgk_grey_end:
+        cmp     ax, KEY_GREY_END                        ; grey End: 8
+        jne     rgk_grey_ins
         mov     ax, 8
         pop     ds
         pop     es
         ret
-L185F4:
-        cmp     ax, KEY_GREY_INS
-        jne     L185FF
+rgk_grey_ins:
+        cmp     ax, KEY_GREY_INS                        ; grey Ins: 9
+        jne     rgk_grey_del
         mov     ax, 9
         pop     ds
         pop     es
         ret
-L185FF:
-        cmp     ax, KEY_GREY_DEL
-        jne     L1860A
+rgk_grey_del:
+        cmp     ax, KEY_GREY_DEL                        ; grey Del: 0Ah
+        jne     rgk_backspace
         mov     ax, 0Ah
         pop     ds
         pop     es
         ret
 
         ; Backspace, Enter and Tab: 0Bh to 0Dh
-L1860A:
-        cmp     ax, KEY_BACKSPACE
-        jne     L18615
+rgk_backspace:
+        cmp     ax, KEY_BACKSPACE                       ; Backspace: 0Bh
+        jne     rgk_enter
         mov     ax, 0Bh
         pop     ds
         pop     es
         ret
-L18615:
-        cmp     ax, KEY_ENTER
-        jne     L18620
+rgk_enter:
+        cmp     ax, KEY_ENTER                           ; the main Enter: 0Ch
+        jne     rgk_tab
         mov     ax, 0Ch
         pop     ds
         pop     es
         ret
-L18620:
-        cmp     ax, KEY_TAB
-        jne     L1862B
+rgk_tab:
+        cmp     ax, KEY_TAB                             ; Tab: 0Dh
+        jne     rgk_f1
         mov     ax, 0Dh
         pop     ds
         pop     es
         ret
 
         ; F1 to F10: 0Eh to 17h
-L1862B:
-        cmp     ax, KEY_F1
-        jne     L18636
+rgk_f1:
+        cmp     ax, KEY_F1                              ; F1: 0Eh
+        jne     rgk_f2
         mov     ax, 0Eh
         pop     ds
         pop     es
         ret
-L18636:
-        cmp     ax, KEY_F2
-        jne     L18641
+rgk_f2:
+        cmp     ax, KEY_F2                              ; F2: 0Fh
+        jne     rgk_f3
         mov     ax, 0Fh
         pop     ds
         pop     es
         ret
-L18641:
-        cmp     ax, KEY_F3
-        jne     L1864C
+rgk_f3:
+        cmp     ax, KEY_F3                              ; F3: 10h
+        jne     rgk_f4
         mov     ax, 10h
         pop     ds
         pop     es
         ret
-L1864C:
-        cmp     ax, KEY_F4
-        jne     L18657
+rgk_f4:
+        cmp     ax, KEY_F4                              ; F4: 11h
+        jne     rgk_f5
         mov     ax, 11h
         pop     ds
         pop     es
         ret
-L18657:
-        cmp     ax, KEY_F5
-        jne     L18662
+rgk_f5:
+        cmp     ax, KEY_F5                              ; F5: 12h
+        jne     rgk_f6
         mov     ax, 12h
         pop     ds
         pop     es
         ret
-L18662:
-        cmp     ax, KEY_F6
-        jne     L1866D
+rgk_f6:
+        cmp     ax, KEY_F6                              ; F6: 13h
+        jne     rgk_f7
         mov     ax, 13h
         pop     ds
         pop     es
         ret
-L1866D:
-        cmp     ax, KEY_F7
-        jne     L18678
+rgk_f7:
+        cmp     ax, KEY_F7                              ; F7: 14h
+        jne     rgk_f8
         mov     ax, 14h
         pop     ds
         pop     es
         ret
-L18678:
-        cmp     ax, KEY_F8
-        jne     L18683
+rgk_f8:
+        cmp     ax, KEY_F8                              ; F8: 15h
+        jne     rgk_f9
         mov     ax, 15h
         pop     ds
         pop     es
         ret
-L18683:
-        cmp     ax, KEY_F9
-        jne     L1868E
+rgk_f9:
+        cmp     ax, KEY_F9                              ; F9: 16h
+        jne     rgk_f10
         mov     ax, 16h
         pop     ds
         pop     es
         ret
-L1868E:
-        cmp     ax, KEY_F10
-        jne     L18699
+rgk_f10:
+        cmp     ax, KEY_F10                             ; F10: 17h
+        jne     rgk_keypad_7
         mov     ax, 17h
         pop     ds
         pop     es
         ret
 
-        ; The keypad by scan code alone, whether Num Lock is on or off: the diagonals 7, 9, 1, 3
-L18699:
-        cmp     ah, SCAN_HOME
-        jne     L186A4
+        ; The keypad by scan code alone, whether Num Lock is on or off (the grey keys, with the
+        ; same scan codes, were taken above): the diagonals 7, 9, 1, 3
+rgk_keypad_7:
+        cmp     ah, SCAN_HOME                           ; keypad 7 or Home: 1Ah
+        jne     rgk_keypad_9
         mov     ax, 1Ah
         pop     ds
         pop     es
         ret
-L186A4:
-        cmp     ah, SCAN_PGUP
-        jne     L186AF
+rgk_keypad_9:
+        cmp     ah, SCAN_PGUP                           ; keypad 9 or PgUp: 19h
+        jne     rgk_keypad_1
         mov     ax, 19h
         pop     ds
         pop     es
         ret
-L186AF:
-        cmp     ah, SCAN_END
-        jne     L186BA
+rgk_keypad_1:
+        cmp     ah, SCAN_END                            ; keypad 1 or End: 1Ch
+        jne     rgk_keypad_3
         mov     ax, 1Ch
         pop     ds
         pop     es
         ret
-L186BA:
-        cmp     ah, SCAN_PGDN
-        jne     L186C5
+rgk_keypad_3:
+        cmp     ah, SCAN_PGDN                           ; keypad 3 or PgDn: 1Dh
+        jne     rgk_keypad_8
         mov     ax, 1Dh
         pop     ds
         pop     es
         ret
 
         ; ... the keypad's arrows 8, 2, 4, 6, as the grey arrows
-L186C5:
-        cmp     ah, SCAN_UP
-        jne     L186D0
+rgk_keypad_8:
+        cmp     ah, SCAN_UP                             ; keypad 8 or Up: 3
+        jne     rgk_keypad_2
         mov     ax, 3
         pop     ds
         pop     es
         ret
-L186D0:
-        cmp     ah, SCAN_DOWN
-        jne     L186DB
+rgk_keypad_2:
+        cmp     ah, SCAN_DOWN                           ; keypad 2 or Down: 4
+        jne     rgk_keypad_4
         mov     ax, 4
         pop     ds
         pop     es
         ret
-L186DB:
-        cmp     ah, SCAN_LEFT
-        jne     L186E6
+rgk_keypad_4:
+        cmp     ah, SCAN_LEFT                           ; keypad 4 or Left: 1
+        jne     rgk_keypad_6
         mov     ax, 1
         pop     ds
         pop     es
         ret
-L186E6:
-        cmp     ah, SCAN_RIGHT
-        jne     L186F1
+rgk_keypad_6:
+        cmp     ah, SCAN_RIGHT                          ; keypad 6 or Right: 2
+        jne     rgk_keypad_plus
         mov     ax, 2
         pop     ds
         pop     es
         ret
 
         ; ... the keypad's + and - as their ASCII, and its 5
-L186F1:
-        cmp     ah, SCAN_KEYPAD_PLUS
-        jne     L186FC
+rgk_keypad_plus:
+        cmp     ah, SCAN_KEYPAD_PLUS                    ; keypad +: '+' (2Bh)
+        jne     rgk_keypad_minus
         mov     ax, 2Bh
         pop     ds
         pop     es
         ret
-L186FC:
-        cmp     ah, SCAN_KEYPAD_MINUS
-        jne     L18707
+rgk_keypad_minus:
+        cmp     ah, SCAN_KEYPAD_MINUS                   ; keypad -: '-' (2Dh)
+        jne     rgk_keypad_5
         mov     ax, 2Dh
         pop     ds
         pop     es
         ret
-L18707:
-        cmp     ah, SCAN_KEYPAD_5
-        jne     L18712
+rgk_keypad_5:
+        cmp     ah, SCAN_KEYPAD_5                       ; keypad 5: 1Eh
+        jne     rgk_ctrl_grey_right
         mov     ax, 1Eh
         pop     ds
         pop     es
         ret
 
         ; Ctrl with an arrow, grey or keypad: 80h to 83h
-L18712:
-        cmp     ax, KEY_CTRL_GREY_RIGHT
-        jne     L1871D
+rgk_ctrl_grey_right:
+        cmp     ax, KEY_CTRL_GREY_RIGHT                 ; Ctrl+grey Right: 80h
+        jne     rgk_ctrl_grey_left
         mov     ax, 80h
         pop     ds
         pop     es
         ret
-L1871D:
-        cmp     ax, KEY_CTRL_GREY_LEFT
-        jne     L18728
+rgk_ctrl_grey_left:
+        cmp     ax, KEY_CTRL_GREY_LEFT                  ; Ctrl+grey Left: 81h
+        jne     rgk_ctrl_grey_up
         mov     ax, 81h
         pop     ds
         pop     es
         ret
-L18728:
-        cmp     ax, KEY_CTRL_GREY_UP
-        jne     L18733
+rgk_ctrl_grey_up:
+        cmp     ax, KEY_CTRL_GREY_UP                    ; Ctrl+grey Up: 82h
+        jne     rgk_ctrl_grey_down
         mov     ax, 82h
         pop     ds
         pop     es
         ret
-L18733:
-        cmp     ax, KEY_CTRL_GREY_DOWN
-        jne     L1873E
+rgk_ctrl_grey_down:
+        cmp     ax, KEY_CTRL_GREY_DOWN                  ; Ctrl+grey Down: 83h
+        jne     rgk_ctrl_right
         mov     ax, 83h
         pop     ds
         pop     es
         ret
-L1873E:
-        cmp     ax, KEY_CTRL_RIGHT
-        jne     L18749
+rgk_ctrl_right:
+        cmp     ax, KEY_CTRL_RIGHT                      ; Ctrl+keypad Right: 80h
+        jne     rgk_ctrl_left
         mov     ax, 80h
         pop     ds
         pop     es
         ret
-L18749:
-        cmp     ax, KEY_CTRL_LEFT
-        jne     L18754
+rgk_ctrl_left:
+        cmp     ax, KEY_CTRL_LEFT                       ; Ctrl+keypad Left: 81h
+        jne     rgk_ctrl_up
         mov     ax, 81h
         pop     ds
         pop     es
         ret
-L18754:
-        cmp     ax, KEY_CTRL_UP
-        jne     L1875F
+rgk_ctrl_up:
+        cmp     ax, KEY_CTRL_UP                         ; Ctrl+keypad Up: 82h
+        jne     rgk_ctrl_down
         mov     ax, 82h
         pop     ds
         pop     es
         ret
-L1875F:
-        cmp     ax, KEY_CTRL_DOWN
-        jne     L1876A
+rgk_ctrl_down:
+        cmp     ax, KEY_CTRL_DOWN                       ; Ctrl+keypad Down: 83h
+        jne     rgk_ctrl_home
         mov     ax, 83h
         pop     ds
         pop     es
         ret
 
         ; Ctrl with Home, PgUp, End, PgDn on the keypad: 84h to 87h
-L1876A:
-        cmp     ax, KEY_CTRL_HOME
-        jne     L18775
+rgk_ctrl_home:
+        cmp     ax, KEY_CTRL_HOME                       ; Ctrl+keypad Home: 84h
+        jne     rgk_ctrl_pgup
         mov     ax, 84h
         pop     ds
         pop     es
         ret
-L18775:
-        cmp     ax, KEY_CTRL_PGUP
-        jne     L18780
+rgk_ctrl_pgup:
+        cmp     ax, KEY_CTRL_PGUP                       ; Ctrl+keypad PgUp: 85h
+        jne     rgk_ctrl_end
         mov     ax, 85h
         pop     ds
         pop     es
         ret
-L18780:
-        cmp     ax, KEY_CTRL_END
-        jne     L1878B
+rgk_ctrl_end:
+        cmp     ax, KEY_CTRL_END                        ; Ctrl+keypad End: 86h
+        jne     rgk_ctrl_pgdn
         mov     ax, 86h
         pop     ds
         pop     es
         ret
-L1878B:
-        cmp     ax, KEY_CTRL_PGDN
-        jne     L18796
+rgk_ctrl_pgdn:
+        cmp     ax, KEY_CTRL_PGDN                       ; Ctrl+keypad PgDn: 87h
+        jne     rgk_shift_8
         mov     ax, 87h
         pop     ds
         pop     es
         ret
 
-        ; '*' on the main keyboard's 8 is no key (the keypad's '*' passes as ASCII)
-L18796:
+        ; '*' on the main keyboard's 8 is no key: 0 (the keypad's '*' passes as ASCII)
+rgk_shift_8:
         cmp     ax, KEY_SHIFT_8
-        jne     L187A0
+        jne     rgk_keypad_enter
         sub     ax, ax
         pop     ds
         pop     es
         ret
 
-        ; The keypad's Enter as Enter
-L187A0:
+        ; The keypad's Enter as Enter: 0Ch
+rgk_keypad_enter:
         cmp     ax, KEY_KEYPAD_ENTER
-        jne     L187AB
+        jne     rgk_ctrl_s
         mov     ax, 0Ch
         pop     ds
         pop     es
         ret
 
         ; Ctrl+S: 90h
-L187AB:
+rgk_ctrl_s:
         cmp     ax, KEY_CTRL_S
-        jne     L187B6
+        jne     rgk_f11
         mov     ax, 90h
         pop     ds
         pop     es
         ret
 
         ; F11: 91h
-L187B6:
+rgk_f11:
         cmp     ax, KEY_F11
-        jne     L187C1
+        jne     rgk_f12
         mov     ax, 91h
         pop     ds
         pop     es
         ret
 
-        ; F12: 92h, which the table below leaves as it is
-L187C1:
+        ; F12: 92h, which then goes through the table below and, matching no entry, comes out
+        ; as it is
+rgk_f12:
         cmp     ax, KEY_F12
-        jne     L187C9
+        jne     rgk_alt_lookup
         mov     ax, 92h
 
-        ; Look the keystroke up among the Alt+letters; return its code, or the keystroke itself
-L187C9:
-        mov     bx, offset L18194
-        mov     dx, offset L181F8
+        ; Look the keystroke up among the Alt+letters: BX = an entry, DX = just past the last
+rgk_alt_lookup:
+        mov     bx, offset alt_key_table
+        mov     dx, offset alt_key_last
         add     dx, 4
-L187D2:
+
+        ; Compare the keystroke with each entry's keystroke word; past the last: return the
+        ; keystroke itself
+rgk_next_entry:
         mov     cx, word ptr cs:[bx]
         cmp     ax, cx
-        je      L187E2
+        je      rgk_alt_found
         add     bx, 4
         cmp     bx, dx
-        je      L187E7
-        jmp     short L187D2
-L187E2:
+        je      rgk_done
+        jmp     short rgk_next_entry
+
+        ; Found: return the game's code, the entry's second word
+rgk_alt_found:
         inc     bx
         inc     bx
         mov     ax, word ptr cs:[bx]
-L187E7:
+rgk_done:
         pop     ds
         pop     es
         ret
@@ -1188,7 +1254,9 @@ _Read_Game_Key ENDP
 
 ; int far Get_Pointer_X(void)
 ;
-; Game logic: returns the pointer's x (pointer_x), 0-319, in AX. Changes AX; saves DS.
+; Returns the pointer's x (pointer_x), 0-319.
+;
+; Takes no arguments. Returns x in AX. Changes nothing else; saves DS.
 _Get_Pointer_X PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -1200,7 +1268,9 @@ _Get_Pointer_X ENDP
 
 ; int far Get_Pointer_Y(void)
 ;
-; Game logic: returns the pointer's y (pointer_y), 0-199, in AX. Changes AX; saves DS.
+; Returns the pointer's y (pointer_y), 0-199.
+;
+; Takes no arguments. Returns y in AX. Changes nothing else; saves DS.
 _Get_Pointer_Y PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -1210,20 +1280,17 @@ _Get_Pointer_Y PROC FAR
         ret
 _Get_Pointer_Y ENDP
 
-; Stack slots of Set_Pointer_Position, after its push bp; mov bp, sp
-setpos_x        EQU     <word ptr [bp+6]>       ; x, 0-319
-setpos_y        EQU     <word ptr [bp+8]>       ; y, 0-199
-
 ; void far Set_Pointer_Position(int x, int y)
 ;
 ; Moves the pointer: stores its position (pointer_x, pointer_y) and, with a mouse, moves the driver's
 ; pointer there too (Set_Mouse_Driver_Position). Does not redraw the cursor.
 ;
-; x, at [bp+6], and y, at [bp+8]: the new position in pixels.
+; x, y: the new position in pixels.
 ;
 ; Returns nothing. Changes AX, and CX and DX with a mouse, and the flags, and then leaves
 ; interrupts enabled; saves DS.
 _Set_Pointer_Position PROC FAR
+        ARG     x:WORD, y:WORD
         push    bp
         mov     bp, sp
         push    ds
@@ -1231,44 +1298,41 @@ _Set_Pointer_Position PROC FAR
         mov     ds, ax
 
         ; The game's position
-        mov     ax, setpos_x
+        mov     ax, x
         mov     word ptr _pointer_x, ax
-        mov     ax, setpos_y
+        mov     ax, y
         mov     word ptr _pointer_y, ax
 
         ; The driver's, if there is one
         cmp     word ptr _mouse_installed, 0
-        je      L18828
+        je      spp_done
         push    ax
-        push    setpos_x
+        push    x
         call    far ptr _Set_Mouse_Driver_Position
         add     sp, 4
-L18828:
+spp_done:
         pop     ds
         pop     bp
         ret
 _Set_Pointer_Position ENDP
 
-; Stack slots of Set_Mouse_Driver_Position, after its push bp; mov bp, sp
-drvpos_x        EQU     <word ptr [bp+6]>       ; x in pixels, 0-319
-drvpos_y        EQU     <word ptr [bp+8]>       ; y, 0-199
-
 ; void far Set_Mouse_Driver_Position(int x, int y)
 ;
 ; Moves the mouse driver's pointer to a point of the screen. A driver must be installed.
 ;
-; x, at [bp+6], and y, at [bp+8]: the point in pixels.
+; x, y: the point in pixels.
 ;
 ; Returns nothing. Changes AX, CX, DX and the flags, and leaves interrupts enabled; saves DS.
 _Set_Mouse_Driver_Position PROC FAR
+        ARG     x:WORD, y:WORD
         push    bp
         mov     bp, sp
         push    ds
 
         ; Driver: set the position, x in its half pixels
-        mov     cx, drvpos_x
+        mov     cx, x
         shl     cx, 1                                   ; * MOUSE_X_SCALE
-        mov     dx, drvpos_y
+        mov     dx, y
         mov     ax, MOUSE_SET_POSITION
         cli
         int     INT_MOUSE
@@ -1281,7 +1345,9 @@ _Set_Mouse_Driver_Position ENDP
 
 ; int far Get_Last_Click_X(void)
 ;
-; Game logic: returns the last click's x (last_click_x) in AX. Changes AX; saves DS.
+; Returns the last click's x (last_click_x).
+;
+; Takes no arguments. Returns x in AX. Changes nothing else; saves DS.
 _Get_Last_Click_X PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -1293,7 +1359,9 @@ _Get_Last_Click_X ENDP
 
 ; int far Get_Last_Click_Y(void)
 ;
-; Game logic: returns the last click's y (last_click_y) in AX. Changes AX; saves DS.
+; Returns the last click's y (last_click_y).
+;
+; Takes no arguments. Returns y in AX. Changes nothing else; saves DS.
 _Get_Last_Click_Y PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -1305,8 +1373,9 @@ _Get_Last_Click_Y ENDP
 
 ; int far Get_Last_Click_Buttons(void)
 ;
-; Game logic: returns the last click's buttons (last_click_buttons: 1 left, 2 right, 3 both) in AX. Changes
-; AX; saves DS.
+; Returns the last click's buttons (last_click_buttons: 1 left, 2 right, 3 both).
+;
+; Takes no arguments. Returns the buttons in AX. Changes nothing else; saves DS.
 _Get_Last_Click_Buttons PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -1318,8 +1387,10 @@ _Get_Last_Click_Buttons ENDP
 
 ; int far Take_Click(void)
 ;
-; Game logic: takes the waiting click: returns click_waiting in AX (nonzero if a click waited) and
-; clears it. Changes AX, BX (0); saves DS.
+; Takes the waiting click: returns whether one waited (click_waiting) and clears it.
+;
+; Takes no arguments. Returns click_waiting in AX, nonzero if a click waited. Changes BX (0);
+; saves DS.
 _Take_Click PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -1333,8 +1404,11 @@ _Take_Click ENDP
 
 ; int far Take_Click_Point(void)
 ;
-; Game logic: returns click_point_waiting in AX (nonzero if a click or a point set by Set_Click_Point waited) and
-; clears it. Changes AX, BX (0); saves DS.
+; Takes the waiting click point: returns whether a click or a point set by Set_Click_Point waited
+; (click_point_waiting) and clears it.
+;
+; Takes no arguments. Returns click_point_waiting in AX, nonzero if one waited. Changes BX (0);
+; saves DS.
 _Take_Click_Point PROC FAR
         push    ds
         mov     ax, DGROUP
@@ -1348,18 +1422,25 @@ _Take_Click_Point ENDP
 
 ; void far Set_Click_Point(int x, int y)
 ;
-; Game logic: stores (x [bp+6], y [bp+8]) as the last click's point (last_click_x, last_click_y) and flags it
-; waiting (click_point_waiting), without a click (click_waiting). Changes AX; saves DS.
+; Stores (x, y) as the last click's point (last_click_x, last_click_y) and flags it waiting
+; (click_point_waiting), without a click (click_waiting).
+;
+; x, y: the point in pixels.
+;
+; Returns nothing. Changes AX; saves DS.
 _Set_Click_Point PROC FAR
+        ARG     x:WORD, y:WORD
         push    bp
         mov     bp, sp
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
+
+        ; A point waits at (x, y); click_waiting and the buttons are left as they are
         mov     word ptr _click_point_waiting, 1
-        mov     ax, word ptr [bp+6]
+        mov     ax, x
         mov     word ptr _last_click_x, ax
-        mov     ax, word ptr [bp+8]
+        mov     ax, y
         mov     word ptr _last_click_y, ax
         pop     ds
         pop     bp
@@ -1368,21 +1449,28 @@ _Set_Click_Point ENDP
 
 ; void far Set_Click(int x, int y, int buttons)
 ;
-; Game logic: stores a click at (x [bp+6], y [bp+8]) with buttons [bp+0Ah] (last_click_x, last_click_y,
-; last_click_buttons) and flags it waiting (click_waiting, click_point_waiting). Changes AX; saves DS.
+; Stores a click at (x, y) with buttons (last_click_x, last_click_y, last_click_buttons) and flags
+; it waiting (click_waiting, click_point_waiting).
+;
+; x, y: the point in pixels; buttons: the buttons down (MOUSE_BUTTON_*).
+;
+; Returns nothing. Changes AX; saves DS.
 _Set_Click PROC FAR
+        ARG     x:WORD, y:WORD, buttons:WORD
         push    bp
         mov     bp, sp
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
+
+        ; A click and its point wait, at (x, y) with the buttons
         mov     word ptr _click_point_waiting, 1
         mov     word ptr _click_waiting, 1
-        mov     ax, word ptr [bp+6]
+        mov     ax, x
         mov     word ptr _last_click_x, ax
-        mov     ax, word ptr [bp+8]
+        mov     ax, y
         mov     word ptr _last_click_y, ax
-        mov     ax, word ptr [bp+0Ah]
+        mov     ax, buttons
         mov     word ptr _last_click_buttons, ax
         pop     ds
         pop     bp
@@ -1391,32 +1479,43 @@ _Set_Click ENDP
 
 ; int far Set_Click_If_Button_Down(int x, int y, int buttons)
 ;
-; Game logic: for the mouse handler, stores a click at (x [bp+6], y [bp+8]) as Set_Click does if
-; the left or right button is down in buttons [bp+0Ah] (its other bits are dropped). Returns
-; AX = 0. Changes the flags; saves DS.
+; For the mouse handler, stores a click at (x, y) as Set_Click does if the left or right button
+; is down.
+;
+; x, y: the pointer in pixels; buttons: the driver's buttons down, of which only
+; MOUSE_BUTTON_LEFT and MOUSE_BUTTON_RIGHT are kept.
+;
+; Returns AX = 0. Changes the flags; saves DS (pushed twice, for no reason the code shows).
 _Set_Click_If_Button_Down PROC FAR
+        ARG     x:WORD, y:WORD, buttons:WORD
         push    bp
         mov     bp, sp
         push    ds
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr [bp+0Ah]
-        and     ax, 3
+
+        ; Neither button down: no click, return 0
+        mov     ax, buttons
+        and     ax, MOUSE_BUTTON_LEFT OR MOUSE_BUTTON_RIGHT
         cmp     ax, 0
-        jne     L188E5
+        jne     scibd_click
         pop     ds
         pop     ds
         pop     bp
         ret
-L188E5:
+
+        ; A click and its point wait, with the buttons kept and at (x, y)
+scibd_click:
         mov     word ptr _last_click_buttons, ax
         mov     word ptr _click_waiting, 1
         mov     word ptr _click_point_waiting, 1
-        mov     ax, word ptr [bp+6]
+        mov     ax, x
         mov     word ptr _last_click_x, ax
-        mov     ax, word ptr [bp+8]
+        mov     ax, y
         mov     word ptr _last_click_y, ax
+
+        ; Return 0, as for no click
         sub     ax, ax
         pop     ds
         pop     ds
@@ -1424,29 +1523,28 @@ L188E5:
         ret
 _Set_Click_If_Button_Down ENDP
 
-; Stack slots of Save_Under_Cursor, after its push bp; mov bp, sp; sub sp, 6
-savs_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
-savs_y          EQU     <word ptr [bp+8]>       ; y of its top row
-savs_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
-savs_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
-savs_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
-
 ; void far Save_Under_Cursor(int x, int y)
 ;
-; Saves the background of the shown page under a cursor at (x, y) into cursor_background: CURSOR_SAVE_WORDS
-; words of each plane in each of CURSOR_SIZE rows, fewer at the right and bottom edges, after a
-; header of the top-left byte's offset, the words per row and the rows (layout at cursor_background). With
-; no cursor shape (cursor_shape) it saves only the first time (background_saved_once). At the right edge the words per
-; row are the bytes left in the row, so the save runs on into the next row, harmlessly.
+; Saves the background of the shown page under a cursor at (x, y), so that Restore_Under_Cursor can put it back.
 ;
-; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel; y must be below 200.
+; Saves into cursor_background CURSOR_SAVE_WORDS words of each plane in each of CURSOR_SIZE rows,
+; fewer at the right and bottom edges, after a header of the top-left byte's offset, the words
+; per row and the rows (layout at cursor_background). With no cursor shape (cursor_shape) it
+; saves only the first time (background_saved_once).
+;
+; x, y: the cursor's top-left pixel; y must be below 200.
+; origin: offset of the top-left byte in each plane; rows: rows saved; cols, a byte: words saved
+; per row.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the graphics controller's
-; index at GC_READ_MAP and the read map at plane 3; saves SI, DI, ES and DS.
+; index at GC_READ_MAP and the read map at plane 3; saves SI, DI, ES and DS. Expects the
+; direction flag clear.
 _Save_Under_Cursor PROC FAR
+        ARG     x:WORD, y:WORD
+        LOCAL   origin:WORD, rows:WORD, cols:BYTE = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 6
+        sub     sp, LOCAL_SIZE
         push    si
         push    di
         push    es
@@ -1456,9 +1554,9 @@ _Save_Under_Cursor PROC FAR
 
         ; No cursor shape: save only once
         cmp     word ptr _cursor_shape, 0
-        jne     L18931
+        jne     savs_save
         cmp     word ptr _background_saved_once, 0
-        je      L1892B
+        je      savs_first
         pop     ds
         pop     es
         pop     di
@@ -1466,12 +1564,12 @@ _Save_Under_Cursor PROC FAR
         mov     sp, bp
         pop     bp
         ret
-L1892B:
+savs_first:
         mov     word ptr _background_saved_once, 1
 
         ; ES = DGROUP for the buffer; DS = the shown page:
         ; VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
-L18931:
+savs_save:
         mov     ax, ds
         mov     es, ax
         mov     ax, word ptr _shown_page
@@ -1484,19 +1582,23 @@ L18931:
 
         ; x's byte in each plane, and the words per row: CURSOR_SAVE_WORDS, or the bytes left
         ; in the row if fewer
-        mov     si, savs_x
+        ; BUG: the test counts x's byte plus CURSOR_SAVE_WORDS words against VGA_ROW_BYTES
+        ; bytes, so from x = 300 the save runs up to 3 bytes into the left edge of the rows
+        ; below; the restore puts those bytes back as they were, undoing anything drawn there
+        ; on the page between the save and the restore.
+        mov     si, x
         shr     si, 1
         shr     si, 1
         mov     ax, si
         mov     bx, CURSOR_SAVE_WORDS
         add     ax, bx
         sub     ax, VGA_ROW_BYTES
-        js      L1895A
+        js      savs_cols_known
         sub     bx, ax
 
         ; SI = the top-left byte: + y * VGA_ROW_BYTES
-L1895A:
-        mov     ax, savs_y
+savs_cols_known:
+        mov     ax, y
         mov     cx, VGA_ROW_BYTES
         mul     cx
         add     si, ax
@@ -1507,20 +1609,20 @@ L1895A:
         add     di, 2
         mov     word ptr es:_cursor_background[di], bx
         add     di, 2
-        mov     savs_cols, bl
+        mov     cols, bl
 
         ; ... and the rows: CURSOR_SIZE, or those left above the screen's bottom if fewer
-        mov     ax, savs_y
+        mov     ax, y
         mov     bx, CURSOR_SIZE
         add     ax, bx
         sub     ax, VGA_SCREEN_ROWS
-        js      L18988
+        js      savs_rows_known
         sub     bx, ax
-L18988:
+savs_rows_known:
         mov     word ptr es:_cursor_background[di], bx
         add     di, 2
-        mov     savs_rows, bx
-        mov     savs_origin, si
+        mov     rows, bx
+        mov     origin, si
 
         ; For planes 0 to 3 (BL), select it for reading
         sub     bl, bl
@@ -1528,36 +1630,36 @@ L18988:
         mov     dx, GC_INDEX
         out     dx, al
         inc     dx                                      ; GC_DATA
-L1899F:
+savs_next_plane:
         mov     al, bl
         out     dx, al
 
         ; For each word column (BH), copy its rows' words, top to bottom
         sub     bh, bh
-L189A4:
-        mov     cx, savs_rows
-L189A7:
+savs_next_column:
+        mov     cx, rows
+savs_next_row:
         lodsw
         mov     word ptr es:_cursor_background[di], ax
         add     di, 2
         add     si, VGA_ROW_BYTES - 2
-        loop    L189A7
+        loop    savs_next_row
 
-        ; Next word column
-        mov     si, savs_origin
+        ; Next word column: SI = its top, origin + 2 * BH
+        mov     si, origin
         inc     bh
         sub     ah, ah
         mov     al, bh
         shl     ax, 1
         add     si, ax
-        cmp     bh, savs_cols
-        jne     L189A4
+        cmp     bh, cols
+        jne     savs_next_column
 
-        ; Next plane
+        ; Next plane, from the top-left byte again
         inc     bl
-        mov     si, savs_origin
+        mov     si, origin
         cmp     bl, VGA_PLANES
-        jne     L1899F
+        jne     savs_next_plane
 
         pop     ds
         pop     es
@@ -1568,26 +1670,26 @@ L189A7:
         ret
 _Save_Under_Cursor ENDP
 
-; Stack slots of Save_Back_Page_Under_Cursor, after its push bp; mov bp, sp; sub sp, 6
-savb_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
-savb_y          EQU     <word ptr [bp+8]>       ; y of its top row
-savb_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
-savb_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
-savb_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
-
 ; void far Save_Back_Page_Under_Cursor(int x, int y)
 ;
-; As Save_Under_Cursor, but from the back page (1 - shown_page) into back_page_cursor_background, and with no cursor shape it
-; saves only the first time if neither the shape (cursor_shape) nor the one before (prev_cursor_shape) is set.
+; As Save_Under_Cursor, but saves the back page's background under a cursor at (x, y), into back_page_cursor_background.
 ;
-; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel; y must be below 200.
+; It saves from the back page (1 - shown_page), and with no cursor shape it saves only the first
+; time if neither the shape (cursor_shape) nor the one before (prev_cursor_shape) is set.
+;
+; x, y: the cursor's top-left pixel; y must be below 200.
+; origin: offset of the top-left byte in each plane; rows: rows saved; cols, a byte: words saved
+; per row.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the graphics controller's
-; index at GC_READ_MAP and the read map at plane 3; saves SI, DI, ES and DS.
+; index at GC_READ_MAP and the read map at plane 3; saves SI, DI, ES and DS. Expects the
+; direction flag clear.
 _Save_Back_Page_Under_Cursor PROC FAR
+        ARG     x:WORD, y:WORD
+        LOCAL   origin:WORD, rows:WORD, cols:BYTE = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 6
+        sub     sp, LOCAL_SIZE
         push    si
         push    di
         push    es
@@ -1597,11 +1699,11 @@ _Save_Back_Page_Under_Cursor PROC FAR
 
         ; No cursor shape, now or before: save only once
         cmp     word ptr _cursor_shape, 0
-        jne     L18A0B
+        jne     savb_save
         cmp     word ptr _prev_cursor_shape, 0
-        jne     L18A0B
+        jne     savb_save
         cmp     word ptr _background_saved_once, 0
-        je      L18A05
+        je      savb_first
         pop     ds
         pop     es
         pop     di
@@ -1609,12 +1711,12 @@ _Save_Back_Page_Under_Cursor PROC FAR
         mov     sp, bp
         pop     bp
         ret
-L18A05:
+savb_first:
         mov     word ptr _background_saved_once, 1
 
         ; ES = DGROUP for the buffer; DS = the back page:
         ; VGA_SEGMENT + (1 - shown_page) * VGA_PAGE_PARAS
-L18A0B:
+savb_save:
         mov     ax, ds
         mov     es, ax
         mov     ax, 1
@@ -1628,19 +1730,21 @@ L18A0B:
 
         ; x's byte in each plane, and the words per row: CURSOR_SAVE_WORDS, or the bytes left
         ; in the row if fewer
-        mov     si, savb_x
+        ; BUG: words counted against bytes, as in Save_Under_Cursor: from x = 300 the save runs
+        ; up to 3 bytes into the left edge of the rows below.
+        mov     si, x
         shr     si, 1
         shr     si, 1
         mov     ax, si
         mov     bx, CURSOR_SAVE_WORDS
         add     ax, bx
         sub     ax, VGA_ROW_BYTES
-        js      L18A38
+        js      savb_cols_known
         sub     bx, ax
 
         ; SI = the top-left byte: + y * VGA_ROW_BYTES
-L18A38:
-        mov     ax, savb_y
+savb_cols_known:
+        mov     ax, y
         mov     cx, VGA_ROW_BYTES
         mul     cx
         add     si, ax
@@ -1651,20 +1755,20 @@ L18A38:
         add     di, 2
         mov     word ptr es:_back_page_cursor_background[di], bx
         add     di, 2
-        mov     savb_cols, bl
+        mov     cols, bl
 
         ; ... and the rows: CURSOR_SIZE, or those left above the screen's bottom if fewer
-        mov     ax, savb_y
+        mov     ax, y
         mov     bx, CURSOR_SIZE
         add     ax, bx
         sub     ax, VGA_SCREEN_ROWS
-        js      L18A66
+        js      savb_rows_known
         sub     bx, ax
-L18A66:
+savb_rows_known:
         mov     word ptr es:_back_page_cursor_background[di], bx
         add     di, 2
-        mov     savb_rows, bx
-        mov     savb_origin, si
+        mov     rows, bx
+        mov     origin, si
 
         ; For planes 0 to 3 (BL), select it for reading
         sub     bl, bl
@@ -1672,36 +1776,36 @@ L18A66:
         mov     dx, GC_INDEX
         out     dx, al
         inc     dx                                      ; GC_DATA
-L18A7D:
+savb_next_plane:
         mov     al, bl
         out     dx, al
 
         ; For each word column (BH), copy its rows' words, top to bottom
         sub     bh, bh
-L18A82:
-        mov     cx, savb_rows
-L18A85:
+savb_next_column:
+        mov     cx, rows
+savb_next_row:
         lodsw
         mov     word ptr es:_back_page_cursor_background[di], ax
         add     di, 2
         add     si, VGA_ROW_BYTES - 2
-        loop    L18A85
+        loop    savb_next_row
 
-        ; Next word column
-        mov     si, savb_origin
+        ; Next word column: SI = its top, origin + 2 * BH
+        mov     si, origin
         inc     bh
         sub     ah, ah
         mov     al, bh
         shl     ax, 1
         add     si, ax
-        cmp     bh, savb_cols
-        jne     L18A82
+        cmp     bh, cols
+        jne     savb_next_column
 
-        ; Next plane
+        ; Next plane, from the top-left byte again
         inc     bl
-        mov     si, savb_origin
+        mov     si, origin
         cmp     bl, VGA_PLANES
-        jne     L18A7D
+        jne     savb_next_plane
 
         pop     ds
         pop     es
@@ -1712,26 +1816,25 @@ L18A85:
         ret
 _Save_Back_Page_Under_Cursor ENDP
 
-; Stack slots of Save_Under_Cursor_Always, after its push bp; mov bp, sp; sub sp, 6
-sava_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
-sava_y          EQU     <word ptr [bp+8]>       ; y of its top row
-sava_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
-sava_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
-sava_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
-
 ; void far Save_Under_Cursor_Always(int x, int y)
 ;
-; As Save_Under_Cursor, saving the shown page under a cursor at (x, y) into cursor_background, but always, whatever
-; the cursor shape: the first save, before the handler draws anything.
+; As Save_Under_Cursor, saves the shown page's background under a cursor at (x, y) into cursor_background, but always.
 ;
-; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel; y must be below 200.
+; It saves whatever the cursor shape: the first save, before the handler draws anything.
+;
+; x, y: the cursor's top-left pixel; y must be below 200.
+; origin: offset of the top-left byte in each plane; rows: rows saved; cols, a byte: words saved
+; per row.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the graphics controller's
-; index at GC_READ_MAP and the read map at plane 3; saves SI, DI, ES and DS.
+; index at GC_READ_MAP and the read map at plane 3; saves SI, DI, ES and DS. Expects the
+; direction flag clear.
 _Save_Under_Cursor_Always PROC FAR
+        ARG     x:WORD, y:WORD
+        LOCAL   origin:WORD, rows:WORD, cols:BYTE = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 6
+        sub     sp, LOCAL_SIZE
         push    si
         push    di
         push    es
@@ -1753,19 +1856,21 @@ _Save_Under_Cursor_Always PROC FAR
 
         ; x's byte in each plane, and the words per row: CURSOR_SAVE_WORDS, or the bytes left
         ; in the row if fewer
-        mov     si, sava_x
+        ; BUG: words counted against bytes, as in Save_Under_Cursor: from x = 300 the save runs
+        ; up to 3 bytes into the left edge of the rows below.
+        mov     si, x
         shr     si, 1
         shr     si, 1
         mov     ax, si
         mov     bx, CURSOR_SAVE_WORDS
         add     ax, bx
         sub     ax, VGA_ROW_BYTES
-        js      L18AEF
+        js      sava_cols_known
         sub     bx, ax
 
         ; SI = the top-left byte: + y * VGA_ROW_BYTES
-L18AEF:
-        mov     ax, sava_y
+sava_cols_known:
+        mov     ax, y
         mov     cx, VGA_ROW_BYTES
         mul     cx
         add     si, ax
@@ -1776,20 +1881,20 @@ L18AEF:
         add     di, 2
         mov     word ptr es:_cursor_background[di], bx
         add     di, 2
-        mov     sava_cols, bl
+        mov     cols, bl
 
         ; ... and the rows: CURSOR_SIZE, or those left above the screen's bottom if fewer
-        mov     ax, sava_y
+        mov     ax, y
         mov     bx, CURSOR_SIZE
         add     ax, bx
         sub     ax, VGA_SCREEN_ROWS
-        js      L18B1D
+        js      sava_rows_known
         sub     bx, ax
-L18B1D:
+sava_rows_known:
         mov     word ptr es:_cursor_background[di], bx
         add     di, 2
-        mov     sava_rows, bx
-        mov     sava_origin, si
+        mov     rows, bx
+        mov     origin, si
 
         ; For planes 0 to 3 (BL), select it for reading
         sub     bl, bl
@@ -1797,36 +1902,36 @@ L18B1D:
         mov     dx, GC_INDEX
         out     dx, al
         inc     dx                                      ; GC_DATA
-L18B34:
+sava_next_plane:
         mov     al, bl
         out     dx, al
 
         ; For each word column (BH), copy its rows' words, top to bottom
         sub     bh, bh
-L18B39:
-        mov     cx, sava_rows
-L18B3C:
+sava_next_column:
+        mov     cx, rows
+sava_next_row:
         lodsw
         mov     word ptr es:_cursor_background[di], ax
         add     di, 2
         add     si, VGA_ROW_BYTES - 2
-        loop    L18B3C
+        loop    sava_next_row
 
-        ; Next word column
-        mov     si, sava_origin
+        ; Next word column: SI = its top, origin + 2 * BH
+        mov     si, origin
         inc     bh
         sub     ah, ah
         mov     al, bh
         shl     ax, 1
         add     si, ax
-        cmp     bh, sava_cols
-        jne     L18B39
+        cmp     bh, cols
+        jne     sava_next_column
 
-        ; Next plane
+        ; Next plane, from the top-left byte again
         inc     bl
-        mov     si, sava_origin
+        mov     si, origin
         cmp     bl, VGA_PLANES
-        jne     L18B34
+        jne     sava_next_plane
 
         pop     ds
         pop     es
@@ -1843,6 +1948,7 @@ _Save_Under_Cursor_Always ENDP
 ; page's (cursor_background), after a page flip has made the back page the shown one.
 ;
 ; Takes no arguments, returns nothing. Changes AX, CX and the flags; saves SI, DI, ES and DS.
+; Expects the direction flag clear.
 _Copy_Back_Page_Under_Cursor PROC FAR
         push    si
         push    di
@@ -1851,9 +1957,11 @@ _Copy_Back_Page_Under_Cursor PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         mov     es, ax
+
+        ; Copy the back page's save over the shown page's, both in DGROUP
         mov     di, offset DGROUP:_cursor_background
         mov     si, offset DGROUP:_back_page_cursor_background
-        mov     cx, 258h                                ; 600 words: the whole save, header and all
+        mov     cx, CURSOR_BACKGROUND_WORDS             ; the whole save, header and all
         rep movsw
         pop     ds
         pop     es
@@ -1862,23 +1970,24 @@ _Copy_Back_Page_Under_Cursor PROC FAR
         ret
 _Copy_Back_Page_Under_Cursor ENDP
 
-; Stack slots of Restore_Under_Cursor, after its push bp; mov bp, sp; sub sp, 6
-rsts_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
-rsts_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
-rsts_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
-
 ; void far Restore_Under_Cursor(void)
 ;
-; Puts the background saved in cursor_background back on the shown page, removing the cursor drawn over it,
-; if there was a cursor shape before the last Set_Cursor_For_Point (prev_cursor_shape). The graphics controller's bit
-; mask must let CPU writes through (GC_BM_CPU).
+; Puts the background saved in cursor_background back on the shown page, removing the cursor drawn over it.
 ;
-; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
+; It does so only if there was a cursor shape before the last Set_Cursor_For_Point
+; (prev_cursor_shape). The graphics controller's bit mask must let CPU writes through (GC_BM_CPU).
+;
+; Takes no arguments. origin: offset of the top-left byte in each plane; rows: rows saved; cols,
+; a byte: words saved per row.
+;
+; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
 ; sequencer's index at SC_MAP_MASK and the map mask at plane 3; saves SI, DI, ES and DS.
+; Expects the direction flag clear.
 _Restore_Under_Cursor PROC FAR
+        LOCAL   origin:WORD, rows:WORD, cols:BYTE = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 6
+        sub     sp, LOCAL_SIZE
         push    si
         push    di
         push    es
@@ -1888,7 +1997,7 @@ _Restore_Under_Cursor PROC FAR
 
         ; No cursor was shown: nothing to put back
         cmp     word ptr _prev_cursor_shape, 0
-        jne     L18BA7
+        jne     rsts_restore
         pop     ds
         pop     es
         pop     di
@@ -1898,17 +2007,17 @@ _Restore_Under_Cursor PROC FAR
         ret
 
         ; The header: offset of the top-left byte, words per row, rows
-L18BA7:
+rsts_restore:
         sub     si, si
         mov     di, word ptr _cursor_background[si]
         add     si, 2
-        mov     rsts_origin, di
+        mov     origin, di
         mov     ax, word ptr _cursor_background[si]
         add     si, 2
-        mov     rsts_cols, al
+        mov     cols, al
         mov     ax, word ptr _cursor_background[si]
         add     si, 2
-        mov     rsts_rows, ax
+        mov     rows, ax
 
         ; ES = the shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
         mov     ax, word ptr _shown_page
@@ -1925,36 +2034,36 @@ L18BA7:
         mov     al, SC_MAP_MASK
         out     dx, al
         inc     dx                                      ; SC_DATA
-L18BE0:
+rsts_next_plane:
         mov     al, bl
         out     dx, al
 
         ; For each word column (BH), write its rows' words, top to bottom
         sub     bh, bh
-L18BE5:
-        mov     cx, rsts_rows
-L18BE8:
+rsts_next_column:
+        mov     cx, rows
+rsts_next_row:
         mov     ax, word ptr _cursor_background[si]
         stosw
         add     si, 2
         add     di, VGA_ROW_BYTES - 2
-        loop    L18BE8
+        loop    rsts_next_row
 
-        ; Next word column
-        mov     di, rsts_origin
+        ; Next word column: DI = its top, origin + 2 * BH
+        mov     di, origin
         inc     bh
         sub     ah, ah
         mov     al, bh
         shl     ax, 1
         add     di, ax
-        cmp     bh, rsts_cols
-        jne     L18BE5
+        cmp     bh, cols
+        jne     rsts_next_column
 
-        ; Next plane
+        ; Next plane, from the top-left byte again; done after plane 3
         shl     bl, 1
-        mov     di, rsts_origin
+        mov     di, origin
         cmp     bl, SC_MAP_PLANE3 SHL 1
-        jne     L18BE0
+        jne     rsts_next_plane
 
         pop     ds
         pop     es
@@ -1965,22 +2074,23 @@ L18BE8:
         ret
 _Restore_Under_Cursor ENDP
 
-; Stack slots of Restore_Back_Page_Under_Cursor, after its push bp; mov bp, sp; sub sp, 6
-rstb_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
-rstb_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
-rstb_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
-
 ; void far Restore_Back_Page_Under_Cursor(void)
 ;
-; As Restore_Under_Cursor, but puts the background saved in cursor_background back on the back page (1 - shown_page): the
-; page that was shown when it was saved, after a page flip.
+; As Restore_Under_Cursor, but puts the background saved in cursor_background back on the back page (1 - shown_page).
 ;
-; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
+; That is the page that was shown when it was saved, after a page flip.
+;
+; Takes no arguments. origin: offset of the top-left byte in each plane; rows: rows saved; cols,
+; a byte: words saved per row.
+;
+; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
 ; sequencer's index at SC_MAP_MASK and the map mask at plane 3; saves SI, DI, ES and DS.
+; Expects the direction flag clear.
 _Restore_Back_Page_Under_Cursor PROC FAR
+        LOCAL   origin:WORD, rows:WORD, cols:BYTE = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 6
+        sub     sp, LOCAL_SIZE
         push    si
         push    di
         push    es
@@ -1990,7 +2100,7 @@ _Restore_Back_Page_Under_Cursor PROC FAR
 
         ; No cursor was shown: nothing to put back
         cmp     word ptr _prev_cursor_shape, 0
-        jne     L18C37
+        jne     rstb_restore
         pop     ds
         pop     es
         pop     di
@@ -2000,7 +2110,7 @@ _Restore_Back_Page_Under_Cursor PROC FAR
         ret
 
         ; ES = the back page: VGA_SEGMENT + (1 - shown_page) * VGA_PAGE_PARAS
-L18C37:
+rstb_restore:
         mov     ax, 1
         sub     ax, word ptr _shown_page
         mov     ah, al
@@ -2014,13 +2124,13 @@ L18C37:
         sub     si, si
         mov     di, word ptr _cursor_background[si]
         add     si, 2
-        mov     rstb_origin, di
+        mov     origin, di
         mov     ax, word ptr _cursor_background[si]
         add     si, 2
-        mov     rstb_cols, al
+        mov     cols, al
         mov     ax, word ptr _cursor_background[si]
         add     si, 2
-        mov     rstb_rows, ax
+        mov     rows, ax
 
         ; For planes 0 to 3, select it alone for writing (BL its map mask bit)
         mov     bl, SC_MAP_PLANE0
@@ -2028,36 +2138,36 @@ L18C37:
         mov     al, SC_MAP_MASK
         out     dx, al
         inc     dx                                      ; SC_DATA
-L18C74:
+rstb_next_plane:
         mov     al, bl
         out     dx, al
 
         ; For each word column (BH), write its rows' words, top to bottom
         sub     bh, bh
-L18C79:
-        mov     cx, rstb_rows
-L18C7C:
+rstb_next_column:
+        mov     cx, rows
+rstb_next_row:
         mov     ax, word ptr _cursor_background[si]
         stosw
         add     si, 2
         add     di, VGA_ROW_BYTES - 2
-        loop    L18C7C
+        loop    rstb_next_row
 
-        ; Next word column
-        mov     di, rstb_origin
+        ; Next word column: DI = its top, origin + 2 * BH
+        mov     di, origin
         inc     bh
         sub     ah, ah
         mov     al, bh
         shl     ax, 1
         add     di, ax
-        cmp     bh, rstb_cols
-        jne     L18C79
+        cmp     bh, cols
+        jne     rstb_next_column
 
-        ; Next plane
+        ; Next plane, from the top-left byte again; done after plane 3
         shl     bl, 1
-        mov     di, rstb_origin
+        mov     di, origin
         cmp     bl, SC_MAP_PLANE3 SHL 1
-        jne     L18C74
+        jne     rstb_next_plane
 
         pop     ds
         pop     es
@@ -2068,23 +2178,24 @@ L18C7C:
         ret
 _Restore_Back_Page_Under_Cursor ENDP
 
-; Stack slots of Unused_Restore_Cursor_Bg_Page_2, after its push bp; mov bp, sp; sub sp, 6
-rst2_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
-rst2_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
-rst2_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
-
 ; void far Unused_Restore_Cursor_Bg_Page_2(void)
 ;
-; off-screen store, where a copy of the shown page has taken the cursor with it. Nothing in the
-; three executables calls it.
-; As Restore_Under_Cursor, but puts the background saved in cursor_background back on page 2 (segment A800h), the
+; As Restore_Under_Cursor, but puts the background saved in cursor_background back on page 2 (segment A800h).
 ;
-; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
+; Page 2 is the off-screen store, where a copy of the shown page has taken the cursor with it.
+; Nothing in the three executables calls it.
+;
+; Takes no arguments. origin: offset of the top-left byte in each plane; rows: rows saved; cols,
+; a byte: words saved per row.
+;
+; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
 ; sequencer's index at SC_MAP_MASK and the map mask at plane 3; saves SI, DI, ES and DS.
+; Expects the direction flag clear.
 _Unused_Restore_Cursor_Bg_Page_2 PROC FAR
+        LOCAL   origin:WORD, rows:WORD, cols:BYTE = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 6
+        sub     sp, LOCAL_SIZE
         push    si
         push    di
         push    es
@@ -2094,7 +2205,7 @@ _Unused_Restore_Cursor_Bg_Page_2 PROC FAR
 
         ; No cursor was shown: nothing to put back
         cmp     word ptr _prev_cursor_shape, 0
-        jne     L18CCB
+        jne     rst2_restore
         pop     ds
         pop     es
         pop     di
@@ -2104,17 +2215,17 @@ _Unused_Restore_Cursor_Bg_Page_2 PROC FAR
         ret
 
         ; The header: offset of the top-left byte, words per row, rows
-L18CCB:
+rst2_restore:
         sub     si, si
         mov     di, word ptr _cursor_background[si]
         add     si, 2
-        mov     rst2_origin, di
+        mov     origin, di
         mov     ax, word ptr _cursor_background[si]
         add     si, 2
-        mov     rst2_cols, al
+        mov     cols, al
         mov     ax, word ptr _cursor_background[si]
         add     si, 2
-        mov     rst2_rows, ax
+        mov     rows, ax
 
         ; ES = page 2
         mov     ax, VGA_SEGMENT + 2 * VGA_PAGE_PARAS
@@ -2126,36 +2237,36 @@ L18CCB:
         mov     al, SC_MAP_MASK
         out     dx, al
         inc     dx                                      ; SC_DATA
-L18CF9:
+rst2_next_plane:
         mov     al, bl
         out     dx, al
 
         ; For each word column (BH), write its rows' words, top to bottom
         sub     bh, bh
-L18CFE:
-        mov     cx, rst2_rows
-L18D01:
+rst2_next_column:
+        mov     cx, rows
+rst2_next_row:
         mov     ax, word ptr _cursor_background[si]
         stosw
         add     si, 2
         add     di, VGA_ROW_BYTES - 2
-        loop    L18D01
+        loop    rst2_next_row
 
-        ; Next word column
-        mov     di, rst2_origin
+        ; Next word column: DI = its top, origin + 2 * BH
+        mov     di, origin
         inc     bh
         sub     ah, ah
         mov     al, bh
         shl     ax, 1
         add     di, ax
-        cmp     bh, rst2_cols
-        jne     L18CFE
+        cmp     bh, cols
+        jne     rst2_next_column
 
-        ; Next plane
+        ; Next plane, from the top-left byte again; done after plane 3
         shl     bl, 1
-        mov     di, rst2_origin
+        mov     di, origin
         cmp     bl, SC_MAP_PLANE3 SHL 1
-        jne     L18CF9
+        jne     rst2_next_plane
 
         pop     ds
         pop     es
@@ -2166,19 +2277,16 @@ L18D01:
         ret
 _Unused_Restore_Cursor_Bg_Page_2 ENDP
 
-; Stack slots of Draw_Cursor_Shown_Page, after its push bp; mov bp, sp
-drws_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
-drws_y          EQU     <word ptr [bp+8]>       ; y of its top row
-
 ; void far Draw_Cursor_Shown_Page(int x, int y)
 ;
 ; Draws the cursor shape (cursor_shape), if there is one, on the shown page at (x, y) (Draw_Cursor_Shape_Shown_Page).
 ;
-; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel.
+; x, y: the cursor's top-left pixel.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the sequencer's index at
-; SC_MAP_MASK; saves SI, DI, ES and DS.
+; SC_MAP_MASK; saves SI, DI, ES and DS. Expects the direction flag clear.
 _Draw_Cursor_Shown_Page PROC FAR
+        ARG     x:WORD, y:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -2188,14 +2296,17 @@ _Draw_Cursor_Shown_Page PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
 
-        ; Draw shape DX at (BX, CX), unless there is none
+        ; No cursor shape: nothing to draw
         mov     dx, word ptr _cursor_shape
         cmp     dx, 0
-        je      L18D52
-        mov     bx, drws_x
-        mov     cx, drws_y
+        je      dcsp_done
+
+        ; Draw shape DX with its top-left at (BX, CX) = (x, y), the registers
+        ; Draw_Cursor_Shape_Shown_Page takes, with DS = DGROUP as it expects
+        mov     bx, x
+        mov     cx, y
         call    far ptr _Draw_Cursor_Shape_Shown_Page
-L18D52:
+dcsp_done:
         pop     ds
         pop     es
         pop     di
@@ -2204,19 +2315,16 @@ L18D52:
         ret
 _Draw_Cursor_Shown_Page ENDP
 
-; Stack slots of Draw_Cursor_Back_Page, after its push bp; mov bp, sp
-drwb_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
-drwb_y          EQU     <word ptr [bp+8]>       ; y of its top row
-
 ; void far Draw_Cursor_Back_Page(int x, int y)
 ;
 ; Draws the cursor shape (cursor_shape), if there is one, on the back page at (x, y) (Draw_Cursor_Shape_Back_Page).
 ;
-; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel.
+; x, y: the cursor's top-left pixel.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the sequencer's index at
-; SC_MAP_MASK; saves SI, DI, ES and DS.
+; SC_MAP_MASK; saves SI, DI, ES and DS. Expects the direction flag clear.
 _Draw_Cursor_Back_Page PROC FAR
+        ARG     x:WORD, y:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -2226,14 +2334,17 @@ _Draw_Cursor_Back_Page PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
 
-        ; Draw shape DX at (BX, CX), unless there is none
+        ; No cursor shape: nothing to draw
         mov     dx, word ptr _cursor_shape
         cmp     dx, 0
-        je      L18D78
-        mov     bx, drwb_x
-        mov     cx, drwb_y
+        je      dcbp_done
+
+        ; Draw shape DX with its top-left at (BX, CX) = (x, y), the registers
+        ; Draw_Cursor_Shape_Back_Page takes, with DS = DGROUP as it expects
+        mov     bx, x
+        mov     cx, y
         call    far ptr _Draw_Cursor_Shape_Back_Page
-L18D78:
+dcbp_done:
         pop     ds
         pop     es
         pop     di
@@ -2241,10 +2352,6 @@ L18D78:
         pop     bp
         ret
 _Draw_Cursor_Back_Page ENDP
-
-; Stack slots of Draw_Cursor_Shape_Shown_Page, after its push bp; mov bp, sp; sub sp, 4
-dcs_image       EQU     <[bp-2]>                ; local: segment of the shape's image (word)
-dcs_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read as a byte)
 
 ; void far Draw_Cursor_Shape_Shown_Page(void), with its arguments in registers
 ;
@@ -2255,13 +2362,16 @@ dcs_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read 
 ; DX: the shape, from 1; 0 draws nothing.
 ; BX: x of the cursor's left edge.
 ; CX: y of its top row.
+; image: segment of the shape's image; rows: rows drawn (a word, read as a byte).
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the sequencer's index at
-; SC_MAP_MASK and the map mask at the last plane drawn; saves ES, DS, SI and DI.
+; SC_MAP_MASK and the map mask at the last plane drawn; saves ES, DS, SI and DI. Expects the
+; direction flag clear.
 _Draw_Cursor_Shape_Shown_Page PROC FAR
+        LOCAL   image:WORD, rows:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 4
+        sub     sp, LOCAL_SIZE
         push    es
         push    ds
         push    si
@@ -2271,7 +2381,7 @@ _Draw_Cursor_Shape_Shown_Page PROC FAR
 
         ; Shape 0: nothing to draw
         cmp     dx, 0
-        jne     L18D9A
+        jne     dcss_draw
         pop     di
         pop     si
         pop     ds
@@ -2281,14 +2391,14 @@ _Draw_Cursor_Shape_Shown_Page PROC FAR
         ret
 
         ; The shape's image: 256 bytes, 16 paragraphs, per shape from cursor_shapes_seg
-L18D9A:
+dcss_draw:
         dec     dx
         shl     dx, 1
         shl     dx, 1
         shl     dx, 1
         shl     dx, 1
         add     dx, word ptr _cursor_shapes_seg
-        mov     word ptr dcs_image, dx
+        mov     image, dx
 
         ; ES = the shown page from row y on: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS + y * 5
         ; paragraphs (VGA_ROW_BYTES bytes a row)
@@ -2308,26 +2418,26 @@ L18D9A:
         ; Rows: CURSOR_SIZE, or those left above the screen's bottom; none if y is off it
         mov     ax, VGA_SCREEN_ROWS
         sub     ax, cx
-        jbe     L18E47
+        jbe     dcss_done
         cmp     ax, CURSOR_SIZE + 1
-        js      L18DD3
+        js      dcss_rows_known
         mov     ax, CURSOR_SIZE
-L18DD3:
-        mov     word ptr dcs_rows, ax
+dcss_rows_known:
+        mov     rows, ax
 
         ; AH = x's plane as a map mask bit: SC_MAP_PLANE0 shifted left x mod 4 times
         mov     ax, bx
         mov     ah, SC_MAP_PLANE0
         and     al, VGA_PLANES - 1
-        je      L18DE6
+        je      dcss_plane_known
         mov     cl, al
         xor     ch, ch
-L18DE2:
+dcss_shift_plane:
         shl     ah, 1
-        loop    L18DE2
+        loop    dcss_shift_plane
 
         ; Select the map mask register, for the planes' writes below
-L18DE6:
+dcss_plane_known:
         mov     dx, SC_INDEX
         mov     al, SC_MAP_MASK
         out     dx, al
@@ -2340,21 +2450,21 @@ L18DE6:
         ; Columns: CURSOR_SIZE, or those left before the screen's right edge; none if x is off it
         mov     cx, VGA_SCREEN_COLUMNS
         sub     cx, bx
-        jbe     L18E47
+        jbe     dcss_done
         cmp     cx, CURSOR_SIZE + 1
-        js      L18E01
+        js      dcss_cols_known
         mov     cx, CURSOR_SIZE
 
         ; BL = columns left, BH = rows; DS:SI = the image
-L18E01:
+dcss_cols_known:
         mov     bl, cl
-        mov     bh, byte ptr dcs_rows
+        mov     bh, byte ptr rows
         mov     si, 0
-        mov     cx, word ptr dcs_image
+        mov     cx, image
         mov     ds, cx
 
         ; Each column: write only to its plane (AH), DX kept in DI meanwhile
-L18E0E:
+dcss_next_column:
         mov     di, dx
         mov     dx, SC_DATA
         mov     al, ah
@@ -2364,37 +2474,37 @@ L18E0E:
         ; Its pixels from the top, skipping colour 0
         mov     cl, bh
         xor     ch, ch
-L18E1C:
+dcss_next_pixel:
         lodsb
         cmp     al, 0
-        jne     L18E29
+        jne     dcss_opaque
         add     di, VGA_ROW_BYTES
-        loop    L18E1C
-        jmp     short L18E2F
+        loop    dcss_next_pixel
+        jmp     short dcss_column_done
         db      90h                                     ; nop: TASM's room for a near jump
-L18E29:
+dcss_opaque:
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    L18E1C
+        loop    dcss_next_pixel
 
         ; Skip the image's rows below the screen; stop after the last column
-L18E2F:
+dcss_column_done:
         mov     cl, CURSOR_SIZE
         sub     cl, bh
         xor     ch, ch
         add     si, cx
         dec     bl
-        je      L18E47
+        je      dcss_done
 
         ; Next column: the next plane, past plane 3 plane 0 of the next byte
         shl     ah, 1
         cmp     ah, SC_MAP_PLANE3 + 1
-        js      L18E45
+        js      dcss_same_byte
         inc     dx
         mov     ah, SC_MAP_PLANE0
-L18E45:
-        jmp     short L18E0E
-L18E47:
+dcss_same_byte:
+        jmp     short dcss_next_column
+dcss_done:
         pop     di
         pop     si
         pop     ds
@@ -2404,10 +2514,6 @@ L18E47:
         ret
 _Draw_Cursor_Shape_Shown_Page ENDP
 
-; Stack slots of Draw_Cursor_Shape_Back_Page, after its push bp; mov bp, sp; sub sp, 4
-dcb_image       EQU     <[bp-2]>                ; local: segment of the shape's image (word)
-dcb_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read as a byte)
-
 ; void far Draw_Cursor_Shape_Back_Page(void), with its arguments in registers
 ;
 ; As Draw_Cursor_Shape_Shown_Page, but draws on the back page (1 - shown_page).
@@ -2415,13 +2521,16 @@ dcb_rows        EQU     <[bp-4]>                ; local: rows drawn (word, read 
 ; DX: the shape, from 1; 0 draws nothing.
 ; BX: x of the cursor's left edge.
 ; CX: y of its top row.
+; image: segment of the shape's image; rows: rows drawn (a word, read as a byte).
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the sequencer's index at
-; SC_MAP_MASK and the map mask at the last plane drawn; saves ES, DS, SI and DI.
+; SC_MAP_MASK and the map mask at the last plane drawn; saves ES, DS, SI and DI. Expects the
+; direction flag clear.
 _Draw_Cursor_Shape_Back_Page PROC FAR
+        LOCAL   image:WORD, rows:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 4
+        sub     sp, LOCAL_SIZE
         push    es
         push    ds
         push    si
@@ -2431,7 +2540,7 @@ _Draw_Cursor_Shape_Back_Page PROC FAR
 
         ; Shape 0: nothing to draw
         cmp     dx, 0
-        jne     L18E6B
+        jne     dcsb_draw
         pop     di
         pop     si
         pop     ds
@@ -2441,14 +2550,14 @@ _Draw_Cursor_Shape_Back_Page PROC FAR
         ret
 
         ; The shape's image: 256 bytes, 16 paragraphs, per shape from cursor_shapes_seg
-L18E6B:
+dcsb_draw:
         dec     dx
         shl     dx, 1
         shl     dx, 1
         shl     dx, 1
         shl     dx, 1
         add     dx, word ptr _cursor_shapes_seg
-        mov     word ptr dcb_image, dx
+        mov     image, dx
 
         ; ES = the back page from row y on: VGA_SEGMENT + (1 - shown_page) * VGA_PAGE_PARAS
         ; + y * 5 paragraphs (VGA_ROW_BYTES bytes a row)
@@ -2469,26 +2578,26 @@ L18E6B:
         ; Rows: CURSOR_SIZE, or those left above the screen's bottom; none if y is off it
         mov     ax, VGA_SCREEN_ROWS
         sub     ax, cx
-        jbe     L18F1C
+        jbe     dcsb_done
         cmp     ax, CURSOR_SIZE + 1
-        js      L18EA8
+        js      dcsb_rows_known
         mov     ax, CURSOR_SIZE
-L18EA8:
-        mov     word ptr dcb_rows, ax
+dcsb_rows_known:
+        mov     rows, ax
 
         ; AH = x's plane as a map mask bit: SC_MAP_PLANE0 shifted left x mod 4 times
         mov     ax, bx
         mov     ah, SC_MAP_PLANE0
         and     al, VGA_PLANES - 1
-        je      L18EBB
+        je      dcsb_plane_known
         mov     cl, al
         xor     ch, ch
-L18EB7:
+dcsb_shift_plane:
         shl     ah, 1
-        loop    L18EB7
+        loop    dcsb_shift_plane
 
         ; Select the map mask register, for the planes' writes below
-L18EBB:
+dcsb_plane_known:
         mov     dx, SC_INDEX
         mov     al, SC_MAP_MASK
         out     dx, al
@@ -2501,21 +2610,21 @@ L18EBB:
         ; Columns: CURSOR_SIZE, or those left before the screen's right edge; none if x is off it
         mov     cx, VGA_SCREEN_COLUMNS
         sub     cx, bx
-        jbe     L18F1C
+        jbe     dcsb_done
         cmp     cx, CURSOR_SIZE + 1
-        js      L18ED6
+        js      dcsb_cols_known
         mov     cx, CURSOR_SIZE
 
         ; BL = columns left, BH = rows; DS:SI = the image
-L18ED6:
+dcsb_cols_known:
         mov     bl, cl
-        mov     bh, byte ptr dcb_rows
+        mov     bh, byte ptr rows
         mov     si, 0
-        mov     cx, word ptr dcb_image
+        mov     cx, image
         mov     ds, cx
 
         ; Each column: write only to its plane (AH), DX kept in DI meanwhile
-L18EE3:
+dcsb_next_column:
         mov     di, dx
         mov     dx, SC_DATA
         mov     al, ah
@@ -2525,37 +2634,37 @@ L18EE3:
         ; Its pixels from the top, skipping colour 0
         mov     cl, bh
         xor     ch, ch
-L18EF1:
+dcsb_next_pixel:
         lodsb
         cmp     al, 0
-        jne     L18EFE
+        jne     dcsb_opaque
         add     di, VGA_ROW_BYTES
-        loop    L18EF1
-        jmp     short L18F04
+        loop    dcsb_next_pixel
+        jmp     short dcsb_column_done
         db      90h                                     ; nop: TASM's room for a near jump
-L18EFE:
+dcsb_opaque:
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    L18EF1
+        loop    dcsb_next_pixel
 
         ; Skip the image's rows below the screen; stop after the last column
-L18F04:
+dcsb_column_done:
         mov     cl, CURSOR_SIZE
         sub     cl, bh
         xor     ch, ch
         add     si, cx
         dec     bl
-        je      L18F1C
+        je      dcsb_done
 
         ; Next column: the next plane, past plane 3 plane 0 of the next byte
         shl     ah, 1
         cmp     ah, SC_MAP_PLANE3 + 1
-        js      L18F1A
+        js      dcsb_same_byte
         inc     dx
         mov     ah, SC_MAP_PLANE0
-L18F1A:
-        jmp     short L18EE3
-L18F1C:
+dcsb_same_byte:
+        jmp     short dcsb_next_column
+dcsb_done:
         pop     di
         pop     si
         pop     ds
@@ -2566,25 +2675,33 @@ L18F1C:
 _Draw_Cursor_Shape_Back_Page ENDP
 
 ; The recorder. Its buffer, at segment recorder_buffer_seg, holds recorder_max_entries entries (n): the x words of all at
-; offset 0, their y bytes at 2n and their button bytes at 3n; an x of FFFFh ends the recording.
+; offset 0, their y bytes at 2n and their button bytes at 3n; an x of RECORDER_END ends the recording.
 ; record_offset and playback_offset count in bytes of the x words (2 per entry). These routines expect
-; DS = DGROUP.
+; DS = DGROUP. Nothing in the three executables records or plays back: the C routines that start
+; them, and the two below that record and play an entry, are never called.
 
 ; void far Clear_Recorder_Buffer(void)
 ;
-; Empties the recorder's buffer, filling its 4n bytes with FFFFh, and sets the record and play
-; positions (record_offset, playback_offset) to the start. Changes AX, CX, DI and ES, which it does not
-; save although C keeps a register variable in DI, and the flags.
+; Empties the recorder's buffer, filling its 4n bytes with RECORDER_END, and sets the record and
+; play positions (record_offset, playback_offset) to the start.
+;
+; Takes no arguments, returns nothing. Changes AX, CX, DI and ES, and the flags. Expects DS =
+; DGROUP and the direction flag clear.
 _Clear_Recorder_Buffer PROC FAR
+        ; Fill the n x words, the n y bytes and the n button bytes: 2n words
+        ; LATENT BUG: DI is not saved, although Borland's C keeps register variables in it; its
+        ; only caller, Unused_Start_Recording, is never called.
         mov     ax, word ptr _recorder_buffer_seg
         mov     es, ax
-        mov     ax, 0FFFFh
+        mov     ax, RECORDER_END
         mov     di, 0
         mov     cx, word ptr _recorder_max_entries
         shl     cx, 1
-L18F35:
+crb_fill:
         stosw
-        loop    L18F35
+        loop    crb_fill
+
+        ; Record and play back from the first entry
         mov     ax, 0
         mov     word ptr _record_offset, ax
         mov     word ptr _playback_offset, ax
@@ -2593,7 +2710,9 @@ _Clear_Recorder_Buffer ENDP
 
 ; void far Rewind_Playback(void)
 ;
-; Rewinds playback to the recording's start (playback_offset = 0). Changes nothing else.
+; Rewinds playback to the recording's start (playback_offset = 0).
+;
+; Takes no arguments, returns nothing. Changes nothing else. Expects DS = DGROUP.
 _Rewind_Playback PROC FAR
         mov     word ptr _playback_offset, 0
         ret
@@ -2601,7 +2720,9 @@ _Rewind_Playback ENDP
 
 ; void far Start_Recorder(void)
 ;
-; Starts the recorder, recording or playing back (recorder_running = 1). Changes nothing else.
+; Starts the recorder, recording or playing back (recorder_running = 1).
+;
+; Takes no arguments, returns nothing. Changes nothing else. Expects DS = DGROUP.
 _Start_Recorder PROC FAR
         mov     word ptr _recorder_running, 1
         ret
@@ -2609,54 +2730,70 @@ _Start_Recorder ENDP
 
 ; void far Stop_Recorder(void)
 ;
-; Stops the recorder (recorder_running = 0), first writing the end mark FFFFh unless the
-; buffer is full. It writes it at byte record_offset / 2, the entry count, rather than at record_offset, so the
-; mark lands after the last entry only when none was recorded. Changes AX, BX, DI and ES, which
-; it does not save, and the flags.
+; Stops the recorder (recorder_running = 0), first writing the end mark RECORDER_END unless the
+; buffer is full.
+;
+; Takes no arguments, returns nothing. Changes AX, BX, DI and ES, and the flags. Expects DS =
+; DGROUP and the direction flag clear.
 _Stop_Recorder PROC FAR
+        ; The end mark, unless all n entries are recorded
+        ; LATENT BUG: it is written at byte record_offset / 2, the entry count, rather than at
+        ; record_offset, so after k entries it cuts the recording to k / 2 entries, or for an odd
+        ; k spoils two x words; nothing records (Unused_Record_Pointer_Entry is never called).
+        ; LATENT BUG: DI is not saved, although Borland's C keeps register variables in it; its
+        ; C caller, Unused_Stop_Record_Or_Playback, is never called.
         mov     ax, word ptr _recorder_buffer_seg
         mov     es, ax
-        mov     ax, 0FFFFh
+        mov     ax, RECORDER_END
         mov     di, word ptr _record_offset
         shr     di, 1
         mov     bx, word ptr _recorder_max_entries
         cmp     di, bx
-        je      L18F67
+        je      sr_stop
         stosw
-L18F67:
+sr_stop:
         mov     word ptr _recorder_running, 0
         ret
 _Stop_Recorder ENDP
 
 ; int far Find_Recording_End(void)
 ;
-; After a recording is loaded, finds its end: sets record_offset to the byte offset of the
-; first x of FFFFh, or 2n if there is none, and returns it in AX. Changes BX and the flags; saves
-; ES, DS, SI and DI. After its ret lie two instructions that nothing reaches, which would return
-; recorder_running (the recorder running).
+; After a recording is loaded, finds its end: sets record_offset to the byte offset of the first
+; x of RECORDER_END, or 2n if there is none.
+;
+; Takes no arguments. Returns the offset in AX. Changes BX and the flags; saves ES, DS, SI and
+; DI. Expects DS = DGROUP. After its ret lie two instructions that nothing reaches, which would
+; return recorder_running (the recorder running).
 _Find_Recording_End PROC FAR
         push    es
         push    ds
         push    si
         push    di
+
+        ; ES:DI = the first x word, BX = 2n, the offset just past the last
         mov     word ptr _record_offset, 0
         mov     ax, word ptr _recorder_buffer_seg
         mov     es, ax
-        mov     ax, 0FFFFh
+        mov     ax, RECORDER_END
         xor     di, di
         mov     bx, word ptr _recorder_max_entries
         shl     bx, 1
-        jmp     short L18F8D
-        db      90h
-L18F8B:
+        jmp     short fre_test
+        db      90h                                     ; nop: TASM's room for a near jump
+
+        ; Step through the x words to the end mark, or to 2n (where the word read is the first
+        ; y bytes, which only ends the search early at 2n anyway)
+fre_next:
         inc     di
         inc     di
-L18F8D:
+fre_test:
         cmp     word ptr es:[di], ax
-        je      L18F96
+        je      fre_found
         cmp     di, bx
-        jne     L18F8B
-L18F96:
+        jne     fre_next
+
+        ; The end: record from there
+fre_found:
         mov     word ptr _record_offset, di
         mov     ax, di
         pop     di
@@ -2664,30 +2801,42 @@ L18F96:
         pop     ds
         pop     es
         ret
+
+        ; Unreachable: return recorder_running
         mov     ax, word ptr _recorder_running
         retf
 _Find_Recording_End ENDP
 
 ; void far Unused_Record_Pointer_Entry(int x, int y, int buttons)
 ;
-; Records the pointer's point and buttons as an entry, x [bp+6], y [bp+8] and buttons [bp+0Ah]
-; (low bytes of the last two), at record_offset and advances it; with the buffer full it stops the
-; recorder instead (Stop_Recorder). Nothing in the three executables calls it. Changes AX, CX, and BX
-; when full, and the flags; saves DS, ES, SI and DI.
+; Records the pointer's point and buttons as the entry at record_offset and advances it; with the
+; buffer full it stops the recorder instead (Stop_Recorder). Nothing in the three executables
+; calls it.
+;
+; x, y: the point in pixels; buttons: the buttons down (MOUSE_BUTTON_*). The low bytes of y and
+; buttons are recorded.
+;
+; Returns nothing. Changes AX, CX, and BX when full, and the flags; saves DS, ES, SI and DI.
+; Expects DS = DGROUP.
 _Unused_Record_Pointer_Entry PROC FAR
+        ARG     x:WORD, y:WORD, buttons:WORD
         push    bp
         mov     bp, sp
         push    ds
         push    es
         push    si
         push    di
+
+        ; ES:SI = the entry's x word; CX = 2n, the offset of the y bytes
         mov     ax, word ptr _recorder_buffer_seg
         mov     es, ax
         mov     si, word ptr _record_offset
         mov     cx, word ptr _recorder_max_entries
         shl     cx, 1
         cmp     si, cx
-        jne     L18FC9
+        jne     urpe_record
+
+        ; Full: stop
         call    _Stop_Recorder
         pop     di
         pop     si
@@ -2695,18 +2844,24 @@ _Unused_Record_Pointer_Entry PROC FAR
         pop     ds
         pop     bp
         ret
-L18FC9:
+
+        ; DI = the entry's y byte, at 2n + entry
+urpe_record:
         mov     di, si
         shr     di, 1
         add     di, cx
-        mov     ax, word ptr [bp+6]
+
+        ; The x word, the y byte, and the button byte, n further on
+        mov     ax, x
         mov     word ptr es:[si], ax
-        mov     ax, word ptr [bp+8]
+        mov     ax, y
         xor     ah, ah
         mov     byte ptr es:[di], al
-        mov     ax, word ptr [bp+0Ah]
+        mov     ax, buttons
         add     di, word ptr _recorder_max_entries
         mov     byte ptr es:[di], al
+
+        ; Next entry
         inc     si
         inc     si
         mov     word ptr _record_offset, si
@@ -2720,30 +2875,39 @@ _Unused_Record_Pointer_Entry ENDP
 
 ; void far Unused_Play_Back_Mouse_Entry(void)
 ;
-; Game logic: plays back the entry at playback_offset and advances it: records its click (Set_Click, the
-; click dropped again with no buttons, Take_Click), moves the pointer there (Set_Pointer_Position) and
-; redraws the cursor on the shown page (Set_Cursor_For_Point, Restore_Under_Cursor, Save_Under_Cursor, Draw_Cursor_Shown_Page). At the end
-; of the recording (playback_offset reaching record_offset, or an x of FFFFh) it stops the recorder instead
-; (Stop_Recorder). Changes AX, BX, CX, DX and the flags; saves DS, ES, SI and DI.
+; Plays back the recorder's entry at playback_offset and advances it, as if the mouse had moved there.
+;
+; Records its click (Set_Click, the click dropped again with no buttons, Take_Click), moves the
+; pointer there (Set_Pointer_Position) and redraws the cursor on the shown page
+; (Set_Cursor_For_Point, Restore_Under_Cursor, Save_Under_Cursor, Draw_Cursor_Shown_Page). At the
+; end of the recording (playback_offset reaching record_offset, or an x of RECORDER_END) it stops
+; the recorder instead (Stop_Recorder). Nothing in the three executables calls it.
+;
+; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags; saves DS, ES, SI and
+; DI. Expects DS = DGROUP.
 _Unused_Play_Back_Mouse_Entry PROC FAR
         push    ds
         push    es
         push    si
         push    di
+
+        ; ES:SI = the entry's x word; played back to where recording stopped: stop
         mov     ax, word ptr _recorder_buffer_seg
         mov     es, ax
         mov     si, word ptr _playback_offset
         mov     ax, word ptr _record_offset
         cmp     ax, si
-        jne     L19010
-L19007:
+        jne     upbme_play
+upbme_stop:
         call    _Stop_Recorder
         pop     di
         pop     si
         pop     es
         pop     ds
         ret
-L19010:
+
+        ; DI = the entry's y byte, at 2n + entry; AX = x, the end mark: stop
+upbme_play:
         mov     cx, word ptr _recorder_max_entries
         shl     cx, 1
         mov     di, si
@@ -2751,30 +2915,40 @@ L19010:
         add     di, cx
         xor     bx, bx
         mov     ax, word ptr es:[si]
-        cmp     ax, 0FFFFh
-        je      L19007
+        cmp     ax, RECORDER_END
+        je      upbme_stop
+
+        ; BX = y, CX = the buttons, n further on
         mov     bl, byte ptr es:[di]
         xor     cx, cx
         add     di, word ptr _recorder_max_entries
         mov     cl, byte ptr es:[di]
+
+        ; The click, taken again if no button is down; the arguments stay for the calls below,
+        ; x and y first
         push    cx                      ; buttons
         push    bx                      ; y
         push    ax                      ; x
         call    _Set_Click
         cmp     cl, 0
-        jne     L19042
+        jne     upbme_move
         call    _Take_Click
-L19042:
+
+        ; Move the pointer and the cursor to (x, y): the shape for the point, if regions differ,
+        ; the old background back, the new one saved, the cursor drawn
+upbme_move:
         call    _Set_Pointer_Position
         mov     ax, word ptr _mouse_region_count
         cmp     ax, 2
-        jb      L19052
+        jb      upbme_shape_known
         call    _Set_Cursor_For_Point
-L19052:
+upbme_shape_known:
         call    _Restore_Under_Cursor
         call    _Save_Under_Cursor
         call    _Draw_Cursor_Shown_Page
         add     sp, 6
+
+        ; Next entry
         inc     si
         inc     si
         mov     word ptr _playback_offset, si

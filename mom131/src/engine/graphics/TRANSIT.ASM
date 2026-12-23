@@ -132,13 +132,6 @@ L11960 LABEL BYTE                               ; shifted copy: y * VGA_ROW_BYTE
 L11962 LABEL BYTE                               ; shifted copy: destination offset for the next plane
         db      0, 0
 
-; Stack slots of Dissolve_To_Back_Page and Unused_Dissolve_To_Back_4_Steps (far call: [bp+2] return offset, [bp+4] return segment).
-; Both set them to a 320x50 rectangle and never read them.
-dz_x0           EQU     <word ptr [bp-0Ch]>     ; 0
-dz_y0           EQU     <word ptr [bp-0Eh]>     ; 0
-dz_x1           EQU     <word ptr [bp-10h]>     ; 319
-dz_y1           EQU     <word ptr [bp-12h]>     ; 49
-
 ; void far Dissolve_To_Back_Page(void)
 ;
 ; Dissolves the back page onto the shown page, pixel by pixel in a scattered order. The screen
@@ -152,20 +145,23 @@ dz_y1           EQU     <word ptr [bp-12h]>     ; 49
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
-; and read map at one plane.
+; and read map at one plane. The locals unused_x0, unused_y0, unused_x1 and unused_y1 are set
+; to a quarter's 320x50 rectangle and never read; the five words of unused_slots are reserved
+; but never used.
 _Dissolve_To_Back_Page PROC FAR
+        LOCAL   unused_slots:WORD:5, unused_x0:WORD, unused_y0:WORD, unused_x1:WORD, unused_y1:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 12h
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
         push    ds
         call    far ptr _Begin_Screen_Transition
-        mov     dz_x0, 0
-        mov     dz_x1, 13Fh
-        mov     dz_y0, 0
-        mov     dz_y1, 31h
+        mov     unused_x0, 0
+        mov     unused_x1, 13Fh
+        mov     unused_y0, 0
+        mov     unused_y1, 31h
 
         ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
         mov     ax, word ptr _shown_page
@@ -359,20 +355,23 @@ _Dissolve_To_Back_Page ENDP
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
-; and read map at one plane.
+; and read map at one plane. The locals unused_x0, unused_y0, unused_x1 and unused_y1 are set
+; to a quarter's 320x50 rectangle and never read; the five words of unused_slots are reserved
+; but never used.
 _Unused_Dissolve_To_Back_4_Steps PROC FAR
+        LOCAL   unused_slots:WORD:5, unused_x0:WORD, unused_y0:WORD, unused_x1:WORD, unused_y1:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 12h
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
         push    ds
         call    far ptr _Begin_Screen_Transition
-        mov     dz_x0, 0
-        mov     dz_x1, 13Fh
-        mov     dz_y0, 0
-        mov     dz_y1, 31h
+        mov     unused_x0, 0
+        mov     unused_x1, 13Fh
+        mov     unused_y0, 0
+        mov     unused_y1, 31h
 
         ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
         mov     ax, word ptr _shown_page
@@ -589,11 +588,12 @@ _Unused_Dissolve_To_Back_4_Steps ENDP
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
-; and read map at plane 3. The word at [bp-2] is reserved but never used.
+; and read map at plane 3. The local unused_slot is reserved but never used.
 _Left_To_Right_Wipe_To_Back_Page PROC FAR
+        LOCAL   unused_slot:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 2
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
@@ -690,12 +690,13 @@ _Left_To_Right_Wipe_To_Back_Page ENDP
 ; mouse handler's cursor redraw.
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, CX and DX;
-; saves ES, DS, SI and DI. Leaves the map mask and read map at plane 3. The words at [bp-2] and
-; [bp-4] are reserved but never used.
+; saves ES, DS, SI and DI. Leaves the map mask and read map at plane 3. The locals
+; unused_slot_1 and unused_slot_2 are reserved but never used.
 _VGA_Interlaced_Slide_Shift PROC FAR
+        LOCAL   unused_slot_1:WORD, unused_slot_2:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 4
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
@@ -775,32 +776,32 @@ L11DA7:
         ret
 _VGA_Interlaced_Slide_Shift ENDP
 
-; Stack slots of VGA_Interlaced_Slide_Fill (far call: [bp+2] return offset, [bp+4] return segment)
-ie_step         EQU     <word ptr [bp+6]>       ; step of the slide, 0 to 39; doubled in place
-
 ; void far VGA_Interlaced_Slide_Fill(int step)
 ;
-; Fills the edges VGA_Interlaced_Slide_Shift left behind at step ([bp+6]) of the interlaced slide, so that the
+; Fills the edges VGA_Interlaced_Slide_Shift left behind at step of the interlaced slide, so that the
 ; back page slides onto the shown page: the even rows' left 2 bytes (per plane) from the back
 ; page's bytes 78 - 2*step and on, the odd rows' right 2 bytes from its bytes 2*step and on, of
 ; the same row. After steps 0 to 39 the shown page holds the whole back page. Does not hold
 ; off the mouse handler's cursor redraw.
 ;
-; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS,
-; SI and DI. Leaves the map mask and read map at plane 3. The words at [bp-2] and [bp-4] are
-; reserved but never used.
+; Takes step (0 to 39) on the stack, and doubles it there. Returns nothing. Assumes the
+; direction flag clear. Changes AX, BX, CX and DX; saves ES, DS, SI and DI. Leaves the map mask
+; and read map at plane 3. The locals unused_slot_1 and unused_slot_2 are reserved but never
+; used.
 _VGA_Interlaced_Slide_Fill PROC FAR
+        ARG     step:WORD
+        LOCAL   unused_slot_1:WORD, unused_slot_2:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 4
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
         push    ds
 
         ; Step in bytes: 2 per step
-        shl     ie_step, 1
-        mov     ax, ie_step
+        shl     step, 1
+        mov     ax, step
         mov     word ptr cs:L1194A, ax
 
         ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
@@ -879,31 +880,30 @@ L11E62:
         ret
 _VGA_Interlaced_Slide_Fill ENDP
 
-; Stack slots of VGA_Banded_Slide_Shift (far call: [bp+2] return offset, [bp+4] return segment)
-ib_start        EQU     <word ptr [bp+6]>       ; offset of the band's first (even) row
-ib_pairs        EQU     <word ptr [bp+8]>       ; row pairs in the band
-
 ; void far VGA_Banded_Slide_Shift(int start, int pairs)
 ;
 ; VGA_Interlaced_Slide_Shift for a band of the shown page: moves the odd rows 8 pixels left and the even rows 8
-; pixels right, in place, for pairs ([bp+8]) row pairs from the even row at offset start
-; ([bp+6], a multiple of 2 * VGA_ROW_BYTES). One step of the banded slide (Unused_Banded_Slide_To_Back_Page), with
+; pixels right, in place, for pairs row pairs from the even row at offset start
+; (a multiple of 2 * VGA_ROW_BYTES). One step of the banded slide (Unused_Banded_Slide_To_Back_Page), with
 ; VGA_Banded_Slide_Fill. Does not hold off the mouse handler's cursor redraw.
 ;
-; Returns nothing. Assumes the direction flag clear and pairs at least 1. Changes AX, CX and
-; DX; saves ES, DS, SI and DI. Leaves the map mask and read map at plane 3. The words from
-; [bp-2] to [bp-8] are reserved but never used.
+; Takes start, the offset of the band's first (even) row, and pairs, the row pairs in the band,
+; on the stack. Returns nothing. Assumes the direction flag clear and pairs at least 1. Changes
+; AX, CX and DX; saves ES, DS, SI and DI. Leaves the map mask and read map at plane 3. The
+; locals unused_slot_1 to unused_slot_4 are reserved but never used.
 _VGA_Banded_Slide_Shift PROC FAR
+        ARG     start:WORD, pairs:WORD
+        LOCAL   unused_slot_1:WORD, unused_slot_2:WORD, unused_slot_3:WORD, unused_slot_4:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 8
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
         push    ds
-        mov     ax, ib_start
+        mov     ax, start
         mov     word ptr cs:L1194E, ax
-        mov     ax, ib_pairs
+        mov     ax, pairs
         mov     word ptr cs:L1194C, ax
 
         ; DS = ES = shown page
@@ -983,39 +983,38 @@ L11F0C:
         ret
 _VGA_Banded_Slide_Shift ENDP
 
-; Stack slots of VGA_Banded_Slide_Fill (far call: [bp+2] return offset, [bp+4] return segment)
-be_step         EQU     <word ptr [bp+6]>       ; step of the band's first row pair; doubled in place
-be_start        EQU     <word ptr [bp+8]>       ; offset of the band's first (even) row
-be_pairs        EQU     <word ptr [bp+0Ah]>     ; row pairs in the band
-
 ; void far VGA_Banded_Slide_Fill(int step, int start, int pairs)
 ;
-; VGA_Interlaced_Slide_Fill for VGA_Banded_Slide_Shift's band of pairs ([bp+0Ah]) row pairs from offset start ([bp+8]):
-; fills the edges from the back page, with the band's first row pair at step ([bp+6]) and each
+; VGA_Interlaced_Slide_Fill for VGA_Banded_Slide_Shift's band of pairs row pairs from offset start:
+; fills the edges from the back page, with the band's first row pair at step and each
 ; later pair one step behind the one above it, so the slide's front is slanted. Row pair k's
 ; even row takes its left 2 bytes from the back page's bytes 78 - 2*(step - k), its odd row
 ; its right 2 bytes from bytes 2*(step - k). Does not hold off the mouse handler's cursor
 ; redraw.
 ;
-; Returns nothing. Assumes the direction flag clear and pairs at least 1. Changes AX, BX, CX
-; and DX; saves ES, DS, SI and DI. Leaves the map mask and read map at plane 3. The words at
-; [bp-2] and [bp-4] are reserved but never used.
+; Takes step, the step of the band's first row pair (doubled in place), start, the offset of
+; the band's first (even) row, and pairs, the row pairs in the band, on the stack. Returns
+; nothing. Assumes the direction flag clear and pairs at least 1. Changes AX, BX, CX and DX;
+; saves ES, DS, SI and DI. Leaves the map mask and read map at plane 3. The locals
+; unused_slot_1 and unused_slot_2 are reserved but never used.
 _VGA_Banded_Slide_Fill PROC FAR
+        ARG     step:WORD, start:WORD, pairs:WORD
+        LOCAL   unused_slot_1:WORD, unused_slot_2:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 4
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
         push    ds
 
         ; The band, and the step in bytes: 2 per step
-        shl     be_step, 1
-        mov     ax, be_start
+        shl     step, 1
+        mov     ax, start
         mov     word ptr cs:L1194E, ax
-        mov     ax, be_pairs
+        mov     ax, pairs
         mov     word ptr cs:L1194C, ax
-        mov     ax, be_step
+        mov     ax, step
         mov     word ptr cs:L1194A, ax
 
         ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
@@ -1110,11 +1109,12 @@ _VGA_Banded_Slide_Fill ENDP
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
-; and read map at plane 3. The word at [bp-2] is reserved but never used.
+; and read map at plane 3. The local unused_slot is reserved but never used.
 _Unused_Middle_Out_Wipe_To_Back PROC FAR
+        LOCAL   unused_slot:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 2
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
@@ -1229,29 +1229,25 @@ L120DD:
         ret
 _Unused_Middle_Out_Wipe_To_Back ENDP
 
-; Stack slots of VGA_Copy_Back_Page_Line (far call: [bp+2] return offset, [bp+4] return segment)
-ln_x1           EQU     <word ptr [bp+6]>       ; one end: x
-ln_y1           EQU     <word ptr [bp+8]>       ; one end: y
-ln_x2           EQU     <word ptr [bp+0Ah]>     ; the other end: x
-ln_y2           EQU     <word ptr [bp+0Ch]>     ; the other end: y
-ln_dense        EQU     <word ptr [bp+0Eh]>     ; nonzero: half steps, twice the pixels
-
 ; void far VGA_Copy_Back_Page_Line(int x1, int y1, int x2, int y2, int dense)
 ;
-; Copies the pixels of the line from (x1, y1) to (x2, y2) ([bp+6] to [bp+0Ch]) from the back
+; Copies the pixels of the line from (x1, y1) to (x2, y2) from the back
 ; page to the shown page; the wipes of Unused_Blinds_Wipe_To_Back_Page and Unused_Squares_Wipe_To_Back_Page are made of such lines. Swaps
 ; the ends (in the argument slots) so that x grows, then steps along the longer axis one pixel
 ; at a time and along the other by a fraction, both in 8.8 fixed point starting at one half.
-; With dense ([bp+0Eh]) nonzero it takes twice as many half steps, so no pixel is skipped by
+; With dense nonzero it takes twice as many half steps, so no pixel is skipped by
 ; rounding. Copies a pixel by moving its byte through its plane, one row being 5 paragraphs
 ; of segment. Does not hold off the mouse handler's cursor redraw.
 ;
-; Returns nothing. Changes AX, BX, CX and DX; saves ES, DS, SI and DI. Leaves the map mask and
-; read map at the last pixel's plane. The word at [bp-2] is reserved but never used.
+; Takes x1, y1, x2, y2 and dense on the stack. Returns nothing. Changes AX, BX, CX and DX; saves
+; ES, DS, SI and DI. Leaves the map mask and read map at the last pixel's plane. The local
+; unused_slot is reserved but never used.
 _VGA_Copy_Back_Page_Line PROC FAR
+        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, dense:WORD
+        LOCAL   unused_slot:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 2
+        sub     sp, LOCAL_SIZE
         push    es
         push    ds
         push    si
@@ -1273,24 +1269,24 @@ _VGA_Copy_Back_Page_Line PROC FAR
         mov     word ptr cs:L1195C, bx
 
         ; Swap the ends if x2 < x1
-        mov     ax, ln_x2
-        cmp     ax, ln_x1
+        mov     ax, x2
+        cmp     ax, x1
         jns     short L12133
         mov     si, ax
-        mov     ax, ln_x1
-        mov     ln_x2, ax
-        mov     ln_x1, si
-        mov     si, ln_y2
-        mov     ax, ln_y1
-        mov     ln_y2, ax
-        mov     ln_y1, si
+        mov     ax, x1
+        mov     x2, ax
+        mov     x1, si
+        mov     si, y2
+        mov     ax, y1
+        mov     y2, ax
+        mov     y1, si
 
         ; CX = dx = x2 - x1, DX = |dy|; a y step moves a row down, or up if dy < 0
 L12133:
-        mov     ax, ln_x1
-        mov     bx, ln_y1
-        mov     cx, ln_x2
-        mov     dx, ln_y2
+        mov     ax, x1
+        mov     bx, y1
+        mov     cx, x2
+        mov     dx, y2
         sub     cx, ax
         sub     dx, bx
         mov     word ptr cs:L11956, VGA_ROW_BYTES / 16
@@ -1334,7 +1330,7 @@ L1217E:
 
         ; Dense: twice the pixels at half the steps
 L1219C:
-        cmp     ln_dense, 0
+        cmp     dense, 0
         je      short L121C0
         mov     ax, word ptr cs:L11958
         shl     ax, 1
@@ -1348,13 +1344,13 @@ L1219C:
 
         ; ES and DS at row y1 of the shown and back pages: y1 * 5 paragraphs on
 L121C0:
-        mov     bx, ln_y1
+        mov     bx, y1
         mov     ax, bx
         shl     ax, 1
         shl     ax, 1
         add     ax, bx
         mov     bx, ax
-        mov     cx, ln_x1
+        mov     cx, x1
         add     ax, word ptr cs:L1195A
         mov     es, ax
         add     bx, word ptr cs:L1195C
@@ -1517,9 +1513,6 @@ _End_Screen_Transition PROC FAR
         ret
 _End_Screen_Transition ENDP
 
-; Stack slots of Scroll_Screen_Left_Step (far call: [bp+2] return offset, [bp+4] return segment)
-sl_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; doubled in place
-
 ; void far Scroll_Screen_Left_Step(int step)
 ;
 ; One step of the scroll to the left (Unused_Scroll_Left_To_Back_Page): moves the shown page 8 pixels (2 bytes per
@@ -1529,21 +1522,24 @@ sl_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; d
 ; in the page's unused bytes past VGA_PAGE_BYTES. Does not hold off the mouse handler's cursor
 ; redraw.
 ;
-; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS,
-; SI and DI. Leaves the map mask and read map at plane 3. The words at [bp-2] and [bp-4] are
-; reserved but never used.
+; Takes step (0 to 39) on the stack, and doubles it there. Returns nothing. Assumes the
+; direction flag clear. Changes AX, BX, CX and DX; saves ES, DS, SI and DI. Leaves the map mask
+; and read map at plane 3. The locals unused_slot_1 and unused_slot_2 are reserved but never
+; used.
 _Scroll_Screen_Left_Step PROC FAR
+        ARG     step:WORD
+        LOCAL   unused_slot_1:WORD, unused_slot_2:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 4
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
         push    ds
 
         ; Step in bytes: 2 per step
-        shl     sl_step, 1
-        mov     ax, sl_step
+        shl     step, 1
+        mov     ax, step
         mov     word ptr cs:L1194A, ax
 
         ; ES = shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
@@ -1624,9 +1620,6 @@ L1236A:
         ret
 _Scroll_Screen_Left_Step ENDP
 
-; Stack slots of Scroll_Screen_Right_Step (far call: [bp+2] return offset, [bp+4] return segment)
-sr_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; doubled in place
-
 ; void far Scroll_Screen_Right_Step(int step)
 ;
 ; One step of the scroll to the right (Unused_Scroll_Right_To_Back_Page): moves the shown page 8 pixels (2 bytes per
@@ -1634,21 +1627,24 @@ sr_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; d
 ; plane) of each row at its left edge, so that after steps 0 to 39 the back page has scrolled
 ; in from the left. Does not hold off the mouse handler's cursor redraw.
 ;
-; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS,
-; SI and DI. Leaves the map mask and read map at plane 3. The words at [bp-2] and [bp-4] are
-; reserved but never used.
+; Takes step (0 to 39) on the stack, and doubles it there. Returns nothing. Assumes the
+; direction flag clear. Changes AX, BX, CX and DX; saves ES, DS, SI and DI. Leaves the map mask
+; and read map at plane 3. The locals unused_slot_1 and unused_slot_2 are reserved but never
+; used.
 _Scroll_Screen_Right_Step PROC FAR
+        ARG     step:WORD
+        LOCAL   unused_slot_1:WORD, unused_slot_2:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 4
+        sub     sp, LOCAL_SIZE
         push    es
         push    di
         push    si
         push    ds
 
         ; Step in bytes: 2 per step
-        shl     sr_step, 1
-        mov     ax, sr_step
+        shl     step, 1
+        mov     ax, step
         mov     word ptr cs:L1194A, ax
 
         ; ES = shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
@@ -1734,25 +1730,24 @@ L12423:
         ret
 _Scroll_Screen_Right_Step ENDP
 
-; Stack slots of Copy_Stored_Screen_Shifted (far call: [bp+2] return offset, [bp+4] return segment)
-sh_x            EQU     <word ptr [bp+6]>       ; pixels to the right, 0 to 319
-sh_y            EQU     <word ptr [bp+8]>       ; pixels down, 0 to 199
-
 ; void far Copy_Stored_Screen_Shifted(int x, int y)
 ;
-; Copies the screen stored in page 2 (A800h) to the back page moved x ([bp+6]) pixels right and
-; y ([bp+8]) pixels down. Copies plane by plane, each source plane into the plane x places on,
+; Copies the screen stored in page 2 (A800h) to the back page moved x pixels right and
+; y pixels down. Copies plane by plane, each source plane into the plane x places on,
 ; the byte offset rising by one where the plane number wraps past 3. Only the rows that fit
 ; below y are copied; pixels moved past the right edge land at the left of the next row, in
 ; the x columns Draw_Screen_Shake_Frame then fills. Does not hold off the mouse handler's cursor redraw.
 ;
-; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, ES,
-; SI and DI. Leaves the map mask at one plane and the read map at plane 3. The words at [bp-2]
-; and [bp-4] are reserved but never used.
+; Takes x (0 to 319) and y (0 to 199) on the stack. Returns nothing. Assumes the direction flag
+; clear. Changes AX, BX, CX and DX; saves DS, ES, SI and DI. Leaves the map mask at one plane
+; and the read map at plane 3. The locals unused_slot_1 and unused_slot_2 are reserved but
+; never used.
 _Copy_Stored_Screen_Shifted PROC FAR
+        ARG     x:WORD, y:WORD
+        LOCAL   unused_slot_1:WORD, unused_slot_2:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 4
+        sub     sp, LOCAL_SIZE
         push    ds
         push    es
         push    si
@@ -1769,19 +1764,19 @@ _Copy_Stored_Screen_Shifted PROC FAR
         mov     es, bx
 
         ; Destination of plane 0: y * VGA_ROW_BYTES + x / 4
-        mov     ax, sh_y
+        mov     ax, y
         mov     cx, VGA_ROW_BYTES
         mul     cx
         mov     word ptr cs:L11960, ax
         mov     di, ax
-        mov     ax, sh_x
+        mov     ax, x
         shr     ax, 1
         shr     ax, 1
         add     di, ax
         mov     word ptr cs:L11962, di
 
         ; BH = map mask bit of plane x mod 4 (transition_plane_masks), BL = source plane 0; DS = page 2
-        mov     bx, sh_x
+        mov     bx, x
         and     bx, 3
         add     bx, offset DGROUP:_transition_plane_masks
         mov     bh, byte ptr [bx]

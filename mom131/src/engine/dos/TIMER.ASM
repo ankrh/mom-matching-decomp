@@ -63,32 +63,33 @@ _Ticks_Since_Mark PROC FAR
         ret
 _Ticks_Since_Mark ENDP
 
-; Stack slots of Wait_Ticks_After_Mark (far call: [bp+2] return offset, [bp+4] return segment)
-delay_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
-
 ; void far Wait_Ticks_After_Mark(int delay_ticks)
 ;
-; Waits until delay_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), so that
+; Waits until delay_ticks timer ticks have passed since the mark (Mark_Time), so that
 ; a frame begun at the mark lasts that long. The wait never runs past 4 ticks after the mark,
 ; and returns at once if the low word of the tick count has fallen below the mark's (the count
 ; went back at midnight) or the mark lies 4 or more ticks back.
 ;
+; delay_ticks, at [bp+6]: ticks to wait after the mark.
+; unused_word, at [bp-2]: a local word that it reserves and never uses.
+;
 ; Returns AX: the ticks since the mark less delay_ticks once the wait is over, or the ticks
-; since the mark when it gave up. Changes AX; saves ES, DS, SI and DI. Reserves a local word at
-; [bp-2] that it never uses.
+; since the mark when it gave up. Changes AX; saves ES, DS, SI and DI.
 _Wait_Ticks_After_Mark PROC FAR
+        ARG     delay_ticks:WORD
+        LOCAL   unused_word:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
-        sub     sp, 2
+        sub     sp, LOCAL_SIZE
         push    es
         push    ds
         push    si
         push    di
-        jmp     short L07281
+        jmp     short wait_poll
         db      90h                             ; TASM's pad after a short forward jump
 
         ; Early return: the mark is behind by 4 ticks or more, or ahead
-L07279:
+wait_give_up:
         pop     di
         pop     si
         pop     ds
@@ -98,20 +99,20 @@ L07279:
         ret
 
         ; Ticks since the mark, from the BIOS data area
-L07281:
+wait_poll:
         mov     ax, LOW_MEM_SEGMENT
         mov     es, ax
         mov     ax, word ptr es:[BIOS_TICKS_LO]
         sub     ax, word ptr _timer_mark_lo
 
         ; Give up if the count is below the mark or 4 or more ticks past it
-        js      L07279
+        js      wait_give_up
         cmp     ax, 4
-        jns     L07279
+        jns     wait_give_up
 
         ; Keep polling until delay_ticks have passed
         sub     ax, delay_ticks
-        js      L07281
+        js      wait_poll
 
         pop     di
         pop     si
@@ -122,51 +123,51 @@ L07281:
         ret
 _Wait_Ticks_After_Mark ENDP
 
-; Stack slots of Unused_Pause_Ticks_Or_Input (far call: [bp+2] return offset, [bp+4] return segment)
-pause_ticks     EQU     <word ptr [bp+6]>       ; ticks to wait after the mark
-
 ; int far Unused_Pause_Ticks_Or_Input(int pause_ticks)
 ;
-; Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), or
+; Pauses until pause_ticks timer ticks have passed since the mark (Mark_Time), or
 ; until the player presses a key, holds a mouse button or clicks. Does nothing while pauses_enabled is
 ; 0. Uses the 32-bit tick count, and gives up if it has fallen below the mark (midnight) or the
 ; mark lies 400 ticks (about 22 seconds) or more back.
+;
+; pause_ticks, at [bp+6]: ticks to wait after the mark.
 ;
 ; Returns AX: the nonzero result of the input routine that ended the pause; else the ticks since
 ; the mark less pause_ticks once they have passed, or the ticks since the mark when it gave up;
 ; AX as on entry when pauses_enabled is 0. Changes AX, BX, CX and DX, and what the input routines
 ; change; saves ES.
 _Unused_Pause_Ticks_Or_Input PROC FAR
+        ARG     pause_ticks:WORD
         push    bp
         mov     bp, sp
         push    es
 
         ; Pauses switched off: return at once
         cmp     word ptr _pauses_enabled, 0
-        jne     L072B0
-L072AD:
+        jne     pause_check_key
+pause_return:
         pop     es
         pop     bp
         ret
 
         ; A key waiting ends the pause
-L072B0:
+pause_check_key:
         call    _Key_Waiting
         cmp     ax, 0
-        je      L072BD
+        je      pause_check_mouse
         pop     es
         pop     bp
         ret
 
         ; So does a mouse button held, or a click since the last check
-L072BD:
+pause_check_mouse:
         call    _Mouse_Buttons
         cmp     ax, 0
-        jne     L072D1
+        jne     pause_input_return
         call    _Take_Click_Point
         cmp     ax, 0
-        je      L072D4
-L072D1:
+        je      pause_count_ticks
+pause_input_return:
         pop     es
         pop     bp
         ret
@@ -174,7 +175,7 @@ L072D1:
         ; Ticks since the mark, 32 bits, from the BIOS data area
         ; LATENT BUG: ES is loaded from BX, not from the AX just set: it gets segment 0 only
         ; because Take_Click_Point always returns BX 0; a change there would set it off
-L072D4:
+pause_count_ticks:
         mov     ax, LOW_MEM_SEGMENT
         mov     es, bx
         mov     ax, word ptr es:[BIOS_TICKS_LO]
@@ -183,17 +184,17 @@ L072D4:
         sbb     dx, word ptr _timer_mark_hi
 
         ; Give up if the count is below the mark or 400 (190h) or more ticks past it
-        js      L072AD
+        js      pause_return
         cmp     dx, 0
-        jne     L072AD
+        jne     pause_return
         cmp     ax, 0
-        js      L072AD
+        js      pause_return
         cmp     ax, 190h
-        jns     L072AD
+        jns     pause_return
 
         ; Keep checking for input until pause_ticks have passed
         sub     ax, pause_ticks
-        js      L072B0
+        js      pause_check_key
         pop     es
         pop     bp
         ret
@@ -211,16 +212,16 @@ _Wait_For_Vertical_Retrace PROC FAR
         mov     dx, INPUT_STATUS_1
 
         ; Wait while a retrace is under way
-L07307:
+retrace_wait_end:
         in      al, dx
         and     al, IS1_VRETRACE
-        jne     L07307
+        jne     retrace_wait_end
 
         ; Wait for the next retrace to begin
-L0730C:
+retrace_wait_start:
         in      al, dx
         and     al, IS1_VRETRACE
-        je      L0730C
+        je      retrace_wait_start
 
         pop     es
         ret
