@@ -10,9 +10,10 @@ int desert_terrains[4] = {184, 174, 175, 175};    /* read at 1-3 by a Roll_Die(3
  */
 void far Change_Square_To_Volcano(int x, int y, int plane, int player)
 {
-    /* BUG: square_movement_costs, filled only when the world is made, are not updated here or in
-       the other Change_Square_To_ routines, so a changed square keeps its old terrain's movement
-       costs. Fixed in CP 1.60 (W818FIX). */
+    /* BUG: a square that Change Terrain, Raise Volcano, Armageddon, Gaia's Blessing or a cooling
+       Volcano changes keeps its old terrain's movement costs. square_movement_costs is filled from
+       the terrain only when the world is made (Set_Square_Movement_Costs), and neither this nor the
+       other Change_Square_To_ routines update it. Fixed in CP 1.60 (W818FIX). */
     square_terrain[plane][y][x] = 0xB3;    /* Volcano */
     square_flags[plane][y][x] = square_flags[plane][y][x] | (player + 1);
     Fit_Terrain_Around_Square(x, y, plane);
@@ -62,8 +63,10 @@ void far Change_Square_To_Grasslands(int x, int y, int plane)
    Change_Square_To_Grasslands does. */
 void far Change_Square_To_Forest(int x, int y, int plane)
 {
-    /* LATENT BUG: a roll of 3 reads forest_terrains[3], past the array's end; the word there,
-       desert_terrains[0], 184, happens to be a Forest tile. Fixed in CP 1.60 (W818FIX). */
+    /* LATENT BUG: on one roll in three, Change Terrain would turn Grasslands into whatever tile
+       follows forest_terrains. Roll_Die(3) gives 1 to 3, and forest_terrains[3] is past the array's
+       end; nothing shows because the word there, desert_terrains[0], 184, is a Forest tile. Fixed
+       in CP 1.60 (W818FIX). */
     square_terrain[plane][y][x] = forest_terrains[Roll_Die(3)];
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
@@ -117,9 +120,10 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
 {
     register int mask;    /* one bit per neighbour, clockwise from the northwest */
 
-    /* BUG: only Terrain_Class wraps x: when a square at x 0 or 59 changes, the tile fitted to the
-       square across the map's east or west edge is stored one row off, at x 59 of the row above
-       or x 0 of the row below, which can turn into Desert, Tundra, Mountain or Hills */
+    /* BUG: when a square at x 0 or 59 changes, the square at x 59 of the row above, or x 0 of the
+       row below, can turn into Desert, Tundra, Mountain or Hills. Only Terrain_Class wraps x: for
+       x -1 or 60 from Fit_Terrain_Around_Square, the tile fitted to the square across the map's
+       east or west edge is stored one row off */
     if (y < 0) {    /* two tests, not one with ||, which compiles differently */
         return 0;
     }
@@ -295,9 +299,9 @@ int far Add_Random_Terrain_Special(int x, int y, int plane)
         special = 7;    /* Adamantium Ore */
         break;
     }
-    /* BUG: & 0xE0 keeps only the top three bits, dropping the special: on the byte its one caller,
-       Change_Square_To_Volcano, has cleared, a new Volcano never gets its mineral. Fixed in CP 1.60
-       (W276FIX). */
+    /* BUG: a new Volcano never gets a mineral. & 0xE0 keeps only the top three bits, dropping the
+       special just added, and the byte its one caller, Change_Square_To_Volcano, has cleared stays
+       0. Fixed in CP 1.60 (W276FIX). */
     square_terrain_specials[plane][y][x] = (special + square_terrain_specials[plane][y][x]) & 0xE0;
 }
 /*
@@ -343,8 +347,8 @@ int far Find_Depletion_Square(int player, register int *x, register int *y, int 
     int square_tries;
 
     city_found = -1;
-    /* BUG: city_found == 0 where -1 is meant: the loop never runs and -1 is returned at once,
-       so the Depletion event never strikes. Fixed in CP 1.60 (W272FIX). */
+    /* BUG: the Depletion event never strikes. The loop runs while city_found == 0 where -1 is
+       meant, so it never runs and -1 is returned at once. Fixed in CP 1.60 (W272FIX). */
     for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {
         city = Roll_Die(city_count) - 1;
         if (city_list[city].owner == player) {
@@ -392,8 +396,9 @@ int far Find_New_Mine_Square(int player, register int *x, register int *y, int *
     int square_tries;
 
     city_found = -1;
-    /* BUG: as in Find_Depletion_Square, the loop never runs, so the New Mine event never strikes.
-       Fixed in CP 1.60 (W272FIX). */
+    /* BUG: the New Mine event never strikes. As in Find_Depletion_Square, the loop tests
+       city_found == 0 where -1 is meant, so it never runs and -1 is returned. Fixed in CP 1.60
+       (W272FIX). */
     for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {
         city = Roll_Die(city_count) - 1;
         if (city_list[city].owner == player) {
@@ -481,9 +486,10 @@ void far Update_Road_Connections(void)
         city_y = city_list[city].y;
         landmass = square_landmass[plane][city_y][city_x];
         road_nearby = 0;
-        /* BUG: x is not wrapped: for a city at x 0 or 59, a road across the map's east or west
-           edge is missed (a square of the row above or below is read instead), so the city can
-           lose road connections and their gold bonus */
+        /* BUG: a city at x 0 or 59 whose only road nearby lies across the map's east or west edge
+           can lose its road connections and their gold bonus. x + city_x is not wrapped, so a
+           square of the row above or below is read instead, road_nearby stays 0 and the city's
+           search for the cities after it is skipped */
         for (y = -1; y < 2; y++) {
             for (x = -1; x < 2; x++) {
                 if ((x != 0 || y != 0) && (square_flags[plane][y + city_y][x + city_x] & SQUARE_ROAD)) {
@@ -574,7 +580,9 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
             continue;
         }
         road_nearby = 0;
-        /* BUG: as in Update_Road_Connections, col is not wrapped for a city at x 0 or 59 */
+        /* BUG: as in Update_Road_Connections, a city at x 0 or 59 whose only road nearby lies
+           across the map's east or west edge can lose its road connections and their gold bonus.
+           col + city_x is not wrapped */
         for (row = -1; row < 2; row++) {
             for (col = -1; col < 2; col++) {
                 if ((col != 0 || row != 0)
