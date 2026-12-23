@@ -17,9 +17,10 @@ int far Unused_Move_Point_Toward(int *x, int *y, int target_x, int target_y, int
         angle = Vector_Angle(dx / 2, dy / 2);
     else
         angle = Vector_Angle(dx, dy);
-    /* LATENT BUG: Scale_By_Cosine and Scale_By_Sine round toward 0, so a step whose x and y
-       shares both round to 0 (a step of 1 at 45 degrees) moves the point not at all, and
-       repeated calls never reach the target; nothing calls this routine */
+    /* LATENT BUG: a point moved by steps of 1 toward a target off its row and column would
+       stop short and never arrive. Scale_By_Cosine and Scale_By_Sine round toward 0, so at
+       any angle from Vector_Angle but a multiple of 90 both shares of a step of 1 are 0;
+       nothing calls Unused_Move_Point_Toward */
     if (*x < target_x) {
         *x += Scale_By_Cosine(angle, step);
         if (*x > target_x)
@@ -38,8 +39,10 @@ int far Unused_Move_Point_Toward(int *x, int *y, int target_x, int target_y, int
         if (*y < target_y)
             *y = target_y;
     }
-    /* LATENT BUG: a move falls off the end with no return value, so the caller gets whatever
-       AX last held, which can be 0 as for a point already there; nothing calls this routine */
+    /* LATENT BUG: a point that moved could be taken for one already there, as one moving
+       along row 0 would be. A move falls off the end with no return value, so the caller
+       gets whatever AX last held from the y step, 0 on row 0; nothing calls
+       Unused_Move_Point_Toward */
 }
 
 /* Approximate distance from (x1, y1) to (x2, y2), without wrap: the longer of the two
