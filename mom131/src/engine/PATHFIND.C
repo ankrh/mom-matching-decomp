@@ -134,10 +134,11 @@ int far Find_Cheapest_Grid_Path(int start_x, int start_y, int goal_x, int goal_y
     }
     path_length = 0;
     cell = goal_x + goal_y * width;
-    /* LATENT BUG: a path winding through the 225 cells of Find_Local_Map_Path's window can be longer
-       than reverse_path_cells' 100, running on into path_cell_costs (done with by then); only
-       Find_Local_Map_Path, called only by Unused_Find_Map_Path, which nothing calls, asks for so big a
-       grid (Build_Block_Exits' grids have 35 cells) */
+    /* LATENT BUG: a path of more than 100 squares would overrun the list it is traced back into.
+       reverse_path_cells holds 100 cells, but a path winding through the 225 cells of
+       Find_Local_Map_Path's 15 x 15 window can be longer, running on into path_cell_costs (done with
+       by then); only Find_Local_Map_Path, called only by Unused_Find_Map_Path, which nothing calls,
+       asks for so big a grid (Build_Block_Exits' grids have 35 cells) */
     while (path_prev_cells[cell] != cell) {
         reverse_path_cells[path_length] = cell;
         cell = path_prev_cells[cell];
@@ -171,8 +172,9 @@ int far Unused_Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, u
     int edge_xs[5];
     int edge_ys[5];
     int num_edge_squares;
-    /* LATENT BUG: a route by Find_Block_Route can run to 96 blocks, past these 36, overwriting the
-       stack; nothing calls Unused_Find_Map_Path */
+    /* LATENT BUG: a route of more than 36 blocks would overrun route_xs and route_ys, overwriting the
+       stack. Find_Block_Route can return a route through all 96 blocks of the 12 x 8 grid; nothing
+       calls Unused_Find_Map_Path */
     unsigned char route_xs[36];
     unsigned char route_ys[36];
     register int j;
@@ -457,9 +459,10 @@ int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y,
     top_y = block_y * 5;
     count = 0;
     if (next_y == block_y) {
-        /* LATENT BUG: next_x < block_x also holds for the step east across the wrap (block_x 11,
-           next_x 0), so that step gets the block's west edge, the side away from the next block;
-           only Unused_Find_Map_Path asks, and nothing calls it */
+        /* LATENT BUG: a path leaving a block at the map's east edge east across the wrap would head
+           for the block's west edge, away from the next block, and find no path if no square there
+           can be reached. next_x < block_x also holds for that step (block_x 11, next_x 0), so it
+           takes the west branch; only Unused_Find_Map_Path asks, and nothing calls it */
         if (next_x < block_x || (block_x == 0 && next_x == 11)) { /* west, or west across the wrap */
             for (i = 0; i < 5; i++) {
                 if (*(square_costs + (edge_square_order[i] + top_y) * 60 + left_x) != 0xFF) {
