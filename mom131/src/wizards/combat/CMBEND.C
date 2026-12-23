@@ -99,9 +99,10 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
         }
         /* Regeneration brings the winner's dead back and heals every unit; status <= 4 already
            takes in 2 and 1 */
-        /* BUG: status 1 is taken in too, so the winner's unit with Regeneration that Recall Hero or
-           Word of Recall took off the battlefield is set back to 0 and stays, instead of going to
-           its wizard's summoning circle below. Fixed in CP 1.60 (IW088). */
+        /* BUG: the winner's unit with Regeneration that Recall Hero or Word of Recall took off the
+           battlefield stays with its army instead of going to its wizard's summoning circle. The
+           test takes in status 1 too, so the unit is set back to 0 before the recall below.
+           Fixed in CP 1.60 (IW088). */
         if ((battle_units[i].status <= 4 || battle_units[i].status == 2 || battle_units[i].status == 1) &&
             ((enchantments & ENCHANTMENT_REGENERATION) | (battle_units[i].abilities & ABILITY_REGENERATION))) {
             if (battle_units[i].owner == winner) {
@@ -288,17 +289,19 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
             if (active_battle_unit != 0x29C) {
                 Damage_City(combat_target_idx, j, building_chance, destroyed_buildings);
             }
-            /* BUG: once Turn_City_Into_Ruins has removed the city, the city after it in city_list has taken
-               its index: the inhabitants killed above were rolled from that city's population, and a
-               human's city there loses its production reports here */
+            /* BUG: when monsters reduce the city to ruins, the combat report's inhabitants killed are
+               rolled from the next city's population, and that city, if the human's, loses its
+               production reports. Turn_City_Into_Ruins has removed the city from city_list, so
+               combat_target_idx now indexes the city after it. */
             if (winner != combat_defender) {
                 for (i = 0; i < num_production_reports; i++) {
                     if (production_reports[i].city == combat_target_idx) {
-                        /* BUG: reuses j, the population killed, so when the city had a production
-                           report the combat report gives the number of reports as the thousand
-                           inhabitants killed; the report moved into the removed one's place is
-                           not checked again; and only the city moves down, not what it produced,
-                           so each later report names the next report's city with its own building */
+                        /* BUG: when the human loses a city that had a production report, the combat
+                           report gives the number of reports as the thousand inhabitants killed, a
+                           second report of the city stays, and each later city is reported with the
+                           building of the report before its own. The loop reuses j, the population
+                           killed; the report moved into the removed one's place is not tested again;
+                           and only the city moves down, not what it produced. */
                         for (j = i; j < num_production_reports; j++) {
                             production_reports[j].city = production_reports[j + 1].city;
                         }
@@ -335,8 +338,9 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 battle_units[i].status = 4;
             }
         }
-        /* BUG: reset for every battle unit, so the defender's anger at the attacker counts only
-           the last battle unit in the list, not every unit it lost. Fixed in CP 1.60 (W159DIPL). */
+        /* BUG: the defender's relations with the attacker fall only for the last battle unit in the
+           list, not for every unit it lost. relation_loss is reset to 0 for every battle unit.
+           Fixed in CP 1.60 (W159DIPL). */
         relation_loss = 0;
         if (battle_units[i].status > 0 || unit_list[battle_units[i].unit_idx].plane == 9 ||
             (unit_list[battle_units[i].unit_idx].owner == 5 && combat_target_type != 0 &&
@@ -587,21 +591,22 @@ void far Show_Combat_Report(void)
             answer = Ask_Raze_City("Do you wish to completely destroy this city?");
             if (answer == 0) {
                 city_razed = 1;
-                /* BUG: unlike razing at Settle_Combat_Results's prompt, fame is not kept from going below 0,
-                   so a human with almost no fame is left with negative fame. Fixed in CP 1.60
+                /* BUG: a human with less fame than the city's size plus 1 who razes it here is left
+                   with negative fame. Unlike razing at Settle_Combat_Results's prompt,
+                   wizard_records[0].fame is not kept from going below 0. Fixed in CP 1.60
                    (W682FIX). */
                 wizard_records[0].fame -= city_list[combat_target_idx].size + 1;
                 scratch_count -= city_list[combat_target_idx].size + 1;
-                /* BUG: reuses the poll counter i, so after razing the report's wait restarts
-                   at poll 37 of 400, whatever it had counted */
+                /* BUG: after razing, the report's wait restarts at poll 37 of 400, however long it
+                   had waited. The building loop reuses the poll counter i and leaves it at 0x24. */
                 for (i = 3; i < 0x24; i++) {
                     if (city_list[combat_target_idx].buildings[i] > -1) {
                         gold_looted += building_data[i].cost / 10;
                     }
                 }
-                /* BUG: gold_looted still holds the city's loot that Settle_Combat_Results already paid,
-                   so razing here pays the human that loot a second time. Fixed in CP 1.60
-                   (W682FIX). */
+                /* BUG: razing here pays the human the city's loot a second time. gold_looted still
+                   holds the loot that Settle_Combat_Results or Conquer_Undefended_City already paid.
+                   Fixed in CP 1.60 (W682FIX). */
                 Add_Gold(0, gold_looted);
                 report_view_height = Draw_Combat_Report_Text();
                 report_scroll_y = (199 - (report_view_height + 22)) / 2;
@@ -782,9 +787,9 @@ int far Get_City_Loot_Gold(int city)
                 owner_population += city_list[i].population;
             }
         }
-        /* BUG: an outpost has no population, so taking one from a wizard whose cities are all
-           outposts divides by zero and the game stops with a divide error. Fixed in CP 1.60
-           (W775FIX). */
+        /* BUG: taking an outpost from a wizard whose cities are all outposts stops the game with a
+           divide error. An outpost's population is 0, so owner_population is 0 and the gold is
+           divided by it. Fixed in CP 1.60 (W775FIX). */
         gold = (long)city_list[city].population * wizard_records[city_list[city].owner].gold / owner_population;
     }
     return gold;
@@ -818,8 +823,9 @@ int far Turn_City_Into_Ruins(void)
         return 0x29A;
     } else {  /* this else, with the return 0x29C after it, is needed for the bytes */
         Change_City_Owner(combat_target_idx, 5);
-        /* BUG: the later cities move down in city_list now, so the combat report then names
-           the city after this one as "reduced to ruins" (unless this was the last) */
+        /* BUG: the combat report names the next city in city_list, not this one, as "reduced to
+           ruins" (unless this was the last). Remove_City moves the later cities down in city_list,
+           and Draw_Combat_Report_Text names city_list[combat_target_idx]. */
         Remove_City(combat_target_idx);
         /* the monsters of the two costliest kinds among them become its guards; the rest leave
            the map */
