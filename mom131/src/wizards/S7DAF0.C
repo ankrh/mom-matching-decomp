@@ -1,9 +1,9 @@
 #include "MOM.H"
 char message_buffer[154];
-/* Gives a player the items (item_list indices) of heroes slain in combat, by a spell or by an
-   earthquake: the human player is told so and places them on the hero item screen, a computer
-   wizard hands them out. */
-void far Give_Slain_Hero_Items(register int player, register int num_items, int *items)
+/* Gives a player new items (item_list indices): those of heroes slain in combat, by a spell or by
+   an earthquake, or a computer wizard's item made by Enchant Item or Create Artifact. The human
+   player is told so and places them on the hero item screen, a computer wizard hands them out. */
+void far Give_Items_To_Player(register int player, register int num_items, int *items)
 {
     if (num_items > 0) {
         if (player == 0) {
@@ -82,10 +82,10 @@ void far AI_Distribute_Hero_Items(int player, int num_items, int *items)
 
 /* Gives each slot of a computer wizard's hero (index into its six) the costliest item of the pool
    that suits it, taking it out: a bow slot prefers a bow, an axe is worth nothing without Thrown,
-   Spell Skill or Spell Save nothing to a non-caster; a stave slot, by a missing break, gets armor. */
-void far AI_Equip_Hero_Best_Items(int player, int hero, int *pool, int *pool_count)
+   Spell Skill or Spell Save nothing to a non-caster. */
+void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool_count)
 {
-    int k;
+    int slot;
     int best_worth;
     int best;
     int count;
@@ -94,9 +94,9 @@ void far AI_Equip_Hero_Best_Items(int player, int hero, int *pool, int *pool_cou
     register int i;
 
     count = *pool_count;
-    for (k = 0; k < 3; k++) {
-        unit_type = unit_list[wizard_records[player].heroes[hero].unit_idx].unit_type;
-        switch (wizard_records[player].heroes[hero].item_slots[k]) {
+    for (slot = 0; slot < 3; slot++) {
+        unit_type = unit_list[wizard_records[player].heroes[hero_idx].unit_idx].unit_type;
+        switch (wizard_records[player].heroes[hero_idx].item_slots[slot]) {
         case 1:  /* sword: sword, mace or axe */
             best = -1;
             best_worth = 0;
@@ -166,7 +166,9 @@ void far AI_Equip_Hero_Best_Items(int player, int hero, int *pool, int *pool_cou
                     }
                 }
             }
-            /* no break in the original: a stave slot is then searched again as an armor slot */
+            /* BUG: no break: a stave slot is searched again as an armor slot, so a computer
+               wizard's hero gets the pool's costliest shield or armor in its stave slot, or here
+               nothing; a staff or wand only from AI_Fill_Empty_Hero_Slots when no armor is left */
         case 5:  /* armor: shield, chain mail or plate mail */
             best = -1;
             best_worth = 0;
@@ -199,8 +201,8 @@ void far AI_Equip_Hero_Best_Items(int player, int hero, int *pool, int *pool_cou
             break;
         }
         if (best > -1) {
-            wizard_records[player].heroes[hero].items[k] = pool[best];
-            Near_Delete_Record(best, (char *)pool, 2, count);
+            wizard_records[player].heroes[hero_idx].items[slot] = pool[best];
+            Near_Delete_Record(best, pool, 2, count);
             count--;
         }
     }
@@ -209,9 +211,9 @@ void far AI_Equip_Hero_Best_Items(int player, int hero, int *pool, int *pool_cou
 
 /* Fills each still empty slot of a computer wizard's hero (index into its six) with the
    costliest item of the pool that fits the slot, taking it out of the pool. */
-void far AI_Fill_Empty_Hero_Slots(int player, int hero, int *pool, int *pool_count)
+void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool_count)
 {
-    int k;
+    int slot;
     int best_worth;
     int best;
     int count;
@@ -220,10 +222,10 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero, int *pool, int *pool_cou
     int i;
 
     count = *pool_count;
-    for (k = 0; k < 3; k++) {
-        unit_type = unit_list[wizard_records[player].heroes[hero].unit_idx].unit_type;
-        if (wizard_records[player].heroes[hero].items[k] < 0) {
-            switch (wizard_records[player].heroes[hero].item_slots[k]) {
+    for (slot = 0; slot < 3; slot++) {
+        unit_type = unit_list[wizard_records[player].heroes[hero_idx].unit_idx].unit_type;
+        if (wizard_records[player].heroes[hero_idx].items[slot] < 0) {
+            switch (wizard_records[player].heroes[hero_idx].item_slots[slot]) {
             case 1:  /* sword: sword, mace or axe */
                 best = -1;
                 best_worth = 0;
@@ -309,8 +311,8 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero, int *pool, int *pool_cou
                 break;
             }
             if (best > -1) {
-                wizard_records[player].heroes[hero].items[k] = pool[best];
-                Near_Delete_Record(best, (char *)pool, 2, count);
+                wizard_records[player].heroes[hero_idx].items[slot] = pool[best];
+                Near_Delete_Record(best, pool, 2, count);
                 count--;
             }
         }

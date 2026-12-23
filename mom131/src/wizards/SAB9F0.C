@@ -161,7 +161,7 @@ void far Chaos_Rift_Strike_City(int city)
     found_items_x = city_list[city].x;
     found_items_y = city_list[city].y;
     found_items_plane = city_list[city].plane;
-    Give_Slain_Hero_Items(city_list[city].owner, num_items, items);
+    Give_Items_To_Player(city_list[city].owner, num_items, items);
     if (count != old_count && city_list[city].owner == 0) {
         survivor = 0;
         for (i = 0; i < old_count; i++) {
@@ -247,7 +247,7 @@ void far Meteor_Storm_Strike(int player)
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
         Strike_Unit_With_Spell(i, 0x73, &num_items, items, 0);     /* with Call Chaos's damage */
-        Give_Slain_Hero_Items(owner, num_items, items);
+        Give_Items_To_Player(owner, num_items, items);
         if (owner == 0 && unit_list[i].owner == -1 && num_killed_units < 20) {     /* the human's, slain */
             killed_units[num_killed_units].unit_type = unit_list[i].unit_type;
             killed_units[num_killed_units].city = -1;

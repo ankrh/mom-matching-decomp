@@ -4923,7 +4923,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Hero_Items_Place_New_Items(int num_items, int *items)`  
   WIZARDS.EXE 0x58D6D  
   Calls [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Set_Mouse_Regions`](#set_mouse_regions).  
-  Called by [`Apply_Random_Events`](#apply_random_events), [`Cast_Overland_Spell`](#cast_overland_spell), [`Enter_Lair`](#enter_lair), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Show_Merchant_Offer`](#show_merchant_offer).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Cast_Overland_Spell`](#cast_overland_spell), [`Enter_Lair`](#enter_lair), [`Give_Items_To_Player`](#give_items_to_player), [`Show_Merchant_Offer`](#show_merchant_offer).
 - <a id="hero_items_hero_rect"></a>**`Hero_Items_Hero_Rect`**: Gives the 32 by 32 rectangle of one of the hero item screen's six hero portraits, two to a row.  
   `void far Hero_Items_Hero_Rect(int hero, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x58DD2  
@@ -5842,7 +5842,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 - <a id="resolve_group_attack"></a>**`Resolve_Group_Attack`**: Resolves player's group of count units attacking target (combat_target_type: 0 a unit_list index, whose group it attacks; 1 a city's owner; 5 the neutral player at a lair); returns 1 if it won.  
   `int far Resolve_Group_Attack(int player, int target, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
-  Calls [`Break_Treaty`](#break_treaty), [`Change_City_Owner`](#change_city_owner), [`Change_Relations`](#change_relations), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Empty_Combat_End_Hook`](#empty_combat_end_hook), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items) and 8 more.  
+  Calls [`Break_Treaty`](#break_treaty), [`Change_City_Owner`](#change_city_owner), [`Change_Relations`](#change_relations), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Empty_Combat_End_Hook`](#empty_combat_end_hook), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`Give_Items_To_Player`](#give_items_to_player) and 8 more.  
   Called by [`Attack_Lair`](#attack_lair), [`Move_Group_Toward`](#move_group_toward), [`Unused_Human_Group_Attack_Unit`](#unused_human_group_attack_unit).
 - <a id="create_lair_guards"></a>**`Create_Lair_Guards`**: Puts the guards left in lair_sites[lair] on the map as the neutral player's units for a combat, first guards then second, at most nine; guards of a normal unit type (below 154) are undead.  
   `void far Create_Lair_Guards(int lair)`  
@@ -6446,8 +6446,8 @@ Unused_Game_Hook is an empty stub; nothing calls it. Empty_Loaded_Game_Hook is a
 
 ## S7DAF0.C
 
-- <a id="give_slain_hero_items"></a>**`Give_Slain_Hero_Items`**: Gives a player the items (item_list indices) of heroes slain in combat, by a spell or by an earthquake: the human player is told so and places them on the hero item screen, a computer wizard hands them out.  
-  `void far Give_Slain_Hero_Items(register int player, register int num_items, int *items)`  
+- <a id="give_items_to_player"></a>**`Give_Items_To_Player`**: Gives a player new items (item_list indices): those of heroes slain in combat, by a spell or by an earthquake, or a computer wizard's item made by Enchant Item or Create Artifact.  
+  `void far Give_Items_To_Player(register int player, register int num_items, int *items)`  
   WIZARDS.EXE 0x7DAF0  
   Calls [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning).  
   Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Random_Events`](#apply_random_events), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Earthquake`](#cast_earthquake), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Cast_Overland_Spell`](#cast_overland_spell), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Meteor_Storm_Strike`](#meteor_storm_strike), [`Resolve_Group_Attack`](#resolve_group_attack), [`Strike_Group_With_Spell`](#strike_group_with_spell).
@@ -6459,14 +6459,14 @@ Unused_Game_Hook is an empty stub; nothing calls it. Empty_Loaded_Game_Hook is a
   `void far AI_Distribute_Hero_Items(int player, int num_items, int *items)`  
   WIZARDS.EXE 0x7DB7D  
   Calls [`Add_Mana`](#add_mana), [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Destroy_Item`](#destroy_item), [`Swap_Ints`](#swap_ints).  
-  Called by [`Give_Slain_Hero_Items`](#give_slain_hero_items).
-- <a id="ai_equip_hero_best_items"></a>**`AI_Equip_Hero_Best_Items`**: Gives each slot of a computer wizard's hero (index into its six) the costliest item of the pool that suits it, taking it out: a bow slot prefers a bow, an axe is worth nothing without Thrown, Spell Skill or Spell Save nothing to a non-caster; a stave slot, by a missing break, gets armor.  
-  `void far AI_Equip_Hero_Best_Items(int player, int hero, int *pool, int *pool_count)`  
+  Called by [`Give_Items_To_Player`](#give_items_to_player).
+- <a id="ai_equip_hero_best_items"></a>**`AI_Equip_Hero_Best_Items`**: Gives each slot of a computer wizard's hero (index into its six) the costliest item of the pool that suits it, taking it out: a bow slot prefers a bow, an axe is worth nothing without Thrown, Spell Skill or Spell Save nothing to a non-caster.  
+  `void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool_count)`  
   WIZARDS.EXE 0x7DDD5  
   Calls [`Near_Delete_Record`](#near_delete_record).  
   Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items).
 - <a id="ai_fill_empty_hero_slots"></a>**`AI_Fill_Empty_Hero_Slots`**: Fills each still empty slot of a computer wizard's hero (index into its six) with the costliest item of the pool that fits the slot, taking it out of the pool.  
-  `void far AI_Fill_Empty_Hero_Slots(int player, int hero, int *pool, int *pool_count)`  
+  `void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool_count)`  
   WIZARDS.EXE 0x7E443  
   Calls [`Near_Delete_Record`](#near_delete_record).  
   Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items).
@@ -7565,7 +7565,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="strike_group_with_spell"></a>**`Strike_Group_With_Spell`**: Strikes the whole group on unit's square with an overland damage spell at its own strength (Strike_Unit_With_Spell on each unit), then gives the slain heroes' items to their owner.  
   `void far Strike_Group_With_Spell(int unit, int spell)`  
   WIZARDS.EXE 0xA40CE  
-  Calls [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
+  Calls [`Give_Items_To_Player`](#give_items_to_player), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`Apply_Call_The_Void`](#apply_call_the_void), [`Cast_Overland_Spell`](#cast_overland_spell).
 - <a id="strike_unit_with_spell"></a>**`Strike_Unit_With_Spell`**: Strikes an overland unit with a damage spell (for Fire Storm, Ice Storm, Call the Void, Chaos Rift and Meteor Storm) at strength (0: the spell's own); a unit with Regeneration takes no harm.  
   `void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items, int strength)`  
@@ -7575,7 +7575,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="apply_black_wind"></a>**`Apply_Black_Wind`**: Black Wind: each figure of each unit of the group at (x, y, plane) dies if it fails a Resist roll against the spell (at -1 for Black Wind); units left with no figures die, their heroes' items going to their owner.  
   `void far Apply_Black_Wind(int x, int y, int plane, int spell)`  
   WIZARDS.EXE 0xA44A0  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Load_Battle_Unit`](#load_battle_unit), [`Mark_Space`](#mark_space), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Give_Items_To_Player`](#give_items_to_player), [`Load_Battle_Unit`](#load_battle_unit), [`Mark_Space`](#mark_space), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`Cast_Black_Wind`](#cast_black_wind).
 - <a id="cast_call_the_void"></a>**`Cast_Call_The_Void`**: Casts Call the Void for player on an enemy city (the human picks it) that its defenses do not stop, shown where the human has explored.  
   `int far Cast_Call_The_Void(int player)`  
@@ -7625,7 +7625,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="cast_earthquake"></a>**`Cast_Earthquake`**: Casts Earthquake for player on an enemy city (the human picks it), shown where the human may see it; the slain heroes' items go to the city's owner.  
   `int far Cast_Earthquake(int player)`  
   WIZARDS.EXE 0xA5B60  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`Apply_Earthquake`](#apply_earthquake), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Pick_Spell_Target`](#pick_spell_target), [`Reset_Screen_Space`](#reset_screen_space), [`Run_City_Spell_View`](#run_city_spell_view), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`Apply_Earthquake`](#apply_earthquake), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Give_Items_To_Player`](#give_items_to_player), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Pick_Spell_Target`](#pick_spell_target), [`Reset_Screen_Space`](#reset_screen_space), [`Run_City_Spell_View`](#run_city_spell_view), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).
 - <a id="apply_earthquake"></a>**`Apply_Earthquake`**: Earthquake strikes a city: each garrison unit that neither flies nor is Non-Corporeal dies on a 1-in-4 roll, its hero's items going into items[*item_count]; each building falls on a 15% roll, listed in destroyed_buildings for the report if the city is the human player's.  
   `int far Apply_Earthquake(int city, int *item_count, int *items)`  
@@ -7635,7 +7635,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="apply_natures_wrath"></a>**`Apply_Natures_Wrath`**: Nature's Wrath strikes caster, who cast a Chaos or Death spell: after a shaking "Nature's Wrath strikes" message, each garrison unit of its cities that neither flies nor is Non-Corporeal dies on a 15% roll, its hero's items going back to caster, and each building falls on a 5% roll.  
   `void far Apply_Natures_Wrath(int caster)`  
   WIZARDS.EXE 0xA6061  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Damage_City`](#damage_city), [`Draw_Picture`](#draw_picture), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Get_Input`](#get_input), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison) and 16 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Damage_City`](#damage_city), [`Draw_Picture`](#draw_picture), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Get_Input`](#get_input), [`Give_Items_To_Player`](#give_items_to_player), [`List_City_Garrison`](#list_city_garrison) and 16 more.  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).
 
 ## SA66D0.C
@@ -7647,12 +7647,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="cast_death_wish"></a>**`Cast_Death_Wish`**: Death Wish: every unit not the caster's and not fantastic must Resist (Death) or die, except in cities whose defenses stop the spell; a slain hero's items go back to its owner.  
   `int far Cast_Death_Wish(int player)`  
   WIZARDS.EXE 0xA6741  
-  Calls [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
+  Calls [`Give_Items_To_Player`](#give_items_to_player), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).
 - <a id="cast_great_unsummoning"></a>**`Cast_Great_Unsummoning`**: Great Unsummoning: every fantastic unit, the caster's own too, without Spell Lock must Resist (Sorcery) at -3 or be unsummoned, except in cities whose defenses stop the spell.  
   `int far Cast_Great_Unsummoning(int player)`  
   WIZARDS.EXE 0xA697D  
-  Calls [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
+  Calls [`Give_Items_To_Player`](#give_items_to_player), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).
 - <a id="cast_black_wind"></a>**`Cast_Black_Wind`**: Black Wind: the caster picks an enemy group (the human player on the map, a computer wizard its strongest seen enemy group); unless a city there stops the spell, Apply_Black_Wind strikes the group there.  
   `int far Cast_Black_Wind(int player)`  
@@ -7796,12 +7796,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="chaos_rift_strike_city"></a>**`Chaos_Rift_Strike_City`**: Chaos Rift's effect each turn on the city: up to 5 strength-8 Lightning Bolts at random units of its garrison, and a 5% chance for each building to be destroyed; the human is told of the losses.  
   `void far Chaos_Rift_Strike_City(int city)`  
   WIZARDS.EXE 0xABD91  
-  Calls [`Damage_City`](#damage_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Near_Copy`](#near_copy), [`Roll_Die`](#roll_die), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
+  Calls [`Damage_City`](#damage_city), [`Give_Items_To_Player`](#give_items_to_player), [`List_City_Garrison`](#list_city_garrison), [`Near_Copy`](#near_copy), [`Roll_Die`](#roll_die), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`Advance_Cities`](#advance_cities).
 - <a id="meteor_storm_strike"></a>**`Meteor_Storm_Strike`**: Meteor Storm's effect each turn for the casting player: a 1% chance for each building of every city not theirs to be destroyed, and a strike on every unit outside a city, the caster's too.  
   `void far Meteor_Storm_Strike(int player)`  
   WIZARDS.EXE 0xABFDD  
-  Calls [`Damage_City`](#damage_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
+  Calls [`Damage_City`](#damage_city), [`Give_Items_To_Player`](#give_items_to_player), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects).
 - <a id="stream_of_life_heal_garrison"></a>**`Stream_Of_Life_Heal_Garrison`**: Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death fantastic units (race 20) and undead units.  
   `void far Stream_Of_Life_Heal_Garrison(int city)`  
@@ -8017,7 +8017,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Dissolve_To_Main_Screen(void)`  
   WIZARDS.EXE 0xB16CC  
   Calls [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Transmute`](#cast_transmute), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Run_Summoning_Screen`](#run_summoning_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Merchant_Offer`](#show_merchant_offer) and 2 more.
+  Called by [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Transmute`](#cast_transmute), [`Give_Items_To_Player`](#give_items_to_player), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Run_Summoning_Screen`](#run_summoning_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Merchant_Offer`](#show_merchant_offer) and 2 more.
 - <a id="show_overland_fizzle_message"></a>**`Show_Overland_Fizzle_Message`**: Tells the human player, with a picture and music, that counter_player's counter_spell (a Spell Ward, Consecration, Nightshade, Suppress Magic, Spell Blast, Disjunction and the like) made caster's overland spell fizzle; nothing when neither wizard is the human player (player 0).  
   `int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)`  
   WIZARDS.EXE 0xB16E5  

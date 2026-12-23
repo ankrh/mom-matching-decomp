@@ -77,7 +77,7 @@ int far Cast_Death_Wish(int player)
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
         Remove_Unit(i, 0);
-        Give_Slain_Hero_Items(owner, num_items, items);
+        Give_Items_To_Player(owner, num_items, items);
     }
     /* BUG: returns no value, so the caster's ok is whatever is left in AX, and Nature's Wrath
        strikes back at a Death Wish only when that happens to be 1 */
@@ -136,7 +136,7 @@ int far Cast_Great_Unsummoning(int player)
                 found_items_x = unit_list[i].x;
                 found_items_y = unit_list[i].y;
                 found_items_plane = unit_list[i].plane;
-                Give_Slain_Hero_Items(owner, num_items, items);
+                Give_Items_To_Player(owner, num_items, items);
             }
         }
         Remove_Unit(i, 0);

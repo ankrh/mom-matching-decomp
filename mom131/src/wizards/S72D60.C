@@ -140,7 +140,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         found_items_x = combat_x;
         found_items_y = combat_y;
         found_items_plane = combat_plane;
-        Give_Slain_Hero_Items(attacker, num_items, items);
+        Give_Items_To_Player(attacker, num_items, items);
         found_items_at_square = 0;
         /* a city taken: kept unless razed; neutral monsters (a fantastic lead unit) take no city */
         if (combat_target_type == 1 && city_list[combat_target_idx].owner != attacker) {
@@ -163,7 +163,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
                 empty_city = 1;
         }
     } else {
-        Give_Slain_Hero_Items(defender, num_items, items);
+        Give_Items_To_Player(defender, num_items, items);
         found_items_at_square = 0;
         /* a city the defender held: back to it if the combat left it in other hands; else a failed
            attack angers it, the more if the city holds its fortress */

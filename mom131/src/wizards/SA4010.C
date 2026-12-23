@@ -60,7 +60,7 @@ void far Strike_Group_With_Spell(int unit, int spell)
             Strike_Unit_With_Spell(i, spell, &num_items, items, 0);
         }
     }
-    Give_Slain_Hero_Items(owner, num_items, items);
+    Give_Items_To_Player(owner, num_items, items);
 }
 /*
  * Strikes an overland unit with a damage spell (for Fire Storm, Ice Storm, Call the Void, Chaos Rift and
@@ -164,7 +164,7 @@ void far Apply_Black_Wind(int x, int y, int plane, int spell)
     found_items_x = x;
     found_items_y = y;
     found_items_plane = plane;
-    Give_Slain_Hero_Items(owner, num_items, items);
+    Give_Items_To_Player(owner, num_items, items);
 }
 
 /*
@@ -669,7 +669,7 @@ int far Cast_Earthquake(int player)
         found_items_x = city_list[city].x;
         found_items_y = city_list[city].y;
         found_items_plane = city_list[city].plane;
-        Give_Slain_Hero_Items(city_list[city].owner, num_items, items);
+        Give_Items_To_Player(city_list[city].owner, num_items, items);
     }
     return ok;
 }
@@ -817,12 +817,12 @@ void far Apply_Natures_Wrath(int caster)
                 }
             }
         }
-        /* for every city, the caster's or not: with no items Give_Slain_Hero_Items does nothing */
+        /* for every city, the caster's or not: with no items Give_Items_To_Player does nothing */
         found_items_at_square = 1;
         found_items_x = city_list[i].x;
         found_items_y = city_list[i].y;
         found_items_plane = city_list[i].plane;
-        Give_Slain_Hero_Items(caster, num_items, items);
+        Give_Items_To_Player(caster, num_items, items);
     }
     Fade_Music_And_Stop_Sound();
     Play_Background_Music();

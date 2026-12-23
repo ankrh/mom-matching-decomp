@@ -1578,7 +1578,7 @@ int far Explore_Square(int, int, int);
 void far Explore_Block_Corner(int, int, int);
 void far Smooth_Explored_Edges(int, int, int);
 void far Draw_Minimap_Marking_Square(int, int, int, int, int, int, int);
-void far Give_Slain_Hero_Items(int, int, int *);
+void far Give_Items_To_Player(int, int, int *);
 void far Destroy_Item(int);
 void far AI_Distribute_Hero_Items(int, int, int *);
 void far AI_Equip_Hero_Best_Items(int, int, int *, int *);

@@ -349,7 +349,7 @@ void far Apply_Random_Events(void)
         if (event_units_lost == 0 && event_population_lost == 0 && event_buildings_destroyed == 0) {
         } else {   /* shown only if the Earthquake did harm */
             Show_Random_Event();
-            Give_Slain_Hero_Items(city_list[event_city].owner, item_count, items);
+            Give_Items_To_Player(city_list[event_city].owner, item_count, items);
         }
     }
     if (random_events->pirates_status == 1 || random_events->pirates_status == 2) {

@@ -551,7 +551,7 @@ int far Cast_Overland_Spell(int player)
                     Hero_Items_Place_New_Items(1, &item);
                 } else {
                     item = Add_New_Item(0x88 - player);
-                    Give_Slain_Hero_Items(player, 1, &item);
+                    Give_Items_To_Player(player, 1, &item);
                 }
                 cur_screen = 5;
                 ok = 1;
