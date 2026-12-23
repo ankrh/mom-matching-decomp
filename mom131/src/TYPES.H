@@ -847,7 +847,7 @@ struct City_View_Area {
     int y1;
     int x2;
     int y2;
-    int label_x;   /* left end of the name label */
+    int label_x;   /* middle of the name label */
     int label_y;   /* top of the name label */
 };
 /* A city production report shown to the human player at turn's end: a completed building, or

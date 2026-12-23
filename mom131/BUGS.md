@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (352)
+## Bugs (354)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -242,6 +242,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_City_Ground_And_Roads`](ROUTINES.md#draw_city_ground_and_roads) in `SC60E0.C`: tests the cells below row 0's road from column 14 to 17 but keeps row 5's stretch there instead, and no loop below tests row 5's own neighbours there: the top road beside buildings at the right can be erased, and row 5's kept or erased by the wrong cells.
 - [`Draw_City_Ground_And_Roads`](ROUTINES.md#draw_city_ground_and_roads) in `SC60E0.C`: starts at column 2, where row 9 has no road (it begins at column 3): a house, tree or rock in row 9, column 2 is marked as kept road and not drawn when a cell above or below the stretch, such as the ship buildings' lot, is taken.
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (row 14's road), not City Walls (35), so newly built City Walls appear at once instead of dissolving in
+- [`Draw_City_Backdrop`](ROUTINES.md#draw_city_backdrop) in `SC60E0.C`: unlike Square_Is_River, Square_Is_Mountain and Square_Is_Hills do not wrap x, so for a city in the map's first or last column a square behind it is read from the wrong row: the city view can show mountains or hills that are not there, or miss ones that are.
+- [`Draw_Outpost_View_Scene`](ROUTINES.md#draw_outpost_view_scene) in `SC60E0.C`: as in Draw_City_Backdrop, the squares behind a city in the map's first or last column are read from the wrong row, so mountains or hills can show that are not there, or not show.
 - [`AI_Survey_Cities_And_Groups`](ROUTINES.md#ai_survey_cities_and_groups) in `SCAAF0.C`: tests race 14, which no city has, where Troll (13) was meant, so Troll cities, the computer's own and its enemies' alike, are not valued double as the other Myrran races' are
 - [`AI_Survey_Cities_And_Groups`](ROUTINES.md#ai_survey_cities_and_groups) in `SCAAF0.C`: `unit`, not yet set here, indexes city_list where `city` was likely meant: every enemy city's value is doubled, or none is, by whether the city the register's leftover value names is the human player's, so the human's cities are not favoured as targets
 - [`AI_Survey_Cities_And_Groups`](ROUTINES.md#ai_survey_cities_and_groups) in `SCAAF0.C`: the enemy-group count bounds a city loop, and the last city's owner stands for each one's: the threat to as many cities as there are enemy groups, from the first, is doubled by the computer's hostility to the last city's owner, not to each city's own; past 100 enemy groups the doubling runs off the 100 cities' table into the computer's own groups' records
@@ -357,7 +359,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (147)
+## Latent bugs (148)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -477,6 +479,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: x is not wrapped round the world, nor y kept on the map, here or below: beside an edge, units across it are missed and a square off the map can be stored
 - [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: 0 even when a square beside the fortress was stored
 - [`Change_Square_To_Forest`](ROUTINES.md#change_square_to_forest) in `SC4570.C`: a roll of 3 reads forest_terrains[3], past the array's end; the word there, desert_terrains[0], 184, happens to be a Forest tile
+- [`Draw_Outpost_View_Scene`](ROUTINES.md#draw_outpost_view_scene) in `SC60E0.C`: sets the mountains' frame, not the hills', so the hills are drawn from whatever frame they were left at; harmless while the hills picture has one frame.
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
 - [`Draw_Map_Cities`](ROUTINES.md#draw_map_cities) in `SD24E0.C`: the city screen's window is the overland one moved by (0xD7, -0x10), running off the screen, not its 5 x 5 map's (0xD7, 4)-(0x13A, 0x5D), so a city just right of or below that map is drawn past it; the city screen's background, drawn after, covers what spills over.
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.

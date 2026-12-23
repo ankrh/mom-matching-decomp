@@ -913,7 +913,8 @@ void far Draw_City_View_Grid(int city, int x, int y, int reserved_building)
 /*
  * Lays out city's grid (city_view_grid) for the city view: its edges and roads, a lot near the
  * middle for each building and feature it has and for reserved_building, by the lot's shape,
- * houses by its population, trees and rocks by its terrain, then each one's number in its lot.
+ * houses by its population, trees and rocks by its terrain, then each one's number in its lot;
+ * it also empties city_view_areas for the drawing that follows.
  */
 void far Lay_Out_City_View_Grid(int city, int reserved_building)
 {
@@ -1309,7 +1310,8 @@ void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int pl
             Reset_Picture_Frame(arcanus_city_ocean_picture);
             for (i = 0; i <= city_backdrop_frame / 2; i++) Draw_Picture(x, y, arcanus_city_ocean_picture);
         } else {
-            /* the original passes Reset_Picture_Frame a stray 0 here */
+            /* the original passes Reset_Picture_Frame a stray 0 here; the cast is kept because
+               the bytes need it */
             ((void (far *)(int, int))Reset_Picture_Frame)(myrror_city_ocean_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) Draw_Picture(x, y, myrror_city_ocean_picture);
         }
@@ -1324,6 +1326,10 @@ void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int pl
         } else if (city_list[city].city_spells[0x44 - 0x43] != 0) {
             if (city_list[city].plane == 0) Draw_Picture(x, y, arcanus_chaos_rift_picture);
             else Draw_Picture(x, y, myrror_chaos_rift_picture);
+        /* Mountains or hills on the row behind the city or under it. BUG: unlike Square_Is_River,
+           Square_Is_Mountain and Square_Is_Hills do not wrap x, so for a city in the map's first or
+           last column a square behind it is read from the wrong row: the city view can show
+           mountains or hills that are not there, or miss ones that are. */
         } else if (Square_Is_Mountain(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y - 1, plane) == 1
             || Square_Is_Mountain(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y, plane) == 1) {
             if (city_list[city].plane == 0) {
@@ -1349,7 +1355,7 @@ void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int pl
     }
 }
 /* Adds the three clickable areas of building (a building_data index, or 100 and up for a feature)
-   drawn at (x, y) to city_view_areas, from its shape's boxes, its name label centred over them. */
+   drawn at (x, y) to city_view_areas, from its shape's boxes, its name label centred under them. */
 void far Add_City_View_Areas(int x, int y, int building, int shape)
 {
     int right;
@@ -1374,7 +1380,7 @@ void far Add_City_View_Areas(int x, int y, int building, int shape)
     }
 }
 /*
- * Draws the small view of the outpost city at (x, y) on the new outpost screen, framed in black,
+ * Draws the small view of the outpost city at (x, y) on the outpost screen, framed in black,
  * with the random numbers seeded by its square as in the city view, and steps its animation.
  */
 void far Draw_Outpost_View(int city, int x, int y)
@@ -1399,8 +1405,9 @@ void far Draw_Outpost_View(int city, int x, int y)
 }
 
 /*
- * Draws the scene of the small outpost view of city at (x, y), clipped to it: a corner of the
- * city backdrop, its city spells, mountains or hills nearby, and one house of its race's kind.
+ * Draws the scene of the small outpost view of city at (x, y), clipped to it: part of the city
+ * backdrop, its city spells, mountains or hills behind or under it, and one house of its race's
+ * kind, all from Arcanus's pictures whatever its plane.
  */
 void far Draw_Outpost_View_Scene(int city, int x, int y)
 {
@@ -1424,7 +1431,8 @@ void far Draw_Outpost_View_Scene(int city, int x, int y)
         Set_Picture_Frame(arcanus_city_backdrop_picture, 0);
         Draw_Clipped_Picture(x - 0x41, y, arcanus_city_backdrop_picture);
     }
-    /* a stray 0 to Draw_Clipped_Picture in these two, as in the original */
+    /* a stray 0 to Draw_Clipped_Picture in these two, as in the original; the casts are kept
+       because the bytes need them */
     if (city_list[city].city_spells[0x4A - 0x43] != 0) {
         Set_Picture_Frame(small_famine_picture, 0);
         ((void (far *)(int, int, int, int))Draw_Clipped_Picture)(x - 0x41, y, small_famine_picture, 0);
@@ -1433,6 +1441,8 @@ void far Draw_Outpost_View_Scene(int city, int x, int y)
         Set_Picture_Frame(small_cursed_lands_picture, 0);
         ((void (far *)(int, int, int, int))Draw_Clipped_Picture)(x - 0x41, y, small_cursed_lands_picture, 0);
     }
+    /* BUG: as in Draw_City_Backdrop, the squares behind a city in the map's first or last column
+       are read from the wrong row, so mountains or hills can show that are not there, or not show. */
     if (city_list[city].city_spells[0x4B - 0x43] == 0) {
         if (Square_Is_Mountain(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y - 1, plane) == 1
             || Square_Is_Mountain(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y, plane) == 1) {
@@ -1440,7 +1450,9 @@ void far Draw_Outpost_View_Scene(int city, int x, int y)
             Draw_Clipped_Picture(x - 0x41, y, arcanus_city_mountain_picture);
         } else if (Square_Is_Hills(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Hills(map_x, map_y - 1, plane) == 1
             || Square_Is_Hills(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Hills(map_x, map_y, plane) == 1) {
-            Set_Picture_Frame(arcanus_city_mountain_picture, 0);   /* the mountains, not the hills: so in the original */
+            /* LATENT BUG: sets the mountains' frame, not the hills', so the hills are drawn from
+               whatever frame they were left at; harmless while the hills picture has one frame. */
+            Set_Picture_Frame(arcanus_city_mountain_picture, 0);
             Draw_Clipped_Picture(x - 0x41, y, arcanus_city_hills_picture);
         }
     }

@@ -8750,7 +8750,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xC8021  
   Calls [`Add_City_View_Areas`](#add_city_view_areas), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Roll_Die`](#roll_die), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`Draw_City_View`](#draw_city_view).
-- <a id="lay_out_city_view_grid"></a>**`Lay_Out_City_View_Grid`**: Lays out city's grid (city_view_grid) for the city view: its edges and roads, a lot near the middle for each building and feature it has and for reserved_building, by the lot's shape, houses by its population, trees and rocks by its terrain, then each one's number in its lot.  
+- <a id="lay_out_city_view_grid"></a>**`Lay_Out_City_View_Grid`**: Lays out city's grid (city_view_grid) for the city view: its edges and roads, a lot near the middle for each building and feature it has and for reserved_building, by the lot's shape, houses by its population, trees and rocks by its terrain, then each one's number in its lot; it also empties city_view_areas for the drawing that follows.  
   `void far Lay_Out_City_View_Grid(int city, int reserved_building)`  
   WIZARDS.EXE 0xC8765  
   Calls [`Roll_Die`](#roll_die), [`Square_Is_Forest`](#square_is_forest), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain).  
@@ -8765,16 +8765,16 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xC9D32  
   Calls [`Draw_Picture`](#draw_picture), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Picture_Frame`](#set_picture_frame), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_River`](#square_is_river), [`Wrapped_Square_Is_Ocean_Or_Shore`](#wrapped_square_is_ocean_or_shore).  
   Called by [`Draw_City_View`](#draw_city_view).
-- <a id="add_city_view_areas"></a>**`Add_City_View_Areas`**: Adds the three clickable areas of building (a building_data index, or 100 and up for a feature) drawn at (x, y) to city_view_areas, from its shape's boxes, its name label centred over them.  
+- <a id="add_city_view_areas"></a>**`Add_City_View_Areas`**: Adds the three clickable areas of building (a building_data index, or 100 and up for a feature) drawn at (x, y) to city_view_areas, from its shape's boxes, its name label centred under them.  
   `void far Add_City_View_Areas(int x, int y, int building, int shape)`  
   WIZARDS.EXE 0xCA247  
   Called by [`Draw_City_View_Grid`](#draw_city_view_grid).
-- <a id="draw_outpost_view"></a>**`Draw_Outpost_View`**: Draws the small view of the outpost city at (x, y) on the new outpost screen, framed in black, with the random numbers seeded by its square as in the city view, and steps its animation.  
+- <a id="draw_outpost_view"></a>**`Draw_Outpost_View`**: Draws the small view of the outpost city at (x, y) on the outpost screen, framed in black, with the random numbers seeded by its square as in the city view, and steps its animation.  
   `void far Draw_Outpost_View(int city, int x, int y)`  
   WIZARDS.EXE 0xCA3D8  
   Calls [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Get_Random_Seed`](#get_random_seed), [`Set_Random_Seed`](#set_random_seed), [`VGA_Draw_Line`](#vga_draw_line).  
   Called by [`Draw_Outpost_Screen`](#draw_outpost_screen).
-- <a id="draw_outpost_view_scene"></a>**`Draw_Outpost_View_Scene`**: Draws the scene of the small outpost view of city at (x, y), clipped to it: a corner of the city backdrop, its city spells, mountains or hills nearby, and one house of its race's kind.  
+- <a id="draw_outpost_view_scene"></a>**`Draw_Outpost_View_Scene`**: Draws the scene of the small outpost view of city at (x, y), clipped to it: part of the city backdrop, its city spells, mountains or hills behind or under it, and one house of its race's kind, all from Arcanus's pictures whatever its plane.  
   `void far Draw_Outpost_View_Scene(int city, int x, int y)`  
   WIZARDS.EXE 0xCA4E5  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Reset_Window`](#reset_window), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Window`](#set_window), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain).  
