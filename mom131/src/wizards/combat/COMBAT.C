@@ -293,12 +293,15 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 }
             }
             /* a click on a side's combat enchantment icons, when it has more than 4, shows the next 4. */
-            /* BUG: the test is i < the count, not i + the first shown < it: on a later page with
-               fewer than 4 icons, the controls past those shown are an earlier screen's, which may
-               now be another control's (an icon, the panel, the map), so a click on that one turns
-               the page too. */
-            /* BUG: the pages go 0, 4, 8 and back to 0 whatever the count, so a side with more than
-               12 combat enchantments (of the 15 there are) never shows those past the 12th. */
+            /* BUG: on a later page of a side's combat enchantment icons that shows fewer than 4, a
+               click on another control (the other side's icons, the panel, the map) can turn that
+               page too. The loops test i < num_attacker/defender_enchantment_icons, not
+               i + first_attacker/defender_enchantment_icon < it, so they also compare input with
+               the attacker/defender_enchantment_controls entries Add_Combat_Enchantment_Controls
+               did not set this pass, left from an earlier one, which may now be other controls'. */
+            /* BUG: a side with more than 12 combat enchantments (of the 15 there are) never shows
+               those past the 12th. first_attacker/defender_enchantment_icon goes 0, 4, 8 and back
+               to 0 whatever the count. */
             for (i = 0; i < num_attacker_enchantment_icons && i < 4 && num_attacker_enchantment_icons > 4; i++) {
                 if (attacker_enchantment_controls[i] == input) {
                     Play_Click_Sound();
@@ -355,10 +358,11 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 square_x = Screen_To_Combat_Square_X(mouse_x + 4, mouse_y + 4);
                 square_y = Screen_To_Combat_Square_Y(mouse_x + 4, mouse_y + 4);
                 clicked_unit = combat_grid[square_y][square_x];
-                /* BUG: while an attacker's Wall Crusher is active, a standing city wall is 99 in
-                   combat_grid, which passes this test: right-clicking an empty wall square reads
-                   battle unit 99, far past the 36 there are, and by whatever lies there may open the
-                   unit view on a stray unit or make that "unit" the active one. */
+                /* BUG: while the attacker's active unit has Wall Crusher, right-clicking a square of
+                   standing City Walls with no unit on it may open the unit view on a stray unit or
+                   make that "unit" the active one. Fill_Combat_Grid puts 99 in combat_grid on those
+                   squares, which passes clicked_unit >= 0, so battle unit 99 is read, far past the
+                   36 there are. */
                 if (clicked_unit >= 0 && battle_units[clicked_unit].status == 0) {
                     if (battle_units[clicked_unit].owner == human_player) {
                         if (active_battle_unit == clicked_unit) {
@@ -526,8 +530,10 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     input = 0;
                 }
             }
-            /* BUG: redraw is not set before the loop: on the first pass, if nothing above set it, a
-               stale stack value can skip drawing the combat screen and the move cursor once. */
+            /* BUG: when the player's orders begin, the combat screen and the move cursor may go
+               undrawn for one pass. redraw is not set before the loop, so on the first pass, if
+               nothing above set it, a stale nonzero value skips Draw_Combat_Screen and
+               Set_Combat_Move_Cursor. */
             if (done == 0 && redraw == 0) {
                 Draw_Combat_Screen();
                 Set_Combat_Move_Cursor();
