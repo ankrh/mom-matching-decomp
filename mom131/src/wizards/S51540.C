@@ -123,13 +123,11 @@ int far Unit_Is_Flying(int unit)
 }
 
 /* 1 if the unit has Wind Walking, as an enchantment or its type's ability; else 0. */
-int far Unit_Has_Wind_Walking(int unit_idx)
+int far Unit_Has_Wind_Walking(register int unit)
 {
     int type;
-    register int unit;
-    register int result;
+    int result;
 
-    unit = unit_idx;  /* copied, not a register parameter: that puts the registers the other way round */
     result = 0;
     type = unit_list[unit].unit_type;
     if ((unit_list[unit].enchantments & ENCHANTMENT_WIND_WALKING) || (unit_types[type].abilities & ABILITY_WIND_WALKING)) result = 1;
