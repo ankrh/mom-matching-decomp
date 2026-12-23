@@ -49,7 +49,7 @@ struct Item_Power_Record {                /* an ITEMPOW.LBX record */
     signed char group;           /* powers sharing it exclude each other, 9 excepted; a bonus's names it ("of Strength") */
     char realm;                   /* whose spell books it needs: the index of a wizard's spell_books */
     signed char spell_books;           /* spell books the power needs */
-    char f_19;
+    char pad19;
     long power_bit;                  /* the power's bit in an item's powers */
 };
 struct Item_Data {
@@ -63,7 +63,7 @@ struct Item_Data {
     signed char resistance, spell_skill, spell_save;
     unsigned char spell;                  /* spell_data index, 0 none */
     signed char charges;
-    char f_2D;
+    char pad2D;
     long powers;
     signed char required_spell_books[5];  /* by realm: Nature, Sorcery, Chaos, Life, Death */
     signed char artifact;                 /* 1 if a power costs over 200: Create Artifact's, not Enchant Item's */
@@ -72,9 +72,9 @@ struct Item_Data {
 struct Spelldat_Record {
     char name[24];
     signed char eligibility;  /* where it may be cast; below 1 it may be embedded in an item */
-    char f_19;
+    char pad19;
     int cost;                 /* mana */
-    char f_1C[8];
+    char pad1C[8];
 };
 /* A preset wizard: name, realm book counts, special ability (-1 for none). */
 struct Preset_Wizard {
@@ -194,8 +194,8 @@ struct Picture_Header {
     char emm_page;       /* EMS logical page where the data starts */
     int emm_offset;      /* the data's offset in that page */
     int palette_offset;  /* offset of the palette record from the header; 0 if none */
-    char f_10;           /* nonzero if each frame is whole; 0 if each draws only its changes over the frame before */
-    char f_11;           /* nonzero if the frames use remap colours (E8h and up) */
+    char full_frames;           /* nonzero if each frame is whole; 0 if each draws only its changes over the frame before */
+    char remap_colors;           /* nonzero if the frames use remap colours (E8h and up) */
 };
 struct Enemy_Group {
     char x, y, plane;
@@ -1074,7 +1074,7 @@ struct Defeat_Frame {
     int y;              /* screen row of the picture's top left */
     int angle;          /* rotation, degrees */
     signed char scale;  /* size, percent */
-    char f_07;
+    char pad7;
 };
 /* One unit of the group on the selected map square (Build_Group_At_Square). */
 struct Group_Unit {

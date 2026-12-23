@@ -132,6 +132,8 @@ def rename_field(texts, tag, old, new, cfg):
     texts[TYPES] = texts[TYPES][:a] + body + texts[TYPES][b:]
     use = re.compile(r'(?:\.|->)\s*(' + re.escape(old) + r')(?!\w)')
     units = [f for f, t in texts.items() if f.upper().endswith('.C') and use.search(t)]
+    if not units:                              # no C file names the field: only its struct changes
+        return 0
     lines = {f: texts[f].split('\n') for f in units}
     sites = {}                                 # (file, line number): [column of each use]
     for f in units:
