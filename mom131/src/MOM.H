@@ -3077,7 +3077,7 @@ extern int confirm_no_button, list_box_num_items, list_box_scrolling, list_box_l
 extern char g_CABE[];
 extern int list_box_highlighted_row, list_box_first_item, list_box_rows;
 extern char **list_box_items, *list_box_title;
-extern int list_box_row_controls[], zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom, zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_hatch;
+extern int list_box_row_controls[], zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom, zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_draw_beam;
 /* SD24E0.C */
 extern char g_CC2A[];
 extern int terrain_ems_handle, terrain_picture_idx;

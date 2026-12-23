@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (282)
+## Bugs (283)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -208,6 +208,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold instead of adding it, so the mana it had is lost
 - [`AI_Set_Neutral_City_Farmers`](ROUTINES.md#ai_set_neutral_city_farmers) in `SCAAF0.C`: City_Minimum_Farmers is already a count of farmers, not food, yet it is divided by the food a farmer grows too, so the city gets a half or a third of the farmers its people need
 - [`Show_Confirm_Box`](ROUTINES.md#show_confirm_box) in `SCF300.C`: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the Yes button (the first control added), so the test for -1 is never true: playing without a mouse, Esc answers Yes instead of No ("Do you wish to flee?" flees the battle, for one)
+- [`Show_List_Box`](ROUTINES.md#show_list_box) in `SCF300.C`: playing without a mouse, Get_Input gives -1 for Esc before it looks at cancel_area's Esc key, and -1 is no control here, so Esc does not close the list box
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: the third line draws the left side again where the top side belongs, so the beam has no top edge
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: top and bottom go by the left edges, which misplaces them (and divides by zero if the left edges are equal), and the third line is a dot where the bottom side belongs
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: right works out to x itself instead of the left edge, so the top and bottom sides are dots and only the right side is drawn

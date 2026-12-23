@@ -3673,7 +3673,7 @@
   "city_view_buf": {"WIZARDS.EXE": "ds:0xCA88"},
   "path_cache_hits": {"WIZARDS.EXE": "ds:0xCA8A"},
   "path_cache_misses": {"WIZARDS.EXE": "ds:0xCA8C"},
-  "zoom_hatch": {"WIZARDS.EXE": "ds:0xCA8E", "MAGIC.EXE": "ds:0x904E", "ITEMMAKE.EXE": "ds:0x491A"},
+  "zoom_draw_beam": {"WIZARDS.EXE": "ds:0xCA8E", "MAGIC.EXE": "ds:0x904E", "ITEMMAKE.EXE": "ds:0x491A"},
   "zoom_start_bottom": {"WIZARDS.EXE": "ds:0xCA90", "MAGIC.EXE": "ds:0x9050", "ITEMMAKE.EXE": "ds:0x491C"},
   "zoom_start_right": {"WIZARDS.EXE": "ds:0xCA92", "MAGIC.EXE": "ds:0x9052", "ITEMMAKE.EXE": "ds:0x491E"},
   "zoom_start_top": {"WIZARDS.EXE": "ds:0xCA94", "MAGIC.EXE": "ds:0x9054", "ITEMMAKE.EXE": "ds:0x4920"},

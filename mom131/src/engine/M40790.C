@@ -1,5 +1,5 @@
 #include "MOM.H"
-int zoom_hatch; /* nonzero: hatch the frame between zoom_start_left..zoom_start_bottom and each zoom step */
+int zoom_draw_beam; /* nonzero: draw the beam between zoom_start_left..zoom_start_bottom and each zoom step */
 int zoom_start_bottom;
 int zoom_start_right;
 int zoom_start_top;
@@ -32,7 +32,7 @@ int notice_picture1_x;
 int notice_alt_side; /* 0: side picture from notice_side_pictures, else from notice_alt_side_pictures */
 int notice_picture2;
 int notice_picture1;
-int notice_style; /* 0 to 3, the RESOURCE pictures' set; 2 shows a portrait */
+int notice_style; /* 0 to 3, the RESOURCE pictures' set; in Show_Notice, 2 shows the notice_realm picture */
 char g_CAE4[2];
 int notice_alt_side_pictures[4];
 int notice_side_pictures[4];
@@ -152,7 +152,7 @@ void far Draw_Confirm_Box(void)
     int text_height;
 
     Set_Font(4, 4, 15);
-    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
+    text_height = Get_Wrapped_Text_Height(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + text_height + 12);
     Draw_Clipped_Picture(message_box_x, message_box_y, confirm_box_picture);
@@ -201,7 +201,7 @@ void far Show_Warning_Box(char *msg)
     Copy_Shown_Page_To_Back_Page();
     message_box_text = msg;
     Set_Font(4, 4, 4);
-    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
+    text_height = Get_Wrapped_Text_Height(0xA6, msg);
     box_height = text_height + 0x21;
     message_box_x = 0x44;
     message_box_y = (200 - box_height) / 2;
@@ -223,7 +223,7 @@ void far Draw_Warning_Box(void)
     int text_height;
 
     Set_Font(4, 4, 4);
-    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
+    text_height = Get_Wrapped_Text_Height(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + text_height + 12);
     if (warning_alt_style == 0)
@@ -304,6 +304,8 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
     cancel_area = -1000;
     while (!done) {
         picked = Get_Input();
+        /* BUG: playing without a mouse, Get_Input gives -1 for Esc before it looks at cancel_area's
+           Esc key, and -1 is no control here, so Esc does not close the list box */
         if (picked == cancel_area) {
             done = 1;
             choice = -1;
@@ -428,7 +430,7 @@ void far Draw_List_Box(void)
     Set_Text_Background_Color(0x14);
     Draw_String_Centered((list_box_left + list_box_right) / 2, list_box_top + 4, list_box_title);
     Reset_Window();
-    ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(4, 1);
+    Set_Font_Style_Shadow_Down(4, 1);
     for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
         Set_Text_Background_Color(i == list_box_highlighted_row ? (Set_Text_Shadow_Color(0xB2), 0xB6) : (Set_Text_Shadow_Color(0xB6), 0x35));
         if (list_box_scrolling == 1)
@@ -456,7 +458,7 @@ void far Center_List_Box(int rows, char **items, char *title)
 
     for (list_box_num_items = 0; *items[list_box_num_items] != 0; list_box_num_items++)
         ;
-    ((void (far *)(int, int))Set_Font)(4, 0);
+    Set_Font(4, 0);
     inner_width = 0;
     for (i = 0; i < list_box_num_items; i++) {
         if (Get_String_Width(items[i]) > inner_width)
@@ -525,8 +527,8 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
     int done;    /* set and never read */
 
     Load_Notice_Pictures(style, picture1);
-    /* the realm the player has most spellbooks of, Life on a tie, by realm order of notice_realm_pictures:
-       Chaos, Death, Life, Nature, Sorcery */
+    /* the realm the player has most spell books of (a tie goes to the first of Life, Chaos, Death, Nature,
+       Sorcery), as an index into notice_realm_pictures: Chaos, Death, Life, Nature, Sorcery */
     notice_realm = 3;
     if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[2])
         notice_realm = 2;
@@ -573,7 +575,7 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
     notice_picture2_x = picture2_x;
     notice_picture2_y = picture2_y;
     notice_color_cycle_step = 0;
-    ((void (far *)(int, int))Set_Font)(4, 0);
+    Set_Font(4, 0);
     text_width = Get_Wrapped_Text_Width(0xAF, msg, 0);
     message_box_x = center_x - (text_width + 0x60) / 2;
     message_box_y = top;
@@ -622,7 +624,7 @@ void far Draw_Notice_Box(void)
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
     Restore_Back_Page_From_Page_2();
-    ((void (far *)(int, int))Set_Font)(4, 0);
+    Set_Font(4, 0);
     text_width = Get_Wrapped_Text_Width(0xAF, message_box_text, 0);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, text_width + message_box_x + realm_space + 12, 0xC7);
@@ -680,8 +682,8 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
 
     Load_Notice_Pictures(style, picture1);
     darken = 0;
-    /* the realm the player has most spellbooks of, Life on a tie, by realm order of notice_realm_pictures:
-       Chaos, Death, Life, Nature, Sorcery */
+    /* the realm the player has most spell books of (a tie goes to the first of Life, Chaos, Death, Nature,
+       Sorcery), as an index into notice_realm_pictures: Chaos, Death, Life, Nature, Sorcery */
     notice_realm = 3;
     if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[2])
         notice_realm = 2;
@@ -728,7 +730,7 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
     notice_picture2_x = picture2_x;
     notice_picture2_y = picture2_y;
     notice_color_cycle_step = 0;
-    ((void (far *)(int, int))Set_Font)(4, 0);
+    Set_Font(4, 0);
     text_width = Get_Wrapped_Text_Width(0xAF, msg, 0);
     /* far enough right that the realm picture, left of the box, stays on screen */
     if (notice_realm_picture_x[notice_realm] < 0)
@@ -775,7 +777,7 @@ void far Draw_Realm_Notice_Box(void)
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
     Restore_Back_Page_From_Page_2();
-    ((void (far *)(int, int))Set_Font)(4, 0);
+    Set_Font(4, 0);
     text_width = Get_Wrapped_Text_Width(0xAF, message_box_text, 0);
     side_x = text_width + message_box_x + notice_realm_text_x[notice_realm];
     Set_Draw_To_Back_Page();
@@ -809,21 +811,23 @@ void far Draw_Realm_Notice_Box(void)
 }
 /*
  * Expanding Help: zooms the window just drawn at left..bottom out of the start rectangle it was
- * opened from (as Zoom_Window_To, with the window as the end rectangle too); hatch draws the beam between.
+ * opened from (as Zoom_Window_To, with the window as the end rectangle too); draw_beam draws the beam
+ * between.
  */
 void far Zoom_Window(int left, int top, int right, int bottom, int start_left, int start_top,
-                   int start_right, int start_bottom, int hatch)
+                   int start_right, int start_bottom, int draw_beam)
 {
     Zoom_Window_To(left, top, right, bottom, left, top, right, bottom,
-              start_left, start_top, start_right, start_bottom, hatch);
+              start_left, start_top, start_right, start_bottom, draw_beam);
 }
 /*
  * Expanding Help: grabs the window just drawn at left..bottom and zooms it in 5 steps out of the start
- * rectangle towards the end one, with Draw_Zoom_Beam's beam between if hatch; returns 0 if the option is off.
+ * rectangle, growing towards the window's size and moving towards the end rectangle, with Draw_Zoom_Beam's
+ * beam between if draw_beam; returns 0 if the option is off (and nothing useful otherwise).
  */
 int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
                   int left, int top, int right, int bottom,
-                  int start_left, int start_top, int start_right, int start_bottom, int hatch)
+                  int start_left, int start_top, int start_right, int start_bottom, int draw_beam)
 {
     int height;
     int width;
@@ -840,7 +844,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     register int step;
     register int bitmap;
 
-    zoom_hatch = hatch;
+    zoom_draw_beam = draw_beam;
     zoom_end_left = end_left;
     zoom_end_top = end_top;
     zoom_end_right = end_right;
@@ -866,7 +870,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     EMM_Map_Four_Pages(vga_file_handle, 0);
     saved_seg = emm_page_frame;
     Mark_Space(screen_space);
-    bitmap = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0xC35);
+    bitmap = Allocate_Next_Space_Block(screen_space, 0xC35);
     size = (bottom - top) * (right - left) + 32;
     width = right - left + 1;
     height = bottom - top + 1;
@@ -908,7 +912,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
             Swap_Ints(&step_top, &step_bottom);
         width = step_right - step_left + 1;
         height = step_bottom - step_top + 1;
-        if (step != 0 && zoom_hatch != 0)
+        if (step != 0 && zoom_draw_beam != 0)
             Draw_Zoom_Beam(start_left, start_top, start_right, start_bottom,
                       step_left, step_top, step_right, step_bottom,
                       0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
@@ -927,7 +931,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
  */
 int far Redraw_Zoom_Beam(void)
 {
-    if (zoom_hatch == 0)
+    if (zoom_draw_beam == 0)
         return 0;
     Set_Draw_To_Back_Page();
     Draw_Zoom_Beam(zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom,
