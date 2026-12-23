@@ -883,7 +883,7 @@ void far Draw_Spell_Charges_Screen(void)
  * Runs the Spell Charges spell book of the new-item screen: the player picks a spell to embed, then
  * 1-4 charges into item_list[0x89].charges; returns the spell_data number, or 0 if done without one.
  */
-char far Choose_Spell_Charges(void)
+unsigned char far Choose_Spell_Charges(void)
 {
     int spell;
     int input;
@@ -910,7 +910,7 @@ char far Choose_Spell_Charges(void)
     done_button = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
     next_page_button = Add_Click_Area(left + 259, top + 2, left + 272, top + 15, "F", -1);
     prev_page_button = Add_Click_Area(left + 13, top + 2, left + 26, top + 14, "B", -1);
-    ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 15);
+    Set_Font_Style_Shadow_Down(3, 15);
     for (i = 0; i < 28; i++) {
         fields[i] = Add_Click_Area(left + i / 14 * 130 + 28, top + i % 14 * 10 + 7,
                                    left + i / 14 * 130 + 133, top + i % 14 * 10 + 16, "", -1);
@@ -930,7 +930,8 @@ char far Choose_Spell_Charges(void)
         }
         for (i = 0; i < 28; i++) {
             /* BUG: List_Known_Embeddable_Spells clears only the first 92 of the list's 120 entries, so
-               on a fourth page (more than 84 spells known) a blank row may pick a stale spell */
+               on a fourth page (more than 84 embeddable spells known) a blank row past the list may
+               embed as a spell whatever byte the buffer held there */
             if (fields[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry] > 0) {
                 spell = (unsigned char)known_embeddable_spells[i + first_shown_spell_entry];
                 chosen_spell_list_entry = i;
@@ -1019,8 +1020,8 @@ int far Add_New_Item(int item_idx)
 
 /*
  * Builds a random item in the scratch record item_list[0x88]: a random item type and picture, then
- * random bonuses of different groups until it has its most powers, costs over budget mana (0: 700
- * to 1600) or 50 tries have passed. Mode 1 allows only powers of at most 200 mana, two at most.
+ * random bonuses of different groups until it has its most powers, costs over budget mana (0: 800
+ * to 1700) or 50 tries have passed. Mode 1 allows only powers of at most 200 mana, two at most.
  */
 void far Build_Random_Item(int mode, int budget)
 {
@@ -1064,8 +1065,8 @@ void far Build_Random_Item(int mode, int budget)
     item_list[0x88].charges = 0;
     item_list[0x88].type = item_type;
     item_list[0x88].picture = new_item_picture;
-    itempow_records = Near_Allocate_First(0x7DA);
-    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 0x43, sizeof(struct Item_Power_Record));
+    itempow_records = Near_Allocate_First(67 * sizeof(struct Item_Power_Record));
+    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 67, sizeof(struct Item_Power_Record));
     more = 1;
     tries = 0;
     while (more) {

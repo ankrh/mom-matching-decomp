@@ -1825,7 +1825,7 @@ int far Run_New_Item_Screen(int, int);
 void far Store_New_Item(int);
 int far List_Available_Item_Powers(int, int);
 void far Draw_Spell_Charges_Screen(void);
-char far Choose_Spell_Charges(void);
+unsigned char far Choose_Spell_Charges(void);
 int far Add_Premade_Or_Random_Item(int);
 int far Add_New_Item(int);
 void far Build_Random_Item(int, int);

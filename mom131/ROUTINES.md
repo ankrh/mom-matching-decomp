@@ -6786,7 +6786,7 @@ Casting spells in combat: the combat spell book the player picks from and the ch
   Calls [`Draw_Far_String`](#draw_far_string), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`Choose_Spell_Charges`](#choose_spell_charges).
 - <a id="choose_spell_charges"></a>**`Choose_Spell_Charges`**: Runs the Spell Charges spell book of the new-item screen: the player picks a spell to embed, then 1-4 charges into item_list[0x89].charges; returns the spell_data number, or 0 if done without one.  
-  `char far Choose_Spell_Charges(void)`  
+  `unsigned char far Choose_Spell_Charges(void)`  
   WIZARDS.EXE 0x8D364  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Get_Input`](#get_input), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page).  
   Called by [`Run_New_Item_Screen`](#run_new_item_screen).
@@ -6800,7 +6800,7 @@ Casting spells in combat: the combat spell book the player picks from and the ch
   WIZARDS.EXE 0x8D70B  
   Calls [`Far_Copy`](#far_copy).  
   Called by [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Cast_Overland_Spell`](#cast_overland_spell).
-- <a id="build_random_item"></a>**`Build_Random_Item`**: Builds a random item in the scratch record item_list[0x88]: a random item type and picture, then random bonuses of different groups until it has its most powers, costs over budget mana (0: 700 to 1600) or 50 tries have passed.  
+- <a id="build_random_item"></a>**`Build_Random_Item`**: Builds a random item in the scratch record item_list[0x88]: a random item type and picture, then random bonuses of different groups until it has its most powers, costs over budget mana (0: 800 to 1700) or 50 tries have passed.  
   `void far Build_Random_Item(int mode, int budget)`  
   WIZARDS.EXE 0x8D76F  
   Calls [`Calc_Item_Cost`](#calc_item_cost), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_New_Item_Name`](#make_new_item_name), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die), [`Store_New_Item`](#store_new_item).  
