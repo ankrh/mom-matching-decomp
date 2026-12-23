@@ -525,8 +525,8 @@ void far Threaten_Or_Break_Treaty(void)
         }
         roll = personality_relation_bonus[wizard_records[diplomacy_wizard].personality] + wizard_records[0].hidden_relations[diplomacy_wizard] + strength_modifier + Roll_Die(100) + Roll_Die(100);
         wizard_records[0].diplomacy_reaction[diplomacy_wizard] -= Roll_Die(5);
-        /* written out in full, not ++: the bytes need it */
-        wizard_records[0].threats[diplomacy_wizard] = wizard_records[0].threats[diplomacy_wizard] + 1;
+        /* += 1, not ++: the bytes need it */
+        wizard_records[0].threats[diplomacy_wizard] += 1;
         wizard_records[0].relations[diplomacy_wizard] -= Roll_Die(15);
         wizard_records[0].treaty_interest[diplomacy_wizard] = -120;
         if (wizard_records[0].relations[diplomacy_wizard] < -100) wizard_records[0].relations[diplomacy_wizard] = -100;
