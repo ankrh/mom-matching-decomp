@@ -229,9 +229,10 @@ atan_22_44_next:
         jb      atan_22_44_found
         inc     di
         loop    atan_22_44_next
-        ; LATENT BUG: past the last entry (tan 44) DI should be 45, for 44 below; 44 returns 43,
-        ; so an angle from 44 up to 45 degrees off an axis comes out as 43. The combat missiles'
-        ; facing, the one use in the game, is the same for both
+        ; LATENT BUG: a direction from 44 up to 45 degrees off the horizontal would come out as
+        ; 43 degrees. Past tan_22_44's last entry (tan 44 degrees, F7h) DI is set to 44, not the
+        ; 45 the loop leaves, so the dec below returns 43; the one use in the game,
+        ; Start_Ranged_Attack_Missiles, gives a missile the same facing for 43 as for 44.
         mov     di, 44
 
         ; The angle is the one before the first entry above the tangent
