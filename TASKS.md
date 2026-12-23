@@ -19,7 +19,8 @@ Each starts when the one before it is done, unless it says otherwise.
   constants, named by `GLOSSARY.md`.
 - **BUG-REVIEW** Check that each `BUG:` and `LATENT BUG:` note is real and rightly marked, and give
   their symptoms one consistent wording, in the game's terms (user, 2026-12-23).
-- **ASM-GAME** The same for the rest of the assembly, using the names NAMES-DATA and NAMES-CODE
-  gave, with record fields by name through TASM `STRUC`s that a tool generates from `TYPES.H`.
+- **ASM-GAME** Comment the rest of the assembly as the hardware and DOS assembly is: per routine
+  a header (what it does, its inputs, what it returns, the registers it changes), a comment per
+  block of instructions, and `ARG`/`LOCAL` names for its stack slots, using the names the C gives, with record fields by name through TASM `STRUC`s that a tool generates from `TYPES.H`.
 - **README-FINAL** Bring `README.md` up to date with the finished project: how far it came,
   what the source and its documents now hold, and how to check it.
