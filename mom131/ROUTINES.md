@@ -3945,7 +3945,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Attack_Lair`](#attack_lair), [`Attack_Unit_With_Human_Group`](#attack_unit_with_human_group), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate) and 6 more.
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Move_Group_Toward`](#move_group_toward) and 6 more.
 - <a id="list_enemy_units_at"></a>**`List_Enemy_Units_At`**: Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y) of plane, or in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x4548C  
@@ -4161,7 +4161,7 @@ The overland map's active group: choosing the units on a square as the group, gi
   `void far Show_Square_In_Map_View(register int * view_x, register int * view_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x489B8  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Scroll_Map_View_At_Edge`](#scroll_map_view_at_edge), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Plane_Shift`](#cast_plane_shift), [`Move_Group_Along_Path`](#move_group_along_path), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Select_Group_At_Square`](#select_group_at_square), [`Show_Combat_Square_Briefly`](#show_combat_square_briefly).
+  Called by [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Plane_Shift`](#cast_plane_shift), [`Move_Group_Along_Path`](#move_group_along_path), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Select_Group_At_Square`](#select_group_at_square), [`Unused_Show_Combat_Square`](#unused_show_combat_square).
 - <a id="scroll_map_view_at_edge"></a>**`Scroll_Map_View_At_Edge`**: Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square wherever square x, y lies on its edge, the columns wrapping round; returns 1 if it scrolled.  
   `int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, int x, int y, int width, int height)`  
   WIZARDS.EXE 0x48ACF  
@@ -4199,7 +4199,7 @@ The overland main screen and its panels: the gold and mana totals, the units dra
   `void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4948F  
   Calls [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Group_Units`](#draw_group_units), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Path_Markers`](#draw_path_markers), [`Draw_Picture`](#draw_picture), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`Reset_Map_Draw`](#reset_map_draw) and 2 more.  
-  Called by [`Move_Group_Along_Path`](#move_group_along_path), [`Redraw_Main_Screen`](#redraw_main_screen), [`Show_Combat_Square_Briefly`](#show_combat_square_briefly).
+  Called by [`Move_Group_Along_Path`](#move_group_along_path), [`Redraw_Main_Screen`](#redraw_main_screen), [`Unused_Show_Combat_Square`](#unused_show_combat_square).
 - <a id="add_unit_spell_glow"></a>**`Add_Unit_Spell_Glow`**: Outlines unit_picture_buf, the unit's figure, in the glow of its first unit spell in the order below, in that spell's realm's colors at glow_step; an invisible unit gets no glow.  
   `void far Add_Unit_Spell_Glow(int unit)`  
   WIZARDS.EXE 0x49568  
@@ -4279,7 +4279,7 @@ The overland main screen and its panels: the gold and mana totals, the units dra
   `void far Build_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5FE  
   Calls [`Build_Minimap`](#build_minimap), [`Get_Minimap_Origin`](#get_minimap_origin), [`Set_Minimap_Size`](#set_minimap_size).  
-  Called by [`Continue_Unit_Move`](#continue_unit_move), [`Move_Group_Along_Path`](#move_group_along_path), [`Pick_Spell_Target`](#pick_spell_target), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Show_Combat_Square_Briefly`](#show_combat_square_briefly).
+  Called by [`Continue_Unit_Move`](#continue_unit_move), [`Move_Group_Along_Path`](#move_group_along_path), [`Pick_Spell_Target`](#pick_spell_target), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Unused_Show_Combat_Square`](#unused_show_combat_square).
 - <a id="draw_income_panel"></a>**`Draw_Income_Panel`**: Draws the main screen's income panel when no group is selected: the human player's net Gold, Food and Mana a turn, a shortage flashing red, and the lasting conjunction, moon or Mana Short.  
   `void far Draw_Income_Panel(void)`  
   WIZARDS.EXE 0x4A662  
@@ -5843,7 +5843,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
   `int far Resolve_Group_Attack(int player, int target, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
   Calls [`Break_Treaty`](#break_treaty), [`Change_City_Owner`](#change_city_owner), [`Change_Relations`](#change_relations), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Empty_Combat_End_Hook`](#empty_combat_end_hook), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items) and 8 more.  
-  Called by [`Attack_Lair`](#attack_lair), [`Attack_Unit_With_Human_Group`](#attack_unit_with_human_group), [`Move_Group_Toward`](#move_group_toward).
+  Called by [`Attack_Lair`](#attack_lair), [`Move_Group_Toward`](#move_group_toward), [`Unused_Human_Group_Attack_Unit`](#unused_human_group_attack_unit).
 - <a id="create_lair_guards"></a>**`Create_Lair_Guards`**: Puts the guards left in lair_sites[lair] on the map as the neutral player's units for a combat, first guards then second, at most nine; guards of a normal unit type (below 154) are undead.  
   `void far Create_Lair_Guards(int lair)`  
   WIZARDS.EXE 0x734F2  
@@ -5854,8 +5854,8 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
   WIZARDS.EXE 0x736A0  
   Calls [`List_Owner_Units_At`](#list_owner_units_at), [`Resolve_Group_Attack`](#resolve_group_attack).  
   Called by [`Enter_Lair`](#enter_lair).
-- <a id="attack_unit_with_human_group"></a>**`Attack_Unit_With_Human_Group`**: Makes the human player's group on unit's square (on plane) attack target_unit's group, from that square.  
-  `void far Attack_Unit_With_Human_Group(int target_unit, int unit, int plane)`  
+- <a id="unused_human_group_attack_unit"></a>**`Unused_Human_Group_Attack_Unit`**: Makes the human player's group on unit's square (on plane) attack target_unit's group, from that square.  
+  `void far Unused_Human_Group_Attack_Unit(int target_unit, int unit, int plane)`  
   WIZARDS.EXE 0x73718  
   Calls [`List_Owner_Units_At`](#list_owner_units_at), [`Resolve_Group_Attack`](#resolve_group_attack).
 - <a id="provoke_hostility"></a>**`Provoke_Hostility`**: After an attack, makes the defender hostile toward the attacker (war if they are at war, none if allied) and restarts the defender's hostility timer at 16..25 turns.  
@@ -5863,8 +5863,8 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
   WIZARDS.EXE 0x737AA  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Resolve_Group_Attack`](#resolve_group_attack).
-- <a id="show_combat_square_briefly"></a>**`Show_Combat_Square_Briefly`**: Briefly shows the combat's square (combat_x, combat_y, combat_plane) on the overland main screen, drawn and held for 6 ticks, then puts the map view's position back as it was.  
-  `void far Show_Combat_Square_Briefly(void)`  
+- <a id="unused_show_combat_square"></a>**`Unused_Show_Combat_Square`**: Briefly shows the combat's square (combat_x, combat_y, combat_plane) on the overland main screen, drawn and held for 6 ticks, then puts the map view's position back as it was.  
+  `void far Unused_Show_Combat_Square(void)`  
   WIZARDS.EXE 0x73838  
   Calls [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Main_Screen`](#draw_main_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Mark_Time`](#mark_time), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Show_Back_Page`](#show_back_page), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).
 

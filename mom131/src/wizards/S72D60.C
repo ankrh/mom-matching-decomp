@@ -148,7 +148,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
                 if (attacker < 6 && defender < 6)
                     Change_Relations(-40, attacker, defender, 9, combat_target_idx, 0);
                 /* the empty "then"s here are the original's: the tests inverted compile differently */
-                if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
+                if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
                 } else {
                     if (attacker < 6 && defender < 6)
                         Declare_War(attacker, defender);
@@ -158,7 +158,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
                             city_list[combat_target_idx].producing = -4;
                     }
                 }
-            } else if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
+            } else if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
             } else
                 empty_city = 1;
         }
@@ -218,7 +218,7 @@ void far Create_Lair_Guards(int lair)
         if (Add_Unit(lair_sites[lair].guard1_unit_type, 5, lair_sites[lair].x, lair_sites[lair].y,
                 lair_sites[lair].plane, 2000) == 1) {
             if (lair_sites[lair].guard1_unit_type < 154)  /* not "|=": that compiles differently */
-                unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | 0x20;
+                unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | MUTATION_UNDEAD;
             num_created++;
         }
     }
@@ -227,7 +227,7 @@ void far Create_Lair_Guards(int lair)
         if (Add_Unit(lair_sites[lair].guard2_unit_type, 5, lair_sites[lair].x, lair_sites[lair].y,
                 lair_sites[lair].plane, 2000) == 1) {
             if (lair_sites[lair].guard2_unit_type < 154)
-                unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | 0x20;
+                unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | MUTATION_UNDEAD;
             num_created++;
         }
     }
@@ -249,7 +249,7 @@ int far Attack_Lair(register int lair, register int player)
 
 /* Makes the human player's group on unit's square (on plane) attack target_unit's group, from that
    square. Nothing in the game calls it. */
-void far Attack_Unit_With_Human_Group(int target_unit, int unit, int plane)
+void far Unused_Human_Group_Attack_Unit(int target_unit, int unit, int plane)
 {
     int num_units, y, on_plane, defender;
     int units[9];
@@ -284,7 +284,7 @@ void far Provoke_Hostility(int attacker, int defender)
 
 /* Briefly shows the combat's square (combat_x, combat_y, combat_plane) on the overland main
    screen, drawn and held for 6 ticks, then puts the map view's position back as it was. */
-void far Show_Combat_Square_Briefly(void)
+void far Unused_Show_Combat_Square(void)
 {
     int saved_view_x, saved_view_y, view_x, view_y;
     saved_view_x = map_view_x;
