@@ -57,10 +57,8 @@ int far Unused_Enter_Lair_At(int x, int y, int plane, int player)
 /* Has player enter lair_sites[lair]: the human player is asked first, the guardians are fought, and
    a win gives the treasure and clears the lair. Returns 1 for a win, 0 for a loss, 99 when the human
    player chooses not to enter. */
-int far Enter_Lair(int lair, int player_num)
+int far Enter_Lair(register int lair, register int player)
 {
-    register int lair_idx = lair;   /* copied: a register parameter takes another register */
-    register int player = player_num;
     int result;
     int notice_top;         /* the treasure notice's y */
     int items[3];
@@ -81,25 +79,25 @@ int far Enter_Lair(int lair, int player_num)
             music = Load_LBX_Entry_Into_Space("MUSIC", 0x69, music_buf);
             Play_Music_Or_Sound(music);
         }
-        result = Ask_Enter_Lair(lair_idx);
-        Far_Set_Bit(1, &lair_sites[lair_idx].flags);
+        result = Ask_Enter_Lair(lair);
+        Far_Set_Bit(1, &lair_sites[lair].flags);
         Play_Background_Music();
         if (result == 0)
             return 99;
     }
     notice_top = 100;
     notice_draw_mode = 0;
-    /* LATENT BUG: combat_target_idx, not lair_idx: entered through Unused_Enter_Lair_At, which leaves
+    /* LATENT BUG: combat_target_idx, not lair: entered through Unused_Enter_Lair_At, which leaves
        combat_target_idx as it is, a prisoner would be placed, and the units counted for it, on
        another lair's square; its one caller passes combat_target_idx */
     combat_x = lair_sites[combat_target_idx].x;
     combat_y = lair_sites[combat_target_idx].y;
     combat_plane = lair_sites[combat_target_idx].plane;
-    if (result == 1 && (lair_sites[lair_idx].guard1_count & 15) > 0) {
+    if (result == 1 && (lair_sites[lair].guard1_count & 15) > 0) {
         notice_draw_mode = 0;
-        result = Attack_Lair(lair_idx, player);
+        result = Attack_Lair(lair, player);
         if (player == human_player)
-            Far_Set_Bit(2, &lair_sites[lair_idx].flags);
+            Far_Set_Bit(2, &lair_sites[lair].flags);
     }
     if (result == 1 && player == human_player) {
         notice_top = 60;
@@ -115,12 +113,12 @@ int far Enter_Lair(int lair, int player_num)
     }
     if (result == 1) {
         num_books_and_retorts = 0;
-        Roll_Lair_Treasure(player, lair_idx, items, &spell, &prisoner_hero, &prisoner_slot, &total_entries,
+        Roll_Lair_Treasure(player, lair, items, &spell, &prisoner_hero, &prisoner_slot, &total_entries,
                            &num_books_and_retorts, books_and_retorts);
         if (player == human_player)
-            Show_Lair_Treasure(lair_idx, notice_top, items, spell, prisoner_slot, total_entries,
+            Show_Lair_Treasure(lair, notice_top, items, spell, prisoner_slot, total_entries,
                                num_books_and_retorts, books_and_retorts);
-        Award_Lair_Gold_And_Mana(lair_idx, player);
+        Award_Lair_Gold_And_Mana(lair, player);
         notice_draw_mode = 0;
         if (prisoner_slot != -1 && player == human_player) {
             Stop_Group_Blink();
@@ -131,7 +129,7 @@ int far Enter_Lair(int lair, int player_num)
             }
             Start_Group_Blink();
         }
-        if (lair_sites[lair_idx].num_items > 0 && player == human_player) {
+        if (lair_sites[lair].num_items > 0 && player == human_player) {
             saved_screen = cur_screen;
             Clear_Controls();
             Reset_Screen_Space();
@@ -143,16 +141,16 @@ int far Enter_Lair(int lair, int player_num)
             Show_Back_Page();
             Copy_Shown_Page_To_Back_Page();
             found_items_at_square = 1;
-            found_items_x = lair_sites[lair_idx].x;
-            found_items_y = lair_sites[lair_idx].y;
-            found_items_plane = lair_sites[lair_idx].plane;
-            Hero_Items_Place_New_Items(lair_sites[lair_idx].num_items, items);
+            found_items_x = lair_sites[lair].x;
+            found_items_y = lair_sites[lair].y;
+            found_items_plane = lair_sites[lair].plane;
+            Hero_Items_Place_New_Items(lair_sites[lair].num_items, items);
             found_items_at_square = 0;
             cur_screen = saved_screen;
         }
         if (spell > -1)
             Learn_Spell(player, spell, 1);
-        Clear_Lair(lair_idx);
+        Clear_Lair(lair);
     }
     confirm_box_x_offset = 0;
     confirm_box_y_offset = 0;
@@ -165,10 +163,9 @@ int far Enter_Lair(int lair, int player_num)
 /* Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's
    picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.
    Returns 1 to enter (always for an unguarded lair), 0 to stay out. */
-int far Ask_Enter_Lair(int lair)
+int far Ask_Enter_Lair(register int lair)
 {
     register int lair_type;
-    register int lair_idx = lair;   /* copied: a register parameter takes another register */
     int picture;
     char *unused_text;      /* allocated, but never used */
     int guarded;
@@ -176,7 +173,7 @@ int far Ask_Enter_Lair(int lair)
     int enter;
 
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    lair_type = lair_sites[lair_idx].type;
+    lair_type = lair_sites[lair].type;
     treasure_text = Near_Allocate_First(500);
     unused_text = Near_Allocate_Next(100);
     strcpy(treasure_text, "You have found ");
@@ -185,14 +182,14 @@ int far Ask_Enter_Lair(int lair)
     strcat(treasure_text, lair_site_names[lair_type]);
     strcat(treasure_text, ".");
     guarded = 0;
-    if ((lair_sites[lair_idx].guard1_count & 15) > 0) {
+    if ((lair_sites[lair].guard1_count & 15) > 0) {
         guarded = 1;
         strcat(treasure_text, "  Scouts have spotted ");
-        if (unit_types[lair_sites[lair_idx].guard1_unit_type].figures == 1) {
-            strcat(treasure_text, Indefinite_Article((int)unit_types[lair_sites[lair_idx].guard1_unit_type].name));
+        if (unit_types[lair_sites[lair].guard1_unit_type].figures == 1) {
+            strcat(treasure_text, Indefinite_Article((int)unit_types[lair_sites[lair].guard1_unit_type].name));
             strcat(treasure_text, " ");
         }
-        strcat(treasure_text, unit_types[lair_sites[lair_idx].guard1_unit_type].name);
+        strcat(treasure_text, unit_types[lair_sites[lair].guard1_unit_type].name);
         strcat(treasure_text, " within the ");
         strcat(treasure_text, lair_site_names[lair_type]);
         strcat(treasure_text, ".  Do you wish to enter?");
@@ -417,8 +414,7 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
             Award_Lair_Books_And_Retorts(player, lair_idx, 1, num_books_and_retorts, books_and_retorts);
             if (*num_books_and_retorts < 1) {
                 if (lair_sites[lair_idx].num_items < 3) {
-                    /* not ++, which compiles otherwise */
-                    lair_sites[lair_idx].num_items = lair_sites[lair_idx].num_items + 1;
+                    lair_sites[lair_idx].num_items += 1;    /* not ++, which compiles otherwise */
                     num_items = lair_sites[lair_idx].num_items;
                     items[num_items - 1] = Create_Random_Item(0, wizard_records[player].spell_books, 1200);
                 } else {
@@ -430,7 +426,7 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
             Award_Lair_Books_And_Retorts(player, lair_idx, 2, num_books_and_retorts, books_and_retorts);
             if (*num_books_and_retorts < 1) {
                 if (lair_sites[lair_idx].num_items < 3) {
-                    lair_sites[lair_idx].num_items = lair_sites[lair_idx].num_items + 1;
+                    lair_sites[lair_idx].num_items += 1;
                     num_items = lair_sites[lair_idx].num_items;
                     items[num_items - 1] = Create_Random_Item(0, wizard_records[player].spell_books, 1200);
                 } else {

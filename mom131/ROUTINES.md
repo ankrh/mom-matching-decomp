@@ -6234,12 +6234,12 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   WIZARDS.EXE 0x62050  
   Calls [`Enter_Lair`](#enter_lair), [`Find_Lair_At`](#find_lair_at).
 - <a id="enter_lair"></a>**`Enter_Lair`**: Has player enter lair_sites[lair]: the human player is asked first, the guardians are fought, and a win gives the treasure and clears the lair.  
-  `int far Enter_Lair(int lair, int player_num)`  
+  `int far Enter_Lair(register int lair, register int player)`  
   WIZARDS.EXE 0x62084  
   Calls [`Ask_Enter_Lair`](#ask_enter_lair), [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Learn_Spell`](#learn_spell), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 13 more.  
   Called by [`Move_Group_Toward`](#move_group_toward), [`Unused_Enter_Lair_At`](#unused_enter_lair_at).
 - <a id="ask_enter_lair"></a>**`Ask_Enter_Lair`**: Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.  
-  `int far Ask_Enter_Lair(int lair)`  
+  `int far Ask_Enter_Lair(register int lair)`  
   WIZARDS.EXE 0x623EE  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Treasure_Box`](#show_treasure_box).  
   Called by [`Enter_Lair`](#enter_lair).
