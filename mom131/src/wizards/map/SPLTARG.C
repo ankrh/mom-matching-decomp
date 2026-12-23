@@ -513,7 +513,7 @@ int far Set_Spell_Target_Square(int col, int row)
     if (spell_target >= 60) spell_target = spell_target - 60;
     spell_target_y = map_view_y + row;
     spell_target_plane = map_plane;
-    if (square_explored[spell_target_plane][spell_target_y][spell_target] == 0 && spell_target_spell != 10) {
+    if (square_explored[spell_target_plane][spell_target_y][spell_target] == 0 && spell_target_spell != SPELL_EARTH_LORE) {
         spell_target = -1;
         spell_target_y = -1;
         spell_target_plane = -1;
@@ -556,7 +556,7 @@ void far Set_Spell_Target_Mouse_Regions(void)
                 square_x = map_view_x + col;
                 if (square_x >= 60) square_x = square_x - 60;
                 square_y = map_view_y + row;
-                if (square_explored[map_plane][square_y][square_x] == 0 && spell_target_spell != 10)
+                if (square_explored[map_plane][square_y][square_x] == 0 && spell_target_spell != SPELL_EARTH_LORE)
                     spell_target_mouse_regions[region].cursor = 3;
             } else {
                 spell_target_mouse_regions[region].cursor = 3;
