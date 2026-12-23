@@ -278,9 +278,10 @@ void far Unused_Human_Group_Attack_Unit(int target_unit, int unit, int plane)
     attack_from_y = y;
     combat_target_type = 0;
     List_Owner_Units_At(x, y, on_plane, human_player, &num_units, units);
-    /* LATENT BUG: an attack on a group (combat_target_type 0) takes a unit_list index as its target,
-       but this passes the target's owner: the attack would go against whatever group holds unit 0..5,
-       on that unit's square. Nothing in the game calls this routine. */
+    /* LATENT BUG: the human player's group would attack not target_unit's group but the group on
+       the square of whichever unit's unit_list index equals the target's owner (0..5). An attack
+       on a group (combat_target_type 0) takes a unit_list index as its target, but this passes
+       defender, unit_list[target_unit].owner. Nothing in the game calls this routine. */
     Resolve_Group_Attack(human_player, defender, num_units, units);
 }
 
@@ -306,9 +307,11 @@ void far Unused_Show_Combat_Square(void)
     int saved_view_x, saved_view_y, view_x, view_y;
     saved_view_x = map_view_x;
     saved_view_y = map_view_y;
-    /* LATENT BUG: view_x, view_y are never set before Show_Square_In_Map_View reads them as the
-       current view; if the stack garbage happened to hold the square in view, the view would be
-       scrolled from that garbage instead of centred. Nothing in the game calls this routine. */
+    /* LATENT BUG: the combat's square would be shown in a view picked by stack garbage: where the
+       garbage happens to put the square in view, that view is kept (scrolled a square at its edge)
+       instead of the map view's own. view_x, view_y are never set, to map_view_x, map_view_y,
+       before Show_Square_In_Map_View reads them as the current view. Nothing in the game calls
+       this routine. */
     Show_Square_In_Map_View(&view_x, &view_y, combat_x, combat_y, combat_plane);
     map_view_x = view_x;
     map_view_y = view_y;
