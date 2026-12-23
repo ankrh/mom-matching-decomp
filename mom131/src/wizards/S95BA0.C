@@ -42,7 +42,7 @@ void far Compute_Wizards_Power(void)
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].owner > -1) {
             owner = magic_nodes[i].owner;
-            if ((magic_nodes[i].flags & 1) > 0) {  /* bit 0: under Warp Node */
+            if ((magic_nodes[i].flags & NODE_WARPED) > 0) {
                 wizard_records[owner].power -= 5;
             } else {
                 node_power = magic_nodes[i].power * (game_magic + 1) / 2;
@@ -109,14 +109,14 @@ int far Unit_Gold_Upkeep(int unit)
 
     owner = unit_list[unit].owner;
     upkeep = 0;
-    if (!(unit_types[unit_list[unit].unit_type].abilities & 1)) {  /* bit 0: fantastic */
+    if (!(unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC)) {
         if (unit_list[unit].unit_type > 0x22) {
             upkeep += unit_types[unit_list[unit].unit_type].upkeep;
-        } else if (!(hero_stats[owner][unit_list[unit].unit_type].abilities & 0x20000000L) && unit_list[unit].unit_type != 0x22) {  /* Noble */
+        } else if (!(hero_stats[owner][unit_list[unit].unit_type].abilities & HERO_NOBLE) && unit_list[unit].unit_type != 0x22) {
             upkeep += unit_types[unit_list[unit].unit_type].upkeep;
         }
     }
-    if (unit_list[unit].mutations & 0x20)  /* undead */
+    if (unit_list[unit].mutations & MUTATION_UNDEAD)
         upkeep = 0;
     if (unit_list[unit].owner != 0) {
         if (game_difficulty == 4)
@@ -152,8 +152,8 @@ int far Army_Food_Upkeep(int player)
 
     upkeep = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == player && !(unit_types[unit_list[i].unit_type].abilities & 1) &&
-            unit_list[i].unit_type > 0x22 && (unit_list[i].mutations & 0x20) == 0)
+        if (unit_list[i].owner == player && !(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) &&
+            unit_list[i].unit_type > 0x22 && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
             upkeep++;
     }
     return upkeep;
@@ -166,8 +166,11 @@ void far All_Armies_Food_Upkeep(int *upkeep)
     for (i = 0; i < 6; i++)
         upkeep[i] = 0;
     for (i = 0; i < unit_count; i++) {
-        if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x22 &&
-            unit_list[i].owner <= num_players && (unit_list[i].mutations & 0x20) == 0)
+        /* LATENT BUG: a unit removed earlier in the turn (owner -1 until Delete_Dead_Units), as
+           Disband_Cheap_Units does, passes owner <= num_players and is counted in upkeep[-1], the
+           stack word below the six counts, which is set again before anything reads it */
+        if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > 0x22 &&
+            unit_list[i].owner <= num_players && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
             upkeep[unit_list[i].owner]++;
     }
 }
@@ -215,7 +218,7 @@ void far Wizard_Net_Income(int player, int *gold, int *food, int *mana)
     }
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].unit_idx > -1) {
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x20000000L)  /* Noble */
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & HERO_NOBLE)
                 gold_total += 10;
         }
     }
@@ -254,8 +257,8 @@ int far Unit_Mana_Upkeep(int unit)
 
     upkeep = 0;
     enchantments = unit_list[unit].enchantments;
-    if (unit_types[unit_list[unit].unit_type].abilities & 1) {  /* bit 0: fantastic */
-        if (unit_list[unit].mutations & 0x20)  /* undead */
+    if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) {
+        if (unit_list[unit].mutations & MUTATION_UNDEAD)
             upkeep += unit_types[unit_list[unit].unit_type].upkeep * 3 / 2;
         else
             upkeep += unit_types[unit_list[unit].unit_type].upkeep;
@@ -302,8 +305,8 @@ int far Enchantments_Upkeep(int player)
     }
     return upkeep;
 }
-/* 1 if two units stand on the same square of the same plane, else 0. */
-int far Units_On_Same_Square(int unit_a, int unit_b)
+/* 1 if two units stand on the same square of the same plane, else 0; nothing calls it. */
+int far Unused_Units_On_Same_Square(int unit_a, int unit_b)
 {
     if (unit_list[unit_a].x == unit_list[unit_b].x && unit_list[unit_a].y == unit_list[unit_b].y &&
         unit_list[unit_a].plane == unit_list[unit_b].plane)
@@ -333,7 +336,8 @@ void far Remove_Unit(int unit, int mode)
             hero_stats[unit_list[unit].owner][unit_list[unit].unit_type].level = unit_list[unit].level;
             if (unit_list[unit].owner == 0) {
                 player_heroes[unit_list[unit].unit_type].experience = unit_list[unit].experience;
-                ((void (far *)(struct Player_Hero far *, char *, int))Far_String_Copy)(player_heroes + unit_list[unit].unit_type,
+                /* segment 0: the name is in DS */
+                Far_String_Copy(player_heroes + unit_list[unit].unit_type,
                     wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].name, 0);
             }
         }
@@ -346,7 +350,7 @@ void far Remove_Unit(int unit, int mode)
             if (mode != 2) {
                 if (unit_list[unit].owner == 0) {
                     player_heroes[unit_list[unit].unit_type].experience = unit_list[unit].experience;
-                    ((void (far *)(struct Player_Hero far *, char *, int))Far_String_Copy)(player_heroes + unit_list[unit].unit_type,
+                    Far_String_Copy(player_heroes + unit_list[unit].unit_type,
                         wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].name, 0);
                 }
                 hero_stats[unit_list[unit].owner][unit_list[unit].unit_type].level = -(unit_list[unit].level + 1);  /* dead */
@@ -358,8 +362,8 @@ void far Remove_Unit(int unit, int mode)
     unit_list[unit].owner = -1;
     unit_list[unit].plane = -1;
 }
-/* Sorts count signed bytes by insertion, largest first. */
-void far Sort_Bytes_Descending(signed char *bytes, int count)
+/* Sorts count signed bytes by insertion, largest first; nothing calls it. */
+void far Unused_Sort_Bytes_Descending(signed char *bytes, int count)
 {
     signed char key;
     int i;
@@ -451,9 +455,9 @@ void far Distribute_Power(int *mana, int *skill, int *research, int player)
     research_share += city_research;
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].unit_idx > -1) {
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x200000L)  /* Sage */
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & HERO_SAGE)
                 research_share += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 3;
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x400000L)  /* super Sage */
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & HERO_SUPER_SAGE)
                 research_share += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 9 / 2;
         }
     }
@@ -551,9 +555,9 @@ int far Wizard_Fame(int player)
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].unit_idx > -1) {
             unit = wizard_records[player].heroes[i].unit_idx;
-            if (hero_stats[player][unit_list[unit].unit_type].abilities & 8)  /* Legendary */
+            if (hero_stats[player][unit_list[unit].unit_type].abilities & HERO_LEGENDARY)
                 fame += (unit_list[unit].level + 1) * 3;
-            if (hero_stats[player][unit_list[unit].unit_type].abilities & 0x10)  /* super Legendary */
+            if (hero_stats[player][unit_list[unit].unit_type].abilities & HERO_SUPER_LEGENDARY)
                 fame += (unit_list[unit].level + 1) * 9 / 2;
         }
     }
@@ -618,15 +622,15 @@ int far Calc_Unit_Level(int unit)
             if (unit_list[unit].experience >= level_experience[3])
                 unit_list[unit].experience = level_experience[3];
         }
-        /* Heroism (0x1000000); x = x ^ y, as ^= compiles differently */
-        if (level >= 3 && (unit_list[unit].enchantments & 0x1000000L))
-            unit_list[unit].enchantments = unit_list[unit].enchantments ^ 0x1000000L;
-        if ((unit_list[unit].enchantments & 0x1000000L) && level < 3)
+        /* x = x ^ y, as ^= compiles differently */
+        if (level >= 3 && (unit_list[unit].enchantments & ENCHANTMENT_HEROISM))
+            unit_list[unit].enchantments = unit_list[unit].enchantments ^ ENCHANTMENT_HEROISM;
+        if ((unit_list[unit].enchantments & ENCHANTMENT_HEROISM) && level < 3)
             level = 3;
         if (wizard_records[unit_list[unit].owner].warlord > 0)
             level++;
-        /* Crusade, for a normal unit (below Magic Spirit, 0x9a) that is not undead (0x20) */
-        if (wizard_records[unit_list[unit].owner].enchantments[17] > 0 && unit_list[unit].unit_type < 0x9a && (unit_list[unit].mutations & 0x20) == 0)
+        /* Crusade (global enchantment 17), for a normal unit (below Magic Spirit, 0x9a) that is not undead */
+        if (wizard_records[unit_list[unit].owner].enchantments[17] > 0 && unit_list[unit].unit_type < 0x9a && (unit_list[unit].mutations & MUTATION_UNDEAD) == 0)
             level++;
     }
     if (level > 8)

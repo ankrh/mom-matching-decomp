@@ -7065,16 +7065,16 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Enchantments_Upkeep(int player)`  
   WIZARDS.EXE 0x968CA  
   Called by [`Dissipate_Enchantments`](#dissipate_enchantments), [`Total_Mana_Upkeep`](#total_mana_upkeep).
-- <a id="units_on_same_square"></a>**`Units_On_Same_Square`**: 1 if two units stand on the same square of the same plane, else 0.  
-  `int far Units_On_Same_Square(int unit_a, int unit_b)`  
+- <a id="unused_units_on_same_square"></a>**`Unused_Units_On_Same_Square`**: 1 if two units stand on the same square of the same plane, else 0; nothing calls it.  
+  `int far Unused_Units_On_Same_Square(int unit_a, int unit_b)`  
   WIZARDS.EXE 0x96906
 - <a id="remove_unit"></a>**`Remove_Unit`**: Takes a unit out of the game (owner and plane -1).  
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
   Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning) and 15 more.
-- <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
-  `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
+- <a id="unused_sort_bytes_descending"></a>**`Unused_Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first; nothing calls it.  
+  `void far Unused_Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
 - <a id="list_square_units"></a>**`List_Square_Units`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane, skipping removed units (owner -1), and stores their number in *count; as List_Units_On_Plane_At.  
   `void far List_Square_Units(int x, int y, int plane, int *count, int *units)`  

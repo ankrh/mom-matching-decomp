@@ -410,7 +410,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (181)
+## Latent bugs (182)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -527,6 +527,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Add_Spell_Book_Pages`](ROUTINES.md#add_spell_book_pages) in `S90C20.C`: the page holding the spell (num_spell_book_pages) was meant, not its slot on the page; every caller sets cur_spell_book_page itself afterwards, so no book opens at it
 - [`Show_Learned_Spell`](ROUTINES.md#show_learned_spell) in `S932C0.C`: the realm should be (spell - 1) / 40; for the first spell of a realm this would make the first spell of the realm before it learnable instead. The callers have already marked the spell known, so it is always found and this never runs.
 - [`Replace_Known_Research_Spell`](ROUTINES.md#replace_known_research_spell) in `S932C0.C`: with no spell being researched (0) this reads spell_status[0][-1], the high byte of researching_spell itself; that is then 0, never 2, so nothing goes wrong
+- [`All_Armies_Food_Upkeep`](ROUTINES.md#all_armies_food_upkeep) in `S95BA0.C`: a unit removed earlier in the turn (owner -1 until Delete_Dead_Units), as Disband_Cheap_Units does, passes owner <= num_players and is counted in upkeep[-1], the stack word below the six counts, which is set again before anything reads it
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: returns no value here and at the returns above but the first; no caller reads it, but one that did would get whatever the last calculation left
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: unlike a shot at a unit, a Caster's magical attack costs ammo here, not mana, and a hero loses its magical attack below 5 mana, not below 3; would show only if a hero or a Caster were a Wall Crusher, and none is
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
