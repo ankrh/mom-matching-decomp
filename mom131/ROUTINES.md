@@ -626,23 +626,23 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 
 ## S093A0.C
 
-- <a id="dos_open_file"></a>**`DOS_Open_File`**: Opens the file name by mode ("r"/"rb": 3D00h read, "w"/"wb": 3C00h create, else 3D02h read/write); returns the DOS handle, or the error code if DOS failed.  
+- <a id="dos_open_file"></a>**`DOS_Open_File`**: Opens the file name by mode ("r"/"rb": 3D00h read, "w"/"wb": 3C00h create, else, as "r+", 3D02h read/write) and keeps its handle in dos_file_handle, which the other DOS_ file routines use; returns the DOS handle, or DOS's error code if it failed, which no caller tells apart.  
   `int far DOS_Open_File(char * name, char * mode)`  
   WIZARDS.EXE 0x93A1, MAGIC.EXE 0x887D, ITEMMAKE.EXE 0xE6CB  
   Called by [`Load_Game`](#load_game), [`Load_Recording`](#load_recording), [`Load_World_Data_Space`](#load_world_data_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Save_Game`](#save_game), [`Save_Recording`](#save_recording), [`Save_World_Data_Space`](#save_world_data_space).
-- <a id="dos_read_file"></a>**`DOS_Read_File`**: Reads size*count bytes from the open file into buf_segment:buf_offset (DS when buf_segment is 0), like fread; callers pass a far pointer as the two words. handle is not used.  
+- <a id="dos_read_file"></a>**`DOS_Read_File`**: Reads size*count bytes from the file opened last (dos_file_handle) into buf_segment:buf_offset (DS when buf_segment is 0), like fread; callers pass a far pointer, an offset and segment, or a near pointer and 0 for the two words. handle is not used.  
   `void far DOS_Read_File(unsigned buf_offset, unsigned buf_segment, int size, int count, int handle)`  
   WIZARDS.EXE 0x9418, MAGIC.EXE 0x88F4, ITEMMAKE.EXE 0xE742  
   Called by [`Load_Game`](#load_game), [`Load_Recording`](#load_recording), [`Load_Timbre`](#load_timbre), [`Load_World_Data_Space`](#load_world_data_space).
-- <a id="dos_write_file"></a>**`DOS_Write_File`**: Writes size*count bytes from buf_segment:buf_offset (DS when buf_segment is 0) to the open file, like fwrite; returns DOS's AX, the bytes written.  
-  `int far DOS_Write_File(unsigned buf_offset, unsigned buf_segment, int size, int count)`  
+- <a id="dos_write_file"></a>**`DOS_Write_File`**: Writes size*count bytes from buf_segment:buf_offset (DS when buf_segment is 0) to the file opened last (dos_file_handle), like fwrite; returns DOS's AX, the bytes written. handle is not used.  
+  `int far DOS_Write_File(unsigned buf_offset, unsigned buf_segment, int size, int count, int handle)`  
   WIZARDS.EXE 0x9447, MAGIC.EXE 0x8923, ITEMMAKE.EXE 0xE771  
   Called by [`Save_Game`](#save_game), [`Save_Recording`](#save_recording), [`Save_World_Data_Space`](#save_world_data_space).
-- <a id="dos_seek_file"></a>**`DOS_Seek_File`**: Moves the open file's position to position from origin (0 start, 1 current, 2 end), like fseek; returns DOS's AX, the new position's low word. handle is not used.  
+- <a id="dos_seek_file"></a>**`DOS_Seek_File`**: Moves the position of the file opened last (dos_file_handle) to position from origin (0 start, 1 current, 2 end), like fseek; returns DOS's AX, the new position's low word. handle is not used.  
   `int far DOS_Seek_File(int handle, long position, int origin)`  
   WIZARDS.EXE 0x9476, MAGIC.EXE 0x8952, ITEMMAKE.EXE 0xE7A0  
   Called by [`Load_Timbre`](#load_timbre).
-- <a id="dos_close_file"></a>**`DOS_Close_File`**: Closes the open file (dos_file_handle); handle is not used.  
+- <a id="dos_close_file"></a>**`DOS_Close_File`**: Closes the file opened last (dos_file_handle); handle is not used.  
   `void far DOS_Close_File(int handle)`  
   WIZARDS.EXE 0x948C, MAGIC.EXE 0x8968, ITEMMAKE.EXE 0xE7B6  
   Called by [`Load_Game`](#load_game), [`Load_Recording`](#load_recording), [`Load_World_Data_Space`](#load_world_data_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Save_Game`](#save_game), [`Save_Recording`](#save_recording), [`Save_World_Data_Space`](#save_world_data_space).

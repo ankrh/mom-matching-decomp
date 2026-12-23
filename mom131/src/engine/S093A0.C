@@ -1,8 +1,9 @@
 #include "MOM.H"
 int dos_byte_count;
 int dos_file_handle;
-/* Opens the file name by mode ("r"/"rb": 3D00h read, "w"/"wb": 3C00h create, else 3D02h
-   read/write); returns the DOS handle, or the error code if DOS failed. */
+/* Opens the file name by mode ("r"/"rb": 3D00h read, "w"/"wb": 3C00h create, else, as "r+",
+   3D02h read/write) and keeps its handle in dos_file_handle, which the other DOS_ file routines
+   use; returns the DOS handle, or DOS's error code if it failed, which no caller tells apart. */
 int far DOS_Open_File(char * name, char * mode)
 {
     if (stricmp(mode, "r") == 0 || stricmp(mode, "rb") == 0) {
@@ -34,8 +35,9 @@ int far DOS_Open_File(char * name, char * mode)
     return dos_file_handle;
 }
 
-/* Reads size*count bytes from the open file into buf_segment:buf_offset (DS when buf_segment
-   is 0), like fread; callers pass a far pointer as the two words. handle is not used. */
+/* Reads size*count bytes from the file opened last (dos_file_handle) into
+   buf_segment:buf_offset (DS when buf_segment is 0), like fread; callers pass a far pointer, an
+   offset and segment, or a near pointer and 0 for the two words. handle is not used. */
 void far DOS_Read_File(unsigned buf_offset, unsigned buf_segment, int size, int count, int handle)
 {
     dos_byte_count = size * count;
@@ -58,9 +60,10 @@ void far DOS_Read_File(unsigned buf_offset, unsigned buf_segment, int size, int 
     }
 }
 
-/* Writes size*count bytes from buf_segment:buf_offset (DS when buf_segment is 0) to the open
-   file, like fwrite; returns DOS's AX, the bytes written. Callers pass the handle, not used. */
-int far DOS_Write_File(unsigned buf_offset, unsigned buf_segment, int size, int count)
+/* Writes size*count bytes from buf_segment:buf_offset (DS when buf_segment is 0) to the file
+   opened last (dos_file_handle), like fwrite; returns DOS's AX, the bytes written. handle is
+   not used. */
+int far DOS_Write_File(unsigned buf_offset, unsigned buf_segment, int size, int count, int handle)
 {
     dos_byte_count = size * count;
     if (buf_segment == 0) {
@@ -82,8 +85,9 @@ int far DOS_Write_File(unsigned buf_offset, unsigned buf_segment, int size, int 
     }
 }
 
-/* Moves the open file's position to position from origin (0 start, 1 current, 2 end), like
-   fseek; returns DOS's AX, the new position's low word. handle is not used. */
+/* Moves the position of the file opened last (dos_file_handle) to position from origin (0
+   start, 1 current, 2 end), like fseek; returns DOS's AX, the new position's low word. handle
+   is not used. */
 int far DOS_Seek_File(int handle, long position, int origin)
 {
     /* Assembly: a DOS call (ASSEMBLY.md). */
@@ -97,7 +101,7 @@ int far DOS_Seek_File(int handle, long position, int origin)
     }
 }
 
-/* Closes the open file (dos_file_handle); handle is not used. */
+/* Closes the file opened last (dos_file_handle); handle is not used. */
 void far DOS_Close_File(int handle)
 {
     /* Assembly: a DOS call (ASSEMBLY.md). */
