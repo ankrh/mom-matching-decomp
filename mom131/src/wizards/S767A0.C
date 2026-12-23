@@ -58,7 +58,7 @@ void far Draw_Combat_Screen(void)
     if (combat_opponent == 5) {     /* the neutral player */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == combat_opponent) {
-                if (unit_types[unit_list[battle_units[i].unit_idx].unit_type].abilities & 1) {
+                if (unit_types[unit_list[battle_units[i].unit_idx].unit_type].abilities & ABILITY_FANTASTIC) {
                     neutral_kind = 1;
                     break;
                 } else {
@@ -172,9 +172,9 @@ void far Draw_Combat_Screen(void)
     }
 }
 /*
- * Draws the active unit's panel in the combat status bar: its figure centred in a 32x25 box, its
- * Melee, Range and Moves, its hero or unit type name and its damage bar; with no active unit (a
- * Magic Vortex being moved) the vortex and "Move Magic Vortex 1 Space".
+ * Draws the active unit's panel in the combat status bar: its figure centred in a 32x25 box (outlined
+ * if its unit type has Invisibility), its Melee, Range and Moves, its hero or unit type name and its
+ * damage bar; with no active unit (a Magic Vortex being moved) the vortex and "Move Magic Vortex 1 Space".
  */
 void far Draw_Active_Unit_Panel(void)
 {
@@ -193,7 +193,7 @@ void far Draw_Active_Unit_Panel(void)
     if (active_battle_unit != -1) {
         Draw_Figure_Picture_To_Bitmap(battle_units[active_battle_unit].figure_pictures_idx, 2, battle_units[active_battle_unit].owner, battle_units[active_battle_unit].enchantment_outline, 0);
         Apply_Picture_Effect(battle_units[active_battle_unit].picture_effect);
-        if (unit_types[unit_list[battle_units[active_battle_unit].unit_idx].unit_type].abilities & 0x40) {
+        if (unit_types[unit_list[battle_units[active_battle_unit].unit_idx].unit_type].abilities & ABILITY_INVISIBILITY) {
             Outline_Bitmap(work_picture_buf, 1);
         }
         unit_idx = battle_units[active_battle_unit].unit_idx;
@@ -261,6 +261,9 @@ void far Draw_Combat_Buttons(void)
         Draw_Picture(0x90, 0xB2, combat_info_button_disabled);
         Draw_Picture(0x90, 0xBC, combat_flee_button_disabled);
     } else {
+        /* LATENT BUG: while the human moves their Magic Vortex active_battle_unit is -1, and this reads
+           a battle unit before the start of the table; but the combat turn has just begun, so
+           wizard_can_cast is 1 and the Spell button shows enabled whatever lies there. */
         if ((battle_units[active_battle_unit].moves > 0
              && (battle_units[active_battle_unit].mana >= 3 || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1
                  || battle_units[active_battle_unit].charges > 0))
