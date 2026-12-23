@@ -2923,10 +2923,10 @@ extern int road_start_x, road_start_y, road_dest_x, road_dest_y, road_turns, roa
 extern int spell_target_cancel_control, casting_cycle_up, casting_cycle_down;
 extern struct Mouse_Region *spell_target_mouse_regions;
 extern int spell_target_cursor, spell_target, spell_target_y, spell_target_plane, spell_target_kind, spell_target_col, spell_target_row;
-extern char g_C14A[];
+extern char unused_C14A[];
 extern char *spell_target_prompt;
-extern char g_C146[];
-extern int g_C144, g_C142, spell_target_start_plane, spell_target_spell;
+extern char unused_C146[];
+extern int unused_C144, unused_C142, spell_target_start_plane, spell_target_spell;
 /* UNITVIEW.C */
 extern int unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_item_picture_buf, ability_picture_controls[], ability_name_controls[], item_picture_controls[], item_name_controls[];
 extern long shown_ability_enchantments[];

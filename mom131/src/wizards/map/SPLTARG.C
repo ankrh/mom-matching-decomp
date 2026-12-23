@@ -4,11 +4,11 @@
 #include "GLOBALS.H"
 int spell_target_spell;
 int spell_target_start_plane;
-int g_C142;
-int g_C144;
-char g_C146[2];
+int unused_C142;
+int unused_C144;
+char unused_C146[2];
 char *spell_target_prompt;
-char g_C14A[22];
+char unused_C14A[22];
 int spell_target_row; /* map view row 1..8 */
 int spell_target_col; /* map view column 1..10 */
 int spell_target_kind; /* 0 friendly unit, 1 friendly group, 2 enemy unit, 3 enemy group, 4 space, 5 friendly city, 6 enemy city, 7 magic node */
@@ -46,8 +46,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
     spell_target = -1;
     spell_target_y = -1;
     spell_target_plane = -1;
-    g_C144 = 0;
-    g_C142 = 1;
+    unused_C144 = 0;
+    unused_C142 = 1;
     spell_target_start_plane = map_plane;
     Stop_Group_Blink();
     Set_Text_Shadow_Color(0);
