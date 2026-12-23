@@ -360,8 +360,7 @@ int far AI_Set_Mode(register int player)
    and personality for hostile (2) or war (3); 3 toward the neutral player. Returns 0 while the
    timer runs; else falls off the end.
    Changed in CP 1.60 (W252AI, W661DIPL): a Lawful or Peaceful wizard never re-evaluates its
-   hostility here, so turns hostile only when attacked, and a wizard turns hostile to one casting
-   Spell of Mastery rather than to the casting of Fire Elemental.
+   hostility here, so turns hostile only when attacked.
    Changed in CP 1.60 (W298AI): an Aggressive wizard at war also gets the 1 in 10 chance of the
    highest hostility, and the personality bonus is (4 - personality) x 8 (Maniacal +32 down to
    Peaceful -8) in place of the personality_relation_bonus table.
