@@ -192,8 +192,8 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     /* the cost, a quarter more for each level; a hero the wizard cannot pay for (before
      * Charismatic halves the price) goes unseen, and comes again a level higher, up to Champion */
     hire_price = unit_types[hero].cost + unit_list[unit_count - 1].level * unit_types[hero].cost / 4;
-    /* BUG: the gold is tested against the full price before Charismatic halves it, so a Charismatic
-       wizard with enough gold for the halved price but not the full one is never offered the hero.
+    /* BUG: a Charismatic wizard with gold enough for a hero's halved price but not its full price is
+       not offered the hero. The gold is compared with hire_price before Charismatic halves it.
        Fixed in CP 1.60 (IW098). */
     if (wizard_records[0].gold < hire_price && offer_type == 0) {
         if (unit_list[unit_count - 1].level < 4) {
@@ -265,9 +265,10 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     }
     if (accepted == 1) {
         Set_Font(4, 4, 4, 4);
-        /* LATENT BUG: Edit_Text takes no hotkey, as Add_Text_Entry does: the empty key string lands
-           in its help entry, and the -1 meant for it is ignored. A click ends the name's entry
-           before any help could show, so the wrong help entry is never seen. */
+        /* LATENT BUG: help on the hero's name box would come from a wrong help entry instead of none.
+           Edit_Text takes no key string, as Add_Text_Entry does, so the "" passed lands in its
+           help_entry and the -1 meant for it is ignored. Edit_Text reads keys and clicks itself and
+           ends at any click, never looking up a control's help, so the wrong entry is never used. */
         Edit_Text(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[hero_slot].name, 0xd, 0, 0, 0, cursor_colors,
                   "", -1);
         Far_String_Copy(&player_heroes[hero], wizard_records[0].heroes[hero_slot].name, 0);
@@ -398,7 +399,8 @@ int far AI_Hire_Hero(int player_arg, int hero_slot, int unit_type)
         wizard_records[player].gold -= cost;
         hero_stats[player][unit_type].level = -20; /* hired */
     }
-    /* LATENT BUG: no value is returned once the hero is hired or the gold falls short; its one
-       caller, Roll_Merchant_And_Hire_Offers, ignores the result. */
+    /* LATENT BUG: whether the computer wizard hired the hero would be read wrongly. Once the hero is
+       hired or the gold falls short, AI_Hire_Hero returns no value, leaving whatever AX holds; its
+       one caller, Roll_Merchant_And_Hire_Offers, ignores the result. */
 }
 
