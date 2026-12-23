@@ -24,8 +24,8 @@ void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)
             Draw_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i]);
             break;
         case 1:
-            /* the original pushes width as a fourth argument to Draw_String_Right and
-               Draw_String_Centered, whose prototypes (used by other files) take three */
+            /* the cast passes width as a fourth argument, which Draw_String_Right and
+               Draw_String_Centered do not take; the bytes need it */
             ((int (far *)(int, int, char *, int))Draw_String_Right)(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 2:
@@ -44,8 +44,8 @@ void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)
     num_wrap_boxes = 0;
 }
 /* Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0),
-   right (1) or centred (2); it has no justified alignment. */
-void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)
+   right (1) or centred (2); it has no justified alignment. No routine calls it. */
+void far Unused_Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)
 {
     int i;
 
@@ -56,8 +56,8 @@ void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int alig
             Draw_Clipped_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i]);
             break;
         case 1:
-            /* the original pushes width as a fourth argument to Draw_Clipped_String_Right and
-               Draw_Clipped_String_Centered, whose prototypes (used by other files) take three */
+            /* the cast passes width as a fourth argument, which Draw_Clipped_String_Right and
+               Draw_Clipped_String_Centered do not take; the bytes need it */
             ((int (far *)(int, int, char *, int))Draw_Clipped_String_Right)(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 2:
@@ -70,8 +70,9 @@ void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int alig
 }
 
 /* Lays text out as Draw_Wrapped_Text would draw it and adds a click area (Add_Set_Value_Area) over each
-   span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`. */
-void far Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int variable, char *key, int help_entry)
+   span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`,
+   and each makes Get_Input return the first area's index. No routine calls it. */
+void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int variable, char *key, int help_entry)
 {
     int font_height;
     int char_spacing;
@@ -103,6 +104,9 @@ void far Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, i
     slack = 0;
     for (i = 0; i < num_text_lines; i++) {
         text_width = Get_String_Width(text + text_line_starts[i]);
+        /* LATENT BUG: slack keeps the line before's value here, so on the last line of
+           justified text, which is drawn left aligned, each space is still widened and the
+           areas fall to the right of their words */
         if (num_text_lines - 1 == i && align == 3) {
             align = 0;
         }
@@ -128,7 +132,9 @@ void far Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, i
                 spare_pixels = 0;
                 p = text_line_starts[i];
                 num_spaces = 0;
-                /* the original tests p, not text[p], against 0x1D */
+                /* LATENT BUG: p, not text[p], is tested against 0x1D, so the count of the
+                   line's spaces runs on past a 0x1D code, or stops at the string's 30th
+                   character, and the areas on a justified line fall off its words */
                 while (text[p] != 0 && text[p] != 0x0D && text[p] != 0x14 && text[p] != 0x19 &&
                        text[p] != 0x15 && p != 0x1D) {
                     if (text[p] == ' ') {
@@ -276,7 +282,9 @@ int far Wrap_Text(int x, int y, int width, char *text)
                 text_line_tops[num_text_lines] = line_y;
                 text_line_starts[num_text_lines] = line_start;
                 num_text_lines++;
-                /* the original reads the first digit twice */
+                /* LATENT BUG: the first digit is read twice and the second never, so the line
+                   goes to 11 times the first digit ("12" gives 11, not 12); no text the game
+                   wraps uses these codes */
                 if (end_char == 0x19) {
                     number = (text[p] - '0') * 10;
                     number += text[p] - '0';
@@ -312,9 +320,9 @@ int far Wrap_Text(int x, int y, int width, char *text)
         }
     }
 }
-/* Returns the height in pixels of text wrapped within width (0 if it has no lines). Callers pass
-   an alignment as a third argument, which the routine ignores; the prototype leaves its
-   parameters open for that. */
+/* Returns the height in pixels of text wrapped within width (0 if it has no lines). Some callers
+   pass an alignment as a third argument, which the routine ignores, and others pass none; the
+   prototype leaves its parameters open for that. */
 int far Get_Wrapped_Text_Height(int width, char *text, int unused)
 {
     int font_height;
@@ -322,6 +330,9 @@ int far Get_Wrapped_Text_Height(int width, char *text, int unused)
 
     font_height = Far_Peek_Byte(fonts_seg, 0x10);
     Wrap_Text(0, 0, width, text);
+    /* LATENT BUG: a text that runs past the screen's bottom returns here with the 0x15 marks
+       Wrap_Text put in it, so drawing it later would stop at its first wrap; no text the game
+       measures is that tall */
     if (num_text_lines < 1) {
         return 0;
     }
@@ -397,8 +408,8 @@ void far Add_Wrap_Box(int left, int top, int right, int bottom)
 }
 
 /* Adds, as Add_Wrap_Box does, a box for a picture drawn at (left, top), sized by the width and
-   height at the start of the picture's segment. */
-void far Add_Picture_Wrap_Box(int left, int top, int picture)
+   height at the start of the picture's segment. No routine calls it. */
+void far Unused_Add_Picture_Wrap_Box(int left, int top, int picture)
 {
     int width;
     int height;
@@ -437,8 +448,8 @@ int far Get_Font_Height(void)
 }
 
 /* Returns the width of the current font's widest character (of its 0x60 characters from ' ' on)
-   plus its character spacing. */
-int far Get_Font_Max_Char_Width(void)
+   plus its character spacing. No routine calls it. */
+int far Unused_Get_Font_Max_Char_Width(void)
 {
     int char_width;
     register int widest;
@@ -468,9 +479,10 @@ void far Draw_Wrapped_Text_To_Bitmap(int x, int y, int width, char *text, int al
             Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], bitmap_seg);
             break;
         case 1:
-            /* the original pushes width before bitmap_seg, as a fourth argument, to
-               Draw_String_Right_To_Bitmap and Draw_String_Centered_To_Bitmap, whose prototypes
-               (used by other files) take four */
+            /* LATENT BUG: the cast passes width where Draw_String_Right_To_Bitmap and
+               Draw_String_Centered_To_Bitmap take the bitmap's segment, so right-aligned or
+               centred text would be drawn into the memory at segment width, not the bitmap;
+               every caller aligns its text left. The bytes need the cast. */
             ((void (far *)(int, int, char *, int, unsigned))Draw_String_Right_To_Bitmap)(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
             break;
         case 2:

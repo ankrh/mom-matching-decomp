@@ -400,11 +400,11 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_peek_byte"></a>**`Far_Peek_Byte`**: Returns the byte at far_seg:far_off, zero-extended.  
   `unsigned far Far_Peek_Byte(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A29, MAGIC.EXE 0x6F05, ITEMMAKE.EXE 0xCEF1  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Build_Remap_Tables`](#build_remap_tables), [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Get_Font_Max_Char_Width`](#get_font_max_char_width), [`Get_Picture_Full_Frames_Flag`](#get_picture_full_frames_flag) and 5 more.
+  Called by [`Build_Remap_Table_Range`](#build_remap_table_range), [`Build_Remap_Tables`](#build_remap_tables), [`Draw_Bitmap_Quad`](#draw_bitmap_quad), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Get_Picture_Full_Frames_Flag`](#get_picture_full_frames_flag), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Save_Text_Background_Colors`](#save_text_background_colors) and 5 more.
 - <a id="far_peek_word"></a>**`Far_Peek_Word`**: Returns the word at far_seg:far_off.  
   `int far Far_Peek_Word(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A3D, MAGIC.EXE 0x6F19, ITEMMAKE.EXE 0xCF05  
-  Called by [`Add_Picture_Wrap_Box`](#add_picture_wrap_box), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Bitmap_Color_Range`](#clear_bitmap_color_range), [`Clear_Bitmap_Outside_Rectangle`](#clear_bitmap_outside_rectangle), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string) and 44 more.
+  Called by [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Bitmap_Color_Range`](#clear_bitmap_color_range), [`Clear_Bitmap_Outside_Rectangle`](#clear_bitmap_outside_rectangle), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Along_Line`](#draw_bitmap_along_line), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_EMM_Animation`](#draw_emm_animation) and 44 more.
 - <a id="far_peek_dword"></a>**`Far_Peek_Dword`**: Returns in DX:AX the doubleword at far_seg:far_off (low word first in memory).  
   `long far Far_Peek_Dword(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A4F, MAGIC.EXE 0x6F2B, ITEMMAKE.EXE 0xCF17  
@@ -498,7 +498,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap) and 33 more.
+  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book) and 33 more.
 - <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
   `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
@@ -1141,12 +1141,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Clipped_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xCB62, MAGIC.EXE 0xC03E, ITEMMAKE.EXE 0x11E8C  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Clipped_Long_Number_Right`](#draw_clipped_long_number_right), [`Draw_Clipped_Number_Right`](#draw_clipped_number_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Far_String_Right_Clipped`](#draw_far_string_right_clipped).
+  Called by [`Draw_Clipped_Long_Number_Right`](#draw_clipped_long_number_right), [`Draw_Clipped_Number_Right`](#draw_clipped_number_right), [`Draw_Far_String_Right_Clipped`](#draw_far_string_right_clipped), [`Unused_Draw_Clipped_Wrapped_Text`](#unused_draw_clipped_wrapped_text).
 - <a id="draw_clipped_string_centered"></a>**`Draw_Clipped_String_Centered`**: The clipped Draw_String_Centered: draws text centred on x inside the clip window; returns the end x.  
   `int far Draw_Clipped_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCB97, MAGIC.EXE 0xC073, ITEMMAKE.EXE 0x11EC1  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Hero_Items_Draw_Held_Item`](#hero_items_draw_held_item).
+  Called by [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Hero_Items_Draw_Held_Item`](#hero_items_draw_held_item), [`Unused_Draw_Clipped_Wrapped_Text`](#unused_draw_clipped_wrapped_text).
 - <a id="draw_clipped_number_right"></a>**`Draw_Clipped_Number_Right`**: The clipped Draw_Number_Right: draws value in decimal ending at x inside the clip window; returns the end x.  
   `int far Draw_Clipped_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCBD2, MAGIC.EXE 0xC0AE, ITEMMAKE.EXE 0x11EFC  
@@ -1234,7 +1234,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Clipped_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD400, MAGIC.EXE 0xC8DC, ITEMMAKE.EXE 0x1272A  
   Calls [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Run_Chancellor_Screen`](#run_chancellor_screen).
+  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Unused_Draw_Clipped_Wrapped_Text`](#unused_draw_clipped_wrapped_text).
 - <a id="draw_clipped_unstyled_string"></a>**`Draw_Clipped_Unstyled_String`**: The clipped Draw_Unstyled_String, one line only: draws text (near, DS) at (x, y) a character at a time with Draw_Clipped_Char, obeying the colour codes when use_color_codes is nonzero and stopping at the end or at any other text code.  
   `int far Draw_Clipped_Unstyled_String(int x, int y, char *text, int use_color_codes)`  
   WIZARDS.EXE 0xD5BA, MAGIC.EXE 0xCA96, ITEMMAKE.EXE 0x128E4  
@@ -1359,7 +1359,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="get_string_width"></a>**`Get_String_Width`**: Returns in AX the width in pixels of text in the current font: the widths of its characters 20h-7Dh plus the font's gap between each two.  
   `int far Get_String_Width(char *text)`  
   WIZARDS.EXE 0xE26A, MAGIC.EXE 0xD746, ITEMMAKE.EXE 0x13594  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Center_List_Box`](#center_list_box), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Mirror_Page`](#draw_mirror_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page) and 12 more.
+  Called by [`Center_List_Box`](#center_list_box), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Mirror_Page`](#draw_mirror_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message) and 12 more.
 - <a id="draw_clipped_glyph"></a>**`Draw_Clipped_Glyph`**: Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at (x [bp+6], y [bp+8]).  
   `void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)`  
   WIZARDS.EXE 0xE2BF, MAGIC.EXE 0xD79B, ITEMMAKE.EXE 0x135E9  
@@ -1377,19 +1377,19 @@ The screen routines address video memory a row at a time: row y of the page that
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
   Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Screen`](#draw_city_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen) and 17 more.
-- <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
-  `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
+- <a id="unused_draw_clipped_wrapped_text"></a>**`Unused_Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
+  `void far Unused_Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).
-- <a id="add_marked_text_areas"></a>**`Add_Marked_Text_Areas`**: Lays text out as Draw_Wrapped_Text would draw it and adds a click area (Add_Set_Value_Area) over each span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`.  
-  `void far Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int variable, char *key, int help_entry)`  
+- <a id="unused_add_marked_text_areas"></a>**`Unused_Add_Marked_Text_Areas`**: Lays text out as Draw_Wrapped_Text would draw it and adds a click area (Add_Set_Value_Area) over each span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`, and each makes Get_Input return the first area's index.  
+  `void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int variable, char *key, int help_entry)`  
   WIZARDS.EXE 0xE665, MAGIC.EXE 0xDB41, ITEMMAKE.EXE 0x1398F  
   Calls [`Add_Set_Value_Area`](#add_set_value_area), [`Far_Peek_Byte`](#far_peek_byte), [`Get_Control_Count`](#get_control_count), [`Get_String_Width`](#get_string_width), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Wrap_Text`](#wrap_text).
 - <a id="wrap_text"></a>**`Wrap_Text`**: Wraps text into lines of the current font within width pixels from (x, y), around the wrap boxes, marking each wrap with 0x15; returns 0 with no lines if it runs past the screen's bottom.  
   `int far Wrap_Text(int x, int y, int width, char *text)`  
   WIZARDS.EXE 0xE978, MAGIC.EXE 0xDE54, ITEMMAKE.EXE 0x13CA2  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
+  Called by [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Unused_Add_Marked_Text_Areas`](#unused_add_marked_text_areas), [`Unused_Draw_Clipped_Wrapped_Text`](#unused_draw_clipped_wrapped_text).
 - <a id="get_wrapped_text_height"></a>**`Get_Wrapped_Text_Height`**: Returns the height in pixels of text wrapped within width (0 if it has no lines).  
   `int far Get_Wrapped_Text_Height(int width, char *text, int unused)`  
   WIZARDS.EXE 0xECA8, MAGIC.EXE 0xE184, ITEMMAKE.EXE 0x13FD2  
@@ -1408,21 +1408,21 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Add_Wrap_Box(int left, int top, int right, int bottom)`  
   WIZARDS.EXE 0xEE3F, MAGIC.EXE 0xE31B, ITEMMAKE.EXE 0x14169  
   Called by [`Draw_Treasure_Box`](#draw_treasure_box), [`Show_Treasure_Box`](#show_treasure_box).
-- <a id="add_picture_wrap_box"></a>**`Add_Picture_Wrap_Box`**: Adds, as Add_Wrap_Box does, a box for a picture drawn at (left, top), sized by the width and height at the start of the picture's segment.  
-  `void far Add_Picture_Wrap_Box(int left, int top, int picture)`  
+- <a id="unused_add_picture_wrap_box"></a>**`Unused_Add_Picture_Wrap_Box`**: Adds, as Add_Wrap_Box does, a box for a picture drawn at (left, top), sized by the width and height at the start of the picture's segment.  
+  `void far Unused_Add_Picture_Wrap_Box(int left, int top, int picture)`  
   WIZARDS.EXE 0xEE83, MAGIC.EXE 0xE35F, ITEMMAKE.EXE 0x141AD  
   Calls [`Far_Peek_Word`](#far_peek_word).
 - <a id="restore_wrapped_spaces"></a>**`Restore_Wrapped_Spaces`**: Turns the 0x15 line-break marks that Wrap_Text puts in place of the spaces where it wraps a text back into spaces.  
   `void far Restore_Wrapped_Spaces(char *text)`  
   WIZARDS.EXE 0xEEF7, MAGIC.EXE 0xE3D3, ITEMMAKE.EXE 0x14221  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
+  Called by [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Unused_Add_Marked_Text_Areas`](#unused_add_marked_text_areas), [`Unused_Draw_Clipped_Wrapped_Text`](#unused_draw_clipped_wrapped_text).
 - <a id="get_font_height"></a>**`Get_Font_Height`**: Returns the current font's height in pixels.  
   `int far Get_Font_Height(void)`  
   WIZARDS.EXE 0xEF1D, MAGIC.EXE 0xE3F9, ITEMMAKE.EXE 0x14247  
   Calls [`Far_Peek_Word`](#far_peek_word).  
   Called by [`Add_List_Entry`](#add_list_entry), [`Add_Text_Entry`](#add_text_entry), [`Add_Text_Field`](#add_text_field), [`Draw_Controls`](#draw_controls), [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list), [`Set_Control_Highlight`](#set_control_highlight).
-- <a id="get_font_max_char_width"></a>**`Get_Font_Max_Char_Width`**: Returns the width of the current font's widest character (of its 0x60 characters from ' ' on) plus its character spacing.  
-  `int far Get_Font_Max_Char_Width(void)`  
+- <a id="unused_get_font_max_char_width"></a>**`Unused_Get_Font_Max_Char_Width`**: Returns the width of the current font's widest character (of its 0x60 characters from ' ' on) plus its character spacing.  
+  `int far Unused_Get_Font_Max_Char_Width(void)`  
   WIZARDS.EXE 0xEF3E, MAGIC.EXE 0xE41A, ITEMMAKE.EXE 0x14268  
   Calls [`Far_Peek_Byte`](#far_peek_byte).
 - <a id="draw_wrapped_text_to_bitmap"></a>**`Draw_Wrapped_Text_To_Bitmap`**: Draws text wrapped as Draw_Wrapped_Text does into the bitmap at segment bitmap_seg, its lines aligned left (0), right (1), centred (2) or justified (3, the last line left).  
@@ -2739,7 +2739,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Input return return_value rather than its index.  
   `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas).
+  Called by [`Unused_Add_Marked_Text_Areas`](#unused_add_marked_text_areas).
 - <a id="add_grid_control"></a>**`Add_Grid_Control`**: Adds a grid control of cols x rows cells, each cell_width x cell_height, at x, y; a click stores the cell's column and row at *col and *row.  
   `int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,`  
   WIZARDS.EXE 0x1E187, MAGIC.EXE 0x1C6C9, ITEMMAKE.EXE 0x22BDD; also in `I1DB90.C`  
@@ -2797,7 +2797,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_control_count"></a>**`Get_Control_Count`**: Returns the number of entries in the control table, entry 0 included: the index the next control added gets.  
   `int far Get_Control_Count(void)`  
   WIZARDS.EXE 0x1FB65, MAGIC.EXE 0x1E0A7, ITEMMAKE.EXE 0x245BB; also in `I1DB90.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas).
+  Called by [`Unused_Add_Marked_Text_Areas`](#unused_add_marked_text_areas).
 - <a id="init_input"></a>**`Init_Input`**: At start-up, sets up the screens' controls: allocates the control table and takes input from the mouse (input_mode 1, if a mouse driver is found) or from the keyboard alone (0 or 2).  
   `void far Init_Input(int input_mode)`  
   WIZARDS.EXE 0x1FB6F, MAGIC.EXE 0x1E0B1, ITEMMAKE.EXE 0x245C5; also in `I1DB90.C`  
