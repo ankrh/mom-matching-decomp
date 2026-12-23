@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (269)
+## Bugs (270)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -168,6 +168,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Spell_Binding`](ROUTINES.md#apply_spell_binding) in `SB4B90.C`: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and Archmage, as the computer's Spell Binding does; here it multiplies the chance itself, by the target's Archmage and Mastery of Spell Binding's realm, so their enchantments are easier to take
 - [`Apply_Disjunction`](ROUTINES.md#apply_disjunction) in `SB4B90.C`: Runemaster does not double the strength here, as it does for the computer's Disjunction
 - [`Apply_Disjunction`](ROUTINES.md#apply_disjunction) in `SB4B90.C`: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and Archmage, as the computer's Disjunction does; here it multiplies the chance itself, by the target's Archmage and Mastery of spell's realm, so their enchantments are easier to end
+- [`Draw_Target_Wizard_Screen`](ROUTINES.md#draw_target_wizard_screen) in `SB6960.C`: the possessive ends in a space and the text after it begins with one, so the message reads "<wizard>'s relations have been subverted", with two spaces
 - [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: called without screen_space (the cast keeps the original's call), so the DI register this routine saved on the stack is taken for the space's segment: a word of whatever memory that points at is overwritten, and the screen's pictures are not freed from screen_space
 - [`Draw_Spell_Of_Mastery_Frame`](ROUTINES.md#draw_spell_of_mastery_frame) in `SB8A10.C`: this counts banished wizards too, which End_Game_By_Spell_Of_Mastery skips. With any banished, the last 6 frames, over the final picture, still play the animation End_Game_By_Spell_Of_Mastery opened for the wizard record after the players', a stray portrait, with its flash.
 - [`End_Game_By_Spell_Of_Mastery`](ROUTINES.md#end_game_by_spell_of_mastery) in `SB8A10.C`: with every opponent banished, frames - 6 is 6, and the picture loaded here the next frame replaces the closing "splmastr" picture, which then shows for one frame only.
@@ -372,7 +373,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Start_Casting_Overland_Spell`](ROUTINES.md#start_casting_overland_spell) in `SB06C0.C`: as for Enchant Item above
 - [`Show_Overland_Fizzle_Message`](ROUTINES.md#show_overland_fizzle_message) in `SB06C0.C`: ends without a return value, so whatever AX holds is returned; harmless while every caller ignores the result.
 - [`Run_Disjunction_Screen`](ROUTINES.md#run_disjunction_screen) in `SB4B90.C`: returns no value, though the overland spell casting stores it as whether the spell was cast; it is read only for Chaos and Death spells, and Disjunction (Arcane) and Disjunction True (Sorcery) are neither
-- [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: target is never set when the player cancels; the one caller ignores the result
+- [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: target is never set when the player cancels; the one caller stores the result but reads it no further
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: here and in the like tests below, the masks are not the realms' bits (1 << realm), mostly their numbers: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4); Bless's and Righteousness's test Life and Sorcery, not Death and Chaos; True Sight's Nature, not Sorcery. As bonus is always 0, what they test adds nothing to the score.
 - [`End_Of_Turn_Unit_Effects`](ROUTINES.md#end_of_turn_unit_effects) in `SBC4A0.C`: for a unit that is no hero (hero_idx -1) this sets slot_done[-1], the stack word below the array, the top of stats, which is not read again after the first loop
 - [`Unused_Find_Fortress_Unit_Square`](ROUTINES.md#unused_find_fortress_unit_square) in `SBFB90.C`: the plane is not compared, so a city on the same square of the other plane can be taken for the fortress city

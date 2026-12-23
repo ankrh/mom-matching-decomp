@@ -218,9 +218,9 @@ void far Load_City_Spell_View(int spell, int player)
 }
 
 /*
- * Redraws the view of a city a spell is cast on: city g_CA50's city view (g_CA52's building or
- * feature dissolving in) and the name of the building or feature pointed at, "Destroyed" above a
- * building that is gone.
+ * Redraws the view of a city a spell is cast on: city g_CA50's city view (the feature g_CA52, if
+ * any, given its lot but not drawn) and the name of the building or feature pointed at (control
+ * g_CA2C), "Destroyed" above a building that is gone.
  */
 void far Draw_City_Spell_View(void)
 {
@@ -418,7 +418,7 @@ void far Run_City_Spell_View(int city, int spell, int player)
  */
 void far Load_Global_Spell_Pictures(register int spell, int player)
 {
-    register int animation;     /* the spell's specfx_capitalized_lbx picture, less 15 */
+    register int animation;     /* the spell's SPECFX.LBX picture, less 15 */
 
     casting_wizard_mood_picture = Append_LBX_Entry_To_Space(moodwiz_lbx, wizard_records[player].portrait, screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space(backgrnd_lbx, 18, screen_space);
@@ -593,9 +593,9 @@ void far Run_Global_Spell_Screen(int player, int spell)
 }
 
 /*
- * Loads the screen for choosing the wizard spell targets (Spell Blast's has its own background):
- * draws to page 2 each opponent's portrait if known, a gem if unknown, a broken gem if fallen, and
- * loads the screen's help.
+ * Loads the screen for choosing the wizard that spell targets (Spell Blast's has its own background):
+ * draws to page 2 each opponent's portrait if met, a gem if not, a broken gem once its fortress has
+ * fallen, and loads the screen's help.
  */
 void far Load_Target_Wizard_Screen(int spell)
 {
@@ -623,7 +623,7 @@ void far Load_Target_Wizard_Screen(int spell)
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
     Draw_Picture(x - 5, y - 10, wizard_target_background);
-    ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
+    Set_Font(0, 3, 0, 0);
     Set_Text_Background_Color(249);
     for (slot = 0; slot < 4; slot++) {
         slot_x = x + slot % 2 * 77 + 19;
@@ -642,9 +642,10 @@ void far Load_Target_Wizard_Screen(int spell)
 }
 
 /*
- * Redraws the screen for choosing the wizard a spell such as Spell Blast or Subversion targets:
- * each known wizard's relation (for Spell Blast the spell being cast, and the hovered one's mana
- * cost to blast), then "Choose target for a <spell> spell" or the spell's result on the target.
+ * Redraws the screen for choosing the wizard that Spell Blast, Cruel Unminding, Drain Power or
+ * Subversion targets: each met wizard's relation (for Spell Blast the spell being cast, and the
+ * hovered one's mana cost to blast), then "Choose target for a <spell> spell" or the spell's
+ * result on wizard g_CA50 (g_CA12 the points lost).
  */
 void far Draw_Target_Wizard_Screen(void)
 {
@@ -660,38 +661,38 @@ void far Draw_Target_Wizard_Screen(void)
 
     x = 50;
     y = 20;
-    font_colors[0] = 0xf9;
+    font_colors[0] = 249;
     for (slot = 1; slot < 6; slot++) {
-        font_colors[slot] = slot + 0xb1;
+        font_colors[slot] = slot + 177;
     }
     Restore_Back_Page_From_Page_2();
-    ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
-    Set_Text_Background_Color(0xf9);
+    Set_Font(0, 3, 0, 0);
+    Set_Text_Background_Color(249);
     for (slot = 0; slot < 4; slot++) {
-        slot_x = x + slot % 2 * 0x4d + 0x13;
-        slot_y = y + slot / 2 * 0x3d + 0x1b;
+        slot_x = x + slot % 2 * 77 + 19;
+        slot_y = y + slot / 2 * 61 + 27;
         if (wizard_records[0].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
-            if (cur_spell != 0x3a) {
+            if (cur_spell != 58) {  /* Spell Blast */
                 relation = (wizard_records[slot + 1].relations[human_player] + 100) / 20;
-                Draw_String_Centered(slot_x + 0x15, slot_y + 0x31, relation_treaty_names[relation]);
+                Draw_String_Centered(slot_x + 21, slot_y + 49, relation_treaty_names[relation]);
             } else {
                 /* Spell Blast: the mana it costs to blast the hovered wizard's spell */
                 if (opponent_wizards[slot] == g_CA2C) {
-                    Set_Text_Shadow_Color(0xfe);
+                    Set_Text_Shadow_Color(254);
                     Set_Font_Colors(4, font_colors);
                     itoa(wizard_records[slot + 1].casting_cost - wizard_records[slot + 1].casting_cost_left, text, 10);
                     strcat(text, mp_text);
-                    Draw_String_Centered(x + 0x27, y + 0x95, text);
+                    Draw_String_Centered(x + 39, y + 149, text);
                 }
-                ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
-                Set_Text_Background_Color(0xf9);
-                Draw_Far_String_Centered(slot_x + 0x15, slot_y + 0x31, &spell_data[wizard_records[slot + 1].casting_spell]);
+                Set_Font(0, 3, 0, 0);
+                Set_Text_Background_Color(249);
+                Draw_Far_String_Centered(slot_x + 21, slot_y + 49, &spell_data[wizard_records[slot + 1].casting_spell]);
             }
         }
     }
-    Set_Text_Shadow_Color(0x97);
+    Set_Text_Shadow_Color(151);
     Set_Font_Colors(4, font_colors);
-    Set_Font_Style_Shadow_Down(4, 0xf, 0, 0);
+    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Set_Font_Line_Spacing(1);
     if (showing_prompt == 1) {
         strcpy(message_buffer, choose_target_text);
@@ -717,17 +718,20 @@ void far Draw_Target_Wizard_Screen(void)
             strcat(message_buffer, " points of mana");
             break;
         case 3:
+            /* BUG: the possessive ends in a space and the text after it begins with one, so the
+               message reads "<wizard>'s  relations have been subverted", with two spaces */
             strcat(message_buffer, message_buffer[strlen(message_buffer) - 1] == 's' ? "' " : "'s ");
             strcat(message_buffer, " relations have been subverted");
             break;
         }
     }
-    Draw_Wrapped_Text(x + 5, y - 1, 0x90, message_buffer, 2);
+    Draw_Wrapped_Text(x + 5, y - 1, 144, message_buffer, 2);
 }
 
 /*
  * Lets the player pick a known wizard to cast spell on (for Spell Blast, only with the mana to blast),
- * right-click showing a wizard's Mirror, then applies the spell with its animation. Returns the target.
+ * right-click showing a wizard's Mirror, then applies the spell with its animation. Returns the target,
+ * unset when the player cancels.
  */
 int far Run_Target_Wizard_Screen(int spell)
 {
@@ -899,6 +903,7 @@ int far Run_Target_Wizard_Screen(int spell)
     ((void (far *)(void))Undo_Space_To_Mark)();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
-    /* LATENT BUG: target is never set when the player cancels; the one caller ignores the result */
+    /* LATENT BUG: target is never set when the player cancels; the one caller stores the result
+       but reads it no further */
     return target;
 }
