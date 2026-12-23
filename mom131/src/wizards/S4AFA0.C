@@ -8,8 +8,9 @@ int g_C0B2;
 int g_C0B4;
 int *cities_screen_cities; /* city_list indices of the player's cities */
 int *cities_screen_shown_cities; /* city_list indices of the shown rows' cities */
-/* Runs the cities screen (cur_screen 3): lists the player's cities, scrolls them; a click on a row
-   goes to that city (an outpost on the map), a right-click to its build screen or outpost screen. */
+/* Runs the cities screen (cur_screen 3): lists the human player's cities and scrolls them; a click
+   on a row goes to that city's screen (an outpost's square on the main screen), a right-click to
+   its build screen or outpost screen, and OK or Escape back to the main screen. */
 void far Run_Cities_Screen(void)
 {
     int done;
@@ -208,8 +209,9 @@ void far Load_Cities_Screen(void)
     cities_screen_down_arrow_picture = Append_LBX_Entry_To_Space("ARMYLIST", 2, screen_space);
 }
 
-/* Draws the cities screen: scroll arrows, title, column headers, the wizard's gold and mana, a row
-   per shown city (cities_screen_cur_row's highlighted) and that city's name, city spells and minimap. */
+/* Draws the cities screen: scroll arrows, title, column headers, the human player's gold and
+   mana, a row per shown city (cities_screen_cur_row's highlighted) and that city's name, city
+   spells and minimap. */
 void far Draw_Cities_Screen(void)
 {
     int city;

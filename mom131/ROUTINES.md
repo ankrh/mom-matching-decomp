@@ -4320,7 +4320,7 @@ The overland main screen and its panels: the gold and mana totals, the units dra
 
 ## S4AFA0.C
 
-- <a id="run_cities_screen"></a>**`Run_Cities_Screen`**: Runs the cities screen (cur_screen 3): lists the player's cities, scrolls them; a click on a row goes to that city (an outpost on the map), a right-click to its build screen or outpost screen.  
+- <a id="run_cities_screen"></a>**`Run_Cities_Screen`**: Runs the cities screen (cur_screen 3): lists the human player's cities and scrolls them; a click on a row goes to that city's screen (an outpost's square on the main screen), a right-click to its build screen or outpost screen, and OK or Escape back to the main screen.  
   `void far Run_Cities_Screen(void)`  
   WIZARDS.EXE 0x4AFA0  
   Calls [`Add_Button`](#add_button), [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Center_Map_View`](#center_map_view), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Count_Shown_City_Rows`](#count_shown_city_rows), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Cities_Screen`](#draw_cities_screen) and 21 more.  
@@ -4335,7 +4335,7 @@ The overland main screen and its panels: the gold and mana totals, the units dra
   WIZARDS.EXE 0x4B56E  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`Run_Cities_Screen`](#run_cities_screen).
-- <a id="draw_cities_screen"></a>**`Draw_Cities_Screen`**: Draws the cities screen: scroll arrows, title, column headers, the wizard's gold and mana, a row per shown city (cities_screen_cur_row's highlighted) and that city's name, city spells and minimap.  
+- <a id="draw_cities_screen"></a>**`Draw_Cities_Screen`**: Draws the cities screen: scroll arrows, title, column headers, the human player's gold and mana, a row per shown city (cities_screen_cur_row's highlighted) and that city's name, city spells and minimap.  
   `void far Draw_Cities_Screen(void)`  
   WIZARDS.EXE 0x4B622  
   Calls [`City_Production_Left`](#city_production_left), [`City_Production_Turns`](#city_production_turns), [`Count_Shown_City_Rows`](#count_shown_city_rows), [`Draw_City_List_Minimap`](#draw_city_list_minimap), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Far_String`](#draw_far_string), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy) and 8 more.  
