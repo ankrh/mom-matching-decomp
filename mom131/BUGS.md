@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (386)
+## Bugs (388)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -118,6 +118,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Select_Combat_Spell_Target`](ROUTINES.md#select_combat_spell_target) in `S858B0.C`: a Dispel Magic aimed at a vortex with no unit on its square returns the square's -1 or -2, not 99, and the spell then recalculates the stats of a battle unit before the table's start, overwriting the data there
 - [`Apply_Battle_Unit_Damage`](ROUTINES.md#apply_battle_unit_damage) in `S858B0.C`: decided while the dying unit's status is still 0, so that it counts as in play: the fall of a side's last unit leaves combat_winner -1, and a computer player's units go on with their turn after it has won
 - [`Deploy_Battle_Units`](ROUTINES.md#deploy_battle_units) in `S858B0.C`: looks at battle unit j, not back_units[j], so the ranged units put in front are picked by the melee of the first battle units of the table, of either side, not by their own
+- [`Use_Summon_Demons`](ROUTINES.md#use_summon_demons) in `S858B0.C`: combat_grid leaves out a unit hidden by Invisibility, so the Demon can appear on its square; and with all nine squares taken the loop never ends and the game hangs
+- [`Get_Free_Figure_Pictures_Idx`](ROUTINES.md#get_free_figure_pictures_idx) in `S858B0.C`: with all 18 in use it falls off the end and returns no set at all. Summon Demons, which ignores the limit of 9 units a side, can bring a 19th unit into play, and that unit's figures are then drawn from whatever set the leftover value names
 - [`AI_Carry_Out_Battle_Unit_Order`](ROUTINES.md#ai_carry_out_battle_unit_order) in `S886A0.C`: a caster ordered 0x6C mostly has no target (target_idx -1), so given no front square it takes one read from the memory before battle_units; when its cast comes to nothing and it goes for a target below, how far it moves is left to chance
 - [`AI_Carry_Out_Battle_Unit_Order`](ROUTINES.md#ai_carry_out_battle_unit_order) in `S886A0.C`: never true, as target_idx is -1 here: an attacking computer unit with no target before City Walls never takes the enemy standing in the gate (8, 12) for its target, but only heads for the gate
 - [`Find_Battle_Unit_Destination`](ROUTINES.md#find_battle_unit_destination) in `S886A0.C`: AI_Take_Combat_Turn asks this before it gives its units their targets, so on a side's first combat turn the unit's target_idx is still -1 (Load_Battle_Unit's), and the path is sought to a square read from the memory before battle_units: the front square the side holds to is left to chance

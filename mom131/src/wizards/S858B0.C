@@ -908,12 +908,12 @@ void far Deploy_Battle_Units(int side)
    appears on a random empty square of a 3x3 block on its side's half, next to the middle. */
 void far Use_Summon_Demons(int unit)
 {
-    int uses_left;  /* immunities bits 0x1800: 0x800 per use left, up to 3 */
+    int uses_left;  /* the immunities bits ABILITY_SUMMON_DEMONS: 0x800 per use left, up to 3 */
     int y;
     int x;
 
     /* a = a ^ b, not a ^= b: that compiles to other bytes */
-    uses_left = battle_units[unit].immunities & 0x1800;
+    uses_left = battle_units[unit].immunities & ABILITY_SUMMON_DEMONS;
     if (uses_left == 0x800) {
         battle_units[unit].immunities = battle_units[unit].immunities ^ 0x800;
     } else if (uses_left == 0x1000) {
@@ -924,6 +924,8 @@ void far Use_Summon_Demons(int unit)
     }
     Add_Unit(0xA9, battle_units[unit].owner, 0, 0, 9, 2000);  /* a Demon, as a combat summon */
     /* columns 11..13 for the attacker, 8..10 for the defender; rows 9..11; tried until one is empty */
+    /* BUG: combat_grid leaves out a unit hidden by Invisibility, so the Demon can appear on its
+       square; and with all nine squares taken the loop never ends and the game hangs */
     do {
         if (battle_units[unit].owner == combat_attacker)
             x = 14 - Roll_Die(3);
@@ -940,10 +942,10 @@ void far Use_Summon_Demons(int unit)
    outside and not flying, teleporting, merging or non corporeal. */
 int far City_Walls_Allow_Melee(int attacker, int target)
 {
-    if (combat_map->city_walls == 1 && (battle_units[attacker].movement_flags & 8) == 0  /* Flying */
-        && (battle_units[attacker].movement_flags & 0x10) == 0  /* Teleporting */
-        && (battle_units[attacker].movement_flags & 0x80) == 0  /* Merging */
-        && (battle_units[attacker].abilities & 0x800) == 0  /* Non Corporeal */
+    if (combat_map->city_walls == 1 && (battle_units[attacker].movement_flags & ABILITY_FLYING) == 0
+        && (battle_units[attacker].movement_flags & ABILITY_TELEPORTING) == 0
+        && (battle_units[attacker].movement_flags & ABILITY_MERGING) == 0
+        && (battle_units[attacker].abilities & ABILITY_NON_CORPOREAL) == 0
         && Battle_Unit_Within_City_Walls(target) == 1 && Battle_Unit_Within_City_Walls(attacker) == 0
         && !(battle_units[target].x == 8 && battle_units[target].y == 12)
         && Square_Has_Standing_City_Wall(battle_units[target].x, battle_units[target].y) == 1)
@@ -1097,7 +1099,9 @@ int far Get_Free_Figure_Pictures_Idx(void)
         if (in_use[i] == 0)
             return i;
     }
-    /* the original falls off the end, with no return value, when all 18 are in use */
+    /* BUG: with all 18 in use it falls off the end and returns no set at all. Summon Demons, which
+       ignores the limit of 9 units a side, can bring a 19th unit into play, and that unit's figures
+       are then drawn from whatever set the leftover value names */
 }
 
 /* Returns the side that has won the combat, the other having no units left in play (a unit
