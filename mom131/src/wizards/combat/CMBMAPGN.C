@@ -36,8 +36,9 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
     wall_spell_animating = 0;
     wall_spells = 0;
     src = (unsigned char far *)combat_map->city_enchantments;
-    /* LATENT BUG: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused
-       space; harmless while nothing is kept there. */
+    /* LATENT BUG: clearing the city enchantments would also clear whatever the combat map kept in
+       the 4 bytes after them. The loop clears 30 bytes from combat_map->city_enchantments, which
+       holds 26; nothing is kept in the space after it (pad1598), so nothing is lost. */
     for (i = 0; i < 30; i++)
         src[i] = 0;
     site_kind = 0;
@@ -70,9 +71,9 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
                     wall_spells = 1;
                 if (city_list[i].city_spells[23] != 0)   /* Wall of Darkness */
                     wall_spells += 2;
-                /* BUG: >= 0 also takes in City Walls sold or destroyed this turn (2), so a battle
-                   at the city later in the same turn is fought with the walls standing and drawn.
-                   Fixed in CP 1.60 (W695FIX). */
+                /* BUG: City Walls sold or destroyed this turn still stand, drawn and fought behind,
+                   in a battle at the city later that turn. The test buildings[35] >= 0 takes in 2,
+                   sold or destroyed this turn, as well as 1, built. Fixed in CP 1.60 (W695FIX). */
                 if (city_list[i].buildings[35] >= 0)     /* City Walls */
                     city_walls = 1;
                 else
@@ -107,9 +108,9 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
     else
         enchanted_road = 0;
     terrain_kind = 0;
-    /* BUG: city_walls_style goes back to 0 only for a desert or mountain: after a battle on Myrror,
-       a city's walls on any other Arcanus terrain are drawn in Myrror's style, until a battle on an
-       Arcanus desert or mountain. Fixed in CP 1.60 (W691FEAT). */
+    /* BUG: after a battle on Myrror, a city's walls on Arcanus are drawn in Myrror's style until a
+       battle on an Arcanus desert or mountain. Plane 1 sets city_walls_style to 1, and only those
+       two terrains set it back to 0. Fixed in CP 1.60 (W691FEAT). */
     if (Square_Is_Forest(x, y, plane) == 1)
         terrain_kind = 6;
     else if (Square_Is_Hills(x, y, plane) == 1)
@@ -176,10 +177,11 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
         for (x = 0; x <= 3; x++)
             combat_map->wall_sections[y][x] = 0;
     saved_seed = Get_Random_Seed();
-    /* BUG: combat_map->city_walls is set only at a city (cases 2 and 3); elsewhere it keeps what the
-       reused memory held. Where that is nonzero, a defender within the middle block (5-8, 10-13)
-       gets the city walls' +1 defense against an attacker outside it, though no walls stand. Fixed
-       in CP 1.60 (W155FIX). */
+    /* BUG: away from a city, a defender within the middle block (5-8, 10-13) can get the city
+       walls' +1 defense against an attacker outside it, though no walls stand; where the field
+       holds 1, the defenders are also set up leaving two squares free and the computer fights as
+       at walls. Build_Combat_Map sets combat_map->city_walls only at a city (cases 2 and 3);
+       elsewhere it keeps what the reused screen space held. Fixed in CP 1.60 (W155FIX). */
     switch (site_kind) {
     case 0:
         combat_map->structure = 0;
@@ -500,9 +502,9 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
             sub_x = Roll_Die(6);
             sub_y = Roll_Die(6);
             blocked = 0;
-            /* BUG: tests the cluster's square, always on the grid, not the decoration's, up to 3
-               squares from it: one at (21, 11), off the grid, is checked against square (0, 12)
-               and drawn at the screen's bottom right corner. */
+            /* BUG: a decoration can be drawn at the screen's bottom right corner, on (21, 11), off
+               the grid's east edge. The bounds tests check cluster_x and cluster_y, always on the
+               grid, not x and y, up to 3 squares from them, and (21, 11) is read as (0, 12). */
             if (cluster_x < 0)
                 blocked = 1;
             if (cluster_y < 0)
@@ -601,8 +603,9 @@ void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
         if (combat_map->structure != 0 && combat_map->structure != 11 && x >= 5 && x <= 7 &&
             y >= 10 && y <= 12)
             blocked = 1;
-        /* BUG: the bracket closes after the first square, so only (8, 10) is kept free for a
-           city's walls alone: (8, 11-13) and (5-7, 13) get no feature on any battlefield. */
+        /* BUG: on every battlefield, not only a city's, squares (8, 11-13) and (5-7, 13) get no
+           terrain feature. The bracket of the structure test closes after the first square, so
+           only (8, 10) is kept free for a city's walls alone. */
         if (((combat_map->structure == 2 || combat_map->structure == 3) && x == 8 && y == 10) ||
             (x == 8 && y == 11) || (x == 8 && y == 12) || (x == 8 && y == 13) ||
             (x == 5 && y == 13) || (x == 6 && y == 13) || (x == 7 && y == 13) ||
@@ -902,10 +905,10 @@ void far Lay_Combat_River(int *river_flags)
         }
     } else if (river_flags[0] == 1 || river_flags[1] == 1 || river_flags[7] == 1 || river_flags[8] == 1) {
         x = Roll_Die(8) + 4;
-        /* LATENT BUG: starts on row 20, the bottom edge, so the walk south ends at its first step
-           south: the river is a few squares, most off the battlefield's diamond, not one across
-           it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off. Fixed in
-           CP 1.60 (W691FEAT). */
+        /* LATENT BUG: the river would be a few squares along the bottom edge, most off the
+           battlefield's diamond, not one across it. The walk starts on row 20, so its first step
+           south, to row 21, ends the loop. Set_Up_Combat_Map never sets a river flag, so no river
+           is laid. Fixed in CP 1.60 (W691FEAT). */
         y = 20;
         while (x < 20 && y < 21) {
             if (Roll_Die(2) != 1) {
@@ -1109,8 +1112,9 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                     south_east = 3;
                 }
                 /* LATENT BUG: a river square with river on one side only, such as the first one
-                   Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
-                   Fixed in CP 1.60 (W691FEAT). */
+                   Lay_Combat_River lays, would show whatever tile the memory last held. None of
+                   these tests sets its tile; but only Lay_Combat_River lays river (terrain 3), and
+                   Set_Up_Combat_Map never gives it a river flag. Fixed in CP 1.60 (W691FEAT). */
                 if (west == 3 && east == 3)
                     combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 56;
                 if (north == 3 && south == 3)
@@ -1292,9 +1296,9 @@ void far Set_Combat_Move_Costs(int unused_site_kind, int unused_city_walls)
         }
     }
     for (y = 10; y < 22; y++) {
-        /* BUG: 32 - y leaves open the squares whose x + y is 31, which Draw_Combat_Map never draws,
-           and 30, of which it shows only the top under the panel: units can walk off the bottom of
-           the visible battlefield. Fixed in CP 1.60 (W559FIX). */
+        /* BUG: units can walk off the bottom of the visible battlefield. Starting at 32 - y leaves
+           open the squares whose x + y is 31, which Draw_Combat_Map never draws, and 30, of which
+           it shows only the top above the panel. Fixed in CP 1.60 (W559FIX). */
         for (x = 32 - y; x < 21; x++) {
             combat_map->walking_costs[y][x] = 0xFF;
             combat_map->flying_costs[y][x] = 0xFF;
@@ -1377,13 +1381,13 @@ void far Apply_Earth_To_Mud(int x, int y)
     register int dx;
     register int dy;
 
-    /* BUG: nothing keeps the 5x5 on the grid, and the spell may be aimed at any square on the
-       screen. Within two squares of the west or east edge, the mud runs on into the row before
-       or after, on the grid's far side, where most squares are off the battlefield and become
-       passable; past the north or south edge it writes into the combat map's other grids and
-       tables, such as the roads, the flying costs of off-map squares, and the positions of the
-       decorations and of a city's houses, which then are drawn elsewhere. Fixed in CP 1.60
-       (W656FIX). */
+    /* BUG: Earth to Mud near the grid's edge spreads past it. Within two squares of the west or
+       east edge the mud runs on into the row before or after, on the grid's far side, where most
+       squares are off the battlefield and become passable; past the north or south edge it
+       changes the combat map's other grids and tables, such as the roads, the flying costs of
+       off-map squares, and the positions of the decorations and a city's houses, which are then
+       drawn elsewhere. Nothing keeps the 5x5 on the grid, and the spell may be aimed at any
+       square on the screen. Fixed in CP 1.60 (W656FIX). */
     for (dy = -2; dy < 3; dy++) {
         for (dx = -2; dx < 3; dx++) {
             if (combat_map->terrain[y + dy][x + dx] == 0 ||
