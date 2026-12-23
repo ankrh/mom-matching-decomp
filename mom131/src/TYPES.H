@@ -541,10 +541,12 @@ struct Overland_Unit {
     char pad1F;
 };
 /* Bits of an Overland_Unit's mutations */
+#define MUTATION_DEMON_SKIN 0x04         /* Chaos Channels: +3 defense */
+#define MUTATION_DEMON_WINGS 0x08        /* Chaos Channels: flying */
+#define MUTATION_FIRE_BREATH 0x10        /* Chaos Channels: Fire Breath 2 */
 #define MUTATION_UNDEAD 0x20
 #define MUTATION_STASIS_FIRST_TURN 0x40  /* Stasis, in the turn it was cast */
 #define MUTATION_STASIS 0x80             /* Stasis, later turns: the unit rolls each turn to go free */
-/* Bits of Overland_Unit mutations */
 /* Unit enchantments: bits of Overland_Unit enchantments, and of a battle unit's combat_enchantments
    and item_enchantments */
 #define ENCHANTMENT_IMMOLATION       0x00000001L

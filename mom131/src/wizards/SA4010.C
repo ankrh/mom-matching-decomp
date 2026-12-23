@@ -63,8 +63,9 @@ void far Strike_Group_With_Spell(int unit, int spell)
     Give_Slain_Hero_Items(owner, num_items, items);
 }
 /*
- * Strikes an overland unit with a damage spell, as Call the Void, Chaos Rift or Meteor Storm do, at
- * strength (0: the spell's own); Regeneration takes no harm. A slain hero's items go to items[*num_items].
+ * Strikes an overland unit with a damage spell (for Fire Storm, Ice Storm, Call the Void, Chaos Rift and
+ * Meteor Storm) at strength (0: the spell's own); a unit with Regeneration takes no harm. A slain hero's
+ * items are added at items[*num_items].
  */
 void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items, int strength)
 {
@@ -78,12 +79,12 @@ void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items,
     for (i = 0; i < 3; i++) damage[i] = 0;
     /* a lone battle unit in the scratch memory, so that the combat routines can roll its damage */
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 8));
-    holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
+    holy_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
     for (i = 0; i < num_players; i++) holy_bonus[i] = 0;
     Load_Battle_Unit(unit, battle_units);
     Roll_Spell_Damage(spell, 0, damage, strength);
     enchantments = battle_units->combat_enchantments | unit_list[unit].enchantments | battle_units->item_enchantments;
-    if ((enchantments & 0x40) || (battle_units->abilities & 0x2000)) damage[0] = 0;  /* Regeneration */
+    if ((enchantments & ENCHANTMENT_REGENERATION) || (battle_units->abilities & ABILITY_REGENERATION)) damage[0] = 0;
     total_damage = 0;
     for (j = 0; j < 3; j++) total_damage += damage[j];
     total_damage += battle_units->front_figure_damage;
@@ -227,7 +228,7 @@ int far Apply_Call_The_Void(int city)
             if (j < 0 || j > 40) continue;
             if (Roll_Die(2) != 1) continue;
             if (Square_Is_Sailable(wrapped_x, j, city_list[city].plane) != 1)
-                square_flags[city_list[city].plane][j][wrapped_x] = square_flags[city_list[city].plane][j][wrapped_x] | 0x20;  /* Corruption */
+                square_flags[city_list[city].plane][j][wrapped_x] = square_flags[city_list[city].plane][j][wrapped_x] | SQUARE_CORRUPTION;
         }
     }
     List_City_Garrison(city, &garrison_count, garrison);
@@ -305,8 +306,9 @@ int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_mes
 }
 
 /*
- * Chaos Channels: gives the unit a random one of Demon Wings (mutation 8; not to a type that flies
- * or sails), Fire Breath (0x10; only with no ranged attack or a Thrown one of at most 3) or Demon Skin (4).
+ * Gives an overland unit a random Chaos Channels mutation (for Chaos Channels, Call Chaos and Doom
+ * Mastery's new units): Demon Wings (not to a type that flies or sails), Fire Breath (only with no
+ * ranged attack, or a Thrown one of at most 3) or Demon Skin.
  */
 void far Apply_Chaos_Channels(int unit)
 {
@@ -317,14 +319,14 @@ void far Apply_Chaos_Channels(int unit)
     type = unit_list[unit].unit_type;
     while (gift == -1) {
         gift = Roll_Die(3) - 1;
-        if (gift == 0 && ((unit_types[type].movement_flags & 8) || (unit_types[type].movement_flags & 2))) gift = -1;
+        if (gift == 0 && ((unit_types[type].movement_flags & ABILITY_FLYING) || (unit_types[type].movement_flags & ABILITY_SAILING))) gift = -1;
         if (gift == 1 && (unit_types[type].range > 3 ||
                           (unit_types[type].ranged_attack_type != -1 && unit_types[type].ranged_attack_type != 100))) gift = -1;
     }
     switch (gift) {
-    case 0: unit_list[unit].mutations = unit_list[unit].mutations | 8; break;     /* Demon Wings */
-    case 1: unit_list[unit].mutations = unit_list[unit].mutations | 0x10; break;  /* Fire Breath */
-    case 2: unit_list[unit].mutations = unit_list[unit].mutations | 4; break;     /* Demon Skin */
+    case 0: unit_list[unit].mutations = unit_list[unit].mutations | MUTATION_DEMON_WINGS; break;
+    case 1: unit_list[unit].mutations = unit_list[unit].mutations | MUTATION_FIRE_BREATH; break;
+    case 2: unit_list[unit].mutations = unit_list[unit].mutations | MUTATION_DEMON_SKIN; break;
     }
 }
 
@@ -352,8 +354,8 @@ int far Cast_Chaos_Channels(int player)
             }
             again = 1;
             ok = Pick_Spell_Target(0, &unit, &target_y, &target_plane, &left, &top, "Chaos Channels");
-            /* abilities bit 0: fantastic; mutations 4/8/0x10 Chaos Channels, 0x20 undead */
-        } while (ok == 1 && ((unit_types[unit_list[unit].unit_type].abilities & 1) || (unit_list[unit].mutations & 0x3C)));
+        } while (ok == 1 && ((unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) ||
+                             (unit_list[unit].mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS | MUTATION_FIRE_BREATH | MUTATION_UNDEAD))));
     } else {
         ok = AI_Pick_Unit_Spell_Target(0, &unit, 0x5D, player);
     }
@@ -395,8 +397,7 @@ int far Cast_Warp_Node(int player)
         while (done == 0 && ok == 1) {
             ok = Pick_Spell_Target(7, &node, &target_y, &target_plane, &left, &top, "Warp Node");
             if (ok == 1) {
-                /* f_2E bit 0: warped already */
-                if (magic_nodes[node].flags & 1) {
+                if (magic_nodes[node].flags & NODE_WARPED) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1E, 1, 0x96);
                     Show_Warning(message_buffer);
                 } else if (magic_nodes[node].owner == -1) {
@@ -427,7 +428,7 @@ int far Cast_Warp_Node(int player)
             Play_Overland_Spell_Animation(magic_nodes[node].x, magic_nodes[node].y, magic_nodes[node].plane);
             Undo_Space_To_Mark(screen_space);
         }
-        magic_nodes[node].flags = magic_nodes[node].flags | 1;  /* warped */
+        magic_nodes[node].flags = magic_nodes[node].flags | NODE_WARPED;
         Redraw_And_Show_Main_Screen();
     }
     return ok;
@@ -457,17 +458,16 @@ int far Cast_Stasis(int player)
         while (ok == 1 && valid == 0) {
             ok = Pick_Spell_Target(3, &x, &y, &plane, &left, &top, "Stasis");
             if (ok == 1) {
-                /* mutations 0x40/0x80: in Stasis; with the picked unit in Stasis, the first unit
-                   listed on its square decides */
+                /* with the picked unit in Stasis, the first unit listed on its square decides */
                 checked = 0;
-                if ((unit_list[x].mutations & 0xC0) == 0) {
+                if ((unit_list[x].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) == 0) {
                     valid = 1;
                 } else {
                     for (i = 0; i < unit_count && checked == 0; i++) {
                         if (unit_list[i].x == unit_list[x].x &&
                             unit_list[i].y == unit_list[x].y &&
                             unit_list[i].plane == unit_list[x].plane) {
-                            if ((unit_list[i].mutations & 0xC0) == 0) valid = 1;
+                            if ((unit_list[i].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) == 0) valid = 1;
                             checked = 1;
                         }
                     }
@@ -489,11 +489,11 @@ int far Cast_Stasis(int player)
             Reset_Screen_Space();
             ai_refresh_needed = 1;
             Mark_Space(screen_space);
-            battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
+            battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 8));
             for (i = 0; i < unit_count; i++) {
                 if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
                     if (unit_list[i].owner == 0) own_units = 1;
-                    unit_list[i].mutations = unit_list[i].mutations | 0x40;
+                    unit_list[i].mutations = unit_list[i].mutations | MUTATION_STASIS_FIRST_TURN;
                     unit_list[i].moves = 0;
                     unit_list[i].finished = 1;
                 }
@@ -550,7 +550,7 @@ int far Cast_Natures_Cures(int player)
         }
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-                unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0)  /* Death, undead */
+                unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)  /* race 20: Death */
                 unit_list[i].damage = 0;
         }
     }
@@ -559,8 +559,8 @@ int far Cast_Natures_Cures(int player)
 
 /*
  * Casts Move Fortress for player to one of its cities other than its capital (the human picks it): the
- * fortress moves there, the summoning circle with it if it was at the fortress, and the city's race
- * becomes the capital race. Returns 1 if cast, 0 if cancelled or no target.
+ * fortress moves there, the summoning circle with it if it was at the fortress, and the wizard's
+ * capital race becomes the city's race. Returns 1 if cast, 0 if cancelled or no target.
  */
 int far Cast_Move_Fortress(int player)
 {
@@ -690,13 +690,12 @@ int far Apply_Earthquake(int city, int *item_count, int *items)
 
     ai_refresh_needed = 1;
     Mark_Space(screen_space);
-    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 8));
     List_City_Garrison(city, &garrison_count, garrison);
     *item_count = 0;
     for (i = 0; i < garrison_count; i++) {
         Load_Battle_Unit(garrison[i], battle_units);
-        /* flying (movement flag 8) or Non-Corporeal (ability 0x800) units are spared */
-        if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
+        if ((battle_units->movement_flags & ABILITY_FLYING) || (battle_units->abilities & ABILITY_NON_CORPOREAL)) continue;
         if (Roll_Die(4) == 1) {
             unit = garrison[i];
             if (unit_list[unit].hero_idx > -1) {
@@ -753,7 +752,7 @@ void far Apply_Natures_Wrath(int caster)
     strcpy(message_buffer, "Nature's Wrath strikes ");
     strcat(message_buffer, caster == 0 ? "you" : wizard_records[caster].name);
     Reset_Screen_Space();
-    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
+    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 8));
     spell_animation = Append_LBX_Entry_To_Space("Specfx", 0x17, screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 0x12, screen_space);
     Load_Spell_Sound(0x1A);
@@ -791,8 +790,7 @@ void far Apply_Natures_Wrath(int caster)
             List_City_Garrison(i, &garrison_count, garrison);
             for (k = 0; k < garrison_count; k++) {
                 Load_Battle_Unit(garrison[k], battle_units);
-                /* flying (movement flag 8) or Non-Corporeal (ability 0x800) units are spared */
-                if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
+                if ((battle_units->movement_flags & ABILITY_FLYING) || (battle_units->abilities & ABILITY_NON_CORPOREAL)) continue;
                 if (Roll_Die(100) > 15) continue;
                 if (unit_list[garrison[k]].hero_idx > -1) {
                     for (j = 0; j < 3; j++) {

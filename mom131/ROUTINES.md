@@ -7567,7 +7567,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA40CE  
   Calls [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`Apply_Call_The_Void`](#apply_call_the_void), [`Cast_Overland_Spell`](#cast_overland_spell).
-- <a id="strike_unit_with_spell"></a>**`Strike_Unit_With_Spell`**: Strikes an overland unit with a damage spell, as Call the Void, Chaos Rift or Meteor Storm do, at strength (0: the spell's own); Regeneration takes no harm.  
+- <a id="strike_unit_with_spell"></a>**`Strike_Unit_With_Spell`**: Strikes an overland unit with a damage spell (for Fire Storm, Ice Storm, Call the Void, Chaos Rift and Meteor Storm) at strength (0: the spell's own); a unit with Regeneration takes no harm.  
   `void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items, int strength)`  
   WIZARDS.EXE 0xA41C0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Load_Battle_Unit`](#load_battle_unit), [`Remove_Unit`](#remove_unit), [`Roll_Spell_Damage`](#roll_spell_damage), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
@@ -7592,7 +7592,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA4AEA  
   Calls [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die), [`Show_Overland_Fizzle_Message`](#show_overland_fizzle_message).  
   Called by [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Call_The_Void`](#cast_call_the_void), [`Cast_Corruption`](#cast_corruption), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Cast_Overland_Spell`](#cast_overland_spell), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Cast_Stasis`](#cast_stasis), [`Meteor_Storm_Strike`](#meteor_storm_strike).
-- <a id="apply_chaos_channels"></a>**`Apply_Chaos_Channels`**: Chaos Channels: gives the unit a random one of Demon Wings (mutation 8; not to a type that flies or sails), Fire Breath (0x10; only with no ranged attack or a Thrown one of at most 3) or Demon Skin (4).  
+- <a id="apply_chaos_channels"></a>**`Apply_Chaos_Channels`**: Gives an overland unit a random Chaos Channels mutation (for Chaos Channels, Call Chaos and Doom Mastery's new units): Demon Wings (not to a type that flies or sails), Fire Breath (only with no ranged attack, or a Thrown one of at most 3) or Demon Skin.  
   `void far Apply_Chaos_Channels(int unit)`  
   WIZARDS.EXE 0xA4DEF  
   Calls [`Roll_Die`](#roll_die).  
@@ -7617,7 +7617,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA5602  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Pick_Spell_Target`](#pick_spell_target), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`Cast_Overland_Spell`](#cast_overland_spell).
-- <a id="cast_move_fortress"></a>**`Cast_Move_Fortress`**: Casts Move Fortress for player to one of its cities other than its capital (the human picks it): the fortress moves there, the summoning circle with it if it was at the fortress, and the city's race becomes the capital race.  
+- <a id="cast_move_fortress"></a>**`Cast_Move_Fortress`**: Casts Move Fortress for player to one of its cities other than its capital (the human picks it): the fortress moves there, the summoning circle with it if it was at the fortress, and the wizard's capital race becomes the city's race.  
   `int far Cast_Move_Fortress(int player)`  
   WIZARDS.EXE 0xA57CE  
   Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_City_Spell_View`](#open_city_spell_view), [`Pick_Spell_Target`](#pick_spell_target), [`Run_City_Spell_View`](#run_city_spell_view), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
