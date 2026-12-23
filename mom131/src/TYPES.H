@@ -345,6 +345,7 @@ struct Battle_Unit {
 #define ABILITY_MOUNTAINEER         0x40
 #define ABILITY_MERGING             0x80
 /* Battle_Unit immunities bits */
+#define ABILITY_STONING_IMMUNITY    0x0002
 #define ABILITY_MISSILES_IMMUNITY   0x0004
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
 #define ABILITY_MAGIC_IMMUNITY      0x0020

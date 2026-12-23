@@ -1689,7 +1689,7 @@ int far Pick_True_Light_Darkness_Target(int);
 int far Pick_Healing_Target(int);
 int far Pick_Warp_Wood_Target(int);
 int far Pick_Warp_Creature_Target(int);
-int far Pick_Disintegrate_Target(int);
+int far Unused_Pick_Disintegrate_Target(int);
 int far Pick_Dispel_Magic_Target(int);
 int far Pick_Holy_Word_Target(int);
 void far Apply_Combat_Spell(int, int, int, int, int, int, int);

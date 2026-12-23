@@ -5610,7 +5610,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `int far Battle_Unit_Is_Visible(int unit)`  
   WIZARDS.EXE 0x6D74C  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance).  
-  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Pick_Warp_Wood_Target`](#pick_warp_wood_target).
+  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Pick_Warp_Wood_Target`](#pick_warp_wood_target), [`Unused_Pick_Disintegrate_Target`](#unused_pick_disintegrate_target).
 - <a id="add_collateral_damage"></a>**`Add_Collateral_Damage`**: In a city combat, adds to collateral_damage one for each live attacking unit within the city walls' block.  
   `int far Add_Collateral_Damage(void)`  
   WIZARDS.EXE 0x6D85B  
@@ -6503,8 +6503,8 @@ Unused_Game_Hook is an empty stub; nothing calls it. Empty_Loaded_Game_Hook is a
 
 ## S80330.C
 
-- <a id="pick_combat_spell_target"></a>**`Pick_Combat_Spell_Target`**: The computer's target for wizard player's combat spell, by the spell's type: the best battle unit's index, 0x63 (99) for a spell cast with no unit target (a summoning's spot in *x, *y), else -1: none worth it.  
-  `int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)`  
+- <a id="pick_combat_spell_target"></a>**`Pick_Combat_Spell_Target`**: The computer's target for a combat spell cast by player's wizard or one of its units (the human's too in auto combat), by the spell's type: the best battle unit's index, 0x63 (99) for a spell cast with no unit target (a summoning's or square spell's spot in *target_x, *target_y), else -1: none worth it.  
+  `int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x80330  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target), [`Pick_Holy_Word_Target`](#pick_holy_word_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Pick_True_Light_Darkness_Target`](#pick_true_light_darkness_target) and 5 more.  
   Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Cast_Combat_Spell`](#cast_combat_spell).
@@ -6512,25 +6512,25 @@ Unused_Game_Hook is an empty stub; nothing calls it. Empty_Loaded_Game_Hook is a
   `int far Pick_True_Light_Darkness_Target(int spell)`  
   WIZARDS.EXE 0x81353  
   Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
-- <a id="pick_healing_target"></a>**`Pick_Healing_Target`**: The computer's target for Healing (and test for Mass Healing): the battle unit of wizard owner, not a Death creature, with the most damage times its melee plus ranged strength, else -1.  
-  `int far Pick_Healing_Target(int owner)`  
+- <a id="pick_healing_target"></a>**`Pick_Healing_Target`**: The computer's target for Healing cast by player's wizard or one of its units (and its test for Mass Healing): player's live battle unit, not a Death creature, with 3 or more damage, with the most damage times its melee plus ranged strength, else -1.  
+  `int far Pick_Healing_Target(int player)`  
   WIZARDS.EXE 0x813C3  
   Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
-- <a id="pick_warp_wood_target"></a>**`Pick_Warp_Wood_Target`**: The computer's target for wizard player's Warp Wood: the visible enemy battle unit, without Magic Immunity or Righteousness, with the most missile strength left (range times ammo times figures), else -1.  
+- <a id="pick_warp_wood_target"></a>**`Pick_Warp_Wood_Target`**: The computer's target for player's Warp Wood: the visible enemy battle unit, without Magic Immunity or Righteousness, with the most missile strength left (range times ammo times figures), else -1.  
   `int far Pick_Warp_Wood_Target(int player)`  
   WIZARDS.EXE 0x814CD  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible).  
   Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
-- <a id="pick_warp_creature_target"></a>**`Pick_Warp_Creature_Target`**: The computer's target for wizard player's Warp Creature: the visible enemy normal unit or hero, not warped yet, with the most melee plus ranged strength times its chance to fail to resist, else -1.  
+- <a id="pick_warp_creature_target"></a>**`Pick_Warp_Creature_Target`**: The computer's target for player's Warp Creature: the visible enemy normal unit or hero, not warped yet, with the most melee plus ranged strength times its chance to fail to resist, else -1.  
   `int far Pick_Warp_Creature_Target(int player)`  
   WIZARDS.EXE 0x8162B  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Resistance`](#battle_unit_resistance).  
   Called by [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
-- <a id="pick_disintegrate_target"></a>**`Pick_Disintegrate_Target`**: The computer's target for wizard player's Disintegrate: the visible enemy battle unit, of resistance 10 or less, with the most melee plus ranged strength, else -1.  
-  `int far Pick_Disintegrate_Target(int player)`  
+- <a id="unused_pick_disintegrate_target"></a>**`Unused_Pick_Disintegrate_Target`**: The computer's target for player's Disintegrate: the visible enemy battle unit, of resistance 10 or less, with the most melee plus ranged strength, else -1.  
+  `int far Unused_Pick_Disintegrate_Target(int player)`  
   WIZARDS.EXE 0x81810  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Resistance`](#battle_unit_resistance).
-- <a id="pick_dispel_magic_target"></a>**`Pick_Dispel_Magic_Target`**: The computer's target for wizard player's Dispel Magic or Dispel Magic True: of player's cursed units and the visible enchanted enemy ones, the one with the best Battle_Unit_Rating adjusted for the spells on it, else -1.  
+- <a id="pick_dispel_magic_target"></a>**`Pick_Dispel_Magic_Target`**: The computer's target for player's Dispel Magic or Dispel Magic True: of player's cursed units and the visible enchanted enemy ones, the one with the best Battle_Unit_Rating adjusted for the spells on it, else -1.  
   `int far Pick_Dispel_Magic_Target(int player)`  
   WIZARDS.EXE 0x81987  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating).  
@@ -7210,7 +7210,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
   `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
   WIZARDS.EXE 0x9900D  
-  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Combat_Spell`](#apply_combat_spell), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Roll_Resist`](#roll_resist).
+  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Combat_Spell`](#apply_combat_spell), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Roll_Resist`](#roll_resist), [`Unused_Pick_Disintegrate_Target`](#unused_pick_disintegrate_target).
 - <a id="attack_immunity_flags"></a>**`Attack_Immunity_Flags`**: The immunities (immunity_table bits) that battle unit unit's ranged (ranged > 0) or melee attack is subject to: 8 Illusions, 4 Missiles, 1 Fire, 0x20 Magic, 0x100 Weapon.  
   `int far Attack_Immunity_Flags(int unit, int ranged)`  
   WIZARDS.EXE 0x99150  

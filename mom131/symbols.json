@@ -1328,7 +1328,7 @@
   "Pick_Healing_Target": {"WIZARDS.EXE": "0x813C3"},
   "Pick_Warp_Wood_Target": {"WIZARDS.EXE": "0x814CD"},
   "Pick_Warp_Creature_Target": {"WIZARDS.EXE": "0x8162B"},
-  "Pick_Disintegrate_Target": {"WIZARDS.EXE": "0x81810"},
+  "Unused_Pick_Disintegrate_Target": {"WIZARDS.EXE": "0x81810"},
   "Pick_Dispel_Magic_Target": {"WIZARDS.EXE": "0x81987"},
   "Apply_Combat_Spell": {"WIZARDS.EXE": "0x81DBE"},
   "Pick_Holy_Word_Target": {"WIZARDS.EXE": "0x82FA1"},
