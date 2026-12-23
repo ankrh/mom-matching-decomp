@@ -92,8 +92,8 @@ int far Show_Confirm_Box(char *question)
     int picked;
     int yes_button;
     int no_button;
-    int anywhere;    /* set and never read: takes Esc and clicks outside the box */
-    int box_area;    /* set and never read: takes clicks on the box */
+    int unused_anywhere;    /* set and never read: takes Esc and clicks outside the box */
+    int unused_box_area;    /* set and never read: takes clicks on the box */
     int answer;
     register int text_height;
     register int done;
@@ -115,8 +115,8 @@ int far Show_Confirm_Box(char *question)
     Clear_Controls();
     yes_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_yes_button, "Y", -1);
     no_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_no_button, "N", -1);
-    box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 185, message_box_y + 63, "", -1);
-    anywhere = Add_Click_Area(0, 0, 319, 199, "\x1B", -1);
+    unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 185, message_box_y + 63, "", -1);
+    unused_anywhere = Add_Click_Area(0, 0, 319, 199, "\x1B", -1);
     Set_Redraw_Routine(Draw_Confirm_Box, 1);
     done = 0;
     while (!done) {
@@ -188,7 +188,7 @@ void far Show_Warning_Box(char *msg)
 {
     int text_height;
     int box_height;
-    int done;    /* set and never read */
+    int unused_done;    /* set and never read */
 
     Save_Screen_Space_To_EMM();
     warning_box_picture = Load_LBX_Entry_Into_Space("RESOURCE", 0x26, screen_space);
@@ -206,7 +206,7 @@ void far Show_Warning_Box(char *msg)
     message_box_x = 0x44;
     message_box_y = (200 - box_height) / 2;
     Set_Redraw_Routine(Draw_Warning_Box, 1);
-    done = 0;
+    unused_done = 0;
     Play_Warning_Sound();
     Wait_For_Input();
     Restore_Text_Background_Colors();
@@ -256,7 +256,7 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
     int down_button;
     int cancel_area;
     int choice;
-    int box_area;    /* set and never read: takes clicks on the box */
+    int unused_box_area;    /* set and never read: takes clicks on the box */
     register int i;
     register int picked;
 
@@ -350,7 +350,7 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
                                  list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2 - Get_Bitmap_Height(list_box_down_button),
                                  "", list_box_down_button, "", -1);
         }
-        box_area = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
+        unused_box_area = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
         cancel_area = Add_Click_Area(0, 0, 319, 199, "\x1B", -1);
         Show_Back_Page();
     }
@@ -549,7 +549,7 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
                    int picture1_y, int picture2, int picture2_x, int picture2_y, int color_cycle, int darken)
 {
     int text_width;
-    int done;    /* set and never read */
+    int unused_done;    /* set and never read */
 
     Load_Notice_Pictures(style, picture1);
     /* the realm the player has most spell books of (a tie goes to the first of Life, Chaos, Death, Nature,
@@ -612,7 +612,7 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
     Unflag_Palette_Range(0xC6, 0xC6);
     Build_Shade_Remap_Table();
     Apply_Palette();
-    done = 0;
+    unused_done = 0;
     if (notice_draw_mode == 1) {
         Set_Draw_To_Back_Page();
         Draw_Notice_Box();
@@ -702,8 +702,8 @@ void far Draw_Notice_Box(void)
 void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_side, int picture1, int picture1_x,
                    int picture1_y, int picture2, int picture2_x, int picture2_y, int color_cycle, int darken)
 {
-    int text_width;    /* measured and never used */
-    int done;    /* set and never read */
+    int unused_text_width;    /* measured and never used */
+    int unused_done;    /* set and never read */
 
     Load_Notice_Pictures(style, picture1);
     darken = 0;
@@ -756,7 +756,7 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
     notice_picture2_y = picture2_y;
     notice_color_cycle_step = 0;
     Set_Font(4, 0);
-    text_width = Get_Wrapped_Text_Width(0xAF, msg, 0);
+    unused_text_width = Get_Wrapped_Text_Width(0xAF, msg, 0);
     /* far enough right that the realm picture, left of the box, stays on screen */
     if (notice_realm_picture_x[notice_realm] < 0)
         message_box_x = 6 - notice_realm_picture_x[notice_realm];
@@ -771,7 +771,7 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
     Flag_Palette_Range(0, 0xF3);
     Unflag_Palette_Range(0xC6, 0xC6);
     Build_Shade_Remap_Table();
-    done = 0;
+    unused_done = 0;
     if (notice_draw_mode == 1) {
         Set_Draw_To_Back_Page();
         /* LATENT BUG: draws Show_Notice's box, without the realm picture and with its text and side

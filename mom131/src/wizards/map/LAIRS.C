@@ -471,7 +471,7 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
 /* Shows text in the treasure box beside picture (with its colors cycling when color_cycle is 1), with
    Yes/No buttons when has_buttons is 1, until a pick. Returns 1 for Yes, 0 for No or a click elsewhere.
    x and y are never used; picture_x and picture_y are stored but Draw_Treasure_Box draws at a fixed place. */
-int far Show_Treasure_Box(int x, int y, char *text, int picture, int picture_x, int picture_y, int has_buttons,
+int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, int picture_x, int picture_y, int has_buttons,
                   int color_cycle)
 {
     register int bottom_y;
@@ -482,7 +482,7 @@ int far Show_Treasure_Box(int x, int y, char *text, int picture, int picture_x, 
     int yes_button;
     int no_button;
     int anywhere;
-    int box_area;
+    int unused_box_area;
     int answer;
 
     Save_Text_Background_Colors();
@@ -509,11 +509,11 @@ int far Show_Treasure_Box(int x, int y, char *text, int picture, int picture_x, 
     Clear_Controls();
     yes_button = -1000;
     no_button = -1000;
-    box_area = -1000;
+    unused_box_area = -1000;
     if (treasure_box_has_buttons == 1) {
         yes_button = Add_Button(message_box_x + 100, bottom_y + 5, "", confirm_yes_button, "Y", -1);
         no_button = Add_Button(message_box_x + 17, bottom_y + 5, "", confirm_no_button, "N", -1);
-        box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 184, bottom_y + 28, "", -1);
+        unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 184, bottom_y + 28, "", -1);
     }
     anywhere = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     Set_Redraw_Routine(Draw_Treasure_Box, 1);

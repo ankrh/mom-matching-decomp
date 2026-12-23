@@ -780,7 +780,7 @@ int far Battle_Unit_Distance(int unit, int other)
  */
 int far AI_Rate_Attack_Target(int unit, int target, int ranged)
 {
-    int strength, defense, score = -100, target_strength, distance_penalty, attack_type, realm, item_attack_flags, attack_flags, immunities, to_hit;
+    int strength, defense, score = -100, target_strength, distance_penalty, attack_type, realm, unused_item_attack_flags, attack_flags, immunities, to_hit;
     int wall_damage[3];
 
     /* a Flying target, out of reach of a unit that neither flies nor shoots */
@@ -808,7 +808,7 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
     } else {
         immunities = Attack_Immunity_Flags(unit, ranged);
         attack_flags = attack_flags | battle_units[unit].melee_attack_flags;
-        item_attack_flags = battle_units[unit].melee_attack_flags;
+        unused_item_attack_flags = battle_units[unit].melee_attack_flags;
         to_hit += battle_units[unit].melee_to_hit - battle_units[target].to_block;
         strength = battle_units[unit].melee;
         realm = Attack_Realm(0, unit);

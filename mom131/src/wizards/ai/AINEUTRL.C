@@ -182,7 +182,7 @@ int far AI_Spawn_Raiders(void)
  */
 void far AI_Send_Neutral_Groups(void)
 {
-    int city, x, y, landmass, plane, targets, near_city, best_score, chosen, group, target, score,
+    int city, x, y, landmass, plane, targets, near_city, best_score, unused_chosen, group, target, score,
         defenders, dest_x, dest_y;
     int units[18];
     register int j;
@@ -249,7 +249,7 @@ void far AI_Send_Neutral_Groups(void)
             }
         }
         if (targets > 0) {
-            chosen = target;  /* never read */
+            unused_chosen = target;  /* never read */
             AI_Group_Attack(group, city_list[target].x, city_list[target].y, 5);
         } else {
             for (j = 0; j < unit_count; j++) {
@@ -396,7 +396,7 @@ int far AI_Set_Hostility(int player)
 /* Rebuilds ai_own_groups (at most 80) as the neutral player's groups outside cities, each with its
    first unit's order and AI_GROUP_CROSSES_WATER only while all its units fly or cross water;
    player is unused. */
-void far Find_Neutral_Groups(int player)
+void far Find_Neutral_Groups(int unused_player)
 {
     int listed, in_city, x, y, plane;
     int unit, j;

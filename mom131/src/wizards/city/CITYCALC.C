@@ -36,7 +36,7 @@ void far Enchant_Road_Square(int x, int y, int plane)
 }
 /* Does nothing: an empty stub, called for each square near the human player's
    cities (Explore_Hook_Near_Human_Cities) and each square Earth Lore explores. */
-void far Empty_Square_Explored_Hook(int x, int y, int plane)
+void far Empty_Square_Explored_Hook(int unused_x, int unused_y, int unused_plane)
 {
 }
 /* Calls Empty_Square_Explored_Hook on each square within 2 of each of the human player's cities. */
@@ -234,7 +234,7 @@ int far City_Production(int city)
     int k;
     int workers;
     int production;
-    int owner;  /* set but not used */
+    int unused_owner;  /* set but not used */
     int plane;
     int gaias_blessing;
     int half_points_per_worker;
@@ -245,7 +245,7 @@ int far City_Production(int city)
     if (city_list[city].population == 0) {
         return 0;
     }
-    owner = city_list[city].owner;
+    unused_owner = city_list[city].owner;
     plane = city_list[city].plane;
     num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
     if (city_list[city].farmers > city_list[city].population) {
@@ -1650,7 +1650,7 @@ int far City_Production_Breakdown(int city, int *production)
     int idx;            /* a row, then one of the squares */
     int workers;
     int total;
-    int owner;  /* set but not used */
+    int unused_owner;  /* set but not used */
     int plane;
     int gaias_blessing;
     int half_points_per_worker;
@@ -1665,7 +1665,7 @@ int far City_Production_Breakdown(int city, int *production)
     if (city_list[city].population == 0) {
         return 0;
     }
-    owner = city_list[city].owner;
+    unused_owner = city_list[city].owner;
     plane = city_list[city].plane;
     num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, square_x, square_y);
     if (city_list[city].farmers > city_list[city].population) {

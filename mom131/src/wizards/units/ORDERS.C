@@ -125,7 +125,7 @@ int far Group_Create_Outpost(int count, int *units)
    is over, moves the unit and its owner's others ordered with it on toward dest_x, dest_y. */
 int far Continue_Unit_Move(int unit)
 {
-    int dest_x, dest_y, view_x, view_y, plane, owner, unit_x, unit_y, moved;
+    int dest_x, dest_y, view_x, view_y, plane, owner, unused_unit_x, unused_unit_y, unused_moved;
 
     if (unit_list[unit].finished == 1)
         return 0;
@@ -135,13 +135,13 @@ int far Continue_Unit_Move(int unit)
     dest_y = unit_list[unit].dest_y;
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
-    unit_x = unit_list[unit].x;  /* unit_x, unit_y and moved are never read */
-    unit_y = unit_list[unit].y;
+    unused_unit_x = unit_list[unit].x;  /* unit_x, unit_y and moved are never read */
+    unused_unit_y = unit_list[unit].y;
     view_x = map_view_x;
     view_y = map_view_y;
     map_view_x = view_x;
     map_view_y = view_y;
-    moved = Continue_Group_Move(owner, unit, dest_x, dest_y, &view_x, &view_y, plane);
+    unused_moved = Continue_Group_Move(owner, unit, dest_x, dest_y, &view_x, &view_y, plane);
 }
 
 /* Searches the 3x3 squares round (x, y) of plane, row by row, for one without a lair or owner's
@@ -339,7 +339,7 @@ int far Count_Down_AI_Wait(int unit)
    first path square's turns divided by their total Construction (Endurance adds 1). */
 int far Start_Road_Building(int unit)
 {
-    int path_length, dest_x, dest_y, x, y, plane, owner, count, construction_total, units[9];
+    int unused_path_length, dest_x, dest_y, x, y, plane, owner, count, construction_total, units[9];
     register int i;
 
     if (unit_list[unit].finished == 1)
@@ -351,7 +351,7 @@ int far Start_Road_Building(int unit)
     dest_y = unit_list[unit].dest_y;
     owner = unit_list[unit].owner;
     List_Owner_Units_At(x, y, plane, owner, &count, units);
-    path_length = Find_Road_Building_Path(x, y, dest_x, dest_y, plane, path_x, path_y);  /* never read */
+    unused_path_length = Find_Road_Building_Path(x, y, dest_x, dest_y, plane, path_x, path_y);  /* never read */
     construction_total = 0;
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == 2) {

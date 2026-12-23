@@ -15,7 +15,7 @@ void far Queue_New_Contact_Greetings(void)
 
 /*
  * At each turn's end, picks the DIPLOMSG message each computer wizard whose fortress stands opens its
- * next talk with the human by: none at final war, its greeting once met, proposal 2 while f_248 is set,
+ * next talk with the human by: none at final war, its greeting once met, proposal 2 while pending_proposal is set,
  * a pending declaration of war or broken treaty kept; else, angered, a threat, broken treaty or
  * declaration of war, at war a peace proposal, and pleased a treaty or spell exchange proposal, or it
  * picks whom to ask the human to war on. With none, it may still turn on the human or react to the

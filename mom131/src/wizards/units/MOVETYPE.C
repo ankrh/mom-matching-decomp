@@ -176,7 +176,7 @@ int far Unit_Can_Swim(register int unit)
 
 /* Always 0: the hero-item check paired with Unit_Has_Wind_Walking, as Items_Give_Water_Walking is with Unit_Can_Cross_Water and
    Items_Give_Flight with Unit_Is_Flying; no item power gives Wind Walking. */
-int far Items_Give_Wind_Walking(int unit)
+int far Items_Give_Wind_Walking(int unused_unit)
 {
     return 0;
 }
@@ -184,10 +184,10 @@ int far Items_Give_Wind_Walking(int unit)
 /* 1 if the unit is a hero whose items give it Water Walking; else 0. */
 int far Items_Give_Water_Walking(register int unit)
 {
-    long flags;  /* stored and never read, as the bytes show */
+    long unused_flags;  /* stored and never read, as the bytes show */
 
     if (unit_list[unit].hero_idx != -1) {
-        flags = Apply_Hero_Items(unit, battle_unit);
+        unused_flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & ENCHANTMENT_WATER_WALKING) return 1;
     }
     return 0;
@@ -196,10 +196,10 @@ int far Items_Give_Water_Walking(register int unit)
 /* 1 if the unit is a hero whose items give it Flight or Wind Walking; else 0. */
 int far Items_Give_Flight(register int unit)
 {
-    long flags;  /* stored and never read, as the bytes show */
+    long unused_flags;  /* stored and never read, as the bytes show */
 
     if (unit_list[unit].hero_idx != -1) {
-        flags = Apply_Hero_Items(unit, battle_unit);
+        unused_flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) return 1;
     }
     return 0;
@@ -209,10 +209,10 @@ int far Items_Give_Flight(register int unit)
    has the ability; else 0. */
 int far Unit_Has_Invisibility(register int unit)
 {
-    long flags;  /* stored and never read, as the bytes show */
+    long unused_flags;  /* stored and never read, as the bytes show */
 
     if (unit_list[unit].hero_idx != -1) {
-        flags = Apply_Hero_Items(unit, battle_unit);
+        unused_flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & ENCHANTMENT_INVISIBILITY) return 1;
     }
     if ((unit_list[unit].enchantments & ENCHANTMENT_INVISIBILITY) || (unit_types[unit_list[unit].unit_type].abilities & ABILITY_INVISIBILITY)) return 1;
@@ -229,10 +229,10 @@ int far Unit_Has_Endurance(int unit)
 /* 1 if the unit is a hero whose items give it Planar Travel; else 0. */
 int far Items_Give_Planar_Travel(register int unit)
 {
-    long flags;  /* stored and never read, as the bytes show */
+    long unused_flags;  /* stored and never read, as the bytes show */
 
     if (unit_list[unit].hero_idx != -1) {
-        flags = Apply_Hero_Items(unit, battle_unit);
+        unused_flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & ENCHANTMENT_PLANAR_TRAVEL) return 1;
     }
     return 0;
@@ -243,12 +243,12 @@ int far Items_Give_Planar_Travel(register int unit)
 int far Unit_Is_Non_Corporeal(register int unit)
 {
     int type;
-    long flags;  /* stored and never read, as the bytes show */
+    long unused_flags;  /* stored and never read, as the bytes show */
 
     type = unit_list[unit].unit_type;
     if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM)) return 1;
     if (unit_list[unit].hero_idx != -1) {
-        flags = Apply_Hero_Items(unit, battle_unit);
+        unused_flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & ENCHANTMENT_WRAITH_FORM) return 1;
     }
     return 0;

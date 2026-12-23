@@ -964,7 +964,7 @@ int far Pick_Random_Monsters(int strength, int race, int *unit_types_out)
    city has 1-3 fighting units there (by game_difficulty, the group's own counted) and is not
    their wizard's fortress after turn 120. Else 0, and the group stays to guard the city.
    The group is not used. */
-int far AI_Group_May_Leave_City(int group, int x, int y, int plane)
+int far AI_Group_May_Leave_City(int unused_group, int x, int y, int plane)
 {
     int is_city;
     int unit_type;

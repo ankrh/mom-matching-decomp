@@ -780,14 +780,14 @@ void far Add_City_Resource_Controls(int city, int x, int y)
 {
     int k;  /* the surplus's left edge; for a one-part row, its city_resource_controls index */
     int food_difference;
-    int gold_difference;  /* unused */
+    int unused_gold_difference;  /* unused */
     int row_totals[5];
     int icon_x;
     int amount;
     int i;
 
     food_difference = abs(city_list[city].food - city_list[city].population);
-    gold_difference = abs(city_list[city].gold - city_list[city].maintenance);
+    unused_gold_difference = abs(city_list[city].gold - city_list[city].maintenance);
     row_totals[0] = city_list[city].food + 1;
     row_totals[1] = city_list[city].production;
     row_totals[3] = city_list[city].power;
@@ -870,14 +870,14 @@ void far Add_City_Resource_Controls(int city, int x, int y)
 void far Draw_City_Resources(int city, int x, int y)
 {
     int food_difference;
-    int gold_difference;  /* unused */
+    int unused_gold_difference;  /* unused */
     int row_totals[5];
     int icon_x;
     int amount;
     int i;
 
     food_difference = abs(city_list[city].food - city_list[city].population);
-    gold_difference = abs(city_list[city].gold - city_list[city].maintenance);
+    unused_gold_difference = abs(city_list[city].gold - city_list[city].maintenance);
     row_totals[0] = city_list[city].food + 1;
     row_totals[1] = city_list[city].production;
     row_totals[3] = city_list[city].power;
@@ -1057,12 +1057,12 @@ void far Draw_Production_Progress(int city)
 void far List_City_Spells(int city, int *spells, int *owners, int *count)
 {
     int pass;
-    int city_owner; /* unused, but loaded */
+    int unused_city_owner; /* unused, but loaded */
     signed char far *casters; /* read signed, as the compare's code shows */
     int i;
     int n;
 
-    city_owner = city_list[city].owner;
+    unused_city_owner = city_list[city].owner;
     casters = (signed char far *)city_list[city].city_spells;
     n = 0;
     for (i = 0; i < 26; i++) {

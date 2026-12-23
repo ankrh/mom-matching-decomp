@@ -62,11 +62,11 @@ void far List_Realm_Combat_Spells(int far *list, int realm)
     register int slot;
     register int spell;
     int realm_copy;     /* this copy and the unused listed are needed for the bytes */
-    int listed;
+    int unused_listed;
 
     realm_copy = realm;
     for (slot = 0; slot < 40; slot++) {
-        listed = 0;
+        unused_listed = 0;
         spell = realm_copy * 40 + slot + 1;
         if (spell_data[spell].eligibility != 1) {
             list[scratch_count] = spell;

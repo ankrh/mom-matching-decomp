@@ -421,7 +421,7 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
  * new paragraph, paragraph of space seg or paragraph at its end (mode 0, 1, 2), and points it at the
  * picture's data in EMM (handle, 16K page, offset); returns its segment. second_header is unused.
  */
-int far Load_Reserved_EMM_Picture(int handle, int name, int entry, unsigned seg, int mode, int second_header)
+int far Load_Reserved_EMM_Picture(int handle, int name, int entry, unsigned seg, int mode, int unused_second_header)
 {
     int num_entries;
     unsigned num_blocks;
@@ -568,7 +568,7 @@ int far Read_EMM_LBX_Records(int name, int entry, int buf, int first, int count,
     int unused = 0;   /* set and never read, as the code has it */
     int num_entries;
     int chunk;
-    int paras;   /* computed and never used, as the code has it */
+    int unused_paras;   /* computed and never used, as the code has it */
     unsigned entry_record_size;
     unsigned num_records;
     long start;
@@ -597,7 +597,7 @@ int far Read_EMM_LBX_Records(int name, int entry, int buf, int first, int count,
                 return 0;
             start += (long)first * entry_record_size + 4;
             size = (long)count * entry_record_size;
-            paras = size / 16 + 1;
+            unused_paras = size / 16 + 1;
             chunk = size % 0x8000;
             EMM_Read(buf, 0, start, chunk, handle);
         }

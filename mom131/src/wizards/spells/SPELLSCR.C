@@ -360,9 +360,9 @@ int far Open_City_Spell_View(int city, int spell, int player)
  * (Earthquake's already played), naming the building pointed at, for 250 frames or any input.
  * The casting player goes unused.
  */
-void far Run_City_Spell_View(int city, int spell, int player)
+void far Run_City_Spell_View(int city, int spell, int unused_player)
 {
-    int screen_control; /* the whole screen's click area; any input ends the view */
+    int unused_screen_control; /* the whole screen's click area; any input ends the view */
     int x1;
     int x2;
     int y1;
@@ -393,7 +393,7 @@ void far Run_City_Spell_View(int city, int spell, int player)
         city_view_area_controls[num_city_view_area_controls] = Add_Click_Area(x1, y1, x2, y2, no_hotkey, -1);
         num_city_view_area_controls++;
     }
-    screen_control = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
+    unused_screen_control = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     for (i = 0; i < 250 && Get_Input() == 0; i++) {
         hovered_spell_screen_control = Get_Hovered_Control();
         Mark_Time();

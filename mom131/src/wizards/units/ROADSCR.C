@@ -16,7 +16,7 @@ int road_start_x;
 int far Run_Road_Building_Screen(void)
 {
     int done;
-    int hovered; /* set but never read */
+    int unused_hovered; /* set but never read */
     int i;
     int x;
     int y;
@@ -77,7 +77,7 @@ int far Run_Road_Building_Screen(void)
         Clear_Controls();
         Add_Road_Building_Controls();
         input = Get_Input();
-        hovered = Get_Hovered_Control();
+        unused_hovered = Get_Hovered_Control();
         if (input == map_cancel_control) {
             Play_Click_Sound();
             cur_screen = 5;
@@ -263,7 +263,7 @@ void far Draw_Road_Path(void)
    road_turns to the turns to build it: cut short at 120 turns, -1 at large water. Unexplored squares are ignored. */
 int far Plot_Road_Path(int x, int y)
 {
-    int blocked, lowest_movement, movement; /* set but never read */
+    int unused_blocked, lowest_movement, unused_movement; /* set but never read */
     register int turns, i;
     if (square_explored[map_plane][y][x] == 0) return 0;
     road_path_length = Get_Wrapped_Line_Path(road_start_x, road_start_y, x, y, path_x, path_y, 60);
@@ -276,8 +276,8 @@ int far Plot_Road_Path(int x, int y)
         road_dest_y = road_start_y;
     }
     lowest_movement = Lowest_Group_Movement();
-    movement = lowest_movement;
-    blocked = 0;
+    unused_movement = lowest_movement;
+    unused_blocked = 0;
     road_turns = 0;
     turns = Road_Building_Turns(road_start_x, road_start_y, map_plane);
     if (road_construction_total > 0) {
@@ -289,7 +289,7 @@ int far Plot_Road_Path(int x, int y)
         turns = Road_Building_Turns(path_x[i], path_y[i], map_plane);
         if (turns < 0) {
             road_path_length = i + 1;
-            blocked = -1;
+            unused_blocked = -1;
             road_turns = -1;
             break;
         }
@@ -346,13 +346,13 @@ void far List_Group_Road_Builders(int *count, int *units)
 int far Order_Road_Building(int count, int *units, int x, int y)
 {
     int i;
-    int path_length; /* set but never read */
+    int unused_path_length; /* set but never read */
     int start_x;
     int start_y;
     register int unit;
     start_x = unit_list[units[0]].x;
     start_y = unit_list[units[0]].y;
-    path_length = Get_Wrapped_Line_Path(start_x, start_y, x, y, path_x, path_y, 60);
+    unused_path_length = Get_Wrapped_Line_Path(start_x, start_y, x, y, path_x, path_y, 60);
     if (Square_Is_Sailable(start_x, start_y, map_plane) == 1)
         return 0;
     for (i = 0; i < count; i++) {

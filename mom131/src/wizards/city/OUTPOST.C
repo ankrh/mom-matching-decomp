@@ -69,7 +69,7 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
 /* Runs the outpost screen of cur_city: turning off the human player's city spells, and unless
    just_founded, clicking a unit to select the outpost's units on the map or right-clicking it to
    view it; the callers' zoom origin zoom_x, zoom_y goes unused. */
-void far Run_Outpost_Screen(int just_founded, int zoom_x, int zoom_y)
+void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom_y)
 {
     int i, input;
     int done, close_control, x1, y1, x2, y2, x, y, redraw;
@@ -272,9 +272,9 @@ void far Get_Outpost_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)
 
 /* Lets the human player name a newly founded outpost, city, in the New Outpost dialog: offers a name
    picked for its race, kept if the player clears it. The owner goes unused. */
-void far Name_New_Outpost(int city, int owner)
+void far Name_New_Outpost(int city, int unused_owner)
 {
-    int result, x, y;  /* result: Edit_Text's -1 for Esc, unused (Esc keeps the typed name too) */
+    int unused_result, x, y;  /* result: Edit_Text's -1 for Esc, unused (Esc keeps the typed name too) */
     char name[16];
     char picked_name[16];
     char cursor_colors[14];
@@ -310,7 +310,7 @@ void far Name_New_Outpost(int city, int owner)
     Set_Font(4, 4, 3, 3);
     Set_Font_Space_Width(1);
     Set_Text_Background_Color(0x67);
-    result = Edit_Text(x + 16, y + 21, 75, name, 12, 0, 0, 0, cursor_colors, -1);
+    unused_result = Edit_Text(x + 16, y + 21, 75, name, 12, 0, 0, 0, cursor_colors, -1);
     Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, picked_name);

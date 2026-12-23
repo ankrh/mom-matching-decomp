@@ -31,10 +31,10 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
     int group_moves;
     int keep_going;
     int total_cost;
-    int start_plane;    /* never read */
+    int unused_start_plane;    /* never read */
     int forced_combat;  /* never set but to 0 */
     int num_to_carry;
-    int last_builder;   /* never read */
+    int unused_last_builder;   /* never read */
     int total_construction;
     int move_types[9];
     int need_transport[9];
@@ -44,7 +44,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
     unit = units[0];
     start_x = unit_list[unit].x;
     start_y = unit_list[unit].y;
-    start_plane = unit_list[unit].plane;
+    unused_start_plane = unit_list[unit].plane;
     forced_combat = 0;
     Stop_Group_Blink();
     Reset_Map_Draw();
@@ -96,9 +96,9 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             unit = units[i];
             if (unit_types[unit_list[unit].unit_type].construction > 0) {
                 total_construction = total_construction + unit_types[unit_list[unit].unit_type].construction;
-                last_builder = unit;
+                unused_last_builder = unit;
                 if (Unit_Has_Endurance(unit) == 1) {
-                    last_builder = unit;
+                    unused_last_builder = unit;
                     total_construction++;
                 }
             }
@@ -533,7 +533,7 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
  * own transports at a sea destination have room for its units (heroes and units that fly or swim
  * need none). num_to_carry, from List_Units_Needing_Transport, is unused.
  */
-void far Block_Path_Map_Squares(char (far *move_cost)[60], int num_to_carry, int group_size, int plane,
+void far Block_Path_Map_Squares(char (far *move_cost)[60], int unused_num_to_carry, int group_size, int plane,
                    int player, int dest_x, int dest_y, int from_x, int from_y)
 {
     int j;

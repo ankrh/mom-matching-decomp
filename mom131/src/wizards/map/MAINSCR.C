@@ -74,9 +74,9 @@ void far Run_Main_Screen(void)
     int group_x; /* the square of the last own unit clicked on the map */
     int group_y;
     int x_key;
-    int no_key; /* set and never read */
-    int exclamation_key;
-    int at_sign_key;
+    int unused_no_key; /* set and never read */
+    int unused_exclamation_key;
+    int unused_at_sign_key;
     int center_key;
     int deselect_q_key;
     int square_entry;
@@ -161,9 +161,9 @@ void far Run_Main_Screen(void)
         Add_Main_Screen_Controls();
         /* X and # are tested below but do nothing; ! and @ are never tested */
         x_key = Add_Hotkey(x_hotkey);
-        no_key = -1000;
-        exclamation_key = Add_Hotkey(exclamation_hotkey);
-        at_sign_key = Add_Hotkey(at_sign_hotkey);
+        unused_no_key = -1000;
+        unused_exclamation_key = Add_Hotkey(exclamation_hotkey);
+        unused_at_sign_key = Add_Hotkey(at_sign_hotkey);
         number_sign_key = Add_Hotkey(number_sign_hotkey);
         center_key = Add_Hotkey(center_hotkey);
         debug_t_key = Add_Key_String(debug_t_hotkey);

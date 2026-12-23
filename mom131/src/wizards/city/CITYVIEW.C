@@ -1384,13 +1384,13 @@ void far Draw_Outpost_View(int city, int x, int y)
 {
     int map_x;
     int map_y;
-    int plane;   /* read, never used */
+    int unused_plane;   /* read, never used */
     long seed;
 
     seed = Get_Random_Seed();
     map_x = city_list[city].x;
     map_y = city_list[city].y;
-    plane = city_list[city].plane;
+    unused_plane = city_list[city].plane;
     Set_Random_Seed((long)map_x * map_y + 0x2895);
     Draw_Outpost_View_Scene(city, x, y);
     city_view_frame = (city_view_frame + 1) % 10;

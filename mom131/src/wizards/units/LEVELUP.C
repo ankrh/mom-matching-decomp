@@ -10,7 +10,7 @@ int level_up_unit;
  * the level-up music, until a click or Esc. Returns 0 at once for a hero already a Demi-God. */
 int far Show_Hero_Level_Up(int unit)
 {
-    int done, control, screen_control, y, bottom, music;
+    int done, control, screen_control, y, unused_bottom, music;
     register int i, x;
     if (unit_list[unit].level > 7) return 0;
     Fade_Music_And_Stop_Sound();
@@ -58,7 +58,7 @@ int far Show_Hero_Level_Up(int unit)
                 else x += 115;
             } else x += 115;
         }
-        bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;   /* computed but never used */
+        unused_bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;   /* computed but never used */
         screen_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         control = Get_Input();
         for (i = 0; i < num_abilities; i++) {
@@ -94,10 +94,10 @@ void far Draw_Hero_Level_Up_Panel(void)
     char font_colors[6];
     int owner, y;
     char number[6];
-    int level, defense_bonus, bottom;
+    int unused_level, defense_bonus, bottom;
     int i, x;
     owner = unit_list[level_up_unit].owner;
-    level = unit_list[level_up_unit].level; /* read but never used */
+    unused_level = unit_list[level_up_unit].level; /* read but never used */
     Set_Draw_To_Back_Page();
     bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
     Set_Window(level_up_x, level_up_y, level_up_x + 250, bottom);

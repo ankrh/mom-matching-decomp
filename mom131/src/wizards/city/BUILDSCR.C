@@ -40,7 +40,7 @@ int build_screen_x;
    sets the city's producing on Ok or on a second click of the chosen choice. */
 void far Run_Build_Screen(void)
 {
-    int hovered, input, skip_draw, choice, chosen, num_shown, first_frame, escape_control;
+    int unused_hovered, input, skip_draw, choice, chosen, num_shown, unused_first_frame, escape_control;
     int num_garrison, garrison[9];
     register int i, done;
 
@@ -95,7 +95,7 @@ void far Run_Build_Screen(void)
     Load_Build_Choice_Figure();
     unused_C004 = 0;
     skip_draw = 0;
-    first_frame = 1;  /* never read, but in the original */
+    unused_first_frame = 1;  /* never read, but in the original */
     Clear_Controls();
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
@@ -114,7 +114,7 @@ void far Run_Build_Screen(void)
         Add_Build_Screen_Controls();
         escape_control = Add_Hotkey("\033");
         input = Get_Input();
-        hovered = Get_Hovered_Control();  /* never read */
+        unused_hovered = Get_Hovered_Control();  /* never read */
         if (input == build_cancel_control || input == escape_control) {
             Play_Click_Sound();
             done = 1;
@@ -165,7 +165,7 @@ void far Run_Build_Screen(void)
             Restore_Back_Page_From_Page_2();
             Draw_Build_Screen();
             Show_Back_Page();
-            first_frame = 0;
+            unused_first_frame = 0;
             Wait_Ticks_After_Mark(2);
         }
         skip_draw = 0;
@@ -584,7 +584,7 @@ int far City_Production_Turns(int left, register int city)
 /* Returns `building` if the race of city cur_city may build it: neither it nor any building it
    needs, however indirectly, is forbidden to that race. Else -1, also when the city has already
    built both buildings it needs. `need_of` is not used. */
-int far Race_May_Build(int need_of, register int building)
+int far Race_May_Build(int unused_need_of, register int building)
 {
     int result, race, allowed[36];  /* allowed: per building, 1 while the race may build it */
     register int i, j;

@@ -218,12 +218,12 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
     int best;
     int count;
     int worth;
-    int unit_type;  /* set but unused */
+    int unused_unit_type;  /* set but unused */
     int i;
 
     count = *pool_count;
     for (slot = 0; slot < 3; slot++) {
-        unit_type = unit_list[wizard_records[player].heroes[hero_idx].unit_idx].unit_type;
+        unused_unit_type = unit_list[wizard_records[player].heroes[hero_idx].unit_idx].unit_type;
         if (wizard_records[player].heroes[hero_idx].items[slot] < 0) {
             switch (wizard_records[player].heroes[hero_idx].item_slots[slot]) {
             case 1:  /* sword: sword, mace or axe */

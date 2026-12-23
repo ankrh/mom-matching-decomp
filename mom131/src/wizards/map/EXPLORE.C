@@ -84,7 +84,7 @@ void far Get_Minimap_Origin(int *origin_x, int *origin_y, int x, int y, int widt
    (map_x, map_y) of a plane: black over unexplored squares, an edge over partly explored ones. */
 void far Draw_Unexplored_Squares(int left, int top, int width, int height, int map_x, int map_y, int plane)
 {
-    int explored, wrapped_x, terrain, screen_y, screen_x;
+    int explored, wrapped_x, unused_terrain, screen_y, screen_x;
     register int x, y;
 
     screen_y = top;
@@ -95,7 +95,7 @@ void far Draw_Unexplored_Squares(int left, int top, int width, int height, int m
                 wrapped_x = x - 60;
             else
                 wrapped_x = x;
-            terrain = square_terrain[plane][y][wrapped_x];    /* unused, but the original reads it */
+            unused_terrain = square_terrain[plane][y][wrapped_x];    /* unused, but the original reads it */
             explored = (unsigned char)square_explored[plane][y][wrapped_x];
             if (explored != 0 && explored != 15)
                 Draw_Picture(screen_x, screen_y, unexplored_edge_pictures[explored]);

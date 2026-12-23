@@ -27,7 +27,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
 {
     int done;
     int input;
-    int hovered; /* never read */
+    int unused_hovered; /* never read */
     int x; /* a cell's screen position, or the minimap's top left square */
     int y;
     int redraw;
@@ -72,7 +72,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
         unused_2 = -1000;
         unused_3 = -1000;
         input = Get_Input();
-        hovered = Get_Hovered_Control();
+        unused_hovered = Get_Hovered_Control();
         if (input == spell_target_cancel_control) {
             Play_Click_Sound();
             result = 0;

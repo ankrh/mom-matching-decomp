@@ -24,7 +24,7 @@ int far Roll_Random_Event(void)
 {
     register int event, player;
     int chance, tries, i;
-    int turn_scale;     /* set by difficulty and never used */
+    int unused_turn_scale;     /* set by difficulty and never used */
     int x, y;           /* the Depletion or New Mine square, unused here */
     int city;           /* the wizard's city it strikes */
     int neutral_city;   /* Diplomatic Marriage: the neutral city that joins */
@@ -153,11 +153,11 @@ int far Roll_Random_Event(void)
     random_events->last_event_turn = game_turn;
     turns_since_last_event = 0;
     switch (game_difficulty) {     /* turn_scale is never used; kept for the original's bytes */
-    case 0: turn_scale = game_turn / 20; break;
-    case 1: turn_scale = game_turn / 18; break;
-    case 2: turn_scale = game_turn / 15; break;
-    case 3: turn_scale = game_turn / 13; break;
-    case 4: turn_scale = game_turn / 10; break;
+    case 0: unused_turn_scale = game_turn / 20; break;
+    case 1: unused_turn_scale = game_turn / 18; break;
+    case 2: unused_turn_scale = game_turn / 15; break;
+    case 3: unused_turn_scale = game_turn / 13; break;
+    case 4: unused_turn_scale = game_turn / 10; break;
     }
     switch (event) {
     case 1:

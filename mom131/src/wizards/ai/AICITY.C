@@ -200,13 +200,13 @@ int far AI_Choose_City_Production(int player, int city)
    its build choices, fighting units while its garrison is under a random 6 to 20, else buildings. */
 void far AI_Choose_Neutral_Production(int city)
 {
-    int num_supported, num_units, num_choices, pick, build_units, landmass;  /* landmass is never read */
+    int num_supported, num_units, num_choices, pick, build_units, unused_landmass;  /* landmass is never read */
     int choices[50];
     int weights[50];
     register int i;
 
     List_Build_Choices(city, &num_choices, &num_supported, &num_units, choices);
-    landmass = square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x];
+    unused_landmass = square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x];
     if (Count_Units_At(city_list[city].x, city_list[city].y, city_list[city].plane) < Roll_Die(15) + 5)
         build_units = 1;
     else

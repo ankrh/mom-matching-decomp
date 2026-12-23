@@ -237,7 +237,7 @@ int far Square_Terrain_Special_Power(int x, int y, int plane, int miners_guild, 
 
 /* The magic power a square's Mithril Ore gives a city each turn, 0 if it has none; reckoned as in
    Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
-int far Square_Mithril_Ore_Power(register int x, int y, int plane, int miners_guild, int dwarven)
+int far Square_Mithril_Ore_Power(register int x, int y, int plane, int unused_miners_guild, int dwarven)
 {
     int special;
     register int power;
@@ -251,7 +251,7 @@ int far Square_Mithril_Ore_Power(register int x, int y, int plane, int miners_gu
 
 /* The magic power a square's Adamantium Ore gives a city each turn, 0 if it has none; reckoned as in
    Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
-int far Square_Adamantium_Ore_Power(register int x, int y, int plane, int miners_guild, int dwarven)
+int far Square_Adamantium_Ore_Power(register int x, int y, int plane, int unused_miners_guild, int dwarven)
 {
     int special;
     register int power;
@@ -265,7 +265,7 @@ int far Square_Adamantium_Ore_Power(register int x, int y, int plane, int miners
 
 /* The magic power a square's Quork Crystals give a city each turn, 0 if it has none; reckoned as in
    Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
-int far Square_Quork_Crystals_Power(register int x, int y, int plane, int miners_guild, int dwarven)
+int far Square_Quork_Crystals_Power(register int x, int y, int plane, int unused_miners_guild, int dwarven)
 {
     int special;
     register int power;
@@ -279,7 +279,7 @@ int far Square_Quork_Crystals_Power(register int x, int y, int plane, int miners
 
 /* The magic power a square's Crysx Crystals give a city each turn, 0 if it has none; reckoned as in
    Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
-int far Square_Crysx_Crystals_Power(register int x, int y, int plane, int miners_guild, int dwarven)
+int far Square_Crysx_Crystals_Power(register int x, int y, int plane, int unused_miners_guild, int dwarven)
 {
     int special;
     register int power;
@@ -622,12 +622,12 @@ int far Unused_Square_Has_Flag_40(int x, int y, int plane)
    and Cathedral. */
 void far Count_Nightshade_In_Cities(void)
 {
-    int x;           /* x, y, plane and two: set but unused, as written */
-    int y;
+    int unused_x;           /* x, y, plane and two: set but unused, as written */
+    int unused_y;
     int nightshade;
-    int two;
+    int unused_two;
     int population;
-    int plane;
+    int unused_plane;
     int num_squares;
     int city_plane;
     int square_x[25];
@@ -636,11 +636,11 @@ void far Count_Nightshade_In_Cities(void)
     register int i;
 
     for (city = 0; city < city_count; city++) {
-        x = city_list[city].x;
-        y = city_list[city].y;
-        plane = city_list[city].plane;
+        unused_x = city_list[city].x;
+        unused_y = city_list[city].y;
+        unused_plane = city_list[city].plane;
         population = city_list[city].population;
-        two = 2;
+        unused_two = 2;
         nightshade = 0;
         if (population == 0)
             continue;

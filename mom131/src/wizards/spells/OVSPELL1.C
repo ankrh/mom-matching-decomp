@@ -445,13 +445,13 @@ int far Cast_Stasis(int player)
     int plane;
     int left;
     int top;
-    int own_units;      /* 1 if the group is the human's; set, never read */
+    int unused_own_units;      /* 1 if the group is the human's; set, never read */
     int valid;
     int checked;
     int i;
     int ok;
 
-    own_units = 0;
+    unused_own_units = 0;
     if (player == 0) {
         valid = 0;
         ok = 1;
@@ -492,7 +492,7 @@ int far Cast_Stasis(int player)
             battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 8));
             for (i = 0; i < unit_count; i++) {
                 if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-                    if (unit_list[i].owner == 0) own_units = 1;
+                    if (unit_list[i].owner == 0) unused_own_units = 1;
                     unit_list[i].mutations = unit_list[i].mutations | MUTATION_STASIS_FIRST_TURN;
                     unit_list[i].moves = 0;
                     unit_list[i].finished = 1;

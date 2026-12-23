@@ -163,7 +163,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
     int step;
     int dx;
     int dy;
-    char owner;     /* unused, as in the original */
+    char unused_owner;     /* unused, as in the original */
     int prev_x;
     int prev_y;
     int last_x;
@@ -173,7 +173,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
     int move_sound;
     int i;
 
-    owner = battle_units[unit].owner;
+    unused_owner = battle_units[unit].owner;
     Load_Combat_Move_Costs(unit);
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0)
@@ -279,7 +279,7 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
 {
     int dx;
     int dy;
-    int result;     /* unused, as in the original */
+    int unused_result;     /* unused, as in the original */
     int ranged_kind;
     int target_x;
     int target_y;
@@ -297,7 +297,7 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
         }
         dx = abs(target_x - battle_units[unit].x);
         dy = abs(target_y - battle_units[unit].y);
-        result = -2;
+        unused_result = -2;
         if (battle_units[unit].moves > 0) {
             if (target == 99) {
                 if (dx <= 1 && dy <= 1) {
@@ -336,11 +336,11 @@ void far Fill_Combat_Grid(void)
 {
     int x;      /* also a battle unit's index */
     int row_start;
-    int unit_x;     /* unit_x, unit_y, movement, moves and num_reachable are unused, as in the original */
-    int unit_y;
+    int unused_unit_x;     /* unit_x, unit_y, movement, moves and num_reachable are unused, as in the original */
+    int unused_unit_y;
     int num_reachable;
-    int movement;
-    int moves;
+    int unused_movement;
+    int unused_moves;
     int kind;
     int teleports_or_merges;
     int y;
@@ -361,10 +361,10 @@ void far Fill_Combat_Grid(void)
     kind = Get_Teleporting_Or_Merging(active_battle_unit);
     if (kind == 6 || kind == 7)
         teleports_or_merges = 1;
-    moves = battle_units[active_battle_unit].moves;
-    movement = Calculate_Unit_Movement(battle_units[active_battle_unit].unit_idx);
-    unit_x = battle_units[active_battle_unit].x;
-    unit_y = battle_units[active_battle_unit].y;
+    unused_moves = battle_units[active_battle_unit].moves;
+    unused_movement = Calculate_Unit_Movement(battle_units[active_battle_unit].unit_idx);
+    unused_unit_x = battle_units[active_battle_unit].x;
+    unused_unit_y = battle_units[active_battle_unit].y;
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++)
             combat_grid[y][x] = -2;

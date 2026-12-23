@@ -719,8 +719,8 @@ int far Ask_Raze_City(char *question)
     int picked;
     int no_button;
     int raze_button;
-    int anywhere;    /* set and never read: takes Esc and clicks outside the box */
-    int box_area;    /* set and never read: takes clicks on the box */
+    int unused_anywhere;    /* set and never read: takes Esc and clicks outside the box */
+    int unused_box_area;    /* set and never read: takes clicks on the box */
     int keep_city;
     register int text_height;
     register int done;
@@ -743,8 +743,8 @@ int far Ask_Raze_City(char *question)
     /* the right button (compix 0x51, key N) is No, the left (compix 0x52, key R) is Raze */
     no_button = Add_Button(message_box_x + 0x65, message_box_y + text_height + 15, "", confirm_yes_button, "N", -1);
     raze_button = Add_Button(message_box_x + 0x12, message_box_y + text_height + 15, "", confirm_no_button, "R", -1);
-    box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
-    anywhere = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+    unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
+    unused_anywhere = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     Set_Redraw_Routine(Draw_Combat_Confirm_Box, 1);
     done = 0;
     while (done == 0) {

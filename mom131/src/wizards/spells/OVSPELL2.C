@@ -653,7 +653,7 @@ int far Cast_Corruption(int player)
     int tile;
     int frames;
     int human_city_near;
-    int sound;          /* SOUNDFX entry 0x6A, loaded for the human player but never played */
+    int unused_sound;          /* SOUNDFX entry 0x6A, loaded for the human player but never played */
     int saved_plane;
     int saved_view_x;
     int saved_view_y;
@@ -668,7 +668,7 @@ int far Cast_Corruption(int player)
     saved_view_x = map_view_x;
     saved_view_y = map_view_y;
     if (player == 0) {
-        sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+        unused_sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {

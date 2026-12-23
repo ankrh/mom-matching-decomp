@@ -356,7 +356,7 @@ int far Choose_Diplomacy_Target_Wizard(int break_alliance)
  */
 void far Show_Diplomacy_Reply(int message, int result)
 {
-    int done, click_area;
+    int done, unused_click_area;
     register int reply, is_proposal_reply;
     reply = message;
     is_proposal_reply = 0;
@@ -392,7 +392,7 @@ void far Show_Diplomacy_Reply(int message, int result)
     Build_Diplomacy_Message(cur_message, diplomacy_wizard);
     done = 0;
     Clear_Controls();
-    click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
+    unused_click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
     while (done == 0) {
         Mark_Time();
         if (Get_Input()) done = 1;
@@ -667,7 +667,7 @@ void far Draw_Diplomacy_Portrait(void)
  */
 void far Load_Diplomacy_Screen(void)
 {
-    int relation_level;  /* computed, never used */
+    int unused_relation_level;  /* computed, never used */
     register int i;
     Fade_Music_And_Stop_Sound();
     Clear_Pictures_For_Diplomacy();
@@ -675,7 +675,7 @@ void far Load_Diplomacy_Screen(void)
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(world_data_space, 0x2CA));
     wizard_music_1 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, world_data_space);
     wizard_music_2 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, world_data_space);
-    relation_level = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
+    unused_relation_level = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
     left_relation_images = Near_Allocate_First(22);
     right_relation_images = Near_Allocate_Next(22);
     diplomacy_background = Load_LBX_Entry_Into_Space("DIPLOMAC", 0, screen_space);
@@ -702,10 +702,10 @@ void far Load_Diplomacy_Screen(void)
    its frame, its DIPLOMAC appearing animation and the Relations images; again after a spell is learned. */
 void far Load_Diplomacy_Pictures(void)
 {
-    int appear_entry, relation_level;  /* relation_level: computed, never used */
+    int appear_entry, unused_relation_level;  /* relation_level: computed, never used */
     register int i;
     appear_entry = wizard_records[diplomacy_wizard].portrait + 24;
-    relation_level = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
+    unused_relation_level = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
     message_text = Near_Allocate_First(220);
     message_cache = Near_Allocate_Next(220);
     for (i = 0; i < 7; i++) menu_options[i] = Near_Allocate_Next(100);

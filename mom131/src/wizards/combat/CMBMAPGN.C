@@ -21,7 +21,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
     int enchanted_road;
     int terrain_kind;  /* as Build_Combat_Map's */
     int flying_fortress;
-    int fortress_found;
+    int unused_fortress_found;
     int city_walls;
     int wall_spells;
     unsigned char far *src;
@@ -49,7 +49,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
                     if (wizard_fortresses[player].active == 1 && wizard_fortresses[player].x == x &&
                         wizard_fortresses[player].y == y && wizard_fortresses[player].plane == plane) {
                         site_kind = 3;
-                        fortress_found = 1;
+                        unused_fortress_found = 1;
                     }
                 }
                 /* the combat house pictures come as normal houses, mud huts, tree houses */
@@ -146,7 +146,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
  * wall_spells: bit 0 Wall of Fire, bit 1 Wall of Darkness. flying_fortress goes unused.
  */
 void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enchanted_road, int terrain_kind,
-                   int *river_flags, int flying_fortress, int attacker_has_floating_island,
+                   int *river_flags, int unused_flying_fortress, int attacker_has_floating_island,
                    int defender_has_floating_island, int city_walls, int population, int wall_spells)
 {
     int num_rough_patches;
@@ -618,16 +618,16 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
     int next_x;
     int next_y;
     int straight_steps;
-    int north_west;
+    int unused_north_west;
     int north;
-    int north_east;
+    int unused_north_east;
     int prev_dir;
     int west;
-    int square;
+    int unused_square;
     int east;
-    int south_west;
+    int unused_south_west;
     int south;
-    int south_east;
+    int unused_south_east;
     register int x;
     register int y;
 
@@ -788,34 +788,34 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
             if (combat_map->roads[y][x] != 0) {
-                north_west = combat_map->roads[y - 1][x - 1];
+                unused_north_west = combat_map->roads[y - 1][x - 1];
                 north = combat_map->roads[y - 1][x];
-                north_east = combat_map->roads[y - 1][x + 1];
+                unused_north_east = combat_map->roads[y - 1][x + 1];
                 west = combat_map->roads[y][x - 1];
-                square = combat_map->roads[y][x];
+                unused_square = combat_map->roads[y][x];
                 east = combat_map->roads[y][x + 1];
-                south_west = combat_map->roads[y + 1][x - 1];
+                unused_south_west = combat_map->roads[y + 1][x - 1];
                 south = combat_map->roads[y + 1][x];
-                south_east = combat_map->roads[y + 1][x + 1];
+                unused_south_east = combat_map->roads[y + 1][x + 1];
                 if (y == 0) {
-                    north_west = 1;
+                    unused_north_west = 1;
                     north = 1;
-                    north_east = 1;
+                    unused_north_east = 1;
                 }
                 if (y == 21) {
-                    south_west = 1;
+                    unused_south_west = 1;
                     south = 1;
-                    south_east = 1;
+                    unused_south_east = 1;
                 }
                 if (x == 0) {
-                    north_west = 1;
+                    unused_north_west = 1;
                     west = 1;
-                    south_west = 1;
+                    unused_south_west = 1;
                 }
                 if (x == 20) {
-                    north_east = 1;
+                    unused_north_east = 1;
                     east = 1;
-                    south_east = 1;
+                    unused_south_east = 1;
                 }
                 if (west != 0 && east != 0)
                     combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_WEST_EAST;
@@ -969,7 +969,7 @@ void far Trim_Combat_Rough_Ground(int site_kind)
 /* Picks each combat square's tile picture from its terrain and its neighbours': plain ground, its
    edges next to terrain 2, terrain 2, rough ground in 16 shapes by which sides adjoin more, the
    river's joined pieces, ocean (4) and terrain 5. terrain_kind (Set_Up_Combat_Map's) goes unused. */
-void far Set_Combat_Map_Tiles(int terrain_kind)
+void far Set_Combat_Map_Tiles(int unused_terrain_kind)
 {
     int north_west;
     int north;
@@ -1189,7 +1189,7 @@ void far Set_Combat_Map_Tiles(int terrain_kind)
    Islands, makes the corners off the diamond-shaped battlefield impassable and, except on open
    land or at a city (structure 0 or 2), the middle square (6, 11) too, where the outpost,
    fortress, tower, node or lair stands. site_kind and city_walls go unused. */
-void far Set_Combat_Move_Costs(int site_kind, int city_walls)
+void far Set_Combat_Move_Costs(int unused_site_kind, int unused_city_walls)
 {
     register int y;
     register int x;

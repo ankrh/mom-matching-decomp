@@ -21,7 +21,7 @@ int held_item;         /* item_list index, -1 none */
    items and heroes (right-click), destroying the held item, Alchemy, and placing any pending new items. */
 void far Run_Hero_Items_Screen(void)
 {
-    int done, input, hovered, x, y, esc_hotkey, popup_space;   /* hovered, popup_space: set, never used */
+    int done, input, unused_hovered, x, y, esc_hotkey, unused_popup_space;   /* hovered, popup_space: set, never used */
     int x1, y1, x2, y2;
     int i, j;
     Hero_Items_Allocate_And_Load();
@@ -57,7 +57,7 @@ void far Run_Hero_Items_Screen(void)
         Hero_Items_Add_Controls();
         esc_hotkey = Add_Hotkey("\033");
         input = Get_Input();   /* a control, negated for a right-click */
-        hovered = Get_Hovered_Control();
+        unused_hovered = Get_Hovered_Control();
         /* the screen is left only with no item held */
         if ((input == hero_items_ok_button && held_item == -1) || (input == full_screen_field && held_item == -1) ||
             (input == esc_hotkey && held_item == -1)) {
@@ -97,7 +97,7 @@ void far Run_Hero_Items_Screen(void)
                     x = hero_items_x + i % 2 * 136 + j * 29 + 54;
                     y = hero_items_y + i / 2 * 47 + 28;
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    popup_space = Allocate_First_Space_Block(screen_space, 1);   /* restarts screen_space for the popup's pictures */
+                    unused_popup_space = Allocate_First_Space_Block(screen_space, 1);   /* restarts screen_space for the popup's pictures */
                     Show_Item_Popup(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                     Set_Redraw_Routine(Hero_Items_Redraw, 1);
@@ -113,7 +113,7 @@ void far Run_Hero_Items_Screen(void)
                 Play_Click_Sound_2();
                 Clear_Help_Regions();
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                popup_space = Allocate_First_Space_Block(screen_space, 1);   /* restarts screen_space for the popup's pictures */
+                unused_popup_space = Allocate_First_Space_Block(screen_space, 1);   /* restarts screen_space for the popup's pictures */
                 Show_Item_Popup(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
@@ -183,7 +183,7 @@ void far Hero_Items_Draw(void)
     int x, y, x1, y1, x2, y2;
     struct Wizard_Hero *hero;
     char font_colors[6];
-    int unit_type;   /* looked up and never used */
+    int unused_unit_type;   /* looked up and never used */
     int i, j;
     Set_Mouse_Regions(1, held_item > -1 ? &standard_mouse_regions[1] : &standard_mouse_regions[0]);
     Set_Draw_To_Back_Page();
@@ -192,7 +192,7 @@ void far Hero_Items_Draw(void)
     for (i = 0; i < 6; i++) {
         hero = &wizard_records[human_player].heroes[i];
         if (hero->unit_idx > -1) {
-            unit_type = unit_list[hero->unit_idx].unit_type;
+            unused_unit_type = unit_list[hero->unit_idx].unit_type;
             Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
             Draw_Picture(x1, y1, hero_items_row_picture);
             Draw_Picture(x1 + 1, y1 + 1, hero_portrait_pictures[i]);

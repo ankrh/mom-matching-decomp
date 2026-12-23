@@ -70,7 +70,7 @@ int far Toggle_Group_Unit(int index)
    and moves on to the next unit. Nothing moves into the map's top or bottom row; returns 0 then, else no value. */
 int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, int *view_y, register int *plane)
 {
-    int unit, path_mode, moves_left, unit_x, unit_y, unit_plane, num_units;
+    int unit, path_mode, moves_left, unit_x, unit_y, unused_unit_plane, num_units;
     int units[9];
     int i;
 
@@ -89,7 +89,7 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
     unit = cur_unit;
     unit_x = unit_list[unit].x;
     unit_y = unit_list[unit].y;
-    unit_plane = unit_list[unit].plane;  /* never used */
+    unused_unit_plane = unit_list[unit].plane;  /* never used */
     Empty_Player_Group_Hook(player);
     moves_left = Update_Group_Moves();
     Empty_Player_Group_Hook(player);

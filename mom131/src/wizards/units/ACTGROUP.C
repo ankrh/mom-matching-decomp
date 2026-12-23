@@ -3,7 +3,7 @@
    overland unit view. */
 #include "GLOBALS.H"
 /* Does nothing and returns 0; callers pass it a player, often just before choosing that player's group. */
-int far Empty_Player_Group_Hook(int player)
+int far Empty_Player_Group_Hook(int unused_player)
 {
     return 0;
 }
@@ -185,7 +185,7 @@ int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, in
 }
 
 /* Does nothing and returns 0; Select_Group_At_Square passes it the count and list of the group's selected units. */
-int far Empty_Selected_Units_Hook(int count, int * units)
+int far Empty_Selected_Units_Hook(int count, int * unused_units)
 {
     if (count < 1)
         return 0;
@@ -194,7 +194,7 @@ int far Empty_Selected_Units_Hook(int count, int * units)
 
 /* Gives the group's selected units an order: 0 none (all units), 1 Patrol, 2 build road, 3 go to square
    dest_x, dest_y (all units ordered 0, 3 or 4), 4 Done, 5 Wait, 8 Purify; then redraws the map at *view_x, *view_y, *plane. */
-void far Set_Group_Order(int player, int * view_x, int * view_y, int * plane, int order, int dest_x, int dest_y)
+void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * plane, int order, int dest_x, int dest_y)
 {
     register int i;
     register int unit;

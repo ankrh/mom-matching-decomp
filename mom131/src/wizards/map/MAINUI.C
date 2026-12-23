@@ -5,7 +5,7 @@ int music_check_turns = 0; /* turns since the last check, 0..4 */
    banner, damage, level and weapon, then steps the glow and weapon icon animations. Returns 0 when
    there is no group, else nothing. Draw_Main_Screen passes the window's corner, group_grid_left and
    group_grid_top, but the boxes come from Get_Group_Unit_Box, which reads those globals itself. */
-int far Draw_Group_Units(int grid_left, int grid_top)
+int far Draw_Group_Units(int unused_grid_left, int unused_grid_top)
 {
     int left, top, right, bottom;
     int i, unit;

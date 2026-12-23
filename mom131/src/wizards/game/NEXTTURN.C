@@ -12,10 +12,10 @@ void far Delete_Dead_Units(void)
     register int unit;
     register int player;
     int hero;
-    int unit_type;  /* read and never used; the original reads it */
+    int unused_unit_type;  /* read and never used; the original reads it */
     unit = 0;
     while (unit < unit_count) {
-        unit_type = unit_list[unit].unit_type;
+        unused_unit_type = unit_list[unit].unit_type;
         if (unit_list[unit].owner < 0 || unit_list[unit].owner > 5) {
             Far_Delete_Record(unit, unit_list, sizeof(struct Overland_Unit), unit_count);
             for (player = 0; player < num_players; player++) {

@@ -16,7 +16,7 @@ char unused_C2D6[2];
    is 1 returns the unit clicked as a spell's target, else, or when Esc or a click outside closes it, -1. */
 int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
 {
-    int input, hovered, skip_draw, chosen_unit, block, x_hotkey;
+    int input, unused_hovered, skip_draw, chosen_unit, unused_block, unused_x_hotkey;
     register int i, done;   /* done: 1 on Esc, -1 when a unit is picked */
     Load_Pictures_For_Group_List();
     Load_Picture_Base_Palette(group_list_top_picture);
@@ -51,7 +51,7 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
     group_list_bottom = group_list_rows_top + group_list_count * 19;
     group_list_top = 97 - group_list_bottom / 2;
     group_list_bottom = group_list_top + group_list_bottom;
-    block = Allocate_First_Space_Block(screen_space, 1);   /* never used */
+    unused_block = Allocate_First_Space_Block(screen_space, 1);   /* never used */
     Set_Draw_To_Back_Page();
     Draw_Group_List();
     Zoom_Window(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5,
@@ -66,9 +66,9 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
         Mark_Time();
         Clear_Controls();
         Add_Group_List_Controls(pick_unit);
-        x_hotkey = Add_Hotkey("X");
+        unused_x_hotkey = Add_Hotkey("X");
         input = Get_Input();
-        hovered = Get_Hovered_Control();
+        unused_hovered = Get_Hovered_Control();
         if (input == group_list_escape_control) done = 1;
         for (i = 0; i < group_list_count; i++) {
             if (group_list_row_controls[i] == input) {

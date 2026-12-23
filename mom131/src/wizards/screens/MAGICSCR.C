@@ -50,7 +50,7 @@ void far Run_Magic_Screen(void)
     int quit;               /* 0 on, -1 OK or Escape, 2 diplomacy */
     signed char *enchantments;
     int redraw;             /* 1 skips drawing the screen this time round */
-    int x_key;              /* added, but nothing tests for it */
+    int unused_x_key;              /* added, but nothing tests for it */
     int left, top, right, bottom;
     int escape_key;
     int destin_key;         /* the typed cheat keys stay added; the other controls follow them */
@@ -104,7 +104,7 @@ void far Run_Magic_Screen(void)
         Mark_Time();
         Clear_Controls_After(destin_key);
         Add_Magic_Screen_Controls();
-        x_key = Add_Hotkey("X");
+        unused_x_key = Add_Hotkey("X");
         escape_key = Add_Hotkey("\033");
         input = Get_Input();
         if (input == reveal_key) {

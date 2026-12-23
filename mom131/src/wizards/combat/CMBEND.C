@@ -607,7 +607,7 @@ void far Show_Combat_Report(void)
    or lost, the gold looted, the inhabitants killed and the destroyed buildings; returns its bottom y. */
 int far Draw_Combat_Report_Text(void)
 {
-    int width;
+    int unused_width;
     char heading_colors[5];
     char text_colors[5];
     char number[20];
@@ -733,7 +733,7 @@ int far Draw_Combat_Report_Text(void)
             report_text_top = y;
             for (i = 0; i < num_destroyed_buildings; i++) {
                 if (destroyed_building_list[i] > 0) {
-                    width = Draw_Far_String(i % 2 * 90 + 0x4B, y + report_scroll_y, &building_data[destroyed_building_list[i]]);
+                    unused_width = Draw_Far_String(i % 2 * 90 + 0x4B, y + report_scroll_y, &building_data[destroyed_building_list[i]]);
                 }
                 if (i % 2 == 1) {
                     y += 7;

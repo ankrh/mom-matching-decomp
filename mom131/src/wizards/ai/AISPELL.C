@@ -9,7 +9,7 @@ int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the A
 int far AI_Pick_Research_Spell(int player)
 {
     int *candidates;    /* research_spells: spell numbers, the first num_candidates of them filled */
-    int *spell_books;   /* set and never used */
+    int *unused_spell_books;   /* set and never used */
     int pick;
     int adjusted_cost;
     int num_candidates;
@@ -27,7 +27,7 @@ int far AI_Pick_Research_Spell(int player)
     int i;
 
     candidates = wizard_records[player].research_spells;
-    spell_books = wizard_records[player].spell_books;
+    unused_spell_books = wizard_records[player].spell_books;
     num_candidates = 0;
     for (i = 0; i < 8; i++)
         if (candidates[i] != 0)
@@ -141,13 +141,13 @@ void far AI_Pick_Overland_Spell(int player)
     int kind;
     int slot;           /* never set: Start_Casting_Overland_Spell uses it only for the human player */
     int affordable;
-    char *spell_status; /* set and never used */
+    char *unused_spell_status; /* set and never used */
     int gold;
     int food;
     int mana;
     int spell;
 
-    spell_status = wizard_records[player].spell_status[0] - 1;
+    unused_spell_status = wizard_records[player].spell_status[0] - 1;
     AI_List_Known_Spells(player);
     kind = AI_Pick_Spell_Kind(player);
     switch (kind) {
@@ -200,9 +200,9 @@ void far AI_Pick_Overland_Spell(int player)
  */
 int far AI_Pick_Spell_Kind(int player)
 {
-    int circle_landmass;  /* set and never used */
+    int unused_circle_landmass;  /* set and never used */
     int circle_plane;
-    int circle_city;      /* set and never used */
+    int unused_circle_city;      /* set and never used */
     int has_melder;
     int fortress_landmass;
     int num_cities;
@@ -219,12 +219,12 @@ int far AI_Pick_Spell_Kind(int player)
     if (game_turn < 50)
         kind_weights[0] = 50 - game_turn;  /* overwritten with 1 at the end */
     circle_plane = wizard_records[player].summoning_circle_plane;
-    circle_landmass = square_landmass[circle_plane][wizard_records[player].summoning_circle_y][wizard_records[player].summoning_circle_x];
-    circle_city = 0;
+    unused_circle_landmass = square_landmass[circle_plane][wizard_records[player].summoning_circle_y][wizard_records[player].summoning_circle_x];
+    unused_circle_city = 0;
     for (i = 0; i < city_count; i++)
         if (city_list[i].x == wizard_records[player].summoning_circle_x && city_list[i].y == wizard_records[player].summoning_circle_y
             && city_list[i].plane == wizard_records[player].summoning_circle_plane)
-            circle_city = i;
+            unused_circle_city = i;
     /* summoning: more for each hero short of six, more with no Meld With Node unit on the
        summoning circle's plane while a node there is not the wizard's, more for a Conjurer or
        Channeler, and five times as much with the Summoning Circle away from the fortress */
@@ -2224,7 +2224,7 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
 {
     int value;
     int best;
-    int plane;
+    int unused_plane;
     int max;
     int in_city;
     int group;
@@ -2279,7 +2279,7 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
         if (movement_spell != 1 && unit_list[i].unit_type == 0xBE)  /* Floating Island */
             continue;
         value = unit_types[unit_list[i].unit_type].upkeep;
-        plane = unit_list[i].plane;  /* never used */
+        unused_plane = unit_list[i].plane;  /* never used */
         if (movement_spell == 1) {
             /* BUG: units that can Create Outpost were passed over above, so this never applies: the
                computer never casts Water Walking, Flight or Planar Travel on its Settlers, as the
@@ -2863,7 +2863,7 @@ int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_pl
     int best_x;
     int best_y;
     int y;
-    int best_plane;  /* set but never read; see the BUG below */
+    int unused_best_plane;  /* set but never read; see the BUG below */
     int plane;
     int corner;
     register int i;
@@ -2900,7 +2900,7 @@ int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_pl
                 max_value = ai_city_enemy_value[i];
                 best_x = x;
                 best_y = y;
-                best_plane = plane;
+                unused_best_plane = plane;
                 square_found = 1;
             }
         }
@@ -2931,7 +2931,7 @@ int far Unused_AI_Pick_Enemy_Flat_Square(int owner, int *out_x, int *out_y, int 
     int best_x;
     int best_y;
     int y;
-    int best_plane;  /* set but never read; see the LATENT BUG below */
+    int unused_best_plane;  /* set but never read; see the LATENT BUG below */
     int plane;
     int corner;
     register int i;
@@ -2966,7 +2966,7 @@ int far Unused_AI_Pick_Enemy_Flat_Square(int owner, int *out_x, int *out_y, int 
                 max_value = ai_city_enemy_value[i];
                 best_x = x;
                 best_y = y;
-                best_plane = plane;
+                unused_best_plane = plane;
                 square_found = 1;
             }
         }

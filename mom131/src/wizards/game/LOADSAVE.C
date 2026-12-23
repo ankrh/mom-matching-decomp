@@ -145,14 +145,14 @@ void far Run_Load_Save_Screen(void)
  */
 void far Draw_Load_Save_Screen(void)
 {
-    int x, y; /* y is set and never read */
+    int x, unused_y; /* y is set and never read */
     char copyright_colors[2];
     int pressed, i;
     copyright_colors[0] = 0x22;
     copyright_colors[1] = 0x2b;
     pressed = Get_Pressed_Control();
     x = 0x2b;
-    y = 0xab;
+    unused_y = 0xab;
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
     Draw_Picture(0, 0, load_screen_background);

@@ -64,7 +64,7 @@ void far Run_Overland_Unit_View(int x, int y, int left, int top, int right, int 
    left, top, right, bottom unless unit_view_no_zoom: its items' popups, turning off its enchantments, Dismiss/Disband. */
 void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, int unit)
 {
-    int done, unit_gone, input, hovered, enchantments_clickable, num_shown, skip_draw, item, escape_hotkey, debug_hotkey;
+    int done, unit_gone, input, unused_hovered, enchantments_clickable, num_shown, skip_draw, item, escape_hotkey, debug_hotkey;
     register int i;
     unit_view_x = x;
     unit_view_y = y;
@@ -137,7 +137,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         debug_hotkey = Add_Hotkey("X");
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         input = Get_Input();
-        hovered = Get_Hovered_Control();  /* never read */
+        unused_hovered = Get_Hovered_Control();  /* never read */
         if (input == debug_hotkey) {}  /* the X debug hotkey does nothing here */
         Scroll_Unit_Abilities(input, &num_shown);
         /* a hero's item slot, right-clicked (Get_Input gives the control negated): its item's popup */

@@ -557,7 +557,7 @@ void far AI_Send_Groups_To_Targets(int landmass, int plane_arg, int player)
     int target_x;
     int target_y;
     int slot;
-    int cannot_cross;   /* set and never read */
+    int unused_cannot_cross;   /* set and never read */
     int group_size;
     int unit;
     int under_orders;
@@ -582,12 +582,12 @@ void far AI_Send_Groups_To_Targets(int landmass, int plane_arg, int player)
             x = ai_group_x[group];
             y = ai_group_y[group];
             if (group_size >= 8) big_group = 1;
-            cannot_cross = 0;
+            unused_cannot_cross = 0;
             under_orders = 0;
             for (slot = 0; slot < group_size; slot++) {
                 unit = ai_group_units[group][slot];
                 if (unit != -1) {
-                    if (Unit_Is_Flying(unit) == 0 && Unit_Can_Cross_Water(unit) == 0) cannot_cross = 1;
+                    if (Unit_Is_Flying(unit) == 0 && Unit_Can_Cross_Water(unit) == 0) unused_cannot_cross = 1;
                 } else {
                     under_orders = 1;
                 }
@@ -700,7 +700,7 @@ void far AI_Send_Water_Crossers(int player, int plane)
  */
 void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int target_x, int target_y, int room, int player)
 {
-    int found;
+    int unused_found;
     int any;
     int other;
     int y;
@@ -708,8 +708,8 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
     int ship_x;
     int ship_y;
     int unused;
-    int found_x;
-    int found_y;
+    int unused_found_x;
+    int unused_found_y;
     int transport_room;
     int square_room;
     int group_x;
@@ -759,9 +759,9 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
                 if (x < 0) x += 60;
                 if (x >= 60) x -= 60;
                 if (Square_Is_Ship_Pickup_Water(x, y, plane)) {
-                    found = 1;
-                    found_x = col;
-                    found_y = y;
+                    unused_found = 1;
+                    unused_found_x = col;
+                    unused_found_y = y;
                 }
             }
         }
@@ -2091,18 +2091,18 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
     int col;
     int ship_x;
     int ship_y;
-    int landmass;         /* set and never read */
+    int unused_landmass;         /* set and never read */
     int dest_x;
     int dest_y;
-    int transport_room;   /* set and never read */
-    int square_room;      /* set and never read */
+    int unused_transport_room;   /* set and never read */
+    int unused_square_room;      /* set and never read */
     int can_cross;
     int new_x;
     int new_y;
     register int square_x;
     register int square_y;
 
-    landmass = square_landmass[plane][y][x];
+    unused_landmass = square_landmass[plane][y][x];
     square_x = unit_list[unit].x;   /* neither value is used; the original reads x twice */
     square_y = unit_list[unit].x;
     plane = unit_list[unit].plane;
@@ -2150,8 +2150,8 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
                         found_transport = 1;
                         ship_x = square_x;
                         ship_y = square_y;
-                        transport_room = ai_own_groups[i].transport_room;
-                        square_room = 9 - ai_own_groups[i].num_units;
+                        unused_transport_room = ai_own_groups[i].transport_room;
+                        unused_square_room = 9 - ai_own_groups[i].num_units;
                     }
                 }
             }

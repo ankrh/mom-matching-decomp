@@ -116,8 +116,8 @@ void far Clamp_Map_View_Target(void)
    argument on return). */
 int far Unused_Copy_Argument(int value)
 {
-    int copy;
-    copy = value;
+    int unused_copy;
+    unused_copy = value;
 }
 
 /* Stops the active group blinking: it is drawn steadily on the map view (group_blink_frame -1). */
@@ -413,7 +413,7 @@ void far Clear_Group_Draw_Priority(void)
 
 /* Returns 1 if one of the 6 towers stands on square (x, y) and Planar Seal is not in effect, else
    0; the plane is unused, as a tower stands on both. */
-int far Unsealed_Tower_At_Square(int x, int y, int plane)
+int far Unsealed_Tower_At_Square(int x, int y, int unused_plane)
 {
     register int tower, found;
     found = 0;

@@ -916,7 +916,7 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
    name if the player clears it. */
 void far Name_Starting_City(register int city)
 {
-    int result, x, y;
+    int unused_result, x, y;
     char name[16], picked_name[16], cursor_colors[14];
 
     screen_transition = 0;
@@ -936,7 +936,7 @@ void far Name_Starting_City(register int city)
     Set_Font(4, 4, 3, 3);
     Set_Font_Space_Width(1);
     Set_Text_Background_Color(103);
-    result = Edit_Text(x + 16, y + 21, 75, name, 12, 0, 0, 0, cursor_colors, -1);
+    unused_result = Edit_Text(x + 16, y + 21, 75, name, 12, 0, 0, 0, cursor_colors, -1);
     Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, picked_name);
@@ -974,7 +974,7 @@ void far Set_Buildings_Sellable(int city)
    enchantment glow; draws nothing when cur_unit is -1. left and top, the grid's corner, go
    unused: Get_City_Unit_Box places each unit from city_unit_grid_left and city_unit_grid_top,
    which are what the caller passes. Returns 0 when it draws nothing, else nothing meaningful. */
-int far Draw_City_Units(int left, int top)
+int far Draw_City_Units(int unused_left, int unused_top)
 {
     int unit, x1, y1, x2, y2;
     register int i;

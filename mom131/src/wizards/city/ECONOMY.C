@@ -319,10 +319,10 @@ int far Unused_Units_On_Same_Square(int unit_a, int unit_b)
    (its item slots only emptied), with mode 2 gone for good. */
 void far Remove_Unit(int unit, int mode)
 {
-    int owner;  /* read and never used */
+    int unused_owner;  /* read and never used */
     int i;
 
-    owner = unit_list[unit].owner;
+    unused_owner = unit_list[unit].owner;
     unit_list[unit].level = Calc_Unit_Base_Level(unit);
     if (mode == 1 || unit_list[unit].unit_type == 0x22) {  /* the Chosen */
         unit_list[unit].finished = 1;
@@ -693,17 +693,17 @@ void far Make_Room_In_Group(int unit)
     int value;
     int weakest;
     int count;
-    int x;      /* x, y and plane are stored but not used */
-    int y;
-    int plane;
+    int unused_x;      /* x, y and plane are stored but not used */
+    int unused_y;
+    int unused_plane;
     int units[10];
     int i;
 
     weakest = -999;
     least_value = 999;
-    x = unit_list[unit].x;
-    y = unit_list[unit].y;
-    plane = unit_list[unit].plane;
+    unused_x = unit_list[unit].x;
+    unused_y = unit_list[unit].y;
+    unused_plane = unit_list[unit].plane;
     List_Square_Units(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, &count, units);
     if (count > 9) {
         for (i = 0; i < count; i++) {

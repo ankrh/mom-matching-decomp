@@ -285,15 +285,15 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
    if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1. */
 int far Pick_True_Light_Darkness_Target(int spell)
 {
-    int is_true_light;  /* set but never used, in the original too */
+    int unused_is_true_light;  /* set but never used, in the original too */
     int i;
     int result;
 
     result = -1;
     if (spell == 0x80) {
-        is_true_light = 1;
+        unused_is_true_light = 1;
     } else {
-        is_true_light = 0;
+        unused_is_true_light = 0;
     }
     /* BUG: neither the spell (is_true_light) nor the creatures' sides are looked at, so any live Life or
        Death creature makes the spell worth casting, also one it only strengthens on the enemy's side or
@@ -447,11 +447,11 @@ int far Pick_Dispel_Magic_Target(int player)
     int result;
     int best;
     long enchantments;
-    int *enemy_realm_strength;      /* of these five only player_realms is used once set */
-    int *player_realm_strength;
+    int *unused_enemy_realm_strength;      /* of these five only player_realms is used once set */
+    int *unused_player_realm_strength;
     int player_realms;
-    int enemy_realms;
-    int bonus;
+    int unused_enemy_realms;
+    int unused_bonus;
     register int score;
     register int i;
 
@@ -460,17 +460,17 @@ int far Pick_Dispel_Magic_Target(int player)
     /* BUG: both branches take the attacker's realms as player's, also when player defends: a defending
        computer wizard weighs the enemy's enchantments by the attacker's realms, not its own */
     if (player == combat_attacker) {
-        enemy_realms = defender_spell_realms;
-        enemy_realm_strength = defender_realm_strength;
+        unused_enemy_realms = defender_spell_realms;
+        unused_enemy_realm_strength = defender_realm_strength;
         player_realms = attacker_spell_realms;
-        player_realm_strength = attacker_realm_strength;
+        unused_player_realm_strength = attacker_realm_strength;
     } else {
         player_realms = attacker_spell_realms;
-        player_realm_strength = attacker_realm_strength;
-        enemy_realms = defender_spell_realms;
-        enemy_realm_strength = defender_realm_strength;
+        unused_player_realm_strength = attacker_realm_strength;
+        unused_enemy_realms = defender_spell_realms;
+        unused_enemy_realm_strength = defender_realm_strength;
     }
-    bonus = defender_spell_threat;
+    unused_bonus = defender_spell_threat;
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
         enchantments = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments;

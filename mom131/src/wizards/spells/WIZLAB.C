@@ -216,7 +216,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
     int cost;
     int side;           /* the spell's page: 0 left, 1 right */
     int found;
-    int click_area;
+    int unused_click_area;
     char cost_text[10];
     int input;
     int num_choices;
@@ -338,7 +338,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
         Draw_Wrapped_Text_To_Bitmap(0, 0x11, 0x80, description, 0, work_picture_buf1);
         Clear_Controls();
         anim_frame = 0;
-        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, (char *)-1, -1);
+        unused_click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, (char *)-1, -1);
         input = 0;
         Set_Redraw_Routine(Draw_Learned_Spell_Frame, 2);
         /* 45 frames, or until a click */

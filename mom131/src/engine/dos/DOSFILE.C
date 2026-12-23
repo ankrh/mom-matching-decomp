@@ -38,7 +38,7 @@ int far DOS_Open_File(char * name, char * mode)
 /* Reads size*count bytes from the file opened last (dos_file_handle) into
    buf_segment:buf_offset (DS when buf_segment is 0), like fread; callers pass a far pointer, an
    offset and segment, or a near pointer and 0 for the two words. handle is not used. */
-void far DOS_Read_File(unsigned buf_offset, unsigned buf_segment, int size, int count, int handle)
+void far DOS_Read_File(unsigned buf_offset, unsigned buf_segment, int size, int count, int unused_handle)
 {
     dos_byte_count = size * count;
     if (buf_segment == 0) {
@@ -63,7 +63,7 @@ void far DOS_Read_File(unsigned buf_offset, unsigned buf_segment, int size, int 
 /* Writes size*count bytes from buf_segment:buf_offset (DS when buf_segment is 0) to the file
    opened last (dos_file_handle), like fwrite; returns DOS's AX, the bytes written. handle is
    not used. */
-int far DOS_Write_File(unsigned buf_offset, unsigned buf_segment, int size, int count, int handle)
+int far DOS_Write_File(unsigned buf_offset, unsigned buf_segment, int size, int count, int unused_handle)
 {
     dos_byte_count = size * count;
     if (buf_segment == 0) {
@@ -88,7 +88,7 @@ int far DOS_Write_File(unsigned buf_offset, unsigned buf_segment, int size, int 
 /* Moves the position of the file opened last (dos_file_handle) to position from origin (0
    start, 1 current, 2 end), like fseek; returns DOS's AX, the new position's low word. handle
    is not used. */
-int far DOS_Seek_File(int handle, long position, int origin)
+int far DOS_Seek_File(int unused_handle, long position, int origin)
 {
     /* Assembly: a DOS call (ASSEMBLY.md). */
     asm {
@@ -102,7 +102,7 @@ int far DOS_Seek_File(int handle, long position, int origin)
 }
 
 /* Closes the file opened last (dos_file_handle); handle is not used. */
-void far DOS_Close_File(int handle)
+void far DOS_Close_File(int unused_handle)
 {
     /* Assembly: a DOS call (ASSEMBLY.md). */
     asm {

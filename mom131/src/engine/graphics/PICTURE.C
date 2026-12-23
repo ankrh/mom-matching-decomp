@@ -258,15 +258,15 @@ void far Create_Filled_Bitmap(register int width, int height, unsigned bitmap, i
  */
 void far Unused_Add_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)
 {
-    int height, width, start, rows, columns, skip, value;
-    width = Far_Peek_Word(bitmap, 0);
+    int height, unused_width, start, rows, columns, skip, unused_value;
+    unused_width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
     rows = bottom - top + 1;
     /* start: one column's skip before the rectangle's first pixel, left * height + top + 10h. */
     start = left * height + 16 - height + rows + top;
     skip = height - rows;
     columns = right - left + 1;
-    value = amount;  /* unused: the assembly reads amount itself */
+    unused_value = amount;  /* unused: the assembly reads amount itself */
     /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push ds
     asm push si
@@ -312,8 +312,8 @@ inner_loop:
 void far Unused_Replace_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int old_color,
                    int new_color)
 {
-    int height, width, start, rows, columns, skip;
-    width = Far_Peek_Word(bitmap, 0);
+    int height, unused_width, start, rows, columns, skip;
+    unused_width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
     rows = bottom - top + 1;
     /* start: one column's skip before the rectangle's first pixel, left * height + top + 10h. */
@@ -1190,11 +1190,11 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
  */
 void far Unused_Draw_Bitmap_Along_Line(register int x1, int y1, int x2, int y2, unsigned bitmap)
 {
-    int x3, y3, x4, y4, dy, dx, width, angle, remap, across, half_x, half_y;
+    int x3, y3, x4, y4, dy, dx, width, angle, unused_remap, across, half_x, half_y;
     register int height;
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
-    remap = Far_Peek_Word(bitmap, 8);  /* read but never used */
+    unused_remap = Far_Peek_Word(bitmap, 8);  /* read but never used */
     dx = x2 - x1;
     dy = y2 - y1;
     angle = Vector_Angle(dx, dy);
@@ -2018,13 +2018,13 @@ remap_next:
  */
 void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)
 {
-    int height, width, size;  /* size is never used */
+    int height, width, unused_size;  /* size is never used */
     char far *pixels;
     int x, y;
 
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
-    size = height * width;
+    unused_size = height * width;
     /* LATENT BUG: the pixels are indexed from the header's start, not after it, a column is
        stepped by box_height, not the bitmap's height, and the bitmap's row 0 and column 0 are
        left out (> 0, not >= 0), so the rectangle would land in the wrong place and could overwrite
@@ -2063,12 +2063,12 @@ void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int
  */
 void far Get_Bitmap_Solid_Bounds(unsigned bitmap, int *left, int *top, int *box_width, int *box_height)
 {
-    int height, width, max_y, max_x, size, x, y, pos;  /* size is never used */
+    int height, width, max_y, max_x, unused_size, x, y, pos;  /* size is never used */
     char far *pixels;
 
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
-    size = height * width;
+    unused_size = height * width;
     pixels = (char far *)Segment_To_Far_Pointer(bitmap);
     *left = 1000;
     *top = 1000;

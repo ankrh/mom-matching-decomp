@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 char shown_item_name[30];
 int shown_item_picture;
-char unused_shown_item_attributes[14];   /* slot through f_2D of the copied Item_Data */
+char unused_shown_item_attributes[14];   /* slot through pad2D of the copied Item_Data */
 long shown_item_powers;
 int prev_item_button;
 int next_item_button;
@@ -1044,7 +1044,7 @@ int far Add_Item(int item_idx)
    are within spell_books (by realm) and whose cost is within max_cost (0: any); returns its
    index. It tries until it finds one; mode, which WIZARDS.EXE's Create_Random_Item reads, goes
    unused here. */
-int far Unused_Choose_Premade_Item(int mode, int *spell_books, int max_cost)
+int far Unused_Choose_Premade_Item(int unused_mode, int *spell_books, int max_cost)
 {
     int cost_limit;
     struct Item_Data record;

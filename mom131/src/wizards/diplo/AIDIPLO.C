@@ -12,7 +12,7 @@
 int far Propose_Treaty_Or_Exchange(int target, int player)
 {
     int proposal;      /* 0 none, 1 wizard pact, 2 alliance, 5 exchange spells */
-    int mood, roll, enemy, gold, price_divisor, found, min_cost, bonus, interest;
+    int mood, roll, enemy, unused_gold, price_divisor, found, min_cost, bonus, interest;
     register int i, wizard = player;
 
     /* BUG: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is
@@ -45,8 +45,8 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
             if (i != wizard && wizard_records[wizard].treaty[i] >= 3 && wizard_records[human_player].contacted[i] != 1) enemy = i;
         if (enemy != 0 && Roll_Die(10) == 1 && wizard_records[target].proposed_enemy[wizard] == 0) {
             List_Exchange_Spells_And_Costs(wizard, 0, 0);
-            gold = 0;
-            if (num_tradable_spells == 0) gold = (Roll_Die(3) + 1) * game_turn / 50 * 50;
+            unused_gold = 0;
+            if (num_tradable_spells == 0) unused_gold = (Roll_Die(3) + 1) * game_turn / 50 * 50;
         }
     }
     if (proposal == 0) {
@@ -181,14 +181,14 @@ int far Consider_War_Or_Propose_Peace(int wizard)
  */
 void far Recover_Interests_Clear_Messages(void)
 {
-    int message;    /* read and never used, but the bytes need the read */
+    int unused_message;    /* read and never used, but the bytes need the read */
     int target;
     register int other, player;
 
     for (player = 0; player < num_players; player++) {
         for (other = 1; other < num_players; other++) {
             if (other == player) continue;
-            message = wizard_records[player].diplomacy_message[other];
+            unused_message = wizard_records[player].diplomacy_message[other];
             if (wizard_records[player].treaty[other] == 4) continue;
             if (wizard_records[player].treaty_interest[other] < 0) wizard_records[player].treaty_interest[other] += Roll_Die(5);
             if (wizard_records[player].treaty_interest[other] < 50) wizard_records[player].treaty_interest[other] += Roll_Die(5);
@@ -217,7 +217,7 @@ void far Recover_Interests_Clear_Messages(void)
 }
 
 /* A stub that always returns 0: Propose_Treaty_Or_Exchange would drop its offer to a wizard for whom it returned 1. */
-int far Empty_Wizard_Refuses_Offers(int player)
+int far Empty_Wizard_Refuses_Offers(int unused_player)
 {
     return 0;
 }

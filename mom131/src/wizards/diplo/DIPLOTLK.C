@@ -253,7 +253,7 @@ int far Get_Proposal_Reply(void)
 {
     int reply;
     int default_reply;
-    int click_area;     /* set but never read */
+    int unused_click_area;     /* set but never read */
     int forget_it_reply;     /* the Forget It line of a spell exchange; -1000 for the others */
     int wording;
     char spell_name[80];
@@ -307,7 +307,7 @@ int far Get_Proposal_Reply(void)
     if (cur_message == 2 || cur_message == 48) {
         /* the message stays up until a click or key */
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
+        unused_click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
         while (!Get_Input()) {
             Mark_Time();
             Draw_Diplomacy_Proposal_Screen();

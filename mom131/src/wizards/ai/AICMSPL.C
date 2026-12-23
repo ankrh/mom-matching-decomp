@@ -50,7 +50,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     int bonus;
     int enemies;
     int target;
-    int enemy_enchantment_score;
+    int unused_enemy_enchantment_score;
     /* the score of each kind of spell by odds */
     int damage_score[6];
     int defense_score[6];
@@ -83,18 +83,18 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         enemy_realm_strength = defender_realm_strength;
         bonus = defender_spell_threat;
         if (combat_wide_enchantments[9] > 0 || combat_wide_enchantments[0x1B] > 0 || combat_wide_enchantments[0x13] > 0) {
-            enemy_enchantment_score = 500;
+            unused_enemy_enchantment_score = 500;
         } else {
-            enemy_enchantment_score = 0;
+            unused_enemy_enchantment_score = 0;
         }
     } else {
         enemy_realms = attacker_spell_realms;
         enemy_realm_strength = attacker_realm_strength;
         bonus = attacker_spell_threat;
         if (combat_wide_enchantments[8] > 0 || combat_wide_enchantments[0x1A] > 0 || combat_wide_enchantments[0x12] > 0) {
-            enemy_enchantment_score = 500;
+            unused_enemy_enchantment_score = 500;
         } else {
-            enemy_enchantment_score = 0;
+            unused_enemy_enchantment_score = 0;
         }
     }
     /* score takes the summoning's spot here, both x and y, before it is cleared */

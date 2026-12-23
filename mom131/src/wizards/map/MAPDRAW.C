@@ -430,7 +430,7 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
     int node;
     int owner;
     int square;
-    int power;          /* set and never read */
+    int unused_power;          /* set and never read */
     int aura_picture;
     int k;
     int draw_x;
@@ -447,7 +447,7 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
         if (show_node_owners != 1)
             continue;
         aura_picture = node_aura_pictures[wizard_records[owner].banner];
-        power = magic_nodes[node].power;
+        unused_power = magic_nodes[node].power;
         for (square = 0; square < magic_nodes[node].power; square++) {
             x = magic_nodes[node].aura_x[square];
             y = magic_nodes[node].aura_y[square];

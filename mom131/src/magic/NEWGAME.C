@@ -278,7 +278,7 @@ void far Draw_Load_Screen(void)
 {
     char chosen_colors[4] = { 0x66, 0x66, 0x66, 0x66 };
     char slot_colors[4] = { 0x60, 0x61, 0x60, 0x61 };
-    int y; /* set and never read */
+    int unused_y; /* set and never read */
     char copyright_colors[2];
     register int i;
     register int x;
@@ -287,7 +287,7 @@ void far Draw_Load_Screen(void)
     copyright_colors[1] = 0x2B;
     menu_selection = Get_Pressed_Control();
     x = 0x2B;
-    y = 0xAB;
+    unused_y = 0xAB;
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Picture(0, 0, screen_background);
@@ -1191,7 +1191,7 @@ void far Draw_Retort_List(void)
  */
 void far Draw_Preset_Spell_Books(int preset)
 {
-    int first_realm_pictures, second_realm_pictures, *spell_books, first_realm_books, second_realm_books, first_realm, second_realm;
+    int first_realm_pictures, second_realm_pictures, *spell_books, first_realm_books, second_realm_books, unused_first_realm, unused_second_realm;
     register int i, x;
     /* new_game_book_pictures holds 3 pictures of each realm in the order of Preset_Wizard's spell_books */
     first_realm_pictures = -1;
@@ -1199,19 +1199,19 @@ void far Draw_Preset_Spell_Books(int preset)
     first_realm_books = 0;
     second_realm_books = 0;
     x = 0x24;
-    first_realm = -1;
-    second_realm = -1;
+    unused_first_realm = -1;
+    unused_second_realm = -1;
     spell_books = preset_wizards[preset].spell_books;
     for (i = 0; i < 5; i++) {
         if (spell_books[i] > 0) {
             if (first_realm_pictures == -1) {
                 first_realm_pictures = i * 3;
                 first_realm_books += spell_books[i];
-                first_realm = i;
+                unused_first_realm = i;
             } else {
                 second_realm_pictures = i * 3;
                 second_realm_books += spell_books[i];
-                second_realm = i;
+                unused_second_realm = i;
             }
         }
     }
@@ -1948,8 +1948,8 @@ void far Add_Spell_Pick_Controls(void)
 {
     int picks_index, block, before_index, realm, top, control;
     /* unused: the rarity headings' text and picture tops, as Draw_Spell_Pick_Lists draws them */
-    int heading_tops[3] = { 0x1A, 0x4D, 0x80 };
-    int heading_picture_tops[3] = { 0x25, 0x58, 0x8B };
+    int unused_heading_tops[3] = { 0x1A, 0x4D, 0x80 };
+    int unused_heading_picture_tops[3] = { 0x25, 0x58, 0x8B };
     register int i, j; /* in a block, i is the column and j the row */
 
     /* not realm = spell_pick_realm: the bytes need each realm set on its own */

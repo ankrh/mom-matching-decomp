@@ -10,7 +10,7 @@ char *surveyor_site_name;   /* lair or node name, e.g. "Cave", "Chaos Node" */
    the square under the mouse, until Cancel or Esc; the plane switch lasts only while it is open. */
 void far Run_Surveyor_Screen(void)
 {
-    int hovered;    /* set but never read */
+    int unused_hovered;    /* set but never read */
     int origin_x;   /* the minimap's top-left square */
     int origin_y;
     int saved_plane;
@@ -43,7 +43,7 @@ void far Run_Surveyor_Screen(void)
         Add_Surveyor_Controls();
         esc_hotkey = Add_Hotkey("\033");
         input = Get_Input();
-        hovered = Get_Hovered_Control();
+        unused_hovered = Get_Hovered_Control();
         if (input == map_cancel_control || input == esc_hotkey) {
             Play_Click_Sound();
             cur_screen = 5;     /* back to the main screen */

@@ -435,7 +435,7 @@ int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
     int target;
     int order;                  /* AI_Pick_Battle_Unit_Target's: 0 attack target, 0x14D the same but no order 0x6C, else a special order */
     int ranged;
-    int player;                 /* set, never read */
+    int unused_player;                 /* set, never read */
     int i;
 
     if (battle_units[unit].status != 0)
@@ -444,7 +444,7 @@ int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
         order = 0x14D;
     else
         order = 0;
-    player = battle_units[unit].owner;
+    unused_player = battle_units[unit].owner;
     target = -1;
     ranged = Battle_Unit_Has_Ranged_Attack(unit);
     target = AI_Pick_Battle_Unit_Target(unit, &order, ranged);

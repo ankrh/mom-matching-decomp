@@ -442,10 +442,10 @@ int far Group_At_Astral_Gate(void)
  * Wind Walking unit's replace those of the units before it; 0 if none is selected. */
 int far Selected_Units_Moves(void)
 {
-    int i, has_wind_walker, wind_walker;	/* the last two are set but never read */
+    int i, unused_has_wind_walker, unused_wind_walker;	/* the last two are set but never read */
     int moves, unit;
     moves = 1000;
-    has_wind_walker = 0;
+    unused_has_wind_walker = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (cur_group_units[i].selected == 1) {
@@ -456,8 +456,8 @@ int far Selected_Units_Moves(void)
                 break;
             }
             if (Unit_Has_Wind_Walking(unit) == 1) {
-                has_wind_walker = 1;
-                wind_walker = unit;
+                unused_has_wind_walker = 1;
+                unused_wind_walker = unit;
                 moves = unit_list[unit].moves;
             }
         }

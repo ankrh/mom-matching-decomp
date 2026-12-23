@@ -645,7 +645,7 @@ void far Exchange_Spells(void)
     int wanted_choice;
     int bonus;
     int mood;
-    int score;
+    int unused_score;
     char buf[30];
     int i;
     int interest;
@@ -657,7 +657,7 @@ void far Exchange_Spells(void)
     if (interest > 30) interest = 30;
     if (wizard_records[0].treaty[diplomacy_wizard] == 2) interest += 25;
     mood = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] / 2 + bonus + personality_relation_bonus[wizard_records[diplomacy_wizard].personality] * 2 + interest - 125;
-    score = Roll_Die(100) + mood;
+    unused_score = Roll_Die(100) + mood;
     List_Exchange_Spells_And_Costs(diplomacy_wizard, 0, 0);
     if (num_tradable_spells > 0) {
         num_exchange_wanted = num_tradable_spells;

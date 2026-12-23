@@ -8,7 +8,7 @@
  */
 int far Load_Combat_Terrain_Pictures(int terrain_kind, int plane)
 {
-    int handle;    /* the space's first block, set but not used */
+    int unused_handle;    /* the space's first block, set but not used */
     char lbx_name[30];
     int i;
 
@@ -23,7 +23,7 @@ int far Load_Combat_Terrain_Pictures(int terrain_kind, int plane)
         strcpy(lbx_name, plane == 0 ? "CMBMOUNT" : "CMBMOUNC");
     else if (terrain_kind == 5)
         strcpy(lbx_name, plane == 0 ? "CMBTUNDR" : "CMBTUNDC");
-    handle = Allocate_First_Space_Block(emm_page_frame, 1);
+    unused_handle = Allocate_First_Space_Block(emm_page_frame, 1);
     for (i = 0; i < 48; i++)
         combat_tile_pictures[i] = Append_LBX_Entry_To_Space(lbx_name, i, emm_page_frame);
     for (i = 0; i < 5; i++)

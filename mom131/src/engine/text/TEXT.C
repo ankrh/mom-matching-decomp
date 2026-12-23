@@ -171,10 +171,10 @@ void far Set_Font_Colors(int font, char *colors)
  */
 void far Set_Text_Background_Color(int color)
 {
-    int set_offset;
+    int unused_set_offset;
     int i;
 
-    set_offset = 15 * 16;
+    unused_set_offset = 15 * 16;
     for (i = 0; i < 16; i++) {
         Far_Poke_Byte(color_sets_seg, i * 16, color);
     }

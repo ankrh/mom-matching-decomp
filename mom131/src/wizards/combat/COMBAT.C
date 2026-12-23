@@ -64,7 +64,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
     int input;
     int done;
     int redraw;
-    int panel_area;     /* the panel below the map, or Esc: nothing done with it */
+    int unused_panel_area;     /* the panel below the map, or Esc: nothing done with it */
     int mouse_x;
     int mouse_y;
     int map_grid;       /* the map's squares: a left click moves or attacks, a right click shows a unit */
@@ -227,7 +227,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
             flee_control = Add_Button(0x90, 0xBC, "", combat_flee_button, "F", -1);
             unit_panel_area = Add_Click_Area(0x53, 0xAD, 0x74, 0xC6, "", -1);
             Add_Combat_Enchantment_Controls();
-            panel_area = Add_Click_Area(0, 0xA4, 0x13F, 0xC7, "\033", -1);
+            unused_panel_area = Add_Click_Area(0, 0xA4, 0x13F, 0xC7, "\033", -1);
             map_grid = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA4, &mouse_x, &mouse_y, -1);
             space_hotkey = Add_Hotkey(" ");
             input = Get_Input();

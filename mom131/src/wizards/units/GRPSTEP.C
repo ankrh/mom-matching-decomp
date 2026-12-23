@@ -10,7 +10,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                    signed char *step_costs, int moves, int *defender, int *combat, int *num_steps,
                    int *keep_going, int *units, int num_units)
 {
-    int target, fights, steps, stopped, unit, num_found, city, at_units, at_city, at_lair, lair,
+    int target, fights, steps, stopped, unit, num_found, city, unused_at_units, unused_at_city, unused_at_lair, lair,
         cost, keep, attack_cancelled, path_len, ward_bars, capacity, found_passengers,
         passengers, found_units[9];
     register int j, i;
@@ -38,7 +38,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
         lair = Find_Lair_At(step_x[i], step_y[i], plane);
         if (lair != -1) {
             stopped = 1;
-            at_lair = 1;
+            unused_at_lair = 1;
             keep = 0;
             steps = i;
             steps = i + 1;
@@ -54,12 +54,12 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                 if (ward_bars == 1) {
                     stopped = 1;
                     steps = i;
-                    at_city = 1;
+                    unused_at_city = 1;
                     keep = 0;
                 } else if (city_list[city].owner != player) {
                     stopped = 1;
                     steps = i;
-                    at_city = 1;
+                    unused_at_city = 1;
                     keep = 0;
                     steps = i + 1;
                     fights = 1;
@@ -80,7 +80,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                 List_Enemy_Units_At(step_x[i], step_y[i], plane, player, &num_found, found_units);
                 if (num_found > 0) {
                     stopped = 1;
-                    at_units = 1;
+                    unused_at_units = 1;
                     keep = 0;
                     steps = i;
                     steps = i + 1;
@@ -234,9 +234,9 @@ int far Listed_Units_Moves(int *units, int num_units)
    writes -1 in units over each creature of its realm. */
 int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
 {
-    int owner, count, unused, barred, ward_bars, unused_list[9];
+    int unused_owner, count, unused, barred, ward_bars, unused_list[9];
     barred = 0;
-    owner = unit_list[*units].owner;
+    unused_owner = unit_list[*units].owner;
     count = *num_units;
     ward_bars = Find_Barring_Spell_Wards(city, &count, units, &unused, unused_list);
     if (ward_bars == 1) {

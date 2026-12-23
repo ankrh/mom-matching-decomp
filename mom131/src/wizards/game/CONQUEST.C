@@ -386,13 +386,13 @@ int far Start_Conquest_Effect(void)
  */
 int far Draw_Conquest_Effect(int forward)
 {
-    int frame_count; /* unused */
+    int unused_frame_count; /* unused */
     int frame;
 
     if (conquest_conqueror == 5) {
         return 0;
     }
-    frame_count = Get_Picture_Frame_Count(conquest_effect_animation);
+    unused_frame_count = Get_Picture_Frame_Count(conquest_effect_animation);
     frame = Get_Picture_Frame(conquest_effect_animation);
     if (forward == 1) {
         Draw_Picture(0x45, 0x4B, conquest_lab_picture);
