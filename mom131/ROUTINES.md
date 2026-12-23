@@ -6473,12 +6473,12 @@ Unused_Game_Hook is an empty stub; nothing calls it. Empty_Loaded_Game_Hook is a
 
 ## S7E920.C
 
-- <a id="allocate_strategic_combat_tables"></a>**`Allocate_Strategic_Combat_Tables`**: Sets up strategic combat's tables in screen_space: battle_units, cleared combat_wide_enchantments, g_C8A2 and the per-player holy, resistance and leadership bonuses.  
+- <a id="allocate_strategic_combat_tables"></a>**`Allocate_Strategic_Combat_Tables`**: Sets up strategic combat's tables in screen_space: battle_units, cleared combat_wide_enchantments, g_C8A2 (which nothing reads) and the per-player holy, resistance and leadership bonuses.  
   `void far Allocate_Strategic_Combat_Tables(void)`  
   WIZARDS.EXE 0x7E920  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`Resolve_Strategic_Combat`](#resolve_strategic_combat).
-- <a id="resolve_strategic_combat"></a>**`Resolve_Strategic_Combat`**: Strategic combat: fights the attack of the stack units[num_attackers] on the square x, y, plane without the combat map, by each side's strength ratings and the spells its wizard's mana buys, then hurts the winner's units and settles the combat; returns 1 if the attacker won. num_items and items are the int * Settle_Combat_Results fills with the slain heroes' items, passed as int.  
+- <a id="resolve_strategic_combat"></a>**`Resolve_Strategic_Combat`**: Strategic combat: fights the attack of the stack units[num_attackers] on the square x, y, plane without the combat map, by each side's strength ratings and the spells its wizard's mana buys, then kills the loser's units, hurts the winner's and settles the combat; returns 1 if the attacker won. num_items and items are the int * Settle_Combat_Results fills with the slain heroes' items, passed as int  
   `int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, int plane, int num_items, int items)`  
   WIZARDS.EXE 0x7E9E9  
   Calls [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Defense_Rating`](#defense_rating), [`Get_Combat_Terrain`](#get_combat_terrain), [`Keep_Units_Aboard_Ships`](#keep_units_aboard_ships), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Pick_By_Weight`](#pick_by_weight) and 7 more.  
@@ -6492,11 +6492,11 @@ Unused_Game_Hook is an empty stub; nothing calls it. Empty_Loaded_Game_Hook is a
   `int far Defense_Rating(int hit_points, int defense)`  
   WIZARDS.EXE 0x7FF43  
   Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
-- <a id="ranged_attack_rating"></a>**`Ranged_Attack_Rating`**: A unit's ranged attack worth for Strategic Combat and the AI's ratings: from its range and figures, raised by its attack_flags bits; 0 with no range.  
+- <a id="ranged_attack_rating"></a>**`Ranged_Attack_Rating`**: A unit's ranged attack worth for Strategic Combat and the AI's ratings: from its range and figures, doubled by Automatic Damage, else raised a quarter by Armor Piercing, raised by each Touch, Life Steal and Destruction, five times for Illusion, a quarter more for Eldritch Weapon; 0 with no range.  
   `int far Ranged_Attack_Rating(int range, int figures, int attack_flags)`  
   WIZARDS.EXE 0x7FFC2  
   Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
-- <a id="melee_attack_rating"></a>**`Melee_Attack_Rating`**: A unit's melee attack worth for Strategic Combat and the AI's ratings: from its melee, figures and Thrown, Breath or Gaze range (0 if none), raised by its attack_flags bits and Gazes.  
+- <a id="melee_attack_rating"></a>**`Melee_Attack_Rating`**: A unit's melee attack worth for Strategic Combat and the AI's ratings: from its melee, figures and Thrown, Breath or Gaze range (0 if none), raised by its attack_flags bits as Ranged_Attack_Rating's and by First Strike, and by a Stoning, Doom or Death Gaze.  
   `int far Melee_Attack_Rating(int melee, int thrown_range, int figures, int attack_flags, int ranged_attack_type)`  
   WIZARDS.EXE 0x800CA  
   Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).

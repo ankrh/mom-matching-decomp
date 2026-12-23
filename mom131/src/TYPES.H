@@ -356,10 +356,15 @@ struct Battle_Unit {
 #define ABILITY_INVISIBILITY        0x0040
 #define ABILITY_NON_CORPOREAL       0x0800
 /* Battle_Unit attack_flags bits, and those of a damage spell's record (Spell_Data f_20) */
+#define ABILITY_ARMOR_PIERCING      0x0001  /* the target's defense is halved */
+#define ABILITY_FIRST_STRIKE        0x0002  /* strikes before the defender's counter attack */
 #define ABILITY_POISON              0x0004
 #define ABILITY_LIFE_STEAL          0x0008
 #define ABILITY_AUTOMATIC_DAMAGE    0x0010  /* every point of strength hits, and none is blocked */
+#define ABILITY_DESTRUCTION         0x0020
+#define ABILITY_ILLUSION            0x0040  /* attacks the target cannot block */
 #define ABILITY_STONING_TOUCH       0x0080
+#define ABILITY_DEATH_TOUCH         0x0200
 #define ATTACK_EACH_FIGURE          0x1000  /* a spell: one hit on each figure, as Fireball */
 #define ATTACK_NO_CARRY_OVER        0x2000  /* a hit kills one figure at most */
 #define ABILITY_ELDRITCH_WEAPON     0x4000  /* the target's To Block is one less */

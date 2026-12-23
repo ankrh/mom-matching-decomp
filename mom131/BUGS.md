@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (329)
+## Bugs (330)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -72,6 +72,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: "=" where the attacker's has "+=": the defender's spell damage is lost, only the percent boost to its ranged attack counts
 - [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: unlike the ranged rounds, these go on when a side's defense has fallen to 0 or below: its melee then grows instead of shrinking, and at exactly 0 they divide by zero
 - [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: the healing comes from the spell boost, not attacker_spell_healing, here and for the defender, and the boost below goes on the ranged attack, not the melee
+- [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: the wizard pays for the whole spend, but only half of it comes off attacker_mana, here and for the defender: a long melee can cost the wizard more mana than it could spend, and leave its mana below 0
 - [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: "=" again: the defender's spell damage is lost
 - [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: when both sides' melee is spent at once, or neither side had any, winner and the hit points are never set: the stack garbage decides who wins and how badly it is hurt
 - [`Heal_Battle_Unit`](ROUTINES.md#heal_battle_unit) in `S7E920.C`: a revived figure's remaining damage (leftover > 0) also becomes extra hit points, life_steal or not: healing that brings back a figure can lift the unit above its full hit points

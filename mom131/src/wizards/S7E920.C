@@ -5,7 +5,8 @@ int far *holy_bonus;    /* per player: best Holy Bonus in this combat */
 int far *g_C8A2;
 
 /* Sets up strategic combat's tables in screen_space: battle_units, cleared
-   combat_wide_enchantments, g_C8A2 and the per-player holy, resistance and leadership bonuses. */
+   combat_wide_enchantments, g_C8A2 (which nothing reads) and the per-player holy, resistance and
+   leadership bonuses. */
 void far Allocate_Strategic_Combat_Tables(void)
 {
     int i;
@@ -24,8 +25,9 @@ void far Allocate_Strategic_Combat_Tables(void)
 /*
  * Strategic combat: fights the attack of the stack units[num_attackers] on the square x, y, plane
  * without the combat map, by each side's strength ratings and the spells its wizard's mana buys, then
- * hurts the winner's units and settles the combat; returns 1 if the attacker won. num_items and items
- * are the int * Settle_Combat_Results fills with the slain heroes' items, passed as int.
+ * kills the loser's units, hurts the winner's and settles the combat; returns 1 if the attacker won.
+ * num_items and items are the int * Settle_Combat_Results fills with the slain heroes' items, passed
+ * as int.
  */
 int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, int plane, int num_items, int items)
 {
@@ -179,8 +181,9 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             }
         }
     }
-    /* the spell books by realm: Nature, Sorcery, Chaos, Life, Death; the last realm with books sets
-       the spells. A node (terrain 2 Sorcery, 3 Nature, 4 Chaos) bars the attacker's other realms. */
+    /* the spell books by realm: Nature, Sorcery, Chaos, Life, Death; of each kind of spell, the last
+       realm with books that gives it sets it. A node (terrain 2 Sorcery, 3 Nature, 4 Chaos) bars the
+       attacker's other realms. */
     if (combat_attacker < num_players) {
         attacker_mana = 10L * wizard_records[combat_attacker].mana / Combat_Cost_Multiplier(combat_attacker);
         if (wizard_records[combat_attacker].skill < attacker_mana) {
@@ -381,6 +384,9 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
                for the defender, and the boost below goes on the ranged attack, not the melee */
             attacker_healing = attacker_spell_boost * attacker_spend / 5;
             attacker_bonus_damage += (int)(attacker_ranged * attacker_boost / 100);
+            /* BUG: the wizard pays for the whole spend, but only half of it comes off attacker_mana,
+               here and for the defender: a long melee can cost the wizard more mana than it could
+               spend, and leave its mana below 0 */
             wizard_records[combat_attacker].mana -= Combat_Cost_Multiplier(combat_attacker) * attacker_spend / 10;
             attacker_mana -= attacker_spend / 2;
             if (attacker_mana / 2 < attacker_spend) {
@@ -554,7 +560,9 @@ int far Defense_Rating(int hit_points, int defense)
 }
 
 /* A unit's ranged attack worth for Strategic Combat and the AI's ratings: from its range and
-   figures, raised by its attack_flags bits; 0 with no range. */
+   figures, doubled by Automatic Damage, else raised a quarter by Armor Piercing, raised by each
+   Touch, Life Steal and Destruction, five times for Illusion, a quarter more for Eldritch Weapon;
+   0 with no range. */
 int far Ranged_Attack_Rating(int range, int figures, int attack_flags)
 {
     int result;
@@ -580,30 +588,30 @@ int far Ranged_Attack_Rating(int range, int figures, int attack_flags)
         }
     }
     if (attack_flags > 0) {
-        if (attack_flags & 0x10) {
+        if (attack_flags & ABILITY_AUTOMATIC_DAMAGE) {
             result = result * 2;
-        } else if (attack_flags & 1) {
+        } else if (attack_flags & ABILITY_ARMOR_PIERCING) {
             result = result * 5 / 4;
         }
-        if (attack_flags & 4) {
+        if (attack_flags & ABILITY_POISON) {
             result += figures * 60;
         }
-        if (attack_flags & 8) {
+        if (attack_flags & ABILITY_LIFE_STEAL) {
             result += figures * 60;
         }
-        if (attack_flags & 0x20) {
+        if (attack_flags & ABILITY_DESTRUCTION) {
             result += figures * 60;
         }
-        if (attack_flags & 0x80) {
+        if (attack_flags & ABILITY_STONING_TOUCH) {
             result += figures * 60;
         }
-        if (attack_flags & 0x200) {
+        if (attack_flags & ABILITY_DEATH_TOUCH) {
             result += figures * 60;
         }
-        if (attack_flags & 0x40) {
+        if (attack_flags & ABILITY_ILLUSION) {
             result = result * 5;
         }
-        if (attack_flags & 0x4000) {
+        if (attack_flags & ABILITY_ELDRITCH_WEAPON) {
             result = result * 5 / 4;
         }
     }
@@ -611,7 +619,8 @@ int far Ranged_Attack_Rating(int range, int figures, int attack_flags)
 }
 
 /* A unit's melee attack worth for Strategic Combat and the AI's ratings: from its melee, figures and
-   Thrown, Breath or Gaze range (0 if none), raised by its attack_flags bits and Gazes. */
+   Thrown, Breath or Gaze range (0 if none), raised by its attack_flags bits as Ranged_Attack_Rating's
+   and by First Strike, and by a Stoning, Doom or Death Gaze. */
 int far Melee_Attack_Rating(int melee, int thrown_range, int figures, int attack_flags, int ranged_attack_type)
 {
     int result;
@@ -663,33 +672,33 @@ int far Melee_Attack_Rating(int melee, int thrown_range, int figures, int attack
     }
     result += thrown;
     if (attack_flags > 0) {
-        if (attack_flags & 0x10) {
+        if (attack_flags & ABILITY_AUTOMATIC_DAMAGE) {
             result = result * 2;
-        } else if (attack_flags & 1) {
+        } else if (attack_flags & ABILITY_ARMOR_PIERCING) {
             result = result * 5 / 4;
         }
-        if (attack_flags & 4) {
+        if (attack_flags & ABILITY_POISON) {
             result += figures * 60;
         }
-        if (attack_flags & 8) {
+        if (attack_flags & ABILITY_LIFE_STEAL) {
             result += figures * 60;
         }
-        if (attack_flags & 0x20) {
+        if (attack_flags & ABILITY_DESTRUCTION) {
             result += figures * 60;
         }
-        if (attack_flags & 0x80) {
+        if (attack_flags & ABILITY_STONING_TOUCH) {
             result += figures * 60;
         }
-        if (attack_flags & 0x200) {
+        if (attack_flags & ABILITY_DEATH_TOUCH) {
             result += figures * 60;
         }
-        if (attack_flags & 0x40) {
+        if (attack_flags & ABILITY_ILLUSION) {
             result = result * 5;
         }
-        if (attack_flags & 2) {
+        if (attack_flags & ABILITY_FIRST_STRIKE) {
             result = result * 5 / 4;
         }
-        if (attack_flags & 0x4000) {
+        if (attack_flags & ABILITY_ELDRITCH_WEAPON) {
             result = result * 5 / 4;
         }
     }
