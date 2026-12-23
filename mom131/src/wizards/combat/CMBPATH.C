@@ -35,9 +35,10 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
         combat_path_costs[i] = 0xFF;
     combat_path_costs[from_x + from_y * 21] = 0;
     changed = 1;
-    /* BUG: the sweeps go on only while some square comes to be reached from a new neighbor, not while
-       costs fall; a cost that falls through the same neighbor as before may never reach the squares
-       swept before it, so the path found is not always the cheapest */
+    /* BUG: a unit moving in combat may take a path that is not the cheapest, or lose more moves than
+       its path costs. The sweeps repeat only while some square's combat_path_from_cells changes, not
+       while its combat_path_costs falls; a cost that falls through the same neighbor as before reaches
+       the squares swept before it only in a further sweep, which may never come. */
     while (changed == 1) {
         changed = 0;
         /* each row: column 0, the 19 inner columns, column 20; only the first 20 of the 22 rows */
@@ -166,8 +167,10 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
         combat_path_x[i] = combat_path_reverse_cells[combat_path_length - 1 - i] % 21;
         combat_path_y[i] = combat_path_reverse_cells[combat_path_length - 1 - i] / 21;
     }
-    /* LATENT BUG: returns no value here; no caller reads it, but one that did would get a value
-       left to chance */
+    /* LATENT BUG: a caller that asked whether a path was found would get a meaningless answer for a
+       passable destination. Find_Combat_Path falls off its end here and returns whatever AX last
+       held; none of its callers, Move_Battle_Unit, Find_Battle_Unit_Destination, AI_Move_Battle_Unit
+       and AI_Move_Battle_Unit_Along_Path, reads it. */
 }
 
 /* Marks in combat_path_from_cells (1, else 0) the squares a battle unit at (from_x, from_y) with moves
@@ -200,9 +203,10 @@ void far Mark_Combat_Reach(int from_x, int from_y, int moves)
         combat_path_costs[i] = 0xFF;
     combat_path_costs[from_x + from_y * 21] = 0;
     changed = 1;
-    /* BUG: as in Find_Combat_Path, the sweeps stop once no square is reached from a new neighbor, so
-       a cost that fell through the same neighbor may never reach the squares swept before it, and a
-       square the unit could reach may be left unmarked */
+    /* BUG: a unit in combat may be shown unable to move to a square its moves would reach. As in
+       Find_Combat_Path, the sweeps repeat only while some square's combat_path_from_cells changes, so
+       a cost that falls through the same neighbor as before may never reach the squares swept before
+       it, and their combat_path_costs stays too high to mark them. */
     while (changed == 1) {
         changed = 0;
         /* each row: column 0, the 19 inner columns, column 20; only the first 20 of the 22 rows */
