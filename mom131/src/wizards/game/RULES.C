@@ -295,7 +295,7 @@ void far Power_Cheat(void)
     int j;
     int i;
 
-    for (i = 0; i < 8; i++) wizard_records[0].research_spells[i] = 0;
+    for (i = 0; i < 8; i++) wizard_records[0].research_spells[i] = SPELL_NONE;
     for (i = 0; i < num_players; i++) {
         wizard_records[i].mana = 10000;
         wizard_records[i].gold = 10000;
@@ -310,7 +310,7 @@ void far Power_Cheat(void)
         }
     }
     wizard_records[0].enchantments[22] = 1;     /* Detect Magic */
-    wizard_records[0].researching_spell = 0;
+    wizard_records[0].researching_spell = SPELL_NONE;
 }
 
 /* Returns a unit type's combat rating, as the AI weighs a lair's guards: the Defense_Rating of
