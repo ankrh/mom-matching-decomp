@@ -1,7 +1,8 @@
 """Writes a version's overview (project.json's `overview`, in the version's directory), one HTML
 page: every source file by its program folder, with its opening comment, and each of its routines
 with what it does (the first sentence of the comment just above its definition, or after its
-prototype line in an assembly file), the comments in it that begin `BUG:` or `LATENT BUG:`, and,
+prototype line in an assembly file), the comments in it that begin `BUG:` or `LATENT BUG:`, the
+`Changed in ...:` sentences that end its comment (what a later version does instead), and,
 folded, the routines it calls and those that call it. The page is overview_page.html with the
 data filled in; it is made from the source alone, and nothing in it is written by hand.
 
@@ -22,6 +23,7 @@ from version_dos import EXES, PROJECT, SHARED_DIR, SOURCE_DIR, VERSION, Manifest
 NAME = PROJECT.get('overview', 'ROUTINES.html')
 PAGE = os.path.join(_here, 'overview_page.html')
 MARK = re.compile(r'\b(LATENT )?BUG:\s*')
+CHANGED = re.compile(r'Changed in [^:]*?\([^)]*\): .*?(?= Changed in [^:]*?\([^)]*\): |$)')
 SEGMENT = re.compile(r'^Segment at file offset 0x[0-9A-F]+(?:, written in assembly \([^)]*\))?[.:]\s*')
 
 
@@ -149,8 +151,14 @@ def scan(path, names):
             desc = c_comment_above(lines, i)
             body = re.sub(r'/\*.*?\*/', '', '\n'.join(lines[i:end]), flags=re.S)
             body = re.sub(r'"(?:\\.|[^"\\])*"', '', body)
-        out[n] = (proto, first_sentence(desc, n) if desc.strip() else '', body)
+        out[n] = (proto, first_sentence(desc, n) if desc.strip() else '', body, changes(desc))
     return out, opening_comment(text, asm, names)
+
+
+def changes(text):
+    """The `Changed in ...:` sentences that end a routine's comment, each to the next or the end."""
+    text = re.sub(r'\s+', ' ', text).strip()
+    return [m.group(0).strip() for m in CHANGED.finditer(text)]
 
 
 def c_comment_open(text, opened):
@@ -266,6 +274,8 @@ def build(d, parts=None):
             else:
                 rs.append({'n': n, 'd': info.get(n, ('', '', ''))[1], 'b': bugs.get(n, []),
                            'c': calls.get(n, []), 'k': callers.get(n, [])})
+                if info.get(n, ('', '', '', []))[3]:
+                    rs[-1]['x'] = info[n][3]
         head = SEGMENT.sub('', heads[f] or '')
         where = os.path.relpath(version_path(d, f), src).replace(os.sep, '/').split('/')[:-1] or ['']
         data.append({'f': f, 'path': os.path.relpath(version_path(d, f), d).replace(os.sep, '/'),
