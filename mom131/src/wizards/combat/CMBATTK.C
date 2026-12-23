@@ -783,9 +783,7 @@ void far Apply_Battle_Unit_Damage(int unit, int *new_damage)
 
 /* Whether an attacker can see its target to shoot at it: 0 it can, 1 the target is invisible
    (Invisibility, unless the attacker has True Sight or Illusions Immunity), 2 the target stands
-   behind a Wall of Darkness, seen from outside without True Sight.
-   Changed in CP 1.60 (W470FIX): a unit with Illusions Immunity, not only one under True Sight, can
-   shoot past a Wall of Darkness. */
+   behind a Wall of Darkness, seen from outside without True Sight. */
 int far Target_Hidden_From_Attacker(int attacker, int target)
 {
     unsigned long attacker_enchantments;

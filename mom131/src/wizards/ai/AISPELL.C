@@ -2167,8 +2167,6 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
                 && city_list[i].city_spells[0x59 - 0x43] == 0                                  /* Consecration */
                 && ((death_curse == 0 && city_list[i].city_spells[0x4E - 0x43] == 0)           /* Chaos Ward */
                     || (death_curse == 1 && city_list[i].city_spells[0x50 - 0x43] == 0))       /* Death Ward */
-                /* Evil Presence only on an owner with Death books, the only one it takes power from
-                   (the human player's casting refuses those owners instead) */
                 /* BUG: the computer casts Evil Presence only on cities of a wizard with Death
                    spell books, the one owner it does not harm: their Shrines, Temples, Parthenons
                    and Cathedrals still calm unrest, so the curse is wasted. The test of

@@ -433,10 +433,7 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
 }
 /* Returns a battle unit's movement for its combat turn in half moves: its type's and its items',
    changed by Wind Mastery, Flight, Chaos Channels and Endurance much as Calculate_Unit_Movement does
-   (but in another order), doubled under Haste; 0 while it is caught in a Web.
-   Changed in CP 1.60 (W698FIX): the bonuses come in Calculate_Unit_Movement's order (Flight and
-   Demon Wings, Endurance, the items', then Wind Mastery), so a unit moves as far in combat as on
-   the map before Haste. */
+   (but in another order), doubled under Haste; 0 while it is caught in a Web. */
 int far Calculate_Battle_Unit_Movement(int unit)
 {
     int item_endurance;  /* BUG: a unit without Endurance can get Endurance's extra move in combat.
