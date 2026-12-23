@@ -209,8 +209,8 @@ void far Recover_Interests_Clear_Messages(void)
                 wizard_records[other].pending_proposal[target] = 0;
             }
             wizard_records[other].num_exchange_spells[target] = 0;
-            wizard_records[other].incentive_spell[target] = 0;
-            wizard_records[other].exchange_spell_wanted[target] = 0;
+            wizard_records[other].incentive_spell[target] = SPELL_NONE;
+            wizard_records[other].exchange_spell_wanted[target] = SPELL_NONE;
             wizard_records[other].incentive_gold[target] = 0;
         }
     }
