@@ -134,10 +134,11 @@ void far Draw_Combat_Map(void)
             x = screen_col * 32 - (screen_row & 1) * 16;
             y = screen_row * 8 - 8;
             if (square_x >= 0 && square_x < 21 && square_y >= 0 && square_y < 22) {
-                /* BUG: a square of mud is drawn as mud alone, so Earth to Mud over square (6, 11)
-                   takes away a sorcery or chaos node's picture or an outpost's ground, over (8, 13) a
-                   city's ground or Flying Fortress's cloud, and on mud Cracks Call's and an
-                   appearing unit's animations are not drawn. */
+                /* BUG: Earth to Mud over square (6, 11) takes away a sorcery or chaos node's
+                   picture or an outpost's ground, over (8, 13) a city's ground or Flying Fortress's
+                   cloud, and on mud Cracks Call's and an appearing unit's animations are not drawn.
+                   A square whose combat_map->mud is set gets mud_picture alone: the nodes, roads,
+                   ground and tile_spell_animation are drawn only in the else branch. */
                 if (combat_map->mud[square_y][square_x] != 0) {
                     Set_Picture_Frame(mud_picture, (square_x + square_y + mud_frame) % 8);
                     Draw_Clipped_Picture(x, y, mud_picture);
@@ -163,10 +164,10 @@ void far Draw_Combat_Map(void)
                         Set_Picture_Frame(flying_fortress_pictures[tile - 0x34], water_frame);
                         Draw_Clipped_Picture(x, y, flying_fortress_pictures[tile - 0x34]);
                     }
-                    /* BUG: Combat_Square_To_Screen puts the node's square 14 pixels right of x, and
-                       undoing the offsets does not bring x back, so on a sorcery or chaos node a road,
-                       Cracks Call's or an appearing unit's animation on square (6, 11) is drawn 14
-                       pixels too far right. */
+                    /* BUG: on a sorcery or chaos node, a road, Cracks Call's or an appearing unit's
+                       animation on square (6, 11) is drawn 14 pixels too far right.
+                       Combat_Square_To_Screen gives the square's x as 78, 14 more than this loop's
+                       64, and adding back the 46 or 10 leaves x there. */
                     if (combat_map->structure == 9 && square_x == 6 && square_y == 11) {
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 46;
@@ -394,10 +395,11 @@ void far Add_Combat_Terrain_Features(void)
 {
     int i;
 
-    /* BUG: counts by num_decorations and picks by decoration_kinds, not num_features and
-       feature_pictures: a battlefield shows as many features as it has decorations, those past
+    /* BUG: a battlefield shows as many terrain features as it has decorations: those past
        num_features at stale places left in screen_space, and those past num_decorations not at
-       all, though they still make walking over their squares dearer. Fixed in CP 1.60 (W686FIX). */
+       all, though they still make walking over their squares dearer. The loop counts by
+       num_decorations, not num_features, and picks each picture by decoration_kinds, not
+       feature_pictures. Fixed in CP 1.60 (W686FIX). */
     for (i = 0; i < combat_map->num_decorations; i++) {
         Add_Combat_Draw_Entry(combat_map->feature_x[i], combat_map->feature_y[i],
                   terrain_feature_pictures[combat_map->decoration_kinds[i]], 6, 12, 0, 4, 0, 0, 0, 0, 0, 0);
@@ -1064,10 +1066,11 @@ void far Add_Combat_Missiles(void)
    pixels from its square's position. */
 void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int *y)
 {
-    /* BUG: from 4 figures up the order, and some positions, differ from Add_Combat_Figure's, so in
-       the pictures and missiles drawn by these positions (Teleport, merging, summoning, Raise Dead,
-       Animate Dead, ranged attacks) figures stand elsewhere than on the map, and a unit short of
-       figures shows other ones. Fixed in CP 1.60 (W711FIX). */
+    /* BUG: from 4 figures up, a unit's figures stand elsewhere than on the battlefield while it
+       moves by Teleporting or Merging or appears (summoned, or by Raise Dead or Animate Dead), a
+       unit short of figures shows other ones then, and ranged attacks' missiles fly from and to
+       other places than its figures. From 4 figures up these positions, and their order, differ
+       from Add_Combat_Figure's. Fixed in CP 1.60 (W711FIX). */
     switch (num_figures) {
     case 1:
         *x = 1;
@@ -1213,10 +1216,10 @@ void far Add_Combat_Draw_Entry(int x, int y, int picture, int anchor_x, int anch
     int sub_x;
     int sub_y;
 
-    /* BUG: combat_draw_order holds 256 byte indexes, but a 257th entry (index 256) passes this check:
-       in a combat crowded with that many pictures its index is stored as 0 or not at all, so another
-       picture is drawn in its place, and an insert by Sort_Combat_Draw_Entry writes a byte past the
-       table's end */
+    /* BUG: in a battle crowded with 257 pictures, one of them is not drawn and another is drawn in
+       its place. combat_draw_order holds 256 byte indexes, but a 257th entry (index 256) passes
+       this check: Sort_Combat_Draw_Entry stores its index as 0, shifting the others a byte past
+       the table's end, or, if it sorts last, not at all. */
     if (num_combat_draw_entries > 256) {
         Quit_With_Message("E1");
     }
