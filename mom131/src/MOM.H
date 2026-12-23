@@ -539,7 +539,7 @@ extern int intro_scene_frame_counts[13];
 void far List_Owner_Units_At(int, int, int, int, int *, int *);
 void far List_Enemy_Units_At(int, int, int, int, int *, int *);
 void far List_First_9_Units_At(int, int, int, int *, int *);
-void far List_Units_At(int, int, int, int *, int *);
+void far Unused_List_Units_At(int, int, int, int *, int *);
 int far Check_Create_Outpost_Action(int, int *);
 void far Empty_Overland_Update_Hook(void);
 void far Unused_Overland_Stub(void);

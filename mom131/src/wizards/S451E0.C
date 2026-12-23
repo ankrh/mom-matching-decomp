@@ -131,8 +131,9 @@ void far List_Units_On_Plane_At(int x, int y, int plane, register int *count, in
 }
 
 /* Lists in units[] the unit_list indices of the units on square (x, y) of plane, or in a tower
-   there, skipping removed units (owner -1), and stores their number in *count. */
-void far List_Units_At(int x, int y, int plane, register int *count, int *units)
+   there, skipping removed units (owner -1), and stores their number in *count; as
+   List_First_9_Units_At without the limit of 9. Nothing calls it. */
+void far Unused_List_Units_At(int x, int y, int plane, register int *count, int *units)
 {
     register int n;
     register int i;
@@ -149,8 +150,8 @@ void far List_Units_At(int x, int y, int plane, register int *count, int *units)
     *count = n;
 }
 
-/* Offers Create Outpost (special_action 1) when one of the count units has Create Outpost (0x20)
-   and is not undead (mutation 0x20), and a city may be built where the first stands; returns 1 if so. */
+/* Offers Create Outpost (special_action 1) when one of the count units has Create Outpost
+   and is not undead, and a city may be built where the first stands; returns 1 if so. */
 int far Check_Create_Outpost_Action(int count, int *units)
 {
     int can_settle, type;
@@ -159,7 +160,7 @@ int far Check_Create_Outpost_Action(int count, int *units)
     for (i = 0; i < count && can_settle == 0; i++) {
         unit = units[i];
         type = unit_list[unit].unit_type;
-        if ((unit_types[type].abilities & 0x20) && (unit_list[unit].mutations & 0x20) == 0)
+        if ((unit_types[type].abilities & ABILITY_CREATE_OUTPOST) && (unit_list[unit].mutations & MUTATION_UNDEAD) == 0)
             can_settle = 1;
     }
     unit = units[0];
@@ -170,7 +171,8 @@ int far Check_Create_Outpost_Action(int count, int *units)
     return 0;
 }
 
-/* Empty; the overland turn code calls it in two places (S46070.C, S46890.C). */
+/* Empty; called near the end of the start of the human player's turn (Run_Next_Turn) and of
+   a group's move (Move_Group_To_Square). */
 void far Empty_Overland_Update_Hook(void)
 {
 }
@@ -258,14 +260,16 @@ void far Update_Units_In_Towers(void)
 }
 
 /* Disbands a unit, or dismisses a hero (Remove_Unit mode 1: its items are lost and it can be
-   hired again); the unit view's Dismiss button and units lost to a rebellion or drowning use it. */
+   hired again): the unit view's Dismiss button, the fantastic units of a city that rebels, and
+   units left at sea when the spell that carried them is turned off. */
 void far Disband_Unit(int unit)
 {
     Remove_Unit(unit, 1);
 }
 
-/* The human wizard's Nature Awareness, cast or given by the magic screen's RVL cheat: explores
-   every square of both planes, has every wizard meet every other, and redraws the map. */
+/* Gives the human wizard Nature Awareness, when cast or by the magic screen's RVL cheat: explores
+   every square of both planes, has every wizard meet every other, puts the enchantment in
+   effect, works out the human player's sight anew and redraws the map. */
 void far Apply_Nature_Awareness(void)
 {
     register int i, j;
@@ -279,7 +283,7 @@ void far Apply_Nature_Awareness(void)
             wizard_records[j].contacted[i] = 1;
             wizard_records[i].contacted[j] = 1;
         }
-    wizard_records[human_player].enchantments[7] = 1;
+    wizard_records[human_player].enchantments[7] = 1;  /* Nature Awareness */
     Update_Visible_Squares();
     Reset_Map_Draw();
 }
@@ -290,8 +294,8 @@ void far Unused_Scouting_Stub(void)
 }
 
 /* Explores for the human player the squares of plane within scouting range of square (x, y):
-   range 1 the square alone, range r the (2r-1)-square block around it, wrapping east-west (at the
-   north edge the block moves south rather than shrinking). Returns no value, though declared int. */
+   range 1 the square alone, range r the (2r-1)-square block around it, wrapping east-west.
+   Returns 0 for range 0 or 1, else no value, though declared int. */
 int far Explore_Scouting_Range(int x, int y, int plane, int range)
 {
     int row, column, left, top;
@@ -304,6 +308,8 @@ int far Explore_Scouting_Range(int x, int y, int plane, int range)
     }
     size = size - 1;
     top = y - size;
+    /* BUG: the block keeps its full height when its top is cut to the north edge, so near the
+       north edge up to range - 1 rows beyond the range to the south are explored too */
     if (top < 0) top = 0;
     left = x - size;
     if (left < 0) left = left + 60;
@@ -420,7 +426,9 @@ int far Check_Planar_Travel(int lead_unit, int plane)
         } else {
             site = Find_City_On_Square(x, y, plane);
             if (site != -1) {
-                /* count and units are not yet filled here: the original's oversight */
+                /* BUG: count and units are not yet filled here, so the city's Spell Wards are
+                   tested against whatever the stack holds, not the travelling units: whether a
+                   ward of the units' own city bars them from planar travelling into it is chance */
                 warded = Spell_Ward_Bars_Group(site, &count, units);
                 if (warded == 1) {
                     result = -2;

@@ -825,7 +825,7 @@
   "List_Enemy_Units_At": {"WIZARDS.EXE": "0x4548C"},
   "List_First_9_Units_At": {"WIZARDS.EXE": "0x45534"},
   "List_Units_On_Plane_At": {"WIZARDS.EXE": "0x455C7"},
-  "List_Units_At": {"WIZARDS.EXE": "0x45642"},
+  "Unused_List_Units_At": {"WIZARDS.EXE": "0x45642"},
   "Check_Create_Outpost_Action": {"WIZARDS.EXE": "0x456D0"},
   "Empty_Overland_Update_Hook": {"WIZARDS.EXE": "0x45798"},
   "Unused_Overland_Stub": {"WIZARDS.EXE": "0x4579D"},

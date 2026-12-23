@@ -3958,15 +3958,15 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far List_Units_On_Plane_At(int x, int y, int plane, register int *count, int *units)`  
   WIZARDS.EXE 0x455C7  
   Called by [`Group_Can_Change_Planes_At`](#group_can_change_planes_at).
-- <a id="list_units_at"></a>**`List_Units_At`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane, or in a tower there, skipping removed units (owner -1), and stores their number in *count.  
-  `void far List_Units_At(int x, int y, int plane, register int *count, int *units)`  
+- <a id="unused_list_units_at"></a>**`Unused_List_Units_At`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane, or in a tower there, skipping removed units (owner -1), and stores their number in *count; as List_First_9_Units_At without the limit of 9.  
+  `void far Unused_List_Units_At(int x, int y, int plane, register int *count, int *units)`  
   WIZARDS.EXE 0x45642
-- <a id="check_create_outpost_action"></a>**`Check_Create_Outpost_Action`**: Offers Create Outpost (special_action 1) when one of the count units has Create Outpost (0x20) and is not undead (mutation 0x20), and a city may be built where the first stands; returns 1 if so.  
+- <a id="check_create_outpost_action"></a>**`Check_Create_Outpost_Action`**: Offers Create Outpost (special_action 1) when one of the count units has Create Outpost and is not undead, and a city may be built where the first stands; returns 1 if so.  
   `int far Check_Create_Outpost_Action(int count, int *units)`  
   WIZARDS.EXE 0x456D0  
   Calls [`City_Site_Problem`](#city_site_problem).  
   Called by [`Update_Special_Action`](#update_special_action).
-- <a id="empty_overland_update_hook"></a>**`Empty_Overland_Update_Hook`**: Empty; the overland turn code calls it in two places (S46070.C, S46890.C).  
+- <a id="empty_overland_update_hook"></a>**`Empty_Overland_Update_Hook`**: Empty; called near the end of the start of the human player's turn (Run_Next_Turn) and of a group's move (Move_Group_To_Square).  
   `void far Empty_Overland_Update_Hook(void)`  
   WIZARDS.EXE 0x45798  
   Called by [`Move_Group_To_Square`](#move_group_to_square), [`Run_Next_Turn`](#run_next_turn).
@@ -3987,12 +3987,12 @@ The city's build screen, where the player chooses what a city is producing, and 
   WIZARDS.EXE 0x459C4  
   Calls [`Planar_Seal_In_Effect`](#planar_seal_in_effect).  
   Called by [`Run_Next_Turn`](#run_next_turn).
-- <a id="disband_unit"></a>**`Disband_Unit`**: Disbands a unit, or dismisses a hero (Remove_Unit mode 1: its items are lost and it can be hired again); the unit view's Dismiss button and units lost to a rebellion or drowning use it.  
+- <a id="disband_unit"></a>**`Disband_Unit`**: Disbands a unit, or dismisses a hero (Remove_Unit mode 1: its items are lost and it can be hired again): the unit view's Dismiss button, the fantastic units of a city that rebels, and units left at sea when the spell that carried them is turned off.  
   `void far Disband_Unit(int unit)`  
   WIZARDS.EXE 0x45A73  
   Calls [`Remove_Unit`](#remove_unit).  
   Called by [`Apply_Random_Events`](#apply_random_events), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Run_Unit_View`](#run_unit_view).
-- <a id="apply_nature_awareness"></a>**`Apply_Nature_Awareness`**: The human wizard's Nature Awareness, cast or given by the magic screen's RVL cheat: explores every square of both planes, has every wizard meet every other, and redraws the map.  
+- <a id="apply_nature_awareness"></a>**`Apply_Nature_Awareness`**: Gives the human wizard Nature Awareness, when cast or by the magic screen's RVL cheat: explores every square of both planes, has every wizard meet every other, puts the enchantment in effect, works out the human player's sight anew and redraws the map.  
   `void far Apply_Nature_Awareness(void)`  
   WIZARDS.EXE 0x45A86  
   Calls [`Reset_Map_Draw`](#reset_map_draw), [`Update_Visible_Squares`](#update_visible_squares).  
@@ -4000,7 +4000,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="unused_scouting_stub"></a>**`Unused_Scouting_Stub`**: Empty, and never called.  
   `void far Unused_Scouting_Stub(void)`  
   WIZARDS.EXE 0x45B1A
-- <a id="explore_scouting_range"></a>**`Explore_Scouting_Range`**: Explores for the human player the squares of plane within scouting range of square (x, y): range 1 the square alone, range r the (2r-1)-square block around it, wrapping east-west (at the north edge the block moves south rather than shrinking).  
+- <a id="explore_scouting_range"></a>**`Explore_Scouting_Range`**: Explores for the human player the squares of plane within scouting range of square (x, y): range 1 the square alone, range r the (2r-1)-square block around it, wrapping east-west.  
   `int far Explore_Scouting_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x45B1F  
   Calls [`Explore_Square`](#explore_square).  

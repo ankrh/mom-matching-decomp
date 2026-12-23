@@ -143,7 +143,7 @@
     "S44E70.C": ["Draw_Group_Units", "Set_Standard_Cursor", "Empty_Group_Move_Start_Hook", "Unused_Rearm_Group_Move_Hook", "Check_Background_Music", "Pick_Background_Music_Track",
       "Play_Background_Music", "Select_Group_Of_Unit", "Select_Summoning_Circle_Group"],
     "S451E0.C": ["Find_Fortress_City", "Find_Summoning_Circle_City", "List_City_Garrison", "List_Owner_Units_At", "List_Enemy_Units_At", "List_First_9_Units_At",
-      "List_Units_On_Plane_At", "List_Units_At", "Check_Create_Outpost_Action", "Empty_Overland_Update_Hook", "Unused_Overland_Stub", "Find_Node_At", "Enter_Or_Leave_Tower",
+      "List_Units_On_Plane_At", "Unused_List_Units_At", "Check_Create_Outpost_Action", "Empty_Overland_Update_Hook", "Unused_Overland_Stub", "Find_Node_At", "Enter_Or_Leave_Tower",
       "Update_Units_In_Towers", "Disband_Unit", "Apply_Nature_Awareness", "Unused_Scouting_Stub", "Explore_Scouting_Range", "Change_Planes", "Check_Planar_Travel"],
     "S46070.C": ["Delete_Dead_Units", "Group_Scouting_Range", "Unused_Turn_Stub", "Run_Next_Turn", "Reset_Computer_Unit_Turns", "Reset_Unit_Turns",
       "Update_Wizard_Contacts"],
