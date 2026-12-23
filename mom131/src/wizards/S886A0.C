@@ -762,7 +762,7 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
     prev_y = battle_units[unit].y;
     battle_units[unit].facing_x = x;
     battle_units[unit].facing_y = y;
-    g_7082 = 0;
+    unused_move_frame = 0;
     battle_units[unit].moving = 1;
     unit_x = battle_units[unit].x;
     unit_y = battle_units[unit].y;

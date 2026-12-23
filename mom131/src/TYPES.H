@@ -373,6 +373,7 @@ struct Battle_Unit {
 #define ABILITY_RACE_IN_NAME        0x8000  /* named with its race first, as Barbarian Spearmen */
 /* Battle_Unit abilities bits */
 #define ABILITY_PLANE_SHIFT         0x0004
+#define ABILITY_WALL_CRUSHER        0x0008  /* attacks and breaks the City Walls */
 #define ABILITY_INVISIBILITY        0x0040
 #define ABILITY_NON_CORPOREAL       0x0800
 /* Battle_Unit attack_flags bits, and those of a damage spell's record (Spell_Data f_20) */

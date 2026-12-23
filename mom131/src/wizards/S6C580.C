@@ -2,14 +2,16 @@
 
 /* Loads the battle unit's unit type figure pictures into the figure picture set numbered by the
    battle unit's own index, and records that set in it. */
-void far Load_Battle_Unit_Figures(int unit)
+void far Unused_Load_Battle_Unit_Figures(int unit)
 {
     battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, unit);
 }
 
 /*
- * Starts a combat turn: Mana Leak, Call Lightning, Wrack and the Magic Vortexes act, then each battle
- * unit in play gets its moves back and meets Terror, Entangle, Web, Black Sleep, Confusion and Regeneration.
+ * Starts a combat turn: Mana Leak, Call Lightning, Wrack and the Magic Vortexes act, the combat's
+ * bonuses are set again and attacking units within the city walls add to the collateral damage; then
+ * each battle unit in play gets its stats and moves back and meets Terror, Entangle, Web, Black Sleep,
+ * Confusion and Regeneration.
  */
 void far Start_Combat_Turn(void)
 {
@@ -81,12 +83,12 @@ void far Start_Combat_Turn(void)
                 battle_units[i].moves = 0;
             }
         }
-        if (battle_units[i].combat_spells & 0x40) {     /* Black Sleep */
+        if (battle_units[i].combat_spells & COMBAT_SPELL_BLACK_SLEEP) {
             battle_units[i].action = 4;
             battle_units[i].moves = 0;
         }
         battle_units[i].confusion = 0;
-        if (battle_units[i].combat_spells & 2) {        /* Confusion */
+        if (battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) {
             roll = Roll_Die(4);
             if (roll == 1) {        /* stands still */
                 battle_units[i].action = 4;
@@ -103,8 +105,10 @@ void far Start_Combat_Turn(void)
             }
         }
         /* Regeneration, as a spell, an item power or an ability: heals 1 */
-        if ((battle_units[i].combat_enchantments & 0x40) || (battle_units[i].item_enchantments & 0x40) ||
-            (unit_list[battle_units[i].unit_idx].enchantments & 0x40) || (battle_units[i].abilities & 0x2000)) {
+        if ((battle_units[i].combat_enchantments & ENCHANTMENT_REGENERATION) ||
+            (battle_units[i].item_enchantments & ENCHANTMENT_REGENERATION) ||
+            (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_REGENERATION) ||
+            (battle_units[i].abilities & ABILITY_REGENERATION)) {
             if (battle_units[i].status == 0)
                 Heal_Battle_Unit(i, 1, 0);
         }
@@ -193,7 +197,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
     }
     prev_x = battle_units[unit].x;
     prev_y = battle_units[unit].y;
-    g_7082 = 0;
+    unused_move_frame = 0;
     battle_units[unit].moving = 1;
     move_sound = Get_Battle_Unit_Move_Sound(unit);
     if (!teleports_or_merges) {
@@ -255,6 +259,8 @@ int far Move_Battle_Unit(int unit, int x, int y)
     }
     if (battle_units[unit].moves < 0)
         battle_units[unit].moves = 0;
+    /* LATENT BUG: returns no value here; no caller reads it, but one that did would get whatever
+       the last call left */
 }
 
 /* Makes battle unit `unit` the active battle unit; the old one stops moving. */
@@ -306,6 +312,9 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
                     if (City_Walls_Allow_Melee(unit, target) == 1) {
                         Battle_Unit_Attack(unit, target, target_x, target_y);
                     } else {
+                        /* BUG: meant to let it only shoot over the City Walls, but Battle_Unit_Attack
+                           melees a target next to it unless its range beats half its melee and the
+                           target is not immune to the shot, so such a unit still melees over the walls */
                         ranged_kind = battle_units[unit].ranged_attack_type / 10;
                         if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)
                             Battle_Unit_Attack(unit, target, target_x, target_y);
@@ -361,7 +370,7 @@ void far Fill_Combat_Grid(void)
             combat_grid[y][x] = -2;
     }
     if (combat_map->city_walls == 1 && battle_units[active_battle_unit].owner == combat_attacker &&
-        (battle_units[active_battle_unit].abilities & 8)) {    /* Wall Crusher */
+        (battle_units[active_battle_unit].abilities & ABILITY_WALL_CRUSHER)) {
         for (y = 0; y < 22; y++) {
             for (x = 0; x < 21; x++) {
                 if (Square_Has_Standing_City_Wall(x, y) == 1)
@@ -392,8 +401,8 @@ void far Fill_Combat_Grid(void)
     combat_grid[battle_units[active_battle_unit].y][battle_units[active_battle_unit].x] = active_battle_unit;
 }
 
-/* Returns 1 if the other side sees the battle unit: it is not invisible (Invisibility), or the other
-   side has Illusions Immunity, or a live enemy unit stands next to it; else 0. */
+/* Returns 1 if the other side sees the battle unit: it is not invisible (Invisibility), or a unit of
+   the other side has Illusions Immunity, or a live enemy unit stands next to it; else 0. */
 int far Battle_Unit_Is_Visible(int unit)
 {
     unsigned long enchantments;
@@ -403,9 +412,11 @@ int far Battle_Unit_Is_Visible(int unit)
     int visible;
 
     owner = battle_units[unit].owner;
+    /* BUG: item_enchantments is left out, so the computer aims its spells and its melee at a hero
+       made invisible by an item as though it saw the hero */
     enchantments = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     visible = 1;
-    if ((enchantments & 0x8000L) || (battle_units[unit].abilities & 0x40)) {    /* Invisibility */
+    if ((enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[unit].abilities & ABILITY_INVISIBILITY)) {
         visible = 0;
         if (owner == combat_defender && attacker_sees_invisible == 1)
             visible = 1;
@@ -437,15 +448,17 @@ int far Add_Collateral_Damage(void)
                 collateral_damage++;
         }
     }
+    /* LATENT BUG: returns no value here; no caller reads it, but one that did would get whatever
+       the last call left */
 }
 
 /* Returns the battle unit's move kind (as Load_Combat_Move_Costs uses it) when it moves by Teleporting (6)
    or Merging (7), which skip pathing; else 0. */
 int far Get_Teleporting_Or_Merging(int unit)
 {
-    if (battle_units[unit].movement_flags & 0x10)   /* Teleporting */
+    if (battle_units[unit].movement_flags & ABILITY_TELEPORTING)
         return 6;
-    if (battle_units[unit].movement_flags & 0x80)   /* Merging */
+    if (battle_units[unit].movement_flags & ABILITY_MERGING)
         return 7;
     return 0;
 }

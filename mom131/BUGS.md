@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (361)
+## Bugs (363)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -73,6 +73,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: while an attacker's Wall Crusher is active, a standing city wall is 99 in combat_grid, which passes this test: right-clicking an empty wall square reads battle unit 99, far past the 36 there are, and by whatever lies there may open the unit view on a stray unit or make that "unit" the active one.
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: redraw is not set before the loop: on the first pass, if nothing above set it, a stale stack value can skip drawing the combat screen and the move cursor once.
 - [`Start_Combat_Turn`](ROUTINES.md#start_combat_turn) in `S6C580.C`: Apply_Combat_Effects has already put its side's Resistance To All bonus (Prayermaster, Holy Bonus) in its resistance, so against Terror the bonus counts twice
+- [`Battle_Unit_Move_Or_Attack`](ROUTINES.md#battle_unit_move_or_attack) in `S6C580.C`: meant to let it only shoot over the City Walls, but Battle_Unit_Attack melees a target next to it unless its range beats half its melee and the target is not immune to the shot, so such a unit still melees over the walls
+- [`Battle_Unit_Is_Visible`](ROUTINES.md#battle_unit_is_visible) in `S6C580.C`: item_enchantments is left out, so the computer aims its spells and its melee at a hero made invisible by an item as though it saw the hero
 - [`Run_Surveyor_Screen`](ROUTINES.md#run_surveyor_screen) in `S6FA80.C`: this is the main screen's Plane button, so selected units that can change planes go to the other plane with the view; but map_plane is put back on leaving, and the main screen then shows the plane they have left
 - [`Draw_Surveyor_Panel`](ROUTINES.md#draw_surveyor_panel) in `S6FA80.C`: y / 18 - 1 takes the map view's squares to start at screen row 18, not 20, so over the bottom two pixel lines of each square the panel describes the square below it
 - [`Get_Ranged_Attack_Cursor`](ROUTINES.md#get_ranged_attack_cursor) in `S744A0.C`: attacker_sees_invisible is the attacking side's, whichever side aims: when the human player defends, the cursor over an invisible attacking unit shows a ranged attack only if the attacking side has a unit with Illusions Immunity, not if the human's side has one.
@@ -366,7 +368,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (158)
+## Latent bugs (160)
 
 - [`main`](ROUTINES.md#main) in `S068C0.C`: a code not listed leaves music_drv (and below, digi_drv) unset; INSTALL writes none.
 - [`Pause_Until_Ticks_Or_Input`](ROUTINES.md#pause_until_ticks_or_input) in `S07240.ASM`: ES is loaded from BX, not from the AX just set: it gets segment 0 only because Take_Click_Point always returns BX 0; a change there would set it off
@@ -447,6 +449,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Wizard_Initiated_Diplomacy`](ROUTINES.md#run_wizard_initiated_diplomacy) in `S67690.C`: the loop has no case for diplomacy_mode 1, so had the wizard refused to talk (Choose_Diplomacy_Opening, with no message pending) the screen could never be left; the turn's end opens this screen only for a wizard with a message pending.
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here
+- [`Move_Battle_Unit`](ROUTINES.md#move_battle_unit) in `S6C580.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
+- [`Add_Collateral_Damage`](ROUTINES.md#add_collateral_damage) in `S6C580.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
 - [`Square_Next_To_Ocean_Or_Shore`](ROUTINES.md#square_next_to_ocean_or_shore) in `S6FA80.C`: y - 1 > 0 never checks row 0, the square north of a row 1 river; but the map's top row is all Tundra, never ocean or shore
 - [`Move_Group_Toward`](ROUTINES.md#move_group_toward) in `S710D0.C`: any other path_mode leaves num_steps unset; no caller passes one
 - [`Move_Group_Toward`](ROUTINES.md#move_group_toward) in `S710D0.C`: num_steps, the path's length, is overwritten for each unit, so after a unit that stays the next one takes the road to have ended: in a group whose units had different turns left, a unit listed after one still building would finish its road there and drop its order; but List_Units_Ordered_To groups only units with the same turns left

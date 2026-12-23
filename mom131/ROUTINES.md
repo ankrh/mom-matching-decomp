@@ -5573,11 +5573,11 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
 
 ## S6C580.C
 
-- <a id="load_battle_unit_figures"></a>**`Load_Battle_Unit_Figures`**: Loads the battle unit's unit type figure pictures into the figure picture set numbered by the battle unit's own index, and records that set in it.  
-  `void far Load_Battle_Unit_Figures(int unit)`  
+- <a id="unused_load_battle_unit_figures"></a>**`Unused_Load_Battle_Unit_Figures`**: Loads the battle unit's unit type figure pictures into the figure picture set numbered by the battle unit's own index, and records that set in it.  
+  `void far Unused_Load_Battle_Unit_Figures(int unit)`  
   WIZARDS.EXE 0x6C580  
   Calls [`Load_Figure_Picture_Set`](#load_figure_picture_set).
-- <a id="start_combat_turn"></a>**`Start_Combat_Turn`**: Starts a combat turn: Mana Leak, Call Lightning, Wrack and the Magic Vortexes act, then each battle unit in play gets its moves back and meets Terror, Entangle, Web, Black Sleep, Confusion and Regeneration.  
+- <a id="start_combat_turn"></a>**`Start_Combat_Turn`**: Starts a combat turn: Mana Leak, Call Lightning, Wrack and the Magic Vortexes act, the combat's bonuses are set again and attacking units within the city walls add to the collateral damage; then each battle unit in play gets its stats and moves back and meets Terror, Entangle, Web, Black Sleep, Confusion and Regeneration.  
   `void far Start_Combat_Turn(void)`  
   WIZARDS.EXE 0x6C5C7  
   Calls [`Add_Collateral_Damage`](#add_collateral_damage), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Mana_Leak`](#apply_mana_leak), [`Apply_Wrack`](#apply_wrack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Heal_Battle_Unit`](#heal_battle_unit), [`Move_Vortexes`](#move_vortexes), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist).  
@@ -5606,7 +5606,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   WIZARDS.EXE 0x6D3EE  
   Calls [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`Calculate_Unit_Movement`](#calculate_unit_movement), [`Get_Teleporting_Or_Merging`](#get_teleporting_or_merging), [`Load_Combat_Move_Costs`](#load_combat_move_costs), [`Mark_Combat_Reach`](#mark_combat_reach), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
   Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`AI_Take_Combat_Turn`](#ai_take_combat_turn), [`End_Auto_Combat`](#end_auto_combat), [`Run_Combat`](#run_combat).
-- <a id="battle_unit_is_visible"></a>**`Battle_Unit_Is_Visible`**: Returns 1 if the other side sees the battle unit: it is not invisible (Invisibility), or the other side has Illusions Immunity, or a live enemy unit stands next to it; else 0.  
+- <a id="battle_unit_is_visible"></a>**`Battle_Unit_Is_Visible`**: Returns 1 if the other side sees the battle unit: it is not invisible (Invisibility), or a unit of the other side has Illusions Immunity, or a live enemy unit stands next to it; else 0.  
   `int far Battle_Unit_Is_Visible(int unit)`  
   WIZARDS.EXE 0x6D74C  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance).  
@@ -10275,7 +10275,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Load_Figure_Picture_Set(int unit_type, int figure_pictures_idx)`  
   WIZARDS.EXE 0xF2D72  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Raise_Dead`](#apply_raise_dead), [`Load_Battle_Unit_Figures`](#load_battle_unit_figures), [`Load_Summoned_Battle_Unit`](#load_summoned_battle_unit), [`Set_Up_Battle_Units`](#set_up_battle_units).
+  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Raise_Dead`](#apply_raise_dead), [`Load_Summoned_Battle_Unit`](#load_summoned_battle_unit), [`Set_Up_Battle_Units`](#set_up_battle_units), [`Unused_Load_Battle_Unit_Figures`](#unused_load_battle_unit_figures).
 
 ## SF2EF0.C
 
