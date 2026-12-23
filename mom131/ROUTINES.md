@@ -10843,7 +10843,7 @@ Unused_City_Area_Stub is empty and called from nowhere. Square_Food_In_Halves(x,
   `void far Init_Wizard_AI_State(void)`  
   MAGIC.EXE 0x461ED  
   Called by [`Init_New_Game`](#init_new_game).
-- <a id="init_wizard_starting_values"></a>**`Init_Wizard_Starting_Values`**: Gives each wizard its starting values: fame (10 if Famous), casting skill twice its spell books (plus 5 books with Archmage), an even power distribution, tax rate 2, no global enchantments, an empty vault and no heroes.  
+- <a id="init_wizard_starting_values"></a>**`Init_Wizard_Starting_Values`**: Gives each wizard its starting values: fame (10 if Famous), casting skill twice its spell books (plus 5 books with Archmage), no mana, nothing researched or cast, the Spell of Mastery a research choice, an even power distribution, tax rate 2 (1 GP), no global enchantments but Planar Seal, Charm of Life and Awareness left as they were, no volcanoes, an empty vault and no heroes.  
   `void far Init_Wizard_Starting_Values(void)`  
   MAGIC.EXE 0x46287  
   Calls [`Calculate_Skill`](#calculate_skill).  

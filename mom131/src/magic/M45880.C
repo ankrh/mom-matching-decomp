@@ -161,7 +161,8 @@ void far Set_Realms_And_Personalities(void)
     }
     secondary = 0;
     /* BUG: starting from Nature's books, the search finds no other realm when Nature is the
-       primary realm, so such a wizard's secondary realm is Nature as well */
+       primary realm, so such a wizard's secondary realm is Nature as well: the computer
+       wizards choose their spells against it as if it had no second realm */
     most_books = wizard_records[0].spell_books[0];
     for (i = 1; i < 5; i++) {
         if (wizard_records[0].spell_books[i] > most_books && primary != i) {
@@ -189,10 +190,10 @@ void far Set_Realms_And_Personalities(void)
         case 1: wizard_records[player].spell_status[1][8] = 2; break;  /* Nagas */
         }
         if (game_difficulty >= 3) {  /* from Hard on, an uncommon summon is learnable */
-            /* BUG: every case but Nature's tests the Nature spell in the summon's place (Basilisk,
-               for Life Path Finding) instead of the summon: it is not made learnable when the
-               wizard may learn or knows that Nature spell, and a known summon can become merely
-               learnable again */
+            /* BUG: every case but Nature's tests the Nature spell in the summon's place (Basilisk;
+               for Life, Path Finding) instead of the summon: the summon is not made learnable when
+               the wizard may learn or knows that Nature spell, and a summon among its starting
+               spells can become merely learnable again */
             switch (primary) {
             case 0:  /* Basilisk */
                 if (wizard_records[player].spell_status[0][19] == 0) wizard_records[player].spell_status[0][19] = 1;
@@ -291,8 +292,10 @@ void far Init_Wizard_AI_State(void)
 }
 
 /* Gives each wizard its starting values: fame (10 if Famous), casting skill twice its spell
-   books (plus 5 books with Archmage), an even power distribution, tax rate 2, no global
-   enchantments, an empty vault and no heroes. */
+   books (plus 5 books with Archmage), no mana, nothing researched or cast, the Spell of Mastery
+   a research choice, an even power distribution, tax rate 2 (1 GP), no global enchantments but
+   Planar Seal, Charm of Life and Awareness left as they were, no volcanoes, an empty vault and
+   no heroes. */
 void far Init_Wizard_Starting_Values(void)
 {
     int i;
@@ -320,7 +323,7 @@ void far Init_Wizard_Starting_Values(void)
         wizard_records[i].skill_percent = 33;
         wizard_records[i].mana_percent = 33;
         wizard_records[i].research_percent = 34;
-        wizard_records[i].spell_status[5][12] = 3;
+        wizard_records[i].spell_status[5][12] = 3;  /* Spell of Mastery: learnable, marked as a research choice */
         wizard_records[i].casting_spell = 0;
         wizard_records[i].casting_cost_left = 0;
         wizard_records[i].enchantments[0] = 0;
@@ -545,8 +548,8 @@ restart:
         preset_wizards[7].retort = -1;
         preset_wizards[7].spell_books[4] = 7;
     }
-    /* banners: 0 blue, 1 green, 2 purple, 3 red; the colour of a realm the wizard has 4 or more
-       books of (Nature, Chaos, Sorcery, Death in turn) if it is free, else any free one */
+    /* banners: 0 blue, 1 green, 2 purple, 3 red, 4 yellow; the colour of a realm the wizard has
+       4 or more books of (Nature, Chaos, Sorcery, Death in turn) if it is free, else any free one */
     for (player = 1; player < num_players; player++) {
         if (wizard_records[player].spell_books[0] > 3 && banner_taken[1] == 0) {
             wizard_records[player].banner = 1;
