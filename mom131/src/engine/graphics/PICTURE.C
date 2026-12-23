@@ -86,9 +86,10 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
     if (x1 < 0) x1 = 0;
-    /* LATENT BUG: x2 is held to the width, one past the last column, so a shear that reaches the
-       right edge also shifts the height bytes after the bitmap's pixels; the spell book's turning
-       leaf, narrowed to 55%, does, but those bytes are the unused rest of the leaf's own block */
+    /* LATENT BUG: a shear reaching the bitmap's right edge would also shift the memory just past
+       its last column. x2 is held to width, one past the last column, and the loop runs to x2
+       inclusive, so it shifts the height bytes after the bitmap's pixels; the spell book's turning
+       leaf, narrowed to 55%, does, but those bytes are the unused rest of the leaf's own block. */
     if (x2 > width) x2 = width;
     if (x1 > x2) {
         Swap_Ints(&x1, &x2);
@@ -104,8 +105,9 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
     column = height * x1;
     for (x = x1; x <= x2; x++) {
         offset = offset_1000 / 1000;
-        /* LATENT BUG: a column moved by exactly its height (kept 0) is left as it was, not cleared;
-           the leaf and the Spell of Mastery loss shear by less */
+        /* LATENT BUG: a column moved by exactly the bitmap's height would be left as it was, not
+           cleared. kept is then 0, which neither the kept > 0 nor the kept < 0 branch takes; the
+           spell book's turning leaf and the Spell of Mastery loss shear by less. */
         if (offset != 0) {
             if (offset < 0) {
                 kept = height + offset;
@@ -151,8 +153,9 @@ void far Shift_Bitmap_Columns(signed char *offsets, unsigned bitmap)
     column = 0;
     for (x = 0; x < width; x++) {
         offset = offsets[x];
-        /* LATENT BUG: a column moved by exactly its height (kept 0) is left as it was, not cleared;
-           the warped node, the only user, moves them by 1 at most */
+        /* LATENT BUG: a column moved by exactly the bitmap's height would be left as it was, not
+           cleared. kept is then 0, which neither the kept > 0 nor the kept < 0 branch takes; the
+           warped node, the only user, moves columns by 1 at most. */
         if (offset != 0) {
             if (offset < 0) {
                 kept = height + offset;
@@ -205,12 +208,12 @@ void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
                     for (i = y; i < size; i += height) pixels[i] = 0;
                 }
             } else {
-                /* LATENT BUG: kept takes the height, not the width, so a row moved right by more than
-                   the height is cleared instead of moved, by exactly the height is left as it was,
-                   and by the width or more (but less than the height) has zeros written past the
-                   bitmap's end; moved left by exactly the width (kept 0 above), it is left as it
-                   was too. The warped node, the only user, moves rows by 1 at most. Fixed in
-                   CP 1.60. */
+                /* LATENT BUG: a row moved right by more than the height but less than the width would
+                   be cleared instead of moved, by exactly the height left as it was, and by the
+                   width or more but less than the height would have zeros written past the bitmap's
+                   end; a row moved left by exactly the width would be left as it was too. kept takes
+                   height here, not width, and a kept of 0, here or above, takes neither branch; the
+                   warped node, the only user, moves rows by 1 at most. Fixed in CP 1.60. */
                 /* Slips with no effect: the read below uses i before it is set, and the copy reads before
                    the first column, which the loop after it clears. */
                 kept = height - offset;
@@ -768,11 +771,11 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
     corner[1] = 2;
     corner[2] = 3;
     corner[3] = 4;
-    /* BUG: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are
-       unsigned, so a row above the screen's top counts as one past 10000: the test below never
-       finds a shape wholly below the window, and skips any shape with even one corner above the
-       top. The defeat scene's spinning portrait vanishes in the frames that take it past the top
-       of the screen. */
+    /* BUG: the defeat scene's spinning portrait vanishes in the frames that take a corner of it
+       above the top of the screen. max_y and min_y start the wrong way round, at 10000 and 0, and
+       corner_y is unsigned, so a row above the top compares as past 10000 and leaves max_y
+       negative: the test below skips any shape with a corner above the top, and, min_y staying 0,
+       never finds one wholly below the window. */
     max_y = 10000;
     min_y = 0;
     /* Sort the corners from left to right. */
@@ -1201,9 +1204,9 @@ void far Unused_Draw_Bitmap_Along_Line(register int x1, int y1, int x2, int y2, 
     angle = Vector_Angle(dx, dy);
     across = 90 - angle;
     if (across < 0) across += 360;
-    /* LATENT BUG: the shift to centre the bitmap on the line leaves out the 12/10 that the far
-       edge below gets, so a bitmap along a steep line sits off centre across it, by up to a tenth
-       of its height; nothing calls this routine */
+    /* LATENT BUG: a bitmap drawn along a steep line would sit off centre across it, by up to a
+       tenth of its height. The shift to centre it, half_x, leaves out the 12/10 that x3 and x4
+       get below; nothing calls Unused_Draw_Bitmap_Along_Line. */
     half_x = Scale_By_Cosine(across, height) / 2;
     half_y = Scale_By_Sine(across, height) / 2;
     x1 += half_x;
@@ -1421,12 +1424,13 @@ int far Unused_Clear_Bitmap_Outside_Rect(int left, int top, register int right, 
     rows_below = height - 1 - bottom;
     for (x = left; x <= right; x++) {
         if (top) Far_Zero_Bytes(x * height + 16, bitmap, top);
-        /* LATENT BUG: starts at row bottom, not below it, so it clears row bottom and leaves the last
-           row; nothing calls this routine */
+        /* LATENT BUG: the rectangle's bottom row would be cleared and the bitmap's last row kept.
+           The clear starts at row bottom, not bottom + 1; nothing calls
+           Unused_Clear_Bitmap_Outside_Rect. */
         if (rows_below) Far_Zero_Bytes(x * height + bottom + 16, bitmap, rows_below);
     }
-    /* LATENT BUG: starts at column right, not right of it, so it clears the rectangle's last
-       column too; nothing calls this routine */
+    /* LATENT BUG: the rectangle's last column would be cleared too. The clear starts at column
+       right, not right + 1; nothing calls Unused_Clear_Bitmap_Outside_Rect. */
     if (width - 1 > right) Far_Zero_Bytes(right * height + 16, bitmap, (width - right) * height);
 }
 
@@ -1441,9 +1445,10 @@ int far Clear_Bitmap_Rectangle(int left, int top, int right, int bottom, unsigne
     int width, height, skip, start, columns, rows;
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
-    /* LATENT BUG: clears the whole bitmap, as Unused_Clear_Bitmap_Outside_Rect does, where a
-       rectangle wholly outside it should clear nothing; the spell book, its only user, never
-       gives one */
+    /* LATENT BUG: a rectangle wholly outside the bitmap would clear the whole bitmap instead of
+       nothing. The test and clear are those of Unused_Clear_Bitmap_Outside_Rect, where clearing
+       everything is right; its users, the spell book's pages and the newly learned spell's entry
+       in the spell book, never give one. */
     if (left >= width || top >= height || right < 0 || bottom < 0) {
         Far_Zero_Bytes(16, bitmap, height * width);
         return 0;
@@ -1545,9 +1550,10 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, register unsigned char 
         }
     }
     /* brightness[] now holds each colour's new colour, FFh to leave it. */
-    /* LATENT BUG: recolours one colour at a time, so pixels given a new colour that the bitmap
-       also uses, and that this loop reaches later, are recoloured again to that colour's new
-       colour; nothing calls the routines that call this one */
+    /* LATENT BUG: pixels given a new colour that the bitmap also uses, and that this loop reaches
+       later, would be recoloured again, to that colour's new colour. Replace_Bitmap_Color
+       recolours the whole bitmap one colour at a time; nothing calls the routines that call this
+       one. */
     for (color = 0; color < 256; color++) {
         if (brightness[color] != 0xFF) Replace_Bitmap_Color(bitmap, color, brightness[color]);
     }
@@ -1649,8 +1655,9 @@ void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
     lbx_handle = Open_LBX_Entry(emm_animation_lbx_name, emm_animation_entry, &offset, &size, 0);
     offset += skip;
     size -= skip;
-    /* LATENT BUG: these two errors name lbx_name, never filled in, not the file; only an animation
-       file too short or unreadable, which the game's are not, would show the garbled message */
+    /* LATENT BUG: an animation entry too short or unreadable would quit with a garbled file name
+       in its error message. These two errors name lbx_name, a local never filled in, not
+       emm_animation_lbx_name; the game's animation files are neither. */
     if (size <= 0)
         Quit_With_LBX_Error(lbx_name, 2, emm_animation_entry);
     if (max_size < size)
@@ -2026,10 +2033,11 @@ void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int
     width = Far_Peek_Word(bitmap, 0);
     height = Far_Peek_Word(bitmap, 2);
     unused_size = height * width;
-    /* LATENT BUG: the pixels are indexed from the header's start, not after it, a column is
-       stepped by box_height, not the bitmap's height, and the bitmap's row 0 and column 0 are
-       left out (> 0, not >= 0), so the rectangle would land in the wrong place and could overwrite
-       the header; nothing calls this routine. Fixed in CP 1.60. */
+    /* LATENT BUG: the rectangle would land in the wrong place and could overwrite the bitmap's
+       header, and none of it would be drawn on the bitmap's row 0 or column 0. The pixels are
+       indexed from the header's start, not 16 bytes on, a column is stepped by box_height, not
+       height, and the tests are > 0, not >= 0; nothing calls Unused_Draw_Rectangle_To_Bitmap.
+       Fixed in CP 1.60. */
     pixels = (char far *)Segment_To_Far_Pointer(bitmap);
     if (left < width && left > 0) {
         for (y = top; y < top + box_height; y++) {
