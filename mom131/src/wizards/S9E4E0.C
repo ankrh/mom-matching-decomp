@@ -10,15 +10,19 @@ int far Last_Ranged_Battle_Unit_Range(int player)
     range = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == player && Battle_Unit_Has_Ranged_Attack(i)) {
+            /* BUG: each ranged unit's Range replaces the one before, where a sum was meant: the
+               computer in combat (AI_Set_Battle_Unit_Orders, AI_Take_Combat_Turn) weighs a side's
+               ranged attacks by one unit's Range, however many ranged units it has */
             range = battle_units[i].range;
         }
     }
     return range;
 }
-/* Makes the city walls impassable in combat_move_costs for a battle unit: always the standing corner
-   sections, and square (6, 11) unless structure is 2 (a city without fortress); unless the unit flies,
-   teleports, merges or is non corporeal, the ring outside the standing walls if it is within them,
-   else the wall squares (under Flying Fortress the whole ring or block, gate too). */
+/* Makes the city walls impassable in combat_move_costs for a battle unit about to move: always the
+   standing corner sections, and square (6, 11) unless structure is 2 (a city without fortress); unless
+   the unit flies, teleports, merges or is non corporeal, also the ring outside the standing walls if it
+   is within them, else the standing wall squares (under Flying Fortress the whole ring or block, the
+   gate too). */
 void far Block_Moves_Through_City_Walls(int unit)
 {
     int col;
@@ -41,8 +45,8 @@ void far Block_Moves_Through_City_Walls(int unit)
     if (combat_map->structure != 2) {
         combat_move_costs[11 * 21 + 6] = 0xFF;
     }
-    if ((battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
-        && (battle_units[unit].movement_flags & 0x80) == 0 && (battle_units[unit].abilities & 0x800) == 0
+    if ((battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
+        && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0 && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL) == 0
         && (combat_map->city_walls == 1 || combat_map->city_enchantments[8] != 0)) {
         /* the walls stand on columns 5-8 of rows 10-13; (8, 12) is the gate */
         if (Battle_Unit_Within_City_Walls(unit)) {
@@ -94,7 +98,7 @@ void far Block_Moves_Through_City_Walls(int unit)
     }
     /* "abilities & 0" is never true: this Flying Fortress block is dead code in the original */
     if ((battle_units[unit].abilities & 0) && combat_map->city_enchantments[8] != 0
-        && (battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
+        && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
         && !Battle_Unit_Within_City_Walls(unit)) {
         for (col = 0; col < 4; col++) {
             for (row = 0; row < 4; row++) {
@@ -176,8 +180,8 @@ int far Get_Combat_Terrain(int x, int y, int plane, int strategic)
     return terrain;
 }
 /* On water, unless one of the player's battle units has Wind Walking or is a Floating Island, leaves
-   out of the combat (status 3) the player's units that neither sail, fly nor swim, as they stay
-   aboard ship; returns how many it left out. */
+   out of the combat (status 3) the player's units that are not ships and neither fly nor swim, as
+   they stay aboard ship; returns how many it left out. */
 int far Keep_Units_Aboard_Ships(int player)
 {
     int i;
@@ -187,17 +191,16 @@ int far Keep_Units_Aboard_Ships(int player)
     if (Square_Is_Sailable(combat_x, combat_y, combat_plane) == 1) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player) {
-                if ((battle_units[i].abilities & 0x1000)  /* Wind Walking, its type's or cast */
-                    || (unit_list[battle_units[i].unit_idx].enchantments & 0x10000L)
+                if ((battle_units[i].abilities & ABILITY_WIND_WALKING)
+                    || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_WIND_WALKING)
                     || unit_list[battle_units[i].unit_idx].unit_type == spell_data[43].effect.w) {  /* Floating Island */
                     return 0;
                 }
             }
         }
-        /* movement flags 8 fly, 4 swim */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player && battle_units[i].transport_capacity == 0
-                && (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 4) == 0) {
+                && (battle_units[i].movement_flags & ABILITY_FLYING) == 0 && (battle_units[i].movement_flags & ABILITY_SWIMMING) == 0) {
                 battle_units[i].status = 3;
                 count++;
             }
@@ -313,8 +316,8 @@ void far Apply_Wall_Of_Fire_Damage(int unit)
 {
     int damage[3];
 
-    if (combat_map->wall_of_fire > 0 && (battle_units[unit].movement_flags & 8) == 0
-        && (battle_units[unit].movement_flags & 0x10) == 0 && (battle_units[unit].movement_flags & 0x80) == 0
+    if (combat_map->wall_of_fire > 0 && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0
+        && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0 && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0
         && !Battle_Unit_Within_City_Walls(unit)
         && battle_units[unit].facing_x >= 5 && battle_units[unit].facing_x <= 8
         && battle_units[unit].facing_y >= 10 && battle_units[unit].facing_y <= 13) {
@@ -413,11 +416,11 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
 }
 /* Returns a battle unit's movement for its combat turn in half moves: its type's and its items',
    changed by Wind Mastery, Flight, Chaos Channels and Endurance much as Calculate_Unit_Movement does
-   (but in another order), doubled under Haste (combat_spells 0x800); 0 while it is caught in a Web. */
+   (but in another order), doubled under Haste; 0 while it is caught in a Web. */
 int far Calculate_Battle_Unit_Movement(int unit)
 {
-    int item_endurance;  /* BUG: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit with no
-                            Endurance item gets Endurance's extra move when a stray 1 is left here */
+    int item_endurance;  /* BUG: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit without
+                            Endurance gets its extra move whenever a stray 1 is left on the stack here */
     int i;
     int item_movement;
     int wind_mastery;
@@ -434,7 +437,7 @@ int far Calculate_Battle_Unit_Movement(int unit)
         items = wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
-                if ((long)(item_list[items[i]].powers & 0x2000) > 0) {
+                if ((long)(item_list[items[i]].powers & POWER_ENDURANCE) > 0) {
                     item_endurance = 1;
                 }
                 item_movement += item_list[items[i]].movement;
@@ -462,23 +465,24 @@ int far Calculate_Battle_Unit_Movement(int unit)
             movement = movement / 2;
         }
     }
-    if (movement < 6 && (enchantments & 0x20000L)) {  /* Flight */
+    if (movement < 6 && (enchantments & ENCHANTMENT_FLIGHT)) {
         movement = 6;
     }
-    if (movement < 4 && (unit_list[battle_units[unit].unit_idx].mutations & 8)) {  /* Chaos Channels wings */
+    if (movement < 4 && (unit_list[battle_units[unit].unit_idx].mutations & MUTATION_DEMON_WINGS)) {
         movement = 4;
     }
-    if ((enchantments & 0x2000) > 0 || item_endurance == 1) {  /* Endurance */
+    if ((enchantments & ENCHANTMENT_ENDURANCE) > 0 || item_endurance == 1) {
         movement += 2;
     }
-    if (battle_units[unit].combat_spells & 0x800) {
+    if (battle_units[unit].combat_spells & COMBAT_SPELL_HASTE) {
         movement *= 2;
     }
     return movement;
 }
 /* Conquers city combat_target_idx, which has no units to defend it, without a combat: settles Raze City,
    fame and gold looted as Settle_Combat_Results does, lets neutral monsters turn it into ruins and leave
-   the map, and shows the combat report to a human attacker or defender. units: the count attacking units. */
+   the map, and shows the combat report to a human attacker or defender. units: the unit_list indexes of
+   the count attacking units. */
 void far Conquer_Undefended_City(int count, int *units)
 {
     int defender;
@@ -491,7 +495,7 @@ void far Conquer_Undefended_City(int count, int *units)
     Save_Back_Page_To_Page_2();
     attacker = unit_list[units[0]].owner;
     defender = city_list[combat_target_idx].owner;
-    g_C926 = 0;
+    g_C926 = 0;  /* the human player's fame won or lost, for the combat report */
     if (defender < num_players) {
         wizard_records[defender].fame -= city_list[combat_target_idx].size;
         if (defender == 0) {
@@ -513,6 +517,8 @@ void far Conquer_Undefended_City(int count, int *units)
                 }
             }
         } else if (attacker < num_players) {
+            /* BUG: no combat was fought, so Computer_Should_Raze_City's 10 more chance for fewer than
+               3 battle units left goes by what battle_units still holds from an earlier combat */
             city_razed = Computer_Should_Raze_City(attacker, combat_target_idx);
         }
     }
@@ -568,7 +574,7 @@ void far Conquer_Undefended_City(int count, int *units)
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0x3F));
     /* neutral monsters (fantastic units) leave the map, after Turn_City_Into_Ruins may make the city
        ruins they guard; active_battle_unit carries the city's fate to Draw_Combat_Report_Text */
-    if (unit_list[units[0]].owner == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
+    if (unit_list[units[0]].owner == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
         for (i = 0; i < count; i++) {
             battle_units[i].owner = 5;
             battle_units[i].status = 0;
@@ -615,8 +621,7 @@ int far Computer_Should_Flee_Combat(int player)
                 if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                     num_heroes++;
                 }
-                /* Create Outpost (0x20) or Construction */
-                if ((battle_units[i].abilities & 0x20) || battle_units[i].construction > 0) {
+                if ((battle_units[i].abilities & ABILITY_CREATE_OUTPOST) || battle_units[i].construction > 0) {
                     num_settlers_engineers++;
                 }
             }
@@ -705,7 +710,8 @@ int far Computer_Should_Raze_City(int wizard, int city)
 }
 /*
  * Asks the player whether to raze the city just conquered, showing the question in a box with
- * Raze and No buttons; returns 0 for Raze, 1 for No (or Esc).
+ * Raze and No buttons until one is picked; returns 0 for Raze, 1 for No (or, playing without a mouse,
+ * Esc). A click elsewhere on the screen does nothing.
  */
 int far Ask_Raze_City(char *question)
 {
@@ -713,8 +719,8 @@ int far Ask_Raze_City(char *question)
     int picked;
     int no_button;
     int raze_button;
-    int anywhere;
-    int box_area;
+    int anywhere;    /* set and never read: takes Esc and clicks outside the box */
+    int box_area;    /* set and never read: takes clicks on the box */
     int keep_city;
     register int text_height;
     register int done;
@@ -729,7 +735,7 @@ int far Ask_Raze_City(char *question)
     Copy_Shown_Page_To_Back_Page();
     message_box_text = question;
     Set_Font(4, 4, 15);
-    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, question);
+    text_height = Get_Wrapped_Text_Height(0xA6, question);
     box_height = text_height + 0x22;
     message_box_x = confirm_box_x_offset + 0x44;
     message_box_y = (200 - box_height) / 2 + confirm_box_y_offset;
@@ -743,8 +749,10 @@ int far Ask_Raze_City(char *question)
     done = 0;
     while (done == 0) {
         picked = abs(Get_Input());
-        /* BUG: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the No button,
-           so the test for -1 is never true: Esc spares the city instead of razing it as written */
+        /* abs() lets a right-click on a button (-its control) count as a click on it. */
+        /* BUG: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the No button
+           (the first control added), so the test for -1 is never true: playing without a mouse,
+           Esc spares the city where the test was written to raze it */
         if (picked == -1 || picked == raze_button) {
             done = 1;
             keep_city = 0;
@@ -772,7 +780,7 @@ void far Draw_Combat_Confirm_Box(void)
     int text_height;
 
     Set_Font(4, 4, 15);
-    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
+    text_height = Get_Wrapped_Text_Height(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 0x13F, message_box_y + text_height + 12);
     Draw_Clipped_Picture(message_box_x, message_box_y, confirm_box_picture);

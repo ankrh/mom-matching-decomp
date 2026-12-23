@@ -1751,7 +1751,6 @@ int far Square_Has_Standing_City_Wall(int, int);
 int far Battle_Unit_Is_Combat_Summon(int);
 void far Conquer_Undefended_City(int, int *);
 int far Last_Ranged_Battle_Unit_Range(int);
-int far Last_Ranged_Battle_Unit_Range(int);
 void far Block_Moves_Through_City_Walls(int);
 void far Draw_Combat_Confirm_Box(void);
 void far Block_Ring_Around_City_Walls(void);

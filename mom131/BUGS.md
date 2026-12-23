@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (301)
+## Bugs (303)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -115,8 +115,10 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: gold_looted still holds the city's loot that Settle_Combat_Results already paid, so razing here pays the human that loot a second time
 - [`Get_City_Loot_Gold`](ROUTINES.md#get_city_loot_gold) in `S9BCE0.C`: an outpost has no population, so taking one from a wizard whose cities are all outposts divides by zero and the game stops with a divide error
 - [`Turn_City_Into_Ruins`](ROUTINES.md#turn_city_into_ruins) in `S9BCE0.C`: the later cities move down in city_list now, so the combat report then names the city after this one as "reduced to ruins" (unless this was the last)
-- [`Calculate_Battle_Unit_Movement`](ROUTINES.md#calculate_battle_unit_movement) in `S9E4E0.C`: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit with no Endurance item gets Endurance's extra move when a stray 1 is left here
-- [`Ask_Raze_City`](ROUTINES.md#ask_raze_city) in `S9E4E0.C`: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the No button, so the test for -1 is never true: Esc spares the city instead of razing it as written
+- [`Last_Ranged_Battle_Unit_Range`](ROUTINES.md#last_ranged_battle_unit_range) in `S9E4E0.C`: each ranged unit's Range replaces the one before, where a sum was meant: the computer in combat (AI_Set_Battle_Unit_Orders, AI_Take_Combat_Turn) weighs a side's ranged attacks by one unit's Range, however many ranged units it has
+- [`Calculate_Battle_Unit_Movement`](ROUTINES.md#calculate_battle_unit_movement) in `S9E4E0.C`: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit without Endurance gets its extra move whenever a stray 1 is left on the stack here
+- [`Conquer_Undefended_City`](ROUTINES.md#conquer_undefended_city) in `S9E4E0.C`: no combat was fought, so Computer_Should_Raze_City's 10 more chance for fewer than 3 battle units left goes by what battle_units still holds from an earlier combat
+- [`Ask_Raze_City`](ROUTINES.md#ask_raze_city) in `S9E4E0.C`: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the No button (the first control added), so the test for -1 is never true: playing without a mouse, Esc spares the city where the test was written to raze it
 - [`Random_Treasure_Spell`](ROUTINES.md#random_treasure_spell) in `SA2C70.C`: i == 6 never holds (i == 5, Arcane, was surely meant), so Arcane counts only if spell_books[5], the bytes past the array (alchemy and warlord), is positive: only a wizard with Alchemy or Warlord can find an Arcane spell as treasure
 - [`Random_Treasure_Spell`](ROUTINES.md#random_treasure_spell) in `SA2C70.C`: 0, not 1: the realm tried stays in the draw while num_realms drops, so the next pass may try it again and never reach a realm that still has a spell to find
 - [`Add_Spell_Book`](ROUTINES.md#add_spell_book) in `SA2C70.C`: only exactly 10 books is skipped. For a wizard with 11 or more books of the realm (11 picks at creation, then a book from a lair) the row read lies past the table's end, on other stack values, so it may make spells learnable at random and count down whatever lies there.

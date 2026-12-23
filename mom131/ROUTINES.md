@@ -7305,7 +7305,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0x9E4E0  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack).  
   Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Take_Combat_Turn`](#ai_take_combat_turn).
-- <a id="block_moves_through_city_walls"></a>**`Block_Moves_Through_City_Walls`**: Makes the city walls impassable in combat_move_costs for a battle unit: always the standing corner sections, and square (6, 11) unless structure is 2 (a city without fortress); unless the unit flies, teleports, merges or is non corporeal, the ring outside the standing walls if it is within them, else the wall squares (under Flying Fortress the whole ring or block, gate too).  
+- <a id="block_moves_through_city_walls"></a>**`Block_Moves_Through_City_Walls`**: Makes the city walls impassable in combat_move_costs for a battle unit about to move: always the standing corner sections, and square (6, 11) unless structure is 2 (a city without fortress); unless the unit flies, teleports, merges or is non corporeal, also the ring outside the standing walls if it is within them, else the standing wall squares (under Flying Fortress the whole ring or block, the g  
   `void far Block_Moves_Through_City_Walls(int unit)`  
   WIZARDS.EXE 0x9E544  
   Calls [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls).  
@@ -7319,7 +7319,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0x9E8C0  
   Calls [`Square_Is_Sailable`](#square_is_sailable).  
   Called by [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Run_Combat`](#run_combat).
-- <a id="keep_units_aboard_ships"></a>**`Keep_Units_Aboard_Ships`**: On water, unless one of the player's battle units has Wind Walking or is a Floating Island, leaves out of the combat (status 3) the player's units that neither sail, fly nor swim, as they stay aboard ship; returns how many it left out.  
+- <a id="keep_units_aboard_ships"></a>**`Keep_Units_Aboard_Ships`**: On water, unless one of the player's battle units has Wind Walking or is a Floating Island, leaves out of the combat (status 3) the player's units that are not ships and neither fly nor swim, as they stay aboard ship; returns how many it left out.  
   `int far Keep_Units_Aboard_Ships(int player)`  
   WIZARDS.EXE 0x9E979  
   Calls [`Square_Is_Sailable`](#square_is_sailable).  
@@ -7370,11 +7370,11 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Battle_Unit_Is_Combat_Summon(int unit)`  
   WIZARDS.EXE 0x9F0B2  
   Called by [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage).
-- <a id="calculate_battle_unit_movement"></a>**`Calculate_Battle_Unit_Movement`**: Returns a battle unit's movement for its combat turn in half moves: its type's and its items', changed by Wind Mastery, Flight, Chaos Channels and Endurance much as Calculate_Unit_Movement does (but in another order), doubled under Haste (combat_spells 0x800); 0 while it is caught in a Web.  
+- <a id="calculate_battle_unit_movement"></a>**`Calculate_Battle_Unit_Movement`**: Returns a battle unit's movement for its combat turn in half moves: its type's and its items', changed by Wind Mastery, Flight, Chaos Channels and Endurance much as Calculate_Unit_Movement does (but in another order), doubled under Haste; 0 while it is caught in a Web.  
   `int far Calculate_Battle_Unit_Movement(int unit)`  
   WIZARDS.EXE 0x9F12D  
   Called by [`Apply_Combat_Spell`](#apply_combat_spell), [`Battle_Unit_Attack`](#battle_unit_attack), [`Run_Combat`](#run_combat), [`Start_Combat_Turn`](#start_combat_turn).
-- <a id="conquer_undefended_city"></a>**`Conquer_Undefended_City`**: Conquers city combat_target_idx, which has no units to defend it, without a combat: settles Raze City, fame and gold looted as Settle_Combat_Results does, lets neutral monsters turn it into ruins and leave the map, and shows the combat report to a human attacker or defender. units: the count attacking units.  
+- <a id="conquer_undefended_city"></a>**`Conquer_Undefended_City`**: Conquers city combat_target_idx, which has no units to defend it, without a combat: settles Raze City, fame and gold looted as Settle_Combat_Results does, lets neutral monsters turn it into ruins and leave the map, and shows the combat report to a human attacker or defender. units: the unit_list indexes of the count attacking units.  
   `void far Conquer_Undefended_City(int count, int *units)`  
   WIZARDS.EXE 0x9F3E7  
   Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Ask_Raze_City`](#ask_raze_city), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Redraw_Main_Screen`](#redraw_main_screen), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Combat_Report`](#show_combat_report) and 1 more.  
@@ -7389,7 +7389,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0x9F89B  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Conquer_Undefended_City`](#conquer_undefended_city), [`Settle_Combat_Results`](#settle_combat_results).
-- <a id="ask_raze_city"></a>**`Ask_Raze_City`**: Asks the player whether to raze the city just conquered, showing the question in a box with Raze and No buttons; returns 0 for Raze, 1 for No (or Esc).  
+- <a id="ask_raze_city"></a>**`Ask_Raze_City`**: Asks the player whether to raze the city just conquered, showing the question in a box with Raze and No buttons until one is picked; returns 0 for Raze, 1 for No (or, playing without a mouse, Esc).  
   `int far Ask_Raze_City(char *question)`  
   WIZARDS.EXE 0x9FACE  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
