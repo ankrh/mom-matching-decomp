@@ -217,7 +217,7 @@ int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_
     int fraction;
 
     /* aim at the copy of (x2, y2) beyond the wrap if that one is nearer;
-       x2 = x2 - width here and path_xs[i] = path_xs[i] + width below, not -= or +=, for the bytes */
+       x2 = x2 - width and x2 = x2 + width, not -= or +=, for the bytes */
     if (abs(width - x2 + x1) < abs(x2 - x1))
         x2 = x2 - width;
     if (abs(width - x1 + x2) < abs(x2 - x1))
@@ -320,11 +320,11 @@ int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_
     }
     for (i = 0; i < num_steps; i++) {
         if (path_xs[i] < 0)
-            path_xs[i] = path_xs[i] + width;
+            path_xs[i] += width;
     }
     for (i = 0; i < num_steps; i++) {
         if (path_xs[i] >= width)
-            path_xs[i] = path_xs[i] - width;
+            path_xs[i] -= width;
     }
     return num_steps;
 }
