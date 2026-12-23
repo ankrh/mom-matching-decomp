@@ -70,7 +70,7 @@ void far Load_Font_File(char *font_file)
     int i;
     strcpy(font_file_name, font_file);
     fonts_seg = Load_LBX_Entry(font_file, 0);
-    (&fonts_seg)[1] = Load_LBX_Entry(font_file, 1);    /* entry 1 into g_E822, the word after fonts_seg */
+    (&fonts_seg)[1] = Load_LBX_Entry(font_file, 1);    /* entry 1 into unused_fonts_entry_1_seg, the word after fonts_seg */
     /* Sizes in paragraphs of 16 bytes. */
     palette_buffer_seg = Allocate_Far_Space(0x15c);     /* a palette entry: colours, colour sets, cursors, remap specs */
     palette_seg = Allocate_Far_Space(0x40);             /* 300h colour bytes, then 100h flags */

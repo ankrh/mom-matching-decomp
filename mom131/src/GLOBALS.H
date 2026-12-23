@@ -3163,8 +3163,8 @@ extern int palette_buffer_seg, palette_data_seg, grey_remap_seg;
 extern char font_file_name[];
 extern int palette_seg, saved_palette_seg, remap_tables_seg, remap_specs_seg, palette_flags_seg, emm_animation_seg, emm_required_kb;
 /* TEXT.C */
-extern int color_sets_seg, g_E826, cursor_shapes_seg;
-extern char g_E822[];
+extern int color_sets_seg, palette_table_40_seg, cursor_shapes_seg;
+extern int unused_fonts_entry_1_seg;
 extern int fonts_seg, pen_x, pen_y, cur_font, font_color_set_0, font_color_set_1, font_color_set_2;
 extern char saved_font_backgrounds[4], saved_color_set_backgrounds[16];
 /* WRAPTEXT.C */

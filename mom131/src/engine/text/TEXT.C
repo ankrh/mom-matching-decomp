@@ -37,9 +37,9 @@ int cur_font;             /* 0-7 */
 int pen_y;
 int pen_x;
 int fonts_seg;             /* FONTS.LBX entry 0: the current font, then fonts 0-7 */
-char g_E822[2];
+int unused_fonts_entry_1_seg;             /* FONTS.LBX entry 1, set by Load_Font_File through (&fonts_seg)[1]; nothing reads it */
 int cursor_shapes_seg;             /* 16 cursor shapes, 16 paragraphs each */
-int g_E826;
+int palette_table_40_seg;             /* 100h bytes from paragraph 40h of the loaded palette entry, between the colour sets and the cursor shapes; read only to find cursor_shapes_seg */
 int color_sets_seg;             /* 16 colour sets of 16 DAC entries each */
 int draw_page_seg = -0x6000;   /* 0xA000, VGA_SEGMENT: drawing starts on screen page 0 */
 int shown_page = 0;         /* the screen page shown, 0 or 1 */
