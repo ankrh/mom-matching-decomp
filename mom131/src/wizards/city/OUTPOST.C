@@ -1,5 +1,5 @@
 #include "GLOBALS.H"
-int g_C2A6;
+int unused_C2A6;
 int outpost_just_founded; /* 1 just founded (no unit controls), 0 viewing an existing outpost */
 int num_outpost_units;
 int outpost_units[10]; /* unit_list indices */
@@ -93,7 +93,7 @@ void far Run_Outpost_Screen(int just_founded, int zoom_x, int zoom_y)
     Set_Redraw_Routine(Draw_Outpost_Screen, 1);
     Clear_Help_Regions();
     Set_Outpost_Screen_Help();
-    g_C2A6 = 0;
+    unused_C2A6 = 0;
     Set_Input_Delay(1);
     done = 0;
     while (done == 0) {

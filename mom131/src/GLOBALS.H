@@ -2948,7 +2948,7 @@ extern int *hero_item_slot_fields[], *hero_portrait_fields, num_pending_items, p
 /* ADVISORS.C */
 extern int historian_background, astrologer_background, astrologer_screen_x, astrologer_screen_y, cartographer_map_x, cartographer_map_y, cartographer_map_picture, cartographer_plane;
 /* OUTPOST.C */
-extern int outpost_units[], num_outpost_units, outpost_just_founded, g_C2A6;
+extern int outpost_units[], num_outpost_units, outpost_just_founded, unused_C2A6;
 /* GRPLIST.C */
 extern char g_C2D6[];
 extern int group_list_left, group_list_top, group_list_rows_left, group_list_rows_top, group_list_unit, *group_list_units, *group_list_row_controls, group_list_count;
