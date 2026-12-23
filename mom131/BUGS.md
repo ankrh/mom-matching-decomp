@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (355)
+## Bugs (356)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -75,6 +75,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Surveyor_Panel`](ROUTINES.md#draw_surveyor_panel) in `S6FA80.C`: y / 18 - 1 takes the map view's squares to start at screen row 18, not 20, so over the bottom two pixel lines of each square the panel describes the square below it
 - [`Get_Ranged_Attack_Cursor`](ROUTINES.md#get_ranged_attack_cursor) in `S744A0.C`: attacker_sees_invisible is the attacking side's, whichever side aims: when the human player defends, the cursor over an invisible attacking unit shows a ranged attack only if the attacking side has a unit with Illusions Immunity, not if the human's side has one.
 - [`Add_Summoned_Battle_Unit`](ROUTINES.md#add_summoned_battle_unit) in `S744A0.C`: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and put it back in play: a dead or fled last battle unit returns to the combat where it stood, while the summoned unit appears without its animation. With no combat summon's slot free, the summoned unit never enters the combat at all.
+- [`Set_Invisibility_Effect`](ROUTINES.md#set_invisibility_effect) in `S7B750.C`: item_enchantments is left out, so a hero made invisible by an item is drawn in full, though attacks on it treat it as invisible
 - [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: only the units in play get a weight; the winner's units left aboard ship keep stack garbage in weights, so the winner's hits below may fall on them, where Apply_Battle_Unit_Damage ignores them and they are lost, and a garbage weight skews which of the others are hit
 - [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: "=" where the attacker's has "+=": the defender's spell damage is lost, only the percent boost to its ranged attack counts
 - [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: unlike the ranged rounds, these go on when a side's defense has fallen to 0 or below: its melee then grows instead of shrinking, and at exactly 0 they divide by zero

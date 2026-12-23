@@ -6359,16 +6359,16 @@ Combat: setting up the battle units at its start, the turns passing between the 
   WIZARDS.EXE 0x7B90E  
   Calls [`Clear_Bitmap_Color_Range`](#clear_bitmap_color_range), [`Greyscale_Bitmap`](#greyscale_bitmap), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Silhouette_Bitmap`](#silhouette_bitmap), [`Tint_Bitmap`](#tint_bitmap).  
   Called by [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture).
-- <a id="set_enchantment_outline"></a>**`Set_Enchantment_Outline`**: Sets the battle unit's enchantment_outline to the realm_glow_colors row of the first of its unit enchantments (or Haste, combat_spells 0x800) in a fixed order; -1 if it has none or is invisible.  
+- <a id="set_enchantment_outline"></a>**`Set_Enchantment_Outline`**: Sets the battle unit's enchantment_outline to the realm_glow_colors row (0 Chaos, 1 Death, 2 Life, 3 Nature, 4 Sorcery) of the first of its unit enchantments, or Haste, in a fixed order; -1 if it has none or is invisible.  
   `void far Set_Enchantment_Outline(int unit)`  
   WIZARDS.EXE 0x7B9EA  
   Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture).
-- <a id="add_enchantment_outline"></a>**`Add_Enchantment_Outline`**: Outlines the figure picture in work_picture_buf in the shimmering glow of a realm's colours at glow_step, as a battle unit's enchantment_outline gives it; none if realm is -1.  
+- <a id="add_enchantment_outline"></a>**`Add_Enchantment_Outline`**: Outlines the figure picture in work_picture_buf in the shimmering glow of a realm's colours at glow_step; realm is a realm_glow_colors row, as a battle unit's enchantment_outline gives it, and -1 for none.  
   `void far Add_Enchantment_Outline(int realm)`  
   WIZARDS.EXE 0x7BD5E  
   Calls [`Outline_Bitmap_Skip_Remaps`](#outline_bitmap_skip_remaps), [`Replace_Bitmap_Color_Scattered`](#replace_bitmap_color_scattered).  
   Called by [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture).
-- <a id="set_sees_invisible"></a>**`Set_Sees_Invisible`**: Sets attacker_sees_invisible or defender_sees_invisible when a unit of that side still in play has Illusions Immunity (immunities 0x8), which lets it see invisible units.  
+- <a id="set_sees_invisible"></a>**`Set_Sees_Invisible`**: Sets attacker_sees_invisible or defender_sees_invisible when a unit of that side still in play has Illusions Immunity, which lets it see invisible units.  
   `void far Set_Sees_Invisible(void)`  
   WIZARDS.EXE 0x7BDA0  
   Called by [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Build_Combat_Draw_List`](#build_combat_draw_list).
@@ -6381,16 +6381,16 @@ Combat: setting up the battle units at its start, the turns passing between the 
   `int far Set_Combat_Spell_Effect(int unit)`  
   WIZARDS.EXE 0x7BFC0  
   Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
-- <a id="set_battle_unit_animation"></a>**`Set_Battle_Unit_Animation`**: Sets a battle unit's always_animated (a unit of immunities flag 0x200 while it flies, a Great Wyrm or a Fire Elemental) and f_62 (a unit of flag 0x200 shows that animation, not walking, as it moves).  
+- <a id="set_battle_unit_animation"></a>**`Set_Battle_Unit_Animation`**: Sets a battle unit's always_animated (a unit of ABILITY_FLYING_ANIMATION while it flies, a Great Wyrm or a Fire Elemental) and animated_moving (a unit of ABILITY_FLYING_ANIMATION shows that animation, not walking, as it moves).  
   `void far Set_Battle_Unit_Animation(int unit)`  
   WIZARDS.EXE 0x7C12F  
   Calls [`Battle_Unit_Has_Flying_Movement`](#battle_unit_has_flying_movement).  
   Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture).
-- <a id="battle_unit_melee_icon"></a>**`Battle_Unit_Melee_Icon`**: Returns the combat_stat_icons index of the battle unit's Melee icon, as Get_Melee_Icon picks it from its weapon_quality, or -1 if it has no melee attack.  
+- <a id="battle_unit_melee_icon"></a>**`Battle_Unit_Melee_Icon`**: Returns the battle unit's Melee icon (a combat_stat_icons or active_unit_attack_icons index), as Get_Melee_Icon picks it from its weapon_quality, or -1 if it has no melee attack.  
   `int far Battle_Unit_Melee_Icon(int unit)`  
   WIZARDS.EXE 0x7C1EE  
   Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information).
-- <a id="battle_unit_range_icon"></a>**`Battle_Unit_Range_Icon`**: Returns the combat_stat_icons index of the battle unit's Range icon, as Get_Range_Icon picks it (1 magical, 6 rocks or bullets, 5 arrows), or -1 unless its ranged_attack_type is 10-39.  
+- <a id="battle_unit_range_icon"></a>**`Battle_Unit_Range_Icon`**: Returns the battle unit's Range icon (a combat_stat_icons or active_unit_attack_icons index), as Get_Range_Icon picks it (1 magical, 6 rocks or bullets, 5 arrows), or -1 unless its ranged_attack_type is 10-39.  
   `int far Battle_Unit_Range_Icon(int unit)`  
   WIZARDS.EXE 0x7C256  
   Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information).

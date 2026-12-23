@@ -348,6 +348,7 @@ struct Battle_Unit {
 #define ABILITY_ILLUSIONS_IMMUNITY  0x0008
 #define ABILITY_MAGIC_IMMUNITY      0x0020
 #define ABILITY_DEATH_IMMUNITY      0x0040
+#define ABILITY_FLYING_ANIMATION    0x0200  /* its figures show their animation as they move, and all the time while it flies */
 #define ABILITY_CASTER_20           0x2000  /* Caster: 20 mana for spells in combat */
 #define ABILITY_CASTER_40           0x4000  /* Caster: 40 mana for spells in combat */
 #define ABILITY_SUMMON_DEMONS       0x1800  /* Summon Demons: its uses left, 0x800 each */
@@ -376,7 +377,11 @@ struct Battle_Unit {
 #define ABILITY_ELDRITCH_WEAPON     0x4000  /* the target's To Block is one less */
 #define ATTACK_WEAKENING_HITS       0x8000  /* a spell: one hit per point of strength, each a point weaker, as Warp Lightning */
 /* Battle_Unit combat_spells bits */
+#define COMBAT_SPELL_VERTIGO           0x0001
 #define COMBAT_SPELL_CONFUSION         0x0002
+#define COMBAT_SPELL_MIND_STORM        0x0008
+#define COMBAT_SPELL_SHATTER           0x0010
+#define COMBAT_SPELL_WEAKNESS          0x0020
 #define COMBAT_SPELL_WARP_MELEE        0x0080  /* Warp Creature: melee halved */
 #define COMBAT_SPELL_WARP_DEFENSE      0x0100  /* Warp Creature: defense halved */
 #define COMBAT_SPELL_WARP_RESISTANCE   0x0200  /* Warp Creature: resistance 0 */

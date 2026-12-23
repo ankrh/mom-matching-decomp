@@ -108,8 +108,9 @@ void far Apply_Picture_Effect(int effect)
     }
 }
 
-/* Sets the battle unit's enchantment_outline to the realm_glow_colors row of the first of its unit
-   enchantments (or Haste, combat_spells 0x800) in a fixed order; -1 if it has none or is invisible. */
+/* Sets the battle unit's enchantment_outline to the realm_glow_colors row (0 Chaos, 1 Death, 2 Life,
+   3 Nature, 4 Sorcery) of the first of its unit enchantments, or Haste, in a fixed order; -1 if it
+   has none or is invisible. */
 void far Set_Enchantment_Outline(int unit)
 {
     unsigned long flags;
@@ -120,74 +121,74 @@ void far Set_Enchantment_Outline(int unit)
     flags = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     combat_spells = battle_units[unit].combat_spells;
     /* Invisibility, as an enchantment or an ability, shows no outline */
-    if ((flags & 0x8000L) != 0 || (battle_units[unit].abilities & 0x40) != 0) {
+    if ((flags & ENCHANTMENT_INVISIBILITY) != 0 || (battle_units[unit].abilities & ABILITY_INVISIBILITY) != 0) {
         flags = 0;
         combat_spells = 0;
     }
     if (flags != 0 || combat_spells != 0) {
-        if ((flags & 0x40L) != 0) {
+        if ((flags & ENCHANTMENT_REGENERATION) != 0) {
             outline = 3;
-        } else if ((flags & 0x40000L) != 0) {
+        } else if ((flags & ENCHANTMENT_RESIST_MAGIC) != 0) {
             outline = 4;
-        } else if ((flags & 0x40000000L) != 0) {
+        } else if ((flags & ENCHANTMENT_RIGHTEOUSNESS) != 0) {
             outline = 2;
-        } else if ((flags & 0x10000000L) != 0) {
+        } else if ((flags & ENCHANTMENT_PLANAR_TRAVEL) != 0) {
             outline = 2;
-        } else if ((combat_spells & 0x800) != 0) {
+        } else if ((combat_spells & COMBAT_SPELL_HASTE) != 0) {
             outline = 4;
-        } else if ((flags & 0x10L) != 0) {
+        } else if ((flags & ENCHANTMENT_BLACK_CHANNELS) != 0) {
             outline = 1;
-        } else if ((flags & 0x4000000L) != 0) {
+        } else if ((flags & ENCHANTMENT_LIONHEART) != 0) {
             outline = 2;
-        } else if ((flags & 0x1000L) != 0) {
+        } else if ((flags & ENCHANTMENT_IRON_SKIN) != 0) {
             outline = 3;
-        } else if ((flags & 0x80000L) != 0) {
+        } else if ((flags & ENCHANTMENT_MAGIC_IMMUNITY) != 0) {
             outline = 4;
-        } else if ((flags & 0x10000L) != 0) {
+        } else if ((flags & ENCHANTMENT_WIND_WALKING) != 0) {
             outline = 4;
-        } else if ((flags & 0x400L) != 0) {
+        } else if ((flags & ENCHANTMENT_ELEMENTAL_ARMOR) != 0) {
             outline = 3;
-        } else if ((flags & 0x400000L) != 0) {
+        } else if ((flags & ENCHANTMENT_TRUE_SIGHT) != 0) {
             outline = 2;
-        } else if ((flags & 0x80000000L) != 0) {
+        } else if ((flags & ENCHANTMENT_INVULNERABILITY) != 0) {
             outline = 2;
-        } else if ((flags & 0x80L) != 0) {
+        } else if ((flags & ENCHANTMENT_PATH_FINDING) != 0) {
             outline = 3;
-        } else if ((flags & 0x20000L) != 0) {
+        } else if ((flags & ENCHANTMENT_FLIGHT) != 0) {
             outline = 4;
-        } else if ((flags & 0x200000L) != 0) {
+        } else if ((flags & ENCHANTMENT_ELDRITCH_WEAPON) != 0) {
             outline = 0;
-        } else if ((flags & 0x20L) != 0) {
+        } else if ((flags & ENCHANTMENT_WRAITH_FORM) != 0) {
             outline = 1;
-        } else if ((flags & 0x8000000L) != 0) {
+        } else if ((flags & ENCHANTMENT_GIANT_STRENGTH) != 0) {
             outline = 3;
-        } else if ((flags & 0x1L) != 0) {
+        } else if ((flags & ENCHANTMENT_IMMOLATION) != 0) {
             outline = 0;
-        } else if ((flags & 0x2L) != 0) {
+        } else if ((flags & ENCHANTMENT_GUARDIAN_WIND) != 0) {
             outline = 4;
-        } else if ((flags & 0x4000L) != 0) {
+        } else if ((flags & ENCHANTMENT_SPELL_LOCK) != 0) {
             outline = 4;
-        } else if ((flags & 0x1000000L) != 0) {
+        } else if ((flags & ENCHANTMENT_HEROISM) != 0) {
             outline = 2;
-        } else if ((flags & 0x4L) != 0) {
+        } else if ((flags & ENCHANTMENT_BERSERK) != 0) {
             outline = 1;
-        } else if ((flags & 0x20000000L) != 0) {
+        } else if ((flags & ENCHANTMENT_HOLY_ARMOR) != 0) {
             outline = 2;
-        } else if ((flags & 0x100L) != 0) {
+        } else if ((flags & ENCHANTMENT_WATER_WALKING) != 0) {
             outline = 3;
-        } else if ((flags & 0x2000L) != 0) {
+        } else if ((flags & ENCHANTMENT_ENDURANCE) != 0) {
             outline = 2;
-        } else if ((flags & 0x8L) != 0) {
+        } else if ((flags & ENCHANTMENT_CLOAK_OF_FEAR) != 0) {
             outline = 1;
-        } else if ((flags & 0x800L) != 0) {
+        } else if ((flags & ENCHANTMENT_STONE_SKIN) != 0) {
             outline = 3;
-        } else if ((flags & 0x100000L) != 0) {
+        } else if ((flags & ENCHANTMENT_FLAME_BLADE) != 0) {
             outline = 0;
-        } else if ((flags & 0x2000000L) != 0) {
+        } else if ((flags & ENCHANTMENT_BLESS) != 0) {
             outline = 2;
-        } else if ((flags & 0x800000L) != 0) {
+        } else if ((flags & ENCHANTMENT_HOLY_WEAPON) != 0) {
             outline = 2;
-        } else if ((flags & 0x200L) != 0) {
+        } else if ((flags & ENCHANTMENT_RESIST_ELEMENTS) != 0) {
             outline = 3;
         }
     }
@@ -195,7 +196,8 @@ void far Set_Enchantment_Outline(int unit)
 }
 
 /* Outlines the figure picture in work_picture_buf in the shimmering glow of a realm's colours at
-   glow_step, as a battle unit's enchantment_outline gives it; none if realm is -1. */
+   glow_step; realm is a realm_glow_colors row, as a battle unit's enchantment_outline gives it, and
+   -1 for none. */
 void far Add_Enchantment_Outline(int realm)
 {
     if (realm != -1) {
@@ -205,7 +207,7 @@ void far Add_Enchantment_Outline(int realm)
 }
 
 /* Sets attacker_sees_invisible or defender_sees_invisible when a unit of that side still in play has
-   Illusions Immunity (immunities 0x8), which lets it see invisible units. */
+   Illusions Immunity, which lets it see invisible units. */
 void far Set_Sees_Invisible(void)
 {
     int i;
@@ -215,11 +217,11 @@ void far Set_Sees_Invisible(void)
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             if (battle_units[i].owner == combat_attacker) {
-                if ((battle_units[i].immunities & 8) != 0) {
+                if ((battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY) != 0) {
                     attacker_sees_invisible = 1;
                 }
             } else if (battle_units[i].owner == combat_defender) {
-                if ((battle_units[i].immunities & 8) != 0) {
+                if ((battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY) != 0) {
                     defender_sees_invisible = 1;
                 }
             }
@@ -238,10 +240,12 @@ void far Set_Invisibility_Effect(int unit)
     int seen;
 
     owner = battle_units[unit].owner;
+    /* BUG: item_enchantments is left out, so a hero made invisible by an item is drawn in full,
+       though attacks on it treat it as invisible */
     enchantments = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     seen = 1;
     /* Invisibility, as an enchantment or an ability */
-    if ((enchantments & 0x8000L) != 0 || (battle_units[unit].abilities & 0x40) != 0) {
+    if ((enchantments & ENCHANTMENT_INVISIBILITY) != 0 || (battle_units[unit].abilities & ABILITY_INVISIBILITY) != 0) {
         seen = 0;
         if (owner == combat_defender && attacker_sees_invisible == 1) {
             seen = 1;
@@ -275,42 +279,43 @@ void far Set_Invisibility_Effect(int unit)
    Vertigo, Confusion, Whirlwind, Mind Storm, Shatter, Weakness, Mind Twist, or Web while it holds. */
 int far Set_Combat_Spell_Effect(int unit)
 {
-    if ((battle_units[unit].combat_spells & 0x40) != 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_BLACK_SLEEP) != 0) {
         battle_units[unit].picture_effect = 1;
     }
-    if ((battle_units[unit].combat_spells & 0x80) != 0 || (battle_units[unit].combat_spells & 0x100) != 0 ||
-        (battle_units[unit].combat_spells & 0x200) != 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_WARP_MELEE) != 0 || (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_DEFENSE) != 0 ||
+        (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_RESISTANCE) != 0) {
         battle_units[unit].picture_effect = 3;
     }
-    if ((battle_units[unit].combat_spells & 0x1) != 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_VERTIGO) != 0) {
         return 0;
     }
-    if ((battle_units[unit].combat_spells & 0x2) != 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_CONFUSION) != 0) {
         return 1;
     }
     if ((battle_units[unit].combat_spells & 0x4) != 0) {
         return 2;
     }
-    if ((battle_units[unit].combat_spells & 0x8) != 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_MIND_STORM) != 0) {
         return 3;
     }
-    if ((battle_units[unit].combat_spells & 0x10) != 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_SHATTER) != 0) {
         return 4;
     }
-    if ((battle_units[unit].combat_spells & 0x20) != 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_WEAKNESS) != 0) {
         return 5;
     }
     if ((battle_units[unit].combat_spells & 0x400) != 0) {
         return 6;
     }
-    if ((battle_units[unit].combat_spells & 0x1000) != 0 && battle_units[unit].web_hit_points > 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_WEB) != 0 && battle_units[unit].web_hit_points > 0) {
         return 7;
     }
     return -1;
 }
 
-/* Sets a battle unit's always_animated (a unit of immunities flag 0x200 while it flies, a Great Wyrm
-   or a Fire Elemental) and f_62 (a unit of flag 0x200 shows that animation, not walking, as it moves). */
+/* Sets a battle unit's always_animated (a unit of ABILITY_FLYING_ANIMATION while it flies, a Great
+   Wyrm or a Fire Elemental) and animated_moving (a unit of ABILITY_FLYING_ANIMATION shows that
+   animation, not walking, as it moves). */
 void far Set_Battle_Unit_Animation(int unit)
 {
     int animated_moving;
@@ -318,9 +323,10 @@ void far Set_Battle_Unit_Animation(int unit)
 
     animated_moving = 0;
     always_animated = 0;
-    if ((battle_units[unit].immunities & 0x200) != 0) {
+    if ((battle_units[unit].immunities & ABILITY_FLYING_ANIMATION) != 0) {
         animated_moving = 1;
-        /* called with an extra 0 argument, as the original pushes it */
+        /* the bytes need the cast: the original pushes an extra 0, which the one-parameter
+           routine never reads */
         always_animated = ((int (far *)(int, int))Battle_Unit_Has_Flying_Movement)(unit, 0);
     }
     /* the units of Great Wyrm and Fire Elemental */
@@ -332,8 +338,8 @@ void far Set_Battle_Unit_Animation(int unit)
     battle_units[unit].animated_moving = animated_moving;
 }
 
-/* Returns the combat_stat_icons index of the battle unit's Melee icon, as Get_Melee_Icon picks it from
-   its weapon_quality, or -1 if it has no melee attack. */
+/* Returns the battle unit's Melee icon (a combat_stat_icons or active_unit_attack_icons index), as
+   Get_Melee_Icon picks it from its weapon_quality, or -1 if it has no melee attack. */
 int far Battle_Unit_Melee_Icon(int unit)
 {
     int weapon_quality;
@@ -364,8 +370,9 @@ int far Battle_Unit_Melee_Icon(int unit)
     return icon;
 }
 
-/* Returns the combat_stat_icons index of the battle unit's Range icon, as Get_Range_Icon picks it
-   (1 magical, 6 rocks or bullets, 5 arrows), or -1 unless its ranged_attack_type is 10-39. */
+/* Returns the battle unit's Range icon (a combat_stat_icons or active_unit_attack_icons index), as
+   Get_Range_Icon picks it (1 magical, 6 rocks or bullets, 5 arrows), or -1 unless its
+   ranged_attack_type is 10-39. */
 int far Battle_Unit_Range_Icon(int unit)
 {
     int icon;
