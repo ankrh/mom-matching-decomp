@@ -3850,7 +3850,7 @@
   "active_tile_cursor_picture": {"WIZARDS.EXE": "ds:0xD188"},
   "mouse_tile_cursor_picture": {"WIZARDS.EXE": "ds:0xD18A"},
   "missile_pictures": {"WIZARDS.EXE": "ds:0xD18C"},
-  "g_D27C": {"WIZARDS.EXE": "ds:0xD27C"},
+  "unused_combat_picture": {"WIZARDS.EXE": "ds:0xD27C"},
   "wall_rise_kind": {"WIZARDS.EXE": "ds:0xD27E"},
   "combat_draw_order": {"WIZARDS.EXE": "ds:0xD280"},
   "defender_floating_island": {"WIZARDS.EXE": "ds:0xD380"},

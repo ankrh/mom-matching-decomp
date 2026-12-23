@@ -54,7 +54,7 @@ int figure_hit_frames[20]; /* [figure], +10 for side 1; hit_frame + 2 of each fi
 int active_tile_cursor_picture;
 int mouse_tile_cursor_picture;
 int missile_pictures[15][8]; /* [combat_missiles picture][facing], CMBMAGIC 0-119 */
-int g_D27C;
+int unused_combat_picture; /* CMBTCITY 119, loaded with the combat map's pictures; nothing draws it */
 int wall_rise_kind; /* 0 city walls (Wall of Stone), 1 Wall of Fire, 2 Wall of Darkness */
 unsigned char combat_draw_order[256]; /* combat_draw_entries indexes in sort_key order */
 int city_walls_style = 0; /* CITYWALL set of 12: 1 on Myrror, 0 on Arcanus deserts and mountains */

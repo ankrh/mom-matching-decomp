@@ -609,7 +609,7 @@ void far Load_Combat_Map_Pictures(void)
     vortex_picture = Append_LBX_Entry_To_Space("CMBMAGIC", 120, picture_space);
     for (i = 0; i < 5; i++)
         hit_pictures[i + 1] = Append_LBX_Entry_To_Space("CMBTCITY", i + 24, picture_space);
-    g_D27C = Append_LBX_Entry_To_Space("CMBTCITY", 119, picture_space);
+    unused_combat_picture = Append_LBX_Entry_To_Space("CMBTCITY", 119, picture_space);
     tile_spell_animation = Append_LBX_Entry_To_Space("CMBTCITY", 120, picture_space);
     for (i = 0; i < 15; i++)
         combat_house_pictures[i] = Append_LBX_Entry_To_Space("CMBTCITY", i + 2, picture_space);
