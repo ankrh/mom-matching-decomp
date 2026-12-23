@@ -55,8 +55,9 @@ int far Pick_Hero_To_Resurrect(int count, int *heroes)
     char (*label_text)[40];
     int i;
 
-    /* BUG: room for only 30 heroes and the closing blank line: with 31 or more dead heroes the
-       labels run past labels[] and the near buffer, overwriting the stack and near memory */
+    /* BUG: with more than 30 dead heroes, the Resurrection list overwrites the stack and near
+       memory. labels[] and label_text's 0x4D8 bytes hold 31 lines, 30 heroes and the closing
+       blank line, and Cast_Resurrection offers up to 34 */
     label_text = Near_Allocate_First(0x4D8);
     for (i = 0; i < count; i++) {
         Far_String_Copy(label_text[i], 0, &player_heroes[heroes[i]]);
@@ -81,8 +82,8 @@ int far Pick_Hero_To_Resurrect(int count, int *heroes)
     Redraw_Main_Screen();
     Show_Back_Page();
     Set_Redraw_Routine(Redraw_Main_Screen, 2);
-    /* BUG: Show_List_Box gives -1 for Esc or a click outside the box, and heroes[-1] is a stray
-       word of the caller's stack, so the spell brings back a wrong or nonsense hero */
+    /* BUG: Esc or a click outside the Resurrection list brings back a wrong or nonsense hero.
+       Show_List_Box gives -1 for these, and heroes[-1] is a stray word of the caller's stack */
     return heroes[pick];
 }
 
@@ -197,8 +198,11 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     }
     Clear_Controls();
     Disable_Redraw_Routine();
-    /* BUG: called without screen_space: it undoes the mark of whatever segment number the stack
-       holds there, writing a stray word into memory, and leaves the panel's pictures in screen_space. */
+    /* BUG: each time the human player sets an overland spell's Additional Power, a stray word is
+       written into low memory (interrupt vectors, BIOS or DOS data) and the panel's pictures stay
+       in screen_space. Undo_Space_To_Mark is called without screen_space, so it takes the saved
+       DI, Start_Casting_Overland_Spell's spell, for the space, and copies the word at that
+       segment's offset 14 over its offset 10. */
     Undo_Space_To_Mark();
 }
 
@@ -602,10 +606,11 @@ int far Run_Disjunction_Screen(int spell, int player)
     Dissolve_To_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     Near_Allocate_Undo();
-    /* LATENT BUG: returns no value, though the overland spell casting stores it (for Spell
-       Binding, through Cast_Spell_Binding) as whether the spell was cast; it reads that only after
-       a Chaos or Death spell, for Nature's Wrath, and Disjunction (Arcane), Disjunction True and
-       Spell Binding (Sorcery) are neither */
+    /* LATENT BUG: were Disjunction or Spell Binding a Chaos or Death spell, Nature's Wrath would
+       strike back at the human player's casting of it only by chance. This returns no value, so
+       Cast_Overland_Spell's ok (for Spell Binding, through Cast_Spell_Binding) is whatever is left
+       in AX; it reads ok only for Nature's Wrath after a Chaos or Death spell, and Disjunction is
+       Arcane, Disjunction True and Spell Binding Sorcery */
 }
 /*
  * Resolves the human player's Spell Binding on the enchantment at line (3 * (wizard - 1) + its
@@ -636,10 +641,10 @@ void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
     /* the computer's Spell Binding (Cast_Spell_Binding) has no such 20 times strength */
     wizard_records[player].casting_cost *= 0x14;
     success = 0;
-    /* BUG: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and
-       Archmage, as the computer's Spell Binding does; here it multiplies the chance itself, by the
-       target's Archmage and Sorcery Mastery (Spell Binding's realm), so their enchantments are
-       easier to take */
+    /* BUG: the human player's Spell Binding takes enchantments from a wizard with Archmage or
+       Sorcery Mastery more easily, not less. Cost_Against_Dispel should multiply the enchantment's
+       cost, as in the computer's Spell Binding; here it multiplies the chance itself, by the
+       target's Archmage and Sorcery Mastery (Spell Binding's realm) */
     chance = spell_data[enchantment].cost + wizard_records[player].casting_cost;
     chance = wizard_records[player].casting_cost * 250L / chance;
     chance = Cost_Against_Dispel(chance, wizard, spell_data[spell].realm);
@@ -713,15 +718,16 @@ void far Apply_Disjunction(int line, int player, int spell, int wizard)
     left = 0x32;
     top = (5 - num_players) * 0x17;
     enchantment = (&wizard1_enchantments)[wizard - 1][line % 3 + enchantment_list_scroll[wizard - 1]];
-    /* BUG: Runemaster does not double the strength here, as it does for the computer's Disjunction */
+    /* BUG: Runemaster does not double the strength of the human player's Disjunction, as it does
+       the computer's: unlike Cast_Overland_Spell, this never doubles casting_cost for runemaster */
     if (spell == SPELL_DISJUNCTION_TRUE) {
         wizard_records[player].casting_cost *= 3;
     }
     success = 0;
-    /* BUG: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and
-       Archmage, as the computer's Disjunction does; here it multiplies the chance itself, by the
-       target's Archmage and, for Disjunction True, Sorcery Mastery, so their enchantments are
-       easier to end */
+    /* BUG: the human player's Disjunction ends enchantments of a wizard with Archmage (or, for
+       Disjunction True, Sorcery Mastery) more easily, not less. Cost_Against_Dispel should
+       multiply the enchantment's cost, as in the computer's Disjunction; here it multiplies the
+       chance itself, by the target's Archmage and, for Disjunction True, Sorcery Mastery */
     chance = spell_data[enchantment].cost + wizard_records[player].casting_cost;
     chance = wizard_records[player].casting_cost * 250L / chance;
     chance = Cost_Against_Dispel(chance, wizard, spell_data[spell].realm);
