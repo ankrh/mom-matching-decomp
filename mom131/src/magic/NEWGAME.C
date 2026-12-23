@@ -64,6 +64,8 @@ char unused_M2C24[8] = {7, 0, 8, 0, 9, 0, 10, 0};
 int common_spell_picks[10] = {11, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 int uncommon_spell_picks[10] = {10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 int rare_spell_picks[11] = {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
+/* Changed in CP 1.60 (IM177): the order in which computer wizards take their starting spells, and
+   the player's default picks, is changed in every realm. */
 struct Starting_Spells default_starting_spells = {
     {SPELL_WAR_BEARS, SPELL_STONE_SKIN, SPELL_SPRITES, SPELL_WATER_WALKING, SPELL_GIANT_STRENGTH,
      SPELL_WEB, SPELL_EARTH_TO_MUD, SPELL_WALL_OF_STONE, SPELL_RESIST_ELEMENTS, SPELL_EARTH_LORE},
@@ -457,6 +459,8 @@ int far Choose_New_Game_Options(void)
 /*
  * Draws the new-game options screen (Choose_New_Game_Options's redraw routine): a button with the shadowed
  * setting for difficulty, opponents, land size and magic, each shown pressed while clicked.
+ * Changed in CP 1.60 (IM178): the difficulties read Easy, Normal, Hard, Extreme and Impossible, the
+ * land sizes Tiny, Small, Fair, Large and Huge, and the magic settings 0.5x to 2.5x.
  */
 void far Draw_New_Game_Screen(void)
 {
@@ -550,7 +554,10 @@ void far Randomize_Spell_Book_Pictures(void)
 
 /* The Select Wizard screen: the player picks one of the 14 preset wizards, or Custom (not on Intro).
    Returns 3, on to Wizard's Name with that wizard set up, 2 for Custom, on to Select Picture, or 0 on
-   Esc, back to the options screen. */
+   Esc, back to the options screen.
+   Changed in CP 1.60 (IM182): Custom is offered at every difficulty, the lowest too.
+   Changed in CP 1.60 (M797FIX): it loads the book pictures in the game's realm order (Nature,
+   Sorcery, Chaos, Life, Death). */
 int far Select_Wizard(void)
 {
     int faded;
@@ -626,6 +633,7 @@ int far Select_Wizard(void)
  * Draws the Select Wizard screen, or with wizard_screen_mode 7 the Select Picture screen: the 14
  * portraits' name buttons (and Custom), the hovered wizard's portrait and name, and on Select
  * Wizard its retort and spell books.
+ * Changed in CP 1.60 (IM182): it shows Custom at every difficulty, the lowest too.
  */
 void far Draw_Select_Wizard_Screen(void)
 {
@@ -833,7 +841,9 @@ void far Draw_Wizards_Name_Screen(void)
 }
 
 /* The Select Banner screen: the player picks player 0's banner. Returns 99, the new-game screens
-   done, or 6 on Esc, back to Select Race. */
+   done, or 6 on Esc, back to Select Race.
+   Changed in CP 1.60 (M797FIX): it loads the book pictures in the game's realm order (Nature,
+   Sorcery, Chaos, Life, Death). */
 int far Select_Banner(void)
 {
     int faded;
@@ -908,6 +918,8 @@ int far Select_Banner(void)
 /*
  * Draws the Select Banner screen (Select_Banner's redraw routine): player 0's portrait, name, spell
  * books (Life, Sorcery, Nature, Death, Chaos in turn) and retorts beside the banner panel.
+ * Changed in CP 1.60 (M797FIX): it draws the wizard's books with Draw_Preset_Spell_Books, in the
+ * game's realm order.
  */
 void far Draw_Select_Banner_Screen(void)
 {
@@ -953,7 +965,9 @@ void far Draw_Select_Banner_Screen(void)
 
 /* The Select Race screen: the player picks starting_race, an Arcanian race or, with the Myrran
    retort, a Myrran one, whose name then blinks. Returns 7, on to Select Banner, or -1 on Esc, back to
-   the spells screen for a custom wizard or to Wizard's Name for a preset one. */
+   the spells screen for a custom wizard or to Wizard's Name for a preset one.
+   Changed in CP 1.60 (M797FIX): it loads the book pictures in the game's realm order (Nature,
+   Sorcery, Chaos, Life, Death). */
 int far Select_Race(void)
 {
     int arcanian_races[9] = { 0, 5, 6, 7, 8, 9, 10, 11, 12 };
@@ -1068,6 +1082,8 @@ int far Select_Race(void)
  * Draws the Select Race screen (Select_Race's redraw routine): player 0's portrait, name, spell
  * books and retorts, and the Arcanian and Myrran race names, the Myrran ones greyed without the
  * Myrran retort.
+ * Changed in CP 1.60 (M797FIX): it draws the wizard's books with Draw_Preset_Spell_Books, in the
+ * game's realm order.
  */
 void far Draw_Select_Race_Screen(void)
 {
@@ -1203,6 +1219,8 @@ void far Draw_Retort_List(void)
  * Draws a preset wizard's spell books under the portrait: those of its first realm, then those
  * of its second (no preset has more than two). preset is the wizard's index in preset_wizards
  * (also its portrait); 14, Custom, has no books and draws none.
+ * Changed in CP 1.60 (M797FIX): it draws the books in the game's realm order (Nature, Sorcery,
+ * Chaos, Life, Death), centred at x 80, instead of from x 36.
  */
 void far Draw_Preset_Spell_Books(int preset)
 {
@@ -1245,7 +1263,9 @@ void far Draw_Preset_Spell_Books(int preset)
 }
 
 /* The custom wizard's picks screen: the player spends 11 picks on spell books (with the sliders) and
-   retorts, warned of picks not allowed. Returns 5, on to the spells screen, or 3 on Esc, back to Wizard's Name. */
+   retorts, warned of picks not allowed. Returns 5, on to the spells screen, or 3 on Esc, back to Wizard's Name.
+   Changed in CP 1.60 (M797FIX): its rows of books follow the game's realm order (Nature, Sorcery,
+   Chaos, Life, Death). */
 int far Choose_Custom_Picks(void)
 {
     char text[150];
@@ -1453,6 +1473,8 @@ int far Choose_Custom_Picks(void)
  * Draws the custom wizard's picks screen (Choose_Custom_Picks's redraw routine): sets player 0's spell
  * books from the sliders as far as the 11 picks allow, works out which retorts may be picked,
  * drops those no longer allowed (setting pick_error 3), and draws the books, retorts and picks left.
+ * Changed in CP 1.60 (M797FIX): its rows of books follow the game's realm order (Nature, Sorcery,
+ * Chaos, Life, Death).
  */
 void far Draw_Custom_Picks_Screen(void)
 {
@@ -1736,7 +1758,9 @@ void far Draw_Custom_Picks_Screen(void)
 
 /* Runs the custom wizard's Select <realm> Spells screens, in turn Life, Death, Chaos, Nature, Sorcery, for each
    realm of 2 or more books: picks start as the default spells and are toggled by clicking; returns 4 if
-   cancelled (back to the picks screen), else 6 (on to Select Race). */
+   cancelled (back to the picks screen), else 6 (on to Select Race).
+   Changed in CP 1.60 (M797FIX): it loads the book pictures in the game's realm order (Nature,
+   Sorcery, Chaos, Life, Death). */
 int far Select_Starting_Spells(void)
 {
     int faded;
@@ -2025,6 +2049,8 @@ void far Add_Spell_Pick_Controls(void)
 /*
  * Draws the Select <realm> Spells screen (Select_Starting_Spells's redraw routine): player 0's name, spell
  * books and retorts, the OK button and picks left, and the realm's spell lists (Draw_Spell_Pick_Lists).
+ * Changed in CP 1.60 (M797FIX): it draws the wizard's books with Draw_Preset_Spell_Books, in the
+ * game's realm order.
  */
 void far Draw_Select_Spells_Screen(void)
 {

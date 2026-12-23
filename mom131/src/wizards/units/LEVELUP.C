@@ -148,7 +148,8 @@ void far Draw_Hero_Level_Up_Panel(void)
 
 /* Lists what a hero gains at its new level for the level-up panel: the level's name, +1 To Hit at
  * Captain, Lord and Demi-God, each hero ability's bonus where it grows, and the Caster mana; *count
- * gets the entries. */
+ * gets the entries.
+ * Changed in CP 1.60 (IW007): the level-up panel writes "+1 to Hit", not "+1 To Hit". */
 void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *count)
 {
     long ability;

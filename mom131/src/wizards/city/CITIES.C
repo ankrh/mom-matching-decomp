@@ -393,6 +393,8 @@ int far Add_City(void)
  * old owner's city spells on it end, losing their fortress or last city banishes or defeats them
  * (Defeat_Wizard), a summoning circle there returns to their fortress, and the city starts over on
  * Trade Goods.
+ * Changed in CP 1.60 (W712FIX): a city with an Oracle that the human captures reveals the map 6
+ * squares round it, not 2.
  */
 void far Change_City_Owner(int city, int new_owner)
 {

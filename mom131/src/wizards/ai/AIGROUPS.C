@@ -693,7 +693,8 @@ int far Unused_AI_New_Landmass_Square(int player, int x, int y, int plane, int *
 
 /* Returns the strength that `player` faces on square (x, y) of `plane`, as ai_square_threats
    rates it: a tenth of the rating of each unit there not the player's, and of each guard left in
-   a standing lair there. */
+   a standing lair there.
+   Changed in CP 1.60 (W316AI): it adds up the units' ratings in full instead of in tenths. */
 int far Unused_AI_Square_Threat(int player, int x, int y, int plane)
 {
     int strength;
@@ -759,7 +760,8 @@ int far Unused_AI_Find_Free_Node_City(int player, int *city_out)
 }
 
 /* Returns 1 if the landmass of `city` holds a node not `player`'s, with no standing lair or enemy
-   group on it, while the player has no Meld With Node unit on that landmass yet, else 0. */
+   group on it, while the player has no Meld With Node unit on that landmass yet, else 0.
+   Changed in CP 1.60 (W344AI): its bytes hold part of AI_Send_Water_Crossers's new code. */
 int far AI_Landmass_Has_Node_To_Meld(int player, int city)
 {
     int unused;  /* set and never read, but the original's code stores to it */
@@ -807,7 +809,8 @@ int far AI_Landmass_Has_Node_To_Meld(int player, int city)
 /* Finds the first square free of threats (ai_square_threats 0) among (x, y) and the eight around
    it, not wrapping, on a landmass where no AI group stands with a positive ai_landmass_surplus
    and, when AI group `group` can Create Outpost, one marked in ai_outpost_landmasses (which nothing sets);
-   stores it in *out_x, *out_y and returns 1, else 0. */
+   stores it in *out_x, *out_y and returns 1, else 0.
+   Changed in CP 1.60 (W536AI): its bytes hold part of AI_Send_Water_Crossers's new code. */
 int far Unused_AI_Weak_Landmass_Square(int group, int unused, int x, int y, int plane, int *out_x, int *out_y)
 {
     int sy, has_settlers, group_landmass, landmass;
@@ -963,7 +966,9 @@ int far Pick_Random_Monsters(int strength, int race, int *unit_types_out)
 /* Returns 1 if units may leave the AI group's square (x, y, plane): it holds no city, or the
    city has 1-3 fighting units there (by game_difficulty, the group's own counted) and is not
    their wizard's fortress after turn 120. Else 0, and the group stays to guard the city.
-   The group is not used. */
+   The group is not used.
+   Changed in CP 1.60 (IW005): with CP's difficulty levels a city keeps 1 unit on Easy, 2 on Normal
+   and 3 from Hard up. */
 int far AI_Group_May_Leave_City(int unused_group, int x, int y, int plane)
 {
     int is_city;
@@ -1009,7 +1014,9 @@ int far AI_Group_May_Leave_City(int unused_group, int x, int y, int plane)
 
 /* Every 27-45 turns, or at once when a landmass it means to settle is threatened, rebuilds AI
    wizard `player`'s landmass plans on both planes: each landmass's status and target square, and
-   the free landmass to settle. Returns 0 when it is not yet time; else nothing meaningful. */
+   the free landmass to settle. Returns 0 when it is not yet time; else nothing meaningful.
+   Changed in CP 1.60 (W322AI): the computer rebuilds its landmass plans every 17 to 35 turns
+   instead of 27 to 45. */
 int far AI_Update_Landmass_Plans(int player)
 {
     int landmass;
@@ -1285,7 +1292,9 @@ int far AI_Update_Landmass_Plans(int player)
 /* Rebuilds ai_square_threats on both planes for wizard `player`: a tenth of the rating of each
    unit not the player's (AI_THREAT_AT_PEACE where its owner is not hostile to the player) and of
    each standing lair's guards, AI_THREAT_SITE on each city, lair and node, 1 more for a city not
-   the player's. */
+   the player's.
+   Changed in CP 1.60 (W316AI): each square's threat adds up its units' and lair guards' ratings in
+   full instead of in tenths. */
 void far AI_Build_Square_Threats(int player)
 {
     int num_squares;
@@ -1350,7 +1359,15 @@ void far AI_Build_Square_Threats(int player)
 
 /* Chooses, on each plane, the landmass AI wizard `player` attacks (ai_target_landmass_arcanus,
    _myrror) when it has none or the old one no longer serves: at random, weighted toward near ones
-   with cities of its war enemy (else neutral cities), failing that toward large landmasses. */
+   with cities of its war enemy (else neutral cities), failing that toward large landmasses.
+   Changed in CP 1.60 (W297AI): the landmass of the fortress of a wizard the computer is at its
+   fiercest hostility with gets 5000 instead of 1000 added to its weight.
+   Changed in CP 1.60 (W361AI): a target landmass where the computer's stack finds nothing weak
+   enough to attack is chosen anew at once, as one with nothing left to take is, and neither can be
+   chosen as the new target.
+   Changed in CP 1.60 (W414AI): a landmass holding the enemy's cities weighs (5000 + 500 for each
+   enemy city and 50 for each neutral one) / distance instead of (2000 - 100 for each enemy city and
+   10 for each neutral one) / distance. */
 void far AI_Choose_Target_Landmass(int player)
 {
     int center_x;

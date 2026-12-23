@@ -18,7 +18,8 @@ int destroy_item_field;
 int held_item_source;         /* hero 0-5, 6 vault, 7 the place it was found, -1 none */
 int held_item;         /* item_list index, -1 none */
 /* Runs the hero item screen: moving items among the heroes' slots and the vault (left-click), viewing
-   items and heroes (right-click), destroying the held item, Alchemy, and placing any pending new items. */
+   items and heroes (right-click), destroying the held item, Alchemy, and placing any pending new items.
+   Changed in CP 1.60 (W292FEAT, W349FIX): the vault has eight slots instead of four. */
 void far Run_Hero_Items_Screen(void)
 {
     int done, input, unused_hovered, x, y, esc_hotkey, unused_popup_space;   /* hovered, popup_space: set, never used */
@@ -177,7 +178,8 @@ void far Hero_Items_Redraw(void)
 }
 
 /* Draws the hero item screen: each hero's portrait, name and item slots, with "Same Location" or
-   "Item Teleport" while an item is held, the vault, gold and mana, the buttons and the held item. */
+   "Item Teleport" while an item is held, the vault, gold and mana, the buttons and the held item.
+   Changed in CP 1.60 (W292FEAT, W349FIX): it draws the vault's eight slots instead of four. */
 void far Hero_Items_Draw(void)
 {
     int x, y, x1, y1, x2, y2;
@@ -257,7 +259,8 @@ void far Hero_Items_Draw(void)
 }
 
 /* Allocates the hero item screen's buffers and control tables anew and loads its pictures: the
-   background, hero row, Alchemy and OK buttons (ARMYLIST 5-8) and the living heroes' portraits. */
+   background, hero row, Alchemy and OK buttons (ARMYLIST 5-8) and the living heroes' portraits.
+   Changed in CP 1.60 (W292FEAT): it sets up the vault's eight slots instead of four. */
 void far Hero_Items_Allocate_And_Load(void)
 {
     int i, hero_unit;
@@ -354,7 +357,9 @@ void far Hero_Items_Destroy_Held_Item(void)
 }
 
 /* A left-click on a slot of hero (0-5; 6 the vault): picks up its item, or puts down or swaps the held
-   one if the slot takes it; never so the hero drowns, and an Item Teleport costs 20 mana crystals. */
+   one if the slot takes it; never so the hero drowns, and an Item Teleport costs 20 mana crystals.
+   Changed in CP 1.60 (W292FEAT, W354FIX): an item can be put into or taken from any of the vault's
+   eight slots instead of four. */
 void far Hero_Items_Click_Item_Slot(int hero, int slot)
 {
     int allowed;   /* the item fits the slot, then also the move goes ahead */
@@ -445,7 +450,9 @@ void far Hero_Items_Click_Item_Slot(int hero, int slot)
 }
 
 /* Adds the hero item screen's controls: each hero's portrait and item slots, the vault, the Alchemy
-   ("A") and OK ("O") buttons while no item is held, the destroy-item area, the window and the screen. */
+   ("A") and OK ("O") buttons while no item is held, the destroy-item area, the window and the screen.
+   Changed in CP 1.60 (W292FEAT): it adds click areas for the vault's eight slots instead of
+   four. */
 void far Hero_Items_Add_Controls(void)
 {
     int x, y, x1, y1, x2, y2;

@@ -3,6 +3,8 @@
 /*
  * Decides whether the combat is over and returns its winner, or -1 while it goes on: the side with
  * units left in play, the defender after turn 50, or the human side when the computer's side Flees.
+ * Changed in CP 1.60 (W759REV): a computer player may flee from the first combat turn on, not only
+ * from the second.
  */
 int far Check_Combat_End(void)
 {
@@ -370,7 +372,9 @@ int far Battle_Unit_Melee_Icon(int unit)
 
 /* Returns the battle unit's Range icon (a combat_stat_icons or active_unit_attack_icons index), as
    Get_Range_Icon picks it (1 magical, 6 rocks or bullets, 5 arrows), or -1 unless its
-   ranged_attack_type is 10-39. */
+   ranged_attack_type is 10-39.
+   Changed in CP 1.60 (W696FEAT): Thrown and Breath attacks get their icons too, so their strength
+   shows, and an unlisted ranged attack type gets none. */
 int far Battle_Unit_Range_Icon(int unit)
 {
     int icon;
@@ -419,6 +423,9 @@ int far Battle_Unit_Range_Icon(int unit)
  * Draws the Auto Unit Information box for the battle unit under the mouse (none if it is -1 or not
  * a unit): its name, Melee, Range, moves and how it moves, Hits, Defense, Resistance, mana or Ammo,
  * and one experience icon per level past 0, 3 or 6.
+ * Changed in CP 1.60 (W110FEAT): a unit with both mana and Ammo shows both, not its mana alone.
+ * Changed in CP 1.60 (W693FEAT): the box also shows the unit's melee and ranged To Hit and its To
+ * Block bonuses.
  */
 void far Draw_Auto_Unit_Information(void)
 {

@@ -56,7 +56,13 @@ void far Unused_Turn_Stub(void)
 /* Runs Next Turn: ends the overland turn, shows the human player's production reports, each with
    the city screen (an item a city can no longer produce, which it trades for Housing, or a building
    completed), and starts the new turn: the units' moves, an overland spell whose casting is done,
-   and the next unit to move. */
+   and the next unit to move.
+   Changed in CP 1.60 (W032FIX): it autosaves the game as its last step, once the new turn has
+   started.
+   Changed in CP 1.60 (W347FIX): while a computer wizard's Time Stop is in force it neither picks
+   nor starts the human player's next unit to move.
+   Changed in CP 1.60 (W566FEAT): with the Grand Vizier on, the turn's production reports and their
+   city screens are not shown. */
 void far Run_Next_Turn(void)
 {
     register int report;

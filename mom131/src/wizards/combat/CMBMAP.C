@@ -80,7 +80,10 @@ int walk_frame = 0; /* 0-2, up and down */
 int animated_unit_frame = 0; /* 0-2 */
 int attacker_melee_frame = 1; /* 1 or 3, flipped each frame */
 int defender_melee_frame = 3; /* 1 or 3, opposite attacker_melee_frame */
-int skip_combat_map_build = 0; /* nonzero: Set_Up_Combat_Map skips building the combat map with Build_Combat_Map */
+int skip_combat_map_build = 0; /* nonzero: Set_Up_Combat_Map skips building the combat map with Build_Combat_Map.
+                                  Changed in CP 1.60 (W616FIX): it is set while a group moves along
+                                  its path, for Scroll_And_Draw_Map_View, and no longer makes
+                                  Set_Up_Combat_Map skip building the combat map. */
 
 /* Allocates a battle's combat buffers and sets up the combat map for the overland square (x, y,
    plane); nothing in the game calls it. */
@@ -95,6 +98,12 @@ void far Unused_Allocate_Combat_Map(int x, int y, int plane)
  * picture, draws the animated terrain square by square (mud, rivers, ocean, nodes, roads, Floating
  * Island, city ground, a spell's square animation), the mouse and active unit's square cursors,
  * steps the animation frames, and draws the combat draw list over it.
+ * Changed in CP 1.60 (W457FEAT): after the terrain it draws each side's Floating Island under its
+ * units, a block of squares that walking units can cross and ships cannot.
+ * Changed in CP 1.60 (W541FIX): an outpost is drawn on a city's ground, or on Flying Fortress's
+ * cloud, as a city is.
+ * Changed in CP 1.60 (W690FIX): a road square with both straight pieces is drawn with its style's
+ * seventh, crossroads picture, not the two pieces overlaid.
  */
 void far Draw_Combat_Map(void)
 {
@@ -379,7 +388,8 @@ void far Add_Combat_Decorations(void)
                   terrain_decoration_pictures[combat_map->decoration_kinds[i]], 8, 13, 0, 4, 0, 0, 0, 0, 0, 0);
     }
 }
-/* Adds the combat map's terrain features to the combat draw list. */
+/* Adds the combat map's terrain features to the combat draw list.
+   Changed in CP 1.60 (W732FIX): a terrain feature is drawn 2 pixels lower. */
 void far Add_Combat_Terrain_Features(void)
 {
     int i;

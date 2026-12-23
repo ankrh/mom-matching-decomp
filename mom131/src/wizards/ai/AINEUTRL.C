@@ -112,6 +112,7 @@ int far AI_Spawn_Rampaging_Monsters(void)
  * (fewer near a computer wizard's fortress or on Myrror before turn 200, at least 1), of higher
  * level as game_turn grows; the city loses one unit per three sent. With no such city, rampaging
  * monsters come 15 sooner. Returns 0 when it stops early, and no value otherwise.
+ * Changed in CP 1.60 (W634FIX): raiders can be Barbarian Spearmen and Swordsmen too.
  */
 int far AI_Spawn_Raiders(void)
 {
@@ -181,6 +182,8 @@ int far AI_Spawn_Raiders(void)
  * A group on a go to order turns to an adjacent city that scores better than its destination.
  * Any other group goes to the best of the first 30 cities on its plane and its landmass (any
  * landmass if all its units fly or cross water). A group with no such city is removed.
+ * Changed in CP 1.60 (IW005): with CP's difficulty levels a human's city scores 5 more from Hard up
+ * and 10 more from Extreme up.
  */
 void far AI_Send_Neutral_Groups(void)
 {
@@ -262,7 +265,9 @@ void far AI_Send_Neutral_Groups(void)
 }
 
 /* Allocates the computer players' tables anew from the near buffer: city, group, known spell and
-   landmass tables; ai_landmass_surplus shares ai_landmass_enemy_strength's buffers. */
+   landmass tables; ai_landmass_surplus shares ai_landmass_enemy_strength's buffers.
+   Changed in CP 1.60 (W548AI): the table of the computer player's own groups holds 345 groups, not
+   80, and the enemy-group, landmass and unused tables are no longer allocated. */
 void far AI_Allocate_Tables(void)
 {
     ai_city_own_value = Near_Allocate_First(200);
@@ -289,7 +294,10 @@ void far AI_Allocate_Tables(void)
    upkeep is below the human's; 2 if its skill is under 20 or under 1.5 times the human's; 1 if it
    knows under 20 spells; 4 at war (hostility 3) with anyone; 5 if it knows Spell Blast, Drain Power
    or Cruel Unminding and the human casts Spell of Mastery or it is hostile to the human and casts a
-   spell costing Cruel Unminding's or more. Returns 0 while the timer runs; else falls off the end. */
+   spell costing Cruel Unminding's or more. Returns 0 while the timer runs; else falls off the end.
+   Changed in CP 1.60 (W224AI): the mode is reset every 6 to 10 turns, not 16 to 25; research mode
+   with under 15 spells known or no more than 4/5 of the human's; skill mode with casting skill
+   under 80, not 20; and never the lower-upkeep mode 3 nor mode 5. */
 int far AI_Set_Mode(register int player)
 {
     int at_war;
@@ -348,7 +356,15 @@ int far AI_Set_Mode(register int player)
    it has met: war (3, by personality at times 4) at war or while it casts Fire Elemental; else,
    with no pact, alliance or peace unless the other casts Spell of Mastery, a roll on relations
    and personality for hostile (2) or war (3); 3 toward the neutral player. Returns 0 while the
-   timer runs; else falls off the end. */
+   timer runs; else falls off the end.
+   Changed in CP 1.60 (W252AI, W661DIPL): a Lawful or Peaceful wizard never re-evaluates its
+   hostility here, so turns hostile only when attacked, and a wizard turns hostile to one casting
+   Spell of Mastery rather than to the casting of Fire Elemental.
+   Changed in CP 1.60 (W298AI): an Aggressive wizard at war also gets the 1 in 10 chance of the
+   highest hostility, and the personality bonus is (4 - personality) x 8 (Maniacal +32 down to
+   Peaceful -8) in place of the personality_relation_bonus table.
+   Changed in CP 1.60 (W389DIPL): the other wizard's hidden relation toward this one is used in
+   place of this one's toward the other. */
 int far AI_Set_Hostility(int player)
 {
     int chance;

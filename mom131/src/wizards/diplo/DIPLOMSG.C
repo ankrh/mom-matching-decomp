@@ -1,5 +1,7 @@
 #include "GLOBALS.H"
-/* Marks each wizard the human player has newly contacted as due a greeting, with no treaty either way. */
+/* Marks each wizard the human player has newly contacted as due a greeting, with no treaty either way.
+   Changed in CP 1.60 (W517FIX): meeting a wizard no longer cancels a treaty or war already between
+   them. */
 void far Queue_New_Contact_Greetings(void)
 {
     int wizard;
@@ -21,6 +23,17 @@ void far Queue_New_Contact_Greetings(void)
  * picks whom to ask the human to war on. With none, it may still turn on the human or react to the
  * human's units near its cities. Does nothing while the human is banished (casting the Spell of
  * Return, spell 214). Returns 0 then, else nothing.
+ * Changed in CP 1.60 (W081DIPL): a queued gold reward message is kept as it is, and final war no
+ * longer clears the wizard's message.
+ * Changed in CP 1.60 (W083DIPL): an angered wizard follows up its anger more often, on 1-25 instead
+ * of 1-75 under twice the change of mood.
+ * Changed in CP 1.60 (W084DIPL): at war the wizard always considers proposing peace, without the
+ * roll against its peace interest.
+ * Changed in CP 1.60 (W085DIPL): a pleased wizard acts when 1-7 falls under twice the change of
+ * mood plus 2, with no further 1-in-4 roll, instead of 1-100 under it plus 3 with no threat and
+ * then 1 in 4.
+ * Changed in CP 1.60 (W610DIPL): a Chaotic wizard's personality modifier is rolled again each turn,
+ * to 1-50.
  */
 int far Choose_Diplomacy_Messages(void)
 {
@@ -96,6 +109,21 @@ int far Choose_Diplomacy_Messages(void)
  * landmass may decide; then an ally of wizard's at war with the human or, from Normal difficulty up
  * and while the human is at war with fewer wizards than the difficulty level, a low mood may also
  * make it break its treaty or declare war (Break_Treaty_Or_Declare_War).
+ * Changed in CP 1.60 (IW005): the low-mood war still starts at Normal, but by CP's renumbered
+ * levels the human may already be at war with only 0, 1, 2 or 3 wizards on Normal, Hard, Extreme
+ * and Impossible.
+ * Changed in CP 1.60 (W088DIPL): peace treaty turns keep a wizard from turning on a computer wizard
+ * too, not only on the human.
+ * Changed in CP 1.60 (W090DIPL): the ally check counts the human as an ally and turns on the target
+ * 1 time in 15 instead of 1 in 10, and the low-mood war is only against the human, on 1-60 instead
+ * of 1-15.
+ * Changed in CP 1.60 (W374DIPL): the army comparison of a Militarist or Expansionist is ruled out
+ * for a Peaceful wizard instead of a Lawful one.
+ * Changed in CP 1.60 (W406DIPL): the second army check counts the armies' difference as up to 150
+ * instead of 200, halves the personality modifier and turns on the target at a score of 10 or less
+ * instead of -150.
+ * Changed in CP 1.60 (W531DIPL): against the human the second army check takes 8 per difficulty
+ * level, and the low-mood war needs a mood below -40 instead of -30.
  */
 int far Consider_Treaty_Break_Or_War(int target, int wizard)
 {
@@ -154,7 +182,8 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
     }
     for (i = 1; i < num_players; i++) {
         /* BUG: tests the human's wars (wizard_records[0]), not target's: a computer wizard turns on
-           another computer wizard because the human is at war with its ally */
+           another computer wizard because the human is at war with its ally. Fixed in CP 1.60
+           (W090DIPL). */
         if (wizard_records[0].treaty[i] == 3 && wizard_records[wizard].treaty[i] == 2 && wizard_records[target].peace_turns[wizard] < 1 && Roll_Die(10) == 1 && wizard_records[wizard].treaty[target] != 2) Break_Treaty_Or_Declare_War(target, wizard);
     }
     if (game_difficulty < 2) return 0;
@@ -172,6 +201,9 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
  * wizard turns on target: from Normal difficulty up it may break a wizard pact (1 in 2) or alliance
  * (1 in 4), surely or more often if an Expansionist; with no treaty it declares war unless in
  * peace treaty turns. Either way the human, as target, is told by DIPLOMSG message 30, 39 or 41.
+ * Changed in CP 1.60 (W091DIPL): a wizard turning on a treaty partner always breaks the treaty,
+ * except on Easy where it breaks a pact 1 time in 2 and an alliance 1 in 3, instead of never below
+ * Normal and 1 in 2 or 1 in 4 above.
  */
 int far Break_Treaty_Or_Declare_War(int target, int wizard)
 {
@@ -250,6 +282,9 @@ int far Deliver_Diplomacy_Messages(void)
  * its cities on their plane (or in a tower), unless at war: under a treaty it warns (DIPLOMSG 73),
  * and the third turn running breaks the treaty (message 5); with none its mood falls a little 1 time
  * in 20.
+ * Changed in CP 1.60 (W092DIPL): an ally's units near the wizard's cities are let be.
+ * Changed in CP 1.60 (W093DIPL): the warning and the broken treaty use their own messages (22 and
+ * 31) instead of the general 73 and 5.
  */
 int far React_To_Units_Near_Cities(int wizard, int intruder)
 {
@@ -319,7 +354,9 @@ void far Count_Down_Peace_Turns(void)
     }
 }
 
-/* Each turn, raises every wizard's treaty, spell exchange and peace interest toward each other wizard by 10 while below 100. */
+/* Each turn, raises every wizard's treaty, spell exchange and peace interest toward each other wizard by 10 while below 100.
+   Changed in CP 1.60 (W094DIPL): the treaty and exchange interests rise by 5 each turn instead of
+   10. */
 void far Raise_Diplomacy_Interests(void)
 {
     register int player, other;

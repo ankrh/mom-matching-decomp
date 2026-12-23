@@ -1,7 +1,9 @@
 #include "GLOBALS.H"
 
 /* Returns the Range (ranged attack strength) of the player's last battle unit still in the combat
-   that has a ranged attack, or 0 if none has. */
+   that has a ranged attack, or 0 if none has.
+   Changed in CP 1.60 (W163AI): each ranged unit adds the square of its Range times its figures,
+   halved, where its patch text says Range times figures, halved. */
 int far Last_Ranged_Battle_Unit_Range(int player)
 {
     int i;
@@ -214,7 +216,14 @@ int far Keep_Units_Aboard_Ships(int player)
 /* Rates a player's side in combat against the other by its units' Battle_Unit_Rating, from 0 (the
    enemy at least four times as strong) to 5 (the player at least four times as strong); 0 if the player's
    units have no Melee or Range, 5 if the enemy's have none. From turn 2, computer units without a
-   target are not counted. */
+   target are not counted.
+   Changed in CP 1.60 (IW092): the odds are poor (2) when the enemy is more than a third stronger,
+   not at least half as strong again.
+   Changed in CP 1.60 (W164AI): computer units without a target are counted from turn 2 too.
+   Changed in CP 1.60 (W165AI): the odds are hopeless (0) only when the enemy is at least six times
+   as strong, not four.
+   Changed in CP 1.60 (W376AI): a unit Confusion has turned to the enemy this turn counts for both
+   sides. */
 int far Rate_Combat_Odds(int player)
 {
     int i;
@@ -419,7 +428,10 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
 }
 /* Returns a battle unit's movement for its combat turn in half moves: its type's and its items',
    changed by Wind Mastery, Flight, Chaos Channels and Endurance much as Calculate_Unit_Movement does
-   (but in another order), doubled under Haste; 0 while it is caught in a Web. */
+   (but in another order), doubled under Haste; 0 while it is caught in a Web.
+   Changed in CP 1.60 (W698FIX): the bonuses come in Calculate_Unit_Movement's order (Flight and
+   Demon Wings, Endurance, the items', then Wind Mastery), so a unit moves as far in combat as on
+   the map before Haste. */
 int far Calculate_Battle_Unit_Movement(int unit)
 {
     int item_endurance;  /* BUG: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit without
@@ -608,7 +620,9 @@ void far Conquer_Undefended_City(int count, int *units)
 }
 /* Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0)
    and it has a hero there, or all its units there (aboard ship too) are Settlers or Engineers;
-   else 0. */
+   else 0.
+   Changed in CP 1.60 (W552FIX): the computer flees only while its side moves, not during the
+   human's turn. */
 int far Computer_Should_Flee_Combat(int player)
 {
     int odds;
@@ -641,7 +655,15 @@ int far Computer_Should_Flee_Combat(int player)
 }
 /* Returns 1 if a computer wizard razes a city it has conquered, rolling a percent chance set by its
    personality, fewer than 3 battle units left and its units against the old owner's on the city's landmass;
-   never a neutral city. */
+   never a neutral city.
+   Changed in CP 1.60 (IW095): a city taken from another computer player (not the human) is razed
+   with 10 less chance.
+   Changed in CP 1.60 (IW096): the more of its own units against the old owner's on the landmass,
+   the less likely it razes, not the more.
+   Changed in CP 1.60 (W310FIX): a Lawful wizard is more likely to raze only where the hidden
+   relation is below 0, else almost never, not wherever it is nonzero.
+   Changed in CP 1.60 (W583DIPL): a Lawful wizard goes by the old owner's hidden relation to it, not
+   its own to the old owner. */
 int far Computer_Should_Raze_City(int wizard, int city)
 {
     int i;

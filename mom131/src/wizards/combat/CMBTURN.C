@@ -37,7 +37,9 @@ void far List_Combat_Enchantment_Icons(void)
 }
 /* 1 if the battle unit has a spell of its own to cast in combat, which gives it the Spell button:
    Healing, Fire Ball, Doombolt or Web Spell, Summon Demons uses left (immunities 0x1800) or
-   Caster 40; else 0. Caster 20 is not tested: the callers give either Caster the button by mana. */
+   Caster 40; else 0. Caster 20 is not tested: the callers give either Caster the button by mana.
+   Changed in CP 1.60 (W689FIX): Caster 40 alone no longer makes a unit able to cast spells, so a
+   Caster whose mana has run out loses the Spell action. */
 int far Battle_Unit_Can_Cast_Spells(int battle_unit_idx)
 {
     if (battle_units[battle_unit_idx].spell_abilities & ABILITY_HEALING_SPELL) return 1;
@@ -108,7 +110,10 @@ void far End_Combat_Turn(void)
 /* After a combat that winner won, settles the units that fled it (battle unit status 2): the winner's
    go to (attack_from_x, attack_from_y); the loser's each may be lost, and survive at home if the loser
    attacked, else scatter to the squares around the combat; then puts the losses into message_buffer.
-   Returns 0, also if none fled; after a fleeing defender it returns nothing (no return there). */
+   Returns 0, also if none fled; after a fleeing defender it returns nothing (no return there).
+   Changed in CP 1.60 (W369FIX): a unit counts as able to stay at sea by every way to cross water
+   (flight, water or wind walking, non-corporeality, by ability, enchantment or item), not only its
+   own flight, so a non-corporeal unit can flee there too. */
 int far Resolve_Fleeing_Units(int winner)
 {
     int num_attacker_fleeing, num_defender_fleeing, y, first_x, first_y, size, x, unit, num_lost,
@@ -317,7 +322,10 @@ int far Find_Owned_City_At(int x, int y, int plane, int owner)
    many as the group there has room for, setting their status to 0. On water without Wind Walking
    only those that can cross water go, and the rest as far as their ships carry them. 0, moving
    none, if another player's units or a full group stand there, it is a tower, or it is land and a
-   ship is among them; else 1. */
+   ship is among them; else 1.
+   Changed in CP 1.60 (W369FIX): a fleeing unit counts as crossing water by every way to do it
+   (flight, water or wind walking, non-corporeality, by ability, enchantment or item), not only its
+   own flight. */
 int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
 {
     int num_units, move_all, found, capacity, num_carried;
@@ -574,7 +582,10 @@ void far Add_Combat_Enchantment_Controls(void)
                               defender_enchantment_icons[i + first_defender_enchantment_icon][1]);
 }
 /* How the battle unit moves on the combat map, by its movement flags: 2 flying, 5 swimming
-   (by land or water), 4 sailing, else 1 walking; a sailing unit with Forester or Mountaineer walks. */
+   (by land or water), 4 sailing, else 1 walking; a sailing unit with Forester or Mountaineer walks.
+   Changed in CP 1.60 (W570FIX): a non-corporeal unit that does not fly moves as a flying unit does,
+   and one with both Forester and Mountaineer (Pathfinding) by costs of at most one move a square,
+   as a flyer if it also swims. */
 int far Get_Move_Kind(int battle_unit_idx)
 {
     if (battle_units[battle_unit_idx].movement_flags & ABILITY_FLYING)
@@ -639,7 +650,9 @@ void far Load_Summoned_Battle_Unit(int battle_unit_idx, int owner, int unit_idx,
 }
 /* Sets up the battle units at the start of a combat: the attacker's num_attackers units (unit_list
    indices) and the defender's at the combat square, the sides, their deployment and the wizards'
-   combat skill (none while banished). Returns how many battle units the defender has. */
+   combat skill (none while banished). Returns how many battle units the defender has.
+   Changed in CP 1.60 (W458FIX): a transport ship sits out any battle not on water unless it flies
+   or is Non Corporeal, not only city battles. */
 int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
 {
     int i, num_defenders;
@@ -746,7 +759,8 @@ int far Battle_Unit_Has_Flying_Movement(int battle_unit_idx)
     return flying;
 }
 /* 1 if the battle unit flies (Wind Walking, Flight, its unit type's or its own movement flags)
-   and neither Web nor Black Sleep holds it; else 0. The second parameter is not used. */
+   and neither Web nor Black Sleep holds it; else 0. The second parameter is not used.
+   Changed in CP 1.60 (W108FIX): Wind Walking no longer counts as flying in combat. */
 int far Battle_Unit_Is_Flying(int battle_unit_idx, int unused)
 {
     unsigned long enchantments;

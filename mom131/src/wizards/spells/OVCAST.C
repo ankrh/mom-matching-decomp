@@ -225,7 +225,10 @@ int far Square_Has_Dispel_Target(int x, int y, int plane)
 /* Casts the overland spell player has finished paying for: another wizard's Suppress Magic (or
    Tranquility against Chaos, Life Force against Death) may make it fizzle; else it takes effect by
    its spell type, and a Chaos or Death spell then brings on Nature's Wrath if another wizard has it.
-   Returns 0 if player casts no spell; else it returns no value, which no caller reads. */
+   Returns 0 if player casts no spell; else it returns no value, which no caller reads.
+   Changed in CP 1.60 (IW114): Suppress Magic no longer tries to counter Spell of Return.
+   Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950 and 1980 instead of 950 and
+   980. */
 int far Cast_Overland_Spell(int player)
 {
     unsigned char far *spells;    /* a city's city_spells or a wizard's enchantments: caster + 1 or 0 */

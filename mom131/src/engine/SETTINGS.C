@@ -134,7 +134,9 @@ void far Run_Settings_Screen(void)
 }
 
 /* Draws the settings screen: each option's on or off mark and name, the group headings, and the
-   OK button, drawn pressed while it is held. Successive marks take the three drawings in turn. */
+   OK button, drawn pressed while it is held. Successive marks take the three drawings in turn.
+   Changed in CP 1.60 (M508FEAT): the Show Node Owners option is shown as Backup Saves, a numbered
+   save each turn. */
 void far Draw_Settings_Screen(void)
 {
     int pressed_control;

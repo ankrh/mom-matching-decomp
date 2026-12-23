@@ -1,7 +1,9 @@
 #include "GLOBALS.H"
 /* In the AI turn, carries out the standing orders of owner's units (a computer player or the
    neutral player): meld, Create Outpost, build road, go to and move, and the AI's wait; the map
-   view and plane are kept. Returns 0 if Time Stop leaves owner out, else falls off the end. */
+   view and plane are kept. Returns 0 if Time Stop leaves owner out, else falls off the end.
+   Changed in CP 1.60 (W464FIX): after carrying out the orders it redraws the map view's squares
+   where the view is put back. */
 int far Carry_Out_Unit_Orders(int owner)
 {
     int view_x, view_y, plane;
@@ -336,7 +338,9 @@ int far Count_Down_AI_Wait(int unit)
 
 /* Order 2, build road (set by AI_Order_Build_Road): unless its turn is over, sets the unit and its
    owner's others on its square with that order building a road to dest_x, dest_y (order 3), the
-   first path square's turns divided by their total Construction (Endurance adds 1). */
+   first path square's turns divided by their total Construction (Endurance adds 1).
+   Changed in CP 1.60 (W588FIX): a computer player's road builders take the turns of the square they
+   stand on, not of the first square of their path. */
 int far Start_Road_Building(int unit)
 {
     int unused_path_length, dest_x, dest_y, x, y, plane, owner, count, construction_total, units[9];

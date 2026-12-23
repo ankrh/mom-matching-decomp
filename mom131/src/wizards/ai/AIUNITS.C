@@ -27,6 +27,13 @@ int unused_ai_at_war_with_human = 0;         /* 1: treaty or hostility toward pl
  * landmass by landmass on both planes, sends out its settlers, engineers, melders and purifiers,
  * attacks targets, gathers and crosses to each landmass's target and garrisons, and last steers
  * its units and transports at sea on that plane.
+ * Changed in CP 1.60 (W242AI): the size of group the computer gathers before attacking is one
+ * larger.
+ * Changed in CP 1.60 (W360AI): the strongest free units are listed only after settlers, engineers,
+ * purifiers, attacks and crossings have been ordered, just before units are sent to the landmass's
+ * gathering point.
+ * Changed in CP 1.60 (W580FIX): the pickup points are cleared again before each plane's units get
+ * their orders.
  */
 void far AI_Give_Unit_Orders(int player)
 {
@@ -81,6 +88,11 @@ void far AI_Give_Unit_Orders(int player)
  * a full group there (or the landmass is one to settle, a staging target or without targets:
  * status 3, 5 or 6); with 9 units at the target, a 1 in 20 chance first replans the landmass
  * (AI_Replan_Landmass). Returns 0, or nothing.
+ * Changed in CP 1.60 (W296AI): with 9 units at the landmass's target the chance to replan it is 1
+ * in 10, not 1 in 20.
+ * Changed in CP 1.60 (W360AI): units already under go-to or move orders are not taken.
+ * Changed in CP 1.60 (W494AI): it sends only as many units as bring those at and bound for the
+ * target to 9, and keeps filling the target up to 9 even past the ideal group size.
  */
 int far AI_Send_Strongest_To_Target(int landmass_arg, int plane, int player)
 {
@@ -110,6 +122,8 @@ int far AI_Send_Strongest_To_Target(int landmass_arg, int plane, int player)
  * units of the AI's groups in the open (types 0 and 1) not at the landmass's target, each to the
  * nearest site still wanting units; units with Construction, Create Outpost or Meld With Node
  * stay.
+ * Changed in CP 1.60 (W245AI): a city wants half its population plus 4 defenders (at most 9)
+ * whatever the landmass and race, a node with units on it up to 8, and an empty node 4.
  */
 void far AI_Send_Garrisons(int player, int plane, int landmass)
 {
@@ -258,6 +272,11 @@ void far AI_Send_Garrisons(int player, int plane, int landmass)
  * If the player has a target landmass on `plane`, sends there the idle units at sea that fly, cross
  * water or are non corporeal (not transports or units with Meld With Node), then removes every
  * group stranded at sea: no unit of it under orders, and none, not even a transport, able to cross.
+ * Changed in CP 1.60 (W357AI): the computer's groups at sea go through AI_Send_Water_Crossers'
+ * code, in place of the 1.31 steering of units at sea, so units over water that fly or cross water
+ * can attack nearby targets instead of first going back to land.
+ * Changed in CP 1.60 (W369FIX): a unit counts as crossing water by any means, items and
+ * enchantments included, not only its own flight, swimming or non-corporeality.
  */
 int far AI_Move_Units_At_Sea(int player, int plane)
 {
@@ -330,6 +349,15 @@ int far AI_Move_Units_At_Sea(int player, int plane)
  * no one else's units within 5 squares; else of the target landmass or one with no own or allied
  * city) or sails toward the new or target landmass; an empty one sails to the nearest pickup
  * point with room.
+ * Changed in CP 1.60 (W319AI): a transport with settlers lands them also when the wizard has no new
+ * landmass to settle.
+ * Changed in CP 1.60 (W332AI, W338FIX): a transport without settlers does not land its units on a
+ * landmass marked as a staging point or as having no targets (status 5 or more); one with settlers
+ * still does.
+ * Changed in CP 1.60 (W392AI): units landing on the target landmass land only on a square free of
+ * others' units, cities and sites.
+ * Changed in CP 1.60 (W393AI): settlers landing on their new landmass land only on a square free of
+ * others' units, cities and sites.
  */
 void far AI_Move_Transports_At_Sea(int player, int plane)
 {
@@ -551,6 +579,10 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
  * attack the best target it can take (AI_Pick_Group_Target). If none went and a group of 8 or more stands
  * there, makes the landmass a staging target (status 5): its free coastal square nearest the
  * middle of the coast of the player's target landmass on `plane`, to cross from.
+ * Changed in CP 1.60 (IW162): a group counts as large enough to make the landmass a staging point
+ * with 5 units plus the land size setting (5 to 7), not 8.
+ * Changed in CP 1.60 (W331AI): the landmass becomes a staging point also when it is the player's
+ * target landmass, so groups stuck there with nothing they can take leave it.
  */
 void far AI_Send_Groups_To_Targets(int landmass, int plane_arg, int player)
 {
@@ -670,6 +702,23 @@ void far AI_Gather_Groups_At_Target(int landmass, int plane, int player)
 /*
  * Sends the units of the AI's groups in the open (types 0 and 1) off the player's target
  * landmass on `plane` that fly or cross water, but those with Meld With Node, to its target.
+ * Changed in CP 1.60 (W344AI, W358AI, W478AI): an idle stack off the target landmass that can fly
+ * or walk on water first attacks an enemy at sea within 10 squares that is weaker than it, weighing
+ * hostility, peace treaties and each side's naval strength, instead of only being sent to the
+ * target landmass; a stack with a ship is left to the ships' orders.
+ * Changed in CP 1.60 (W368FIX): units with Wraith Form, a flying item or Wind Walking also count as
+ * able to cross water.
+ * Changed in CP 1.60 (W395AI): a group with a ship in it is passed over.
+ * Changed in CP 1.60 (W413AI): such a stack over the sea considers enemy stacks on land too, not
+ * only those at sea.
+ * Changed in CP 1.60 (W415AI, W417FIX, W509AI): a unit counts as able to fly or cross water by
+ * Flight, Water Walking or Wind Walking and by Chaos Channels' wings too, and a Wind Walking unit
+ * carries the stack even when it could cross water already.
+ * Changed in CP 1.60 (W420AI): a unit with Wraith Form also counts as able to cross water.
+ * Changed in CP 1.60 (W446AI, W466FIX): a group with a Wind Walking unit sends all its units over
+ * the water, not only those that fly or cross water.
+ * Changed in CP 1.60 (W536AI): such a stack also takes enemy cities for targets, empty ones
+ * included, not only enemy stacks.
  */
 void far AI_Send_Water_Crossers(int player, int plane)
 {
@@ -700,6 +749,12 @@ void far AI_Send_Water_Crossers(int player, int plane)
  * making the water beside the target a pickup point; then, with the player's units on the water
  * beside the group, holds the transports there and boards the group's units onto the last of
  * those squares while the transports have room.
+ * Changed in CP 1.60 (W369FIX): a unit that can cross water by any means (flight, water or wind
+ * walking, non-corporeality, by ability, enchantment or item) takes no room aboard ship, not only
+ * one that flies or swims.
+ * Changed in CP 1.60 (W580FIX): a ship is called to an empty water square beside the group, not
+ * beside its target, and the group boards only onto a square beside it that holds one of its ships,
+ * while that square has room for more than 2 more of its units counting those already on their way.
  */
 void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int target_x, int target_y, int room, int player)
 {
@@ -821,7 +876,17 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
    neutral cities, worth ten times as much where the player is at war with their wizard; units in
    the open of wizards not at peace with it; nodes of wizards of hostility 2 and up, or unowned and
    guarded; standing lairs; and, when the player's fortress is on the plane, towers worth passing
-   through (AI_Tower_Worth_Crossing). With none, the landmass's plan status becomes 6 (no targets). */
+   through (AI_Tower_Worth_Crossing). With none, the landmass's plan status becomes 6 (no targets).
+   Changed in CP 1.60 (W488AI): the player's own towers it may cross by are listed with value 20,
+   not 1.
+   Changed in CP 1.60 (W491AI): an unowned node guarded by units of a wizard it is not hostile to is
+   no target, and other guarded unowned nodes are worth as much as owned ones (power x 10 + 50).
+   Changed in CP 1.60 (W504AI): a fortress is a target only while its wizard still holds it, and,
+   unless at war with that wizard, not when the player has any treaty with them or is Lawful or
+   Peaceful.
+   Changed in CP 1.60 (W808AI): a tower with no units on it is listed as one of its own whoever last
+   held it, and a guarded tower of a wizard of hostility 2 or more is worth 50 (was hostility 3 and
+   10). */
 void far AI_List_Landmass_Targets(int player, int landmass, int plane)
 {
     int x;
@@ -962,7 +1027,8 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
 }
 
 /* Adds x, y to the AI's target list (ai_target_x), with the strength guarding it and its value,
-   while the list holds fewer than 25. */
+   while the list holds fewer than 25.
+   Changed in CP 1.60 (W783AI): the target list holds up to 200 targets, not 25. */
 void far AI_Add_Target(int x, int y, int strength, int value)
 {
     if (ai_num_targets < 25) {
@@ -979,6 +1045,11 @@ void far AI_Add_Target(int x, int y, int strength, int value)
  * than 4/3 of its strength (Unit_Rating / 10), of the highest value for its distance, by a path if
  * the group got stuck on its last move. Returns 1 with it in *target_x, *target_y, taking it off
  * the list, else 0. `slot` serves only as a loop counter; the value the caller passes is unused.
+ * Changed in CP 1.60 (W316AI): the group's strength is its units' ratings in full instead of in
+ * tenths.
+ * Changed in CP 1.60 (W783AI): a group may go for a target guarded by up to 4/3 of its strength,
+ * worth its value / distance + 1 (was value / (4 x distance)), always checking for a path, and a
+ * target already taken keeps value 1, so further groups within 5 squares may attack it too.
  */
 int far AI_Pick_Group_Target(int x, int y, int *target_x, int *target_y, int group, int slot)
 {
@@ -1037,6 +1108,8 @@ int far AI_Pick_Group_Target(int x, int y, int *target_x, int *target_y, int gro
  * 1 in the open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders
  * leaving an empty slot, and counts those at or bound for the landmass's target; an attacking
  * group (order 16) goes on to the nearest enemy units, or with none left is released.
+ * Changed in CP 1.60 (W357AI): a group under an attack order is no longer sent on to the nearest
+ * enemy units or released when the landmass is listed again.
  */
 void far AI_List_Landmass_Groups(int player, int landmass, int plane)
 {
@@ -1233,7 +1306,11 @@ void far AI_Halt_Near_Weak_Cities(int plane, int player)
 /* Disbands the computer player's units its income cannot keep: while its food or gold per turn
    (Wizard_Net_Income) falls short, its lowest-rated normal unit or hero on land, rated double on a
    landmass whose ai_landmass_surplus is exactly 0, each counted as 1 food and its gold upkeep;
-   then, while its mana falls short, likewise its fantastic units, each counted as its upkeep. */
+   then, while its mana falls short, likewise its fantastic units, each counted as its upkeep.
+   Changed in CP 1.60 (W248AI): the computer disbands no fantastic unit while it holds Time Stop.
+   Changed in CP 1.60 (W435AI): the computer never disbands a hero for lack of food or gold.
+   Changed in CP 1.60 (W548AI): a unit's rating counts double on its plane's target landmass, in
+   place of on a landmass with no surplus, so units there are disbanded last. */
 void far AI_Disband_Unaffordable_Units(int player)
 {
     int gold;
@@ -1318,7 +1395,13 @@ void far AI_Disband_Unaffordable_Units(int player)
 
 /* Moves each of the computer player's groups (ai_own_groups) on its fortress's plane that stands
    on a tower or in its own city under Astral Gate, and may change planes there, to the other
-   plane, with every unit on that square. Returns 0 at once under Planar Seal, else nothing. */
+   plane, with every unit on that square. Returns 0 at once under Planar Seal, else nothing.
+   Changed in CP 1.60 (W340AI): units with Planar Travel or Plane Shift also cross to the other
+   plane wherever a group may change planes.
+   Changed in CP 1.60 (W341AI): through its own city's Astral Gate only the units beyond the first 6
+   cross, and only those that can stand on the square beyond: no ships, no Wind Walking units, and
+   walkers only onto land.
+   Changed in CP 1.60 (W380AI): a group standing at its fortress no longer changes planes. */
 int far AI_Move_Groups_Off_Home_Plane(int player)
 {
     int i, group;
@@ -1439,7 +1522,12 @@ void far AI_Send_Noncombat_Units_Out(int plane)
 /* Lists the AI's nine strongest units free to send out (ai_strongest_units) and its nine strongest
    that can fly or cross water (ai_water_crosser_units), from the AI groups on the current landmass:
    all of a lone unit or a group in the open (unless its first unit is already on its way), and all
-   but five of a group on a city or other site, or at its fortress before turn 100. */
+   but five of a group on a city or other site, or at its fortress before turn 100.
+   Changed in CP 1.60 (W244AI): before turn 100 a group of 5 or more on a city or other site, or of
+   6 or more at its fortress, gives up to 2 units; from turn 100 a group of 7 or more on a city
+   gives all but 8, one on a node all but 3, and one at its fortress none.
+   Changed in CP 1.60 (W333AI): a group in the open gives all its units only when it has 5 or fewer,
+   even with units under orders, and none with 6 or more. */
 void far AI_List_Strongest_Units(void)
 {
     int group, group_size;
@@ -1464,7 +1552,11 @@ void far AI_List_Strongest_Units(void)
 /* Adds the up to `max_units` strongest combat units of AI group `group` (none with Construction,
    Create Outpost, Meld With Node or a transport's room; rated Unit_Rating / 10) to the AI's nine
    strongest units, and those that can fly or cross water to its nine strongest water crossers,
-   each list kept sorted strongest first. `group_size` is the group's ai_group_sizes. */
+   each list kept sorted strongest first. `group_size` is the group's ai_group_sizes.
+   Changed in CP 1.60 (W316AI): the group's units are rated in full instead of in tenths.
+   Changed in CP 1.60 (W369FIX): a unit counts as crossing water by any means (flight, water or wind
+   walking, non-corporeality, by ability, enchantment or item), not only its own flight or
+   swimming. */
 void far AI_Add_Strongest_Of_Group(int group, int group_size, int max_units)
 {
     int unit, group_slot, type, crosses_water, entry, pick, strength, count;
@@ -1660,6 +1752,9 @@ void far AI_Send_Melders(int player)
  * is good and, from turn 100, no other's units are within 3 squares (or 1 in 5); else crosses at
  * a tower (AI_Find_Crossing_Tower), goes to the landmass's best city site for its distance, or
  * heads for a new landmass (AI_Send_Settlers_To_New_Landmass). Returns 0, or nothing.
+ * Changed in CP 1.60 (IW158): from turn 42 a settler has a 1 in 10 chance of heading straight for a
+ * new landmass, Militarists, Perfectionists and Theurgists get chances of 6, 4 and 5 in place of 2,
+ * 1 and 3, and a site's score counts special gold x4, power x6 and nightshade x5 (was x3, x5, x10).
  */
 int far AI_Send_Settlers(int player, int landmass)
 {
@@ -1914,7 +2009,8 @@ void far AI_Send_Engineers(int landmass)
 /* Orders the unit to go to x, y and takes it out of AI group `group` (its ai_group_units slot
    `slot`): order 16 (move, to attack) onto others' units away from any city, lair or node, else
    3 (go to). An empty slot (-1) is passed over. The test lets unit 1000 through, where the other
-   order routines stop at 999. */
+   order routines stop at 999.
+   Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Go_To(int unit, int x, int y, int group, int slot)
 {
     int plane;
@@ -1931,7 +2027,8 @@ int far AI_Order_Go_To(int unit, int x, int y, int group, int slot)
     ai_group_units[group][slot] = -1;
 }
 
-/* Orders the unit to settle (order 10) and takes it out of its AI group slot. */
+/* Orders the unit to settle (order 10) and takes it out of its AI group slot.
+   Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Settle(int unit, int group, int slot)
 {
     if (unit < 0 || unit >= 1000)
@@ -1941,7 +2038,8 @@ int far AI_Order_Settle(int unit, int group, int slot)
 }
 
 /* Orders the unit to build a road from where it stands to x, y (order 2) and takes it out of its
-   AI group slot. */
+   AI group slot.
+   Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Build_Road(int unit, int x, int y, int group, int slot)
 {
     if (unit < 0 || unit >= 1000)
@@ -1955,7 +2053,8 @@ int far AI_Order_Build_Road(int unit, int x, int y, int group, int slot)
 }
 
 /* Orders the unit to wait for 10 turns (AI order 11, counted in dest_x) and takes it out of its
-   AI group slot. */
+   AI group slot.
+   Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Wait(int unit, int group, int slot)
 {
     if (unit < 0 || unit >= 1000)
@@ -1966,7 +2065,8 @@ int far AI_Order_Wait(int unit, int group, int slot)
 }
 
 /* Orders the unit to meld with the node it stands on (order 9) and takes it out of its AI group
-   slot. */
+   slot.
+   Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Meld(int unit, int group, int slot)
 {
     if (unit < 0 || unit >= 1000)
@@ -1976,7 +2076,8 @@ int far AI_Order_Meld(int unit, int group, int slot)
 }
 
 /* Orders the unit to purify its square for up to 20 turns (order 8, counted in dest_x) and takes
-   it out of its AI group slot. */
+   it out of its AI group slot.
+   Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Purify(int unit, int group, int slot)
 {
     if (unit < 0 || unit >= 1000)
@@ -2030,7 +2131,9 @@ int far Other_Unit_Nearby_On_Landmass(int x, int y, int plane, int range, int pl
 /* Finds the nearest of `player`'s towers on the unit's landmass for it to cross to the other plane
    from the home plane; returns 1 with its square in *tower_x, *tower_y, or 0 under Planar Seal,
    off the home plane, with the unit on a tower, or where the landmass beyond has plan status 2
-   (contested) or 4 (avoid). */
+   (contested) or 4 (avoid).
+   Changed in CP 1.60 (IW158): settlers are not sent to a tower where a group of the computer's own
+   with settlers already stands. */
 int far AI_Find_Crossing_Tower(int player, int unit, int *tower_x, int *tower_y, int plane)
 {
     int x, y, unit_plane, dest_x, dest_y, best_x, best_y, best_dist, other_plane, on_tower, landmass, dist;
@@ -2087,6 +2190,11 @@ int far AI_Find_Crossing_Tower(int player, int unit, int *tower_x, int *tower_y,
  * else to a free land square by the nearest coast, or from beside water onto a transport next
  * to it, or with none there has it wait and makes the water a pickup point. `group` and `slot`
  * are its AI group and slot. Returns 0, or nothing.
+ * Changed in CP 1.60 (W369FIX): a settler counts as crossing water by any means (flight, water or
+ * wind walking, non-corporeality, by ability, enchantment or item), not only its own flight or
+ * swimming.
+ * Changed in CP 1.60 (W614FIX): settlers look for a ship to board beside any sea or shore square
+ * (Square_Is_Sea), not only the shore tiles Square_Is_Ship_Pickup_Water accepts.
  */
 int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int player, int group, int slot)
 {

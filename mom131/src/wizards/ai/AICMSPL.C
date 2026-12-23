@@ -38,6 +38,77 @@ int far AI_Choose_Combat_Spell(int caster)
  * The computer's score for casting spell in combat for player, by its wizard or one of its units, at odds
  * (Rate_Combat_Odds, 0 hopeless to 5 sure to win): by the spell's kind and the battle units, plus half the
  * wizard's Spell_Cost_Reduction for it and a roll of 1 to 20; -100 with no enemy left, -1 with no target.
+ * Changed in CP 1.60 (IW115, W182AI): the score each kind of spell gets by the odds is reworked: in
+ * a hopeless battle damage spells get 50 instead of 500 and curses and summonings are no longer
+ * ruled out, and protective spells score more, not less, the better the computer's odds.
+ * Changed in CP 1.60 (IW116, W183AI): the bonus for the enemy's Wrack or Call Lightning, which CP
+ * adds to the score of Disenchant Area and Disenchant True, is 20 instead of 500 and no longer
+ * counts Mana Leak.
+ * Changed in CP 1.60 (IW118): Wall of Stone and Wall of Fire no longer multiply their odds score by
+ * the enemies they keep out: Wall of Stone scores 1 for each, Wall of Fire 1 for each two.
+ * Changed in CP 1.60 (IW120): about twenty combat spells score by another kind's odds table, among
+ * them Iron Skin, Invulnerability, Black Prayer and Wrack by that of offensive spells, Flame
+ * Strike, Holy Word, Death Spell, Banish and Word of Death by that of curses, and Terror, Vertigo,
+ * Immolation and Weakness by that of protective spells.
+ * Changed in CP 1.60 (IW123): Mana Leak is ruled out after the third combat turn and scores 50 when
+ * the battle has walls the computer fights by, else nothing, instead of 10 less twice the combat
+ * turn.
+ * Changed in CP 1.60 (W181AI): after a spell is scored, a spell of a realm the enemy's Spell Ward
+ * blocks scores -100, and Doom Bolt, Mind Storm, Dispel Magic True, Banish, Word of Death, Dispel
+ * Evil, Earth and Air Elementals, Phantom Beast and Crack's Call get a bonus of 12 to 30; Word of
+ * Recall is scored as Recall Hero is.
+ * Changed in CP 1.60 (W184AI): Web scores by the odds of protective spells instead of curses, 15
+ * instead of 10 with an enemy flyer, and 20 more from the eleventh combat turn.
+ * Changed in CP 1.60 (W185AI): Iron Skin scores 25 instead of 35 above its odds score.
+ * Changed in CP 1.60 (W186AI): Dispel Magic True scores by the one unit it would help most, 16 for
+ * one of the computer's cursed units or 7 for each enchantment on an enemy unit, instead of 35 when
+ * any unit has either.
+ * Changed in CP 1.60 (W187AI): Guardian Wind scores -100 instead of only its roll when the enemy
+ * has no missile attacks.
+ * Changed in CP 1.60 (W188AI): Flight scores 12 instead of 20 more when no enemy flies.
+ * Changed in CP 1.60 (W189AI): Mind Storm scores by the odds of offensive spells instead of curses.
+ * Changed in CP 1.60 (W190AI): Flame Blade, Eldritch Weapon and Holy Weapon score 9 instead of 25
+ * more against an enemy with Invulnerability.
+ * Changed in CP 1.60 (W191AI): Fireball gets nothing, not even its odds score, unless an enemy unit
+ * has at least four figures, and 4 instead of 5 for each figure past three.
+ * Changed in CP 1.60 (W192AI): Magic Vortex scores by the odds of curses instead of damage spells.
+ * Changed in CP 1.60 (W193AI): Flame Strike scores 4 instead of 2 for each enemy unit.
+ * Changed in CP 1.60 (W194AI): Warp Reality is scored only when the computer has at least three
+ * more Chaos units in the battle than the enemy, and 15 instead of 5 for each one past two.
+ * Changed in CP 1.60 (W195AI): Healing also gets the odds score of offensive spells.
+ * Changed in CP 1.60 (W196AI): Invulnerability scores 20 instead of 30 above its odds score.
+ * Changed in CP 1.60 (W197AI): Berserk and Life Drain score 5 instead of 10 above their odds score.
+ * Changed in CP 1.60 (W198AI): Death Spell counts the figures of enemy units whose Death
+ * resistance, less 2, is under 8 instead of 10.
+ * Changed in CP 1.60 (W200AI): Disenchant Area and Disenchant True score 20 instead of 30 for each
+ * of the enemy's combat enchantments and nothing for the wizard's casting cost reduction.
+ * Changed in CP 1.60 (W201AI): Entangle scores as Black Prayer does, by the odds of offensive
+ * spells and 4 for each enemy unit, instead of by its roll alone.
+ * Changed in CP 1.60 (W205AI): Dispel Evil scores by the odds of curses instead of damage spells.
+ * Changed in CP 1.60 (W206AI): Lionheart scores as Invulnerability does instead of by its roll
+ * alone.
+ * Changed in CP 1.60 (W256AI): for Dispel Magic an enemy unit that Confusion has turned to the
+ * computer's side counts for nothing.
+ * Changed in CP 1.60 (W258AI): Black Sleep scores by the odds of protective spells instead of
+ * curses, Mass Invisibility 16 less but adds the odds score of offensive spells and 3 for each unit
+ * of the computer's, Darkness 5 instead of 3 for each unit it favours, and Lightning Bolt, Warp
+ * Lightning, Doom Bolt, Disintegrate, Word of Death, Black Sleep and High Prayer get bigger
+ * bonuses.
+ * Changed in CP 1.60 (W289AI): Guardian Wind scores a quarter of the enemy's missile strength times
+ * figures instead of the sum of its missile strengths, and Warp Wood, scored with it, half that of
+ * the strongest enemy missile unit, 7 more when the computer has the better odds.
+ * Changed in CP 1.60 (W382AI): Prayer scores 7 instead of 2 for each of the computer's units in the
+ * battle.
+ * Changed in CP 1.60 (W383AI): High Prayer scores as Prayer does, Prayer is ruled out while the
+ * computer's High Prayer is in effect, and Blur scores by the odds of offensive spells and 4 for
+ * each of the computer's units.
+ * Changed in CP 1.60 (W426AI, W430AI): Web scores by the odds of damage spells instead when the
+ * computer knows Crack's Call and Web's target flies, for the two together.
+ * Changed in CP 1.60 (W429AI): a spell aimed at a hero scores 7 more, and Crack's Call 25,
+ * Disintegrate 100, Doom Bolt, Mind Storm and Word of Death 12 and Raise Dead 30 more on top.
+ * Changed in CP 1.60 (W600AI): Phantom Warriors are no longer ruled out in battles on water.
+ * Changed in CP 1.60 (W714AI): Earth to Mud is not cast when the square picked for it is mud
+ * already.
  */
 int far AI_Score_Combat_Spell(int player, int spell, int odds)
 {
@@ -955,7 +1026,10 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
 
 
 /* Returns a battle unit's combat rating, as the combat AI weighs it: its Melee_Attack_Rating (with any
-   Thrown, Breath or Gaze), the Defense_Rating of its hit points left and, with a ranged attack, its Ranged_Attack_Rating. */
+   Thrown, Breath or Gaze), the Defense_Rating of its hit points left and, with a ranged attack, its Ranged_Attack_Rating.
+   Changed in CP 1.60 (W208AI, W765AI): the combat AI rates a unit by its attack rating times its
+   defense rating, scaled down and capped at 3641, instead of their sum, with no bonus for
+   situational abilities. */
 int far Battle_Unit_Rating(int unit)
 {
     int thrown_range;
@@ -1014,7 +1088,10 @@ void far Calculate_Realm_Threats(void)
     Calculate_Realm_Strength(combat_defender, defender_realm_strength);
 }
 /* Fills realm_strength[realm] (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death) with the percent of the
-   player's combat units' strength (melee, range, abilities) that its realm's breaths, gazes, touches and spells give. */
+   player's combat units' strength (melee, range, abilities) that its realm's breaths, gazes, touches and spells give.
+   Changed in CP 1.60 (W312AI): the routine is rewritten: as well as 1.31's breaths, gazes, touches
+   and spells, a unit's magical ranged attack counts for its realm by its strength, and a unit with
+   Illusion counts as Sorcery by its whole attack strength. */
 void far Calculate_Realm_Strength(int player, int *realm_strength)
 {
     int i;

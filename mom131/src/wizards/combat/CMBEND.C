@@ -11,7 +11,17 @@ int combat_report_heading; /* which heading the combat report shows: 1-7, 12 cit
    captures, loots or razes the city, damages it, removes the dead units, putting their heroes' items
    in items (counted in num_items, at most 18), fixes the survivors' damage, gives experience and fame,
    and shows the human the combat report and the undead risen. num_items and items are an int *
-   each, which the callers pass as int. */
+   each, which the callers pass as int.
+   Changed in CP 1.60 (IW089): a defender that wins keeps its surviving units' overland moves; other
+   survivors still lose theirs.
+   Changed in CP 1.60 (IW090): a Chaos Channelled unit gains experience too.
+   Changed in CP 1.60 (W160FIX, W568FIX): the loser's units that took no part, such as those aboard
+   a ship, flee instead of dying, and when all units retreat exhausted (outcome 4) every such unit
+   stays.
+   Changed in CP 1.60 (W498FIX): a unit with Death or Magic Immunity rises neither as undead nor as
+   a Zombie.
+   Changed in CP 1.60 (W580FIX): when the combat report heading is 6 or more no undead or zombies
+   are counted as risen, so the screen showing them is not shown. */
 void far Settle_Combat_Results(int winner, int num_items, int items, int outcome)
 {
     long enchantments;

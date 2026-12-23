@@ -101,7 +101,9 @@ void far Compute_Wizards_Power(void)
 }
 /* A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22)
    other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit. The computer
-   wizards' is halved on Impossible and cut to 3/4 on Hard. */
+   wizards' is halved on Impossible and cut to 3/4 on Hard.
+   Changed in CP 1.60 (IW075): computer wizards' units pay the full gold upkeep at every difficulty,
+   not half at the highest level and three quarters at the next. */
 int far Unit_Gold_Upkeep(int unit)
 {
     int owner;
@@ -316,7 +318,8 @@ int far Unused_Units_On_Same_Square(int unit_a, int unit_b)
 }
 /* Takes a unit out of the game (owner and plane -1). A hero leaves its slot: with mode 1 (or the
    Chosen) its items are destroyed and it can be hired again at its level; with mode 0 it is dead
-   (its item slots only emptied), with mode 2 gone for good. */
+   (its item slots only emptied), with mode 2 gone for good.
+   Changed in CP 1.60 (W148FIX): removing a unit already removed (its owner -1) does nothing. */
 void far Remove_Unit(int unit, int mode)
 {
     int unused_owner;  /* read and never used */
@@ -686,7 +689,10 @@ void far Move_Unit_Nearby_Or_Disband(int unit)
     }
 }
 /* Makes room in a group grown past 9 units by a unit that has just arrived: the unit of least
-   upkeep and level there is moved off or lost (Move_Unit_Nearby_Or_Disband), a neutral one (owner 5) removed. */
+   upkeep and level there is moved off or lost (Move_Unit_Nearby_Or_Disband), a neutral one (owner 5) removed.
+   Changed in CP 1.60 (W149FEAT): the unit pushed out of an overfull stack is, for the human player,
+   the unit just added, and for the computer players the one with the lowest cost/16 + level,
+   instead of the lowest upkeep + level. */
 void far Make_Room_In_Group(int unit)
 {
     int least_value;

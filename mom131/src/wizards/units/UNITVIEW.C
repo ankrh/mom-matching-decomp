@@ -287,6 +287,14 @@ void far Draw_Unit_View_Screen(void)
  * abilities (mode 1 overland, 2 combat, as unit_view_mode), or in mode 0 a city's build choice
  * (unit is a building, or 100 + a unit type) with its Cost and, for a building, Maintenance and
  * what it Allows. list and count are its abilities; item_picture_buf the bitmap a hero's items glow in.
+ * Changed in CP 1.60 (IW001, W642FIX, W644FIX): the unit's bonus To Hit and To Defend are shown in
+ * the view's corner, in the production view too, instead of To Hit as an ability.
+ * Changed in CP 1.60 (W304FEAT, W306FIX, W336FIX): a bonus to hit for melee or ranged attacks alone
+ * is shown as "+x To Melee" or "+x To Range", a negative one as well.
+ * Changed in CP 1.60 (W305FEAT): the unit's movement is shown as a number instead of a row of
+ * icons.
+ * Changed in CP 1.60 (W646FEAT): its hit points are drawn by Draw_Stat_Icons, so health over two
+ * rows of icons is shown in full, with its bonus in gold.
  */
 void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_List *list, int count, unsigned item_picture_buf)
 {
@@ -597,6 +605,8 @@ void far Draw_Unit_Upkeep(int x, int y, int unit)
 /*
  * Draws a unit view stat (Melee, Range, Armor, Resist) as a row of icons, per_row to a row and the
  * rest in a second row just below and right: the bonus in gold icons, the penalty's lost points darkened.
+ * Changed in CP 1.60 (W646FEAT): a stat of more than two rows of icons is drawn in full instead of
+ * cut at two rows.
  */
 int far Draw_Stat_Icons(int left, int top, int icon, int value, int per_row, int bonus, int penalty)
 {
@@ -757,7 +767,9 @@ int far Draw_Hit_Points_Icons(int left, int top, int icon, int hit_points, int d
 }
 
 /* Sets *icon to the stat_icon_pictures index of the Moves icon for a unit's movement_flags:
-   13 for sailing, else 12 for flying, else 13 for swimming, else 11 for walking. */
+   13 for sailing, else 12 for flying, else 13 for swimming, else 11 for walking.
+   Changed in CP 1.60 (W538FIX): ships, swimmers, Foresters, Mountaineers and units with Pathfinding
+   get their own movement icons, from CP's UNITVIEW.LBX, instead of the walking or swimming one. */
 void far Get_Movement_Icon(int movement_flags, register int *icon)
 {
     int move_icon = 11;

@@ -10,6 +10,8 @@ char select_unit_to_raise_text[23] = "Select a unit to Raise";
  * wizards' Magic Vortexes and city spells here, and Warp Node on the caster's node here, then dispels at
  * every unit's square.
  * caster is a battle_units index, or 20 + the wizard's index.
+ * Changed in CP 1.60 (W741FIX): it also dispels the neutral player's combat enchantments, and a
+ * Warp Node is handled first and announced when dispelled.
  */
 void far Apply_Disenchant_Area(int caster, int strength)
 {
@@ -161,6 +163,12 @@ void far Apply_Disenchant_Area(int caster, int strength)
  * Dispel Magic at combat square (x, y): rolls against strength to dispel the Magic Vortexes there, the
  * enchantments, Haste and Confusion's change of sides on enemy units, and every curse on the caster's
  * own. caster is a battle_units index, or 20 + the wizard's index; *notices counts the spells announced.
+ * Changed in CP 1.60 (W431FIX): a curse on the caster's own unit is rolled against like any other
+ * enchantment instead of always being dispelled.
+ * Changed in CP 1.60 (W619FIX): Creature Binding is no longer dispelled from a unit of the caster's
+ * own side.
+ * Changed in CP 1.60 (W738FIX): an enchantment cast overland resists at its plain cost instead of
+ * five times it, and resistance is taken from the unit's overland owner.
  */
 void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices)
 {
@@ -430,6 +438,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
 /*
  * Cracks Call at combat square (x, y): each unit there that is neither Flying nor Non Corporeal has a
  * 1-in-4 chance of being destroyed by 200 irreversible damage, and a standing city wall there breaks.
+ * Changed in CP 1.60 (IW106): a unit with Merging is spared as well.
  */
 void far Apply_Cracks_Call(int x, int y)
 {
@@ -567,6 +576,7 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
 /*
  * Flame Strike's effect: every enemy unit in play without Wraith Form or Righteousness takes the
  * spell's fire attack.
+ * Changed in CP 1.60 (W318FIX): Wraith Form no longer protects against it.
  */
 void far Apply_Flame_Strike(int side)
 {
@@ -587,6 +597,7 @@ void far Apply_Flame_Strike(int side)
 /*
  * Holy Word's effect: each figure of every enemy fantastic unit in play without Wraith Form or Spell
  * Lock resists against Life at -2 (-7 if undead) or is destroyed by irreversible damage.
+ * Changed in CP 1.60 (W318FIX): Wraith Form no longer protects against it.
  */
 void far Apply_Holy_Word(int side)
 {
@@ -624,6 +635,7 @@ void far Apply_Holy_Word(int side)
 /*
  * Death Spell's effect: each figure of every enemy unit in play without Wraith Form or Death Immunity
  * resists against Death at -2 or is killed by a figure's worth of damage.
+ * Changed in CP 1.60 (W318FIX): Wraith Form no longer protects against it.
  */
 void far Apply_Death_Spell(int side)
 {
@@ -748,6 +760,12 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
  * box (the computer takes the first), at the target square (x, y), or for the computer a random free
  * square of the 3 by 3 on its side, with half its figures, or half its hit points if it has one figure.
  * caster is the casting battle unit or 20 + the wizard.
+ * Changed in CP 1.60 (W172FIX): the list of fallen units no longer scrolls, even with seven or
+ * more.
+ * Changed in CP 1.60 (W503FIX): the screen is no longer saved to page 2 before the list of fallen
+ * units is shown.
+ * Changed in CP 1.60 (W812FIX): when the computer defends, the raised unit comes back in columns
+ * 9-10 instead of 8-10, off the city walls.
  */
 void far Apply_Raise_Dead(int side, int caster, int x, int y)
 {
@@ -848,6 +866,14 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
  * Animate Dead's effect: raises a fallen unit of either side, picked in a list box, as an undead
  * unit of the side at full strength on a random free square of the 3 by 3 on its side.
  * caster is the casting battle unit or 20 + the wizard.
+ * Changed in CP 1.60 (IW108, W173FIX): an enemy unit it raises becomes the caster's combat summon,
+ * gone after the battle, its overland owner set to the caster.
+ * Changed in CP 1.60 (W172FIX): the list of fallen units no longer scrolls, even with seven or
+ * more.
+ * Changed in CP 1.60 (W503FIX): the screen is no longer saved to page 2 before the list of fallen
+ * units is shown.
+ * Changed in CP 1.60 (W812FIX): for the defender the raised unit comes back in columns 9-10, off
+ * the city walls.
  */
 void far Apply_Animate_Dead(int side, int caster)
 {

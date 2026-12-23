@@ -161,13 +161,17 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
        game's LBX files are always there and it holds far fewer than 40 handles. */
     return handle;
 }
-/* Loads entry of LBX file name into unreserved EMM under its own handle, named emm_name. */
+/* Loads entry of LBX file name into unreserved EMM under its own handle, named emm_name.
+   Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold part of Allocate_Game_Data's new
+   code. */
 void far Unused_Load_Entry_To_EMM(char *name, int entry, char *emm_name)
 {
     Load_Entry_To_EMM_By_Header(name, entry, 0, emm_name);
 }
 /* Loads entry of LBX file name, counted in the file's second header, into unreserved EMM under
-   its own handle, named emm_name. */
+   its own handle, named emm_name.
+   Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold part of Allocate_Game_Data's new
+   code. */
 void far Unused_Load_2nd_Hdr_Entry_To_EMM(char *name, int entry, char *emm_name)
 {
     Load_Entry_To_EMM_By_Header(name, entry, 1, emm_name);
@@ -756,19 +760,25 @@ int far Allocate_EMM_Handle(int num_pages, register char *name, int reserved)
     return handle;
 }
 
-/* Saves the 16K at seg:0 into VGAFILEH's fifth 16K page, past its first 64K (which save a screen). */
+/* Saves the 16K at seg:0 into VGAFILEH's fifth 16K page, past its first 64K (which save a screen).
+   Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold part of Allocate_Game_Data's new
+   code. */
 void far Unused_Save_Segment_To_VGA_File(unsigned seg)
 {
     EMM_Write(0, seg, 0x10000L, 0x4000, vga_file_handle);
 }
 
-/* Restores the 16K at seg:0 from VGAFILEH's fifth 16K page, as Unused_Save_Segment_To_VGA_File saved it. */
+/* Restores the 16K at seg:0 from VGAFILEH's fifth 16K page, as Unused_Save_Segment_To_VGA_File saved it.
+   Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold part of Allocate_Game_Data's new
+   code. */
 void far Unused_Load_Seg_From_VGA_File(unsigned seg)
 {
     EMM_Read(0, seg, 0x10000L, 0x4000, vga_file_handle);
 }
 
-/* Saves count bytes of the near buffer buf into VGAFILEH's fifth 16K page. */
+/* Saves count bytes of the near buffer buf into VGAFILEH's fifth 16K page.
+   Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold part of Allocate_Game_Data's new
+   code. */
 void far Unused_Save_Buffer_To_VGA_File(char *buf, unsigned count)
 {
     unsigned data_seg;
@@ -778,7 +788,9 @@ void far Unused_Save_Buffer_To_VGA_File(char *buf, unsigned count)
     asm mov data_seg, ax
     EMM_Write((unsigned)buf, data_seg, 0x10000L, count, vga_file_handle);
 }
-/* Restores count bytes of the near buffer buf from VGAFILEH's fifth 16K page, as Unused_Save_Buffer_To_VGA_File saved them. */
+/* Restores count bytes of the near buffer buf from VGAFILEH's fifth 16K page, as Unused_Save_Buffer_To_VGA_File saved them.
+   Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold part of Allocate_Game_Data's new
+   code. */
 void far Unused_Load_Buffer_From_VGA_File(char *buf, unsigned count)
 {
     unsigned data_seg;

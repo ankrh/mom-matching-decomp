@@ -208,7 +208,8 @@ void far Run_Historian_Screen(void)
 }
 
 /* The Historian's redraw: the "History Of Wizards Power" graph of the last 24 years, the current
-   month and year, a line per met wizard whose fortress stands, and the names in banner colours. */
+   month and year, a line per met wizard whose fortress stands, and the names in banner colours.
+   Changed in CP 1.60 (W428FEAT): the graph is drawn for a wizard whose fortress has fallen too. */
 void far Draw_Historian_Screen(void)
 {
     char font_colors[6], banner_colors[6];
@@ -394,7 +395,9 @@ void far Run_Astrologer_Screen(void)
 }
 
 /* The Astrologer's redraw: the "Current Status Of Wizards" window, with a bar in the wizard's
-   banner colour for each met wizard's Army Strength, Magic Power and Spell Research (capped at 200). */
+   banner colour for each met wizard's Army Strength, Magic Power and Spell Research (capped at 200).
+   Changed in CP 1.60 (W428FEAT): the ratings are labelled Power Production and Spell Power, not
+   Magic Power and Spell Research. */
 void far Draw_Astrologer_Screen(void)
 {
     char font_colors[6];

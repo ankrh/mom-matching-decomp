@@ -19,22 +19,48 @@ int combat_info_top;        /* screen y */
 int combat_info_left;        /* screen x */
 char compix_lbx[6] = "COMPIX";
 char empty_text[1] = {0};
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char escape_hotkey[2] = {27, 0};
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char spells_suffix[8] = " Spells";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char crusade_name[8] = "Crusade";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char holy_arms_name[10] = "Holy Arms";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char charm_of_life_name[14] = "Charm Of Life";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char zombie_mastery_name[15] = "Zombie Mastery";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char dispels_non_sorcery_text[21] = "Dispells Non-Sorcery";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char dispels_non_chaos_text[19] = "Dispells Non-Chaos";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char dispels_non_nature_text[20] = "Dispells Non-Nature";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char sorcery_node_aura_name[18] = "Sorcery Node Aura";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char nature_node_aura_name[17] = "Nature Node Aura";
+/* Changed in CP 1.60 (W755FEAT): its bytes hold other strings and tables of the new combat info
+   panel. */
 char chaos_node_aura_name[16] = "Chaos Node Aura";
 
 /*
  * Shows the combat info panel of the combat screen's Info button: the effects in play for both sides and each
  * wizard's own combat enchantments, centred over the battlefield, until the player clicks anywhere or presses Esc.
+ * Changed in CP 1.60 (W755FEAT): the panel also shows the global enchantments and retorts that act
+ * in the battle, any Spell Ward, and each side's strongest unit and hero auras.
  */
 void far Show_Combat_Info_Panel(void)
 {
@@ -117,6 +143,8 @@ void far Show_Combat_Info_Panel(void)
 /*
  * Draws the combat info panel: its frame sized to num_common_effects and num_enchantment_rows, a
  * "<name> Spells" heading over each wizard's column and each effect in play, recording its help area.
+ * Changed in CP 1.60 (W755FEAT): it draws the new panel: the shared effects at the top, then each
+ * side's global effects or auras, four at a time, under its wizard's name.
  */
 void far Draw_Combat_Info_Panel(void)
 {
@@ -203,7 +231,9 @@ void far Draw_Combat_Info_Panel(void)
 }
 /* Fills combat_effects for the combat info panel: the common effects, then each wizard's own
    enchantments that act in combat, two to a row (the opponent's on the left, the human player's on the right);
-   num_enchantment_rows gets the longer column's length. */
+   num_enchantment_rows gets the longer column's length.
+   Changed in CP 1.60 (W755FEAT): it fills the new panel's lists itself: the node's aura, the city's
+   enchantments, the global enchantments and retorts that act, and each side's strongest auras. */
 void far Fill_Combat_Effects(void)
 {
     int side;
@@ -259,7 +289,8 @@ void far Fill_Combat_Effects(void)
 
 /* Empties combat_effects and fills it with the effects in play for both sides: the node's dispelling,
    its aura, the city's Cloud Of Shadow and Heavenly Light (shown as "Cloud Of Darkness" and "Holy Light"),
-   Chaos Surge and Eternal Night, padded to even. */
+   Chaos Surge and Eternal Night, padded to even.
+   Changed in CP 1.60 (W755FEAT): its bytes hold part of Show_Combat_Info_Panel's new code. */
 void far Fill_Common_Combat_Effects(void)
 {
     int slot;
@@ -351,7 +382,9 @@ void far Fill_Common_Combat_Effects(void)
 }
 
 /* Returns how many effects are in play in this combat: the ones Fill_Common_Combat_Effects and Fill_Combat_Effects list,
-   without the padding, read from combat_map since Show_Combat_Info_Panel's copies may not be set yet. */
+   without the padding, read from combat_map since Show_Combat_Info_Panel's copies may not be set yet.
+   Changed in CP 1.60 (W755FEAT): it only tells whether the panel has anything to show, the new
+   effects included, not how many. */
 int far Count_Combat_Effects(void)
 {
     int count;
@@ -552,7 +585,10 @@ void far Draw_Unit_Figures_Picture(int unit)
 
 /* Makes active the owner's unit with moves left nearest the active one (Activate_Nearest_Battle_Unit),
    setting no_unit_can_move if none has any; then, if the active unit is not human_side's, makes the
-   attacker's first battle unit active, without Set_Active_Battle_Unit. */
+   attacker's first battle unit active, without Set_Active_Battle_Unit.
+   Changed in CP 1.60 (W451FIX): when the active unit is not the human's it makes the human side's
+   first unit active, not the attacker's, and any active unit that can move clears the immobilized
+   state. */
 void far Activate_Next_Battle_Unit(int owner)
 {
     int none_can_move;

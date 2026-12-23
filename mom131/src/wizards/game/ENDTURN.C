@@ -7,7 +7,12 @@ long turn_random_seed = 0x2A57; /* random number state kept from one turn's end 
 
 /* Ends the overland turn: the computer wizards move, then income, research, events, upkeep,
    city growth, diplomacy and healing, and gold and mana are capped at 30000; under Time Stop
-   the economy, cities and diplomacy stand still. Every fourth turn the game is autosaved. */
+   the economy, cities and diplomacy stand still. Every fourth turn the game is autosaved.
+   Changed in CP 1.60 (W032FIX): it no longer autosaves the game halfway through the end of turn.
+   Changed in CP 1.60 (W560FIX): the turn counter does not advance while a wizard's Time Stop is in
+   force.
+   Changed in CP 1.60 (W733FIX): the turn no longer starts its random numbers from turn_random_seed
+   nor keeps them there at its end. */
 void far Process_End_Of_Turn(void)
 {
     int i;
@@ -118,7 +123,10 @@ void far Update_All_Cities(void)
     }
 }
 
-/* As Update_All_Cities, for the cities of one wizard only. */
+/* As Update_All_Cities, for the cities of one wizard only.
+   Changed in CP 1.60 (W591FIX, W597FIX, W602FIX): after raising a city's farmers to the minimum it
+   works out the city's economy again, up to three times, counting its rebels before the farmers,
+   and once more at the end. */
 void far Unused_Update_Wizard_Cities(int wizard)
 {
     int min_farmers;

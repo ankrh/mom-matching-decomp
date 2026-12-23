@@ -63,6 +63,8 @@ void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)
  * Draws mirror_wizard's Mirror page (name; for another wizard their relations, treaty, personality
  * and objective; gold, mana, spell books, fame, retorts and heroes) and points the page's help
  * areas at each line.
+ * Changed in CP 1.60 (W047FEAT): the wizard's gold and mana are drawn 14 pixels higher, above the
+ * spell books.
  */
 void far Draw_Mirror_Page(void)
 {

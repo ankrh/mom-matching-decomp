@@ -39,6 +39,7 @@ a.n { text-decoration:none }
 .copy { color:var(--soft); font-size:13px } .copy a { color:var(--accent) }
 .b { margin:4px 0 0 14px; font-size:13px; padding-left:10px; border-left:3px solid var(--bug) }
 .b.latent { border-color:var(--latent) }
+.x { margin:4px 0 0 14px; font-size:13px; padding-left:10px; border-left:3px solid var(--accent) }
 .b em { font-style:normal; font-weight:600; color:var(--bug) } .b.latent em { color:var(--latent) }
 details { margin:3px 0 0 14px; font-size:12.5px; color:var(--soft) }
 details summary { cursor:pointer; width:max-content }
@@ -60,6 +61,7 @@ function render() {
   const re = s ? new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi') : null;
   const test = t => !re || (re.lastIndex = 0, re.test(t));
   const hl = t => re ? esc(t).replace(re, m => '<mark>' + m + '</mark>') : esc(t);
+  const change = x => `<div class="x">${hl(x)}</div>`;
   const bug = b => `<div class="b ${b.latent ? 'latent' : ''}"><em>${b.latent ? 'Latent bug' : 'Bug'}:</em> ${hl(b.text)}</div>`;
   const links = (label, ns) => ns && ns.length ? `<details><summary>${label} (${ns.length})</summary>` +
     ns.map(n => `<a href="#${n.toLowerCase()}">${n}</a>`).join(', ') + `</details>` : '';
@@ -69,7 +71,7 @@ function render() {
     for (const f of DATA.filter(x => x.folder === folder)) {
       const fileHit = re && test(f.path + ' ' + f.head);
       const rs = f.r.filter(r => (!bugsOnly || (r.b && r.b.length)) &&
-                                 (fileHit || test(r.n + ' ' + (r.d || '') + ' ' + (r.b || []).map(b => b.text).join(' '))));
+                                 (fileHit || test(r.n + ' ' + (r.d || '') + ' ' + (r.b || []).map(b => b.text).join(' ') + ' ' + (r.x || []).join(' '))));
       const fb = (f.b || []).filter(b => !bugsOnly || true).filter(b => fileHit || test(b.text));
       if (!rs.length && !fb.length) continue;
       nf++; nr += rs.length;
@@ -83,7 +85,7 @@ function render() {
         rs.map(r => r.copy
           ? `<div class="r copy"><span class="n">${hl(r.n)}</span> &mdash; the same code as in <a href="#${r.n.toLowerCase()}">${r.copy}</a></div>`
           : `<div class="r" id="${r.n.toLowerCase()}"><a class="n" href="#${r.n.toLowerCase()}">${hl(r.n)}</a> &mdash; ` +
-            `${hl(r.d || '(no description yet)')}${(r.b || []).map(bug).join('')}${links('Calls', r.c)}${links('Called by', r.k)}</div>`).join('') + `</section>`;
+            `${hl(r.d || '(no description yet)')}${(r.b || []).map(bug).join('')}${(r.x || []).map(change).join('')}${links('Calls', r.c)}${links('Called by', r.k)}</div>`).join('') + `</section>`;
     }
     if (part) nav += `<h3>${folder}/</h3>` + part;
   }

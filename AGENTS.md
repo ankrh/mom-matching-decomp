@@ -90,6 +90,13 @@ says what goes wrong in the game's terms; the code stays as it is. The version's
 A bug that a later version fixes ends its note with the versions that fix it, and the patch
 file where the version names one: `Fixed in CP 1.60 (W143FIX).` The version's
 `ROUTINES.html` shows them with the bug (user, 2026-12-23).
+Where a Community Patch file live in CP 1.60 changes a routine or a global for a reason other
+than a bug, the routine's comment, or the comment beside the global's definition, ends with a
+sentence on what CP 1.60 does instead, in the game's terms: `Changed in CP 1.60 (W512FEAT): a
+city at its maximum population builds Trade Goods instead of Housing.` One such sentence per
+patch per routine or global; a patch that fixes an earlier patch goes into the sentence of the
+patch it fixes; changes without a patch file, and Caster of Magic's, are left out. The
+version's `ROUTINES.html` shows them with the routine (user, 2026-12-23).
 
 ## Names
 

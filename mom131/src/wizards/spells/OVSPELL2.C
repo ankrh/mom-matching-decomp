@@ -643,6 +643,8 @@ int far Cast_Transmute(int player)
  * Corruption: corrupts a picked land square that is no node and not corrupted yet, unless a city
  * there stops the spell; up to two cities within 2 squares count it against the caster's
  * relations. Returns 1 if it was cast, 0 if cancelled or stopped.
+ * Changed in CP 1.60 (W563FIX): it no longer puts the map view back where it was after showing the
+ * spell.
  */
 int far Cast_Corruption(int player)
 {
@@ -808,6 +810,8 @@ int far Cast_Word_Of_Recall(int player)
 /*
  * Enchant Road: every road within 2 squares of a picked square becomes an enchanted road.
  * Returns 1 if it was cast, 0 if cancelled.
+ * Changed in CP 1.60 (W563FIX): it no longer puts the map view back where it was after showing the
+ * spell.
  */
 int far Cast_Enchant_Road(int player)
 {

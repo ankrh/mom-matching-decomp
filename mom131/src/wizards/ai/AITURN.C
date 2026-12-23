@@ -2,7 +2,10 @@
 int unused_6F60 = 0;
 char unused_6F62[20] = {2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 10, 0, 10, 0, 50, 0, 50, 0};
 /* Whether computer wizard `player` hires a mercenary costing `cost` gold: not before turn 50,
-   and only if the cost is at most half its gold. Returns 1 if so, else 0. */
+   and only if the cost is at most half its gold. Returns 1 if so, else 0.
+   Changed in CP 1.60 (IW129): the computer hires from turn 40, not 50, never Spearmen or Swordsmen,
+   a ship whenever it can pay, and otherwise before turn 70 one costing up to a quarter of its gold,
+   before turn 127 one costing 80 to a third of its gold, and later 120 to a third. */
 int far AI_Will_Hire_Mercenary(int player, int cost)
 {
     if (game_turn < 50) return 0;
@@ -11,7 +14,16 @@ int far AI_Will_Hire_Mercenary(int player, int cost)
 }
 
 /* The computer players' overland turn: each computer wizard still in the game (only the Time Stop
-   caster while one runs) plans, casts, builds and moves its units, then the neutral player does. */
+   caster while one runs) plans, casts, builds and moves its units, then the neutral player does.
+   Changed in CP 1.60 (W179AI, W557AI): the computer goes on casting and picking spells while its
+   casting skill left this turn covers them, picking again correctly after a Spell Blast.
+   Changed in CP 1.60 (W351FIX): each computer wizard moves its units right after planning their
+   orders, before the next wizard plans.
+   Changed in CP 1.60 (W357AI, W367AI, W373AI, W396FIX): at the start of each computer turn every
+   computer unit's go-to and move orders are cleared, so it gets fresh orders, except settlers and
+   engineers not on a square with a ship.
+   Changed in CP 1.60 (W548AI): the landmass evaluation (AI_Evaluate_Landmasses) is no longer
+   done. */
 void far AI_Take_Overland_Turn(void)
 {
     register int player;
@@ -96,7 +108,8 @@ void far AI_Take_Overland_Turn(void)
 
 /* Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair
    guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy
-   strength and a tenth of own value, less a margin of 25. */
+   strength and a tenth of own value, less a margin of 25.
+   Changed in CP 1.60 (W548AI): it is no longer called and its code is blanked. */
 void far AI_Evaluate_Landmasses(int player)
 {
     int landmass, plane, surplus;
@@ -159,7 +172,12 @@ void far AI_Evaluate_Landmasses(int player)
 
 /* Every 16..25 turns sets computer wizard `player`'s power distribution: with no spell left to
    learn, half its research share to skill; else five rolls of 10% by its objective, mode, skill and
-   mana. Returns 0 while the timer runs; after setting it, falls off the end with no value. */
+   mana. Returns 0 while the timer runs; after setting it, falls off the end with no value.
+   Changed in CP 1.60 (W224AI): the split is set every turn from 0/0/20 plus 8 rolls (was 10/10/30
+   plus 5), Militarists lean to mana and Perfectionists to skill, skill under 250 gets a roll, the
+   first 30 turns give research 0 and mana 75, and research is no longer forced to 70% for Fire
+   Elemental or Spell of Mastery.
+   Changed in CP 1.60 (W267AI): while the computer casts Time Stop all its power goes to mana. */
 int far AI_Set_Power_Distribution(int player)
 {
     int realm;
@@ -278,7 +296,13 @@ int far Count_Known_Spells(int player)
 
 /* Surveys the map for computer wizard `player`: values its and its enemies' cities, gathers its
    own and all other units by square into groups, rates the forces at each city and counts its
-   transports. It also handles the neutral player (5), which no caller passes. */
+   transports. It also handles the neutral player (5), which no caller passes.
+   Changed in CP 1.60 (IW136): a group is marked as holding a hero only for unit types below 34, no
+   longer up to 39, which take in ships, the Catapult and Barbarian Spearmen.
+   Changed in CP 1.60 (W279AI): an enemy's fortress city adds 7, not 200, to its value as a target
+   for curses.
+   Changed in CP 1.60 (W548AI): it lists up to 345 of the computer's own groups, not 80, and no
+   longer lists enemy groups. */
 void far AI_Survey_Cities_And_Groups(int player)
 {
     int city;
@@ -532,7 +556,9 @@ void far AI_Survey_Cities_And_Groups(int player)
 }
 
 /* Lists in ai_hostile_wizards (count in ai_num_hostile_wizards) the other wizards that wizard
-   `player` is hostile to and has no peace turns left with. */
+   `player` is hostile to and has no peace turns left with.
+   Changed in CP 1.60 (W271FIX): a wizard counts as hostile only once contacted, so curses are not
+   aimed at wizards not met or already gone. */
 void far AI_List_Hostile_Wizards(register int player)
 {
     register int other;
@@ -548,7 +574,8 @@ void far AI_List_Hostile_Wizards(register int player)
 
 /* Finds, among the landmasses holding something of the computer wizard's (ai_landmass_own_value),
    the one with the lowest ai_landmass_surplus below 10000; stores it and its plane (-1 if none)
-   and returns 1 if one was found, else 0. */
+   and returns 1 if one was found, else 0.
+   Changed in CP 1.60 (IW129): its bytes hold part of AI_Will_Hire_Mercenary's new code. */
 int far Unused_AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plane)
 {
     int best_landmass, min_surplus;
@@ -583,7 +610,13 @@ int far Count_Units_At(int x, int y, int plane)
 
 /* Computer wizard `player`'s alchemy: banished, its gold becomes its mana; with the Alchemy retort,
    gold and mana split 90/10 (30/70 from turn 150); else, with no mana, half its gold at half rate,
-   and 1 turn in 10 half the richer at half rate to the poorer (mana to gold before turn 100). */
+   and 1 turn in 10 half the richer at half rate to the poorer (mana to gold before turn 100).
+   Changed in CP 1.60 (IW137): an Alchemist keeps 70% of its gold before turn 150, not 90%, and 50%
+   after, not 30%; other wizards, at 1 in 10, turn gold into mana when mana is under a quarter of
+   their gold (was a fifth) and mana into gold when gold is under an eighth of their mana (was a
+   quarter), with no early mana-to-gold before turn 100.
+   Changed in CP 1.60 (W268AI): a non-Alchemist turns half its gold into mana at half rate when it
+   has over 24000 gold or its mana is below a sixteenth of its gold, at most 30000 mana. */
 void far AI_Balance_Gold_And_Mana(int player)
 {
     long total;
@@ -660,7 +693,12 @@ void far AI_Balance_Gold_And_Mana(int player)
 }
 
 /* Sets computer wizard `player`'s tax rate by its gold income (up when below 75 per 50 turns
-   played, down above 200, at most 4), then adds farmers in its cities to make up a food shortage. */
+   played, down above 200, at most 4), then adds farmers in its cities to make up a food shortage.
+   Changed in CP 1.60 (W532AI): for the first 50 turns the tax rate is held at 1.5 gold (setting 3);
+   later it goes up a step when under 10% of its cities' people rebel and down a step at 30% or
+   more, between 0.5 and 3 gold; then, recounting the income, it adds a farmer for each food short
+   (up to a city's people less its rebels) and takes one away for each 3 food spare, and recounts
+   again. */
 void far AI_Set_Tax_Rate_And_Farmers(int player_arg)
 {
     register int player = player_arg;  /* a copy in a register; a register parameter compiles otherwise */
@@ -758,7 +796,8 @@ void far AI_Trim_Settlers_And_Engineers(int player)
 }
 
 /* Disbands every unit not the human player's that is held in Stasis and whose unit type's
-   resistance is below 7 (each turn's roll to escape Stasis is made at -5). */
+   resistance is below 7 (each turn's roll to escape Stasis is made at -5).
+   Changed in CP 1.60 (W227AI): the computer no longer disbands its units in Stasis. */
 void far AI_Disband_Units_In_Stasis(void)
 {
     register int unit;

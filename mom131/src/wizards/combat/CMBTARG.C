@@ -3,7 +3,31 @@
 /* The computer's target for a combat spell cast by player's wizard or one of its units (the human's too in
    auto combat), by the spell's type: the best battle unit's index, 0x63 (99) for a spell cast with no unit
    target (a summoning's or square spell's spot in *target_x, *target_y), else -1: none worth it.
-   AI_Score_Combat_Spell scores no spell that finds no target. */
+   AI_Score_Combat_Spell scores no spell that finds no target.
+   Changed in CP 1.60 (IW054): a Death curse of normal units and heroes (Possession) is not aimed at
+   a hero, and the test keeping a Sorcery one off a unit with Illusions Immunity is gone.
+   Changed in CP 1.60 (W116AI): Life Drain is reckoned as 10, not 13, less Death resistance, so a
+   unit with resistance 10 or more is passed over.
+   Changed in CP 1.60 (W117AI): for Fireball the damage alone counts, without the bonus for a unit
+   with little health left.
+   Changed in CP 1.60 (W118AI): Haste is not cast on a unit already hasted, nor Invisibility on one
+   invisible by nature.
+   Changed in CP 1.60 (W119AI): Shatter is aimed only at a unit with melee or ranged strength of 3
+   or more, not 2.
+   Changed in CP 1.60 (W120AI): a resisted curse is aimed only at a unit whose resistance, after the
+   spell's modifier, is below 8, not 10, its chance figured against 8.
+   Changed in CP 1.60 (W121FIX): Possession is not aimed at a unit with Death Immunity.
+   Changed in CP 1.60 (W327AI): a unit enchantment goes on the unit the new rating in
+   Unused_Pick_Disintegrate_Target's bytes likes best: its strength rating, more for a hero and for
+   the unit on square (8, 12), more or less by the stat the spell raises, and never one the spell
+   cannot help, not on the one with most figures and melee; Heroism goes only on a Recruit or
+   Regular.
+   Changed in CP 1.60 (W346AI): Banish and Dispel Evil are not aimed at a unit under Spell Lock.
+   Changed in CP 1.60 (W473FEAT): a unit can be summoned in combat while there are fewer than 2000
+   units instead of 1000.
+   Changed in CP 1.60 (W706FIX): Psionic Blast is aimed at a unit with Illusions Immunity too.
+   Changed in CP 1.60 (W715FIX): Resist Magic is kept off a unit with Magic Immunity, not off one
+   with Wraith Form. */
 int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *target_y)
 {
     int best;
@@ -309,7 +333,8 @@ int far Pick_True_Light_Darkness_Target(int spell)
 
 /* The computer's target for Healing cast by player's wizard or one of its units (and its test for Mass
    Healing): player's live battle unit, not a Death creature, with 3 or more damage, with the most damage
-   times its melee plus ranged strength, else -1. */
+   times its melee plus ranged strength, else -1.
+   Changed in CP 1.60 (W782AI): a unit under Black Sleep, Shatter or Confusion is not healed. */
 int far Pick_Healing_Target(int player)
 {
     int i;
@@ -373,7 +398,9 @@ int far Pick_Warp_Wood_Target(int player)
 }
 
 /* The computer's target for player's Warp Creature: the visible enemy normal unit or hero, not warped
-   yet, with the most melee plus ranged strength times its chance to fail to resist, else -1. */
+   yet, with the most melee plus ranged strength times its chance to fail to resist, else -1.
+   Changed in CP 1.60 (W123AI): a unit is considered only below resistance 8, not 10, with its
+   chance figured against 8. */
 int far Pick_Warp_Creature_Target(int player)
 {
     int score;
@@ -408,7 +435,8 @@ int far Pick_Warp_Creature_Target(int player)
 }
 
 /* The computer's target for player's Disintegrate: the visible enemy battle unit, of resistance 10 or
-   less, with the most melee plus ranged strength, else -1. Nothing calls it: Pick_Combat_Spell_Target picks that target itself. */
+   less, with the most melee plus ranged strength, else -1. Nothing calls it: Pick_Combat_Spell_Target picks that target itself.
+   Changed in CP 1.60 (W327AI): its bytes hold part of Pick_Combat_Spell_Target's new code. */
 int far Unused_Pick_Disintegrate_Target(int player)
 {
     unsigned long enchantments;
@@ -441,7 +469,12 @@ int far Unused_Pick_Disintegrate_Target(int player)
 }
 
 /* The computer's target for player's Dispel Magic or Dispel Magic True: of player's cursed units and the visible
-   enchanted enemy ones, the one with the best Battle_Unit_Rating adjusted for the spells on it, else -1. */
+   enchanted enemy ones, the one with the best Battle_Unit_Rating adjusted for the spells on it, else -1.
+   Changed in CP 1.60 (IW058): Haste alone no longer makes an enemy unit a target, as Creature
+   Binding or Possession does.
+   Changed in CP 1.60 (W124AI, W353FIX): an enemy unit's worth is a sixteenth of its rating plus 4
+   for each enchantment on it, and Shatter on its own unit weighs 20 (not 10), Iron Skin 40 (not
+   20), Invisibility 50 (not 10), Magic Immunity 50 (not 25) and Lionheart 40 (not 30). */
 int far Pick_Dispel_Magic_Target(int player)
 {
     int result;
@@ -536,6 +569,11 @@ int far Pick_Dispel_Magic_Target(int player)
  * Magic and Disenchant Area, walls, other special spells and summonings. caster is a battle unit or
  * 20 + the wizard; unit is 99 for a spell with no target; strength is the mana spent, 0 for a unit's
  * own spell ability; animate 0 shows no animation.
+ * Changed in CP 1.60 (W567FIX): Haste doubles the moves the unit has left at once, not only from
+ * the next turn.
+ * Changed in CP 1.60 (W617FIX): when Entangle is cast each enemy unit loses 2 of the moves it has
+ * left at once (not below 0), and no unit's full moves are worked out afresh after a combat
+ * enchantment.
  */
 void far Apply_Combat_Spell(register int spell, register int unit, int caster, int x, int y,
                    int strength, int animate)

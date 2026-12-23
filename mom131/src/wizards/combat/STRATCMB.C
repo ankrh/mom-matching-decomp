@@ -28,6 +28,17 @@ void far Allocate_Strategic_Combat_Tables(void)
  * kills the loser's units, hurts the winner's and settles the combat; returns 1 if the attacker won.
  * num_items and items are the int * Settle_Combat_Results fills with the slain heroes' items, passed
  * as int.
+ * Changed in CP 1.60 (W111FIX): the winner's hits fall on a unit by a weight of 55 less a tenth of
+ * its cost, 5 from a cost of 500 up, instead of 30 less its defense.
+ * Changed in CP 1.60 (W112FEAT): each hit picks its unit anew, instead of staying on one unit until
+ * it dies.
+ * Changed in CP 1.60 (W309FEAT): heroes are the least likely units to take the winner's hits.
+ * Changed in CP 1.60 (W381FEAT): a winner with Create Undead or Life Steal units raises undead from
+ * the slain losers, up to a total cost of those units' costs plus its wizard's skill times its
+ * Death books over 5.
+ * Changed in CP 1.60 (W539): the strengths count To Hit, To Melee, To Range and To Defend, spell
+ * healing no longer halves in each ranged round, and ranged fire lasts up to 10 rounds instead of
+ * 3.
  */
 int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, int plane, int num_items, int items)
 {
@@ -542,7 +553,11 @@ void far Heal_Battle_Unit(int unit, int amount, int life_steal)
 }
 
 /* A unit's defensive worth for Strategic Combat and the AI's ratings: its hit points * 3,
-   scaled by its defense (x1/2 to x4/5 for 0-3, x(defense-2)^2/2 above). */
+   scaled by its defense (x1/2 to x4/5 for 0-3, x(defense-2)^2/2 above).
+   Changed in CP 1.60 (W114AI): a unit's defense rating is its hit points times 4 times its defense
+   plus 4, a negative defense counting as 0, instead of three times its hit points scaled by a table
+   of its defense.
+   Changed in CP 1.60 (W539): each point of To Defend raises the defense rating by a third. */
 int far Defense_Rating(int hit_points, int defense)
 {
     int result;
@@ -572,7 +587,14 @@ int far Defense_Rating(int hit_points, int defense)
 /* A unit's ranged attack worth for Strategic Combat and the AI's ratings: from its range and
    figures, doubled by Automatic Damage, else raised a quarter by Armor Piercing, raised by each
    Touch, Life Steal and Destruction, five times for Illusion, a quarter more for Eldritch Weapon;
-   0 with no range. */
+   0 with no range.
+   Changed in CP 1.60 (W482AI): Life Steal adds 100 a figure, Destruction 240, and Stoning and Death
+   Touch 200, instead of 60.
+   Changed in CP 1.60 (W539): each point of To Hit raises the worth by a third, before the touch
+   attacks and gaze are added.
+   Changed in CP 1.60 (W572FIX): Illusion doubles the worth as Automatic Damage does, instead of
+   multiplying it by five, these doublings replace Armor Piercing's and Eldritch Weapon's quarter
+   more, and they come before the touch attacks are added. */
 int far Ranged_Attack_Rating(int range, int figures, int attack_flags)
 {
     int result;
@@ -630,7 +652,14 @@ int far Ranged_Attack_Rating(int range, int figures, int attack_flags)
 
 /* A unit's melee attack worth for Strategic Combat and the AI's ratings: from its melee, figures and
    Thrown, Breath or Gaze range (0 if none), raised by its attack_flags bits as Ranged_Attack_Rating's
-   and by First Strike, and by a Stoning, Doom or Death Gaze. */
+   and by First Strike, and by a Stoning, Doom or Death Gaze.
+   Changed in CP 1.60 (W115AI): Life Steal adds 100 a figure instead of 60, and Stoning and Death
+   Touch 200 instead of 60.
+   Changed in CP 1.60 (W539): each point of To Hit raises the worth by a third, before the touch
+   attacks and gaze are added.
+   Changed in CP 1.60 (W572FIX): Illusion doubles the worth as Automatic Damage does, instead of
+   multiplying it by five, these doublings replace Armor Piercing's and Eldritch Weapon's quarter
+   more, and they come before the touch attacks are added. */
 int far Melee_Attack_Rating(int melee, int thrown_range, int figures, int attack_flags, int ranged_attack_type)
 {
     int result;

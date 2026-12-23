@@ -45,6 +45,7 @@ void far Apply_Warp_Creature(int unit)
  * Wrack's turn: each figure of player's foes in play, but for Wraith Form or Death Immunity, makes
  * a Death Resist roll, with 1 added to its resistance, or takes 1 damage; Wrack's animation plays
  * over each hit in turn.
+ * Changed in CP 1.60 (W529FIX): Wraith Form no longer protects against it.
  */
 void far Apply_Wrack(int player)
 {
@@ -124,6 +125,9 @@ void far Apply_Wrack(int player)
 /*
  * Call Lightning's turn: 3-5 bolts, each striking a random unit of player's foes in play without
  * Wraith Form (giving up after 30 picks in a row strike none), with the bolt's animation and sound.
+ * Changed in CP 1.60 (IW112): units with Magic Immunity, not Wraith Form, are spared.
+ * Changed in CP 1.60 (W176FIX): a bolt strikes the first foe it picks, without a 1-in-2 skip, and
+ * gives up after 100 misses instead of 30.
  */
 void far Apply_Call_Lightning(int player)
 {
@@ -820,6 +824,8 @@ void far Set_Vortex_Move_Cursor(int vortex)
 /*
  * Lets the human player move their own Magic Vortex vortex one square more, unless in auto combat:
  * waits until they click a square next to it on the map and moves it there.
+ * Changed in CP 1.60 (W730FIX): a Magic Vortex may enter the square of the city's central
+ * structure.
  */
 void far Player_Move_Vortex(int vortex)
 {
@@ -862,6 +868,8 @@ void far Player_Move_Vortex(int vortex)
 /*
  * At the start of a combat turn moves each Magic Vortex 3 squares, each to a random square next to
  * it that is not by the one it just left, then lets the human player move their own one more.
+ * Changed in CP 1.60 (W730FIX): a Magic Vortex may enter the square of the city's central
+ * structure.
  */
 void far Move_Vortexes(void)
 {

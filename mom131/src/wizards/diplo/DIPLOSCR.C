@@ -8,8 +8,10 @@ char *unused_diplomacy_texts[6];
 char *unused_diplomacy_buffer;
 int debug_diplomacy = 0;
 int num_war_targets = 0;
+/* Changed in CP 1.60 (W604DIPL): the Threaten/Break Treaty entry reads Hostile Actions. */
 char *diplomacy_menu_options[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute", "[ Exchange Spells", "[ Good Bye", "", ""};
 char *treaty_menu_options[7] = {"[ Wizard Pact", "[ Alliance", "[ Peace Treaty", "[ Declaration of War on Another Wizard", "[ Break Alliance With Another Wizard", "[ Forget It", ""};
+/* Changed in CP 1.60 (W604DIPL): its first two entries read Break Treaty and Declare War. */
 char *threaten_menu_options[6] = {"[ Break Wizard Pact", "[ Break Alliance", "[ Threaten To Attack", "[ Forget It", "", 0};
 char agree_options[48] = {91, 32, 65, 103, 114, 101, 101, 32, 32, 32, 32, 0, 91, 32, 70, 111, 114, 103, 101, 116, 32, 73, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 char *serve_prompt = "How may I serve you:";
@@ -225,6 +227,14 @@ void far Run_Diplomacy_Menu(void)
  * The player proposes a treaty to diplomacy_wizard: a Wizard Pact, an Alliance, a Peace Treaty, a
  * declaration of war on another wizard or the breaking of an alliance with one. Rolls its answer,
  * lets it ask for an incentive, makes the treaty if it accepts and shows its reply.
+ * Changed in CP 1.60 (W058DIPL): the wizard's allies are not offered as war targets, and Break
+ * Alliance needs a mood above 0 instead of above 24.
+ * Changed in CP 1.60 (W449DIPL): a wizard still in peace treaty turns with the war target refuses
+ * to declare war on it.
+ * Changed in CP 1.60 (W453DIPL): Declare War On and Break Alliance With grow harder with the
+ * target's army against the wizard's (100 times the ratio, less 75), and a peaceful personality
+ * makes them harder instead of easier.
+ * Changed in CP 1.60 (W524DIPL): a Peace Treaty proposal's difficulty is -20 instead of 60.
  */
 void far Propose_Treaty(void)
 {
@@ -356,6 +366,9 @@ int far Choose_Diplomacy_Target_Wizard(int break_alliance)
  * (51-66) a refusal (result 0-2) shows instead a stored reply, the broken-treaty rebuke (58) or the
  * plain refusal (57); an acceptance (result 3) may instead, 1 time in 4, show reply 54, naming the
  * last spell the player gave the wizard as tribute (in reply_spell).
+ * Changed in CP 1.60 (W059DIPL): the broken-treaty rebuke shows 1 time in 2 instead of 1 in 4.
+ * Changed in CP 1.60 (W594DIPL): a refusal always shows the wizard's stored reply when it has one,
+ * naming its city.
  */
 void far Show_Diplomacy_Reply(int message, int result)
 {
@@ -412,6 +425,8 @@ void far Show_Diplomacy_Reply(int message, int result)
  * diplomacy_wizard, not quite won over by the player's proposal (acceptance 1 or 2, from
  * Roll_Proposal_Acceptance), asks for a spell or gold as an incentive and takes it if the player
  * agrees. Returns 3 if the player pays, 1 for Forget It, 0 if the player has nothing to offer.
+ * Changed in CP 1.60 (W664FIX): the wizard asks for any spell the player can give, not only one
+ * costing it at least the turn number to research.
  */
 int far Ask_For_Incentive(int acceptance)
 {
@@ -489,6 +504,15 @@ void far Draw_Diplomacy_Reply_Screen(void)
  * The player's Threaten/Break Treaty menu with diplomacy_wizard: breaks the Wizard Pact or Alliance,
  * or threatens to attack, which by the armies' strength and the wizard's mood may bring war or buy
  * some turns of peace with a spell or gold from the wizard; then shows its reply.
+ * Changed in CP 1.60 (W086DIPL): a war the wizard declares after a threat opens with its reply to a
+ * declaration of war (message 4) instead of its own declaration (39).
+ * Changed in CP 1.60 (W386DIPL): leaving the menu without acting no longer lowers the wizard's
+ * interests by 100.
+ * Changed in CP 1.60 (W604DIPL): the menu offers Break Treaty, for a pact or alliance, and Declare
+ * War, for a wizard not at war, instead of Break Wizard Pact and Break Alliance.
+ * Changed in CP 1.60 (W608DIPL): a threat the wizard gives in to without paying (under 110) brings
+ * its 'I will withdraw my troops' reply, and each such outcome sets peace treaty turns both ways
+ * (12-26 with a spell, else 12-18) instead of 6-20 one way, and ends its hostility.
  */
 void far Threaten_Or_Break_Treaty(void)
 {
@@ -763,7 +787,8 @@ void far Unused_Diplomacy_Stub(void)
 }
 
 /* Sums the production cost of wizard's and fortress_wizard's units on the landmass of
-   fortress_wizard's fortress into *wizard_cost and *fortress_wizard_cost; returns 0 if either is the neutral player (5). */
+   fortress_wizard's fortress into *wizard_cost and *fortress_wizard_cost; returns 0 if either is the neutral player (5).
+   Changed in CP 1.60 (W449DIPL, W453DIPL): its bytes hold part of Propose_Treaty's new code. */
 int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wizard_cost, long * fortress_wizard_cost)
 {
     int landmass;

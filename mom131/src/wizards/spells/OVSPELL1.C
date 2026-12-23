@@ -311,6 +311,8 @@ int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_mes
  * Gives an overland unit a random Chaos Channels mutation (for Chaos Channels, Call Chaos and Doom
  * Mastery's new units): Demon Wings (not to a type that flies or sails), Fire Breath (only with no
  * ranged attack, or a Thrown one of at most 3) or Demon Skin.
+ * Changed in CP 1.60 (IW102): Fire Breath is given only to a unit with no ranged attack strength,
+ * no longer to one with a Thrown attack of 1 to 3, which it would replace.
  */
 void far Apply_Chaos_Channels(int unit)
 {

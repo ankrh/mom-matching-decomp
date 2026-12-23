@@ -81,6 +81,9 @@ start_row LABEL WORD                            ; start_y * 60: the index of the
 ; LODSB (so SI - 1 + NB_x is the index of neighbour NB_x), BX the total costs and DI prev_square;
 ; CH counts the row's enterable squares, CL the middle squares' loop steps left, and DL holds the
 ; current square's cost.
+;
+; Changed in CP 1.60 (W816OPT): the cheapest paths are found by Dijkstra's shortest-path search
+; instead of sweeps repeated until no square's cost falls, far faster.
 _Find_Cheapest_Paths PROC FAR
         ARG     start_x:WORD, start_y:WORD, path_map:DWORD
         push    bp

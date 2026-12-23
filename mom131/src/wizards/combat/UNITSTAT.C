@@ -273,7 +273,9 @@ void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)
     }
 }
 /* Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities
-   and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points. */
+   and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.
+   Changed in CP 1.60 (W142FEAT): a unit with a bonus to hit for both melee and ranged attacks has
+   the smaller of the two moved into its To Hit. */
 void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
 {
     int chaos_surge;
@@ -374,7 +376,9 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
 }
 
 /* Applies unit enchantments (Water Walking, True Sight, Black Channels, Stone and Iron Skin, Flame
-   Blade, Berserk, ...) and mutations (undead, the Chaos Channels gifts) to the battle unit's stats. */
+   Blade, Berserk, ...) and mutations (undead, the Chaos Channels gifts) to the battle unit's stats.
+   Changed in CP 1.60 (W144FIX): a Death creature, undead ones among them, is immune to cold,
+   illusions and poison as well as death. */
 void far Apply_Unit_Enchantments(struct Battle_Unit far *unit, long enchantments, char mutations)
 {
     if (enchantments & ENCHANTMENT_WATER_WALKING) unit->movement_flags = unit->movement_flags | ABILITY_SWIMMING;
@@ -605,7 +609,9 @@ void far Apply_Hero_Abilities(int unit_idx, struct Battle_Unit far *unit)
 }
 
 /* Applies what the combat adds to the battle unit's stats: a node's aura, Leadership, Holy Bonus,
-   Resistance To All, combat enchantments, curses and the enchantments cast in combat (Apply_Unit_Enchantments). */
+   Resistance To All, combat enchantments, curses and the enchantments cast in combat (Apply_Unit_Enchantments).
+   Changed in CP 1.60 (W146FIX): a unit under Black Sleep loses flight and its other movement
+   types. */
 void far Apply_Combat_Effects(struct Battle_Unit far *unit)
 {
     int unit_idx;

@@ -125,7 +125,9 @@ void far Start_Combat_Turn(void)
     }
 }
 /* Fills combat_move_costs with the combat map's costs for how the battle unit moves: walking,
-   flying (also Teleporting and Merging), sailing, or for swimming the cheaper of walking and sailing. */
+   flying (also Teleporting and Merging), sailing, or for swimming the cheaper of walking and sailing.
+   Changed in CP 1.60 (W570FIX): move kind 0, which Get_Move_Kind now gives a non-corporeal unit,
+   takes the flying costs, not the walking ones. */
 void far Load_Combat_Move_Costs(int unit)
 {
     int kind;

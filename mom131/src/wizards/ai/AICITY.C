@@ -4,7 +4,9 @@
  */
 #include "GLOBALS.H"
 /* Each turn, for each city of computer `player` (5: the neutral player): chooses what it produces
-   when it has nothing set, or now and then when on Trade Goods or Housing; else a wizard may buy it. */
+   when it has nothing set, or now and then when on Trade Goods or Housing; else a wizard may buy it.
+   Changed in CP 1.60 (IW148): a computer wizard never buys what a city has put no production into
+   yet, when its price is highest. */
 void far AI_Manage_City_Production(int player)
 {
     int choose_anew;
@@ -31,7 +33,24 @@ void far AI_Manage_City_Production(int player)
 }
 
 /* Chooses what computer wizard `player`'s city `city` produces: off the human player's landmass a
-   building it lacks as its garrison grows, else Trade Goods by chance, else a weighted pick. */
+   building it lacks as its garrison grows, else Trade Goods by chance, else a weighted pick.
+   Changed in CP 1.60 (IW150): the chance of Trade Goods is (the wizard's cities / 4 - those on
+   Trade Goods) * 20 + 5 percent instead of (cities / 8 - those) * 10 + 40.
+   Changed in CP 1.60 (IW151): a settler or engineer of the wizard's standing at a tower is not
+   counted as settlers on the city's landmass, and engineers there count wherever they are; the
+   patch's stated aim, no settlers from a city of population 1, is not what its code does.
+   Changed in CP 1.60 (IW152): the city weighs units rather than buildings while its garrison is
+   under a roll of 1 to 16 on the human player's landmass and 1 to 14 elsewhere, 3 more for a
+   Militarist and 3 fewer for a Perfectionist, instead of 1 to 30 and 1 to 15.
+   Changed in CP 1.60 (IW153): off the human player's landmass a growing garrison has the city build
+   Smithy, Builders Hall, Granary and Shrine first instead of Barracks, Builders Hall, Shrine,
+   Smithy and Granary, a garrison of 3 or fewer makes it build units rather than Trade Goods, and
+   settlers need a population above 4 and are favoured until turn 60.
+   Changed in CP 1.60 (W321AI): on the smallest land size settings the computer weighs a Ship
+   Wrights Guild far above any other building.
+   Changed in CP 1.60 (W335AI): a city may build a ship while the wizard has no more than (5 - land
+   size) * (turn / 32) + 4 of them, at its plain weight, instead of one more each 40 turns up to
+   9. */
 int far AI_Choose_City_Production(int player, int city)
 {
     int num_supported;
@@ -197,7 +216,10 @@ int far AI_Choose_City_Production(int player, int city)
 }
 
 /* Chooses what neutral city `city` produces: Barracks until it has them, else a weighted pick of
-   its build choices, fighting units while its garrison is under a random 6 to 20, else buildings. */
+   its build choices, fighting units while its garrison is under a random 6 to 20, else buildings.
+   Changed in CP 1.60 (IW154): a neutral city builds units while its garrison is under a roll of 3
+   to 27 instead of 6 to 20, and once it has Barracks and is not building units it builds Builders
+   Hall and then Granary first. */
 void far AI_Choose_Neutral_Production(int city)
 {
     int num_supported, num_units, num_choices, pick, build_units, unused_landmass;  /* landmass is never read */
@@ -242,7 +264,10 @@ void far AI_Choose_Neutral_Production(int city)
 }
 
 /* Computer wizard `player` buys what its city `city` is producing if its gold exceeds the Buy
-   price times a random 1 to 4 for settlers (Create Outpost), 4 to 8 for other units, 2 to 5 for a building. */
+   price times a random 1 to 4 for settlers (Create Outpost), 4 to 8 for other units, 2 to 5 for a building.
+   Changed in CP 1.60 (IW155): the gold a computer wizard keeps before buying grows with the city's
+   size: (1 to 4 + size) times the price for a building and (4 to 8 + 4 * size) for a unit other
+   than settlers, instead of 2 to 5 and 4 to 8 times. */
 void far AI_Consider_Buy_Production(int player, int city)
 {
     register int c = city;  /* a register copy, not a register parameter: that allocates otherwise */
@@ -260,7 +285,10 @@ void far AI_Consider_Buy_Production(int player, int city)
 }
 
 /* Grand Vizier: chooses what the human player's city `city` produces, as AI_Choose_City_Production does for a
-   computer wizard's, but never Trade Goods; an outpost is left as it is. */
+   computer wizard's, but never Trade Goods; an outpost is left as it is.
+   Changed in CP 1.60 (W212FEAT): the Grand Vizier leaves a city building a unit alone, never
+   chooses units, has no buildings it builds first, and never chooses Housing in a city of
+   population 5 or more. */
 int far Grand_Vizier_Choose_Production(int city)
 {
     int num_supported;

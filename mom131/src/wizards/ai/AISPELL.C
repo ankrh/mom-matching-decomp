@@ -5,6 +5,16 @@ int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the A
 /*
  * A computer wizard picks the spell to research among its research_spells, by chance, the cheaper to
  * research the likelier, favouring AI groups it knows no spell of. Returns 0 with no candidates.
+ * Changed in CP 1.60 (IW141): each spell's weight is divided by its research priority from CP's
+ * spell data (/2 + 2), Flight, Dispel Magic True, Invulnerability, Incarnation, Summon Hero and
+ * Enchant Item are favoured (weight /5) in place of Consecration and Spell Ward (/2), Disenchant
+ * Area /3 and Disenchant True /7, Summon Champion replaces Summon Hero, a known spell group counts
+ * 4 times, long research is penalised less (x2, not x5), and the scale becomes 81 - weight x 80 /
+ * highest.
+ * Changed in CP 1.60 (W166DIPL): a spell's value counts half in the computer wizards' choice of
+ * research.
+ * Changed in CP 1.60 (W228AI): the spell group of Invulnerability is also favoured, and a
+ * Militarist favours the group of Flame Strike, Holy Word and Call Chaos in place of Spell Lock's.
  */
 int far AI_Pick_Research_Spell(int player)
 {
@@ -136,6 +146,9 @@ int far AI_Pick_Research_Spell(int player)
 /*
  * A computer wizard picks the overland spell to cast next: the kind by chance (AI_Pick_Spell_Kind), then
  * the spell of that kind; it casts nothing when a fiftieth of the cost exceeds a tenth of its mana plus its mana income.
+ * Changed in CP 1.60 (IW142): the computer casts nothing when the spell's cost / 50 + 2 exceeds its
+ * mana / 20 plus its mana income (was cost / 50 above mana / 10 plus income), but always casts
+ * Spell of Mastery.
  */
 void far AI_Pick_Overland_Spell(int player)
 {
@@ -198,6 +211,14 @@ void far AI_Pick_Overland_Spell(int player)
  * 4 Disenchant, 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 Enchantments that
  * hinder other realms, 9 its other Enchantments, 10 Spell of Mastery.
  * Also sets target_wizard_idx (a place in ai_hostile_wizards) and ai_needs_melder.
+ * Changed in CP 1.60 (W230AI): an enemy's Flying Fortress weighs 40, not 300, toward disenchanting,
+ * and the enemy enchantments weigh less toward Disjunction: Eternal Night 12, Zombie Mastery 10,
+ * Aura of Majesty 3 and 0, Wind Mastery 3, Herb Mastery 5, Chaos Surge 25, Doom Mastery 15, Crusade
+ * 50, Just Cause 0, Holy Arms 20, Charm of Life 25.
+ * Changed in CP 1.60 (W259DIPL): enchantments of wizards it is allied with no longer count toward
+ * Disjunction.
+ * Changed in CP 1.60 (W389DIPL): the weight for a hostile spell at a wizard uses that wizard's
+ * hidden relation toward the caster, not the caster's toward it.
  */
 int far AI_Pick_Spell_Kind(int player)
 {
@@ -519,6 +540,8 @@ void far AI_List_Known_Spells(int player)
  * creatures likelier; also Floating Island, a spirit to meld with nodes, the hero spells, Enchant
  * Item and Create Artifact; lowered for realms an Enchantment hinders.
  * Returns the spell number, 0 for none.
+ * Changed in CP 1.60 (W533AI): with no summoning spell to cast it goes on into AI_Pick_Unit_Spell's
+ * code and picks a unit enchantment.
  */
 int far AI_Pick_Summoning_Spell(int player)
 {
@@ -1117,6 +1140,11 @@ int far AI_Pick_Enchantment(int player)
  * weighted by cost; the city spells, Corruption, Raise Volcano and Warp Node only once it knows
  * of a city.
  * Returns the spell number, or 0.
+ * Changed in CP 1.60 (W232AI): the curses get fixed weights (Ice Storm 3, Earthquake 10, Spell
+ * Blast 15, Stasis 1, Time Stop 150, Corruption 15, Fire Storm 4, Raise Volcano 25, Chaos Rift 40,
+ * Call the Void 200, Famine 30, Warp Node 15, Black Wind 5, Drain Power 20, Evil Presence 30,
+ * Subversion 40, Pestilence 60, Cursed Lands 15, Cruel Unminding 50), and Time Stop only with 5000
+ * mana or more and not already in effect.
  */
 int far AI_Pick_Hostile_Spell(int player)
 {
@@ -1228,6 +1256,10 @@ int far AI_Pick_Hostile_Spell(int player)
  * The computer wizard's choice of a spell on its own cities or lands (a city enchantment, Move
  * Fortress, Transmute or Change Terrain) among those it knows that have a target now, by fixed or
  * turn-based weights, lowered for realms an Enchantment hinders; returns the spell number, or 0.
+ * Changed in CP 1.60 (W233AI): the computer never casts Move Fortress.
+ * Changed in CP 1.60 (W343AI): the computer can cast Astral Gate, at weight 15 (was 0).
+ * Changed in CP 1.60 (W533AI): with no city spell to cast it goes on into AI_Pick_Summoning_Spell's
+ * code: a summoning spell, or failing that a unit enchantment.
  */
 int far AI_Pick_City_Spell(int player)
 {
@@ -1381,7 +1413,9 @@ int far AI_Death_Spells_Opposed(void)
     }
     return 0;
 }
-/* Returns 1 if any wizard has Evil Omens, which hinders Nature spells, else 0 (as AI_Life_Spells_Opposed). */
+/* Returns 1 if any wizard has Evil Omens, which hinders Nature spells, else 0 (as AI_Life_Spells_Opposed).
+   Changed in CP 1.60 (W441AI, W527AI): its bytes hold part of AI_Pick_Enemy_Land_Square's new
+   code. */
 int far AI_Nature_Spells_Opposed(void)
 {
     int player;
@@ -1405,7 +1439,9 @@ int far AI_Pick_Disenchant(int player)
     return SPELL_NONE;
 }
 
-/* Returns the Disjunction the player knows, Disjunction True before Disjunction, else 0. */
+/* Returns the Disjunction the player knows, Disjunction True before Disjunction, else 0.
+   Changed in CP 1.60 (W234AI): the computer picks Spell Binding first, before Disjunction True and
+   Disjunction. */
 int far AI_Pick_Disjunction(int player)
 {
     char *spell_status;  /* by spell number */
@@ -1442,7 +1478,8 @@ int far AI_Find_Wall_Of_Stone_City(int player, int *city)
 
 /* Transmute's target: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal
    or Silver Ore (or more, see the BUG below) by the most valuable city, stores its x, y and plane
-   and returns 1; returns 0 if there is none. */
+   and returns 1; returns 0 if there is none.
+   Changed in CP 1.60 (W817FIX): the computer aims Transmute only at Silver Ore. */
 int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_plane)
 {
     int best_city;
@@ -1797,7 +1834,8 @@ int far AI_Find_Prosperity_City(int player, int *city)
 }
 
 /* The computer wizard's Astral Gate target: of owner's cities without Astral Gate, stores the one
-   with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none. */
+   with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none.
+   Changed in CP 1.60 (W342AI): the computer never casts Astral Gate on its fortress city. */
 int far AI_Pick_Astral_Gate_City(int owner, int *city)
 {
     int best;
@@ -1867,6 +1905,7 @@ int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)
  * The computer wizard's Spell Ward target: owner's most valuable city that lacks the ward against
  * the human player's (wizard 0's) first realm, else second, else one time in 10 a random ward.
  * Stores the city in *city and the ward's realm (0 Nature .. 4 Death) in *realm and returns 1; else 0.
+ * Changed in CP 1.60 (W236AI): the chance of a random ward is 1 in 25, not 1 in 10.
  */
 int far AI_Pick_Spell_Ward_City(int owner, int *city, int *realm)
 {
@@ -2012,7 +2051,14 @@ int far AI_Quit_Spell_Not_Found(int spell)
 
 /* Each turn a computer wizard cancels its Enchantments that work against its own realms (Eternal Night
    unless Death, Evil Omens if Life or Nature, Chaos Surge unless Chaos, Tranquility if Chaos, Life Force
-   if Death), and all of them once its mana runs out. */
+   if Death), and all of them once its mana runs out.
+   Changed in CP 1.60 (IW145): running out of mana no longer cancels all the computer's
+   enchantments, and it cancels Evil Omens when the human player (wizard 0) has Life or Nature
+   books.
+   Changed in CP 1.60 (W237AI): the computer cancels its Time Stop once its mana falls below 1424,
+   not only at 0, clearing its caster, and no longer cancels Suppress Magic.
+   Changed in CP 1.60 (W294AI): each turn it also has the computer wizard re-equip its heroes from
+   their items and vault (AI_Distribute_Hero_Items). */
 void far AI_Cancel_Harmful_Enchantments(int player)
 {
     /* Eternal Night */
@@ -2067,6 +2113,8 @@ void far AI_Cancel_Harmful_Enchantments(int player)
  * knows of with the highest ai_city_enemy_value that has no Consecration, ward or the curse already.
  * Stores the city_list index in *city and returns 1, or 0 if none; a spell it does not list
  * goes to AI_Quit_Spell_Not_Found.
+ * Changed in CP 1.60 (W280AI): for Earthquake the computer passes over cities with Nature's Eye, in
+ * place of the Consecration and Chaos Ward tests.
  */
 int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int player)
 {
@@ -2344,6 +2392,8 @@ int far AI_Pick_Warp_Node_Target(int *node, int spell)
  * The computer player's target for Spell Binding, Disjunction or Disjunction True: weighs each other
  * wizard's Enchantments by the player's realms and stores the wizard and enchantment index with the
  * highest weight in *wizard and *enchantment. Returns 1, or 0 if there is none.
+ * Changed in CP 1.60 (W260DIPL): the computer's Disjunction and Disjunction True pass over the
+ * enchantments of wizards it is allied with.
  */
 int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int player)
 {
@@ -2859,6 +2909,11 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
  * of, the most valuable one with a land square within 2 (not a corner of the 5x5) that is no volcano
  * and has no corruption, nor for Raise Volcano a mountain, hills, river or node, found in 25 random
  * tries; stores that square and returns 1, else 0.
+ * Changed in CP 1.60 (W286AI): the computer makes 100 tries, not 25, to find a square.
+ * Changed in CP 1.60 (W441AI, W472FIX): the computer favours squares with a mineral (+100), takes
+ * the best of all its tries, and passes over cities of no enemy value.
+ * Changed in CP 1.60 (W527AI): for Raise Volcano and Corruption the computer picks the enemy square
+ * with the most food, and no longer passes over squares by the volcano test.
  */
 int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_plane, int spell)
 {
@@ -3154,6 +3209,8 @@ int far Square_Takes_Floating_Island(int x, int y, int plane)
  * (neutral ones too) most outnumber its own. Sets the turns until it thinks of moving the circle again
  * (summoning_circle_countdown: 2-100 for the fortress city, 21-50 for another), stores the city in
  * *city and returns 1; returns 0 if owner has no fortress city or no such other city.
+ * Changed in CP 1.60 (IW147): the computer moves its summoning circle after 2d15 turns, not 2d50,
+ * away from its fortress and after 10 + d12, not 20 + d30, at it.
  */
 int far AI_Pick_Summoning_Circle_City(int owner, int *city)
 {

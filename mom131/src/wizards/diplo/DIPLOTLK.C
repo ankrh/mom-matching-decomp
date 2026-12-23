@@ -31,6 +31,8 @@ int num_message_variants;
  * war, the spells and the incentive), then lowers the wizard's interest in proposing it again. Then
  * reloads the overland pictures and music. Returns 0 at once, without opening the screen, for a pending message
  * 54 or 1; else nothing.
+ * Changed in CP 1.60 (W405DIPL): a peace proposal no longer lowers the wizard's peace interest by a
+ * further 50 to 99.
  */
 int far Run_Wizard_Initiated_Diplomacy(void)
 {
@@ -163,6 +165,19 @@ int far Run_Wizard_Initiated_Diplomacy(void)
  * by chance and mood, make a wizard pact or alliance, exchange spells, warm relations, make peace
  * or turn on each other; then each wizard joins its allies' wars. Does nothing while the human is
  * banished (casting the Spell of Return, spell 214); returns 0 then, else nothing.
+ * Changed in CP 1.60 (W076DIPL): each computer wizard considers breaking its treaty with, or
+ * declaring war on, each other computer wizard every turn, not only on the turns its talks roll
+ * comes up.
+ * Changed in CP 1.60 (W079DIPL): a computer wizard no longer reacts to another computer wizard's
+ * units near its cities, so they no longer break treaties with each other over them.
+ * Changed in CP 1.60 (W080DIPL): a computer wizard no longer declares war on every computer wizard
+ * at war with its ally.
+ * Changed in CP 1.60 (W452DIPL): a computer wizard allied with two wizards at war with each other
+ * no longer breaks one of the alliances.
+ * Changed in CP 1.60 (W576DIPL): two computer wizards warm to each other on a roll of 1 in 3
+ * instead of 1 in 20, by 9 to 12 instead of 6 to 10.
+ * Changed in CP 1.60 (W631FIX): computer wizards keep up their diplomacy with each other while the
+ * human player is banished.
  */
 int far Computer_Wizard_Diplomacy(void)
 {

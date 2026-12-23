@@ -27,8 +27,8 @@ The project reconstructs Master of Magic 1.31, the version sold today as Master 
 
 [`mom131/ROUTINES.html`](https://ankrh.github.io/mom-matching-decomp/mom131/ROUTINES.html) lists every routine, file by file, with what it
 does, the bugs of the original that the source marks (including latent ones that the game never
-sets off, and the Community Patch 1.60 patch that fixes each one it fixes), and what each routine
-calls and is called by; it can be searched and narrowed to the
+sets off, and the Community Patch 1.60 patch that fixes each one it fixes), what each Community
+Patch 1.60 patch changes in it for other reasons, and what each routine calls and is called by; it can be searched and narrowed to the
 bugs.
 
 ## What is here

@@ -1443,7 +1443,9 @@ int far Unused_Wait_For_Key(void)
     return Read_Game_Key();
 }
 /* Throws away pending input: forgets the pressed control, reads away every waiting key and, with a
-   mouse, redraws the screen until the buttons are released and drops the click. */
+   mouse, redraws the screen until the buttons are released and drops the click.
+   Changed in CP 1.60 (W641FIX): while a mouse button is held it waits without redrawing the
+   screen. */
 void far Flush_Input(void)
 {
     pressed_control = 0;

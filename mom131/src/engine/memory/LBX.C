@@ -36,14 +36,18 @@ int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, 
     Load_LBX_Records_By_Mode(name, entry, 0, 0, first, count, record_size);  /* result stays in AX: no return */
 }
 /* Loads count records, from record first, of an LBX data entry into the start of the given space,
-   replacing what it held; returns the records' segment. */
+   replacing what it held; returns the records' segment.
+   Changed in CP 1.60 (M797FIX): in MAGIC.EXE its bytes hold part of the new-game screens' new
+   book-picture code. */
 int far Unused_Load_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
                   unsigned record_size)
 {
     Load_LBX_Records_By_Mode(name, entry, space, 1, first, count, record_size);  /* result stays in AX: no return */
 }
 /* Loads count records, from record first, of an LBX data entry into the given space after the
-   blocks it already uses; returns the records' segment. */
+   blocks it already uses; returns the records' segment.
+   Changed in CP 1.60 (M797FIX): in MAGIC.EXE its bytes hold part of the new-game screens' new
+   book-picture code. */
 int far Unused_Append_Records_To_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
                   unsigned record_size)
 {
