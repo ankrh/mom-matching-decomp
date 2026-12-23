@@ -8612,7 +8612,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xC3CF3  
   Calls [`Map_EMM_Data`](#map_emm_data).  
   Called by [`Run_Resource_Breakdown`](#run_resource_breakdown).
-- <a id="city_power_breakdown"></a>**`City_Power_Breakdown`**: Fills the city's power breakdown rows (15, as the city screen lists them): 0 the fortress (its spell books, +5 on Myrror), 1 race, 2-5 Shrine, Temple, Parthenon and Cathedral (+50% for Divine or Infernal Power), 6 Alchemists Guild, 7 Wizards Guild, 8-11 Mithril Ore, Adamantium Ore, Quork and Crysx Crystals, 12 Miners Guild, 13 Dark Rituals, 14 Evil Presence (a loss); the religious rows are halved   
+- <a id="city_power_breakdown"></a>**`City_Power_Breakdown`**: Fills the city's power breakdown rows (15, as the city screen lists them): 0 the fortress (its spell books, +5 on Myrror), 1 race (Dark Elf the population, High Elf, Beastmen and Draconian half of it), 2-5 Shrine, Temple, Parthenon and Cathedral (+50% for Divine or Infernal Power), 6 Alchemists Guild, 7 the Wizards Guild's upkeep (the screen draws it as a minus), 8-11 Mithril Ore, Adamantium Ore,   
   `int far City_Power_Breakdown(int city, int *power)`  
   WIZARDS.EXE 0xC3E0C  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Adamantium_Ore_Power`](#square_adamantium_ore_power), [`Square_Crysx_Crystals_Power`](#square_crysx_crystals_power), [`Square_Mithril_Ore_Power`](#square_mithril_ore_power), [`Square_Quork_Crystals_Power`](#square_quork_crystals_power), [`Square_Terrain_Special_Power`](#square_terrain_special_power).  

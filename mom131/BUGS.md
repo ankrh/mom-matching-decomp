@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (396)
+## Bugs (397)
 
 - [`Trim_String`](ROUTINES.md#trim_string) in `S0C540.C`: trailing_space moves on to each space of a run of them, so only the last space is cut: a name typed with two or more spaces after it keeps all of them but one
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
@@ -267,6 +267,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`City_Gold_Breakdown`](ROUTINES.md#city_gold_breakdown) in `SBFB90.C`: total took the taxes before they are doubled here, so a Dwarven city's roads, Marketplace and Bank rows show less than City_Gold gives
 - [`City_Gold_Breakdown`](ROUTINES.md#city_gold_breakdown) in `SBFB90.C`: the taxes alone, though the guild doubles the terrain specials' gold too, so the row shows less than it gives in a city with Silver Ore, Gold Ore or Gems
 - [`City_Gold_Breakdown`](ROUTINES.md#city_gold_breakdown) in `SBFB90.C`: gold[0] is already doubled for Dwarven, so this counts their taxes twice over and the row shows more than Prosperity gives
+- [`City_Power_Breakdown`](ROUTINES.md#city_power_breakdown) in `SBFB90.C`: the test is the wrong way round: Evil Presence should take the religious power of an owner without Death spell books (City_Unrest and the casting check spare those with them), but this row shows the loss only for an owner with them; City_Power takes nothing for it either way
 - [`Fit_Terrain_To_Neighbors`](ROUTINES.md#fit_terrain_to_neighbors) in `SC4570.C`: only Terrain_Class wraps x: when a square at x 0 or 59 changes, the tile fitted to the square across the map's east or west edge is stored one row off, at x 59 of the row above or x 0 of the row below, which can turn into Desert, Tundra, Mountain or Hills
 - [`Add_Random_Terrain_Special`](ROUTINES.md#add_random_terrain_special) in `SC4570.C`: & 0xE0 keeps only the top three bits, dropping the special: on the byte its one caller, Change_Square_To_Volcano, has cleared, a new Volcano never gets its mineral
 - [`Find_Depletion_Square`](ROUTINES.md#find_depletion_square) in `SC4570.C`: city_found == 0 where -1 is meant: the loop never runs and -1 is returned at once, so the Depletion event never strikes

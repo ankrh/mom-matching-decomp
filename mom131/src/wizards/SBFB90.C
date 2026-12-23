@@ -1775,11 +1775,13 @@ int far City_Research_Breakdown(int city, int *research)
 }
 /*
  * Fills the city's power breakdown rows (15, as the city screen lists them): 0 the fortress (its
- * spell books, +5 on Myrror), 1 race, 2-5 Shrine, Temple, Parthenon and Cathedral (+50% for Divine
- * or Infernal Power), 6 Alchemists Guild, 7 Wizards Guild, 8-11 Mithril Ore, Adamantium Ore, Quork
- * and Crysx Crystals, 12 Miners Guild, 13 Dark Rituals, 14 Evil Presence (a loss); the religious
- * rows are halved or doubled under a Good or Bad Moon. Returns 0 under Mana Short, for an outpost
- * or a neutral city, else no value.
+ * spell books, +5 on Myrror), 1 race (Dark Elf the population, High Elf, Beastmen and Draconian
+ * half of it), 2-5 Shrine, Temple, Parthenon and Cathedral (+50% for Divine or Infernal Power),
+ * 6 Alchemists Guild, 7 the Wizards Guild's upkeep (the screen draws it as a minus), 8-11 Mithril
+ * Ore, Adamantium Ore, Quork and Crysx Crystals, 12 Miners Guild, 13 Dark Rituals, 14 Evil
+ * Presence (a loss); the religious rows and Dark Rituals are doubled for a Life wizard under a
+ * Good Moon or a Death wizard under a Bad Moon, and halved the other way round. Returns 0 under
+ * Mana Short, for an outpost or a neutral city, else no value.
  */
 int far City_Power_Breakdown(int city, int *power)
 {
@@ -1852,7 +1854,10 @@ int far City_Power_Breakdown(int city, int *power)
         power[5] += power[5];
         power[13] += power[13];
     }
-    /* Evil Presence takes the religious power of a wizard with Death books */
+    /* BUG: the test is the wrong way round: Evil Presence should take the religious power of an
+       owner without Death spell books (City_Unrest and the casting check spare those with them),
+       but this row shows the loss only for an owner with them; City_Power takes nothing for it
+       either way */
     if (city_list[city].city_spells[3] != 0 && wizard_records[owner].spell_books[4] != 0) {
         power[14] = power[2] + power[3] + power[4] + power[5] + power[13];
     }
