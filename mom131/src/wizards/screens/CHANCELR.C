@@ -344,9 +344,10 @@ void far Draw_Turn_Event_Report(int from_advisor)
         Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         for (i = 0; i < num_unit_spells_dissipated; i++) {
-            /* BUG: unit_spells_dissipated holds unit_list indices, not unit types: each unit whose
-               enchantments dissipated is listed under the name of whatever unit type has its index
-               (or, for an index past the unit types, under whatever text lies beyond them) */
+            /* BUG: under UNIT SPELLS DISSIPATED each unit is listed not by its own name but by that
+               of whatever unit type has its unit number, or by stray text for a number past the 198
+               unit types. Dissipate_Unit_Spells stores unit_list indices, cut to a byte, in
+               unit_spells_dissipated, and they are read here as indices into unit_types. */
             end_x = Draw_Clipped_String(0x46, report_text_top + report_scroll_y + y, unit_types[unit_spells_dissipated[i]].name);
             y += 7;
         }
