@@ -161,9 +161,10 @@ void far Build_Overland_Spell_Book(int mode, register int spells_per_page)
         research_per_realm[i] = research + (int)((long)research * count / 100L);
     }
     wizard_records[0].skill = Calculate_Wizard_Skill(0);
-    /* BUG: mana_percent times power overflows an int past 32767 (power above 327 with all of it to
-       mana), so mana_income goes negative and the book's turns to cast come from too little mana.
-       Fixed in CP 1.60 (W450FIX). */
+    /* BUG: a wizard whose power times the percent of it going to mana passes 32767 (over 327 power
+       with all of it to mana) may be shown too many turns to cast in the spell book.
+       wizard_records[0].mana_percent * power overflows an int, so mana_income, and with it
+       casting_limit, comes out too small or negative. Fixed in CP 1.60 (W450FIX). */
     mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100 - Total_Mana_Upkeep(0);
     hero_skill = Hero_Caster_Skill_Bonus(0);
     if (mana_income + wizard_records[0].mana > wizard_records[0].skill + hero_skill)
@@ -348,8 +349,9 @@ int far Build_Combat_Spell_Book(int caster)
     }
     Build_Spell_Book_Pages(6);
     Undo_Space_To_Mark(screen_space);
-    /* BUG: > where >= was meant: a book exactly combat_spell_book_page pages long, as a caster's with
-       fewer spells after a longer book was left at its last two pages, opens at two blank pages past its end */
+    /* BUG: a combat spell book with exactly as many pages as the page the last one was left open at
+       (a caster with fewer spells than the last, say) opens at two blank pages past its end.
+       combat_spell_book_page is compared with num_spell_book_pages by > where >= was meant. */
     if (combat_spell_book_page > num_spell_book_pages)
         combat_spell_book_page = num_spell_book_pages - 2;
     return can_cast;
@@ -467,9 +469,10 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
     for (row = 0; row < 6; row++) {
         if (page.num_spells > row) {
             spell = page.spells[row];
-            /* LATENT BUG: battle unit 19 is costed as the human wizard (< 20 was meant); only a
-               spellcasting battle unit 19 would set it off, and the two sides bring at most 18
-               units, those summoned in battle casting no spells. Fixed in CP 1.60 (W720FIX). */
+            /* LATENT BUG: battle unit 19's spell book would show its spells' costs, and how often it
+               may cast them, at the human wizard's cost of them, not their own. caster < 19 is tested
+               where < 20 was meant; but the two sides bring at most 18 units, and those summoned in
+               battle cast no spells. Fixed in CP 1.60 (W720FIX). */
             cost = caster < 19 ? spell_data[abs(spell)].cost : Calculate_Spell_Cost(0, abs(spell), 1);
             if (cost == 0) {
                 casts = 40;
@@ -676,8 +679,9 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
         Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[page].title);
         /* the right-hand page lying under it */
         page = forward == 1 ? cur_spell_book_page + 3 : cur_spell_book_page + 1;
-        /* BUG: the right-hand page always exists, so this is always true: turning forward onto the last
-           two pages shows the next-page corner until the turn ends */
+        /* BUG: turning forward onto the book's last two pages shows the next-page corner while the leaf
+           turns. page < num_spell_book_pages tests the right-hand page itself, which always exists,
+           where a page after it was meant. */
         if (page < num_spell_book_pages && spell_book_mode == 1)
             Draw_Picture(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
         if (combat == 0)
@@ -689,9 +693,9 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
         for (i = 1; i < 5; i++)
             colors[i] = 0x2E;
         Set_Font_Colors(4, colors);
-        /* BUG: compares sections even when the book is ordered by realm (spell_book_ordering 0), so the
-           title of a right-hand page starting a realm is missing while the leaf turns if its first spell
-           is of the same section as the page before's. Fixed in CP 1.60 (W703FIX). */
+        /* BUG: in a book ordered by realm, a right-hand page starting a realm shows no title while the
+           leaf turns if its first spell is of the same section as the page before's. The pages' first
+           spells are compared by section whatever spell_book_ordering is. Fixed in CP 1.60 (W703FIX). */
         if (spell_data[spell_book_pages[page - 1].spells[0]].section != spell_data[spell_book_pages[page].spells[0]].section)
             Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[page].title);
         if (forward == 0)
@@ -716,10 +720,11 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
         for (i = 1; i < 5; i++)
             colors[i] = 0x2E;
         Set_Font_Colors(4, colors);
-        /* BUG: a left-hand page is always titled, but only the one turned to going forward (two pages on)
-           is let through here: turning back, the lifting left-hand page loses its title in the first two
-           frames unless its first spell is of another section than the page before's; a right-hand
-           page on the leaf is tested by section as above. Fixed in CP 1.60 (W703FIX). */
+        /* BUG: turning back, the lifting left-hand page shows no title in the first two frames if its
+           first spell is of the same section as the page before's, and a right-hand page on the leaf
+           loses its title as above. Every left-hand page is titled, but only the one turned to going
+           forward passes abs(page - cur_spell_book_page) == 2; the others are tested by section.
+           Fixed in CP 1.60 (W703FIX). */
         if (abs(page - cur_spell_book_page) == 2 ||
             spell_data[spell_book_pages[page - 1].spells[0]].section != spell_data[spell_book_pages[page].spells[0]].section)
             Draw_String_Centered_To_Bitmap(0x3E, 0x1E, spell_book_pages[page].title, turning_bitmap);
@@ -814,8 +819,9 @@ void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_
                 }
             }
             count--;
-            /* LATENT BUG: the page holding the spell (num_spell_book_pages) was meant, not its slot on
-               the page; every caller sets cur_spell_book_page itself afterwards, so no book opens at it */
+            /* LATENT BUG: the book would open at the page numbered by the spell being cast's place on
+               its page, not at the page holding it. cur_spell_book_page is set to slot where
+               num_spell_book_pages was meant; but every caller sets cur_spell_book_page itself afterwards. */
             if (spells_per_page != 4 && abs(spell_list[entry]) == wizard_records[0].casting_spell)
                 cur_spell_book_page = slot;
             spell_book_pages[num_spell_book_pages].spells[slot - 1] = spell_list[entry];
