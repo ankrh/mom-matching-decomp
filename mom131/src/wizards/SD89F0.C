@@ -1352,9 +1352,7 @@ void far Apply_Earth_To_Mud(int x, int y)
 {
     register int dx;
     register int dy;
-    register int center_x;
 
-    center_x = x;  /* the original's register copy of x */
     /* BUG: nothing keeps the 5x5 on the grid, and the spell may be aimed at any square on the
        screen. Within two squares of the west or east edge, the mud runs on into the row before
        or after, on the grid's far side, where most squares are off the battlefield and become
@@ -1363,12 +1361,12 @@ void far Apply_Earth_To_Mud(int x, int y)
        decorations and of a city's houses, which then are drawn elsewhere. */
     for (dy = -2; dy < 3; dy++) {
         for (dx = -2; dx < 3; dx++) {
-            if (combat_map->terrain[y + dy][center_x + dx] == 0 ||
-                combat_map->terrain[y + dy][center_x + dx] == 2) {
-                combat_map->mud[y + dy][center_x + dx] = 1;
-                combat_map->walking_costs[y + dy][center_x + dx] = 12;
-                combat_map->unused_walking_costs[y + dy][center_x + dx] = 12;
-                combat_map->sailing_costs[y + dy][center_x + dx] = 12;
+            if (combat_map->terrain[y + dy][x + dx] == 0 ||
+                combat_map->terrain[y + dy][x + dx] == 2) {
+                combat_map->mud[y + dy][x + dx] = 1;
+                combat_map->walking_costs[y + dy][x + dx] = 12;
+                combat_map->unused_walking_costs[y + dy][x + dx] = 12;
+                combat_map->sailing_costs[y + dy][x + dx] = 12;
             }
         }
     }
