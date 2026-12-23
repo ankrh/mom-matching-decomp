@@ -157,6 +157,12 @@ void far Build_Overland_Spell_Book(int mode, register int spells_per_page)
     Compute_Wizards_Power();
     Distribute_Power(&count, &count, &research, 0);
     for (i = 0; i < 6; i++) {
+        /* BUG: a Conjurer's research book shows the turns to research every Death and Arcane spell
+           with the 25% bonus for summonings, and those of the summonings of the other realms without
+           it. Each realm's research_per_realm takes Spell_Research_Bonus of its first spell, i * 40 + 1
+           (Skeletons and Magic Spirit are summonings; Earth to Mud, Resist Magic, Warp Wood and Bless
+           are not), but the summoning bonus goes by the spell's own type, as Mana_Research_Skill_Income
+           gives it to the spell being researched. Fixed in CP 1.60 (W652FIX). */
         count = Spell_Research_Bonus(0, i * 40 + 1);
         research_per_realm[i] = research + (int)((long)research * count / 100L);
     }
@@ -277,6 +283,12 @@ int far Build_Combat_Spell_Book(int caster)
             n = unit_list[battle_units[caster].unit_idx].unit_type;
             for (i = 0; i < 4; i++) {
                 listed = 0;
+                /* BUG: a hero's own Life spells from True Light on and its Death spells (Prayer, Holy
+                   Word, Black Sleep, Wrack and the like) are missing from the human's combat spell
+                   book unless the wizard knows them, and so is every spell the hero holds after one.
+                   hero_stats[].spells[] is a signed char, so a spell number of 128 or more reads
+                   negative, is taken for the end of the list by "<= SPELL_NONE" and stops the loop.
+                   Fixed in CP 1.60 (IW074). */
                 if (hero_stats[0][n].spells[i] <= SPELL_NONE) {
                     break;
                 } else {    /* the else is needed for the bytes */
