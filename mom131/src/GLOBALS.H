@@ -2875,14 +2875,14 @@ extern int build_screen_x, build_screen_y;
 extern char g_C02E[];
 extern int build_choice_idx;
 extern char g_C02A[];
-extern int build_row_width, build_row_height, g_C024, g_C022, g_C020, g_C01E, unit_column_x, unit_column_y, build_row_spacing, building_column_x, building_column_y;
+extern int build_row_width, build_row_height, build_unused_x1, build_unused_y1, build_unused_x2, build_unused_y2, unit_column_x, unit_column_y, build_row_spacing, building_column_x, building_column_y;
 extern int *build_choice_controls;
 extern int group_list_escape_control, group_list_control;
 extern char g_C00A[];
 extern int build_cancel_control, build_ok_control, g_C004, build_item_picture_buf, num_build_choices, num_supported_choices, num_unit_choices, city_garrison_full;
 extern int *build_choices;
 extern struct Ability_List *build_abilities;
-extern void *g_BFF4;
+extern void *build_unused_buf;
 extern char *building_description;
 /* MAINSCR.C */
 extern int main_screen_changed, minimap_picture, group_grid_left, group_grid_top;

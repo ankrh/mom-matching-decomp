@@ -5,7 +5,7 @@
  */
 #include "GLOBALS.H"
 char *building_description;  /* the BUILDESC record of the chosen building, 200 bytes */
-void *g_BFF4;
+void *build_unused_buf;
 struct Ability_List *build_abilities;
 int *build_choices;  /* 20 entries: a building index, or a unit type + 100 */
 int city_garrison_full;  /* 1 when the city already holds 9 units */
@@ -25,10 +25,10 @@ int building_column_x;
 int build_row_spacing;  /* pixels from one row to the next */
 int unit_column_y;
 int unit_column_x;
-int g_C01E;
-int g_C020;
-int g_C022;
-int g_C024;
+int build_unused_y2;
+int build_unused_x2;
+int build_unused_y1;
+int build_unused_x1;
 int build_row_height;  /* pixels */
 int build_row_width;  /* pixels */
 char g_C02A[2];
@@ -51,10 +51,10 @@ void far Run_Build_Screen(void)
     build_row_width = 0x4a;
     build_row_height = 0xb;
     build_row_spacing = 0xe;
-    g_C024 = 0x5a;
-    g_C022 = 0x1c;
-    g_C020 = 0x66;
-    g_C01E = 0x37;
+    build_unused_x1 = 0x5a;
+    build_unused_y1 = 0x1c;
+    build_unused_x2 = 0x66;
+    build_unused_y2 = 0x37;
     unit_column_x = build_screen_x + 0xf0;
     unit_column_y = build_screen_y + 4;
     building_column_x = build_screen_x;
@@ -186,12 +186,12 @@ void far Run_Build_Screen(void)
 }
 
 /* Allocates the build screen's buffers from the near heap: text_buf, the chosen unit's abilities,
-   g_BFF4, the choices and their controls, and the chosen building's BUILDESC record. */
+   build_unused_buf, the choices and their controls, and the chosen building's BUILDESC record. */
 void far Allocate_Build_Screen_Buffers(void)
 {
     text_buf = Near_Allocate_First(80);
     build_abilities = Near_Allocate_Next(1520);
-    g_BFF4 = Near_Allocate_Next(110);
+    build_unused_buf = Near_Allocate_Next(110);
     build_choices = Near_Allocate_Next(40);
     build_choice_controls = Near_Allocate_Next(50);
     building_description = Near_Allocate_Next(200);
@@ -273,11 +273,11 @@ void far Draw_Build_Screen_Contents(void)
     x = build_screen_x;
     y = build_screen_y;
     g_C004 = 0;
-    unused_x1 = x + g_C024;  /* the four unused_ are never read, but in the original */
-    unused_y1 = y + g_C022;
+    unused_x1 = x + build_unused_x1;  /* the four unused_ are never read, but in the original */
+    unused_y1 = y + build_unused_y1;
     Set_Font(2, 1, 0, 0);
-    unused_x2 = x + g_C020;
-    unused_y2 = y + g_C01E;
+    unused_x2 = x + build_unused_x2;
+    unused_y2 = y + build_unused_y2;
     choice = build_choices[build_choice_idx];
     /* help for the unit view's parts: 28-30 a building's, 31-42 a unit's; 32 keeps what
        Set_Build_Screen_Help loaded, for both */
