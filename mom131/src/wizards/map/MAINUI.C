@@ -112,10 +112,12 @@ void far Play_Background_Music(void)
 void far Select_Group_Of_Unit(int unit)
 {
     Empty_Player_Group_Hook(human_player);
-    /* BUG: every caller (Cast_Summon_Hero_Or_Champion, Cast_Incarnation, Cast_Resurrection, Cast_Overland_Spell) calls it
-       with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's
-       or hero's square, so unit is a stray word of the caller's stack and the group selected is that
-       of whatever unit it indexes, not the new one. Fixed in CP 1.60 (W564FIX). */
+    /* BUG: after the human player summons a unit or gains a hero by Summon Hero, Summon Champion,
+       Incarnation or Resurrection, the new unit is not selected: the group selected, and brought
+       into the map view, is the player's group on the square of some other unit, or none. Every
+       caller (Cast_Summon_Hero_Or_Champion, Cast_Incarnation, Cast_Resurrection, Cast_Overland_Spell)
+       sets only map_focus_x, map_focus_y and map_plane and passes no unit, so unit is a stray word
+       of the caller's stack. Fixed in CP 1.60 (W564FIX). */
     Select_Group_At_Square(human_player, &map_view_x, &map_view_y, unit_list[unit].plane, unit_list[unit].x, unit_list[unit].y);
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
