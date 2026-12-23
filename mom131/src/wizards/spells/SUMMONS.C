@@ -53,8 +53,9 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
         }
     } else {
         /* shown with the Enemy Spells option on to a human with Detect Magic who has met player */
-        /* BUG: kind is not tested here, so a computer wizard's Summon Champion is shown to the
-           human as "Hero Summoned" (-2, -3), not "Champion Summoned" (-20, -30). */
+        /* BUG: a computer wizard's Summon Champion is shown to the human as "Hero Summoned", not
+           "Champion Summoned". kind is not tested here, so Run_Summoning_Screen gets -2 or -3,
+           never -20 or -30. */
         if (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[player] == 1) {
             if (hero_stats[player][hero].abilities & HERO_FEMALE)
                 Run_Summoning_Screen(-3, 3, player);
@@ -65,9 +66,10 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
         Make_Room_In_Group(unit_count - 1);
         hero_stats[player][hero].level = -20;
     }
-    /* LATENT BUG: no value is returned on success, so the caster's check of the result reads
-       whatever is left in AX; it looks at it only for Chaos and Death spells (Nature's Wrath),
-       and both summonings are Arcane. */
+    /* LATENT BUG: were the spell Chaos or Death, Nature's Wrath would answer a successful cast
+       only by chance. No value is returned on success, so Cast_Overland_Spell's ok holds whatever
+       is left in AX; it reads ok only to test for Nature's Wrath, which answers only Chaos and
+       Death spells, and both summonings are Arcane. */
 }
 /*
  * Casts Incarnation for player: the Chosen (hero 34) for a free hero slot, offered to the human,
@@ -90,9 +92,8 @@ int far Cast_Incarnation(register int player)
         }
         return 0;
     }
-    /* BUG: only -20 counts as already had, but a Chosen who has died is stored as -(level + 1), so
-       Incarnation calls it back, and Add_Hero takes that negative number for its level: the Chosen
-       returns at a level below 0, with experience read from before the start of level_experience. */
+    /* only -20 counts as already had: Remove_Unit stores a Chosen who has died or left at its
+       level, so Incarnation calls it back at that level */
     if (hero_stats[player][34].level != -20)
         hero = 34;
     else
@@ -127,9 +128,10 @@ int far Cast_Incarnation(register int player)
         Make_Room_In_Group(unit_count - 1);
         hero_stats[player][hero].level = -20;
     }
-    /* LATENT BUG: no value is returned on success, so the caster's check of the result reads
-       whatever is left in AX; it looks at it only for Chaos and Death spells (Nature's Wrath),
-       and Incarnation is Life. */
+    /* LATENT BUG: were the spell Chaos or Death, Nature's Wrath would answer a successful cast
+       only by chance. No value is returned on success, so Cast_Overland_Spell's ok holds whatever
+       is left in AX; it reads ok only to test for Nature's Wrath, which answers only Chaos and
+       Death spells, and Incarnation is Life. */
 }
 
 /*
@@ -169,10 +171,10 @@ void far Chaos_Rift_Strike_City(int city)
     if (count != old_count && city_list[city].owner == 0) {
         survivor = 0;
         for (i = 0; i < old_count; i++) {
-            /* BUG: List_City_Garrison leaves garrison[] past the new count as it was, so a slain unit
-               can still match a stale entry there and go unreported in the human's turn summary:
-               such as one at the end of the list, and always the last to die if the whole
-               garrison falls. */
+            /* BUG: a unit Chaos Rift slays can go unreported in the human's End of Turn Summary: such
+               as one at the end of the garrison, and always the last to die if the whole garrison
+               falls. List_City_Garrison leaves garrison[] past the new count as it was, so a slain
+               unit can still match a stale entry there. */
             if (garrison[survivor] != old_garrison[i]) {
                 if (num_killed_units < 20) {
                     killed_units[num_killed_units].unit_type = unit_list[old_garrison[i]].unit_type;
@@ -222,8 +224,9 @@ void far Meteor_Storm_Strike(int player)
         List_City_Garrison(i, &count, garrison);
         for (j = 0; j < count; j++)
             in_city[garrison[j]] = 1;
-        /* BUG: passes the human (0) as the caster, not player, so a city's Nightshade stops a
-           computer wizard's storm by the human's casting cost and retorts rather than the caster's. */
+        /* BUG: a city's Nightshade stops a computer wizard's Meteor Storm by the human's casting
+           cost and retorts, not the caster's. Spell_Passes_City_Defenses is passed the human (0)
+           as the caster, not player. */
         if (Spell_Passes_City_Defenses(SPELL_METEOR_STORM, i, 0, 0) == 0)
             continue;
         if (city_list[i].owner == player)
@@ -285,11 +288,11 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
 {
     int i;
 
-    /* BUG: Add_Unit's result goes unchecked, and the routine returns 1 all the same. Hero offers
-       check only for 1000 units, so past Add_Unit's limit (over 950 units for a computer wizard,
-       over 980 for the human) no unit is made: the last unit in unit_list, whoever's it is,
-       becomes the hero instead. A computer wizard still pays for it; the human is offered it,
-       and rejecting it removes that unit. */
+    /* BUG: a lair's prisoner, offered to the human when there are over 980 units, is the last unit
+       in unit_list, whoever's it is, made over as the hero; rejecting it removes that unit. Past
+       Add_Unit's limit no unit is made, but its result goes unchecked and the routine returns 1
+       all the same. Hire offers stop at 947 units and the summonings at 950 and 980, but
+       Roll_Lair_Treasure checks no unit limit for a prisoner. */
     Add_Unit(unit_type, player, wizard_fortresses[player].x, wizard_fortresses[player].y, wizard_fortresses[player].plane, -1);
     unit_list[unit_count - 1].finished = 0;
     unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
@@ -337,8 +340,9 @@ int far Cast_Resurrection(register int player)
 
     count = 0;
     if (unit_count >= 980 || (unit_count >= 950 && player != 0)) {
-        /* BUG: not only for the human: a computer wizard's Resurrection past 950 units shows the
-           human its message on the unit limit too. */
+        /* BUG: a computer wizard's Resurrection past 950 units shows the human the message on the
+           unit limit. Unlike the routine's other messages, this one is shown without testing
+           player == 0. */
         Redraw_And_Show_Main_Screen();
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
         Show_Warning(message_buffer);
@@ -397,9 +401,10 @@ int far Cast_Resurrection(register int player)
         Make_Room_In_Group(unit_count - 1);
     }
     hero_stats[player][hero].level = -20;
-    /* LATENT BUG: no value is returned on success, so the caster's check of the result reads
-       whatever is left in AX; it looks at it only for Chaos and Death spells (Nature's Wrath),
-       and Resurrection is Life. */
+    /* LATENT BUG: were the spell Chaos or Death, Nature's Wrath would answer a successful cast
+       only by chance. No value is returned on success, so Cast_Overland_Spell's ok holds whatever
+       is left in AX; it reads ok only to test for Nature's Wrath, which answers only Chaos and
+       Death spells, and Resurrection is Life. */
 }
 
 /*
@@ -556,12 +561,12 @@ int far Cast_Plane_Shift(register int player)
                 Update_Visible_Squares();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             } else if (Square_Is_Visible(x, y, other_plane) != 0)
-                /* BUG: map_plane is the plane the human is viewing, set to the group's plane only if
-                   the human saw the group fade out. When a computer wizard's group shifts from a
-                   square the human cannot see, while the human views that plane, to one they can
-                   see, the arrival below plays with sound and frame never set: it plays an unset
-                   sound and copies the picture to an unset place in memory, corrupting it. Fixed in
-                   CP 1.60 (W663FIX). */
+                /* BUG: when a computer wizard's group shifts from a square the human cannot see, on
+                   the plane the human views, to one they can see, its arrival plays an unset sound
+                   and copies the picture to an unset place in memory, corrupting it. map_plane, the
+                   plane the human views, is set to the group's plane only if the human saw the
+                   group fade out, which alone sets sound and frame; toggling it here shows the
+                   arrival below without them. Fixed in CP 1.60 (W663FIX). */
                 map_plane = (map_plane + 1) % 2;
         } else if (player == 0) {
             /* the human sees the group shift across and bounce back */
@@ -710,9 +715,9 @@ void far Gaias_Blessing_Restore_Land(int city)
     for (x = city_list[city].x - 2; x <= city_list[city].x + 2; x++) {
         if (x < 0)
             wrapped_x = x + 60;
-        /* BUG: should be x >= 60: for a city at x 58 or 59, column 60 stays unwrapped, so the
-           blessing skips the square at x 0 and acts on the next row's x 0 instead (or, on the
-           bottom row, past the end of the plane's map) */
+        /* BUG: for a city at x 58 or 59, Gaia's Blessing skips the squares at x 0 and acts on the
+           next row's x 0 instead (or, from the bottom row, past the end of the plane's map). The
+           test is x > 60, not x >= 60, so column 60 stays unwrapped. */
         else if (x > 60)
             wrapped_x = x - 60;
         else
@@ -722,8 +727,8 @@ void far Gaias_Blessing_Restore_Land(int city)
                 continue;
             if (Square_Is_Desert(wrapped_x, y, plane) && Roll_Die(100) <= 10)
                 Change_Square_To_Grasslands(wrapped_x, y, plane);
-            /* BUG: Square_Is_Volcano also counts a Chaos Node, so a Chaos Node near the city can
-               turn into Hills. Fixed in CP 1.60 (W492FIX). */
+            /* BUG: a Chaos Node near the city can turn into Hills. Square_Is_Volcano also counts a
+               Chaos Node (tile 0xAA). Fixed in CP 1.60 (W492FIX). */
             if (Square_Is_Volcano(wrapped_x, y, plane) && Roll_Die(100) <= 10)
                 Change_Square_To_Hills(wrapped_x, y, plane);
             if (Square_Has_Corruption(wrapped_x, y, plane) && Roll_Die(100) <= 20)
@@ -853,11 +858,12 @@ void far Nightshade_Dispel_City_Spells(register int city)
     register int i;
 
     city_spells = city_list[city].city_spells;
-    /* BUG: the loop takes in slot 0x5C - 0x43, the Nightshade count itself, as if wizard
-       count - 1 had cast a spell there, so a count other than the owner's number + 1 may dispel
-       itself to 0. Count_Nightshade_In_Cities counts it anew later in the turn, but Meteor Storm
-       strikes before that, past no Nightshade; and a city it skips (one that has lost its
-       Shrine, Temple, guilds and the like) keeps the 0. */
+    /* BUG: a city's Nightshade can dispel itself: Meteor Storm then strikes the city that turn
+       past no Nightshade, and a city that has lost its Shrine, Temple, guilds and the like loses
+       its Nightshade for good. The loop takes in slot 0x5C - 0x43, the Nightshade count itself,
+       as if wizard count - 1 had cast a spell there, so a count other than the owner's number + 1
+       may be dispelled to 0; Count_Nightshade_In_Cities counts it anew only after Meteor Storm
+       strikes, and skips such a city. */
     for (i = 0; i < 26; i++) {
         if (city_spells[i] > 0 && city_spells[i] != city_list[city].owner + 1) {
             spell = City_Spell_To_Spell(i);
@@ -913,9 +919,9 @@ int far Cast_Lycanthropy(register int player)
                 ok = 1;
         }
     } else
-        /* BUG: unlike the human's pick, the computer's does not refuse Chaos Channeled or undead
-           units, so a computer wizard may turn one into Werewolves that keep their Demon Skin,
-           Demon Wings, Fire Breath or undeath. */
+        /* BUG: a computer wizard may turn a Chaos Channeled or undead unit into Werewolves that
+           keep their Demon Skin, Demon Wings, Fire Breath or undeath. Unlike the human's pick,
+           AI_Pick_Unit_Spell_Target does not refuse units with those mutations. */
         picked = AI_Pick_Unit_Spell_Target(0, &unit, SPELL_LYCANTHROPY, player);
     if (picked == 1) {
         if (player == 0 || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) != 0) {
@@ -1004,9 +1010,9 @@ int far Cast_Spell_Of_Return(int player_arg)
             picked = Pick_Spell_Target(5, &city, &y, &plane, &screen_x, &screen_y, "Spell of Return");
         while (picked == 0);
     } else
-        /* BUG: Move Fortress's pick (0x1C) takes only a city whose own units rate above those at the
-           old fortress, so a banished computer wizard with no units in its cities finds none: the
-           spell is then spent with no effect and the wizard stays banished. */
+        /* BUG: a banished computer wizard with no units in its cities spends its Spell of Return
+           with no effect and stays banished. Move Fortress's pick, AI_Find_Move_Fortress_City,
+           takes only a city whose own units rate above those at the old fortress, and finds none. */
         picked = AI_Pick_City_Spell_Target(5, &city, SPELL_MOVE_FORTRESS, player);
     if (picked == 1) {
         Open_City_Spell_View(city, SPELL_SPELL_OF_RETURN, player);
