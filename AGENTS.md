@@ -16,16 +16,16 @@
 
 ## Purpose
 
-A byte-matching C reconstruction of Master of Magic: C source that Borland C++ 3.1 compiles to
-exactly the code of the game's executables. MoM 1.31 comes first, the whole game in the end,
-the combat routines (battle-unit stats and attack resolution) first.
+A byte-matching C reconstruction of Master of Magic 1.31: C source that Borland C++ 3.1 compiles
+to exactly the code of its executables.
 
 The source is arranged as a 1994 programmer most likely wrote it, not in a form whose only
 reason is that it makes the bytes match: its code, data, headers and files, in matching and in
 the naming and code-structure passes alike (user, 2026-12-21).
 
-Each version is a separate source tree, in its own directory: `mom131/` for MoM 1.31. A later
-version, such as CP 1.60, may hold only the files it changes (user, 2026-12-18).
+The source tree is `mom131/`. Later versions, such as CP 1.60, are not reconstructed: their
+fixes are noted at the bugs they fix. A readable source with their fixes, which could not be
+matched, belongs to a project of its own (user, 2026-12-23).
 
 Game files are not part of the repository.
 

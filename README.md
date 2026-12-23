@@ -10,7 +10,7 @@ likely wrote it, not just in whatever form happens to match.
 
 ## How far it has come
 
-Master of Magic 1.31, the version sold today as Master of Magic Classic, comes first.
+The project reconstructs Master of Magic 1.31, the version sold today as Master of Magic Classic.
 
 - **Matching: done.** Every routine of the game's three programs compiles to the game's own
   code: MAGIC.EXE, the program players start (the main menu, loading a game and setting up a new
@@ -21,8 +21,9 @@ Master of Magic 1.31, the version sold today as Master of Magic Classic, comes f
   terms (`GLOSSARY.md`), and the routines are named and commented, from the bottom of the call
   graph up, by AI agents whose every change is checked against the game's bytes. Routines that
   nothing calls are named `Unused_`, and empty ones that something calls, `Empty_`.
-- **Later:** a second pass over what still reads oddly, naming the source files, then the rest of
-  the assembly; later versions of the game, such as the community patches, after that.
+- **Later:** comments for the rest of the assembly, and a review of the bug notes. Later versions, such as the Community Patch, are not reconstructed: the notes
+  name the patch that fixes each bug, and a readable source with those fixes would be a project
+  of its own.
 
 [`mom131/ROUTINES.html`](https://ankrh.github.io/mom-matching-decomp/mom131/ROUTINES.html) lists every routine, file by file, with what it
 does, the bugs of the original that the source marks (including latent ones that the game never
