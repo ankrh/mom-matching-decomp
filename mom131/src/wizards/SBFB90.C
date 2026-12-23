@@ -879,7 +879,9 @@ int far City_Minimum_Farmers(int city)
     } else {
         food_per_farmer = 2;
     }
-    for (farmers = 0, food = 0; food < food_needed && farmers < population; ) {
+    farmers = 0;
+    food = 0;
+    while (food < food_needed && farmers < population) {
         farmers++;
         food = farmers * food_per_farmer;
         if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
@@ -1402,32 +1404,22 @@ void far Update_City_Areas(void)
         city_plane = city_list[i].plane;
         for (dy = -2; dy < 3; dy++) {
             y = city_y + dy;
-            /* two tests, not one ||: the bytes need them */
-            if (y < 0) {
-                continue;
-            }
-            if (y >= 40) {
-                continue;
-            }
-            for (dx = -2; dx < 3; dx++) {
-                x = city_x + dx;
-                /* BUG: x is cut off at the map's east and west edges, not wrapped as the cities'
-                   squares are (List_Uncorrupted_City_Squares), so two cities sharing squares
-                   across the edge each get them in full */
-                if (x < 0) {
-                    continue;
-                }
-                if (x >= 60) {
-                    continue;
-                }
-                /* not one of the four corners */
-                if ((dy != -2 || (dx != -2 && dx != 2))
-                    && (dy != 2 || (dx != -2 && dx != 2))) {
-                    square = y * 60 + x;
-                    if (Far_Test_Bit(square, city_area_squares + city_plane * 2400)) {
-                        Far_Set_Bit(square, shared_city_area_squares + city_plane * 2400);
+            if (y >= 0 && y < 40) {
+                for (dx = -2; dx < 3; dx++) {
+                    x = city_x + dx;
+                    /* BUG: x is cut off at the map's east and west edges, not wrapped as the cities'
+                       squares are (List_Uncorrupted_City_Squares), so two cities sharing squares
+                       across the edge each get them in full */
+                    /* on the map and not one of the four corners */
+                    if (x >= 0 && x < 60
+                        && (dy != -2 || (dx != -2 && dx != 2))
+                        && (dy != 2 || (dx != -2 && dx != 2))) {
+                        square = y * 60 + x;
+                        if (Far_Test_Bit(square, city_area_squares + city_plane * 2400)) {
+                            Far_Set_Bit(square, shared_city_area_squares + city_plane * 2400);
+                        }
+                        Far_Set_Bit(square, city_area_squares + city_plane * 2400);
                     }
-                    Far_Set_Bit(square, city_area_squares + city_plane * 2400);
                 }
             }
         }
