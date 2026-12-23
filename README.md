@@ -22,6 +22,11 @@ Where the original does what its programmers cannot have meant, the source says 
 comment, or `LATENT BUG:` where nothing in the game can set it off, and names the Community
 Patch 1.60 patch that fixes it, where one does. Later versions themselves are not reconstructed.
 
+AI agents did the work, under one person's direction. The compiler proves the code: every
+routine compiles to the game's bytes. It proves nothing about the names, comments and bug notes,
+which the agents wrote and checked against the code, but which no person has read through. Some
+will be wrong. Please report what you find as an issue.
+
 ## The routines page
 
 [The routines page](https://ankrh.github.io/mom-matching-decomp/) (`index.html`) lists every
@@ -45,7 +50,7 @@ it, and what it calls and is called by. It can be searched and narrowed to the b
 You need Borland C++ 3.1, which the project does not supply, and DOS or DOSBox to run it in. In
 `src/MAKEFILE`, set `BC` to where Borland C++ is installed (`C:\BORLANDC` by default), put its
 `BIN` folder on the path, and run `MAKE` in `src/`. In DOSBox, with Borland C++ in
-`C:\BORLANDC` and the source mounted as D:
+`C:\BORLANDC` and `src/` mounted as D:
 
 ```
 set PATH=C:\BORLANDC\BIN
