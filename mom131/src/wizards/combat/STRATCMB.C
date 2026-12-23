@@ -2,10 +2,10 @@
 int far *leadership_bonus;    /* per player: best Leadership attack bonus in this combat */
 int far *resistance_to_all_bonus;    /* per player: best Resistance To All / Prayermaster bonus, plus holy_bonus */
 int far *holy_bonus;    /* per player: best Holy Bonus in this combat */
-int far *g_C8A2;
+int far *unused_C8A2;
 
 /* Sets up strategic combat's tables in screen_space: battle_units, cleared
-   combat_wide_enchantments, g_C8A2 (which nothing reads) and the per-player holy, resistance and
+   combat_wide_enchantments, unused_C8A2 (which nothing reads) and the per-player holy, resistance and
    leadership bonuses. */
 void far Allocate_Strategic_Combat_Tables(void)
 {
@@ -16,7 +16,7 @@ void far Allocate_Strategic_Combat_Tables(void)
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
-    g_C8A2 = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 4));
+    unused_C8A2 = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 4));
     holy_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
     resistance_to_all_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
     leadership_bonus = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));

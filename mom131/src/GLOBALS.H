@@ -3016,7 +3016,7 @@ extern int score_townsfolk_picture, score_spell_picture, score_year_picture, ban
 /* ITEMGIVE.C */
 extern char message_buffer[];
 /* STRATCMB.C */
-extern int far *g_C8A2, far *holy_bonus, far *resistance_to_all_bonus, far *leadership_bonus;
+extern int far *unused_C8A2, far *holy_bonus, far *resistance_to_all_bonus, far *leadership_bonus;
 /* CMBATTK.C */
 extern int spell_target_mode;
 /* AICOMBAT.C */
