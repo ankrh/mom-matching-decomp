@@ -26,21 +26,21 @@ void far Apply_Disenchant_Area(int caster, int strength)
     int i;
     int chance;
 
-    wide_spells[0] = 0x80;
-    wide_spells[1] = 0xA9;
-    wide_spells[2] = 0x6C;
-    wide_spells[3] = 0xAE;
-    wide_spells[4] = 0xB6;
-    wide_spells[5] = 0x66;
-    wide_spells[6] = 0x8C;
-    wide_spells[7] = 0x97;
-    wide_spells[8] = 0xA8;
-    wide_spells[9] = 0x23;
-    wide_spells[10] = 0x30;
-    wide_spells[11] = 0x4A;     /* Mass Invisibility */
-    wide_spells[12] = 0x21;
-    wide_spells[13] = 0xAA;
-    wide_spells[14] = 0x33;
+    wide_spells[0] = SPELL_TRUE_LIGHT;
+    wide_spells[1] = SPELL_DARKNESS;
+    wide_spells[2] = SPELL_WARP_REALITY;
+    wide_spells[3] = SPELL_BLACK_PRAYER;
+    wide_spells[4] = SPELL_WRACK;
+    wide_spells[5] = SPELL_METAL_FIRES;
+    wide_spells[6] = SPELL_PRAYER;
+    wide_spells[7] = SPELL_HIGH_PRAYER;
+    wide_spells[8] = SPELL_TERROR;
+    wide_spells[9] = SPELL_CALL_LIGHTNING;
+    wide_spells[10] = SPELL_COUNTER_MAGIC;
+    wide_spells[11] = SPELL_MASS_INVISIBILITY;
+    wide_spells[12] = SPELL_ENTANGLE;
+    wide_spells[13] = SPELL_MANA_LEAK;
+    wide_spells[14] = SPELL_BLUR;
     /* BUG: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the
        side of whichever unit i happens to name, so a hero may dispel its own side's spells instead */
     side = caster > 19 ? caster - 20 : battle_units[i].owner;
@@ -93,7 +93,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
         if ((magic_nodes[i].flags & NODE_WARPED) > 0 && magic_nodes[i].owner == side &&
             magic_nodes[i].x == combat_x && magic_nodes[i].y == combat_y &&
             magic_nodes[i].plane == combat_plane) {
-            chance = Cost_Against_Dispel(spell_data[186].cost, -1, spell_data[186].realm) + strength;
+            chance = Cost_Against_Dispel(spell_data[SPELL_WARP_NODE].cost, -1, spell_data[SPELL_WARP_NODE].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
                 magic_nodes[i].flags = magic_nodes[i].flags ^ NODE_WARPED;
@@ -104,7 +104,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
     /* the Magic Vortexes (spell 105) of other wizards */
     for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].owner != side) {
-            chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + strength;
+            chance = Cost_Against_Dispel(spell_data[SPELL_MAGIC_VORTEX].cost, vortexes[i].owner, spell_data[SPELL_MAGIC_VORTEX].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
                 Far_Delete_Record(i, vortexes, 12, num_vortexes);
@@ -125,10 +125,10 @@ void far Apply_Disenchant_Area(int caster, int strength)
                 city_spells[k] = 0;
                 Mark_Space(screen_space);
                 picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x34, screen_space);
-                if (spell == 0x57) {    /* Wall of Fire */
+                if (spell == SPELL_WALL_OF_FIRE) {
                     combat_map->wall_of_fire = 0;
                 }
-                if (spell == 0xB2) {    /* Wall of Darkness */
+                if (spell == SPELL_WALL_OF_DARKNESS) {
                     combat_map->wall_of_darkness = 0;
                 }
                 if (notices < 5) {
@@ -173,52 +173,52 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
     Near_Allocate_Mark();
     enchantment_spells = Near_Allocate_Next(0x40);
     combat_spell_spells = Near_Allocate_Next(0x1E);
-    enchantment_spells[0] = 0x63;
-    combat_spell_spells[0] = 0x35;
-    enchantment_spells[1] = 0x2C;
-    combat_spell_spells[1] = 0x2E;
-    enchantment_spells[2] = 0xB3;
-    combat_spell_spells[2] = 0;
-    enchantment_spells[3] = 0xA4;
-    combat_spell_spells[3] = 0x43;
-    enchantment_spells[4] = 0xAF;
-    combat_spell_spells[4] = 0x58;
-    enchantment_spells[5] = 0xB5;
-    combat_spell_spells[5] = 0xA2;
-    enchantment_spells[6] = 0x1F;
-    combat_spell_spells[6] = 0xA5;
-    enchantment_spells[7] = 0x10;
-    combat_spell_spells[7] = 0x59;
-    enchantment_spells[8] = 8;
-    combat_spell_spells[8] = 0x59;
-    enchantment_spells[9] = 2;
-    combat_spell_spells[9] = 0x59;
-    enchantment_spells[10] = 0x15;
-    combat_spell_spells[10] = 0;
-    enchantment_spells[11] = 7;
-    combat_spell_spells[11] = 0x46;
-    enchantment_spells[12] = 0x18;
-    combat_spell_spells[12] = 5;
-    enchantment_spells[13] = 0x7B;
-    combat_spell_spells[13] = 0x49;
-    enchantment_spells[14] = 0x36;
-    enchantment_spells[15] = 0x3E;
-    enchantment_spells[16] = 0x3F;
-    enchantment_spells[17] = 0x38;
-    enchantment_spells[18] = 0x29;
-    enchantment_spells[19] = 0x45;
-    enchantment_spells[20] = 0x5E;
-    enchantment_spells[21] = 0x56;
-    enchantment_spells[22] = 0x83;
-    enchantment_spells[23] = 0x7C;
-    enchantment_spells[24] = 0x82;
-    enchantment_spells[25] = 0x79;
-    enchantment_spells[26] = 0x8D;
-    enchantment_spells[27] = 4;
-    enchantment_spells[28] = 0x8A;
-    enchantment_spells[29] = 0x7E;
-    enchantment_spells[30] = 0x90;
-    enchantment_spells[31] = 0x8F;
+    enchantment_spells[0] = SPELL_IMMOLATION;
+    combat_spell_spells[0] = SPELL_VERTIGO;
+    enchantment_spells[1] = SPELL_GUARDIAN_WIND;
+    combat_spell_spells[1] = SPELL_CONFUSION;
+    enchantment_spells[2] = SPELL_BERSERK;
+    combat_spell_spells[2] = SPELL_NONE;
+    enchantment_spells[3] = SPELL_CLOAK_OF_FEAR;
+    combat_spell_spells[3] = SPELL_MIND_STORM;
+    enchantment_spells[4] = SPELL_BLACK_CHANNELS;
+    combat_spell_spells[4] = SPELL_SHATTER;
+    enchantment_spells[5] = SPELL_WRAITH_FORM;
+    combat_spell_spells[5] = SPELL_WEAKNESS;
+    enchantment_spells[6] = SPELL_REGENERATION;
+    combat_spell_spells[6] = SPELL_BLACK_SLEEP;
+    enchantment_spells[7] = SPELL_PATH_FINDING;
+    combat_spell_spells[7] = SPELL_WARP_CREATURE;
+    enchantment_spells[8] = SPELL_WATER_WALKING;
+    combat_spell_spells[8] = SPELL_WARP_CREATURE;
+    enchantment_spells[9] = SPELL_RESIST_ELEMENTS;
+    combat_spell_spells[9] = SPELL_WARP_CREATURE;
+    enchantment_spells[10] = SPELL_ELEMENTAL_ARMOR;
+    combat_spell_spells[10] = SPELL_NONE;
+    enchantment_spells[11] = SPELL_STONE_SKIN;
+    combat_spell_spells[11] = SPELL_HASTE;
+    enchantment_spells[12] = SPELL_IRON_SKIN;
+    combat_spell_spells[12] = SPELL_WEB;
+    enchantment_spells[13] = SPELL_ENDURANCE;
+    combat_spell_spells[13] = SPELL_CREATURE_BINDING;
+    enchantment_spells[14] = SPELL_SPELL_LOCK;
+    enchantment_spells[15] = SPELL_INVISIBILITY;
+    enchantment_spells[16] = SPELL_WIND_WALKING;
+    enchantment_spells[17] = SPELL_FLIGHT;
+    enchantment_spells[18] = SPELL_RESIST_MAGIC;
+    enchantment_spells[19] = SPELL_MAGIC_IMMUNITY;
+    enchantment_spells[20] = SPELL_FLAME_BLADE;
+    enchantment_spells[21] = SPELL_ELDRITCH_WEAPON;
+    enchantment_spells[22] = SPELL_TRUE_SIGHT;
+    enchantment_spells[23] = SPELL_HOLY_WEAPON;
+    enchantment_spells[24] = SPELL_HEROISM;
+    enchantment_spells[25] = SPELL_BLESS;
+    enchantment_spells[26] = SPELL_LIONHEART;
+    enchantment_spells[27] = SPELL_GIANT_STRENGTH;
+    enchantment_spells[28] = SPELL_PLANAR_TRAVEL;
+    enchantment_spells[29] = SPELL_HOLY_ARMOR;
+    enchantment_spells[30] = SPELL_RIGHTEOUSNESS;
+    enchantment_spells[31] = SPELL_INVULNERABILITY;
     Copy_Shown_Page_To_Back_Page();
 
     /* BUG: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster:
@@ -229,7 +229,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
     /* Magic Vortexes (spell 105) here, the caster's own too */
     for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].x == x && vortexes[i].y == y) {
-            chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + strength;
+            chance = Cost_Against_Dispel(spell_data[SPELL_MAGIC_VORTEX].cost, vortexes[i].owner, spell_data[SPELL_MAGIC_VORTEX].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
                 Far_Delete_Record(i, vortexes, 12, num_vortexes);
@@ -245,7 +245,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
         if (battle_units[unit].owner != side) {
             /* an enemy unit: under Spell Lock (spell 54) only the Spell Lock can go, unannounced */
             if (unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_SPELL_LOCK) {
-                chance = Cost_Against_Dispel(150, battle_units[unit].owner, spell_data[54].realm) + strength;
+                chance = Cost_Against_Dispel(150, battle_units[unit].owner, spell_data[SPELL_SPELL_LOCK].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     unit_list[battle_units[unit].unit_idx].enchantments = unit_list[battle_units[unit].unit_idx].enchantments ^ ENCHANTMENT_SPELL_LOCK;
@@ -331,7 +331,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
             }
             /* Haste (spell 70) */
             if (battle_units[unit].combat_spells & COMBAT_SPELL_HASTE) {
-                chance = Cost_Against_Dispel(spell_data[70].cost, battle_units[unit].owner, spell_data[70].realm) + strength;
+                chance = Cost_Against_Dispel(spell_data[SPELL_HASTE].cost, battle_units[unit].owner, spell_data[SPELL_HASTE].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
@@ -339,7 +339,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                     battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ COMBAT_SPELL_HASTE;
                     if (*notices < 5) {
                         if (*notices < 4) {
-                            Far_String_Copy(message_buffer, 0, &spell_data[70]);
+                            Far_String_Copy(message_buffer, 0, &spell_data[SPELL_HASTE]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
                             Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
@@ -353,7 +353,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
             }
             /* Confusion (spell 46) that has made the unit change sides: it changes back */
             if ((battle_units[unit].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[unit].confusion == 2) {
-                chance = Cost_Against_Dispel(spell_data[46].cost, battle_units[unit].owner, spell_data[46].realm) + strength;
+                chance = Cost_Against_Dispel(spell_data[SPELL_CONFUSION].cost, battle_units[unit].owner, spell_data[SPELL_CONFUSION].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
@@ -366,7 +366,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                     battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ COMBAT_SPELL_CONFUSION;
                     if (*notices < 5) {
                         if (*notices < 4) {
-                            Far_String_Copy(message_buffer, 0, &spell_data[46]);
+                            Far_String_Copy(message_buffer, 0, &spell_data[SPELL_CONFUSION]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
                             Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
@@ -464,22 +464,22 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
     int delay[36];      /* by battle unit: frames its animation starts late, -1 for none */
     int i;
 
-    if (spell == 0x73) {    /* Call Chaos */
+    if (spell == SPELL_CALL_CHAOS) {
         Cast_Call_Chaos(caster, animate);
     } else {
         if (animate == 0) {
             /* LATENT BUG: frame and num_frames are read here before they are set, so unseen, the spell
                takes effect only if their leftover values happen to agree; every caller animates */
-            if (spell == 0xC2 && (num_frames + 4) / 2 == frame) {
+            if (spell == SPELL_DEATH_SPELL && (num_frames + 4) / 2 == frame) {
                 Apply_Death_Spell(side);
             }
-            if (spell == 0x96 && (num_frames + 4) / 2 == frame) {
+            if (spell == SPELL_HOLY_WORD && (num_frames + 4) / 2 == frame) {
                 Apply_Holy_Word(side);
             }
-            if (spell == 0x6D && (num_frames + 4) / 2 == frame) {
+            if (spell == SPELL_FLAME_STRIKE && (num_frames + 4) / 2 == frame) {
                 Apply_Flame_Strike(side);
             }
-            if (spell == 0x95 && (num_frames + 4) / 2 == frame) {
+            if (spell == SPELL_MASS_HEALING && (num_frames + 4) / 2 == frame) {
                 for (i = 0; i < num_battle_units; i++) {
                     if (battle_units[i].owner == side && battle_units[i].status == 0 &&
                         battle_units[i].race != 20) {   /* not Death creatures */
@@ -497,8 +497,8 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
             Play_Music_Or_Sound(spell_sound);
         }
         for (i = 0; i < num_battle_units; i++) {
-            if (((battle_units[i].owner != side && spell != 0x95) ||
-                 (battle_units[i].owner == side && spell == 0x95)) && battle_units[i].status == 0) {
+            if (((battle_units[i].owner != side && spell != SPELL_MASS_HEALING) ||
+                 (battle_units[i].owner == side && spell == SPELL_MASS_HEALING)) && battle_units[i].status == 0) {
                 delay[i] = Roll_Die(5) - 1;
             } else {
                 delay[i] = -1;
@@ -507,16 +507,16 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
         for (frame = 0; frame < num_frames + 4; frame++) {
             Mark_Time();
             if ((num_frames + 4) / 2 == frame) {
-                if (spell == 0xC2) {
+                if (spell == SPELL_DEATH_SPELL) {
                     Apply_Death_Spell(side);
                 }
-                if (spell == 0x96) {
+                if (spell == SPELL_HOLY_WORD) {
                     Apply_Holy_Word(side);
                 }
-                if (spell == 0x6D) {
+                if (spell == SPELL_FLAME_STRIKE) {
                     Apply_Flame_Strike(side);
                 }
-                if (spell == 0x95) {    /* Mass Healing */
+                if (spell == SPELL_MASS_HEALING) {
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == side && battle_units[i].status == 0 &&
                             battle_units[i].race != 20) {   /* not Death creatures */
@@ -567,7 +567,7 @@ void far Apply_Flame_Strike(int side)
         if (battle_units[i].owner != side && battle_units[i].status == 0 &&
             !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
             !(enchantments & ENCHANTMENT_RIGHTEOUSNESS)) {
-            Roll_Spell_Damage(0x6D, i, damage, 0);    /* Flame Strike */
+            Roll_Spell_Damage(SPELL_FLAME_STRIKE, i, damage, 0);
             Apply_Battle_Unit_Damage(i, damage);
         }
     }
@@ -656,29 +656,29 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
     int i;
 
     if (spell_data[spell].type != 10 && spell_data[spell].type != 0x15 && spell_data[spell].type != 0x13 &&
-        spell != 0x89 && spell != 0xC3) {
+        spell != SPELL_RAISE_DEAD && spell != SPELL_ANIMATE_DEAD) {
         if (animate == 0) {
             return 0;
         }
         Load_Combat_Spell_Sound(spell);
-        if (spell == 0x60 || spell == 0x53 || spell == 0x0D || spell == 0x68) {
+        if (spell == SPELL_FIREBALL || spell == SPELL_FIRE_BOLT || spell == SPELL_ICE_BOLT || spell == SPELL_DOOM_BOLT) {
             Animate_Bolt_Spell(x, y, spell, caster);
-        } else if (spell == 0x5B) {     /* Lightning Bolt */
-            Load_Spell_Animation(0x23);     /* Call Lightning's */
+        } else if (spell == SPELL_LIGHTNING_BOLT) {
+            Load_Spell_Animation(SPELL_CALL_LIGHTNING);
             Animate_Lightning_Bolt(x, y, caster);
         } else {
             Mark_Space(screen_space);
             big = Load_Spell_Animation(spell);
             Undo_Space_To_Mark(screen_space);
-            if (spell == 0x0B) {    /* Cracks Call */
+            if (spell == SPELL_CRACKS_CALL) {
                 Animate_Cracks_Call(x, y, caster);
             } else {
                 Animate_Spell_On_Square(x, y, big, caster, spell);
             }
         }
         Undo_Space_To_Mark(screen_space);
-    } else if (spell == 0x6D || spell == 0x96 || spell == 0xC2 || spell == 0x73 ||
-               spell == 0x95) {    /* Flame Strike, Holy Word, Death Spell, Call Chaos, Mass Healing */
+    } else if (spell == SPELL_FLAME_STRIKE || spell == SPELL_HOLY_WORD || spell == SPELL_DEATH_SPELL ||
+               spell == SPELL_CALL_CHAOS || spell == SPELL_MASS_HEALING) {
         Cast_Spell_On_All_Units(side, spell, animate, caster);
     } else {
         if (animate == 0) {
@@ -822,7 +822,7 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
         battle_units[unit].status = 0;
         Calculate_Battle_Unit_Stats(&battle_units[unit]);
         Apply_Combat_Effects(&battle_units[unit]);
-        Animate_Unit_Appearing(unit, x, y, 0x89, caster);    /* Raise Dead */
+        Animate_Unit_Appearing(unit, x, y, SPELL_RAISE_DEAD, caster);
     }
     Set_Draw_To_Back_Page();
     Draw_Combat_Screen();
@@ -908,6 +908,6 @@ void far Apply_Animate_Dead(int side, int caster)
     battle_units[unit].status = 0;
     Calculate_Battle_Unit_Stats(&battle_units[unit]);
     Apply_Combat_Effects(&battle_units[unit]);
-    Animate_Unit_Appearing(unit, x, y, 0xC3, caster);   /* Animate Dead */
+    Animate_Unit_Appearing(unit, x, y, SPELL_ANIMATE_DEAD, caster);
 }
 
