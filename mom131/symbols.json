@@ -4368,10 +4368,10 @@
   "itemmake_transition_zoom_steps": {"ITEMMAKE.EXE": "ds:0x23DC"},
   "itemmake_transition_zoom_y": {"ITEMMAKE.EXE": "ds:0x23DE"},
   "itemmake_transition_zoom_x": {"ITEMMAKE.EXE": "ds:0x23E0"},
-  "g_I23E2": {"ITEMMAKE.EXE": "ds:0x23E2"},
+  "unused_turn_report_space": {"ITEMMAKE.EXE": "ds:0x23E2"},
   "itemmake_screen_transition": {"ITEMMAKE.EXE": "ds:0x26D8"},
-  "g_I26DA": {"ITEMMAKE.EXE": "ds:0x26DA"},
-  "g_I4524": {"ITEMMAKE.EXE": "ds:0x4524"},
+  "unused_world_tables_space": {"ITEMMAKE.EXE": "ds:0x26DA"},
+  "unused_help_regions": {"ITEMMAKE.EXE": "ds:0x4524"},
   "itemmake_config_digi_io": {"ITEMMAKE.EXE": "ds:0x4718"},
   "itemmake_config_digi_driver": {"ITEMMAKE.EXE": "ds:0x471A"},
   "itemmake_config_digi_irq": {"ITEMMAKE.EXE": "ds:0x471C"},
@@ -4379,7 +4379,7 @@
   "itemmake_config_midi_driver": {"ITEMMAKE.EXE": "ds:0x4720"},
   "itemmake_config_midi_irq": {"ITEMMAKE.EXE": "ds:0x4722"},
   "itemmake_config_midi_dma": {"ITEMMAKE.EXE": "ds:0x4724"},
-  "g_I4726": {"ITEMMAKE.EXE": "ds:0x4726"},
+  "unused_config_rest": {"ITEMMAKE.EXE": "ds:0x4726"},
   "itemmake_sound_effects": {"ITEMMAKE.EXE": "ds:0x4748"},
   "itemmake_background_music": {"ITEMMAKE.EXE": "ds:0x474A"},
   "itemmake_event_music": {"ITEMMAKE.EXE": "ds:0x474C"},
@@ -4405,5 +4405,5 @@
   "itemmake_setup_magic": {"ITEMMAKE.EXE": "ds:0x4776"},
   "itemmake_save_slot_used": {"ITEMMAKE.EXE": "ds:0x4778"},
   "itemmake_save_game_names": {"ITEMMAKE.EXE": "ds:0x4788"},
-  "g_I4918": {"ITEMMAKE.EXE": "ds:0x4918"}
+  "itemmake_last_hall_of_fame_race": {"ITEMMAKE.EXE": "ds:0x4918"}
 }

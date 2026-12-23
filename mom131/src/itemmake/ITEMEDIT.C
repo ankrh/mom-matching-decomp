@@ -64,11 +64,11 @@ char itemmake_cur_screen[2];   /* unused here: the space of WIZARDS.EXE's cur_sc
 int itemmake_transition_zoom_steps;   /* frames of the zoom transition */
 int itemmake_transition_zoom_y;   /* screen y the zoom transition starts from */
 int itemmake_transition_zoom_x;   /* screen x the zoom transition starts from */
-char g_I23E2[758];
+char unused_turn_report_space[758];   /* the space of WIZARDS.EXE's random_events through global_spells_dissipated; never used here */
 int itemmake_screen_transition;   /* next page flip: 0 plain, 1 wipe, 2 fade in, 3 dissolve, 4 zoom */
-char g_I26DA[410];
+char unused_world_tables_space[410];   /* where WIZARDS.EXE has path_cache through player_heroes (160 bytes more); never used here */
 struct Wizard_Record wizard_records[6];
-char g_I4524[500];
+char unused_help_regions[500];   /* the space of WIZARDS.EXE's help_regions[50]; never used here */
 int itemmake_config_digi_io;
 int itemmake_config_digi_driver;   /* INSTALL's card code: 0 none, 0x10, 0x12, 0x18 ... 0x38 */
 int itemmake_config_digi_irq;
@@ -76,7 +76,7 @@ int itemmake_config_midi_io;
 int itemmake_config_midi_driver;   /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
 int itemmake_config_midi_irq;
 int itemmake_config_midi_dma;
-char g_I4726[34];
+char unused_config_rest[34];   /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space of WIZARDS.EXE's g_BD80 through num_players */
 int itemmake_sound_effects;
 int itemmake_background_music;
 int itemmake_event_music;
@@ -103,7 +103,7 @@ int itemmake_setup_land_size;
 int itemmake_setup_magic;
 int itemmake_save_slot_used[8];
 char itemmake_save_game_names[20][20];   /* rows 0-7 the save slots' names; MAGIC.SET's hall of fame follows */
-char g_I4918[2];
+char itemmake_last_hall_of_fame_race[2];   /* MAGIC.SET's last 2 bytes, WIZARDS.EXE's hall_of_fame_races[9]; only loaded and saved */
 char itemmake_banner_colors[68] = "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";   /* [7][5] as in WIZARDS.EXE, then the neutral banner colour and 16 colour words; not used here */
 struct Mouse_Region standard_mouse_regions[7] = {{1, 0, 0, 0, 0x13F, 199}, {0, 0, 0, 0, 0x13F, 199}, {1, 0, 0, 0, 0x13F, 199}, {7, 4, 0, 0, 0x13F, 158}, {0x201, 0x804, 0x2010, 0x2F2, 0x2FA, 0x302}, {0x310, 0x31F, 0x32F, 0x33E, 0x34B, 0x357}, {0x361, 0x368, 0x371, 0x37F, 0x38C, 0x393}};
 char itemmake_last_retort_names[8] = {-98, 3, -89, 3, -77, 3, 1, 0};   /* not used here: the pointers of retort_names[15..17] (Conjurer, Charismatic, Artificer) as in WIZARDS.EXE, then random_events_on (1) */

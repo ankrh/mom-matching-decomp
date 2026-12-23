@@ -2606,7 +2606,7 @@ extern char magic_global_spells_dissipated, magic_exe_city_spells_dissipated[], 
 extern char magic_exe_killed_units[], magic_exe_num_killed_units, magic_exe_disbanded_units[], magic_exe_num_disbanded_units, magic_exe_destroyed_buildings[], magic_destroyed_buildings_count, magic_exe_grown_outposts[], magic_exe_num_grown_outposts;
 extern char magic_exe_deserted_outpost_names[], magic_exe_num_deserted_outposts;
 /* ITEMEDIT.C */
-extern char g_I4918[], itemmake_save_game_names[][20];
+extern char itemmake_last_hall_of_fame_race[], itemmake_save_game_names[][20];
 extern int itemmake_save_slot_used[], itemmake_setup_magic, itemmake_setup_land_size, itemmake_setup_opponents, itemmake_setup_difficulty, itemmake_input_mode, itemmake_sound_mode;
 /* GAME.C */
 extern int time_stop_player, *ai_city_own_value, *ai_city_enemy_value, *ai_city_own_strength, *ai_city_enemy_strength;
@@ -2659,7 +2659,7 @@ extern int save_slot_used[], setup_magic, setup_land_size, setup_opponents, setu
 extern int itemmake_show_node_owners, itemmake_spell_animations, itemmake_spell_book_ordering, itemmake_enemy_spells, itemmake_enemy_moves, itemmake_auto_unit_information, itemmake_strategic_combat_only, itemmake_end_of_turn_wait, itemmake_random_events_enabled;
 extern char itemmake_raze_city[];
 extern int itemmake_end_of_turn_summary, itemmake_summoning_events, itemmake_overland_spell_events, itemmake_city_spell_events, itemmake_event_music, itemmake_background_music, itemmake_sound_effects;
-extern char g_I4726[];
+extern char unused_config_rest[];
 extern int itemmake_config_midi_dma, itemmake_config_midi_irq, itemmake_config_midi_driver, itemmake_config_midi_io, itemmake_config_digi_irq, itemmake_config_digi_driver, itemmake_config_digi_io;
 /* CITYSCR.C */
 extern int show_node_owners, spell_animations, spell_book_ordering, enemy_spells, enemy_moves, auto_unit_information, strategic_combat_only, end_of_turn_wait, random_events_enabled, raze_city, end_of_turn_summary;
@@ -2680,13 +2680,13 @@ extern char neutral_record_after_rampaging[];
 extern int rampaging_monsters_counter;
 extern char neutral_record_after_banner[], neutral_banner, neutral_record_head[];
 /* ITEMEDIT.C */
-extern char g_I4524[];
+extern char unused_help_regions[];
 /* CITYSCR.C */
 extern struct Wizard_Record wizard_records[];
 /* ITEMEDIT.C */
-extern char g_I26DA[];
+extern char unused_world_tables_space[];
 extern int itemmake_screen_transition;
-extern char g_I23E2[];
+extern char unused_turn_report_space[];
 extern int itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps;
 /* CITYSCR.C */
 extern struct Player_Hero far *player_heroes;
