@@ -164,9 +164,10 @@ int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, in
         *view_x = (*view_x + 1) % 60;
         scrolled = 1;
     }
-    /* BUG: the "+ 1" stops this scroll with the view's top row at 29, one short of the 30 that
-       centring allows, so a unit on the bottom edge of the view at row 38 never brings the map's
-       last row into view. */
+    /* BUG: a unit on the map view's bottom edge in the map's next-to-last row does not scroll the
+       view down, so the map's last row stays out of view. The "+ 1" in the test stops this scroll
+       with the view's top row at 29, one short of the 30 that Show_Square_In_Map_View's centring
+       allows. */
     if (*view_y + height - 1 == y && *view_y + height + 1 < 40) {
         *view_y = *view_y + 1;
         scrolled = 1;
