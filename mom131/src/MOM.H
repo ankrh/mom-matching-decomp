@@ -2989,7 +2989,7 @@ extern int attack_from_x, attack_from_y, spell_ward_blocked;
 /* S744A0.C */
 extern int combat_turn_started;
 /* S78920.C */
-extern int level_up_unit, level_up_x, level_up_y, level_up_top_pic, level_up_bottom_pic, hero_portrait_pic, g_C79C;
+extern int level_up_unit, level_up_x, level_up_y, level_up_top_pic, level_up_bottom_pic, hero_portrait_pic, combat_screen_changed;
 /* S799B0.C */
 extern int combat_info_left, combat_info_top;
 extern struct Combat_Effect *combat_effects[];

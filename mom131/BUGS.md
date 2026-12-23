@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (356)
+## Bugs (357)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -68,6 +68,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Consider_War_Or_Propose_Peace`](ROUTINES.md#consider_war_or_propose_peace) in `S695A0.C`: divides by the human's population rating unchecked: a human whose cities hold fewer than 10,000 people stops the game with a divide error when wizard offers peace
 - [`List_Wind_Walking_Passengers`](ROUTINES.md#list_wind_walking_passengers) in `S6A210.C`: group and group_count are never filled: this lacks the List_Owner_Units_At call that Disband_Stranded_Unit makes, so both are read uninitialized, and which units drown with a Wind Walking unit disbanded at sea for upkeep goes by stray values
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: the test is i < the count, not i + the first shown < it: on a later page with fewer than 4 icons, the controls past those shown are an earlier screen's, which may now be another control's (an icon, the panel, the map), so a click on that one turns the page too.
+- [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: the pages go 0, 4, 8 and back to 0 whatever the count, so a side with more than 12 combat enchantments (of the 15 there are) never shows those past the 12th.
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: while an attacker's Wall Crusher is active, a standing city wall is 99 in combat_grid, which passes this test: right-clicking an empty wall square reads battle unit 99, far past the 36 there are, and by whatever lies there may open the unit view on a stray unit or make that "unit" the active one.
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: redraw is not set before the loop: on the first pass, if nothing above set it, a stale stack value can skip drawing the combat screen and the move cursor once.
 - [`Start_Combat_Turn`](ROUTINES.md#start_combat_turn) in `S6C580.C`: Apply_Combat_Effects has already put its side's Resistance To All bonus (Prayermaster, Holy Bonus) in its resistance, so against Terror the bonus counts twice

@@ -1,5 +1,5 @@
 #include "MOM.H"
-int g_C79C;
+int combat_screen_changed;
 int hero_portrait_pic;
 int level_up_bottom_pic;
 int level_up_top_pic;

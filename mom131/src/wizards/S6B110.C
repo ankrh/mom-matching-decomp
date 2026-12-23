@@ -85,7 +85,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
     int winner;
     int fled;
     int num_defenders;
-    int outcome;
+    int outcome;        /* the combat report's heading: 1 won, 2 lost, 3 fled, 4 out of turns, 5 the enemy fled */
     int i;
     int clicked_unit;
 
@@ -148,7 +148,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
     Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - num_defenders);
     active_tile_shown = 0;
     mouse_tile_shown = 0;
-    g_C79C = 1;
+    combat_screen_changed = 1;
     Draw_Combat_Screen();
     Show_Back_Page();
     collateral_damage = 0;
@@ -160,7 +160,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
     Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - num_defenders);
     active_tile_shown = 0;
     mouse_tile_shown = 0;
-    g_C79C = 1;
+    combat_screen_changed = 1;
     Draw_Combat_Screen();
     Show_Back_Page();
     computer_side_moved = 0;
@@ -184,7 +184,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
     List_Combat_Enchantment_Icons();
     Clear_Help_Regions();
     Set_Combat_Help();
-    g_C79C = 1;
+    combat_screen_changed = 1;
     while (done == 0) {
         Set_Redraw_Routine(Draw_Combat_Screen, 1);
         Mark_Time();
@@ -196,10 +196,10 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Play_Click_Sound();
                 auto_combat = 0;
                 computer_side_moved = 0;
-                g_C79C = 1;
+                combat_screen_changed = 1;
                 End_Combat_Turn();
                 End_Auto_Combat();
-                g_C79C = 1;
+                combat_screen_changed = 1;
                 units_immobilized = 0;
             } else {
                 End_Combat_Turn();
@@ -252,7 +252,8 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 battle_units[active_battle_unit].moving = 0;
                 battle_units[active_battle_unit].moves = 0;
                 battle_units[active_battle_unit].action = 4;
-                if ((battle_units[active_battle_unit].combat_spells & 2) && battle_units[active_battle_unit].confusion == 2) {
+                /* a unit Confusion turned to this side for the turn goes back when it is done */
+                if ((battle_units[active_battle_unit].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[active_battle_unit].confusion == 2) {
                     if (battle_units[active_battle_unit].owner == combat_attacker) {
                         battle_units[active_battle_unit].owner = combat_defender;
                     } else {
@@ -263,7 +264,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Fill_Combat_Grid();
                 input = -1;
                 redraw = 1;
-                g_C79C = 1;
+                combat_screen_changed = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
@@ -276,7 +277,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Fill_Combat_Grid();
                 input = -1;
                 redraw = 1;
-                g_C79C = 1;
+                combat_screen_changed = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
@@ -288,12 +289,14 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                fewer than 4 icons, the controls past those shown are an earlier screen's, which may
                now be another control's (an icon, the panel, the map), so a click on that one turns
                the page too. */
+            /* BUG: the pages go 0, 4, 8 and back to 0 whatever the count, so a side with more than
+               12 combat enchantments (of the 15 there are) never shows those past the 12th. */
             for (i = 0; i < num_attacker_enchantment_icons && i < 4 && num_attacker_enchantment_icons > 4; i++) {
                 if (attacker_enchantment_controls[i] == input) {
                     Play_Click_Sound();
                     first_attacker_enchantment_icon += 4;
                     if (first_attacker_enchantment_icon > 8) first_attacker_enchantment_icon = 0;
-                    g_C79C = 1;
+                    combat_screen_changed = 1;
                     break;
                 }
             }
@@ -302,7 +305,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     Play_Click_Sound();
                     first_defender_enchantment_icon += 4;
                     if (first_defender_enchantment_icon > 8) first_defender_enchantment_icon = 0;
-                    g_C79C = 1;
+                    combat_screen_changed = 1;
                     break;
                 }
             }
@@ -333,7 +336,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Battle_Unit_Move_Or_Attack(active_battle_unit, mouse_tile_x, mouse_tile_y);
                 for (i = 0; i < num_battle_units; i++) Set_Invisibility_Effect(i);
                 Fill_Combat_Grid();
-                g_C79C = 1;
+                combat_screen_changed = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
@@ -371,11 +374,11 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                             Draw_Combat_Background();
                             Clear_Help_Regions();
                             Set_Combat_Help();
-                            g_C79C = 1;
+                            combat_screen_changed = 1;
                         } else {
                             Set_Active_Battle_Unit(clicked_unit);
                             Fill_Combat_Grid();
-                            g_C79C = 1;
+                            combat_screen_changed = 1;
                         }
                     } else {
                         Play_Click_Sound();
@@ -397,7 +400,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                         Draw_Combat_Background();
                         Clear_Help_Regions();
                         Set_Combat_Help();
-                        g_C79C = 1;
+                        combat_screen_changed = 1;
                     }
                 }
             }
@@ -409,7 +412,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                         || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) {
                     Cast_Spell_As_Wizard_Or_Unit(active_battle_unit);
                 } else if (wizard_can_cast == 1) {
-                    /* Cast_Combat_Spell takes only the caster; the original passes the combat square too */
+                    /* the original passes the combat square too, which Cast_Combat_Spell does not take: the cast keeps those bytes */
                     cast_result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(human_player + 20, combat_x,
                         combat_y, combat_plane);
                     switch (cast_result) {
@@ -433,7 +436,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Draw_Combat_Background();
                 Clear_Help_Regions();
                 Set_Combat_Help();
-                g_C79C = 1;
+                combat_screen_changed = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
@@ -446,7 +449,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 battle_units[active_battle_unit].action = 5;
                 Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
-                g_C79C = 1;
+                combat_screen_changed = 1;
             }
             if (input == info_control) {
                 units_immobilized = 0;
@@ -460,7 +463,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Draw_Combat_Background();
                 Clear_Help_Regions();
                 Set_Combat_Help();
-                g_C79C = 1;
+                combat_screen_changed = 1;
             }
             if (input == done_control || input == space_hotkey) {
                 units_immobilized = 0;
@@ -470,7 +473,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
                 if (no_unit_can_move == 1) redraw = 1;
-                g_C79C = 1;
+                combat_screen_changed = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
@@ -496,7 +499,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 List_Combat_Enchantment_Icons();
                 Clear_Help_Regions();
                 Set_Combat_Help();
-                g_C79C = 1;
+                combat_screen_changed = 1;
             }
             if (battle_units[active_battle_unit].owner != human_side) {
                 no_unit_can_move = 1;
@@ -509,7 +512,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Fill_Combat_Grid();
                 input = -1;
                 redraw = 1;
-                g_C79C = 1;
+                combat_screen_changed = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
