@@ -4,8 +4,8 @@ char g_CA6A[10];
 char unit_limit_message_lbx[8] = "message";
 char must_disband_units_text[74] = ". You must disband some units if you wish to build or summon any more.\000\000\000";
 
-/* Recomputes the economy of every city (Update_City_Economy): on a game's start, a new tax rate,
-   and at the start and end of a turn. */
+/* Recomputes the economy of every city (Update_City_Economy): when a game is loaded, when the human
+   chooses a tax rate, and at the start and end of each turn. */
 void far Update_All_City_Economies(void)
 {
     int city;
@@ -15,7 +15,7 @@ void far Update_All_City_Economies(void)
     }
 }
 
-/* Empties the End of Turn Summary's logs, ready for the events of a new turn. */
+/* Empties the End of Turn Summary's logs, ready for the events of a new game or a new turn. */
 void far Clear_End_Of_Turn_Summary(void)
 {
     num_disbanded_units = 0;
@@ -92,9 +92,10 @@ void far Advance_City_Production(int city)
         city_list[city].production_accumulated = city_list[city].production_accumulated + city_list[city].production;
         if (city_list[city].production_accumulated >= cost) {
             if (unit_count + 1 < 1000) {
-                /* BUG: Add_Unit refuses a unit past 950 units for a computer wizard and past 980 for
-                   anyone, but the city's production is spent all the same: the unit is lost without
-                   the warning below, and Make_Room_In_Group works on the last unit already there. */
+                /* BUG: Add_Unit refuses a unit once there are more than 950 units for a computer
+                   wizard and more than 980 for anyone, but the city's production is spent all the
+                   same: the unit is lost without the warning below, and Make_Room_In_Group works on
+                   the last unit already there. */
                 Add_Unit(city_list[city].producing - 100, city_list[city].owner,
                          city_list[city].x, city_list[city].y, city_list[city].plane, city);
                 Make_Room_In_Group(unit_count - 1);
@@ -141,7 +142,7 @@ void far Collect_Gold_Income(void)
         for (j = 0; j < 6; j++) {
             if (wizard_records[i].heroes[j].unit_idx > -1 &&
                 (hero_stats[i][unit_list[wizard_records[i].heroes[j].unit_idx].unit_type].abilities &
-                 0x20000000L) > 0) {  /* Noble */
+                 HERO_NOBLE) > 0) {
                 gold[i] += 10;
             }
         }
@@ -258,7 +259,9 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
         if (unit_list[i].owner != player) {
             continue;
         }
-        if (unit_types[unit_list[i].unit_type].abilities & 1) {  /* bit 0: fantastic */
+        /* BUG: an undead unit eats no food (Army_Food_Upkeep) but is not passed over here: it is
+           disbanded for lack of food all the same, and counted as one food saved. */
+        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) {
             continue;
         }
         if (unit_list[i].unit_type <= 0x22) {  /* a hero */
@@ -274,7 +277,7 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
                 /* BUG: tests and logs the disbanded unit i, not the passenger: every passenger counts as a
                    food eater, fantastic or not, and the report lists the disbanded unit's type once for
                    each passenger drowned */
-                if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x22) {
+                if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > 0x22) {
                     food_upkeep--;
                 }
                 if (num_disbanded_units < 20 && player == 0) {
@@ -308,7 +311,7 @@ int far Disband_Units_For_Gold(int player, int gold_upkeep)
         if (unit_list[i].owner != player) {
             continue;
         }
-        if (unit_types[unit_list[i].unit_type].abilities & 1) {  /* bit 0: fantastic */
+        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) {
             continue;
         }
         if (unit_types[unit_list[i].unit_type].transport_capacity != 0) {
@@ -396,12 +399,15 @@ int far Dissipate_Fantastic_Units(int player, int mana_upkeep)
     } else {
         divisor = 1;
     }
-    /* the original starts at unit_count, one past the last unit */
+    /* BUG: starts at unit_count, one past the last unit. Deleting a unit leaves the old last record
+       there, a copy of the unit now below it: if that is one of the wizard's fantastic units, its
+       upkeep is struck from what is owed though nothing is lost, and the End of Turn Summary lists
+       it as dissipated, perhaps twice. */
     for (i = unit_count; i > -1 && wizard_records[player].mana < mana_upkeep; i--) {
         if (unit_list[i].owner != player) {
             continue;
         }
-        if (!(unit_types[unit_list[i].unit_type].abilities & 1)) {  /* bit 0: fantastic */
+        if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC)) {
             continue;
         }
         mana_upkeep -= Unit_Mana_Upkeep(i) / divisor;
@@ -428,10 +434,10 @@ int far Dissipate_Fantastic_Units(int player, int mana_upkeep)
 }
 /* While a wizard lacks the mana for upkeep, dissipates its city spells city by city, logging
    the cities for the End of Turn Summary; returns the mana upkeep still owed. */
-int far Dissipate_City_Spells(int player, int upkeep)
+int far Dissipate_City_Spells(int player, int mana_upkeep)
 {
     int city;
-    int spell_upkeep;
+    int spells_upkeep;
     char far *spells;
     int divisor;
     int i;
@@ -441,10 +447,10 @@ int far Dissipate_City_Spells(int player, int upkeep)
     } else {
         divisor = 1;
     }
-    for (city = 0; city < city_count && wizard_records[player].mana < upkeep; city++) {
-        spell_upkeep = City_Spells_Upkeep(city, player) / divisor;
-        if (spell_upkeep > 0) {
-            upkeep -= spell_upkeep;
+    for (city = 0; city < city_count && wizard_records[player].mana < mana_upkeep; city++) {
+        spells_upkeep = City_Spells_Upkeep(city, player) / divisor;
+        if (spells_upkeep > 0) {
+            mana_upkeep -= spells_upkeep;
             spells = (char far *)city_list[city].city_spells;
             for (i = 0; i < 26; i++) {
                 if (spells[i] == player + 1) {
@@ -457,12 +463,12 @@ int far Dissipate_City_Spells(int player, int upkeep)
             }
         }
     }
-    return upkeep;
+    return mana_upkeep;
 }
 
 /* Dissipates all of a wizard's global enchantments for lack of mana for upkeep (logged for the
    End of Turn Summary); returns the mana upkeep still owed. */
-int far Dissipate_Enchantments(int player, int upkeep)
+int far Dissipate_Enchantments(int player, int mana_upkeep)
 {
     int enchantments_upkeep;
     signed char *enchantments;
@@ -476,7 +482,7 @@ int far Dissipate_Enchantments(int player, int upkeep)
     }
     enchantments_upkeep = Enchantments_Upkeep(player) / divisor;
     if (enchantments_upkeep > 0) {
-        upkeep -= enchantments_upkeep;
+        mana_upkeep -= enchantments_upkeep;
         enchantments = wizard_records[player].enchantments;
         for (i = 0; i < 24; i++) {
             if ((int)enchantments[i] > 0) {  /* without the cast Borland compares a byte, not the original's word */
@@ -487,13 +493,13 @@ int far Dissipate_Enchantments(int player, int upkeep)
             global_spells_dissipated = 1;
         }
     }
-    return upkeep;
+    return mana_upkeep;
 }
 
 
 /* While a wizard lacks the mana for upkeep, dissipates its units' enchantments unit by unit,
    logging the units for the End of Turn Summary; returns the mana upkeep still owed. */
-int far Dissipate_Unit_Spells(int player, int upkeep)
+int far Dissipate_Unit_Spells(int player, int mana_upkeep)
 {
     int unit;
     int spells_upkeep;
@@ -506,17 +512,21 @@ int far Dissipate_Unit_Spells(int player, int upkeep)
         divisor = 1;
     }
     unused = 0x95D0;  /* a store the original made and never read */
-    for (unit = 0; unit < unit_count && wizard_records[player].mana < upkeep; unit++) {
+    for (unit = 0; unit < unit_count && wizard_records[player].mana < mana_upkeep; unit++) {
         if (unit_list[unit].owner != player) {
             continue;
         }
         /* a fantastic unit's own upkeep stays; only its enchantments' goes */
+        /* BUG: only a fantastic unit's own upkeep is taken back out, and at its plain rate: the
+           Chosen's upkeep, and the half again an undead fantastic unit costs, count as enchantments',
+           so such a unit with none is listed as dissipated and mana it goes on costing is struck
+           from what is owed. */
         spells_upkeep = Unit_Mana_Upkeep(unit) / divisor;
-        if (unit_types[unit_list[unit].unit_type].abilities & 1) {
+        if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) {
             spells_upkeep -= unit_types[unit_list[unit].unit_type].upkeep / divisor;
         }
         if (spells_upkeep > 0) {
-            upkeep -= spells_upkeep;
+            mana_upkeep -= spells_upkeep;
             unit_list[unit].enchantments = 0;
             /* the original's test: the widened char has bit 0x4000 only when stasis bit 0x80 is set,
                and the byte stored back is unchanged */
@@ -529,12 +539,12 @@ int far Dissipate_Unit_Spells(int player, int upkeep)
             }
         }
     }
-    return upkeep;
+    return mana_upkeep;
 }
 
 /* How much gold the human player lacks for its units' upkeep, counting its treasury and its
-   cities' gold (before maintenance); 0 if none. */
-int far Gold_Upkeep_Shortfall(void)
+   cities' gold (before maintenance); 0 if none. Nothing calls it. */
+int far Unused_Gold_Upkeep_Shortfall(void)
 {
     int upkeep;
     int city_gold;
@@ -555,8 +565,8 @@ int far Gold_Upkeep_Shortfall(void)
 }
 
 /* How much mana the human player lacks for its mana upkeep, counting its mana reserve and its
-   power's mana share this turn; 0 if none. */
-int far Mana_Upkeep_Shortfall(void)
+   power's mana share this turn; 0 if none. Nothing calls it. */
+int far Unused_Mana_Upkeep_Shortfall(void)
 {
     int mana_income;
     int upkeep;
@@ -636,6 +646,8 @@ void far Advance_Cities(void)
             if (city_list[city].population_tens < 0) {
                 if (city_list[city].population > 1) {
                     city_list[city].population = city_list[city].population - 1;
+                    /* BUG: not capped at 5 as on growth above: a city that starves down to 21 to 24
+                       gets size 6, past a capital, and is named a Summoning Circle. */
                     city_list[city].size = (city_list[city].population + 3) / 4;
                     if (city_list[city].owner == 0 && num_city_deaths < 20) {
                         city_deaths[num_city_deaths] = city;
@@ -703,8 +715,9 @@ int far Hero_Caster_Skill_Bonus(int player)
 }
 
 /*
- * At turn's end puts each wizard's unspent casting skill and mana into the spell being cast (only
- * the Time Stop caster's while it lasts), finishing it early from next turn's skill, then refills skill.
+ * At turn's end puts each wizard's unspent casting skill, with its heroes' Caster bonus, and mana into
+ * the spell being cast (only the Time Stop caster's while it lasts), finishing it early from next
+ * turn's skill, then refills skill.
  */
 void far Advance_Spell_Casting(void)
 {

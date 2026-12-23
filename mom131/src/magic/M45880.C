@@ -995,7 +995,7 @@ void far Init_Hero_Stats(void)
     }
 }
 
-/* Empties the End of Turn Summary's logs, ready for the events of a new turn. */
+/* Empties the End of Turn Summary's logs, ready for the events of a new game or a new turn. */
 void far Clear_End_Of_Turn_Summary(void)
 {
     magic_exe_num_disbanded_units = 0;

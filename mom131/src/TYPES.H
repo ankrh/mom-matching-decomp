@@ -97,6 +97,8 @@ struct Unit_Type {
     unsigned char sounds;                  /* high nibble SOUNDFX move sound, low nibble CMBTSND attack sound */
     char pad23;
 };
+/* Bits of a unit type's (and a battle unit's) abilities. */
+#define ABILITY_FANTASTIC 0x0001  /* a fantastic unit, summoned by a spell: it costs mana, not gold or food */
 /* A table of named flags: name, flag bit, ability_icon_pictures index, value (List_Unit_Type_Abilities). */
 struct Unit_Ability {
     char *name;
@@ -474,6 +476,8 @@ struct Hero_Stats {
     signed char spells[4];  /* spell_data indices, 0 none */
     char padB;
 };
+/* Bits of a hero's abilities (Hero_Stats, Hero_Template). */
+#define HERO_NOBLE 0x20000000L  /* Noble: 10 gold a turn, and no gold upkeep */
 struct Wizard_Hero {
     int unit_idx;       /* unit_list index, -1 for an empty place */
     char name[14];

@@ -7025,7 +7025,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
-  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Process_End_Of_Turn`](#process_end_of_turn), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Sort_Research_Spells`](#sort_research_spells).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Process_End_Of_Turn`](#process_end_of_turn), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Sort_Research_Spells`](#sort_research_spells), [`Unused_Mana_Upkeep_Shortfall`](#unused_mana_upkeep_shortfall).
 - <a id="unit_gold_upkeep"></a>**`Unit_Gold_Upkeep`**: A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22) other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit.  
   `int far Unit_Gold_Upkeep(int unit)`  
   WIZARDS.EXE 0x961F3  
@@ -7034,7 +7034,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Army_Gold_Upkeep(int player)`  
   WIZARDS.EXE 0x9632E  
   Calls [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Wizard_Fame`](#wizard_fame).  
-  Called by [`AI_Set_Mode`](#ai_set_mode), [`Gold_Upkeep_Shortfall`](#gold_upkeep_shortfall), [`Pay_Upkeep`](#pay_upkeep), [`Run_Army_List_Screen`](#run_army_list_screen), [`Wizard_Net_Income`](#wizard_net_income).
+  Called by [`AI_Set_Mode`](#ai_set_mode), [`Pay_Upkeep`](#pay_upkeep), [`Run_Army_List_Screen`](#run_army_list_screen), [`Unused_Gold_Upkeep_Shortfall`](#unused_gold_upkeep_shortfall), [`Wizard_Net_Income`](#wizard_net_income).
 - <a id="army_food_upkeep"></a>**`Army_Food_Upkeep`**: A wizard's food upkeep: one per normal unit (type over 0x22, not fantastic) that is not undead.  
   `int far Army_Food_Upkeep(int player)`  
   WIZARDS.EXE 0x96380  
@@ -7052,7 +7052,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Total_Mana_Upkeep(int player)`  
   WIZARDS.EXE 0x966A2  
   Calls [`City_Spells_Upkeep`](#city_spells_upkeep), [`Enchantments_Upkeep`](#enchantments_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`AI_Set_Mode`](#ai_set_mode), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Pay_Upkeep`](#pay_upkeep), [`Run_Army_List_Screen`](#run_army_list_screen), [`Turns_To_Cast_Spell`](#turns_to_cast_spell), [`Wizard_Net_Income`](#wizard_net_income).
+  Called by [`AI_Set_Mode`](#ai_set_mode), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Pay_Upkeep`](#pay_upkeep), [`Run_Army_List_Screen`](#run_army_list_screen), [`Turns_To_Cast_Spell`](#turns_to_cast_spell), [`Unused_Mana_Upkeep_Shortfall`](#unused_mana_upkeep_shortfall), [`Wizard_Net_Income`](#wizard_net_income).
 - <a id="unit_mana_upkeep"></a>**`Unit_Mana_Upkeep`**: A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or the Chosen (0x22), cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'.  
   `int far Unit_Mana_Upkeep(int unit)`  
   WIZARDS.EXE 0x96718  
@@ -8300,12 +8300,12 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
 
 ## SBC4A0.C
 
-- <a id="update_all_city_economies"></a>**`Update_All_City_Economies`**: Recomputes the economy of every city (Update_City_Economy): on a game's start, a new tax rate, and at the start and end of a turn.  
+- <a id="update_all_city_economies"></a>**`Update_All_City_Economies`**: Recomputes the economy of every city (Update_City_Economy): when a game is loaded, when the human chooses a tax rate, and at the start and end of each turn.  
   `void far Update_All_City_Economies(void)`  
   WIZARDS.EXE 0xBC4A0  
   Calls [`Update_City_Economy`](#update_city_economy).  
   Called by [`Init_Loaded_Game`](#init_loaded_game), [`Process_End_Of_Turn`](#process_end_of_turn), [`Run_Tax_Collector`](#run_tax_collector).
-- <a id="clear_end_of_turn_summary"></a>**`Clear_End_Of_Turn_Summary`**: Empties the End of Turn Summary's logs, ready for the events of a new turn.  
+- <a id="clear_end_of_turn_summary"></a>**`Clear_End_Of_Turn_Summary`**: Empties the End of Turn Summary's logs, ready for the events of a new game or a new turn.  
   `void far Clear_End_Of_Turn_Summary(void)`  
   WIZARDS.EXE 0xBC4B9, MAGIC.EXE 0x48369; also in `M45880.C`  
   Called by [`Init_New_Game`](#init_new_game), [`Process_End_Of_Turn`](#process_end_of_turn).
@@ -8350,26 +8350,26 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
   Called by [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep).
 - <a id="dissipate_city_spells"></a>**`Dissipate_City_Spells`**: While a wizard lacks the mana for upkeep, dissipates its city spells city by city, logging the cities for the End of Turn Summary; returns the mana upkeep still owed.  
-  `int far Dissipate_City_Spells(int player, int upkeep)`  
+  `int far Dissipate_City_Spells(int player, int mana_upkeep)`  
   WIZARDS.EXE 0xBD63C  
   Calls [`City_Spells_Upkeep`](#city_spells_upkeep).  
   Called by [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep).
 - <a id="dissipate_enchantments"></a>**`Dissipate_Enchantments`**: Dissipates all of a wizard's global enchantments for lack of mana for upkeep (logged for the End of Turn Summary); returns the mana upkeep still owed.  
-  `int far Dissipate_Enchantments(int player, int upkeep)`  
+  `int far Dissipate_Enchantments(int player, int mana_upkeep)`  
   WIZARDS.EXE 0xBD713  
   Calls [`Enchantments_Upkeep`](#enchantments_upkeep).  
   Called by [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep).
 - <a id="dissipate_unit_spells"></a>**`Dissipate_Unit_Spells`**: While a wizard lacks the mana for upkeep, dissipates its units' enchantments unit by unit, logging the units for the End of Turn Summary; returns the mana upkeep still owed.  
-  `int far Dissipate_Unit_Spells(int player, int upkeep)`  
+  `int far Dissipate_Unit_Spells(int player, int mana_upkeep)`  
   WIZARDS.EXE 0xBD793  
   Calls [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
   Called by [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep).
-- <a id="gold_upkeep_shortfall"></a>**`Gold_Upkeep_Shortfall`**: How much gold the human player lacks for its units' upkeep, counting its treasury and its cities' gold (before maintenance); 0 if none.  
-  `int far Gold_Upkeep_Shortfall(void)`  
+- <a id="unused_gold_upkeep_shortfall"></a>**`Unused_Gold_Upkeep_Shortfall`**: How much gold the human player lacks for its units' upkeep, counting its treasury and its cities' gold (before maintenance); 0 if none.  
+  `int far Unused_Gold_Upkeep_Shortfall(void)`  
   WIZARDS.EXE 0xBD8DE  
   Calls [`Army_Gold_Upkeep`](#army_gold_upkeep).
-- <a id="mana_upkeep_shortfall"></a>**`Mana_Upkeep_Shortfall`**: How much mana the human player lacks for its mana upkeep, counting its mana reserve and its power's mana share this turn; 0 if none.  
-  `int far Mana_Upkeep_Shortfall(void)`  
+- <a id="unused_mana_upkeep_shortfall"></a>**`Unused_Mana_Upkeep_Shortfall`**: How much mana the human player lacks for its mana upkeep, counting its mana reserve and its power's mana share this turn; 0 if none.  
+  `int far Unused_Mana_Upkeep_Shortfall(void)`  
   WIZARDS.EXE 0xBD94A  
   Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`Total_Mana_Upkeep`](#total_mana_upkeep).
 - <a id="advance_cities"></a>**`Advance_Cities`**: At turn's end each city grows or shrinks (an outpost becomes a hamlet or is deserted), Pestilence kills, it produces, and its Consecration, Stream of Life, Chaos Rift, Gaia's Blessing and Nightshade act; the human's changes go to the End of Turn Summary.  
@@ -8382,7 +8382,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xBDED6  
   Calls [`Load_Battle_Unit`](#load_battle_unit).  
   Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Banish_Wizard`](#banish_wizard), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen).
-- <a id="advance_spell_casting"></a>**`Advance_Spell_Casting`**: At turn's end puts each wizard's unspent casting skill and mana into the spell being cast (only the Time Stop caster's while it lasts), finishing it early from next turn's skill, then refills skill.  
+- <a id="advance_spell_casting"></a>**`Advance_Spell_Casting`**: At turn's end puts each wizard's unspent casting skill, with its heroes' Caster bonus, and mana into the spell being cast (only the Time Stop caster's while it lasts), finishing it early from next turn's skill, then refills skill.  
   `void far Advance_Spell_Casting(void)`  
   WIZARDS.EXE 0xBE001  
   Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus).  
