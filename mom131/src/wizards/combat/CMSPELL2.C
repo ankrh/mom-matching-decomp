@@ -11,7 +11,7 @@ void far Apply_Warp_Creature(int unit)
     effect = -2;
     /* BUG: a unit that already has all three effects rolls forever and the game hangs; nothing
        stops the player's Warp Creature, or any Call Chaos, warping such a unit, which, its
-       resistance now 0, will hardly resist */
+       resistance now 0, will hardly resist. Fixed in CP 1.60 (W275FIX). */
     while (effect < 0) {    /* a negative effect: already warped that way, roll again */
         effect = Roll_Die(3);
         switch (effect) {
@@ -79,7 +79,7 @@ void far Apply_Wrack(int player)
                 if (Roll_Resist(battle_units[i], 1, 4) > 0) {
                     /* BUG: hit_units holds 36 hits, one per figure that fails, but an army of
                        many-figure units can fail more often: the rest write past it over the
-                       other locals */
+                       other locals. Fixed in CP 1.60 (W697FIX). */
                     hit_units[num_hits] = i;
                     unit_hits[i] = unit_hits[i] + 1;
                     num_hits++;
@@ -93,7 +93,8 @@ void far Apply_Wrack(int player)
             for (j = 0; j < num_hits; j++) {
                 if (unit_hits[hit_units[j]] > 0) {
                     /* BUG: this runs once for each of the unit's hits and deals all its hits each
-                       time: a unit whose n figures fail takes n * n damage, not n */
+                       time: a unit whose n figures fail takes n * n damage, not n. Fixed in CP 1.60
+                       (W697FIX). */
                     damage[0] = unit_hits[hit_units[j]];
                     Apply_Battle_Unit_Damage(hit_units[j], damage);
                 }
@@ -985,7 +986,7 @@ int far Cast_Call_Chaos(int caster, int animate)
     longest = 0;
     if (animate == 0) {
         /* LATENT BUG: effects[] is not yet rolled here, so the units would get whatever effects
-           the stack held; every caller animates */
+           the stack held; every caller animates. Fixed in CP 1.60 (W737FIX). */
         Apply_Call_Chaos(player, effects);
         return 0;
     }
@@ -1131,7 +1132,7 @@ void far Apply_Call_Chaos(int player, int *effects)
             }
             /* BUG: a unit that resists Disintegrate is still dealt damage[], left as it was: it
                takes again the hits an earlier unit took from this Call Chaos, or whatever the
-               stack held */
+               stack held. Fixed in CP 1.60 (W177FIX). */
             Apply_Battle_Unit_Damage(i, damage);
             break;
         }

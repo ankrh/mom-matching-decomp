@@ -89,6 +89,9 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
         }
         /* Regeneration brings the winner's dead back and heals every unit; status <= 4 already
            takes in 2 and 1 */
+        /* BUG: status 1 is taken in too, so the winner's unit with Regeneration that Recall Hero or
+           Word of Recall took off the battlefield is set back to 0 and stays, instead of going to
+           its wizard's summoning circle below. Fixed in CP 1.60 (IW088). */
         if ((battle_units[i].status <= 4 || battle_units[i].status == 2 || battle_units[i].status == 1) &&
             ((enchantments & ENCHANTMENT_REGENERATION) | (battle_units[i].abilities & ABILITY_REGENERATION))) {
             if (battle_units[i].owner == winner) {
@@ -323,7 +326,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
             }
         }
         /* BUG: reset for every battle unit, so the defender's anger at the attacker counts only
-           the last battle unit in the list, not every unit it lost */
+           the last battle unit in the list, not every unit it lost. Fixed in CP 1.60 (W159DIPL). */
         relation_loss = 0;
         if (battle_units[i].status > 0 || unit_list[battle_units[i].unit_idx].plane == 9 ||
             (unit_list[battle_units[i].unit_idx].owner == 5 && combat_target_type != 0 &&
@@ -575,7 +578,8 @@ void far Show_Combat_Report(void)
             if (answer == 0) {
                 city_razed = 1;
                 /* BUG: unlike razing at Settle_Combat_Results's prompt, fame is not kept from going below 0,
-                   so a human with almost no fame is left with negative fame */
+                   so a human with almost no fame is left with negative fame. Fixed in CP 1.60
+                   (W682FIX). */
                 wizard_records[0].fame -= city_list[combat_target_idx].size + 1;
                 scratch_count -= city_list[combat_target_idx].size + 1;
                 /* BUG: reuses the poll counter i, so after razing the report's wait restarts
@@ -586,7 +590,8 @@ void far Show_Combat_Report(void)
                     }
                 }
                 /* BUG: gold_looted still holds the city's loot that Settle_Combat_Results already paid,
-                   so razing here pays the human that loot a second time */
+                   so razing here pays the human that loot a second time. Fixed in CP 1.60
+                   (W682FIX). */
                 Add_Gold(0, gold_looted);
                 report_view_height = Draw_Combat_Report_Text();
                 report_scroll_y = (199 - (report_view_height + 22)) / 2;
@@ -768,7 +773,8 @@ int far Get_City_Loot_Gold(int city)
             }
         }
         /* BUG: an outpost has no population, so taking one from a wizard whose cities are all
-           outposts divides by zero and the game stops with a divide error */
+           outposts divides by zero and the game stops with a divide error. Fixed in CP 1.60
+           (W775FIX). */
         gold = (long)city_list[city].population * wizard_records[city_list[city].owner].gold / owner_population;
     }
     return gold;

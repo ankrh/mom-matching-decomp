@@ -12,7 +12,8 @@ int far Last_Ranged_Battle_Unit_Range(int player)
         if (battle_units[i].status == 0 && battle_units[i].owner == player && Battle_Unit_Has_Ranged_Attack(i)) {
             /* BUG: each ranged unit's Range replaces the one before, where a sum was meant: the
                computer in combat (AI_Set_Battle_Unit_Orders, AI_Take_Combat_Turn) weighs a side's
-               ranged attacks by one unit's Range, however many ranged units it has */
+               ranged attacks by one unit's Range, however many ranged units it has. Fixed in
+               CP 1.60 (IW091). */
             range = battle_units[i].range;
         }
     }
@@ -96,7 +97,9 @@ void far Block_Moves_Through_City_Walls(int unit)
             }
         }
     }
-    /* "abilities & 0" is never true: this Flying Fortress block is dead code in the original */
+    /* BUG: abilities & 0 is never true, so this block never runs: a Merging or Non-Corporeal unit,
+       which skips the walls above, walks into or out of a Flying Fortress city, which only flying
+       units are to enter. Fixed in CP 1.60 (W501FIX). */
     if ((battle_units[unit].abilities & 0) && combat_map->city_enchantments[8] != 0
         && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
         && !Battle_Unit_Within_City_Walls(unit)) {
@@ -420,7 +423,8 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
 int far Calculate_Battle_Unit_Movement(int unit)
 {
     int item_endurance;  /* BUG: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit without
-                            Endurance gets its extra move whenever a stray 1 is left on the stack here */
+                            Endurance gets its extra move whenever a stray 1 is left on the stack here.
+                            Fixed in CP 1.60 (IW093). */
     int i;
     int item_movement;
     int wind_mastery;
@@ -434,6 +438,9 @@ int far Calculate_Battle_Unit_Movement(int unit)
     enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     item_movement = 0;
     if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
+        /* BUG: takes the hero's items from the wizard the battle unit fights for, not the hero's
+           owner, so a hero under Confusion's or Possession's control gets another hero's items'
+           movement and Endurance. Fixed in CP 1.60 (W724FIX). */
         items = wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {

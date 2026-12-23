@@ -115,7 +115,7 @@ void far Select_Group_Of_Unit(int unit)
     /* BUG: every caller (Cast_Summon_Hero_Or_Champion, Cast_Incarnation, Cast_Resurrection, Cast_Overland_Spell) calls it
        with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's
        or hero's square, so unit is a stray word of the caller's stack and the group selected is that
-       of whatever unit it indexes, not the new one. */
+       of whatever unit it indexes, not the new one. Fixed in CP 1.60 (W564FIX). */
     Select_Group_At_Square(human_player, &map_view_x, &map_view_y, unit_list[unit].plane, unit_list[unit].x, unit_list[unit].y);
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();

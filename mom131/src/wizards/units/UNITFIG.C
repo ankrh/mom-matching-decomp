@@ -384,7 +384,8 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
             /* BUG: group and group_count are never filled: this lacks the List_Owner_Units_At
                call that Unused_Disband_Stranded_Unit makes, so both are read uninitialized, and which
                units drown with a Wind Walking unit disbanded at sea for upkeep goes by stray
-               values: its passengers may stay at sea, or stray unit numbers be removed */
+               values: its passengers may stay at sea, or stray unit numbers be removed. Fixed in
+               CP 1.60 (W363FIX). */
             for (i = 0; i < group_count; i++) {
                 if (group[i] != unit && (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1))
                     other_wind_walker = 1;

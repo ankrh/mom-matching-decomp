@@ -59,7 +59,8 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
             if (wizard_records[wizard].treaty[target] == 2) interest += 25;
             mood = wizard_records[target].hidden_relations[wizard] + wizard_records[target].relations[wizard] / 2 + bonus + personality_relation_bonus[wizard_records[wizard].personality] + interest - 125;
             /* BUG: interest - 125 is already in mood and is added again, so the roll falls at
-               least 70 short and the wizard values the human's spell far below its worth */
+               least 70 short and the wizard values the human's spell far below its worth. Fixed in
+               CP 1.60 (W609DIPL). */
             roll = mood + Roll_Die(100) + interest - 125;
             price_divisor = roll < 0 ? abs(roll) + 100 : 20000 / (roll + 200);
             if (price_divisor < 50) price_divisor = 50;

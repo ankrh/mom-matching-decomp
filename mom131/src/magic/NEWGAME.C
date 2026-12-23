@@ -554,7 +554,7 @@ int far Select_Wizard(void)
     for (i = 0; i < 15; i++)
         (&new_game_pictures)[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 9, screen_space);
     /* BUG: right_column_buttons is 7 or 8 here, never 0, so NEWGAME.LBX 8 is never loaded and Select
-       Wizard always shows NEWGAME.LBX 39, the Select Picture screen's panel. */
+       Wizard always shows NEWGAME.LBX 39, the Select Picture screen's panel. Fixed in CP 1.60. */
     if (right_column_buttons == 0)
         new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 8, screen_space);
     else
@@ -1403,7 +1403,7 @@ int far Choose_Custom_Picks(void)
                         }
                         if (done == 0 && i == 7) { /* Myrran, costing 3 */
                             /* BUG: with 1 or 2 picks left the warning (pick_error 6) says Myrran
-                               needs 2 picks, though it costs 3. */
+                               needs 2 picks, though it costs 3. Fixed in CP 1.60. */
                             if (picks_left < 3)
                                 pick_error = 6;
                             else
@@ -2325,7 +2325,8 @@ void far Set_Up_Preset_Wizard(int portrait)
     /* BUG: the tables are read at books, where Select_Starting_Spells reads them at books - 1, so a
        preset wizard starts with the spells of one book more than a custom wizard with the same books:
        one more common spell in each realm of 2 to 9 books, and in a realm of 10 (Jafar, Freya, Tauron,
-       Ariel) all 10 commons, 2 uncommons and a rare, as only 11 books give. */
+       Ariel) all 10 commons, 2 uncommons and a rare, as only 11 books give. Fixed in CP 1.60
+       (M789). */
     books = wizard_records[0].spell_books[0];
     if (books > 1) {
         for (i = 0; i < common_spell_picks[books]; i++)

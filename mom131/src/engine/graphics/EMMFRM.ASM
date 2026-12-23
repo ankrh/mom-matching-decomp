@@ -587,7 +587,7 @@ _Advance_Clipped_EMM_Pages PROC NEAR
         sub     si, 3 * EMS_PAGE_SIZE
         ; LATENT BUG: one more, so cs_ems_page holds the old page + 4, not + 3, and a second move in
         ; one frame would map a page too far; only a frame of some 64K, a whole screen unpacked,
-        ; would need one
+        ; would need one. Fixed in CP 1.60.
         inc     cs_ems_page
         pop     dx
         pop     ax
@@ -709,7 +709,8 @@ L16D25:
 
         ; LATENT BUG: past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by
         ; FC00h, but, as in Draw_Clipped_Remap_Frame, the first and last moves are the wrong way
-        ; round, so DS gets CX instead; only a remap frame of over 31K would set it off
+        ; round, so DS gets CX instead; only a remap frame of over 31K would set it off. Fixed in
+        ; CP 1.60.
         cmp     si, 0FC00h
         jb      L16D56
         mov     ds, cx

@@ -10,6 +10,9 @@ int desert_terrains[4] = {184, 174, 175, 175};    /* read at 1-3 by a Roll_Die(3
  */
 void far Change_Square_To_Volcano(int x, int y, int plane, int player)
 {
+    /* BUG: square_movement_costs, filled only when the world is made, are not updated here or in
+       the other Change_Square_To_ routines, so a changed square keeps its old terrain's movement
+       costs. Fixed in CP 1.60 (W818FIX). */
     square_terrain[plane][y][x] = 0xB3;    /* Volcano */
     square_flags[plane][y][x] = square_flags[plane][y][x] | (player + 1);
     Fit_Terrain_Around_Square(x, y, plane);
@@ -60,7 +63,7 @@ void far Change_Square_To_Grasslands(int x, int y, int plane)
 void far Change_Square_To_Forest(int x, int y, int plane)
 {
     /* LATENT BUG: a roll of 3 reads forest_terrains[3], past the array's end; the word there,
-       desert_terrains[0], 184, happens to be a Forest tile */
+       desert_terrains[0], 184, happens to be a Forest tile. Fixed in CP 1.60 (W818FIX). */
     square_terrain[plane][y][x] = forest_terrains[Roll_Die(3)];
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
@@ -293,7 +296,8 @@ int far Add_Random_Terrain_Special(int x, int y, int plane)
         break;
     }
     /* BUG: & 0xE0 keeps only the top three bits, dropping the special: on the byte its one caller,
-       Change_Square_To_Volcano, has cleared, a new Volcano never gets its mineral */
+       Change_Square_To_Volcano, has cleared, a new Volcano never gets its mineral. Fixed in CP 1.60
+       (W276FIX). */
     square_terrain_specials[plane][y][x] = (special + square_terrain_specials[plane][y][x]) & 0xE0;
 }
 /*
@@ -340,7 +344,7 @@ int far Find_Depletion_Square(int player, register int *x, register int *y, int 
 
     city_found = -1;
     /* BUG: city_found == 0 where -1 is meant: the loop never runs and -1 is returned at once,
-       so the Depletion event never strikes */
+       so the Depletion event never strikes. Fixed in CP 1.60 (W272FIX). */
     for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {
         city = Roll_Die(city_count) - 1;
         if (city_list[city].owner == player) {
@@ -388,7 +392,8 @@ int far Find_New_Mine_Square(int player, register int *x, register int *y, int *
     int square_tries;
 
     city_found = -1;
-    /* BUG: as in Find_Depletion_Square, the loop never runs, so the New Mine event never strikes */
+    /* BUG: as in Find_Depletion_Square, the loop never runs, so the New Mine event never strikes.
+       Fixed in CP 1.60 (W272FIX). */
     for (city_tries = 0; city_tries < 100 && city_found == 0; city_tries++) {
         city = Roll_Die(city_count) - 1;
         if (city_list[city].owner == player) {

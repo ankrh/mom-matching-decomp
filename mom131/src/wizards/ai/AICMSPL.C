@@ -75,7 +75,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     damage_score[4] = 30; defense_score[4] = 10; offense_score[4] = 20; curse_score[4] = 0; summoning_score[4] = 10;
     damage_score[5] = 40; defense_score[5] = 0; offense_score[5] = 10; curse_score[5] = 0; summoning_score[5] = -10;
     /* BUG: defender_spell_threat and attacker_spell_threat are set nowhere, so bonus is always 0: the enemy's spell realms add nothing
-       to a protective spell's score, and Counter Magic scores only its 30 for them. */
+       to a protective spell's score, and Counter Magic scores only its 30 for them. Fixed in
+       CP 1.60 (W313AI, W202AI). */
     /* enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect, is
        set and never read */
     if (player == combat_attacker) {
@@ -109,7 +110,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         /* LATENT BUG: here and in the like tests below, the masks are not the realms' bits (1 << realm),
            mostly their numbers: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4);
            Bless's and Righteousness's test Life and Sorcery, not Death and Chaos; True Sight's Nature,
-           not Sorcery. As bonus is always 0, what they test adds nothing to the score. */
+           not Sorcery. As bonus is always 0, what they test adds nothing to the score. Fixed in
+           CP 1.60 (IW117). */
         if ((enemy_realms & 0) || (enemy_realms & 2)) {
             score += bonus;
         }
@@ -240,7 +242,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
             /* BUG: the "> 0" tests of the enchantments are signed, so they fail when Invulnerability, the
                top bit, is among them, whatever else is: here and in Dispel Magic and Disenchant Area, an
                enemy unit's enchantments do not count once they include Invulnerability, and the computer
-               is less keen to dispel them. */
+               is less keen to dispel them. Fixed in CP 1.60 (W355AI, W207AI). */
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((long)battle_units[i].combat_enchantments > 0
                     || (battle_units[i].combat_spells
@@ -844,7 +846,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
             }
         }
         /* BUG: count is never added to the score, which stays 0 whatever the odds or the fallen, so the
-           computer weighs Animate Dead by its roll alone and seldom casts it. */
+           computer weighs Animate Dead by its roll alone and seldom casts it. Fixed in CP 1.60
+           (W199AI). */
         break;
     case 202:   /* Dispel Magic: as Dispel Magic True */
         count = 0;
@@ -984,7 +987,8 @@ void far Calculate_Realm_Threats(void)
 
     /* BUG: attacker_spell_realms and defender_spell_realms are only ever added to, never cleared, so
        each keeps the realms of the attackers (defenders) of all earlier combats too: AI_Score_Combat_Spell
-       and Pick_Dispel_Magic_Target then score the computer's spells by realms that side may not have */
+       and Pick_Dispel_Magic_Target then score the computer's spells by realms that side may not have.
+       Fixed in CP 1.60 (W481AI). */
     cost_multiplier = Combat_Cost_Multiplier(combat_attacker);
     List_Castable_Combat_Spells(combat_attacker + 20, spells, cost_multiplier);
     for (i = 0; i < scratch_count; i++) {
@@ -1137,7 +1141,7 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
         }
         /* a hero's own spells. LATENT BUG: "< 19", not "< 20" as Build_Combat_Spell_Book has it,
            would leave out the own spells of a hero that was battle unit 19, but heroes enter combat
-           in the two armies of at most 9 units each, so none is */
+           in the two armies of at most 9 units each, so none is. Fixed in CP 1.60 (W720FIX). */
         if (caster < 19) {
             for (k = 0; k < 4; k++) {
                 spell = hero_stats[player][unit_list[battle_units[caster].unit_idx].unit_type].spells[k];

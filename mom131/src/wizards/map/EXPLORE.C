@@ -141,6 +141,9 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
         screen_y = y * 18 + top - 6;
         /* the two branches differ only in the colours: kept apart, as in the original */
         if (owner == 5) {    /* the neutral player */
+            /* BUG: a city without City Walls has -1 there, not 0, so every city is drawn walled
+               while a group's move is shown on the map view (Move_Group_Along_Path), as in
+               Draw_Map_Cities. Fixed in CP 1.60 (W523FIX). */
             picture = city_list[city].buildings[35] ? walled_city_picture : unwalled_city_picture;  /* City Walls */
             frame = (city_list[city].population - 1) / 4;
             if (frame > 4)
@@ -228,7 +231,7 @@ int far Explore_Square(int x, int y, int plane)
        BUG: for a square on column 0, 1 or 59, far_west_x or far_east_x has wrapped round the world,
        so far_west_x is past far_east_x and neither row's loop runs: the blocks north and south of
        the square are never checked, and corners they share can be left unexplored, a ragged edge in
-       explored land. */
+       explored land. Fixed in CP 1.60 (W674FIX). */
     for (i = far_west_x; i < far_east_x; i++)
         Explore_Block_Corner(i, far_north_y, plane);
     Explore_Block_Corner(east_x, north_y, plane);
@@ -256,7 +259,7 @@ void far Explore_Block_Corner(int x, int y, int plane)
        south, and for one on row 39 (a square on row 38 or 39) the south squares are past the plane:
        Myrror's row 0 for Arcanus, the memory after the map for Myrror. Where those are partly
        explored, they can gain corners the player never explored, or the memory after the map is
-       changed. */
+       changed. Fixed in CP 1.60 (W674FIX). */
     east_x = x + 1;
     south_y = y + 1;
     matched = 0;

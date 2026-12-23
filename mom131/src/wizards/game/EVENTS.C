@@ -67,6 +67,9 @@ int far Roll_Random_Event(void)
         chance = game_turn - random_events->last_event_turn;
         if (chance < 0) chance = 0;
     }
+    /* BUG: turns_since_last_event is not saved with the game and starts at 0 each time it is
+       launched, so after a game is loaded no random event can strike for five turns. Fixed in
+       CP 1.60 (W810FIX). */
     if (turns_since_last_event < 5) {
         turns_since_last_event++;
         chance = 0;
@@ -273,7 +276,7 @@ void far Apply_Random_Events(void)
         else event_message_variant = 4;
         Show_Random_Event();
         /* BUG: only the human player places the item; a computer wizard's Gift goes to none of
-           its heroes and stays in the item table, held by nobody */
+           its heroes and stays in the item table, held by nobody. Fixed in CP 1.60 (W516FIX). */
         if (event_message_variant == 0) {
             Reset_Screen_Space();
             Unflag_Palette_Range(0, 255);
@@ -426,7 +429,7 @@ void far Apply_Random_Events(void)
         event_player = random_events->depletion_player;
         /* LATENT BUG: the finder's -1 (no square found) goes unchecked, and the mineral of the last
            square tried, or of an unset one, would be removed; the finder always returns -1, so
-           Depletion never strikes */
+           Depletion never strikes. Fixed in CP 1.60 (W273FIX). */
         i = Find_Depletion_Square(player, &x, &y, &plane, &mineral);
         random_events->depletion_city = i;
         event_city = random_events->depletion_city;
@@ -442,7 +445,8 @@ void far Apply_Random_Events(void)
         event_type = 11;
         event_player = random_events->new_mine_player;
         /* LATENT BUG: as for Depletion, the finder's -1 goes unchecked, and a mineral would be set at
-           the last square tried or an unset one; New Mine never strikes */
+           the last square tried or an unset one; New Mine never strikes. Fixed in CP 1.60
+           (W273FIX). */
         i = Find_New_Mine_Square(player, &x, &y, &plane, &mineral);
         random_events->new_mine_city = i;
         event_city = i;

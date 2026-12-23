@@ -49,7 +49,11 @@ void far Start_Combat_Turn(void)
         battle_units[i].action = 0;
         /* Terror, cast by the other side: a unit that fails a Death Resist roll at +1 is Done this turn. */
         /* BUG: Apply_Combat_Effects has already put its side's Resistance To All bonus (Prayermaster,
-           Holy Bonus) in its resistance, so against Terror the bonus counts twice */
+           Holy Bonus) in its resistance, so against Terror the bonus counts twice. Fixed in CP 1.60
+           (W314FIX). */
+        /* BUG: Death Immunity is not checked, though it negates all spells that cause fear: a Death
+           Immune unit that fails the roll cowers under Terror like any other. Fixed in CP 1.60
+           (W440FIX). */
         if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[0x11] && battle_units[i].owner == combat_attacker)) {
             roll = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[168].realm);
@@ -69,6 +73,9 @@ void far Start_Combat_Turn(void)
         /* Web: the unit tears at it with its melee, the better of melee and a missile attack, or
            melee and a breath or gaze together; while the Web holds, it is Done */
         if (battle_units[i].web_hit_points > 0) {
+            /* BUG: tests for a missile attack (2), not a magical one (3): the help says melee and
+               magic ranged attacks tear at a Web, but a unit with bows or slings uses its missiles
+               and a caster with a magical attack only its melee. Fixed in CP 1.60 (W784FIX). */
             if (battle_units[i].ranged_attack_type / 10 == 2)
                 roll = battle_units[i].melee > battle_units[i].range ? battle_units[i].melee : battle_units[i].range;
             else if (battle_units[i].ranged_attack_type > 100)
@@ -87,6 +94,9 @@ void far Start_Combat_Turn(void)
             battle_units[i].action = 4;
             battle_units[i].moves = 0;
         }
+        /* BUG: confusion is cleared without first giving back the side a roll of 3 changed last
+           turn, so a confused unit that once fights for the other side stays with it, counted as
+           theirs, until it rolls 3 again or the combat ends. Fixed in CP 1.60 (W255FIX). */
         battle_units[i].confusion = 0;
         if (battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) {
             roll = Roll_Die(4);
@@ -413,7 +423,7 @@ int far Battle_Unit_Is_Visible(int unit)
 
     owner = battle_units[unit].owner;
     /* BUG: item_enchantments is left out, so the computer aims its spells and its melee at a hero
-       made invisible by an item as though it saw the hero */
+       made invisible by an item as though it saw the hero. Fixed in CP 1.60 (IW045). */
     enchantments = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     visible = 1;
     if ((enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[unit].abilities & ABILITY_INVISIBILITY)) {

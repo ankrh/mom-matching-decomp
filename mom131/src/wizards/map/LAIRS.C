@@ -129,6 +129,9 @@ int far Enter_Lair(register int lair, register int player)
             }
             Start_Group_Blink();
         }
+        /* BUG: only the human player's found items are placed: a computer wizard's treasure items
+           go to none of its heroes and stay in the item table, held by nobody. Fixed in CP 1.60
+           (IW040). */
         if (lair_sites[lair].num_items > 0 && player == human_player) {
             saved_screen = cur_screen;
             Clear_Controls();
@@ -235,7 +238,8 @@ void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prison
         strcat(treasure_text, "absolutely nothing");
     listed = 0;
     /* BUG: > 1, where Roll_Lair_Treasure counts gold > 0: ruins holding just 1 gold of a city's loot leave
-       it out of the list, which then reads "Inside you find ." (the gold is still given) */
+       it out of the list, which then reads "Inside you find ." (the gold is still given). Fixed in
+       CP 1.60 (W379FIX). */
     if (lair_sites[lair].gold > 1) {
         Add_List_Separator(&listed, total, treasure_text);
         itoa(lair_sites[lair].gold, entry_text, 10);
@@ -243,7 +247,7 @@ void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prison
         strcat(treasure_text, " gold");
     }
     /* LATENT BUG: > 1 as for gold; a lair's mana is a multiple of 10, so 1 mana, which would be
-       given but not listed, never comes */
+       given but not listed, never comes. Fixed in CP 1.60 (W379FIX). */
     if (lair_sites[lair].mana > 1) {
         Add_List_Separator(&listed, total, treasure_text);
         itoa(lair_sites[lair].mana, entry_text, 10);
@@ -396,7 +400,8 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
     has_prisoner = Far_Test_Bit(0, &lair_sites[lair_idx].flags);
     num_items = lair_sites[lair_idx].num_items;
     /* BUG: the item's value goes in as Create_Random_Item's mode and the budget is 0, the two
-       swapped (as the call below shows): a lair's items are of any cost, whatever their value */
+       swapped (as the call below shows): a lair's items are of any cost, whatever their value.
+       Fixed in CP 1.60. */
     for (i = 0; i < num_items; i++)
         items[i] = Create_Random_Item((&lair_sites[lair_idx].item_value_1)[i], wizard_records[player].spell_books, 0);
     *num_books_and_retorts = 0;
@@ -460,7 +465,7 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
     if (mana > 0) total++;
     /* BUG: a spell book or retort treasure (5 or 6) counts here as well as in its books and retorts
        or the item given instead, one entry too many: the list's last entry follows ", " instead of
-       " and ", as in "Inside you find 1 Chaos spell book, 1 Death spell book." */
+       " and ", as in "Inside you find 1 Chaos spell book, 1 Death spell book." Fixed in CP 1.60. */
     if (special > 0) total++;
     if (has_prisoner > 0) total++;
     total += num_items;
@@ -523,7 +528,7 @@ int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, i
         picked = abs(Get_Input());
         /* BUG: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the Yes button
            when there are buttons, so the test for -1 is never true: Esc enters the lair instead of
-           turning back */
+           turning back. Fixed in CP 1.60. */
         if (picked == -1 || picked == no_button || picked == anywhere) {
             done = 1;
             answer = 0;
@@ -647,7 +652,7 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
                 if (ok == 1) {
                     /* BUG: Infernal Power and Divine Power come only here, past the tests below that
                        bar them with Life or Death books: a Life wizard can find Infernal Power, a
-                       Death wizard Divine Power */
+                       Death wizard Divine Power. Fixed in CP 1.60. */
                     if (i == 0 && num_picks == 2) {
                         retorts[retort] = 1;
                         tries = 1000;
@@ -665,7 +670,7 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
                         books_and_retorts[*given] = retort + 100;
                         *given = *given + 1;
                         /* BUG: Famous is a two-pick retort, given only above, so this never runs: a
-                           Famous found in a lair brings none of its 10 fame */
+                           Famous found in a lair brings none of its 10 fame. Fixed in CP 1.60. */
                         if (retort == 13) wizard_records[player].fame += 10;
                         tries = 1000;
                     }

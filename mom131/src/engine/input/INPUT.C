@@ -589,7 +589,8 @@ int far Get_Mouse_Input(void)
     Mouse_Moves_And_Clicks();
     highlighted_control = -1;
     /* BUG: no case for both buttons held (3): a press with both buttons ends the routine without a
-       return value, and the screen takes whatever is left in AX for the control picked. */
+       return value, and the screen takes whatever is left in AX for the control picked. Fixed in
+       CP 1.60. */
     switch (buttons) {
     case 0:
         return 0;
@@ -875,7 +876,8 @@ int far Get_Keyboard_Input(void)
                     } else if (text_field_active != 0 && control_table[i].type != 11) {
                         /* Leaves the text field for another control, dropping the '_' cursor from the end of its text.
                            BUG: the loop stops at control j's max_len, not the text field's, so without a mouse, Enter on
-                           another control (as on the save screen) stores the name typed cut short, or empty. */
+                           another control (as on the save screen) stores the name typed cut short, or empty.
+                           Fixed in CP 1.60. */
                         for (j = 0; text_field_buffer[j] != 0 && control_table[j].u.text_field.max_len > j; j++) {
                         }
                         if (text_field_buffer[j - 1] == '_') {
@@ -905,7 +907,8 @@ int far Get_Keyboard_Input(void)
                         return control_table[i].u.set_value.return_value;
                     case 1:
                         /* LATENT BUG: tests the variable of control (here 0, never set up), not of control i, so
-                           Enter would set a toggle by a stray word instead of flipping it; nothing adds a toggle button. */
+                           Enter would set a toggle by a stray word instead of flipping it; nothing adds a toggle button.
+                           Fixed in CP 1.60. */
                         if (*control_table[control].u.button.variable == 0) {
                             *control_table[i].u.button.variable = 1;
                         } else {

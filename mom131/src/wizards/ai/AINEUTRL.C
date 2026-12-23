@@ -77,7 +77,8 @@ int far AI_Spawn_Rampaging_Monsters(void)
         /* BUG: meant, two times in three, to pick again a lair not on the human's fortress's plane,
            but lair is not set back to -1, so the loop above picks nothing new and the first lair
            found stands: monsters rampage on the other plane as often as on the human's. With no
-           lair found after 1000 tries it also reads lair_sites[-1], harmlessly. */
+           lair found after 1000 tries it also reads lair_sites[-1], harmlessly. Fixed in CP
+           1.60. */
     } while (Roll_Die(3) > 1 && wizard_fortresses[0].plane != lair_sites[lair].plane);
     if (attempts >= 1000) return 0;
     x = lair_sites[lair].x;
@@ -87,7 +88,8 @@ int far AI_Spawn_Rampaging_Monsters(void)
     near_computer_fortress = 0;
     /* BUG: the fortresses' landmasses are compared with no test of their plane, but each plane
        numbers its landmasses from 1: a fortress on the same-numbered landmass of the other plane
-       counts as on the lair's, and the monsters come at half or full strength wrongly. */
+       counts as on the lair's, and the monsters come at half or full strength wrongly. Fixed in
+       CP 1.60. */
     if (square_landmass[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != landmass)
         for (i = 1; i < num_players; i++)
             if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == landmass) near_computer_fortress = 1;
@@ -137,7 +139,7 @@ int far AI_Spawn_Raiders(void)
         /* BUG: the fortresses' and the cities' landmasses below are compared with no test of their
            plane, but each plane numbers its landmasses from 1: a city on the same-numbered
            landmass of the other plane lets raiders out where no wizard's city is near, and a
-           fortress there makes them fewer. */
+           fortress there makes them fewer. Fixed in CP 1.60. */
         near_computer_fortress = 0;
         for (i = 1; i < num_players; i++)
             if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == landmass) near_computer_fortress = 1;
@@ -317,7 +319,7 @@ int far AI_Set_Mode(register int player)
     }
     /* BUG: the second test compares the wizard's spell count with itself and is never true; it
        likely meant the human's (as the skill test below), so falling behind the human in spells
-       known never makes a computer wizard turn to research (mode 1) */
+       known never makes a computer wizard turn to research (mode 1). Fixed in CP 1.60 (IW135). */
     if (Count_Known_Spells(player) < 20 || Count_Known_Spells(player) * 3 / 4 > Count_Known_Spells(player)) {
         few_spells = 1;
     } else {
@@ -383,6 +385,9 @@ int far AI_Set_Hostility(int player)
             chance -= personality_relation_bonus[15];
         else
             chance += personality_relation_bonus[wizard_records[player].personality + 11];
+        /* BUG: adds the hidden relation where it should take it away: a wizard bearing the other a
+           grudge (a negative hidden relation) is less likely to turn hostile, and one who likes it
+           more. Fixed in CP 1.60 (W372FIX). */
         chance += wizard_records[player].hidden_relations[other];
         if (wizard_records[other].casting_spell == 0xD5) chance += 50;
         if (Roll_Die(100) < chance) {

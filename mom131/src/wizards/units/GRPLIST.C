@@ -78,7 +78,7 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
         }
         /* BUG: skip_draw is read before it is ever set, so whether the list's first frame is
            redrawn depends on what the stack held; the zoom has already shown the window, so at
-           most one frame's redraw is skipped. */
+           most one frame's redraw is skipped. Fixed in CP 1.60. */
         if (!done && !skip_draw) {
             Restore_Back_Page_From_Page_2();
             Draw_Group_List();

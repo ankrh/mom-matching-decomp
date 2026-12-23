@@ -554,7 +554,8 @@ int far Cast_Plane_Shift(register int player)
                    the human saw the group fade out. When a computer wizard's group shifts from a
                    square the human cannot see, while the human views that plane, to one they can
                    see, the arrival below plays with sound and frame never set: it plays an unset
-                   sound and copies the picture to an unset place in memory, corrupting it. */
+                   sound and copies the picture to an unset place in memory, corrupting it. Fixed in
+                   CP 1.60 (W663FIX). */
                 map_plane = (map_plane + 1) % 2;
         } else if (player == 0) {
             /* the human sees the group shift across and bounce back */

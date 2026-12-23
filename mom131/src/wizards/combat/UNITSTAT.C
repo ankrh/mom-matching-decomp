@@ -336,7 +336,8 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
     }
     /* Chaos Surge: +2 to every Chaos creature.
        BUG: the loop looks at wizard_records[0] each time, not wizard_records[player], so only
-       the human player's Chaos Surge counts; a computer wizard's raises no creature. */
+       the human player's Chaos Surge counts; a computer wizard's raises no creature. Fixed in
+       CP 1.60 (W141FIX). */
     chaos_surge = 0;
     for (player = 0; player < num_players; player++) {
         if (wizard_records[0].enchantments[10] > 0) chaos_surge = 1;
@@ -775,7 +776,7 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     }
     /* Weakness: -2 melee, and -2 to a missile or thrown attack.
        BUG: "/ 10 == 100" can never hold (Thrown is ranged_attack_type 100 itself), so Weakness
-       leaves a thrown attack at full strength. */
+       leaves a thrown attack at full strength. Fixed in CP 1.60 (W638FIX). */
     if (unit->combat_spells & COMBAT_SPELL_WEAKNESS) {
         unit->melee = unit->melee - 2;
         unit->melee_penalty = unit->melee_penalty + 2;
@@ -796,6 +797,9 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     }
     /* only the enchantments cast in this combat; Calculate_Battle_Unit_Stats applied the unit's own */
     enchantments = unit_list[unit->unit_idx].enchantments;
+    /* BUG: mutations are passed in full, though Calculate_Battle_Unit_Stats has already applied
+       them, so a Chaos Channels unit's Demon Skin gives +6 defense in combat, not +3. Fixed in
+       CP 1.60 (IW073). */
     enchantments = (enchantments ^ unit->combat_enchantments) & unit->combat_enchantments;
     Apply_Unit_Enchantments(unit, enchantments, mutations);
     /* Warp Creature: halves melee, halves defense or takes all resistance */
@@ -813,7 +817,8 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     }
     /* Shatter: melee and ranged attack down to 1.
        BUG: each penalty is taken after its attack is set to 1, so it is 0, and the unit view
-       shows the shattered attack without the darkened icons of the strength it lost. */
+       shows the shattered attack without the darkened icons of the strength it lost. Fixed in
+       CP 1.60 (W639FIX). */
     if (unit->combat_spells & COMBAT_SPELL_SHATTER) {
         if (unit->melee > 1) {
             unit->melee = 1;

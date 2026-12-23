@@ -64,7 +64,8 @@ void far Set_Spell_Target_Cursor(void)
     }
     /* BUG: below the map x and y are left unset, so for a summoning, Raise Dead, Disrupt or Dispel
        Magic the checks below go by leftover values, and over the panel and its Cancel button the
-       cursor may be the no-target or the target cursor instead of the pointer */
+       cursor may be the no-target or the target cursor instead of the pointer. Fixed in CP 1.60
+       (W729FIX). */
     if (spell_target_mode == 4 && x < 11)
         combat_mouse_region->cursor = 3;
     if (spell_target_mode == 5 && x > 10)
@@ -240,6 +241,10 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         }
                         /* Star Fires only on a Chaos or Death creature, Web not on a Non Corporeal
                            unit, Warp Wood only on a unit with a missile attack */
+                        /* BUG: Dispel Evil (0x86) is not tested with Star Fires, so the human can
+                           aim it at any unit, and it acts on one of any realm; the computer's
+                           choice (CMBTARG.C) keeps to Chaos and Death creatures. Fixed in CP 1.60
+                           (IW061). */
                         if (spell == 0x7A && battle_units[unit].race != 0x12 && battle_units[unit].race != 0x14) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x46, 1, 0x96);
@@ -256,6 +261,9 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                             Show_Alt_Warning(message_buffer);
                         }
                         /* a curse the unit already has, or one of a realm it is immune to */
+                        /* BUG: Life Drain is not of these types, so it skips the Death Immunity
+                           test below: the human can aim it at a Death Immune unit, which the
+                           computer's choice (CMBTARG.C) never does. Fixed in CP 1.60 (IW062). */
                         if (spell_data[spell].type == 13 || spell_data[spell].type == 16
                             || spell_data[spell].type == 14) {
                             if (spell == 5) {
@@ -324,6 +332,9 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                                    Wraith Form, Wind Walking, Regeneration */
                                 if (spell == 0x63 && (battle_units[unit].spell_abilities & ABILITY_IMMOLATION)) {
                                     done = 0;
+                                    /* BUG: record 0x5A of MESSAGE.LBX is empty; 0x57 is "That unit
+                                       already has that special ability.", so this and each warning
+                                       below shows an empty box. Fixed in CP 1.60 (W621FIX). */
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
                                     Show_Alt_Warning(message_buffer);
                                 }
@@ -375,6 +386,10 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         done = 1;
                         unit = 99;
                     }
+                    /* BUG: only the half is tested here and below, so a summoned creature can be
+                       put on a square off the battlefield's diamond, on the central structure's
+                       square (6, 11) or on a corner of the City Walls. Fixed in CP 1.60
+                       (W558FIX). */
                     /* a summoning: on the caster's own half, and not on an invisible unit's square */
                     if (spell_target_mode == 5 && *square_x < 11) {
                         done = 1;
@@ -739,7 +754,7 @@ void far Apply_Battle_Unit_Damage(int unit, int *new_damage)
     battle_units[unit].figures = 0;
     /* BUG: decided while the dying unit's status is still 0, so that it counts as in play: the
        fall of a side's last unit leaves combat_winner -1, and a computer player's units go on
-       with their turn after it has won */
+       with their turn after it has won. Fixed in CP 1.60 (W561FIX). */
     combat_winner = Get_Combat_Winner();
     if (Battle_Unit_Is_Combat_Summon(unit) != 0)
         unit_list[battle_units[unit].unit_idx].plane = 9;  /* gone with the combat */
@@ -857,7 +872,7 @@ void far Deploy_Battle_Units(int side)
             for (j = 0; j < num_back; j++) {
                 /* BUG: looks at battle unit j, not back_units[j], so the ranged units put in front
                    are picked by the melee of the first battle units of the table, of either
-                   side, not by their own */
+                   side, not by their own. Fixed in CP 1.60 (W454FEAT). */
                 if (battle_units[j].melee > best_melee) {
                     best_melee = battle_units[j].melee;
                     best_idx = j;
@@ -922,6 +937,9 @@ void far Use_Summon_Demons(int unit)
     } else {  /* 3 uses left */
         battle_units[unit].immunities = battle_units[unit].immunities ^ 0x800;
     }
+    /* BUG: the side's units in play are not counted, so a Demon Lord summons a Demon even when its
+       side already has nine, the most the summoning spells allow (CMBTARG.C). Fixed in CP 1.60
+       (W129FIX). */
     Add_Unit(0xA9, battle_units[unit].owner, 0, 0, 9, 2000);  /* a Demon, as a combat summon */
     /* columns 11..13 for the attacker, 8..10 for the defender; rows 9..11; tried until one is empty */
     /* BUG: combat_grid leaves out a unit hidden by Invisibility, so the Demon can appear on its
@@ -1052,6 +1070,9 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
         strcpy(message_buffer, wizard_records[caster - 20].name);
         strcat(message_buffer, " has cast ");
     } else if (unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
+        /* BUG: the hero is looked up in the heroes of battle_units' owner, the side that controls
+           it, not of the unit's own owner, so a hero under Confusion or Possession is named after
+           the other wizard's hero in that slot. Fixed in CP 1.60 (W719FIX). */
         strcpy(message_buffer,
                   wizard_records[battle_units[caster].owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].name);
         strcat(message_buffer, " has cast ");

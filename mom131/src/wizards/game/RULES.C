@@ -220,6 +220,8 @@ retry:  /* a goto, not a loop: a for (;;) with break gives other code */
         } while (found == 0 && tries < max_tries);
     }
     if (kind == 2 && found == 0) {
+        /* BUG: tries is not reset, so the retry among all heroes gets a single roll: with no
+           champion left, Summon Champion most often finds no hero. Fixed in CP 1.60 (W285FIX). */
         kind = 0;   /* no champion: the tries are used up, so one roll among all heroes */
         goto retry;
     }

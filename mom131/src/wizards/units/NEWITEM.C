@@ -325,7 +325,7 @@ char *far Make_New_Item_Name(int item_idx)
         }
     }
     /* LATENT BUG: name is on this routine's stack, freed as it returns; it holds only because
-       every caller copies it at once */
+       every caller copies it at once. Fixed in CP 1.60. */
     return name;
 }
 /* Returns the mana cost of the item being made, item_list[item_idx], from the item type and the
@@ -508,7 +508,7 @@ again:
                 /* LATENT BUG: a gap's -1 reads the group of itempow_records[-1], a byte of the near
                    buffer's message text, a 0 or a character, so the search passes the gaps. Were it
                    the clicked power's group, the search would stop at an earlier gap and leave two
-                   powers of that group chosen. */
+                   powers of that group chosen. Fixed in CP 1.60. */
                 for (j = 0; ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].group != group; j++) {
                 }
                 for (; ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].group == group; j++) {
@@ -533,7 +533,8 @@ again:
             for (k = 0; k < 4; k++) {
                 if (chosen_item_powers[k] == listed_item_powers[i]) {
                     /* BUG: removing Spell Charges leaves the item's spell and charges, so the item is
-                       made with them at no cost and its hero casts the spell in combat */
+                       made with them at no cost and its hero casts the spell in combat. Fixed in
+                       CP 1.60. */
                     item_list[0x89].powers = item_list[0x89].powers
                         ^ ((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].power_bit;
                     Near_Delete_Record(k, chosen_item_powers, 2, 4);
@@ -544,7 +545,8 @@ again:
                 }
             }
             /* BUG: removed is read below before it is first set: on the screen's first power click,
-               whatever the stack holds there decides, and a 1 leaves the power unchosen */
+               whatever the stack holds there decides, and a 1 leaves the power unchosen. Fixed in
+               CP 1.60. */
             if (num_chosen_item_powers == 4) {
                 Clear_Controls();
                 Load_LBX_Records_To_Buffer("message", 0, text, 0, 1, 150);   /* only four powers */
@@ -930,7 +932,7 @@ unsigned char far Choose_Spell_Charges(void)
         for (i = 0; i < 28; i++) {
             /* BUG: List_Known_Embeddable_Spells clears only the first 92 of the list's 120 entries, so
                on a fourth page (more than 84 embeddable spells known) a blank row past the list may
-               embed as a spell whatever byte the buffer held there */
+               embed as a spell whatever byte the buffer held there. Fixed in CP 1.60. */
             if (fields[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry] > 0) {
                 spell = (unsigned char)known_embeddable_spells[i + first_shown_spell_entry];
                 chosen_spell_list_entry = i;
@@ -1050,7 +1052,7 @@ void far Build_Random_Item(int mode, int budget)
     } else {
         max_power_cost = 20000;
         /* BUG: item_type is read here before it is rolled below, so whether the item may have 3 or 4
-           powers goes by a stray value, not by its type */
+           powers goes by a stray value, not by its type. Fixed in CP 1.60. */
         if (item_type < 2 || item_type == 4 || item_type == 5) {
             max_powers = 4;
         } else {

@@ -67,6 +67,9 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
                     wall_spells = 1;
                 if (city_list[i].city_spells[23] != 0)   /* Wall of Darkness */
                     wall_spells += 2;
+                /* BUG: >= 0 also takes in City Walls sold or destroyed this turn (2), so a battle
+                   at the city later in the same turn is fought with the walls standing and drawn.
+                   Fixed in CP 1.60 (W695FIX). */
                 if (city_list[i].buildings[35] >= 0)     /* City Walls */
                     city_walls = 1;
                 else
@@ -103,7 +106,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
     terrain_kind = 0;
     /* BUG: city_walls_style goes back to 0 only for a desert or mountain: after a battle on Myrror,
        a city's walls on any other Arcanus terrain are drawn in Myrror's style, until a battle on an
-       Arcanus desert or mountain. */
+       Arcanus desert or mountain. Fixed in CP 1.60 (W691FEAT). */
     if (Square_Is_Forest(x, y, plane) == 1)
         terrain_kind = 6;
     else if (Square_Is_Hills(x, y, plane) == 1)
@@ -166,7 +169,8 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
     saved_seed = Get_Random_Seed();
     /* BUG: combat_map->city_walls is set only at a city (cases 2 and 3); elsewhere it keeps what the
        reused memory held. Where that is nonzero, a defender within the middle block (5-8, 10-13)
-       gets the city walls' +1 defense against an attacker outside it, though no walls stand. */
+       gets the city walls' +1 defense against an attacker outside it, though no walls stand. Fixed
+       in CP 1.60 (W155FIX). */
     switch (site_kind) {
     case 0:
         combat_map->structure = 0;
@@ -885,7 +889,8 @@ void far Lay_Combat_River(int *river_flags)
         x = Roll_Die(8) + 4;
         /* LATENT BUG: starts on row 20, the bottom edge, so the walk south ends at its first step
            south: the river is a few squares, most off the battlefield's diamond, not one across
-           it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off. */
+           it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off. Fixed in
+           CP 1.60 (W691FEAT). */
         y = 20;
         while (x < 20 && y < 21) {
             if (Roll_Die(2) != 1) {
@@ -1089,7 +1094,8 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                     south_east = 3;
                 }
                 /* LATENT BUG: a river square with river on one side only, such as the first one
-                   Lay_Combat_River lays, gets no tile and shows whatever the last battle left there. */
+                   Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
+                   Fixed in CP 1.60 (W691FEAT). */
                 if (west == 3 && east == 3)
                     combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 56;
                 if (north == 3 && south == 3)
@@ -1271,6 +1277,9 @@ void far Set_Combat_Move_Costs(int unused_site_kind, int unused_city_walls)
         }
     }
     for (y = 10; y < 22; y++) {
+        /* BUG: 32 - y leaves open the squares whose x + y is 31, which Draw_Combat_Map never draws,
+           and 30, of which it shows only the top under the panel: units can walk off the bottom of
+           the visible battlefield. Fixed in CP 1.60 (W559FIX). */
         for (x = 32 - y; x < 21; x++) {
             combat_map->walking_costs[y][x] = 0xFF;
             combat_map->flying_costs[y][x] = 0xFF;
@@ -1358,7 +1367,8 @@ void far Apply_Earth_To_Mud(int x, int y)
        or after, on the grid's far side, where most squares are off the battlefield and become
        passable; past the north or south edge it writes into the combat map's other grids and
        tables, such as the roads, the flying costs of off-map squares, and the positions of the
-       decorations and of a city's houses, which then are drawn elsewhere. */
+       decorations and of a city's houses, which then are drawn elsewhere. Fixed in CP 1.60
+       (W656FIX). */
     for (dy = -2; dy < 3; dy++) {
         for (dx = -2; dx < 3; dx++) {
             if (combat_map->terrain[y + dy][x + dx] == 0 ||

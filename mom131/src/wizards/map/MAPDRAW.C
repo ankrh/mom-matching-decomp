@@ -288,7 +288,8 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
     /* The city screen's map (cur_screen 0) or the overland map window. LATENT BUG: the city
        screen's window is the overland one moved by (0xD7, -0x10), running off the screen, not
        its 5 x 5 map's (0xD7, 4)-(0x13A, 0x5D), so a city just right of or below that map is
-       drawn past it; the city screen's background, drawn after, covers what spills over. */
+       drawn past it; the city screen's background, drawn after, covers what spills over. Fixed in
+       CP 1.60 (W681FIX). */
     if (cur_screen == 0)
         Set_Window(0xD7, 4, 0x1C6, 0xB7);
     else
@@ -304,6 +305,10 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
         if (x < 0)
             x += 60;
         y = y - map_y;
+        /* BUG: x has 60 added when negative, so a city one column left of the window is at x 59,
+           never -1, and x + 1 >= 0 lets in none from that side: the 6 pixels its picture overlaps
+           into the window's first column are left undrawn, while one just above, right or below
+           shows. Fixed in CP 1.60 (W681FIX). */
         /* A city's picture overlaps its neighbours by 6 pixels, so one just outside shows too. */
         if (y + 1 >= 0 && y - 1 < height && x + 1 >= 0 && x - 1 < width) {
             owner = city_list[i].owner;
@@ -312,7 +317,7 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
             /* The two branches repeat the picture's choice, as the original does. BUG: a city
                without City Walls has -1 there, not 0, so the test holds for every city: all are
                drawn with walled_city_picture (MAPBACK 20), walls or none, and
-               unwalled_city_picture (MAPBACK 21) is never shown. */
+               unwalled_city_picture (MAPBACK 21) is never shown. Fixed in CP 1.60 (W523FIX). */
             if (owner == 5) {     /* the neutral player */
                 if (city_list[i].buildings[35])    /* City Walls */
                     picture = walled_city_picture;
@@ -374,6 +379,10 @@ void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int 
                 Draw_Picture_To_Bitmap(tower_picture, scratch_picture);
             } else {
                 Draw_Picture_To_Bitmap(owned_tower_picture, scratch_picture);
+                /* BUG: banner * 5 + 0xAA is the place of banner_colors[banner] in the data segment,
+                   not a colour from it: all five shades are replaced by that one index, unrelated
+                   to the banner, so a cleared tower is not shown in its owner's colours. Fixed in
+                   CP 1.60 (W692FIX). */
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xE0, wizard_records[owner].banner * 5 + 0xAA);
             }

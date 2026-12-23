@@ -129,7 +129,7 @@ int far Append_Incentive_Text(int spell, int gold)
 
     /* BUG: tests the gold alone, though a wizard's incentive is a spell with no gold 1 time in 4:
        its counter-offer then names nothing ("What if we were to also offer  as an incentive?"),
-       yet the player who accepts it is given the spell. */
+       yet the player who accepts it is given the spell. Fixed in CP 1.60 (W057DIPL). */
     if (gold == 0) {
         return 0;
     }
@@ -277,7 +277,7 @@ void far Propose_Treaty(void)
     case 2:  /* Peace Treaty */
         /* BUG: interest kind 0, the treaty interest, where 2, the peace interest, is meant (nothing
            asks for 2): the peace interest the player's tribute raises does not help the wizard accept, and
-           asking uses up its treaty interest instead. */
+           asking uses up its treaty interest instead. Fixed in CP 1.60 (W377DIPL). */
         result = Roll_Proposal_Acceptance(60, 0);
         if (result == 1 || result == 2) result = Ask_For_Incentive(result);
         if (result == 3) Make_Peace_Treaty(0, diplomacy_wizard);
@@ -295,6 +295,9 @@ void far Propose_Treaty(void)
                 if (Roll_Die(8) < 5) result = 3;
                 else result = 2;
             } else {
+                /* BUG: the term for diplomacy_wizard's treaty with war_target is worked out but not
+                   added to the difficulty below: a pact or alliance with war_target does not make
+                   the wizard any harder to talk into war on it. Fixed in CP 1.60 (IW042). */
                 unused = wizard_records[diplomacy_wizard].treaty[war_target] * 30 + 150;  /* never used */
                 result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[war_target] + 150, 0);
             }
@@ -421,7 +424,8 @@ int far Ask_For_Incentive(int acceptance)
     List_Exchange_Spells_And_Costs(0, diplomacy_wizard, game_turn);
     /* LATENT BUG: has_spell is never set to true. With a spell to ask for, it keeps what the caller
        left in its register: from Propose_Treaty that is not 0, so the game asks as meant, but from a
-       caller that left 0 there the wizard would never ask for a spell, only for gold. */
+       caller that left 0 there the wizard would never ask for a spell, only for gold. Fixed in
+       CP 1.60 (W660DIPL). */
     if (num_tradable_spells > 0) spell = tradable_spells[0];
     else has_spell = 0;
     if (!gold && !has_spell) return 0;
@@ -514,7 +518,7 @@ void far Threaten_Or_Break_Treaty(void)
     case 2:  /* Threaten To Attack */
         choice = 0;
         /* LATENT BUG: on this early exit message is shown unset; it cannot happen, as it needs the
-           player or diplomacy_wizard to be the neutral player. */
+           player or diplomacy_wizard to be the neutral player. Fixed in CP 1.60 (W060DIPL). */
         if (!Fortress_Landmass_Unit_Costs(human_player, diplomacy_wizard, &player_cost, &wizard_cost)) break;
         if (wizard_cost > player_cost) {
             if (player_cost > 0) strength_modifier = -(int)(wizard_cost * 100 / player_cost) - 50;
@@ -548,7 +552,7 @@ void far Threaten_Or_Break_Treaty(void)
                 }
             } else if (roll >= 90) {  /* always so here: the wizard pays gold */
                 /* BUG: the wizard's treasury limits the gold but is never charged it: the wizard
-                   buys the player off without losing any gold. */
+                   buys the player off without losing any gold. Fixed in CP 1.60 (W387FIX). */
                 gold = (long)(Roll_Die(8) + 2) * game_turn / 25 * 25;
                 if (wizard_records[diplomacy_wizard].gold < gold) {
                     if (wizard_records[diplomacy_wizard].gold > 0) gold = wizard_records[diplomacy_wizard].gold / 4;

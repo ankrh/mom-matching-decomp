@@ -42,7 +42,8 @@ void far Apply_Disenchant_Area(int caster, int strength)
     wide_spells[13] = 0xAA;
     wide_spells[14] = 0x33;
     /* BUG: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the
-       side of whichever unit i happens to name, so a hero may dispel its own side's spells instead */
+       side of whichever unit i happens to name, so a hero may dispel its own side's spells instead.
+       Fixed in CP 1.60 (IW103). */
     side = caster > 19 ? caster - 20 : battle_units[i].owner;
     notices = 0;
     Copy_Shown_Page_To_Back_Page();
@@ -116,6 +117,9 @@ void far Apply_Disenchant_Area(int caster, int strength)
 
     /* the city's spells cast by another wizard */
     city_spells = (unsigned char far *)combat_map->city_enchantments;
+    /* BUG: slot 25 holds the city's count of Nightshade squares, not a spell: unless the count
+       equals side + 1, Disenchant Area rolls against it as spell 0 and, on a success, sets it to 0
+       and announces that None has been dispelled. Fixed in CP 1.60 (W742FIX). */
     for (k = 0; k < 26; k++) {
         if (city_spells[k] > 0 && city_spells[k] != side + 1) {
             spell = City_Spell_To_Spell(k);
@@ -222,7 +226,8 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
     Copy_Shown_Page_To_Back_Page();
 
     /* BUG: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster:
-       the side of whichever unit it happens to name, so a hero may dispel its own side's spells */
+       the side of whichever unit it happens to name, so a hero may dispel its own side's spells.
+       Fixed in CP 1.60 (IW103). */
     side = caster > 19 ? caster - 20 : battle_units[unit].owner;
     enemy = side == combat_attacker ? combat_defender : combat_attacker;
 
@@ -239,9 +244,15 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
         }
     }
 
+    /* BUG: the unit's status is not tested: a unit that died, fled or was recalled on this square
+       loses its enchantments to the dispel as the one still fighting there does, using up the
+       notices. Fixed in CP 1.60 (W655FIX). */
     for (unit = 0; unit < num_battle_units; unit++) {
         if (battle_units[unit].x != x) continue;
         if (battle_units[unit].y != y) continue;
+        /* BUG: tests only the Spell Lock in the unit's own enchantments, not one cast on it in this
+           battle (combat_enchantments): a unit given Spell Lock in combat has its enchantments
+           dispelled as if it had none. Fixed in CP 1.60 (IW104, W326FIX). */
         if (battle_units[unit].owner != side) {
             /* an enemy unit: under Spell Lock (spell 54) only the Spell Lock can go, unannounced */
             if (unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_SPELL_LOCK) {
@@ -254,7 +265,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 /* the unit's lasting enchantments, at five times their cost */
                 /* BUG: j stops at 30, though enchantment_spells[31] holds Invulnerability's spell (and the
                    signed "> 0" would fail its top bit anyway): Invulnerability is never dispelled, here or
-                   in the loop below */
+                   in the loop below. Fixed in CP 1.60 (W261FIX). */
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if ((unit_list[battle_units[unit].unit_idx].enchantments & mask) > 0) {
@@ -297,7 +308,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                     }
                     /* BUG: tests the caster's Holy Arms, not the unit owner's: while the caster has Holy Arms
                        an enemy unit's Holy Weapon is never dispelled, and the one the enemy's Holy Arms
-                       gives may be */
+                       gives may be. Fixed in CP 1.60 (IW105). */
                     if (mask == ENCHANTMENT_HOLY_WEAPON && wizard_records[side].enchantments[19] > 0) continue;
                     if ((long)(battle_units[unit].combat_enchantments & mask) > 0) {
                         chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[unit].owner,
@@ -469,7 +480,8 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
     } else {
         if (animate == 0) {
             /* LATENT BUG: frame and num_frames are read here before they are set, so unseen, the spell
-               takes effect only if their leftover values happen to agree; every caller animates */
+               takes effect only if their leftover values happen to agree; every caller animates.
+               Fixed in CP 1.60 (IW057). */
             if (spell == 0xC2 && (num_frames + 4) / 2 == frame) {
                 Apply_Death_Spell(side);
             }
@@ -758,6 +770,10 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
     num_fallen = 0;
     for (i = 0; i < num_battle_units; i++) {
         /* fallen but not destroyed (6), normal, not a combat summon (plane 9) */
+        /* BUG: status > 0 also takes units that have not fallen: one recalled (1), fled (2) or
+           sitting the battle out (3, carried by a ship or a transport in a city combat), so Raise
+           Dead can bring such a unit into the battle at half strength. Fixed in CP 1.60 (W731FIX,
+           W127FIX). */
         if (battle_units[i].status > 0 && battle_units[i].owner == side && battle_units[i].race < 15 &&
             battle_units[i].status != 6 && unit_list[battle_units[i].unit_idx].plane != 9) {
             fallen[num_fallen] = i;
@@ -857,6 +873,10 @@ void far Apply_Animate_Dead(int side, int caster)
     for (i = 0; i < num_battle_units; i++) {
         /* fallen but not destroyed (6), not a Death creature, an enemy with Magic Immunity,
            a hero or a combat summon (plane 9) */
+        /* BUG: status > 0 also takes units that have not fallen: one fled (2) or sitting the battle
+           out (3, carried by a ship or a transport in a city combat), of either side, so Animate
+           Dead can bring it into the battle as the caster's undead unit. Fixed in CP 1.60
+           (W127FIX). */
         if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 20 &&
             (!(battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) || battle_units[i].owner == side) &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9) {

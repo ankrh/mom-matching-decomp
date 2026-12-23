@@ -399,6 +399,9 @@ int far Group_Can_Change_Planes_At(int x, int y, int plane)
     if (count > 0) {  /* always so, and the owner always matches: in the bytes */
         if (unit_list[units[0]].owner != owner)
             return 0;
+        /* BUG: >= 9 where > 9 was meant, as the tests of the other plane below show: a computer
+           player's stack of nine units can never change planes, by a tower or otherwise. Fixed in
+           CP 1.60 (W593FIX). */
         if (count >= 9)
             return 0;
     }

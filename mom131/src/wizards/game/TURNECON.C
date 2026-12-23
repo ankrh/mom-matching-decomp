@@ -56,6 +56,10 @@ void far Advance_City_Production(int city)
             city_list[city].production_accumulated = city_list[city].production_accumulated +
                 (city_list[city].owner == 5 ? city_list[city].production / 2 : city_list[city].production);
             if (city_list[city].production_accumulated >= cost) {
+                /* BUG: a building sold or destroyed this turn is still 2 here, since
+                   Clear_Sold_Buildings runs after Advance_Cities, so rebuilding it at once makes it
+                   3, which nothing counts as built or clears: a ghost building that does nothing.
+                   Fixed in CP 1.60 (W210FIX). */
                 if (city_list[city].buildings[city_list[city].producing] < 0) {
                     city_list[city].buildings[city_list[city].producing] = 1;
                     if (building_data[city_list[city].producing].replaces != -1) {
@@ -275,7 +279,7 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
             for (j = 0; j < passenger_count; j++) {
                 /* BUG: tests and logs the disbanded unit i, not the passenger: every passenger counts as a
                    food eater, fantastic or not, and the report lists the disbanded unit's type once for
-                   each passenger drowned */
+                   each passenger drowned. Fixed in CP 1.60 (W363FIX). */
                 if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > 0x22) {
                     food_upkeep--;
                 }
@@ -634,7 +638,8 @@ void far Advance_Cities(void)
                     city_list[city].size = 5;
                 }
                 /* BUG: the size was set from the population of 9 before this cap, so a neutral
-                   village of 8 that grows (only on Impossible) shows as a town of 8. */
+                   village of 8 that grows (only on Impossible) shows as a town of 8. Fixed in
+                   CP 1.60 (W522FIX). */
                 if (city_list[city].owner == 5 && city_list[city].population > 8) {
                     city_list[city].population = 8;
                 }
@@ -647,7 +652,8 @@ void far Advance_Cities(void)
                 if (city_list[city].population > 1) {
                     city_list[city].population -= 1;
                     /* BUG: not capped at 5 as on growth above: a city that starves down to 21 to 24
-                       gets size 6, past a capital, and is named a Summoning Circle. */
+                       gets size 6, past a capital, and is named a Summoning Circle. Fixed in
+                       CP 1.60 (W605FIX). */
                     city_list[city].size = (city_list[city].population + 3) / 4;
                     if (city_list[city].owner == 0 && num_city_deaths < 20) {
                         city_deaths[num_city_deaths] = city;
@@ -812,7 +818,8 @@ void far Roll_Merchant_And_Hire_Offers(void)
         }
         if (i == 0) {
             /* BUG: fame is only taken here, for the human, so the computer wizards' mercenary and hero
-               chances below go by the human's Fame, or by a value never set while the human is banished */
+               chances below go by the human's Fame, or by a value never set while the human is banished.
+               Fixed in CP 1.60 (IW134). */
             fame = Wizard_Fame(i);
             chance = fame / 25 + 2;
             if (wizard_records[i].famous > 0) {
@@ -1072,7 +1079,8 @@ void far Heal_All_Units(void)
         if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {  /* not Death */
             /* BUG: a unit a Healer earlier in unit_list has already healed has the mark 0x42 here,
                which is taken as its divisor: it heals a 66th of its hit points instead of a 20th,
-               10th or 6th, while a unit the Healer comes after gets both healings in full */
+               10th or 6th, while a unit the Healer comes after gets both healings in full. Fixed in
+               CP 1.60 (W679FIX). */
             Heal_Unit(i, unit_heal_divisors[i], 0);
         }
         if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_HEALER)) {

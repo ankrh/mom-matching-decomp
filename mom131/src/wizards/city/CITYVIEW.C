@@ -819,6 +819,9 @@ void far Draw_City_View_Grid(int city, int x, int y, int reserved_building)
                 }
                 Draw_Bitmap(screen_x, screen_y - 0x20, work_picture_buf);
                 /* Evil Presence over the Shrine, Temple and Parthenon */
+                /* BUG: 24 where 25 was meant: the Cathedral is left out, so Evil Presence's picture
+                   is not drawn over it, though the spell acts on it as on the Shrine, Temple and
+                   Parthenon. Fixed in CP 1.60 (W253FIX). */
                 if (cell >= 22 && cell <= 24 && city_list[city].city_spells[0x46 - 0x43] != 0) {
                     Set_Picture_Frame(evil_presence_picture, city_view_frame);
                     Draw_Picture_To_Bitmap(evil_presence_picture, work_picture_buf);

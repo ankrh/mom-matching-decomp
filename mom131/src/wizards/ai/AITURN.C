@@ -184,6 +184,9 @@ int far AI_Set_Power_Distribution(int player)
         }
     }
     if (learnable == 0) {
+        /* BUG: sets the skill share to half the research share instead of adding half to it, so a
+           wizard with nothing left to research loses its skill share to mana rather than gaining
+           skill. Fixed in CP 1.60 (W672FIX). */
         wizard_records[player].skill_percent = wizard_records[player].research_percent / 2;
         wizard_records[player].research_percent = 0;
     } else {
@@ -511,7 +514,8 @@ void far AI_Survey_Cities_And_Groups(int player)
     /* BUG: the enemy-group count bounds a city loop, and the last city's owner stands for each one's:
        the threat to as many cities as there are enemy groups, from the first, is doubled by the
        computer's hostility to the last city's owner, not to each city's own; past 100 enemy groups
-       the doubling runs off the 100 cities' table into the computer's own groups' records */
+       the doubling runs off the 100 cities' table into the computer's own groups' records. Fixed in
+       CP 1.60 (W467FIX). */
     for (unit = 0; unit < ai_num_enemy_groups; unit++)
         if (wizard_records[player].hostility[owner] == 2)
             unused_ai_city_enemy_strength[unit] *= 2;
@@ -588,7 +592,8 @@ void far AI_Balance_Gold_And_Mana(int player)
 
     if (wizard_records[player].casting_spell == 0xD6) {  /* Spell of Return: banished */
         /* BUG: sets mana to the gold (half of it without Alchemy) instead of adding it, so each
-           turn a banished computer wizard loses the mana it had saved */
+           turn a banished computer wizard loses the mana it had saved. Fixed in CP 1.60
+           (W582FIX). */
         if (wizard_records[player].alchemy == 1)
             wizard_records[player].mana = wizard_records[player].gold;
         else
@@ -727,7 +732,7 @@ void far AI_Trim_Settlers_And_Engineers(int player)
     register int unit;
     /* BUG: the counts go by landmass number alone, though each plane numbers its landmasses from
        1, so a settler or engineer on Arcanus and one on the same-numbered landmass of Myrror share
-       a count, and the computer disbands the second of them */
+       a count, and the computer disbands the second of them. Fixed in CP 1.60 (W334AI). */
     for (unit = 0; unit < 60; unit++) {
         settlers[unit] = 0;
         engineers[unit] = 0;

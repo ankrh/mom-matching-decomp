@@ -68,7 +68,8 @@ int far Cast_Death_Wish(int player)
                     num_items++;
                 }
                 /* BUG: 0 is an item, not an empty slot (-1); when Death Wish slays the Chosen,
-                   Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it */
+                   Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it. Fixed
+                   in CP 1.60 (W618FIX). */
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
         }
@@ -128,7 +129,8 @@ int far Cast_Great_Unsummoning(int player)
                     num_items++;
                 }
                 /* LATENT BUG: 0 is an item, not an empty slot (-1); were the Chosen fantastic,
-                   Remove_Unit would destroy its "items" and so wipe out item 0 */
+                   Remove_Unit would destroy its "items" and so wipe out item 0. Fixed in CP 1.60
+                   (W618FIX). */
                 wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
             if (num_items > 0) {
@@ -296,7 +298,8 @@ int far Cast_Spell_Binding(int player)
     /* BUG: enchantment is a slot of the wizard's enchantments (0..23), not a spell, as the computer's
        Disjunction knows (Enchantment_To_Spell); here cost, realm and slot are those of one of the
        first Nature spells, so the computer clears and takes some other slot, or a byte of the
-       wizard records beyond the enchantments, while the enchantment it picked stays with its rival */
+       wizard records beyond the enchantments, while the enchantment it picked stays with its rival.
+       Fixed in CP 1.60 (W171FIX). */
     chance = Cost_Against_Dispel(spell_data[enchantment].cost, wizard, spell_data[enchantment].realm) + wizard_records[player].casting_cost;
     chance = (long)wizard_records[player].casting_cost * 250 / chance;
     if (Roll_Die(250) <= chance) {

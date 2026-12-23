@@ -171,7 +171,7 @@ void far Draw_Group_Blink(int view_x, int view_y, int plane)
     /* BUG: x and y are the square's screen position in pixels by now, not its place in the view,
        so the test reads the wrong word, mostly one outside map_view_squares: a steadily drawn group
        is drawn over what the map view shows on its square, or left out where that square is empty,
-       and marked on the minimap or not, as that word happens to be -1 or not. */
+       and marked on the minimap or not, as that word happens to be -1 or not. Fixed in CP 1.60. */
     if ((group_blink_frame != -1 || map_view_squares[y - view_y][x] != -1) && group_blink_frame == -1)
         return;
     if (in_view == 1) {

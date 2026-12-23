@@ -77,7 +77,8 @@ void far Update_Relations(void)
         for (i = 0; i < num_players; i++) {
             /* BUG: counts the human player's cities whichever wizard i is, so when the human player
                has too many, the wizards each computer wizard has met sour on it too, and a computer
-               wizard's own spread of cities never counts against it */
+               wizard's own spread of cities never counts against it. Fixed in CP 1.60
+               (W391DIPL). */
             num_cities = 0;
             for (j = 0; j < city_count; j++) {
                 if (city_list[j].owner == 0) num_cities++;
@@ -401,7 +402,7 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
         }
         /* BUG: tests subject where message is meant: casting the Spell of Mastery (message 10)
            never brings this chance of war, while a spell cast on unit 10 (or Black Wind on column
-           10) does */
+           10) does. Fixed in CP 1.60 (W068DIPL). */
         if (subject == 10 && Roll_Die(100) < 11) Declare_War(wizard, other_wizard);
         if (wizard == 0 && message != 0 && abs(change) > abs(wizard_records[0].diplomacy_reaction[other_wizard])) {
             wizard_records[0].diplomacy_reaction[other_wizard] = change;
@@ -464,7 +465,7 @@ int far Break_Treaty(int wizard, int other_wizard)
     if (wizard_records[wizard].personality == 4) penalty = penalty * 2;
     /* BUG: subtracting the negative penalty raises these, so the betrayed wizard's hidden
        relations with the breaker, and after an Alliance both base relations, rise by 10 or 20
-       (twice that for a Lawful breaker) instead of falling */
+       (twice that for a Lawful breaker) instead of falling. Fixed in CP 1.60 (W070DIPL). */
     wizard_records[wizard].hidden_relations[other_wizard] -= penalty;
     for (i = 0; i < num_players; i++) {
         if (i != wizard && i != other_wizard) wizard_records[i].hidden_relations[other_wizard] -= 5;
@@ -592,7 +593,7 @@ void far Offer_Tribute(void)
     /* BUG: i is still num_amounts here, so the least research cost is a cost left over from an
        earlier spell exchange, the player's or a computer wizard's proposal, not 0: spells cheaper
        for the wizard than that are not offered, and the player may be told there is nothing to
-       give though the Offer Tribute option let them in */
+       give though the Offer Tribute option let them in. Fixed in CP 1.60 (W606DIPL). */
     List_Exchange_Spells_And_Costs(0, diplomacy_wizard, exchange_wanted_costs[i]);
     if (num_tradable_spells > 0) {
         choice = 0;

@@ -299,12 +299,13 @@ int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     /* BUG: AI_Take_Combat_Turn asks this before it gives its units their targets, so on a side's first
        combat turn the unit's target_idx is still -1 (Load_Battle_Unit's), and the path is sought to a
-       square read from the memory before battle_units: the front square the side holds to is left to chance */
+       square read from the memory before battle_units: the front square the side holds to is left to chance.
+       Fixed in CP 1.60 (W262FIX). */
     Find_Combat_Path(battle_units[unit].x, battle_units[unit].y,
               battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y);
     /* step along the path until the unit's moves run out.
        BUG: with no path at all (as for a unit hemmed in), step -1 is read, from before combat_path_x and
-       combat_path_y, and the front square is again left to chance */
+       combat_path_y, and the front square is again left to chance. Fixed in CP 1.60 (W262FIX). */
     for (i = 0; i < combat_path_length && (i == 0 || battle_units[unit].moves - combat_path_costs[combat_path_y[i - 1] * 21 + combat_path_x[i - 1]] > 0); i++)
         ;
     *dest_x = combat_path_x[i - 1];
@@ -335,7 +336,7 @@ void far AI_Take_Combat_Turn(int player)
     }
     /* BUG: own_firepower and enemy_firepower are never set to 0 first (AI_Set_Battle_Unit_Orders
        does so), so whatever the stack holds decides whether the defender gives up its walls below
-       and whether the side holds to a front square */
+       and whether the side holds to a front square. Fixed in CP 1.60 (IW066). */
     own_firepower += Last_Ranged_Battle_Unit_Range(player);
     if (player == combat_attacker)
         enemy_firepower += Last_Ranged_Battle_Unit_Range(combat_defender);
@@ -386,7 +387,8 @@ void far AI_Take_Combat_Turn(int player)
         }
         Sort_Battle_Units_By_Moves(list, num_listed);
         /* BUG: with no unit ordered 0x64 or 0x67 (only ranged units), list[0] was never set, and the
-           front square is that of whatever battle unit, or memory past them, the stack happens to name */
+           front square is that of whatever battle unit, or memory past them, the stack happens to name.
+           Fixed in CP 1.60 (W262FIX). */
         Find_Battle_Unit_Destination(list[(num_listed - 1) / 2], &front_x, &front_y);
     } else {
         front_x = 0;
@@ -562,7 +564,8 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
         if (target > -1) {
             done = 1;
             /* BUG: AI_Carry_Out_Battle_Unit_Order carries out no order 0x6A, so a computer unit with Healing Spell (as
-               Priests have) spends it here, heals no one and does nothing else this turn */
+               Priests have) spends it here, heals no one and does nothing else this turn. Fixed in
+               CP 1.60 (IW063). */
             battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_HEALING_SPELL;
             *order = 0x6A;
         }

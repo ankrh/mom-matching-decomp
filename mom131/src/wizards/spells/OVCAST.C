@@ -26,6 +26,9 @@ int far Cost_Against_Dispel(int cost, int wizard, int realm)
     int multiplier;
 
     multiplier = 1;
+    /* LATENT BUG: only -1 is taken for no wizard, so the neutral player (5) has the Mastery and
+       Archmage bytes of wizard_records[5] read; nothing but saving and loading touches them, so
+       they stay 0. Fixed in CP 1.60 (W550FIX). */
     if (wizard != -1) {
         switch (realm) {
         case 2:
@@ -146,7 +149,8 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                         unit_list[i].enchantments = unit_list[i].enchantments ^ ENCHANTMENT_SPELL_LOCK;
                 } else {
                     /* BUG: stops before bit 31, so Invulnerability is never dispelled; and as
-                       enchantments is signed, the > 0 test below would miss that bit anyway. */
+                       enchantments is signed, the > 0 test below would miss that bit anyway. Fixed
+                       in CP 1.60 (W444FIX). */
                     for (slot = 0; slot < 31; slot++) {
                         bit = 1L << slot;
                         if ((unit_list[i].enchantments & bit) > 0) {
@@ -319,7 +323,8 @@ int far Cast_Overland_Spell(int player)
                 break;
             case 4:  /* Ice Storm, Fire Storm: strikes an enemy group */
                 /* BUG: the computer's picker gives the group's square, x in target, but target is used
-                   below as a unit index: the computer's storm strikes the group of the unit numbered x. */
+                   below as a unit index: the computer's storm strikes the group of the unit numbered x.
+                   Fixed in CP 1.60 (W468FIX). */
                 ok = player == 0 ? Pick_Spell_Target(3, &target, &target_y, &target_plane, &target_left, &target_top, spell_name)
                                  : AI_Pick_Square_Spell_Target(3, &target, &target_y, &target_plane, spell, player);
                 if (ok == 1) {
@@ -377,7 +382,8 @@ int far Cast_Overland_Spell(int player)
                             }
                             /* BUG: tests Wraith Form where, like the two tests above, the stronger spell, Magic
                                Immunity (bit 19), is meant: Resist Magic cannot be cast on a unit with Wraith
-                               Form, but can be on one that already has Magic Immunity. */
+                               Form, but can be on one that already has Magic Immunity. Fixed in
+                               CP 1.60 (W525FIX). */
                             if (spell == 0x29 && (unit_list[target].enchantments & ENCHANTMENT_WRAITH_FORM)) {
                                 valid = 0;
                                 Reset_Screen_Space();
