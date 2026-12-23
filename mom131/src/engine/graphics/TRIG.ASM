@@ -21,16 +21,16 @@ TRIG_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Draw_Quad_Remap_Strip
 
 ; Tables of the angle routines, which read them with DS = CS
-L17A06 LABEL BYTE                               ; tan 0-21 degrees * 256, bytes
+tan_0_21 LABEL BYTE                             ; tan 0-21 degrees * 256, bytes
         db      0, 4, 8, 0Dh, 11h, 16h, 1Ah
         db      1Fh, 23h, 28h, 2Dh, 31h, 36h, 3Bh, 3Fh
         db      44h, 49h, 4Eh, 53h, 58h, 5Dh, 62h
-L17A1C LABEL BYTE                               ; tan 22-44 degrees * 256, bytes
+tan_22_44 LABEL BYTE                            ; tan 22-44 degrees * 256, bytes
         db      67h
         db      6Ch, 71h, 77h, 7Ch, 82h, 88h, 8Dh, 93h
         db      99h, 9Fh, 0A6h, 0ACh, 0B3h, 0B9h, 0C0h, 0C8h
         db      0CFh, 0D6h, 0DEh, 0E6h, 0EEh, 0F7h
-L17A33 LABEL BYTE                               ; sin 0-89 degrees * 65536, words
+sin_0_89 LABEL BYTE                             ; sin 0-89 degrees * 65536, words
         db      0, 0, 77h, 4, 0EFh, 8, 65h, 0Dh
         db      0DBh, 11h, 4Fh, 16h, 0C2h, 1Ah, 32h, 1Fh
         db      0A0h, 23h, 0Ch, 28h, 74h, 2Ch, 0D8h, 30h
@@ -54,21 +54,21 @@ L17A33 LABEL BYTE                               ; sin 0-89 degrees * 65536, word
         db      1Ch, 0FCh, 0D9h, 0FCh, 82h, 0FDh, 17h, 0FEh
         db      99h, 0FEh, 6, 0FFh, 60h, 0FFh, 0A6h, 0FFh
         db      0D8h, 0FFh, 0F6h, 0FFh
-L17AE7 LABEL BYTE                               ; tan 45-66 degrees * 256, words
+tan_45_66 LABEL BYTE                            ; tan 45-66 degrees * 256, words
         db      0, 1, 9, 1
         db      12h, 1, 1Ch, 1, 26h, 1, 31h, 1
         db      3Ch, 1, 47h, 1, 53h, 1, 60h, 1
         db      6Dh, 1, 7Bh, 1, 8Ah, 1, 99h, 1
         db      0AAh, 1, 0BBh, 1, 0CDh, 1, 0E1h, 1
         db      0F6h, 1, 0Ch, 2, 24h, 2, 3Eh, 2
-L17B13 LABEL BYTE                               ; tan 67-89 degrees * 256, words
+tan_67_89 LABEL BYTE                            ; tan 67-89 degrees * 256, words
         db      5Bh, 2, 79h, 2, 9Ah, 2, 0BFh, 2
         db      0E7h, 2, 13h, 3, 45h, 3, 7Ch, 3
         db      0BBh, 3, 2, 4, 54h, 4, 0B4h, 4
         db      25h, 5, 0ABh, 5, 50h, 6, 1Dh, 7
         db      25h, 8, 83h, 9, 6Eh, 0Bh, 4Dh, 0Eh
         db      15h, 13h, 0A3h, 1Ch, 4Dh, 39h
-L17B41 LABEL BYTE                               ; cos 1-90 degrees * 65536, words
+cos_1_90 LABEL BYTE                             ; cos 1-90 degrees * 65536, words
         db      0F6h, 0FFh
         db      0D8h, 0FFh, 0A6h, 0FFh, 60h, 0FFh, 6, 0FFh
         db      98h, 0FEh, 17h, 0FEh, 82h, 0FDh, 0D9h, 0FCh
@@ -94,29 +94,39 @@ L17B41 LABEL BYTE                               ; cos 1-90 degrees * 65536, word
         db      0DBh, 11h, 65h, 0Dh, 0EEh, 8, 77h, 4
         db      0, 0
 
-; int far Vector_Angle(int dx, int dy)
+; int far Vector_Angle(int delta_x, int delta_y)
 ;
-; Game logic: the angle of the vector (dx [bp+6], dy [bp+8]) in whole degrees, 0 along +x and
-; 90 along +y, by Arctangent_Degrees on |dy| / |dx| and the quadrant's signs. Returns AX = 0-359, or 360
-; for a slightly negative dy (an angle that rounds down to 0 below the axis). |dy| must be below
-; 256 * |dx| unless dx is 0, or Arctangent_Degrees's divide overflows (callers halve large deltas).
-; Changes BX, CX, DX and the flags; saves SI, DI, ES and DS.
+; Gives the direction of the vector (delta_x, delta_y) in whole degrees, 0 along +x and 90
+; along +y (down the screen), as the combat missiles' facing needs.
+;
+; Takes the arctangent of |delta_y| / |delta_x| (Arctangent_Degrees, 0-90) and places it in the
+; quadrant the two signs give: a, 180 - a, 180 + a or 360 - a. A slightly negative delta_y, whose
+; arctangent rounds down to 0, gives 360 rather than 0; delta_x = 0 gives 90 or 270, and so does
+; the zero vector (90). |delta_y| must be below 256 * |delta_x| unless delta_x is 0, or
+; Arctangent_Degrees's divide overflows (Unused_Move_Point_Toward halves large deltas for this).
+;
+; Returns AX = 0-360. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS.
 _Vector_Angle PROC FAR
+        ARG     delta_x:WORD, delta_y:WORD
         push    bp
         mov     bp, sp
         push    es
         push    ds
         push    si
         push    di
-        mov     bx, word ptr [bp+6]
-        mov     ax, word ptr [bp+8]
+
+        ; BX = delta_x, AX = delta_y; the quadrant by their signs
+        mov     bx, delta_x
+        mov     ax, delta_y
         cmp     bx, 0
-        js      L17C27
+        js      va_left
         cmp     ax, 0
-        jns     L17C1E
+        jns     va_right_below
+
+        ; delta_x >= 0, delta_y < 0: 360 - the arctangent, so 360 where it is 0
         neg     ax
         call    _Arctangent_Degrees
-        mov     bx, 168h
+        mov     bx, 360
         sub     bx, ax
         mov     ax, bx
         pop     di
@@ -125,7 +135,9 @@ _Vector_Angle PROC FAR
         pop     es
         pop     bp
         ret
-L17C1E:
+
+        ; delta_x >= 0, delta_y >= 0: the arctangent itself
+va_right_below:
         call    _Arctangent_Degrees
         pop     di
         pop     si
@@ -133,23 +145,28 @@ L17C1E:
         pop     es
         pop     bp
         ret
-L17C27:
+
+va_left:
         cmp     ax, 0
-        jns     L17C3C
+        jns     va_left_below
+
+        ; delta_x < 0, delta_y < 0: 180 + the arctangent of their magnitudes
         neg     ax
         neg     bx
         call    _Arctangent_Degrees
-        add     ax, 0B4h
+        add     ax, 180
         pop     di
         pop     si
         pop     ds
         pop     es
         pop     bp
         ret
-L17C3C:
+
+        ; delta_x < 0, delta_y >= 0: 180 - the arctangent
+va_left_below:
         neg     bx
         call    _Arctangent_Degrees
-        mov     bx, 0B4h
+        mov     bx, 180
         sub     bx, ax
         mov     ax, bx
         pop     di
@@ -160,45 +177,65 @@ L17C3C:
         ret
 _Vector_Angle ENDP
 
-; Arctangent_Degrees (near; AX = y, BX = x, both unsigned)
+; int near Arctangent_Degrees(void), with AX = y and BX = x, both unsigned
 ;
-; Game logic: the arctangent of y / x in whole degrees, for Vector_Angle. Divides y * 256 by x for
-; the tangent in 8.8 fixed point and returns AX = the largest angle 0-90 whose tangent in the
-; tables above does not exceed it; x = 0 gives 90. A tangent of F7h-FFh gives 43 rather than 44. y must be below
-; 256 * x, or the divide overflows (INT 0). Changes BX, CX, DX and the flags; saves SI, DI, ES
-; and DS (it points DS at the code segment, ES at the caller's DS, while it searches).
+; Gives the angle in whole degrees, 0-90, whose tangent is y / x, for Vector_Angle.
+;
+; AX = y, BX = x. Divides y * 256 by x for the tangent in 8.8 fixed point and returns the
+; largest angle 0-89 whose tangent in the tables above does not exceed it, searching the table
+; of the tangent's range; a tangent of tan 89 degrees or more gives 90, as x = 0 does, and one of
+; F7h-FFh gives 43 (LATENT BUG below). y must be below 256 * x unless x is 0, or the divide
+; overflows (INT 0).
+;
+; Returns AX = 0-90. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS (it points DS at
+; the code segment, for the tables, and ES at the caller's DS, which it does not use).
 _Arctangent_Degrees PROC NEAR
         push    es
         push    ds
         push    si
         push    di
+
+        ; DX:AX = y * 256; x = 0 is straight along y
         xor     dh, dh
         mov     dl, ah
         mov     ah, al
         xor     al, al
         cmp     bx, 0
-        je      L17CC4
+        je      atan_90
+
+        ; BX = the tangent y / x in 8.8 fixed point
         div     bx
         mov     bx, ax
+
+        ; DS = the code segment, which holds the tables
         mov     ax, ds
         mov     es, ax
         mov     ax, cs
         mov     ds, ax
+
+        ; Below 1 (45 degrees) the tangents are bytes: 0-21 degrees, or 22-44 from tan 22
         cmp     bh, 0
-        jne     L17CAD
-        cmp     bl, 67h
-        jb      L17C91
-        mov     si, offset L17A1C
-        mov     cx, 17h
-        mov     di, 16h
-L17C7E:
+        jne     atan_45_up
+        cmp     bl, 67h                         ; tan 22 degrees, tan_22_44's first entry
+        jb      atan_0_21
+
+        ; 22-44 degrees: DI counts up from 22 past each entry that does not exceed the tangent
+        mov     si, offset tan_22_44
+        mov     cx, 23                          ; entries, 22-44 degrees
+        mov     di, 22
+atan_22_44_next:
         lodsb
         cmp     bl, al
-        jb      L17C89
+        jb      atan_22_44_found
         inc     di
-        loop    L17C7E
-        mov     di, 2Ch
-L17C89:
+        loop    atan_22_44_next
+        ; LATENT BUG: past the last entry (tan 44) DI should be 45, for 44 below; 44 returns 43,
+        ; so an angle from 44 up to 45 degrees off an axis comes out as 43. The combat missiles'
+        ; facing, the one use in the game, is the same for both
+        mov     di, 44
+
+        ; The angle is the one before the first entry above the tangent
+atan_22_44_found:
         dec     di
         mov     ax, di
         pop     di
@@ -206,18 +243,21 @@ L17C89:
         pop     ds
         pop     es
         ret
-L17C91:
-        mov     si, offset L17A06
-        mov     cx, 16h
+
+        ; 0-21 degrees: DI counts up from 0 past each entry that does not exceed the tangent;
+        ; past the last, 22 gives 21
+atan_0_21:
+        mov     si, offset tan_0_21
+        mov     cx, 22                          ; entries, 0-21 degrees
         mov     di, 0
-L17C9A:
+atan_0_21_next:
         lodsb
         cmp     bl, al
-        jb      L17CA5
+        jb      atan_0_21_found
         inc     di
-        loop    L17C9A
-        mov     di, 16h
-L17CA5:
+        loop    atan_0_21_next
+        mov     di, 22
+atan_0_21_found:
         dec     di
         mov     ax, di
         pop     di
@@ -225,54 +265,64 @@ L17CA5:
         pop     ds
         pop     es
         ret
-L17CAD:
-        cmp     bx, 25Bh
-        jb      L17CD7
-        mov     si, offset L17B13
-        mov     cx, 17h
+
+        ; From 1 (45 degrees) the tangents are words: 45-66 degrees, or 67-89 from tan 67
+atan_45_up:
+        cmp     bx, 25Bh                        ; tan 67 degrees, tan_67_89's first entry
+        jb      atan_45_66
+
+        ; 67-89 degrees: DI counts the entries that do not exceed the tangent
+        mov     si, offset tan_67_89
+        mov     cx, 23                          ; entries, 67-89 degrees
         mov     di, 0
-L17CBC:
+atan_67_89_next:
         lodsw
         cmp     bx, ax
-        jb      L17CCC
+        jb      atan_67_89_found
         inc     di
-        loop    L17CBC
-L17CC4:
-        mov     ax, 5Ah
+        loop    atan_67_89_next
+
+        ; Past tan 89 degrees, or x = 0: 90
+atan_90:
+        mov     ax, 90
         pop     di
         pop     si
         pop     ds
         pop     es
         ret
-L17CCC:
+
+        ; The angle is the one before the first entry above the tangent
+atan_67_89_found:
         dec     di
         mov     ax, di
-        add     ax, 43h
+        add     ax, 67
         pop     di
         pop     si
         pop     ds
         pop     es
         ret
-L17CD7:
-        mov     si, offset L17AE7
-        mov     cx, 16h
+
+        ; 45-66 degrees: DI counts the entries that do not exceed the tangent; past the last, 66
+atan_45_66:
+        mov     si, offset tan_45_66
+        mov     cx, 22                          ; entries, 45-66 degrees
         mov     di, 0
-L17CE0:
+atan_45_66_next:
         lodsw
         cmp     bx, ax
-        jb      L17CF0
+        jb      atan_45_66_found
         inc     di
-        loop    L17CE0
-        mov     ax, 42h
+        loop    atan_45_66_next
+        mov     ax, 66
         pop     di
         pop     si
         pop     ds
         pop     es
         ret
-L17CF0:
+atan_45_66_found:
         dec     di
         mov     ax, di
-        add     ax, 2Dh
+        add     ax, 45
         pop     di
         pop     si
         pop     ds
@@ -280,77 +330,97 @@ L17CF0:
         ret
 _Arctangent_Degrees ENDP
 
-; int far Scale_By_Cosine(int angle, int length)
+; int far Scale_By_Cosine(int angle, int len)
 ;
-; Game logic: length ([bp+8], signed) times the cosine of angle ([bp+6], degrees 0-360). Folds
-; the angle into 0-90 and the sign of its quadrant, multiplies |length| by the cosine table's
-; 0.16 fixed-point entry and keeps the high word, so the result rounds toward 0; angle 0 gives
-; length itself. Returns AX. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS.
+; Gives len times the cosine of angle, the x share of a distance len in direction angle.
+;
+; angle is in degrees, 0-360; len is signed. Folds the angle into 0-90 and the sign of its
+; quadrant, multiplies |len| by the cosine table's 0.16 fixed-point entry and keeps the high
+; word, so the result rounds toward 0; a folded angle of 0 gives len itself, with its sign.
+;
+; Returns AX. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS.
 _Scale_By_Cosine PROC FAR
+        ARG     angle:WORD, len:WORD
         push    bp
         mov     bp, sp
         push    es
         push    ds
         push    si
         push    di
-        mov     bx, word ptr [bp+8]
+
+        ; BX = len; fold the angle into 0-90, DX = 1 where its cosine is negative
+        mov     bx, len
         mov     dx, 0
-        mov     ax, word ptr [bp+6]
-        cmp     ax, 5Bh
-        js      L17D3A
-        cmp     ax, 0B5h
-        js      L17D2D
-        cmp     ax, 10Fh
-        js      L17D24
-        mov     cx, 168h
+        mov     ax, angle
+        cmp     ax, 91
+        js      cos_folded                      ; 0-90 as it is
+        cmp     ax, 181
+        js      cos_90_180
+        cmp     ax, 271
+        js      cos_180_270
+
+        ; 271-360: 360 - angle, positive
+        mov     cx, 360
         sub     cx, ax
         mov     ax, cx
-        jmp     short L17D3A
-        db      90h
-L17D24:
-        sub     ax, 0B4h
+        jmp     short cos_folded
+        db      90h                             ; TASM's pad after a short forward jump
+
+        ; 181-270: angle - 180, negative
+cos_180_270:
+        sub     ax, 180
         mov     dx, 1
-        jmp     short L17D3A
-        db      90h
-L17D2D:
-        mov     cx, 0B4h
+        jmp     short cos_folded
+        db      90h                             ; TASM's pad after a short forward jump
+
+        ; 91-180: 180 - angle, negative
+cos_90_180:
+        mov     cx, 180
         sub     cx, ax
         mov     ax, cx
         mov     dx, 1
-        jmp     short L17D3A
-        db      90h
-L17D3A:
+        jmp     short cos_folded
+        db      90h                             ; TASM's pad after a short forward jump
+
+        ; CX = the negative flag; a folded 0 has cosine 1
+cos_folded:
         mov     cx, dx
         mov     si, ax
         cmp     si, 0
-        je      L17D7A
+        je      cos_whole
+
+        ; AX = the cosine * 65536, from the table at 1 degree
         dec     si
         shl     si, 1
         mov     ax, cs
         mov     ds, ax
-        add     si, offset L17B41
+        add     si, offset cos_1_90
         lodsw
         cmp     bx, 0
-        js      L17D65
+        js      cos_negative_len
+
+        ; AX = len * the cosine, the product's high word, negated for its quadrant
         mul     bx
         mov     ax, dx
         cmp     cx, 0
-        je      L17D5F
+        je      cos_return
         neg     ax
-L17D5F:
+cos_return:
         pop     di
         pop     si
         pop     ds
         pop     es
         pop     bp
         ret
-L17D65:
+
+        ; A negative len: the same for |len|, negated, then negated again for its quadrant
+cos_negative_len:
         neg     bx
         mul     bx
         mov     ax, dx
         neg     ax
         cmp     cx, 0
-        je      L17D5F
+        je      cos_return
         neg     ax
         pop     di
         pop     si
@@ -358,10 +428,12 @@ L17D65:
         pop     es
         pop     bp
         ret
-L17D7A:
+
+        ; Angle 0, 180 or 360: len, negated for 180
+cos_whole:
         mov     ax, bx
         cmp     cx, 0
-        je      L17D5F
+        je      cos_return
         neg     ax
         pop     di
         pop     si
@@ -371,76 +443,97 @@ L17D7A:
         ret
 _Scale_By_Cosine ENDP
 
-; int far Scale_By_Sine(int angle, int length)
+; int far Scale_By_Sine(int angle, int len)
 ;
-; Game logic: length ([bp+8], signed) times the sine of angle ([bp+6], degrees 0-360), as
-; Scale_By_Cosine does for the cosine, from the sine table; a folded angle of 90 gives length itself.
-; Returns AX. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS. The variables of
-; Draw_Quad_Strip and Draw_Quad_Remap_Strip follow its code.
+; Gives len times the sine of angle, the y share of a distance len in direction angle.
+;
+; angle is in degrees, 0-360; len is signed. As Scale_By_Cosine, from the sine table: folds the
+; angle into 0-90 and the sign of its quadrant, multiplies |len| by the table's 0.16 fixed-point
+; entry and keeps the high word, so the result rounds toward 0; a folded angle of 90 gives len
+; itself, with its sign.
+;
+; Returns AX. Changes BX, CX, DX and the flags; saves SI, DI, ES and DS.
 _Scale_By_Sine PROC FAR
+        ARG     angle:WORD, len:WORD
         push    bp
         mov     bp, sp
         push    es
         push    ds
         push    si
         push    di
-        mov     bx, word ptr [bp+8]
+
+        ; BX = len; fold the angle into 0-90, DX = 1 where its sine is negative
+        mov     bx, len
         mov     dx, 0
-        mov     ax, word ptr [bp+6]
-        cmp     ax, 5Bh
-        js      L17DC8
-        cmp     ax, 0B5h
-        js      L17DBE
-        cmp     ax, 10Fh
-        js      L17DB5
-        mov     cx, 168h
+        mov     ax, angle
+        cmp     ax, 91
+        js      sin_folded                      ; 0-90 as it is
+        cmp     ax, 181
+        js      sin_90_180
+        cmp     ax, 271
+        js      sin_180_270
+
+        ; 271-360: 360 - angle, negative
+        mov     cx, 360
         sub     cx, ax
         mov     ax, cx
         mov     dx, 1
-        jmp     short L17DC8
-        db      90h
-L17DB5:
-        sub     ax, 0B4h
+        jmp     short sin_folded
+        db      90h                             ; TASM's pad after a short forward jump
+
+        ; 181-270: angle - 180, negative
+sin_180_270:
+        sub     ax, 180
         mov     dx, 1
-        jmp     short L17DC8
-        db      90h
-L17DBE:
-        mov     cx, 0B4h
+        jmp     short sin_folded
+        db      90h                             ; TASM's pad after a short forward jump
+
+        ; 91-180: 180 - angle, positive
+sin_90_180:
+        mov     cx, 180
         sub     cx, ax
         mov     ax, cx
-        jmp     short L17DC8
-        db      90h
-L17DC8:
+        jmp     short sin_folded
+        db      90h                             ; TASM's pad after a short forward jump
+
+        ; CX = the negative flag; a folded 90 has sine 1
+sin_folded:
         mov     cx, dx
         mov     si, ax
-        cmp     si, 5Ah
-        je      L17E07
+        cmp     si, 90
+        je      sin_whole
+
+        ; AX = the sine * 65536, from the table at 0 degrees
         shl     si, 1
         mov     ax, cs
         mov     ds, ax
-        add     si, offset L17A33
+        add     si, offset sin_0_89
         lodsw
         cmp     bx, 0
-        js      L17DF2
+        js      sin_negative_len
+
+        ; AX = len * the sine, the product's high word, negated for its quadrant
         mul     bx
         mov     ax, dx
         cmp     cx, 0
-        je      L17DEC
+        je      sin_return
         neg     ax
-L17DEC:
+sin_return:
         pop     di
         pop     si
         pop     ds
         pop     es
         pop     bp
         ret
-L17DF2:
+
+        ; A negative len: the same for |len|, negated, then negated again for its quadrant
+sin_negative_len:
         neg     bx
         mul     bx
         mov     ax, dx
         neg     ax
         cmp     cx, 0
-        je      L17DEC
+        je      sin_return
         neg     ax
         pop     di
         pop     si
@@ -448,10 +541,12 @@ L17DF2:
         pop     es
         pop     bp
         ret
-L17E07:
-        mov     ax, word ptr [bp+8]
+
+        ; Angle 90 or 270: len, negated for 270
+sin_whole:
+        mov     ax, len
         cmp     cx, 0
-        je      L17DEC
+        je      sin_return
         neg     ax
         pop     di
         pop     si
@@ -463,70 +558,34 @@ L17E07:
 ; Variables in the code segment, which Draw_Quad_Strip and Draw_Quad_Remap_Strip use while DS points at the
 ; bitmap. The fractions are in 1/256: a step adds its fraction to a byte and, when the byte
 ; carries, its whole amount
-L17E17 LABEL BYTE
+cs_dst_frac LABEL WORD
         db      0, 0                            ; page offset fraction, per column
-L17E19 LABEL BYTE
+cs_rows LABEL WORD
         db      0, 0                            ; column height in rows, 8.8 fixed point
-L17E1B LABEL BYTE
+cs_src_frac2 LABEL WORD
         db      0, 0                            ; bitmap fraction 2, per column
-L17E1D LABEL BYTE
+cs_src_frac1 LABEL WORD
         db      0, 0, 0, 0, 0, 0                ; bitmap fraction 1, per column (low word used)
-L17E23 LABEL BYTE
+cs_row_frac1 LABEL WORD
         db      0, 0                            ; row_src_frac1
-L17E25 LABEL BYTE
+cs_row_extra1 LABEL WORD
         db      0, 0                            ; row_src_extra1
-L17E27 LABEL BYTE
+cs_row_frac2 LABEL WORD
         db      0, 0                            ; row_src_frac2
-L17E29 LABEL BYTE
+cs_row_extra2 LABEL WORD
         db      0, 0                            ; row_src_extra2
-L17E2B LABEL BYTE
+cs_row_step LABEL WORD
         db      0, 0                            ; row_src_step
-L17E2D LABEL BYTE
-        db      0, 0                            ; columns still to skip, counted below 0
-L17E2F LABEL BYTE
+cs_skip LABEL WORD
+        db      0, 0                            ; skip_columns, counted down: draw below 0
+cs_clip_lo LABEL WORD
         db      0, 0                            ; clip_lo
-L17E31 LABEL BYTE
+cs_clip_hi LABEL WORD
         db      0, 0                            ; clip_hi
 _Scale_By_Sine ENDP
 
-cs_dst_frac     EQU     <word ptr cs:L17E17>
-cs_rows         EQU     <word ptr cs:L17E19>
-cs_src_frac2    EQU     <word ptr cs:L17E1B>
-cs_src_frac1    EQU     <word ptr cs:L17E1D>
-cs_row_frac1    EQU     <word ptr cs:L17E23>
-cs_row_extra1   EQU     <word ptr cs:L17E25>
-cs_row_frac2    EQU     <word ptr cs:L17E27>
-cs_row_extra2   EQU     <word ptr cs:L17E29>
-cs_row_step     EQU     <word ptr cs:L17E2B>
-cs_skip         EQU     <word ptr cs:L17E2D>
-cs_clip_lo      EQU     <word ptr cs:L17E2F>
-cs_clip_hi      EQU     <word ptr cs:L17E31>
-
-; Stack slots of Draw_Quad_Strip and Draw_Quad_Remap_Strip, after their push bp; mov bp, sp
-; (far call: [bp+2] return offset, [bp+4] return segment)
-dst_x           EQU     <word ptr [bp+6]>       ; screen column of the first column
-dst_y           EQU     <word ptr [bp+8]>       ; screen row of the first column's top
-dst_columns     EQU     <word ptr [bp+0Ah]>     ; columns to step through, counted down here
-dst_rows        EQU     <word ptr [bp+0Ch]>     ; first column's height in rows (low byte)
-col_rows_step   EQU     <word ptr [bp+0Eh]>     ; height change per column, in 1/256 rows
-col_dst_step    EQU     <word ptr [bp+10h]>     ; page offset step of a column's top, per column
-col_dst_frac    EQU     <word ptr [bp+12h]>     ; ... its fraction, which adds col_dst_extra
-col_dst_extra   EQU     <word ptr [bp+14h]>
-src_off         EQU     <word ptr [bp+16h]>     ; the bitmap's first pixel: offset
-src_seg         EQU     <word ptr [bp+18h]>     ; the bitmap's first pixel: segment
-col_src_step    EQU     <word ptr [bp+1Ah]>     ; bitmap step of a column's start, per column
-col_src_frac1   EQU     <word ptr [bp+1Ch]>     ; ... a fraction, which adds col_src_extra1
-col_src_extra1  EQU     <word ptr [bp+1Eh]>
-col_src_frac2   EQU     <word ptr [bp+20h]>     ; ... a fraction, which adds col_src_extra2
-col_src_extra2  EQU     <word ptr [bp+22h]>
-row_src_step    EQU     <word ptr [bp+24h]>     ; bitmap step per row down
-row_src_frac1   EQU     <word ptr [bp+26h]>     ; ... a fraction, which adds row_src_extra1
-row_src_extra1  EQU     <word ptr [bp+28h]>
-row_src_frac2   EQU     <word ptr [bp+2Ah]>     ; ... a fraction, which adds row_src_extra2
-row_src_extra2  EQU     <word ptr [bp+2Ch]>
-skip_columns    EQU     <word ptr [bp+2Eh]>     ; columns stepped through but not drawn
-clip_lo         EQU     <word ptr [bp+30h]>     ; page offset bounds, see Draw_Quad_Strip
-clip_hi         EQU     <word ptr [bp+32h]>
+; A bitmap's colour from which its pixels are remaps of the pixel beneath
+PIC_REMAP       EQU     0E8h                    ; colour-remap table (colour - PIC_REMAP)
 
 ; void far Draw_Quad_Strip(int x, int y, int columns, int rows, int col_rows_step, int col_dst_step,
 ;                    int col_dst_frac, int col_dst_extra, unsigned src_off, unsigned src_seg,
@@ -536,21 +595,29 @@ clip_hi         EQU     <word ptr [bp+32h]>
 ;                    int row_src_extra2, int skip_columns, unsigned clip_lo, unsigned clip_hi)
 ;
 ; Draws one strip of a picture mapped onto a four-sided shape (scaled, sheared or turned) on the
-; page at segment draw_page_seg, one screen column at a time from column x ([bp+6]) rightwards,
-; for columns ([bp+0Ah]) columns. The first column's top is at row y ([bp+8]) and it is rows
-; ([bp+0Ch]) rows high. Each row down reads the bitmap at src_seg:SI ([bp+18h], from src_off
-; [bp+16h]) and moves SI by the row steps ([bp+24h]-[bp+2Ch]); each column right moves the
-; column's top on the page and its start in the bitmap by the column steps ([bp+10h]-[bp+14h],
-; [bp+1Ah]-[bp+22h]) and its height by col_rows_step / 256 ([bp+0Eh]). A step's fraction is in 1/256 and
-; adds its extra amount each time it carries; the column fractions start at one half. Colour 0
-; is transparent. A pixel is written only where clip_lo ([bp+30h]) <= its page offset + 1 <
-; clip_hi ([bp+32h]). The first skip_columns ([bp+2Eh]) columns are stepped through but not
-; drawn. A column less than 1 row high draws 65536.
+; page at segment draw_page_seg, for Draw_Bitmap_Quad.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and columns ([bp+0Ah], to 0); saves SI,
-; DI, ES and DS. Expects the direction flag clear. Leaves the sequencer's index at SC_MAP_MASK
-; and the map mask at the last drawn column's plane.
+; Draws one screen column at a time from column x rightwards, for columns columns. The first
+; column's top is at row y and it is rows rows high (the low byte of rows). Each row down reads
+; the bitmap at src_seg:SI, from src_off, and moves SI by row_src_step and the row fractions;
+; each column right moves the column's top on the page by col_dst_step and its fraction, its
+; start in the bitmap by col_src_step and its fractions, and its height by col_rows_step / 256.
+; A step's fraction is in 1/256 and adds its extra amount (col_dst_extra, col_src_extra1 and so
+; on) each time it carries; the column fractions start at one half. Colour 0 is transparent. A
+; pixel is written only where clip_lo <= its page offset + 1 < clip_hi. A column is drawn only
+; once skip_columns, counted down by one a column, is below 0: the first skip_columns + 1 columns
+; are stepped through but not drawn, none for a negative skip_columns. A column less than 1 row
+; high draws 65536.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags and columns (to 0); saves SI, DI, ES and
+; DS. Expects the direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map
+; mask at the last drawn column's plane.
 _Draw_Quad_Strip PROC FAR
+        ARG     x:WORD, y:WORD, columns:WORD, rows:WORD, col_rows_step:WORD, col_dst_step:WORD, \
+                col_dst_frac:WORD, col_dst_extra:WORD, src_off:WORD, src_seg:WORD, \
+                col_src_step:WORD, col_src_frac1:WORD, col_src_extra1:WORD, col_src_frac2:WORD, \
+                col_src_extra2:WORD, row_src_step:WORD, row_src_frac1:WORD, row_src_extra1:WORD, \
+                row_src_frac2:WORD, row_src_extra2:WORD, skip_columns:WORD, clip_lo:WORD, clip_hi:WORD
         push    bp
         mov     bp, sp
         push    es
@@ -561,21 +628,21 @@ _Draw_Quad_Strip PROC FAR
         ; Keep the skip, clip and row steps in the code segment, which the column loop reads
         ; while DS points at the bitmap
         mov     ax, skip_columns
-        mov     cs_skip, ax
+        mov     cs:cs_skip, ax
         mov     ax, clip_lo
-        mov     cs_clip_lo, ax
+        mov     cs:cs_clip_lo, ax
         mov     ax, clip_hi
-        mov     cs_clip_hi, ax
+        mov     cs:cs_clip_hi, ax
         mov     ax, row_src_frac1
-        mov     cs_row_frac1, ax
+        mov     cs:cs_row_frac1, ax
         mov     ax, row_src_extra1
-        mov     cs_row_extra1, ax
+        mov     cs:cs_row_extra1, ax
         mov     ax, row_src_frac2
-        mov     cs_row_frac2, ax
+        mov     cs:cs_row_frac2, ax
         mov     ax, row_src_extra2
-        mov     cs_row_extra2, ax
+        mov     cs:cs_row_extra2, ax
         mov     ax, row_src_step
-        mov     cs_row_step, ax
+        mov     cs:cs_row_step, ax
 
         ; Point the sequencer at the map mask; each column writes its plane to SC_DATA
         mov     dx, SC_INDEX
@@ -585,7 +652,7 @@ _Draw_Quad_Strip PROC FAR
         ; ES:DI = pixel (x, y) of the page: draw_page_seg:(y * 80 + x / 4)
         mov     ax, word ptr _draw_page_seg
         mov     es, ax
-        mov     cx, dst_y
+        mov     cx, y
         mov     ax, cx
         shl     cx, 1
         shl     cx, 1
@@ -594,7 +661,7 @@ _Draw_Quad_Strip PROC FAR
         shl     cx, 1
         shl     cx, 1
         shl     cx, 1                           ; y * 80
-        mov     ax, dst_x
+        mov     ax, x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
@@ -611,25 +678,25 @@ _Draw_Quad_Strip PROC FAR
         ; SI = the bitmap's first pixel; the fractions start at one half, to round, and the
         ; height becomes 8.8 fixed point
         mov     si, src_off
-        mov     cs_dst_frac, 80h
-        mov     cs_src_frac2, 80h
-        mov     cs_src_frac1, 80h
-        mov     cx, dst_rows
+        mov     cs:cs_dst_frac, 80h
+        mov     cs:cs_src_frac2, 80h
+        mov     cs:cs_src_frac1, 80h
+        mov     cx, rows
         mov     ch, cl
         xor     cl, cl
-        mov     cs_rows, cx
+        mov     cs:cs_rows, cx
 
         ; Next column: keep its top on the page and its start in the bitmap
-L17ECC:
+dq_column:
         push    di
         push    si
 
-        ; Draw it only once skip_columns columns have gone by
-        cmp     cs_skip, 0
-        jns     L17F33
+        ; Draw it only once the skip count is below 0
+        cmp     cs:cs_skip, 0
+        jns     dq_column_done
 
         ; CX = the column's rows, the height's whole part
-        mov     cx, cs_rows
+        mov     cx, cs:cs_rows
         mov     cl, ch
         xor     ch, ch
 
@@ -646,95 +713,95 @@ L17ECC:
 
         ; Copy the bitmap's pixel unless it is colour 0 or outside the clip, which is compared
         ; with the page offset + 1
-L17EF0:
+dq_row:
         lodsb
         dec     si                              ; read only: the row steps move SI
         inc     di
         cmp     al, 0
-        je      L17F07
-        cmp     di, cs_clip_lo
-        jb      L17F07
-        cmp     di, cs_clip_hi
-        jae     L17F07
+        je      dq_next_row
+        cmp     di, cs:cs_clip_lo
+        jb      dq_next_row
+        cmp     di, cs:cs_clip_hi
+        jae     dq_next_row
         dec     di
         stosb
 
         ; Down a row: DI (one past the pixel) to the next screen row, SI by the row step and
         ; each fraction's carry
-L17F07:
+dq_next_row:
         add     di, VGA_ROW_BYTES - 1
-        add     si, cs_row_step
-        add     dx, cs_row_frac2
+        add     si, cs:cs_row_step
+        add     dx, cs:cs_row_frac2
         cmp     dh, 0
-        je      L17F20
+        je      dq_row_frac1
         xor     dh, dh
-        add     si, cs_row_extra2
-L17F20:
-        add     bx, cs_row_frac1
+        add     si, cs:cs_row_extra2
+dq_row_frac1:
+        add     bx, cs:cs_row_frac1
         cmp     bh, 0
-        je      L17F31
+        je      dq_row_stepped
         xor     bh, bh
-        add     si, cs_row_extra1
-L17F31:
-        loop    L17EF0
+        add     si, cs:cs_row_extra1
+dq_row_stepped:
+        loop    dq_row
 
         ; Column done: back to its top and start, and DS to the data
-L17F33:
-        dec     cs_skip
+dq_column_done:
+        dec     cs:cs_skip
         pop     si
         pop     di
         mov     cx, DGROUP
         mov     ds, cx
 
         ; Count the columns down, in the argument itself; return after the last
-        dec     dst_columns
-        je      L17FA9
+        dec     columns
+        je      dq_return
 
         ; Move the next column's top on the page by its step and the fraction's carry
         add     di, col_dst_step
-        mov     cx, cs_dst_frac
+        mov     cx, cs:cs_dst_frac
         add     cx, col_dst_frac
         cmp     ch, 0
-        je      L17F59
+        je      dq_dst_stepped
         xor     ch, ch
         add     di, col_dst_extra
-L17F59:
-        mov     cs_dst_frac, cx
+dq_dst_stepped:
+        mov     cs:cs_dst_frac, cx
 
         ; Change its height
-        mov     cx, cs_rows
+        mov     cx, cs:cs_rows
         add     cx, col_rows_step
-        mov     cs_rows, cx
+        mov     cs:cs_rows, cx
 
         ; Move its start in the bitmap by the step and each fraction's carry
         add     si, col_src_step
-        mov     cx, cs_src_frac2
+        mov     cx, cs:cs_src_frac2
         add     cx, col_src_frac2
         cmp     ch, 0
-        je      L17F80
+        je      dq_src_frac2_done
         xor     ch, ch
         add     si, col_src_extra2
-L17F80:
-        mov     cs_src_frac2, cx
-        mov     cx, cs_src_frac1
+dq_src_frac2_done:
+        mov     cs:cs_src_frac2, cx
+        mov     cx, cs:cs_src_frac1
         add     cx, col_src_frac1
         cmp     ch, 0
-        je      L17F97
+        je      dq_src_frac1_done
         xor     ch, ch
         add     si, col_src_extra1
-L17F97:
-        mov     cs_src_frac1, cx
+dq_src_frac1_done:
+        mov     cs:cs_src_frac1, cx
 
         ; One screen column right: the next plane, after plane 3 plane 0 of the next byte
         shl     ah, 1
         cmp     ah, SC_MAP_PLANE3 + 1
-        js      L17FA6
+        js      dq_next_column
         mov     ah, SC_MAP_PLANE0
         inc     di
-L17FA6:
-        jmp     near ptr L17ECC
+dq_next_column:
+        jmp     near ptr dq_column
 
-L17FA9:
+dq_return:
         pop     di
         pop     si
         pop     ds
@@ -750,15 +817,23 @@ _Draw_Quad_Strip ENDP
 ;                    int row_src_frac1, int row_src_extra1, int row_src_frac2,
 ;                    int row_src_extra2, int skip_columns, unsigned clip_lo, unsigned clip_hi)
 ;
-; Draws one strip of a picture mapped onto a four-sided shape as Draw_Quad_Strip does, its arguments at
-; the same stack slots, but a colour E8h-FFh remaps the pixel beneath by colour-remap table
-; (colour - E8h) at remap_tables_seg (shadows, tints), so each column also selects its plane for
-; reading.
+; Draws one strip of a remap picture mapped onto a four-sided shape on the page at segment
+; draw_page_seg, for Draw_Bitmap_Quad: as Draw_Quad_Strip, but its remap colours shade the
+; pixels beneath.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and columns ([bp+0Ah], to 0); saves SI,
-; DI, ES and DS. Expects the direction flag clear. Leaves the graphics controller's index at
-; GC_READ_MAP, the sequencer's at SC_MAP_MASK, and both at the last drawn column's plane.
+; Takes the same arguments as Draw_Quad_Strip and draws the same way, but a colour PIC_REMAP-FFh
+; replaces the pixel beneath by its entry in colour-remap table (colour - PIC_REMAP) at
+; remap_tables_seg (shadows, tints), so each column also selects its plane for reading.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags and columns (to 0); saves SI, DI, ES and
+; DS. Expects the direction flag clear. Leaves the graphics controller's index at GC_READ_MAP,
+; the sequencer's at SC_MAP_MASK, and both at the last drawn column's plane.
 _Draw_Quad_Remap_Strip PROC FAR
+        ARG     x:WORD, y:WORD, columns:WORD, rows:WORD, col_rows_step:WORD, col_dst_step:WORD, \
+                col_dst_frac:WORD, col_dst_extra:WORD, src_off:WORD, src_seg:WORD, \
+                col_src_step:WORD, col_src_frac1:WORD, col_src_extra1:WORD, col_src_frac2:WORD, \
+                col_src_extra2:WORD, row_src_step:WORD, row_src_frac1:WORD, row_src_extra1:WORD, \
+                row_src_frac2:WORD, row_src_extra2:WORD, skip_columns:WORD, clip_lo:WORD, clip_hi:WORD
         push    bp
         mov     bp, sp
         push    es
@@ -769,26 +844,26 @@ _Draw_Quad_Remap_Strip PROC FAR
         ; Keep the skip, clip and row steps in the code segment, which the column loop reads
         ; while DS points at the bitmap
         mov     ax, skip_columns
-        mov     cs_skip, ax
+        mov     cs:cs_skip, ax
         mov     ax, clip_lo
-        mov     cs_clip_lo, ax
+        mov     cs:cs_clip_lo, ax
         mov     ax, clip_hi
-        mov     cs_clip_hi, ax
+        mov     cs:cs_clip_hi, ax
         mov     ax, row_src_frac1
-        mov     cs_row_frac1, ax
+        mov     cs:cs_row_frac1, ax
         mov     ax, row_src_extra1
-        mov     cs_row_extra1, ax
+        mov     cs:cs_row_extra1, ax
         mov     ax, row_src_frac2
-        mov     cs_row_frac2, ax
+        mov     cs:cs_row_frac2, ax
         mov     ax, row_src_extra2
-        mov     cs_row_extra2, ax
+        mov     cs:cs_row_extra2, ax
         mov     ax, row_src_step
-        mov     cs_row_step, ax
+        mov     cs:cs_row_step, ax
 
         ; ES:DI = pixel (x, y) of the page: draw_page_seg:(y * 80 + x / 4)
         mov     ax, word ptr _draw_page_seg
         mov     es, ax
-        mov     cx, dst_y
+        mov     cx, y
         mov     ax, cx
         shl     cx, 1
         shl     cx, 1
@@ -797,7 +872,7 @@ _Draw_Quad_Remap_Strip PROC FAR
         shl     cx, 1
         shl     cx, 1
         shl     cx, 1                           ; y * 80
-        mov     ax, dst_x
+        mov     ax, x
         mov     bx, ax
         shr     bx, 1
         shr     bx, 1
@@ -820,26 +895,26 @@ _Draw_Quad_Remap_Strip PROC FAR
         ; SI = the bitmap's first pixel; the fractions start at one half, to round, and the
         ; height becomes 8.8 fixed point
         mov     si, src_off
-        mov     cs_dst_frac, 80h
-        mov     cs_src_frac2, 80h
-        mov     cs_src_frac1, 80h
-        mov     cx, dst_rows
+        mov     cs:cs_dst_frac, 80h
+        mov     cs:cs_src_frac2, 80h
+        mov     cs:cs_src_frac1, 80h
+        mov     cx, rows
         mov     ch, cl
         xor     cl, cl
-        mov     cs_rows, cx
+        mov     cs:cs_rows, cx
 
         ; Next column: keep its top on the page and its start in the bitmap
-L1804E:
+dqr_column:
         push    di
         push    si
 
-        ; Draw it only once skip_columns columns have gone by
-        cmp     cs_skip, 0
-        js      L1805B
-        jmp     near ptr L18109
+        ; Draw it only once the skip count is below 0
+        cmp     cs:cs_skip, 0
+        js      dqr_draw_column
+        jmp     near ptr dqr_column_done
 
         ; Read from this column's plane, for the pixels that remap colours change
-L1805B:
+dqr_draw_column:
         mov     dx, GC_INDEX
         mov     al, GC_READ_MAP
         out     dx, al
@@ -861,7 +936,7 @@ L1805B:
         out     dx, al
 
         ; CX = the column's rows, the height's whole part
-        mov     cx, cs_rows
+        mov     cx, cs:cs_rows
         mov     cl, ch
         xor     ch, ch
 
@@ -877,47 +952,47 @@ L1805B:
         mov     bx, 0
 
         ; Copy the bitmap's pixel unless it is colour 0 or outside the clip, which is compared
-        ; with the page offset + 1; remap colours go to L180DD
-L18093:
+        ; with the page offset + 1; remap colours go to dqr_remap
+dqr_row:
         lodsb
         dec     si                              ; read only: the row steps move SI
         inc     di
         cmp     al, 0
-        je      L180AE
-        cmp     di, cs_clip_lo
-        jb      L180AE
-        cmp     di, cs_clip_hi
-        jae     L180AE
+        je      dqr_next_row
+        cmp     di, cs:cs_clip_lo
+        jb      dqr_next_row
+        cmp     di, cs:cs_clip_hi
+        jae     dqr_next_row
         dec     di
-        cmp     al, 0E8h                        ; the first remap colour
-        jae     L180DD
+        cmp     al, PIC_REMAP
+        jae     dqr_remap
         stosb
 
         ; Down a row: DI (one past the pixel) to the next screen row, SI by the row step and
         ; each fraction's carry
-L180AE:
+dqr_next_row:
         add     di, VGA_ROW_BYTES - 1
-        add     si, cs_row_step
-        add     dx, cs_row_frac2
+        add     si, cs:cs_row_step
+        add     dx, cs:cs_row_frac2
         cmp     dh, 0
-        je      L180C7
+        je      dqr_row_frac1
         xor     dh, dh
-        add     si, cs_row_extra2
-L180C7:
-        add     bx, cs_row_frac1
+        add     si, cs:cs_row_extra2
+dqr_row_frac1:
+        add     bx, cs:cs_row_frac1
         cmp     bh, 0
-        je      L180D8
+        je      dqr_row_stepped
         xor     bh, bh
-        add     si, cs_row_extra1
-L180D8:
-        loop    L18093
-        jmp     short L18109
+        add     si, cs:cs_row_extra1
+dqr_row_stepped:
+        loop    dqr_row
+        jmp     short dqr_column_done
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; Remap colour: DS = its table, remap_tables_seg + (colour - E8h) * 16 paragraphs (256 bytes);
-        ; replace the pixel beneath by its entry in the table
-L180DD:
-        sub     al, 0E8h
+        ; Remap colour: DS = its table, remap_tables_seg + (colour - PIC_REMAP) * 16 paragraphs
+        ; (256 bytes); replace the pixel beneath by its entry in the table
+dqr_remap:
+        sub     al, PIC_REMAP
         push    si
         push    ds
         mov     si, DGROUP
@@ -937,54 +1012,54 @@ L180DD:
         pop     ds
         pop     si
         stosb
-        jmp     short L180AE
+        jmp     short dqr_next_row
 
         ; Column done: back to its top and start, and DS to the data
-L18109:
-        dec     cs_skip
+dqr_column_done:
+        dec     cs:cs_skip
         pop     si
         pop     di
         mov     cx, DGROUP
         mov     ds, cx
 
         ; Count the columns down, in the argument itself; return after the last
-        dec     dst_columns
-        je      L1818E
+        dec     columns
+        je      dqr_return
 
         ; Move the next column's top on the page by its step and the fraction's carry
         add     di, col_dst_step
-        mov     cx, cs_dst_frac
+        mov     cx, cs:cs_dst_frac
         add     cx, col_dst_frac
         cmp     ch, 0
-        je      L1812F
+        je      dqr_dst_stepped
         xor     ch, ch
         add     di, col_dst_extra
-L1812F:
-        mov     cs_dst_frac, cx
+dqr_dst_stepped:
+        mov     cs:cs_dst_frac, cx
 
         ; Change its height
-        mov     cx, cs_rows
+        mov     cx, cs:cs_rows
         add     cx, col_rows_step
-        mov     cs_rows, cx
+        mov     cs:cs_rows, cx
 
         ; Move its start in the bitmap by the step and each fraction's carry
         add     si, col_src_step
-        mov     cx, cs_src_frac2
+        mov     cx, cs:cs_src_frac2
         add     cx, col_src_frac2
         cmp     ch, 0
-        je      L18156
+        je      dqr_src_frac2_done
         xor     ch, ch
         add     si, col_src_extra2
-L18156:
-        mov     cs_src_frac2, cx
-        mov     cx, cs_src_frac1
+dqr_src_frac2_done:
+        mov     cs:cs_src_frac2, cx
+        mov     cx, cs:cs_src_frac1
         add     cx, col_src_frac1
         cmp     ch, 0
-        je      L1816D
+        je      dqr_src_frac1_done
         xor     ch, ch
         add     si, col_src_extra1
-L1816D:
-        mov     cs_src_frac1, cx
+dqr_src_frac1_done:
+        mov     cs:cs_src_frac1, cx
 
         ; One screen column right: the next plane (number + 1, mask bit shifted), after plane 3
         ; plane 0 of the next byte
@@ -994,15 +1069,15 @@ L1816D:
         and     ah, SC_MAP_ALL
         shl     ah, 1
         cmp     ah, SC_MAP_PLANE3 + 1
-        js      L18189
+        js      dqr_next_column
         mov     cl, 0
         mov     ah, SC_MAP_PLANE0
         inc     di
-L18189:
+dqr_next_column:
         or      ah, cl
-        jmp     near ptr L1804E
+        jmp     near ptr dqr_column
 
-L1818E:
+dqr_return:
         pop     di
         pop     si
         pop     ds
