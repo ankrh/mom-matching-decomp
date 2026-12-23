@@ -64,7 +64,22 @@ char unused_M2C24[8] = {7, 0, 8, 0, 9, 0, 10, 0};
 int common_spell_picks[10] = {11, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 int uncommon_spell_picks[10] = {10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 int rare_spell_picks[11] = {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
-struct Starting_Spells default_starting_spells = {{6, 7, 9, 8, 4, 5, 1, 3, 2, 10}, {17, 15, 27}, {49, 50, 45, 43, 46, 48, 47, 42, 41, 44}, {56, 60, 65}, {83, 90, 86, 84, 85, 89, 88, 87, 82, 81}, {91, 97, 106}, {130, 129, 126, 127, 125, 124, 122, 123, 128, 121}, {133, 136, 147}, {167, 166, 162, 163, 165, 169, 168, 161, 170, 164}, {174, 175, 184}};
+struct Starting_Spells default_starting_spells = {
+    {SPELL_WAR_BEARS, SPELL_STONE_SKIN, SPELL_SPRITES, SPELL_WATER_WALKING, SPELL_GIANT_STRENGTH,
+     SPELL_WEB, SPELL_EARTH_TO_MUD, SPELL_WALL_OF_STONE, SPELL_RESIST_ELEMENTS, SPELL_EARTH_LORE},
+    {SPELL_COCKATRICES, SPELL_CHANGE_TERRAIN, SPELL_GORGONS},
+    {SPELL_NAGAS, SPELL_PSIONIC_BLAST, SPELL_PHANTOM_WARRIORS, SPELL_FLOATING_ISLAND, SPELL_CONFUSION,
+     SPELL_COUNTER_MAGIC, SPELL_WORD_OF_RECALL, SPELL_DISPEL_MAGIC_TRUE, SPELL_RESIST_MAGIC, SPELL_GUARDIAN_WIND},
+    {SPELL_FLIGHT, SPELL_PHANTOM_BEAST, SPELL_STORM_GIANT},
+    {SPELL_FIRE_BOLT, SPELL_FIRE_ELEMENTAL, SPELL_ELDRITCH_WEAPON, SPELL_HELL_HOUNDS, SPELL_CORRUPTION,
+     SPELL_WARP_CREATURE, SPELL_SHATTER, SPELL_WALL_OF_FIRE, SPELL_DISRUPT, SPELL_WARP_WOOD},
+    {SPELL_LIGHTNING_BOLT, SPELL_DOOM_BAT, SPELL_EFREET},
+    {SPELL_HEROISM, SPELL_GUARDIAN_SPIRIT, SPELL_HOLY_ARMOR, SPELL_JUST_CAUSE, SPELL_HEALING,
+     SPELL_HOLY_WEAPON, SPELL_STAR_FIRES, SPELL_ENDURANCE, SPELL_TRUE_LIGHT, SPELL_BLESS},
+    {SPELL_RESURRECTION, SPELL_UNICORNS, SPELL_ANGEL},
+    {SPELL_LIFE_DRAIN, SPELL_GHOULS, SPELL_WEAKNESS, SPELL_DARK_RITUALS, SPELL_BLACK_SLEEP,
+     SPELL_DARKNESS, SPELL_TERROR, SPELL_SKELETONS, SPELL_MANA_LEAK, SPELL_CLOAK_OF_FEAR},
+    {SPELL_BLACK_PRAYER, SPELL_BLACK_CHANNELS, SPELL_WRAITHS}};
 /* per retort: picks needed in any realm, realms they span, then picks needed in Life, Death, Chaos, Nature, Sorcery */
 int retort_requirements[18][7] = {{0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 1, 0, 0, 4, 0, 0}, {0, 1, 0, 0, 0, 4, 0}, {0, 1, 0, 0, 0, 0, 4}, {0, 1, 0, 4, 0, 0, 0}, {0, 1, 4, 0, 0, 0, 0}, {1, 2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {0, 3, 0, 0, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, {2, 3, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}};
 int retort_screen_order[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12}; /* retort at each place on the picks screen, three columns of six */
@@ -1759,11 +1774,11 @@ int far Select_Starting_Spells(void)
     Set_Redraw_Routine(Draw_Select_Spells_Screen, 1);
     /* 13: each realm's 10 commons run on into its uncommon_rare_spells */
     for (i = 0; i < 13; i++) {
-        starting_spells[0].chaos_common_spells[i] = 0;
-        starting_spells[0].nature_common_spells[i] = 0;
-        starting_spells[0].sorcery_common_spells[i] = 0;
-        starting_spells[0].life_common_spells[i] = 0;
-        starting_spells[0].death_common_spells[i] = 0;
+        starting_spells[0].chaos_common_spells[i] = SPELL_NONE;
+        starting_spells[0].nature_common_spells[i] = SPELL_NONE;
+        starting_spells[0].sorcery_common_spells[i] = SPELL_NONE;
+        starting_spells[0].life_common_spells[i] = SPELL_NONE;
+        starting_spells[0].death_common_spells[i] = SPELL_NONE;
     }
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 36, (char *)help_regions, 0, 30, 10);
     for (realm_index = 0; realm_index < 5; realm_index++) {
@@ -1836,13 +1851,13 @@ int far Select_Starting_Spells(void)
                                 found = 0;
                                 for (k = 0; k < common_spell_picks[before_index + 1]; k++) {
                                     if (picked_spells[k] == spell && found == 0) {
-                                        picked_spells[k] = 0;
+                                        picked_spells[k] = SPELL_NONE;
                                         found = 1;
                                     }
                                 }
                                 if (found == 0) {
                                     for (k = 0; k < common_spell_picks[before_index + 1]; k++) {
-                                        if ((picked_spells[k] == 0 && found == 0) || common_spell_picks[before_index + 1] == 1) {
+                                        if ((picked_spells[k] == SPELL_NONE && found == 0) || common_spell_picks[before_index + 1] == 1) {
                                             picked_spells[k] = spell;
                                             found = 1;
                                         }
@@ -1863,13 +1878,13 @@ int far Select_Starting_Spells(void)
                                 found = 0;
                                 for (k = 0; k < uncommon_spell_picks[before_index + 1]; k++) {
                                     if (picked_spells[k + 10] == spell && found == 0) {
-                                        picked_spells[k + 10] = 0;
+                                        picked_spells[k + 10] = SPELL_NONE;
                                         found = 1;
                                     }
                                 }
                                 if (found == 0) {
                                     for (k = 0; k < uncommon_spell_picks[before_index + 1]; k++) {
-                                        if ((picked_spells[k + 10] == 0 && found == 0) || uncommon_spell_picks[before_index + 1] == 1) {
+                                        if ((picked_spells[k + 10] == SPELL_NONE && found == 0) || uncommon_spell_picks[before_index + 1] == 1) {
                                             picked_spells[k + 10] = spell;
                                             found = 1;
                                         }
@@ -1890,13 +1905,13 @@ int far Select_Starting_Spells(void)
                                 found = 0;
                                 for (k = 0; k < rare_spell_picks[before_index + 1]; k++) {
                                     if (picked_spells[k + 12] == spell && found == 0) {
-                                        picked_spells[k + 12] = 0;
+                                        picked_spells[k + 12] = SPELL_NONE;
                                         found = 1;
                                     }
                                 }
                                 if (found == 0) {
                                     for (k = 0; k < rare_spell_picks[before_index + 1]; k++) {
-                                        if ((picked_spells[k + 12] == 0 && found == 0) || rare_spell_picks[before_index + 1] == 1) {
+                                        if ((picked_spells[k + 12] == SPELL_NONE && found == 0) || rare_spell_picks[before_index + 1] == 1) {
                                             picked_spells[k + 12] = spell;
                                             found = 1;
                                         }
@@ -2151,10 +2166,10 @@ void far Draw_Spell_Pick_Lists(void)
         before_index = picks_index - 1;
         /* the slot past the last pick allowed is cleared, dropping a pick fewer books no longer give */
         if (common_spell_picks[before_index + 1] < 10)
-            picked_spells[common_spell_picks[before_index + 1]] = 0;
+            picked_spells[common_spell_picks[before_index + 1]] = SPELL_NONE;
         for (i = 0; i < 10; i++) {
             unmarked_picks[i] = picked_spells[i];
-            if (unmarked_picks[i] == 0)
+            if (unmarked_picks[i] == SPELL_NONE)
                 unmarked_picks[i] = -1;
         }
         if (common_spell_picks[before_index + 1] > 0 && common_spell_picks[before_index + 1] < 10) {
@@ -2197,10 +2212,10 @@ void far Draw_Spell_Pick_Lists(void)
             block++;
         }
         if (uncommon_spell_picks[before_index + 1] < 2)
-            picked_spells[uncommon_spell_picks[before_index + 1] + 10] = 0;
+            picked_spells[uncommon_spell_picks[before_index + 1] + 10] = SPELL_NONE;
         for (i = 0; i < 2; i++) {
             unmarked_picks[i] = picked_spells[i + 10];
-            if (unmarked_picks[i] == 0)
+            if (unmarked_picks[i] == SPELL_NONE)
                 unmarked_picks[i] = -1;
         }
         if (uncommon_spell_picks[before_index + 1] > 0) {
@@ -2242,10 +2257,10 @@ void far Draw_Spell_Pick_Lists(void)
             block++;
         }
         if (rare_spell_picks[before_index + 1] < 1)
-            picked_spells[rare_spell_picks[before_index + 1] + 12] = 0;
+            picked_spells[rare_spell_picks[before_index + 1] + 12] = SPELL_NONE;
         for (i = 0; i < 1; i++) {
             unmarked_picks[i] = picked_spells[i + 12];
-            if (unmarked_picks[i] == 0)
+            if (unmarked_picks[i] == SPELL_NONE)
                 unmarked_picks[i] = -1;
         }
         if (rare_spell_picks[before_index + 1] > 0) {
@@ -2315,11 +2330,11 @@ void far Set_Up_Preset_Wizard(int portrait)
     }
     /* i runs past each realm's 10 common spells to clear its 3 uncommon and rare ones too */
     for (i = 0; i < 13; i++) {
-        starting_spells[0].nature_common_spells[i] = 0;
-        starting_spells[0].sorcery_common_spells[i] = 0;
-        starting_spells[0].chaos_common_spells[i] = 0;
-        starting_spells[0].life_common_spells[i] = 0;
-        starting_spells[0].death_common_spells[i] = 0;
+        starting_spells[0].nature_common_spells[i] = SPELL_NONE;
+        starting_spells[0].sorcery_common_spells[i] = SPELL_NONE;
+        starting_spells[0].chaos_common_spells[i] = SPELL_NONE;
+        starting_spells[0].life_common_spells[i] = SPELL_NONE;
+        starting_spells[0].death_common_spells[i] = SPELL_NONE;
     }
     /* each realm with 2 or more books gets as many default spells of each rarity as its books pick */
     /* BUG: the tables are read at books, where Select_Starting_Spells reads them at books - 1, so a
