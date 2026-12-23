@@ -36,9 +36,12 @@ int far Save_Screen_Dump(void)
     Set_Draw_To_Shown_Page();
     Hold_Cursor_Drawing();
     /* Find the first SCRDMPnn.FLI that does not exist yet (Find_File: DOS find first). */
-    /* BUG: from dump 100 on the name has nine characters, which DOS cuts to eight (SCRDMP100.FLI is
-       found as SCRDMP10.FLI), so once SCRDMP00-99 exist every name is found and the search never
-       ends: the next dump hangs the program (ITEMMAKE.EXE, which leaves debug on). */
+    /* BUG: once SCRDMP00.FLI to SCRDMP99.FLI exist, each of the next nine screen dumps first tries
+       tens of thousands of names and is saved as SCRDMP-3.FLI, -2, -1, -9, -8 ... -4, and the one
+       after hangs the program (ITEMMAKE.EXE, which leaves debug on). From dump_number 100 on the
+       name is too long, and DOS cuts it to eight characters (SCRDMP100.FLI is found as
+       SCRDMP10.FLI), so every name is found until dump_number reaches 32768, which itoa writes as
+       -32768 (SCRDMP-3.FLI); once those nine exist too, the search never ends. */
     dump_number = 0;
     strcpy(file_name, "SCRDMP00.FLI");
     while (Find_File(file_name, buffer)) {
@@ -222,9 +225,11 @@ void far Copy_Screen_Rectangle_To_Bitmap(int left, int top, int right, int botto
     Set_Draw_To_Back_Page();
     width = right - left + 1;
     height = bottom - top + 1;
-    /* LATENT BUG: corners given right to left or bottom to top get a size 2 short of the true
-       one, and Read_Screen_Rectangle is still passed them unswapped, so it would copy past the
-       bitmap; every caller gives the top left corner first. */
+    /* LATENT BUG: a rectangle given right to left or bottom to top would get a bitmap 2 pixels
+       too small that way, and the copy would write over memory far past it. width and height are
+       made positive after the + 1, and Read_Screen_Rectangle is passed the corners unswapped,
+       taking its negative counts as some 65,000 columns or rows; both callers (the warped nodes
+       in MAPDRAW.C, Plane Shift in SUMMONS.C) give the top left corner first. */
     if (width < 0) width = -width;
     if (height < 0) height = -height;
     Create_Blank_Bitmap(width, height, bitmap);
