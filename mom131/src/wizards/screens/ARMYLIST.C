@@ -208,8 +208,9 @@ void far Run_Army_List_Screen(void)
             }
         }
         /* skip_draw: after a scroll or a unit's view this pass does not draw; the next one does. */
-        /* BUG: on the first pass it is read before it is set, so whatever the stack holds there
-           can leave the Army List undrawn until the next pass */
+        /* BUG: the Army List can first be drawn a pass late, the screen before it staying shown
+           until then. On the first pass skip_draw is read before anything sets it, so whatever
+           the stack holds there can skip that pass's Army_List_Draw. */
         if (done == 0 && skip_draw == 0) {
             Army_List_Draw();
             Show_Back_Page();
@@ -464,9 +465,12 @@ int far Army_List_Scroll_To_Unit(int unit)
     started = 0;
     found = 0;
     while (!found) {
-        /* BUG: only as many positions are searched as there were units shown when the click
-           areas were added; a hero not shown, and further into its group than that, is never
-           found, and the list scrolls on past its last group */
+        /* BUG: pointing at the portrait of a hero whose group is not shown can scroll the Army
+           List past its last group, and hangs the game if at least as many units come before
+           the hero in its group as the list shows. Only the first num_army_unit_controls
+           positions of army_list_units are searched, as many as were shown when
+           Army_List_Add_Controls added the click areas, not as many as Army_List_Fill_Rows has
+           just listed, so the hero is found late or never and first_shown_row rises on. */
         for (i = 0; i < num_army_unit_controls; i++) {
             if (army_list_units[i] == unit) {
                 position = i;
@@ -526,10 +530,12 @@ void far Army_List_Fill_Rows(void)
     for (row = 0; row < num_shown_rows; row++) {
         army_row_unit_counts[row] = 0;
         for (unit = 0; unit < unit_count; unit++) {
-            /* BUG: Army_List_Find_Groups puts the units in a Tower on either plane in one
-               group, but only those of the group's plane are listed: units that entered
-               the Tower from the other plane are missing from the Army List. Fixed in CP 1.60
-               (W587FIX). */
+            /* BUG: where the player's units in a Tower came from both planes, those of one
+               plane are missing from the Army List, and pointing at the portrait of a hero
+               among them hangs the game. Army_List_Find_Groups puts the units in a Tower on
+               either plane in one group, with the plane of the first of them, but only the
+               units of army_group_plane are listed here, so Army_List_Scroll_To_Unit never
+               finds such a hero. Fixed in CP 1.60 (W587FIX). */
             if (unit_list[unit].owner == human_player &&
                 unit_list[unit].x == army_group_x[row + first_shown_row] &&
                 unit_list[unit].y == army_group_y[row + first_shown_row] &&
@@ -595,7 +601,9 @@ void far Unused_Draw_Hyphenated_Text(int x, int y, int width, int line_height, i
     register int i, first_len;
     text_width = Get_Wrapped_Text_Width(width, text, align);
     if (text_width < 1) {
-        /* LATENT BUG: part holds 12 characters, so a text of more than 21 overruns it */
+        /* LATENT BUG: a text of more than 21 characters would overrun the buffer. Its first
+           half, the hyphen and the closing 0 go into part, which holds 12 characters; nothing
+           calls Unused_Draw_Hyphenated_Text. */
         first_len = strlen(text) / 2;
         second_len = strlen(text) - first_len;
         for (i = 0; i < first_len; i++)
