@@ -188,7 +188,7 @@ void far Blank_Screen(void)
  */
 void far Load_Wizlab_Pictures(void)
 {
-    signed char realm;  /* a char, as the bytes need */
+    char realm;  /* a char, as the bytes need */
     realm = wizard_records[0].primary_realm;
     /* the portrait first only for its palette: the next load into screen_space replaces it */
     wizard_picture = Load_LBX_Entry_Into_Space("Wizlab", wizard_records[0].portrait, screen_space);
