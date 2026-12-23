@@ -94,7 +94,7 @@ _Unused_Print_Message PROC FAR
         mov     bp, sp
 
         ; Find the NUL ending the text; SI ends one past it
-        mov     si, message             ; LATENT BUG: SI is never saved, so a C caller's register variable in SI would come back changed; nothing calls the routine
+        mov     si, message             ; LATENT BUG: a C caller keeping a register variable in SI would find it changed to just past the printed message. SI walks the text and is never saved and restored, as Borland C expects; nothing calls Unused_Print_Message.
 print_find_nul:
         lodsb
         cmp     al, 0
