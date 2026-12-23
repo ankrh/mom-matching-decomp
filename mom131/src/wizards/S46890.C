@@ -1,16 +1,11 @@
 /* Moving groups on the overland map: selecting a group's units, sending them off or on along
-   their orders, picking the next unit to move, and the group's special actions.
-   * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
-   * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
-   * Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify.
-   * Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left.
-   * Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square.
-   * Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit.
-   * Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done. */
+   their orders, picking the next unit to move, the group's special actions (Build Road, Purify,
+   Meld) and the Purify orders' progress at a turn's end. */
 #include "MOM.H"
 
-/* Selects or deselects group unit index (its button clicked in the group window). A unit done or
-   out of Moves cannot be; the first click on a new group deselects the rest; selecting drops its orders. */
+/* Selects or deselects group unit index (its button clicked in the group window). A unit Done or
+   out of Moves cannot be selected (returns 0, else no value); the first click on a newly selected
+   group, unless on a unit with order 6, deselects the others; selecting drops the unit's orders. */
 int far Toggle_Group_Unit(int index)
 {
     int num_selected;
@@ -236,9 +231,10 @@ void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)
     restart_group_move = 1;
 }
 
-/* Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane, skipping those
-   purifying (8) or with order 100 and taking a waiting one (5) only when no other is left, which
-   wakes them all; then tries the other plane. Sets *plane to the unit's; returns 1 if none is left. */
+/* Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane_ptr (or in a tower),
+   skipping those purifying (8) or with order 100 and taking a waiting one (5) only when no other is
+   left on that plane, which wakes them all; then tries the other plane. Sets *plane_ptr to the plane
+   searched and map_focus_x/y to the unit's square; returns 1 if none is left. */
 int far Select_Next_Unit(int player, int *plane_ptr)
 {
     int done, none_left, distance, i, wait_distance, wait_unit, best_distance, best_unit, j,
@@ -557,8 +553,8 @@ int far Check_Build_Road_Action(int count, int *group_units)
     return 0;
 }
 
-/* Offers Purify (special_action 2) when one of the count units has the Purify ability (0x4000)
-   and the first stands on Corruption (square flag 0x20) on the plane shown; returns 1 if so. */
+/* Offers Purify (special_action 2) when one of the count units has Purify and the first stands
+   on Corruption on the plane shown; returns 1 if so. */
 int far Check_Purify_Action(int count, int *group_units)
 {
     int unit, type, has_purify, x, y;
@@ -569,13 +565,13 @@ int far Check_Purify_Action(int count, int *group_units)
     for (i = 0; i < count && has_purify == 0; i++) {
         unit = units[i];
         type = unit_list[unit].unit_type;
-        if (unit_types[type].abilities & 0x4000)
+        if (unit_types[type].abilities & ABILITY_PURIFY)
             has_purify = 1;
     }
     if (has_purify == 1) {
         x = unit_list[units[0]].x;
         y = unit_list[units[0]].y;
-        if (((unsigned char)square_flags[map_plane][y][x] & 0x20) == 0x20) {
+        if (((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) == SQUARE_CORRUPTION) {
             special_action = 2;
             return 1;
         }
@@ -583,9 +579,9 @@ int far Check_Purify_Action(int count, int *group_units)
     return 0;
 }
 
-/* Offers Meld (special_action 9) when one of the count units has Meld With Node (0x400) and the
-   first stands on a node: one not its wizard's unless its f_2E bit 0 is set, its wizard's own only for
-   a Guardian Spirit (spell_data[129]'s unit) and while it has none (f_2E bit 1); returns 1 if so. */
+/* Offers Meld (special_action 9) when one of the count units has Meld With Node and the first
+   stands on a node: one not its wizard's unless it is Warped, its wizard's own only for a Guardian
+   Spirit (spell_data[129]'s unit) and while no Guardian Spirit holds it; returns 1 if so. */
 int far Check_Meld_Action(int count, int *group_units)
 {
     int unit, type, owner, has_meld, node, has_guardian_spirit;
@@ -601,7 +597,7 @@ int far Check_Meld_Action(int count, int *group_units)
         for (i = 0; i < count; i++) {
             unit = units[i];
             type = unit_list[unit].unit_type;
-            if (unit_types[type].abilities & 0x400) {
+            if (unit_types[type].abilities & ABILITY_MELD_WITH_NODE) {
                 if (unit_list[unit].unit_type == spell_data[129].effect.w) {
                     has_guardian_spirit = 1;
                     has_meld = 1;
@@ -613,13 +609,13 @@ int far Check_Meld_Action(int count, int *group_units)
         }
         if (has_meld == 1) {
             if (magic_nodes[node].owner != owner) {
-                if (magic_nodes[node].flags & 1)
+                if (magic_nodes[node].flags & NODE_WARPED)
                     return 0;
                 else    /* the else, needless after a return, is needed for the bytes */
                     special_action = 9;
                 return 1;
             } else {
-                if (magic_nodes[node].flags & 2)
+                if (magic_nodes[node].flags & NODE_GUARDIAN_SPIRIT)
                     return 0;
                 else if (has_guardian_spirit == 1) {
                     special_action = 9;
@@ -642,9 +638,9 @@ void far Meld_Selected_Units(void)
     Meld_Spirit_Of_Group(num_units, units);
 }
 
-/* Melds one of the count group_units (a Guardian Spirit first, else the last with Meld With Node,
-   0x400) with the node under the first, unless it is warped (f_2E bit 0): an enemy node's Guardian
-   Spirit (f_2E bit 1) is beaten on 25 in 100, else the spirit dies; a Guardian Spirit stays as one.
+/* Melds one of the count group_units (a Guardian Spirit first, else the last with Meld With Node)
+   with the node under the first, unless the node is Warped: an enemy node's Guardian Spirit is
+   beaten on 25 in 100, else the spirit dies; a Guardian Spirit stays to hold the node as one.
    Returns 0 when no unit melds; otherwise falls off the end, and no caller uses the result. */
 int far Meld_Spirit_Of_Group(int count, int *group_units)
 {
@@ -662,7 +658,7 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
         return 0;
     unit = group_units[0];
     node = Find_Node_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
-    if (magic_nodes[node].flags & 1)
+    if (magic_nodes[node].flags & NODE_WARPED)
         return 0;
     owner = unit_list[unit].owner;
     node_owner = magic_nodes[node].owner;
@@ -670,7 +666,7 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
     melder = -1;
     for (i = 0; i < count; i++) {
         unit = group_units[i];
-        if (unit_types[unit_list[unit].unit_type].abilities & 0x400) {
+        if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_MELD_WITH_NODE) {
             if (unit_list[unit].unit_type == spell_data[129].effect.w) {
                 melder = unit;
                 is_guardian_spirit = 1;
@@ -684,11 +680,11 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
     melded = 0;
     if (node_owner == -1 || node_owner == owner)
         melded = 1;
-    else if (magic_nodes[node].flags & 2) {
+    else if (magic_nodes[node].flags & NODE_GUARDIAN_SPIRIT) {
         roll = Roll_Die(100);
         if (roll <= 25) {
             melded = 1;
-            magic_nodes[node].flags = magic_nodes[node].flags ^ 2;
+            magic_nodes[node].flags = magic_nodes[node].flags ^ NODE_GUARDIAN_SPIRIT;
         } else if (owner == human_player)
             Show_Warning("The Guardian Spirit occupying this node kills your spirit.");
     } else
@@ -696,12 +692,12 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
     if (melded == 1) {
         magic_nodes[node].owner = owner;
         if (is_guardian_spirit == 1)
-            magic_nodes[node].flags = magic_nodes[node].flags | 2;
+            magic_nodes[node].flags = magic_nodes[node].flags | NODE_GUARDIAN_SPIRIT;
     }
     Remove_Unit(melder, 1);
 }
 
-/* At a turn's end advances the Purify orders (8): a unit without Purify (0x4000) loses its order;
+/* At a turn's end advances the Purify orders (8): a unit without Purify loses its order;
    each group's purifiers add up their turns so far (dest_x) and count one more, and when the sum
    reaches 4 the square's Corruption ends and they are done. Under Time Stop only its caster's. */
 void far Advance_Purify_Orders(void)
@@ -724,7 +720,7 @@ void far Advance_Purify_Orders(void)
         if (time_stop_player > 0 && unit_list[i].owner + 1 != time_stop_player)
             j = 1;
         if (j == 0 && unit_list[i].order == 8) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x4000)
+            if (unit_types[unit_list[i].unit_type].abilities & ABILITY_PURIFY)
                 unit_list[i].order = 0x6F;
             else
                 unit_list[i].order = 0;

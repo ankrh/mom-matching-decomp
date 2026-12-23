@@ -512,6 +512,7 @@ struct Magic_Node {
 };
 /* Bits of a Magic_Node's flags */
 #define NODE_WARPED 0x01  /* under Warp Node */
+#define NODE_GUARDIAN_SPIRIT 0x02  /* melded by a Guardian Spirit, not a Magic Spirit */
 /* A unit on the overland map (Add_Unit adds one). */
 struct Overland_Unit {
     char x, y, plane, owner;

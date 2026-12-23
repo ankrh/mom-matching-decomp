@@ -4055,7 +4055,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 
 ## S46890.C
 
-Moving groups on the overland map: selecting a group's units, sending them off or on along their orders, picking the next unit to move, and the group's special actions. List_Selected_Group_Units lists the selected units of the group and stores how many it found. Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption. Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify. Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left. Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square. Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit. Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done.
+Moving groups on the overland map: selecting a group's units, sending them off or on along their orders, picking the next unit to move, the group's special actions (Build Road, Purify, Meld) and the Purify orders' progress at a turn's end.
 
 - <a id="toggle_group_unit"></a>**`Toggle_Group_Unit`**: Selects or deselects group unit index (its button clicked in the group window).  
   `int far Toggle_Group_Unit(int index)`  
@@ -4077,7 +4077,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   WIZARDS.EXE 0x46F75  
   Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Continue_Group_Move`](#continue_group_move), [`Empty_Player_Group_Hook`](#empty_player_group_hook), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Reset_Map_Draw`](#reset_map_draw), [`Select_Group_At_Square`](#select_group_at_square), [`Select_Next_Unit`](#select_next_unit), [`Stop_Group_Blink`](#stop_group_blink).  
   Called by [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Move_Group_To_Square`](#move_group_to_square), [`Reset_Overland_View`](#reset_overland_view), [`Run_Main_Screen`](#run_main_screen), [`Run_Next_Turn`](#run_next_turn), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Run_Unit_View`](#run_unit_view).
-- <a id="select_next_unit"></a>**`Select_Next_Unit`**: Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane, skipping those purifying (8) or with order 100 and taking a waiting one (5) only when no other is left, which wakes them all; then tries the other plane.  
+- <a id="select_next_unit"></a>**`Select_Next_Unit`**: Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane_ptr (or in a tower), skipping those purifying (8) or with order 100 and taking a waiting one (5) only when no other is left on that plane, which wakes them all; then tries the other plane.  
   `int far Select_Next_Unit(int player, int *plane_ptr)`  
   WIZARDS.EXE 0x4716D  
   Calls [`Wrapped_Distance`](#wrapped_distance).  
@@ -4106,11 +4106,11 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   WIZARDS.EXE 0x47D06  
   Calls [`Square_Is_Sailable`](#square_is_sailable).  
   Called by [`Update_Special_Action`](#update_special_action).
-- <a id="check_purify_action"></a>**`Check_Purify_Action`**: Offers Purify (special_action 2) when one of the count units has the Purify ability (0x4000) and the first stands on Corruption (square flag 0x20) on the plane shown; returns 1 if so.  
+- <a id="check_purify_action"></a>**`Check_Purify_Action`**: Offers Purify (special_action 2) when one of the count units has Purify and the first stands on Corruption on the plane shown; returns 1 if so.  
   `int far Check_Purify_Action(int count, int *group_units)`  
   WIZARDS.EXE 0x47DBA  
   Called by [`Update_Special_Action`](#update_special_action).
-- <a id="check_meld_action"></a>**`Check_Meld_Action`**: Offers Meld (special_action 9) when one of the count units has Meld With Node (0x400) and the first stands on a node: one not its wizard's unless its f_2E bit 0 is set, its wizard's own only for a Guardian Spirit (spell_data[129]'s unit) and while it has none (f_2E bit 1); returns 1 if so.  
+- <a id="check_meld_action"></a>**`Check_Meld_Action`**: Offers Meld (special_action 9) when one of the count units has Meld With Node and the first stands on a node: one not its wizard's unless it is Warped, its wizard's own only for a Guardian Spirit (spell_data[129]'s unit) and while no Guardian Spirit holds it; returns 1 if so.  
   `int far Check_Meld_Action(int count, int *group_units)`  
   WIZARDS.EXE 0x47E7A  
   Calls [`Find_Node_At`](#find_node_at).  
@@ -4120,12 +4120,12 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   WIZARDS.EXE 0x47FD1  
   Calls [`List_Selected_Group_Units`](#list_selected_group_units), [`Meld_Spirit_Of_Group`](#meld_spirit_of_group).  
   Called by [`Run_Main_Screen`](#run_main_screen).
-- <a id="meld_spirit_of_group"></a>**`Meld_Spirit_Of_Group`**: Melds one of the count group_units (a Guardian Spirit first, else the last with Meld With Node, 0x400) with the node under the first, unless it is warped (f_2E bit 0): an enemy node's Guardian Spirit (f_2E bit 1) is beaten on 25 in 100, else the spirit dies; a Guardian Spirit stays as one.  
+- <a id="meld_spirit_of_group"></a>**`Meld_Spirit_Of_Group`**: Melds one of the count group_units (a Guardian Spirit first, else the last with Meld With Node) with the node under the first, unless the node is Warped: an enemy node's Guardian Spirit is beaten on 25 in 100, else the spirit dies; a Guardian Spirit stays to hold the node as one.  
   `int far Meld_Spirit_Of_Group(int count, int *group_units)`  
   WIZARDS.EXE 0x47FF7  
   Calls [`Find_Node_At`](#find_node_at), [`Remove_Unit`](#remove_unit), [`Roll_Die`](#roll_die), [`Show_Warning`](#show_warning).  
   Called by [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Meld_Selected_Units`](#meld_selected_units).
-- <a id="advance_purify_orders"></a>**`Advance_Purify_Orders`**: At a turn's end advances the Purify orders (8): a unit without Purify (0x4000) loses its order; each group's purifiers add up their turns so far (dest_x) and count one more, and when the sum reaches 4 the square's Corruption ends and they are done.  
+- <a id="advance_purify_orders"></a>**`Advance_Purify_Orders`**: At a turn's end advances the Purify orders (8): a unit without Purify loses its order; each group's purifiers add up their turns so far (dest_x) and count one more, and when the sum reaches 4 the square's Corruption ends and they are done.  
   `void far Advance_Purify_Orders(void)`  
   WIZARDS.EXE 0x481ED  
   Calls [`List_Owner_Units_At`](#list_owner_units_at), [`Remove_Corruption`](#remove_corruption).  
