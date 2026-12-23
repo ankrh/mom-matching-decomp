@@ -647,7 +647,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
     num_battle_units = 0;
     for (i = 0; i < num_attackers; i++) {
         Load_Battle_Unit(attacker_units[i], &battle_units[num_battle_units]);
-        if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].effect.w) {  /* Floating Island */
+        if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[SPELL_FLOATING_ISLAND].effect.w) {
             attacker_floating_island = 1;
             battle_units[num_battle_units].status = 3;
         }
@@ -668,7 +668,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
             if (unit_list[i].owner != human_player)
                 unit_list[i].order = 0;
             Load_Battle_Unit(i, &battle_units[num_battle_units]);
-            if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].effect.w) {  /* Floating Island */
+            if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[SPELL_FLOATING_ISLAND].effect.w) {
                 defender_floating_island = 1;
                 battle_units[num_battle_units].status = 3;
             }
@@ -715,12 +715,12 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
     }
     Deploy_Battle_Units(combat_attacker);
     Deploy_Battle_Units(combat_defender);
-    if (wizard_records[combat_attacker].casting_spell == 0xD6)
+    if (wizard_records[combat_attacker].casting_spell == SPELL_SPELL_OF_RETURN)
         wizard_records[combat_attacker].combat_skill_left = 0;
     else
         wizard_records[combat_attacker].combat_skill_left = wizard_records[combat_attacker].skill;
     if (combat_defender != 6) {
-        if (wizard_records[combat_defender].casting_spell == 0xD6)
+        if (wizard_records[combat_defender].casting_spell == SPELL_SPELL_OF_RETURN)
             wizard_records[combat_defender].combat_skill_left = 0;
         else
             wizard_records[combat_defender].combat_skill_left = wizard_records[combat_defender].skill;
