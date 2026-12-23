@@ -1122,7 +1122,7 @@ extern int clip_bottom;
 extern int draw_page_seg;
 extern int recorder_buffer_seg;
 extern int recorder_max_entries;
-extern int g_8292;
+extern int recorder_setting;
 extern int redraw_on;
 extern int redraw_ticks;
 

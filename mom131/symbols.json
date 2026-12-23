@@ -2502,7 +2502,7 @@
   "show_help_outlines": {"WIZARDS.EXE": "ds:0x828C", "MAGIC.EXE": "ds:0x4D5E", "ITEMMAKE.EXE": "ds:0x168C"},
   "text_field_control": {"WIZARDS.EXE": "ds:0x828E", "MAGIC.EXE": "ds:0x4D60", "ITEMMAKE.EXE": "ds:0x168E"},
   "recorder_mode": {"WIZARDS.EXE": "ds:0x8290", "MAGIC.EXE": "ds:0x4D62", "ITEMMAKE.EXE": "ds:0x1690"},
-  "g_8292": {"WIZARDS.EXE": "ds:0x8292", "MAGIC.EXE": "ds:0x4D64", "ITEMMAKE.EXE": "ds:0x1692"},
+  "recorder_setting": {"WIZARDS.EXE": "ds:0x8292", "MAGIC.EXE": "ds:0x4D64", "ITEMMAKE.EXE": "ds:0x1692"},
   "recorder_ready": {"WIZARDS.EXE": "ds:0x8294", "MAGIC.EXE": "ds:0x4D66", "ITEMMAKE.EXE": "ds:0x1694"},
   "help_regions_on": {"WIZARDS.EXE": "ds:0x8296", "MAGIC.EXE": "ds:0x4D68", "ITEMMAKE.EXE": "ds:0x1696"},
   "help_region_count": {"WIZARDS.EXE": "ds:0x8298", "MAGIC.EXE": "ds:0x4D6A", "ITEMMAKE.EXE": "ds:0x1698"},

@@ -39,7 +39,7 @@ int show_control_outlines = 0;
 int show_help_outlines = 0;
 int text_field_control = -1;
 int recorder_mode = 0;
-int g_8292 = 0;
+int recorder_setting = 0;
 int recorder_ready = 0;
 int help_regions_on = 0;
 int help_region_count = 0;
@@ -627,12 +627,12 @@ void far Stop_Recording_Or_Playback(void)
     Stop_Recorder();
 }
 /* Sets up the recorder with a buffer of max_entries entries (4 bytes each), so that recordings can be
-   made and played back; setting is kept in g_8292, which nothing reads. Nothing calls it. */
+   made and played back; setting is kept in recorder_setting, which nothing reads. Nothing calls it. */
 void far Init_Recorder(int max_entries, int setting)
 {
     recorder_buffer_seg = Allocate_Far_Space(max_entries * 4 / 16 + 1);
     recorder_ready = 1;
-    g_8292 = setting;
+    recorder_setting = setting;
     recorder_max_entries = max_entries;
 }
 /* Loads a recording from file_name into the recorder buffer (4 bytes an entry), finds its end, and
