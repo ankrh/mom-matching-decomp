@@ -8395,7 +8395,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xBE657  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Choose_Research_Spell`](#choose_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Learn_Spell`](#learn_spell), [`Play_Background_Music`](#play_background_music), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="learn_spell"></a>**`Learn_Spell`**: The wizard learns a spell (researched, found or traded), which takes half its research cost off the Spell of Mastery's and leaves the research choices.  
+- <a id="learn_spell"></a>**`Learn_Spell`**: The wizard learns a spell (researched, found as treasure, given in diplomacy or taken from a fallen wizard's fortress), which takes half its research cost off the Spell of Mastery's and leaves the research choices.  
   `void far Learn_Spell(int player, int spell, int notify)`  
   WIZARDS.EXE 0xBE765  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Near_Delete_Record`](#near_delete_record), [`Play_Background_Music`](#play_background_music), [`Show_Learned_Spell`](#show_learned_spell), [`Update_Research_Spells`](#update_research_spells).  
@@ -8415,7 +8415,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xBEE1F  
   Calls [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land), [`Meteor_Storm_Strike`](#meteor_storm_strike).  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="end_of_turn_unit_effects"></a>**`End_Of_Turn_Unit_Effects`**: At turn's end Herb Mastery heals its wizard's units, units in Stasis try to break free, every unit but fantastic and undead ones gains a point of experience, and units grouped with an Armsmaster more.  
+- <a id="end_of_turn_unit_effects"></a>**`End_Of_Turn_Unit_Effects`**: At turn's end Herb Mastery heals its wizard's units, units in Stasis try to break free, every unit but fantastic and undead ones gains a point of experience, and units grouped with an Armsmaster more; under Time Stop only its caster's units gain experience.  
   `void far End_Of_Turn_Unit_Effects(void)`  
   WIZARDS.EXE 0xBF11F  
   Calls [`Calc_Unit_Level`](#calc_unit_level), [`List_Square_Units`](#list_square_units), [`Load_Battle_Unit`](#load_battle_unit), [`Roll_Resist`](#roll_resist), [`Show_Hero_Level_Up`](#show_hero_level_up).  
@@ -8425,12 +8425,12 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   WIZARDS.EXE 0xBF5BF  
   Calls [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Count_Volcanoes`](#count_volcanoes), [`Roll_Die`](#roll_die).  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="disband_cheap_units"></a>**`Disband_Cheap_Units`**: From turn 100 disbands the computer wizards' units costing under half their average_unit_cost, sparing their garrisons, though every 25th turn each of their cities disbands its first such unit.  
+- <a id="disband_cheap_units"></a>**`Disband_Cheap_Units`**: From turn 100 disbands the computer wizards' units costing under half their average_unit_cost (taken again every 25th turn), sparing their garrisons, though every 25th turn each of their cities disbands the first such unit of its garrison, whatever kind it is.  
   `int far Disband_Cheap_Units(void)`  
   WIZARDS.EXE 0xBF643  
   Calls [`Compute_Average_Unit_Costs`](#compute_average_unit_costs), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit).  
   Called by [`Process_End_Of_Turn`](#process_end_of_turn).
-- <a id="compute_average_unit_costs"></a>**`Compute_Average_Unit_Costs`**: Sets each computer wizard's average_unit_cost to the mean cost of its units, leaving out types with abilities 0x20 or 0x400, construction or transport_capacity; Disband_Cheap_Units disbands those below half.  
+- <a id="compute_average_unit_costs"></a>**`Compute_Average_Unit_Costs`**: Sets each computer wizard's average_unit_cost to the mean cost of its units, heroes included, leaving out Create Outpost, Meld With Node and Construction units and ships; Disband_Cheap_Units disbands those costing under half of it.  
   `void far Compute_Average_Unit_Costs(void)`  
   WIZARDS.EXE 0xBF8B1  
   Called by [`Disband_Cheap_Units`](#disband_cheap_units).

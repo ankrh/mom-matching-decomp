@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (357)
+## Bugs (358)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -226,6 +226,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Advance_Cities`](ROUTINES.md#advance_cities) in `SBC4A0.C`: not capped at 5 as on growth above: a city that starves down to 21 to 24 gets size 6, past a capital, and is named a Summoning Circle.
 - [`Advance_Cities`](ROUTINES.md#advance_cities) in `SBC4A0.C`: unlike a death from hunger, the size is not set anew, so a city that Pestilence shrinks below its size (a village of 5 to 4) keeps the larger name.
 - [`Roll_Merchant_And_Hire_Offers`](ROUTINES.md#roll_merchant_and_hire_offers) in `SBC4A0.C`: fame is only taken here, for the human, so the computer wizards' mercenary and hero chances below go by the human's Fame, or by a value never set while the human is banished
+- [`Heal_All_Units`](ROUTINES.md#heal_all_units) in `SBC4A0.C`: a unit a Healer earlier in unit_list has already healed has the mark 0x42 here, which is taken as its divisor: it heals a 66th of its hit points instead of a 20th, 10th or 6th, while a unit the Healer comes after gets both healings in full
 - [`Pick_Mercenary_Offer`](ROUTINES.md#pick_mercenary_offer) in `SBFB90.C`: cost is not set before this test on any try, so half the turn is compared with whatever was left in it: the limit on the mercenaries' cost never works as meant, and a large leftover value fails all 20 tries, so no mercenaries are offered that turn
 - [`Update_Outpost_Growth`](ROUTINES.md#update_outpost_growth) in `SBFB90.C`: indexes the squares by the city, not k: the list's entry at the city's number (or, past the list's end, whatever the stack holds) counts once per square, so an outpost's growth from minerals goes by the wrong square
 - [`Update_Outpost_Growth`](ROUTINES.md#update_outpost_growth) in `SBFB90.C`: the computer players' percent is applied to every outpost, the human player's and the neutral ones too, so on the harder levels those grow faster as well

@@ -113,6 +113,7 @@ struct Unit_Type {
 /* Bits of a unit type's (and a battle unit's) abilities. */
 #define ABILITY_FANTASTIC 0x0001  /* a fantastic unit, summoned by a spell: it costs mana, not gold or food */
 #define ABILITY_PLANE_SHIFT 0x0004
+#define ABILITY_HEALER 0x0010  /* heals the units on its square a fifth of their hit points each turn */
 #define ABILITY_CREATE_OUTPOST 0x0020
 #define ABILITY_CREATE_UNDEAD 0x0080
 #define ABILITY_WIND_WALKING 0x1000

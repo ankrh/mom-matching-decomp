@@ -939,14 +939,15 @@ void far Learn_Researched_Spells(void)
             } else {
                 AI_Pick_Research_Spell(i);
             }
-            wizard_records[i].research_left = wizard_records[i].researching_spell == 0xD5 ?
+            wizard_records[i].research_left = wizard_records[i].researching_spell == 0xD5 /* Spell of Mastery */ ?
                 wizard_records[i].spell_of_mastery_research : spell_data[wizard_records[i].researching_spell].research_cost;
         }
     }
 }
 /*
- * The wizard learns a spell (researched, found or traded), which takes half its research cost off
- * the Spell of Mastery's and leaves the research choices. With notify the human is shown it.
+ * The wizard learns a spell (researched, found as treasure, given in diplomacy or taken from a fallen
+ * wizard's fortress), which takes half its research cost off the Spell of Mastery's and leaves the
+ * research choices. With notify the human is shown it.
  */
 void far Learn_Spell(int player, int spell, int notify)
 {
@@ -999,7 +1000,7 @@ void far Learn_Spell(int player, int spell, int notify)
     } else if (was_researched == 1 && player != 0) {
         /* a computer wizard chooses its next research at once */
         AI_Pick_Research_Spell(player);
-        wizard_records[player].research_left = wizard_records[player].researching_spell == 0xD5 ?
+        wizard_records[player].research_left = wizard_records[player].researching_spell == 0xD5 /* Spell of Mastery */ ?
             wizard_records[player].spell_of_mastery_research : spell_data[wizard_records[player].researching_spell].research_cost;
     }
 }
@@ -1048,7 +1049,8 @@ void far Heal_All_Units(void)
     }
     for (i = 0; i < city_count; i++) {
         List_City_Garrison(i, &num_units, units);
-        /* another wizard's units left in the city go */
+        /* another wizard's units in the city would go, but List_City_Garrison lists only the
+           city owner's, so none ever does */
         for (k = 0; k < num_units; k++) {
             if (unit_list[units[k]].owner != city_list[i].owner) {
                 Remove_Unit(units[k], 2);
@@ -1067,10 +1069,13 @@ void far Heal_All_Units(void)
         if (time_stop_player != 0 && unit_list[i].owner != time_stop_player - 1) {
             continue;
         }
-        if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0) {  /* not Death, not undead */
+        if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {  /* not Death */
+            /* BUG: a unit a Healer earlier in unit_list has already healed has the mark 0x42 here,
+               which is taken as its divisor: it heals a 66th of its hit points instead of a 20th,
+               10th or 6th, while a unit the Healer comes after gets both healings in full */
             Heal_Unit(i, unit_heal_divisors[i], 0);
         }
-        if (!(unit_types[unit_list[i].unit_type].abilities & 0x10)) {  /* Healer */
+        if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_HEALER)) {
             continue;
         }
         List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &num_units, units);
@@ -1096,7 +1101,7 @@ void far Heal_All_Units(void)
         }
         for (k = 0; k < num_units; k++) {
             if (unit_types[unit_list[units[k]].unit_type].race != 20 &&
-                (unit_list[units[k]].mutations & 0x20) == 0 && unit_heal_divisors[units[k]] != 0x42) {
+                (unit_list[units[k]].mutations & MUTATION_UNDEAD) == 0 && unit_heal_divisors[units[k]] != 0x42) {
                 Heal_Unit(units[k], 0, 1);
             }
         }
@@ -1187,7 +1192,8 @@ void far Apply_Enchantment_Turn_Effects(void)
 
 /*
  * At turn's end Herb Mastery heals its wizard's units, units in Stasis try to break free, every unit
- * but fantastic and undead ones gains a point of experience, and units grouped with an Armsmaster more.
+ * but fantastic and undead ones gains a point of experience, and units grouped with an Armsmaster
+ * more; under Time Stop only its caster's units gain experience.
  */
 void far End_Of_Turn_Unit_Effects(void)
 {
@@ -1195,7 +1201,7 @@ void far End_Of_Turn_Unit_Effects(void)
     int bonus;
     int best;
     int num_units;
-    int hero;
+    int hero_unit;
     int new_level;
     int units[9];
     int slot_done[6];
@@ -1206,24 +1212,24 @@ void far End_Of_Turn_Unit_Effects(void)
     for (i = 0; i < unit_count; i++) {
         /* Herb Mastery (global enchantment 9) heals all but Death and undead units fully */
         if (wizard_records[unit_list[i].owner].enchantments[9] > 0 && unit_types[unit_list[i].unit_type].race != 20 &&
-            (unit_list[i].mutations & 0x20) == 0) {
+            (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {
             unit_list[i].damage = 0;
         }
-        /* Stasis: 0x40 its first turn, then 0x80 rolls each turn to resist at -5 and go free */
-        if (unit_list[i].mutations & 0x80) {
+        /* Stasis: past its first turn the unit rolls each turn to resist (Sorcery) at -5 and go free */
+        if (unit_list[i].mutations & MUTATION_STASIS) {
             Load_Battle_Unit(i, &stats);
             if (Roll_Resist(stats, -5, 1) == 0) {
-                unit_list[i].mutations = unit_list[i].mutations ^ 0x80;
+                unit_list[i].mutations = unit_list[i].mutations ^ MUTATION_STASIS;
             }
         }
-        if (unit_list[i].mutations & 0x40) {
-            unit_list[i].mutations = unit_list[i].mutations | 0x80;
-            unit_list[i].mutations = unit_list[i].mutations ^ 0x40;
+        if (unit_list[i].mutations & MUTATION_STASIS_FIRST_TURN) {
+            unit_list[i].mutations = unit_list[i].mutations | MUTATION_STASIS;
+            unit_list[i].mutations = unit_list[i].mutations ^ MUTATION_STASIS_FIRST_TURN;
         }
-        if (unit_types[unit_list[i].unit_type].abilities & 1) {  /* fantastic */
+        if (unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) {
             continue;
         }
-        if (unit_list[i].mutations & 0x20) {  /* undead */
+        if (unit_list[i].mutations & MUTATION_UNDEAD) {
             continue;
         }
         if (time_stop_player == 0 || unit_list[i].owner == time_stop_player - 1) {
@@ -1251,9 +1257,9 @@ void far End_Of_Turn_Unit_Effects(void)
             if (slot_done[j] != 0) {
                 continue;
             }
-            hero = wizard_records[i].heroes[j].unit_idx;
+            hero_unit = wizard_records[i].heroes[j].unit_idx;
             best = 0;
-            List_Square_Units(unit_list[hero].x, unit_list[hero].y, unit_list[hero].plane, &num_units, units);
+            List_Square_Units(unit_list[hero_unit].x, unit_list[hero_unit].y, unit_list[hero_unit].plane, &num_units, units);
             slot_done[j] = 1;
             for (k = 0; k < num_units; k++) {
                 bonus = 0;
@@ -1261,9 +1267,9 @@ void far End_Of_Turn_Unit_Effects(void)
                    word below the array, the top of stats, which is not read again after the first loop */
                 slot_done[unit_list[units[k]].hero_idx] = 1;
                 if (unit_list[units[k]].hero_idx > -1) {
-                    if (hero_stats[i][unit_list[units[k]].unit_type].abilities & 0x200) {
+                    if (hero_stats[i][unit_list[units[k]].unit_type].abilities & HERO_ARMSMASTER) {
                         bonus = (unit_list[units[k]].level + 1) * 2;
-                    } else if (hero_stats[i][unit_list[units[k]].unit_type].abilities & 0x400) {
+                    } else if (hero_stats[i][unit_list[units[k]].unit_type].abilities & HERO_SUPER_ARMSMASTER) {
                         bonus = (unit_list[units[k]].level + 1) * 3;
                     }
                     if (bonus > best) {
@@ -1304,8 +1310,9 @@ void far Volcanoes_To_Mountains(void)
     Count_Volcanoes();
 }
 
-/* From turn 100 disbands the computer wizards' units costing under half their average_unit_cost,
-   sparing their garrisons, though every 25th turn each of their cities disbands its first such unit. */
+/* From turn 100 disbands the computer wizards' units costing under half their average_unit_cost
+   (taken again every 25th turn), sparing their garrisons, though every 25th turn each of their
+   cities disbands the first such unit of its garrison, whatever kind it is. */
 int far Disband_Cheap_Units(void)
 {
     int type;
@@ -1356,13 +1363,14 @@ int far Disband_Cheap_Units(void)
             }
         }
     }
-    /* not Create Outpost or Meld With Node units, Construction units, ships or heroes */
+    /* not Create Outpost or Meld With Node units, Construction units, ships or heroes (unit types
+       up to 0x23, the Trireme); g_C926 counts those disbanded */
     g_C926 = 0;
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
         type = unit_list[i].unit_type;
-        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & 0x20) &&
-            !(unit_types[type].abilities & 0x400) && unit_types[type].construction == 0 &&
+        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
+            !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) && unit_types[type].construction == 0 &&
             unit_types[type].transport_capacity == 0 && type > 0x23 &&
             unit_types[type].cost < wizard_records[owner].average_unit_cost / 2 && in_garrison[i] == 0) {
             Remove_Unit(i, 0);
@@ -1371,8 +1379,9 @@ int far Disband_Cheap_Units(void)
     }
     /* the original returns no value here */
 }
-/* Sets each computer wizard's average_unit_cost to the mean cost of its units, leaving out types
-   with abilities 0x20 or 0x400, construction or transport_capacity; Disband_Cheap_Units disbands those below half. */
+/* Sets each computer wizard's average_unit_cost to the mean cost of its units, heroes included,
+   leaving out Create Outpost, Meld With Node and Construction units and ships; Disband_Cheap_Units
+   disbands those costing under half of it. */
 void far Compute_Average_Unit_Costs(void)
 {
     int owner;
@@ -1388,8 +1397,8 @@ void far Compute_Average_Unit_Costs(void)
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
         type = unit_list[i].unit_type;
-        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & 0x20) &&
-            !(unit_types[type].abilities & 0x400) && unit_types[type].construction == 0 &&
+        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
+            !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) && unit_types[type].construction == 0 &&
             unit_types[type].transport_capacity == 0) {
             cost_sum[owner] += unit_types[type].cost;
             num_units[owner]++;
