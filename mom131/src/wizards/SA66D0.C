@@ -57,7 +57,7 @@ int far Cast_Death_Wish(int player)
         if (in_reach[i] != 1) continue;
         Load_Battle_Unit(i, battle_unit);
         if (battle_unit->owner == player) continue;
-        if (battle_unit->abilities & 1) continue;  /* fantastic */
+        if (battle_unit->abilities & ABILITY_FANTASTIC) continue;
         num_items = 0;
         owner = unit_list[i].owner;
         if (Roll_Resist(*battle_unit, 0, 4) <= 0) continue;
@@ -116,8 +116,8 @@ int far Cast_Great_Unsummoning(int player)
     for (i = 0; i < unit_count; i++) {
         if (in_reach[i] != 1) continue;
         Load_Battle_Unit(i, battle_unit);
-        if (!(battle_unit->abilities & 1)) continue;          /* fantastic */
-        if (unit_list[i].enchantments & 0x4000L) continue;    /* Spell Lock */
+        if (!(battle_unit->abilities & ABILITY_FANTASTIC)) continue;
+        if (unit_list[i].enchantments & ENCHANTMENT_SPELL_LOCK) continue;
         num_items = 0;
         owner = unit_list[i].owner;
         if (Roll_Resist(*battle_unit, -3, 1) <= 0) continue;
@@ -678,7 +678,7 @@ int far Cast_Corruption(int player)
                 if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {     /* a Chaos, Sorcery or Nature node */
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x29, 1, 0x96);
                     Show_Warning(message_buffer);
-                } else if (square_flags[plane][y][x] & 0x20) {          /* corrupted */
+                } else if (square_flags[plane][y][x] & SQUARE_CORRUPTION) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2A, 1, 0x96);
                     Show_Warning(message_buffer);
                 } else if (Square_Is_Sailable(x, y, plane)) {
@@ -738,7 +738,7 @@ int far Cast_Corruption(int player)
                 Mark_Time();
                 if (i == 11) {
                     /* written out in full: |= compiles differently */
-                    square_flags[plane][y][x] = square_flags[plane][y][x] | 0x20;   /* corrupted */
+                    square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_CORRUPTION;
                 }
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
@@ -749,7 +749,7 @@ int far Cast_Corruption(int player)
                 Wait_Ticks_After_Mark(2);
             }
         } else {
-            square_flags[plane][y][x] = square_flags[plane][y][x] | 0x20;   /* corrupted */
+            square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_CORRUPTION;
         }
         if (num_nearby > 0) {
             City_Attack_Spell_Relations(player, 0x55, nearby_cities[0]);
