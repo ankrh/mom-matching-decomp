@@ -167,6 +167,12 @@ void far Apply_Call_Lightning(int player)
     Mark_Time();
     Wait_Ticks_After_Mark(12);
     Undo_Space_To_Mark(screen_space);
+    /* BUG: with Sound Effects off, Call Lightning striking before any unit has moved in the
+       battle can free the memory the battle's music plays from, for the next sound or picture
+       loaded to overwrite. Nothing here marks world_data_space: with the sound on,
+       Load_Combat_Spell_Sound's Mark_Space makes this undo do nothing, but otherwise it returns
+       the space to a mark left from before the battle, which can lie inside the silent_sound
+       and combat_music the battle loaded first. Fixed in CP 1.60 (W465FIX). */
     Undo_Space_To_Mark(world_data_space);
 }
 /*
@@ -296,7 +302,12 @@ void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, ch
     } else if (caster < 20) {
         hero_slot = unit_list[battle_units[caster].unit_idx].hero_idx;
         if (hero_slot > -1) {
-            strcpy(name, wizard_records[battle_units[caster].owner].heroes[hero_slot].name);
+            /* BUG: when a hero fighting for the other side (under Possession or Confusion) has
+               a spell fizzle, the message names the hero in the same slot of the wizard it now
+               fights for, not its own. hero_slot indexes the heroes of the unit's own wizard,
+               unit_list[].owner, but the name is taken from those of battle_units[caster].owner,
+               its side in the battle. Fixed in CP 1.60 (W723FIX). */
+            strcpy(name,wizard_records[battle_units[caster].owner].heroes[hero_slot].name);
             strcat(message_buffer, name);
             length = strlen(name);
             if (name[length - 1] == 's') {
