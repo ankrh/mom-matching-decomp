@@ -314,7 +314,7 @@ void far Draw_Item_Editor(void)
             first_shown = third_column_scroll;
         }
         /* the third column shows 12 powers from third_column_scroll on */
-        for (i = first_shown; column_lengths[column] > i && (i - first_shown < 12 || column != 2); i++) {
+        for (i = first_shown; i < column_lengths[column] && (i - first_shown < 12 || column != 2); i++) {
             if (listed_powers[i + first] == -1) {
                 y += 3;
                 continue;
@@ -613,8 +613,8 @@ int far Run_Item_Editor(void)
         }
         /* the first two columns' click areas, then the third's 12, which stand for the powers
            shown from third_column_scroll on */
-        for (i = 0; column_lengths[0] + column_lengths[1] + 12 > i; i++) {
-            if (column_lengths[0] + column_lengths[1] <= i) scroll = third_column_scroll; else scroll = 0;
+        for (i = 0; i < column_lengths[0] + column_lengths[1] + 12; i++) {
+            if (i >= column_lengths[0] + column_lengths[1]) scroll = third_column_scroll; else scroll = 0;
             if (power_fields[i] == input) {
                 /* unchoose the other powers of its group; group 9's do not exclude each other */
                 if (item_power_records[listed_powers[i + scroll]].group != 9) {
@@ -700,7 +700,7 @@ int far Run_Item_Editor(void)
                 List_Item_Powers();
                 third_column_scroll = 0;
                 /* a chosen power still listed is marked by adding 100 */
-                for (value = 0; column_lengths[0] + column_lengths[1] + column_lengths[2] > value; value++) {
+                for (value = 0; value < column_lengths[0] + column_lengths[1] + column_lengths[2]; value++) {
                     listed_power_selected[value] = 0;
                     for (j = 0; j < 4; j++) {
                         if (listed_powers[value] == chosen_powers[j]) {
@@ -734,13 +734,13 @@ int far Run_Item_Editor(void)
         /* the picture arrows cycle through the item type's pictures; a Misc item's name follows its picture */
         if (input == prev_picture_button) {
             item_picture--;
-            if (picture_ranges.r[item_type].first > item_picture)
+            if (item_picture < picture_ranges.r[item_type].first)
                 item_picture = item_picture + picture_ranges.r[item_type].count;
             if (itemmake_item_type_bit == 64 && name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
         }
         if (input == next_picture_button) {
             item_picture++;
-            if (picture_ranges.r[item_type].first + picture_ranges.r[item_type].count == item_picture)
+            if (item_picture == picture_ranges.r[item_type].first + picture_ranges.r[item_type].count)
                 item_picture = picture_ranges.r[item_type].first;
             if (itemmake_item_type_bit == 64 && name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
         }
@@ -918,7 +918,7 @@ void far Draw_Embed_Spell_List(void)
     Set_Text_Shadow_Color(192);
     Set_Font_Colors(3, font_colors);
     Set_Font_Style_Shadow_Down(3, 15);
-    for (i = first_spell_entry; first_spell_entry + 26 > i && i < num_embeddable_spells; i++) {
+    for (i = first_spell_entry; i < first_spell_entry + 26 && i < num_embeddable_spells; i++) {
         Far_String_Copy(spell_name, 0, &spelldat_records[embeddable_spells[i]]);
         Draw_String(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, spell_name);
     }
