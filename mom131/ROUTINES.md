@@ -221,12 +221,12 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `int far Pick_Highest_Long_Plus_Random(long *values, int count, int amount)`  
   WIZARDS.EXE 0x7159  
   Calls [`Roll_Die`](#roll_die).
-- <a id="empty_help_no_zoom_hook"></a>**`Empty_Help_No_Zoom_Hook`**: Empty: called by the help box's zoom (Zoom_Window_To) when expanding_help is off, in place of the zoom.  
-  `void far Empty_Help_No_Zoom_Hook(void)`  
+- <a id="empty_expanding_help_off_hook"></a>**`Empty_Expanding_Help_Off_Hook`**: Empty: called by Zoom_Window_To (Expanding Help's zoom of a window) instead of zooming when Expanding Help is off.  
+  `void far Empty_Expanding_Help_Off_Hook(void)`  
   WIZARDS.EXE 0x71F5, MAGIC.EXE 0x35EDD, ITEMMAKE.EXE 0x9331; also in `M303A0.C`, `I060B0.C`  
   Called by [`Zoom_Window_To`](#zoom_window_to).
-- <a id="empty_help_zoom_start_hook"></a>**`Empty_Help_Zoom_Start_Hook`**: Empty: called by the help box's zoom (Zoom_Window_To) just before the zoom's five steps.  
-  `void far Empty_Help_Zoom_Start_Hook(void)`  
+- <a id="empty_window_zoom_start_hook"></a>**`Empty_Window_Zoom_Start_Hook`**: Empty: called by Zoom_Window_To (Expanding Help's zoom of a window) just before its five steps.  
+  `void far Empty_Window_Zoom_Start_Hook(void)`  
   WIZARDS.EXE 0x71FA, MAGIC.EXE 0x35ED8, ITEMMAKE.EXE 0x9336; also in `M303A0.C`, `I060B0.C`  
   Called by [`Zoom_Window_To`](#zoom_window_to).
 - <a id="play_click_sound"></a>**`Play_Click_Sound`**: Plays the button click sound (SOUNDFX.LBX entry 2) if Sound Effects is on.  
@@ -239,7 +239,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
   Called by [`Run_Load_Screen`](#run_load_screen), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Show_Warning_Box`](#show_warning_box).
-- <a id="play_click_sound_2"></a>**`Play_Click_Sound_2`**: Plays the button click sound, the same as Play_Click_Sound; used for page turns, scrolling and picking a unit or item.  
+- <a id="play_click_sound_2"></a>**`Play_Click_Sound_2`**: Plays the button click sound, the same as Play_Click_Sound; used for the spell book's page turns and close, scrolling, Reject on a hero or mercenary offer and picking a unit or item.  
   `void far Play_Click_Sound_2(void)`  
   WIZARDS.EXE 0x722B  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
@@ -9016,7 +9016,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="zoom_window_to"></a>**`Zoom_Window_To`**: Expanding Help: grabs the window just drawn at left..bottom and zooms it in 5 steps out of the start rectangle, growing towards the window's size and moving towards the end rectangle, with Draw_Zoom_Beam's beam between if draw_beam; returns 0 if the option is off (and nothing useful otherwise).  
   `int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,`  
   WIZARDS.EXE 0xD119D, MAGIC.EXE 0x4262D, ITEMMAKE.EXE 0xB1D8; also in `M40790.C`  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`Empty_Help_No_Zoom_Hook`](#empty_help_no_zoom_hook), [`Empty_Help_Zoom_Start_Hook`](#empty_help_zoom_start_hook), [`Far_Copy`](#far_copy), [`Mark_Space`](#mark_space) and 9 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`Empty_Expanding_Help_Off_Hook`](#empty_expanding_help_off_hook), [`Empty_Window_Zoom_Start_Hook`](#empty_window_zoom_start_hook), [`Far_Copy`](#far_copy), [`Mark_Space`](#mark_space) and 9 more.  
   Called by [`Run_Unit_View`](#run_unit_view), [`Zoom_Window`](#zoom_window).
 - <a id="redraw_zoom_beam"></a>**`Redraw_Zoom_Beam`**: Redraws the beam of the last Zoom_Window_To zoom, from its start rectangle to its end one, if it asked for one; window redraw routines call it before drawing the window.  
   `int far Redraw_Zoom_Beam(void)`  
@@ -10527,8 +10527,8 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
   Called by [`Select_Race`](#select_race).
 - [`Add_List_Separator`](#add_list_separator): compiled here too, from the same code as in `S61F20.C`.
-- [`Empty_Help_Zoom_Start_Hook`](#empty_help_zoom_start_hook): compiled here too, from the same code as in `S068C0.C`.
-- [`Empty_Help_No_Zoom_Hook`](#empty_help_no_zoom_hook): compiled here too, from the same code as in `S068C0.C`.
+- [`Empty_Window_Zoom_Start_Hook`](#empty_window_zoom_start_hook): compiled here too, from the same code as in `S068C0.C`.
+- [`Empty_Expanding_Help_Off_Hook`](#empty_expanding_help_off_hook): compiled here too, from the same code as in `S068C0.C`.
 - [`Show_Back_Page`](#show_back_page): compiled here too, from the same code as in `S068C0.C`.
 
 ## M364B0.C
@@ -11052,8 +11052,8 @@ The game's credits, which scroll up through a window of the main menu: their lin
   `void far Default_Game_Settings(void)`  
   ITEMMAKE.EXE 0x928E  
   Called by [`Load_Game_Settings`](#load_game_settings).
-- [`Empty_Help_No_Zoom_Hook`](#empty_help_no_zoom_hook): compiled here too, from the same code as in `S068C0.C`.
-- [`Empty_Help_Zoom_Start_Hook`](#empty_help_zoom_start_hook): compiled here too, from the same code as in `S068C0.C`.
+- [`Empty_Expanding_Help_Off_Hook`](#empty_expanding_help_off_hook): compiled here too, from the same code as in `S068C0.C`.
+- [`Empty_Window_Zoom_Start_Hook`](#empty_window_zoom_start_hook): compiled here too, from the same code as in `S068C0.C`.
 
 ## I0CF70.C
 

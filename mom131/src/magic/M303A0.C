@@ -2467,14 +2467,14 @@ void far Add_List_Separator(int *listed_count, int total, char *list_text)
     }
 }
 
-/* Empty: called by the help box's zoom (Zoom_Window_To) just before the zoom's five steps. */
-void far Empty_Help_Zoom_Start_Hook(void)
+/* Empty: called by Zoom_Window_To (Expanding Help's zoom of a window) just before its five steps. */
+void far Empty_Window_Zoom_Start_Hook(void)
 {
 }
 
-/* Empty: called by the help box's zoom (Zoom_Window_To) when expanding_help is off, in place of the
-   zoom. */
-void far Empty_Help_No_Zoom_Hook(void)
+/* Empty: called by Zoom_Window_To (Expanding Help's zoom of a window) instead of zooming when Expanding
+   Help is off. */
+void far Empty_Expanding_Help_Off_Hook(void)
 {
 }
 

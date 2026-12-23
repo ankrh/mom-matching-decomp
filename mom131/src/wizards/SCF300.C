@@ -853,7 +853,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     zoom_start_right = start_right;
     zoom_start_bottom = start_bottom;
     if (expanding_help == 0) {
-        Empty_Help_No_Zoom_Hook();
+        Empty_Expanding_Help_Off_Hook();
         return 0;
     }
     Clear_Controls();
@@ -881,7 +881,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     Far_Copy((void _seg *)saved_seg + (void near *)0, (void _seg *)bitmap + (void near *)0, size);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    Empty_Help_Zoom_Start_Hook();
+    Empty_Window_Zoom_Start_Hook();
     for (step = 0; step < 5; step++) {
         Mark_Time();
         Restore_Back_Page_From_Page_2();

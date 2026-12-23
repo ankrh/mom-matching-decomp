@@ -217,7 +217,7 @@ void far main(void)
     Load_Palette(0, -1);
     Build_Remap_Tables();
     for (picture = 0; picture < 0x74; picture++)
-        itemmake_item_pictures[picture] = ((int (far *)(char *, int))Load_LBX_Entry)("ITEMS.LBX", picture);
+        itemmake_item_pictures[picture] = Load_LBX_Entry("ITEMS.LBX", picture);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     item_data = (struct Item_Data far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x36d));
     Init_Item_Editor();
@@ -1272,14 +1272,14 @@ void far Default_Game_Settings(void)
         itemmake_save_slot_used[slot] = 0;
 }
 
-/* Empty: in WIZARDS.EXE and MAGIC.EXE called by the help box's zoom when expanding_help is off;
-   not called here. */
-void far Empty_Help_No_Zoom_Hook(void)
+/* Empty: in WIZARDS.EXE and MAGIC.EXE called by Zoom_Window_To (Expanding Help's zoom of a window)
+   instead of zooming when Expanding Help is off; not called here. */
+void far Empty_Expanding_Help_Off_Hook(void)
 {
 }
 
-/* Empty: in WIZARDS.EXE and MAGIC.EXE called by the help box's zoom before its steps; not
-   called here. */
-void far Empty_Help_Zoom_Start_Hook(void)
+/* Empty: in WIZARDS.EXE and MAGIC.EXE called by Zoom_Window_To (Expanding Help's zoom of a window)
+   just before its five steps; not called here. */
+void far Empty_Window_Zoom_Start_Hook(void)
 {
 }

@@ -480,14 +480,14 @@ int far Pick_Highest_Long_Plus_Random(long *values, int count, int amount)
     return pick;
 }
 
-/* Empty: called by the help box's zoom (Zoom_Window_To) when expanding_help is off, in place of the
-   zoom. */
-void far Empty_Help_No_Zoom_Hook(void)
+/* Empty: called by Zoom_Window_To (Expanding Help's zoom of a window) instead of zooming when Expanding
+   Help is off. */
+void far Empty_Expanding_Help_Off_Hook(void)
 {
 }
 
-/* Empty: called by the help box's zoom (Zoom_Window_To) just before the zoom's five steps. */
-void far Empty_Help_Zoom_Start_Hook(void)
+/* Empty: called by Zoom_Window_To (Expanding Help's zoom of a window) just before its five steps. */
+void far Empty_Window_Zoom_Start_Hook(void)
 {
 }
 
@@ -506,8 +506,8 @@ void far Play_Warning_Sound(void)
         Play_Music_Or_Sound(game_warning_sound);
 }
 
-/* Plays the button click sound, the same as Play_Click_Sound; used for page turns, scrolling and
-   picking a unit or item. */
+/* Plays the button click sound, the same as Play_Click_Sound; used for the spell book's page turns
+   and close, scrolling, Reject on a hero or mercenary offer and picking a unit or item. */
 void far Play_Click_Sound_2(void)
 {
     if (sound_effects == 1)

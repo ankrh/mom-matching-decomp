@@ -230,7 +230,7 @@ void far main(int argc, char **argv)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Back_Page();
     Stop_Music();
-    menu_music = ((int (far *)(char *, int))Load_LBX_Entry)("music", 0x68);
+    menu_music = Load_LBX_Entry("music", 0x68);
     if (background_music == 1)
         Play_Music_Or_Sound(menu_music);
     Load_Palette(0, -1);
