@@ -308,7 +308,7 @@ void far Run_Main_Screen(void)
         }
         if (input == spells_control) {
             Play_Click_Sound();
-            if (wizard_records[human_player].casting_spell == 0xD6) {
+            if (wizard_records[human_player].casting_spell == SPELL_SPELL_OF_RETURN) {
                 i = wizard_records[human_player].casting_cost_left / wizard_records[human_player].skill;
                 itoa(i, turns_text, 10);
                 strcpy(message_buffer, "You may not throw any spells while you are banished.  There are at least ");
