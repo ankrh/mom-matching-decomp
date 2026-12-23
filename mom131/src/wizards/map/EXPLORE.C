@@ -141,9 +141,10 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
         screen_y = y * 18 + top - 6;
         /* the two branches differ only in the colours: kept apart, as in the original */
         if (owner == 5) {    /* the neutral player */
-            /* BUG: a city without City Walls has -1 there, not 0, so every city is drawn walled
-               while a group's move is shown on the map view (Move_Group_Along_Path), as in
-               Draw_Map_Cities. Fixed in CP 1.60 (W523FIX). */
+            /* BUG: while a group's move is shown on the map view (Move_Group_Along_Path), every
+               city is drawn walled, City Walls or none, as in Draw_Map_Cities. A city without City
+               Walls has -1 in buildings[35], not 0, so the test holds for every city. Fixed in
+               CP 1.60 (W523FIX). */
             picture = city_list[city].buildings[35] ? walled_city_picture : unwalled_city_picture;  /* City Walls */
             frame = (city_list[city].population - 1) / 4;
             if (frame > 4)
@@ -228,10 +229,10 @@ int far Explore_Square(int x, int y, int plane)
     explored[south_y][east_x] = explored[south_y][east_x] | 2;
     Smooth_Explored_Edges(x, y, plane);
     /* the 2x2 blocks round the square.
-       BUG: for a square on column 0, 1 or 59, far_west_x or far_east_x has wrapped round the world,
-       so far_west_x is past far_east_x and neither row's loop runs: the blocks north and south of
-       the square are never checked, and corners they share can be left unexplored, a ragged edge in
-       explored land. Fixed in CP 1.60 (W674FIX). */
+       BUG: exploring a square on column 0, 1 or 59 can leave corners unexplored north and south of
+       it, a ragged edge in explored land. far_west_x or far_east_x has wrapped round the world, so
+       far_west_x is past far_east_x and neither row's loop runs: the blocks north and south of the
+       square are never given to Explore_Block_Corner. Fixed in CP 1.60 (W674FIX). */
     for (i = far_west_x; i < far_east_x; i++)
         Explore_Block_Corner(i, far_north_y, plane);
     Explore_Block_Corner(east_x, north_y, plane);
@@ -254,12 +255,13 @@ void far Explore_Block_Corner(int x, int y, int plane)
     register int i, matched;
 
     explored = square_explored[plane];
-    /* BUG: neither is wrapped nor kept on the map. For a block at column 59 (Explore_Square gives
-       one for a square on column 1 or 58) the east squares are those of column 0 one row further
-       south, and for one on row 39 (a square on row 38 or 39) the south squares are past the plane:
-       Myrror's row 0 for Arcanus, the memory after the map for Myrror. Where those are partly
-       explored, they can gain corners the player never explored, or the memory after the map is
-       changed. Fixed in CP 1.60 (W674FIX). */
+    /* BUG: exploring a square on column 1 or 58 can give partly explored squares on column 0, a
+       row further south, corners the player never explored; exploring one on Arcanus's row 38 or
+       39 can do so to squares on Myrror's row 0, and on Myrror's can change the memory after the
+       map. east_x and south_y are neither wrapped nor kept on the map: for a block at column 59
+       (which Explore_Square gives for a square on column 1 or 58) the east squares are those of
+       column 0 one row further south, and for one on row 39 (a square on row 38 or 39) the south
+       squares are past the plane. Fixed in CP 1.60 (W674FIX). */
     east_x = x + 1;
     south_y = y + 1;
     matched = 0;
