@@ -12,10 +12,10 @@ int far Last_Ranged_Battle_Unit_Range(int player)
     range = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == player && Battle_Unit_Has_Ranged_Attack(i)) {
-            /* BUG: each ranged unit's Range replaces the one before, where a sum was meant: the
-               computer in combat (AI_Set_Battle_Unit_Orders, AI_Take_Combat_Turn) weighs a side's
-               ranged attacks by one unit's Range, however many ranged units it has. Fixed in
-               CP 1.60 (IW091). */
+            /* BUG: the computer in combat weighs a side's ranged attacks by the Range of its last
+               ranged unit alone, however many it has. range is set to each ranged unit's Range in
+               turn where += was meant, and AI_Set_Battle_Unit_Orders and AI_Take_Combat_Turn add it
+               to the side's firepower. Fixed in CP 1.60 (IW091). */
             range = battle_units[i].range;
         }
     }
@@ -99,9 +99,10 @@ void far Block_Moves_Through_City_Walls(int unit)
             }
         }
     }
-    /* BUG: abilities & 0 is never true, so this block never runs: a Merging or Non-Corporeal unit,
-       which skips the walls above, walks into or out of a Flying Fortress city, which only flying
-       units are to enter. Fixed in CP 1.60 (W501FIX). */
+    /* BUG: a Merging or Non-Corporeal unit that neither flies nor teleports walks into a city
+       under Flying Fortress from outside. The walls above let such a unit through, and the test
+       abilities & 0 is never true, so this block, which would make the walls' squares impassable
+       to it, never runs. Fixed in CP 1.60 (W501FIX). */
     if ((battle_units[unit].abilities & 0) && combat_map->city_enchantments[8] != 0
         && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
         && !Battle_Unit_Within_City_Walls(unit)) {
@@ -434,8 +435,9 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
    the map before Haste. */
 int far Calculate_Battle_Unit_Movement(int unit)
 {
-    int item_endurance;  /* BUG: never set to 0 first, unlike in Calculate_Unit_Movement, so a unit without
-                            Endurance gets its extra move whenever a stray 1 is left on the stack here.
+    int item_endurance;  /* BUG: a unit without Endurance can get Endurance's extra move in combat.
+                            item_endurance is never set to 0 first, unlike in Calculate_Unit_Movement,
+                            so a 1 an earlier call left in its place counts as an item of Endurance.
                             Fixed in CP 1.60 (IW093). */
     int i;
     int item_movement;
@@ -450,9 +452,10 @@ int far Calculate_Battle_Unit_Movement(int unit)
     enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     item_movement = 0;
     if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
-        /* BUG: takes the hero's items from the wizard the battle unit fights for, not the hero's
-           owner, so a hero under Confusion's or Possession's control gets another hero's items'
-           movement and Endurance. Fixed in CP 1.60 (W724FIX). */
+        /* BUG: a hero that Confusion or Possession turns to the other side moves in combat by the
+           items of the other side's hero in its place, not by its own. items are taken from
+           wizard_records[battle_units[unit].owner], the side it fights for, not from the hero's
+           owner. Fixed in CP 1.60 (W724FIX). */
         items = wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
@@ -536,8 +539,10 @@ void far Conquer_Undefended_City(int count, int *units)
                 }
             }
         } else if (attacker < num_players) {
-            /* BUG: no combat was fought, so Computer_Should_Raze_City's 10 more chance for fewer than
-               3 battle units left goes by what battle_units still holds from an earlier combat */
+            /* BUG: a computer wizard that takes a city without a combat razes it with 10% more
+               chance, or not, by what an earlier combat left behind, not by its own units. No combat
+               was fought, so Computer_Should_Raze_City counts fewer than 3 battle units of status 0
+               in what battle_units and num_battle_units still hold from before. */
             city_razed = Computer_Should_Raze_City(attacker, combat_target_idx);
         }
     }
@@ -779,9 +784,9 @@ int far Ask_Raze_City(char *question)
     while (done == 0) {
         picked = abs(Get_Input());
         /* abs() lets a right-click on a button (-its control) count as a click on it. */
-        /* BUG: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the No button
-           (the first control added), so the test for -1 is never true: playing without a mouse,
-           Esc spares the city where the test was written to raze it */
+        /* BUG: playing without a mouse, Esc spares the city, where the test for -1 was written to
+           raze it. abs() also turns the -1 Get_Keyboard_Input gives for Esc into 1, no_button (the
+           first control added), so picked == -1 is never true. */
         if (picked == -1 || picked == raze_button) {
             done = 1;
             keep_city = 0;
