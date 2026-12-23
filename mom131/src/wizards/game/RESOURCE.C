@@ -706,9 +706,11 @@ void far Load_City_View_Pictures(void)
     for (i = 32; i <= 34; i++)
         building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x29, picture_space);
     city_ground_picture = Append_LBX_Entry_To_Space("CITYSCAP", 5, picture_space);
-    /* LATENT BUG: the house, tree and rock tables are filled and drawn from 1 but declared one
-       short, so each last entry lands on the unused [0] of the table after it, and the last
-       house row's on unused_9342. The city view draws right; a variable kept in unused_9342 would be lost. */
+    /* LATENT BUG: loading the city view's pictures would overwrite whatever was kept just after
+       its house pictures. city_house_pictures, city_tree_pictures and city_rock_pictures are
+       filled and drawn from [1] but declared one short, so each last entry lands on the unused
+       [0] of the table after it, and city_house_pictures[2][5] on unused_9342; nothing reads
+       those, so the city view draws right. */
     for (i = 0; i < 3; i++)
         for (j = 0; j < 5; j++)
             city_house_pictures[i][j + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i * 5 + j + 0x19, picture_space);
