@@ -120,10 +120,11 @@ _Draw_EMM_Animation_Frame PROC FAR
         mov     dx, ax
         lodsw
         inc     dx
-        adc     ax, 0                           ; LATENT BUG: inc sets no carry, so this adds add si's
-                                                ; (clear) instead: a frame whose offset's low word is
-                                                ; FFFFh would be read 64K too early; no animation of
-                                                ; the game's is known to have one
+        adc     ax, 0                           ; LATENT BUG: a frame at an offset whose low word is
+                                                ; FFFFh would be drawn from data 64K too early. inc
+                                                ; sets no carry, so adc adds the clear carry of add si,
+                                                ; size Picture_Header instead; Draw_EMM_Animation, the
+                                                ; only caller, always sets the frame's offset to 4000h
 
         ; Split it: AX = whole 16K pages, DX = the offset in the last one
         shl     dx, 1
