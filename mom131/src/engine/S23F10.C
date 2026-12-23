@@ -40,17 +40,18 @@ int far *far Load_Timbre(int file, int bank, int patch)
         return 0;
     }
     DOS_Seek_File(file, 0L, 0);
-    /* DOS_Read_File is called unprototyped: one call passes a far pointer, another a sixth word */
+    /* DOS_Read_File and DOS_Seek_File are unprototyped: one read passes a far pointer for the
+       offset and segment, and one read and one seek pass a word more than they take */
     do {
-        ((void (far *)())DOS_Read_File)((int)&timbre_entry, 0, 6, 1, file);
+        DOS_Read_File((int)&timbre_entry, 0, 6, 1, file);
         if (timbre_entry.bank == -1) {
             return 0;
         }
     } while (timbre_entry.bank != bank || timbre_entry.patch != patch);
     DOS_Seek_File(file, timbre_entry.offset, 0, 0);
-    ((void (far *)())DOS_Read_File)((int)&timbre_size, 0, 2, 1, file, 0);
+    DOS_Read_File((int)&timbre_size, 0, 2, 1, file, 0);
     *timbre_buffer = timbre_size;
-    ((void (far *)())DOS_Read_File)(timbre_buffer + 1, timbre_size - 2, 1, file);
+    DOS_Read_File(timbre_buffer + 1, timbre_size - 2, 1, file);
     return timbre_buffer;
 }
 
@@ -154,11 +155,10 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     }
     /* SNDDRV.LBX holds each driver's music driver, then its digi driver */
     if (music_driver > 1) {
-        music_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", (music_drv - 1) * 2));
+        music_driver_image = Segment_To_Far_Pointer(Load_LBX_Entry("SNDDRV.LBX", (music_drv - 1) * 2));
     }
     if (digi_driver > 0) {
-        digi_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX",
-                                                                    (digi_driver - 1) * 2 + 1));
+        digi_driver_image = Segment_To_Far_Pointer(Load_LBX_Entry("SNDDRV.LBX", (digi_driver - 1) * 2 + 1));
     }
     AIL_Startup();
     if (music_driver > 1) {
@@ -230,7 +230,8 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
             if (music_settings_given) {
                 /* BUG: restores all three settings, though only the given ones were saved; the
                    game gives the music drivers no DMA channel and most of them no IRQ, so after
-                   a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack */
+                   a wrong setting the retry runs with a stray DMA channel (and IRQ) from the
+                   stack, and can quit the game where the driver's own settings would work */
                 music_driver_description->dma_channel = music_dma_default;
                 music_driver_description->io_port = music_io_default;
                 music_driver_description->irq = music_irq_default;
@@ -251,7 +252,8 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
         if (AIL_Detect_Device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq) == 0) {
             if (digi_settings_given) {
                 /* BUG: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel
-                   but no I/O port, so the retry probes a stray port from the stack */
+                   but no I/O port, so the retry probes a stray port from the stack and can quit
+                   the game where the driver's own settings would work */
                 digi_driver_description->dma_channel = digi_dma_default;
                 digi_driver_description->io_port = digi_io_default;
                 digi_driver_description->irq = digi_irq_default;
@@ -297,13 +299,13 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     timbre_buffer = Segment_To_Far_Pointer(timbre_buffer_seg);
     /* the Roland drivers play a setup sequence and wait for it to end */
     if (music_driver == 9) {
-        roland_setup_9_seg = ((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", 20);
+        roland_setup_9_seg = Load_LBX_Entry("SNDDRV.LBX", 20);
         Play_Music_Or_Sound(roland_setup_9_seg);
         while (Get_Music_Status() != 2) {
         }
     }
     if (music_driver == 10) {
-        roland_setup_10_seg = ((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", 21);
+        roland_setup_10_seg = Load_LBX_Entry("SNDDRV.LBX", 21);
         Play_Music_Or_Sound(roland_setup_10_seg);
         while (Get_Music_Status() != 2) {
         }
@@ -413,7 +415,7 @@ int far Play_Music_Or_Sound(int entry_seg)
 }
 /* Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the
    sound is not started (the original returns no value otherwise). */
-int far Set_Music_Volume(int percent)
+int far Unused_Set_Music_Volume(int percent)
 {
     int volume;    /* the compiler needs this copy for the bytes */
 
@@ -433,7 +435,7 @@ int far Set_Music_Volume(int percent)
 }
 
 /* Returns the music's volume in percent, or 0 if no music is loaded. */
-int far Get_Music_Volume(void)
+int far Unused_Get_Music_Volume(void)
 {
     int volume;    /* the compiler needs this copy for the bytes */
 
@@ -521,8 +523,11 @@ void far Shutdown_Sound_Drivers(void)
 
 /* Sets playback_mode from mode (0 silent, 1 digitised sound only, 2 music too), as far as the
    drivers allow; modes 0 and 1 stop the music. */
-void far Set_Playback_Mode(int mode)
+void far Unused_Set_Playback_Mode(int mode)
 {
+    /* LATENT BUG: with no music driver (music_driver 0) but a digi driver, which
+       Init_Sound_Drivers plays as digitised sound only, mode 0 leaves the sound on and modes 1
+       and 2 turn it off; nothing calls this routine */
     switch (mode) {
     case 0:
         if (music_driver != 0) {
@@ -613,8 +618,11 @@ int far Read_Blaster_Settings(void)
    drivers, 9..16 from Play_Music_Or_Sound playing an entry. */
 void far Quit_With_Sound_Error(int error)
 {
-    char msg[120];    /* each strcpy overwrites the last: the original shows only the final part */
+    char msg[120];
 
+    /* BUG: errors 0..8 build their message with strcpy where strcat was meant, each part
+       overwriting the last, so the game quits saying only "reconfigure hardware options" and
+       never what went wrong */
     switch (error) {
     case 0:
         strcpy(msg, "You selected an invalid sound driver, ");

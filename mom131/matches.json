@@ -117,8 +117,8 @@
       "Find_Waiting_Sound_Buffer", "Play_VOC_Blocks", "Play_Sound_Buffer", "DIGPAK_Play_Samples", "DIGPAK_Play_Next_Piece", "DIGPAK_Describe_Driver", "DIGPAK_Detect_Device",
       "DIGPAK_Init_Driver", "DIGPAK_Shutdown_Driver", "DIGPAK_Index_VOC_Block", "DIGPAK_Register_Sound_Buffer", "DIGPAK_Sound_Buffer_Status", "DIGPAK_Play_VOC_File", "DIGPAK_Format_VOC_File",
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
-    "S23F10.C": ["Load_Timbre", "Init_Sound_Drivers", "Play_Music_Or_Sound", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
-      "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
+    "S23F10.C": ["Load_Timbre", "Init_Sound_Drivers", "Play_Music_Or_Sound", "Unused_Set_Music_Volume", "Unused_Get_Music_Volume", "Fade_Music_And_Stop_Sound",
+      "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Unused_Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
     "S37F90.C": ["Save_Game", "Load_Game"],
     "S38820.C": ["Init_Loaded_Game", "Recompute_Loaded_Game_Values"],
     "S38AB0.C": ["Load_Game_Resources", "Set_Unit_Type_Upkeep", "Load_Terrain_And_Map_Pictures", "Empty_Load_Step_1", "Load_Main_Screen_Pictures", "Load_City_Screen_Pictures",
@@ -525,8 +525,8 @@
       "Find_Waiting_Sound_Buffer", "Play_VOC_Blocks", "Play_Sound_Buffer", "DIGPAK_Play_Samples", "DIGPAK_Play_Next_Piece", "DIGPAK_Describe_Driver", "DIGPAK_Detect_Device",
       "DIGPAK_Init_Driver", "DIGPAK_Shutdown_Driver", "DIGPAK_Index_VOC_Block", "DIGPAK_Register_Sound_Buffer", "DIGPAK_Sound_Buffer_Status", "DIGPAK_Play_VOC_File", "DIGPAK_Format_VOC_File",
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
-    "S23F10.C": ["Load_Timbre", "Init_Sound_Drivers", "Play_Music_Or_Sound", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
-      "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
+    "S23F10.C": ["Load_Timbre", "Init_Sound_Drivers", "Play_Music_Or_Sound", "Unused_Set_Music_Volume", "Unused_Get_Music_Volume", "Fade_Music_And_Stop_Sound",
+      "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Unused_Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
     "S7C8F0.C": ["Run_Hall_Of_Fame_Screen", "Draw_Hall_Of_Fame"],
     "S9FE90.C": ["Run_Settings_Screen", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "Set_Settings_Screen_Help"],
     "SD4040.C": ["Find_Cheapest_Grid_Path", "Find_Map_Path", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
@@ -653,8 +653,8 @@
       "Find_Waiting_Sound_Buffer", "Play_VOC_Blocks", "Play_Sound_Buffer", "DIGPAK_Play_Samples", "DIGPAK_Play_Next_Piece", "DIGPAK_Describe_Driver", "DIGPAK_Detect_Device",
       "DIGPAK_Init_Driver", "DIGPAK_Shutdown_Driver", "DIGPAK_Index_VOC_Block", "DIGPAK_Register_Sound_Buffer", "DIGPAK_Sound_Buffer_Status", "DIGPAK_Play_VOC_File", "DIGPAK_Format_VOC_File",
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
-    "S23F10.C": ["Load_Timbre", "Init_Sound_Drivers", "Play_Music_Or_Sound", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
-      "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
+    "S23F10.C": ["Load_Timbre", "Init_Sound_Drivers", "Play_Music_Or_Sound", "Unused_Set_Music_Volume", "Unused_Get_Music_Volume", "Fade_Music_And_Stop_Sound",
+      "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Unused_Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
     "SEB900.C": ["Show_Help", "Help_Redraw_Nothing", "Map_VGA_File_Pages"]
   }
 }

@@ -3094,12 +3094,12 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far AIL_Relative_Volume(int driver, int sequence)`  
   WIZARDS.EXE 0x2331A, MAGIC.EXE 0x2185C, ITEMMAKE.EXE 0x27D70  
   Calls [`Call_Driver_Function`](#call_driver_function).  
-  Called by [`Get_Music_Volume`](#get_music_volume).
+  Called by [`Unused_Get_Music_Volume`](#unused_get_music_volume).
 - <a id="ail_set_relative_volume"></a>**`AIL_Set_Relative_Volume`**: AIL_SET_RELATIVE_VOLUME: brings the sequence's volume to percent over milliseconds.  
   `void far AIL_Set_Relative_Volume(int driver, int sequence, int percent, int milliseconds)`  
   WIZARDS.EXE 0x23326, MAGIC.EXE 0x21868, ITEMMAKE.EXE 0x27D7C  
   Calls [`Call_Driver_Function`](#call_driver_function), [`DIGPAK_Describe_Driver`](#digpak_describe_driver), [`DIGPAK_Detect_Device`](#digpak_detect_device), [`DIGPAK_Format_Sound_Buffer`](#digpak_format_sound_buffer), [`DIGPAK_Format_VOC_File`](#digpak_format_voc_file), [`DIGPAK_Index_VOC_Block`](#digpak_index_voc_block), [`DIGPAK_Init_Driver`](#digpak_init_driver), [`DIGPAK_Play_VOC_File`](#digpak_play_voc_file), [`DIGPAK_Register_Sound_Buffer`](#digpak_register_sound_buffer), [`DIGPAK_Shutdown_Driver`](#digpak_shutdown_driver), [`DIGPAK_Sound_Buffer_Status`](#digpak_sound_buffer_status), [`DIGPAK_Start_Digital_Playback`](#digpak_start_digital_playback) and 2 more.  
-  Called by [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Set_Music_Volume`](#set_music_volume).
+  Called by [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Unused_Set_Music_Volume`](#unused_set_music_volume).
 - <a id="give_timer_to_digpak"></a>**`Give_Timer_To_DIGPAK`**: Before a DIGPAK sound starts: a DIGPAK driver that uses the timer takes IRQ 0 while it plays, so while timers are registered this gives INT_TIMER back to the handler before Install_Timer_Handler (Remove_Timer_Handler).  
   `Give_Timer_To_DIGPAK (no arguments)`  
   WIZARDS.EXE 0x2348A, MAGIC.EXE 0x219CC, ITEMMAKE.EXE 0x27EE0  
@@ -3250,12 +3250,12 @@ The data lives in the code segment. Routines that change it disable interrupts w
   WIZARDS.EXE 0x2467B, MAGIC.EXE 0x22BBD, ITEMMAKE.EXE 0x290D1  
   Calls [`AIL_Format_VOC_File`](#ail_format_voc_file), [`AIL_Install_Timbre`](#ail_install_timbre), [`AIL_Play_VOC_File`](#ail_play_voc_file), [`AIL_Register_Sequence`](#ail_register_sequence), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Start_Digital_Playback`](#ail_start_digital_playback), [`AIL_Start_Sequence`](#ail_start_sequence), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback), [`AIL_Timbre_Request`](#ail_timbre_request), [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`Far_Peek_Word`](#far_peek_word) and 5 more.  
   Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption) and 41 more.
-- <a id="set_music_volume"></a>**`Set_Music_Volume`**: Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the sound is not started (the original returns no value otherwise).  
-  `int far Set_Music_Volume(int percent)`  
+- <a id="unused_set_music_volume"></a>**`Unused_Set_Music_Volume`**: Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the sound is not started (the original returns no value otherwise).  
+  `int far Unused_Set_Music_Volume(int percent)`  
   WIZARDS.EXE 0x249D8, MAGIC.EXE 0x22F1A, ITEMMAKE.EXE 0x2942E  
   Calls [`AIL_Set_Relative_Volume`](#ail_set_relative_volume).
-- <a id="get_music_volume"></a>**`Get_Music_Volume`**: Returns the music's volume in percent, or 0 if no music is loaded.  
-  `int far Get_Music_Volume(void)`  
+- <a id="unused_get_music_volume"></a>**`Unused_Get_Music_Volume`**: Returns the music's volume in percent, or 0 if no music is loaded.  
+  `int far Unused_Get_Music_Volume(void)`  
   WIZARDS.EXE 0x24A20, MAGIC.EXE 0x22F62, ITEMMAKE.EXE 0x29476  
   Calls [`AIL_Relative_Volume`](#ail_relative_volume).
 - <a id="fade_music_and_stop_sound"></a>**`Fade_Music_And_Stop_Sound`**: Fades the playing music out over a second and stops the digitised sound; returns 0 if the sound is not started (the original returns no value otherwise).  
@@ -3272,14 +3272,14 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Stop_Music(void)`  
   WIZARDS.EXE 0x24AEF, MAGIC.EXE 0x23031, ITEMMAKE.EXE 0x29545  
   Calls [`AIL_Release_Sequence`](#ail_release_sequence), [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Stop_Sequence`](#ail_stop_sequence).  
-  Called by [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Run_Game_Screens`](#run_game_screens), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Set_Playback_Mode`](#set_playback_mode), [`Start_Game_From_Save`](#start_game_from_save).
+  Called by [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Run_Game_Screens`](#run_game_screens), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Start_Game_From_Save`](#start_game_from_save), [`Unused_Set_Playback_Mode`](#unused_set_playback_mode).
 - <a id="shutdown_sound_drivers"></a>**`Shutdown_Sound_Drivers`**: Shuts the sound drivers down (AIL_Shutdown) and marks the sound as not started.  
   `void far Shutdown_Sound_Drivers(void)`  
   WIZARDS.EXE 0x24B6C, MAGIC.EXE 0x230AE, ITEMMAKE.EXE 0x295C2  
   Calls [`AIL_Shutdown`](#ail_shutdown).  
   Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Start_Game_From_Save`](#start_game_from_save).
-- <a id="set_playback_mode"></a>**`Set_Playback_Mode`**: Sets playback_mode from mode (0 silent, 1 digitised sound only, 2 music too), as far as the drivers allow; modes 0 and 1 stop the music.  
-  `void far Set_Playback_Mode(int mode)`  
+- <a id="unused_set_playback_mode"></a>**`Unused_Set_Playback_Mode`**: Sets playback_mode from mode (0 silent, 1 digitised sound only, 2 music too), as far as the drivers allow; modes 0 and 1 stop the music.  
+  `void far Unused_Set_Playback_Mode(int mode)`  
   WIZARDS.EXE 0x24BA4, MAGIC.EXE 0x230E6, ITEMMAKE.EXE 0x295FA  
   Calls [`Stop_Music`](#stop_music).
 - <a id="read_blaster_settings"></a>**`Read_Blaster_Settings`**: Reads the BLASTER environment variable ("A220 I5 D1 T4"): stores its A (I/O port, hex), I (IRQ), D (DMA channel) and T (card type) settings; returns the card type capped at 4, or 0 if there is no variable or no T.  
