@@ -1,6 +1,7 @@
 #include "MOM.H"
 /* Disbands the cheapest unit of each neutral city whose garrison is larger than its population,
-   plus 2 for a Granary (building 0x1D) and 2 for a Farmers Market (0x1E): one unit a turn. */
+   plus 2 for a Granary (building 0x1D) and 2 for a Farmers Market (0x1E), built or replaced:
+   one unit per city a turn. */
 void far AI_Trim_Neutral_Garrisons(void)
 {
     int garrison;
@@ -161,7 +162,7 @@ int far AI_Spawn_Raiders(void)
             unit_type = unit_list[units[Roll_Die(num_units) - 1]].unit_type;
             /* no hero, ship, Catapult, Barbarian Spearmen or Swordsmen (unit types 0-40), and no
                settlers (Create Outpost) */
-            if (unit_type > 40 && unit_types[unit_type].transport_capacity == 0 && !(unit_types[unit_type].abilities & 0x20)) {
+            if (unit_type > 40 && unit_types[unit_type].transport_capacity == 0 && !(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
                 Add_Unit(unit_type, 5, dest_x, dest_y, plane, start_level);
                 num_sent++;
             }
@@ -202,7 +203,11 @@ void far AI_Send_Neutral_Groups(void)
             List_Square_Units(x, y, plane, &defenders, units);
             dest_x = unit_list[units[0]].dest_x;
             dest_y = unit_list[units[0]].dest_y;
-            /* the city the group is going to; with none there, city_list[-1] is scored below */
+            /* the city the group is going to. BUG: with no city there (as once the city is razed),
+               target stays -1 and city_list[-1]'s owner, a stray byte near the end of the table's
+               64K segment, is read below: the destination may wrongly score 5 or 10 more as the
+               human's, and the group keep on to the empty square rather than turn to the city
+               beside it. */
             target = -1;
             for (j = 0; j < city_count && target == -1; j++) {
                 if (city_list[j].x == dest_x && city_list[j].y == dest_y && city_list[j].plane == plane) target = j;
@@ -230,7 +235,7 @@ void far AI_Send_Neutral_Groups(void)
             if (city_list[city].owner == 5) continue;
             if (targets >= 30) continue;
             if (city_list[city].plane != plane) continue;
-            if ((ai_own_groups[group].flags & 8) ||
+            if ((ai_own_groups[group].flags & AI_GROUP_CROSSES_WATER) ||
                 square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x] == landmass) {
                 List_Square_Units(city_list[city].x, city_list[city].y, city_list[city].plane, &defenders, units);
                 score = 10 - defenders - Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60);
@@ -389,7 +394,8 @@ int far AI_Set_Hostility(int player)
 }
 
 /* Rebuilds ai_own_groups (at most 80) as the neutral player's groups outside cities, each with its
-   first unit's order and flag 8 only while all its units fly or cross water; player is unused. */
+   first unit's order and AI_GROUP_CROSSES_WATER only while all its units fly or cross water;
+   player is unused. */
 void far Find_Neutral_Groups(int player)
 {
     int listed, in_city, x, y, plane;
@@ -418,7 +424,7 @@ void far Find_Neutral_Groups(int player)
         ai_own_groups[ai_num_own_groups].y = y;
         ai_own_groups[ai_num_own_groups].plane = plane;
         ai_own_groups[ai_num_own_groups].group_order = unit_list[unit].order;
-        if (Unit_Is_Flying(unit) || Unit_Can_Cross_Water(unit)) ai_own_groups[ai_num_own_groups].flags = 8;
+        if (Unit_Is_Flying(unit) || Unit_Can_Cross_Water(unit)) ai_own_groups[ai_num_own_groups].flags = AI_GROUP_CROSSES_WATER;
         else ai_own_groups[ai_num_own_groups].flags = 0;
         ai_num_own_groups++;
     }

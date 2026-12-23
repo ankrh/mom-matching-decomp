@@ -767,7 +767,7 @@ struct Wizard_Record {
     int population_rating;            /* population of the wizard's cities / 10 */
     char historian[0x120];            /* one score per turn, 0..160, drawn as the Historian graph */
     signed char enchantments[24];
-    int ai_mode;                      /* 0..5, chosen again every 15..24 turns */
+    int ai_mode;                      /* 0..5, chosen again every 16..25 turns (AI_Set_Mode) */
     char pad49C[0x49E - 0x49C];
     int hostility[6];                 /* per wizard: 0 none, 2 hostile, 3 war, 4 more so */
     int hostility_timer;              /* turns */

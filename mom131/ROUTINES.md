@@ -10279,7 +10279,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 
 ## SF2EF0.C
 
-- <a id="ai_trim_neutral_garrisons"></a>**`AI_Trim_Neutral_Garrisons`**: Disbands the cheapest unit of each neutral city whose garrison is larger than its population, plus 2 for a Granary (building 0x1D) and 2 for a Farmers Market (0x1E): one unit a turn.  
+- <a id="ai_trim_neutral_garrisons"></a>**`AI_Trim_Neutral_Garrisons`**: Disbands the cheapest unit of each neutral city whose garrison is larger than its population, plus 2 for a Granary (building 0x1D) and 2 for a Farmers Market (0x1E), built or replaced: one unit per city a turn.  
   `void far AI_Trim_Neutral_Garrisons(void)`  
   WIZARDS.EXE 0xF2EF0  
   Calls [`Remove_Unit`](#remove_unit).  
@@ -10314,7 +10314,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xF419C  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
-- <a id="find_neutral_groups"></a>**`Find_Neutral_Groups`**: Rebuilds ai_own_groups (at most 80) as the neutral player's groups outside cities, each with its first unit's order and flag 8 only while all its units fly or cross water; player is unused.  
+- <a id="find_neutral_groups"></a>**`Find_Neutral_Groups`**: Rebuilds ai_own_groups (at most 80) as the neutral player's groups outside cities, each with its first unit's order and AI_GROUP_CROSSES_WATER only while all its units fly or cross water; player is unused.  
   `void far Find_Neutral_Groups(int player)`  
   WIZARDS.EXE 0xF4477  
   Calls [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).  
