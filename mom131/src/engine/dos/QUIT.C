@@ -153,9 +153,9 @@ void far Unused_Quit_With_Text_Screen(char *name)
     for (record = 0; record < record_count; record++) {
         fread(&column, 2, 1, file);
         fread(text, 80, 1, file);
-        /* LATENT BUG: text is signed char, so a row starting with a character 128-255 (such as a
-           box-drawing one) is taken for a colour record: it is not shown, and the rows after it
-           get wrong colours. Nothing calls this routine. */
+        /* LATENT BUG: a row beginning with a character 128-255 (such as a box-drawing one) would
+           not be shown, and the rows after it would get wrong colours. text is signed char, so
+           text[0] < 16 takes such a row for a colour record. Nothing calls this routine. */
         if (text[0] < 16) {
             color = text[0];
             background = text[1];
