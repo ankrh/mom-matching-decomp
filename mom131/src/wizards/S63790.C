@@ -127,6 +127,9 @@ int far Append_Incentive_Text(int spell, int gold)
 {
     char text[30];
 
+    /* BUG: tests the gold alone, though a wizard's incentive is a spell with no gold 1 time in 4:
+       its counter-offer then names nothing ("What if we were to also offer  as an incentive?"),
+       yet the player who accepts it is given the spell. */
     if (gold == 0) {
         return 0;
     }
@@ -271,7 +274,10 @@ void far Propose_Treaty(void)
         if (result == 3) Set_Treaty(0, diplomacy_wizard, 2);
         message = 52;
         break;
-    case 2:  /* Peace Treaty: rolled on the treaty interest, not the peace interest */
+    case 2:  /* Peace Treaty */
+        /* BUG: interest kind 0, the treaty interest, where 2, the peace interest, is meant (nothing
+           asks for 2): the peace interest the player's tribute raises does not help the wizard accept, and
+           asking uses up its treaty interest instead. */
         result = Roll_Proposal_Acceptance(60, 0);
         if (result == 1 || result == 2) result = Ask_For_Incentive(result);
         if (result == 3) Make_Peace_Treaty(0, diplomacy_wizard);
@@ -345,7 +351,8 @@ int far Choose_Diplomacy_Target_Wizard(int break_alliance)
 /*
  * Shows diplomacy_wizard's reply message (DIPLOMSG) until the player clicks. For a proposal's reply
  * (51-66) a refusal (result 0-2) shows instead a stored reply, the broken-treaty rebuke (58) or the
- * plain refusal (57); an acceptance (result 3) may instead hand over the wizard's owed tribute spell (54).
+ * plain refusal (57); an acceptance (result 3) may instead, 1 time in 4, show reply 54, naming the
+ * last spell the player gave the wizard as tribute (in reply_spell).
  */
 void far Show_Diplomacy_Reply(int message, int result)
 {
@@ -539,7 +546,9 @@ void far Threaten_Or_Break_Treaty(void)
                     reply_spell = tradable_spells[0];
                     Learn_Diplomacy_Spell(0, reply_spell);
                 }
-            } else if (roll >= 90) {  /* always so here; the wizard pays gold, which it does not lose itself */
+            } else if (roll >= 90) {  /* always so here: the wizard pays gold */
+                /* BUG: the wizard's treasury limits the gold but is never charged it: the wizard
+                   buys the player off without losing any gold. */
                 gold = (long)(Roll_Die(8) + 2) * game_turn / 25 * 25;
                 if (wizard_records[diplomacy_wizard].gold < gold) {
                     if (wizard_records[diplomacy_wizard].gold > 0) gold = wizard_records[diplomacy_wizard].gold / 4;

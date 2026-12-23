@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (303)
+## Bugs (306)
 
 - [`Apply_Tinted_Palette`](ROUTINES.md#apply_tinted_palette) in `S0F7E0.ASM`: DI starts 3 bytes on (as for the colours) rather than 1, so each entry is tested by the flag of the entry two after it: in the flash of a combat spell's realm colour, the only use, every flag is set, but colours 254 and 255 are tinted only if the two bytes after the flags happen to be nonzero
 - [`Draw_Bitmap_Quad`](ROUTINES.md#draw_bitmap_quad) in `S13120.C`: the bounds start the wrong way round, at 10000 and 0, and the corners' rows are unsigned, so a row above the screen's top counts as one past 10000: the test below never finds a shape wholly below the window, and skips any shape with even one corner above the top. The defeat scene's spinning portrait vanishes in the frames that take it past the top of the screen.
@@ -42,7 +42,10 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Show_Treasure_Box`](ROUTINES.md#show_treasure_box) in `S61F20.C`: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the Yes button when there are buttons, so the test for -1 is never true: Esc enters the lair instead of turning back
 - [`Award_Lair_Books_And_Retorts`](ROUTINES.md#award_lair_books_and_retorts) in `S61F20.C`: Infernal Power and Divine Power come only here, past the tests below that bar them with Life or Death books: a Life wizard can find Infernal Power, a Death wizard Divine Power
 - [`Award_Lair_Books_And_Retorts`](ROUTINES.md#award_lair_books_and_retorts) in `S61F20.C`: Famous is a two-pick retort, given only above, so this never runs: a Famous found in a lair brings none of its 10 fame
+- [`Append_Incentive_Text`](ROUTINES.md#append_incentive_text) in `S63790.C`: tests the gold alone, though a wizard's incentive is a spell with no gold 1 time in 4: its counter-offer then names nothing ("What if we were to also offer as an incentive?"), yet the player who accepts it is given the spell.
+- [`Propose_Treaty`](ROUTINES.md#propose_treaty) in `S63790.C`: interest kind 0, the treaty interest, where 2, the peace interest, is meant (nothing asks for 2): the peace interest the player's tribute raises does not help the wizard accept, and asking uses up its treaty interest instead.
 - [`Choose_Diplomacy_Target_Wizard`](ROUTINES.md#choose_diplomacy_target_wizard) in `S63790.C`: choice is never set before the menu reads it as its highlighted entry, so the list may open with whichever wizard (or Forget It) a leftover stack value names highlighted, not the first.
+- [`Threaten_Or_Break_Treaty`](ROUTINES.md#threaten_or_break_treaty) in `S63790.C`: the wizard's treasury limits the gold but is never charged it: the wizard buys the player off without losing any gold.
 - [`List_Exchange_Spells_And_Costs`](ROUTINES.md#list_exchange_spells_and_costs) in `S65490.C`: research costs run past 255, but the table holds bytes, so a cost is kept only modulo 256 and the costs the wizards weigh in exchanging spells are mostly wrong
 - [`Offer_Tribute`](ROUTINES.md#offer_tribute) in `S65490.C`: i is still num_amounts here, so the least research cost is a cost left over from earlier spell exchange talks, not 0: spells cheaper for the wizard than that are not offered, and the player may be told there is nothing to give though the Tribute option let them in
 - [`Computer_Wizard_Diplomacy`](ROUTINES.md#computer_wizard_diplomacy) in `S67690.C`: an alliance that scores over 150 again fails the first test and falls to the second, so two allied computer wizards who like each other most drop to a wizard pact
