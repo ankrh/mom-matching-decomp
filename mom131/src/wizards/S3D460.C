@@ -595,10 +595,9 @@ int far Destroy_Building(int building, int city)
 
     needed = 0;
     for (i = 1; i < 0x24 && needed == 0; i++) {
-        if (city_list[city].buildings[i] == 1 || city_list[city].buildings[i] == 0) {
-            if (building_data[i].building_1_or_terrain == building || building_data[i].building_2 == building) {
-                needed = 1;
-            }
+        if ((city_list[city].buildings[i] == 1 || city_list[city].buildings[i] == 0) &&
+            (building_data[i].building_1_or_terrain == building || building_data[i].building_2 == building)) {
+            needed = 1;
         }
     }
     if (needed == 1) {
@@ -633,14 +632,13 @@ int far Can_Sell_Building(int building, int city, int *needed_by)
     }
     can_sell = 1;
     for (i = 1; i < 0x24 && can_sell == 1; i++) {
-        if (city_list[city].buildings[i] == 1 || city_list[city].buildings[i] == 0) {
-            if (building_data[i].building_1_or_terrain == building || building_data[i].building_2 == building) {
-                for (j = i; j < 0x24 && city_list[city].buildings[j] == 0; j++) {
-                }
-                if (j < 0x24) {
-                    *needed_by = j;
-                    can_sell = 0;
-                }
+        if ((city_list[city].buildings[i] == 1 || city_list[city].buildings[i] == 0) &&
+            (building_data[i].building_1_or_terrain == building || building_data[i].building_2 == building)) {
+            for (j = i; j < 0x24 && city_list[city].buildings[j] == 0; j++) {
+            }
+            if (j < 0x24) {
+                *needed_by = j;
+                can_sell = 0;
             }
         }
     }
@@ -658,10 +656,8 @@ int far Building_Unneeded_By_Producing(int city, int building)
         if (unit_types[producing].building_1_or_portrait == building || unit_types[producing].building_2_or_slots == building) {
             return 0;
         }
-    } else {
-        if (building_data[producing].building_1_or_terrain == building || building_data[producing].building_2 == building) {
-            return 0;
-        }
+    } else if (building_data[producing].building_1_or_terrain == building || building_data[producing].building_2 == building) {
+        return 0;
     }
     return 1;
 }
@@ -702,7 +698,7 @@ void far Stop_Producing(int city)
         if (num_production_reports < 20) {
             production_reports[num_production_reports].city = city;
             production_reports[num_production_reports].producing = -city_list[city].producing;
-            num_production_reports = num_production_reports + 1;  /* ++ compiles differently */
+            num_production_reports += 1;  /* ++ compiles differently */
         } else {
             city_list[city].producing = 2;
         }
