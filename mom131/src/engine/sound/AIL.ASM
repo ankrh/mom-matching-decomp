@@ -26,6 +26,7 @@
         .386
 
         INCLUDE HARDWARE.INC
+        INCLUDE TYPES.INC
 
 
 DGROUP  GROUP   _DATA
@@ -115,7 +116,8 @@ L22728 LABEL BYTE                       ; the INT_TIMER vector before Install_Ti
         db      0, 0
 L2272A LABEL BYTE                       ; ... and segment
         db      0, 0
-L2272C LABEL BYTE                       ; timer Timer_Interrupt_Handler is serving; 0FFFFh ends its loop
+L2272C LABEL BYTE                       ; timer Timer_Interrupt_Handler is serving; 0FFFFh starts
+                                        ; its loop again at timer 0
         db      0, 0
 L2272E LABEL BYTE                       ; Set_PIT_To_Shortest_Period: shortest period found, low word
         db      0, 0
@@ -225,90 +227,109 @@ L229C6 LABEL BYTE                       ; ... and SP
         db      0, 0
 L229C8 LABEL BYTE                       ; this runtime's API version, 211 (2.11): a driver
         db      0D3h, 0                 ; asking a later one is refused
-; Find_Driver_Function (register arguments)
+; void far *far Find_Driver_Function(/* AX = function, BX = driver */)
 ;
-; Finds function AX (AIL_*) in the function table of driver BX.
+; Looks up one of a sound driver's functions: finds function AX (AIL_*) in the function table
+; of driver handle BX.
 ;
-; Returns DX:AX: the function's far address (the table's segment), or 0:0 if BX is not a
-; driver handle (16 or more), the handle is free or the table lacks the function. Changes AX,
-; BX, CX, DX and ES.
+; Takes its arguments in registers, not on the stack: AX = the function number, BX = the
+; driver handle.
+;
+; Returns DX:AX = the function's far address (in the table's segment), or 0:0 if BX is not a
+; driver handle (16 or more), the handle is free or the table lacks the function. Changes BX,
+; CX and ES; saves DS, SI and DI.
 _Find_Driver_Function PROC FAR
-        ; The driver's table, if BX is a handle in use
+        ; The driver's table (a far address per handle), if BX is a handle in use
         cmp     bx, 10h
-        jae     short L229F4
+        jae     short find_fn_none
         shl     bx, 1
         shl     bx, 1
         les     bx, dword ptr cs:L22734[bx]
         mov     cx, es
-        or      cx, bx
-        je      short L229F4
+        or      cx, bx                  ; 0:0: a free handle
+        je      short find_fn_none
 
-        ; Look along the (number, offset) pairs, up to AIL_FN_END
-L229DE:
+        ; Look along its (number, offset) pairs, up to AIL_FN_END
+find_fn_next:
         mov     cx, word ptr es:[bx]
         cmp     cx, ax
-        je      short L229FB
+        je      short find_fn_found
         add     bx, 4
         cmp     cx, AIL_FN_END
-        jne     short L229DE
+        jne     short find_fn_next
+
+        ; Not in the table: 0:0
         mov     ax, 0
         mov     dx, 0
         ret
-L229F4:
+
+        ; Not a handle in use: 0:0
+find_fn_none:
         mov     ax, 0
         mov     dx, 0
         ret
 
         ; Found: the function's offset, in the table's segment
-L229FB:
+find_fn_found:
         mov     ax, word ptr es:[bx+2]
         mov     dx, es
         ret
 _Find_Driver_Function ENDP
 
-; Stack slots of Call_Driver_Function, entered by a far call or by a jump from such a call's routine
-; (ss:[bx+0] return offset, ss:[bx+2] return segment)
+; Stack slots of Call_Driver_Function, which has no BP frame and reads them through BX = SP.
+; It is entered by a far call or by a jump from such a call's routine (ss:[bx+0] return
+; offset, ss:[bx+2] return segment)
 calldrv_handle  EQU     <word ptr ss:[bx+4]>    ; the driver handle, first argument
 
-; Call_Driver_Function (AX = function number; the caller's arguments on the stack)
+; long far Call_Driver_Function(/* AX = function */ int driver, ...)
 ;
-; Calls driver function AX (AIL_*) of the driver whose handle is the first argument
-; (calldrv_handle). The API routines put the number in AX and jump here, so the function is
-; entered by a far jump, with the API routine's caller's return address and arguments on the
-; stack, and returns straight to that caller.
+; Calls one of a sound driver's functions: function AX (AIL_*) of the driver whose handle is
+; the first argument (calldrv_handle). The API routines put the number in AX and jump here, so
+; the function is entered by a far jump, with the API routine's caller's return address and
+; arguments on the stack, and returns straight to that caller.
+;
+; Takes AX = the function number; driver, at ss:[sp+4], the driver handle, and after it the
+; function's own arguments.
 ;
 ; Returns what the driver function returns, or DX:AX = 0:0 if the driver lacks it. Changes
 ; BX, CX and ES besides, and what the function changes.
 _Call_Driver_Function PROC FAR
-        ; Look the function up
+        ; Look the function up in the driver whose handle is the first argument
         mov     bx, sp
         mov     bx, calldrv_handle
         call    _Find_Driver_Function
 
-        ; Found: jump to it with a far return
+        ; Found: jump to it with a far return, so that it returns to our caller
         cmp     ax, 0
-        jne     short L22A16
+        jne     short call_fn_jump
         cmp     dx, 0
-        je      short L22A19
-L22A16:
+        je      short call_fn_none
+call_fn_jump:
         push    dx
         push    ax
         ret
-L22A19:
+
+        ; Lacking: return 0:0
+call_fn_none:
         ret
 _Call_Driver_Function ENDP
 
-; Timer_Interrupt_Handler: the INT_TIMER (IRQ 0) handler, installed by Install_Timer_Handler
+; void interrupt far Timer_Interrupt_Handler(void)
 ;
-; Adds the time since the last IRQ 0 (L22724, the PIT's period) to the count of each running
-; timer (0-16), and calls the timer's callback, with the timer's DS, when its count reaches its
-; period, keeping the rest. Runs the callbacks on its own 200h-byte stack below L229C4. A nested
-; IRQ 0, from inside a callback, only acknowledges the interrupt. Timer 16 chains to the BIOS's
-; handler (Call_BIOS_Timer_Handler).
+; Runs the sound drivers' timers: the INT_TIMER (IRQ 0) handler, installed by
+; Install_Timer_Handler, which adds the time since the last IRQ 0 (L22724, the PIT's period)
+; to the count of each running timer (0-16), and calls the timer's callback, with the timer's
+; DS, when its count reaches its period, keeping the rest. Runs the callbacks on its own
+; 200h-byte stack below L229C4. A nested IRQ 0, from inside a callback, only acknowledges the
+; interrupt. Timer 16 chains to the BIOS's handler (Call_BIOS_Timer_Handler). A callback that
+; reprograms the PIT or removes the handler sets L2272C to 0FFFFh, which starts the loop again
+; at timer 0.
 ;
-; Saves every register. If the callbacks overran the stack (its "Test" guard changed), halts
-; in a loop of breakpoint interrupts (INT_BREAKPOINT) instead of returning.
+; Entered by the interrupt, with the flags, CS and IP on the stack. Saves every register. If
+; the callbacks overran the stack (its "Test" guard changed), halts in a loop of breakpoint
+; interrupts (INT_BREAKPOINT) instead of returning.
 _Timer_Interrupt_Handler PROC NEAR
+        ; Count this entry (1 unless nested) and save the interrupted code's registers
         inc     word ptr cs:L22612
         cld
         push    ax
@@ -323,11 +344,11 @@ _Timer_Interrupt_Handler PROC NEAR
 
         ; Nested within a callback: skip the timers
         cmp     word ptr cs:L22612, 1
-        je      short L22A34
-        jmp     near ptr L22AC2
+        je      short timer_isr_own_stack
+        jmp     near ptr timer_isr_restore
 
-        ; Switch to the handler's own stack
-L22A34:
+        ; Switch to the handler's own stack, keeping the interrupted SS:SP at its top
+timer_isr_own_stack:
         mov     word ptr cs:L229C4, ss
         mov     word ptr cs:L229C6, sp
         mov     ax, cs
@@ -336,15 +357,15 @@ L22A34:
 
         ; For each timer 0-16 that is running ...
         mov     word ptr cs:L2272C, 0
-L22A4C:
+timer_isr_next:
         mov     si, word ptr cs:L2272C
-        shl     si, 1
+        shl     si, 1                   ; word tables
         cmp     word ptr cs:L2267A[si], 2
-        jne     short L22AAB
+        jne     short timer_isr_step
 
         ; ... add the PIT's period to its count, under the callback's DS
         mov     ds, word ptr cs:L22658[si]
-        shl     si, 1
+        shl     si, 1                   ; dword tables
         mov     ax, word ptr cs:L2269C[si]
         mov     dx, word ptr cs:L2269E[si]
         add     ax, word ptr cs:L22724
@@ -352,33 +373,36 @@ L22A4C:
 
         ; Still short of its period: keep the count
         cmp     dx, word ptr cs:L226E2[si]
-        jb      short L22A86
-        ja      short L22A92
+        jb      short timer_isr_keep_count
+        ja      short timer_isr_call
         cmp     ax, word ptr cs:L226E0[si]
-        jae     short L22A92
-L22A86:
+        jae     short timer_isr_call
+timer_isr_keep_count:
         mov     word ptr cs:L2269C[si], ax
         mov     word ptr cs:L2269E[si], dx
-        jmp     short L22AAB
+        jmp     short timer_isr_step
 
         ; Period reached: keep the excess and call the timer's callback
-L22A92:
+timer_isr_call:
         sub     ax, word ptr cs:L226E0[si]
         sbb     dx, word ptr cs:L226E2[si]
         mov     word ptr cs:L2269C[si], ax
         mov     word ptr cs:L2269E[si], dx
         call    dword ptr cs:L22614[si]
 
-        ; Next timer, unless a callback changed the PIT's rate (L2272C = 0FFFFh)
-L22AAB:
+        ; Next timer; a callback that set L2272C to 0FFFFh (the PIT reprogrammed or the
+        ; handler removed) makes it 0 here, and the loop starts again at timer 0
+timer_isr_step:
         inc     word ptr cs:L2272C
         cmp     word ptr cs:L2272C, 10h
-        jbe     short L22A4C
+        jbe     short timer_isr_next
 
         ; Back to the interrupted stack
         mov     ss, word ptr cs:L229C4
         mov     sp, word ptr cs:L229C6
-L22AC2:
+
+        ; Restore the interrupted code's registers but AX
+timer_isr_restore:
         pop     ds
         pop     es
         pop     bp
@@ -394,24 +418,25 @@ L22AC2:
         pop     ax
 
         ; Return if the stack's guard is still "Test"
-        cmp     word ptr cs:L227C0, 6554h
-        jne     short L22AE7
-        cmp     word ptr cs:L227C2, 7473h
-        jne     short L22AE7
+        cmp     word ptr cs:L227C0, 6554h ; "Te"
+        jne     short timer_isr_overrun
+        cmp     word ptr cs:L227C2, 7473h ; "st"
+        jne     short timer_isr_overrun
         dec     word ptr cs:L22612
         iret
 
         ; Stack overrun: stop here for a debugger, for good
-L22AE7:
+timer_isr_overrun:
         sti
         int     INT_BREAKPOINT
-        jmp     short L22AE7
+        jmp     short timer_isr_overrun
 _Timer_Interrupt_Handler ENDP
 
-; Reset_Timer_Tables (no arguments)
+; void far Reset_Timer_Tables(void)
 ;
-; Resets the timer tables, as the first timer is registered: no PIT period yet (L22724 =
-; 0FFFFFFFFh), every timer free, its count and period 0.
+; Clears the sound drivers' timers, as the first timer is registered: no PIT period yet
+; (L22724 = 0FFFFFFFFh), every timer free, its count and period 0. Leaves the callbacks and
+; their DS as they are.
 ;
 ; Returns nothing. Changes AX, CX and ES; saves DS, SI, DI and the flags.
 _Reset_Timer_Tables PROC FAR
@@ -421,46 +446,61 @@ _Reset_Timer_Tables PROC FAR
         pushf
         cli
         cld
+
+        ; No PIT period yet
         mov     word ptr cs:L22724, 0FFFFh
         mov     word ptr cs:L22726, 0FFFFh
+
+        ; Every timer 0-16 free (17 words) ...
         push    cs
         pop     es
         mov     di, offset L2267A
         mov     cx, 11h
         mov     ax, 0
         rep stosw
+
+        ; ... its count 0 (17 dwords) ...
         mov     di, offset L2269C
         mov     cx, 22h
         rep stosw
+
+        ; ... and its period 0 (17 dwords)
         mov     di, offset L226E0
         mov     cx, 22h
         rep stosw
-L22B1C:
+
+        ; Restore the flags
+reset_tables_popf:
         or      bh, 0
         push    cs
-        call    L22B1C+1
+        call    reset_tables_popf+1
         pop     di
         pop     si
         pop     ds
         ret
 _Reset_Timer_Tables ENDP
 
-; Call_BIOS_Timer_Handler: timer 16's callback, installed by Install_Timer_Handler
+; void far Call_BIOS_Timer_Handler(void)
 ;
-; Calls the INT_TIMER handler Install_Timer_Handler replaced (the BIOS's), as the interrupt would, so that
-; the BIOS keeps its clock and its own work at 18.2 times a second.
+; Keeps the BIOS's clock running under the sound drivers' timers: timer 16's callback,
+; installed by Install_Timer_Handler, which calls the INT_TIMER handler that
+; Install_Timer_Handler replaced (the BIOS's) as the interrupt would, so that the BIOS keeps
+; its clock and its own work at 18.2 times a second. The BIOS's handler acknowledges the PIC
+; itself, so on its ticks Timer_Interrupt_Handler's own PIC_EOI is a second one.
 ;
 ; Returns nothing; changes what that handler changes.
 _Call_BIOS_Timer_Handler PROC FAR
+        ; The flags first, for the handler's iret
         pushf
         call    dword ptr cs:L22728
         ret
 _Call_BIOS_Timer_Handler ENDP
 
-; Install_Timer_Handler (no arguments)
+; void far Install_Timer_Handler(void)
 ;
-; Installs Timer_Interrupt_Handler as the INT_TIMER handler, writing the vector table directly, and keeps
-; the old vector in L22728 for timer 16 (Call_BIOS_Timer_Handler) and for Remove_Timer_Handler.
+; Starts the sound drivers' timer service: installs Timer_Interrupt_Handler as the INT_TIMER
+; handler, writing the vector table directly, and keeps the old vector in L22728 for timer 16
+; (Call_BIOS_Timer_Handler) and for Remove_Timer_Handler.
 ;
 ; Returns nothing. Changes AX, BX, DX and ES; saves DS, SI, DI and the flags.
 _Install_Timer_Handler PROC FAR
@@ -493,20 +533,21 @@ _Install_Timer_Handler PROC FAR
         mov     word ptr es:[INT_TIMER*4+2], ds
 
         ; Restore the flags
-L22B6F:
+install_handler_popf:
         or      bh, 0
         push    cs
-        call    L22B6F+1
+        call    install_handler_popf+1
         pop     di
         pop     si
         pop     ds
         ret
 _Install_Timer_Handler ENDP
 
-; Remove_Timer_Handler (no arguments)
+; void far Remove_Timer_Handler(void)
 ;
-; Puts back the INT_TIMER vector Install_Timer_Handler kept, and ends the loop of Timer_Interrupt_Handler if it is
-; running (this may be called from a timer's callback).
+; Stops the sound drivers' timer service: puts back the INT_TIMER vector that
+; Install_Timer_Handler kept. If called from a timer's callback, Timer_Interrupt_Handler then
+; starts its loop over the timers again at timer 0. Leaves the PIT at its rate.
 ;
 ; Returns nothing. Changes AX, DX and ES; saves DS, SI, DI and the flags.
 _Remove_Timer_Handler PROC FAR
@@ -516,7 +557,7 @@ _Remove_Timer_Handler PROC FAR
         pushf
         cli
 
-        ; Make Timer_Interrupt_Handler call no more timers this interrupt
+        ; Timer_Interrupt_Handler's loop to start again (its inc makes 0FFFFh 0)
         mov     word ptr cs:L2272C, 0FFFFh
 
         ; Restore the old vector
@@ -528,26 +569,26 @@ _Remove_Timer_Handler PROC FAR
         mov     word ptr es:[INT_TIMER*4+2], ds
 
         ; Restore the flags
-L22B9F:
+remove_handler_popf:
         or      bh, 0
         push    cs
-        call    L22B9F+1
+        call    remove_handler_popf+1
         pop     di
         pop     si
         pop     ds
         ret
 _Remove_Timer_Handler ENDP
 
-; Stack slots of Set_PIT_Divisor (far call: [bp+2] return offset, [bp+4] return segment)
-pit_divisor     EQU     <word ptr [bp+6]>       ; PIT input clocks per IRQ 0, 0 = 65536
-
 ; void far Set_PIT_Divisor(unsigned pit_divisor)
 ;
-; Sets the PIT's channel 0, which raises IRQ 0, to a square wave of pit_divisor ([bp+6])
-; clocks of 1.193182 MHz, and keeps the divisor in L22732.
+; Sets the rate of the sound drivers' timer interrupt: the PIT's channel 0, which raises IRQ 0,
+; to a square wave of pit_divisor clocks of 1.193182 MHz, and keeps the divisor in L22732.
+;
+; pit_divisor, at [bp+6]: PIT input clocks per IRQ 0, 0 for 65536.
 ;
 ; Returns nothing. Changes AX; saves DS, SI, DI and the flags.
 _Set_PIT_Divisor PROC FAR
+        ARG     pit_divisor:WORD
         push    bp
         mov     bp, sp
         push    ds
@@ -563,19 +604,19 @@ _Set_PIT_Divisor PROC FAR
         mov     word ptr cs:L22732, ax
 
         ; Write the divisor, with a jump between the port writes for the bus to settle
-        jmp     short L22BBF
-L22BBF:
+        jmp     short pit_div_low
+pit_div_low:
         out     PIT_CHANNEL0, al
         mov     al, ah
-        jmp     short L22BC5
-L22BC5:
+        jmp     short pit_div_high
+pit_div_high:
         out     PIT_CHANNEL0, al
 
         ; Restore the flags
-L22BC7:
+pit_div_popf:
         or      bh, 0
         push    cs
-        call    L22BC7+1
+        call    pit_div_popf+1
         pop     di
         pop     si
         pop     ds
@@ -583,16 +624,17 @@ L22BC7:
         ret
 _Set_PIT_Divisor ENDP
 
-; Stack slots of Set_PIT_Period (far call: [bp+2] return offset, [bp+4] return segment)
-pit_period_us   EQU     <word ptr [bp+6]>       ; microseconds between IRQ 0s
-
 ; void far Set_PIT_Period(unsigned pit_period_us)
 ;
-; Sets the PIT to raise IRQ 0 every pit_period_us ([bp+6]) microseconds, or at the slowest
-; rate (divisor 0, 18.2 a second) for PIT_PERIOD_MAX_US or more.
+; Sets the period of the sound drivers' timer interrupt: has the PIT raise IRQ 0 every
+; pit_period_us microseconds, or at the slowest rate (divisor 0, 18.2 a second) for
+; PIT_PERIOD_MAX_US or more.
+;
+; pit_period_us, at [bp+6]: microseconds between IRQ 0s.
 ;
 ; Returns nothing. Changes AX, BX, CX and DX; saves DS, SI and DI.
 _Set_PIT_Period PROC FAR
+        ARG     pit_period_us:WORD
         push    bp
         mov     bp, sp
         push    ds
@@ -602,17 +644,20 @@ _Set_PIT_Period PROC FAR
         ; Divisor 0 (65536) for the longest periods
         mov     ax, 0
         cmp     pit_period_us, PIT_PERIOD_MAX_US
-        jae     short L22BF0
+        jae     short pit_period_set
 
         ; Else microseconds into PIT clocks: * 10000 / 8380
         mov     ax, pit_period_us
         mov     bx, PIT_CLOCK_SCALED
         mov     cx, PIT_US_SCALE
         mul     cx
-        div     bx
+        div     bx                      ; LATENT BUG: a period of 54920 to 54924 microseconds,
+                                        ; just under PIT_PERIOD_MAX_US, gives a divisor over
+                                        ; 65535, and the div raises the divide-error interrupt;
+                                        ; no timer the game sets up has one
 
         ; Program it
-L22BF0:
+pit_period_set:
         push    ax
         call    _Set_PIT_Divisor
         add     sp, 2
@@ -623,66 +668,68 @@ L22BF0:
         ret
 _Set_PIT_Period ENDP
 
-; Stack slots of Divide_Unsigned_Long (far call: [bp+2] return offset, [bp+4] return segment)
-dividend_lo     EQU     <word ptr [bp+6]>       ; the number divided, low word
-dividend_hi     EQU     <word ptr [bp+8]>       ; ... high word
-divisor_lo      EQU     <word ptr [bp+0Ah]>     ; the number it is divided by, low word
-divisor_hi      EQU     <word ptr [bp+0Ch]>     ; ... high word
-
 ; unsigned long far Divide_Unsigned_Long(unsigned long dividend, unsigned long divisor)
 ;
-; Divides the unsigned dword dividend ([bp+6]) by divisor ([bp+0Ah]), with a 32-step
-; shift-and-subtract loop, or one div when both fit 16 bits. A divisor of 0 raises the
+; Divides for the sound drivers' timers: the unsigned dword dividend by divisor, with a
+; 32-step shift-and-subtract loop, or one div when both fit 16 bits. A divisor of 0 raises the
 ; divide-error interrupt. AIL_Set_Timer_Frequency turns a rate into a period with it.
+;
+; dividend, at [bp+6]: the number divided.
+; divisor, at [bp+0Ah]: the number it is divided by.
 ;
 ; Returns DX:AX = the quotient. Changes AX, BX, CX and DX; saves BP, DS, SI and DI.
 _Divide_Unsigned_Long PROC FAR
+        ARG     dividend:DWORD, divisor:DWORD
         push    bp
         mov     bp, sp
         push    ds
         push    si
         push    di
-        mov     ax, dividend_lo
-        mov     dx, dividend_hi
-        mov     bx, divisor_lo
-        mov     cx, divisor_hi
+        mov     ax, word ptr dividend
+        mov     dx, word ptr dividend+2
+        mov     bx, word ptr divisor
+        mov     cx, word ptr divisor+2
 
         ; One div when both high words are 0, or when the divisor is 0 (the divide error)
         or      cx, cx
-        jne     short L22C1B
+        jne     short divide_long_loop
         or      dx, dx
-        je      short L22C3F
+        je      short divide_long_short
         or      bx, bx
-        je      short L22C3F
+        je      short divide_long_short
 
         ; Shift the dividend left through the remainder DI:SI, 32 times; each time the
         ; remainder reaches the divisor (BP:BX), subtract it and set the quotient's low bit
-L22C1B:
+divide_long_loop:
         mov     bp, cx
         mov     cx, 20h
         xor     di, di
         xor     si, si
-L22C24:
+divide_long_step:
         shl     ax, 1
         rcl     dx, 1
         rcl     si, 1
-        rcl     di, 1
+        rcl     di, 1                   ; LATENT BUG: the remainder's top bit falls out here,
+                                        ; so a divisor over 80000000h can give a wrong
+                                        ; quotient; the game divides only by small numbers
         cmp     di, bp
-        jb      short L22C3B
-        ja      short L22C36
+        jb      short divide_long_next
+        ja      short divide_long_subtract
         cmp     si, bx
-        jb      short L22C3B
-L22C36:
+        jb      short divide_long_next
+divide_long_subtract:
         sub     si, bx
         sbb     di, bp
         inc     ax
-L22C3B:
-        loop    short L22C24
-        jmp     short L22C43
-L22C3F:
+divide_long_next:
+        loop    short divide_long_step
+        jmp     short divide_long_done
+
+        ; Both fit 16 bits: one div, the quotient in AX
+divide_long_short:
         div     bx
         xor     dx, dx
-L22C43:
+divide_long_done:
         pop     di
         pop     si
         pop     ds
@@ -690,11 +737,12 @@ L22C43:
         ret
 _Divide_Unsigned_Long ENDP
 
-; Set_PIT_To_Shortest_Period (no arguments)
+; void far Set_PIT_To_Shortest_Period(void)
 ;
-; Sets the PIT to the shortest period of the timers in use (registered, running or not). When
-; that changes, it also restarts every timer's count from 0, and ends the loop of Timer_Interrupt_Handler if
-; it is running, since the elapsed time it adds is no longer right.
+; Sets the sound drivers' timer interrupt to the shortest period of the timers in use
+; (registered, running or not). When that changes, it also restarts every timer's count from
+; 0, and has Timer_Interrupt_Handler, if this runs inside one of its callbacks, start its loop
+; over the timers again at timer 0, since the time it added is no longer right.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES; saves DS, SI, DI and the flags.
 _Set_PIT_To_Shortest_Period PROC FAR
@@ -709,38 +757,39 @@ _Set_PIT_To_Shortest_Period PROC FAR
         mov     word ptr cs:L2272E, 0FFFFh
         mov     word ptr cs:L22730, 0FFFFh
         mov     si, 0
-L22C5F:
+shortest_next:
         mov     bx, si
-        shl     bx, 1
+        shl     bx, 1                   ; word table: skip a free timer
         cmp     word ptr cs:L2267A[bx], 0
-        je      short L22C90
-        shl     bx, 1
+        je      short shortest_step
+        shl     bx, 1                   ; dword table: keep the shorter period
         mov     ax, word ptr cs:L226E0[bx]
         mov     dx, word ptr cs:L226E2[bx]
         cmp     dx, word ptr cs:L22730
-        jb      short L22C87
-        ja      short L22C90
+        jb      short shortest_keep
+        ja      short shortest_step
         cmp     ax, word ptr cs:L2272E
-        jae     short L22C90
-L22C87:
+        jae     short shortest_step
+shortest_keep:
         mov     word ptr cs:L2272E, ax
         mov     word ptr cs:L22730, dx
-L22C90:
+shortest_step:
         inc     si
         cmp     si, 10h
-        jbe     short L22C5F
+        jbe     short shortest_next
 
         ; Nothing to do if the PIT already runs at it
         mov     ax, word ptr cs:L2272E
         mov     dx, word ptr cs:L22730
         cmp     ax, word ptr cs:L22724
-        jne     short L22CAD
+        jne     short shortest_program
         cmp     dx, word ptr cs:L22726
-        je      short L22CD2
+        je      short shortest_popf
 
-        ; Stop Timer_Interrupt_Handler's loop, and program the PIT for the new period (its low word only, so
-        ; a period of 65536 microseconds or more is taken modulo 65536)
-L22CAD:
+        ; Have Timer_Interrupt_Handler's loop start again, and program the PIT for the new
+        ; period (its low word only; timer 16, in use whenever another timer is, keeps the
+        ; shortest at PIT_PERIOD_MAX_US or under)
+shortest_program:
         mov     word ptr cs:L2272C, 0FFFFh
         mov     word ptr cs:L22724, ax
         mov     word ptr cs:L22726, dx
@@ -757,10 +806,10 @@ L22CAD:
         rep stosw
 
         ; Restore the flags
-L22CD2:
+shortest_popf:
         or      bh, 0
         push    cs
-        call    L22CD2+1
+        call    shortest_popf+1
         pop     di
         pop     si
         pop     ds
@@ -769,8 +818,8 @@ _Set_PIT_To_Shortest_Period ENDP
 
 ; void far AIL_Startup(void)
 ;
-; Starts the runtime: no timers, no drivers (every driver handle free, without a service timer
-; and not initialized), no DIGPAK driver.
+; Starts the sound drivers' runtime: no timers, no drivers (every driver handle free, without
+; a service timer and not initialized), no DIGPAK driver.
 ;
 ; Returns nothing. Changes AX, CX and ES; saves DS, SI, DI and the flags.
 _AIL_Startup PROC FAR
@@ -779,9 +828,13 @@ _AIL_Startup PROC FAR
         push    di
         pushf
         cli
+
+        ; No timers registered, the timer handler not running, no DIGPAK driver
         mov     word ptr cs:L22610, 0
         mov     word ptr cs:L22612, 0
         mov     word ptr cs:L23430, 0
+
+        ; Every driver handle free: its function table 0:0 (16 dwords) ...
         cld
         mov     ax, cs
         mov     es, ax
@@ -789,37 +842,42 @@ _AIL_Startup PROC FAR
         mov     cx, 20h
         mov     ax, 0
         rep stosw
+
+        ; ... without a service timer (16 words of -1) ...
         mov     di, offset L22774
         mov     cx, 10h
         mov     ax, 0FFFFh
         rep stosw
+
+        ; ... and not initialized (16 words of 0)
         mov     di, offset L22794
         mov     cx, 10h
         mov     ax, 0
         rep stosw
-L22D1D:
+
+        ; Restore the flags
+startup_popf:
         or      bh, 0
         push    cs
-        call    L22D1D+1
+        call    startup_popf+1
         pop     di
         pop     si
         pop     ds
         ret
 _AIL_Startup ENDP
 
-; Stack slots of AIL_Shutdown (far call: [bp+2] return offset, [bp+4] return segment)
-shut_msg_off    EQU     <word ptr [bp+6]>       ; far address of the sign-off text, or 0:
-shut_msg_seg    EQU     <word ptr [bp+8]>       ; ... its segment
-
 ; void far AIL_Shutdown(char far *shut_msg)
 ;
-; Shuts the runtime down: for each driver handle in use, releases the driver's service timer
-; and shuts the driver down (AIL_Shutdown_Driver) with the sign-off text at shut_msg ([bp+6]); then
-; releases timers 0-15, which gives the PIT and INT_TIMER back to the BIOS.
+; Shuts the sound drivers' runtime down: for each driver handle in use, releases the driver's
+; service timer and shuts the driver down (AIL_Shutdown_Driver) with the sign-off text at
+; shut_msg; then releases timers 0-15, which gives the PIT and INT_TIMER back to the BIOS.
+;
+; shut_msg, at [bp+6]: far address of the sign-off text, or 0.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the drivers change; saves DS, SI,
 ; DI and the flags.
 _AIL_Shutdown PROC FAR
+        ARG     shut_msg:DWORD
         push    bp
         mov     bp, sp
         push    ds
@@ -830,45 +888,45 @@ _AIL_Shutdown PROC FAR
 
         ; For each driver 0-15 with a function table ...
         mov     word ptr cs:L227B8, 0
-L22D37:
+shutdown_next:
         mov     si, word ptr cs:L227B8
         shl     si, 1
-        mov     dx, word ptr cs:L22774[si]
+        mov     dx, word ptr cs:L22774[si]      ; its service timer
         shl     si, 1
         mov     ax, word ptr cs:L22734[si]
         or      ax, word ptr cs:L22736[si]
-        je      short L22D70
+        je      short shutdown_step
 
         ; ... release its service timer, if it has one
         cmp     dx, -1
-        je      short L22D5E
+        je      short shutdown_driver
         push    dx
         push    cs
         call    near ptr _AIL_Release_Timer_Handle
         add     sp, 2
 
         ; ... and shut it down
-L22D5E:
-        push    shut_msg_seg
-        push    shut_msg_off
+shutdown_driver:
+        push    word ptr shut_msg+2
+        push    word ptr shut_msg
         push    word ptr cs:L227B8
         push    cs
         call    near ptr _AIL_Shutdown_Driver
         add     sp, 6
-L22D70:
+shutdown_step:
         inc     word ptr cs:L227B8
         cmp     word ptr cs:L227B8, 10h
-        jne     short L22D37
+        jne     short shutdown_next
 
         ; Release the timers left
         push    cs
         call    near ptr _AIL_Release_All_Timers
 
         ; Restore the flags
-L22D81:
+shutdown_popf:
         or      bh, 0
         push    cs
-        call    L22D81+1
+        call    shutdown_popf+1
         pop     di
         pop     si
         pop     ds
@@ -876,19 +934,20 @@ L22D81:
         ret
 _AIL_Shutdown ENDP
 
-; Stack slots of AIL_Register_Timer (far call: [bp+2] return offset, [bp+4] return segment)
-reg_callback    EQU     <dword ptr [bp+6]>      ; far routine the timer is to call
-
 ; int far AIL_Register_Timer(void (far *reg_callback)(void))
 ;
-; Registers a timer that is to call reg_callback ([bp+6]), with the caller's DS, once started
-; (AIL_Start_Timer) and given a period (AIL_Set_Timer_Period). The first timer also starts the timer service:
-; resets the tables, installs Timer_Interrupt_Handler on INT_TIMER and starts timer 16, which calls the
-; BIOS's handler every PIT_PERIOD_MAX_US microseconds.
+; Registers a timer for a sound driver, which is to call reg_callback, with the caller's DS,
+; once started (AIL_Start_Timer) and given a period (AIL_Set_Timer_Period). The first timer
+; also starts the timer service: resets the tables, installs Timer_Interrupt_Handler on
+; INT_TIMER and starts timer 16, which calls the BIOS's handler every PIT_PERIOD_MAX_US
+; microseconds.
+;
+; reg_callback, at [bp+6]: far address of the routine the timer is to call.
 ;
 ; Returns AX = the timer handle (0-15), stopped and without a period, or -1 if all 16 are in
 ; use. Changes BX, CX, DX and ES; saves DS, SI, DI and the flags.
 _AIL_Register_Timer PROC FAR
+        ARG     reg_callback:DWORD
         push    bp
         mov     bp, sp
         push    ds
@@ -896,21 +955,21 @@ _AIL_Register_Timer PROC FAR
         push    di
         pushf
         cli
-        mov     cx, ds
+        mov     cx, ds                  ; the caller's DS, for the callback
 
         ; Find a free timer among 0-15
         mov     bx, 0
-L22D9A:
+reg_timer_find:
         cmp     word ptr cs:L2267A[bx], 0
-        je      short L22DB0
+        je      short reg_timer_take
         add     bx, 2
         cmp     bx, 20h
-        jb      short L22D9A
+        jb      short reg_timer_find
         mov     ax, 0FFFFh
-        jmp     near ptr L22E4C
+        jmp     near ptr reg_timer_popf
 
         ; Take it: stopped, with the caller's DS and callback and no period yet
-L22DB0:
+reg_timer_take:
         mov     ax, bx
         shr     ax, 1
         mov     word ptr cs:L2267A[bx], 1
@@ -922,11 +981,12 @@ L22DB0:
         mov     word ptr cs:L226E0[bx], 0FFFFh
         mov     word ptr cs:L226E2[bx], 0FFFFh
 
-        ; The first timer starts the service
+        ; The first timer starts the service: clear the tables, timer 16 in use, the handler on
+        ; INT_TIMER
         inc     word ptr cs:L22610
         cmp     word ptr cs:L22610, 1
-        jne     short L22E4C
-        push    ax
+        jne     short reg_timer_popf
+        push    ax                      ; the new handle
         call    _Reset_Timer_Tables
         mov     word ptr cs:L2269A, 1
         call    _Install_Timer_Handler
@@ -950,6 +1010,8 @@ L22DB0:
         push    cs
         call    near ptr _AIL_Set_Timer_Period
         add     sp, 6
+
+        ; ... and running: AIL_Start_Timer(16)
         push    ax                      ; push 16
         push    bp
         mov     bp, sp
@@ -969,10 +1031,10 @@ L22DB0:
         mov     word ptr cs:L226E2[bx], 0FFFFh
 
         ; Restore the flags
-L22E4C:
+reg_timer_popf:
         or      bh, 0
         push    cs
-        call    L22E4C+1
+        call    reg_timer_popf+1
         pop     di
         pop     si
         pop     ds
@@ -980,18 +1042,18 @@ L22E4C:
         ret
 _AIL_Register_Timer ENDP
 
-; Stack slots of AIL_Release_Timer_Handle (far call: [bp+2] return offset, [bp+4] return segment)
-rel_timer       EQU     <word ptr [bp+6]>       ; timer handle, or -1
-
 ; void far AIL_Release_Timer_Handle(int rel_timer)
 ;
-; Releases timer rel_timer ([bp+6]); nothing for -1 or a free timer. Releasing the last one
-; sets the PIT back to the BIOS's rate (divisor 0) and gives INT_TIMER back to the BIOS's
-; handler. The PIT keeps its rate otherwise, even when the timer released had the shortest
-; period.
+; Releases a sound driver's timer, rel_timer; nothing for -1 or a free timer. Releasing the
+; last one sets the PIT back to the BIOS's rate (divisor 0) and gives INT_TIMER back to the
+; BIOS's handler. The PIT keeps its rate otherwise, even when the timer released had the
+; shortest period.
+;
+; rel_timer, at [bp+6]: the timer handle, or -1.
 ;
 ; Returns nothing. Changes AX, BX, DX and ES; saves DS, SI, DI and the flags.
 _AIL_Release_Timer_Handle PROC FAR
+        ARG     rel_timer:WORD
         push    bp
         mov     bp, sp
         push    ds
@@ -1003,15 +1065,15 @@ _AIL_Release_Timer_Handle PROC FAR
         ; Free the timer, if it is in use
         mov     bx, rel_timer
         cmp     bx, -1
-        je      short L22E95
+        je      short rel_timer_popf
         shl     bx, 1
         cmp     word ptr cs:L2267A[bx], 0
-        je      short L22E95
+        je      short rel_timer_popf
         mov     word ptr cs:L2267A[bx], 0
 
         ; The last one: PIT to divisor 0 (18.2 a second) and the BIOS's handler back
         dec     word ptr cs:L22610
-        jne     short L22E95
+        jne     short rel_timer_popf
         push    ax                      ; push 0
         push    bp
         mov     bp, sp
@@ -1022,10 +1084,10 @@ _AIL_Release_Timer_Handle PROC FAR
         call    _Remove_Timer_Handler
 
         ; Restore the flags
-L22E95:
+rel_timer_popf:
         or      bh, 0
         push    cs
-        call    L22E95+1
+        call    rel_timer_popf+1
         pop     di
         pop     si
         pop     ds
@@ -1033,10 +1095,10 @@ L22E95:
         ret
 _AIL_Release_Timer_Handle ENDP
 
-; AIL_Release_All_Timers (no arguments)
+; void far AIL_Release_All_Timers(void)
 ;
-; Releases timers 15 down to 0 (AIL_Release_Timer_Handle), which in the end gives the PIT and INT_TIMER back
-; to the BIOS.
+; Releases the sound drivers' timers 15 down to 0 (AIL_Release_Timer_Handle), which in the end
+; gives the PIT and INT_TIMER back to the BIOS.
 ;
 ; Returns nothing. Changes AX, BX, DX and ES; saves DS, SI, DI and the flags.
 _AIL_Release_All_Timers PROC FAR
@@ -1045,36 +1107,38 @@ _AIL_Release_All_Timers PROC FAR
         push    di
         pushf
         cli
+
+        ; AIL_Release_Timer_Handle(15) down to (0)
         mov     si, 0Fh
-L22EA9:
+rel_all_next:
         push    si
         call    _AIL_Release_Timer_Handle
         add     sp, 2
         dec     si
-        jge     short L22EA9
+        jge     short rel_all_next
 
         ; Restore the flags
-L22EB4:
+rel_all_popf:
         or      bh, 0
         push    cs
-        call    L22EB4+1
+        call    rel_all_popf+1
         pop     di
         pop     si
         pop     ds
         ret
 _AIL_Release_All_Timers ENDP
 
-; Stack slots of AIL_Start_Timer (far call: [bp+2] return offset, [bp+4] return segment)
-start_timer     EQU     <word ptr [bp+6]>       ; timer handle (0-16)
-
 ; void far AIL_Start_Timer(int start_timer)
 ;
-; Starts timer start_timer ([bp+6]): a stopped timer (state 1) becomes running (2), so that
-; Timer_Interrupt_Handler counts its time and calls it; a free or running one is left as it
-; is. Its unreferenced neighbours below start all timers, stop one, and stop all.
+; Starts a sound driver's timer, start_timer: a stopped timer (state 1) becomes running (2),
+; so that Timer_Interrupt_Handler counts its time and calls it; a free or running one is left
+; as it is. Its unreferenced neighbours below start all timers, stop one, and stop all.
+;
+; start_timer, at [bp+6]: the timer handle (0-16).
 ;
 ; Returns nothing. Changes BX; saves DS, SI, DI and the flags.
 _AIL_Start_Timer PROC FAR
+        ARG     start_timer:WORD
         push    bp
         mov     bp, sp
         push    ds
@@ -1082,15 +1146,19 @@ _AIL_Start_Timer PROC FAR
         push    di
         pushf
         cli
+
+        ; Stopped (1) becomes running (2)
         mov     bx, start_timer
         shl     bx, 1
         cmp     word ptr cs:L2267A[bx], 1
-        jne     short L22EDB
+        jne     short start_timer_popf
         mov     word ptr cs:L2267A[bx], 2
-L22EDB:
+
+        ; Restore the flags
+start_timer_popf:
         or      bh, 0
         push    cs
-        call    L22EDB+1
+        call    start_timer_popf+1
         pop     di
         pop     si
         pop     ds
@@ -1111,10 +1179,19 @@ L22EDB:
         db      1, 0, 80h
 _AIL_Start_Timer ENDP
 
-; Unused_Stop_Timer_Flags: not a routine of its own but the iret of the flag restore (see the top) of the
-; unreferenced routine at 0x22F05, which ends here, followed by the one at 0x22F2D.
+; void near Unused_Stop_Timer_Flags(void)
+;
+; Restores the flags for an unreferenced routine that stops a sound driver's timer: not a
+; routine of its own but the iret of the flag restore (see the top) of the routine at 0x22F05,
+; which ends here, followed by the one at 0x22F2D that stops timers 15 down to 0.
+;
+; Entered by that routine's push cs; call, with its flags pushed by pushf below the return
+; address. Returns to the instruction after the call with the flags restored; changes nothing
+; else.
 _Unused_Stop_Timer_Flags PROC NEAR
         iret
+        ; The rest of the routine at 0x22F05 (the or's operand byte, push cs, call back to the
+        ; iret, pop di, si, ds, bp, retf), then the routine at 0x22F2D
         db      0, 0Eh, 0E8h, 0FAh, 0FFh, 5Fh, 5Eh, 1Fh
         db      5Dh, 0CBh, 1Eh, 56h, 57h, 9Ch, 0FAh, 0BEh
         db      0Fh, 0, 56h, 0Eh, 0E8h, 0CBh, 0FFh, 83h
@@ -1122,18 +1199,18 @@ _Unused_Stop_Timer_Flags PROC NEAR
         db      0Eh, 0E8h, 0FAh, 0FFh, 5Fh, 5Eh, 1Fh, 0CBh
 _Unused_Stop_Timer_Flags ENDP
 
-; Stack slots of AIL_Set_Timer_Period (far call: [bp+2] return offset, [bp+4] return segment)
-per_timer       EQU     <word ptr [bp+6]>       ; timer handle (0-16)
-per_us_lo       EQU     <word ptr [bp+8]>       ; period in microseconds, low word
-per_us_hi       EQU     <word ptr [bp+0Ah]>     ; ... high word
-
 ; void far AIL_Set_Timer_Period(int per_timer, unsigned long per_us)
 ;
-; Gives timer per_timer ([bp+6]) a period of per_us ([bp+8]) microseconds, its count from 0,
-; and reprograms the PIT if the shortest period changes (Set_PIT_To_Shortest_Period). The timer keeps its state.
+; Sets how often a sound driver's timer is called: gives timer per_timer a period of per_us
+; microseconds, its count from 0, and reprograms the PIT if the shortest period changes
+; (Set_PIT_To_Shortest_Period). The timer keeps its state.
+;
+; per_timer, at [bp+6]: the timer handle (0-16).
+; per_us, at [bp+8]: the period in microseconds.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES; saves DS, SI, DI and the flags.
 _AIL_Set_Timer_Period PROC FAR
+        ARG     per_timer:WORD, per_us:DWORD
         push    bp
         mov     bp, sp
         push    ds
@@ -1151,8 +1228,8 @@ _AIL_Set_Timer_Period PROC FAR
 
         ; The new period, counted from 0
         shl     bx, 1
-        mov     ax, per_us_lo
-        mov     dx, per_us_hi
+        mov     ax, word ptr per_us
+        mov     dx, word ptr per_us+2
         mov     word ptr cs:L226E0[bx], ax
         mov     word ptr cs:L226E2[bx], dx
         mov     word ptr cs:L2269C[bx], 0
@@ -1168,10 +1245,10 @@ _AIL_Set_Timer_Period PROC FAR
         mov     word ptr cs:L2267A[bx], ax
 
         ; Restore the flags
-L22F94:
+per_popf:
         or      bh, 0
         push    cs
-        call    L22F94+1
+        call    per_popf+1
         pop     di
         pop     si
         pop     ds
@@ -1179,18 +1256,18 @@ L22F94:
         ret
 _AIL_Set_Timer_Period ENDP
 
-; Stack slots of AIL_Set_Timer_Frequency (far call: [bp+2] return offset, [bp+4] return segment)
-freq_timer      EQU     <word ptr [bp+6]>       ; timer handle (0-16)
-freq_hz_lo      EQU     <word ptr [bp+8]>       ; calls a second, low word
-freq_hz_hi      EQU     <word ptr [bp+0Ah]>     ; ... high word
-
 ; void far AIL_Set_Timer_Frequency(int freq_timer, unsigned long freq_hz)
 ;
-; Has timer freq_timer ([bp+6]) called freq_hz ([bp+8]) times a second: a period of
-; 1000000 / freq_hz microseconds (AIL_Set_Timer_Period).
+; Sets how often a sound driver's timer is called: has timer freq_timer called freq_hz times
+; a second, a period of 1000000 / freq_hz microseconds (AIL_Set_Timer_Period). A rate of 0
+; raises the divide-error interrupt.
+;
+; freq_timer, at [bp+6]: the timer handle (0-16).
+; freq_hz, at [bp+8]: calls a second.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES; saves DS, SI, DI and the flags.
 _AIL_Set_Timer_Frequency PROC FAR
+        ARG     freq_timer:WORD, freq_hz:DWORD
         push    bp
         mov     bp, sp
         push    ds
@@ -1200,8 +1277,8 @@ _AIL_Set_Timer_Frequency PROC FAR
         cli
 
         ; Period = 1000000 (000F4240h) / freq_hz
-        push    freq_hz_hi
-        push    freq_hz_lo
+        push    word ptr freq_hz+2
+        push    word ptr freq_hz
         push    ax                      ; push 0Fh
         push    bp
         mov     bp, sp
@@ -1223,10 +1300,10 @@ _AIL_Set_Timer_Frequency PROC FAR
         add     sp, 6
 
         ; Restore the flags
-L22FD5:
+freq_popf:
         or      bh, 0
         push    cs
-        call    L22FD5+1
+        call    freq_popf+1
         pop     di
         pop     si
         pop     ds
@@ -1244,20 +1321,30 @@ L22FD5:
         db      80h
 _AIL_Set_Timer_Frequency ENDP
 
-; Unused_Timer_Divisor_Flags: not a routine of its own but the iret of the flag restore (see the top) of the
-; unreferenced routine at 0x22FE1, whose tail follows.
+; void near Unused_Timer_Divisor_Flags(void)
+;
+; Restores the flags for an unreferenced routine that sets a sound driver's timer's period
+; from a PIT divisor: not a routine of its own but the iret of the flag restore (see the top)
+; of the routine at 0x22FE1, whose tail follows.
+;
+; Entered by that routine's push cs; call, with its flags pushed by pushf below the return
+; address. Returns to the instruction after the call with the flags restored; changes nothing
+; else.
 _Unused_Timer_Divisor_Flags PROC NEAR
         iret
+        ; The rest of the routine at 0x22FE1: the or's operand byte, push cs, call back to the
+        ; iret, pop di, si, ds, bp, retf
         db      0, 0Eh, 0E8h, 0FAh, 0FFh, 5Fh, 5Eh, 1Fh
         db      5Dh, 0CBh
 _Unused_Timer_Divisor_Flags ENDP
 
 ; unsigned far AIL_Interrupt_Divisor(void)
 ;
-; Returns AX = the PIT divisor last set (L22732). The address of this routine goes to each
-; driver with AIL_DESCRIBE_DRIVER (AIL_Describe_Driver).
+; Tells a sound driver the rate of the timer interrupt: returns the PIT divisor last set
+; (L22732). The address of this routine goes to each driver with AIL_DESCRIBE_DRIVER
+; (AIL_Describe_Driver).
 ;
-; Changes AX; saves DS, SI, DI and the flags.
+; Returns AX = the divisor, 0 for 65536. Changes AX; saves DS, SI, DI and the flags.
 _AIL_Interrupt_Divisor PROC FAR
         push    ds
         push    si
@@ -1265,30 +1352,32 @@ _AIL_Interrupt_Divisor PROC FAR
         pushf
         cli
         mov     ax, word ptr cs:L22732
-L23026:
+
+        ; Restore the flags
+int_div_popf:
         or      bh, 0
         push    cs
-        call    L23026+1
+        call    int_div_popf+1
         pop     di
         pop     si
         pop     ds
         ret
 _AIL_Interrupt_Divisor ENDP
 
-; Stack slots of AIL_Register_Driver (far call: [bp+2] return offset, [bp+4] return segment)
-drv_image       EQU     <dword ptr [bp+6]>      ; far address of the driver image in memory
-
-; int far AIL_Register_Driver(void far *drv_image)
+; int far AIL_Register_Driver(int far *drv_image)
 ;
-; Registers the driver image loaded at drv_image ([bp+6]) under a free driver handle. An AIL
-; driver (its "Copyright" at AIL_DRV_COPYRIGHT) gets its own function table, and is refused if
-; its description asks a later API version than this runtime's (L229C8), though its handle
-; stays taken. A DIGPAK driver ("DIGPAK" at DIGPAK_ID_OFS) gets the adapter's table, L2338C;
-; only one may be registered.
+; Registers a sound driver: the driver image loaded at drv_image, under a free driver handle.
+; An AIL driver (its "Copyright" at AIL_DRV_COPYRIGHT) gets its own function table, and is
+; refused if its description asks a later API version than this runtime's (L229C8), though
+; its handle stays taken. A DIGPAK driver ("DIGPAK" at DIGPAK_ID_OFS) gets the adapter's
+; table, L2338C; only one may be registered.
+;
+; drv_image, at [bp+6]: far address of the driver image in memory.
 ;
 ; Returns AX = the driver handle (0-15), or -1 if no handle is free or the image is neither or
 ; is refused. Changes BX, CX, DX and ES; saves DS, SI, DI and the flags.
 _AIL_Register_Driver PROC FAR
+        ARG     drv_image:DWORD
         push    bp
         mov     bp, sp
         push    ds
@@ -1299,44 +1388,46 @@ _AIL_Register_Driver PROC FAR
 
         ; Find a free driver handle among 0-15
         mov     word ptr cs:L227B8, 0
-L23040:
+reg_drv_find:
         mov     si, word ptr cs:L227B8
         shl     si, 1
         shl     si, 1
         mov     ax, word ptr cs:L22734[si]
         or      ax, word ptr cs:L22736[si]
-        je      short L23067
+        je      short reg_drv_check
         inc     word ptr cs:L227B8
         cmp     word ptr cs:L227B8, 10h
-        jne     short L23040
+        jne     short reg_drv_find
         mov     ax, 0FFFFh
-        jmp     short L230C7
+        jmp     short reg_drv_popf
 
         ; A DIGPAK driver: "DIGPAK" at its DIGPAK_ID_OFS
-L23067:
+reg_drv_check:
         les     di, drv_image
         cmp     word ptr es:[di+DIGPAK_ID_OFS], 4944h ; "DI"
-        jne     short L23082
+        jne     short reg_drv_ail
         cmp     word ptr es:[di+DIGPAK_ID_OFS+2], 5047h ; "GP"
-        jne     short L23082
+        jne     short reg_drv_ail
         cmp     word ptr es:[di+DIGPAK_ID_OFS+4], 4B41h ; "AK"
-        je      short L230D3
+        je      short reg_drv_digpak
 
         ; Else an AIL driver: "Copyright" at AIL_DRV_COPYRIGHT
-L23082:
+reg_drv_ail:
         mov     ax, 0FFFFh
         cmp     word ptr es:[di+AIL_DRV_COPYRIGHT], 6F43h ; "Co"
-        jne     short L230C7
+        jne     short reg_drv_popf
         cmp     word ptr es:[di+AIL_DRV_COPYRIGHT+2], 7970h ; "py"
-        jne     short L230C7
+        jne     short reg_drv_popf
 
         ; Its function table, at the offset its first word gives
         add     di, word ptr es:[di]
         mov     word ptr cs:L22734[si], di
         mov     word ptr cs:L22736[si], es
 
-        ; Refuse it without a description, or if it asks a later API version (the
-        ; description's first word) than this runtime's
+        ; Refuse it without a description, or if it asks a later API version than this
+        ; runtime's. LATENT BUG: a refused driver keeps the function table just set, so its
+        ; handle stays taken though the caller gets -1; the game gives up on sound and quits
+        ; when a driver is refused
         push    word ptr cs:L227B8
         push    cs
         call    near ptr _AIL_Describe_Driver
@@ -1345,20 +1436,20 @@ L23082:
         mov     di, ax
         or      dx, ax
         mov     ax, 0FFFFh
-        je      short L230C7
-        mov     dx, word ptr es:[di]
+        je      short reg_drv_popf
+        mov     dx, word ptr es:[di].Driver_Description_api_version
         cmp     dx, word ptr cs:L229C8
-        ja      short L230C7
+        ja      short reg_drv_popf
 
         ; Registered: return its handle
-L230C3:
+reg_drv_done:
         mov     ax, word ptr cs:L227B8
 
         ; Restore the flags
-L230C7:
+reg_drv_popf:
         or      bh, 0
         push    cs
-        call    L230C7+1
+        call    reg_drv_popf+1
         pop     di
         pop     si
         pop     ds
@@ -1366,10 +1457,10 @@ L230C7:
         ret
 
         ; DIGPAK: only one at a time
-L230D3:
+reg_drv_digpak:
         mov     ax, 0FFFFh
         cmp     word ptr cs:L23430, 0
-        jne     short L230C7
+        jne     short reg_drv_popf
         mov     word ptr cs:L23430, 1
         mov     ax, word ptr cs:L227B8
         mov     word ptr cs:L2342E, ax
@@ -1385,16 +1476,20 @@ L230D3:
         mov     word ptr cs:L22734[si], offset L2338C
         mov     word ptr cs:L22736[si], cs
         mov     word ptr cs:L23432, 0
-        jmp     short L230C3
+        jmp     short reg_drv_done
 _AIL_Register_Driver ENDP
 
-; void far Unused_AIL_Release_Driver(int driver)
+; void far Unused_AIL_Release_Driver(int release_driver)
 ;
-; Releases driver handle [bp+6] (nothing for 16 or more): clears its function table, and the
-; DIGPAK registration if it was the DIGPAK driver. Does not shut the driver down.
+; Releases a sound driver's handle, release_driver (nothing for 16 or more): clears its
+; function table, and the DIGPAK registration if it was the DIGPAK driver. Does not shut the
+; driver down, release its service timer or clear its initialized flag. Unreferenced.
+;
+; release_driver, at [bp+6]: the driver handle.
 ;
 ; Returns nothing. Changes AX and BX; saves DS, SI, DI and the flags.
 _Unused_AIL_Release_Driver PROC FAR
+        ARG     release_driver:WORD
         push    bp
         mov     bp, sp
         push    ds
@@ -1402,22 +1497,36 @@ _Unused_AIL_Release_Driver PROC FAR
         push    di
         pushf
         cli
-        mov     bx, word ptr [bp+6]
+
+        ; Free the handle's function table, if it is a handle
+        mov     bx, release_driver
         cmp     bx, 10h
-        jae     short L2314F
+        jae     short release_driver_popf
         shl     bx, 1
         shl     bx, 1
         mov     word ptr cs:L22734[bx], 0
         mov     word ptr cs:L22736[bx], 0
+
+        ; The DIGPAK driver's handle: no DIGPAK driver registered now
         cmp     word ptr cs:L23430, 0
-        je      short L2314F
-        mov     ax, word ptr [bp+6]
+        je      short release_driver_popf
+        mov     ax, release_driver
         cmp     ax, word ptr cs:L2342E
-        jne     short L2314F
+        jne     short release_driver_popf
         mov     word ptr cs:L23430, 0
-L2314F:
-        db      80h                     ; or bh, 0, whose operand byte is the iret the call
-_Unused_Release_Driver_Flags LABEL NEAR                   ; below reaches: popf without the 286's bug
+
+        ; Restore the flags, with Unused_Release_Driver_Flags as the iret
+release_driver_popf:
+        db      80h                     ; or bh, 0, whose operand byte is the iret
+; void near Unused_Release_Driver_Flags(void)
+;
+; Restores the flags for Unused_AIL_Release_Driver: the iret of its flag restore (see the
+; top), the operand byte of the or above, which the push cs; call below reaches: a popf
+; without the 286's bug.
+;
+; Entered by that call, with the flags pushed by pushf below the return address. Returns to
+; the instruction after the call with the flags restored; changes nothing else.
+_Unused_Release_Driver_Flags LABEL NEAR
         iret
         db      0
         push    cs
@@ -1429,21 +1538,22 @@ _Unused_Release_Driver_Flags LABEL NEAR                   ; below reaches: popf 
         ret
 _Unused_AIL_Release_Driver ENDP
 
-; Stack slots of AIL_Describe_Driver (far call: [bp+2] return offset, [bp+4] return segment)
-desc_driver     EQU     <word ptr [bp+6]>       ; driver handle
-
 ; struct Driver_Description far *far AIL_Describe_Driver(int desc_driver)
 ;
-; Asks driver desc_driver ([bp+6]) for its description (AIL_DESCRIBE_DRIVER), handing it the
-; address of AIL_Interrupt_Divisor, through which the driver can read the PIT divisor.
+; Gets a sound driver's description: asks driver desc_driver for it (AIL_DESCRIBE_DRIVER),
+; handing it the address of AIL_Interrupt_Divisor, through which the driver can read the PIT
+; divisor.
 ;
-; Returns DX:AX = far address of the description (AIL_DESC_*, AIL_DRVR_DSP), or 0:0 if the
-; handle is free. Changes BX, CX and ES, and what the driver changes.
+; desc_driver, at [bp+6]: the driver handle.
+;
+; Returns DX:AX = far address of the description (Driver_Description, AIL_DESC_SERVICE_RATE),
+; or 0:0 if the handle is free. Changes BX, CX and ES, and what the driver changes.
 _AIL_Describe_Driver PROC FAR
+        ARG     desc_driver:WORD
         push    bp
         mov     bp, sp
 
-        ; AIL_DESCRIBE_DRIVER(desc_driver, AIL_Interrupt_Divisor)
+        ; Call_Driver_Function(desc_driver, AIL_Interrupt_Divisor) for AIL_DESCRIBE_DRIVER
         push    ax                      ; push the segment of AIL_Interrupt_Divisor
         push    bp
         mov     bp, sp
@@ -1464,8 +1574,11 @@ _AIL_Describe_Driver ENDP
 
 ; int far AIL_Detect_Device(int driver, int io, int irq, int dma, int drq)
 ;
-; AIL_DETECT_DEVICE: asks driver [sp+4] whether its card answers at the I/O port, IRQ, DMA
-; channel and DRQ given, all on the stack.
+; Asks a sound driver whether its card is there (AIL_DETECT_DEVICE): whether the card of
+; driver answers at the I/O port io, IRQ irq, DMA channel dma and DRQ drq.
+;
+; Takes its arguments on the stack as Call_Driver_Function does: driver at [sp+4], then io,
+; irq, dma and drq.
 ;
 ; Returns AX nonzero if it does, 0 if not or the driver lacks the function. Changes BX, CX
 ; and ES, and what the driver changes.
@@ -1474,24 +1587,22 @@ _AIL_Detect_Device PROC FAR
         jmp     near ptr _Call_Driver_Function
 _AIL_Detect_Device ENDP
 
-; Stack slots of AIL_Init_Driver (far call: [bp+2] return offset, [bp+4] return segment)
-init_driver     EQU     <word ptr [bp+6]>       ; driver handle
-init_io         EQU     <word ptr [bp+8]>       ; the card's I/O port
-init_irq        EQU     <word ptr [bp+0Ah]>     ; its IRQ
-init_dma        EQU     <word ptr [bp+0Ch]>     ; its DMA channel
-init_drq        EQU     <word ptr [bp+0Eh]>     ; its DRQ
-
 ; void far AIL_Init_Driver(int init_driver, int init_io, int init_irq, int init_dma, int init_drq)
 ;
-; Initializes driver init_driver ([bp+6]) for the card at the port, IRQ, DMA channel and DRQ
-; given (AIL_INIT_DRIVER), and marks it initialized. If its description asks for a service
-; rate and it has a service routine (AIL_SERVE_DRIVER), first registers a timer that calls the
-; routine at that rate, and starts it once the driver is set up. Nothing for a handle of 16
-; or more.
+; Sets a sound driver up for its card: initializes driver init_driver for the card at the
+; port, IRQ, DMA channel and DRQ given (AIL_INIT_DRIVER), and marks it initialized. If its
+; description asks for a service rate and it has a service routine (AIL_SERVE_DRIVER), first
+; registers a timer that calls the routine at that rate, and starts it once the driver is set
+; up. Nothing for a handle of 16 or more.
+;
+; init_driver, at [bp+6]: the driver handle.
+; init_io, init_irq, init_dma, init_drq, at [bp+8] to [bp+0Eh]: the card's I/O port, IRQ, DMA
+; channel and DRQ.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes; saves DS, SI,
 ; DI and the flags.
 _AIL_Init_Driver PROC FAR
+        ARG     init_driver:WORD, init_io:WORD, init_irq:WORD, init_dma:WORD, init_drq:WORD
         push    bp
         mov     bp, sp
         push    ds
@@ -1499,12 +1610,17 @@ _AIL_Init_Driver PROC FAR
         push    di
         pushf
         cli
-        cmp     init_driver, 10h
-        jb      short L23198
-        jmp     near ptr L2322D
 
-        ; The service rate its description asks for, -1 for none
-L23198:
+        ; Only a handle under 16
+        cmp     init_driver, 10h
+        jb      short init_drv_rate
+        jmp     near ptr init_drv_popf
+
+        ; The service rate its description asks for, -1 for none. LATENT BUG: for a free handle
+        ; the description is 0:0, and the rate is read from the interrupt vectors at 0:14h (the
+        ; free handle is then marked initialized below); the game passes only handles it
+        ; registered
+init_drv_rate:
         mov     word ptr cs:L227BE, 0FFFFh
         push    init_driver
         call    _AIL_Describe_Driver
@@ -1513,7 +1629,7 @@ L23198:
         mov     di, ax
         mov     si, word ptr es:[di+AIL_DESC_SERVICE_RATE]
         cmp     si, -1
-        je      short L231F4
+        je      short init_drv_card
 
         ; Its service routine
         mov     ax, AIL_SERVE_DRIVER
@@ -1521,7 +1637,7 @@ L23198:
         call    _Find_Driver_Function
         mov     bx, ax
         or      bx, dx
-        je      short L231F4
+        je      short init_drv_card
 
         ; A timer to call it, kept as the driver's
         mov     es, dx
@@ -1535,7 +1651,10 @@ L23198:
         mov     word ptr cs:L22774[bx], ax
         mov     word ptr cs:L227BE, ax
 
-        ; ... at the service rate: AIL_Set_Timer_Frequency(timer, rate)
+        ; ... at the service rate: AIL_Set_Timer_Frequency(timer, rate). LATENT BUG: with all
+        ; 16 timers taken the timer is -1, and AIL_Set_Timer_Period writes its period over
+        ; timer 16's count and its count over the states of timers 15 and 16, freeing them;
+        ; the game registers no more than three timers
         push    ax                      ; push 0, the rate's high word
         push    bp
         mov     bp, sp
@@ -1547,7 +1666,7 @@ L23198:
         add     sp, 6
 
         ; Set the card up
-L231F4:
+init_drv_card:
         push    init_drq
         push    init_dma
         push    init_irq
@@ -1562,16 +1681,16 @@ L231F4:
         shl     bx, 1
         mov     word ptr cs:L22794[bx], 1
         cmp     word ptr cs:L227BE, -1
-        je      short L2322D
+        je      short init_drv_popf
         push    word ptr cs:L227BE
         call    _AIL_Start_Timer
         add     sp, 2
 
         ; Restore the flags
-L2322D:
+init_drv_popf:
         or      bh, 0
         push    cs
-        call    L2322D+1
+        call    init_drv_popf+1
         pop     di
         pop     si
         pop     ds
@@ -1579,14 +1698,18 @@ L2322D:
         ret
 _AIL_Init_Driver ENDP
 
-; Stack slots of AIL_Shutdown_Driver (far call: ss:[bx+0] return offset, ss:[bx+2] return segment)
+; Stack slots of AIL_Shutdown_Driver, which has no BP frame and reads them through BX = SP
+; (far call: ss:[bx+0] return offset, ss:[bx+2] return segment)
 shut_driver     EQU     <word ptr ss:[bx+4]>    ; driver handle; the sign-off text follows
 
 ; void far AIL_Shutdown_Driver(int shut_driver, char far *msg)
 ;
-; Shuts driver shut_driver (first argument) down, if it was initialized: releases its service
+; Shuts a sound driver down: driver shut_driver, if it was initialized, releases its service
 ; timer and jumps to its AIL_SHUTDOWN_DRIVER with the far sign-off text that follows on the
 ; stack. Nothing for a handle of 16 or more or a driver not initialized.
+;
+; shut_driver, at ss:[sp+4]: the driver handle; msg, at ss:[sp+6]: far address of the
+; sign-off text, or 0.
 ;
 ; Returns what the driver returns (AX as on entry if it shuts none down). Changes AX, BX, CX,
 ; DX and ES, and what the driver changes.
@@ -1595,28 +1718,32 @@ _AIL_Shutdown_Driver PROC FAR
         mov     bx, sp
         mov     bx, shut_driver
         cmp     bx, 10h
-        jae     short L2326B
+        jae     short shut_drv_none
 
         ; Only an initialized driver, which is so no longer
         shl     bx, 1
         mov     dx, 0
         xchg    word ptr cs:L22794[bx], dx
         cmp     dx, 0
-        je      short L2326B
+        je      short shut_drv_none
 
-        ; Release its service timer
+        ; Release its service timer. LATENT BUG: the driver keeps the timer's handle
+        ; (L22774), so a later AIL_Shutdown releases it again, by then perhaps another
+        ; driver's timer; the game registers no timer after it shuts a driver down
         mov     dx, word ptr cs:L22774[bx]
         cmp     dx, -1
-        je      short L23265
+        je      short shut_drv_call
         push    dx
         call    _AIL_Release_Timer_Handle
         add     sp, 2
 
-        ; Hand over to the driver
-L23265:
+        ; Hand over to the driver, with our caller's arguments still on the stack
+shut_drv_call:
         mov     ax, AIL_SHUTDOWN_DRIVER
         jmp     near ptr _Call_Driver_Function
-L2326B:
+
+        ; Nothing to shut down
+shut_drv_none:
         ret
         ; Unreferenced stubs, each mov ax, n and a jump to Call_Driver_Function: AIL_INDEX_VOC_BLOCK,
         ; AIL_REGISTER_SOUND_BUFFER, AIL_FORMAT_SOUND_BUFFER, AIL_SOUND_BUFFER_STATUS
@@ -1625,24 +1752,30 @@ L2326B:
         db      84h, 0F7h, 0B8h, 7Ah, 0, 0E9h, 7Eh, 0F7h
 _AIL_Shutdown_Driver ENDP
 
-; The API routines from here to AIL_Set_Relative_Volume call one driver function each, through Call_Driver_Function:
-; the first argument on the stack is the driver handle, the rest go to the function as they
-; are. Each returns what the function returns (DX:AX = 0:0 if the driver lacks it), and
+; The API routines from here to AIL_Set_Relative_Volume call one driver function each, through
+; Call_Driver_Function, which they jump to with the function's number in AX: the first
+; argument on the stack (at ss:[sp+4]) is the driver handle, the rest go to the function as
+; they are. Each returns what the function returns (DX:AX = 0:0 if the driver lacks it), and
 ; changes BX, CX and ES and what the driver changes.
 
-; void far AIL_Play_VOC_File(int driver, void far *voc, int marker)
+; void far AIL_Play_VOC_File(int driver, int far *voc, int marker)
 ;
-; AIL_PLAY_VOC_FILE: makes the VOC file at voc, from the block after marker (-1: from the
-; start), the digital driver's sound to play.
+; Makes a VOC file the digitised sound to play (AIL_PLAY_VOC_FILE): the VOC file at voc, from
+; the block after marker (-1: from the start), for digital driver driver.
+;
+; Returns nothing the game reads.
 _AIL_Play_VOC_File PROC FAR
         mov     ax, AIL_PLAY_VOC_FILE
         jmp     near ptr _Call_Driver_Function
 _AIL_Play_VOC_File ENDP
 
-; void far AIL_Format_VOC_File(int driver, void far *voc, int marker)
+; void far AIL_Format_VOC_File(int driver, int far *voc, int marker)
 ;
-; AIL_FORMAT_VOC_FILE: converts the samples of the VOC file at voc, from the block after
-; marker (-1: from the start), to the card's form, in place.
+; Readies a VOC file's digitised sound for the card (AIL_FORMAT_VOC_FILE): converts the
+; samples of the VOC file at voc, from the block after marker (-1: from the start), to the
+; card's form, in place.
+;
+; Returns nothing the game reads.
 _AIL_Format_VOC_File PROC FAR
         mov     ax, AIL_FORMAT_VOC_FILE
         jmp     near ptr _Call_Driver_Function
@@ -1652,7 +1785,10 @@ _AIL_Format_VOC_File ENDP
 
 ; void far AIL_Start_Digital_Playback(int driver)
 ;
-; AIL_START_DIGITAL_PLAYBACK: starts playing the VOC file or the queued sound buffers.
+; Starts the digitised sound (AIL_START_DIGITAL_PLAYBACK): the VOC file or the queued sound
+; buffers of digital driver driver.
+;
+; Returns nothing the game reads.
 _AIL_Start_Digital_Playback PROC FAR
         mov     ax, AIL_START_DIGITAL_PLAYBACK
         jmp     near ptr _Call_Driver_Function
@@ -1660,7 +1796,9 @@ _AIL_Start_Digital_Playback ENDP
 
 ; void far AIL_Stop_Digital_Playback(int driver)
 ;
-; AIL_STOP_DIGITAL_PLAYBACK: stops the digitised sound playing.
+; Stops the digitised sound playing (AIL_STOP_DIGITAL_PLAYBACK) on digital driver driver.
+;
+; Returns nothing the game reads.
 _AIL_Stop_Digital_Playback PROC FAR
         mov     ax, AIL_STOP_DIGITAL_PLAYBACK
         jmp     near ptr _Call_Driver_Function
@@ -1672,19 +1810,25 @@ _AIL_Stop_Digital_Playback PROC FAR
         db      0, 0E9h, 3Ch, 0F7h
 _AIL_Stop_Digital_Playback ENDP
 
-; unsigned long far AIL_State_Table_Size(int driver)
+; unsigned far AIL_State_Table_Size(int driver)
 ;
-; AIL_STATE_TABLE_SIZE: DX:AX = bytes the music driver needs for each sequence's state.
+; Asks the music driver how much memory a sequence's state needs (AIL_STATE_TABLE_SIZE).
+;
+; Returns AX = bytes of a sequence's state table (DX the high word, which the game does not
+; read).
 _AIL_State_Table_Size PROC FAR
         mov     ax, AIL_STATE_TABLE_SIZE
         jmp     near ptr _Call_Driver_Function
 _AIL_State_Table_Size ENDP
 
-; int far AIL_Register_Sequence(int driver, void far *xmidi, int sequence, void far *state,
-;                   void far *controllers)
+; int far AIL_Register_Sequence(int driver, int far *xmidi, int sequence, long state,
+;                   long controllers)
 ;
-; AIL_REGISTER_SEQUENCE: AX = a handle for sequence number `sequence` of the XMIDI file at
-; xmidi, kept in the state table at state, or -1.
+; Readies a piece of music for the music driver (AIL_REGISTER_SEQUENCE): sequence number
+; `sequence` of the XMIDI file at xmidi, kept in the state table at the far address state,
+; with the controller settings at controllers (0 for none).
+;
+; Returns AX = the sequence handle, or -1.
 _AIL_Register_Sequence PROC FAR
         mov     ax, AIL_REGISTER_SEQUENCE
         jmp     near ptr _Call_Driver_Function
@@ -1692,7 +1836,9 @@ _AIL_Register_Sequence ENDP
 
 ; void far AIL_Release_Sequence(int driver, int sequence)
 ;
-; AIL_RELEASE_SEQUENCE: frees a sequence handle.
+; Frees a piece of music's sequence handle (AIL_RELEASE_SEQUENCE).
+;
+; Returns nothing the game reads.
 _AIL_Release_Sequence PROC FAR
         mov     ax, AIL_RELEASE_SEQUENCE
         jmp     near ptr _Call_Driver_Function
@@ -1700,15 +1846,19 @@ _AIL_Release_Sequence ENDP
 
 ; unsigned far AIL_Timbre_Cache_Size(int driver)
 ;
-; AIL_TIMBRE_CACHE_SIZE: AX = bytes the music driver's timbre cache should have.
+; Asks the music driver how big a timbre cache it wants (AIL_TIMBRE_CACHE_SIZE).
+;
+; Returns AX = bytes the music driver's timbre cache should have, 0 for none.
 _AIL_Timbre_Cache_Size PROC FAR
         mov     ax, AIL_TIMBRE_CACHE_SIZE
         jmp     near ptr _Call_Driver_Function
 _AIL_Timbre_Cache_Size ENDP
 
-; void far AIL_Define_Timbre_Cache(int driver, void far *cache, unsigned bytes)
+; void far AIL_Define_Timbre_Cache(int driver, int far *cache, unsigned bytes)
 ;
-; AIL_DEFINE_TIMBRE_CACHE: gives the music driver its timbre cache.
+; Gives the music driver its timbre cache (AIL_DEFINE_TIMBRE_CACHE): bytes bytes at cache.
+;
+; Returns nothing the game reads.
 _AIL_Define_Timbre_Cache PROC FAR
         mov     ax, AIL_DEFINE_TIMBRE_CACHE
         jmp     near ptr _Call_Driver_Function
@@ -1716,16 +1866,21 @@ _AIL_Define_Timbre_Cache ENDP
 
 ; unsigned far AIL_Timbre_Request(int driver, int sequence)
 ;
-; AIL_TIMBRE_REQUEST: AX = bank * 256 + patch of a timbre the sequence still needs, 0FFFFh
-; when it has them all.
+; Asks which instrument a piece of music still needs loaded (AIL_TIMBRE_REQUEST).
+;
+; Returns AX = bank * 256 + patch of a timbre the sequence still needs, 0FFFFh when it has
+; them all.
 _AIL_Timbre_Request PROC FAR
         mov     ax, AIL_TIMBRE_REQUEST
         jmp     near ptr _Call_Driver_Function
 _AIL_Timbre_Request ENDP
 
-; void far AIL_Install_Timbre(int driver, int bank, int patch, void far *timbre)
+; void far AIL_Install_Timbre(int driver, int bank, int patch, int far *timbre)
 ;
-; AIL_INSTALL_TIMBRE: loads a timbre into the music driver's cache.
+; Loads an instrument for the music (AIL_INSTALL_TIMBRE): the timbre data at timbre, as bank
+; and patch, into the music driver's cache.
+;
+; Returns nothing the game reads.
 _AIL_Install_Timbre PROC FAR
         mov     ax, AIL_INSTALL_TIMBRE
         jmp     near ptr _Call_Driver_Function
@@ -1737,7 +1892,9 @@ _AIL_Install_Timbre ENDP
 
 ; void far AIL_Start_Sequence(int driver, int sequence)
 ;
-; AIL_START_SEQUENCE: plays a sequence.
+; Starts a piece of music playing (AIL_START_SEQUENCE).
+;
+; Returns nothing the game reads.
 _AIL_Start_Sequence PROC FAR
         mov     ax, AIL_START_SEQUENCE
         jmp     near ptr _Call_Driver_Function
@@ -1745,7 +1902,9 @@ _AIL_Start_Sequence ENDP
 
 ; void far AIL_Stop_Sequence(int driver, int sequence)
 ;
-; AIL_STOP_SEQUENCE: stops a sequence.
+; Stops a piece of music playing (AIL_STOP_SEQUENCE).
+;
+; Returns nothing the game reads.
 _AIL_Stop_Sequence PROC FAR
         mov     ax, AIL_STOP_SEQUENCE
         jmp     near ptr _Call_Driver_Function
@@ -1755,7 +1914,9 @@ _AIL_Stop_Sequence ENDP
 
 ; int far AIL_Sequence_Status(int driver, int sequence)
 ;
-; AIL_SEQUENCE_STATUS: AX = 1 while the sequence plays, 2 once done.
+; Asks whether a piece of music is still playing (AIL_SEQUENCE_STATUS).
+;
+; Returns AX = 1 while the sequence plays, 2 once done.
 _AIL_Sequence_Status PROC FAR
         mov     ax, AIL_SEQUENCE_STATUS
         jmp     near ptr _Call_Driver_Function
@@ -1763,7 +1924,9 @@ _AIL_Sequence_Status ENDP
 
 ; int far AIL_Relative_Volume(int driver, int sequence)
 ;
-; AIL_RELATIVE_VOLUME: AX = the sequence's volume, percent.
+; Asks a piece of music's volume (AIL_RELATIVE_VOLUME).
+;
+; Returns AX = the sequence's volume, percent.
 _AIL_Relative_Volume PROC FAR
         mov     ax, AIL_RELATIVE_VOLUME
         jmp     near ptr _Call_Driver_Function
@@ -1771,9 +1934,13 @@ _AIL_Relative_Volume PROC FAR
         db      0B8h, 0B0h, 0, 0E9h, 0DCh, 0F6h
 _AIL_Relative_Volume ENDP
 
-; void far AIL_Set_Relative_Volume(int driver, int sequence, int percent, int milliseconds)
+; int far AIL_Set_Relative_Volume(int driver, int sequence, int percent, int milliseconds)
 ;
-; AIL_SET_RELATIVE_VOLUME: brings the sequence's volume to percent over milliseconds.
+; Sets a piece of music's volume (AIL_SET_RELATIVE_VOLUME): brings the sequence's volume to
+; percent over milliseconds. After it lie the DIGPAK adapter's function table, description
+; and data.
+;
+; Returns what the driver returns, which the game does not read.
 _AIL_Set_Relative_Volume PROC FAR
         mov     ax, AIL_SET_RELATIVE_VOLUME
         jmp     near ptr _Call_Driver_Function
@@ -1912,11 +2079,12 @@ L23488 LABEL BYTE                       ; 1 while Timer_Interrupt_Handler has IN
         db      0, 0                    ; has it
 _AIL_Set_Relative_Volume ENDP
 
-; Give_Timer_To_DIGPAK (no arguments)
+; void far Give_Timer_To_DIGPAK(void)
 ;
-; Before a DIGPAK sound starts: a DIGPAK driver that uses the timer takes IRQ 0 while it
-; plays, so while timers are registered this gives INT_TIMER back to the handler before
-; Install_Timer_Handler (Remove_Timer_Handler). The runtime's timers stop until Take_Timer_From_DIGPAK.
+; Lets a DIGPAK sound have the timer interrupt: before the sound starts, a DIGPAK driver that
+; uses the timer takes IRQ 0 while it plays, so while timers are registered this gives
+; INT_TIMER back to the handler before Install_Timer_Handler (Remove_Timer_Handler). The
+; runtime's timers stop until Take_Timer_From_DIGPAK.
 ;
 ; Returns nothing. Changes AX, DX and ES; saves DS, SI and DI.
 _Give_Timer_To_DIGPAK PROC FAR
@@ -1926,32 +2094,33 @@ _Give_Timer_To_DIGPAK PROC FAR
 
         ; Only for a driver that uses the timer, while Timer_Interrupt_Handler has INT_TIMER
         test    word ptr cs:L23438, DIGPAK_CAP_USES_TIMER
-        je      short L234BD
+        je      short give_timer_done
         cmp     word ptr cs:L22610, 0
-        je      short L234BD
+        je      short give_timer_done
         cmp     word ptr cs:L23488, 0
-        je      short L234BD
+        je      short give_timer_done
 
         ; Hand the interrupt over
         call    _Remove_Timer_Handler
         mov     word ptr cs:L23488, 0
-        jmp     short L234BD
+        jmp     short give_timer_done
 
         ; Unreached: tell the driver the PIT divisor the runtime uses
         mov     ax, DIGPAK_SET_TIMER_RATE
         mov     dx, word ptr cs:L22732
         int     INT_DIGPAK
-L234BD:
+give_timer_done:
         pop     di
         pop     si
         pop     ds
         ret
 _Give_Timer_To_DIGPAK ENDP
 
-; Take_Timer_From_DIGPAK (no arguments)
+; void far Take_Timer_From_DIGPAK(void)
 ;
-; After a DIGPAK sound, undoes Give_Timer_To_DIGPAK: if it handed INT_TIMER over while timers are
-; registered, sets the PIT back to the runtime's divisor and installs Timer_Interrupt_Handler again.
+; Takes the timer interrupt back for the sound drivers' timers after a DIGPAK sound, undoing
+; Give_Timer_To_DIGPAK: if it handed INT_TIMER over while timers are registered, sets the PIT
+; back to the runtime's divisor and installs Timer_Interrupt_Handler again.
 ;
 ; Returns nothing. Changes AX, BX, DX and ES; saves DS, SI and DI.
 _Take_Timer_From_DIGPAK PROC FAR
@@ -1961,11 +2130,11 @@ _Take_Timer_From_DIGPAK PROC FAR
 
         ; Only for a driver that uses the timer, while DIGPAK has INT_TIMER
         test    word ptr cs:L23438, DIGPAK_CAP_USES_TIMER
-        je      short L234F4
+        je      short take_timer_done
         cmp     word ptr cs:L22610, 0
-        je      short L234F4
+        je      short take_timer_done
         cmp     word ptr cs:L23488, 0
-        jne     short L234F4
+        jne     short take_timer_done
 
         ; The runtime's PIT divisor (the driver may have changed it), and its handler
         call    _AIL_Interrupt_Divisor
@@ -1974,7 +2143,7 @@ _Take_Timer_From_DIGPAK PROC FAR
         add     sp, 2
         call    _Install_Timer_Handler
         mov     word ptr cs:L23488, 1
-L234F4:
+take_timer_done:
         pop     di
         pop     si
         pop     ds
@@ -1983,17 +2152,23 @@ _Take_Timer_From_DIGPAK ENDP
 
 ; long far Unused_Far_Address_Difference(unsigned off1, unsigned seg1, unsigned off2, unsigned seg2)
 ;
-; Returns DX:AX = the bytes from far address seg1:off1 ([bp+6], [bp+8]) to seg2:off2 ([bp+0Ah],
-; [bp+0Ch]), from their linear (20-bit) addresses. Unreferenced.
+; Measures the bytes between two far addresses, such as two places in a sound's samples: from
+; seg1:off1 to seg2:off2, from their linear (20-bit) addresses. Unreferenced.
 ;
-; Changes AX, BX, CX and DX; saves DS, SI and DI.
+; off1, seg1, at [bp+6] and [bp+8]: the first far address.
+; off2, seg2, at [bp+0Ah] and [bp+0Ch]: the second.
+;
+; Returns DX:AX = seg2:off2 less seg1:off1, in bytes. Changes BX and CX; saves DS, SI and DI.
 _Unused_Far_Address_Difference PROC FAR
+        ARG     off1:WORD, seg1:WORD, off2:WORD, seg2:WORD
         push    bp
         mov     bp, sp
         push    ds
         push    si
         push    di
-        mov     ax, word ptr [bp+0Ch]
+
+        ; DX:AX = seg2 * 16 + off2, the second linear address
+        mov     ax, seg2
         mov     dx, 0
         shl     ax, 1
         rcl     dx, 1
@@ -2003,9 +2178,11 @@ _Unused_Far_Address_Difference PROC FAR
         rcl     dx, 1
         shl     ax, 1
         rcl     dx, 1
-        add     ax, word ptr [bp+0Ah]
+        add     ax, off2
         adc     dx, 0
-        mov     bx, word ptr [bp+8]
+
+        ; CX:BX = seg1 * 16 + off1, the first
+        mov     bx, seg1
         mov     cx, 0
         shl     bx, 1
         rcl     cx, 1
@@ -2015,8 +2192,10 @@ _Unused_Far_Address_Difference PROC FAR
         rcl     cx, 1
         shl     bx, 1
         rcl     cx, 1
-        add     bx, word ptr [bp+6]
+        add     bx, off1
         adc     cx, 0
+
+        ; The difference
         sub     ax, bx
         sbb     dx, cx
         pop     di
