@@ -29,9 +29,10 @@ void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *fon
     Set_Graphics_Mode();
     if (input_mode == -1) {
         Load_Font_File("FONTS.LBX");
-        /* LATENT BUG: the digi driver is passed as -1, not 0 (none): no driver loads, yet the sound is set to
-           digitised sound only. Every caller passes input_mode 1.
-           The call passes eleven arguments for Init_Sound_Drivers' nine; the last two go unread. */
+        /* LATENT BUG: the defaults would start the game with no digi driver loaded, yet with its sounds on,
+           each handed to a driver that is not there. The call passes digi driver -1, not 0 (none), so
+           Init_Sound_Drivers loads none but sets playback_mode 1 (digitised sound only); it also passes eleven
+           arguments for Init_Sound_Drivers' nine, the last two unread. Every caller passes input_mode 1. */
         Init_Sound_Drivers(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);
         Init_Input(1);
     } else {
@@ -51,8 +52,10 @@ void far Unused_Init_Sound_And_Input(int input_mode, int music_drv, int sound_mo
     Init_EMM();
     if (input_mode == -1) {
         Load_Font_File("FONTS.LBX");
-        /* LATENT BUG: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the
-           digi driver are whatever lies on the stack. Nothing calls this routine. */
+        /* LATENT BUG: here and below, the sound would start with a stray digi driver and card settings, and
+           could load the wrong driver or quit the game with a sound error. The calls pass two arguments for
+           Init_Sound_Drivers' nine, so the other seven are whatever lies on the stack. Nothing calls this
+           routine. */
         Init_Sound_Drivers(2, 2);
         Init_Input(1);
     } else {
