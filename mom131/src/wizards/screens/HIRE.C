@@ -6,7 +6,7 @@
 char *hero_name;
 int merchant_item; /* item_list index of the merchant's item; on the hero-for-hire screen, 1 once the hero is hired */
 int hero_offer_type; /* 0 hired for gold, 1 summoned hero, 2 prisoner, 3 summoned champion */
-int g_C9E4;
+int unused_hire_picture; /* HIRE 4, loaded with the hero and mercenary hire screen's pictures; nothing draws it */
 int merchant_button;
 int hire_background;
 int num_mercenaries;
@@ -109,7 +109,7 @@ void far Load_Hire_Screen(register int unit_type)
     minimap_picture = Allocate_Next_Space_Block(screen_space, 0x12F);
     hire_background = Append_LBX_Entry_To_Space("HIRE", 0, screen_space);
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 30);
-    g_C9E4 = Append_LBX_Entry_To_Space("HIRE", 4, screen_space);
+    unused_hire_picture = Append_LBX_Entry_To_Space("HIRE", 4, screen_space);
     hero_name = Near_Allocate_Next(13);
     if (unit_type > 34)
         Load_Unit_Figure_Picture(unit_type, 1);

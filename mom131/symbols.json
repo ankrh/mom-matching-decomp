@@ -3605,7 +3605,7 @@
   "hero_name": {"WIZARDS.EXE": "ds:0xC9DE"},
   "merchant_item": {"WIZARDS.EXE": "ds:0xC9E0"},
   "hero_offer_type": {"WIZARDS.EXE": "ds:0xC9E2"},
-  "g_C9E4": {"WIZARDS.EXE": "ds:0xC9E4"},
+  "unused_hire_picture": {"WIZARDS.EXE": "ds:0xC9E4"},
   "merchant_button": {"WIZARDS.EXE": "ds:0xC9E6"},
   "hire_background": {"WIZARDS.EXE": "ds:0xC9E8"},
   "num_mercenaries": {"WIZARDS.EXE": "ds:0xC9EA"},
