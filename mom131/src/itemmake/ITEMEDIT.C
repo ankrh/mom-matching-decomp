@@ -663,7 +663,7 @@ int far Run_Item_Editor(void)
                     if (listed_powers[i + scroll] == 65) {
                         List_Embeddable_Spells();
                         value = Choose_Spell_To_Embed();
-                        if (value > 0) {
+                        if (value > SPELL_NONE) {
                             item_data[cur_item].spell = value;
                             unused_spell_embedded = 1;
                             chosen_powers[num_chosen_powers] = listed_powers[i + scroll];
@@ -671,7 +671,7 @@ int far Run_Item_Editor(void)
                             listed_power_selected[i + scroll] = 1 - listed_power_selected[i + scroll];
                         } else {
                             item_data[cur_item].charges = 0;
-                            item_data[cur_item].spell = 0;
+                            item_data[cur_item].spell = SPELL_NONE;
                             unused_spell_embedded = 0;
                         }
                         Set_Redraw_Routine(Draw_Item_Editor, 2);
@@ -825,7 +825,7 @@ void far Load_Edited_Item(void)
     if (item_data[cur_item].spell_save > 0) chosen_powers[count++] = item_data[cur_item].spell_save + 28;
     for (k = 33; k < 65; k++)
         if (item_data[cur_item].powers & item_power_records[k].power_bit) chosen_powers[count++] = k;
-    if (item_data[cur_item].spell > 0) chosen_powers[count++] = 65;
+    if (item_data[cur_item].spell > SPELL_NONE) chosen_powers[count++] = 65;
     num_chosen_powers = count;
     for (k = count; k < 4; k++) chosen_powers[k] = -2;
     List_Item_Powers();
@@ -972,7 +972,7 @@ unsigned char far Choose_Spell_To_Embed(void)
            are left the last 1 to 7 spells cannot be reached */
         if (input == next_page_field && num_embeddable_spells - first_spell_entry > 33) first_spell_entry += 26;
         if (input == cancel_field) {
-            spell = 0;
+            spell = SPELL_NONE;
             done = 1;
         }
         for (entry = 0; entry < 26; entry++) {
