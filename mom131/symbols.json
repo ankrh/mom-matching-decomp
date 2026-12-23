@@ -1063,7 +1063,7 @@
   "Advance_Item_Glow": {"WIZARDS.EXE": "0x61E5C"},
   "Find_Lair_At": {"WIZARDS.EXE": "0x61F20"},
   "Clear_Lair": {"WIZARDS.EXE": "0x61F97"},
-  "Enter_Lair_At": {"WIZARDS.EXE": "0x62050"},
+  "Unused_Enter_Lair_At": {"WIZARDS.EXE": "0x62050"},
   "Enter_Lair": {"WIZARDS.EXE": "0x62084"},
   "Ask_Enter_Lair": {"WIZARDS.EXE": "0x623EE"},
   "Show_Lair_Treasure": {"WIZARDS.EXE": "0x62617"},

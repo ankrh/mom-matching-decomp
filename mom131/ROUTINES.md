@@ -5162,27 +5162,27 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x61F20  
-  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path), [`Enter_Lair_At`](#enter_lair_at), [`Find_Land_Square_Near`](#find_land_square_near), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Resolve_Fleeing_Units`](#resolve_fleeing_units).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path), [`Find_Land_Square_Near`](#find_land_square_near), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Resolve_Fleeing_Units`](#resolve_fleeing_units), [`Unused_Enter_Lair_At`](#unused_enter_lair_at).
 - <a id="clear_lair"></a>**`Clear_Lair`**: Marks lair_sites[lair] cleared; a tower also clears its twin, the standing lair on the same square of the other plane.  
   `void far Clear_Lair(int lair)`  
   WIZARDS.EXE 0x61F97  
   Called by [`Enter_Lair`](#enter_lair).
-- <a id="enter_lair_at"></a>**`Enter_Lair_At`**: Has player enter the standing lair on map square x, y of plane, as Enter_Lair does; returns 1 when there is none there.  
-  `int far Enter_Lair_At(int x, int y, int plane, int player)`  
+- <a id="unused_enter_lair_at"></a>**`Unused_Enter_Lair_At`**: Has player enter the standing lair on map square x, y of plane, as Enter_Lair does; returns 1 when there is none there.  
+  `int far Unused_Enter_Lair_At(int x, int y, int plane, int player)`  
   WIZARDS.EXE 0x62050  
   Calls [`Enter_Lair`](#enter_lair), [`Find_Lair_At`](#find_lair_at).
 - <a id="enter_lair"></a>**`Enter_Lair`**: Has player enter lair_sites[lair]: the human player is asked first, the guardians are fought, and a win gives the treasure and clears the lair.  
   `int far Enter_Lair(int lair, int player_num)`  
   WIZARDS.EXE 0x62084  
   Calls [`Ask_Enter_Lair`](#ask_enter_lair), [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Learn_Spell`](#learn_spell), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 13 more.  
-  Called by [`Enter_Lair_At`](#enter_lair_at), [`Move_Group_Toward`](#move_group_toward).
+  Called by [`Move_Group_Toward`](#move_group_toward), [`Unused_Enter_Lair_At`](#unused_enter_lair_at).
 - <a id="ask_enter_lair"></a>**`Ask_Enter_Lair`**: Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.  
   `int far Ask_Enter_Lair(int lair)`  
   WIZARDS.EXE 0x623EE  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Treasure_Box`](#show_treasure_box).  
   Called by [`Enter_Lair`](#enter_lair).
-- <a id="show_lair_treasure"></a>**`Show_Lair_Treasure`**: Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top: its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together. prisoner and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort; total_entries is the count of entries Roll_Lair_Treasure gives.  
-  `void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner, int total_entries,`  
+- <a id="show_lair_treasure"></a>**`Show_Lair_Treasure`**: Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top: its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together. prisoner_slot (the prisoner's hero slot) and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort; total_entries is the count of entries Roll_Lair_Treasure gives.  
+  `void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner_slot, int total_entries,`  
   WIZARDS.EXE 0x62617  
   Calls [`Add_List_Separator`](#add_list_separator), [`Far_String_Copy`](#far_string_copy), [`Get_Item_Type_Name`](#get_item_type_name), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Show_Notice`](#show_notice).  
   Called by [`Enter_Lair`](#enter_lair).

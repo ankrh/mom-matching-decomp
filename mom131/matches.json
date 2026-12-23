@@ -192,7 +192,7 @@
     "S61010.C": ["Show_Random_Event", "Build_Event_Message", "Pick_Event_Wizard", "Pick_Event_City"],
     "S616D0.C": ["Show_Item_Popup", "Draw_Growing_Item_Popup", "Draw_Item_Popup", "Show_Pending_Item_Popup", "Draw_Pending_Item_Popup", "Draw_Glowing_Item",
       "Advance_Item_Glow"],
-    "S61F20.C": ["Find_Lair_At", "Clear_Lair", "Enter_Lair_At", "Enter_Lair", "Ask_Enter_Lair", "Show_Lair_Treasure",
+    "S61F20.C": ["Find_Lair_At", "Clear_Lair", "Unused_Enter_Lair_At", "Enter_Lair", "Ask_Enter_Lair", "Show_Lair_Treasure",
       "Award_Lair_Gold_And_Mana", "Add_List_Separator", "Indefinite_Article", "Roll_Lair_Treasure", "Show_Treasure_Box", "Draw_Treasure_Box", "Award_Lair_Books_And_Retorts",
       "Lair_Spell_Book_Realm"],
     "S63790.C": ["Run_Diplomacy_Screen", "Draw_Diplomacy_Screen", "Append_Incentive_Text", "Draw_Diplomacy_Menu_Screen", "Run_Diplomacy_Menu", "Propose_Treaty",

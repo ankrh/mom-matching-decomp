@@ -45,7 +45,7 @@ void far Clear_Lair(int lair)
 
 /* Has player enter the standing lair on map square x, y of plane, as Enter_Lair does; returns 1
    when there is none there. Nothing calls it. */
-int far Enter_Lair_At(int x, int y, int plane, int player)
+int far Unused_Enter_Lair_At(int x, int y, int plane, int player)
 {
     register int lair_idx = Find_Lair_At(x, y, plane);
     register int result = 1;
@@ -89,7 +89,7 @@ int far Enter_Lair(int lair, int player_num)
     }
     notice_top = 100;
     notice_draw_mode = 0;
-    /* LATENT BUG: combat_target_idx, not lair_idx: entered through Enter_Lair_At, which leaves
+    /* LATENT BUG: combat_target_idx, not lair_idx: entered through Unused_Enter_Lair_At, which leaves
        combat_target_idx as it is, a prisoner would be placed, and the units counted for it, on
        another lair's square; its one caller passes combat_target_idx */
     combat_x = lair_sites[combat_target_idx].x;
@@ -213,9 +213,9 @@ int far Ask_Enter_Lair(int lair)
 
 /* Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top:
    its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together.
-   prisoner and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort;
-   total_entries is the count of entries Roll_Lair_Treasure gives. */
-void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner, int total_entries,
+   prisoner_slot (the prisoner's hero slot) and spell are -1 for none; books_and_retorts holds realms,
+   or 100 + a retort; total_entries is the count of entries Roll_Lair_Treasure gives. */
+void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner_slot, int total_entries,
                    int num_books_and_retorts, int *books_and_retorts)
 {
     register int i;
@@ -253,7 +253,7 @@ void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prison
         strcat(treasure_text, entry_text);
         strcat(treasure_text, " mana crystals");
     }
-    if (prisoner != -1) {
+    if (prisoner_slot != -1) {
         Add_List_Separator(&listed, total, treasure_text);
         strcat(treasure_text, "a prisoner");
     }
@@ -555,7 +555,7 @@ void far Draw_Treasure_Box(void)
     int bottom_y;
 
     Set_Font(4, 4, 15);
-    Add_Wrap_Box(0, 0, 0x39, 0x2D);
+    Add_Wrap_Box(0, 0, 57, 45);
     text_height = Get_Wrapped_Text_Height(166, message_box_text);
     Clear_Wrap_Boxes();
     Set_Draw_To_Back_Page();
@@ -574,15 +574,15 @@ void far Draw_Treasure_Box(void)
     Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
     Set_Font_Line_Spacing(2);
-    Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x3A, message_box_y + 0x37);
+    Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 58, message_box_y + 55);
     Draw_Wrapped_Text(message_box_x + 10, message_box_y + 11, 166, message_box_text, 0);
-    Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
+    Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 57, message_box_y + 55);
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 11, 166, message_box_text, 0);
     Set_Text_Background_Color(0x12);
     Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
     Set_Font_Line_Spacing(2);
-    Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
+    Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 57, message_box_y + 55);
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, 0);
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(247, 8, notice_color_cycle_step);

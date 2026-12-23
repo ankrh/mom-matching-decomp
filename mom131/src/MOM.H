@@ -433,7 +433,7 @@ void far Unused_Diplomacy_Stub(void);
 int far Fortress_Landmass_Unit_Costs(int, int, long *, long *);
 int far Find_Lair_At(int, int, int);
 void far Clear_Lair(int);
-int far Enter_Lair_At(int, int, int, int);
+int far Unused_Enter_Lair_At(int, int, int, int);
 int far Enter_Lair(int, int);
 int far Ask_Enter_Lair(int);
 void far Show_Lair_Treasure(int, int, int *, int, int, int, int, int *);
