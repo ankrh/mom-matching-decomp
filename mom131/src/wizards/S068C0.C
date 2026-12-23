@@ -498,12 +498,12 @@ void far Play_Click_Sound(void)
         Play_Music_Or_Sound(button_click_sound);
 }
 
-/* Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning
+/* Plays the warning sound (SOUNDFX.LBX entry 0, game_warning_sound) if Sound Effects is on: for the warning
    box, and for a spell that fizzles in auto combat. */
 void far Play_Warning_Sound(void)
 {
     if (sound_effects == 1)
-        Play_Music_Or_Sound(g_941A);
+        Play_Music_Or_Sound(game_warning_sound);
 }
 
 /* Plays the button click sound, the same as Play_Click_Sound; used for page turns, scrolling and

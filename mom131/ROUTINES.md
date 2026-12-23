@@ -234,7 +234,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   WIZARDS.EXE 0x71FF  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
   Called by [`Pick_Spell_Target`](#pick_spell_target), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Combat`](#run_combat), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Disjunction_Screen`](#run_disjunction_screen) and 15 more.
-- <a id="play_warning_sound"></a>**`Play_Warning_Sound`**: Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning box, and for a spell that fizzles in auto combat.  
+- <a id="play_warning_sound"></a>**`Play_Warning_Sound`**: Plays the warning sound (SOUNDFX.LBX entry 0, game_warning_sound) if Sound Effects is on: for the warning box, and for a spell that fizzles in auto combat.  
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
@@ -479,7 +479,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Apply_Black_Wind`](#apply_black_wind), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps) and 24 more.
+  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Apply_Black_Wind`](#apply_black_wind), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Picture_Space`](#clear_picture_space), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Cartographer_Map`](#draw_cartographer_map) and 24 more.
 - <a id="reset_space"></a>**`Reset_Space`**: Frees every block allocated from the space: only its header block stays used.  
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
@@ -3414,8 +3414,8 @@ Loading the game's pictures, sounds and data tables out of their LBX files: at s
   WIZARDS.EXE 0x39665  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
   Called by [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`Load_Pictures_For_Combat`](#load_pictures_for_combat), [`Load_Pictures_For_Group_List`](#load_pictures_for_group_list), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view).
-- <a id="clear_world_data_rest_block"></a>**`Clear_World_Data_Rest_Block`**: Frees everything allocated from world_data_rest_block, the rest of world_data_space.  
-  `void far Clear_World_Data_Rest_Block(void)`  
+- <a id="unused_clear_world_rest_block"></a>**`Unused_Clear_World_Rest_Block`**: Frees everything allocated from world_data_rest_block, the rest of world_data_space; nothing calls it.  
+  `void far Unused_Clear_World_Rest_Block(void)`  
   WIZARDS.EXE 0x39679  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).
 - <a id="load_unit_pictures"></a>**`Load_Unit_Pictures`**: Loads into picture_space each unit type's picture: the first 120 from UNITS1.LBX, the other 78 from UNITS2.LBX.  
@@ -3445,7 +3445,7 @@ Loading the game's pictures, sounds and data tables out of their LBX files: at s
   WIZARDS.EXE 0x3A120  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`Load_Pictures_For_Group_List`](#load_pictures_for_group_list), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view).
-- <a id="load_item_pictures"></a>**`Load_Item_Pictures`**: Loads into picture_space the items' pictures (ITEMS.LBX) and the ITEMISC.LBX pictures of the hero's item slots, the item popup and the item powers.  
+- <a id="load_item_pictures"></a>**`Load_Item_Pictures`**: Loads into picture_space the items' pictures (ITEMS.LBX) and the ITEMISC.LBX pictures: the hero's item slots, the item popup's background and row marker, the Merging icon and others.  
   `void far Load_Item_Pictures(void)`  
   WIZARDS.EXE 0x3A3D2  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  

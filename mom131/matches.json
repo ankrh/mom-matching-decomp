@@ -124,7 +124,7 @@
     "S38AB0.C": ["Load_Game_Resources", "Set_Unit_Type_Upkeep", "Load_Terrain_And_Map_Pictures", "Empty_Load_Step_1", "Load_Main_Screen_Pictures", "Load_City_Screen_Pictures",
       "Empty_Load_Step_4", "Empty_Load_Step_2", "Unused_Load_Step", "Empty_Load_Step_3", "Empty_Load_Step_5", "Empty_Load_Step_6", "Load_Interface_Sounds",
       "Empty_Load_Step_7", "Empty_Load_Step_8", "Load_Spell_Data", "Load_Building_Data", "Empty_Load_Step_9", "Load_Combat_Panel_Picture", "Clear_Picture_Space",
-      "Clear_World_Data_Rest_Block", "Load_Unit_Pictures", "Load_Combat_Map_Pictures", "Unused_Picture_Load_Step_1", "Load_City_View_Pictures", "Empty_Diplomacy_Load_Step", "Load_Unit_View_Pictures",
+      "Unused_Clear_World_Rest_Block", "Load_Unit_Pictures", "Load_Combat_Map_Pictures", "Unused_Picture_Load_Step_1", "Load_City_View_Pictures", "Empty_Diplomacy_Load_Step", "Load_Unit_View_Pictures",
       "Load_Item_Pictures", "Load_Spell_Book_Pictures", "Load_Pictures_For_Overland", "Load_Pictures_For_Unit_View", "Load_Pictures_For_Group_List", "Clear_Pictures_For_Diplomacy", "Load_Pictures_For_Combat"],
     "S3A8F0.C": ["Unused_Picture_Load_Step_2", "Unused_Picture_Load_Step_3"],
     "S3A900.C": ["Run_City_Screen", "Draw_City_Screen", "Draw_City_Screen_Details", "Add_City_Screen_Controls", "Add_City_View_Area_Controls", "Add_City_Buttons",

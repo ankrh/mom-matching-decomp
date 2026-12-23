@@ -90,7 +90,7 @@ int combat_tile_pictures[55]; /* by combat_map tile, 0 .. 0x2F loaded */
 int notice_realm_pictures[6];
 int button_click_sound;
 char g_9416[4];
-int g_941A;
+int game_warning_sound;
 char flag_40_square_plane[5];
 char flag_40_square_y[5];
 char flag_40_square_x[6];
@@ -536,7 +536,7 @@ void far Empty_Load_Step_6(void)
 /* Loads the warning sound (SOUNDFX.LBX entry 0) and the button click sound (entry 2). */
 void far Load_Interface_Sounds(void)
 {
-    g_941A = Load_LBX_Entry("SOUNDFX", 0);
+    game_warning_sound = Load_LBX_Entry("SOUNDFX", 0);
     button_click_sound = Load_LBX_Entry("SOUNDFX", 2);
 }
 
@@ -579,8 +579,8 @@ void far Clear_Picture_Space(void)
     Allocate_First_Space_Block(picture_space, 1);
 }
 
-/* Frees everything allocated from world_data_rest_block, the rest of world_data_space. Called nowhere. */
-void far Clear_World_Data_Rest_Block(void)
+/* Frees everything allocated from world_data_rest_block, the rest of world_data_space; nothing calls it. */
+void far Unused_Clear_World_Rest_Block(void)
 {
     Allocate_First_Space_Block(world_data_rest_block, 1);
 }
@@ -785,8 +785,8 @@ void far Load_Unit_View_Pictures(void)
     food_deficit_ten_picture = Append_LBX_Entry_To_Space("BACKGRND", 95, picture_space);
 }
 
-/* Loads into picture_space the items' pictures (ITEMS.LBX) and the ITEMISC.LBX pictures of the
-   hero's item slots, the item popup and the item powers. */
+/* Loads into picture_space the items' pictures (ITEMS.LBX) and the ITEMISC.LBX pictures: the
+   hero's item slots, the item popup's background and row marker, the Merging icon and others. */
 void far Load_Item_Pictures(void)
 {
     register int i;

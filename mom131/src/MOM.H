@@ -254,7 +254,7 @@ void far Set_Unit_Type_Upkeep(void);
 void far Load_City_Screen_Pictures(void);
 void far Unused_Load_Step(void);
 void far Clear_Picture_Space(void);
-void far Clear_World_Data_Rest_Block(void);
+void far Unused_Clear_World_Rest_Block(void);
 void far Load_Unit_Pictures(void);
 void far Load_Combat_Map_Pictures(void);
 void far Unused_Picture_Load_Step_1(void);
@@ -2771,7 +2771,7 @@ extern char g_M5C6E[];
 /* S38AB0.C */
 extern int combat_spell_book_page, casting_spell_book_page, research_spell_book_page, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], g_942E[], num_flag_40_squares;
 extern char flag_40_square_x[], flag_40_square_y[], flag_40_square_plane[];
-extern int g_941A;
+extern int game_warning_sound;
 extern char g_9416[];
 extern int button_click_sound;
 /* I060B0.C */
