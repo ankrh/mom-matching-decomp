@@ -98,8 +98,9 @@ void far Update_Visible_Squares(void)
                         range = 3;
                     if (city_list[i].city_spells[14] != 0)  /* Nature's Eye */
                         range = 5;
-                    /* BUG: tested after Nature's Eye, so a city with an Oracle under Nature's
-                       Eye sees 4 squares, not Nature's Eye's 5. Fixed in CP 1.60 (W636FIX). */
+                    /* BUG: a city with an Oracle under Nature's Eye sees 4 squares, not Nature's
+                       Eye's 5. The Oracle is tested after Nature's Eye and sets range to 4 over
+                       its 5. Fixed in CP 1.60 (W636FIX). */
                     if (city_list[i].buildings[18] != -1)  /* Oracle */
                         range = 4;
                     Set_Squares_Visible_In_Range(city_list[i].x, city_list[i].y, plane, range);
@@ -131,8 +132,8 @@ int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)
     if (width == 0)
         return 0;
     top = y - width;
-    /* BUG: cutting the top at the north edge keeps the full height, so near the north edge
-       up to range extra rows to the south come into sight */
+    /* BUG: a unit or city near the north edge sees up to range rows farther south than its
+       range. When top is cut to 0, the rows still run for the full width of 2 * range + 1. */
     if (top < 0)
         top = 0;
     left = x - width;
