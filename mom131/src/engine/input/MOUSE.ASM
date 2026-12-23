@@ -310,6 +310,7 @@ wmbu_poll:
         and     bx, MOUSE_BUTTON_LEFT OR MOUSE_BUTTON_RIGHT
         jne     wmbu_poll
 
+        ; Return 0, the buttons now up
         mov     ax, bx
         pop     ds
         pop     es
@@ -721,6 +722,8 @@ _Hold_Cursor_Drawing PROC FAR
         push    bx
         mov     bx, DGROUP
         mov     ds, bx
+
+        ; Keep the drawing's state for Resume_Cursor_Drawing, then turn the drawing off
         mov     bx, word ptr _cursor_drawing_on
         mov     word ptr _kept_cursor_drawing_on, bx
         sub     bx, bx
@@ -741,6 +744,8 @@ _Resume_Cursor_Drawing PROC FAR
         push    bx
         mov     bx, DGROUP
         mov     ds, bx
+
+        ; The drawing back on, or off, as it was at the hold
         mov     bx, word ptr _kept_cursor_drawing_on
         mov     word ptr _cursor_drawing_on, bx
         pop     bx
@@ -826,390 +831,395 @@ _Read_Game_Key PROC FAR
         mov     ah, KEYBOARD_READ_EXT
         int     INT_KEYBOARD
 
-        ; Esc
+        ; Each case below compares the whole keystroke word, or the scan code (AH) alone for
+        ; the keypad, and returns the game's code for a match; else it falls to the next case
+
+        ; Esc: 1Bh, its ASCII
         cmp     ax, KEY_ESC
-        jne     L1859C
+        jne     rgk_grey_left
         mov     ax, 1Bh
         pop     ds
         pop     es
         ret
 
         ; The grey arrow and editing keys: 1 to 0Ah
-L1859C:
-        cmp     ax, KEY_GREY_LEFT
-        jne     L185A7
+rgk_grey_left:
+        cmp     ax, KEY_GREY_LEFT                       ; grey Left: 1
+        jne     rgk_grey_right
         mov     ax, 1
         pop     ds
         pop     es
         ret
-L185A7:
-        cmp     ax, KEY_GREY_RIGHT
-        jne     L185B2
+rgk_grey_right:
+        cmp     ax, KEY_GREY_RIGHT                      ; grey Right: 2
+        jne     rgk_grey_up
         mov     ax, 2
         pop     ds
         pop     es
         ret
-L185B2:
-        cmp     ax, KEY_GREY_UP
-        jne     L185BD
+rgk_grey_up:
+        cmp     ax, KEY_GREY_UP                         ; grey Up: 3
+        jne     rgk_grey_down
         mov     ax, 3
         pop     ds
         pop     es
         ret
-L185BD:
-        cmp     ax, KEY_GREY_DOWN
-        jne     L185C8
+rgk_grey_down:
+        cmp     ax, KEY_GREY_DOWN                       ; grey Down: 4
+        jne     rgk_grey_pgup
         mov     ax, 4
         pop     ds
         pop     es
         ret
-L185C8:
-        cmp     ax, KEY_GREY_PGUP
-        jne     L185D3
+rgk_grey_pgup:
+        cmp     ax, KEY_GREY_PGUP                       ; grey PgUp: 5
+        jne     rgk_grey_pgdn
         mov     ax, 5
         pop     ds
         pop     es
         ret
-L185D3:
-        cmp     ax, KEY_GREY_PGDN
-        jne     L185DE
+rgk_grey_pgdn:
+        cmp     ax, KEY_GREY_PGDN                       ; grey PgDn: 6
+        jne     rgk_grey_home
         mov     ax, 6
         pop     ds
         pop     es
         ret
-L185DE:
-        cmp     ax, KEY_GREY_HOME
-        jne     L185E9
+rgk_grey_home:
+        cmp     ax, KEY_GREY_HOME                       ; grey Home: 7
+        jne     rgk_grey_end
         mov     ax, 7
         pop     ds
         pop     es
         ret
-L185E9:
-        cmp     ax, KEY_GREY_END
-        jne     L185F4
+rgk_grey_end:
+        cmp     ax, KEY_GREY_END                        ; grey End: 8
+        jne     rgk_grey_ins
         mov     ax, 8
         pop     ds
         pop     es
         ret
-L185F4:
-        cmp     ax, KEY_GREY_INS
-        jne     L185FF
+rgk_grey_ins:
+        cmp     ax, KEY_GREY_INS                        ; grey Ins: 9
+        jne     rgk_grey_del
         mov     ax, 9
         pop     ds
         pop     es
         ret
-L185FF:
-        cmp     ax, KEY_GREY_DEL
-        jne     L1860A
+rgk_grey_del:
+        cmp     ax, KEY_GREY_DEL                        ; grey Del: 0Ah
+        jne     rgk_backspace
         mov     ax, 0Ah
         pop     ds
         pop     es
         ret
 
         ; Backspace, Enter and Tab: 0Bh to 0Dh
-L1860A:
-        cmp     ax, KEY_BACKSPACE
-        jne     L18615
+rgk_backspace:
+        cmp     ax, KEY_BACKSPACE                       ; Backspace: 0Bh
+        jne     rgk_enter
         mov     ax, 0Bh
         pop     ds
         pop     es
         ret
-L18615:
-        cmp     ax, KEY_ENTER
-        jne     L18620
+rgk_enter:
+        cmp     ax, KEY_ENTER                           ; the main Enter: 0Ch
+        jne     rgk_tab
         mov     ax, 0Ch
         pop     ds
         pop     es
         ret
-L18620:
-        cmp     ax, KEY_TAB
-        jne     L1862B
+rgk_tab:
+        cmp     ax, KEY_TAB                             ; Tab: 0Dh
+        jne     rgk_f1
         mov     ax, 0Dh
         pop     ds
         pop     es
         ret
 
         ; F1 to F10: 0Eh to 17h
-L1862B:
-        cmp     ax, KEY_F1
-        jne     L18636
+rgk_f1:
+        cmp     ax, KEY_F1                              ; F1: 0Eh
+        jne     rgk_f2
         mov     ax, 0Eh
         pop     ds
         pop     es
         ret
-L18636:
-        cmp     ax, KEY_F2
-        jne     L18641
+rgk_f2:
+        cmp     ax, KEY_F2                              ; F2: 0Fh
+        jne     rgk_f3
         mov     ax, 0Fh
         pop     ds
         pop     es
         ret
-L18641:
-        cmp     ax, KEY_F3
-        jne     L1864C
+rgk_f3:
+        cmp     ax, KEY_F3                              ; F3: 10h
+        jne     rgk_f4
         mov     ax, 10h
         pop     ds
         pop     es
         ret
-L1864C:
-        cmp     ax, KEY_F4
-        jne     L18657
+rgk_f4:
+        cmp     ax, KEY_F4                              ; F4: 11h
+        jne     rgk_f5
         mov     ax, 11h
         pop     ds
         pop     es
         ret
-L18657:
-        cmp     ax, KEY_F5
-        jne     L18662
+rgk_f5:
+        cmp     ax, KEY_F5                              ; F5: 12h
+        jne     rgk_f6
         mov     ax, 12h
         pop     ds
         pop     es
         ret
-L18662:
-        cmp     ax, KEY_F6
-        jne     L1866D
+rgk_f6:
+        cmp     ax, KEY_F6                              ; F6: 13h
+        jne     rgk_f7
         mov     ax, 13h
         pop     ds
         pop     es
         ret
-L1866D:
-        cmp     ax, KEY_F7
-        jne     L18678
+rgk_f7:
+        cmp     ax, KEY_F7                              ; F7: 14h
+        jne     rgk_f8
         mov     ax, 14h
         pop     ds
         pop     es
         ret
-L18678:
-        cmp     ax, KEY_F8
-        jne     L18683
+rgk_f8:
+        cmp     ax, KEY_F8                              ; F8: 15h
+        jne     rgk_f9
         mov     ax, 15h
         pop     ds
         pop     es
         ret
-L18683:
-        cmp     ax, KEY_F9
-        jne     L1868E
+rgk_f9:
+        cmp     ax, KEY_F9                              ; F9: 16h
+        jne     rgk_f10
         mov     ax, 16h
         pop     ds
         pop     es
         ret
-L1868E:
-        cmp     ax, KEY_F10
-        jne     L18699
+rgk_f10:
+        cmp     ax, KEY_F10                             ; F10: 17h
+        jne     rgk_keypad_7
         mov     ax, 17h
         pop     ds
         pop     es
         ret
 
-        ; The keypad by scan code alone, whether Num Lock is on or off: the diagonals 7, 9, 1, 3
-L18699:
-        cmp     ah, SCAN_HOME
-        jne     L186A4
+        ; The keypad by scan code alone, whether Num Lock is on or off (the grey keys, with the
+        ; same scan codes, were taken above): the diagonals 7, 9, 1, 3
+rgk_keypad_7:
+        cmp     ah, SCAN_HOME                           ; keypad 7 or Home: 1Ah
+        jne     rgk_keypad_9
         mov     ax, 1Ah
         pop     ds
         pop     es
         ret
-L186A4:
-        cmp     ah, SCAN_PGUP
-        jne     L186AF
+rgk_keypad_9:
+        cmp     ah, SCAN_PGUP                           ; keypad 9 or PgUp: 19h
+        jne     rgk_keypad_1
         mov     ax, 19h
         pop     ds
         pop     es
         ret
-L186AF:
-        cmp     ah, SCAN_END
-        jne     L186BA
+rgk_keypad_1:
+        cmp     ah, SCAN_END                            ; keypad 1 or End: 1Ch
+        jne     rgk_keypad_3
         mov     ax, 1Ch
         pop     ds
         pop     es
         ret
-L186BA:
-        cmp     ah, SCAN_PGDN
-        jne     L186C5
+rgk_keypad_3:
+        cmp     ah, SCAN_PGDN                           ; keypad 3 or PgDn: 1Dh
+        jne     rgk_keypad_8
         mov     ax, 1Dh
         pop     ds
         pop     es
         ret
 
         ; ... the keypad's arrows 8, 2, 4, 6, as the grey arrows
-L186C5:
-        cmp     ah, SCAN_UP
-        jne     L186D0
+rgk_keypad_8:
+        cmp     ah, SCAN_UP                             ; keypad 8 or Up: 3
+        jne     rgk_keypad_2
         mov     ax, 3
         pop     ds
         pop     es
         ret
-L186D0:
-        cmp     ah, SCAN_DOWN
-        jne     L186DB
+rgk_keypad_2:
+        cmp     ah, SCAN_DOWN                           ; keypad 2 or Down: 4
+        jne     rgk_keypad_4
         mov     ax, 4
         pop     ds
         pop     es
         ret
-L186DB:
-        cmp     ah, SCAN_LEFT
-        jne     L186E6
+rgk_keypad_4:
+        cmp     ah, SCAN_LEFT                           ; keypad 4 or Left: 1
+        jne     rgk_keypad_6
         mov     ax, 1
         pop     ds
         pop     es
         ret
-L186E6:
-        cmp     ah, SCAN_RIGHT
-        jne     L186F1
+rgk_keypad_6:
+        cmp     ah, SCAN_RIGHT                          ; keypad 6 or Right: 2
+        jne     rgk_keypad_plus
         mov     ax, 2
         pop     ds
         pop     es
         ret
 
         ; ... the keypad's + and - as their ASCII, and its 5
-L186F1:
-        cmp     ah, SCAN_KEYPAD_PLUS
-        jne     L186FC
+rgk_keypad_plus:
+        cmp     ah, SCAN_KEYPAD_PLUS                    ; keypad +: '+' (2Bh)
+        jne     rgk_keypad_minus
         mov     ax, 2Bh
         pop     ds
         pop     es
         ret
-L186FC:
-        cmp     ah, SCAN_KEYPAD_MINUS
-        jne     L18707
+rgk_keypad_minus:
+        cmp     ah, SCAN_KEYPAD_MINUS                   ; keypad -: '-' (2Dh)
+        jne     rgk_keypad_5
         mov     ax, 2Dh
         pop     ds
         pop     es
         ret
-L18707:
-        cmp     ah, SCAN_KEYPAD_5
-        jne     L18712
+rgk_keypad_5:
+        cmp     ah, SCAN_KEYPAD_5                       ; keypad 5: 1Eh
+        jne     rgk_ctrl_grey_right
         mov     ax, 1Eh
         pop     ds
         pop     es
         ret
 
         ; Ctrl with an arrow, grey or keypad: 80h to 83h
-L18712:
-        cmp     ax, KEY_CTRL_GREY_RIGHT
-        jne     L1871D
+rgk_ctrl_grey_right:
+        cmp     ax, KEY_CTRL_GREY_RIGHT                 ; Ctrl+grey Right: 80h
+        jne     rgk_ctrl_grey_left
         mov     ax, 80h
         pop     ds
         pop     es
         ret
-L1871D:
-        cmp     ax, KEY_CTRL_GREY_LEFT
-        jne     L18728
+rgk_ctrl_grey_left:
+        cmp     ax, KEY_CTRL_GREY_LEFT                  ; Ctrl+grey Left: 81h
+        jne     rgk_ctrl_grey_up
         mov     ax, 81h
         pop     ds
         pop     es
         ret
-L18728:
-        cmp     ax, KEY_CTRL_GREY_UP
-        jne     L18733
+rgk_ctrl_grey_up:
+        cmp     ax, KEY_CTRL_GREY_UP                    ; Ctrl+grey Up: 82h
+        jne     rgk_ctrl_grey_down
         mov     ax, 82h
         pop     ds
         pop     es
         ret
-L18733:
-        cmp     ax, KEY_CTRL_GREY_DOWN
-        jne     L1873E
+rgk_ctrl_grey_down:
+        cmp     ax, KEY_CTRL_GREY_DOWN                  ; Ctrl+grey Down: 83h
+        jne     rgk_ctrl_right
         mov     ax, 83h
         pop     ds
         pop     es
         ret
-L1873E:
-        cmp     ax, KEY_CTRL_RIGHT
-        jne     L18749
+rgk_ctrl_right:
+        cmp     ax, KEY_CTRL_RIGHT                      ; Ctrl+keypad Right: 80h
+        jne     rgk_ctrl_left
         mov     ax, 80h
         pop     ds
         pop     es
         ret
-L18749:
-        cmp     ax, KEY_CTRL_LEFT
-        jne     L18754
+rgk_ctrl_left:
+        cmp     ax, KEY_CTRL_LEFT                       ; Ctrl+keypad Left: 81h
+        jne     rgk_ctrl_up
         mov     ax, 81h
         pop     ds
         pop     es
         ret
-L18754:
-        cmp     ax, KEY_CTRL_UP
-        jne     L1875F
+rgk_ctrl_up:
+        cmp     ax, KEY_CTRL_UP                         ; Ctrl+keypad Up: 82h
+        jne     rgk_ctrl_down
         mov     ax, 82h
         pop     ds
         pop     es
         ret
-L1875F:
-        cmp     ax, KEY_CTRL_DOWN
-        jne     L1876A
+rgk_ctrl_down:
+        cmp     ax, KEY_CTRL_DOWN                       ; Ctrl+keypad Down: 83h
+        jne     rgk_ctrl_home
         mov     ax, 83h
         pop     ds
         pop     es
         ret
 
         ; Ctrl with Home, PgUp, End, PgDn on the keypad: 84h to 87h
-L1876A:
-        cmp     ax, KEY_CTRL_HOME
-        jne     L18775
+rgk_ctrl_home:
+        cmp     ax, KEY_CTRL_HOME                       ; Ctrl+keypad Home: 84h
+        jne     rgk_ctrl_pgup
         mov     ax, 84h
         pop     ds
         pop     es
         ret
-L18775:
-        cmp     ax, KEY_CTRL_PGUP
-        jne     L18780
+rgk_ctrl_pgup:
+        cmp     ax, KEY_CTRL_PGUP                       ; Ctrl+keypad PgUp: 85h
+        jne     rgk_ctrl_end
         mov     ax, 85h
         pop     ds
         pop     es
         ret
-L18780:
-        cmp     ax, KEY_CTRL_END
-        jne     L1878B
+rgk_ctrl_end:
+        cmp     ax, KEY_CTRL_END                        ; Ctrl+keypad End: 86h
+        jne     rgk_ctrl_pgdn
         mov     ax, 86h
         pop     ds
         pop     es
         ret
-L1878B:
-        cmp     ax, KEY_CTRL_PGDN
-        jne     L18796
+rgk_ctrl_pgdn:
+        cmp     ax, KEY_CTRL_PGDN                       ; Ctrl+keypad PgDn: 87h
+        jne     rgk_shift_8
         mov     ax, 87h
         pop     ds
         pop     es
         ret
 
-        ; '*' on the main keyboard's 8 is no key (the keypad's '*' passes as ASCII)
-L18796:
+        ; '*' on the main keyboard's 8 is no key: 0 (the keypad's '*' passes as ASCII)
+rgk_shift_8:
         cmp     ax, KEY_SHIFT_8
-        jne     L187A0
+        jne     rgk_keypad_enter
         sub     ax, ax
         pop     ds
         pop     es
         ret
 
-        ; The keypad's Enter as Enter
-L187A0:
+        ; The keypad's Enter as Enter: 0Ch
+rgk_keypad_enter:
         cmp     ax, KEY_KEYPAD_ENTER
-        jne     L187AB
+        jne     rgk_ctrl_s
         mov     ax, 0Ch
         pop     ds
         pop     es
         ret
 
         ; Ctrl+S: 90h
-L187AB:
+rgk_ctrl_s:
         cmp     ax, KEY_CTRL_S
-        jne     L187B6
+        jne     rgk_f11
         mov     ax, 90h
         pop     ds
         pop     es
         ret
 
         ; F11: 91h
-L187B6:
+rgk_f11:
         cmp     ax, KEY_F11
-        jne     L187C1
+        jne     rgk_f12
         mov     ax, 91h
         pop     ds
         pop     es
         ret
 
-        ; F12: 92h, which the table below leaves as it is
-L187C1:
+        ; F12: 92h, which then goes through the table below and, matching no entry, comes out
+        ; as it is
+rgk_f12:
         cmp     ax, KEY_F12
         jne     rgk_alt_lookup
         mov     ax, 92h
@@ -1220,7 +1230,8 @@ rgk_alt_lookup:
         mov     dx, offset alt_key_last
         add     dx, 4
 
-        ; Found: return its code; past the last: return the keystroke itself
+        ; Compare the keystroke with each entry's keystroke word; past the last: return the
+        ; keystroke itself
 rgk_next_entry:
         mov     cx, word ptr cs:[bx]
         cmp     ax, cx
@@ -1229,6 +1240,8 @@ rgk_next_entry:
         cmp     bx, dx
         je      rgk_done
         jmp     short rgk_next_entry
+
+        ; Found: return the game's code, the entry's second word
 rgk_alt_found:
         inc     bx
         inc     bx
@@ -1422,6 +1435,8 @@ _Set_Click_Point PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
+
+        ; A point waits at (x, y); click_waiting and the buttons are left as they are
         mov     word ptr _click_point_waiting, 1
         mov     ax, x
         mov     word ptr _last_click_x, ax
@@ -1447,6 +1462,8 @@ _Set_Click PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
+
+        ; A click and its point wait, at (x, y) with the buttons
         mov     word ptr _click_point_waiting, 1
         mov     word ptr _click_waiting, 1
         mov     ax, x
@@ -1488,7 +1505,7 @@ _Set_Click_If_Button_Down PROC FAR
         pop     bp
         ret
 
-        ; A click waits, with its buttons and point
+        ; A click and its point wait, with the buttons kept and at (x, y)
 scibd_click:
         mov     word ptr _last_click_buttons, ax
         mov     word ptr _click_waiting, 1
@@ -1497,6 +1514,8 @@ scibd_click:
         mov     word ptr _last_click_x, ax
         mov     ax, y
         mov     word ptr _last_click_y, ax
+
+        ; Return 0, as for no click
         sub     ax, ax
         pop     ds
         pop     ds
@@ -1938,6 +1957,8 @@ _Copy_Back_Page_Under_Cursor PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
         mov     es, ax
+
+        ; Copy the back page's save over the shown page's, both in DGROUP
         mov     di, offset DGROUP:_cursor_background
         mov     si, offset DGROUP:_back_page_cursor_background
         mov     cx, CURSOR_BACKGROUND_WORDS             ; the whole save, header and all
@@ -2275,10 +2296,13 @@ _Draw_Cursor_Shown_Page PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
 
-        ; Draw shape DX at (BX, CX), unless there is none
+        ; No cursor shape: nothing to draw
         mov     dx, word ptr _cursor_shape
         cmp     dx, 0
         je      dcsp_done
+
+        ; Draw shape DX with its top-left at (BX, CX) = (x, y), the registers
+        ; Draw_Cursor_Shape_Shown_Page takes, with DS = DGROUP as it expects
         mov     bx, x
         mov     cx, y
         call    far ptr _Draw_Cursor_Shape_Shown_Page
@@ -2310,10 +2334,13 @@ _Draw_Cursor_Back_Page PROC FAR
         mov     ax, DGROUP
         mov     ds, ax
 
-        ; Draw shape DX at (BX, CX), unless there is none
+        ; No cursor shape: nothing to draw
         mov     dx, word ptr _cursor_shape
         cmp     dx, 0
         je      dcbp_done
+
+        ; Draw shape DX with its top-left at (BX, CX) = (x, y), the registers
+        ; Draw_Cursor_Shape_Back_Page takes, with DS = DGROUP as it expects
         mov     bx, x
         mov     cx, y
         call    far ptr _Draw_Cursor_Shape_Back_Page
