@@ -7158,11 +7158,11 @@ The end of a turn, and recomputing the cities' economy and farmers.
   WIZARDS.EXE 0x98369  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Fame`](#wizard_fame).  
   Called by [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
-- <a id="calculate_unit_movement"></a>**`Calculate_Unit_Movement`**: Returns the unit's movement in half moves: its type's, at least 3 moves with Flight (0x20000) and 2 with Chaos Channels wings (mutation 8), a move more with Endurance (0x2000), plus its hero items' movement; a ship's is half again or halved as more wizards' Wind Mastery is its owner's or not.  
+- <a id="calculate_unit_movement"></a>**`Calculate_Unit_Movement`**: Returns the unit's movement in half moves: its type's, at least 3 moves with Flight and 2 with Chaos Channels' Demon Wings, a move more with Endurance, plus its hero items' movement; a ship's is half again if its owner alone has Wind Mastery, halved if more of the other wizards have it than its owner.  
   `int far Calculate_Unit_Movement(int unit)`  
   WIZARDS.EXE 0x98494  
   Called by [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Fill_Combat_Grid`](#fill_combat_grid), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Unit_Turns`](#reset_unit_turns).
-- <a id="unit_not_fantastic_or_undead"></a>**`Unit_Not_Fantastic_Or_Undead`**: Returns 1 if the unit is neither fantastic (unit type ability 1) nor undead (mutation 0x20), as Chaos Channels and Call Chaos need (Black Channels takes undead too); else 0.  
+- <a id="unit_not_fantastic_or_undead"></a>**`Unit_Not_Fantastic_Or_Undead`**: Returns 1 if the unit is neither fantastic nor undead, as the unit enchantments for normal units only (spell type 15) and Call Chaos's Chaos Channels need (Black Channels takes undead too); else 0.  
   `int far Unit_Not_Fantastic_Or_Undead(int unit)`  
   WIZARDS.EXE 0x986BD  
   Called by [`Apply_Call_Chaos`](#apply_call_chaos), [`Cast_Overland_Spell`](#cast_overland_spell).
@@ -7185,7 +7185,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Set_Unit_Type_Upkeep_And_Sounds(void)`  
   WIZARDS.EXE 0x98A30  
   Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
-- <a id="remove_city_production_reports"></a>**`Remove_City_Production_Reports`**: Removes the production reports of city, which is leaving city_list, and renumbers those of the cities after it.  
+- <a id="remove_city_production_reports"></a>**`Remove_City_Production_Reports`**: Removes the production reports of city, which is leaving city_list (Remove_City), and renumbers those of the cities after it.  
   `void far Remove_City_Production_Reports(int city)`  
   WIZARDS.EXE 0x98EAF  
   Called by [`Remove_City`](#remove_city).

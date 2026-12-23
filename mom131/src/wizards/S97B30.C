@@ -48,15 +48,17 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
         if ((signed char)city_list[home_city].city_spells[0x18] > 0)  /* Altar of Battle */
             unit_list[unit_count].experience = level_experience[3];
         unit_list[unit_count].mutations = City_Weapon_Quality(home_city);
-        if (unit_types[unit_type].abilities & 0x20) {  /* Create Outpost: Settlers take a thousand people */
+        if (unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) {  /* Settlers take a thousand people */
             city_list[home_city].population = city_list[home_city].population - 1;
             if (city_list[home_city].population == 0) {
                 /* BUG: set before the fortress test below, so a fortress city refused its Settlers
-                   gets its thousand back but loses its growth toward the next one. */
+                   gets its thousand back but has its people toward the next thousand set to 30,
+                   whatever growth it had. */
                 city_list[home_city].population_tens = 3;
                 if (city_list[home_city].owner < num_players) {
-                    /* BUG: tests no fortress's active flag, so a city that was once a wizard's fortress
-                       still may not give up its last thousand, and the human is warned if it was theirs. */
+                    /* BUG: tests no fortress's active flag, so a city standing where a wizard's fortress
+                       once was (captured, or its wizard defeated) still may not give up its last
+                       thousand, and the human is warned if that fortress was theirs, whoever owns it now. */
                     for (player = 0; player < num_players; player++) {
                         if (city_list[home_city].x == wizard_fortresses[player].x
                             && city_list[home_city].y == wizard_fortresses[player].y
@@ -75,7 +77,7 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
         }
         if (wizard_records[owner].alchemy > 0 && unit_list[unit_count].mutations == 0)
             unit_list[unit_count].mutations = 1;  /* Magic Weapon */
-        if (wizard_records[owner].enchantments[11] > 0 && !(unit_types[unit_type].abilities & 1))  /* Doom Mastery, normal units */
+        if (wizard_records[owner].enchantments[11] > 0 && !(unit_types[unit_type].abilities & ABILITY_FANTASTIC))  /* Doom Mastery, normal units */
             Apply_Chaos_Channels(unit_count);
         unit_list[unit_count].level = Calc_Unit_Level(unit_count);
     } else if (home_city < -1) {
@@ -224,10 +226,10 @@ retry:  /* a goto, not a loop: a for (;;) with break gives other code */
     else return hero;
 }
 
-/* Returns the unit's movement in half moves: its type's, at least 3 moves with Flight (0x20000)
-   and 2 with Chaos Channels wings (mutation 8), a move more with Endurance (0x2000), plus its
-   hero items' movement; a ship's is half again or halved as more wizards' Wind Mastery is its
-   owner's or not. Enchantments and item powers share their bits. */
+/* Returns the unit's movement in half moves: its type's, at least 3 moves with Flight and 2
+   with Chaos Channels' Demon Wings, a move more with Endurance, plus its hero items'
+   movement; a ship's is half again if its owner alone has Wind Mastery, halved if more of the
+   other wizards have it than its owner. Unit enchantments and item powers share their bits. */
 int far Calculate_Unit_Movement(int unit)
 {
     int item_endurance;
@@ -245,7 +247,7 @@ int far Calculate_Unit_Movement(int unit)
         items = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
-                if ((long)(item_list[items[i]].powers & 0x2000) > 0) item_endurance = 1;
+                if ((long)(item_list[items[i]].powers & POWER_ENDURANCE) > 0) item_endurance = 1;
                 enchantments = enchantments | item_list[items[i]].powers;
                 item_movement += item_list[items[i]].movement;
             }
@@ -253,9 +255,9 @@ int far Calculate_Unit_Movement(int unit)
     }
     movement = unit_types[unit_list[unit].unit_type].movement;
     enchantments = enchantments | unit_list[unit].enchantments;
-    if (movement < 6 && (enchantments & 0x20000L)) movement = 6;
-    if ((unit_list[unit].mutations & 8) && movement < 4) movement = 4;
-    if ((enchantments & 0x2000) > 0 || item_endurance == 1) movement += 2;
+    if (movement < 6 && (enchantments & ENCHANTMENT_FLIGHT)) movement = 6;
+    if ((unit_list[unit].mutations & MUTATION_DEMON_WINGS) && movement < 4) movement = 4;
+    if ((enchantments & ENCHANTMENT_ENDURANCE) > 0 || item_endurance == 1) movement += 2;
     movement += item_movement;
     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
         wind_mastery = 0;
@@ -271,14 +273,15 @@ int far Calculate_Unit_Movement(int unit)
     return movement;
 }
 
-/* Returns 1 if the unit is neither fantastic (unit type ability 1) nor undead (mutation 0x20),
-   as Chaos Channels and Call Chaos need (Black Channels takes undead too); else 0. */
+/* Returns 1 if the unit is neither fantastic nor undead, as the unit enchantments for normal
+   units only (spell type 15) and Call Chaos's Chaos Channels need (Black Channels takes undead
+   too); else 0. */
 int far Unit_Not_Fantastic_Or_Undead(int unit)
 {
     int ok;
 
     ok = 1;
-    if ((unit_types[unit_list[unit].unit_type].abilities & 1) || (unit_list[unit].mutations & 0x20)) ok = 0;
+    if ((unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) || (unit_list[unit].mutations & MUTATION_UNDEAD)) ok = 0;
     return ok;
 }
 
@@ -339,7 +342,10 @@ int far Unit_Rating(int unit)
     int rating;
     int hit_points;     /* later the Thrown, Breath or Gaze range: one variable, as the bytes need */
 
-    if (unit < 0 || unit > unit_count) return 0;    /* the original lets unit_count itself through */
+    /* BUG: > where >= was meant, so unit_count itself, one past the last unit, is rated from
+       whatever record lies there instead of as 0; the AI's callers that pass a unit type for a
+       unit reach it. */
+    if (unit < 0 || unit > unit_count) return 0;
     rating = 0;
     Load_Battle_Unit(unit, battle_unit);
     hit_points = battle_unit->figures * battle_unit->hit_points - battle_unit->front_figure_damage;
@@ -573,8 +579,8 @@ void far Set_Unit_Type_Upkeep_And_Sounds(void)
     unit_types[197].sounds = 0x92;
 }
 
-/* Removes the production reports of city, which is leaving city_list, and renumbers those of
-   the cities after it. The report moved into a removed one's place is not checked again. */
+/* Removes the production reports of city, which is leaving city_list (Remove_City), and
+   renumbers those of the cities after it. */
 void far Remove_City_Production_Reports(int city)
 {
     int i;
@@ -585,6 +591,9 @@ void far Remove_City_Production_Reports(int city)
         if (production_reports[i].city > city) {
             production_reports[i].city = production_reports[i].city - 1;
         } else if (production_reports[i].city == city) {
+            /* BUG: moves down only the cities, not what they produced, so each later city is
+               reported with the building of the report before its own; and the report moved into
+               this place is not tested, so it is not renumbered, nor removed if it is this city's too. */
             for (j = i; j < num_production_reports; j++)
                 production_reports[j].city = production_reports[j + 1].city;
             num_production_reports = num_production_reports - 1;
