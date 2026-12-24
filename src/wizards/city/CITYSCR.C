@@ -29,26 +29,26 @@ unsigned char unit_spells_dissipated[20];    /* unit_list indices */
 char num_city_spells_dissipated;
 unsigned char city_spells_dissipated[20];    /* city_list indices */
 char global_spells_dissipated;    /* 1 if the player's global spells dissipated this turn */
-int screen_transition;    /* next page flip: 0 plain, 1 wipe, 2 fade in, 3 dissolve, 4 zoom, 5 copy */
+int screen_transition;    /* the next page flip, a TRANSITION_ constant */
 struct Path_Cache_Entry far *path_cache;
 unsigned far *ai_square_threats[2];    /* per plane, y * 60 + x: others' unit and lair guard strength / 10 (bits 0-13), 0x4000 owner at peace, 0x8000 city, lair or node */
 char far *city_area_squares;
 char far *shared_city_area_squares;
 struct Path_Map far *path_map;
 unsigned char far *terrain_minimap_colors;    /* by square_terrain tile */
-char (far *square_movement_costs)[6][40][60];
-char (far *square_explored)[40][60];
-char (far *square_flags)[40][60];
-unsigned char (far *square_terrain_specials)[40][60];
+char (far *square_movement_costs)[6][MAP_HEIGHT][MAP_WIDTH];
+char (far *square_explored)[MAP_HEIGHT][MAP_WIDTH];
+char (far *square_flags)[MAP_HEIGHT][MAP_WIDTH];
+unsigned char (far *square_terrain_specials)[MAP_HEIGHT][MAP_WIDTH];
 struct City_Data far *city_list;
 struct Lair_Site far *lair_sites;
 struct Tower_Site far *tower_sites;
 struct Fortress_Site far *wizard_fortresses;
 struct Magic_Node far *magic_nodes;
-unsigned char (far *square_landmass)[40][60];
+unsigned char (far *square_landmass)[MAP_HEIGHT][MAP_WIDTH];
 char far *sailing_block_exits;
 char far *walking_block_exits;
-unsigned (far *square_terrain)[40][60];
+unsigned (far *square_terrain)[MAP_HEIGHT][MAP_WIDTH];
 char far *racial_unrest[14];    /* [capital race][city race]: unrest in tens of percent */
 int city_walls_build_picture;
 int world_data_space_size;
@@ -187,8 +187,8 @@ int city_screen_new_building;    /* building_data index just completed, which th
 int build_screen_caller;    /* screen that opened the build screen: 1 cities screen, 2 city screen */
 char unused_BFB8[2];
 /*
- * Runs the city screen of city cur_city until the player leaves it for the main screen
- * (cur_screen 5), by OK, Esc or a click on one of the units in the city: resource breakdowns, the
+ * Runs the city screen of city cur_city until the player leaves it for the main screen,
+ * by OK, Esc or a click on one of the units in the city: resource breakdowns, the
  * Change, Buy and OK buttons, the spell list (scrolling, turning off the player's own), selling
  * back a building, the unit view of a unit (right click), setting the farmers, and a debug dump
  * on the X key.
@@ -200,8 +200,8 @@ void far Run_City_Screen(void)
     register int input;
 
     Set_City_Screen_Help();
-    if (screen_transition != 0 && screen_transition != 3)
-        screen_transition = 0;
+    if (screen_transition != TRANSITION_NONE && screen_transition != TRANSITION_DISSOLVE)
+        screen_transition = TRANSITION_NONE;
     path_shown = 0;
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_City_Screen, 1);
@@ -359,7 +359,7 @@ void far Run_City_Screen(void)
             } else {    /* empty, but the bytes have its jump */
             }
             done = 1;
-            cur_screen = 5;
+            cur_screen = SCREEN_MAIN;
         }
         if (input == city_buy_control) {
             Play_Click_Sound();
@@ -504,7 +504,7 @@ void far Run_City_Screen(void)
                 map_view_target_x = map_view_x;
                 map_view_target_y = map_view_y;
                 done = 1;
-                cur_screen = 5;
+                cur_screen = SCREEN_MAIN;
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 break;
@@ -675,11 +675,11 @@ void far Draw_City_Screen_Details(void)
     Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     strcpy(text_buf, race_types[city_list[cur_city].race].name);
-    if (random_events->plague_status == 2 && random_events->plague_city == cur_city) {
+    if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_city == cur_city) {
         unused_help_region14_entry = 0x300;
         strcat(text_buf, " (Plague)");
     }
-    if (random_events->population_boom_status == 2 && random_events->population_boom_city == cur_city) {
+    if (random_events->population_boom_status == EVENT_STATUS_LASTING && random_events->population_boom_city == cur_city) {
         unused_help_region14_entry = 769;
         strcat(text_buf, " (Pop. Boom)");
     }
@@ -786,15 +786,15 @@ void far Add_City_Screen_Controls(void)
 
     Clear_Controls();
     num_city_view_area_controls = 0;
-    map_grid_control = -1000;
-    minimap_control = -1000;
+    map_grid_control = NO_CONTROL;
+    minimap_control = NO_CONTROL;
     unused_BF94 = 0;
     for (i = 0; i < 9; i++)
         group_unit_controls[i] = -100;
-    city_buy_control = -1000;
-    city_change_control = -1000;
-    city_ok_control = -1000;
-    unused_city_control = -1000;
+    city_buy_control = NO_CONTROL;
+    city_change_control = NO_CONTROL;
+    city_ok_control = NO_CONTROL;
+    unused_city_control = NO_CONTROL;
     for (i = 0; i < num_cur_group_units; i++) {
         Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
         group_unit_controls[i] = Add_Click_Area(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
@@ -828,7 +828,7 @@ void far Add_City_View_Area_Controls(void)
    letter as hotkey, and the Esc hotkey. */
 void far Add_City_Buttons(void)
 {
-    city_buy_control = -1000;
+    city_buy_control = NO_CONTROL;
     if (city_buy_disabled == 0)
         city_buy_control = Add_Button(214, 188, "", city_buy_button_picture, "B", -1);
     city_change_control = Add_Button(247, 188, "", city_change_button_picture, "C", -1);
@@ -890,7 +890,7 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ".");
     if (event_music == 1) {
-        music = Load_LBX_Entry_Into_Space("MUSIC", 108, music_buf);
+        music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_BUILDING_FINISHED, music_buf);
         Play_Music_Or_Sound(music);
     }
     x = 0;
@@ -919,7 +919,7 @@ void far Name_Starting_City(register int city)
     int unused_result, x, y;
     char name[16], picked_name[16], cursor_colors[14];
 
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     cursor_colors[0] = 'a'; cursor_colors[1] = 'a'; cursor_colors[2] = 'b'; cursor_colors[3] = 'b';
     cursor_colors[4] = 'c'; cursor_colors[5] = 'c'; cursor_colors[6] = 'd'; cursor_colors[7] = 'd';
     cursor_colors[8] = 'e'; cursor_colors[9] = 'e'; cursor_colors[10] = 'f'; cursor_colors[11] = 'f';
@@ -941,7 +941,7 @@ void far Name_Starting_City(register int city)
     if (strlen(name) < 1)
         strcpy(name, picked_name);
     Far_String_Copy(&city_list[city], name, 0);
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
 }
 
 /* Redraws the Name Starting City dialog: the saved screen, the dialog's picture and its title. */
@@ -1159,7 +1159,7 @@ void far Draw_City_Map_Overlays(void)
             }
             x += 20;
             map_x++;
-            if (map_x >= 60)
+            if (map_x >= MAP_WIDTH)
                 map_x = 0;
         }
         y += 18;

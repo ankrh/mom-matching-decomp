@@ -41,7 +41,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
        holds 26; nothing is kept in the space after it (pad1598), so nothing is lost. */
     for (i = 0; i < 30; i++)
         src[i] = 0;
-    site_kind = 0;
+    site_kind = COMBAT_SITE_OPEN;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
             population = city_list[i].population;
@@ -51,13 +51,13 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
                is never set, and Build_Combat_Map's case 1 builds no walls. Fixed in CP 1.60
                (W541FIX, W687FIX). */
             if (population == 0) {
-                site_kind = 1;
+                site_kind = COMBAT_SITE_OUTPOST;
             } else {
-                site_kind = 2;
+                site_kind = COMBAT_SITE_CITY;
                 for (player = 0; player < num_players; player++) {
                     if (wizard_fortresses[player].active == 1 && wizard_fortresses[player].x == x &&
                         wizard_fortresses[player].y == y && wizard_fortresses[player].plane == plane) {
-                        site_kind = 3;
+                        site_kind = COMBAT_SITE_FORTRESS_CITY;
                         unused_fortress_found = 1;
                     }
                 }
@@ -92,21 +92,21 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
     combat_map->plane = plane;
     for (i = 0; i < 6; i++)
         if (tower_sites[i].x == x && tower_sites[i].y == y)
-            site_kind = 4;
+            site_kind = COMBAT_SITE_LAIR + LAIR_TOWER;
     for (i = 0; i < 30; i++)
         if (magic_nodes[i].x == x && magic_nodes[i].y == y && magic_nodes[i].plane == plane)
-            site_kind = 7 - magic_nodes[i].type;
+            site_kind = COMBAT_SITE_LAIR + LAIR_SORCERY_NODE - magic_nodes[i].type;
     for (i = 0; i < 102; i++)
         if (lair_sites[i].x == x && lair_sites[i].y == y && lair_sites[i].plane == plane &&
             lair_sites[i].active == 1)
-            site_kind = lair_sites[i].type + 4;
+            site_kind = lair_sites[i].type + COMBAT_SITE_LAIR;
     for (i = 0; i < 9; i++)
         road_flags[i] = 0;
     for (i = 0; i < 9; i++)
         river_flags[i] = 0;
     for (map_y = y - 1; map_y < y + 2; map_y++)
         for (map_x = x - 1; map_x < x + 2; map_x++)
-            if (map_y >= 0 && map_y < 40 && map_x >= 0 && map_x < 60 && (square_flags[plane][map_y][map_x] & SQUARE_ROAD))
+            if (map_y >= 0 && map_y < MAP_HEIGHT && map_x >= 0 && map_x < MAP_WIDTH && (square_flags[plane][map_y][map_x] & SQUARE_ROAD))
                 road_flags[map_x - x + (map_y - y + 1) * 3 + 1] = 1;
     if (square_flags[plane][y][x] & SQUARE_ENCHANTED_ROAD)
         enchanted_road = 1;
@@ -134,7 +134,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
         terrain_kind = 5;
     else
         terrain_kind = 0;
-    if (site_kind == 6)    /* a Nature Node is fought in forest */
+    if (site_kind == COMBAT_SITE_LAIR + LAIR_NATURE_NODE)    /* a Nature Node is fought in forest */
         terrain_kind = 6;
     if (plane == PLANE_MYRROR)
         city_walls_style = 1;
@@ -152,8 +152,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
 /*
  * Builds the combat map: the site's structure, a city's houses and walls, its Wall of Fire and
  * Wall of Darkness, then the terrain (on water, sea and any Floating Islands), roads, tiles,
- * move costs, decorations and terrain features. site_kind: 0 open land, 1 outpost, 2 city,
- * 3 city with fortress, 4 tower, 5-7 chaos, nature, sorcery node, 8-14 lairs; terrain_kind:
+ * move costs, decorations and terrain features. site_kind: a COMBAT_SITE_ constant; terrain_kind:
  * 0 water, 1 grasslands, swamp or river, 2 hills, 3 desert, 4 mountain, 5 tundra, 6 forest;
  * wall_spells: bit 0 Wall of Fire, bit 1 Wall of Darkness. flying_fortress goes unused.
  * Changed in CP 1.60 (W456FIX): at sea it no longer lays Floating Island squares; W457FEAT draws a
@@ -188,14 +187,14 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
        at walls. Build_Combat_Map sets combat_map->city_walls only at a city (cases 2 and 3);
        elsewhere it keeps what the reused screen space held. Fixed in CP 1.60 (W155FIX). */
     switch (site_kind) {
-    case 0:
-        combat_map->structure = 0;
+    case COMBAT_SITE_OPEN:
+        combat_map->structure = STRUCTURE_NONE;
         break;
-    case 1:
-        combat_map->structure = 1;
+    case COMBAT_SITE_OUTPOST:
+        combat_map->structure = STRUCTURE_OUTPOST;
         break;
-    case 2:
-        combat_map->structure = 2;
+    case COMBAT_SITE_CITY:
+        combat_map->structure = STRUCTURE_CITY;
         /* the houses stand in the block of squares x 5-8, y 10-13, off its corners if walls stand */
         if (population >= 12) {
             k = 0;
@@ -251,8 +250,8 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
             combat_map->wall_sections[2][2] = 0;
         }
         break;
-    case 3:
-        combat_map->structure = 3;
+    case COMBAT_SITE_FORTRESS_CITY:
+        combat_map->structure = STRUCTURE_FORTRESS_CITY;
         /* as a city, but square (6, 11) holds the fortress */
         if (population >= 11) {
             k = 0;
@@ -310,38 +309,38 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
             combat_map->wall_sections[2][2] = 0;
         }
         break;
-    case 4:
-        combat_map->structure = 5;
+    case COMBAT_SITE_LAIR + LAIR_TOWER:
+        combat_map->structure = STRUCTURE_TOWER;
         break;
-    case 5:
-        combat_map->structure = 10;
+    case COMBAT_SITE_LAIR + LAIR_CHAOS_NODE:
+        combat_map->structure = STRUCTURE_CHAOS_NODE;
         break;
-    case 6:
-        combat_map->structure = 11;
+    case COMBAT_SITE_LAIR + LAIR_NATURE_NODE:
+        combat_map->structure = STRUCTURE_NATURE_NODE;
         break;
-    case 7:
-        combat_map->structure = 9;
+    case COMBAT_SITE_LAIR + LAIR_SORCERY_NODE:
+        combat_map->structure = STRUCTURE_SORCERY_NODE;
         break;
-    case 8:
-        combat_map->structure = 6;
+    case COMBAT_SITE_LAIR + LAIR_MYSTERIOUS_CAVE:
+        combat_map->structure = STRUCTURE_CAVE;
         break;
-    case 9:
-        combat_map->structure = 4;
+    case COMBAT_SITE_LAIR + LAIR_DUNGEON:
+        combat_map->structure = STRUCTURE_RUINS;
         break;
-    case 10:
-        combat_map->structure = 7;
+    case COMBAT_SITE_LAIR + LAIR_ANCIENT_TEMPLE:
+        combat_map->structure = STRUCTURE_ANCIENT_TEMPLE;
         break;
-    case 11:
-        combat_map->structure = 8;
+    case COMBAT_SITE_LAIR + LAIR_ABANDONED_KEEP:
+        combat_map->structure = STRUCTURE_ABANDONED_KEEP;
         break;
-    case 12:
-        combat_map->structure = 6;
+    case COMBAT_SITE_LAIR + LAIR_MONSTER_LAIR:
+        combat_map->structure = STRUCTURE_CAVE;
         break;
-    case 13:
-        combat_map->structure = 4;
+    case COMBAT_SITE_LAIR + LAIR_RUINS:
+        combat_map->structure = STRUCTURE_RUINS;
         break;
-    case 14:
-        combat_map->structure = 12;
+    case COMBAT_SITE_LAIR + LAIR_FALLEN_TEMPLE:
+        combat_map->structure = STRUCTURE_FALLEN_TEMPLE;
         break;
     }
     Set_Random_Seed(saved_seed);
@@ -525,7 +524,7 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
                 blocked = 1;
             /* except on open land and at towers, not on the middle squares (5-7, 11-13); the
                empty branch is needed for the bytes */
-            if (site_kind == 0 || site_kind == 4) {
+            if (site_kind == COMBAT_SITE_OPEN || site_kind == COMBAT_SITE_LAIR + LAIR_TOWER) {
             } else if (y >= 11 && y <= 13 && x >= 5 && x <= 7)
                 blocked = 1;
             if (combat_map->roads[y][x] != 0)
@@ -534,11 +533,11 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
                 blocked = 1;
             if (combat_map->tiles[y][x] == 0xFF)
                 blocked = 1;
-            if (combat_map->structure != 0 && combat_map->structure != 11 && x >= 5 && x <= 7 &&
+            if (combat_map->structure != STRUCTURE_NONE && combat_map->structure != STRUCTURE_NATURE_NODE && x >= 5 && x <= 7 &&
                 y >= 10 && y <= 12)
                 blocked = 1;
             /* a city's: the squares of its walls' east and south sides */
-            if ((combat_map->structure == 2 || combat_map->structure == 3) &&
+            if ((combat_map->structure == STRUCTURE_CITY || combat_map->structure == STRUCTURE_FORTRESS_CITY) &&
                 ((x == 8 && y == 10) || (x == 8 && y == 11) || (x == 8 && y == 12) ||
                  (x == 8 && y == 13) || (x == 5 && y == 13) || (x == 6 && y == 13) ||
                  (x == 7 && y == 13) || (x == 8 && y == 13)))
@@ -601,7 +600,7 @@ void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
         blocked = 0;
         /* except on open land and at towers, not on the middle squares (5-7, 11-13); the empty
            branch is needed for the bytes */
-        if (site_kind == 0 || site_kind == 4) {
+        if (site_kind == COMBAT_SITE_OPEN || site_kind == COMBAT_SITE_LAIR + LAIR_TOWER) {
         } else if (y >= 11 && y <= 13 && x >= 5 && x <= 7)
             blocked = 1;
         if (combat_map->roads[y][x] != 0)
@@ -610,13 +609,13 @@ void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
             blocked = 1;
         if (combat_map->tiles[y][x] == 0xFF)
             blocked = 1;
-        if (combat_map->structure != 0 && combat_map->structure != 11 && x >= 5 && x <= 7 &&
+        if (combat_map->structure != STRUCTURE_NONE && combat_map->structure != STRUCTURE_NATURE_NODE && x >= 5 && x <= 7 &&
             y >= 10 && y <= 12)
             blocked = 1;
         /* BUG: on every battlefield, not only a city's, squares (8, 11-13) and (5-7, 13) get no
            terrain feature. The bracket of the structure test closes after the first square, so
            only (8, 10) is kept free for a city's walls alone. */
-        if (((combat_map->structure == 2 || combat_map->structure == 3) && x == 8 && y == 10) ||
+        if (((combat_map->structure == STRUCTURE_CITY || combat_map->structure == STRUCTURE_FORTRESS_CITY) && x == 8 && y == 10) ||
             (x == 8 && y == 11) || (x == 8 && y == 12) || (x == 8 && y == 13) ||
             (x == 5 && y == 13) || (x == 6 && y == 13) || (x == 7 && y == 13) ||
             (x == 8 && y == 13))
@@ -675,7 +674,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
         if (road_flags[5] == 1 || road_flags[2] == 1) {   /* east or north-east: to the east edge */
             x = centre_x;
             y = centre_y;
-            if (site_kind == 2 || site_kind == 3) {
+            if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
                 x = 7;
                 y = 12;
             }
@@ -710,7 +709,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
         if (road_flags[1] == 1 || road_flags[0] == 1) {   /* north or north-west: to the north edge */
             x = centre_x;
             y = centre_y;
-            if (site_kind == 2 || site_kind == 3) {
+            if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
                 x = 7;
                 y = 11;
             }
@@ -746,7 +745,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
         if (road_flags[3] == 1 || road_flags[6] == 1) {   /* west or south-west: to the west edge */
             x = centre_x;
             y = centre_y;
-            if (site_kind == 2 || site_kind == 3) {
+            if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
                 x = 6;
                 y = 12;
             }
@@ -781,7 +780,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
         if (road_flags[7] == 1 || road_flags[8] == 1) {   /* south or south-east: to the south edge */
             x = centre_x;
             y = centre_y;
-            if (site_kind == 2 || site_kind == 3) {
+            if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
                 x = 7;
                 y = 12;
             }
@@ -968,7 +967,7 @@ void far Fill_Combat_Terrain_Gaps(void)
 }
 
 /* Trims the combat map's rough ground (terrain 1): over 8 passes, a rough square next to a
-   terrain-2 square or on a road becomes open; at any site but open land (site_kind != 0) so do
+   terrain-2 square or on a road becomes open; at any site but open land so do
    the rough squares of the middle block, rows 10-13, columns 5-8, where its buildings stand. */
 void far Trim_Combat_Rough_Ground(int site_kind)
 {
@@ -991,7 +990,7 @@ void far Trim_Combat_Rough_Ground(int site_kind)
             }
         }
     }
-    if (site_kind != 0) {
+    if (site_kind != COMBAT_SITE_OPEN) {
         for (y = 10; y <= 13; y++)
             for (x = 5; x <= 8; x++)
                 if (combat_map->terrain[y][x] == 1)
@@ -1222,7 +1221,7 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
 
 /* Sets the combat map's four move cost grids from each square's terrain, roads and Floating
    Islands, makes the corners off the diamond-shaped battlefield impassable and, except on open
-   land or at a city (structure 0 or 2), the middle square (6, 11) too, where the outpost,
+   land or at a city, the middle square (6, 11) too, where the outpost,
    fortress, tower, node or lair stands. site_kind and city_walls go unused. */
 void far Set_Combat_Move_Costs(int unused_site_kind, int unused_city_walls)
 {
@@ -1317,7 +1316,7 @@ void far Set_Combat_Move_Costs(int unused_site_kind, int unused_city_walls)
         }
     }
 
-    if (combat_map->structure != 0 && combat_map->structure != 2) {
+    if (combat_map->structure != STRUCTURE_NONE && combat_map->structure != STRUCTURE_CITY) {
         combat_map->walking_costs[11][6] = 0xFF;
         combat_map->flying_costs[11][6] = 0xFF;
         combat_map->unused_walking_costs[11][6] = 0xFF;

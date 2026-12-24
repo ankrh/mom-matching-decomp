@@ -738,10 +738,10 @@ int far Unused_Three_Button_Dialog(char *title, char *label1, char *label2, char
     int input;
 
     done = 0;
-    screen_area = -1000;
-    button1 = -1000;
-    button2 = -1000;
-    button3 = -1000;
+    screen_area = NO_CONTROL;
+    button1 = NO_CONTROL;
+    button2 = NO_CONTROL;
+    button3 = NO_CONTROL;
     Disable_Redraw_Routine();
     /* done is never set: the loop ends only by a return. */
     while (done == 0) {

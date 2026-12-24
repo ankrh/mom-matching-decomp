@@ -1,5 +1,5 @@
 #include "GLOBALS.H"
-int background_music_track; /* MUSIC.LBX entry last played: 99 leading, 100 middle, 101 trailing */
+int background_music_track; /* the background music last played, a MUSIC_ constant */
 int music_check_turns = 0; /* turns since the last check, 0..4 */
 /* Draws each unit of the current group in the main screen's group window, on its backdrop, with its
    banner, damage, level and weapon, then steps the glow and weapon icon animations. Returns 0 when
@@ -65,7 +65,7 @@ int far Pick_Background_Music_Track(void)
 {
     int track, highest;
     int i, lowest, turn;
-    track = 100;
+    track = MUSIC_BACKGROUND_NEUTRAL;
     if (game_turn < 288)
         turn = game_turn - 1;
     else
@@ -83,9 +83,9 @@ int far Pick_Background_Music_Track(void)
     if (lowest == 0xFF)
         lowest = 0;
     if ((unsigned char)wizard_records[human_player].historian[turn] + highest / 10 >= highest)
-        track = 99;
+        track = MUSIC_BACKGROUND_GOOD;
     if (lowest > 0 && (unsigned char)wizard_records[human_player].historian[turn] - lowest / 10 <= lowest)
-        track = 101;
+        track = MUSIC_BACKGROUND_BAD;
     return track;
 }
 

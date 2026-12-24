@@ -155,7 +155,7 @@ void far Run_City_View_Screen(void)
         }
         redraw = 0;
     }
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Disable_Redraw_Routine();
     Clear_Help_Regions();
     Reset_Window();
@@ -1163,8 +1163,8 @@ void far Add_City_Spell_List_Controls(int left, int top)
 {
     int i;
 
-    city_spells_up_control = -1000;
-    city_spells_down_control = -1000;
+    city_spells_up_control = NO_CONTROL;
+    city_spells_down_control = NO_CONTROL;
     if (city_spells_scroll == 1) {
         city_spells_up_control = Add_Button(left + 62, top - 1, "", city_spells_up_arrow_picture, "", -1);
         city_spells_down_control = Add_Button(left + 62, top + 34, "", city_spells_down_arrow_picture, "", -1);
@@ -1558,7 +1558,7 @@ void far Run_Resource_Breakdown(int page)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        more_control = -1000;
+        more_control = NO_CONTROL;
         if (has_more == 1) {
             more_control = Add_Click_Area(217, 166, 240, 175, "M", -1);
         }

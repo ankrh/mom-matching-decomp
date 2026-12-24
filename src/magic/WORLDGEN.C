@@ -14,7 +14,7 @@ int map_direction_dy[5] = { 1, 0, -1, 0, 0 }; /* square y step of the same direc
 int opposite_direction[4] = { 2, 3, 0, 1 }; /* the direction opposite each direction */
 int scatter_direction_dx[5] = { 0, -1, 0, 1, 0 }; /* square x step of direction 0 south, 1 west, 2 north, 3 east */
 int scatter_direction_dy[5] = { 1, 0, -1, 0, 0 }; /* square y step of the same directions */
-struct Mouse_Region building_worlds_mouse_region = { 6, 0, 0, 0, 319, 199 };
+struct Mouse_Region building_worlds_mouse_region = { CURSOR_WAIT, 0, 0, 0, 319, 199 };
 
 /* Makes the computer wizards and their spells, then builds Arcanus and Myrror for a new game behind
    the "Building The Worlds..." progress bar: land, terrain, nodes, towers, lairs, fortresses,
@@ -124,8 +124,8 @@ void far Add_Land_Around_Island_Sites(int plane)
 {
     int x, y;
     int tile, i, on_tower, num_tries, dx, dy, add_land, neighbour;
-    for (y = 1; y < 39; y++) {
-        for (x = 1; x < 59; x++) {
+    for (y = 1; y < MAP_HEIGHT - 1; y++) {
+        for (x = 1; x < MAP_WIDTH - 1; x++) {
             tile = square_terrain[plane][y][x];
             on_tower = 0;
             for (i = 0; i < 6; i++)
@@ -233,10 +233,10 @@ void far Place_Towers(void)
             && Roll_Die(40) > 1)  /* Ocean on both */
             goto retry;
         for (i = 0; i < tower; i++)
-            if (Wrapped_Distance(x, y, tower_sites[i].x, tower_sites[i].y, 60) < min_distance)
+            if (Wrapped_Distance(x, y, tower_sites[i].x, tower_sites[i].y, MAP_WIDTH) < min_distance)
                 goto retry;
         for (i = 0; i < 30; i++)
-            if (Wrapped_Distance(x, y, magic_nodes[i].x, magic_nodes[i].y, 60) < 4)
+            if (Wrapped_Distance(x, y, magic_nodes[i].x, magic_nodes[i].y, MAP_WIDTH) < 4)
                 goto retry;
         tower_sites[tower].x = x;
         tower_sites[tower].y = y;
@@ -286,18 +286,18 @@ again:
             blocked = 1;
         for (k = 0; k < wizard; k++)
             if (wizard_fortresses[k].plane == plane &&
-                Wrapped_Distance(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, 60) < min_fortress_distance)
+                Wrapped_Distance(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, MAP_WIDTH) < min_fortress_distance)
                 blocked = 1;
         for (k = 0; k < 30; k++)
             if (magic_nodes[k].plane == plane &&
-                Wrapped_Distance(x, y, magic_nodes[k].x, magic_nodes[k].y, 60) < min_site_distance / 2)
+                Wrapped_Distance(x, y, magic_nodes[k].x, magic_nodes[k].y, MAP_WIDTH) < min_site_distance / 2)
                 blocked = 1;
         for (k = 0; k < 6; k++)
             if (Approximate_Distance(x, y, tower_sites[k].x, tower_sites[k].y) < min_site_distance / 2)
                 blocked = 1;
         for (k = 0; k < 102; k++)
             if (lair_sites[k].plane == plane &&
-                Wrapped_Distance(x, y, lair_sites[k].x, lair_sites[k].y, 60) < min_site_distance / 2)
+                Wrapped_Distance(x, y, lair_sites[k].x, lair_sites[k].y, MAP_WIDTH) < min_site_distance / 2)
                 blocked = 1;
         if (tries < 1000 && blocked == 1)
             goto retry;
@@ -329,7 +329,7 @@ again:
                 case 4: city_list[city_count].race = RACE_DWARVEN; break;
                 case 5: city_list[city_count].race = RACE_TROLL; break;
                 }
-            } else if (game_difficulty > 2) {
+            } else if (game_difficulty > DIFFICULTY_NORMAL) {
                 switch (Roll_Die(5)) {
                 case 1: city_list[city_count].race = RACE_KLACKON; break;
                 case 2: city_list[city_count].race = RACE_HIGH_ELF; break;
@@ -457,8 +457,8 @@ void far Clear_Landmasses(int plane)
 {
     int x, y;
     next_landmass = 1;
-    for (y = 0; y < 40; y++)
-        for (x = 0; x < 60; x++)
+    for (y = 0; y < MAP_HEIGHT; y++)
+        for (x = 0; x < MAP_WIDTH; x++)
             square_landmass[plane][y][x] = 0;
 }
 
@@ -557,7 +557,7 @@ void far Add_Tundra_Desert_And_Swamp(int plane)
     register int col;
 
     for (row = 2; row < 8; row++) {
-        for (col = 0; col < 60; col++) {
+        for (col = 0; col < MAP_WIDTH; col++) {
             if ((square_terrain[plane][row][col] == TERRAIN_GRASSLANDS
                 || square_terrain[plane][row][col] == TERRAIN_FOREST)  /* Grasslands, Forest */
                 && Roll_Die(8) + 2 >= row) {
@@ -590,10 +590,10 @@ void far Add_Tundra_Desert_And_Swamp(int plane)
                    edge, laying Desert among the Tundra there, and the other way round. row wraps
                    by 40 like col by 60, though the map does not wrap north and south. Fixed in
                    CP 1.60. */
-                if (col >= 60) col = col - 60;
-                if (row >= 40) row = row - 40;
-                if (col < 0) col = col + 60;
-                if (row < 0) row = row + 40;
+                if (col >= MAP_WIDTH) col = col - MAP_WIDTH;
+                if (row >= MAP_HEIGHT) row = row - MAP_HEIGHT;
+                if (col < 0) col = col + MAP_WIDTH;
+                if (row < 0) row = row + MAP_HEIGHT;
                 walk_x = col;
                 walk_y = row;
                 if (square_terrain[plane][walk_y][walk_x] != TERRAIN_OCEAN) {  /* any land */
@@ -622,10 +622,10 @@ void far Add_Tundra_Desert_And_Swamp(int plane)
                 direction = Roll_Die(4) - 1;
                 col = walk_x + scatter_direction_dx[direction];
                 row = walk_y + scatter_direction_dy[direction];
-                if (col >= 60) col = col - 60;
-                if (row >= 40) row = row - 40;
-                if (col < 0) col = col + 60;
-                if (row < 0) row = row + 40;
+                if (col >= MAP_WIDTH) col = col - MAP_WIDTH;
+                if (row >= MAP_HEIGHT) row = row - MAP_HEIGHT;
+                if (col < 0) col = col + MAP_WIDTH;
+                if (row < 0) row = row + MAP_HEIGHT;
                 walk_x = col;
                 walk_y = row;
                 if (square_terrain[plane][walk_y][walk_x] == TERRAIN_FOREST) {
@@ -646,8 +646,8 @@ void far Set_Terrain_By_Land_Height(int plane)
     int run_length;
     register int col;
 
-    for (row = 0; row < 40; row++) {
-        for (col = 0; col < 60; col++) {
+    for (row = 0; row < MAP_HEIGHT; row++) {
+        for (col = 0; col < MAP_WIDTH; col++) {
             if (square_terrain[plane][row][col] != TERRAIN_OCEAN) {
                 if (square_terrain[plane][row][col] > 3) {
                     if (square_terrain[plane][row][col] == 4 || square_terrain[plane][row][col] == 5) {
@@ -665,18 +665,18 @@ void far Set_Terrain_By_Land_Height(int plane)
             }
         }
     }
-    for (col = 0; col < 60; col++) {
+    for (col = 0; col < MAP_WIDTH; col++) {
         square_terrain[plane][0][col] = TERRAIN_TUNDRA;
         square_terrain[plane][39][col] = TERRAIN_TUNDRA;
         if (Roll_Die(4) == 1) {
             run_length = Roll_Die(4);
-            for (i = 0; i < run_length && col + i < 60; i++) {
+            for (i = 0; i < run_length && col + i < MAP_WIDTH; i++) {
                 square_terrain[plane][1][col + i] = TERRAIN_TUNDRA;
             }
         }
         if (Roll_Die(4) == 1) {
             run_length = Roll_Die(4);
-            for (i = 0; i < run_length && col + i < 60; i++) {
+            for (i = 0; i < run_length && col + i < MAP_WIDTH; i++) {
                 square_terrain[plane][38][col + i] = TERRAIN_TUNDRA;
             }
         }
@@ -711,8 +711,8 @@ void far Raise_Land(int plane)
     register int col;
     register int row;
 
-    for (row = 0; row < 40; row++)
-        for (col = 0; col < 60; col++)
+    for (row = 0; row < MAP_HEIGHT; row++)
+        for (col = 0; col < MAP_WIDTH; col++)
             square_terrain[plane][row][col] = TERRAIN_OCEAN;
     for (row = 0; row < 5; row++)
         for (col = 0; col < 5; col++)
@@ -722,13 +722,13 @@ void far Raise_Land(int plane)
     cell_height = 11;
     land_squares = 0;
     switch (land_size) {
-    case 0:  /* Small */
+    case LAND_SMALL:
         max_land_squares = 360;
         break;
-    case 1:  /* Medium */
+    case LAND_MEDIUM:
         max_land_squares = 480;
         break;
-    case 2:  /* Large */
+    case LAND_LARGE:
         max_land_squares = 720;
         break;
     }
@@ -747,13 +747,13 @@ void far Raise_Land(int plane)
         num_arms = Roll_Die(3) + 2;
         for (arm = 0; arm < num_arms; arm++) {
             switch (land_size) {
-            case 0:
+            case LAND_SMALL:
                 num_steps = Roll_Die(10) + 5;
                 break;
-            case 1:
+            case LAND_MEDIUM:
                 num_steps = Roll_Die(10) + 10;
                 break;
-            case 2:
+            case LAND_LARGE:
                 num_steps = Roll_Die(10) + 20;
                 break;
             }
@@ -781,7 +781,7 @@ void far Raise_Land(int plane)
                    differently */
                 if (next_x < 2) goto off_edge;
                 if (next_y < 4) goto off_edge;
-                if (next_x >= 58) goto off_edge;
+                if (next_x >= MAP_WIDTH - 2) goto off_edge;
                 if (next_y >= 36) {
                 off_edge:
                     last_direction = -1;
@@ -808,27 +808,27 @@ void far Place_Nodes(void)
         grid_y = node / 5 * 10;
         x = Roll_Die(24) + grid_x - 1;
         y = Roll_Die(20) + grid_y - 1;
-        if (x >= 60)
-            x = x - 60;
-        if (y >= 40)
-            y = y - 40;
+        if (x >= MAP_WIDTH)
+            x = x - MAP_WIDTH;
+        if (y >= MAP_HEIGHT)
+            y = y - MAP_HEIGHT;
         if (x < 0)
-            x = x + 60;
+            x = x + MAP_WIDTH;
         if (y < 0)
-            y = y + 40;
+            y = y + MAP_HEIGHT;
         /* off columns 3-56 or rows 2-36: one test with || compiles differently */
         if (x < 3)
             goto retry_arcanus;
         if (y < 2)
             goto retry_arcanus;
-        if (x >= 57)
+        if (x >= MAP_WIDTH - 3)
             goto retry_arcanus;
-        if (y >= 37)
+        if (y >= MAP_HEIGHT - 3)
             goto retry_arcanus;
         if (square_terrain[0][y][x] == TERRAIN_OCEAN && Roll_Die(40) != 1)  /* Ocean, 39 times in 40 */
             goto retry_arcanus;
         for (other = 0; other < node; other++)
-            if (Wrapped_Distance(x, y, magic_nodes[other].x, magic_nodes[other].y, 60) < 3)
+            if (Wrapped_Distance(x, y, magic_nodes[other].x, magic_nodes[other].y, MAP_WIDTH) < 3)
                 goto retry_arcanus;
         magic_nodes[node].x = x;
         magic_nodes[node].y = y;
@@ -848,21 +848,21 @@ void far Place_Nodes(void)
         grid_y = (node - 20) / 5 * 20;
         x = Roll_Die(24) + grid_x - 1;
         y = Roll_Die(40) + grid_y - 1;
-        if (x >= 60)
-            x = x - 60;
-        if (y >= 40)
-            y = y - 40;
+        if (x >= MAP_WIDTH)
+            x = x - MAP_WIDTH;
+        if (y >= MAP_HEIGHT)
+            y = y - MAP_HEIGHT;
         if (x < 0)
-            x = x + 60;
+            x = x + MAP_WIDTH;
         if (y < 0)
-            y = y + 40;
+            y = y + MAP_HEIGHT;
         if (x < 3)
             goto retry_myrror;
         if (y < 2)
             goto retry_myrror;
-        if (x >= 57)
+        if (x >= MAP_WIDTH - 3)
             goto retry_myrror;
-        if (y >= 37)
+        if (y >= MAP_HEIGHT - 3)
             goto retry_myrror;
         /* BUG: Myrror's nodes are kept off the squares that are Ocean on Arcanus, not on Myrror,
            so they may stand in Myrror's sea. The land test reads square_terrain[0], Arcanus's
@@ -871,7 +871,7 @@ void far Place_Nodes(void)
             goto retry_myrror;
         for (other = 0; other < node; other++)
             if (magic_nodes[other].plane == PLANE_MYRROR &&
-                Wrapped_Distance(x, y, magic_nodes[other].x, magic_nodes[other].y, 60) < 3)
+                Wrapped_Distance(x, y, magic_nodes[other].x, magic_nodes[other].y, MAP_WIDTH) < 3)
                 goto retry_myrror;
         magic_nodes[node].x = x;
         magic_nodes[node].y = y;
@@ -910,7 +910,7 @@ void far Place_Node_Aura(int num_squares, signed char far *aura_x, signed char f
             for (j = 0; j < i; j++) {
                 if (aura_x[j] == (char)new_x && aura_y[j] == (char)new_y) taken = 1;
             }
-            if (new_x <= 0 || new_y <= 0 || new_x >= 59 || new_y >= 39) taken = 1;
+            if (new_x <= 0 || new_y <= 0 || new_x >= MAP_WIDTH - 1 || new_y >= MAP_HEIGHT - 1) taken = 1;
         } while (taken == 1);
         aura_x[i] = new_x;
         aura_y[i] = new_y;
@@ -926,7 +926,7 @@ void far Place_Node_Aura(int num_squares, signed char far *aura_x, signed char f
                 if (aura_x[j] == (char)new_x && aura_y[j] == (char)new_y) taken = 1;
             }
             /* the casts, unlike the first loop's, give the original's byte compares */
-            if (new_x <= 0 || new_y <= 0 || (char)new_x >= 59 || (char)new_y >= 39) taken = 1;
+            if (new_x <= 0 || new_y <= 0 || (char)new_x >= MAP_WIDTH - 1 || (char)new_y >= MAP_HEIGHT - 1) taken = 1;
         } while (taken == 1);
         aura_x[i] = new_x;
         aura_y[i] = new_y;
@@ -1031,8 +1031,8 @@ void far Set_Square_Landmass(int plane, int x, int y)
         merged = found[i];
         for (j = i; j < num_found; j++)
             if (found[j] == merged) found[j] = landmass;
-        for (row = 0; row < 40; row++)
-            for (col = 0; col < 60; col++)
+        for (row = 0; row < MAP_HEIGHT; row++)
+            for (col = 0; col < MAP_WIDTH; col++)
                 if (square_landmass[plane][row][col] == merged) square_landmass[plane][row][col] = landmass;
     }
     square_landmass[plane][y][x] = landmass;
@@ -1075,7 +1075,7 @@ void far Generate_Lairs(void)
         if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
             goto retry_strong;
         for (j = 0; j < i + 42; j++)
-            if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
+            if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, MAP_WIDTH) < 2)
                 goto retry_strong;
         if (plane == PLANE_ARCANUS)
             level = Roll_Die(29) * 50 + 50;
@@ -1091,7 +1091,7 @@ void far Generate_Lairs(void)
         if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
             goto retry_weak;
         for (j = 0; j < num_strong_lairs + i + 42; j++)
-            if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
+            if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, MAP_WIDTH) < 2)
                 goto retry_weak;
         if (plane == PLANE_ARCANUS)
             level = Roll_Die(10) * 10;
@@ -1268,7 +1268,7 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
        random percent (more on Myrror) */
     treasure = magic_exe_unit_types[lair_sites[lair_idx].guard1_unit_type].cost * lair_sites[lair_idx].guard1_count
          + magic_exe_unit_types[lair_sites[lair_idx].guard2_unit_type].cost * lair_sites[lair_idx].guard2_count / 2;
-    if (game_difficulty != 4)
+    if (game_difficulty != DIFFICULTY_IMPOSSIBLE)
         treasure = ((long)treasure << 2) / (game_difficulty + 1);
     if (plane == PLANE_ARCANUS)
         treasure = (long)treasure * (Roll_Die(76) + 49) / 100;
@@ -1394,8 +1394,8 @@ void far Fit_Desert_Tiles(void)
     terrain_types = (int *)Near_Allocate_First(0xA00);
     Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_types, 0, 5, 512);
     for (plane = 0; plane < 2; plane++) {
-        for (row = 0; row < 40; row++) {
-            for (col = 0; col < 60; col++) {
+        for (row = 0; row < MAP_HEIGHT; row++) {
+            for (col = 0; col < MAP_WIDTH; col++) {
                 if (square_terrain[plane][row][col] == TERRAIN_LONE_DESERT) {
                     for (dy = -1; dy < 2; dy++) {
                         for (dx = -1; dx < 2; dx++) {
@@ -1409,8 +1409,8 @@ void far Fit_Desert_Tiles(void)
         }
     }
     for (plane = 0; plane < 2; plane++) {
-        for (row = 0; row < 40; row++) {
-            for (col = 0; col < 60; col++) {
+        for (row = 0; row < MAP_HEIGHT; row++) {
+            for (col = 0; col < MAP_WIDTH; col++) {
                 if (square_terrain[plane][row][col] == TERRAIN_DESERT
                     || square_terrain[plane][row][col] == TERRAIN_DESERT_2
                     || square_terrain[plane][row][col] == TERRAIN_DESERT_3
@@ -1419,11 +1419,11 @@ void far Fit_Desert_Tiles(void)
                     mask = 0;
                     if (Is_Desert_Square(col - 1, row - 1, plane) == 0 && col - 1 >= 0 && row - 1 >= 0) mask++;
                     if (Is_Desert_Square(col, row - 1, plane) == 0 && row - 1 >= 0) mask += 2;
-                    if (Is_Desert_Square(col + 1, row - 1, plane) == 0 && col + 1 < 60 && row - 1 >= 0) mask += 4;
-                    if (Is_Desert_Square(col + 1, row, plane) == 0 && col + 1 < 60) mask += 8;
-                    if (Is_Desert_Square(col + 1, row + 1, plane) == 0 && col + 1 < 60 && row + 1 < 40) mask += 16;
-                    if (Is_Desert_Square(col, row + 1, plane) == 0 && row + 1 < 40) mask += 32;
-                    if (Is_Desert_Square(col - 1, row + 1, plane) == 0 && col - 1 >= 0 && row + 1 < 40) mask += 64;
+                    if (Is_Desert_Square(col + 1, row - 1, plane) == 0 && col + 1 < MAP_WIDTH && row - 1 >= 0) mask += 4;
+                    if (Is_Desert_Square(col + 1, row, plane) == 0 && col + 1 < MAP_WIDTH) mask += 8;
+                    if (Is_Desert_Square(col + 1, row + 1, plane) == 0 && col + 1 < MAP_WIDTH && row + 1 < MAP_HEIGHT) mask += 16;
+                    if (Is_Desert_Square(col, row + 1, plane) == 0 && row + 1 < MAP_HEIGHT) mask += 32;
+                    if (Is_Desert_Square(col - 1, row + 1, plane) == 0 && col - 1 >= 0 && row + 1 < MAP_HEIGHT) mask += 64;
                     if (Is_Desert_Square(col - 1, row, plane) == 0 && col - 1 >= 0) mask += 128;
                     if (mask > 0) {
                         square_terrain[plane][row][col] = terrain_types[mask] + TERRAIN_FIRST_DESERT_EDGE - TERRAIN_FIRST_SHORE;
@@ -1453,12 +1453,12 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
     terrain_types = (int (*)[256])Near_Allocate_First(0xA00);
     Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_types, 0, 5, 512);
     for (plane = 0; plane < 2; plane++) {
-        for (row = 0; row < 40; row++) {
-            for (col = 0; col < 60; col++) {
+        for (row = 0; row < MAP_HEIGHT; row++) {
+            for (col = 0; col < MAP_WIDTH; col++) {
                 if (square_terrain[plane][row][col] == TERRAIN_OCEAN) {
                     mask = 0;
                     wrapped_col = col - 1;
-                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (wrapped_col < 0) wrapped_col += MAP_WIDTH;
                     if (square_terrain[plane][row - 1][wrapped_col] >= TERRAIN_GRASSLANDS
                         && square_terrain[plane][row - 1][wrapped_col] <= TERRAIN_HILLS
                         && row - 1 >= 0) mask++;
@@ -1466,29 +1466,29 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
                         && square_terrain[plane][row - 1][col] <= TERRAIN_HILLS
                         && row - 1 >= 0) mask += 2;
                     wrapped_col = col + 1;
-                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (wrapped_col >= MAP_WIDTH) wrapped_col -= MAP_WIDTH;
                     if (square_terrain[plane][row - 1][wrapped_col] >= TERRAIN_GRASSLANDS
                         && square_terrain[plane][row - 1][wrapped_col] <= TERRAIN_HILLS
                         && row - 1 >= 0) mask += 4;
                     wrapped_col = col + 1;
-                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (wrapped_col >= MAP_WIDTH) wrapped_col -= MAP_WIDTH;
                     if (square_terrain[plane][row][wrapped_col] >= TERRAIN_GRASSLANDS
                         && square_terrain[plane][row][wrapped_col] <= TERRAIN_HILLS) mask += 8;
                     wrapped_col = col + 1;
-                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (wrapped_col >= MAP_WIDTH) wrapped_col -= MAP_WIDTH;
                     if (square_terrain[plane][row + 1][wrapped_col] >= TERRAIN_GRASSLANDS
                         && square_terrain[plane][row + 1][wrapped_col] <= TERRAIN_HILLS
-                        && row < 40) mask += 16;
+                        && row < MAP_HEIGHT) mask += 16;
                     if (square_terrain[plane][row + 1][col] >= TERRAIN_GRASSLANDS
                         && square_terrain[plane][row + 1][col] <= TERRAIN_HILLS
-                        && row < 40) mask += 32;
+                        && row < MAP_HEIGHT) mask += 32;
                     wrapped_col = col - 1;
-                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (wrapped_col < 0) wrapped_col += MAP_WIDTH;
                     if (square_terrain[plane][row + 1][wrapped_col] >= TERRAIN_GRASSLANDS
                         && square_terrain[plane][row + 1][wrapped_col] <= TERRAIN_HILLS
-                        && row < 40) mask += 64;
+                        && row < MAP_HEIGHT) mask += 64;
                     wrapped_col = col - 1;
-                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (wrapped_col < 0) wrapped_col += MAP_WIDTH;
                     if (square_terrain[plane][row][wrapped_col] >= TERRAIN_GRASSLANDS
                         && square_terrain[plane][row][wrapped_col] <= TERRAIN_HILLS) mask += 128;
                     if (mask > 0) square_terrain[plane][row][col] = terrain_types[0][mask];
@@ -1497,8 +1497,8 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
         }
     }
     for (plane = 0; plane < 2; plane++) {
-        for (row = 0; row < 40; row++) {
-            for (col = 0; col < 60; col++) {
+        for (row = 0; row < MAP_HEIGHT; row++) {
+            for (col = 0; col < MAP_WIDTH; col++) {
                 if (square_terrain[plane][row][col] == TERRAIN_MOUNTAIN) {
                     mask = 0;
                     if ((square_terrain[plane][row - 1][col - 1] == TERRAIN_MOUNTAIN
@@ -1512,23 +1512,23 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
                     if ((square_terrain[plane][row - 1][col + 1] == TERRAIN_MOUNTAIN
                          || (square_terrain[plane][row - 1][col + 1] >= TERRAIN_FIRST_MOUNTAIN_EDGE
                              && square_terrain[plane][row - 1][col + 1] <= TERRAIN_LAST_MOUNTAIN_EDGE))
-                        && col + 1 < 60 && row - 1 >= 0) mask += 4;
+                        && col + 1 < MAP_WIDTH && row - 1 >= 0) mask += 4;
                     if ((square_terrain[plane][row][col + 1] == TERRAIN_MOUNTAIN
                          || (square_terrain[plane][row][col + 1] >= TERRAIN_FIRST_MOUNTAIN_EDGE
                              && square_terrain[plane][row][col + 1] <= TERRAIN_LAST_MOUNTAIN_EDGE))
-                        && col + 1 < 60) mask += 8;
+                        && col + 1 < MAP_WIDTH) mask += 8;
                     if ((square_terrain[plane][row + 1][col + 1] == TERRAIN_MOUNTAIN
                          || (square_terrain[plane][row + 1][col + 1] >= TERRAIN_FIRST_MOUNTAIN_EDGE
                              && square_terrain[plane][row + 1][col + 1] <= TERRAIN_LAST_MOUNTAIN_EDGE))
-                        && col + 1 < 60 && row < 40) mask += 16;
+                        && col + 1 < MAP_WIDTH && row < MAP_HEIGHT) mask += 16;
                     if ((square_terrain[plane][row + 1][col] == TERRAIN_MOUNTAIN
                          || (square_terrain[plane][row + 1][col] >= TERRAIN_FIRST_MOUNTAIN_EDGE
                              && square_terrain[plane][row + 1][col] <= TERRAIN_LAST_MOUNTAIN_EDGE))
-                        && row < 40) mask += 32;
+                        && row < MAP_HEIGHT) mask += 32;
                     if ((square_terrain[plane][row + 1][col - 1] == TERRAIN_MOUNTAIN
                          || (square_terrain[plane][row + 1][col - 1] >= TERRAIN_FIRST_MOUNTAIN_EDGE
                              && square_terrain[plane][row + 1][col - 1] <= TERRAIN_LAST_MOUNTAIN_EDGE))
-                        && col - 1 >= 0 && row < 40) mask += 64;
+                        && col - 1 >= 0 && row < MAP_HEIGHT) mask += 64;
                     if ((square_terrain[plane][row][col - 1] == TERRAIN_MOUNTAIN
                          || (square_terrain[plane][row][col - 1] >= TERRAIN_FIRST_MOUNTAIN_EDGE
                              && square_terrain[plane][row][col - 1] <= TERRAIN_LAST_MOUNTAIN_EDGE))
@@ -1539,8 +1539,8 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
         }
     }
     for (plane = 0; plane < 2; plane++) {
-        for (row = 0; row < 40; row++) {
-            for (col = 0; col < 60; col++) {
+        for (row = 0; row < MAP_HEIGHT; row++) {
+            for (col = 0; col < MAP_WIDTH; col++) {
                 if (square_terrain[plane][row][col] == TERRAIN_TUNDRA) {
                     /* BUG: Tundra in the bottom row may get south edges, toward Myrror's top row
                        where it has Desert (Arcanus) or toward nothing (Myrror), and Tundra in the
@@ -1550,7 +1550,7 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
                        column wraps. */
                     mask = 0;
                     wrapped_col = col - 1;
-                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (wrapped_col < 0) wrapped_col += MAP_WIDTH;
                     if (square_terrain[plane][row - 1][wrapped_col] != TERRAIN_TUNDRA
                         && (square_terrain[plane][row - 1][wrapped_col] < TERRAIN_FIRST_TUNDRA_EDGE
                             || square_terrain[plane][row - 1][wrapped_col] > NUM_TERRAINS)
@@ -1560,35 +1560,35 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
                             || square_terrain[plane][row - 1][col] > NUM_TERRAINS)
                         && row - 1 >= 0) mask += 2;
                     wrapped_col = col + 1;
-                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (wrapped_col >= MAP_WIDTH) wrapped_col -= MAP_WIDTH;
                     if (square_terrain[plane][row - 1][wrapped_col] != TERRAIN_TUNDRA
                         && (square_terrain[plane][row - 1][wrapped_col] < TERRAIN_FIRST_TUNDRA_EDGE
                             || square_terrain[plane][row - 1][wrapped_col] > NUM_TERRAINS)
                         && row - 1 >= 0) mask += 4;
                     wrapped_col = col + 1;
-                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (wrapped_col >= MAP_WIDTH) wrapped_col -= MAP_WIDTH;
                     if (square_terrain[plane][row][wrapped_col] != TERRAIN_TUNDRA
                         && (square_terrain[plane][row][wrapped_col] < TERRAIN_FIRST_TUNDRA_EDGE
                             || square_terrain[plane][row][wrapped_col] > NUM_TERRAINS)
-                        && col + 1 < 60) mask += 8;
+                        && col + 1 < MAP_WIDTH) mask += 8;
                     wrapped_col = col + 1;
-                    if (wrapped_col >= 60) wrapped_col -= 60;
+                    if (wrapped_col >= MAP_WIDTH) wrapped_col -= MAP_WIDTH;
                     if (square_terrain[plane][row + 1][wrapped_col] != TERRAIN_TUNDRA
                         && (square_terrain[plane][row + 1][wrapped_col] < TERRAIN_FIRST_TUNDRA_EDGE
                             || square_terrain[plane][row + 1][wrapped_col] > NUM_TERRAINS)
-                        && row < 40) mask += 16;
+                        && row < MAP_HEIGHT) mask += 16;
                     if (square_terrain[plane][row + 1][col] != TERRAIN_TUNDRA
                         && (square_terrain[plane][row + 1][col] < TERRAIN_FIRST_TUNDRA_EDGE
                             || square_terrain[plane][row + 1][col] > NUM_TERRAINS)
-                        && row < 40) mask += 32;
+                        && row < MAP_HEIGHT) mask += 32;
                     wrapped_col = col - 1;
-                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (wrapped_col < 0) wrapped_col += MAP_WIDTH;
                     if (square_terrain[plane][row + 1][wrapped_col] != TERRAIN_TUNDRA
                         && (square_terrain[plane][row + 1][wrapped_col] < TERRAIN_FIRST_TUNDRA_EDGE
                             || square_terrain[plane][row + 1][wrapped_col] > NUM_TERRAINS)
-                        && row < 40) mask += 64;
+                        && row < MAP_HEIGHT) mask += 64;
                     wrapped_col = col - 1;
-                    if (wrapped_col < 0) wrapped_col += 60;
+                    if (wrapped_col < 0) wrapped_col += MAP_WIDTH;
                     if (square_terrain[plane][row][wrapped_col] != TERRAIN_TUNDRA
                         && (square_terrain[plane][row][wrapped_col] < TERRAIN_FIRST_TUNDRA_EDGE
                             || square_terrain[plane][row][wrapped_col] > NUM_TERRAINS)) mask += 128;
@@ -1598,8 +1598,8 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
         }
     }
     for (plane = 0; plane < 2; plane++) {
-        for (row = 0; row < 40; row++) {
-            for (col = 0; col < 60; col++) {
+        for (row = 0; row < MAP_HEIGHT; row++) {
+            for (col = 0; col < MAP_WIDTH; col++) {
                 if (square_terrain[plane][row][col] == TERRAIN_HILLS) {
                     mask = 0;
                     if ((square_terrain[plane][row - 1][col - 1] == TERRAIN_HILLS
@@ -1613,23 +1613,23 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
                     if ((square_terrain[plane][row - 1][col + 1] == TERRAIN_HILLS
                          || (square_terrain[plane][row - 1][col + 1] >= TERRAIN_FIRST_HILLS_EDGE
                              && square_terrain[plane][row - 1][col + 1] <= TERRAIN_LAST_HILLS_EDGE))
-                        && col + 1 < 60 && row - 1 >= 0) mask += 4;
+                        && col + 1 < MAP_WIDTH && row - 1 >= 0) mask += 4;
                     if ((square_terrain[plane][row][col + 1] == TERRAIN_HILLS
                          || (square_terrain[plane][row][col + 1] >= TERRAIN_FIRST_HILLS_EDGE
                              && square_terrain[plane][row][col + 1] <= TERRAIN_LAST_HILLS_EDGE))
-                        && col + 1 < 60) mask += 8;
+                        && col + 1 < MAP_WIDTH) mask += 8;
                     if ((square_terrain[plane][row + 1][col + 1] == TERRAIN_HILLS
                          || (square_terrain[plane][row + 1][col + 1] >= TERRAIN_FIRST_HILLS_EDGE
                              && square_terrain[plane][row + 1][col + 1] <= TERRAIN_LAST_HILLS_EDGE))
-                        && col + 1 < 60 && row < 40) mask += 16;
+                        && col + 1 < MAP_WIDTH && row < MAP_HEIGHT) mask += 16;
                     if ((square_terrain[plane][row + 1][col] == TERRAIN_HILLS
                          || (square_terrain[plane][row + 1][col] >= TERRAIN_FIRST_HILLS_EDGE
                              && square_terrain[plane][row + 1][col] <= TERRAIN_LAST_HILLS_EDGE))
-                        && row < 40) mask += 32;
+                        && row < MAP_HEIGHT) mask += 32;
                     if ((square_terrain[plane][row + 1][col - 1] == TERRAIN_HILLS
                          || (square_terrain[plane][row + 1][col - 1] >= TERRAIN_FIRST_HILLS_EDGE
                              && square_terrain[plane][row + 1][col - 1] <= TERRAIN_LAST_HILLS_EDGE))
-                        && col - 1 >= 0 && row < 40) mask += 64;
+                        && col - 1 >= 0 && row < MAP_HEIGHT) mask += 64;
                     if ((square_terrain[plane][row][col - 1] == TERRAIN_HILLS
                          || (square_terrain[plane][row][col - 1] >= TERRAIN_FIRST_HILLS_EDGE
                              && square_terrain[plane][row][col - 1] <= TERRAIN_LAST_HILLS_EDGE))
@@ -1669,8 +1669,8 @@ void far Vary_Terrain_Tiles(void)
     terrain_types = Near_Allocate_First(0xA00);
     Load_LBX_Records_To_Buffer("TERRTYPE", 0, terrain_types, 0, 5, 512);
     for (plane = 0; plane < 2; plane++) {
-        for (row = 0; row < 40; row++) {
-            for (col = 0; col < 60; col++) {
+        for (row = 0; row < MAP_HEIGHT; row++) {
+            for (col = 0; col < MAP_WIDTH; col++) {
                 if (square_terrain[plane][row][col] == TERRAIN_GRASSLANDS) {
                     roll = Roll_Die(4);
                     switch (roll) {
@@ -1827,8 +1827,8 @@ void far Set_River_And_Mouth_Tiles(int plane)
     register int x;
     register int y;
 
-    for (y = 0; y < 40; y++) {
-        for (x = 0; x < 60; x++) {
+    for (y = 0; y < MAP_HEIGHT; y++) {
+        for (x = 0; x < MAP_WIDTH; x++) {
             tile = square_terrain[plane][y][x];
             if (Is_River_Square(x, y, plane) == 1)
                 tile = TERRAIN_NEW_RIVER;
@@ -2353,7 +2353,7 @@ int far Place_Neutral_Cities(int plane)
                 blocked = 1;
         for (i = 0; i < city_count; i++)
             if (city_list[i].plane == plane &&
-                Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60) < 4)
+                Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, MAP_WIDTH) < 4)
                 blocked = 1;
         for (i = 0; i < 30; i++)
             if (magic_nodes[i].plane == plane &&
@@ -2441,7 +2441,7 @@ int far Place_Neutral_Cities(int plane)
         city_list[city_count].plane = plane;
         city_list[city_count].owner = PLAYER_NEUTRAL;
         city_list[city_count].population = Roll_Die(4) + (game_difficulty + 1) / 3 + 1;
-        if (game_difficulty > 2 && Roll_Die(5) == 1)
+        if (game_difficulty > DIFFICULTY_NORMAL && Roll_Die(5) == 1)
             city_list[city_count].population = Roll_Die(10) + (game_difficulty + 1) / 3;
         city_list[city_count].size = city_list[city_count].population / 4;
         city_list[city_count].num_buildings = 0;
@@ -2614,8 +2614,8 @@ void far Build_Neutral_City_Roads(int plane)
     signed char path_xs[70];
     signed char path_ys[70];
 
-    for (y = 0; y < 40; y++)
-        for (x = 0; x < 60; x++)
+    for (y = 0; y < MAP_HEIGHT; y++)
+        for (x = 0; x < MAP_WIDTH; x++)
             square_flags[plane][y][x] = 0;
 
     for (city1 = 0; city1 < city_count; city1++) {
@@ -2636,7 +2636,7 @@ void far Build_Neutral_City_Roads(int plane)
                 continue;
             if (Approximate_Distance(city1_x, city1_y, city2_x, city2_y) >= 11)
                 continue;
-            path_length = Get_Wrapped_Line_Path(city1_x, city1_y, city2_x, city2_y, path_xs, path_ys, 60);
+            path_length = Get_Wrapped_Line_Path(city1_x, city1_y, city2_x, city2_y, path_xs, path_ys, MAP_WIDTH);
             blocked = 0;
             /* the path's last square is the second city's */
             for (step = 0; step < path_length - 1 && blocked == 0; step++) {
@@ -2703,8 +2703,8 @@ void far Place_Terrain_Specials(int plane)
     int spacing;
     int x, y;
 
-    for (y = 0; y < 40; y++)
-        for (x = 0; x < 60; x++) {
+    for (y = 0; y < MAP_HEIGHT; y++)
+        for (x = 0; x < MAP_WIDTH; x++) {
             square_terrain_specials[plane][y][x] = 0;
             square_flags[plane][y][x] = 0;
         }
@@ -2712,8 +2712,8 @@ void far Place_Terrain_Specials(int plane)
         spacing = 4;
     else
         spacing = 3;
-    for (grid_y = 0; grid_y < 40; grid_y += spacing)
-        for (grid_x = 0; grid_x < 60; grid_x += spacing) {
+    for (grid_y = 0; grid_y < MAP_HEIGHT; grid_y += spacing)
+        for (grid_x = 0; grid_x < MAP_WIDTH; grid_x += spacing) {
             /* a quirk of the original: the square may lie past the map's bottom or east edge */
             y = grid_y + Roll_Die(spacing * 2);
             x = grid_x + Roll_Die(spacing * 2);
@@ -2735,7 +2735,7 @@ void far Place_Terrain_Specials(int plane)
                may change (Myrror's own pass then clears their specials); past Myrror's, the memory after
                its maps. || where && was meant makes the edge test always true. Fixed in CP 1.60. */
             if (square_terrain_specials[plane][y][x] == 0 && on_city == 0 && on_site == 0
-                && (y > 2 || y < 38 || x > 2 || x < 58)) {
+                && (y > 2 || y < MAP_HEIGHT - 2 || x > 2 || x < MAP_WIDTH - 2)) {
                 if (Is_Grasslands_Square(x, y, plane) == 1
                     || (Is_Forest_Square(x, y, plane) == 1 && Roll_Die(2) == 1)) {
                     switch (Roll_Die(7)) {
@@ -2789,13 +2789,13 @@ int far Random_Desert_Terrain_Special(int plane)
         roll = Roll_Die(5) + 5;
     switch (roll) {
     case 1: case 2: case 3: case 4: case 5: case 6:
-        special = 5;    /* Gems */
+        special = SPECIAL_GEMS;
         break;
     case 7: case 8: case 9:
-        special = 8;    /* Quork Crystals */
+        special = SPECIAL_QUORK_CRYSTALS;
         break;
     case 10:
-        special = 9;    /* Crysx Crystals */
+        special = SPECIAL_CRYSX_CRYSTALS;
         break;
     }
     return special;
@@ -2815,22 +2815,22 @@ int far Random_Hills_Terrain_Special(int plane)
     switch (roll) {
     case 1: case 2: case 3: case 4: case 5:
     iron_ore:
-        special = 1; break;
+        special = SPECIAL_IRON_ORE; break;
     case 6: case 7: case 8: goto silver_ore;
     case 9: case 10: goto coal;
     case 11: goto iron_ore;
     case 12:
     coal:
-        special = 2; break;
+        special = SPECIAL_COAL; break;
     case 13:
     silver_ore:
-        special = 3; break;
+        special = SPECIAL_SILVER_ORE; break;
     case 14: case 15: case 16: case 17:
-        special = 4; break;
+        special = SPECIAL_GOLD_ORE; break;
     case 18: case 19:
-        special = 6; break;
+        special = SPECIAL_MITHRIL_ORE; break;
     case 20:
-        special = 7; break;
+        special = SPECIAL_ADAMANTIUM_ORE; break;
     }
     return special;
 }
@@ -2849,24 +2849,24 @@ int far Random_Mountain_Terrain_Special(int plane)
     switch (roll) {
     case 1: case 2: case 3:
     iron_ore:
-        special = 1; break;
+        special = SPECIAL_IRON_ORE; break;
     case 4: case 5: goto silver_ore;
     case 6: case 7: case 8: case 9: goto coal;
     case 10: goto gold_ore;
     case 11: goto iron_ore;
     case 12:
     silver_ore:
-        special = 3; break;
+        special = SPECIAL_SILVER_ORE; break;
     case 13:
     coal:
-        special = 2; break;
+        special = SPECIAL_COAL; break;
     case 14: case 15:
     gold_ore:
-        special = 4; break;
+        special = SPECIAL_GOLD_ORE; break;
     case 16: case 17: case 18:
-        special = 6; break;
+        special = SPECIAL_MITHRIL_ORE; break;
     case 19: case 20:
-        special = 7; break;
+        special = SPECIAL_ADAMANTIUM_ORE; break;
     }
     return special;
 }
@@ -2880,8 +2880,8 @@ void far Explore_Starting_Area(void)
     register int x, y;
     int plane, dx;
     for (plane = 0; plane < 2; plane++)
-        for (y = 0; y < 40; y++)
-            for (x = 0; x < 60; x++)
+        for (y = 0; y < MAP_HEIGHT; y++)
+            for (x = 0; x < MAP_WIDTH; x++)
                 square_explored[plane][y][x] = 0;
     plane = wizard_fortresses[0].plane;
     x = wizard_fortresses[0].x;
@@ -2914,7 +2914,7 @@ void far Explore_Starting_Area(void)
    2 NW, 4 NE, 8 SE: 0 unexplored, 15 explored whole), if the square is on the map. */
 void far Set_Square_Explored(int plane, int x, int y, int corners)
 {
-    if (x >= 0 && x < 60 && y >= 0 && y < 40)
+    if (x >= 0 && x < MAP_WIDTH && y >= 0 && y < MAP_HEIGHT)
         square_explored[plane][y][x] = corners;
 }
 
@@ -2929,8 +2929,8 @@ void far Set_Square_Movement_Costs(int plane)
     register int x;
 
     Map_EMM_Data();     /* square_movement_costs lies in expanded memory */
-    for (y = 0; y < 40; y++) {
-        for (x = 0; x < 60; x++) {
+    for (y = 0; y < MAP_HEIGHT; y++) {
+        for (x = 0; x < MAP_WIDTH; x++) {
             tile = square_terrain[plane][y][x];
             square_movement_costs[plane][1][y][x] = terrain_move_costs[tile].walking_cost;
             square_movement_costs[plane][0][y][x] = terrain_move_costs[tile].f_0;
@@ -3062,8 +3062,8 @@ void far Vary_Ocean_Squares(void)
        spare end of their block, the next block's header and Arcanus's walking_block_exits, may change,
        but nothing reads those. Fixed in CP 1.60. */
     for (plane = 0; plane < 2; plane++)
-        for (y = 0; y <= 40; y++)
-            for (x = 0; x <= 60; x++) {
+        for (y = 0; y <= MAP_HEIGHT; y++)
+            for (x = 0; x <= MAP_WIDTH; x++) {
                 if (square_terrain[plane][y][x] == TERRAIN_OCEAN && Roll_Die(5) == 1)
                     square_terrain[plane][y][x] = TERRAIN_OCEAN_2;
                 if (square_terrain[plane][y][x] == NUM_TERRAINS && Roll_Die(5) == 1)
@@ -3312,7 +3312,7 @@ int far Get_City_Area_Squares(int x, int y, int unused_plane, int *xs, int *ys)
     num_squares = 0;
     for (dy = -2; dy <= 2; dy++) {
         row = y + dy;
-        if (row >= 0 && row < 40) {
+        if (row >= 0 && row < MAP_HEIGHT) {
             first_dx = -2;
             last_dx = 2;
             if (dy == -2 || dy == 2) {
@@ -3321,8 +3321,8 @@ int far Get_City_Area_Squares(int x, int y, int unused_plane, int *xs, int *ys)
             }
             for (dx = first_dx; dx <= last_dx; dx++) {
                 col = x + dx;
-                if (col < 0) col += 60;
-                if (col >= 60) col -= 60;
+                if (col < 0) col += MAP_WIDTH;
+                if (col >= MAP_WIDTH) col -= MAP_WIDTH;
                 xs[num_squares] = col;
                 ys[num_squares] = row;
                 num_squares++;

@@ -512,7 +512,7 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                 /* spells that cannot be cast in this combat get no bar */
                 if ((spell_data[abs(spell)].type == SPELL_TYPE_CITY_ENCHANTMENT
                     || abs(spell) == SPELL_WALL_OF_STONE) &&
-                    (combat_attacker == 0 || combat_target_type != 1))
+                    (combat_attacker == 0 || combat_target_type != COMBAT_TARGET_CITY))
                     casts = 0;
                 if (spell_data[abs(spell)].type == SPELL_TYPE_SUMMONING && combat_terrain == 6 &&
                     (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&

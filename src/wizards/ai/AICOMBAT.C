@@ -157,7 +157,7 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
                 last_moves = 220;
                 /* attacking monsters with nothing to fight in a city combat */
                 if (battle_units[unit].target_idx == -1 && battle_units[unit].owner == PLAYER_NEUTRAL && battle_units[unit].owner == combat_attacker
-                    && combat_target_type == 1)
+                    && combat_target_type == COMBAT_TARGET_CITY)
                     AI_Move_Battle_Unit(unit, 0, 0, -1, 0, 0);
                 else {
                     while (battle_units[unit].moves < last_moves && battle_units[unit].target_idx > -1 && battle_units[unit].moves > 0
@@ -354,7 +354,7 @@ void far AI_Take_Combat_Turn(int player)
     int own_firepower;
     int enemy_firepower;
     int attacker_vortexes;
-    int list[36];               /* the player's battle units ordered ACTION_MELEE or ACTION_ADVANCE_TO_FRONT, by moves */
+    int list[MAX_BATTLE_UNITS];               /* the player's battle units ordered ACTION_MELEE or ACTION_ADVANCE_TO_FRONT, by moves */
     int i;
 
     /* attacking monsters that have done nothing for more than 3 combat turns leave the combat */
@@ -580,7 +580,7 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
     if (combat_winner != -1)
         return -1;
     /* Summon Demons, while its side has fewer than 9 units alive and there is room for one more */
-    if ((battle_units[unit].immunities & ABILITY_SUMMON_DEMONS) && num_battle_units < 36 && unit_count < 1000) {
+    if ((battle_units[unit].immunities & ABILITY_SUMMON_DEMONS) && num_battle_units < MAX_BATTLE_UNITS && unit_count < MAX_UNITS) {
         value = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == battle_units[unit].owner && battle_units[i].status == BATTLE_ACTIVE)

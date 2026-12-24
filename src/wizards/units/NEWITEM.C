@@ -433,7 +433,7 @@ void far Add_New_Item_Controls(void)
         }
         for (i = 0; i < power_column_lengths[column]; i++) {
             if (listed_item_powers[i + first] == -1) {
-                item_power_fields[i + first] = -1000;
+                item_power_fields[i + first] = NO_CONTROL;
                 y += 3;
                 continue;
             }
@@ -485,7 +485,7 @@ int far Run_New_Item_Screen(int player, int artifact)
     for (k = 0; k < 4; k++) {
         chosen_item_powers[k] = -2;
     }
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     done = 0;
     for (j = 0; j < 54; j++) {
         listed_power_chosen[j] = 0;
@@ -656,7 +656,7 @@ again:
             Draw_New_Item_Screen();
             Draw_Controls();
             Show_Back_Page();
-            screen_transition = 0;
+            screen_transition = TRANSITION_NONE;
         }
     }
     reduction = Spell_Cost_Reduction(0, SPELL_ENCHANT_ITEM);   /* Enchant Item's, for Create Artifact too */

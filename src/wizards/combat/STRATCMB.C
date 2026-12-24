@@ -88,7 +88,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     int defender_healing;
     int attacker_bonus_damage;
     int defender_bonus_damage;
-    int weights[36];        /* each battle unit's chance to take the winner's hits */
+    int weights[MAX_BATTLE_UNITS];        /* each battle unit's chance to take the winner's hits */
 
     attacker_boost = 0;
     attacker_bonus_damage = 0;

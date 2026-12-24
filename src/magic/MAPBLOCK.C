@@ -37,26 +37,26 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
             exits = 0;
             /* north */
             if (block_y != 0) {
-                if (*(square_costs + top_y * 60 + left_x) != 0xFF &&
-                    (*(square_costs + (top_y - 1) * 60 + left_x) != 0xFF ||
-                     *(square_costs + (top_y - 1) * 60 + left_x + 1) != 0xFF))
+                if (*(square_costs + top_y * MAP_WIDTH + left_x) != 0xFF &&
+                    (*(square_costs + (top_y - 1) * MAP_WIDTH + left_x) != 0xFF ||
+                     *(square_costs + (top_y - 1) * MAP_WIDTH + left_x + 1) != 0xFF))
                     exits = exits |BLOCK_EXIT_NORTH;
                 for (edge_x = left_x + 1; edge_x < left_x + 4 && (exits & BLOCK_EXIT_NORTH) == 0; edge_x++) {
-                    if (*(square_costs + top_y * 60 + edge_x) != 0xFF &&
-                        (*(square_costs + (top_y - 1) * 60 + edge_x - 1) != 0xFF ||
-                         *(square_costs + (top_y - 1) * 60 + edge_x) != 0xFF ||
-                         *(square_costs + (top_y - 1) * 60 + edge_x + 1) != 0xFF))
+                    if (*(square_costs + top_y * MAP_WIDTH + edge_x) != 0xFF &&
+                        (*(square_costs + (top_y - 1) * MAP_WIDTH + edge_x - 1) != 0xFF ||
+                         *(square_costs + (top_y - 1) * MAP_WIDTH + edge_x) != 0xFF ||
+                         *(square_costs + (top_y - 1) * MAP_WIDTH + edge_x + 1) != 0xFF))
                         exits = exits |BLOCK_EXIT_NORTH;
                 }
-                if (*(square_costs + top_y * 60 + left_x + 4) != 0xFF && (exits & BLOCK_EXIT_NORTH) == 0 &&
-                    (*(square_costs + (top_y - 1) * 60 + left_x + 4) != 0xFF ||
-                     *(square_costs + (top_y - 1) * 60 + left_x + 3) != 0xFF))
+                if (*(square_costs + top_y * MAP_WIDTH + left_x + 4) != 0xFF && (exits & BLOCK_EXIT_NORTH) == 0 &&
+                    (*(square_costs + (top_y - 1) * MAP_WIDTH + left_x + 4) != 0xFF ||
+                     *(square_costs + (top_y - 1) * MAP_WIDTH + left_x + 3) != 0xFF))
                     exits = exits |BLOCK_EXIT_NORTH;
                 if (exits & BLOCK_EXIT_NORTH) exits = exits |BLOCK_EDGE_NORTH;
                 path_found = 0;
                 for (window_row = 0; window_row < 7; window_row++)
                     for (window_col = 0; window_col < 5; window_col++)
-                        north_south_costs[window_row][window_col] = *(square_costs + (top_y + window_row - 1) * 60 + left_x + window_col);
+                        north_south_costs[window_row][window_col] = *(square_costs + (top_y + window_row - 1) * MAP_WIDTH + left_x + window_col);
                 if (block_y == 7)
                     for (window_col = 0; window_col < 5; window_col++) north_south_costs[6][window_col] = 0xFF;
                 for (start_x = 0; start_x < 5 && path_found == 0; start_x++)
@@ -66,26 +66,26 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
             }
             /* south */
             if (block_y != 7) {
-                if (*(square_costs + (top_y + 4) * 60 + left_x) != 0xFF &&
-                    (*(square_costs + (top_y + 5) * 60 + left_x) != 0xFF ||
-                     *(square_costs + (top_y + 5) * 60 + left_x + 1) != 0xFF))
+                if (*(square_costs + (top_y + 4) * MAP_WIDTH + left_x) != 0xFF &&
+                    (*(square_costs + (top_y + 5) * MAP_WIDTH + left_x) != 0xFF ||
+                     *(square_costs + (top_y + 5) * MAP_WIDTH + left_x + 1) != 0xFF))
                     exits = exits |BLOCK_EXIT_SOUTH;
                 for (edge_x = left_x + 1; edge_x < left_x + 4 && (exits & BLOCK_EXIT_SOUTH) == 0; edge_x++) {
-                    if (*(square_costs + (top_y + 4) * 60 + edge_x) != 0xFF &&
-                        (*(square_costs + (top_y + 5) * 60 + edge_x - 1) != 0xFF ||
-                         *(square_costs + (top_y + 5) * 60 + edge_x) != 0xFF ||
-                         *(square_costs + (top_y + 5) * 60 + edge_x + 1) != 0xFF))
+                    if (*(square_costs + (top_y + 4) * MAP_WIDTH + edge_x) != 0xFF &&
+                        (*(square_costs + (top_y + 5) * MAP_WIDTH + edge_x - 1) != 0xFF ||
+                         *(square_costs + (top_y + 5) * MAP_WIDTH + edge_x) != 0xFF ||
+                         *(square_costs + (top_y + 5) * MAP_WIDTH + edge_x + 1) != 0xFF))
                         exits = exits |BLOCK_EXIT_SOUTH;
                 }
-                if (*(square_costs + (top_y + 4) * 60 + left_x + 4) != 0xFF && (exits & BLOCK_EXIT_SOUTH) == 0 &&
-                    (*(square_costs + (top_y + 5) * 60 + left_x + 4) != 0xFF ||
-                     *(square_costs + (top_y + 5) * 60 + left_x + 3) != 0xFF))
+                if (*(square_costs + (top_y + 4) * MAP_WIDTH + left_x + 4) != 0xFF && (exits & BLOCK_EXIT_SOUTH) == 0 &&
+                    (*(square_costs + (top_y + 5) * MAP_WIDTH + left_x + 4) != 0xFF ||
+                     *(square_costs + (top_y + 5) * MAP_WIDTH + left_x + 3) != 0xFF))
                     exits = exits |BLOCK_EXIT_SOUTH;
                 if (exits & BLOCK_EXIT_SOUTH) exits = exits |BLOCK_EDGE_SOUTH;
                 path_found = 0;
                 for (window_row = 0; window_row < 7; window_row++)
                     for (window_col = 0; window_col < 5; window_col++)
-                        north_south_costs[window_row][window_col] = *(square_costs + (top_y + window_row - 1) * 60 + left_x + window_col);
+                        north_south_costs[window_row][window_col] = *(square_costs + (top_y + window_row - 1) * MAP_WIDTH + left_x + window_col);
                 if (block_y == 0)
                     for (window_col = 0; window_col < 5; window_col++) north_south_costs[0][window_col] = 0xFF;
                 for (start_x = 0; start_x < 5 && path_found == 0; start_x++)
@@ -95,30 +95,30 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
             }
             /* west, wrapping to the east edge of the map */
             neighbour_x = left_x - 1;
-            if (neighbour_x < 0) neighbour_x += 60;
-            if (*(square_costs + top_y * 60 + left_x) != 0xFF &&
-                (*(square_costs + top_y * 60 + neighbour_x) != 0xFF ||
-                 *(square_costs + (top_y + 1) * 60 + neighbour_x) != 0xFF))
+            if (neighbour_x < 0) neighbour_x += MAP_WIDTH;
+            if (*(square_costs + top_y * MAP_WIDTH + left_x) != 0xFF &&
+                (*(square_costs + top_y * MAP_WIDTH + neighbour_x) != 0xFF ||
+                 *(square_costs + (top_y + 1) * MAP_WIDTH + neighbour_x) != 0xFF))
                 exits = exits |BLOCK_EXIT_WEST;
             for (edge_y = top_y + 1; edge_y < top_y + 4 && (exits & BLOCK_EXIT_WEST) == 0; edge_y++) {
-                if (*(square_costs + edge_y * 60 + left_x) != 0xFF &&
-                    (*(square_costs + (edge_y - 1) * 60 + neighbour_x) != 0xFF ||
-                     *(square_costs + edge_y * 60 + neighbour_x) != 0xFF ||
-                     *(square_costs + (edge_y + 1) * 60 + neighbour_x) != 0xFF))
+                if (*(square_costs + edge_y * MAP_WIDTH + left_x) != 0xFF &&
+                    (*(square_costs + (edge_y - 1) * MAP_WIDTH + neighbour_x) != 0xFF ||
+                     *(square_costs + edge_y * MAP_WIDTH + neighbour_x) != 0xFF ||
+                     *(square_costs + (edge_y + 1) * MAP_WIDTH + neighbour_x) != 0xFF))
                     exits = exits |BLOCK_EXIT_WEST;
             }
-            if (*(square_costs + (top_y + 4) * 60 + left_x) != 0xFF && (exits & BLOCK_EXIT_WEST) == 0 &&
-                (*(square_costs + (top_y + 4) * 60 + neighbour_x) != 0xFF ||
-                 *(square_costs + (top_y + 3) * 60 + neighbour_x) != 0xFF))
+            if (*(square_costs + (top_y + 4) * MAP_WIDTH + left_x) != 0xFF && (exits & BLOCK_EXIT_WEST) == 0 &&
+                (*(square_costs + (top_y + 4) * MAP_WIDTH + neighbour_x) != 0xFF ||
+                 *(square_costs + (top_y + 3) * MAP_WIDTH + neighbour_x) != 0xFF))
                 exits = exits |BLOCK_EXIT_WEST;
             if (exits & BLOCK_EXIT_WEST) exits = exits |BLOCK_EDGE_WEST;
             path_found = 0;
             for (window_row = 0; window_row < 5; window_row++)
                 for (window_col = 0; window_col < 7; window_col++)
-                    west_east_costs[window_row][window_col] = *(square_costs + (top_y + window_row) * 60 + left_x + window_col - 1);
+                    west_east_costs[window_row][window_col] = *(square_costs + (top_y + window_row) * MAP_WIDTH + left_x + window_col - 1);
             if (block_x == 0)
                 for (window_row = 0; window_row < 5; window_row++)
-                    west_east_costs[window_row][0] = *(square_costs + (top_y + window_row) * 60 + left_x + 59);
+                    west_east_costs[window_row][0] = *(square_costs + (top_y + window_row) * MAP_WIDTH + left_x + 59);
             for (start_y = 0; start_y < 5 && path_found == 0; start_y++)
                 for (goal_y = 0; goal_y < 5 && path_found == 0; goal_y++)
                     path_found += Find_Cheapest_Grid_Path(4, start_y, 0, goal_y, 7, 5, west_east_costs[0], path_xs, path_ys);
@@ -132,30 +132,30 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
                Find_Block_Route reads the block-exit maps, and only Unused_Find_Map_Path, which nothing
                calls, calls it. */
             neighbour_x = left_x + 1;
-            if (neighbour_x >= 60) neighbour_x -= 60;
-            if (*(square_costs + top_y * 60 + left_x) != 0xFF &&
-                (*(square_costs + top_y * 60 + neighbour_x) != 0xFF ||
-                 *(square_costs + (top_y + 1) * 60 + neighbour_x) != 0xFF))
+            if (neighbour_x >= MAP_WIDTH) neighbour_x -= MAP_WIDTH;
+            if (*(square_costs + top_y * MAP_WIDTH + left_x) != 0xFF &&
+                (*(square_costs + top_y * MAP_WIDTH + neighbour_x) != 0xFF ||
+                 *(square_costs + (top_y + 1) * MAP_WIDTH + neighbour_x) != 0xFF))
                 exits = exits |BLOCK_EXIT_EAST;
             for (edge_y = top_y + 1; edge_y < top_y + 4 && (exits & BLOCK_EXIT_EAST) == 0; edge_y++) {
-                if (*(square_costs + edge_y * 60 + left_x) != 0xFF &&
-                    (*(square_costs + (edge_y - 1) * 60 + neighbour_x) != 0xFF ||
-                     *(square_costs + edge_y * 60 + neighbour_x) != 0xFF ||
-                     *(square_costs + (edge_y + 1) * 60 + neighbour_x) != 0xFF))
+                if (*(square_costs + edge_y * MAP_WIDTH + left_x) != 0xFF &&
+                    (*(square_costs + (edge_y - 1) * MAP_WIDTH + neighbour_x) != 0xFF ||
+                     *(square_costs + edge_y * MAP_WIDTH + neighbour_x) != 0xFF ||
+                     *(square_costs + (edge_y + 1) * MAP_WIDTH + neighbour_x) != 0xFF))
                     exits = exits |BLOCK_EXIT_EAST;
             }
-            if (*(square_costs + (top_y + 4) * 60 + left_x) != 0xFF && (exits & BLOCK_EXIT_EAST) == 0 &&
-                (*(square_costs + (top_y + 4) * 60 + neighbour_x) != 0xFF ||
-                 *(square_costs + (top_y + 3) * 60 + neighbour_x) != 0xFF))
+            if (*(square_costs + (top_y + 4) * MAP_WIDTH + left_x) != 0xFF && (exits & BLOCK_EXIT_EAST) == 0 &&
+                (*(square_costs + (top_y + 4) * MAP_WIDTH + neighbour_x) != 0xFF ||
+                 *(square_costs + (top_y + 3) * MAP_WIDTH + neighbour_x) != 0xFF))
                 exits = exits |BLOCK_EXIT_EAST;
             if (exits & BLOCK_EXIT_EAST) exits = exits |BLOCK_EDGE_EAST;
             path_found = 0;
             for (window_row = 0; window_row < 5; window_row++)
                 for (window_col = 0; window_col < 7; window_col++)
-                    west_east_costs[window_row][window_col] = *(square_costs + (top_y + window_row) * 60 + left_x + window_col - 1);
+                    west_east_costs[window_row][window_col] = *(square_costs + (top_y + window_row) * MAP_WIDTH + left_x + window_col - 1);
             if (block_x == 11)
                 for (window_row = 0; window_row < 5; window_row++)
-                    west_east_costs[window_row][6] = *(square_costs + (top_y + window_row) * 60);
+                    west_east_costs[window_row][6] = *(square_costs + (top_y + window_row) * MAP_WIDTH);
             for (start_y = 0; start_y < 5 && path_found == 0; start_y++)
                 for (goal_y = 0; goal_y < 5 && path_found == 0; goal_y++)
                     path_found += Find_Cheapest_Grid_Path(2, start_y, 6, goal_y, 7, 5, west_east_costs[0], path_xs, path_ys);

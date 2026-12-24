@@ -76,10 +76,10 @@ int far Get_Mouse_Input(void)
             Mouse_Moves_And_Clicks();
             return 0;
         }
-        if (key == (char)0x91) {  /* debug key: quit */
+        if (key == (char)GAME_KEY_F11) {  /* debug key: quit */
             Debug_Quit_With_Memory_Report();
         }
-        if (key == (char)0x92) {  /* debug key: screen dump */
+        if (key == (char)GAME_KEY_F12) {  /* debug key: screen dump */
             Hold_Cursor_Drawing();
             Restore_Under_Cursor();
             Save_Screen_Dump();
@@ -88,7 +88,7 @@ int far Get_Mouse_Input(void)
             Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
             Resume_Cursor_Drawing();
         }
-        if (key == 0x1B && cancel_disabled == 0) {  /* Esc */
+        if (key == GAME_KEY_ESC && cancel_disabled == 0) {
             return -1;
         }
         if (key == '`' && Is_Debug_Disabled() == 0) {  /* debug keys: outline the controls, the help regions */
@@ -148,7 +148,7 @@ int far Get_Mouse_Input(void)
             highlighted_control = -1;
             return control;
         } else {  /* this else, after a return, is needed for the bytes */
-            if (key == 0x0C) {  /* Enter: ends the text field, or picks the control under the pointer */
+            if (key == GAME_KEY_ENTER) {  /* ends the text field, or picks the control under the pointer */
                 if (text_field_active != 0) {
                     i = text_field_control;
                     strcpy(control_table[i].u.text_field.text, text_field_buffer);
@@ -267,7 +267,7 @@ int far Get_Mouse_Input(void)
                 }
             }
             if (text_field_active > 0) {
-                if (key != 0x0B) {
+                if (key != GAME_KEY_BACKSPACE) {
                     /* Typing: a letter, digit, space or one of - . / : [ \ goes on the end of the text. */
                     typable = 0;
                     if ((key > '@' && key < ']') || (key > '-' && key < ';')
@@ -769,17 +769,17 @@ int far Get_Keyboard_Input(void)
     key = 0;
     if (Key_Waiting()) {
         key = Read_Control_Key(&control);
-        if (key == (char)0x91) {  /* debug key: quit */
+        if (key == (char)GAME_KEY_F11) {  /* debug key: quit */
             Debug_Quit_With_Memory_Report();
         }
-        if (key == (char)0x92) {  /* debug key: screen dump */
+        if (key == (char)GAME_KEY_F12) {  /* debug key: screen dump */
             Restore_Under_Cursor();
             Save_Screen_Dump();
             Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
             Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
             Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
         }
-        if (key == 0x1B) {  /* Esc */
+        if (key == GAME_KEY_ESC) {
             return -1;
         }
         if (control_table[control].hotkey == key) {
@@ -824,7 +824,7 @@ int far Get_Keyboard_Input(void)
             highlighted_control = -1;
             return control;
         } else {  /* this else, after a return, is needed for the bytes */
-            if (key == 0x0C) {  /* Enter: picks the control under the pointer */
+            if (key == GAME_KEY_ENTER) {  /* picks the control under the pointer */
                 old_x = keyboard_pointer_x;
                 old_y = keyboard_pointer_y;
                 i = Find_Control_At_Pointer();
@@ -920,7 +920,7 @@ int far Get_Keyboard_Input(void)
                 }
             }
             if (text_field_active > 0) {
-                if (key != 0x0B) {
+                if (key != GAME_KEY_BACKSPACE) {
                     /* Typing: a letter, digit, space or one of - . / : [ \ goes on the end of the text. */
                     typable = 0;
                     if ((key > '@' && key < ']') || (key > '-' && key < ';') || key == ' ' || key == '-') {
@@ -1070,14 +1070,14 @@ int far Read_Control_Key(int *control)
         /* The arrow keys and keypad 7, 9, 1 and 3 move the pointer to a control that way. */
         moved_to = *control;
         switch (key) {
-        case 1: moved_to = Move_To_Control_In_Direction('L'); break;
-        case 2: moved_to = Move_To_Control_In_Direction('R'); break;
-        case 3: moved_to = Move_To_Control_In_Direction('U'); break;
-        case 4: moved_to = Move_To_Control_In_Direction('D'); break;
-        case 0x1A: moved_to = Move_To_Control_In_Direction('W'); break;
-        case 0x19: moved_to = Move_To_Control_In_Direction('X'); break;
-        case 0x1C: moved_to = Move_To_Control_In_Direction('Y'); break;
-        case 0x1D: moved_to = Move_To_Control_In_Direction('Z'); break;
+        case GAME_KEY_LEFT: moved_to = Move_To_Control_In_Direction('L'); break;
+        case GAME_KEY_RIGHT: moved_to = Move_To_Control_In_Direction('R'); break;
+        case GAME_KEY_UP: moved_to = Move_To_Control_In_Direction('U'); break;
+        case GAME_KEY_DOWN: moved_to = Move_To_Control_In_Direction('D'); break;
+        case GAME_KEY_KEYPAD_7: moved_to = Move_To_Control_In_Direction('W'); break;
+        case GAME_KEY_KEYPAD_9: moved_to = Move_To_Control_In_Direction('X'); break;
+        case GAME_KEY_KEYPAD_1: moved_to = Move_To_Control_In_Direction('Y'); break;
+        case GAME_KEY_KEYPAD_3: moved_to = Move_To_Control_In_Direction('Z'); break;
         default: break;
         }
         *control = moved_to;
@@ -1650,7 +1650,7 @@ void far Edit_Text_Entry(int control)
     font_height = Get_Font_Height();
     Draw_Text_Entry(control, buf);
     done = 0;
-    while (key != 12 && done == 0) {  /* 12: Enter (Read_Game_Key) */
+    while (key != GAME_KEY_ENTER && done == 0) {
         while (Key_Waiting() == 0 && done == 0) {
             if (recorder_mode == -1) polls_left--;
             if (polls_left == 0) break;
@@ -1666,7 +1666,7 @@ void far Edit_Text_Entry(int control)
         if (done != 0) break;
         key = Read_Game_Key();
         switch (key) {
-        case 11:  /* Backspace; the first, before any typing or Left, clears the whole text */
+        case GAME_KEY_BACKSPACE:  /* the first, before any typing or Left, clears the whole text */
             if (edited == 0) {
                 buf[0] = 0;
                 len = 0;
@@ -1688,7 +1688,7 @@ void far Edit_Text_Entry(int control)
                 }
             }
             break;
-        case 10:  /* Del */
+        case GAME_KEY_DEL:
             if (len > 0 && text_entry_cursor < len) {
                 for (i = text_entry_cursor; i < len; i++) buf[i] = buf[i + 1];
                 len--;
@@ -1696,14 +1696,14 @@ void far Edit_Text_Entry(int control)
                 buf[len] = 0;
             }
             break;
-        case 1:  /* Left */
+        case GAME_KEY_LEFT:
             edited = 1;
             if (text_entry_cursor > 0) {
                 text_entry_cursor--;
                 cursor_blink_count = 0;
             }
             break;
-        case 2:  /* Right */
+        case GAME_KEY_RIGHT:
             if (text_entry_cursor < max_len && text_entry_cursor < len) {
                 text_entry_cursor++;
                 cursor_blink_count = 0;
@@ -1717,11 +1717,11 @@ void far Edit_Text_Entry(int control)
             break;
         default:
             typable = 0;
-            if (key == 27) {  /* Esc */
+            if (key == GAME_KEY_ESC) {
                 done = 2;
                 typable = 0;
-            } else if ((key > 64 && key < 93) || (key > 45 && key < 59) || key == ' ' ||
-                       key == '-' || (key > 96 && key < 123)) {
+            } else if ((key > '@' && key < ']') || (key > '-' && key < ';') || key == ' ' ||
+                       key == '-' || (key > '`' && key < '{')) {
                 typable = 1;
             }
             if (typable == 1) {
@@ -1809,7 +1809,7 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
     if (text_entry_cursor >= max_len) text_entry_cursor = max_len;
     Draw_Text_Entry(control, buf);
     done = 0;
-    while (key != 12 && done == 0) {  /* 12: Enter (Read_Game_Key) */
+    while (key != GAME_KEY_ENTER && done == 0) {
         while (Key_Waiting() == 0 && done == 0) {
             if (recorder_mode == -1) polls_left--;
             if (polls_left == 0) break;
@@ -1825,7 +1825,7 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
         if (done != 0) break;
         key = Read_Game_Key();
         switch (key) {
-        case 11:  /* Backspace; the first, before any typing or Left, clears the whole text */
+        case GAME_KEY_BACKSPACE:  /* the first, before any typing or Left, clears the whole text */
             if (edited == 0) {
                 buf[0] = 0;
                 len = 0;
@@ -1847,7 +1847,7 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
                 }
             }
             break;
-        case 10:  /* Del */
+        case GAME_KEY_DEL:
             if (len > 0 && text_entry_cursor < len) {
                 for (i = text_entry_cursor; i < len; i++) buf[i] = buf[i + 1];
                 len--;
@@ -1855,14 +1855,14 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
                 buf[len] = 0;
             }
             break;
-        case 1:  /* Left */
+        case GAME_KEY_LEFT:
             edited = 1;
             if (text_entry_cursor > 0) {
                 text_entry_cursor--;
                 cursor_blink_count = 0;
             }
             break;
-        case 2:  /* Right */
+        case GAME_KEY_RIGHT:
             if (text_entry_cursor < max_len && text_entry_cursor < len) {
                 text_entry_cursor++;
                 cursor_blink_count = 0;
@@ -1876,11 +1876,11 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
             break;
         default:
             typable = 0;
-            if (key == 27) {  /* Esc */
+            if (key == GAME_KEY_ESC) {
                 done = 2;
                 typable = 0;
-            } else if ((key > 64 && key < 93) || (key > 45 && key < 59) || key == ' ' ||
-                       key == '-' || (key > 96 && key < 123)) {
+            } else if ((key > '@' && key < ']') || (key > '-' && key < ';') || key == ' ' ||
+                       key == '-' || (key > '`' && key < '{')) {
                 typable = 1;
             }
             if (typable == 1) {
@@ -3555,7 +3555,7 @@ void far Set_Control_Highlight(int n, int highlighted)
         break;
     case CONTROL_RADIO:
         if (highlighted == 0) {
-            *control_table[n].u.button.variable = -1000;
+            *control_table[n].u.button.variable = NO_CONTROL;
         } else {
             *control_table[n].u.button.variable = control_table[n].u.button.value;
         }

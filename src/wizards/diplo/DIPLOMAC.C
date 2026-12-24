@@ -14,8 +14,8 @@ char *exchange_spell_prompt = "What type of spell interests you?";
 char *exchange_offer_prompt = "What will you trade for it?";
 
 /* With no message pending, picks what diplomacy_wizard opens a talk with: by its mood with
-   the player, a warm (42) or cool (43) welcome, or, when its hidden relations, interest and
-   personality alone come to -100 or less, a refusal to talk (44, diplomacy_mode 1).
+   the player, a warm or cool welcome, or, when its hidden relations, interest and
+   personality alone come to -100 or less, a refusal to talk (DIPLOMACY_REFUSED).
    Changed in CP 1.60 (W385DIPL): the wizard welcomes warmly when its lowest interest is above
    -50, its moods and personality no longer counted. */
 void far Choose_Diplomacy_Opening(void)
@@ -33,15 +33,15 @@ void far Choose_Diplomacy_Opening(void)
         if (wizard_records[0].treaty[diplomacy_wizard] >= TREATY_WAR) {
         } else {
         }
-        cur_message = 44;
-        diplomacy_mode = 1;
+        cur_message = MESSAGE_REFUSES_AUDIENCE;
+        diplomacy_mode = DIPLOMACY_REFUSED;
     } else {
         if (mood > -50) {
-            cur_message = 42;
+            cur_message = MESSAGE_GREETS_WARMLY;
         } else {
-            cur_message = 43;
+            cur_message = MESSAGE_GREETS_GRUDGINGLY;
         }
-        diplomacy_mode = 0;
+        diplomacy_mode = DIPLOMACY_MENU;
     }
 }
 /*
@@ -69,8 +69,8 @@ void far Update_Relations(void)
     for (i = 0; i < num_players; i++) {
         for (j = i + 1; j < num_players; j++) {
             if (Roll_Die(2) == 1) {
-                if (wizard_records[i].treaty[j] == TREATY_WIZARD_PACT) Change_Relations(Roll_Die(3), i, j, 0, 0, 0);
-                if (wizard_records[i].treaty[j] == TREATY_ALLIANCE) Change_Relations(Roll_Die(6), i, j, 0, 0, 0);
+                if (wizard_records[i].treaty[j] == TREATY_WIZARD_PACT) Change_Relations(Roll_Die(3), i, j, MESSAGE_NONE, 0, 0);
+                if (wizard_records[i].treaty[j] == TREATY_ALLIANCE) Change_Relations(Roll_Die(6), i, j, MESSAGE_NONE, 0, 0);
             }
         }
     }
@@ -79,7 +79,7 @@ void far Update_Relations(void)
         for (i = 0; i < num_players; i++) {
             if (wizard_records[i].astrologer_army_strength < player_army && wizard_records[i].astrologer_army_strength > 0) {
                 chance = (long)player_army * 50 / wizard_records[i].astrologer_army_strength;
-                if (Roll_Die(100) >= chance && Roll_Die(20) == 1) Change_Relations(-10, 0, i, 7, 0, 0);
+                if (Roll_Die(100) >= chance && Roll_Die(20) == 1) Change_Relations(-10, 0, i, MESSAGE_WARNS_OF_TROOPS, 0, 0);
             }
         }
     }
@@ -100,7 +100,7 @@ void far Update_Relations(void)
                 if (change < -15) change = -15;
                 for (j = 1; j < num_players; j++) {
                     if (wizard_records[i].contacted[j] == 1 && wizard_records[i].treaty[j] != TREATY_ALLIANCE)
-                        Change_Relations(change, i, j, 14, 0, 0);
+                        Change_Relations(change, i, j, MESSAGE_WARNS_OF_EXPANSION, 0, 0);
                 }
             }
         }
@@ -138,7 +138,7 @@ void far Update_Relations(void)
 }
 /*
  * Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with
- * (the last such, if several), it asks (message 47, Agree or Forget It) that the player break it.
+ * (the last such, if several), it asks (Agree or Forget It) that the player break it.
  * A refusal turns the two to Hate and returns 0, which drops the proposal; else returns 1.
  * Changed in CP 1.60 (W063DIPL): a refusal costs 51-70 of the mood, down to -100, instead of Hate
  * both ways.
@@ -156,8 +156,8 @@ int far Ask_Break_Alliance_With_Enemy(void)
     }
     enemy = last_enemy; /* a copy the bytes need */
     if (enemy == 0) return 1;
-    cur_message = 47;
-    /* BUG: the request to break the Alliance (message 47) does not name the player's ally it is
+    cur_message = MESSAGE_ASKS_TO_TURN_ON_WIZARD;
+    /* BUG: the request to break the Alliance does not name the player's ally it is
        at war with, but whichever wizard an earlier request to go to war named, or the player. The
        enemy is stored in break_alliance_target, which nothing reads, while the message's wizard
        name (code 133) comes from war_request_target. Fixed in CP 1.60 (W062DIPL). */
@@ -248,7 +248,7 @@ int far Lowest_Diplomacy_Interest(void)
     int lowest;
 
     if (debug_diplomacy == 3) {
-        lowest = -1000; /* a dead store the game has */
+        lowest = NO_CONTROL; /* a dead store the game has */
         return 0;
     }
     lowest = wizard_records[0].treaty_interest[diplomacy_wizard];
@@ -387,7 +387,7 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
     if (debug_diplomacy == 3) {
         if (wizard != 0 && change < 0 && other_wizard == 0 && Roll_Die(100) <= abs(change) / 10) {
             wizard_records[0].diplomacy_reaction[0] = 100;
-            wizard_records[0].diplomacy_message[0] = 39;
+            wizard_records[0].diplomacy_message[0] = MESSAGE_DECLARES_WAR;
             wizard_records[0].diplomacy_subject[0] = subject;
             wizard_records[0].diplomacy_city[0] = city;
         }
@@ -397,7 +397,7 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
     if (wizard == other_wizard || change == 0 || other_wizard == 0 || wizard_records[wizard].treaty[other_wizard] == TREATY_FINAL_WAR
         || other_wizard > num_players || wizard > num_players) return 0;
     if (change == -10000) {
-        if (wizard == 0 && message != 0) {
+        if (wizard == 0 && message != MESSAGE_NONE) {
             wizard_records[0].diplomacy_reaction[other_wizard] = 10000;
             wizard_records[0].diplomacy_message[other_wizard] = message;
             wizard_records[0].diplomacy_subject[other_wizard] = subject;
@@ -432,7 +432,7 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
     if (wizard_records[wizard].charismatic == 1 && change > 0) change = change * 2;
     if (wizard_records[wizard].charismatic == 1 && change < 0) change = change / 2;
     /* at war, a loss of mood only raises the interest in peace */
-    if (wizard_records[other_wizard].treaty[wizard] == TREATY_WAR && message <= 14 && change < 0) {
+    if (wizard_records[other_wizard].treaty[wizard] == TREATY_WAR && message <= MESSAGE_WARNS_OF_EXPANSION && change < 0) {
         if (wizard_records[other_wizard].treaty[wizard] == TREATY_WAR && wizard == 0) {
             wizard_records[other_wizard].peace_interest[wizard] += change / 4;
             wizard_records[wizard].peace_interest[other_wizard] -= change / 4;
@@ -464,7 +464,7 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
            subject == 10 where message == 10, the Spell of Mastery's message, is meant. Fixed in
            CP 1.60 (W068DIPL). */
         if (subject == 10 && Roll_Die(100) < 11) Declare_War(wizard, other_wizard);
-        if (wizard == 0 && message != 0 && abs(change) > abs(wizard_records[0].diplomacy_reaction[other_wizard])) {
+        if (wizard == 0 && message != MESSAGE_NONE && abs(change) > abs(wizard_records[0].diplomacy_reaction[other_wizard])) {
             wizard_records[0].diplomacy_reaction[other_wizard] = change;
             wizard_records[0].diplomacy_message[other_wizard] = message;
             wizard_records[0].diplomacy_subject[other_wizard] = subject;
@@ -668,7 +668,7 @@ void far Offer_Tribute(void)
         }
         if (wizard_records[0].relations[diplomacy_wizard] > 100) wizard_records[0].relations[diplomacy_wizard] = 100;
         wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
-        Show_Diplomacy_Reply(1, 3);
+        Show_Diplomacy_Reply(MESSAGE_THANKS_FOR_TRIBUTE, 3);
         return;
     }
     /* BUG: a spell tribute offers only spells costing the wizard at least a research cost left
@@ -706,10 +706,10 @@ void far Offer_Tribute(void)
             wizard_records[0].hidden_relations[diplomacy_wizard] += Roll_Die(8) + 2;
             if (wizard_records[0].hidden_relations[diplomacy_wizard] > 30) wizard_records[0].hidden_relations[diplomacy_wizard] = 30;
             wizard_records[0].tribute_spell[diplomacy_wizard] = tradable_spells[choice];
-            Show_Diplomacy_Reply(1, 3);
+            Show_Diplomacy_Reply(MESSAGE_THANKS_FOR_TRIBUTE, 3);
         }
     } else {
-        Show_Diplomacy_Reply(71, 3);
+        Show_Diplomacy_Reply(MESSAGE_TIRED_OF_TALKING, 3);
     }
 }
 /*
@@ -805,15 +805,15 @@ void far Exchange_Spells(void)
                     if (spell_data[wanted_spell].research_cost < spell_data[offered_spell].research_cost) {
                         Lower_Diplomacy_Interest(0, diplomacy_wizard);
                         Lower_Diplomacy_Interest(0, diplomacy_wizard);
-                        Change_Relations(5, 0, diplomacy_wizard, 0, 0, 0);
+                        Change_Relations(5, 0, diplomacy_wizard, MESSAGE_NONE, 0, 0);
                     }
                 }
             }
         } else {
-            Show_Diplomacy_Reply(72, 3);
+            Show_Diplomacy_Reply(MESSAGE_WANTS_NO_SPELL, 3);
         }
     } else {
-        Show_Diplomacy_Reply(72, 3);
+        Show_Diplomacy_Reply(MESSAGE_WANTS_NO_SPELL, 3);
     }
     Lower_Diplomacy_Interest(0, diplomacy_wizard);
     Lower_Diplomacy_Interest(0, diplomacy_wizard);

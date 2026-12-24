@@ -262,7 +262,7 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
 }
 
 /* After the caster casts a spell on or near a city, lowers the city owner's relations toward the
-   caster (diplomacy message 13) if it is a curse (Chaos Rift, Evil Presence, Cursed Lands,
+   caster (MESSAGE_WARNS_OF_CITY_SPELL) if it is a curse (Chaos Rift, Evil Presence, Cursed Lands,
    Pestilence, Famine) or a destructive spell (Earthquake, Call the Void, Corruption, Raise Volcano).
    Changed in CP 1.60 (W168DIPL): Chaos Rift, Evil Presence, Cursed Lands and Famine lower relations
    by 6 instead of 5, Pestilence by 10 instead of 8, Call the Void by 40 instead of 20, Corruption
@@ -270,15 +270,15 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
 void far City_Attack_Spell_Relations(int caster, register int spell, register int city)
 {
     switch (spell) {
-    case SPELL_CHAOS_RIFT: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;
-    case SPELL_EVIL_PRESENCE: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;
-    case SPELL_CURSED_LANDS: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;
-    case SPELL_PESTILENCE: Change_Relations(-8, caster, city_list[city].owner, 13, city, spell); break;
-    case SPELL_FAMINE: Change_Relations(-5, caster, city_list[city].owner, 13, city, spell); break;
-    case SPELL_EARTHQUAKE: Change_Relations(-9, caster, city_list[city].owner, 13, city, spell); break;
-    case SPELL_CALL_THE_VOID: Change_Relations(-20, caster, city_list[city].owner, 13, city, spell); break;
-    case SPELL_CORRUPTION: Change_Relations(-25, caster, city_list[city].owner, 13, city, spell); break;
-    case SPELL_RAISE_VOLCANO: Change_Relations(-50, caster, city_list[city].owner, 13, city, spell); break;
+    case SPELL_CHAOS_RIFT: Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
+    case SPELL_EVIL_PRESENCE: Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
+    case SPELL_CURSED_LANDS: Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
+    case SPELL_PESTILENCE: Change_Relations(-8, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
+    case SPELL_FAMINE: Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
+    case SPELL_EARTHQUAKE: Change_Relations(-9, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
+    case SPELL_CALL_THE_VOID: Change_Relations(-20, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
+    case SPELL_CORRUPTION: Change_Relations(-25, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
+    case SPELL_RAISE_VOLCANO: Change_Relations(-50, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
     }
 }
 
@@ -297,73 +297,73 @@ void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
             continue;
         }
         if (spell == SPELL_SPELL_OF_MASTERY) {
-            Change_Relations(-50 / divisor, caster, i, 10, 0, spell);
+            Change_Relations(-50 / divisor, caster, i, MESSAGE_WARNS_OF_SPELL_OF_MASTERY, 0, spell);
         }
         if (spell == SPELL_ETERNAL_NIGHT) {
-            Change_Relations(-12 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-12 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         /* Evil Omens, toward wizards with Life or Nature books */
         if (spell == SPELL_EVIL_OMENS && (wizard_records[i].spell_books[REALM_LIFE] > 0 || wizard_records[i].spell_books[REALM_NATURE] > 0)) {
-            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-20 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_ZOMBIE_MASTERY) {
-            Change_Relations(-14 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-14 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_AURA_OF_MAJESTY) {   /* Aura of Majesty: a gain, with no message */
-            Change_Relations(10 / divisor, caster, i, 0, 0, spell);
+            Change_Relations(10 / divisor, caster, i, MESSAGE_NONE, 0, spell);
         }
         if (spell == SPELL_WIND_MASTERY) {
-            Change_Relations(-4 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-4 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_SUPPRESS_MAGIC) {
-            Change_Relations(-25 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-25 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         /* a change of 0, which Change_Relations ignores: these spells leave relations as they are */
         if (spell == SPELL_TIME_STOP) {
-            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(0 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_NATURE_AWARENESS) {
-            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(0 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         /* Nature's Wrath, toward wizards with Chaos or Death books */
         if (spell == SPELL_NATURES_WRATH && (wizard_records[i].spell_books[REALM_CHAOS] > 0 || wizard_records[i].spell_books[REALM_DEATH] > 0)) {
-            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-20 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_HERB_MASTERY) {
-            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(0 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         /* Chaos Surge, toward wizards with no Chaos books */
         if (spell == SPELL_CHAOS_SURGE && wizard_records[i].spell_books[REALM_CHAOS] == 0) {
-            Change_Relations(-10 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-10 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_DOOM_MASTERY) {
-            Change_Relations(-8 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-8 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_GREAT_WASTING) {
-            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-20 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_METEOR_STORM) {
-            Change_Relations(-15 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-15 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_ARMAGEDDON) {
-            Change_Relations(-25 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-25 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         /* Tranquility, toward wizards with Chaos books */
         if (spell == SPELL_TRANQUILITY && wizard_records[i].spell_books[REALM_CHAOS] > 0) {
-            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-20 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         /* Life Force, toward wizards with Death books */
         if (spell == SPELL_LIFE_FORCE && wizard_records[i].spell_books[REALM_DEATH] > 0) {
-            Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-20 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_CRUSADE) {
-            Change_Relations(-10 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-10 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_JUST_CAUSE) {   /* Just Cause: no change */
-            Change_Relations(0 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(0 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_HOLY_ARMS) {
-            Change_Relations(-5 / divisor, caster, i, 12, 0, spell);
+            Change_Relations(-5 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
     }
 }

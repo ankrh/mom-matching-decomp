@@ -99,7 +99,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
 
     ai_idle_turns = 0;
     wizard_city_combat = 0;
-    if (combat_target_type == 1 && defender != PLAYER_NEUTRAL) wizard_city_combat = 1;
+    if (combat_target_type == COMBAT_TARGET_CITY && defender != PLAYER_NEUTRAL) wizard_city_combat = 1;
     opponent_fled = 0;
     fled = 0;
     Disable_Redraw_Routine();
@@ -108,8 +108,8 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
-    screen_transition = 0;
-    if (combat_target_type == 1) {
+    screen_transition = TRANSITION_NONE;
+    if (combat_target_type == COMBAT_TARGET_CITY) {
         Far_String_Copy(combat_city_name, 0, &city_list[combat_target_idx]);
     }
     Allocate_Combat_Buffers();
@@ -136,11 +136,11 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
     num_combat_effects = Count_Combat_Effects();
     Calc_Combat_Bonuses(combat_terrain);
     Save_World_Data_Space();
-    silent_sound = Load_LBX_Entry_Into_Space("SOUNDFX", 106, world_data_space);
+    silent_sound = Load_LBX_Entry_Into_Space("SOUNDFX", SOUND_SILENCE, world_data_space);
     if (combat_opponent != PLAYER_NEUTRAL) {
-        combat_music = Append_LBX_Entry_To_Space("MUSIC", wizard_records[combat_opponent].portrait * 2 + Roll_Die(2) + 70, world_data_space);
+        combat_music = Append_LBX_Entry_To_Space("MUSIC", wizard_records[combat_opponent].portrait * 2 + Roll_Die(2) + (MUSIC_WIZARD_COMBAT - 1), world_data_space);
     } else {
-        i = Roll_Die(2) + 101;
+        i = Roll_Die(2) + (MUSIC_COMBAT - 1);
         combat_music = Append_LBX_Entry_To_Space("MUSIC", i, world_data_space);
     }
     if (background_music == 1) Play_Music_Or_Sound(combat_music);
@@ -222,14 +222,14 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) || wizard_can_cast == 1) {
                 spell_control = Add_Button(144, 168, "", combat_spell_button, "S", -1);
             } else {
-                spell_control = -1000;
+                spell_control = NO_CONTROL;
             }
             wait_control = Add_Button(170, 168, "", combat_wait_button, "W", -1);
             done_control = Add_Button(170, 188, "", combat_done_button, "D", -1);
             if (num_combat_effects > 0) {
                 info_control = Add_Button(144, 178, "", combat_info_button, "U", -1);
             } else {
-                info_control = -1000;
+                info_control = NO_CONTROL;
             }
             auto_control = Add_Button(170, 178, "", combat_auto_button, "A", -1);
             flee_control = Add_Button(144, 188, "", combat_flee_button, "F", -1);

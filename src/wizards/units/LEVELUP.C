@@ -31,7 +31,7 @@ int far Show_Hero_Level_Up(int unit)
     level_up_bottom_pic = Append_LBX_Entry_To_Space("RELOAD", 24, screen_space);
     hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", battle_unit->portrait, screen_space);
     if (event_music == 1) {
-        music = Load_LBX_Entry_Into_Space("MUSIC", 115, music_buf);
+        music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_LEVEL_UP, music_buf);
         Play_Music_Or_Sound(music);
     }
     text_buf = Near_Allocate_First(100);

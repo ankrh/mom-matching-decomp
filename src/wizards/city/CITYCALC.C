@@ -61,14 +61,14 @@ void far Explore_Hook_Near_Human_Cities(void)
         }
         radius = 2;
         for (ty = y - radius; ty < y + radius + 1; ty++) {
-            if (ty >= 0 && ty < 40) {
+            if (ty >= 0 && ty < MAP_HEIGHT) {
                 for (tx = x - radius; tx < x + radius + 1; tx++) {
                     wx = tx;
                     if (wx < 0) {
-                        wx += 60;
+                        wx += MAP_WIDTH;
                     }
-                    if (wx >= 60) {
-                        wx -= 60;
+                    if (wx >= MAP_WIDTH) {
+                        wx -= MAP_WIDTH;
                     }
                     Empty_Square_Explored_Hook(wx, ty, plane);
                 }
@@ -121,8 +121,8 @@ int far City_Wild_Game_Food(int city)
     food = 0;
     for (k = 0; k < num_squares; k++) {
         if (square_terrain_specials[plane][ys[k]][xs[k]] & SPECIAL_WILD_GAME) {
-            square = ys[k] * 60 + xs[k];
-            if (Far_Test_Bit(square, shared_city_area_squares + plane * 2400)) {
+            square = ys[k] * MAP_WIDTH + xs[k];
+            if (Far_Test_Bit(square, shared_city_area_squares + plane * (MAP_WIDTH * MAP_HEIGHT))) {
                 food++;
             } else {
                 food += 2;
@@ -147,7 +147,7 @@ int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)
     count = 0;
     for (dy = -2; dy <= 2; dy++) {
         ty = y + dy;
-        if (ty >= 0 && ty < 40) {
+        if (ty >= 0 && ty < MAP_HEIGHT) {
             dx_min = -2;
             dx_max = 2;
             if (dy == -2 || dy == 2) {
@@ -158,10 +158,10 @@ int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)
             for (dx = dx_min; dx <= dx_max; dx++) {
                 wx = x + dx;
                 if (wx < 0) {
-                    wx += 60;
+                    wx += MAP_WIDTH;
                 }
-                if (wx >= 60) {
-                    wx -= 60;
+                if (wx >= MAP_WIDTH) {
+                    wx -= MAP_WIDTH;
                 }
                 if ((flags_row[wx] & SQUARE_CORRUPTION) == 0) {
                     xs[count] = wx;
@@ -400,7 +400,7 @@ int far City_Power(int city)
     int power;
 
     owner = city_list[city].owner;
-    if (random_events->mana_short_status == 2) {
+    if (random_events->mana_short_status == EVENT_STATUS_LASTING) {
         return 0;
     }
     if (city_list[city].population == 0 || owner == PLAYER_NEUTRAL) {
@@ -470,19 +470,19 @@ int far City_Power(int city)
     for (k = 0; k < num_squares; k++) {
         power += Square_Terrain_Special_Power(xs[k], ys[k], plane, miners_guild, dwarven);
     }
-    if (wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->good_moon_status == 2) {
+    if (wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->good_moon_status == EVENT_STATUS_LASTING) {
         power -= religious / 2;
     }
-    if (wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->bad_moon_status == 2) {
+    if (wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->bad_moon_status == EVENT_STATUS_LASTING) {
         power -= religious / 2;
     }
     if (power < 0) {
         power = 0;
     }
-    if (wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->good_moon_status == 2) {
+    if (wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->good_moon_status == EVENT_STATUS_LASTING) {
         power += religious;
     }
-    if (wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->bad_moon_status == 2) {
+    if (wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->bad_moon_status == EVENT_STATUS_LASTING) {
         power += religious;
     }
     return power;
@@ -529,7 +529,7 @@ int far City_Population_Growth(int city)
     if ((signed char)city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] > 0) {
         growth *= 2;
     }
-    if (random_events->population_boom_status != 0 && random_events->population_boom_city == city) {
+    if (random_events->population_boom_status != EVENT_STATUS_NONE && random_events->population_boom_city == city) {
         growth *= 2;
     }
     percent = 0;
@@ -857,8 +857,8 @@ void far List_Squares_With_Flag_40(void)
 
     num_flag_40_squares = 0;
     for (plane = 0; plane < 2 && num_flag_40_squares < 5; plane++) {
-        for (y = 0; y < 40 && num_flag_40_squares < 5; y++) {
-            for (x = 0; x < 60; x++) {
+        for (y = 0; y < MAP_HEIGHT && num_flag_40_squares < 5; y++) {
+            for (x = 0; x < MAP_WIDTH; x++) {
                 if ((square_flags[plane][y][x] & 0x40) && num_flag_40_squares < 5) {
                     unused_flag_40_square_x[num_flag_40_squares] = x;
                     unused_flag_40_square_y[num_flag_40_squares] = y;
@@ -949,9 +949,9 @@ void far Update_Outpost_Growth(void)
                    counted once for each square of its area, not by the minerals it has. The
                    loop reads xs[city] and ys[city], not xs[k] and ys[k]: the entry at the
                    outpost's city number, or past the list's end whatever the stack holds. */
-                mineral = square_terrain_specials[plane][ys[city]][xs[city]] & 0x0F;
+                mineral = square_terrain_specials[plane][ys[city]][xs[city]] & SPECIAL_MINERAL_MASK;
                 if (mineral != 0) {
-                    if (mineral == 1 || mineral == 3) {   /* Iron Ore, Silver Ore */
+                    if (mineral == SPECIAL_IRON_ORE || mineral == SPECIAL_SILVER_ORE) {
                         grow_chance += 5;
                     } else {
                         grow_chance += 10;
@@ -1294,7 +1294,7 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
        row. Here and below, the test is square_y > 0, where List_Uncorrupted_City_Squares takes
        ty >= 0. */
     for (square_y = y - 2; square_y < y + 3; square_y++) {
-        if (square_y > 0 && square_y < 40) {
+        if (square_y > 0 && square_y < MAP_HEIGHT) {
             for (square_x = x - 2; square_x < x + 3; square_x++) {
                 if ((y - 2 == square_y && (x - 2 == square_x || x + 2 == square_x))
                     || (y + 2 == square_y && (x - 2 == square_x || x + 2 == square_x))) {
@@ -1302,14 +1302,14 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
                 }
                 wx = square_x;
                 if (wx < 0) {
-                    wx += 60;
+                    wx += MAP_WIDTH;
                 }
-                if (wx >= 60) {
-                    wx -= 60;
+                if (wx >= MAP_WIDTH) {
+                    wx -= MAP_WIDTH;
                 }
                 if (square_explored[plane][square_y][wx] != 0) {
-                    square = square_y * 60 + wx;
-                    if (city_found == 0 && Far_Test_Bit(square, city_area_squares + plane * 2400)) {
+                    square = square_y * MAP_WIDTH + wx;
+                    if (city_found == 0 && Far_Test_Bit(square, city_area_squares + plane * (MAP_WIDTH * MAP_HEIGHT))) {
                         /* in another city's area: half of everything */
                         quarters = Square_Food_In_Quarters(wx, square_y, plane);
                         if (square_terrain_specials[plane][square_y][wx] & SPECIAL_WILD_GAME) {
@@ -1399,14 +1399,14 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
         *max_population = 25;
     }
     for (square_y = y - 1; square_y < y + 2; square_y++) {
-        if (square_y > 0 && square_y < 40) {
+        if (square_y > 0 && square_y < MAP_HEIGHT) {
             for (square_x = x - 1; square_x < x + 2; square_x++) {
                 wx = square_x;
                 if (wx < 0) {
-                    wx += 60;
+                    wx += MAP_WIDTH;
                 }
-                if (wx >= 60) {
-                    wx -= 60;
+                if (wx >= MAP_WIDTH) {
+                    wx -= MAP_WIDTH;
                 }
                 if (square_explored[plane][square_y][wx] != 0 && Square_Is_Sailable(wx, square_y, plane) != 0) {
                     *sailable_nearby = 1;
@@ -1436,8 +1436,8 @@ void far Update_City_Areas(void)
     /* a plane's 2400 squares take 300 bytes of bits, yet the planes' maps lie 2400 bytes apart */
     for (plane = 0; plane < 2; plane++) {
         for (i = 0; i < 300; i++) {
-            (city_area_squares + plane * 2400)[i] = 0;
-            (shared_city_area_squares + plane * 2400)[i] = 0;
+            (city_area_squares + plane * (MAP_WIDTH * MAP_HEIGHT))[i] = 0;
+            (shared_city_area_squares + plane * (MAP_WIDTH * MAP_HEIGHT))[i] = 0;
         }
     }
     for (i = 0; i < city_count; i++) {
@@ -1446,7 +1446,7 @@ void far Update_City_Areas(void)
         city_plane = city_list[i].plane;
         for (dy = -2; dy < 3; dy++) {
             y = city_y + dy;
-            if (y >= 0 && y < 40) {
+            if (y >= 0 && y < MAP_HEIGHT) {
                 for (dx = -2; dx < 3; dx++) {
                     x = city_x + dx;
                     /* BUG: two cities sharing squares across the map's east-west edge each get
@@ -1454,14 +1454,14 @@ void far Update_City_Areas(void)
                        List_Uncorrupted_City_Squares wraps the cities' squares, so those squares
                        are never set in city_area_squares or shared_city_area_squares. */
                     /* on the map and not one of the four corners */
-                    if (x >= 0 && x < 60
+                    if (x >= 0 && x < MAP_WIDTH
                         && (dy != -2 || (dx != -2 && dx != 2))
                         && (dy != 2 || (dx != -2 && dx != 2))) {
-                        square = y * 60 + x;
-                        if (Far_Test_Bit(square, city_area_squares + city_plane * 2400)) {
-                            Far_Set_Bit(square, shared_city_area_squares + city_plane * 2400);
+                        square = y * MAP_WIDTH + x;
+                        if (Far_Test_Bit(square, city_area_squares + city_plane * (MAP_WIDTH * MAP_HEIGHT))) {
+                            Far_Set_Bit(square, shared_city_area_squares + city_plane * (MAP_WIDTH * MAP_HEIGHT));
                         }
-                        Far_Set_Bit(square, city_area_squares + city_plane * 2400);
+                        Far_Set_Bit(square, city_area_squares + city_plane * (MAP_WIDTH * MAP_HEIGHT));
                     }
                 }
             }
@@ -1475,8 +1475,8 @@ int far Square_Is_Shared(int x, int y, int plane)
 {
     int square;
 
-    square = y * 60 + x;
-    if (Far_Test_Bit(square, shared_city_area_squares + plane * 2400)) {
+    square = y * MAP_WIDTH + x;
+    if (Far_Test_Bit(square, shared_city_area_squares + plane * (MAP_WIDTH * MAP_HEIGHT))) {
         return 1;
     }
     return 0;
@@ -1842,7 +1842,7 @@ int far City_Power_Breakdown(int city, int *power)
         power[idx] = 0;
     }
     owner = city_list[city].owner;
-    if (random_events->mana_short_status == 2) {
+    if (random_events->mana_short_status == EVENT_STATUS_LASTING) {
         return 0;
     }
     if (city_list[city].population == 0 || owner == PLAYER_NEUTRAL) {
@@ -1876,16 +1876,16 @@ int far City_Power_Breakdown(int city, int *power)
         religious *= 2;
     }
     /* spell books 3 and 4 are Life and Death */
-    if ((wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->good_moon_status == 2)
-        || (wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->bad_moon_status == 2)) {
+    if ((wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->good_moon_status == EVENT_STATUS_LASTING)
+        || (wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->bad_moon_status == EVENT_STATUS_LASTING)) {
         power[2] = (power[2] + 1) / 2;
         power[3] = (power[3] + 1) / 2;
         power[4] = (power[4] + 1) / 2;
         power[5] = (power[5] + 1) / 2;
         power[13] = (power[13] + 1) / 2;
     }
-    if ((wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->good_moon_status == 2)
-        || (wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->bad_moon_status == 2)) {
+    if ((wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->good_moon_status == EVENT_STATUS_LASTING)
+        || (wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->bad_moon_status == EVENT_STATUS_LASTING)) {
         power[2] += power[2];
         power[3] += power[3];
         power[4] += power[4];

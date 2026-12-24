@@ -230,7 +230,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
     if (spell_animations == 1) {
         if (background_music == 1) {
             Fade_Music_And_Stop_Sound();
-            spell_music = Load_LBX_Entry_Into_Space("music", 40, music_buf);
+            spell_music = Load_LBX_Entry_Into_Space("music", MUSIC_NEW_SPELL, music_buf);
             Play_Music_Or_Sound(spell_music);
         }
         Fade_Out_4_Steps();
@@ -238,7 +238,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
         Load_Wizlab_Pictures();
         Set_Draw_To_Back_Page();
         Draw_Wizlab_Frame();
-        screen_transition = 2;
+        screen_transition = TRANSITION_FADE_IN;
         Show_Back_Page();
         Clear_Controls();
         i = Add_Click_Area(0, 0, 319, 199, "", -1);  /* any click ends the scene */
@@ -351,7 +351,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
             Draw_Learned_Spell_Frame();
             Show_Back_Page();
             if (anim_frame == 0)
-                screen_transition = 0;
+                screen_transition = TRANSITION_NONE;
         }
         Undo_Space_To_Mark(screen_space);
         Disable_Redraw_Routine();
@@ -523,7 +523,7 @@ void far Run_Apprentice_Screen(void)
     Draw_Picture(0, 0, spell_book_screen_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    Load_LBX_Records_To_Buffer("hlpentry", 24, (char *)help_regions, 0, 10, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_RESEARCH, (char *)help_regions, 0, 10, 10);
     Reset_Space(screen_space);
     for (i = 0; i < 16; i++)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
@@ -765,12 +765,12 @@ int far Choose_Research_Spell(void)
         y = i % 4 * 37 + 25;
         choice_areas[i] = Add_Click_Area(x, y, x + 110, y + 33, "", -1);
     }
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Set_Draw_To_Back_Page();
     Draw_Spell_Book_Screen();
     Show_Back_Page();
     done = 0;
-    Load_LBX_Records_To_Buffer("hlpentry", 24, (char *)help_regions, 0, 10, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_RESEARCH, (char *)help_regions, 0, 10, 10);
     Set_Help_Regions(help_regions, 10);
     /* no page arrows here, so none of their help */
     help_regions[0].help_entry = -1;

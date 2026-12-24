@@ -50,7 +50,7 @@ char unused_M8EA6[4];
 int all_picks_made; /* 1 when no picks are left, enabling OK */
 int ok_button_disabled; /* LOAD.LBX 8 or NEWGAME.LBX 43: the greyed OK button */
 int save_button_disabled; /* LOAD.LBX 7 */
-struct Mouse_Region new_game_mouse_region[] = {{1, 0, 0, 0, 319, 199}};
+struct Mouse_Region new_game_mouse_region[] = {{CURSOR_HAND, 0, 0, 0, 319, 199}};
 char name_cursor_colors[8] = {0x1F, 0x1E, 0x1D, 0x1C, 0x1B, 0x1A, 0x19, 0x18};
 struct Preset_Wizard preset_wizards[15] = {
     {"Merlin", {5, 0, 5, 0, 0}, 7}, {"Raven", {0, 6, 5, 0, 0}, -1}, {"Sharee", {0, 0, 0, 5, 5}, 15},
@@ -94,10 +94,10 @@ int far Run_New_Game_Screens(void)
     register int screen; /* 0 options, 1 Select Wizard, 2 Select Picture, 3 Wizard's Name, 4 picks, 5 spells, 6 race, 7 banner, 99 done, -1 cancelled */
     register int custom_wizard;
 
-    land_size = 1;
+    land_size = LAND_MEDIUM;
     game_magic = 1;
     num_players = 1;
-    game_difficulty = 1;
+    game_difficulty = DIFFICULTY_EASY;
     screen = 0;
     done = 0;
     while (done == 0) {
@@ -225,7 +225,7 @@ void far Run_Load_Screen(void)
     escape_hotkey = Add_Hotkey("\x1b");
     quit_control = Add_Click_Area(x, y, x + 39, y + 13, "\x1b", -1);
     load_control = Add_Click_Area(x + 40, y, x + 78, y + 13, "L", -1);
-    new_game_ok_control = -1000;
+    new_game_ok_control = NO_CONTROL;
     num_saved_games = 0;
     for (i = 1; i < 9; i++) {
         strcpy(file_name, "SAVE");
@@ -240,7 +240,7 @@ void far Run_Load_Screen(void)
         }
     }
     for (i = 0; i < 8; i++)
-        slot_controls[i] = -1000;
+        slot_controls[i] = NO_CONTROL;
     for (i = 0; i < num_saved_games; i++)
         slot_controls[saved_game_slots[i]] = Add_Click_Area(x, saved_game_slots[i] * 15 + 47, x + 220, saved_game_slots[i] * 15 + 56, wizards_exe_name + 11, -1);
     load_screen_settings_control = Add_Click_Area(172, y, 229, y + 13, wizards_exe_name + 11, -1);
@@ -381,14 +381,14 @@ int far Choose_New_Game_Options(void)
         fread(&sound_effects, 466, 1, settings_file);
         fclose(settings_file);
     }
-    if (setup_difficulty < 0 || setup_difficulty > 4)
-        setup_difficulty = 0;
+    if (setup_difficulty < DIFFICULTY_INTRO || setup_difficulty > DIFFICULTY_IMPOSSIBLE)
+        setup_difficulty = DIFFICULTY_INTRO;
     if (setup_opponents < 1 || setup_opponents > 4)
         setup_opponents = 1;
-    if (setup_land_size < 0 || setup_land_size > 2)
-        setup_land_size = 0;
-    if (setup_magic < 0 || setup_magic > 2)
-        setup_magic = 0;
+    if (setup_land_size < LAND_SMALL || setup_land_size > LAND_LARGE)
+        setup_land_size = LAND_SMALL;
+    if (setup_magic < MAGIC_WEAK || setup_magic > MAGIC_POWERFUL)
+        setup_magic = MAGIC_WEAK;
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     Set_Draw_To_Shown_Page();
@@ -428,8 +428,8 @@ int far Choose_New_Game_Options(void)
         }
         if (input == difficulty_setting_control) {
             setup_difficulty++;
-            if (setup_difficulty > 4)
-                setup_difficulty = 0;
+            if (setup_difficulty > DIFFICULTY_IMPOSSIBLE)
+                setup_difficulty = DIFFICULTY_INTRO;
         }
         if (input == opponents_setting_control) {
             setup_opponents++;
@@ -438,13 +438,13 @@ int far Choose_New_Game_Options(void)
         }
         if (input == land_size_setting_control) {
             setup_land_size++;
-            if (setup_land_size > 2)
-                setup_land_size = 0;
+            if (setup_land_size > LAND_LARGE)
+                setup_land_size = LAND_SMALL;
         }
         if (input == magic_setting_control) {
             setup_magic++;
-            if (setup_magic > 2)
-                setup_magic = 0;
+            if (setup_magic > MAGIC_POWERFUL)
+                setup_magic = MAGIC_WEAK;
         }
         if (done == 0) {
             Draw_New_Game_Screen();
@@ -571,7 +571,7 @@ int far Select_Wizard(void)
     register int right_column_buttons; /* 7 portraits, or 8 with Custom */
 
     right_column_buttons = 0;
-    if (setup_difficulty < 1)
+    if (setup_difficulty < DIFFICULTY_EASY)
         right_column_buttons = 7;
     else
         right_column_buttons = 8;
@@ -592,14 +592,14 @@ int far Select_Wizard(void)
     faded = 0;
     shown_wizard = 0;
     wizard_screen_mode = 8;
-    new_game_controls[14] = -1000;
+    new_game_controls[14] = NO_CONTROL;
     for (i = 0; i < 7; i++)
         new_game_controls[i] = Add_Click_Area(168, i * 22 + 26, 237, i * 22 + 42, wizards_exe_name + 11, -1);
     for (i = 0; i < right_column_buttons; i++)
         new_game_controls[i + 7] = Add_Click_Area(244, i * 22 + 26, 313, i * 22 + 42, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
-    Set_Select_Wizard_Help(setup_difficulty < 1 ? 0 : 1);
+    Set_Select_Wizard_Help(setup_difficulty < DIFFICULTY_EASY ? 0 : 1);
     Set_Input_Delay(2);
     while (done == 0) {
         input = Get_Input();
@@ -672,7 +672,7 @@ void far Draw_Select_Wizard_Screen(void)
     VGA_Fill_Rectangle(244, 114, 313, 130, 0);
     VGA_Fill_Rectangle(244, 136, 313, 152, 0);
     VGA_Fill_Rectangle(244, 158, 313, 174, 0);
-    if (wizard_screen_mode == 8 && setup_difficulty > 0)
+    if (wizard_screen_mode == 8 && setup_difficulty > DIFFICULTY_INTRO)
         VGA_Fill_Rectangle(244, 180, 313, 196, 0);
     if (shown_wizard < 14)
         Draw_Picture(24, 10, wizard_portraits[shown_wizard]);
@@ -693,7 +693,7 @@ void far Draw_Select_Wizard_Screen(void)
         }
     }
     right_column_buttons = wizard_screen_mode;
-    if (setup_difficulty < 1)
+    if (setup_difficulty < DIFFICULTY_EASY)
         right_column_buttons = 7;
     for (i = 0; i < right_column_buttons; i++) {
         if (new_game_controls[i + 7] != pressed_control) {
@@ -1807,7 +1807,7 @@ int far Select_Starting_Spells(void)
         starting_spells[0].life_common_spells[i] = SPELL_NONE;
         starting_spells[0].death_common_spells[i] = SPELL_NONE;
     }
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 36, (char *)help_regions, 0, 30, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_STARTING_SPELLS, (char *)help_regions, 0, 30, 10);
     for (realm_index = 0; realm_index < 5; realm_index++) {
         done = 1; /* a realm with 0 or 1 books has no picks and no screen */
         spell_pick_realm = realm_order[realm_index];
@@ -1816,7 +1816,7 @@ int far Select_Starting_Spells(void)
         quit_control = Add_Hotkey("\x1b");
         new_game_ok_control = Add_Click_Area(251, 181, 282, 196, wizards_exe_name + 11, -1);
         for (i = 0; i < 30; i++)
-            new_game_controls[i] = -1000;
+            new_game_controls[i] = NO_CONTROL;
         if (wizard_records[0].spell_books[spell_pick_realm] > 1) {
             Add_Spell_Pick_Controls();
             done = 0;
@@ -2447,28 +2447,28 @@ void far Fade_In_4_Steps(void)
 /* Sets the load screen's help: its 4 regions from HLPENTRY.LBX entry 26. */
 void far Set_Load_Screen_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 26, (char *)help_regions, 0, 4, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_LOAD_SCREEN, (char *)help_regions, 0, 4, 10);
     Set_Help_Regions(help_regions, 4);
 }
 
 /* Sets the new-game options screen's help: its 6 regions from HLPENTRY.LBX entry 29. */
 void far Set_New_Game_Screen_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 29, (char *)help_regions, 0, 6, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_OPTIONS, (char *)help_regions, 0, 6, 10);
     Set_Help_Regions(help_regions, 6);
 }
 
 /* Sets the Select Banner screen's help: its one region from HLPENTRY.LBX entry 30. */
 void far Set_Select_Banner_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 30, (char *)help_regions, 0, 1, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_BANNER, (char *)help_regions, 0, 1, 10);
     Set_Help_Regions(help_regions, 1);
 }
 
 /* Sets the Select Picture screen's help: its one region from HLPENTRY.LBX entry 31. */
 void far Set_Select_Picture_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 31, (char *)help_regions, 0, 1, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_PORTRAIT, (char *)help_regions, 0, 1, 10);
     Set_Help_Regions(help_regions, 1);
 }
 
@@ -2476,7 +2476,7 @@ void far Set_Select_Picture_Help(void)
    the Custom button's, set to help record 673 when custom_shown (Custom is offered above Intro). */
 void far Set_Select_Wizard_Help(int custom_shown)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 32, (char *)help_regions, 0, 15, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_WIZARD, (char *)help_regions, 0, 15, 10);
     if (custom_shown)
         help_regions[14].help_entry = 673;
     Set_Help_Regions(help_regions, 15);
@@ -2485,14 +2485,14 @@ void far Set_Select_Wizard_Help(int custom_shown)
 /* Sets the custom wizard's picks screen's help: its 25 regions from HLPENTRY.LBX entry 33. */
 void far Set_Custom_Picks_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 33, (char *)help_regions, 0, 25, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_CUSTOM_PICKS, (char *)help_regions, 0, 25, 10);
     Set_Help_Regions(help_regions, 25);
 }
 
 /* Sets the Select Race screen's help: its 14 regions from HLPENTRY.LBX entry 35. */
 void far Set_Select_Race_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 35, (char *)help_regions, 0, 14, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_RACE, (char *)help_regions, 0, 14, 10);
     Set_Help_Regions(help_regions, 14);
 }
 

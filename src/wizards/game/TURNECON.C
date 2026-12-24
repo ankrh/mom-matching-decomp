@@ -98,7 +98,7 @@ void far Advance_City_Production(int city)
         /* written out, not +=, as the original compiles (so too above) */
         city_list[city].production_accumulated = city_list[city].production_accumulated + city_list[city].production;
         if (city_list[city].production_accumulated >= cost) {
-            if (unit_count + 1 < 1000) {
+            if (unit_count + 1 < MAX_UNITS) {
                 /* BUG: a city that finishes a unit while there are more than 950 units (a computer
                    wizard's city) or 980 (anyone's) loses the unit and its production, without the
                    warning below. Add_Unit refuses the unit and returns 0, which is not tested, and
@@ -882,7 +882,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
             x = wizard_fortresses[i].x;
             y = wizard_fortresses[i].y;
             plane = wizard_fortresses[i].plane;
-            if (count > 0 && unit_count + count < 1000 && wizard_records[i].gold >= cost) {
+            if (count > 0 && unit_count + count < MAX_UNITS && wizard_records[i].gold >= cost) {
                 hired = 1;
                 if (i == 0) {
                     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
@@ -920,7 +920,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
             chance += 10;
         }
         chance = chance / ((Count_Wizard_Heroes(i) + 1) / 2 + 1);
-        if (Roll_Die(100) <= chance && unit_count + 1 < 1000) {
+        if (Roll_Die(100) <= chance && unit_count + 1 < MAX_UNITS) {
             hero_slot = First_Empty_Hero_Slot(i);
             unit_type = Pick_Random_Hero(i, 0, 0);
             if (hero_slot > -1 && unit_type > -1) {
@@ -1326,8 +1326,8 @@ void far Volcanoes_To_Mountains(void)
     unsigned terrain;
 
     for (plane = 0; plane < 2; plane++) {
-        for (x = 0; x < 60; x++) {
-            for (y = 0; y < 40; y++) {
+        for (x = 0; x < MAP_WIDTH; x++) {
+            for (y = 0; y < MAP_HEIGHT; y++) {
                 terrain = square_terrain[plane][y][x] % NUM_TERRAINS;    /* Myrror's tiles are Arcanus's + NUM_TERRAINS */
                 if (terrain == TERRAIN_VOLCANO && Roll_Die(100) < 3) {
                     Change_Square_To_Mountain(x, y, plane);

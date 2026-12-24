@@ -123,7 +123,7 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
         wizard_records[i].contacted[defeated] = 0;
         wizard_records[defeated].contacted[i] = 0;
         if (i != defeated && i != conqueror) {
-            Change_Relations(-40, conqueror, i, 7, 0, 0);
+            Change_Relations(-40, conqueror, i, MESSAGE_WARNS_OF_TROOPS, 0, 0);
         }
     }
     Take_Fallen_Wizard_Spells(conqueror, defeated);
@@ -219,9 +219,9 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     conquest_back_picture = Append_LBX_Entry_To_Space("CONQUEST", 15, screen_space);
     Open_EMM_Animation("CONQUEST", 17);
     if (background_music == 1) {
-        i = 109; /* the victory scene's music; the defeat scene's if the human is defeated */
+        i = MUSIC_VICTORY; /* the victory scene's music; the defeat scene's if the human is defeated */
         if (defeated == human_player) {
-            i = 110;
+            i = MUSIC_DEFEAT;
         }
         music = Load_LBX_Entry_Into_Space("MUSIC", i, music_buf);
         Play_Music_Or_Sound(music);
@@ -376,10 +376,10 @@ int far Start_Conquest_Effect(void)
         case 9:
         case 11:
         case 13:
-            sound = 34;
+            sound = SOUND_FEMALE_SCREAM;
             break;
         default:
-            sound = 35;
+            sound = SOUND_MALE_SCREAM;
             break;
         }
         conquest_sound = Append_LBX_Entry_To_Space("SOUNDFX", sound, screen_space);
@@ -554,7 +554,7 @@ void far Show_Victory_Scene(int player)
     win_overlay_picture = Load_LBX_Entry_Into_Space("WIN", 1, world_data_space);
     Open_EMM_Animation("WIN", 2);
     if (background_music == 1) {
-        pic = 109;
+        pic = MUSIC_VICTORY;
         music = Load_LBX_Entry_Into_Space("MUSIC", pic, music_buf);
         Play_Music_Or_Sound(music);
     }
@@ -661,7 +661,7 @@ void far Show_Defeat_Scene(int player)
     defeat_scaled_picture = Allocate_Next_Space_Block(screen_space, 0x190);
     Open_EMM_Animation("LOSE", 0);
     if (background_music == 1) {
-        music = Load_LBX_Entry_Into_Space("MUSIC", 110, music_buf);
+        music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_DEFEAT, music_buf);
         Play_Music_Or_Sound(music);
     }
     Set_Redraw_Routine(Draw_Defeat_Scene_Frame, 4);
@@ -760,7 +760,7 @@ int far Banish_Wizard(int defeated, int conqueror)
     Show_Conquest_Scene(defeated, conqueror);
     for (i = 0; i < num_players; i++) {
         if (i != defeated && i != conqueror) {
-            Change_Relations(-20, conqueror, i, 7, 0, 0);
+            Change_Relations(-20, conqueror, i, MESSAGE_WARNS_OF_TROOPS, 0, 0);
         }
     }
     resigned = 0;

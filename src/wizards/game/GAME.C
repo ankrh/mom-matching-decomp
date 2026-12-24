@@ -57,8 +57,8 @@ int spell_sound;  /* -1 when none is loaded (sound effects off) */
 int spell_music;
 struct Item_Record far *item_list;
 char far *premade_items_used;
-struct Mouse_Region standard_mouse_regions[5] = {{1, 0, 0, 0, 319, 199}, {0, 0, 0, 0, 319, 199}, {6, 0, 0, 0, 319, 199},
-    {1, 0, 0, 0, 319, 199}, {7, 4, 0, 0, 319, 158}};
+struct Mouse_Region standard_mouse_regions[5] = {{CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_NONE, 0, 0, 0, 319, 199}, {CURSOR_WAIT, 0, 0, 0, 319, 199},
+    {CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_MOVE, 4, 0, 0, 319, 158}};
 char unused_012A[6] = {1, 2, 4, 8, 16, 32};
 char *retort_names[18] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery", "Sorcery Mastery",
     "Infernal Power", "Divine Power", "Sage Master", "Channeler", "Myrran", "Archmage", "Mana Focusing",
@@ -707,7 +707,7 @@ void far main(void)
     Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
     Apply_Palette();
     Fade_In_4_Steps();
-    cur_screen = 5;
+    cur_screen = SCREEN_MAIN;
     unused_neutral_banner = 5;
     Clear_Controls();
     Init_Resumed_Game();
@@ -718,7 +718,7 @@ void far main(void)
 }
 
 /* Runs the game: shows the screen cur_screen names, then the one it leaves set, until one quits
-   (cur_screen 4); after the load/save screen, starts or stops the music if its setting changed. */
+   (SCREEN_QUIT); after the load/save screen, starts or stops the music if its setting changed. */
 void far Run_Game_Screens(void)
 {
     int done;
@@ -729,10 +729,10 @@ void far Run_Game_Screens(void)
         Clear_Controls();
         Set_Mouse_Regions(1, &standard_mouse_regions[0]);
         switch (cur_screen) {
-        case 0:
+        case SCREEN_CITY:
             Run_City_Screen();
             break;
-        case 1:
+        case SCREEN_LOAD_SAVE:
             old_background_music = background_music;
             Run_Load_Save_Screen();
             spell_of_mastery_winner = -1;
@@ -744,66 +744,65 @@ void far Run_Game_Screens(void)
                     Stop_Music();
             }
             break;
-        case 4:
+        case SCREEN_QUIT:
             done = 1;
             break;
-        case 5:
+        case SCREEN_MAIN:
             Run_Main_Screen();
             break;
-        case 2:
+        case SCREEN_ARMY_LIST:
             Run_Army_List_Screen();
             break;
-        case 3:
+        case SCREEN_CITY_LIST:
             Run_Cities_Screen();
             break;
-        case 6:
+        case SCREEN_MAGIC:
             Run_Magic_Screen();
             break;
-        case 7:
+        case SCREEN_ROAD_BUILDING:
             Run_Road_Building_Screen();
             break;
-        case 8:
+        case SCREEN_BUILD:
             Run_Build_Screen();
             break;
-        case 9:
+        case SCREEN_HERO_ITEMS:
             Run_Hero_Items_Screen();
             break;
-        case 10:
+        case SCREEN_NEXT_TURN:
             Run_Next_Turn();
             break;
-        case 12:
+        case SCREEN_SPELL_BOOK:
             Run_Overland_Spell_Book();
             break;
-        case 14:
+        case SCREEN_ADVISOR:
             Run_Advisor(-1);
             break;
-        case 15:
+        case SCREEN_DIPLOMACY:
             Run_Diplomacy_Screen();
             break;
         }
     }
 }
 
-/* Shows the back page with the transition screen_transition asks for (1 wipe, 2 fade in, 3
-   dissolve, 4 zoom, 5 palette only, else a plain flip), then resets it to none. */
+/* Shows the back page with the transition screen_transition asks for, then resets it to none. */
 void far Show_Back_Page(void)
 {
     switch (screen_transition) {
-    case 1:
+    case TRANSITION_WIPE:
         Left_To_Right_Wipe_To_Back_Page();
         break;
-    case 2:
+    case TRANSITION_FADE_IN:
         Draw_Controls_And_Flip();
         Fade_In_4_Steps();
         break;
-    case 3:
+    case TRANSITION_DISSOLVE:
         Apply_Palette();
         Dissolve_To_Back_Page();
         break;
-    case 5:
+    case TRANSITION_PALETTE_ONLY:
         Apply_Palette();
         break;
-    case 4:
+    case TRANSITION_ZOOM:
         Zoom_To_Back_Page(transition_zoom_x, transition_zoom_y, transition_zoom_steps, screen_space + 400);
         break;
     default:
@@ -811,7 +810,7 @@ void far Show_Back_Page(void)
         Draw_Controls_And_Flip();
         break;
     }
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
 }
 
 /* Fades the whole screen to black in four steps of 25%, one tick each. */
@@ -846,7 +845,7 @@ void far Init_Resumed_Game(void)
     int i;
     city_razed = 0;
     human_player = 0;
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     Update_City_Areas();
     Init_Loaded_Game();
     Set_Unit_Type_Upkeep_And_Sounds();
@@ -862,7 +861,7 @@ void far Init_Resumed_Game(void)
     for (i = 1; i < num_players; i++)
         wizard_records[i].average_unit_cost = 0;
     Reset_Overland_View();
-    if (game_difficulty == 0)
+    if (game_difficulty == DIFFICULTY_INTRO)
         random_events_enabled = 0;
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;

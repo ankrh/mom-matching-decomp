@@ -5,8 +5,8 @@
  * the combat; and showing the combat's square.
  */
 
-/* Resolves player's group of count units attacking target (combat_target_type: 0 a unit_list index,
-   whose group it attacks; 1 a city's owner; 5 the neutral player at a lair); returns 1 if it won.
+/* Resolves player's group of count units attacking target (by combat_target_type: a unit_list
+   index, whose group it attacks; a city's owner; the neutral player at a lair); returns 1 if it won.
    Changed in CP 1.60 (IW064): the items of heroes slain in a strategic combat go to the winner, as
    after a fought combat, instead of being lost.
    Changed in CP 1.60 (W106DIPL): attacking a wizard despite a treaty lowers its relations by 20
@@ -45,41 +45,41 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
     /* the neutral player attacks neither its own units or cities nor a lair */
     if (attacker == PLAYER_NEUTRAL) {
         switch (combat_target_type) {
-        case 0:
+        case COMBAT_TARGET_UNITS:
             if (unit_list[defender].owner == PLAYER_NEUTRAL) {
                 for (i = 0; i < count; i++)
                     unit_list[units[i]].order = ORDER_NONE;
                 combat_target_idx = -1;
-                combat_target_type = -1;
+                combat_target_type = COMBAT_TARGET_NONE;
                 return 0;
             }
             break;
-        case 1:
+        case COMBAT_TARGET_CITY:
             if (city_list[combat_target_idx].owner == PLAYER_NEUTRAL) {
                 for (i = 0; i < count; i++)
                     unit_list[units[i]].order = ORDER_NONE;
                 combat_target_idx = -1;
-                combat_target_type = -1;
+                combat_target_type = COMBAT_TARGET_NONE;
                 return 0;
             }
             break;
-        case 5:
+        case COMBAT_TARGET_LAIR:
             for (i = 0; i < count; i++)
                 unit_list[units[i]].order = ORDER_NONE;
             combat_target_idx = -1;
-            combat_target_type = -1;
+            combat_target_type = COMBAT_TARGET_NONE;
             return 0;
             break;
         }
     }
     switch (combat_target_type) {
-    case 0:
+    case COMBAT_TARGET_UNITS:
         combat_x = unit_list[defender].x;
         combat_y = unit_list[defender].y;
         combat_plane = unit_list[defender].plane;
         defender = unit_list[defender].owner;
         break;
-    case 1:
+    case COMBAT_TARGET_CITY:
         wizard_records[5].banner = 5;
         combat_x = city_list[combat_target_idx].x;
         combat_y = city_list[combat_target_idx].y;
@@ -91,7 +91,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
                 num_defenders++;
         }
         break;
-    case 5:
+    case COMBAT_TARGET_LAIR:
         wizard_records[5].banner = 5;
         Create_Lair_Guards(combat_target_idx);
         combat_x = lair_sites[combat_target_idx].x;
@@ -100,7 +100,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         break;
     }
     /* a wizard pact (1) or alliance (2): the human player may break it, a computer wizard backs off */
-    if (attacker < PLAYER_NEUTRAL && defender < PLAYER_NEUTRAL && (combat_target_type == 1 || combat_target_type == 0) &&
+    if (attacker < PLAYER_NEUTRAL && defender < PLAYER_NEUTRAL && (combat_target_type == COMBAT_TARGET_CITY || combat_target_type == COMBAT_TARGET_UNITS) &&
         (wizard_records[defender].treaty[attacker] == TREATY_ALLIANCE || wizard_records[defender].treaty[attacker] == TREATY_WIZARD_PACT)) {
         if (attacker == human_player) {
             strcpy(message_buffer, "You have a treaty with ");
@@ -108,21 +108,21 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
             strcat(message_buffer, ".  Do you still wish to attack?");
             if (Show_Confirm_Box(message_buffer) == 0) {
                 combat_target_idx = -1;
-                combat_target_type = -1;
+                combat_target_type = COMBAT_TARGET_NONE;
                 return 0;
             } else if (attacker < 6 && defender < 6) {
-                Change_Relations(-40, attacker, defender, 5, 0, 0);
+                Change_Relations(-40, attacker, defender, MESSAGE_TREATY_BROKEN, 0, 0);
                 Break_Treaty(defender, attacker);
             }
         } else {
             for (i = 0; i < count; i++)
                 unit_list[units[i]].order = ORDER_NONE;
             combat_target_idx = -1;
-            combat_target_type = -1;
+            combat_target_type = COMBAT_TARGET_NONE;
             return 0;
         }
     }
-    if (combat_target_type == 1 && num_defenders < 1) {
+    if (combat_target_type == COMBAT_TARGET_CITY && num_defenders < 1) {
         result = 1;
         num_items = 0;
         Conquer_Undefended_City(count, units);
@@ -157,10 +157,10 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         Give_Items_To_Player(attacker, num_items, items);
         found_items_at_square = 0;
         /* a city taken: kept unless razed; neutral monsters (a fantastic lead unit) take no city */
-        if (combat_target_type == 1 && city_list[combat_target_idx].owner != attacker) {
+        if (combat_target_type == COMBAT_TARGET_CITY && city_list[combat_target_idx].owner != attacker) {
             if (city_list[combat_target_idx].size != CITY_OUTPOST) {
                 if (attacker < 6 && defender < 6)
-                    Change_Relations(-40, attacker, defender, 9, combat_target_idx, 0);
+                    Change_Relations(-40, attacker, defender, MESSAGE_WARNS_OF_ATTACKED_CITY, combat_target_idx, 0);
                 /* the empty "then"s here are the original's: the tests inverted compile differently */
                 if (attacker == PLAYER_NEUTRAL && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
                 } else {
@@ -181,7 +181,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         found_items_at_square = 0;
         /* a city the defender held: back to it if the combat left it in other hands; else a failed
            attack angers it, the more if the city holds its fortress */
-        if (combat_target_type == 1) {
+        if (combat_target_type == COMBAT_TARGET_CITY) {
             if (city_list[combat_target_idx].owner != defender) {
                 if (city_list[combat_target_idx].size != CITY_OUTPOST) {
                     if (city_razed == 0)
@@ -190,9 +190,9 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
                     empty_city = 1;
             } else if (attacker < 6 && defender < 6 && city_list[combat_target_idx].size != CITY_OUTPOST) {
                 if (Find_Fortress_City(defender) == combat_target_idx)
-                    Change_Relations(-60, attacker, defender, 9, combat_target_idx, 0);
+                    Change_Relations(-60, attacker, defender, MESSAGE_WARNS_OF_ATTACKED_CITY, combat_target_idx, 0);
                 else
-                    Change_Relations(-20, attacker, defender, 9, combat_target_idx, 0);
+                    Change_Relations(-20, attacker, defender, MESSAGE_WARNS_OF_ATTACKED_CITY, combat_target_idx, 0);
             }
         }
     }
@@ -214,7 +214,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         city_razed = 0;
     }
     combat_target_idx = -1;
-    combat_target_type = -1;
+    combat_target_type = COMBAT_TARGET_NONE;
     Empty_Combat_End_Hook();
     Reset_Screen_Space();
     if (attacker == human_player || defender == human_player) {
@@ -281,11 +281,11 @@ void far Unused_Human_Group_Attack_Unit(int target_unit, int unit, int plane)
     defender = unit_list[target_unit].owner;
     attack_from_x = x;
     attack_from_y = y;
-    combat_target_type = 0;
+    combat_target_type = COMBAT_TARGET_UNITS;
     List_Owner_Units_At(x, y, on_plane, human_player, &num_units, units);
     /* LATENT BUG: the human player's group would attack not target_unit's group but the group on
        the square of whichever unit's unit_list index equals the target's owner (0..5). An attack
-       on a group (combat_target_type 0) takes a unit_list index as its target, but this passes
+       on a group (COMBAT_TARGET_UNITS) takes a unit_list index as its target, but this passes
        defender, unit_list[target_unit].owner. Nothing in the game calls this routine. */
     Resolve_Group_Attack(human_player, defender, num_units, units);
 }

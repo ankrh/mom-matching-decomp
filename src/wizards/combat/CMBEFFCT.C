@@ -451,7 +451,7 @@ void far Draw_Auto_Unit_Information(void)
     if (mouse_battle_unit == -1) {
         return;
     }
-    if (mouse_battle_unit >= 36) {
+    if (mouse_battle_unit >= MAX_BATTLE_UNITS) {
         return;
     }
     left = 250;

@@ -2,8 +2,8 @@
 int spell_target_mode; /* 1 empty square, 2 any unit or empty square, 3 standing city wall section, 4/5 empty square on the right/left half (the human player attacking/defending), 10 enemy unit, 11 enemy normal unit, 20 own unit, 21 own normal unit, 23 own hero, 30 any unit or vortex */
 
 /* While the human player aims a combat spell: sets the cursor over the whole screen for the
-   square under the pointer, by spell_target_mode, the animated target cursor (9-13) where the
-   spell may be aimed and 3 where not. */
+   square under the pointer, by spell_target_mode, the animated target cursor where the
+   spell may be aimed and CURSOR_NOT_ALLOWED where not. */
 void far Set_Spell_Target_Cursor(void)
 {
     int x;
@@ -14,7 +14,7 @@ void far Set_Spell_Target_Cursor(void)
     int y;
     int offset;
 
-    combat_mouse_region->cursor = 1;
+    combat_mouse_region->cursor = CURSOR_HAND;
     mouse_battle_unit = -1;
     offset = 4;
     pointer_x = Get_Pointer_X() + offset;
@@ -28,15 +28,15 @@ void far Set_Spell_Target_Cursor(void)
            copy of the code: the original's bytes have both */
         case -2:
             if (spell_target_mode < 10)
-                combat_mouse_region->cursor = 2;
+                combat_mouse_region->cursor = CURSOR_SPELL;
             else
-                combat_mouse_region->cursor = 3;
+                combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
             break;
         case -1:
             if (spell_target_mode < 10)
-                combat_mouse_region->cursor = 2;
+                combat_mouse_region->cursor = CURSOR_SPELL;
             else
-                combat_mouse_region->cursor = 3;
+                combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
             break;
         default:
             mouse_tile_shown = 1;
@@ -48,16 +48,16 @@ void far Set_Spell_Target_Cursor(void)
             if (battle_units[unit].owner != 0) {
                 if (spell_target_mode == 10 || spell_target_mode == 2 || spell_target_mode == 30
                     || (spell_target_mode == 11 && battle_units[unit].race < RACE_ARCANE))
-                    combat_mouse_region->cursor = 2;
+                    combat_mouse_region->cursor = CURSOR_SPELL;
                 else
-                    combat_mouse_region->cursor = 3;
+                    combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
             } else {
                 if (spell_target_mode == 20 || spell_target_mode == 2 || spell_target_mode == 30
                     || (spell_target_mode == 21 && battle_units[unit].race < RACE_ARCANE)
                     || (spell_target_mode == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1))
-                    combat_mouse_region->cursor = 2;
+                    combat_mouse_region->cursor = CURSOR_SPELL;
                 else
-                    combat_mouse_region->cursor = 3;
+                    combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
             }
             break;
         }
@@ -67,22 +67,22 @@ void far Set_Spell_Target_Cursor(void)
        x and y are set only above the panel, so the tests of spell_target_mode 3, 4, 5 and 30 below
        go by leftover stack values. Fixed in CP 1.60 (W729FIX). */
     if (spell_target_mode == 4 && x < 11)
-        combat_mouse_region->cursor = 3;
+        combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
     if (spell_target_mode == 5 && x > 10)
-        combat_mouse_region->cursor = 3;
+        combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
     if (spell_target_mode == 3) {
-        combat_mouse_region->cursor = 3;
+        combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
         if (Square_Has_Standing_City_Wall(x, y) != 0)
-            combat_mouse_region->cursor = 2;
+            combat_mouse_region->cursor = CURSOR_SPELL;
     }
     if (spell_target_mode == 30) {
         for (i = 0; i < num_vortexes; i++) {
             if (vortexes[i].x == x && vortexes[i].y == y)
-                combat_mouse_region->cursor = 2;
+                combat_mouse_region->cursor = CURSOR_SPELL;
         }
     }
-    if (combat_mouse_region->cursor == 2)
-        combat_mouse_region->cursor = anim_frame + 9;
+    if (combat_mouse_region->cursor == CURSOR_SPELL)
+        combat_mouse_region->cursor = anim_frame + CURSOR_SPELL_ANIMATION;
     anim_frame = (anim_frame + 1) % 5;
     combat_mouse_region->hotspot = 2;
     combat_mouse_region->x1 = 0;
@@ -480,63 +480,63 @@ void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int 
     case RANGED_ROCK:
         picture = 4;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 15, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_ROCK, world_data_space);
         break;
     case RANGED_CANNON:
         picture = 14;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 16, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_CANNON, world_data_space);
         break;
     case RANGED_BOW:
         picture = 1;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 17, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_BOW, world_data_space);
         break;
     case RANGED_SLING:
         picture = 5;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 18, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SLING, world_data_space);
         break;
     case RANGED_LIGHTNING:
         picture = 0;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 19, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_LIGHTNING, world_data_space);
         break;
     case RANGED_FIREBALL:
         picture = 2;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 20, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_FIREBALL, world_data_space);
         break;
     case RANGED_ILLUSION:
         picture = 3;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 21, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_ILLUSION, world_data_space);
         break;
     case RANGED_DEATH_BOLT:
         picture = 6;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 22, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_DEATH_BOLT, world_data_space);
         break;
     case RANGED_ICE_BOLT:
         picture = 7;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 23, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_ICE_BOLT, world_data_space);
         break;
     case RANGED_HOLY:
         picture = 9;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 24, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_HOLY, world_data_space);
         break;
     case RANGED_DARK_ELF:
         picture = 10;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 25, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_DARK_ELF, world_data_space);
         break;
     case RANGED_SPRITE:
     case RANGED_NATURE:
         picture = 11;
         if (sound_effects == 1)
-            sound = Append_LBX_Entry_To_Space("soundfx", 26, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SPRITE, world_data_space);
         break;
     }
     if (sound_effects == 0)
@@ -902,13 +902,13 @@ void far Deploy_Battle_Units(int side)
         }
     }
     /* the defender leaves (8,13) and (8,10) free where City Walls stand, and (6,11) unless the
-       combat is in a city without a fortress (structure 2) */
+       combat is in a city without a fortress */
     square = 0;
     for (i = 0; i < num_front; i++) {
         if (combat_defender == side) {
             while (combat_map->city_walls == 1 && (square == 2 || square == 3))
                 square++;
-            if (combat_map->structure != 2 && square == 9)
+            if (combat_map->structure != STRUCTURE_CITY && square == 9)
                 square++;
         }
         battle_units[front_units[i]].x = square_x[square];
@@ -919,7 +919,7 @@ void far Deploy_Battle_Units(int side)
         if (combat_defender == side) {
             while (combat_map->city_walls == 1 && (square == 2 || square == 3))
                 square++;
-            if (combat_map->structure != 2 && square == 9)
+            if (combat_map->structure != STRUCTURE_CITY && square == 9)
                 square++;
         }
         battle_units[back_units[i]].x = square_x[square];

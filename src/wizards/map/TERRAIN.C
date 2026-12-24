@@ -36,8 +36,8 @@ void far Count_Volcanoes(void)
         volcanoes[player] = 0;
     }
     for (plane = 0; plane < 2; plane++) {
-        for (y = 0; y < 40; y++) {
-            for (x = 0; x < 60; x++) {
+        for (y = 0; y < MAP_HEIGHT; y++) {
+            for (x = 0; x < MAP_WIDTH; x++) {
                 owner = (unsigned char)square_flags[plane][y][x] & 7;
                 if (owner > 0) {
                     volcanoes[owner - 1]++;
@@ -127,51 +127,51 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
     if (y < 0) {    /* two tests, not one with ||, which compiles differently */
         return 0;
     }
-    if (y >= 40) {
+    if (y >= MAP_HEIGHT) {
         return 0;
     }
-    if (Terrain_Class(x, y, plane) == 3) {    /* Desert: the mask is of the unlike neighbours */
+    if (Terrain_Class(x, y, plane) == TERRAIN_CLASS_DESERT) {    /* the mask is of the unlike neighbours */
         mask = 0;
-        if (Terrain_Class(x - 1, y - 1, plane) != 3) mask += 1;
-        if (Terrain_Class(x, y - 1, plane) != 3) mask += 2;
-        if (Terrain_Class(x + 1, y - 1, plane) != 3) mask += 4;
-        if (Terrain_Class(x + 1, y, plane) != 3) mask += 8;
-        if (Terrain_Class(x + 1, y + 1, plane) != 3) mask += 0x10;
-        if (Terrain_Class(x, y + 1, plane) != 3) mask += 0x20;
-        if (Terrain_Class(x - 1, y + 1, plane) != 3) mask += 0x40;
-        if (Terrain_Class(x - 1, y, plane) != 3) mask += 0x80;
+        if (Terrain_Class(x - 1, y - 1, plane) != TERRAIN_CLASS_DESERT) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) != TERRAIN_CLASS_DESERT) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) != TERRAIN_CLASS_DESERT) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) != TERRAIN_CLASS_DESERT) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) != TERRAIN_CLASS_DESERT) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) != TERRAIN_CLASS_DESERT) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) != TERRAIN_CLASS_DESERT) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) != TERRAIN_CLASS_DESERT) mask += 0x80;
         if (mask > 0) {
             square_terrain[plane][y][x] = terrain_type_tables[0][mask] + TERRAIN_FIRST_DESERT_EDGE - TERRAIN_FIRST_SHORE;
         } else {
             square_terrain[plane][y][x] = TERRAIN_DESERT;
         }
     }
-    if (Terrain_Class(x, y, plane) == 6) {    /* Tundra: likewise */
+    if (Terrain_Class(x, y, plane) == TERRAIN_CLASS_TUNDRA) {    /* likewise */
         mask = 0;
-        if (Terrain_Class(x - 1, y - 1, plane) != 6) mask += 1;
-        if (Terrain_Class(x, y - 1, plane) != 6) mask += 2;
-        if (Terrain_Class(x + 1, y - 1, plane) != 6) mask += 4;
-        if (Terrain_Class(x + 1, y, plane) != 6) mask += 8;
-        if (Terrain_Class(x + 1, y + 1, plane) != 6) mask += 0x10;
-        if (Terrain_Class(x, y + 1, plane) != 6) mask += 0x20;
-        if (Terrain_Class(x - 1, y + 1, plane) != 6) mask += 0x40;
-        if (Terrain_Class(x - 1, y, plane) != 6) mask += 0x80;
+        if (Terrain_Class(x - 1, y - 1, plane) != TERRAIN_CLASS_TUNDRA) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) != TERRAIN_CLASS_TUNDRA) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) != TERRAIN_CLASS_TUNDRA) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) != TERRAIN_CLASS_TUNDRA) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) != TERRAIN_CLASS_TUNDRA) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) != TERRAIN_CLASS_TUNDRA) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) != TERRAIN_CLASS_TUNDRA) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) != TERRAIN_CLASS_TUNDRA) mask += 0x80;
         if (mask > 0) {
             square_terrain[plane][y][x] = terrain_type_tables[0][mask] + TERRAIN_FIRST_TUNDRA_EDGE - TERRAIN_FIRST_SHORE;
         } else {
             square_terrain[plane][y][x] = TERRAIN_TUNDRA_2;
         }
     }
-    if (Terrain_Class(x, y, plane) == 5) {    /* Mountain: the mask is of the like neighbours */
+    if (Terrain_Class(x, y, plane) == TERRAIN_CLASS_MOUNTAIN) {    /* the mask is of the like neighbours */
         mask = 0;
-        if (Terrain_Class(x - 1, y - 1, plane) == 5) mask += 1;
-        if (Terrain_Class(x, y - 1, plane) == 5) mask += 2;
-        if (Terrain_Class(x + 1, y - 1, plane) == 5) mask += 4;
-        if (Terrain_Class(x + 1, y, plane) == 5) mask += 8;
-        if (Terrain_Class(x + 1, y + 1, plane) == 5) mask += 0x10;
-        if (Terrain_Class(x, y + 1, plane) == 5) mask += 0x20;
-        if (Terrain_Class(x - 1, y + 1, plane) == 5) mask += 0x40;
-        if (Terrain_Class(x - 1, y, plane) == 5) mask += 0x80;
+        if (Terrain_Class(x - 1, y - 1, plane) == TERRAIN_CLASS_MOUNTAIN) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) == TERRAIN_CLASS_MOUNTAIN) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) == TERRAIN_CLASS_MOUNTAIN) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) == TERRAIN_CLASS_MOUNTAIN) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) == TERRAIN_CLASS_MOUNTAIN) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) == TERRAIN_CLASS_MOUNTAIN) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) == TERRAIN_CLASS_MOUNTAIN) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) == TERRAIN_CLASS_MOUNTAIN) mask += 0x80;
         if (mask > 0) {
             square_terrain[plane][y][x] = terrain_type_tables[1][mask];
         } else {
@@ -179,16 +179,16 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
         }
     }
     Map_EMM_Data();
-    if (Terrain_Class(x, y, plane) == 4) {    /* Hills: likewise, by the Mountain tiles of the same mask */
+    if (Terrain_Class(x, y, plane) == TERRAIN_CLASS_HILLS) {    /* likewise, by the Mountain tiles of the same mask */
         mask = 0;
-        if (Terrain_Class(x - 1, y - 1, plane) == 4) mask += 1;
-        if (Terrain_Class(x, y - 1, plane) == 4) mask += 2;
-        if (Terrain_Class(x + 1, y - 1, plane) == 4) mask += 4;
-        if (Terrain_Class(x + 1, y, plane) == 4) mask += 8;
-        if (Terrain_Class(x + 1, y + 1, plane) == 4) mask += 0x10;
-        if (Terrain_Class(x, y + 1, plane) == 4) mask += 0x20;
-        if (Terrain_Class(x - 1, y + 1, plane) == 4) mask += 0x40;
-        if (Terrain_Class(x - 1, y, plane) == 4) mask += 0x80;
+        if (Terrain_Class(x - 1, y - 1, plane) == TERRAIN_CLASS_HILLS) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) == TERRAIN_CLASS_HILLS) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) == TERRAIN_CLASS_HILLS) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) == TERRAIN_CLASS_HILLS) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) == TERRAIN_CLASS_HILLS) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) == TERRAIN_CLASS_HILLS) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) == TERRAIN_CLASS_HILLS) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) == TERRAIN_CLASS_HILLS) mask += 0x80;
         if (mask > 0) {
             if (terrain_type_tables[1][mask] >= TERRAIN_FIRST_MOUNTAIN_EDGE) {
                 square_terrain[plane][y][x] = terrain_type_tables[1][mask] + TERRAIN_FIRST_HILLS_EDGE - TERRAIN_FIRST_MOUNTAIN_EDGE;
@@ -205,62 +205,62 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
 
 
 
-/* The terrain class Fit_Terrain_To_Neighbors matches neighbours by: 0 node or volcano, 1 ocean or shore,
-   2 other land (rivers too), 3 desert, 4 hills, 5 mountain, 6 tundra; x wraps, off the top or bottom is 0. */
+/* The terrain class Fit_Terrain_To_Neighbors matches neighbours by; x wraps, off the top
+   or bottom is TERRAIN_CLASS_NONE. */
 int far Terrain_Class(int x, int y, int plane)
 {
     int terrain;
 
-    if (x >= 60) {
-        x -= 60;
+    if (x >= MAP_WIDTH) {
+        x -= MAP_WIDTH;
     }
     if (x < 0) {
-        x += 60;
+        x += MAP_WIDTH;
     }
     if (y < 0) {
-        return 0;
+        return TERRAIN_CLASS_NONE;
     }
-    if (y >= 40) {
-        return 0;
+    if (y >= MAP_HEIGHT) {
+        return TERRAIN_CLASS_NONE;
     }
     terrain = square_terrain[plane][y][x] % NUM_TERRAINS;
-    if (terrain >= TERRAIN_FIRST_TUNDRA_EDGE) return 6;
-    if (terrain == TERRAIN_GRASSLANDS_5) return 2;
-    if (terrain >= TERRAIN_FIRST_RIVER_MOUTH_3) return 1;
-    if (terrain >= TERRAIN_FIRST_RIVER_3) return 2;
-    if (terrain >= TERRAIN_FIRST_RIVER_MOUTH_2) return 1;
-    if (terrain >= TERRAIN_FIRST_DESERT_EDGE) return 3;
-    if (terrain >= TERRAIN_FIRST_HILLS_EDGE) return 4;
-    if (terrain >= TERRAIN_FIRST_MOUNTAIN_EDGE) return 5;
-    if (terrain >= TERRAIN_FIRST_RIVER_2) return 2;
-    if (terrain >= TERRAIN_FIRST_RIVER_MOUTH) return 1;
-    if (terrain >= TERRAIN_FIRST_RIVER) return 2;
-    if (terrain < TERRAIN_GRASSLANDS) return 1;
+    if (terrain >= TERRAIN_FIRST_TUNDRA_EDGE) return TERRAIN_CLASS_TUNDRA;
+    if (terrain == TERRAIN_GRASSLANDS_5) return TERRAIN_CLASS_LAND;
+    if (terrain >= TERRAIN_FIRST_RIVER_MOUTH_3) return TERRAIN_CLASS_WATER;
+    if (terrain >= TERRAIN_FIRST_RIVER_3) return TERRAIN_CLASS_LAND;
+    if (terrain >= TERRAIN_FIRST_RIVER_MOUTH_2) return TERRAIN_CLASS_WATER;
+    if (terrain >= TERRAIN_FIRST_DESERT_EDGE) return TERRAIN_CLASS_DESERT;
+    if (terrain >= TERRAIN_FIRST_HILLS_EDGE) return TERRAIN_CLASS_HILLS;
+    if (terrain >= TERRAIN_FIRST_MOUNTAIN_EDGE) return TERRAIN_CLASS_MOUNTAIN;
+    if (terrain >= TERRAIN_FIRST_RIVER_2) return TERRAIN_CLASS_LAND;
+    if (terrain >= TERRAIN_FIRST_RIVER_MOUTH) return TERRAIN_CLASS_WATER;
+    if (terrain >= TERRAIN_FIRST_RIVER) return TERRAIN_CLASS_LAND;
+    if (terrain < TERRAIN_GRASSLANDS) return TERRAIN_CLASS_WATER;
     switch (terrain) {
     case TERRAIN_GRASSLANDS: case TERRAIN_GRASSLANDS_2: case TERRAIN_GRASSLANDS_3: case TERRAIN_GRASSLANDS_4:
-        return 2;
+        return TERRAIN_CLASS_LAND;
     case TERRAIN_FOREST: case TERRAIN_FOREST_2: case TERRAIN_FOREST_3:
-        return 2;
+        return TERRAIN_CLASS_LAND;
     case TERRAIN_MOUNTAIN:
-        return 5;
+        return TERRAIN_CLASS_MOUNTAIN;
     case TERRAIN_DESERT: case TERRAIN_DESERT_2: case TERRAIN_DESERT_3: case TERRAIN_DESERT_4:
-        return 3;
+        return TERRAIN_CLASS_DESERT;
     case TERRAIN_SWAMP: case TERRAIN_SWAMP_2: case TERRAIN_SWAMP_3:
-        return 2;
+        return TERRAIN_CLASS_LAND;
     case TERRAIN_TUNDRA: case TERRAIN_TUNDRA_2: case TERRAIN_TUNDRA_3:
-        return 6;
+        return TERRAIN_CLASS_TUNDRA;
     case TERRAIN_SORCERY_NODE:    /* cases of one class return apart, as written: merged, the code differs */
-        return 0;
+        return TERRAIN_CLASS_NONE;
     case TERRAIN_NATURE_NODE:
-        return 0;
+        return TERRAIN_CLASS_NONE;
     case TERRAIN_CHAOS_NODE:
-        return 0;
+        return TERRAIN_CLASS_NONE;
     case TERRAIN_VOLCANO:
-        return 0;
+        return TERRAIN_CLASS_NONE;
     case TERRAIN_HILLS:
-        return 4;
+        return TERRAIN_CLASS_HILLS;
     }
-    return 0;
+    return TERRAIN_CLASS_NONE;
 }
 /*
  * Gives a square a 1 in 5 chance of a mineral terrain special, 1 Iron Ore to 7 Adamantium Ore (but
@@ -278,25 +278,25 @@ int far Add_Random_Terrain_Special(int x, int y, int plane)
     special = 0;
     switch (roll) {
     case 1: case 2: case 3: case 4: case 5:
-        special = 1;    /* Iron Ore */
+        special = SPECIAL_IRON_ORE;
         break;
     case 6: case 7: case 8:
-        special = 2;    /* Coal */
+        special = SPECIAL_COAL;
         break;
     case 9: case 10: case 11:
-        special = 3;    /* Silver Ore */
+        special = SPECIAL_SILVER_ORE;
         break;
     case 12: case 13: case 14:
-        special = 4;    /* Gold Ore */
+        special = SPECIAL_GOLD_ORE;
         break;
     case 15: case 16:
-        special = 5;    /* Gems */
+        special = SPECIAL_GEMS;
         break;
     case 17: case 18:
-        special = 6;    /* Mithril Ore */
+        special = SPECIAL_MITHRIL_ORE;
         break;
     case 19: case 20:
-        special = 7;    /* Adamantium Ore */
+        special = SPECIAL_ADAMANTIUM_ORE;
         break;
     }
     /* BUG: a new Volcano never gets a mineral. & 0xE0 keeps only the top three bits, dropping the
@@ -362,22 +362,22 @@ int far Find_Depletion_Square(int player, register int *x, register int *y, int 
                 *x += city_list[city].x;
                 *y += city_list[city].y;
                 if (*x < 0) {
-                    *x += 60;
+                    *x += MAP_WIDTH;
                 }
-                if (*x >= 60) {
-                    *x -= 60;
+                if (*x >= MAP_WIDTH) {
+                    *x -= MAP_WIDTH;
                 }
                 if (*y <= 0) {    /* row 0 too, as written; two tests, as || compiles differently */
                     continue;
                 }
-                if (*y >= 40) {
+                if (*y >= MAP_HEIGHT) {
                     continue;
                 }
                 *plane = city_list[city].plane;
-                if ((square_terrain_specials[*plane][*y][*x] & 0xF) != 0
-                    && (square_terrain_specials[*plane][*y][*x] & 0xF) < 8) {
+                if ((square_terrain_specials[*plane][*y][*x] & SPECIAL_MINERAL_MASK) != 0
+                    && (square_terrain_specials[*plane][*y][*x] & SPECIAL_MINERAL_MASK) < 8) {
                     city_found = city;
-                    *special = square_terrain_specials[*plane][*y][*x] & 0xF;
+                    *special = square_terrain_specials[*plane][*y][*x] & SPECIAL_MINERAL_MASK;
                 }
             }
         }
@@ -412,23 +412,23 @@ int far Find_New_Mine_Square(int player, register int *x, register int *y, int *
                 *x += city_list[city].x;
                 *y += city_list[city].y;
                 if (*x < 0) {
-                    *x += 60;
+                    *x += MAP_WIDTH;
                 }
-                if (*x >= 60) {
-                    *x -= 60;
+                if (*x >= MAP_WIDTH) {
+                    *x -= MAP_WIDTH;
                 }
                 if (*y <= 0) {
                     continue;
                 }
-                if (*y >= 40) {
+                if (*y >= MAP_HEIGHT) {
                     continue;
                 }
                 *plane = city_list[city].plane;
-                if ((Terrain_Class(*x, *y, *plane) == 4 || Terrain_Class(*x, *y, *plane) == 5)    /* Hills, Mountain */
-                    && (square_terrain_specials[*plane][*y][*x] & 0xF) == 0) {
+                if ((Terrain_Class(*x, *y, *plane) == TERRAIN_CLASS_HILLS || Terrain_Class(*x, *y, *plane) == TERRAIN_CLASS_MOUNTAIN)
+                    && (square_terrain_specials[*plane][*y][*x] & SPECIAL_MINERAL_MASK) == 0) {
                     city_found = city;
                     if (Roll_Die(4) == 1) {
-                        *special = 2;
+                        *special = SPECIAL_COAL;
                     } else {
                         *special = Roll_Die(4) + 3;
                     }
@@ -469,12 +469,12 @@ void far Update_Road_Connections(void)
     int square;
     int road_nearby;
     int unused;
-    int other_cities[100];    /* the later cities on the city's landmass */
+    int other_cities[MAX_CITIES];    /* the later cities on the city's landmass */
     register int city;
 
     Map_EMM_Data();
     unused = 0;
-    unused_plane_size = 60 * 40;
+    unused_plane_size = MAP_WIDTH * MAP_HEIGHT;
     for (city = 0; city < city_count; city++) {
         for (i = 0; i < city_count / 8 + 1; i++) {
             city_list[city].road_connections[i] = 0;
@@ -512,8 +512,8 @@ void far Update_Road_Connections(void)
         if (num_others <= 0) {
             continue;
         }
-        for (y = 0; y < 40; y++) {
-            for (x = 0; x < 60; x++) {
+        for (y = 0; y < MAP_HEIGHT; y++) {
+            for (x = 0; x < MAP_WIDTH; x++) {
                 if (square_flags[plane][y][x] & SQUARE_ROAD) {    /* another landmass's keeps its old cost */
                     if (square_landmass[plane][y][x] == landmass) {
                         path_map->move_cost[y][x] = 1;
@@ -525,7 +525,7 @@ void far Update_Road_Connections(void)
         }
         Find_Cheapest_Paths(city_x, city_y, path_map);
         for (i = 0; i < num_others; i++) {
-            square = city_list[other_cities[i]].x + city_list[other_cities[i]].y * 60;
+            square = city_list[other_cities[i]].x + city_list[other_cities[i]].y * MAP_WIDTH;
             if (path_map->prev_square[square] != square) {    /* a path reaches it */
                 Far_Set_Bit(other_cities[i], city_list[city].road_connections);
                 Far_Set_Bit(city, city_list[other_cities[i]].road_connections);
@@ -554,11 +554,11 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
     int square;
     int road_nearby;
     int landmass;
-    int other_cities[100];    /* the later cities on the landmass */
+    int other_cities[MAX_CITIES];    /* the later cities on the landmass */
     register int city;
 
     Map_EMM_Data();
-    unused_plane_size = 60 * 40;
+    unused_plane_size = MAP_WIDTH * MAP_HEIGHT;
     landmass = square_landmass[plane][y][x];
     for (city = 0; city < city_count; city++) {
         city_plane = city_list[city].plane;
@@ -606,8 +606,8 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
         if (num_others <= 0) {
             continue;
         }
-        for (row = 0; row < 40; row++) {
-            for (col = 0; col < 60; col++) {
+        for (row = 0; row < MAP_HEIGHT; row++) {
+            for (col = 0; col < MAP_WIDTH; col++) {
                 if (square_flags[city_plane][row][col] & SQUARE_ROAD) {    /* as in Update_Road_Connections */
                     if (square_landmass[city_plane][row][col] == city_landmass) {
                         path_map->move_cost[row][col] = 1;
@@ -619,7 +619,7 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
         }
         Find_Cheapest_Paths(city_x, city_y, path_map);
         for (i = 0; i < num_others; i++) {
-            square = city_list[other_cities[i]].x + city_list[other_cities[i]].y * 60;
+            square = city_list[other_cities[i]].x + city_list[other_cities[i]].y * MAP_WIDTH;
             if (path_map->prev_square[square] != square) {    /* a path reaches it */
                 Far_Set_Bit(other_cities[i], city_list[city].road_connections);
                 Far_Set_Bit(city, city_list[other_cities[i]].road_connections);
@@ -651,8 +651,8 @@ int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int 
     if (square_landmass[plane][to_y][to_x] != landmass) {
         return 0;
     }
-    for (y = 0; y < 40; y++) {
-        for (x = 0; x < 60; x++) {
+    for (y = 0; y < MAP_HEIGHT; y++) {
+        for (x = 0; x < MAP_WIDTH; x++) {
             if (square_landmass[plane][y][x] == landmass) {
                 if (square_flags[plane][y][x] & SQUARE_ROAD) {
                     path_map->move_cost[y][x] = 1;
@@ -670,15 +670,15 @@ int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int 
     Find_Cheapest_Paths(from_x, from_y, path_map);
     /* The path is followed back from its end, its squares listed in the space after path_map. */
     path_length = 0;
-    square = to_x + to_y * 60;
+    square = to_x + to_y * MAP_WIDTH;
     while (path_map->prev_square[square] != square) {
         ((int far *)(path_map + 1))[path_length] = square;
         square = path_map->prev_square[square];
         path_length++;
     }
     for (i = 0; i < path_length; i++) {
-        x = ((int far *)(path_map + 1))[path_length - 1 - i] % 60;
-        y = ((int far *)(path_map + 1))[path_length - 1 - i] / 60;
+        x = ((int far *)(path_map + 1))[path_length - 1 - i] % MAP_WIDTH;
+        y = ((int far *)(path_map + 1))[path_length - 1 - i] / MAP_WIDTH;
         path_xs[i] = x;
         path_ys[i] = y;
     }

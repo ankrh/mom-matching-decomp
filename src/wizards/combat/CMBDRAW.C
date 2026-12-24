@@ -68,7 +68,7 @@ void far Draw_Combat_Screen(void)
             }
         }
     }
-    if (combat_target_type == 0) {         /* units in the open */
+    if (combat_target_type == COMBAT_TARGET_UNITS) {
         for (i = 1; i < 5; i++) {
             colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
         }
@@ -84,7 +84,7 @@ void far Draw_Combat_Screen(void)
         }
     } else {
         switch (combat_target_type) {
-        case 1:         /* a city */
+        case COMBAT_TARGET_CITY:
             for (i = 1; i < 5; i++) {
                 colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
             }
@@ -103,7 +103,7 @@ void far Draw_Combat_Screen(void)
                 Draw_String_Centered(40, 168, combat_city_name);
             }
             break;
-        case 5:         /* a lair: the last word of its name, capitalized ("mysterious cave" is "Cave") */
+        case COMBAT_TARGET_LAIR:         /* a lair: the last word of its name, capitalized ("mysterious cave" is "Cave") */
             strcpy(text_buf, lair_site_names[lair_sites[combat_target_idx].type]);
             name_start = 0;
             has_space = 0;

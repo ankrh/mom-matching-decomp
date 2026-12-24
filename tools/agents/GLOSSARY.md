@@ -23,7 +23,7 @@ messages name `Allocate_Space()` and `Allocate_Next_Block()`.
 
 ## The world
 
-Constants: `PLANE_`, `TERRAIN_`, `SPECIAL_`, `LAIR_`, `NODE_`.
+Constants: `PLANE_`, `MAP_` (a plane's size), `TERRAIN_`, `TERRAIN_CLASS_` (how tiles fit together), `SPECIAL_`, `LAIR_`, `NODE_`, `SURVEY_` (what the Surveyor names), `SITE_PROBLEM_` (why no city can be built).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -174,7 +174,7 @@ Advisors (F1 to F9):
 
 ## Diplomacy
 
-Constants: `TREATY_`, `RELATION_`.
+Constants: `TREATY_`, `RELATION_`, `MESSAGE_` (DIPLOMSG.LBX entries), `PROPOSAL_`, `DIPLOMACY_` (what the diplomacy screen does).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -273,7 +273,7 @@ Buildings, in BUILDDAT.LBX's order. The game writes the guilds with an apostroph
 
 ## Units
 
-Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `ACTION_` (what a battle unit is to do this turn).
+Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `SPECIAL_ACTION_` (the main screen's special button), `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `ACTION_` (what a battle unit is to do this turn).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -572,7 +572,7 @@ Heroes. The game names a hero's unit type for its kind and gives it a name from 
 
 ## Spells
 
-Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order).
+Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -917,6 +917,8 @@ Item powers that are not a bonus to Attack, Defense, To Hit, Movement, Resistanc
 
 ## Combat
 
+Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `STRUCTURE_` (what stands on the battlefield).
+
 | Term | Identifier | Note |
 |---|---|---|
 | Combat | `Combat` | a battle, fought on its own map |
@@ -945,7 +947,7 @@ Item powers that are not a bonus to Attack, Defense, To Hit, Movement, Resistanc
 
 ## Random events
 
-Constants: `EVENT_`.
+Constants: `EVENT_`, `EVENT_STATUS_`, `EVENT_MESSAGE_`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -1003,6 +1005,8 @@ Constants: `DIFFICULTY_`, `LAND_`, `MAGIC_`. The settings are fields of MAGIC.SE
 | Raze City | `Raze_City` |  |
 
 ## Engine
+
+Constants: `SCREEN_`, `TRANSITION_`, `GAME_KEY_`, `CURSOR_`, `HELP_` (HLPENTRY.LBX entries), `MUSIC_` (MUSIC.LBX), `SOUND_` (SOUNDFX.LBX).
 
 Simtex's own words for its engine, from the game's messages.
 

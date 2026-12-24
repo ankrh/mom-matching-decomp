@@ -11,7 +11,7 @@ char *spell_target_prompt;
 char unused_C14A[22];
 int spell_target_row; /* map view row 1..8 */
 int spell_target_col; /* map view column 1..10 */
-int spell_target_kind; /* 0 friendly unit, 1 friendly group, 2 enemy unit, 3 enemy group, 4 space, 5 friendly city, 6 enemy city, 7 magic node */
+int spell_target_kind; /* a TARGET_ constant */
 int spell_target_plane; /* plane of a target space, else -1 */
 int spell_target_y; /* y of a target space, else -1 */
 int spell_target; /* unit, city or node index, or x of a target space; -1 none */
@@ -37,7 +37,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
     int garrison[9];
     register int occupant, valid; /* occupant: unit, 1000 + city or 1100 + node, as in map_view_squares */
 
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     spell_target_spell = wizard_records[human_player].casting_spell;
     casting_cycle_down = 0;
     casting_cycle_up = 0;
@@ -68,9 +68,9 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
         Mark_Time();
         Clear_Controls();
         Add_Spell_Target_Controls();
-        unused_1 = -1000;
-        unused_2 = -1000;
-        unused_3 = -1000;
+        unused_1 = NO_CONTROL;
+        unused_2 = NO_CONTROL;
+        unused_3 = NO_CONTROL;
         input = Get_Input();
         unused_hovered = Get_Hovered_Control();
         if (input == spell_target_cancel_control) {
@@ -89,8 +89,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
         }
         if (input == map_grid_control) {
             valid = 0;
-            if (spell_target_kind == 7) {
-                occupant = Find_Node_At((map_view_x + map_grid_col) % 60, (map_view_y + map_grid_row) % 40, map_plane);
+            if (spell_target_kind == TARGET_NODE) {
+                occupant = Find_Node_At((map_view_x + map_grid_col) % MAP_WIDTH, (map_view_y + map_grid_row) % MAP_HEIGHT, map_plane);
                 if (occupant != -1)
                     occupant += 1100;
             } else {
@@ -99,31 +99,31 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
             if (occupant != -1) {
                 Play_Click_Sound();
                 occupant = abs(occupant);
-                if (spell_target_kind == 4) {
+                if (spell_target_kind == TARGET_SQUARE) {
                     done = Set_Spell_Target_Square(map_grid_col, map_grid_row);
                 } else {
-                    /* a square target (kind 4) never gets here; the tests for it below are dead */
-                    if (occupant < 1000) {
+                    /* a square target never gets here; the tests for it below are dead */
+                    if (occupant < MAP_VIEW_CITY) {
                         if (unit_list[occupant].owner == human_player) {
-                            if (spell_target_kind == 0 || spell_target_kind == 1 || spell_target_kind == 4)
+                            if (spell_target_kind == TARGET_FRIENDLY_UNIT || spell_target_kind == TARGET_FRIENDLY_GROUP || spell_target_kind == TARGET_SQUARE)
                                 valid = 1;
-                        } else if (spell_target_kind == 3 || spell_target_kind == 2 || spell_target_kind == 4) {
+                        } else if (spell_target_kind == TARGET_ENEMY_GROUP || spell_target_kind == TARGET_ENEMY_UNIT || spell_target_kind == TARGET_SQUARE) {
                             valid = 1;
                         }
                     } else if (occupant < 1100) {
                         /* a city: a unit or group target is the city's first garrison unit */
-                        occupant = occupant - 1000;
+                        occupant = occupant - MAP_VIEW_CITY;
                         switch (spell_target_kind) {
-                        case 5:
+                        case TARGET_FRIENDLY_CITY:
                             if (city_list[occupant].owner == human_player)
                                 valid = 1;
                             break;
-                        case 6:
+                        case TARGET_ENEMY_CITY:
                             if (city_list[occupant].owner != human_player)
                                 valid = 1;
                             break;
-                        case 0:
-                        case 1:
+                        case TARGET_FRIENDLY_UNIT:
+                        case TARGET_FRIENDLY_GROUP:
                             if (city_list[occupant].owner == human_player) {
                                 List_City_Garrison(occupant, &garrison_count, garrison);
                                 if (garrison_count > 0) {
@@ -132,8 +132,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                                 }
                             }
                             break;
-                        case 2:
-                        case 3:
+                        case TARGET_ENEMY_UNIT:
+                        case TARGET_ENEMY_GROUP:
                             if (city_list[occupant].owner != human_player) {
                                 List_City_Garrison(occupant, &garrison_count, garrison);
                                 if (garrison_count > 0) {
@@ -143,7 +143,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                             }
                             break;
                         }
-                    } else if (spell_target_kind == 7) {
+                    } else if (spell_target_kind == TARGET_NODE) {
                         occupant = occupant - 1100;
                         valid = 1;
                     }
@@ -155,19 +155,19 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                         if (spell_target_row == 0) spell_target_row++;
                         if (spell_target_row == 9) spell_target_row--;
                         switch (spell_target_kind) {
-                        case 4:
+                        case TARGET_SQUARE:
                             Set_Spell_Target_Square(map_grid_col, map_grid_row);
                             done = 1;
                             break;
-                        case 5:
+                        case TARGET_FRIENDLY_CITY:
                             Set_Spell_Target_City(occupant);
                             done = 1;
                             break;
-                        case 6:
+                        case TARGET_ENEMY_CITY:
                             Set_Spell_Target_City(occupant);
                             done = 1;
                             break;
-                        case 0:
+                        case TARGET_FRIENDLY_UNIT:
                             /* a unit (here and in case 2): picked from its group's list, which may be cancelled */
                             x = map_grid_col * 20;
                             y = map_grid_row * 18 + 20;
@@ -188,11 +188,11 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                                 redraw = 1;
                             }
                             break;
-                        case 1:
+                        case TARGET_FRIENDLY_GROUP:
                             Set_Spell_Target_Friendly_Group(occupant);
                             done = 1;
                             break;
-                        case 2:
+                        case TARGET_ENEMY_UNIT:
                             x = map_grid_col * 20;
                             y = map_grid_row * 18 + 20;
                             spell_target = Show_Group_List(occupant, 1, x, y);
@@ -212,24 +212,24 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                                 redraw = 1;
                             }
                             break;
-                        case 3:
+                        case TARGET_ENEMY_GROUP:
                             Set_Spell_Target_Enemy_Group(occupant);
                             done = 1;
                             break;
-                        case 7:
+                        case TARGET_NODE:
                             Set_Spell_Target_Node(occupant);
                             done = 1;
                             break;
                         }
                     }
                 }
-            } else if (spell_target_kind == 4) {
+            } else if (spell_target_kind == TARGET_SQUARE) {
                 done = Set_Spell_Target_Square(map_grid_col, map_grid_row);
             }
         }
         if (abs(input) == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
+            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, 58, 30);
             map_view_target_x = minimap_grid_col + x;
             map_view_target_y = minimap_grid_row + y;
             Clamp_Map_View_Target();
@@ -245,9 +245,9 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
             if (occupant != -1) {
                 Play_Click_Sound();
                 occupant = abs(occupant);
-                if (occupant < 1000) {
+                if (occupant < MAP_VIEW_CITY) {
                     if (unit_list[occupant].owner == human_player) {
-                        if (spell_target_kind == 0 || spell_target_kind == 1) {
+                        if (spell_target_kind == TARGET_FRIENDLY_UNIT || spell_target_kind == TARGET_FRIENDLY_GROUP) {
                             x = map_grid_col * 20;
                             y = map_grid_row * 18 + 20;
                             Clear_Help_Regions();
@@ -262,7 +262,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                             Set_Spell_Target_Help();
                             redraw = 1;
                         }
-                    } else if (spell_target_kind == 2 || spell_target_kind == 3) {
+                    } else if (spell_target_kind == TARGET_ENEMY_UNIT || spell_target_kind == TARGET_ENEMY_GROUP) {
                         x = map_grid_col * 20;
                         y = map_grid_row * 18 + 20;
                         Clear_Help_Regions();
@@ -279,23 +279,23 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                     }
                 } else if (occupant < 1100) {
                     valid = 0;
-                    occupant = occupant - 1000;
+                    occupant = occupant - MAP_VIEW_CITY;
                     switch (spell_target_kind) {
-                    case 5:
+                    case TARGET_FRIENDLY_CITY:
                         if (city_list[occupant].owner == human_player)
                             valid = 1;
                         break;
-                    case 6:
+                    case TARGET_ENEMY_CITY:
                         if (city_list[occupant].owner != human_player)
                             valid = 1;
                         break;
-                    case 0:
-                    case 1:
+                    case TARGET_FRIENDLY_UNIT:
+                    case TARGET_FRIENDLY_GROUP:
                         if (city_list[occupant].owner == human_player)
                             valid = 1;
                         break;
-                    case 2:
-                    case 3:
+                    case TARGET_ENEMY_UNIT:
+                    case TARGET_ENEMY_GROUP:
                         if (city_list[occupant].owner != human_player)
                             valid = 1;
                         break;
@@ -349,12 +349,12 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
    the view is not scrolling, and the Cancel (C) button; the other main-screen controls are cleared. */
 void far Add_Spell_Target_Controls(void)
 {
-    map_grid_control = -1000;
-    minimap_control = -1000;
-    unused_control_4 = -1000;
-    unused_control_3 = -1000;
-    unused_control_2 = -1000;
-    unused_control_1 = -1000;
+    map_grid_control = NO_CONTROL;
+    minimap_control = NO_CONTROL;
+    unused_control_4 = NO_CONTROL;
+    unused_control_3 = NO_CONTROL;
+    unused_control_2 = NO_CONTROL;
+    unused_control_1 = NO_CONTROL;
     Add_Menu_Bar_Buttons();
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
@@ -399,7 +399,7 @@ int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)
             col -= view_x;
             in_view = 1;
         } else {
-            col += 60;
+            col += MAP_WIDTH;
             if (col >= view_x && col < view_x + 12) {
                 col -= view_x;
                 in_view = 1;
@@ -431,14 +431,14 @@ void far Build_Spell_Target_Prompt(int kind, char *spell_name)
 {
     strcpy(spell_target_prompt, "Select a");
     switch (kind) {
-    case 0: strcat(spell_target_prompt, " friendly unit "); break;
-    case 1: strcat(spell_target_prompt, " friendly group "); break;
-    case 2: strcat(spell_target_prompt, "n enemy unit "); break;
-    case 3: strcat(spell_target_prompt, "n enemy group "); break;
-    case 4: strcat(spell_target_prompt, " space "); break;
-    case 5: strcat(spell_target_prompt, " friendly city "); break;
-    case 6: strcat(spell_target_prompt, "n enemy city "); break;
-    case 7: strcat(spell_target_prompt, " magic node "); break;
+    case TARGET_FRIENDLY_UNIT: strcat(spell_target_prompt, " friendly unit "); break;
+    case TARGET_FRIENDLY_GROUP: strcat(spell_target_prompt, " friendly group "); break;
+    case TARGET_ENEMY_UNIT: strcat(spell_target_prompt, "n enemy unit "); break;
+    case TARGET_ENEMY_GROUP: strcat(spell_target_prompt, "n enemy group "); break;
+    case TARGET_SQUARE: strcat(spell_target_prompt, " space "); break;
+    case TARGET_FRIENDLY_CITY: strcat(spell_target_prompt, " friendly city "); break;
+    case TARGET_ENEMY_CITY: strcat(spell_target_prompt, "n enemy city "); break;
+    case TARGET_NODE: strcat(spell_target_prompt, " magic node "); break;
     }
     strcat(spell_target_prompt, "as the target for ");
     strcat(spell_target_prompt, Indefinite_Article((int)spell_name));
@@ -511,7 +511,7 @@ int far Set_Spell_Target_Square(int col, int row)
     if (spell_target_row == 0) spell_target_row++;
     if (spell_target_row == 9) spell_target_row--;
     spell_target = map_view_x + col;
-    if (spell_target >= 60) spell_target = spell_target - 60;
+    if (spell_target >= MAP_WIDTH) spell_target = spell_target - MAP_WIDTH;
     spell_target_y = map_view_y + row;
     spell_target_plane = map_plane;
     if (square_explored[spell_target_plane][spell_target_y][spell_target] == 0 && spell_target_spell != SPELL_EARTH_LORE) {
@@ -531,15 +531,15 @@ void far Set_Spell_Target_Mouse_Regions(void)
     int garrison[9];
     register int region, occupant; /* occupant: unit, 1000 + city or 1100 + node, as in map_view_squares */
 
-    if (spell_target_kind == 7)
+    if (spell_target_kind == TARGET_NODE)
         Add_Nodes_To_Map_View_Squares(map_view_x, map_view_y, map_plane);
-    spell_target_mouse_regions[0].cursor = 1;
+    spell_target_mouse_regions[0].cursor = CURSOR_HAND;
     spell_target_mouse_regions[0].hotspot = 0;
     spell_target_mouse_regions[0].x1 = 0;
     spell_target_mouse_regions[0].y1 = 0;
     spell_target_mouse_regions[0].x2 = 319;
     spell_target_mouse_regions[0].y2 = 199;
-    spell_target_cursor = spell_target_cursor_frame + 9;
+    spell_target_cursor = spell_target_cursor_frame + CURSOR_SPELL_ANIMATION;
     region = 1;
     for (row = 0; row < 10; row++) {
         for (col = 0; col < 12; col++) {
@@ -552,63 +552,63 @@ void far Set_Spell_Target_Mouse_Regions(void)
             spell_target_mouse_regions[region].y1 = top;
             spell_target_mouse_regions[region].x2 = right;
             spell_target_mouse_regions[region].y2 = bottom;
-            if (spell_target_kind == 4) {
+            if (spell_target_kind == TARGET_SQUARE) {
                 spell_target_mouse_regions[region].cursor = spell_target_cursor;
                 square_x = map_view_x + col;
-                if (square_x >= 60) square_x = square_x - 60;
+                if (square_x >= MAP_WIDTH) square_x = square_x - MAP_WIDTH;
                 square_y = map_view_y + row;
                 if (square_explored[map_plane][square_y][square_x] == 0 && spell_target_spell != SPELL_EARTH_LORE)
-                    spell_target_mouse_regions[region].cursor = 3;
+                    spell_target_mouse_regions[region].cursor = CURSOR_NOT_ALLOWED;
             } else {
-                spell_target_mouse_regions[region].cursor = 3;
+                spell_target_mouse_regions[region].cursor = CURSOR_NOT_ALLOWED;
                 occupant = map_view_squares[row][col];
                 if (occupant != -1) {
                     occupant = abs(occupant);
-                    if (occupant < 1000) {
+                    if (occupant < MAP_VIEW_CITY) {
                         switch (spell_target_kind) {
-                        case 0:
-                        case 1:
+                        case TARGET_FRIENDLY_UNIT:
+                        case TARGET_FRIENDLY_GROUP:
                             if (unit_list[occupant].owner == human_player)
                                 spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             else
-                                spell_target_mouse_regions[region].cursor = 3;
+                                spell_target_mouse_regions[region].cursor = CURSOR_NOT_ALLOWED;
                             break;
-                        case 2:
-                        case 3:
+                        case TARGET_ENEMY_UNIT:
+                        case TARGET_ENEMY_GROUP:
                             if (unit_list[occupant].owner != human_player)
                                 spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             else
-                                spell_target_mouse_regions[region].cursor = 3;
+                                spell_target_mouse_regions[region].cursor = CURSOR_NOT_ALLOWED;
                             break;
                         }
                     } else if (occupant < 1100) {
-                        occupant = occupant - 1000;
+                        occupant = occupant - MAP_VIEW_CITY;
                         switch (spell_target_kind) {
-                        case 5:
+                        case TARGET_FRIENDLY_CITY:
                             if (city_list[occupant].owner == human_player)
                                 spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             break;
-                        case 6:
+                        case TARGET_ENEMY_CITY:
                             if (city_list[occupant].owner != human_player)
                                 spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             break;
-                        case 0:
-                        case 1:
+                        case TARGET_FRIENDLY_UNIT:
+                        case TARGET_FRIENDLY_GROUP:
                             if (city_list[occupant].owner == human_player) {
                                 List_City_Garrison(occupant, &garrison_count, garrison);
                                 if (garrison_count > 0)
                                     spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             }
                             break;
-                        case 2:
-                        case 3:
+                        case TARGET_ENEMY_UNIT:
+                        case TARGET_ENEMY_GROUP:
                             if (city_list[occupant].owner != human_player) {
                                 List_City_Garrison(occupant, &garrison_count, garrison);
                                 if (garrison_count > 0)
                                     spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             }
                         }
-                    } else if (spell_target_kind == 7) {
+                    } else if (spell_target_kind == TARGET_NODE) {
                         spell_target_mouse_regions[region].cursor = spell_target_cursor;
                     }
                 }
@@ -617,7 +617,7 @@ void far Set_Spell_Target_Mouse_Regions(void)
         }
     }
     Set_Mouse_Regions(region, spell_target_mouse_regions);
-    if (spell_target_kind == 7)
+    if (spell_target_kind == TARGET_NODE)
         Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     spell_target_cursor_frame = (spell_target_cursor_frame + 1) % 5;
 }

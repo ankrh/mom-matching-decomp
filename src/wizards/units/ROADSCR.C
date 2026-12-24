@@ -10,7 +10,7 @@ int road_dest_y;
 int road_dest_x;
 int road_start_y;
 int road_start_x;
-/* Runs the Road Building screen (cur_screen 7): sums the group's Construction (+1 for each builder with
+/* Runs the Road Building screen: sums the group's Construction (+1 for each builder with
    Endurance), lets the player plot a road on the map, on OK orders the group's builders to build it, and
    leaves for the main screen (cur_screen 5) on OK or Cancel. Returns 0 at sea, else no value (unused). */
 int far Run_Road_Building_Screen(void)
@@ -32,8 +32,7 @@ int far Run_Road_Building_Screen(void)
     unit = cur_group_units[0].unit;
     road_start_x = unit_list[unit].x;
     road_start_y = unit_list[unit].y;
-    /* LATENT BUG: opening Road Building for a group at sea would hang the game. This return leaves
-       cur_screen at 7, so Run_Game_Screens calls Run_Road_Building_Screen again without end; nothing sets
+    /* LATENT BUG: opening Road Building for a group at sea would hang the game. This return leaves cur_screen at SCREEN_ROAD_BUILDING, so Run_Game_Screens calls Run_Road_Building_Screen again without end; nothing sets
        it off, as Check_Build_Road_Action offers Build Road only off sailable squares. */
     if (Square_Is_Sailable(road_start_x, road_start_y, unit_list[unit].plane) == 1)
         return 0;
@@ -81,7 +80,7 @@ int far Run_Road_Building_Screen(void)
         unused_hovered = Get_Hovered_Control();
         if (input == map_cancel_control) {
             Play_Click_Sound();
-            cur_screen = 5;
+            cur_screen = SCREEN_MAIN;
             done = -1;
         }
         if (input == road_ok_control) {
@@ -96,19 +95,19 @@ int far Run_Road_Building_Screen(void)
                     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 }
             }
-            cur_screen = 5;
+            cur_screen = SCREEN_MAIN;
             done = -1;
         }
         if (input == map_grid_control) {
             Play_Click_Sound();
-            x = (map_view_x + map_grid_col) % 60;
+            x = (map_view_x + map_grid_col) % MAP_WIDTH;
             y = map_view_y + map_grid_row;
             Reset_Map_Draw();
             Plot_Road_Path(x, y);
         }
         if (input == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
+            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, 58, 30);
             map_view_target_x = minimap_grid_col + x;
             map_view_target_y = minimap_grid_row + y;
             map_view_x = map_view_target_x;
@@ -139,13 +138,13 @@ int far Run_Road_Building_Screen(void)
    scrolling, and the Cancel (C) and OK (O) buttons; the other main-screen controls are cleared. */
 void far Add_Road_Building_Controls(void)
 {
-    map_grid_control = -1000;
-    minimap_control = -1000;
-    road_ok_control = -1000;
-    unused_control_4 = -1000;
-    unused_control_3 = -1000;
-    unused_control_2 = -1000;
-    unused_control_1 = -1000;
+    map_grid_control = NO_CONTROL;
+    minimap_control = NO_CONTROL;
+    road_ok_control = NO_CONTROL;
+    unused_control_4 = NO_CONTROL;
+    unused_control_3 = NO_CONTROL;
+    unused_control_2 = NO_CONTROL;
+    unused_control_1 = NO_CONTROL;
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
         map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
@@ -230,7 +229,7 @@ void far Draw_Road_Path(void)
        view. A view column (road_start_x or path_x minus map_view_x) is wrapped only when below -30, not
        when above 30, so those squares are placed 60 columns too far east. */
     if (start_col < -30) /* wrap around the world; "+= 60" compiles shorter, here and below */
-        start_col = start_col + 60;
+        start_col = start_col + MAP_WIDTH;
     start_row = road_start_y - map_view_y;
     from_x = start_col * 20; /* the screen point of the start square's centre */
     from_y = start_row * 18 + 20;
@@ -241,7 +240,7 @@ void far Draw_Road_Path(void)
         row = path_y[i];
         col -= map_view_x;
         if (col < -30)
-            col = col + 60;
+            col = col + MAP_WIDTH;
         skip = 0;
         if (col == 29)
             skip = 1;
@@ -268,7 +267,7 @@ int far Plot_Road_Path(int x, int y)
     int unused_blocked, lowest_movement, unused_movement; /* set but never read */
     register int turns, i;
     if (square_explored[map_plane][y][x] == 0) return 0;
-    road_path_length = Get_Wrapped_Line_Path(road_start_x, road_start_y, x, y, path_x, path_y, 60);
+    road_path_length = Get_Wrapped_Line_Path(road_start_x, road_start_y, x, y, path_x, path_y, MAP_WIDTH);
     if (road_path_length > 10) road_path_length = 10;
     if (road_path_length > 0) {
         road_dest_x = path_x[road_path_length - 1];
@@ -358,7 +357,7 @@ int far Order_Road_Building(int count, int *units, int x, int y)
     register int unit;
     start_x = unit_list[units[0]].x;
     start_y = unit_list[units[0]].y;
-    unused_path_length = Get_Wrapped_Line_Path(start_x, start_y, x, y, path_x, path_y, 60);
+    unused_path_length = Get_Wrapped_Line_Path(start_x, start_y, x, y, path_x, path_y, MAP_WIDTH);
     if (Square_Is_Sailable(start_x, start_y, map_plane) == 1)
         return 0;
     for (i = 0; i < count; i++) {

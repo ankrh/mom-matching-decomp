@@ -75,18 +75,18 @@ void far Run_Army_List_Screen(void)
         ok_button = Add_Button(273, 182, "", army_list_ok_button_picture, "O", -1);
         esc_key = Add_Hotkey("\033");
         if (first_shown_row == 0) { /* -1000: no such control */
-            up_key = -1000;
-            up_right = -1000;
-            up_left = -1000;
+            up_key = NO_CONTROL;
+            up_right = NO_CONTROL;
+            up_left = NO_CONTROL;
         } else {
             up_key = Add_Hotkey("U");
             up_right = Add_Button(250, 26, "", army_list_up_arrow_picture, "", -1);
             up_left = Add_Button(60, 26, "", army_list_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups) {
-            down_key = -1000;
-            down_right = -1000;
-            down_left = -1000;
+            down_key = NO_CONTROL;
+            down_right = NO_CONTROL;
+            down_left = NO_CONTROL;
         } else {
             down_key = Add_Hotkey("D");
             down_right = Add_Button(250, 139, "", army_list_down_arrow_picture, "", -1);
@@ -97,7 +97,7 @@ void far Run_Army_List_Screen(void)
         if (input == ok_button || input == esc_key) {
             Play_Click_Sound();
             done = 1;
-            cur_screen = 5; /* the main screen */
+            cur_screen = SCREEN_MAIN;
             Empty_Player_Group_Hook(human_player);
             if (no_group_selected == 1)
                 num_cur_group_units = 0;
@@ -108,7 +108,7 @@ void far Run_Army_List_Screen(void)
             Play_Click_Sound();
             done = 1;
             pending_item = -1;
-            cur_screen = 9; /* the hero items screen */
+            cur_screen = SCREEN_HERO_ITEMS;
         }
         if (input == up_right || input == up_left || input == up_key) {
             Play_Click_Sound();
@@ -137,7 +137,7 @@ void far Run_Army_List_Screen(void)
                 map_focus_x = unit_list[cur_unit].x;
                 map_focus_y = unit_list[cur_unit].y;
                 done = 1;
-                cur_screen = 5;
+                cur_screen = SCREEN_MAIN;
                 break;
             }
         }
@@ -183,7 +183,7 @@ void far Run_Army_List_Screen(void)
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 done = 1;
-                cur_screen = 5;
+                cur_screen = SCREEN_MAIN;
                 break;
             }
         }
@@ -415,7 +415,7 @@ void far Army_List_Add_Controls(void)
             army_hero_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             army_hero_units[i] = wizard_records[human_player].heroes[i].unit_idx;
         } else {
-            army_hero_controls[i] = -1000;
+            army_hero_controls[i] = NO_CONTROL;
             army_hero_units[i] = -1;
         }
     }

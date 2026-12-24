@@ -8,7 +8,7 @@ int unused_C0B2;
 int unused_C0B4;
 int *cities_screen_cities; /* city_list indices of the player's cities */
 int *cities_screen_shown_cities; /* city_list indices of the shown rows' cities */
-/* Runs the cities screen (cur_screen 3): lists the human player's cities and scrolls them; a click
+/* Runs the cities screen: lists the human player's cities and scrolls them; a click
    on a row goes to that city's screen (an outpost's square on the main screen), a right-click to
    its build screen or outpost screen, and OK or Escape back to the main screen. */
 void far Run_Cities_Screen(void)
@@ -66,9 +66,9 @@ void far Run_Cities_Screen(void)
         if (first_shown_row == 0) {
             help_regions[0].help_entry = -1;
             help_regions[2].help_entry = -1;
-            up_key = -1000;
-            up_left_button = -1000;
-            up_right_button = -1000;
+            up_key = NO_CONTROL;
+            up_left_button = NO_CONTROL;
+            up_right_button = NO_CONTROL;
         } else {
             help_regions[0].help_entry = 244;
             help_regions[2].help_entry = 244;
@@ -79,9 +79,9 @@ void far Run_Cities_Screen(void)
         if (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities) {
             help_regions[1].help_entry = -1;
             help_regions[3].help_entry = -1;
-            down_key = -1000;
-            down_left_button = -1000;
-            down_right_button = -1000;
+            down_key = NO_CONTROL;
+            down_left_button = NO_CONTROL;
+            down_right_button = NO_CONTROL;
         } else {
             help_regions[1].help_entry = 245;
             help_regions[3].help_entry = 245;
@@ -94,7 +94,7 @@ void far Run_Cities_Screen(void)
         if (input == -1 || input == ok_button || input == escape_key) {
             Play_Click_Sound();
             done = 1;
-            cur_screen = 5;
+            cur_screen = SCREEN_MAIN;
         }
         if (input == up_left_button || input == up_right_button || input == up_key) {
             Play_Click_Sound();
@@ -126,12 +126,12 @@ void far Run_Cities_Screen(void)
                     map_plane = city_list[cur_city].plane;
                     Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x,
                               city_list[cur_city].y, city_list[cur_city].plane);
-                    cur_screen = 5;
+                    cur_screen = SCREEN_MAIN;
                 } else {
                     map_plane = city_list[cur_city].plane;
                     Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x,
                               city_list[cur_city].y, city_list[cur_city].plane);
-                    cur_screen = 0;
+                    cur_screen = SCREEN_CITY;
                 }
                 done = 1;
                 break;
@@ -156,7 +156,7 @@ void far Run_Cities_Screen(void)
                     Draw_City_List_Minimap();
                     redraw = 1;
                 } else {
-                    cur_screen = 8;
+                    cur_screen = SCREEN_BUILD;
                     build_screen_caller = 1;
                     done = 1;
                 }

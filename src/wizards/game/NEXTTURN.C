@@ -115,7 +115,7 @@ void far Run_Next_Turn(void)
                     Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
                     Show_Building_Completed(5, 101, cur_city, completed_building);
                 }
-                cur_screen = 0;
+                cur_screen = SCREEN_CITY;
                 Run_City_Screen();
                 Stop_Group_Blink();
                 map_plane = saved_plane;
@@ -123,7 +123,7 @@ void far Run_Next_Turn(void)
             }
         }
     }
-    cur_screen = 5;
+    cur_screen = SCREEN_MAIN;
     num_production_reports = 0;
     Reset_Unit_Turns();
     Empty_Player_Group_Hook(human_player);

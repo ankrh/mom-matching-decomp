@@ -487,7 +487,7 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
     int screen_x;
     int screen_y;
     int big;
-    int delay[36];      /* by battle unit: frames its animation starts late, -1 for none */
+    int delay[MAX_BATTLE_UNITS];      /* by battle unit: frames its animation starts late, -1 for none */
     int i;
 
     if (spell == SPELL_CALL_CHAOS) {

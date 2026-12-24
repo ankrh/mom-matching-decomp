@@ -100,7 +100,7 @@ int far Square_Gold_Bonus(int x, int y, int plane)
             if (dy == 0 && dx == 0) {
                 if (Square_Is_River(x, y, plane) == 1)
                     on_river = 1;
-            } else if (y + dy >= 0 && y + dy < 40) {
+            } else if (y + dy >= 0 && y + dy < MAP_HEIGHT) {
                 /* BUG: x + dx is not wrapped, so for a city in the map's first or last column the
                    neighbour across the edge is read as the square at the other end of the row above
                    or below (or a word off the map): the city may gain or miss the 10% for the shore */
@@ -150,10 +150,10 @@ int far Square_Is_River(int map_x, int map_y, int plane)
     register int x;
     x = map_x;
     y = map_y;
-    if (x < 0) x += 60;
-    if (x >= 60) x -= 60;
+    if (x < 0) x += MAP_WIDTH;
+    if (x >= MAP_WIDTH) x -= MAP_WIDTH;
     if (y < 0) return 0;
-    if (y >= 40) return 0;
+    if (y >= MAP_HEIGHT) return 0;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile > TERRAIN_LAST_RIVER_3) return 0;
     if (tile > TERRAIN_LAST_RIVER_MOUTH_2) return 1;
@@ -169,11 +169,11 @@ int far Square_Is_River(int map_x, int map_y, int plane)
 int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)
 {
     int gold, special;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     gold = 0;
-    if (special == 3) gold = 2;  /* Silver Ore */
-    if (special == 4) gold = 3;  /* Gold Ore */
-    if (special == 5) gold = 5;  /* Gems */
+    if (special == SPECIAL_SILVER_ORE) gold = 2;
+    if (special == SPECIAL_GOLD_ORE) gold = 3;
+    if (special == SPECIAL_GEMS) gold = 5;
     if (dwarven) gold *= 2;
     if (miners_guild) gold = gold * 3 / 2;
     if (Square_Is_Shared(x, y, plane)) gold /= 2;
@@ -185,9 +185,9 @@ int far Square_Silver_Ore_Gold(register int x, int y, int plane, int miners_guil
 {
     int special;
     register int gold;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     gold = 0;
-    if (special == 3) gold = 2;
+    if (special == SPECIAL_SILVER_ORE) gold = 2;
     if (dwarven) gold *= 2;
     if (miners_guild) gold = gold * 3 / 2;
     if (Square_Is_Shared(x, y, plane)) gold /= 2;
@@ -199,9 +199,9 @@ int far Square_Gold_Ore_Gold(register int x, int y, int plane, int miners_guild,
 {
     int special;
     register int gold;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     gold = 0;
-    if (special == 4) gold = 3;
+    if (special == SPECIAL_GOLD_ORE) gold = 3;
     if (dwarven) gold *= 2;
     if (miners_guild) gold = gold * 3 / 2;
     if (Square_Is_Shared(x, y, plane)) gold /= 2;
@@ -213,9 +213,9 @@ int far Square_Gems_Gold(register int x, int y, int plane, int miners_guild, int
 {
     int special;
     register int gold;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     gold = 0;
-    if (special == 5) gold = 5;
+    if (special == SPECIAL_GEMS) gold = 5;
     if (dwarven) gold *= 2;
     if (miners_guild) gold = gold * 3 / 2;
     if (Square_Is_Shared(x, y, plane)) gold /= 2;
@@ -228,12 +228,12 @@ int far Square_Terrain_Special_Power(int x, int y, int plane, int miners_guild, 
 {
     register int special;
     register int power;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
-    if (special == 6) power = 1;  /* Mithril Ore */
-    if (special == 7) power = 2;  /* Adamantium Ore */
-    if (special == 8) power = 3;  /* Quork Crystals */
-    if (special == 9) power = 5;  /* Crysx Crystals */
+    if (special == SPECIAL_MITHRIL_ORE) power = 1;
+    if (special == SPECIAL_ADAMANTIUM_ORE) power = 2;
+    if (special == SPECIAL_QUORK_CRYSTALS) power = 3;
+    if (special == SPECIAL_CRYSX_CRYSTALS) power = 5;
     if (dwarven) power *= 2;
     if (miners_guild) power = power * 3 / 2;
     if (Square_Is_Shared(x, y, plane)) power /= 2;
@@ -246,9 +246,9 @@ int far Square_Mithril_Ore_Power(register int x, int y, int plane, int unused_mi
 {
     int special;
     register int power;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
-    if (special == 6) power = 1;
+    if (special == SPECIAL_MITHRIL_ORE) power = 1;
     if (dwarven) power *= 2;
     if (Square_Is_Shared(x, y, plane)) power /= 2;
     return power;
@@ -260,9 +260,9 @@ int far Square_Adamantium_Ore_Power(register int x, int y, int plane, int unused
 {
     int special;
     register int power;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
-    if (special == 7) power = 2;
+    if (special == SPECIAL_ADAMANTIUM_ORE) power = 2;
     if (dwarven) power *= 2;
     if (Square_Is_Shared(x, y, plane)) power /= 2;
     return power;
@@ -274,9 +274,9 @@ int far Square_Quork_Crystals_Power(register int x, int y, int plane, int unused
 {
     int special;
     register int power;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
-    if (special == 8) power = 3;
+    if (special == SPECIAL_QUORK_CRYSTALS) power = 3;
     if (dwarven) power *= 2;
     if (Square_Is_Shared(x, y, plane)) power /= 2;
     return power;
@@ -288,9 +288,9 @@ int far Square_Crysx_Crystals_Power(register int x, int y, int plane, int unused
 {
     int special;
     register int power;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
-    if (special == 9) power = 5;
+    if (special == SPECIAL_CRYSX_CRYSTALS) power = 5;
     if (dwarven) power *= 2;
     if (Square_Is_Shared(x, y, plane)) power /= 2;
     return power;
@@ -300,8 +300,8 @@ int far Square_Crysx_Crystals_Power(register int x, int y, int plane, int unused
 int far Square_Has_Mithril_Ore(int x, int y, int plane)
 {
     int special;
-    special = square_terrain_specials[plane][y][x] & 0xF;
-    if (special == 6)
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
+    if (special == SPECIAL_MITHRIL_ORE)
         return 1;
     return 0;
 }
@@ -310,8 +310,8 @@ int far Square_Has_Mithril_Ore(int x, int y, int plane)
 int far Square_Has_Adamantium_Ore(int x, int y, int plane)
 {
     int special;
-    special = square_terrain_specials[plane][y][x] & 0xF;
-    if (special == 7)
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
+    if (special == SPECIAL_ADAMANTIUM_ORE)
         return 1;
     return 0;
 }
@@ -324,13 +324,13 @@ int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_
 {
     int special;
     register int percent;
-    special = square_terrain_specials[plane][y][x] & 0xF;
+    special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     percent = 0;
-    if (special == 1) {  /* Iron Ore */
+    if (special == SPECIAL_IRON_ORE) {
         if (miners_guild == 1) percent = 10;
         else percent = 5;
     }
-    if (special == 2) {  /* Coal */
+    if (special == SPECIAL_COAL) {
         if (miners_guild == 1) percent = 20;
         else percent = 10;
     }
@@ -353,9 +353,9 @@ int far City_Weapon_Quality(int city_arg)
         plane = city_list[city].plane;
         num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, square_x, square_y);
         for (i = 0; i < num_squares; i++) {
-            special = square_terrain_specials[plane][square_y[i]][square_x[i]] & 15;
-            if (special == 7) quality = 3;
-            if (special == 6 && quality != 3) quality = 2;
+            special = square_terrain_specials[plane][square_y[i]][square_x[i]] & SPECIAL_MINERAL_MASK;
+            if (special == SPECIAL_ADAMANTIUM_ORE) quality = 3;
+            if (special == SPECIAL_MITHRIL_ORE && quality != 3) quality = 2;
         }
     }
     return quality;
@@ -697,10 +697,10 @@ int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
     register int x;
     x = map_x;
     y = map_y;
-    if (x < 0) x += 60;
-    if (x >= 60) x -= 60;
+    if (x < 0) x += MAP_WIDTH;
+    if (x >= MAP_WIDTH) x -= MAP_WIDTH;
     if (y < 0) return 0;
-    if (y >= 40) return 0;
+    if (y >= MAP_HEIGHT) return 0;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 0;
     if (tile > TERRAIN_LAST_RIVER_3) return 1;

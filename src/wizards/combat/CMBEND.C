@@ -59,7 +59,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
     num_zombies = 0;
     num_undead = 0;
     guard2_free = 0;
-    if (combat_target_type == 5) {
+    if (combat_target_type == COMBAT_TARGET_LAIR) {
         /* the lair's guards left are counted again below from the survivors (the guard counts are
            written x = x op y, not op=, throughout: the bytes need it) */
         lair_sites[combat_target_idx].guard1_count = lair_sites[combat_target_idx].guard1_count & 0xF0;
@@ -168,7 +168,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
             num_alive++;
         }
     }
-    if (combat_target_type == 1) {
+    if (combat_target_type == COMBAT_TARGET_CITY) {
         population_killed = 0;
         num_destroyed_buildings = 0;
         if (winner == combat_attacker) {
@@ -322,7 +322,7 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
     for (i = 0; i < num_battle_units; i++) {
         /* a lair's surviving monsters go back to guarding it, a new kind into a cleared second
            guard's place; the rest leave the map with the dead */
-        if (combat_target_type == 5 && winner == PLAYER_NEUTRAL && battle_units[i].owner == PLAYER_NEUTRAL && battle_units[i].status == BATTLE_ACTIVE) {
+        if (combat_target_type == COMBAT_TARGET_LAIR && winner == PLAYER_NEUTRAL && battle_units[i].owner == PLAYER_NEUTRAL && battle_units[i].status == BATTLE_ACTIVE) {
             if ((int)unit_list[battle_units[i].unit_idx].unit_type == lair_sites[combat_target_idx].guard1_unit_type) {
                 lair_sites[combat_target_idx].guard1_count = lair_sites[combat_target_idx].guard1_count + 1;
                 battle_units[i].status = BATTLE_DEAD;
@@ -343,8 +343,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
            Fixed in CP 1.60 (W159DIPL). */
         relation_loss = 0;
         if (battle_units[i].status > BATTLE_ACTIVE || unit_list[battle_units[i].unit_idx].plane == 9 ||
-            (unit_list[battle_units[i].unit_idx].owner == PLAYER_NEUTRAL && combat_target_type != 0 &&
-             (combat_target_type != 1 || (battle_units[i].abilities & ABILITY_FANTASTIC)))) {
+            (unit_list[battle_units[i].unit_idx].owner == PLAYER_NEUTRAL && combat_target_type != COMBAT_TARGET_UNITS &&
+             (combat_target_type != COMBAT_TARGET_CITY || (battle_units[i].abilities & ABILITY_FANTASTIC)))) {
             /* killed, or a neutral unit that leaves the map: 2 experience each, fame for a unit
                costing 600 or more */
             if (battle_units[i].owner != winner) {
@@ -405,9 +405,9 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
         }
     }
     if (combat_defender != 0 && combat_defender != PLAYER_NEUTRAL && combat_attacker != PLAYER_NEUTRAL) {
-        Change_Relations(-relation_loss, combat_attacker, combat_defender, 8, 0, 0);
+        Change_Relations(-relation_loss, combat_attacker, combat_defender, MESSAGE_WARNS_OF_ATTACKED_TROOPS, 0, 0);
     }
-    if (combat_target_type == 5 && winner == PLAYER_NEUTRAL) {
+    if (combat_target_type == COMBAT_TARGET_LAIR && winner == PLAYER_NEUTRAL) {
         /* the second guards move up when the first are all gone */
         if ((lair_sites[combat_target_idx].guard1_count & 0xF) == 0 && (lair_sites[combat_target_idx].guard2_count & 0xF) > 0) {
             lair_sites[combat_target_idx].guard1_count = lair_sites[combat_target_idx].guard2_count;
@@ -544,7 +544,7 @@ void far Show_Combat_Report(void)
     can_raze = 0;
     if (combat_report_heading == 4) {
         report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 11, screen_space);
-    } else if (combat_target_type == 1) {
+    } else if (combat_target_type == COMBAT_TARGET_CITY) {
         if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
             if (combat_attacker == 0) {
                 report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 9, screen_space);
@@ -573,9 +573,9 @@ void far Show_Combat_Report(void)
     Clear_Controls();
     Set_Draw_To_Back_Page();
     Draw_Combat_Report();
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Show_Back_Page();
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     Copy_Shown_Page_To_Back_Page();
     Set_Redraw_Routine(Draw_Combat_Report, 1);
     done = 0;

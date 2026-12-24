@@ -75,7 +75,7 @@ void far Draw_Combat_Background(void)
     combat_spell_frame++;
     if (combat_spell_frame > 30000)
         combat_spell_frame = 0;
-    if (combat_map->structure == 10) {
+    if (combat_map->structure == STRUCTURE_CHAOS_NODE) {
         Combat_Square_To_Screen(6, 11, 0, 0, &screen_x, &screen_y);
         screen_x -= 46;
         screen_y -= 13;

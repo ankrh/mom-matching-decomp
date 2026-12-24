@@ -185,7 +185,7 @@ int far Cast_Call_The_Void(int player)
     ai_refresh_needed = 1;
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (player == 0) ok = Pick_Spell_Target(6, &city, &target_y, &target_plane, &left, &top, "Call the Void");
+    if (player == 0) ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &city, &target_y, &target_plane, &left, &top, "Call the Void");
     else ok = AI_Pick_City_Spell_Target(6, &city, SPELL_CALL_THE_VOID, player);
     if (ok == 1) ok = Spell_Passes_City_Defenses(SPELL_CALL_THE_VOID, city, player, 1);
     if (ok == 1) {
@@ -219,18 +219,18 @@ int far Apply_Call_The_Void(int city)
     int j;
 
     for (i = city_list[city].x - 2; i <= city_list[city].x + 2; i++) {
-        if (i < 0) wrapped_x = i + 60;
+        if (i < 0) wrapped_x = i + MAP_WIDTH;
         /* BUG: Call the Void on a city in the two eastmost columns may corrupt the westmost
            square of the next row south instead of column 0 across the map's edge. The test is
            i > 60, not i >= 60, so column 60 is left unwrapped: square_flags[plane][j][60] is
            square [j + 1][0]. */
-        else if (i > 60) wrapped_x = i - 60;
+        else if (i > MAP_WIDTH) wrapped_x = i - MAP_WIDTH;
         else wrapped_x = i;
         for (j = city_list[city].y - 2; j <= city_list[city].y + 2; j++) {
             /* BUG: Call the Void on a city in the two southmost rows may also corrupt a square on
                Myrror's north edge (cast on Arcanus) or memory past the map (on Myrror). The test
                is j > 40, not j >= 40, so row 40, past the plane, is let through. */
-            if (j < 0 || j > 40) continue;
+            if (j < 0 || j > MAP_HEIGHT) continue;
             if (Roll_Die(2) != 1) continue;
             if (Square_Is_Sailable(wrapped_x, j, city_list[city].plane) != 1)
                 square_flags[city_list[city].plane][j][wrapped_x] = square_flags[city_list[city].plane][j][wrapped_x] | SQUARE_CORRUPTION;
@@ -360,7 +360,7 @@ int far Cast_Chaos_Channels(int player)
                 Show_Warning(message_buffer);
             }
             again = 1;
-            ok = Pick_Spell_Target(0, &unit, &target_y, &target_plane, &left, &top, "Chaos Channels");
+            ok = Pick_Spell_Target(TARGET_FRIENDLY_UNIT, &unit, &target_y, &target_plane, &left, &top, "Chaos Channels");
         } while (ok == 1 && ((unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) ||
                              (unit_list[unit].mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS | MUTATION_FIRE_BREATH | MUTATION_UNDEAD))));
     } else {
@@ -402,7 +402,7 @@ int far Cast_Warp_Node(int player)
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(7, &node, &target_y, &target_plane, &left, &top, "Warp Node");
+            ok = Pick_Spell_Target(TARGET_NODE, &node, &target_y, &target_plane, &left, &top, "Warp Node");
             if (ok == 1) {
                 if (magic_nodes[node].flags & NODE_WARPED) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 30, 1, 150);
@@ -463,7 +463,7 @@ int far Cast_Stasis(int player)
         valid = 0;
         ok = 1;
         while (ok == 1 && valid == 0) {
-            ok = Pick_Spell_Target(3, &x, &y, &plane, &left, &top, "Stasis");
+            ok = Pick_Spell_Target(TARGET_ENEMY_GROUP, &x, &y, &plane, &left, &top, "Stasis");
             if (ok == 1) {
                 /* with the picked unit in Stasis, the first unit listed on its square decides */
                 checked = 0;
@@ -485,7 +485,7 @@ int far Cast_Stasis(int player)
         plane = unit_list[x].plane;
         x = unit_list[x].x;
     } else {
-        ok = AI_Pick_Square_Spell_Target(3, &x, &y, &plane, SPELL_STASIS, player);
+        ok = AI_Pick_Square_Spell_Target(TARGET_ENEMY_GROUP, &x, &y, &plane, SPELL_STASIS, player);
     }
     if (ok == 1) {
         for (i = 0; i < city_count; i++) {
@@ -536,8 +536,8 @@ int far Cast_Natures_Cures(int player)
     int ok;
     int i;
 
-    if (player == 0) ok = Pick_Spell_Target(1, &x, &y, &plane, &left, &top, "Nature's Cures");
-    else ok = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, SPELL_NATURES_CURES, player);
+    if (player == 0) ok = Pick_Spell_Target(TARGET_FRIENDLY_GROUP, &x, &y, &plane, &left, &top, "Nature's Cures");
+    else ok = AI_Pick_Square_Spell_Target(TARGET_FRIENDLY_GROUP, &x, &y, &plane, SPELL_NATURES_CURES, player);
     /* BUG: a computer wizard's Nature's Cures heals the group of unit number x (its target's map
        column) instead of the group it aimed at. AI_Pick_Square_Spell_Target has already stored
        a square in x, y and plane, but x is taken as a unit here too. */
@@ -586,7 +586,7 @@ int far Cast_Move_Fortress(int player)
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(5, &city, &target_y, &target_plane, &left, &top, "Move Fortress");
+            ok = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &city, &target_y, &target_plane, &left, &top, "Move Fortress");
             if (ok == 1) {
                 if (city_list[city].x == wizard_fortresses[0].x && wizard_fortresses[0].y == city_list[city].y &&
                     wizard_fortresses[0].plane == city_list[city].plane) {
@@ -648,7 +648,7 @@ int far Cast_Earthquake(int player)
     int new_population;
     int items[18];
 
-    if (player == 0) ok = Pick_Spell_Target(6, &city, &target_y, &target_plane, &left, &top, "Earthquake");
+    if (player == 0) ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &city, &target_y, &target_plane, &left, &top, "Earthquake");
     else ok = AI_Pick_City_Spell_Target(6, &city, SPELL_EARTHQUAKE, player);
     if (ok == 1) {
         /* shown to the human when theirs, or with enemy spells shown, explored and under Detect Magic (22) */
@@ -757,7 +757,7 @@ void far Apply_Natures_Wrath(int caster)
 
     ai_refresh_needed = 1;
     Fade_Music_And_Stop_Sound();
-    spell_music = Load_LBX_Entry_Into_Space("music", 27, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", MUSIC_GLOBAL_ENCHANTMENT + GLOBAL_NATURES_WRATH, music_buf);
     if (background_music == 1) Play_Music_Or_Sound(spell_music);
     strcpy(message_buffer, "Nature's Wrath strikes ");
     strcat(message_buffer, caster == 0 ? "you" : wizard_records[caster].name);

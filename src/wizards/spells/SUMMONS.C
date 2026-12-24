@@ -512,12 +512,12 @@ int far Cast_Plane_Shift(register int player)
         }
     }
     if (player == 0) {
-        picked = Pick_Spell_Target(1, &x, &y, &plane, &screen_x, &screen_y, "Plane Shift");
+        picked = Pick_Spell_Target(TARGET_FRIENDLY_GROUP, &x, &y, &plane, &screen_x, &screen_y, "Plane Shift");
         y = unit_list[x].y;
         plane = unit_list[x].plane;
         x = unit_list[x].x;
     } else
-        picked = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, SPELL_PLANE_SHIFT, player);
+        picked = AI_Pick_Square_Spell_Target(TARGET_FRIENDLY_GROUP, &x, &y, &plane, SPELL_PLANE_SHIFT, player);
     other_plane = (plane + 1) % 2;
     if (picked == 1) {
         List_Square_Units(x, y, plane, &count, units);
@@ -526,7 +526,7 @@ int far Cast_Plane_Shift(register int player)
         if (player == 0 || (blocked == 0 && Square_Is_Visible(x, y, plane) != 0)) {
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            sound = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, screen_space);
             Load_Spell_Sound(SPELL_PLANE_SHIFT);
             spell_animation = Allocate_Next_Space_Block(screen_space, 30);
             frame = Allocate_Next_Space_Block(screen_space, 30);
@@ -576,11 +576,11 @@ int far Cast_Plane_Shift(register int player)
                 map_plane = (map_plane + 1) % 2;
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 Explore_Square(x, y, map_plane);
-                screen_transition = 3;
+                screen_transition = TRANSITION_DISSOLVE;
                 Set_Draw_To_Back_Page();
                 Redraw_Main_Screen();
                 Show_Back_Page();
-                screen_transition = 0;
+                screen_transition = TRANSITION_NONE;
                 Update_Visible_Squares();
                 Capture_Square_Without_Units(x, y, map_plane);
                 for (i = 100; i >= 50; i -= 10) {
@@ -687,7 +687,7 @@ void far Great_Wasting_Corrupt_Land(int player)
             plane = Roll_Die(2) - 1;
             for (city = 0; city < city_count; city++) {
                 if (city_list[city].plane == plane && city_list[city].owner == player
-                    && Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60) <= 2)
+                    && Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, MAP_WIDTH) <= 2)
                     ok = 0;
             }
             if (Square_Is_Sailable(x, y, plane))
@@ -714,16 +714,16 @@ void far Gaias_Blessing_Restore_Land(int city)
     plane = city_list[city].plane;
     for (x = city_list[city].x - 2; x <= city_list[city].x + 2; x++) {
         if (x < 0)
-            wrapped_x = x + 60;
+            wrapped_x = x + MAP_WIDTH;
         /* BUG: for a city at x 58 or 59, Gaia's Blessing skips the squares at x 0 and acts on the
            next row's x 0 instead (or, from the bottom row, past the end of the plane's map). The
            test is x > 60, not x >= 60, so column 60 stays unwrapped. */
-        else if (x > 60)
-            wrapped_x = x - 60;
+        else if (x > MAP_WIDTH)
+            wrapped_x = x - MAP_WIDTH;
         else
             wrapped_x = x;
         for (y = city_list[city].y - 2; y <= city_list[city].y + 2; y++) {
-            if (y < 0 || y >= 40)
+            if (y < 0 || y >= MAP_HEIGHT)
                 continue;
             if (Square_Is_Desert(wrapped_x, y, plane) && Roll_Die(100) <= 10)
                 Change_Square_To_Grasslands(wrapped_x, y, plane);
@@ -776,7 +776,7 @@ void far Armageddon_Raise_Volcanoes(int player)
                 ok = 0;
             for (city = 0; city < city_count; city++) {
                 if (city_list[city].plane == plane && city_list[city].owner == player
-                    && Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60) <= 2)
+                    && Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, MAP_WIDTH) <= 2)
                     ok = 0;
             }
             if (ok == 1)
@@ -807,7 +807,7 @@ void far Cast_Floating_Island(int player_arg)
         ok = 0;
         picked = 1;
         while (ok == 0 && picked == 1) {
-            picked = Pick_Spell_Target(4, &x, &y, &plane, &screen_x, &screen_y, "Floating Island");
+            picked = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &screen_x, &screen_y, "Floating Island");
             if (picked != 1)
                 continue;
             ok = 1;
@@ -830,7 +830,7 @@ void far Cast_Floating_Island(int player_arg)
             }
         }
     } else
-        picked = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_FLOATING_ISLAND, player);
+        picked = AI_Pick_Square_Spell_Target(TARGET_SQUARE, &x, &y, &plane, SPELL_FLOATING_ISLAND, player);
     if (picked == 1) {
         /* BUG: a computer wizard's Floating Island is shown to the human on a visible square even
            with the Enemy Spells option off. Unlike the other spells' tests, this one does not
@@ -903,7 +903,7 @@ int far Cast_Lycanthropy(register int player)
         picked = 1;
         ok = 0;
         while (picked == 1 && ok == 0) {
-            picked = Pick_Spell_Target(0, &unit, &y, &plane, &screen_x, &screen_y, "Lycanthropy");
+            picked = Pick_Spell_Target(TARGET_FRIENDLY_UNIT, &unit, &y, &plane, &screen_x, &screen_y, "Lycanthropy");
             if (picked != 1)
                 continue;
             if (unit_list[unit].unit_type < NUM_HERO_TYPES) {                          /* a hero */
@@ -966,7 +966,7 @@ int far Cast_Wall_Of_Stone(register int player)
         ok = 0;
         picked = 1;
         while (ok == 0 && picked == 1) {
-            picked = Pick_Spell_Target(5, &city, &y, &plane, &screen_x, &screen_y, "Wall of Stone");
+            picked = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &city, &y, &plane, &screen_x, &screen_y, "Wall of Stone");
             if (picked == 1) {
                 if (city_list[city].buildings[BUILDING_CITY_WALLS] > REPLACED) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 65, 1, 150);
@@ -1014,7 +1014,7 @@ int far Cast_Spell_Of_Return(int player_arg)
     Mark_Space(screen_space);
     if (player == 0) {
         do
-            picked = Pick_Spell_Target(5, &city, &y, &plane, &screen_x, &screen_y, "Spell of Return");
+            picked = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &city, &y, &plane, &screen_x, &screen_y, "Spell of Return");
         while (picked == 0);
     } else
         /* BUG: a banished computer wizard with no units in its cities spends its Spell of Return

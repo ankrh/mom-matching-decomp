@@ -4,7 +4,7 @@
 /* Clears a plane's square_visible bits: no square of it is in the human player's sight. */
 void far Clear_Visible_Squares(int plane)
 {
-    register int size = 2400;  /* 60 x 40 squares, one bit each */
+    register int size = MAP_WIDTH * MAP_HEIGHT;  /* one bit a square */
     register int i;
     size = size / 8;
     if (plane == PLANE_ARCANUS) {
@@ -20,7 +20,7 @@ void far Clear_Visible_Squares(int plane)
 int far Square_Is_Visible(register int x, register int y, int plane)
 {
     int in_sight, explored, bit;
-    bit = y * 60 + x;
+    bit = y * MAP_WIDTH + x;
     if (plane == PLANE_ARCANUS)
         in_sight = Far_Test_Bit(bit, square_visible_arcanus);
     else
@@ -35,7 +35,7 @@ int far Square_Is_Visible(register int x, register int y, int plane)
 /* Puts square (x, y) of a plane in the human player's sight. */
 void far Set_Square_Visible(int x, int y, int plane)
 {
-    register int bit = y * 60 + x;
+    register int bit = y * MAP_WIDTH + x;
     if (plane == PLANE_ARCANUS)
         Far_Set_Bit(bit, square_visible_arcanus);
     else
@@ -45,7 +45,7 @@ void far Set_Square_Visible(int x, int y, int plane)
 /* Takes square (x, y) of a plane out of the human player's sight. */
 void far Unused_Clear_Square_Visible(int x, int y, int plane)
 {
-    register int bit = y * 60 + x;
+    register int bit = y * MAP_WIDTH + x;
     if (plane == PLANE_ARCANUS)
         Far_Clear_Bit(bit, square_visible_arcanus);
     else
@@ -65,8 +65,8 @@ void far Update_Visible_Squares(void)
     for (pass = 0; pass < 2; pass++) {
         Clear_Visible_Squares(plane);
         if (wizard_records[human_player].enchantments[GLOBAL_NATURE_AWARENESS] != 0) {
-            for (y = 0; y < 40; y++) {
-                for (i = 0; i < 60; i++) {
+            for (y = 0; y < MAP_HEIGHT; y++) {
+                for (i = 0; i < MAP_WIDTH; i++) {
                     if (Square_Is_Explored(i, y, plane) == 1)
                         Set_Square_Visible(i, y, plane);
                 }
@@ -138,12 +138,12 @@ int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)
         top = 0;
     left = x - width;
     if (left < 0)
-        left = left + 60;
+        left = left + MAP_WIDTH;
     width = width * 2 + 1;
     for (square_y = top; square_y < top + width; square_y++) {
-        if (square_y < 40) {
+        if (square_y < MAP_HEIGHT) {
             for (square_x = left; square_x < left + width; square_x++) {
-                wrapped_x = square_x >= 60 ? square_x - 60 : square_x;
+                wrapped_x = square_x >= MAP_WIDTH ? square_x - MAP_WIDTH : square_x;
                 if (Square_Is_Explored(wrapped_x, square_y, plane) == 1)
                     Set_Square_Visible(wrapped_x, square_y, plane);
             }

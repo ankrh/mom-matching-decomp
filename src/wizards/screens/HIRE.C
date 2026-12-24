@@ -84,7 +84,7 @@ void far Show_Merchant_Offer(void)
             wizard_records[0].gold -= hire_price;
             Dissolve_To_Main_Screen();
             Hero_Items_Place_New_Items(1, &merchant_item);
-            cur_screen = 5;
+            cur_screen = SCREEN_MAIN;
             done = 1;
         }
         if (!done) {
@@ -180,7 +180,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     Load_Hire_Screen(hero);
     Set_Redraw_Routine(Draw_Hero_Offer, 2);
     Set_Pressed_Text_Offset(1, 1);
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     x = 25;
     y = 17;
     strcpy(wizard_records[0].heroes[hero_slot].name, hero_name); /* Add_Hero loads the name again */
@@ -222,7 +222,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     Draw_Controls();
     Apply_Palette();
     Dissolve_To_Back_Page();
-    Load_LBX_Records_To_Buffer("hlpentry", 23, (char *)help_regions, 0, 23, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_HIRING, (char *)help_regions, 0, 23, 10);
     Set_Help_Regions(help_regions, 23);
     done = 0;
     Set_Input_Delay(2);
@@ -339,15 +339,15 @@ int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)
     hire_button = Add_Button(x + 221, y + 143, "Hire", blank_button_picture, "", -1);
     reject_button = Add_Button(x + 221, y + 162, "Reject", blank_button_picture, (char *)-1, -1);
     Set_Font(0, 0, 2, 0);
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Set_Draw_To_Back_Page();
     Draw_Mercenary_Offer();
     Draw_Controls();
     Show_Back_Page();
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     done = 0;
     Set_Input_Delay(2);
-    Load_LBX_Records_To_Buffer("hlpentry", 23, (char *)help_regions, 0, 23, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_HIRING, (char *)help_regions, 0, 23, 10);
     Set_Help_Regions(help_regions, 23);
     while (!done) {
         Set_Ability_Help(unit_abilities, num_abilities, 0);

@@ -121,7 +121,7 @@ void far Run_Build_Screen(void)
         if (input == build_cancel_control || input == escape_control) {
             Play_Click_Sound();
             done = 1;
-            cur_screen = 0;
+            cur_screen = SCREEN_CITY;
         }
         for (i = 0; i < num_build_choices; i++) {
             if (build_choice_controls[i] == input) {
@@ -136,7 +136,7 @@ void far Run_Build_Screen(void)
                     } else if (build_choice_idx == i) {
                         city_list[cur_city].producing = build_choices[build_choice_idx];
                         done = 1;
-                        cur_screen = 0;
+                        cur_screen = SCREEN_CITY;
                         Update_City_Economy(cur_city);
                     } else {
                         build_choice_idx = i;
@@ -160,7 +160,7 @@ void far Run_Build_Screen(void)
             Play_Click_Sound();
             city_list[cur_city].producing = build_choices[build_choice_idx];
             done = 1;
-            cur_screen = 0;
+            cur_screen = SCREEN_CITY;
             Update_City_Economy(cur_city);
         }
         Scroll_Unit_Abilities(input, &num_shown);
@@ -178,10 +178,10 @@ void far Run_Build_Screen(void)
     Clear_Controls();
     Reset_Window();
     if (build_screen_caller == 1)
-        cur_screen = 3;
+        cur_screen = SCREEN_CITY_LIST;
     if (build_screen_caller == 2)
-        cur_screen = 0;
-    screen_transition = 3;
+        cur_screen = SCREEN_CITY;
+    screen_transition = TRANSITION_DISSOLVE;
     Unflag_Palette_Range(0, 0xff);
     Flag_Palette_Range(0, 0xdf);
     Build_Shade_Remap_Table();
@@ -255,7 +255,7 @@ void far Add_Build_Screen_Controls(void)
     Set_Font(4, 4, 0, 0);
     Set_Text_Background_Color(0xcb);
     build_cancel_control = Add_Button(build_screen_x + 99, build_screen_y + 181, "Cancel", blank_button_picture, "C", -1);
-    build_ok_control = -1000;  /* at once overwritten, as in the original */
+    build_ok_control = NO_CONTROL;  /* at once overwritten, as in the original */
     build_ok_control = Add_Button(build_screen_x + 172, build_screen_y + 181, "Ok", blank_button_picture, "O", -1);
 }
 

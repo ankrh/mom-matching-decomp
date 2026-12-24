@@ -174,8 +174,8 @@ void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int
     for (y = map_y; y < map_y + height; draw_y += 18, y++) {
         draw_x = screen_x;
         for (x = map_x; x < map_x + width; draw_x += 20, x++) {
-            if (x >= 60)
-                wrapped_x = x - 60;
+            if (x >= MAP_WIDTH)
+                wrapped_x = x - MAP_WIDTH;
             else
                 wrapped_x = x;
             if (square_explored[plane][y][wrapped_x] != 0) {
@@ -255,8 +255,8 @@ void far Draw_Map_Unexplored_Edges(int screen_x, int screen_y, int width, int he
     for (y = map_y; y < map_y + height; y++) {
         draw_x = screen_x;
         for (x = map_x; x < map_x + width; x++) {
-            if (x >= 60)
-                wrapped_x = x - 60;
+            if (x >= MAP_WIDTH)
+                wrapped_x = x - MAP_WIDTH;
             else
                 wrapped_x = x;
             tile = square_terrain[plane][y][wrapped_x];
@@ -287,12 +287,12 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
     int i;
     int j;
 
-    /* The city screen's map (cur_screen 0) or the overland map window. LATENT BUG: a city just
+    /* The city screen's map or the overland map window. LATENT BUG: a city just
        right of or below the city screen's 5 x 5 map would show past the map's edge. The city
        screen's window is the overland one moved by (215, -16), running off the screen, not
        the map's own (215, 4)-(314, 93); none of it shows, as Draw_City_Screen draws the
        city screen's background after the map, over what spills out. Fixed in CP 1.60 (W681FIX). */
-    if (cur_screen == 0)
+    if (cur_screen == SCREEN_CITY)
         Set_Window(215, 4, 454, 183);
     else
         Set_Window(0, 20, 239, 199);
@@ -305,7 +305,7 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
             continue;
         x = x - map_x;
         if (x < 0)
-            x += 60;
+            x += MAP_WIDTH;
         y = y - map_y;
         /* BUG: a city just left of the map window leaves undrawn the 6 pixels its picture overlaps
            into the window's first column, while one just above, right or below shows. x has 60
@@ -372,7 +372,7 @@ void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int 
             continue;
         x = x - map_x;
         if (x < 0)
-            x += 60;
+            x += MAP_WIDTH;
         y = y - map_y;
         if (y >= 0 && y < height && x >= 0 && x < width) {
             owner = tower_sites[i].owner;
@@ -418,7 +418,7 @@ void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int m
         if (square_explored[plane][y][x] != 0) {
             x = x - map_x;
             if (x < 0)
-                x += 60;
+                x += MAP_WIDTH;
             y = y - map_y;
             if (y >= 0 && y < height && x >= 0 && x < width) {
                 draw_x = x * 20 + screen_x;
@@ -466,7 +466,7 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
             if (square_explored[plane][y][x] != 0) {
                 x = x - map_x;
                 if (x < 0)
-                    x += 60;
+                    x += MAP_WIDTH;
                 y = y - map_y;
                 if (y >= 0 && y < height && x >= 0 && x < width) {
                     draw_x = x * 20 + screen_x;
@@ -484,7 +484,7 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
                 continue;
             x = x - map_x;
             if (x < 0)
-                x += 60;
+                x += MAP_WIDTH;
             y = y - map_y;
             if (y >= 0 && y < height && x >= 0 && x < width) {
                 draw_x = x * 20 + screen_x;
@@ -548,8 +548,8 @@ void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width,
     for (y = map_y; y < map_y + height; y++) {
         draw_x = screen_x;
         for (x = map_x; x < map_x + width; x++) {
-            if (x >= 60)
-                wrapped_x = x - 60;
+            if (x >= MAP_WIDTH)
+                wrapped_x = x - MAP_WIDTH;
             else
                 wrapped_x = x;
             if (square_explored[plane][y][wrapped_x] != 0) {
@@ -602,8 +602,8 @@ void far Draw_Map_Minerals(int screen_x, int screen_y, int width, int height, in
         specials_row = square_terrain_specials[plane][y];
         explored_row = square_explored[plane][y];
         for (x = map_x; x < map_x + width; x++) {
-            if (x >= 60)
-                wrapped_x = x - 60;
+            if (x >= MAP_WIDTH)
+                wrapped_x = x - MAP_WIDTH;
             else
                 wrapped_x = x;
             if (explored_row[wrapped_x] != 0) {
@@ -644,8 +644,8 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
     for (y = map_y; y < map_y + height; y++) {
         draw_x = screen_x;
         for (x = map_x; x < map_x + width; x++) {
-            if (x >= 60)
-                wrapped_x = x - 60;
+            if (x >= MAP_WIDTH)
+                wrapped_x = x - MAP_WIDTH;
             else
                 wrapped_x = x;
             if (square_explored[plane][y][wrapped_x] != 0) {
@@ -674,7 +674,7 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
                             Draw_Picture(draw_x, draw_y, road_s_picture);
                         if (p[120] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_sw_picture);
-                        if (p[60] & SQUARE_ROAD)
+                        if (p[MAP_WIDTH] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_w_picture);
                         if (p[0] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, road_nw_picture);
@@ -703,7 +703,7 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
                             Set_Picture_Frame(enchanted_road_sw_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_sw_picture);
                         }
-                        if (p[60] & SQUARE_ROAD) {
+                        if (p[MAP_WIDTH] & SQUARE_ROAD) {
                             Set_Picture_Frame(enchanted_road_w_picture, enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, enchanted_road_w_picture);
                         }
@@ -740,9 +740,9 @@ void far Draw_Map_Units(int screen_x, int screen_y, int width, int height, int m
     if (width == 3) {
         col_offset = map_x - map_view_x;
         if (col_offset < 0)
-            col_offset += 60;
-        if (col_offset >= 60)
-            col_offset -= 60;
+            col_offset += MAP_WIDTH;
+        if (col_offset >= MAP_WIDTH)
+            col_offset -= MAP_WIDTH;
         row_offset = map_y - map_view_y;
     } else {
         col_offset = 0;
@@ -753,7 +753,7 @@ void far Draw_Map_Units(int screen_x, int screen_y, int width, int height, int m
         draw_x = screen_x;
         for (col = 0; col < width; col++) {
             unit = map_view_squares[row + row_offset][col + col_offset];
-            if (unit != -1 && unit < 1000) {
+            if (unit != -1 && unit < MAP_VIEW_CITY) {
                 Draw_Unit_With_Banner(draw_x, draw_y, unit, 2);
             } else {
                 /* empty, as the original's: the bytes need its jump */
@@ -780,8 +780,8 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
     int city;
     int owner;
     int tile_base;
-    char (far *explored)[60];
-    unsigned (far *terrain)[60];
+    char (far *explored)[MAP_WIDTH];
+    unsigned (far *terrain)[MAP_WIDTH];
     unsigned char far *pixels;
     register int pixel_x;
     register int pixel_y;
@@ -801,10 +801,10 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
             y = row + map_y;
             x = col + map_x;
             if (x < 0)
-                x += 60;
-            if (x >= 60)
-                x -= 60;
-            if (y >= 0 && y < 40 && explored[y][x] != 0) {
+                x += MAP_WIDTH;
+            if (x >= MAP_WIDTH)
+                x -= MAP_WIDTH;
+            if (y >= 0 && y < MAP_HEIGHT && explored[y][x] != 0) {
                 tile = terrain[y][x] + tile_base;
                 pixels[col * height + row] = terrain_minimap_colors[tile];
             }
@@ -819,7 +819,7 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
             continue;
         pixel_x = pixel_x - map_x;
         if (pixel_x < 0)
-            pixel_x += 60;
+            pixel_x += MAP_WIDTH;
         pixel_y = pixel_y - map_y;
         if (pixel_y >= 0 && pixel_y < height && pixel_x >= 0 && pixel_x < width) {
             owner = city_list[city].owner;
@@ -833,18 +833,18 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
         pixel_x = mark_x - map_x;
         pixel_y = mark_y - map_y;
         if (pixel_x < 0)
-            pixel_x += 60;
-        if (pixel_x >= 60)
-            pixel_x -= 60;
+            pixel_x += MAP_WIDTH;
+        if (pixel_x >= MAP_WIDTH)
+            pixel_x -= MAP_WIDTH;
         /* BUG: with the map view near the bottom of the map and the active group near its top,
            Draw_Group_Blink marks the group in the minimap's blank band below the map, not
            leaving it unmarked as off the minimap. The map does not wrap north to south, but the
            mark's row is wrapped by 40 as if it did. The second wrap changes x, not y, harmlessly:
            a row of 40 or more fails the test below. */
         if (pixel_y < 0)
-            pixel_y += 40;
-        if (pixel_y >= 40)
-            pixel_x -= 40;
+            pixel_y += MAP_HEIGHT;
+        if (pixel_y >= MAP_HEIGHT)
+            pixel_x -= MAP_HEIGHT;
         if (pixel_y >= 0 && pixel_y < height && pixel_x >= 0 && pixel_x < width)
             pixels[pixel_x * height + pixel_y] = 15;
     }
@@ -895,8 +895,8 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
        of 160 bytes a square across, 0x1E0 after the 0xA0 that the 40 squares down add. */
     last_ems_page = -1;
     pixel_offset = 0x110;
-    for (x = 0; x < 60; pixel_offset += 0x1E0, x++) {
-        for (y = 0; y < 40; pixel_offset += 4, y++) {
+    for (x = 0; x < MAP_WIDTH; pixel_offset += 0x1E0, x++) {
+        for (y = 0; y < MAP_HEIGHT; pixel_offset += 4, y++) {
             /* An if, not a continue: BCC first sizes a continue's jump short, which moves the
                pad byte before the switch table below. */
             if (square_explored[plane][y][x] != 0) {
@@ -1013,8 +1013,8 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
        i * 0xA0 + j: its top row 0x10, 0xB0, 0x150, 0x1F0, its bottom row 0x13, 0xB3, 0x153,
        0x1F3, its left column 0x10-0x13 and its right column 0x1F0-0x1F3. */
     pixel_offset = 0;
-    for (x = 0; x < 60; pixel_offset += 0x1E0, x++) {
-        for (y = 0; y < 40; pixel_offset += 4, y++) {
+    for (x = 0; x < MAP_WIDTH; pixel_offset += 0x1E0, x++) {
+        for (y = 0; y < MAP_HEIGHT; pixel_offset += 4, y++) {
             explored = (unsigned char)square_explored[plane][y][x];
             /* Two tests, not one ||, which compiles shorter. */
             if (explored == 0)

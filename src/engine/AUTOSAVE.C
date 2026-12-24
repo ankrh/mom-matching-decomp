@@ -12,7 +12,7 @@ int far Autosave_Every_Fourth_Turn(void)
 
     if (game_turn % 4 != 0)
         return 0;
-    wait_region.cursor = 6;
+    wait_region.cursor = CURSOR_WAIT;
     wait_region.hotspot = 0;
     wait_region.x1 = 0;
     wait_region.y1 = 0;

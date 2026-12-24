@@ -259,11 +259,11 @@ void far Draw_Final_Score_Screen(void)
 
     /* Final Score: the sum, scaled by difficulty (Intro, Easy, Normal, Hard, Impossible) */
     switch (game_difficulty) {
-    case 0: total = total / 2; break;
-    case 1: total = total * 3 / 4; break;
-    case 2: break;
-    case 3: total = total * 2; break;
-    case 4: total = total * 3; break;
+    case DIFFICULTY_INTRO: total = total / 2; break;
+    case DIFFICULTY_EASY: total = total * 3 / 4; break;
+    case DIFFICULTY_NORMAL: break;
+    case DIFFICULTY_HARD: total = total * 2; break;
+    case DIFFICULTY_IMPOSSIBLE: total = total * 3; break;
     }
     strcpy(text_buf, "Final Score:");
     strcat(text_buf, space);

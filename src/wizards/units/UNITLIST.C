@@ -150,7 +150,7 @@ void far Unused_List_Units_At(int x, int y, int plane, register int *count, int 
     *count = n;
 }
 
-/* Offers Create Outpost (special_action 1) when one of the count units has Create Outpost
+/* Offers Create Outpost when one of the count units has Create Outpost
    and is not undead, and a city may be built where the first stands; returns 1 if so. */
 int far Check_Create_Outpost_Action(int count, int *units)
 {
@@ -164,8 +164,8 @@ int far Check_Create_Outpost_Action(int count, int *units)
             can_settle = 1;
     }
     unit = units[0];
-    if (can_settle == 1 && City_Site_Problem(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) == 0) {
-        special_action = 1;
+    if (can_settle == 1 && City_Site_Problem(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) == SITE_PROBLEM_NONE) {
+        special_action = SPECIAL_ACTION_OUTPOST;
         return 1;
     }
     return 0;
@@ -275,8 +275,8 @@ void far Disband_Unit(int unit)
 void far Apply_Nature_Awareness(void)
 {
     register int i, j;
-    for (j = 0; j < 40; j++)
-        for (i = 0; i < 60; i++) {
+    for (j = 0; j < MAP_HEIGHT; j++)
+        for (i = 0; i < MAP_WIDTH; i++) {
             square_explored[0][j][i] = 15;
             square_explored[1][j][i] = 15;
         }
@@ -315,12 +315,12 @@ int far Explore_Scouting_Range(int x, int y, int plane, int range)
        it. */
     if (top < 0) top = 0;
     left = x - size;
-    if (left < 0) left = left + 60;
+    if (left < 0) left = left + MAP_WIDTH;
     size = size * 2 + 1;
     for (row = top; row < top + size; row++) {
-        if (row < 40) {
+        if (row < MAP_HEIGHT) {
             for (i = left; i < left + size; i++) {
-                if (i >= 60) column = i - 60;
+                if (i >= MAP_WIDTH) column = i - MAP_WIDTH;
                 else column = i;
                 Explore_Square(column, row, plane);
             }

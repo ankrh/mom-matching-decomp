@@ -6,9 +6,9 @@ int *right_relation_images;
 int *left_relation_images;
 char unused_C3CE[4];
 int portrait_appear_image;
-int cur_music_mode;     /* 0 or 1 plays MUSIC entry +41, 2 entry +42; -1 none */
-int wizard_music_2;     /* MUSIC entry portrait * 2 + 42 */
-int wizard_music_1;     /* MUSIC entry portrait * 2 + 41 */
+int cur_music_mode;     /* 0 or 1 plays wizard_music_1, 2 wizard_music_2; -1 none */
+int wizard_music_2;     /* the angry wizard's */
+int wizard_music_1;     /* the pleased wizard's */
 char unused_C3DA[2];
 int diplomacy_background;
 int drawn_portrait_mood;
@@ -50,35 +50,35 @@ int far Run_Wizard_Initiated_Diplomacy(void)
     Set_Redraw_Routine(Draw_Diplomacy_Screen, 3);
     Set_Input_Delay(1);
     Clear_Controls();
-    diplomacy_mode = 6;
+    diplomacy_mode = DIPLOMACY_MESSAGE;
     cur_message = wizard_records[0].diplomacy_message[diplomacy_wizard];
-    screen_transition = 0;
-    if (cur_message == 54 || cur_message == 1)
+    screen_transition = TRANSITION_NONE;
+    if (cur_message == MESSAGE_THANKS_FOR_SPELL || cur_message == MESSAGE_THANKS_FOR_TRIBUTE)
         return 0;
-    if (cur_message == 0) {
-        diplomacy_mode = 0;
+    if (cur_message == MESSAGE_NONE) {
+        diplomacy_mode = DIPLOMACY_MENU;
         Choose_Diplomacy_Opening();
     }
     Load_Diplomacy_Screen();
     message_variant = -1;
     /* a proposal: the screen opens on the wizard's greeting (42) and the proposal follows a click;
        the test of 47, already in the range, is the game's own */
-    if ((cur_message >= 45 && cur_message <= 50) || cur_message == 2 || cur_message == 47) {
+    if ((cur_message >= MESSAGE_PROPOSES_WIZARD_PACT && cur_message <= MESSAGE_BEGS_FOR_PEACE) || cur_message == MESSAGE_OFFERS_GOLD_FOR_WAR || cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD) {
         proposal_message = cur_message;
-        cur_message = 42;
-        diplomacy_mode = 2;
+        cur_message = MESSAGE_GREETS_WARMLY;
+        diplomacy_mode = DIPLOMACY_PROPOSAL;
         requested_target = wizard_records[0].war_request_target[diplomacy_wizard];
     }
-    click_area = -1000;
+    click_area = NO_CONTROL;
     /* LATENT BUG: a wizard that refused to talk would leave the player on a diplomacy screen that
        could never be left. With no message pending (cur_message 0), Choose_Diplomacy_Opening may set
-       diplomacy_mode 1, for which the loop has no case that sets done; but Deliver_Diplomacy_Messages
+       DIPLOMACY_REFUSED, for which the loop has no case that sets done; but Deliver_Diplomacy_Messages
        calls this only for a wizard with a message pending. */
     while (!done) {
         Mark_Time();
         input = Get_Input();
         switch (diplomacy_mode) {
-        case 2:
+        case DIPLOMACY_PROPOSAL:
             if (input == -1 || input == click_area) {
                 proceed = Ask_Break_Alliance_With_Enemy();
                 if (proceed) {
@@ -86,11 +86,11 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                     message_variant = -1;
                     input = Get_Proposal_Reply();
                     if (input == 0) {
-                        if (cur_message == 45)
+                        if (cur_message == MESSAGE_PROPOSES_WIZARD_PACT)
                             Set_Treaty(0, diplomacy_wizard, TREATY_WIZARD_PACT);
-                        if (cur_message == 46)
+                        if (cur_message == MESSAGE_PROPOSES_ALLIANCE)
                             Set_Treaty(0, diplomacy_wizard, TREATY_ALLIANCE);
-                        if (cur_message == 49) {
+                        if (cur_message == MESSAGE_PROPOSES_PEACE) {
                             Make_Peace_Treaty(0, diplomacy_wizard);
                             if (wizard_records[0].relations[diplomacy_wizard] < 80)
                                 wizard_records[0].relations[diplomacy_wizard] += 20;
@@ -98,43 +98,43 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                             Lower_Diplomacy_Interest(0, diplomacy_wizard);
                             Lower_Diplomacy_Interest(0, diplomacy_wizard);
                         }
-                        if (cur_message == 47)
+                        if (cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD)
                             Declare_War(0, requested_target);
                         /* BUG: a player who accepts a computer wizard's wizard pact, alliance or peace
                            at once still gets its incentive, gold or a spell that was never offered.
                            Get_Proposal_Reply offers incentive_gold and incentive_spell only after a
                            refusal, but returns 0 for an acceptance either way, and this pays them on
                            any 0. Fixed in CP 1.60 (W077DIPL). */
-                        if (cur_message == 45 || cur_message == 46 || cur_message == 49) {
+                        if (cur_message == MESSAGE_PROPOSES_WIZARD_PACT || cur_message == MESSAGE_PROPOSES_ALLIANCE || cur_message == MESSAGE_PROPOSES_PEACE) {
                             Add_Gold(human_player, wizard_records[0].incentive_gold[diplomacy_wizard]);
                             if (wizard_records[0].incentive_spell[diplomacy_wizard] != SPELL_NONE)
                                 Learn_Diplomacy_Spell(0, wizard_records[0].incentive_spell[diplomacy_wizard]);
                         }
-                    } else if (cur_message == 47) {
+                    } else if (cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD) {
                         Break_Treaty(diplomacy_wizard, 0);
                     }
                     /* BUG: a spell exchange a computer wizard proposes gives the player the spell
                        chosen for nothing: the wizard never receives the spell it asked for. For
-                       message 48 only the player is passed to Learn_Diplomacy_Spell; nothing gives
+                       MESSAGE_PROPOSES_SPELL_EXCHANGE only the player is passed to Learn_Diplomacy_Spell; nothing gives
                        diplomacy_wizard its exchange_spell_wanted. Fixed in CP 1.60 (W075DIPL). */
-                    if (input > -1 && cur_message == 48)
+                    if (input > -1 && cur_message == MESSAGE_PROPOSES_SPELL_EXCHANGE)
                         Learn_Diplomacy_Spell(0, wizard_records[0].exchange_spells[diplomacy_wizard][input]);
                 }
                 Lower_Diplomacy_Interest(0, diplomacy_wizard);
-                if (cur_message == 45 || cur_message == 46)
+                if (cur_message == MESSAGE_PROPOSES_WIZARD_PACT || cur_message == MESSAGE_PROPOSES_ALLIANCE)
                     wizard_records[0].treaty_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
-                if (cur_message == 49)
+                if (cur_message == MESSAGE_PROPOSES_PEACE)
                     wizard_records[0].peace_interest[diplomacy_wizard] -= Roll_Die(50) + 50;
-                if (cur_message == 48)
+                if (cur_message == MESSAGE_PROPOSES_SPELL_EXCHANGE)
                     wizard_records[0].exchange_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
                 done = 1;
             }
             break;
-        case 6:
+        case DIPLOMACY_MESSAGE:
             Show_Diplomacy_Reply(cur_message, 3);
             done = 1;
             break;
-        case 0:
+        case DIPLOMACY_MENU:
             if (input == -1)
                 done = 1;
             if (input == click_area) {
@@ -144,11 +144,11 @@ int far Run_Wizard_Initiated_Diplomacy(void)
             break;
         }
         Clear_Controls();
-        click_area = -1000;
+        click_area = NO_CONTROL;
         switch (diplomacy_mode) {
-        case 0:
-        case 1:
-        case 2:
+        case DIPLOMACY_MENU:
+        case DIPLOMACY_REFUSED:
+        case DIPLOMACY_PROPOSAL:
             click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
             break;
         }
@@ -161,7 +161,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
     Fade_Music_And_Stop_Sound();
     Disable_Redraw_Routine();
     Clear_Controls();
-    cur_screen = 6;
+    cur_screen = SCREEN_MAGIC;
     Load_World_Data_Space();
     Load_Pictures_For_Overland();
     Play_Background_Music();
@@ -238,7 +238,7 @@ int far Computer_Wizard_Diplomacy(void)
                 }
             }
             if (Roll_Die(20) == 1)
-                Change_Relations(Roll_Die(5) + 5, wizard, other_wizard, 1, 0, 0);
+                Change_Relations(Roll_Die(5) + 5, wizard, other_wizard, MESSAGE_THANKS_FOR_TRIBUTE, 0, 0);
             /* BUG: two computer wizards at war make peace only on a peace interest over about 100,
                and their mood plays no part. The test adds message_variant, the diplomacy screen's last
                message variant (-1 to 14), to peace_interest where score is meant.
@@ -250,7 +250,7 @@ int far Computer_Wizard_Diplomacy(void)
             Lower_Diplomacy_Interest(wizard, other_wizard);
             Break_Conflicting_Alliances();
             Consider_Treaty_Break_Or_War(wizard, other_wizard);
-            if (wizard_records[wizard].diplomacy_message[other_wizard] == 0)
+            if (wizard_records[wizard].diplomacy_message[other_wizard] == MESSAGE_NONE)
                 React_To_Units_Near_Cities(other_wizard, wizard);
         }
     }
@@ -288,25 +288,25 @@ int far Get_Proposal_Reply(void)
     int text_height;
 
     Build_Diplomacy_Message(cur_message, diplomacy_wizard);
-    forget_it_reply = -1000;
+    forget_it_reply = NO_CONTROL;
     for (i = 0; i < 7; i++)
         strcpy(menu_options[i], "[ ");
     switch (cur_message) {
-    case 45:
-    case 46:
-    case 49:
+    case MESSAGE_PROPOSES_WIZARD_PACT:
+    case MESSAGE_PROPOSES_ALLIANCE:
+    case MESSAGE_PROPOSES_PEACE:
         strcat(menu_options[0], "Accept");
         strcat(menu_options[1], "Reject");
         menu_options[2][0] = 0;
         default_reply = 1;
         break;
-    case 47:
+    case MESSAGE_ASKS_TO_TURN_ON_WIZARD:
         strcat(menu_options[0], "Agree");
         strcat(menu_options[1], "Forget It");
         menu_options[2][0] = 0;
         default_reply = 1;
         break;
-    case 48:
+    case MESSAGE_PROPOSES_SPELL_EXCHANGE:
         i = 0;     /* a dead store the game has */
         for (i = 0; i < wizard_records[0].num_exchange_spells[diplomacy_wizard] && i < 4; i++) {
             Far_String_Copy(spell_name, 0, spell_data + wizard_records[0].exchange_spells[diplomacy_wizard][i]);
@@ -331,7 +331,7 @@ int far Get_Proposal_Reply(void)
         Set_Font_Line_Spacing(0);
         text_height = Get_Wrapped_Text_Height(245, message_text);
     }
-    if (cur_message == 2 || cur_message == 48) {
+    if (cur_message == MESSAGE_OFFERS_GOLD_FOR_WAR || cur_message == MESSAGE_PROPOSES_SPELL_EXCHANGE) {
         /* the message stays up until a click or key */
         Clear_Controls();
         unused_click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
@@ -342,7 +342,7 @@ int far Get_Proposal_Reply(void)
             Wait_Ticks_After_Mark(3);
         }
         reply = 1;
-        if (cur_message == 48) {
+        if (cur_message == MESSAGE_PROPOSES_SPELL_EXCHANGE) {
             strcpy(message_text, "In exchange you will receive:");
             Set_Font(1, 4, 3);
             Set_Text_Background_Color(187);
@@ -374,7 +374,7 @@ int far Get_Proposal_Reply(void)
             }
             Set_Font(1, 4, 3);
             Set_Text_Background_Color(187);
-            if (cur_message == 47)
+            if (cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD)
                 reply = 0;
             else
                 reply = 1;

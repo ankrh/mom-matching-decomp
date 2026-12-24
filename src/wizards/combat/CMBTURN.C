@@ -161,7 +161,7 @@ int far Resolve_Fleeing_Units(int winner)
                     unit_list[battle_units[i].unit_idx].road_turns_left = -1;
                 }
                 /* a human player on the lowest difficulties loses none; else half the units, a quarter of the heroes */
-                if (game_difficulty > 1 || loser != human_player) {
+                if (game_difficulty > DIFFICULTY_EASY || loser != human_player) {
                     if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                         if (Roll_Die(2) == 1)
                             battle_units[i].status = BATTLE_ACTIVE;
@@ -253,7 +253,7 @@ int far Resolve_Fleeing_Units(int winner)
                 unit_list[battle_units[i].unit_idx].order = ORDER_NONE;
                 unit_list[battle_units[i].unit_idx].road_turns_left = -1;
             }
-            if (game_difficulty > 1 || loser != human_player) {
+            if (game_difficulty > DIFFICULTY_EASY || loser != human_player) {
                 if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                     if (Roll_Die(2) == 1)
                         battle_units[i].status = BATTLE_DEAD;
@@ -440,8 +440,8 @@ int far Move_Unit_If_Room(int x, int y, int plane, int unit_idx, int num_units)
     return 1;
 }
 /* While the player moves a battle unit: shows the active unit's square and the square under the
-   pointer, and sets the cursor over the whole screen for what a click there would do: 7 move,
-   5 melee attack, 4 ranged attack (also on a city wall), 3 nothing, 1 over the panel or own units. */
+   pointer, and sets the cursor over the whole screen for what a click there would do; a wall section
+   takes the ranged attack's, the panel and own units CURSOR_HAND. */
 void far Set_Combat_Move_Cursor(void)
 {
     int target, x;
@@ -459,7 +459,7 @@ void far Set_Combat_Move_Cursor(void)
                 active_tile_shown = 0;
         }
     }
-    combat_mouse_region->cursor = 1;
+    combat_mouse_region->cursor = CURSOR_HAND;
     pointer_x = Get_Pointer_X() + 4;
     pointer_y = Get_Pointer_Y() + 4;
     mouse_tile_shown = 0;
@@ -468,13 +468,13 @@ void far Set_Combat_Move_Cursor(void)
         y = Screen_To_Combat_Square_Y(pointer_x, pointer_y);
         switch (combat_grid[y][x]) {
         case -2:  /* out of reach */
-            combat_mouse_region->cursor = 3;
+            combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
             break;
         case -1:  /* in reach */
             mouse_tile_shown = 1;
             mouse_tile_x = x;
             mouse_tile_y = y;
-            combat_mouse_region->cursor = 7;
+            combat_mouse_region->cursor = CURSOR_MOVE;
             break;
         case 99:  /* a standing city wall */
             mouse_tile_shown = 1;
@@ -484,15 +484,15 @@ void far Set_Combat_Move_Cursor(void)
             target = combat_grid[y][x];  /* not used here; the original's bytes have it */
             dist_x = abs(x - battle_units[active_battle_unit].x);
             dist_y = abs(y - battle_units[active_battle_unit].y);
-            combat_mouse_region->cursor = 3;
+            combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
             if (battle_units[active_battle_unit].moves > 0) {
                 if (dist_x <= 1 && dist_y <= 1)
-                    combat_mouse_region->cursor = 5;
+                    combat_mouse_region->cursor = CURSOR_MELEE_ATTACK;
                 else {
                     ranged_kind = battle_units[active_battle_unit].ranged_attack_type / 10;
                     if (ranged_kind == RANGED_KIND_ROCKS || ranged_kind == RANGED_KIND_MISSILES
                         || ranged_kind == RANGED_KIND_MAGIC)
-                        combat_mouse_region->cursor = 4;
+                        combat_mouse_region->cursor = CURSOR_RANGED_ATTACK;
                 }
             }
             break;
@@ -506,11 +506,11 @@ void far Set_Combat_Move_Cursor(void)
             if ((units_immobilized != 1 || auto_combat != 0) && battle_units[target].owner != human_player) {
                 dist_x = abs(battle_units[target].x - battle_units[active_battle_unit].x);
                 dist_y = abs(battle_units[target].y - battle_units[active_battle_unit].y);
-                combat_mouse_region->cursor = 3;
+                combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
                 if (battle_units[active_battle_unit].moves > 0 && Attacker_Can_Reach_Target(active_battle_unit, target) == 1) {
                     if (dist_x <= 1 && dist_y <= 1) {
                         if (City_Walls_Allow_Melee(active_battle_unit, target) == 1)
-                            combat_mouse_region->cursor = 5;
+                            combat_mouse_region->cursor = CURSOR_MELEE_ATTACK;
                         else
                             combat_mouse_region->cursor = Get_Ranged_Attack_Cursor(active_battle_unit, target);
                     } else
@@ -531,8 +531,8 @@ void far Set_Combat_Move_Cursor(void)
     combat_mouse_region->y2 = 199;
     Set_Mouse_Regions(1, combat_mouse_region);
 }
-/* The mouse cursor for the human's battle unit attacker_idx aiming at target_idx: 4 (ranged
-   attack) if it has a rock, missile or magical ranged attack and can see the target, else 3. An
+/* The mouse cursor for the human's battle unit attacker_idx aiming at target_idx: the
+   ranged attack's if it has a rock, missile or magical ranged attack and can see the target, else CURSOR_NOT_ALLOWED. An
    invisible target is seen with True Sight or when attacker_sees_invisible is set. */
 int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
 {
@@ -540,28 +540,28 @@ int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
     int ranged_kind;
     unsigned long attacker_enchantments, target_enchantments;
 
-    cursor = 3;
+    cursor = CURSOR_NOT_ALLOWED;
     ranged_kind = battle_units[attacker_idx].ranged_attack_type / 10;
     if (ranged_kind == RANGED_KIND_ROCKS || ranged_kind == RANGED_KIND_MISSILES || ranged_kind == RANGED_KIND_MAGIC) {
-        cursor = 4;
+        cursor = CURSOR_RANGED_ATTACK;
         target_enchantments = battle_units[target_idx].combat_enchantments | battle_units[target_idx].item_enchantments
             | unit_list[battle_units[target_idx].unit_idx].enchantments;
         attacker_enchantments = battle_units[attacker_idx].combat_enchantments | battle_units[attacker_idx].item_enchantments
             | unit_list[battle_units[attacker_idx].unit_idx].enchantments;
         if (attacker_enchantments & ENCHANTMENT_TRUE_SIGHT)
-            cursor = 4;
+            cursor = CURSOR_RANGED_ATTACK;
         else if ((target_enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[target_idx].abilities & ABILITY_INVISIBILITY)) {
             /* BUG: when the human player defends, the cursor over an invisible enemy unit shows a ranged
                attack only if the attacking side has a unit with Illusions Immunity, not if the human
                player's side has one. attacker_sees_invisible, the attacking side's, is tested whichever
                side aims, never defender_sees_invisible. */
             if (attacker_sees_invisible == 1)
-                cursor = 4;
+                cursor = CURSOR_RANGED_ATTACK;
             else
-                cursor = 3;
+                cursor = CURSOR_NOT_ALLOWED;
         }
     } else
-        cursor = 3;
+        cursor = CURSOR_NOT_ALLOWED;
     return cursor;
 }
 /* Adds the combat screen's controls for the combat enchantments shown, up to 4 a side from
@@ -612,7 +612,7 @@ void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
 {
     int i;
 
-    if (num_battle_units < 36) {
+    if (num_battle_units < MAX_BATTLE_UNITS) {
         Load_Summoned_Battle_Unit(num_battle_units, owner, unit_idx, x, y);
         num_battle_units++;
     } else {
@@ -740,7 +740,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         battle_units[i].melee_animation = 0;
         battle_units[i].picture_effect = 0;
         battle_units[i].animated_moving = 0;
-        if (combat_target_type == 1 && unit_types[unit_list[battle_units[i].unit_idx].unit_type].transport_capacity > 0
+        if (combat_target_type == COMBAT_TARGET_CITY && unit_types[unit_list[battle_units[i].unit_idx].unit_type].transport_capacity > 0
             && (battle_units[i].movement_flags & ABILITY_SAILING) && (battle_units[i].movement_flags & ABILITY_FLYING) == 0)
             battle_units[i].status = BATTLE_SITTING_OUT;  /* a sailing transport sits out a city combat */
     }

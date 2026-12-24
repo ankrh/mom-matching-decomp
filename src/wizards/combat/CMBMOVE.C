@@ -195,7 +195,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
     }
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
-    if (combat_map->structure != 0)
+    if (combat_map->structure != STRUCTURE_NONE)
         combat_move_costs[11 * 21 + 6] = 0xFF;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0)
         Block_Moves_Through_City_Walls(unit);
@@ -372,7 +372,7 @@ void far Fill_Combat_Grid(void)
     }
     for (x = 0; x < num_vortexes; x++)
         combat_move_costs[vortexes[x].y * 21 + vortexes[x].x] = 0xFF;
-    if (combat_map->structure != 0)
+    if (combat_map->structure != STRUCTURE_NONE)
         combat_move_costs[11 * 21 + 6] = 0xFF;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0)
         Block_Moves_Through_City_Walls(active_battle_unit);
@@ -459,7 +459,7 @@ int far Add_Collateral_Damage(void)
 {
     int i;
 
-    if (combat_target_type != 1)
+    if (combat_target_type != COMBAT_TARGET_CITY)
         return 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == combat_attacker &&

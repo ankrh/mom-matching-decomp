@@ -181,7 +181,7 @@ int far Unused_Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, u
 
     moves += 6;
     /* *(square_costs + ...), not square_costs[...]: the subscript compiles to other code */
-    if (*(square_costs + goal_y * 60 + goal_x) == 0xFF) return 0;
+    if (*(square_costs + goal_y * MAP_WIDTH + goal_x) == 0xFF) return 0;
     start_block_x = start_x / 5;
     start_block_y = start_y / 5;
     goal_block_x = goal_x / 5;
@@ -190,7 +190,7 @@ int far Unused_Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, u
         leg_length = Find_Local_Map_Path(start_x, start_y, goal_x, goal_y, path_xs, path_ys, square_costs);
         if (leg_length != 0) {
             for (j = 0; j < leg_length; j++) {
-                path_costs[j] = *(square_costs + path_ys[j] * 60 + path_xs[j]);
+                path_costs[j] = *(square_costs + path_ys[j] * MAP_WIDTH + path_xs[j]);
                 moves -= path_costs[j];
             }
             return leg_length;
@@ -223,7 +223,7 @@ int far Unused_Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, u
                                              path_xs + path_length, path_ys + path_length, square_costs);
         if (leg_length == 0) return 0;
         for (j = 0; j < leg_length; j++) {
-            path_costs[path_length + j] = *(square_costs + path_ys[path_length + j] * 60 + path_xs[path_length + j]);
+            path_costs[path_length + j] = *(square_costs + path_ys[path_length + j] * MAP_WIDTH + path_xs[path_length + j]);
             moves -= path_costs[path_length + j];
         }
         if (route_length - 2 <= i) {
@@ -274,27 +274,27 @@ int far Find_Local_Map_Path(int start_x, int start_y, int goal_x, int goal_y, ch
     local_goal_x = goal_x - window_x;
     local_goal_y = goal_y - window_y;
     /* the map wraps east-west */
-    if (local_start_x > 15) local_start_x = start_x - 60 - window_x;
-    if (local_goal_x > 15) local_goal_x = goal_x - 60 - window_x;
-    if (local_start_x < 0) local_start_x = start_x + 60 - window_x;
-    if (local_goal_x < 0) local_goal_x = goal_x + 60 - window_x;
+    if (local_start_x > 15) local_start_x = start_x - MAP_WIDTH - window_x;
+    if (local_goal_x > 15) local_goal_x = goal_x - MAP_WIDTH - window_x;
+    if (local_start_x < 0) local_start_x = start_x + MAP_WIDTH - window_x;
+    if (local_goal_x < 0) local_goal_x = goal_x + MAP_WIDTH - window_x;
     window_size = 15;
     for (row = 0; row < window_size; row++) {
         for (col = 0; col < window_size; col++) {
-            window_costs[row * 15 + col] = *(square_costs + (row + window_y) * 60 + col + window_x);
+            window_costs[row * 15 + col] = *(square_costs + (row + window_y) * MAP_WIDTH + col + window_x);
         }
     }
     if (block_x == 0) { /* the west column of blocks comes from the east edge of the map */
         for (row = 0; row < window_size; row++) {
             for (col = 0; col < 5; col++) {
-                window_costs[row * 15 + col] = *(square_costs + (row + window_y) * 60 + col + 55);
+                window_costs[row * 15 + col] = *(square_costs + (row + window_y) * MAP_WIDTH + col + 55);
             }
         }
     }
     if (block_x == 11) { /* the east column of blocks comes from the west edge of the map */
         for (row = 0; row < window_size; row++) {
             for (col = 0; col < 5; col++) {
-                window_costs[row * 15 + col + 10] = *(square_costs + (row + window_y) * 60 + col);
+                window_costs[row * 15 + col + 10] = *(square_costs + (row + window_y) * MAP_WIDTH + col);
             }
         }
     }
@@ -316,11 +316,11 @@ int far Find_Local_Map_Path(int start_x, int start_y, int goal_x, int goal_y, ch
                             window_size, window_size, window_costs, path_xs, path_ys);
     for (i = 0; i < path_length; i++) {
         path_xs[i] += window_x;
-        if (path_xs[i] < 0) path_xs[i] += 60;
-        if (path_xs[i] >= 60) path_xs[i] -= 60;
+        if (path_xs[i] < 0) path_xs[i] += MAP_WIDTH;
+        if (path_xs[i] >= MAP_WIDTH) path_xs[i] -= MAP_WIDTH;
         path_ys[i] += window_y;
-        if (path_ys[i] < 0) path_ys[i] += 40;
-        if (path_ys[i] >= 40) path_ys[i] -= 40;
+        if (path_ys[i] < 0) path_ys[i] += MAP_HEIGHT;
+        if (path_ys[i] >= MAP_HEIGHT) path_ys[i] -= MAP_HEIGHT;
     }
     return path_length;
 }
@@ -465,7 +465,7 @@ int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y,
            takes the west branch; only Unused_Find_Map_Path asks, and nothing calls it */
         if (next_x < block_x || (block_x == 0 && next_x == 11)) { /* west, or west across the wrap */
             for (i = 0; i < 5; i++) {
-                if (*(square_costs + (edge_square_order[i] + top_y) * 60 + left_x) != 0xFF) {
+                if (*(square_costs + (edge_square_order[i] + top_y) * MAP_WIDTH + left_x) != 0xFF) {
                     edge_xs[count] = left_x;
                     edge_ys[count] = top_y + edge_square_order[i];
                     count++;
@@ -473,7 +473,7 @@ int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y,
             }
         } else { /* east */
             for (i = 0; i < 5; i++) {
-                if (*(square_costs + (edge_square_order[i] + top_y) * 60 + left_x + 4) != 0xFF) {
+                if (*(square_costs + (edge_square_order[i] + top_y) * MAP_WIDTH + left_x + 4) != 0xFF) {
                     edge_xs[count] = left_x + 4;
                     edge_ys[count] = edge_square_order[i] + top_y;
                     count++;
@@ -482,7 +482,7 @@ int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y,
         }
     } else if (next_y > block_y) { /* south */
         for (j = 0; j < 5; j++) {
-            if (*(square_costs + (top_y + 4) * 60 + edge_square_order[j] + left_x) != 0xFF) {
+            if (*(square_costs + (top_y + 4) * MAP_WIDTH + edge_square_order[j] + left_x) != 0xFF) {
                 edge_xs[count] = edge_square_order[j] + left_x;
                 edge_ys[count] = top_y + 4;
                 count++;
@@ -490,7 +490,7 @@ int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y,
         }
     } else { /* north */
         for (j = 0; j < 5; j++) {
-            if (*(square_costs + top_y * 60 + edge_square_order[j] + left_x) != 0xFF) {
+            if (*(square_costs + top_y * MAP_WIDTH + edge_square_order[j] + left_x) != 0xFF) {
                 edge_xs[count] = edge_square_order[j] + left_x;
                 edge_ys[count] = top_y;
                 count++;

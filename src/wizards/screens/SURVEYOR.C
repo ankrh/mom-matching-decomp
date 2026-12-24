@@ -46,7 +46,7 @@ void far Run_Surveyor_Screen(void)
         unused_hovered = Get_Hovered_Control();
         if (input == map_cancel_control || input == esc_hotkey) {
             Play_Click_Sound();
-            cur_screen = 5;     /* back to the main screen */
+            cur_screen = SCREEN_MAIN;
             done = -1;
         }
         if (input == plane_control) {
@@ -63,7 +63,7 @@ void far Run_Surveyor_Screen(void)
         }
         if (input == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
+            Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, 58, 30);
             map_view_target_x = minimap_grid_col + origin_x;
             map_view_target_y = minimap_grid_row + origin_y;
             map_view_x = map_view_target_x;
@@ -95,8 +95,8 @@ void far Run_Surveyor_Screen(void)
    the view is not scrolling, and the Cancel (C) button. */
 void far Add_Surveyor_Controls(void)
 {
-    map_grid_control = -1000;
-    minimap_control = -1000;
+    map_grid_control = NO_CONTROL;
+    minimap_control = NO_CONTROL;
     Add_Menu_Bar_Buttons();
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
@@ -148,7 +148,7 @@ void far Draw_Surveyor_Panel(void)
     Set_Text_Shadow_Color(0x94);
     Draw_String_Centered(280, 80, "Surveyor");
     if (x < 240 && y > 20) {
-        x = (x / 20 + map_view_x) % 60;
+        x = (x / 20 + map_view_x) % MAP_WIDTH;
         /* BUG: over the bottom two pixel lines of each map square, the Surveyor describes the square
            below it. y / 18 + map_view_y - 1 takes the map view's rows to start at screen line 18, not
            at 20, where Add_Surveyor_Controls and Draw_Surveyor_Screen put them. */
@@ -159,13 +159,13 @@ void far Draw_Surveyor_Panel(void)
         if (square_explored[map_plane][y][x] != 0) {
             Set_Surveyor_Title_Font();
             site_problem = City_Site_Problem(x, y, map_plane);
-            if (site_problem == 5) {    /* too near a city: fine if it is that city's own square */
+            if (site_problem == SITE_PROBLEM_CITY_NEAR) {    /* too near a city: fine if it is that city's own square */
                 special = Surveyor_City_At(x, y, map_plane);
                 if (special > 0)
-                    site_problem = 0;
+                    site_problem = SITE_PROBLEM_NONE;
             }
             switch (site_problem) {
-            case 0:
+            case SITE_PROBLEM_NONE:
                 Survey_City_Site(x, y, map_plane, &max_population, &production_bonus, &gold_bonus,
                     &unit_cost_reduction, &terrain_special_gold, &terrain_special_power, &nightshade,
                     &mithril_ore, &adamantium_ore, &sailable_nearby, &unexplored);
@@ -187,23 +187,23 @@ void far Draw_Surveyor_Panel(void)
                 strcat(text_part_buf, "%");
                 Draw_String_Right(312, 165, text_part_buf);
                 break;
-            case 1:
+            case SITE_PROBLEM_WATER:
                 strcpy(text_buf, "on water.");
                 break;
-            case 2:
+            case SITE_PROBLEM_LAIR:
                 strcpy(text_buf, "on lairs.");
                 break;
-            case 3:
+            case SITE_PROBLEM_TOWER:
                 strcpy(text_buf, "on towers.");
                 break;
-            case 4:
+            case SITE_PROBLEM_NODE:
                 strcpy(text_buf, "on magic nodes.");
                 break;
-            case 5:
+            case SITE_PROBLEM_CITY_NEAR:
                 strcpy(text_buf, "less than 3 squares from any other city.");
                 break;
             }
-            if (site_problem > 0) {
+            if (site_problem > SITE_PROBLEM_NONE) {
                 strcpy(text_part_buf, "Cities cannot be built ");
                 strcat(text_part_buf, text_buf);
                 Draw_Wrapped_Text(246, 143, 67, text_part_buf, 0);
@@ -215,9 +215,9 @@ void far Draw_Surveyor_Panel(void)
             if (special == 0)
                 special = (unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION;
             else if (square_flags[map_plane][y][x] & SQUARE_CORRUPTION)
-                special = special + ((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) + 1000;
+                special = special + ((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) + SURVEY_CORRUPTED;
             if (special == 0)
-                special = square_terrain_specials[map_plane][y][x] & 0x0F;     /* its mineral */
+                special = square_terrain_specials[map_plane][y][x] & SPECIAL_MINERAL_MASK;     /* its mineral */
             if (special == 0)
                 special = square_terrain_specials[map_plane][y][x] & SPECIAL_WILD_GAME;
             if (special == 0)
@@ -227,33 +227,33 @@ void far Draw_Surveyor_Panel(void)
             if (special == 0)
                 special = Surveyor_Node_At(x, y, map_plane);
             if (Square_Is_Forest(x, y, map_plane) == 1)
-                Draw_Surveyor_Square(2, special);
+                Draw_Surveyor_Square(SURVEY_FOREST, special);
             else if (Square_Is_Volcano(x, y, map_plane) == 1)
-                Draw_Surveyor_Square(13, special);
+                Draw_Surveyor_Square(SURVEY_VOLCANO, special);
             else if (Square_Is_Mountain(x, y, map_plane) == 1)
-                Draw_Surveyor_Square(3, special);
+                Draw_Surveyor_Square(SURVEY_MOUNTAIN, special);
             else if (Square_Is_Hills(x, y, map_plane) == 1)
-                Draw_Surveyor_Square(10, special);
+                Draw_Surveyor_Square(SURVEY_HILLS, special);
             else if (Square_Is_Desert(x, y, map_plane) == 1)
-                Draw_Surveyor_Square(4, special);
+                Draw_Surveyor_Square(SURVEY_DESERT, special);
             else if (Square_Is_Swamp(x, y, map_plane) == 1)
-                Draw_Surveyor_Square(5, special);
+                Draw_Surveyor_Square(SURVEY_SWAMP, special);
             else if (Square_Is_Grasslands(x, y, map_plane) == 1)
-                Draw_Surveyor_Square(1, special);
+                Draw_Surveyor_Square(SURVEY_GRASSLANDS, special);
             else if (Square_Is_Tundra(x, y, map_plane) == 1)
-                Draw_Surveyor_Square(6, special);
+                Draw_Surveyor_Square(SURVEY_TUNDRA, special);
             else if (Square_Is_River(x, y, map_plane) == 1) {
                 if (Square_Next_To_Ocean_Or_Shore(x, y, map_plane) == 1)
-                    Draw_Surveyor_Square(8, special);
+                    Draw_Surveyor_Square(SURVEY_RIVER_MOUTH, special);
                 else
-                    Draw_Surveyor_Square(12, special);
+                    Draw_Surveyor_Square(SURVEY_RIVER, special);
             } else if (Square_Is_Sailable(x, y, map_plane) == 1) {
                 if (Square_Is_Ocean(x, y, map_plane) == 1)
-                    Draw_Surveyor_Square(0, special);
+                    Draw_Surveyor_Square(SURVEY_OCEAN, special);
                 else
-                    Draw_Surveyor_Square(7, special);
+                    Draw_Surveyor_Square(SURVEY_SHORE, special);
             } else if (special == 201)
-                Draw_Surveyor_Square(2, special);
+                Draw_Surveyor_Square(SURVEY_FOREST, special);
         }
     }
 }
@@ -266,77 +266,77 @@ void far Draw_Surveyor_Square(int terrain, int special)
     strcpy(text_buf, "");
     strcpy(text_part_buf, "");
     switch (terrain) {
-    case 12:
+    case SURVEY_RIVER:
         Draw_String_Centered(280, 91, "River");
         strcpy(text_buf, "2 food");
         strcpy(text_part_buf, "+20% gold");
         break;
-    case 8:
+    case SURVEY_RIVER_MOUTH:
         Draw_String_Centered(280, 91, "River Mouth");
         strcpy(text_buf, "1/2 food");
         strcpy(text_part_buf, "+30% gold");
         break;
-    case 1:
+    case SURVEY_GRASSLANDS:
         Draw_String_Centered(280, 91, "Grasslands");
         strcpy(text_buf, "1   1/2 food");
         break;
-    case 2:
+    case SURVEY_FOREST:
         Draw_String_Centered(280, 91, "Forest");
         strcpy(text_buf, "1/2 food");
         strcpy(text_part_buf, "+3% production");
         break;
-    case 3:
+    case SURVEY_MOUNTAIN:
         Draw_String_Centered(280, 91, "Mountain");
         strcpy(text_buf, "+5% production");
         break;
-    case 4:
+    case SURVEY_DESERT:
         Draw_String_Centered(280, 91, "Desert");
         strcpy(text_buf, "+3% production");
         break;
-    case 5:
+    case SURVEY_SWAMP:
         Draw_String_Centered(280, 91, "Swamp");
         strcpy(text_buf, "1/2 food");
         break;
-    case 6:
+    case SURVEY_TUNDRA:
         Draw_String_Centered(280, 91, "Tundra");
         strcpy(text_buf, "");
         break;
-    case 10:
+    case SURVEY_HILLS:
         Draw_String_Centered(280, 91, "Hills");
         strcpy(text_buf, "1/2 food");
         strcpy(text_part_buf, "+3% production");
         break;
-    case 11:
+    case SURVEY_PLAINS:
         Draw_String_Centered(280, 91, "Plains");
         strcpy(text_buf, "1 food");
         break;
-    case 0:
+    case SURVEY_OCEAN:
         Draw_String_Centered(280, 91, "Ocean");
         strcpy(text_buf, "");
         strcpy(text_part_buf, "");
         break;
-    case 7:
+    case SURVEY_SHORE:
         Draw_String_Centered(280, 91, "Shore");
         strcpy(text_buf, "1/2 food");
         strcpy(text_part_buf, "+10% gold");
         break;
-    case 13:
+    case SURVEY_VOLCANO:
         Draw_String_Centered(280, 91, "Volcano");
         strcpy(text_buf, "");
         break;
     }
     Set_Surveyor_Detail_Font();
-    if (special == SQUARE_CORRUPTION || special > 1000) {
+    if (special == SQUARE_CORRUPTION || special > SURVEY_CORRUPTED) {
         strcpy(text_buf, "Corruption");
         strcpy(text_part_buf, "");
-        if (special > 1000)     /* a city on corrupted land: city code + 32 + 1000 */
-            special = special - 1032;   /* not -=, which compiles differently */
+        if (special > SURVEY_CORRUPTED)     /* a city on corrupted land: city code + 32 + 1000 */
+            special = special - (SURVEY_CORRUPTED + SQUARE_CORRUPTION);   /* not -=, which compiles differently */
     }
     Draw_String_Centered(280, 98, text_buf);
     Draw_String_Centered(280, 105, text_part_buf);
     Set_Surveyor_Title_Font();
-    if (special >= 300) {
-        special -= 300;
+    if (special >= SURVEY_CITY) {
+        special -= SURVEY_CITY;
         strcpy(text_buf, city_size_names[city_list[special].size]);
         strcat(text_buf, " of");
         Draw_String_Centered(280, 114, text_buf);
@@ -346,39 +346,39 @@ void far Draw_Surveyor_Square(int terrain, int special)
     }
     strcpy(text_buf, "");
     switch (special) {
-    case 4:
+    case SPECIAL_GOLD_ORE:
         Draw_String_Centered(280, 114, "Gold Ore");
         strcpy(text_buf, "+3 gold");
         break;
-    case 3:
+    case SPECIAL_SILVER_ORE:
         Draw_String_Centered(280, 114, "Silver Ore");
         strcpy(text_buf, "+2 gold");
         break;
-    case 5:
+    case SPECIAL_GEMS:
         Draw_String_Centered(280, 114, "Gems");
         strcpy(text_buf, "+5 gold");
         break;
-    case 6:
+    case SPECIAL_MITHRIL_ORE:
         Draw_String_Centered(280, 114, "Mithril Ore");
         strcpy(text_buf, "+1 power");
         break;
-    case 7:
+    case SPECIAL_ADAMANTIUM_ORE:
         Draw_String_Centered(280, 114, "Adamantium Ore");
         strcpy(text_buf, "+2 power");
         break;
-    case 8:
+    case SPECIAL_QUORK_CRYSTALS:
         Draw_String_Centered(280, 114, "Quork Crystals");
         strcpy(text_buf, "+3 power");
         break;
-    case 9:
+    case SPECIAL_CRYSX_CRYSTALS:
         Draw_String_Centered(280, 114, "Crysx Crystals");
         strcpy(text_buf, "+5 power");
         break;
-    case 1:
+    case SPECIAL_IRON_ORE:
         Draw_String_Centered(280, 114, "Iron Ore");
         strcpy(text_buf, "Reduces normal unit cost by 5%");
         break;
-    case 2:
+    case SPECIAL_COAL:
         Draw_String_Centered(280, 114, "Coal");
         strcpy(text_buf, "Reduces normal unit cost by 10%");
         break;
@@ -390,14 +390,14 @@ void far Draw_Surveyor_Square(int terrain, int special)
         Draw_String_Centered(280, 114, "Nightshade");
         strcpy(text_buf, "Protects city from spells");
         break;
-    case 100:
-    case 104:
-    case 105:
-    case 106:
-    case 107:
-    case 108:
-    case 109:
-    case 110:
+    case SURVEY_LAIR + LAIR_TOWER:
+    case SURVEY_LAIR + LAIR_MYSTERIOUS_CAVE:
+    case SURVEY_LAIR + LAIR_DUNGEON:
+    case SURVEY_LAIR + LAIR_ANCIENT_TEMPLE:
+    case SURVEY_LAIR + LAIR_ABANDONED_KEEP:
+    case SURVEY_LAIR + LAIR_MONSTER_LAIR:
+    case SURVEY_LAIR + LAIR_RUINS:
+    case SURVEY_LAIR + LAIR_FALLEN_TEMPLE:
         Draw_String_Centered(280, 114, surveyor_site_name);
         Set_Surveyor_Detail_Font();
         Draw_String_Centered(280, 121, surveyor_guard1_text);
@@ -405,7 +405,7 @@ void far Draw_Surveyor_Square(int terrain, int special)
         Set_Surveyor_Title_Font();
         break;
     }
-    if (special >= 200) {
+    if (special >= SURVEY_NODE) {
         Draw_String_Centered(280, 114, surveyor_site_name);
         Set_Surveyor_Detail_Font();
         Draw_String_Centered(280, 121, surveyor_guard1_text);
@@ -461,7 +461,7 @@ int far Surveyor_Lair_At(int x, int y, int plane)
             } else {
                 strcpy(surveyor_guard1_text, "Unexplored");
             }
-            special = lair_sites[i].type + 100;
+            special = lair_sites[i].type + SURVEY_LAIR;
         }
     }
     return special;
@@ -516,7 +516,7 @@ int far Surveyor_Node_At(int x, int y, int plane)
                     }
                 }
             }
-            special = i + 200;
+            special = i + SURVEY_NODE;
         }
     }
     return special;
@@ -530,7 +530,7 @@ int far Surveyor_City_At(int x, int y, int plane)
 
     for (i = 0; i < city_count && result == 0; i++)
         if (city_list[i].plane == plane && city_list[i].x == x && city_list[i].y == y)
-            result = i + 300;
+            result = i + SURVEY_CITY;
     return result;
 }
 
@@ -570,14 +570,14 @@ int far Square_Next_To_Ocean_Or_Shore(int x, int y, int plane)
        all Tundra, and nothing in the game turns it into ocean or shore. */
     if (y - 1 > 0 && Wrapped_Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1)
         return 1;
-    if (y + 1 < 40 && Wrapped_Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1)
+    if (y + 1 < MAP_HEIGHT && Wrapped_Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1)
         return 1;
-    neighbor_x = (x + 1) % 60;
+    neighbor_x = (x + 1) % MAP_WIDTH;
     if (Wrapped_Square_Is_Ocean_Or_Shore(neighbor_x, y, plane) == 1)
         return 1;
     neighbor_x = x - 1;
     if (neighbor_x < 0)
-        neighbor_x = 59;
+        neighbor_x = MAP_WIDTH - 1;
     if (Wrapped_Square_Is_Ocean_Or_Shore(neighbor_x, y, plane) == 1)
         return 1;
     return 0;

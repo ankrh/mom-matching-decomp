@@ -118,17 +118,17 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         Add_Ability_Controls(unit_view_x + 8, unit_view_y + 108, unit_abilities, num_abilities, first_shown_ability);
         Set_Font(4, 4, 0, 0);
         Set_Text_Background_Color(0xcb);
-        unit_view_ok_control = -1000;
+        unit_view_ok_control = NO_CONTROL;
         if (mode != 2)
             unit_view_ok_control = Add_Button(unit_view_x + 222, unit_view_y + 162,
                                "Ok", blank_button_picture, "O", -1);
-        unit_dismiss_control = -1000;
+        unit_dismiss_control = NO_CONTROL;
         if (mode == 1)
             unit_dismiss_control = Add_Button(unit_view_x + 222, unit_view_y + 143,
                                "Dismiss", blank_button_picture, "D", -1);
         unused_unit_view_panel_control = Add_Click_Area(unit_view_x, unit_view_y, unit_view_x + 217,
                            unit_view_y + 184, "", -1);
-        unused_unit_view_button_panel = -1000;
+        unused_unit_view_button_panel = NO_CONTROL;
         if (mode != 2)
             unused_unit_view_button_panel = Add_Click_Area(unit_view_x + 213, unit_view_y + 133,
                                unit_view_x + 280, unit_view_y + 183, "", -1);
@@ -257,7 +257,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         }
         skip_draw = 0;
     }
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Reset_Window();
     Clear_Controls();
     Disable_Redraw_Routine();
@@ -928,8 +928,8 @@ void far Set_Ability_Help(struct Ability_List *list, int count, int first_region
 /* Adds the up and down arrow buttons of the unit view's abilities, when they scroll; else none (-1000). */
 void far Add_Ability_Arrow_Buttons(register int x, register int y)
 {
-    ability_up_control = -1000;
-    ability_down_control = -1000;
+    ability_up_control = NO_CONTROL;
+    ability_down_control = NO_CONTROL;
     if (abilities_scroll == 1) {
         ability_up_control = Add_Button(x, y, "", ability_up_arrow_picture, "U", -1);
         ability_down_control = Add_Button(x, y + 63, "", ability_down_arrow_picture, "D", -1);
@@ -942,15 +942,15 @@ void far Clear_Ability_Controls(void)
 {
     register int i;
     for (i = 0; i < 8; i++) {
-        ability_picture_controls[i] = -1000;
-        ability_name_controls[i] = -1000;
+        ability_picture_controls[i] = NO_CONTROL;
+        ability_name_controls[i] = NO_CONTROL;
         shown_ability_enchantments[i] = -1000L;
     }
-    ability_up_control = -1000;
-    ability_down_control = -1000;
+    ability_up_control = NO_CONTROL;
+    ability_down_control = NO_CONTROL;
     for (i = 0; i < 3; i++) {
-        item_picture_controls[i] = -1000;
-        item_name_controls[i] = -1000;
+        item_picture_controls[i] = NO_CONTROL;
+        item_name_controls[i] = NO_CONTROL;
     }
 }
 

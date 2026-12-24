@@ -77,7 +77,7 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
     int i;
 
     path_mode = 0;  /* Move_Group_Toward: the cheapest path */
-    if (dest_y == 0 || dest_y == 39)
+    if (dest_y == 0 || dest_y == MAP_HEIGHT - 1)
         return 0;
     List_Group_Units_To_Move(&num_units, units);
     cur_unit = units[0];
@@ -245,9 +245,9 @@ int far Select_Next_Unit(int player, int *plane_ptr)
         other_plane_tried, unused;
     register int unit;
     register int plane;
-    wait_distance = 1000;
+    wait_distance = NO_DISTANCE;
     wait_unit = -1;
-    best_distance = 1000;
+    best_distance = NO_DISTANCE;
     best_unit = -1;
     other_plane_tried = 0;
     plane = *plane_ptr;
@@ -260,7 +260,7 @@ int far Select_Next_Unit(int player, int *plane_ptr)
         if (unit_list[unit].owner == player &&
             (unit_list[unit].plane == plane || unit_list[unit].in_tower == 1) &&
             unit_list[unit].owner != PLAYER_NONE && unit_list[unit].finished == 0) {
-            distance = Wrapped_Distance(map_focus_x, map_focus_y, unit_list[unit].x, unit_list[unit].y, 60);
+            distance = Wrapped_Distance(map_focus_x, map_focus_y, unit_list[unit].x, unit_list[unit].y, MAP_WIDTH);
             switch (unit_list[unit].order) {
             case ORDER_PURIFY: break;   /* a break of its own, not shared with case 100: the bytes need both */
             case ORDER_WAIT:
@@ -284,7 +284,7 @@ int far Select_Next_Unit(int player, int *plane_ptr)
                     else {
                         other_plane_tried = 1;
                         plane = (plane + 1) % 2;
-                        wait_distance = 1000; wait_unit = -1; best_distance = 1000; best_unit = -1;
+                        wait_distance = NO_DISTANCE; wait_unit = -1; best_distance = NO_DISTANCE; best_unit = -1;
                         unused = -1; i = 0;
                     }
                 } else {
@@ -318,7 +318,7 @@ void far Update_Special_Action(void)
     int num_units;
     int units[9];
 
-    special_action = -1;
+    special_action = SPECIAL_ACTION_NONE;
     List_Selected_Group_Units(&num_units, units);
     Check_Build_Road_Action(num_units, units);
     Check_Create_Outpost_Action(num_units, units);
@@ -550,7 +550,7 @@ void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_
     *num_units = count;
 }
 
-/* Offers Build Road (special_action 0) when one of the count units has Construction and the first
+/* Offers Build Road when one of the count units has Construction and the first
    does not stand on a sailable square; returns 1 if so. */
 int far Check_Build_Road_Action(int count, int *group_units)
 {
@@ -568,13 +568,13 @@ int far Check_Build_Road_Action(int count, int *group_units)
             has_construction = 1;
     }
     if (has_construction == 1) {
-        special_action = 0;
+        special_action = SPECIAL_ACTION_BUILD_ROAD;
         return 1;
     }
     return 0;
 }
 
-/* Offers Purify (special_action 2) when one of the count units has Purify and the first stands
+/* Offers Purify when one of the count units has Purify and the first stands
    on Corruption on the plane shown; returns 1 if so. */
 int far Check_Purify_Action(int count, int *group_units)
 {
@@ -593,14 +593,14 @@ int far Check_Purify_Action(int count, int *group_units)
         x = unit_list[units[0]].x;
         y = unit_list[units[0]].y;
         if (((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) == SQUARE_CORRUPTION) {
-            special_action = 2;
+            special_action = SPECIAL_ACTION_PURIFY;
             return 1;
         }
     }
     return 0;
 }
 
-/* Offers Meld (special_action 9) when one of the count units has Meld With Node and the first
+/* Offers Meld when one of the count units has Meld With Node and the first
    stands on a node: one not its wizard's unless it is Warped, its wizard's own only for a Guardian
    Spirit (spell_data[129]'s unit) and while no Guardian Spirit holds it; returns 1 if so. */
 int far Check_Meld_Action(int count, int *group_units)
@@ -633,13 +633,13 @@ int far Check_Meld_Action(int count, int *group_units)
                 if (magic_nodes[node].flags & NODE_WARPED)
                     return 0;
                 else    /* the else, needless after a return, is needed for the bytes */
-                    special_action = 9;
+                    special_action = SPECIAL_ACTION_MELD;
                 return 1;
             } else {
                 if (magic_nodes[node].flags & NODE_GUARDIAN_SPIRIT)
                     return 0;
                 else if (has_guardian_spirit == 1) {
-                    special_action = 9;
+                    special_action = SPECIAL_ACTION_MELD;
                     return 1;
                 } else
                     return 0;

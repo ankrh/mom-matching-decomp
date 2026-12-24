@@ -57,7 +57,7 @@ void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)
     Clear_Help_Regions();
     Clear_Controls();
     Disable_Redraw_Routine();
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
 }
 /*
  * Draws mirror_wizard's Mirror page (name; for another wizard their relations, treaty, personality

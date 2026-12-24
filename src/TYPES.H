@@ -143,6 +143,353 @@ struct Preset_Wizard {
 #define TERRAIN_FIRST_TUNDRA_EDGE   0x25A
 #define TERRAIN_LAST_TUNDRA_EDGE    0x2F9
 #define NUM_TERRAINS                762  /* one plane's */
+/* Random events; EVENTS.LBX holds the picture of event n at entry n - 1. */
+#define EVENT_NONE                (-1)
+#define EVENT_METEOR              1
+#define EVENT_THE_GIFT            2
+#define EVENT_DISJUNCTION         3
+#define EVENT_DIPLOMATIC_MARRIAGE 4
+#define EVENT_EARTHQUAKE          5
+#define EVENT_PIRATES             6
+#define EVENT_PLAGUE              7
+#define EVENT_REBELLION           8
+#define EVENT_DONATION            9
+#define EVENT_DEPLETION           10
+#define EVENT_NEW_MINE            11
+#define EVENT_POPULATION_BOOM     12
+#define EVENT_GOOD_MOON           13
+#define EVENT_BAD_MOON            14
+#define EVENT_RED_CONJUNCTION     15
+#define EVENT_GREEN_CONJUNCTION   16
+#define EVENT_BLUE_CONJUNCTION    17
+#define EVENT_MANA_SHORT          18
+/* The state of a random event (the _status fields of Random_Events). */
+#define EVENT_STATUS_NONE    0
+#define EVENT_STATUS_NEW     1  /* struck this turn */
+#define EVENT_STATUS_LASTING 2
+#define EVENT_STATUS_OFF     3  /* random events are switched off */
+/* The message shown for a random event: its record among the event's 7 in EVENTMSG.LBX. */
+#define EVENT_MESSAGE_HUMAN_PLAYER 0
+#define EVENT_MESSAGE_ENDED        1
+#define EVENT_MESSAGE_EVERY_WIZARD 3
+#define EVENT_MESSAGE_OTHER_WIZARD 4
+/* event_player when an event strikes every wizard. */
+#define EVENT_PLAYER_ALL 99
+/* Difficulty. */
+#define DIFFICULTY_INTRO      0
+#define DIFFICULTY_EASY       1
+#define DIFFICULTY_NORMAL     2
+#define DIFFICULTY_HARD       3
+#define DIFFICULTY_IMPOSSIBLE 4
+/* Land size. */
+#define LAND_SMALL  0
+#define LAND_MEDIUM 1
+#define LAND_LARGE  2
+/* Magic intensity. */
+#define MAGIC_WEAK     0
+#define MAGIC_NORMAL   1
+#define MAGIC_POWERFUL 2
+/* Minerals: the low four bits of a square's terrain special. */
+#define SPECIAL_IRON_ORE       1
+#define SPECIAL_COAL           2
+#define SPECIAL_SILVER_ORE     3
+#define SPECIAL_GOLD_ORE       4
+#define SPECIAL_GEMS           5
+#define SPECIAL_MITHRIL_ORE    6
+#define SPECIAL_ADAMANTIUM_ORE 7
+#define SPECIAL_QUORK_CRYSTALS 8
+#define SPECIAL_CRYSX_CRYSTALS 9
+#define SPECIAL_MINERAL_MASK   0x0F
+/* The classes Terrain_Class sorts terrain into, to fit a square's tile to its neighbours. */
+#define TERRAIN_CLASS_NONE     0  /* a node, a volcano or off the map */
+#define TERRAIN_CLASS_WATER    1  /* ocean or shore */
+#define TERRAIN_CLASS_LAND     2  /* any other land, rivers too */
+#define TERRAIN_CLASS_DESERT   3
+#define TERRAIN_CLASS_HILLS    4
+#define TERRAIN_CLASS_MOUNTAIN 5
+#define TERRAIN_CLASS_TUNDRA   6
+/* The surveyor's terrains. */
+#define SURVEY_OCEAN       0
+#define SURVEY_GRASSLANDS  1
+#define SURVEY_FOREST      2
+#define SURVEY_MOUNTAIN    3
+#define SURVEY_DESERT      4
+#define SURVEY_SWAMP       5
+#define SURVEY_TUNDRA      6
+#define SURVEY_SHORE       7
+#define SURVEY_RIVER_MOUTH 8
+#define SURVEY_HILLS       10
+#define SURVEY_PLAINS      11
+#define SURVEY_RIVER       12
+#define SURVEY_VOLCANO     13
+/* What the surveyor finds on a square besides a terrain special: these plus the site's number. */
+#define SURVEY_LAIR      100  /* plus the lair's type */
+#define SURVEY_NODE      200  /* plus its index in magic_nodes */
+#define SURVEY_CITY      300  /* plus its index in city_list */
+#define SURVEY_CORRUPTED 1000  /* plus SQUARE_CORRUPTION and the city's code */
+/* Why a city cannot be built on a square (City_Site_Problem). */
+#define SITE_PROBLEM_NONE      0
+#define SITE_PROBLEM_WATER     1
+#define SITE_PROBLEM_LAIR      2
+#define SITE_PROBLEM_TOWER     3
+#define SITE_PROBLEM_NODE      4
+#define SITE_PROBLEM_CITY_NEAR 5  /* less than 3 squares away */
+/* Diplomacy messages: entries of DIPLOMSG.LBX. */
+#define MESSAGE_NONE                        0
+#define MESSAGE_THANKS_FOR_TRIBUTE          1
+#define MESSAGE_OFFERS_GOLD_FOR_WAR         2
+#define MESSAGE_THANKS_FOR_SPELL_TRIBUTE    3
+#define MESSAGE_TREATY_BROKEN               5
+#define MESSAGE_WARNS_OF_TROOPS             7  /* at peace; 7 to 14 name what angers the wizard */
+#define MESSAGE_WARNS_OF_ATTACKED_TROOPS    8
+#define MESSAGE_WARNS_OF_ATTACKED_CITY      9
+#define MESSAGE_WARNS_OF_SPELL_OF_MASTERY   10
+#define MESSAGE_WARNS_OF_SUMMONING          11
+#define MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT 12
+#define MESSAGE_WARNS_OF_CITY_SPELL         13
+#define MESSAGE_WARNS_OF_EXPANSION          14
+#define MESSAGE_GREETING                    15  /* plus the wizard's personality */
+#define MESSAGE_ENDS_TREATY                 30
+#define MESSAGE_DECLARES_WAR                39
+#define MESSAGE_DECLARES_WAR_FROM_BOREDOM   40
+#define MESSAGE_DECLARES_WAR_TIRED_OF_PEACE 41
+#define MESSAGE_GREETS_WARMLY               42
+#define MESSAGE_GREETS_GRUDGINGLY           43
+#define MESSAGE_REFUSES_AUDIENCE            44
+#define MESSAGE_PROPOSES_WIZARD_PACT        45
+#define MESSAGE_PROPOSES_ALLIANCE           46
+#define MESSAGE_ASKS_TO_TURN_ON_WIZARD      47
+#define MESSAGE_PROPOSES_SPELL_EXCHANGE     48
+#define MESSAGE_PROPOSES_PEACE              49
+#define MESSAGE_BEGS_FOR_PEACE              50
+#define MESSAGE_AGREES_TO_WIZARD_PACT       51
+#define MESSAGE_AGREES_TO_ALLIANCE          52
+#define MESSAGE_AGREES_TO_PEACE             53
+#define MESSAGE_THANKS_FOR_SPELL            54
+#define MESSAGE_BREAKS_ALLIANCE             55
+#define MESSAGE_GOES_TO_WAR                 56
+#define MESSAGE_NOT_INTERESTED              57
+#define MESSAGE_REFUSES_OVER_BROKEN_TREATY  58  /* 58 to 66 name the grievance */
+#define MESSAGE_REFUSES_OVER_EXPANSION      66
+#define MESSAGE_IGNORES_THREAT              67
+#define MESSAGE_YIELDS_GOLD                 69
+#define MESSAGE_YIELDS_SPELL                70
+#define MESSAGE_TIRED_OF_TALKING            71
+#define MESSAGE_WANTS_NO_SPELL              72
+#define MESSAGE_TROOPS_NEAR_CITY            73
+/* What the diplomacy screen does (diplomacy_mode). */
+#define DIPLOMACY_MENU     0  /* the human player chooses what to propose */
+#define DIPLOMACY_REFUSED  1  /* the wizard refuses to talk */
+#define DIPLOMACY_PROPOSAL 2  /* the wizard makes a proposal */
+#define DIPLOMACY_MESSAGE  6  /* the wizard only says something */
+/* What a computer wizard proposes to the human player. */
+#define PROPOSAL_NONE           0
+#define PROPOSAL_WIZARD_PACT    1
+#define PROPOSAL_ALLIANCE       2
+#define PROPOSAL_SPELL_EXCHANGE 5
+/* The game's screens (cur_screen). */
+#define SCREEN_CITY          0
+#define SCREEN_LOAD_SAVE     1
+#define SCREEN_ARMY_LIST     2
+#define SCREEN_CITY_LIST     3
+#define SCREEN_QUIT          4
+#define SCREEN_MAIN          5
+#define SCREEN_MAGIC         6
+#define SCREEN_ROAD_BUILDING 7
+#define SCREEN_BUILD         8
+#define SCREEN_HERO_ITEMS    9
+#define SCREEN_NEXT_TURN     10
+#define SCREEN_SPELL_BOOK    12
+#define SCREEN_ADVISOR       14
+#define SCREEN_DIPLOMACY     15
+/* How the next screen appears (screen_transition). */
+#define TRANSITION_NONE         0
+#define TRANSITION_WIPE         1
+#define TRANSITION_FADE_IN      2
+#define TRANSITION_DISSOLVE     3
+#define TRANSITION_ZOOM         4
+#define TRANSITION_PALETTE_ONLY 5
+/* What a combat is fought for (combat_target_type). */
+#define COMBAT_TARGET_NONE  (-1)
+#define COMBAT_TARGET_UNITS 0  /* units in the open */
+#define COMBAT_TARGET_CITY  1
+#define COMBAT_TARGET_LAIR  5
+/* What an overland spell is cast at (spell_target_kind). */
+#define TARGET_FRIENDLY_UNIT  0
+#define TARGET_FRIENDLY_GROUP 1
+#define TARGET_ENEMY_UNIT     2
+#define TARGET_ENEMY_GROUP    3
+#define TARGET_SQUARE         4
+#define TARGET_FRIENDLY_CITY  5
+#define TARGET_ENEMY_CITY     6
+#define TARGET_NODE           7
+/* What stands on the combat map (Combat_Map's structure). */
+#define STRUCTURE_NONE           0
+#define STRUCTURE_OUTPOST        1
+#define STRUCTURE_CITY           2
+#define STRUCTURE_FORTRESS_CITY  3
+#define STRUCTURE_RUINS          4
+#define STRUCTURE_TOWER          5
+#define STRUCTURE_CAVE           6
+#define STRUCTURE_ANCIENT_TEMPLE 7
+#define STRUCTURE_ABANDONED_KEEP 8
+#define STRUCTURE_SORCERY_NODE   9
+#define STRUCTURE_CHAOS_NODE     10
+#define STRUCTURE_NATURE_NODE    11
+#define STRUCTURE_FALLEN_TEMPLE  12
+/* Where a combat is fought, when its map is built. */
+#define COMBAT_SITE_OPEN          0
+#define COMBAT_SITE_OUTPOST       1
+#define COMBAT_SITE_CITY          2
+#define COMBAT_SITE_FORTRESS_CITY 3
+#define COMBAT_SITE_LAIR          4  /* plus the lair's type */
+/* What the main screen's special button orders (special_action). */
+#define SPECIAL_ACTION_NONE       (-1)
+#define SPECIAL_ACTION_BUILD_ROAD 0
+#define SPECIAL_ACTION_OUTPOST    1
+#define SPECIAL_ACTION_PURIFY     2
+#define SPECIAL_ACTION_MELD       9
+/* A plane's map. */
+#define MAP_WIDTH      60
+#define MAP_HEIGHT     40
+#define NUM_LANDMASSES 60  /* those the computer wizards plan for, 0 the sea */
+/* Limits of the game's tables. */
+#define MAX_UNITS        1000
+#define MAX_CITIES       100
+#define MAX_BATTLE_UNITS 36
+/* An entry of map_view_squares from this up is a city; below it, a unit. */
+#define MAP_VIEW_CITY 1000  /* plus its index in city_list */
+/* The nearest thing found so far, when none is: farther than any distance on the map. */
+#define NO_DISTANCE 1000
+/* A control that is not on the screen. */
+#define NO_CONTROL (-1000)
+/* The game's key codes, which Read_Game_Key turns keystrokes into; other keys keep their ASCII code. */
+#define GAME_KEY_LEFT      0x01
+#define GAME_KEY_RIGHT     0x02
+#define GAME_KEY_UP        0x03
+#define GAME_KEY_DOWN      0x04
+#define GAME_KEY_PGUP      0x05
+#define GAME_KEY_PGDN      0x06
+#define GAME_KEY_HOME      0x07
+#define GAME_KEY_END       0x08
+#define GAME_KEY_INS       0x09
+#define GAME_KEY_DEL       0x0A
+#define GAME_KEY_BACKSPACE 0x0B
+#define GAME_KEY_ENTER     0x0C
+#define GAME_KEY_TAB       0x0D
+#define GAME_KEY_KEYPAD_9  0x19
+#define GAME_KEY_KEYPAD_7  0x1A
+#define GAME_KEY_ESC       0x1B
+#define GAME_KEY_KEYPAD_1  0x1C
+#define GAME_KEY_KEYPAD_3  0x1D
+#define GAME_KEY_KEYPAD_5  0x1E
+#define GAME_KEY_F11       0x91
+#define GAME_KEY_F12       0x92
+/* Mouse pointers (Mouse_Region's cursor). */
+#define CURSOR_NONE            0
+#define CURSOR_HAND            1
+#define CURSOR_SPELL           2
+#define CURSOR_NOT_ALLOWED     3
+#define CURSOR_RANGED_ATTACK   4
+#define CURSOR_MELEE_ATTACK    5
+#define CURSOR_WAIT            6
+#define CURSOR_MOVE            7
+#define CURSOR_SPELL_ANIMATION 9  /* the first of 5 frames */
+/* Pieces of music: entries of MUSIC.LBX. */
+#define MUSIC_SPELL              0  /* plus the realm: Arcane, Chaos, Death, Life, Nature, Sorcery */
+#define MUSIC_CITY_CURSE         6  /* likewise */
+#define MUSIC_SPELL_OF_MASTERY   12
+#define MUSIC_SUMMONING          13  /* plus the spell's rarity */
+#define MUSIC_SPELL_FAILURE      17
+#define MUSIC_GLOBAL_ENCHANTMENT 19  /* plus the enchantment */
+#define MUSIC_NEW_SPELL          40
+#define MUSIC_WIZARD_PLEASED     41  /* plus twice the portrait */
+#define MUSIC_WIZARD_ANGRY       42  /* likewise */
+#define MUSIC_WIZARD_COMBAT      71  /* the first of the 2 for each portrait */
+#define MUSIC_BACKGROUND_GOOD    99
+#define MUSIC_BACKGROUND_NEUTRAL 100
+#define MUSIC_BACKGROUND_BAD     101
+#define MUSIC_COMBAT             102  /* the first of 2, against neutrals */
+#define MUSIC_MAIN_MENU          104
+#define MUSIC_SITE_DISCOVERY     105
+#define MUSIC_GOOD_EVENT         106
+#define MUSIC_NEW_OUTPOST        107
+#define MUSIC_BUILDING_FINISHED  108
+#define MUSIC_VICTORY            109
+#define MUSIC_DEFEAT             110
+#define MUSIC_MASTERY_DEFEAT     111
+#define MUSIC_INTRO              112
+#define MUSIC_BAD_EVENT          114
+#define MUSIC_LEVEL_UP           115
+/* Sounds: entries of SOUNDFX.LBX. */
+#define SOUND_INTRO_SPEECH_1   115
+#define SOUND_INTRO_SPEECH_2   4
+#define SOUND_INTRO_SPEECH_3   116
+#define SOUND_INTRO_SPEECH_4   1
+#define SOUND_INTRO_SPEECH_5   118
+#define SOUND_INTRO_SPEECH_6   3
+#define SOUND_WARNING          0
+#define SOUND_BUTTON_CLICK     2
+#define SOUND_VORTEX           7
+#define SOUND_TELEPORT         11
+#define SOUND_TUNNELING        12
+#define SOUND_ROCK             15
+#define SOUND_CANNON           16
+#define SOUND_BOW              17
+#define SOUND_SLING            18
+#define SOUND_LIGHTNING        19
+#define SOUND_FIREBALL         20
+#define SOUND_ILLUSION         21
+#define SOUND_DEATH_BOLT       22
+#define SOUND_ICE_BOLT         23
+#define SOUND_HOLY             24
+#define SOUND_DARK_ELF         25
+#define SOUND_SPRITE           26
+#define SOUND_LIGHTNING_BOLT   27
+#define SOUND_FEMALE_SCREAM    34
+#define SOUND_MALE_SCREAM      35
+#define SOUND_SILENCE          106  /* played to stop another */
+#define SOUND_COMBAT_SUMMONING 107
+/* The help regions of each screen: entries of HLPENTRY.LBX. */
+#define HELP_SPELL_BOOK       0
+#define HELP_MAIN_SCREEN      1
+#define HELP_ARMY_LIST        2
+#define HELP_HERO_ITEMS       3
+#define HELP_CITY_LIST        4
+#define HELP_MAGIC_SCREEN     5
+#define HELP_CITY_SCREEN      6
+#define HELP_MIRROR           7
+#define HELP_CARTOGRAPHER     8
+#define HELP_HISTORIAN        9
+#define HELP_ASTROLOGER       10
+#define HELP_ALCHEMY          11
+#define HELP_BUILD_SCREEN     12
+#define HELP_UNIT_VIEW        13
+#define HELP_ENEMY_CITY       14
+#define HELP_LEVEL            15
+#define HELP_OUTPOST          17
+#define HELP_CASTING          18
+#define HELP_ROAD_BUILDING    19
+#define HELP_SURVEYOR         20
+#define HELP_COMBAT           21
+#define HELP_COMBAT_UNIT_VIEW 22
+#define HELP_HIRING           23
+#define HELP_RESEARCH         24
+#define HELP_MAIN_MENU        25
+#define HELP_LOAD_SCREEN      26
+#define HELP_SAVE_SCREEN      27
+#define HELP_OPTIONS          29
+#define HELP_BANNER           30
+#define HELP_PORTRAIT         31
+#define HELP_WIZARD           32
+#define HELP_CUSTOM_PICKS     33
+#define HELP_SETTINGS         34
+#define HELP_RACE             35
+#define HELP_STARTING_SPELLS  36
+#define HELP_TARGET_WIZARD    37
+#define HELP_TAX_COLLECTOR    38
+#define HELP_ADVISOR          39
+#define HELP_FINAL_SCORE      40
 /* A mouse region: the cursor shown while the pointer is in a screen rectangle (Set_Mouse_Regions). */
 struct Mouse_Region {
     int cursor;          /* shape number, from 1; 0 for none */
@@ -1269,10 +1616,7 @@ struct Combat_Map {
     int feature_y[100];                   /* screen y */
     int feature_pictures[100];            /* CMBGRASS-like file entries 53-57 */
     unsigned char mud[22][21];            /* [y][x] 1 where Earth to Mud was cast */
-    int structure;                     /* 0 none, 1 outpost, 2 city, 3 city with fortress,
-                                       4 dungeon or ruins, 5 tower, 6 cave or monster lair,
-                                       7 ancient temple, 8 abandoned keep, 9 sorcery node,
-                                       10 chaos node, 11 nature node, 12 fallen temple */
+    int structure;                     /* a STRUCTURE_ constant */
     int num_houses;
     int house_x[16];                      /* square x */
     int house_y[16];                      /* square y */
@@ -1350,9 +1694,9 @@ struct City_Data {
     char road_connections[0x72 - 0x65];      /* one bit per city joined to this one by road */
 };
 struct Path_Map {
-    char move_cost[40][60];  /* cost of entering each square; -1: cannot be entered */
+    char move_cost[MAP_HEIGHT][MAP_WIDTH];  /* cost of entering each square; -1: cannot be entered */
     char pad960[0x12C0 - 0x960];
-    int prev_square[2400];   /* y * 60 + x of the square before each on its cheapest path; its own when none */
+    int prev_square[MAP_WIDTH * MAP_HEIGHT];   /* y * 60 + x of the square before each on its cheapest path; its own when none */
 };
 struct Lair_Site {
     char x;
@@ -1576,7 +1920,7 @@ struct Wizard_Record {
     signed char relations[6];         /* per wizard, -100 (Hate) to 100 (Harmony) */
     signed char treaty[6];            /* per wizard: TREATY_ constants */
     int diplomacy_reaction[6];        /* per wizard: the change of mood behind the pending message */
-    char diplomacy_message[6];        /* per wizard: DIPLOMSG entry the wizard opens with, 0 none */
+    char diplomacy_message[6];        /* per wizard: the message the wizard opens with, a MESSAGE_ constant */
     int diplomacy_subject[6];         /* per wizard: wizard, spell or unit type the message names */
     char diplomacy_city[6];           /* per wizard: city the message names */
     signed char base_relations[6];    /* per wizard: the mood (-100..100) drifts toward it */
@@ -1595,7 +1939,7 @@ struct Wizard_Record {
     signed char war_request_target[6];
     char pad230[0x23C - 0x230];
     int proposed_gold[6];                     /* per wizard: the gold a message's codes 136 and 138 name; the game never sets it */
-    char pending_proposal[6];                    /* per wizard: nonzero queues proposal message 2 (Choose_Diplomacy_Messages); cleared with proposed_enemy at turn's end; the game never sets it */
+    char pending_proposal[6];                    /* per wizard: nonzero queues MESSAGE_OFFERS_GOLD_FOR_WAR (Choose_Diplomacy_Messages); cleared with proposed_enemy at turn's end; the game never sets it */
     signed char threats[6];
     char border_warnings[6];          /* per wizard: 0, 1 warned, 2 warned twice; then the pact or alliance breaks */
     unsigned research_left;           /* research points left on the spell being researched */
@@ -1628,7 +1972,7 @@ struct Wizard_Record {
 };
 struct Random_Events {
     int last_event_turn;       /* turn of the last event; 50 in a new game */
-    int meteor_status;         /* 0 none, 1 new this turn, 2 lasting, 3 events off; each _status alike */
+    int meteor_status;         /* an EVENT_STATUS_ constant; each _status alike */
     int meteor_player;
     int meteor_city;           /* city_list index */
     int gift_status;
@@ -1862,8 +2206,8 @@ struct Item_Power {
     unsigned long power_bit;  /* the power's bit in an item's powers */
 };
 struct Ai_Landmass_Plan {                 /* one per plane; each player's 180 bytes at player * 180: target x, y and AI state of 60 landmasses */
-    signed char target_x[60];
-    signed char target_y[60];
+    signed char target_x[NUM_LANDMASSES];
+    signed char target_y[NUM_LANDMASSES];
     signed char status[780];      /* 1 own cities, held; 2 own cities, contested; 3 none, to settle; 4 avoid; 5 staging target; 6 no targets */
 };
 struct Path_Cache_Entry {

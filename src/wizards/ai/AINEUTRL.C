@@ -220,13 +220,13 @@ void far AI_Send_Neutral_Groups(void)
             }
             if (target != near_city) {
                 List_Square_Units(city_list[near_city].x, city_list[near_city].y, city_list[near_city].plane, &defenders, units);
-                best_score = 10 - defenders - Wrapped_Distance(city_list[near_city].x, city_list[near_city].y, x, y, 60);
-                if (game_difficulty > 2 && city_list[near_city].owner == 0) best_score += 5;
-                if (game_difficulty > 3 && city_list[near_city].owner == 0) best_score += 5;
+                best_score = 10 - defenders - Wrapped_Distance(city_list[near_city].x, city_list[near_city].y, x, y, MAP_WIDTH);
+                if (game_difficulty > DIFFICULTY_NORMAL && city_list[near_city].owner == 0) best_score += 5;
+                if (game_difficulty > DIFFICULTY_HARD && city_list[near_city].owner == 0) best_score += 5;
                 List_Square_Units(dest_x, dest_y, plane, &defenders, units);
-                score = 10 - defenders - Wrapped_Distance(dest_x, dest_y, x, y, 60);
-                if (game_difficulty > 2 && city_list[target].owner == 0) score += 5;
-                if (game_difficulty > 3 && city_list[target].owner == 0) score += 5;
+                score = 10 - defenders - Wrapped_Distance(dest_x, dest_y, x, y, MAP_WIDTH);
+                if (game_difficulty > DIFFICULTY_NORMAL && city_list[target].owner == 0) score += 5;
+                if (game_difficulty > DIFFICULTY_HARD && city_list[target].owner == 0) score += 5;
                 if (best_score > score) {
                     AI_Group_Attack(group, city_list[near_city].x, city_list[near_city].y, 5);
                     ai_own_groups[group].group_order = ORDER_GO_TO;
@@ -234,7 +234,7 @@ void far AI_Send_Neutral_Groups(void)
             }
         }
         if (ai_own_groups[group].group_order == ORDER_GO_TO) continue;
-        best_score = -1000;
+        best_score = NO_CONTROL;
         target = -1;
         targets = 0;
         for (city = 0; city < city_count; city++) {
@@ -244,9 +244,9 @@ void far AI_Send_Neutral_Groups(void)
             if ((ai_own_groups[group].flags & AI_GROUP_CROSSES_WATER) ||
                 square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x] == landmass) {
                 List_Square_Units(city_list[city].x, city_list[city].y, city_list[city].plane, &defenders, units);
-                score = 10 - defenders - Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60);
-                if (game_difficulty > 2 && city_list[city].owner == 0) score += 5;
-                if (game_difficulty > 3 && city_list[city].owner == 0) score += 5;
+                score = 10 - defenders - Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, MAP_WIDTH);
+                if (game_difficulty > DIFFICULTY_NORMAL && city_list[city].owner == 0) score += 5;
+                if (game_difficulty > DIFFICULTY_HARD && city_list[city].owner == 0) score += 5;
                 if (score > best_score) {
                     target = city;
                     best_score = score;

@@ -124,9 +124,9 @@ void far Run_Load_Save_Screen(void)
     Clear_Controls();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
-    if (settings_screen_state == -1) cur_screen = 5;
-    if (cur_screen == 5) {
-        screen_transition = 2;
+    if (settings_screen_state == -1) cur_screen = SCREEN_MAIN;
+    if (cur_screen == SCREEN_MAIN) {
+        screen_transition = TRANSITION_FADE_IN;
         Fade_Out_4_Steps();
         VGA_Fill_Rectangle(0, 0, 319, 199, 0);
         Set_Draw_To_Shown_Page();
@@ -182,7 +182,7 @@ void far Draw_Load_Save_Screen(void)
 /* Sets the in-game load/save screen's help: its 6 regions from HLPENTRY.LBX entry 27. */
 void far Set_Load_Save_Screen_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 27, (char *)help_regions, 0, 6, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_SAVE_SCREEN, (char *)help_regions, 0, 6, 10);
     /* BUG: right-clicking the load/save screen outside its own help regions can show the help of
        an earlier screen, such as the main screen. Set_Help_Regions is passed the entry number, 27,
        as the count instead of 6, so the 21 help_regions records after the screen's own, left over
@@ -197,7 +197,7 @@ void far Init_Game_After_Load(void)
 {
     int i;
     human_player = 0;
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     Update_City_Areas();
     Init_Loaded_Game();
     Set_Unit_Type_Upkeep_And_Sounds();
@@ -211,7 +211,7 @@ void far Init_Game_After_Load(void)
     Delete_Dead_Units();
     Reset_Computer_Unit_Turns();
     Reset_Overland_View();
-    if (game_difficulty == 0) random_events_enabled = 0;
+    if (game_difficulty == DIFFICULTY_INTRO) random_events_enabled = 0;
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;
     path_cache_idx = -1;

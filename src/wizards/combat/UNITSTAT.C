@@ -645,9 +645,9 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     unit_idx = unit->unit_idx;
     /* +2 to a creature of the realm of the node fought at */
     node_aura = 0;
-    if (combat_node_aura == 0 && unit->race == RACE_SORCERY) node_aura = 1;
-    else if (combat_node_aura == 2 && unit->race == RACE_CHAOS) node_aura = 1;
-    else if (combat_node_aura == 1 && unit->race == RACE_NATURE) node_aura = 1;
+    if (combat_node_aura == NODE_SORCERY && unit->race == RACE_SORCERY) node_aura = 1;
+    else if (combat_node_aura == NODE_CHAOS && unit->race == RACE_CHAOS) node_aura = 1;
+    else if (combat_node_aura == NODE_NATURE && unit->race == RACE_NATURE) node_aura = 1;
     if (node_aura) {
         unit->melee = unit->melee + 2;
         unit->melee_bonus = unit->melee_bonus + 2;

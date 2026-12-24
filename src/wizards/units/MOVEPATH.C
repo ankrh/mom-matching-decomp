@@ -81,7 +81,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         road_from_x = unit_list[unit].road_from_x;
         road_from_y = unit_list[unit].road_from_y;
         if (player == human_player)
-            num_steps = Get_Wrapped_Line_Path(road_from_x, road_from_y, dest_x, dest_y, path_x, path_y, 60);
+            num_steps = Get_Wrapped_Line_Path(road_from_x, road_from_y, dest_x, dest_y, path_x, path_y, MAP_WIDTH);
         else
             num_steps = Find_Road_Building_Path(road_from_x, road_from_y, dest_x, dest_y, plane, path_x,
                                                 path_y);
@@ -185,7 +185,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         group_move_started = 0;
         unused_attack_lead_unit = lead_unit;
         unused_attack_defender = defender;
-        if (combat_target_type == 5) { /* a lair */
+        if (combat_target_type == COMBAT_TARGET_LAIR) {
             switch (Enter_Lair(combat_target_idx, player)) {
             case 0: /* beaten: those left on the lair's square go back */
                 for (i = 0; i < num_units; i++) {
@@ -393,28 +393,28 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
            a frame moves the unit 4 pixels across or 3 down, a square being 20 by 18 */
         step_x = 0;
         if (next_x > cur_x) {
-            if (cur_x == 0 && next_x == 59) {
+            if (cur_x == 0 && next_x == MAP_WIDTH - 1) {
                 step_x = -4;
                 cur_x--;
                 if (cur_x < 0)
-                    cur_x = 59;
+                    cur_x = MAP_WIDTH - 1;
             } else {
                 step_x = 4;
                 cur_x = cur_x + 1;
-                if (cur_x >= 60)
+                if (cur_x >= MAP_WIDTH)
                     cur_x = 0;
             }
         } else if (next_x < cur_x) {
-            if (cur_x == 59 && next_x == 0) {
+            if (cur_x == MAP_WIDTH - 1 && next_x == 0) {
                 step_x = 4;
                 cur_x = cur_x + 1;
-                if (cur_x >= 60)
+                if (cur_x >= MAP_WIDTH)
                     cur_x = 0;
             } else {
                 step_x = -4;
                 cur_x--;
                 if (cur_x < 0)
-                    cur_x = 59;
+                    cur_x = MAP_WIDTH - 1;
             }
         }
         step_y = 0;
@@ -519,7 +519,7 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
             continue;
         if (unit_list[i].plane != plane && unit_list[i].in_tower != 1)
             continue;
-        dist = Wrapped_Distance(x, y, unit_list[i].x, unit_list[i].y, 60);
+        dist = Wrapped_Distance(x, y, unit_list[i].x, unit_list[i].y, MAP_WIDTH);
         if (dist <= max_dist) {
             if (player != human_player && unit_list[i].owner != human_player) {
                 wizard_records[player].contacted[unit_list[i].owner] = 1;
@@ -535,7 +535,7 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
             continue;
         if (city_list[i].plane != plane && city_list[i].plane != 2)
             continue;
-        dist = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60);
+        dist = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, MAP_WIDTH);
         if (dist > max_dist && dist > 3)
             continue;
         Far_Set_Bit(player, &city_list[i].known_to_wizards);
@@ -563,7 +563,7 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
  * square is sea with own transports there that have room, not when the destination's transports
  * have room.
  */
-void far Block_Path_Map_Squares(char (far *move_cost)[60], int unused_num_to_carry, int group_size, int plane,
+void far Block_Path_Map_Squares(char (far *move_cost)[MAP_WIDTH], int unused_num_to_carry, int group_size, int plane,
                    int player, int dest_x, int dest_y, int from_x, int from_y)
 {
     int j;

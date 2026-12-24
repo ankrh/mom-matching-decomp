@@ -72,7 +72,7 @@ void far Run_Hero_Items_Screen(void)
             Hero_Items_Allocate_And_Load();
             Clear_Help_Regions();
             Set_Hero_Items_Help();
-            screen_transition = 3;
+            screen_transition = TRANSITION_DISSOLVE;
         }
         /* right-click on a portrait: the hero's unit view */
         for (i = 0; i < 6; i++) {
@@ -167,8 +167,8 @@ void far Run_Hero_Items_Screen(void)
     Clear_Controls();
     Clear_Help_Regions();
     Disable_Redraw_Routine();
-    cur_screen = 2;
-    screen_transition = 3;
+    cur_screen = SCREEN_ARMY_LIST;
+    screen_transition = TRANSITION_DISSOLVE;
 }
 
 /* The hero item screen's redraw routine (Set_Redraw_Routine): draws the screen by Hero_Items_Draw. */
@@ -458,10 +458,10 @@ void far Hero_Items_Add_Controls(void)
     int x, y, x1, y1, x2, y2;
     int i, j;
     for (i = 0; i < 6; i++) {
-        hero_item_slot_fields[i][0] = -1000;
-        hero_item_slot_fields[i][1] = -1000;
-        hero_item_slot_fields[i][2] = -1000;
-        hero_portrait_fields[i] = -1000;
+        hero_item_slot_fields[i][0] = NO_CONTROL;
+        hero_item_slot_fields[i][1] = NO_CONTROL;
+        hero_item_slot_fields[i][2] = NO_CONTROL;
+        hero_portrait_fields[i] = NO_CONTROL;
         if (wizard_records[0].heroes[i].unit_idx > -1) {
             Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
             hero_portrait_fields[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
@@ -474,8 +474,8 @@ void far Hero_Items_Add_Controls(void)
         y = hero_items_y + 172;
         vault_item_fields[i] = Add_Click_Area(x, y, x + 19, y + 15, "", -1);
     }
-    hero_items_alchemy_button = -1000;
-    hero_items_ok_button = -1000;
+    hero_items_alchemy_button = NO_CONTROL;
+    hero_items_ok_button = NO_CONTROL;
     if (held_item == -1) {
         hero_items_alchemy_button = Add_Button(hero_items_x + 219, hero_items_y + 155, "", hero_alchemy_button_picture, "A", -1);
         hero_items_ok_button = Add_Button(hero_items_x + 219, hero_items_y + 175, "", hero_items_ok_button_picture, "O", -1);
@@ -502,7 +502,7 @@ void far Hero_Items_Place_New_Items(int num_items, int *items)
     for (i = 0; i < num_items; i++)
         pending_items[i] = items[i];
     Run_Hero_Items_Screen();
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     pending_item = -1;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     has_pending_items = 0;

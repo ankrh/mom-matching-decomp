@@ -34,11 +34,11 @@ void far AI_Take_Overland_Turn(void)
             unit_list[i].plane = PLANE_ARCANUS;
             unit_list[i].owner = PLAYER_NONE;
         }
-        if (unit_list[i].x < 0 || unit_list[i].x >= 60) {
+        if (unit_list[i].x < 0 || unit_list[i].x >= MAP_WIDTH) {
             unit_list[i].x = 0;
             unit_list[i].owner = PLAYER_NONE;
         }
-        if (unit_list[i].y < 0 || unit_list[i].y >= 40) {
+        if (unit_list[i].y < 0 || unit_list[i].y >= MAP_HEIGHT) {
             unit_list[i].y = 0;
             unit_list[i].owner = PLAYER_NONE;
         }
@@ -120,7 +120,7 @@ void far AI_Evaluate_Landmasses(int player)
 {
     int landmass, plane, surplus;
     register int i;
-    for (i = 0; i < 60; i++) {
+    for (i = 0; i < NUM_LANDMASSES; i++) {
         ai_landmass_own_strength[0][i] = 0; ai_landmass_own_strength[1][i] = 0;
         ai_landmass_enemy_strength[0][i] = 0; ai_landmass_enemy_strength[1][i] = 0;
         ai_landmass_own_value[0][i] = 0; ai_landmass_own_value[1][i] = 0;
@@ -129,18 +129,18 @@ void far AI_Evaluate_Landmasses(int player)
     for (i = 0; i < ai_num_own_groups; i++) {
         plane = ai_own_groups[i].plane;
         landmass = square_landmass[plane][ai_own_groups[i].y][ai_own_groups[i].x];
-        if (landmass < 60) ai_landmass_own_strength[plane][landmass] += ai_own_groups[i].strength / 10;
+        if (landmass < NUM_LANDMASSES) ai_landmass_own_strength[plane][landmass] += ai_own_groups[i].strength / 10;
     }
     for (i = 0; i < ai_num_enemy_groups; i++) {
         plane = enemy_groups[i].plane;
         landmass = square_landmass[plane][enemy_groups[i].y][enemy_groups[i].x];
-        if (landmass < 60) ai_landmass_enemy_strength[plane][landmass] += enemy_groups[i].strength / 10;
+        if (landmass < NUM_LANDMASSES) ai_landmass_enemy_strength[plane][landmass] += enemy_groups[i].strength / 10;
     }
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].active == 1) {
             plane = lair_sites[i].plane;
             landmass = square_landmass[plane][lair_sites[i].y][lair_sites[i].x];
-            if (landmass < 60) {
+            if (landmass < NUM_LANDMASSES) {
                 ai_landmass_enemy_strength[plane][landmass] += (lair_sites[i].guard1_count & 15) * (unit_types[lair_sites[i].guard1_unit_type].cost / 10);
                 ai_landmass_enemy_strength[plane][landmass] += (lair_sites[i].guard2_count & 15) * (unit_types[lair_sites[i].guard2_unit_type].cost / 10);
             }
@@ -149,7 +149,7 @@ void far AI_Evaluate_Landmasses(int player)
     for (i = 0; i < city_count; i++) {
         plane = city_list[i].plane;
         landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
-        if (landmass < 60) {
+        if (landmass < NUM_LANDMASSES) {
             ai_landmass_own_value[plane][landmass] += ai_city_own_value[i];
             unused_ai_landmass_enemy_value[plane][landmass] += ai_city_enemy_value[i];
         }
@@ -157,7 +157,7 @@ void far AI_Evaluate_Landmasses(int player)
     for (i = 0; i < 30; i++) {
         plane = magic_nodes[i].plane;
         landmass = square_landmass[plane][magic_nodes[i].y][magic_nodes[i].x];
-        if (landmass < 60) {
+        if (landmass < NUM_LANDMASSES) {
             if (magic_nodes[i].owner == player)
                 ai_landmass_own_value[plane][landmass] += magic_nodes[i].power * (game_magic + 1) * 2;
             else
@@ -165,7 +165,7 @@ void far AI_Evaluate_Landmasses(int player)
         }
     }
     for (plane = 0; plane < 2; plane++) {
-        for (landmass = 0; landmass < 60; landmass++) {
+        for (landmass = 0; landmass < NUM_LANDMASSES; landmass++) {
             surplus = ai_landmass_own_strength[plane][landmass] - ai_landmass_own_value[plane][landmass] / 10 - ai_landmass_enemy_strength[plane][landmass];
             if (surplus > 0) {
                 surplus -= 25;
@@ -598,7 +598,7 @@ int far Unused_AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plan
     best_plane = -1;
     min_surplus = 10000;
     for (plane = 0; plane < 2; plane++)
-        for (landmass = 0; landmass < 60; landmass++)
+        for (landmass = 0; landmass < NUM_LANDMASSES; landmass++)
             if (ai_landmass_own_value[plane][landmass] != 0 && ai_landmass_surplus[plane][landmass] < min_surplus) {
                 best_landmass = landmass;
                 best_plane = plane;
@@ -781,13 +781,13 @@ void far AI_Set_Neutral_City_Farmers(void)
 void far AI_Trim_Settlers_And_Engineers(int player)
 {
     int landmass;
-    int settlers[60];
-    int engineers[60];
+    int settlers[NUM_LANDMASSES];
+    int engineers[NUM_LANDMASSES];
     register int unit;
     /* BUG: a computer wizard's settler or engineer is disbanded when another of its own stands on
        the same-numbered landmass of the other plane. settlers and engineers count by landmass
        number alone, though each plane numbers its landmasses from 1. Fixed in CP 1.60 (W334AI). */
-    for (unit = 0; unit < 60; unit++) {
+    for (unit = 0; unit < NUM_LANDMASSES; unit++) {
         settlers[unit] = 0;
         engineers[unit] = 0;
     }
@@ -795,14 +795,14 @@ void far AI_Trim_Settlers_And_Engineers(int player)
         if (unit_list[unit].owner == player) {
             if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_CREATE_OUTPOST) {
                 landmass = square_landmass[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
-                if (landmass != 0 && landmass < 60) {
+                if (landmass != 0 && landmass < NUM_LANDMASSES) {
                     settlers[landmass]++;
                     if (settlers[landmass] > 1) Remove_Unit(unit, 0);
                 }
             }
             if (unit_types[unit_list[unit].unit_type].construction > 0 && game_turn > 200) {
                 landmass = square_landmass[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
-                if (landmass != 0 && landmass < 60) {
+                if (landmass != 0 && landmass < NUM_LANDMASSES) {
                     engineers[landmass]++;
                     if (engineers[landmass] > 1) Remove_Unit(unit, 0);
                 }
@@ -873,7 +873,7 @@ void far Build_Landmass_Square_Lists(void)
     register int plane;
 
     Map_AI_Tables();
-    for (i = 0; i < 60; i++) {
+    for (i = 0; i < NUM_LANDMASSES; i++) {
         landmass_square_heads[0][i] = -1;
         landmass_square_heads[1][i] = -1;
     }
@@ -884,8 +884,8 @@ void far Build_Landmass_Square_Lists(void)
     num_squares[0] = 0;
     num_squares[1] = 0;
     for (plane = 0; plane < 2; plane++) {
-        for (y = 0; y < 40; y++) {
-            for (x = 0; x < 60; x++) {
+        for (y = 0; y < MAP_HEIGHT; y++) {
+            for (x = 0; x < MAP_WIDTH; x++) {
                 landmass = square_landmass[plane][y][x];
                 if (landmass == 0) continue;  /* sea */
                 if (landmass_square_heads[plane][landmass] == -1) {
@@ -931,15 +931,15 @@ void far Build_Coastal_Square_Lists(void)
        past 59 may have its coastal squares chained on to another landmass's list. Only the heads
        of landmasses 0-59 are cleared, though world building numbers landmasses past 59, so such a
        landmass's head keeps whatever was left in it. */
-    for (i = 0; i < 60; i++) {
+    for (i = 0; i < NUM_LANDMASSES; i++) {
         coastal_square_heads[0][i] = -1;
         coastal_square_heads[1][i] = -1;
     }
     num_squares[0] = 0;
     num_squares[1] = 0;
     for (plane = 0; plane < 2; plane++) {
-        for (y = 0; y < 40; y++) {
-            for (x = 0; x < 60; x++) {
+        for (y = 0; y < MAP_HEIGHT; y++) {
+            for (x = 0; x < MAP_WIDTH; x++) {
                 landmass = square_landmass[plane][y][x];
                 if (landmass == 0) continue;  /* sea or polar Tundra */
                 coastal = 0;

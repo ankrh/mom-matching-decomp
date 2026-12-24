@@ -99,7 +99,7 @@ void far Show_Combat_Info_Panel(void)
     Undo_Space_To_Mark(world_data_space);
     Clear_Controls();
     Disable_Redraw_Routine();
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Clear_Help_Regions();
 }
 /*
@@ -284,26 +284,26 @@ void far Fill_Common_Combat_Effects(void)
         break;
     }
     switch (combat_node_aura) {
-    case 0:
+    case NODE_SORCERY:
         combat_effects[slot]->picture = sorcery_node_aura_picture;
         combat_effects[slot]->help_entry = 615;
         strcpy(combat_effects[slot]->name, "Sorcery Node Aura");
         slot++;
         break;
-    case 1:
+    case NODE_NATURE:
         combat_effects[slot]->picture = nature_node_aura_picture;
         combat_effects[slot]->help_entry = 617;
         strcpy(combat_effects[slot]->name, "Nature Node Aura");
         slot++;
         break;
-    case 2:
+    case NODE_CHAOS:
         combat_effects[slot]->picture = chaos_node_aura_picture;
         combat_effects[slot]->help_entry = 616;
         strcpy(combat_effects[slot]->name, "Chaos Node Aura");
         slot++;
         break;
     }
-    if (combat_target_type == 1) {  /* a city */
+    if (combat_target_type == COMBAT_TARGET_CITY) {
         if (combat_cloud_of_shadow > 0) {
             combat_effects[slot]->picture = cloud_of_darkness_picture;
             combat_effects[slot]->help_entry = 618;
@@ -374,28 +374,28 @@ int far Count_Combat_Effects(void)
     }
     /* one case per node kind, as in Fill_Common_Combat_Effects */
     switch (combat_map->structure) {
-    case 9:
+    case STRUCTURE_SORCERY_NODE:
         count++;
         break;
-    case 10:
+    case STRUCTURE_CHAOS_NODE:
         count++;
         break;
-    case 11:
+    case STRUCTURE_NATURE_NODE:
         count++;
         break;
     }
     switch (combat_node_aura) {
-    case 0:
+    case NODE_SORCERY:
         count++;
         break;
-    case 1:
+    case NODE_NATURE:
         count++;
         break;
-    case 2:
+    case NODE_CHAOS:
         count++;
         break;
     }
-    if (combat_target_type == 1) {  /* a city */
+    if (combat_target_type == COMBAT_TARGET_CITY) {
         if (combat_map->city_enchantments[CITY_SPELL_CLOUD_OF_SHADOW] > 0) {
             count++;
         }
@@ -621,7 +621,7 @@ int far Activate_Nearest_Battle_Unit(int owner)
     }
     nearest_waiting_distance = 1000;
     nearest_waiting_unit = -1;
-    nearest_distance = 1000;
+    nearest_distance = NO_DISTANCE;
     nearest_unit = -1;
     unused = -1;
     none_can_move = 0;
@@ -633,7 +633,7 @@ int far Activate_Nearest_Battle_Unit(int owner)
         if (battle_units[unit].status == BATTLE_ACTIVE && battle_units[unit].owner == owner) {
             if (battle_units[unit].moves > 0) {
                 /* the battlefield does not wrap; 60 is the overland width */
-                distance = Wrapped_Distance(active_x, active_y, battle_units[unit].x, battle_units[unit].y, 60);
+                distance = Wrapped_Distance(active_x, active_y, battle_units[unit].x, battle_units[unit].y, MAP_WIDTH);
                 switch (battle_units[unit].action) {
                 case ACTION_WAIT:
                     if (nearest_waiting_distance > distance) {

@@ -167,12 +167,12 @@ int far Cast_Black_Wind(int player)
     int i;
 
     if (player == 0) {
-        ok = Pick_Spell_Target(3, &x, &y, &plane, &left, &top, "Black Wind");
+        ok = Pick_Spell_Target(TARGET_ENEMY_GROUP, &x, &y, &plane, &left, &top, "Black Wind");
         y = unit_list[x].y;
         plane = unit_list[x].plane;
         x = unit_list[x].x;
     } else {
-        ok = AI_Pick_Square_Spell_Target(3, &x, &y, &plane, SPELL_BLACK_WIND, player);
+        ok = AI_Pick_Square_Spell_Target(TARGET_ENEMY_GROUP, &x, &y, &plane, SPELL_BLACK_WIND, player);
     }
     if (ok == 1) {
         for (i = 0; i < city_count; i++) {
@@ -196,7 +196,7 @@ int far Cast_Black_Wind(int player)
             Undo_Space_To_Mark(screen_space);
         }
         Apply_Black_Wind(x, y, plane, SPELL_BLACK_WIND);
-        Change_Relations(-3, player, unit_list[x].owner, 8, 0, x);
+        Change_Relations(-3, player, unit_list[x].owner, MESSAGE_WARNS_OF_ATTACKED_TROOPS, 0, x);
     }
     return ok;
 }
@@ -242,9 +242,9 @@ int far Cast_Earth_Lore(int player)
     if (player == 0) {
         Reset_Screen_Space();
         Mark_Space(screen_space);
-        ok = Pick_Spell_Target(4, &target_x, &target_y, &plane, &left, &top, "Earth Lore");
+        ok = Pick_Spell_Target(TARGET_SQUARE, &target_x, &target_y, &plane, &left, &top, "Earth Lore");
     }
-    sound = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);
+    sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, screen_space);
     if (ok == 1 && player == 0) {
         Build_Remap_Table_Range(1, 4);
         Open_EMM_Animation("specfx", 45);
@@ -264,13 +264,13 @@ int far Cast_Earth_Lore(int player)
         }
         /* the 12 by 10 map view, its columns wrapped round the world */
         for (x = map_view_x; x <= map_view_x + 11; x++) {
-            if (x >= 60) {
-                wrapped_x = x - 60;
+            if (x >= MAP_WIDTH) {
+                wrapped_x = x - MAP_WIDTH;
             } else {
                 wrapped_x = x;
             }
             for (y = map_view_y; y <= map_view_y + 9; y++) {
-                if (y >= 40) continue;
+                if (y >= MAP_HEIGHT) continue;
                 Explore_Square(wrapped_x, y, plane);
                 Empty_Square_Explored_Hook(wrapped_x, y, plane);
             }
@@ -347,7 +347,7 @@ int far Cast_Change_Terrain(int player)
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(4, &x, &y, &plane, &screen_x, &screen_y, "Change Terrain");
+            ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &screen_x, &screen_y, "Change Terrain");
             if (ok == 1) {
                 if (Square_Is_Grasslands(x, y, plane) || Square_Is_Forest(x, y, plane) || Square_Is_Desert(x, y, plane) ||
                     Square_Is_Volcano(x, y, plane) || Square_Is_Hills(x, y, plane) || Square_Is_Mountain(x, y, plane) ||
@@ -367,7 +367,7 @@ int far Cast_Change_Terrain(int player)
             }
         }
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_CHANGE_TERRAIN, player);
+        ok = AI_Pick_Square_Spell_Target(TARGET_SQUARE, &x, &y, &plane, SPELL_CHANGE_TERRAIN, player);
     }
     if (ok == 1) {
         /* BUG: with Enemy Spells off, the human player still sees a computer wizard's Change
@@ -477,7 +477,7 @@ int far Cast_Raise_Volcano(int player)
         done = 0;
         while (done == 0 && ok == 1) {
             done = 1;
-            ok = Pick_Spell_Target(4, &x, &y, &plane, &left, &top, "Raise Volcano");
+            ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &left, &top, "Raise Volcano");
             if (ok == 1) {
                 if (Square_Is_Sailable(x, y, plane)) {
                     done = 0;
@@ -508,7 +508,7 @@ int far Cast_Raise_Volcano(int player)
             }
         }
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_RAISE_VOLCANO, player);
+        ok = AI_Pick_Square_Spell_Target(TARGET_SQUARE, &x, &y, &plane, SPELL_RAISE_VOLCANO, player);
     }
     if (ok == 1) {
         num_nearby = 0;
@@ -599,12 +599,12 @@ int far Cast_Transmute(int player)
     if (player == 0) {
         done = 0;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(4, &x, &y, &plane, &left, &top, "Transmute");
+            ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &left, &top, "Transmute");
             if (ok == 1) {
-                /* minerals: 1 Iron Ore, 2 Coal, 3 Silver Ore, 4 Gold Ore, 5 Gems, 6 Mithril Ore */
-                if ((square_terrain_specials[plane][y][x] & 0xF) == 2 || (square_terrain_specials[plane][y][x] & 0xF) == 1 ||
-                    (square_terrain_specials[plane][y][x] & 0xF) == 3 || (square_terrain_specials[plane][y][x] & 0xF) == 5 ||
-                    (square_terrain_specials[plane][y][x] & 0xF) == 4 || (square_terrain_specials[plane][y][x] & 0xF) == 6) {
+               
+                if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_COAL || (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_IRON_ORE ||
+                    (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_SILVER_ORE || (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_GEMS ||
+                    (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_GOLD_ORE || (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_MITHRIL_ORE) {
                     done = 1;
                 } else {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 40, 1, 150);
@@ -613,7 +613,7 @@ int far Cast_Transmute(int player)
             }
         }
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_TRANSMUTE, player);
+        ok = AI_Pick_Square_Spell_Target(TARGET_SQUARE, &x, &y, &plane, SPELL_TRANSMUTE, player);
     }
     if (ok == 1) {
         /* seen by the human player with Enemy Spells on and Detect Magic */
@@ -623,34 +623,34 @@ int far Cast_Transmute(int player)
             Play_Overland_Spell_Animation(x, y, plane);
         }
         /* each written as two stores, as the bytes need; the special's top four bits are cleared too */
-        if ((square_terrain_specials[plane][y][x] & 0xF) == 6) {
+        if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_MITHRIL_ORE) {
             square_terrain_specials[plane][y][x] = 0;
-            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 3;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | SPECIAL_SILVER_ORE;
             changed = 1;
         }
-        if ((square_terrain_specials[plane][y][x] & 0xF) == 4) {
+        if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_GOLD_ORE) {
             square_terrain_specials[plane][y][x] = 0;
-            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 1;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | SPECIAL_IRON_ORE;
             changed = 1;
         }
-        if ((square_terrain_specials[plane][y][x] & 0xF) == 5) {
+        if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_GEMS) {
             square_terrain_specials[plane][y][x] = 0;
-            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 2;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | SPECIAL_COAL;
             changed = 1;
         }
-        if ((square_terrain_specials[plane][y][x] & 0xF) == 2 && changed == 0) {
+        if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_COAL && changed == 0) {
             square_terrain_specials[plane][y][x] = 0;
-            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 5;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | SPECIAL_GEMS;
             changed = 1;
         }
-        if ((square_terrain_specials[plane][y][x] & 0xF) == 1 && changed == 0) {
+        if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_IRON_ORE && changed == 0) {
             square_terrain_specials[plane][y][x] = 0;
-            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 4;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | SPECIAL_GOLD_ORE;
             changed = 1;
         }
-        if ((square_terrain_specials[plane][y][x] & 0xF) == 3 && changed == 0) {
+        if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_SILVER_ORE && changed == 0) {
             square_terrain_specials[plane][y][x] = 0;
-            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | 6;
+            square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | SPECIAL_MITHRIL_ORE;
             changed = 1;
         }
     }
@@ -693,11 +693,11 @@ int far Cast_Corruption(int player)
     saved_view_x = map_view_x;
     saved_view_y = map_view_y;
     if (player == 0) {
-        unused_sound = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);
+        unused_sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, screen_space);
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(4, &x, &y, &plane, &screen_x, &screen_y, "Corruption");
+            ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &screen_x, &screen_y, "Corruption");
             if (ok == 1) {
                 tile = square_terrain[plane][y][x] % NUM_TERRAINS;
                 if (tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_SORCERY_NODE
@@ -716,7 +716,7 @@ int far Cast_Corruption(int player)
             }
         }
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_CORRUPTION, player);
+        ok = AI_Pick_Square_Spell_Target(TARGET_SQUARE, &x, &y, &plane, SPELL_CORRUPTION, player);
     }
     /* BUG: a computer wizard's Corruption that found no square can still corrupt a city's
        square, should the x, y and plane the stack held be one. The cities are searched even when
@@ -810,7 +810,7 @@ int far Cast_Word_Of_Recall(int player)
     Reset_Screen_Space();
     Mark_Space(screen_space);
     if (player == 0) {
-        ok = Pick_Spell_Target(0, &unit, &target_y, &target_plane, &left, &top, "Word of Recall");
+        ok = Pick_Spell_Target(TARGET_FRIENDLY_UNIT, &unit, &target_y, &target_plane, &left, &top, "Word of Recall");
     } else {
         /* LATENT BUG: a computer wizard's Word of Recall would be spent for nothing.
            AI_Pick_Unit_Spell_Target has no case for it, so no unit is ever picked. Nothing sets it
@@ -861,11 +861,11 @@ int far Cast_Enchant_Road(int player)
     saved_view_y = map_view_y;
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    sound = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);
+    sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, screen_space);
     if (player == 0) {
-        ok = Pick_Spell_Target(4, &x, &y, &plane, &left, &top, "Enchant Road");
+        ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &left, &top, "Enchant Road");
     } else {
-        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, SPELL_ENCHANT_ROAD, player);
+        ok = AI_Pick_Square_Spell_Target(TARGET_SQUARE, &x, &y, &plane, SPELL_ENCHANT_ROAD, player);
     }
     if (ok == 1) {
         if (player == 0 || (enemy_spells == 1 && square_explored[plane][y][x] != 0)) {
@@ -894,9 +894,9 @@ int far Cast_Enchant_Road(int player)
                should be square_x >= 60; column 60, past the east edge, is column 0 of the next
                row */
             if (square_x < 0) {
-                wrapped_x = square_x + 60;
-            } else if (square_x > 60) {
-                wrapped_x = square_x - 60;
+                wrapped_x = square_x + MAP_WIDTH;
+            } else if (square_x > MAP_WIDTH) {
+                wrapped_x = square_x - MAP_WIDTH;
             } else {
                 wrapped_x = square_x;
             }
@@ -905,7 +905,7 @@ int far Cast_Enchant_Road(int player)
                    north edge enchanted and zeroes the movement costs of the square below it on
                    Arcanus's north edge; on Myrror it reads and writes memory past the map. The
                    test should be square_y >= 40; row 40 lies past the plane */
-                if (square_y < 0 || square_y > 40) continue;
+                if (square_y < 0 || square_y > MAP_HEIGHT) continue;
                 Enchant_Road_Square(wrapped_x, square_y, plane);
             }
         }
@@ -949,7 +949,7 @@ int far Cast_Spell_Ward(int player)
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(5, &city, &target_y, &target_plane, &left, &top, "Spell Ward");
+            ok = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &city, &target_y, &target_plane, &left, &top, "Spell Ward");
             if (ok == 1) {
                 if ((signed char)city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0 &&
                     (signed char)city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0 &&
@@ -1057,9 +1057,9 @@ void far Apply_Consecration(int city)
            the area's column 0 and cleanses the square below its bottom instead. The test should
            be x >= 60; column 60, past the east edge, is column 0 of the next row */
         if (x < 0) {
-            map_x = x + 60;
-        } else if (x > 60) {
-            map_x = x - 60;
+            map_x = x + MAP_WIDTH;
+        } else if (x > MAP_WIDTH) {
+            map_x = x - MAP_WIDTH;
         } else {
             map_x = x;
         }
@@ -1067,13 +1067,13 @@ void far Apply_Consecration(int city)
             /* BUG: Consecration on a city in rows 38-39 of Arcanus cleanses Corruption from
                Myrror's north edge, and on one of Myrror reads and changes memory past the map. The
                test should be y >= 40; row 40 lies past the plane */
-            if (y < 0 || y > 40) continue;
+            if (y < 0 || y > MAP_HEIGHT) continue;
             if (Square_Has_Corruption(map_x, y, plane)) {
                 Remove_Corruption(map_x, y, plane);
             }
         }
     }
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
 }
 
 /* Subversion: every computer wizard but the target that has met it (the caster too, when a

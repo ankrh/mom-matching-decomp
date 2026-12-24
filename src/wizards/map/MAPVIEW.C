@@ -45,7 +45,7 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
             unused_map_view_pixel_x -= 20;
             x--;
             if (x < 0) {
-                x = 59;
+                x = MAP_WIDTH - 1;
                 unused_map_view_pixel_x = x * 20;
             }
             if (wraps == 0 && x < target_x) {
@@ -55,7 +55,7 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
         } else {
             unused_map_view_pixel_x += 20;
             x++;
-            if (x == 60) {
+            if (x == MAP_WIDTH) {
                 x = 0;
                 unused_map_view_pixel_x = 0;
             }
@@ -88,7 +88,7 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
             map_view_y = y;
         }
     }
-    Get_Minimap_Origin(&minimap_x, &minimap_y, (x + 6) % 60, y + 5, minimap_width, minimap_height);
+    Get_Minimap_Origin(&minimap_x, &minimap_y, (x + 6) % MAP_WIDTH, y + 5, minimap_width, minimap_height);
     Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, 0, 0, 0);
     Draw_Map_Window(left, top, width, height, x, y, plane);
     if (moved == 0)
@@ -103,16 +103,16 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
    column 0 bound for the far east starts from column 60 instead. */
 void far Clamp_Map_View_Target(void)
 {
-    if (map_view_target_y + 10 >= 40)
+    if (map_view_target_y + 10 >= MAP_HEIGHT)
         map_view_target_y = 30;
-    if (map_view_target_x >= 60)
-        map_view_target_x = map_view_target_x - 60;
+    if (map_view_target_x >= MAP_WIDTH)
+        map_view_target_x = map_view_target_x - MAP_WIDTH;
     if (map_view_target_x < 0)
-        map_view_target_x = map_view_target_x + 60;
+        map_view_target_x = map_view_target_x + MAP_WIDTH;
     if (map_view_target_y < 0)
         map_view_target_y = 0;
     if (map_view_x == 0 && map_view_target_x > 49)
-        map_view_x = 60;
+        map_view_x = MAP_WIDTH;
 }
 
 /* Uncalled: stores its argument in a local and returns nothing, though declared int (AX holds the
@@ -267,7 +267,7 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
                 map_view_squares[y - view_y][x - view_x] = i;
             }
         } else {
-            x += 60;
+            x += MAP_WIDTH;
             if (x < view_x)
                 continue;
             if (view_x + 12 <= x)
@@ -301,14 +301,14 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
             x -= view_x;
             in_view = 1;
         } else {
-            x += 60;
+            x += MAP_WIDTH;
             if (x >= view_x && view_x + 12 > x) {
                 x -= view_x;
                 in_view = 1;
             }
         }
         if (in_view == 1)
-            map_view_squares[y][x] = i + 1000;
+            map_view_squares[y][x] = i + MAP_VIEW_CITY;
     }
 }
 
@@ -335,7 +335,7 @@ void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)
             x -= view_x;
             in_view = 1;
         } else {
-            x += 60;
+            x += MAP_WIDTH;
             if (x >= view_x && view_x + 12 > x) {
                 x -= view_x;
                 in_view = 1;
@@ -360,19 +360,19 @@ void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int vie
         left = 0;
     if (top < 0)
         top = 0;
-    map_x = (view_x + left / 20) % 60;
+    map_x = (view_x + left / 20) % MAP_WIDTH;
     map_y = view_y + (top - 20) / 18;
     /* BUG: with the map view at the bottom of the map, the map round a unit moving on row 39 is
        redrawn a row too low, rows 37 and 38 over rows 38 and 39. The tests map_y + height >= 39
        treat rows 38 and 39 as off the map, whose rows run to 39: a block reaching row 38 or 39 loses its
        last row, and one starting on row 38 is moved up to row 37 (map_y = 40 - (height + 1))
        while top stays where row 38 is on screen. */
-    if (map_y + height >= 39)
+    if (map_y + height >= MAP_HEIGHT - 1)
         height--;
     if (map_y - view_y + height > 10)
         height--;
-    if (map_y + height >= 39)
-        map_y = 40 - (height + 1);
+    if (map_y + height >= MAP_HEIGHT - 1)
+        map_y = MAP_HEIGHT - (height + 1);
     Save_Map_Draw_State();
     Reset_Map_Draw();
     /* a square on the view's top row: start the block on that row */

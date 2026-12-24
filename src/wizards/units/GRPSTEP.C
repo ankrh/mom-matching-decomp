@@ -43,7 +43,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
             steps = i;
             steps = i + 1;
             fights = 1;
-            combat_target_type = 5;     /* a lair */
+            combat_target_type = COMBAT_TARGET_LAIR;
             combat_target_idx = lair;
             target = 5;
             keep = 0;
@@ -65,7 +65,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                     fights = 1;
                     target = city_list[city].owner;
                     combat_target_idx = city;
-                    combat_target_type = 1;     /* a city */
+                    combat_target_type = COMBAT_TARGET_CITY;
                     keep = 0;
                 } else {
                     List_Owner_Units_At(step_x[i], step_y[i], plane, player, &num_found,
@@ -87,7 +87,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                     keep = 0;
                     fights = 1;
                     target = found_units[0];
-                    combat_target_type = 0;     /* units in the open */
+                    combat_target_type = COMBAT_TARGET_UNITS;
                 } else {
                     List_Owner_Units_At(step_x[i], step_y[i], plane, player, &num_found,
                                         found_units);

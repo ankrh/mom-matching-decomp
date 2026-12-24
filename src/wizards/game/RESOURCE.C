@@ -21,7 +21,7 @@ int active_tile_shown;
 int mouse_tile_y;
 int mouse_tile_x;
 int mouse_tile_shown;
-int combat_target_type; /* -1 none, 0 a unit's stack, 1 a city, 5 a lair */
+int combat_target_type; /* a COMBAT_TARGET_ constant */
 int combat_target_idx; /* city_list index (city) or lair_sites index (lair) */
 char unused_9288[12];
 int defender_spell_threat;
@@ -536,8 +536,8 @@ void far Empty_Load_Step_6(void)
 /* Loads the warning sound (SOUNDFX.LBX entry 0) and the button click sound (entry 2). */
 void far Load_Interface_Sounds(void)
 {
-    game_warning_sound = Load_LBX_Entry("SOUNDFX", 0);
-    button_click_sound = Load_LBX_Entry("SOUNDFX", 2);
+    game_warning_sound = Load_LBX_Entry("SOUNDFX", SOUND_WARNING);
+    button_click_sound = Load_LBX_Entry("SOUNDFX", SOUND_BUTTON_CLICK);
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */

@@ -65,7 +65,7 @@ int itemmake_transition_zoom_steps;   /* frames of the zoom transition */
 int itemmake_transition_zoom_y;   /* screen y the zoom transition starts from */
 int itemmake_transition_zoom_x;   /* screen x the zoom transition starts from */
 char unused_turn_report_space[758];   /* the space of WIZARDS.EXE's random_events through global_spells_dissipated; never used here */
-int itemmake_screen_transition;   /* next page flip: 0 plain, 1 wipe, 2 fade in, 3 dissolve, 4 zoom */
+int itemmake_screen_transition;   /* the next page flip, a TRANSITION_ constant */
 char unused_world_tables_space[410];   /* where WIZARDS.EXE has path_cache through player_heroes (160 bytes more); never used here */
 struct Wizard_Record wizard_records[6];
 char unused_help_regions[500];   /* the space of WIZARDS.EXE's help_regions[50]; never used here */
@@ -105,7 +105,7 @@ int itemmake_save_slot_used[8];
 char itemmake_save_game_names[20][20];   /* rows 0-7 the save slots' names; MAGIC.SET's hall of fame follows */
 char unused_last_hall_of_fame_race[2];   /* MAGIC.SET's last 2 bytes, WIZARDS.EXE's hall_of_fame_races[9]; only loaded and saved */
 char unused_itemmake_banner_colors[68] = "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";   /* [7][5] as in WIZARDS.EXE, then the neutral banner colour and 16 colour words; not used here */
-struct Mouse_Region standard_mouse_regions[7] = {{1, 0, 0, 0, 319, 199}, {0, 0, 0, 0, 319, 199}, {1, 0, 0, 0, 319, 199}, {7, 4, 0, 0, 319, 158}, {513, 0x804, 0x2010, 0x2F2, 0x2FA, 0x302}, {0x310, 0x31F, 0x32F, 0x33E, 0x34B, 0x357}, {0x361, 0x368, 0x371, 0x37F, 0x38C, 0x393}};
+struct Mouse_Region standard_mouse_regions[7] = {{CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_NONE, 0, 0, 0, 319, 199}, {CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_MOVE, 4, 0, 0, 319, 158}, {513, 0x804, 0x2010, 0x2F2, 0x2FA, 0x302}, {0x310, 0x31F, 0x32F, 0x33E, 0x34B, 0x357}, {0x361, 0x368, 0x371, 0x37F, 0x38C, 0x393}};
 char unused_last_retort_names[8] = {-98, 3, -89, 3, -77, 3, 1, 0};   /* not used here: the pointers of retort_names[15..17] (Conjurer, Charismatic, Artificer) as in WIZARDS.EXE, then random_events_on (1) */
 unsigned char itemmake_realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
 int itemmake_item_type_bit = 1;   /* 1 << the edited item's type (sword 0 ... plate mail 9) */
@@ -552,7 +552,7 @@ void far Add_Item_Editor_Controls(void)
     next_item_button = Add_Button(117, 24, item_picture_ranges + 47, right_arrow_picture, item_picture_ranges + 47, -1);
     scroll_up_button = Add_Button(305, 40, item_picture_ranges + 47, up_arrow_picture, item_picture_ranges + 47, -1);
     scroll_down_button = Add_Button(305, 165, item_picture_ranges + 47, down_arrow_picture, item_picture_ranges + 47, -1);
-    for (j = 0; j < 67; j++) power_fields[j] = -1000;
+    for (j = 0; j < 67; j++) power_fields[j] = NO_CONTROL;
     /* laid out as Draw_Item_Editor draws them; the third column's 12 areas stand for whichever
        powers it shows scrolled */
     for (column = 0; column < 3; column++) {
@@ -563,7 +563,7 @@ void far Add_Item_Editor_Controls(void)
         if (column == 2) x += 17;
         for (i = 0; i < column_lengths[column] && (i < 12 || column != 2); i++) {
             if (listed_powers[i + first] == -1) {
-                power_fields[i + first] = -1000;
+                power_fields[i + first] = NO_CONTROL;
                 y += 3;
             } else {
                 if (column != 2) width = 78; else width = 98;
@@ -599,7 +599,7 @@ int far Run_Item_Editor(void)
     item_type = 0;
     while (value > 1) { item_type++; value = value >> 1; }
     Set_Redraw_Routine(Draw_Item_Editor, 2);
-    itemmake_screen_transition = 3;
+    itemmake_screen_transition = TRANSITION_DISSOLVE;
     done = 0;
     item_cost = Calculate_Item_Cost();
     Add_Item_Editor_Controls();
@@ -760,7 +760,7 @@ int far Run_Item_Editor(void)
             Draw_Item_Editor();
             Draw_Controls();
             Show_Back_Page();
-            itemmake_screen_transition = 0;
+            itemmake_screen_transition = TRANSITION_NONE;
         }
     }
     return item_cost;
@@ -968,7 +968,7 @@ unsigned char far Choose_Spell_To_Embed(void)
     cancel_field = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
     prev_page_field = Add_Click_Area(42, 16, 57, 31, (char *)-1, -1);
     next_page_field = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
-    for (entry = 0; entry < 26; entry++) spell_fields[entry] = -1000;
+    for (entry = 0; entry < 26; entry++) spell_fields[entry] = NO_CONTROL;
     Set_Font_Style_Shadow_Down(3, 15);
     /* BUG: after a page turn, a blank row of a page shorter than the first can be clicked, which
        asks for charges and then embeds nothing, and rows the first page lacked cannot be clicked.
@@ -1107,18 +1107,18 @@ void far Unused_Play_Button_Click_Sound_2(void)
     Play_Music_Or_Sound(itemmake_button_click_sound);
 }
 
-/* Shows the back page with the transition itemmake_screen_transition asks for (0 plain flip,
-   1 wipe, 2 fade in, 3 dissolve, 4 zoom), resets it, and prints the frame's ticks if show_frame_time. */
+/* Shows the back page with the transition itemmake_screen_transition asks for, resets it,
+   and prints the frame's ticks if show_frame_time. */
 void far Show_Back_Page(void)
 {
     switch (itemmake_screen_transition) {
-    case 0: Apply_Palette(); Draw_Controls_And_Flip(); break;
-    case 1: Left_To_Right_Wipe_To_Back_Page(); break;
-    case 2: Draw_Controls_And_Flip(); Fade_In_4_Steps(); break;
-    case 3: Apply_Palette(); Dissolve_To_Back_Page(); break;
-    case 4: Zoom_To_Back_Page(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
+    case TRANSITION_NONE: Apply_Palette(); Draw_Controls_And_Flip(); break;
+    case TRANSITION_WIPE: Left_To_Right_Wipe_To_Back_Page(); break;
+    case TRANSITION_FADE_IN: Draw_Controls_And_Flip(); Fade_In_4_Steps(); break;
+    case TRANSITION_DISSOLVE: Apply_Palette(); Dissolve_To_Back_Page(); break;
+    case TRANSITION_ZOOM: Zoom_To_Back_Page(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
     }
-    itemmake_screen_transition = 0;
+    itemmake_screen_transition = TRANSITION_NONE;
     if (show_frame_time) Draw_Debug_Labeled_Number(26, 0, Ticks_Since_Mark(), "Time:");
 }
 
@@ -1151,8 +1151,8 @@ void far Fade_In_4_Steps(void)
    click sound (entry 2). */
 void far Load_Item_Editor_Sounds(void)
 {
-    warning_sound = Load_LBX_Entry("SOUNDFX.LBX", 0);
-    itemmake_button_click_sound = Load_LBX_Entry("SOUNDFX.LBX", 2);
+    warning_sound = Load_LBX_Entry("SOUNDFX.LBX", SOUND_WARNING);
+    itemmake_button_click_sound = Load_LBX_Entry("SOUNDFX.LBX", SOUND_BUTTON_CLICK);
 }
 
 /* Advances the item picture's glow, itemmake_item_glow_step, one frame every second call. */
@@ -1275,10 +1275,10 @@ void far Default_Game_Settings(void)
     unused_auto_unit_information = 0;
     unused_itemmake_show_node_owners = 0;
     expanding_help = 0;
-    unused_itemmake_setup_difficulty = 0;
+    unused_itemmake_setup_difficulty = DIFFICULTY_INTRO;
     unused_itemmake_setup_opponents = 4;
-    unused_itemmake_setup_magic = 1;
-    unused_itemmake_setup_land_size = 1;
+    unused_itemmake_setup_magic = MAGIC_NORMAL;
+    unused_itemmake_setup_land_size = LAND_MEDIUM;
     itemmake_input_mode = 1;
     itemmake_sound_mode = 2;
     for (slot = 0; slot < 8; slot++)

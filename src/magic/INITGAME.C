@@ -268,7 +268,7 @@ void far Set_Realms_And_Personalities(void)
         case 2: wizard_records[player].spell_status[2][3] = 2; break;  /* Hell Hounds */
         case 1: wizard_records[player].spell_status[1][8] = 2; break;  /* Nagas */
         }
-        if (game_difficulty >= 3) {  /* from Hard on, an uncommon summon is learnable */
+        if (game_difficulty >= DIFFICULTY_HARD) {  /* from Hard on, an uncommon summon is learnable */
             /* BUG: a computer wizard of any primary realm but Nature is not given its uncommon
                summon to research when it may learn or knows Basilisk (for Life, Path Finding),
                and one that knows the summon from the start, as Phantom Beast or Unicorns, may only
@@ -500,7 +500,7 @@ restart:
         wizard_records[player].spell_books[REALM_CHAOS] = preset_wizards[wizard_records[player].portrait].spell_books[REALM_DEATH];
         wizard_records[player].spell_books[REALM_NATURE] = preset_wizards[wizard_records[player].portrait].spell_books[REALM_CHAOS];
         wizard_records[player].spell_books[REALM_SORCERY] = preset_wizards[wizard_records[player].portrait].spell_books[REALM_SORCERY];
-        if (Roll_Die(5) == 1 && game_difficulty > 2) Concentrate_Spell_Books(player);
+        if (Roll_Die(5) == 1 && game_difficulty > DIFFICULTY_NORMAL) Concentrate_Spell_Books(player);
         retorts = &wizard_records[player].alchemy;
         for (j = 0; j < 18; j++) retorts[j] = 0;
         if (preset_wizards[wizard_records[player].portrait].retort != -1)
@@ -508,11 +508,11 @@ restart:
     }
     for (player = 1; player < num_players; player++) {
         switch (game_difficulty) {
-        case 0: removals = 0; break;
-        case 1: removals = 0; break;
-        case 2: removals = Roll_Die(3); break;
-        case 3: removals = Roll_Die(3) + Roll_Die(3); break;
-        case 4: removals = Roll_Die(5) + Roll_Die(5); break;
+        case DIFFICULTY_INTRO: removals = 0; break;
+        case DIFFICULTY_EASY: removals = 0; break;
+        case DIFFICULTY_NORMAL: removals = Roll_Die(3); break;
+        case DIFFICULTY_HARD: removals = Roll_Die(3) + Roll_Die(3); break;
+        case DIFFICULTY_IMPOSSIBLE: removals = Roll_Die(5) + Roll_Die(5); break;
         case 5: removals = Roll_Die(8) + Roll_Die(8); break;
         }
         retorts = &wizard_records[player].alchemy;
@@ -560,8 +560,8 @@ restart:
             }
         }
         pick_limit = 11;
-        if (game_difficulty == 3) pick_limit = 13;
-        if (game_difficulty == 4) pick_limit = 15;
+        if (game_difficulty == DIFFICULTY_HARD) pick_limit = 13;
+        if (game_difficulty == DIFFICULTY_IMPOSSIBLE) pick_limit = 15;
         while (picks < pick_limit) {
             roll = Roll_Die(8);  /* 1-5 books of a realm, 6-8 a retort */
             amount = Roll_Die(4) + 1;
@@ -640,7 +640,7 @@ restart:
     myrrans = 0;
     for (j = 1; j < num_players; j++)
         if (wizard_records[j].myrran != 0) myrrans++;
-    if ((myrrans < 1 || myrrans > 2) && game_difficulty > 2 && num_players > 3) {
+    if ((myrrans < 1 || myrrans > 2) && game_difficulty > DIFFICULTY_NORMAL && num_players > 3) {
         goto restart;
         /* never reached: it would take Sss'ra's retort away and give it 7 Chaos books */
         preset_wizards[7].retort = -1;
@@ -893,24 +893,24 @@ void far Init_Wizard_Spells(void)
 void far Init_Random_Events(void)
 {
     random_events->last_event_turn = 50;
-    random_events->meteor_status = 0;
-    random_events->gift_status = 0;
-    random_events->disjunction_status = 0;
-    random_events->marriage_status = 0;
-    random_events->earthquake_status = 0;
-    random_events->pirates_status = 0;
-    random_events->plague_status = 0;
-    random_events->rebellion_status = 0;
-    random_events->donation_status = 0;
-    random_events->depletion_status = 0;
-    random_events->new_mine_status = 0;
-    random_events->population_boom_status = 0;
-    random_events->good_moon_status = 0;
-    random_events->bad_moon_status = 0;
-    random_events->red_conjunction_status = 0;
-    random_events->green_conjunction_status = 0;
-    random_events->blue_conjunction_status = 0;
-    random_events->mana_short_status = 0;
+    random_events->meteor_status = EVENT_STATUS_NONE;
+    random_events->gift_status = EVENT_STATUS_NONE;
+    random_events->disjunction_status = EVENT_STATUS_NONE;
+    random_events->marriage_status = EVENT_STATUS_NONE;
+    random_events->earthquake_status = EVENT_STATUS_NONE;
+    random_events->pirates_status = EVENT_STATUS_NONE;
+    random_events->plague_status = EVENT_STATUS_NONE;
+    random_events->rebellion_status = EVENT_STATUS_NONE;
+    random_events->donation_status = EVENT_STATUS_NONE;
+    random_events->depletion_status = EVENT_STATUS_NONE;
+    random_events->new_mine_status = EVENT_STATUS_NONE;
+    random_events->population_boom_status = EVENT_STATUS_NONE;
+    random_events->good_moon_status = EVENT_STATUS_NONE;
+    random_events->bad_moon_status = EVENT_STATUS_NONE;
+    random_events->red_conjunction_status = EVENT_STATUS_NONE;
+    random_events->green_conjunction_status = EVENT_STATUS_NONE;
+    random_events->blue_conjunction_status = EVENT_STATUS_NONE;
+    random_events->mana_short_status = EVENT_STATUS_NONE;
 }
 
 /* Rolls each wizard's heroes for a new game: from each hero type's template, its hero

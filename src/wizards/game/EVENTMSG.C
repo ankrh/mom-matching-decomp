@@ -14,7 +14,7 @@ int far Show_Random_Event(void)
     int music_track;
 
     /* event_player 99: the event strikes every wizard */
-    if (event_player != 99 && event_player != human_player && wizard_records[human_player].contacted[event_player] != 1)
+    if (event_player != EVENT_PLAYER_ALL && event_player != human_player && wizard_records[human_player].contacted[event_player] != 1)
         return 0;
     Fade_Music_And_Stop_Sound();
     Reset_Screen_Space();
@@ -30,15 +30,15 @@ int far Show_Random_Event(void)
     Set_Input_Delay(1);
     if (event_music == 1) {
         if (event_is_good[event_type] == 1)
-            music_track = 106; /* good news */
+            music_track = MUSIC_GOOD_EVENT;
         else
-            music_track = 114; /* bad news */
+            music_track = MUSIC_BAD_EVENT;
         /* the human player is wizard 0; a Good Moon is bad news to a Death wizard */
-        if (event_type == 13 && wizard_records[0].spell_books[REALM_DEATH] > 0)
-            music_track = 114;
+        if (event_type == EVENT_GOOD_MOON && wizard_records[0].spell_books[REALM_DEATH] > 0)
+            music_track = MUSIC_BAD_EVENT;
         /* and a Bad Moon to a Life wizard */
-        if (event_type == 14 && wizard_records[0].spell_books[REALM_LIFE] > 0)
-            music_track = 114;
+        if (event_type == EVENT_BAD_MOON && wizard_records[0].spell_books[REALM_LIFE] > 0)
+            music_track = MUSIC_BAD_EVENT;
         music = Load_LBX_Entry_Into_Space("MUSIC", music_track, music_buf);
         Play_Music_Or_Sound(music);
     }
@@ -50,7 +50,7 @@ int far Show_Random_Event(void)
     Build_Shade_Remap_Table();
     Play_Background_Music();
     Reset_Screen_Space();
-    if (event_type != 2) /* after The Gift the caller shows the item first */
+    if (event_type != EVENT_THE_GIFT) /* after The Gift the caller shows the item first */
         Dissolve_To_Main_Screen();
 }
 

@@ -1510,14 +1510,14 @@ int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_pl
             y = dy + city_list[i].y;
             if (y < 0)
                 continue;
-            if (y >= 40)
+            if (y >= MAP_HEIGHT)
                 continue;
             for (dx = -2; dx < 3; dx++) {
                 x = city_list[i].x + dx;
                 if (x < 0)
-                    x += 60;
-                if (x >= 60)
-                    x -= 60;
+                    x += MAP_WIDTH;
+                if (x >= MAP_WIDTH)
+                    x -= MAP_WIDTH;
                 /* BUG: the computer may Transmute its Gems into Coal or its Mithril Ore into Silver
                    Ore, or waste the spell on Adamantium Ore or Crysx Crystals, which it leaves as
                    they are. The test is meant for minerals 1 to 3, Iron Ore, Coal and Silver Ore,
@@ -1567,14 +1567,14 @@ int far AI_Find_Change_Terrain_Square(int player, int *out_x, int *out_y, int *o
             y = dy + city_list[i].y;
             if (y < 0)
                 continue;
-            if (y >= 40)
+            if (y >= MAP_HEIGHT)
                 continue;
             for (dx = -2; dx < 3; dx++) {
                 x = city_list[i].x + dx;
                 if (x < 0)
-                    x += 60;
-                if (x >= 60)
-                    x -= 60;
+                    x += MAP_WIDTH;
+                if (x >= MAP_WIDTH)
+                    x -= MAP_WIDTH;
                 if ((Square_Is_Desert(x, y, plane) == 1 || Square_Is_Swamp(x, y, plane) == 1)
                     && ai_city_own_value[i] > best_value) {
                     best_city = i;
@@ -2680,7 +2680,7 @@ int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_p
                    measured from city_list[i], the city with the enemy group's own index (past the
                    last city once i reaches city_count), not city j, and below from unit_list[i],
                    not unit j. Fixed in CP 1.60 (W468FIX). */
-                if (Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60) <= range) {
+                if (Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, MAP_WIDTH) <= range) {
                     best_strength = enemy_groups[i].strength;
                     best_x = x;
                     best_y = y;
@@ -2692,7 +2692,7 @@ int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_p
                 range = 2;
                 for (j = 0; j < unit_count && found == 0; j++)
                     if (unit_list[j].owner == owner && unit_list[j].plane == plane
-                        && Wrapped_Distance(x, y, unit_list[i].x, unit_list[i].y, 60) <= range) {
+                        && Wrapped_Distance(x, y, unit_list[i].x, unit_list[i].y, MAP_WIDTH) <= range) {
                         best_strength = enemy_groups[i].strength;
                         best_x = x;
                         best_y = y;
@@ -2970,7 +2970,7 @@ int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_pl
                 corner = 0;
             x = dx + city_list[i].x;
             y = dy + city_list[i].y;
-            if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
+            if (corner == 0 && x > 0 && x < MAP_WIDTH && y > 0 && y < MAP_HEIGHT
                 && Square_Is_Land(x, y, plane) == 1 && Square_Is_Volcano(x, y, plane) == 0
                 && Square_Has_Corruption(x, y, plane) == 0
                 && (spell == SPELL_CORRUPTION
@@ -3040,7 +3040,7 @@ int far Unused_AI_Pick_Enemy_Flat_Square(int owner, int *out_x, int *out_y, int 
                 corner = 0;
             x = dx + city_list[i].x;
             y = dy + city_list[i].y;
-            if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
+            if (corner == 0 && x > 0 && x < MAP_WIDTH && y > 0 && y < MAP_HEIGHT
                 && Square_Is_Land(x, y, plane) == 1 && Square_Is_Volcano(x, y, plane) == 0
                 && Square_Has_Corruption(x, y, plane) == 0 && Square_Is_Hills(x, y, plane) == 0
                 && Square_Is_Mountain(x, y, plane) == 0 && Square_Is_Node(x, y, plane) == 0) {

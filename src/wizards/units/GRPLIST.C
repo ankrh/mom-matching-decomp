@@ -88,7 +88,7 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
         }
         skip_draw = 0;
     }
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Disable_Redraw_Routine();
     Reset_Window();
     Clear_Controls();
@@ -234,8 +234,8 @@ void far Add_Group_List_Controls(int pick_unit)
     register int i, row_y;
 
     for (i = 0; i < 9; i++)
-        group_list_row_controls[i] = -1000;
-    unused_group_list_control = -1000;
+        group_list_row_controls[i] = NO_CONTROL;
+    unused_group_list_control = NO_CONTROL;
     if (pick_unit == 1) {
         row_x = group_list_left + group_list_rows_left;
         row_y = group_list_top + group_list_rows_top;

@@ -18,7 +18,7 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
 
     if (owner != 0 && unit_count > 950 && home_city != 2000) return 0;
     if (home_city != 2000 && unit_count > 980) return 0;
-    if (unit_count == 1000) return 0;
+    if (unit_count == MAX_UNITS) return 0;
     unit_list[unit_count].x = x;
     unit_list[unit_count].y = y;
     unit_list[unit_count].plane = plane;
@@ -211,7 +211,7 @@ int far Pick_Random_Hero(int player, int any_fame, int kind)
     if (any_fame == 1) fame = 200;
     found = 0;
 retry:  /* a goto, not a loop: a for (;;) with break gives other code */
-    if (unit_count + 1 < 1000) {
+    if (unit_count + 1 < MAX_UNITS) {
         do {
             tries++;
             if (kind == 0) hero = Roll_Die(34) - 1;           /* Dwarf .. Chaos Warrior */

@@ -512,12 +512,12 @@ int far Run_Disjunction_Screen(int spell, int player)
             if (enchantment_list_scroll[i] > 0) {
                 scroll_up_buttons[i] = Add_Button(left + 61, top + i * 46 + 19, "", list_box_up_button, "", -1);
             } else {
-                scroll_up_buttons[i] = -1000;
+                scroll_up_buttons[i] = NO_CONTROL;
             }
             if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
                 scroll_down_buttons[i] = Add_Button(left + 61, top + i * 46 + 43, "", list_box_down_button, "", -1);
             } else {
-                scroll_down_buttons[i] = -1000;
+                scroll_down_buttons[i] = NO_CONTROL;
             }
         }
         leave_screen = 0;
@@ -558,12 +558,12 @@ int far Run_Disjunction_Screen(int spell, int player)
                 if (enchantment_list_scroll[i] > 0) {
                     scroll_up_buttons[i] = Add_Button(left + 61, top + i * 46 + 19, "", list_box_up_button, "", -1);
                 } else {
-                    scroll_up_buttons[i] = -1000;
+                    scroll_up_buttons[i] = NO_CONTROL;
                 }
                 if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
                     scroll_down_buttons[i] = Add_Button(left + 61, top + i * 46 + 43, "", list_box_down_button, "", -1);
                 } else {
-                    scroll_down_buttons[i] = -1000;
+                    scroll_down_buttons[i] = NO_CONTROL;
                 }
             }
             if (leave_screen == 0) {

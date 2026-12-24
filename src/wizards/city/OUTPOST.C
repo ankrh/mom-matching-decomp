@@ -26,7 +26,7 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
             if (owner == human_player) {
                 Fade_Music_And_Stop_Sound();
                 if (event_music == 1) {
-                    music = Load_LBX_Entry_Into_Space("MUSIC", 107, music_buf);
+                    music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_NEW_OUTPOST, music_buf);
                     Play_Music_Or_Sound(music);
                 }
                 Run_Outpost_Screen(1, -1, -1);
@@ -75,7 +75,7 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
     int done, close_control, x1, y1, x2, y2, x, y, redraw;
 
     redraw = 0;
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Clear_Controls();
     Set_Draw_To_Back_Page();
@@ -193,7 +193,7 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
     Clear_Controls();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
 }
 
 /* Draws the outpost screen of cur_city: its view, units, houses (full ones for its population),
@@ -282,7 +282,7 @@ void far Name_New_Outpost(int city, int unused_owner)
     char picked_name[16];
     char cursor_colors[14];
 
-    screen_transition = 0;
+    screen_transition = TRANSITION_NONE;
     cursor_colors[0] = 'a';
     cursor_colors[1] = 'a';
     cursor_colors[2] = 'b';
@@ -335,8 +335,7 @@ void far Draw_New_Outpost_Dialog(void)
 }
 
 /* Whether a city may be built on square x, y of a plane: 0 if so, else why not, as the
-   Surveyor says it: 1 water, 2 a lair, 3 a tower (on either plane), 4 a node,
-   5 within 3 squares of another city. */
+   Surveyor says it: a SITE_PROBLEM_ constant. */
 int far City_Site_Problem(int x, int y, int plane)
 {
     int distance;
@@ -350,7 +349,7 @@ int far City_Site_Problem(int x, int y, int plane)
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1 && lair_sites[i].y == y && lair_sites[i].x == x) return 2;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == plane) {
-            distance = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, 60);
+            distance = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, MAP_WIDTH);
             if (distance <= 3) return 5;
         }
     }

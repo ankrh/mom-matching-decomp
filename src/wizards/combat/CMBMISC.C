@@ -46,10 +46,10 @@ void far Block_Moves_Through_City_Walls(int unit)
         }
     }
     /* BUG: on open land a unit the computer moves never steps onto the middle square (6, 11),
-       where nothing stands, nor reaches a unit standing there to attack it. Only structure 2 (a
-       city without fortress) is spared, not 0 (no structure), which Set_Combat_Move_Costs and
+       where nothing stands, nor reaches a unit standing there to attack it. Only a city
+       without fortress is spared, not STRUCTURE_NONE, which Set_Combat_Move_Costs and
        Move_Battle_Unit leave passable. Fixed in CP 1.60 (W348FIX). */
-    if (combat_map->structure != 2) {
+    if (combat_map->structure != STRUCTURE_CITY) {
         combat_move_costs[11 * 21 + 6] = 0xFF;
     }
     if ((battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
@@ -165,7 +165,7 @@ int far Get_Combat_Terrain(int x, int y, int plane, int strategic)
     if (Square_Is_Sailable(x, y, plane)) {
         terrain = 6;
     }
-    if (combat_target_type == 1) {
+    if (combat_target_type == COMBAT_TARGET_CITY) {
         /* the casts: city_spells is unsigned, the test a signed byte's */
         if ((signed char)city_list[combat_target_idx].city_spells[CITY_SPELL_HEAVENLY_LIGHT] > 0) {
             combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] = 2;
@@ -288,7 +288,7 @@ int far Load_Battle_Unit_Move_Sound(int unit)
 
     sound = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds / 16;
     if (sound == 0) {
-        sound = Append_LBX_Entry_To_Space("soundfx", 106, world_data_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, world_data_space);
     } else if (sound == 13) {
         sound = Append_LBX_Entry_To_Space("newsound", 0, world_data_space);
     } else {
@@ -304,7 +304,7 @@ int far Load_Battle_Unit_Attack_Sound(int unit)
 
     sound = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds & 0xF;
     if (sound == 8) {
-        sound = Append_LBX_Entry_To_Space("soundfx", 106, world_data_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, world_data_space);
     } else {
         sound = Append_LBX_Entry_To_Space("cmbtsnd", sound, world_data_space);
     }

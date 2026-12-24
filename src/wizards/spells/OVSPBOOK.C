@@ -12,7 +12,7 @@ void far Save_Overland_Spell_Book_Screen(void)
     Draw_Picture(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    Load_LBX_Records_To_Buffer("hlpentry", 0, (char *)help_regions, 0, 15, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_SPELL_BOOK, (char *)help_regions, 0, 15, 10);
 }
 
 /* Redraws the overland spell book screen: the background Save_Overland_Spell_Book_Screen saved in page 2, under the open
@@ -220,7 +220,7 @@ void far Run_Overland_Spell_Book(void)
         }
     }
     Disable_Redraw_Routine();
-    cur_screen = 5;
+    cur_screen = SCREEN_MAIN;
     casting_spell_book_page = cur_spell_book_page;
     Clear_Controls();
     Start_Shortage_Flash();
@@ -454,7 +454,7 @@ int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, 
     Fade_Music_And_Stop_Sound();
     Mark_Space(screen_space);
     fizzle_picture = Append_LBX_Entry_To_Space("Specfx", 50, screen_space);
-    spell_music = Append_LBX_Entry_To_Space("MUSIC", 17, screen_space);
+    spell_music = Append_LBX_Entry_To_Space("MUSIC", MUSIC_SPELL_FAILURE, screen_space);
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
     if (counter_player == 0) {
@@ -623,7 +623,7 @@ void far Play_Overland_Spell_Animation(int x, int y, int plane)
 
     screen_x = x;
     screen_y = y;
-    silence = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);   /* played to stop the sound */
+    silence = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, screen_space);
     frames = Get_Picture_Frame_Count(spell_animation);
     if (frames < 12)
         frames = 12;

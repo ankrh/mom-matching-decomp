@@ -157,15 +157,15 @@ int far Unused_Find_Land_Square_Near(int x, int y, int plane, int owner, int *fo
     top = y - 1;
     if (top < 0) top = 0;
     left = x - 1;
-    if (left < 0) left = left + 60;  /* the map wraps east to west */
+    if (left < 0) left = left + MAP_WIDTH;  /* the map wraps east to west */
     size = 3;
     found = 0;
     room = 0;
     for (row = top; row < top + size && found == 0; row++) {
-        if (row >= 40) continue;
+        if (row >= MAP_HEIGHT) continue;
         for (column = left; column < left + size && found == 0; column++) {
             room = 0;
-            if (column >= 60) square_x = column - 60;
+            if (column >= MAP_WIDTH) square_x = column - MAP_WIDTH;
             else square_x = column;
             if (Find_Lair_At(square_x, row, plane) == -1 && Find_Owned_City_At(square_x, row, plane, owner) == -1) {
                 room = Land_Square_Room(square_x, row, plane, owner);
@@ -235,16 +235,16 @@ void far Move_Unit_Nearby_Or_Remove(int unit)
         top = 0;
     left = x - 1;
     if (left < 0)
-        left = left + 60;  /* the map wraps east to west */
+        left = left + MAP_WIDTH;  /* the map wraps east to west */
     size = 3;
     found = 0;
     room = 0;
     for (row = top; row < top + size && found == 0; row++) {
-        if (row >= 40)
+        if (row >= MAP_HEIGHT)
             continue;
         for (column = left; column < left + size && found == 0; column++) {
-            if (column >= 60)
-                square_x = column - 60;
+            if (column >= MAP_WIDTH)
+                square_x = column - MAP_WIDTH;
             else
                 square_x = column;
             if (square_x == combat_x && row == combat_y)

@@ -65,7 +65,7 @@ int far Cast_Combat_Spell(int caster)
             if (battle_units[caster].spell_abilities & ABILITY_HEALING_SPELL) { spell = SPELL_HEALING; ability_spell = 1; }
             /* Summon Demons: ABILITY_SUMMON_DEMONS holds its uses left */
             if (battle_units[caster].immunities & ABILITY_SUMMON_DEMONS) {
-                if (unit_count < 1000) {
+                if (unit_count < MAX_UNITS) {
                     Use_Summon_Demons(caster);
                     battle_units[caster].moves = 0;
                     return 1;
@@ -82,7 +82,7 @@ int far Cast_Combat_Spell(int caster)
                 Save_Combat_Spell_Book_Screen();
                 spell = Run_Combat_Spell_Book(caster, &slot);
                 if (spell <= 0 || spell_data[spell].type < SPELL_TYPE_VARIABLE) {
-                    screen_transition = 3;
+                    screen_transition = TRANSITION_DISSOLVE;
                     Save_Combat_Spell_Book_Screen();
                 }
             } while (Warn_Combat_Spell_Not_Castable(spell) != 0);
@@ -227,11 +227,11 @@ int far Cast_Combat_Spell(int caster)
             }
 
             /* a node fizzles other realms' spells at strength 50, unless the caster has Node Mastery */
-            if (combat_map->structure == 9)
+            if (combat_map->structure == STRUCTURE_SORCERY_NODE)
                 n = 1;                      /* Sorcery */
-            else if (combat_map->structure == 10)
+            else if (combat_map->structure == STRUCTURE_CHAOS_NODE)
                 n = 2;                      /* Chaos */
-            else if (combat_map->structure == 11)
+            else if (combat_map->structure == STRUCTURE_NATURE_NODE)
                 n = 0;                      /* Nature */
             else
                 n = -1;
@@ -357,7 +357,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
     spell_book_mode = 1;
     cur_spell_book_page = combat_spell_book_page;
     Set_Redraw_Routine(Draw_Combat_Spell_Book_Screen, 2);
-    Load_LBX_Records_To_Buffer("hlpentry", 0, (char *)help_regions, 0, 15, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_SPELL_BOOK, (char *)help_regions, 0, 15, 10);
     Set_Help_Regions(help_regions, 15);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Shadow_Down(0, 3, 0, 0);
@@ -452,7 +452,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
                 spell = -1;
             /* city enchantments and Wall of Stone only for the player defending a city */
             if ((spell_data[abs(spell)].type == SPELL_TYPE_CITY_ENCHANTMENT || abs(spell) == SPELL_WALL_OF_STONE) &&
-                (combat_attacker == 0 || combat_target_type != 1))
+                (combat_attacker == 0 || combat_target_type != COMBAT_TARGET_CITY))
                 spell = -1;
             /* a spell over the casting limit only from the hero's item, which pays with a charge */
             /* BUG: a hero whose item's charges are spent may still cast the item's spell beyond their
@@ -640,7 +640,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
         }
     }
     if (spell_data[spell].type == SPELL_TYPE_SUMMONING) {
-        if (unit_count == 1000) {                       /* the unit list is full */
+        if (unit_count == MAX_UNITS) {                       /* the unit list is full */
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 50, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
@@ -704,7 +704,7 @@ int far Combat_Cost_Multiplier(int player)
         dy = abs(wizard_fortresses[player].y - combat_y);
         dx = abs(wizard_fortresses[player].x - combat_x);
         if (dx > 30)                    /* the map wraps east to west */
-            dx = 60 - dx;
+            dx = MAP_WIDTH - dx;
         if (dx < dy)
             dist = dy;
         else

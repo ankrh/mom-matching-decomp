@@ -112,7 +112,7 @@ void far Lose_To_Spell_Of_Mastery(void)
 {
     Clear_Controls();
     Fade_Music_And_Stop_Sound();
-    spell_music = Load_LBX_Entry_Into_Space("music", 111, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", MUSIC_MASTERY_DEFEAT, music_buf);
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Fade_Out_4_Steps();
@@ -124,7 +124,7 @@ void far Lose_To_Spell_Of_Mastery(void)
     Load_Mastery_Loss_Screen(wizard_records[0].portrait);
     Set_Redraw_Routine(Draw_Spell_Of_Mastery_Loss_Frame, 2);
     animation_frame = 0;
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Set_Draw_To_Back_Page();
     Draw_Spell_Of_Mastery_Loss_Frame();
     Show_Back_Page();
@@ -177,7 +177,7 @@ void far Show_Mastery_Started_Screen(int player)
     Fade_Music_And_Stop_Sound();
     strcpy(message_buffer, wizard_records[player].name);
     strcat(message_buffer, " has started casting the");
-    spell_music = Load_LBX_Entry_Into_Space("music", 12, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", MUSIC_SPELL_OF_MASTERY, music_buf);
     Open_EMM_Animation("spellscr", 67);
     hovered_spell_screen_control = 67;
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
@@ -293,7 +293,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     animation_frame = 0;
     spell_of_mastery_wizard = caster;
     Fade_Music_And_Stop_Sound();
-    spell_music = Load_LBX_Entry_Into_Space("music", 12, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", MUSIC_SPELL_OF_MASTERY, music_buf);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Fade_Out_4_Steps();
     Load_Spell_Of_Mastery_Screen();

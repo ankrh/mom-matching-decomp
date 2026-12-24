@@ -338,8 +338,8 @@ int far Cast_Overland_Spell(int player)
                    but the group of the unit whose unit_list index is that group's x, which may be its
                    own. AI_Pick_Square_Spell_Target stores the square's x in target, but target is used
                    below as a unit index. Fixed in CP 1.60 (W468FIX). */
-                ok = player == 0 ? Pick_Spell_Target(3, &target, &target_y, &target_plane, &target_left, &target_top, spell_name)
-                                 : AI_Pick_Square_Spell_Target(3, &target, &target_y, &target_plane, spell, player);
+                ok = player == 0 ? Pick_Spell_Target(TARGET_ENEMY_GROUP, &target, &target_y, &target_plane, &target_left, &target_top, spell_name)
+                                 : AI_Pick_Square_Spell_Target(TARGET_ENEMY_GROUP, &target, &target_y, &target_plane, spell, player);
                 if (ok == 1) {
                     for (i = 0; i < city_count; i++) {
                         if (city_list[i].x == unit_list[target].x && city_list[i].y == unit_list[target].y && city_list[i].plane == unit_list[target].plane)
@@ -356,7 +356,7 @@ int far Cast_Overland_Spell(int player)
                         Play_Overland_Spell_Animation(unit_list[target].x, unit_list[target].y, unit_list[target].plane);
                         Redraw_And_Show_Main_Screen();
                     }
-                    Change_Relations(-3, player, unit_list[target].owner, 8, 0, target);
+                    Change_Relations(-3, player, unit_list[target].owner, MESSAGE_WARNS_OF_ATTACKED_TROOPS, 0, target);
                     Strike_Group_With_Spell(target, spell);
                 }
                 break;
@@ -368,7 +368,7 @@ int far Cast_Overland_Spell(int player)
                     ok = 1;
                     while (valid == 0 && ok == 1) {
                         valid = 1;
-                        ok = Pick_Spell_Target(0, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
+                        ok = Pick_Spell_Target(TARGET_FRIENDLY_UNIT, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
                         if (ok == 1) {
                             if (unit_list[target].enchantments & spell_data[spell].effect.l) {
                                 valid = 0;
@@ -515,7 +515,7 @@ int far Cast_Overland_Spell(int player)
                     ok = 1;
                     while (valid == 0 && ok == 1) {
                         valid = 1;
-                        ok = Pick_Spell_Target(5, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
+                        ok = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
                         if (ok == 1) {
                             if (spell == SPELL_SUMMONING_CIRCLE) {  /* Summoning Circle: not where it already is */
                                 if (city_list[target].x == wizard_records[0].summoning_circle_x && city_list[target].y == wizard_records[0].summoning_circle_y &&
@@ -573,7 +573,7 @@ int far Cast_Overland_Spell(int player)
                     item = Add_New_Item(136 - player);
                     Give_Items_To_Player(player, 1, &item);
                 }
-                cur_screen = 5;
+                cur_screen = SCREEN_MAIN;
                 ok = 1;
                 break;
             case SPELL_TYPE_CITY_CURSE:  /* city curse, on an enemy city */
@@ -581,7 +581,7 @@ int far Cast_Overland_Spell(int player)
                     valid = 0;
                     ok = 1;
                     while (valid == 0 && ok == 1) {
-                        ok = Pick_Spell_Target(6, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
+                        ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
                         if (ok == 1) {
                             spells = city_list[target].city_spells;
                             if (spells[spell_data[spell].effect.w] > 0) {
@@ -761,7 +761,7 @@ int far Cast_Overland_Spell(int player)
                     Reset_Screen_Space();
                     Mark_Space(screen_space);
                     while (valid == 0 && ok == 1) {
-                        ok = Pick_Spell_Target(4, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
+                        ok = Pick_Spell_Target(TARGET_SQUARE, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
                         if (ok == 1) {
                             valid = Square_Has_Dispel_Target(target, target_y, target_plane);
                             if (valid == 0) {
@@ -772,7 +772,7 @@ int far Cast_Overland_Spell(int player)
                         }
                     }
                 } else
-                    ok = AI_Pick_Square_Spell_Target(4, &target, &target_y, &target_plane, spell, player);
+                    ok = AI_Pick_Square_Spell_Target(TARGET_SQUARE, &target, &target_y, &target_plane, spell, player);
                 if (ok == 1) {
                     /* valid now: 1 if the human player sees the square, to show the animation */
                     valid = 0;

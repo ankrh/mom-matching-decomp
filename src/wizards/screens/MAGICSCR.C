@@ -183,7 +183,7 @@ void far Run_Magic_Screen(void)
                 casting_limit = 0;
             Clear_Help_Regions();
             Set_Magic_Screen_Help();
-            screen_transition = 3;
+            screen_transition = TRANSITION_DISSOLVE;
             Clear_Controls();
             reveal_key = Add_Key_String("RVL");
             power_key = Add_Key_String("PWR");
@@ -220,7 +220,7 @@ void far Run_Magic_Screen(void)
                 } else {
                     Play_Click_Sound();
                     diplomacy_wizard = opponent_wizards[i];
-                    cur_screen = 15;
+                    cur_screen = SCREEN_DIPLOMACY;
                     quit = 2;
                 }
                 break;
@@ -242,8 +242,8 @@ void far Run_Magic_Screen(void)
     Clear_Controls();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
-    cur_screen = 5;
-    if (quit == 2) cur_screen = 15;
+    cur_screen = SCREEN_MAIN;
+    if (quit == 2) cur_screen = SCREEN_DIPLOMACY;
 }
 
 /* Draws the magic screen: first keeps the power distribution at 100% after a slider moved (a locked
@@ -582,7 +582,7 @@ void far Add_Magic_Screen_Controls(void)
             enchantment_controls[i] = Add_Click_Area(i % 2 * 70 + x, i / 2 * 9 + y,
                 i % 2 * 70 + x + 63, i / 2 * 9 + y + 6, "", -1);
     }
-    more_control = -1000;
+    more_control = NO_CONTROL;
     if (show_more == 1) more_control = Add_Click_Area(286, 163, 307, 169, "", -1);
 }
 

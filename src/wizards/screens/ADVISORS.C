@@ -97,8 +97,8 @@ void far Run_Advisor(int advisor)
         Run_Mirror_Screen(0, 150, 60, 180, 90);
         break;
     }
-    screen_transition = 3;
-    cur_screen = 5;
+    screen_transition = TRANSITION_DISSOLVE;
+    cur_screen = SCREEN_MAIN;
 }
 
 /* The Tax Collector: lists the seven tax rates (0 to 3 gold a townsfolk, 0% to 75% unrest) with the
@@ -528,7 +528,7 @@ void far Run_Cartographer_Screen(void)
     Clear_Help_Regions();
     Reset_Window();
     Clear_Controls();
-    screen_transition = 2;
+    screen_transition = TRANSITION_FADE_IN;
 }
 
 /*

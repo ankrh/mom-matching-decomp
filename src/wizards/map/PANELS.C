@@ -27,7 +27,7 @@ void far Build_Main_Screen_Minimap(void)
     width = 58;
     height = 30;
     Set_Minimap_Size(width, height);
-    Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + 6) % 60, map_view_y + 5, width, height);
+    Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, width, height);
     Build_Minimap(origin_x, origin_y, map_plane, minimap_picture, width, height, 0, 0, 0);
 }
 
@@ -112,7 +112,7 @@ void far Draw_Income_Panel(void)
     help_regions[23].help_entry = -1;
     event = -1;
     /* a later event is drawn over an earlier one; the Blue Conjunction's row is one pixel higher */
-    if (random_events->blue_conjunction_status == 2) {
+    if (random_events->blue_conjunction_status == EVENT_STATUS_LASTING) {
         colors[0] = 0;
         colors[1] = 0xac;
         Set_Font_Colors(0, colors);
@@ -121,7 +121,7 @@ void far Draw_Income_Panel(void)
         Draw_String_Centered(280, 157, "Conjunction");
         event = 0;
     }
-    if (random_events->red_conjunction_status == 2) {
+    if (random_events->red_conjunction_status == EVENT_STATUS_LASTING) {
         colors[0] = 0;
         colors[1] = 0xc9;
         Set_Font_Colors(0, colors);
@@ -130,7 +130,7 @@ void far Draw_Income_Panel(void)
         Draw_String_Centered(280, 158, "Conjunction");
         event = 1;
     }
-    if (random_events->green_conjunction_status == 2) {
+    if (random_events->green_conjunction_status == EVENT_STATUS_LASTING) {
         colors[0] = 0;
         colors[1] = 0xd9;
         Set_Font_Colors(0, colors);
@@ -139,7 +139,7 @@ void far Draw_Income_Panel(void)
         Draw_String_Centered(280, 158, "Conjunction");
         event = 2;
     }
-    if (random_events->bad_moon_status == 2) {
+    if (random_events->bad_moon_status == EVENT_STATUS_LASTING) {
         colors[0] = 0;
         colors[1] = 9;
         Set_Font_Colors(0, colors);
@@ -148,7 +148,7 @@ void far Draw_Income_Panel(void)
         Draw_String_Centered(280, 158, "Bad Moon");
         event = 3;
     }
-    if (random_events->good_moon_status == 2) {
+    if (random_events->good_moon_status == EVENT_STATUS_LASTING) {
         colors[0] = 0;
         colors[1] = 15;
         Set_Font_Colors(0, colors);
@@ -157,7 +157,7 @@ void far Draw_Income_Panel(void)
         Draw_String_Centered(280, 158, "Good Moon");
         event = 4;
     }
-    if (random_events->mana_short_status == 2) {
+    if (random_events->mana_short_status == EVENT_STATUS_LASTING) {
         colors[0] = 0;
         colors[1] = 0x7b;
         Set_Font_Colors(0, colors);
@@ -217,7 +217,7 @@ void far Draw_Disabled_Order_Buttons(void)
     Draw_Picture(280, 176, group_patrol_disabled_picture);
     Set_Picture_Frame(group_wait_disabled_picture, 0);
     Draw_Picture(246, 186, group_wait_disabled_picture);
-    if (special_action != -1) {
+    if (special_action != SPECIAL_ACTION_NONE) {
         Set_Picture_Frame(special_action_disabled_picture, 0);
         Draw_Picture(280, 186, special_action_disabled_picture);
     } else {
@@ -273,7 +273,7 @@ int far Find_Go_To_Path(int unit)
         /* the road's line, less the squares up to and including the unit's own */
         road_x = unit_list[unit].road_from_x;
         road_y = unit_list[unit].road_from_y;
-        num_path_steps = Get_Wrapped_Line_Path(road_x, road_y, dest_x, dest_y, path_x, path_y, 60);
+        num_path_steps = Get_Wrapped_Line_Path(road_x, road_y, dest_x, dest_y, path_x, path_y, MAP_WIDTH);
         unit_step = -1;
         for (i = 0; i < num_path_steps; i++) {
             if (path_x[i] == x && path_y[i] == y) {

@@ -121,7 +121,7 @@ void far Show_Square_In_Map_View(register int * view_x, register int * view_y, i
             col -= *view_x;
             in_view = 1;
         } else {
-            col += 60;  /* the view may wrap past the last column */
+            col += MAP_WIDTH;  /* the view may wrap past the last column */
             if (*view_x <= col && *view_x + 12 > col) {
                 col -= *view_x;
                 in_view = 1;
@@ -131,11 +131,11 @@ void far Show_Square_In_Map_View(register int * view_x, register int * view_y, i
     if (!in_view) {
         col = x - 6;
         if (col > 0) *view_x = col;
-        else *view_x = (col + 60) % 60;
+        else *view_x = (col + MAP_WIDTH) % MAP_WIDTH;
         row = y - 5;
         if (row > 0) *view_y = row;
         else *view_y = 0;
-        if (*view_y + 10 >= 40) *view_y = 30;
+        if (*view_y + 10 >= MAP_HEIGHT) *view_y = 30;
         map_view_target_x = *view_x;
         map_view_target_y = *view_y;
         unused_map_view_pixel_x = map_view_target_x * 20;
@@ -157,18 +157,18 @@ int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, in
     scrolled = 0;
     if (*view_x == x) {
         --*view_x;
-        if (*view_x < 0) *view_x = *view_x + 60;
+        if (*view_x < 0) *view_x = *view_x + MAP_WIDTH;
         scrolled = 1;
     }
-    if ((*view_x + width - 1) % 60 == x) {
-        *view_x = (*view_x + 1) % 60;
+    if ((*view_x + width - 1) % MAP_WIDTH == x) {
+        *view_x = (*view_x + 1) % MAP_WIDTH;
         scrolled = 1;
     }
     /* BUG: a unit on the map view's bottom edge in the map's next-to-last row does not scroll the
        view down, so the map's last row stays out of view. The "+ 1" in the test stops this scroll
        with the view's top row at 29, one short of the 30 that Show_Square_In_Map_View's centring
        allows. */
-    if (*view_y + height - 1 == y && *view_y + height + 1 < 40) {
+    if (*view_y + height - 1 == y && *view_y + height + 1 < MAP_HEIGHT) {
         *view_y = *view_y + 1;
         scrolled = 1;
     }

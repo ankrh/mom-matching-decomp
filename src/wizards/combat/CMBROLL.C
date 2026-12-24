@@ -892,7 +892,7 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
 
     /* at a node (or fallen temple), a defender goes for units that can Meld With Node; else a unit
        shuns targets too weak to hurt it. unit < 40 always holds: there are at most 36 battle units */
-    if (combat_map->structure >= 9 && score > 0 && unit < 40 && battle_units[unit].owner == combat_defender && (battle_units[target].abilities & ABILITY_MELD_WITH_NODE))
+    if (combat_map->structure >= STRUCTURE_SORCERY_NODE && score > 0 && unit < 40 && battle_units[unit].owner == combat_defender && (battle_units[target].abilities & ABILITY_MELD_WITH_NODE))
         score += 3;
     else if (score > 0 && unit < 40 && battle_units[unit].defense / 2 > target_strength)
         score -= 10;

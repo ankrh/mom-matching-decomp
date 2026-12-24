@@ -8,22 +8,22 @@ void far Center_Map_View(int *view_x, int *view_y, int x, int y, int plane)
     int top;
 
     /* written out, not -= and +=: those compile to other bytes than the original's */
-    if (x >= 60)
-        x = x - 60;
+    if (x >= MAP_WIDTH)
+        x = x - MAP_WIDTH;
     if (x < 0)
-        x = x + 60;
+        x = x + MAP_WIDTH;
     top = y;    /* a dead store, kept: the original has it */
     left = x - 6;
     if (left > 0)
         *view_x = left;
     else
-        *view_x = (left + 60) % 60;
+        *view_x = (left + MAP_WIDTH) % MAP_WIDTH;
     top = y - 5;
     if (top > 0)
         *view_y = top;
     else
         *view_y = 0;
-    if (*view_y + 10 >= 40)
+    if (*view_y + 10 >= MAP_HEIGHT)
         *view_y = 30;
     map_view_target_x = *view_x;
     map_view_target_y = *view_y;
@@ -46,13 +46,13 @@ void far Center_City_Map(int *map_x, int *map_y, int x, int y, int plane)
     if (left > 0)
         *map_x = left;
     else
-        *map_x = (left + 60) % 60;
+        *map_x = (left + MAP_WIDTH) % MAP_WIDTH;
     top = y - 2;
     if (top > 0)
         *map_y = top;
     else
         *map_y = 0;
-    if (*map_y + 5 >= 40)
+    if (*map_y + 5 >= MAP_HEIGHT)
         *map_y = 35;
     map_view_target_x = *map_x;
     map_view_target_y = *map_y;
@@ -75,7 +75,7 @@ void far Get_Minimap_Origin(int *origin_x, int *origin_y, int x, int y, int widt
     if (left > 0)
         *origin_x = left;
     else
-        *origin_x = (left + 60) % 60;
+        *origin_x = (left + MAP_WIDTH) % MAP_WIDTH;
     top = y - height / 2;
     *origin_y = top;
 }
@@ -91,8 +91,8 @@ void far Draw_Unexplored_Squares(int left, int top, int width, int height, int m
     for (y = map_y; y < map_y + height; y++) {
         screen_x = left;
         for (x = map_x; x < map_x + width; x++) {
-            if (x >= 60)
-                wrapped_x = x - 60;
+            if (x >= MAP_WIDTH)
+                wrapped_x = x - MAP_WIDTH;
             else
                 wrapped_x = x;
             unused_terrain = square_terrain[plane][y][wrapped_x];    /* unused, but the original reads it */
@@ -125,7 +125,7 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
             continue;
         x = x - map_x;
         if (x < 0)
-            x += 60;
+            x += MAP_WIDTH;
         y = y - map_y;
         /* four tests, not one with ||: that compiles to other bytes than the original's */
         if (y + 1 < 0)
@@ -176,7 +176,7 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
 int far Explore_Square(int x, int y, int plane)
 {
     int east_x, west_x, south_y, north_y, far_east_x, far_west_x, far_south_y, far_north_y, i;
-    char (far *explored)[60];
+    char (far *explored)[MAP_WIDTH];
 
     explored = square_explored[plane];
     if (y == 0) {
@@ -192,25 +192,25 @@ int far Explore_Square(int x, int y, int plane)
         if (far_north_y < 0)
             far_north_y = 0;
     }
-    if (y == 39) {
-        south_y = 39;
-        far_south_y = 38;
+    if (y == MAP_HEIGHT - 1) {
+        south_y = MAP_HEIGHT - 1;
+        far_south_y = MAP_HEIGHT - 2;
     } else {
         south_y = y + 1;
         far_south_y = y + 2;
-        if (far_south_y >= 40)
-            far_south_y = 39;
+        if (far_south_y >= MAP_HEIGHT)
+            far_south_y = MAP_HEIGHT - 1;
     }
     if (x == 0) {
-        west_x = 59;
-        far_west_x = 58;
+        west_x = MAP_WIDTH - 1;
+        far_west_x = MAP_WIDTH - 2;
     } else {
         west_x = x - 1;
         far_west_x = x - 2;
         if (far_west_x < 0)
-            far_west_x = 59;
+            far_west_x = MAP_WIDTH - 1;
     }
-    if (x == 59) {
+    if (x == MAP_WIDTH - 1) {
         east_x = 0;
         far_east_x = 1;
     } else {
@@ -251,7 +251,7 @@ void far Explore_Block_Corner(int x, int y, int plane)
     char open_masks[6] = { 5, 7, 10, 11, 13, 14 };
     int east_x;
     int south_y;
-    char (far *explored)[60];
+    char (far *explored)[MAP_WIDTH];
     register int i, matched;
 
     explored = square_explored[plane];
@@ -308,7 +308,7 @@ void far Explore_Block_Corner(int x, int y, int plane)
 void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
 {
     int rule, col, left_x, next_y, rule_count, row, mask, next_mask;
-    char (far *explored)[60];
+    char (far *explored)[MAP_WIDTH];
     /* each rule: the square's mask, its neighbour's mask, the corners added to the square and to
        the neighbour, and which neighbour (0 east, 1 south, 2 west) */
     int rules[38][5];
@@ -356,7 +356,7 @@ void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
     explored = square_explored[plane];
     left_x = center_x - 2;
     if (left_x < 0)
-        left_x = left_x + 60;
+        left_x = left_x + MAP_WIDTH;
     x = left_x;    /* a dead store, kept: the original has it */
     y = center_y - 2;
     if (y < 1)
@@ -364,8 +364,8 @@ void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
     for (row = 0; row < 5; row++) {
         for (col = 0; col < 5; col++) {
             x = left_x + col;
-            if (x >= 60)
-                x = x - 60;
+            if (x >= MAP_WIDTH)
+                x = x - MAP_WIDTH;
             mask = (unsigned char)explored[y][x];
             for (rule = 0; rule < rule_count; rule++) {
                 if (rules[rule][0] == mask) {
@@ -374,18 +374,18 @@ void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
                     switch (rules[rule][4]) {
                     case 0:
                         next_x = x + 1;
-                        if (next_x >= 60)
-                            next_x = next_x - 60;
+                        if (next_x >= MAP_WIDTH)
+                            next_x = next_x - MAP_WIDTH;
                         break;
                     case 1:
                         next_y++;
-                        if (next_y >= 40)
-                            next_y = 39;
+                        if (next_y >= MAP_HEIGHT)
+                            next_y = MAP_HEIGHT - 1;
                         break;
                     case 2:
                         next_x = x - 1;
                         if (next_x < 0)
-                            next_x = 59;
+                            next_x = MAP_WIDTH - 1;
                         break;
                     }
                     next_mask = (unsigned char)explored[next_y][next_x];
@@ -397,8 +397,8 @@ void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
             }
         }
         y++;
-        if (y >= 40)
-            y = 39;
+        if (y >= MAP_HEIGHT)
+            y = MAP_HEIGHT - 1;
     }
 }
 

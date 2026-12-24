@@ -298,11 +298,11 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
     Center_List_Box(rows, list_box_items, title);
     Set_Redraw_Routine(Draw_List_Box, 1);
     done = 0;
-    up_button = -1000;
-    down_button = -1000;
+    up_button = NO_CONTROL;
+    down_button = NO_CONTROL;
     for (i = 0; i < 10; i++)
-        list_box_row_controls[i] = -1000;
-    cancel_area = -1000;
+        list_box_row_controls[i] = NO_CONTROL;
+    cancel_area = NO_CONTROL;
     while (!done) {
         picked = Get_Input();
         /* BUG: playing without a mouse, Esc does not close a list box. Get_Input gives -1 for Esc
@@ -325,10 +325,10 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
         Set_Draw_To_Back_Page();
         Draw_List_Box();
         Clear_Controls();
-        up_button = -1000;
-        down_button = -1000;
+        up_button = NO_CONTROL;
+        down_button = NO_CONTROL;
         for (i = 0; i < 10; i++)
-            list_box_row_controls[i] = -1000;
+            list_box_row_controls[i] = NO_CONTROL;
         for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
             if (list_box_scrolling == 1)
                 list_box_row_controls[i] = Add_Click_Area(list_box_left + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture),

@@ -23,7 +23,7 @@ int ok_button;
 int load_game_button;
 int quit_game_button;
 int load_screen_background; /* LOAD.LBX 0, or 11 on the settings screen */
-struct Mouse_Region load_screen_mouse_region = {1, 0, 0, 0, 319, 199};
+struct Mouse_Region load_screen_mouse_region = {CURSOR_HAND, 0, 0, 0, 319, 199};
 int settings_screen_state = -1; /* -1 none, 2 settings opened from the game's load/save screen, 3 back from settings */
 /* Runs the settings screen: loads MAGIC.SET (or the defaults), lets the player toggle each option, and
    writes MAGIC.SET back on OK; Esc leaves without writing, though the toggles stay in effect. Opened
@@ -132,7 +132,7 @@ void far Run_Settings_Screen(void)
     Disable_Redraw_Routine();
     Clear_Help_Regions();
     if (settings_screen_state == 2)
-        cur_screen = 1;
+        cur_screen = SCREEN_LOAD_SAVE;
     settings_screen_state = 3;
 }
 
@@ -293,10 +293,10 @@ void far Reset_Settings_And_Hall_Of_Fame(void)
     show_node_owners = 1;
     expanding_help = 1;
     movement_animations = 1;
-    setup_difficulty = 0;
+    setup_difficulty = DIFFICULTY_INTRO;
     setup_opponents = 4;
-    setup_magic = 1;
-    setup_land_size = 1;
+    setup_magic = MAGIC_NORMAL;
+    setup_land_size = LAND_MEDIUM;
     input_mode = 1;
     sound_mode = 2;
     for (i = 0; i < 8; i++)
@@ -311,7 +311,7 @@ void far Reset_Settings_And_Hall_Of_Fame(void)
 /* Sets the settings screen's help: its 21 regions from HLPENTRY.LBX entry 34. */
 void far Set_Settings_Screen_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", 34,(char *)help_regions, 0, 21, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_SETTINGS,(char *)help_regions, 0, 21, 10);
     Set_Help_Regions(help_regions, 21);
 }
 

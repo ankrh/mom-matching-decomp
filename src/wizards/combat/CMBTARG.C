@@ -283,14 +283,14 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
         break;
     case SPELL_TYPE_SUMMONING:     /* summoning: if the unit table is not full and player has fewer than 9 units in the battle,
                    a random free square of the 3 by 3 on player's side, the last one tried after 200 tries */
-        if (unit_count != 1000) {
+        if (unit_count != MAX_UNITS) {
             n = 0;
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].owner == player && battle_units[i].status == BATTLE_ACTIVE) {
                     n++;
                 }
             }
-            if (n < 9 && num_battle_units < 36) {
+            if (n < 9 && num_battle_units < MAX_BATTLE_UNITS) {
                 n = 0;
                 do {
                     if (player == combat_attacker) {
@@ -849,11 +849,11 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
     case SPELL_TYPE_DISENCHANT:
         /* Disenchant Area or Disenchant True, doubled by Runemaster, tripled if True */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
-        screen_transition = 3;
+        screen_transition = TRANSITION_DISSOLVE;
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
         Show_Back_Page();
-        screen_transition = 0;
+        screen_transition = TRANSITION_NONE;
         if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
             strength *= 2;
         }
@@ -882,11 +882,11 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
     case SPELL_TYPE_DISPEL_MAGIC:
         /* Dispel Magic or Dispel Magic True on the square, doubled by Runemaster, tripled if True */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
-        screen_transition = 3;
+        screen_transition = TRANSITION_DISSOLVE;
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
         Show_Back_Page();
-        screen_transition = 0;
+        screen_transition = TRANSITION_NONE;
         if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
             strength *= 2;
         }

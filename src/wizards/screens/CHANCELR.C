@@ -73,14 +73,14 @@ int far Run_Chancellor_Screen(int from_advisor)
     }
     num_lines = num_disbanded_units + num_grown_cities + destroyed_buildings_count + num_unit_spells_dissipated + num_city_spells_dissipated + num_killed_units + global_spells_dissipated + num_city_deaths;
     if (from_advisor == 1) {
-        if (random_events->plague_status == 2 && random_events->plague_player == 0) num_random_events++;
-        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) num_random_events++;
-        if (random_events->good_moon_status == 2) num_random_events++;
-        if (random_events->bad_moon_status == 2) num_random_events++;
-        if (random_events->red_conjunction_status == 2) num_random_events++;
-        if (random_events->green_conjunction_status == 2) num_random_events++;
-        if (random_events->blue_conjunction_status == 2) num_random_events++;
-        if (random_events->mana_short_status == 2) num_random_events++;
+        if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_player == 0) num_random_events++;
+        if (random_events->population_boom_status == EVENT_STATUS_LASTING && random_events->population_boom_player == 0) num_random_events++;
+        if (random_events->good_moon_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->bad_moon_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->red_conjunction_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->green_conjunction_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->blue_conjunction_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->mana_short_status == EVENT_STATUS_LASTING) num_random_events++;
         num_lines += num_random_events;
     }
     if (num_lines == 0) {
@@ -117,7 +117,7 @@ int far Run_Chancellor_Screen(int from_advisor)
     if (report_text_height > 127) {
         scroll_up_area = Add_Click_Area(28, 9, 288, 25, "U", -1);
         scroll_down_area = Add_Click_Area(28, 170, 288, 190, "D", -1);
-    } else { scroll_up_area = -1000; scroll_down_area = -1000; }  /* no scrolling: matches no input */
+    } else { scroll_up_area = NO_CONTROL; scroll_down_area = NO_CONTROL; }  /* no scrolling: matches no input */
     close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     while (!done) {
         input = Get_Input();
@@ -188,14 +188,14 @@ void far Draw_Turn_Event_Report(int from_advisor)
 
     num_random_events = 0;
     if (from_advisor != 0) {
-        if (random_events->plague_status == 2 && random_events->plague_player == 0) num_random_events++;
-        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) num_random_events++;
-        if (random_events->good_moon_status == 2) num_random_events++;
-        if (random_events->bad_moon_status == 2) num_random_events++;
-        if (random_events->red_conjunction_status == 2) num_random_events++;
-        if (random_events->green_conjunction_status == 2) num_random_events++;
-        if (random_events->blue_conjunction_status == 2) num_random_events++;
-        if (random_events->mana_short_status == 2) num_random_events++;
+        if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_player == 0) num_random_events++;
+        if (random_events->population_boom_status == EVENT_STATUS_LASTING && random_events->population_boom_player == 0) num_random_events++;
+        if (random_events->good_moon_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->bad_moon_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->red_conjunction_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->green_conjunction_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->blue_conjunction_status == EVENT_STATUS_LASTING) num_random_events++;
+        if (random_events->mana_short_status == EVENT_STATUS_LASTING) num_random_events++;
     }
     for (i = 0; i < 5; i++) heading_colors[i] = 0x2F;
     for (i = 0; i < 5; i++) text_colors[i] = 0x37;
@@ -208,37 +208,37 @@ void far Draw_Turn_Event_Report(int from_advisor)
         y += 11;
         Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
-        if (random_events->plague_status == 2 && random_events->plague_player == 0) {
+        if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_player == 0) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Plague in ");
             Draw_Far_String_Clipped(prefix_end_x, report_text_top + report_scroll_y + y, &city_list[random_events->plague_city]);
             y += 7;
         }
-        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) {
+        if (random_events->population_boom_status == EVENT_STATUS_LASTING && random_events->population_boom_player == 0) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Population Boom in ");
             Draw_Far_String_Clipped(prefix_end_x, report_text_top + report_scroll_y + y, &city_list[random_events->population_boom_city]);
             y += 7;
         }
-        if (random_events->good_moon_status == 2) {
+        if (random_events->good_moon_status == EVENT_STATUS_LASTING) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Good Moon");
             y += 7;
         }
-        if (random_events->bad_moon_status == 2) {
+        if (random_events->bad_moon_status == EVENT_STATUS_LASTING) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Bad Moon");
             y += 7;
         }
-        if (random_events->red_conjunction_status == 2) {
+        if (random_events->red_conjunction_status == EVENT_STATUS_LASTING) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Red Conjunction");
             y += 7;
         }
-        if (random_events->green_conjunction_status == 2) {
+        if (random_events->green_conjunction_status == EVENT_STATUS_LASTING) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Green Conjunction");
             y += 7;
         }
-        if (random_events->blue_conjunction_status == 2) {
+        if (random_events->blue_conjunction_status == EVENT_STATUS_LASTING) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Blue Conjunction");
             y += 7;
         }
-        if (random_events->mana_short_status == 2) {
+        if (random_events->mana_short_status == EVENT_STATUS_LASTING) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Mana Short");
             y += 7;
         }

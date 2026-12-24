@@ -13,7 +13,7 @@ void far Give_Items_To_Player(register int player, register int num_items, int *
             Show_Warning(message_buffer);
             Dissolve_To_Main_Screen();
             Hero_Items_Place_New_Items(num_items, items);
-            cur_screen = 5;
+            cur_screen = SCREEN_MAIN;
             Dissolve_To_Main_Screen();
         } else {
             AI_Distribute_Hero_Items(player, num_items, items);

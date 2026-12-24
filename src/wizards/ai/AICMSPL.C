@@ -726,7 +726,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         if (count > 0) {
             score += (count - 1) * 10 + 5;
         } else {
-            score = -1000;
+            score = NO_CONTROL;
         }
         break;
     case SPELL_RAISE_DEAD:  /* Raise Dead: with a fallen normal unit of player's to raise */

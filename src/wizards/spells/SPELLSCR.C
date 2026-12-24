@@ -112,7 +112,7 @@ void far Run_Summoning_Screen(int unit_type, int rarity, int player)
     int num_frames;
 
     Fade_Music_And_Stop_Sound();
-    spell_music = Load_LBX_Entry_Into_Space("Music", rarity + 13, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("Music", rarity + MUSIC_SUMMONING, music_buf);
     if (background_music == 1) {
         Play_Music_Or_Sound(spell_music);
     }
@@ -123,7 +123,7 @@ void far Run_Summoning_Screen(int unit_type, int rarity, int player)
     Redraw_And_Show_Main_Screen();
     Load_Summoning_Screen(unit_type, player);
     Set_Redraw_Routine(Draw_Summoning_Screen, 2);
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Clear_Controls();
     done_control = Add_Click_Area(0, 0, 319, 199, "", -1);
     if (spell_animations == 1) {
@@ -142,7 +142,7 @@ void far Run_Summoning_Screen(int unit_type, int rarity, int player)
         Draw_Summoning_Screen();
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
-        screen_transition = 0;
+        screen_transition = TRANSITION_NONE;
     }
     Disable_Redraw_Routine();
     Dissolve_To_Main_Screen();
@@ -236,9 +236,9 @@ int far Open_City_Spell_View(int city, int spell, int player)
 
     Fade_Music_And_Stop_Sound();
     if (spell_data[spell].type == SPELL_TYPE_CITY_CURSE) {
-        music_entry = 6;
+        music_entry = MUSIC_CITY_CURSE;
     } else {
-        music_entry = 0;
+        music_entry = MUSIC_SPELL;
     }
     Load_Spell_Music(spell, music_entry);
     if (background_music == 1) {
@@ -246,7 +246,7 @@ int far Open_City_Spell_View(int city, int spell, int player)
     }
     showing_prompt = 1;
     spell_screen_subject = city;
-    hovered_spell_screen_control = -1000;
+    hovered_spell_screen_control = NO_CONTROL;
     switch (spell) {    /* the feature the spell creates (100-106): its lot kept, the feature not drawn */
     case SPELL_MOVE_FORTRESS:
     case SPELL_SPELL_OF_RETURN:
@@ -346,7 +346,7 @@ void far Run_City_Spell_View(int city, int spell, int unused_player)
         Load_Spell_Sound(spell);
     }
     spell_screen_detail = 0;
-    screen_transition = 3;
+    screen_transition = TRANSITION_DISSOLVE;
     Set_Draw_To_Back_Page();
     Draw_City_Spell_View();
     Show_Back_Page();
@@ -510,9 +510,9 @@ void far Run_Global_Spell_Screen(int player, int spell)
         animation = spell_data[spell].effect.w;
     }
     if (animation > 21) {
-        spell_music = Load_LBX_Entry_Into_Space("Music", 40, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space("Music", MUSIC_NEW_SPELL, music_buf);
     } else {
-        spell_music = Load_LBX_Entry_Into_Space("Music", animation + 19, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space("Music", animation + MUSIC_GLOBAL_ENCHANTMENT, music_buf);
     }
     if (background_music == 1) {
         Play_Music_Or_Sound(spell_music);
@@ -551,7 +551,7 @@ void far Run_Global_Spell_Screen(int player, int spell)
             Load_Global_Spell_Pictures(spell, player);
         }
         if (spell_strength == 34) {
-            screen_transition = 3;
+            screen_transition = TRANSITION_DISSOLVE;
         }
         Set_Draw_To_Back_Page();
         Draw_Global_Spell_Screen();
@@ -609,7 +609,7 @@ void far Load_Target_Wizard_Screen(int spell)
     }
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    Load_LBX_Records_To_Buffer("hlpentry", 37, (char *)help_regions, 0, 7, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_TARGET_WIZARD, (char *)help_regions, 0, 7, 10);
 }
 
 /*

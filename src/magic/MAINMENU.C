@@ -3,19 +3,19 @@
  * the menu's pictures and the wizard portraits, and running the menu until the player quits.
  */
 #include "TYPES.H"
-unsigned (far *square_terrain)[40][60];         /* [plane][y][x]: terrain picture, taken mod 762 */
+unsigned (far *square_terrain)[MAP_HEIGHT][MAP_WIDTH];         /* [plane][y][x]: terrain picture, taken mod 762 */
 char far *walking_block_exits;
 char far *sailing_block_exits;
-unsigned char (far *square_landmass)[40][60];    /* [plane][y][x]: landmass number, 0 for none */
+unsigned char (far *square_landmass)[MAP_HEIGHT][MAP_WIDTH];    /* [plane][y][x]: landmass number, 0 for none */
 struct Magic_Node far *magic_nodes;
 struct Fortress_Site far *wizard_fortresses;
 struct Tower_Site far *tower_sites;
 struct Lair_Site far *lair_sites;
 struct City_Data far *city_list;
-unsigned char (far *square_terrain_specials)[40][60];    /* low nibble: the terrain special; high bits: flags */
-char (far *square_flags)[40][60];             /* low 3 bits: volcano owner + 1; 8 road, 0x10 enchanted road, 0x20 corruption */
-char (far *square_explored)[40][60];             /* 0 unexplored, 15 explored, 1-14 partly explored edges */
-char (far *square_movement_costs)[6][40][60];          /* [plane][movement type][y][x] */
+unsigned char (far *square_terrain_specials)[MAP_HEIGHT][MAP_WIDTH];    /* low nibble: the terrain special; high bits: flags */
+char (far *square_flags)[MAP_HEIGHT][MAP_WIDTH];             /* low 3 bits: volcano owner + 1; 8 road, 0x10 enchanted road, 0x20 corruption */
+char (far *square_explored)[MAP_HEIGHT][MAP_WIDTH];             /* 0 unexplored, 15 explored, 1-14 partly explored edges */
+char (far *square_movement_costs)[6][MAP_HEIGHT][MAP_WIDTH];          /* [plane][movement type][y][x] */
 char unused_terrain_minimap_colors[4];    /* the space of WIZARDS.EXE's terrain_minimap_colors */
 struct Path_Map far *path_map;
 char far *shared_city_area_squares;                       /* bit per square, planes 2400 bytes apart */
@@ -166,7 +166,7 @@ int unit_picture_buf; /* a unit's picture copied and recoloured to its owner's b
 char unused_main_screen_picture_space[834]; /* the space of WIZARDS.EXE's unused_964A through unused_998A (map view, unit view and main screen pictures); never used here */
 int work_picture_buf;
 int screen_space;
-int cur_screen; /* 0 city, 1 settings, 2 armies, 3 cities, 4 quit, 5 overland map, 6 magic, 8 production, 9 hero items, 10 turn reports, 12 cast, 14 advisors, 15 diplomacy */
+int cur_screen; /* a SCREEN_ constant */
 char unused_magic_exe_transition_zoom[6]; /* unused here: the space of WIZARDS.EXE's transition_zoom_steps, transition_zoom_y and transition_zoom_x */
 struct Random_Events far *random_events;
 char unused_magic_exe_cur_group_units[38]; /* unused here: the space of WIZARDS.EXE's num_cur_group_units and cur_group_units */
@@ -695,7 +695,7 @@ struct Magic_Exe_Race_Type magic_exe_race_types[14] = {
     {"Troll", 4, {11, 17, 34, 13, 0, 0, 0, 3, -2, 2}}
 };
 char *unused_magic_exe_realm_names[7] = {"", "Arcane", "Nature", "Sorcery", "Chaos", "Life", "Death"};
-struct Mouse_Region standard_mouse_regions[5] = {{1, 0, 0, 0, 319, 199}, {0, 0, 0, 0, 319, 199}, {6, 0, 0, 0, 319, 199}, {1, 0, 0, 0, 319, 199}, {7, 4, 0, 0, 319, 158}};
+struct Mouse_Region standard_mouse_regions[5] = {{CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_NONE, 0, 0, 0, 319, 199}, {CURSOR_WAIT, 0, 0, 0, 319, 199}, {CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_MOVE, 4, 0, 0, 319, 158}};
 char unused_M1F90[6] = {1, 2, 4, 8, 16, 32};
 char *magic_exe_retort_names[18] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery", "Sorcery Mastery", "Infernal Power", "Divine Power", "Sage Master", "Channeler", "Myrran", "Archmage", "Mana Focusing", "Node Mastery", "Famous", "Runemaster", "Conjurer", "Charismatic", "Artificer"};
 char unused_random_events_on[78] = {1, 0, 40, 0, 20, 0, 10, 0, 10, 0, -40, -1, -20, -1, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 125, 0, 125, 0, 125, 0, 100, 0, 125, 0, 90, 0, -106, 0, -106, 0, -106, 0, -106, 0, -106, 0, 100, 0, -106, 0, 75, 0, -56, 0, -56, 0, -56, 0, -56, 0, -56, 0, 110, 0, -56, 0, 60, 0}; /* words: random_events_on (1), personality_relation_bonus[11..16], then ai_difficulty_percent rows 0-3 */ /* words: random_events_on (1), personality_relation_bonus[11..16], then ai_difficulty_percent rows 0-3 */
@@ -709,7 +709,7 @@ int unused_ai_objective_bonus_6_2[1] = {0x500}; /* ai_building_objective_bonus[6
 char unused_ai_objective_bonus_6_4[4] = {0, 0, 5, 0}; /* ai_building_objective_bonus[6][4] to [7][2] */
 int unused_ai_objective_bonus_7_3[2] = {0x500, 0x500}; /* ai_building_objective_bonus[7][3] to [8][1] */
 char unused_ai_objective_bonus_8_2[28] = {0, 0, 3, 0, 0, 0, 0, 10, 10, 0, 15, 0, 30, 0, 10, 0, 10, 0, 15, 0, 15, 0, 10, 0, 10, 0, 10, 0}; /* ai_building_objective_bonus[8][2] to [9][4], then ai_building_category_weight's 10 words */
-struct Mouse_Region main_menu_mouse_region[1] = {{1, 0, 0, 0, 319, 199}};
+struct Mouse_Region main_menu_mouse_region[1] = {{CURSOR_HAND, 0, 0, 0, 319, 199}};
 char unused_M206A[2] = {0, 0};
 int main_menu_frame = 0; /* steps 0-19 with each main menu redraw; nothing reads it */
 unsigned _ovrbuffer = 0x1000;
@@ -831,7 +831,7 @@ void far main(int unused_argc, char **argv)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Set_Draw_To_Back_Page();
     Stop_Music();
-    menu_music = Load_LBX_Entry("music", 104);
+    menu_music = Load_LBX_Entry("music", MUSIC_MAIN_MENU);
     if (background_music == 1)
         Play_Music_Or_Sound(menu_music);
     Load_Palette(0, -1);
@@ -981,7 +981,7 @@ int far Run_Main_Menu(void)
         help_regions[0].x2 = 211;
         help_regions[0].y2 = 162;
     } else {
-        load_control = -1000;
+        load_control = NO_CONTROL;
         continue_row = 1;
     }
     if (continue_save_exists != 0) {
@@ -992,7 +992,7 @@ int far Run_Main_Menu(void)
         help_regions[1].x2 = 211;
         help_regions[1].y2 = continue_row * 12 + 149;
     } else {
-        continue_control = -1000;
+        continue_control = NO_CONTROL;
     }
     new_game_control = Add_Click_Area(108, 162, 211, 173, "", -1);
     help_regions[2].help_entry = 630;
@@ -1015,11 +1015,11 @@ int far Run_Main_Menu(void)
     if (continue_save_exists != 0)
         continue_hotkey = Add_Hotkey("C", -1);
     else
-        continue_hotkey = -1000;
+        continue_hotkey = NO_CONTROL;
     if (saved_games_exist != 0)
         load_hotkey = Add_Hotkey("L", -1);
     else
-        load_hotkey = -1000;
+        load_hotkey = NO_CONTROL;
     new_game_hotkey = Add_Hotkey("N", -1);
     hall_of_fame_hotkey = Add_Hotkey("H", -1);
     quit_hotkey = Add_Hotkey("Q", -1);
@@ -1152,7 +1152,7 @@ void far Load_Spell_Data(void)
    Load, New Game and Quit, without Hall of Fame. Nothing calls it; Run_Main_Menu builds its five regions itself. */
 void far Unused_Set_Main_Menu_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry", 25, (char *)help_regions, 0, 4, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_MAIN_MENU, (char *)help_regions, 0, 4, 10);
     Set_Help_Regions(help_regions, 4);
 }
 

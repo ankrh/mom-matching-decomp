@@ -40,7 +40,7 @@ void far Compute_Wizards_Power(void)
         wizard_records[i].power = 0;
         unused[i] = 0;
     }
-    if (random_events->mana_short_status == 2)
+    if (random_events->mana_short_status == EVENT_STATUS_LASTING)
         return;
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].owner > PLAYER_NONE) {
@@ -50,7 +50,7 @@ void far Compute_Wizards_Power(void)
             } else {
                 node_power = magic_nodes[i].power * (game_magic + 1) / 2;
                 /* node type 0 sorcery, 1 nature, 2 chaos */
-                if (random_events->red_conjunction_status == 2) {
+                if (random_events->red_conjunction_status == EVENT_STATUS_LASTING) {
                     if (magic_nodes[i].type == NODE_SORCERY)
                         node_power /= 2;
                     if (magic_nodes[i].type == NODE_NATURE)
@@ -58,7 +58,7 @@ void far Compute_Wizards_Power(void)
                     if (magic_nodes[i].type == NODE_CHAOS)
                         node_power *= 2;
                 }
-                if (random_events->blue_conjunction_status == 2) {
+                if (random_events->blue_conjunction_status == EVENT_STATUS_LASTING) {
                     if (magic_nodes[i].type == NODE_SORCERY)
                         node_power *= 2;
                     if (magic_nodes[i].type == NODE_NATURE)
@@ -66,7 +66,7 @@ void far Compute_Wizards_Power(void)
                     if (magic_nodes[i].type == NODE_CHAOS)
                         node_power /= 2;
                 }
-                if (random_events->green_conjunction_status == 2) {
+                if (random_events->green_conjunction_status == EVENT_STATUS_LASTING) {
                     if (magic_nodes[i].type == NODE_SORCERY)
                         node_power /= 2;
                     if (magic_nodes[i].type == NODE_NATURE)
@@ -124,9 +124,9 @@ int far Unit_Gold_Upkeep(int unit)
     if (unit_list[unit].mutations & MUTATION_UNDEAD)
         upkeep = 0;
     if (unit_list[unit].owner != 0) {
-        if (game_difficulty == 4)
+        if (game_difficulty == DIFFICULTY_IMPOSSIBLE)
             upkeep /= 2;
-        if (game_difficulty == 3)
+        if (game_difficulty == DIFFICULTY_HARD)
             upkeep = upkeep * 3 / 4;
     }
     return upkeep;

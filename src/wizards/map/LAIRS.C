@@ -78,7 +78,7 @@ int far Enter_Lair(register int lair, register int player)
     result = 1;
     if (player == human_player) {
         if (event_music == 1) {
-            music = Load_LBX_Entry_Into_Space("MUSIC", 105, music_buf);
+            music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_SITE_DISCOVERY, music_buf);
             Play_Music_Or_Sound(music);
         }
         result = Ask_Enter_Lair(lair);
@@ -524,9 +524,9 @@ int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, i
         bottom_y = 75;
     bottom_y += message_box_y + 6;
     Clear_Controls();
-    yes_button = -1000;
-    no_button = -1000;
-    unused_box_area = -1000;
+    yes_button = NO_CONTROL;
+    no_button = NO_CONTROL;
+    unused_box_area = NO_CONTROL;
     if (treasure_box_has_buttons == 1) {
         yes_button = Add_Button(message_box_x + 100, bottom_y + 5, "", confirm_yes_button, "Y", -1);
         no_button = Add_Button(message_box_x + 17, bottom_y + 5, "", confirm_no_button, "N", -1);

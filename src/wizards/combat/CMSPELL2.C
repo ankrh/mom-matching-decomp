@@ -285,13 +285,13 @@ void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, ch
     } else {
         strcpy(message_buffer, "The power of the ");
         switch (combat_map->structure) {
-        case 9:
+        case STRUCTURE_SORCERY_NODE:
             strcat(message_buffer, "Sorcery");
             break;
-        case 10:
+        case STRUCTURE_CHAOS_NODE:
             strcat(message_buffer, "Chaos");
             break;
-        case 11:
+        case STRUCTURE_NATURE_NODE:
             strcat(message_buffer, "Nature");
             break;
         }
@@ -555,7 +555,7 @@ void far Move_By_Teleporting(int unit, int x, int y)
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
-        sound = Append_LBX_Entry_To_Space("soundfx", 11, world_data_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", SOUND_TELEPORT, world_data_space);
         Play_Music_Or_Sound(sound);
     }
     Draw_Unit_Figures_Picture(unit);
@@ -619,7 +619,7 @@ void far Move_By_Merging(int unit, int x, int y)
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
-        sound = Append_LBX_Entry_To_Space("soundfx", 12, world_data_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", SOUND_TUNNELING, world_data_space);
         Play_Music_Or_Sound(sound);
     }
     Draw_Unit_Figures_Picture(unit);
@@ -695,7 +695,7 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
-        spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", 107, world_data_space);
+        spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", SOUND_COMBAT_SUMMONING, world_data_space);
     } else {
         spell_sound = -1;
     }
@@ -797,7 +797,7 @@ void far Add_Vortex(int owner, int x, int y)
 }
 
 /* While the player moves Magic Vortex vortex: marks its square and sets the cursor over the whole
-   screen, the move cursor (7) on a square next to it that it may move to, else 3. */
+   screen, the move cursor on a square next to it that it may move to, else 3. */
 void far Set_Vortex_Move_Cursor(int vortex)
 {
     int x;
@@ -806,7 +806,7 @@ void far Set_Vortex_Move_Cursor(int vortex)
     int y;
     int offset;
 
-    combat_mouse_region->cursor = 3;
+    combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
     offset = 4;
     pointer_x = Get_Pointer_X() + offset;
     pointer_y = Get_Pointer_Y() + offset;
@@ -824,7 +824,7 @@ void far Set_Vortex_Move_Cursor(int vortex)
             mouse_tile_shown = 1;
             mouse_tile_x = x;
             mouse_tile_y = y;
-            combat_mouse_region->cursor = 7;
+            combat_mouse_region->cursor = CURSOR_MOVE;
         }
     }
     combat_mouse_region->hotspot = 2;
@@ -898,7 +898,7 @@ void far Move_Vortexes(void)
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
-        spell_sound = Append_LBX_Entry_To_Space("soundfx", 7, world_data_space);    /* the vortex's sound */
+        spell_sound = Append_LBX_Entry_To_Space("soundfx", SOUND_VORTEX, world_data_space);
         Undo_Space_To_Mark(world_data_space);
     }
     for (i = 0; i < num_vortexes; i++) {
@@ -998,11 +998,11 @@ int far Cast_Call_Chaos(int caster, int animate)
     int player;
     int screen_x;
     int screen_y;
-    int effects[36];
+    int effects[MAX_BATTLE_UNITS];
     int effect_animations[8];
-    int delays[36];
-    int unit_x[36];
-    int unit_y[36];
+    int delays[MAX_BATTLE_UNITS];
+    int unit_x[MAX_BATTLE_UNITS];
+    int unit_y[MAX_BATTLE_UNITS];
     int i;
 
     player = caster > 19 ? caster - 20 : battle_units[caster].owner;

@@ -168,7 +168,7 @@ void far Draw_Combat_Map(void)
                        animation on square (6, 11) is drawn 14 pixels too far right.
                        Combat_Square_To_Screen gives the square's x as 78, 14 more than this loop's
                        64, and adding back the 46 or 10 leaves x there. */
-                    if (combat_map->structure == 9 && square_x == 6 && square_y == 11) {
+                    if (combat_map->structure == STRUCTURE_SORCERY_NODE && square_x == 6 && square_y == 11) {
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 46;
                         y -= 15;
@@ -177,7 +177,7 @@ void far Draw_Combat_Map(void)
                         x += 46;
                         y += 15;
                     }
-                    if (combat_map->structure == 10 && square_x == 6 && square_y == 11) {
+                    if (combat_map->structure == STRUCTURE_CHAOS_NODE && square_x == 6 && square_y == 11) {
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 10;
                         y -= 2;
@@ -227,7 +227,7 @@ void far Draw_Combat_Map(void)
                             }
                         }
                     }
-                    if (combat_map->structure == 1 && square_x == 6 && square_y == 11) {
+                    if (combat_map->structure == STRUCTURE_OUTPOST && square_x == 6 && square_y == 11) {
                         Draw_Clipped_Picture(x, y, combat_outpost_ground_picture);
                     }
                     /* BUG: an outpost under Flying Fortress is drawn without its cloud, though the
@@ -235,7 +235,7 @@ void far Draw_Combat_Map(void)
                        city_enchantments for an outpost too, and Block_Moves_Through_City_Walls
                        acts on city_enchantments[CITY_SPELL_FLYING_FORTRESS], but this test leaves out structure 1. Fixed in
                        CP 1.60 (W541FIX). */
-                    if ((combat_map->structure == 2 || combat_map->structure == 3) && square_x == 8 && square_y == 13) {
+                    if ((combat_map->structure == STRUCTURE_CITY || combat_map->structure == STRUCTURE_FORTRESS_CITY) && square_x == 8 && square_y == 13) {
                         /* city enchantment 8, Flying Fortress: the city stands on a cloud */
                         if (combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] != 0) {
                             Draw_Clipped_Picture(x - 48, y - 48, flying_fortress_pictures[0]);
@@ -421,55 +421,55 @@ void far Add_Combat_Structures(void)
     register int picture;
     register int i;
 
-    if (combat_map->structure != 0) {
+    if (combat_map->structure != STRUCTURE_NONE) {
         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
         switch (combat_map->structure) {
-        case 1:
+        case STRUCTURE_OUTPOST:
             picture = combat_outpost_picture;
             break;
-        case 2:
+        case STRUCTURE_CITY:
             picture = 0;
             break;
-        case 3:
+        case STRUCTURE_FORTRESS_CITY:
             picture = combat_fortress_picture;
             break;
-        case 4:
+        case STRUCTURE_RUINS:
             picture = combat_ruins_picture;
             break;
-        case 5:
+        case STRUCTURE_TOWER:
             picture = combat_tower_picture;
             break;
-        case 6:
+        case STRUCTURE_CAVE:
             picture = combat_cave_picture;
             break;
-        case 7:
+        case STRUCTURE_ANCIENT_TEMPLE:
             picture = combat_ancient_temple_picture;
             break;
-        case 8:
+        case STRUCTURE_ABANDONED_KEEP:
             picture = combat_abandoned_keep_picture;
             break;
-        case 9:     /* the sorcery and chaos nodes are drawn with the terrain */
+        case STRUCTURE_SORCERY_NODE:     /* the sorcery and chaos nodes are drawn with the terrain */
             picture = 0;
             break;
-        case 10:
+        case STRUCTURE_CHAOS_NODE:
             picture = 0;
             break;
-        case 11:
+        case STRUCTURE_NATURE_NODE:
             picture = combat_nature_node_picture;
             break;
-        case 12:
+        case STRUCTURE_FALLEN_TEMPLE:
             picture = combat_fallen_temple_picture;
             break;
         }
         if (picture != 0) {
-            if (combat_map->structure == 11) {
+            if (combat_map->structure == STRUCTURE_NATURE_NODE) {
                 Add_Combat_Draw_Entry(x, y, picture, 16, 15, 0, 0, 0, 0, 0, 0, 0, 0);
             } else {
                 Add_Combat_Draw_Entry(x, y, picture, 15, Get_Bitmap_Height(picture) - 21, 0, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
-    if (combat_map->structure == 2 || combat_map->structure == 3) {
+    if (combat_map->structure == STRUCTURE_CITY || combat_map->structure == STRUCTURE_FORTRESS_CITY) {
         for (i = 0; i < combat_map->num_houses; i++) {
             Combat_Square_To_Screen(combat_map->house_x[i], combat_map->house_y[i], 0, 0, &x, &y);
             y += 2;
