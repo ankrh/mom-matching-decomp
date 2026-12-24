@@ -98,6 +98,9 @@ city at its maximum population builds Trade Goods instead of Housing.` One such 
 patch per routine or global; a patch that fixes an earlier patch goes into the sentence of the
 patch it fixes; changes without a patch file, and Caster of Magic's, are left out.
 `index.html` shows them with the routine (user, 2026-12-23).
+`AIL.ASM`, `AIL.INC` and `AIL.MAC` are John Miles' released source of the Audio Interface Library
+2.14, kept as he published them: the rules on names and comments do not apply to them, and its
+routines keep his names wherever the game's code calls them.
 
 ## Names
 

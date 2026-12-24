@@ -67,14 +67,19 @@ def asm_comment_above(lines, i, name):
     `;` comment holding its prototype (`... name(...)`, perhaps over several lines), searched for
     upward as far as the routine before; the description is the comment's first paragraph without
     the prototype, and then the whole comment without it. A routine with no such comment (a LABEL)
-    takes its line's own comment."""
+    takes its line's own comment and the comment lines that go on from it."""
     j = i - 1
     while j >= 0 and not re.search(r'\b' + re.escape(name) + r'\s*\(', lines[j]) \
             and not re.search(r'\bENDP\b', lines[j], re.I):
         j -= 1
     if j < 0 or not lines[j].lstrip().startswith(';') or re.search(r'\bENDP\b', lines[j], re.I):
         own = lines[i].split(';', 1)
-        return '', own[1].strip() if len(own) > 1 else '', ''
+        text = [own[1].strip()] if len(own) > 1 else ['']
+        # a comment that goes on in the lines below, or beside the routine's USES
+        while text[0] and i + 1 < len(lines) and re.match(r'\s*(USES\b[^;]*)?;', lines[i + 1], re.I):
+            i += 1
+            text.append(lines[i].split(';', 1)[1].strip())
+        return '', ' '.join(text).strip(), ''
     k = j
     while k > 0 and lines[k - 1].lstrip().startswith(';'):
         k -= 1
@@ -106,7 +111,7 @@ def opening_comment(text, asm, routines):
         for ln in lines:
             if not ln.startswith(';'):
                 break
-            block.append(ln[1:].strip())
+            block.append(re.sub(r'[\x80-\xff]+', ' ', ln[1:]).strip())     # no box-drawing
     else:
         if not text.startswith('/*'):
             return ''
@@ -146,6 +151,7 @@ def scan(path, names):
         end = starts[k + 1][0] if k + 1 < len(starts) else len(lines)
         if asm:
             proto, desc, whole = asm_comment_above(lines, i, n)
+            end = next((j for j in range(i + 1, end) if re.match(r'(\w+)?\s+ENDP\b', lines[j], re.I)), end)
             body = '\n'.join(re.sub(r';.*', '', ln) for ln in lines[i:end])
         else:
             proto = lines[i].strip()

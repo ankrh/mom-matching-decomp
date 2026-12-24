@@ -24,7 +24,7 @@ import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
-from match import (TASM_OPTS, Exe, Obj, compare, compile_candidate, data_problems,  # noqa: E402
+from match import (Exe, Obj, compare, compile_candidate, data_problems,  # noqa: E402
                        game_exe, scratch)
 from version import symbols_path, PREFIX, VERSION, Manifest, Symbols, place  # noqa: E402
 
@@ -33,7 +33,7 @@ SLACK = 16          # a segment starts within the paragraph of its frame
 
 def build(version, man):
     """{object name: Obj} of the whole version."""
-    cfg = {'bcc': man.bcc, 'tasm': man.tasm or TASM_OPTS, 'src': os.path.abspath(version)}
+    cfg = {**man.options(), 'src': os.path.abspath(version)}
     with scratch() as tmp:
         cfg['build'] = os.path.join(tmp, 'build')
         built, err = compile_candidate(cfg, tmp)

@@ -1359,7 +1359,7 @@ def main():
             print(f'ds:0x{lo:04X}..0x{hi:04X} {hi - lo:5}  {stem or "(no owner)":8} '
                   f'{len(names)} named')
         return 0
-    cfg = {'bcc': man.bcc, 'tasm': man.tasm}
+    cfg = man.options()
     v = Version(a.version, got)
     refs = references(got['objs'], got['symbols'])
     owners = {}

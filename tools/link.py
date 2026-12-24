@@ -134,7 +134,7 @@ def link_one(a, exe):
     """Relink exe and compare it with the game's: 0 when they are the same."""
     game = Exe(game_exe(exe))
     man = Manifest(a.version)
-    cfg = {'bcc': man.bcc, 'tasm': man.tasm}
+    cfg = man.options()
     with scratch('_link') as tmp:
         objdir = build(a.version, tmp, cfg)
         path, msgs = link(objdir, game.name, man.link_file(exe), man.macro('LFLAGS', BC='C:'), cfg,

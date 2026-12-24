@@ -4,7 +4,7 @@ version still verifies (match.py verify, every executable).
 
     rename.py OLD NEW [OLD NEW ...]        a routine, a global or a record type (struct tag)
     rename.py TYPE.FIELD NEW [...]         a field of record type TYPE
-    rename.py OLD.C NEW.C [...]            a source file (.C, .ASM, .H or .INC)
+    rename.py OLD.C NEW.C [...]            a source file (.C, .ASM, .H, .INC or .MAC)
     rename.py --from FILE                  the pairs in FILE, one `OLD NEW` per line
                                                (a `#` starts a comment)
 
@@ -38,9 +38,9 @@ from match import compile_candidate, toolchain  # noqa: E402
 from version import (HEADER, ROOT, TYPES, VERSION, Manifest, build_files, source_files, symbols_path,  # noqa: E402
                      version_path)  # noqa: E402
 
-TEXT = ('.C', '.H', '.ASM', '.INC', '.MD')        # the version's files a name is renamed in
-SOURCE = ('.C', '.H', '.ASM', '.INC')              # a source file's kinds, which a file rename keeps
-NAME_83 = re.compile(r'[A-Z0-9_]{1,8}\.(?:C|H|ASM|INC)')
+TEXT = ('.C', '.H', '.ASM', '.INC', '.MAC', '.MD')  # the version's files a name is renamed in
+SOURCE = ('.C', '.H', '.ASM', '.INC', '.MAC')       # a source file's kinds, which a file rename keeps
+NAME_83 = re.compile(r'[A-Z0-9_]{1,8}\.(?:C|H|ASM|INC|MAC)')
 KEYWORDS = set('''auto break case char const continue default do double else enum extern float for
 goto if int long register return short signed sizeof static struct switch typedef union unsigned
 void volatile while asm cdecl far huge interrupt near pascal _cs _ds _es _ss _export _loadds
@@ -87,7 +87,7 @@ def check_new(texts, new, symbols_text, field_of=None):
         return f'{new}: already a field of that struct' if word(new).search(field_of) else None
     if f'"{new}"' in symbols_text:
         return f'{new}: symbols.json already has it'
-    used = [f for f, t in texts.items() if word(new, f.upper().endswith(('.ASM', '.INC'))).search(t)]
+    used = [f for f, t in texts.items() if word(new, f.upper().endswith(('.ASM', '.INC', '.MAC'))).search(t)]
     return f'{new}: already in {", ".join(used)}' if used else None
 
 
@@ -95,7 +95,7 @@ def rename_name(texts, old, new):
     """texts with the identifier old renamed new, and the number of uses renamed."""
     n = 0
     for f, t in texts.items():
-        pat = word(old, f.upper().endswith(('.ASM', '.INC')))
+        pat = word(old, f.upper().endswith(('.ASM', '.INC', '.MAC')))
         t, k = pat.subn(lambda m: m.group(1) + new, t)
         texts[f], n = t, n + k
     return n

@@ -17,11 +17,13 @@ what it does and how to run it.
 - The version's source in a tree, `src/` at the repository's root (`version.py` gives its
   layout): a C or assembly file per code segment, two headers (one of record layouts, one of
   globals and prototypes that every file includes), and the build: a `MAKEFILE` whose `CFLAGS`,
-  `AFLAGS` and `LFLAGS` give the compiler's, assembler's and linker's options and whose rule for
+  `AFLAGS` and `LFLAGS` give the compiler's, assembler's and linker's options, whose rule for
+  an assembly file may add options of its own (`$(AS) /m $**`) and whose rule for
   each executable may set DOS's date before linking (`date MM/DD/YYYY`), and a link response file
   per executable (`WIZARDS.LNK`) naming its objects in link order. A file's routines are those it
   defines that `symbols.json` gives an address in the executable; a `PROC` that holds a public
-  code `LABEL` counts as that label's. `verify` also checks that the MAKEFILE builds each file
+  code `LABEL` counts as that label's; one that `symbols.json` does not name is
+  checked among the bytes of its file that lie outside its routines. `verify` also checks that the MAKEFILE builds each file
   from where it lies and lists each executable's objects as its link file does.
 - `symbols.json`, beside `project.json`, giving each routine's and global's address in each
   executable that holds it (`version.py` gives its format). Source file names are unique; the

@@ -51,7 +51,7 @@ FILE_PREFIX = '(?:' + '|'.join(re.escape(p) for p in PREFIX.values()) + ')'
 WIDTH = 100
 SOURCE_DIR = PROJECT['source']['dir']               # a version's source tree, in its directory
 SHARED_DIR = PROJECT['source']['shared']            # its folder of files built into several exes
-SOURCES = ('.c', '.h', '.asm', '.inc')
+SOURCES = ('.c', '.h', '.asm', '.inc', '.mac')
 UNITS = ('.c', '.asm')                              # those that compile; the rest are headers
 
 
@@ -272,6 +272,9 @@ class Manifest:
         make = open(os.path.join(root, 'MAKEFILE'), encoding='latin1').read().replace('\r', '')
         self.macros = dict(re.findall(r'^(\w+)\s*=[ \t]*(.*?)[ \t]*$', make, re.M))
         self.bcc, self.tasm = self.macro('CFLAGS'), self.macro('AFLAGS') or None
+        # {file: the options its own rule gives after $(AS), before those of every assembly file}
+        self.own = {os.path.basename(p.replace('\\', '/')).upper(): o.strip() for p, o in
+                    re.findall(r'^\w+\.OBJ:[ \t]*(\S+\.ASM)\n\t\$\(AS\)((?: +/\S+)+) ', make, re.M | re.I)}
         self.dates = {}                         # {exe: (month, day, year)} its link sets DOS's date to
         for e in EXES:
             m = re.search(r'^' + re.escape(e) + r':[^\n]*\n((?:\t[^\n]*\n)*)', make + '\n', re.M | re.I)
@@ -291,6 +294,10 @@ class Manifest:
         """The MAKEFILE's macro name, its $(X) expanded, given's values taking the place of its own."""
         value = given[name] if name in given else self.macros.get(name, '')
         return re.sub(r'\$\((\w+)\)', lambda m: self.macro(m.group(1), **given), value)
+
+    def options(self):
+        """The compiler's and assembler's options, as match.py's builds take them."""
+        return {'bcc': self.bcc, 'tasm': self.tasm, 'tasm_own': self.own}
 
     def link_file(self, exe):
         """The path of exe's link response file."""

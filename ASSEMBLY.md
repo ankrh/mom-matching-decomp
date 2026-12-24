@@ -9,20 +9,22 @@ or at the top of each .ASM file, names its kind here.
 
 ## Files written in assembly
 
-These 22 files hold code that Borland C++ did not compile:
+`AIL.ASM`, the Audio Interface Library's runtime, is its author's own source (`README.md`), so
+its assembly needs no evidence. These 21 files, which are reconstructed, hold code that Borland
+C++ did not compile:
 
 - the engine's DOS layer: `TIMER.ASM`, `DOSDISK.ASM`, `DOSFIND.ASM`, `DOSEXIT.ASM`;
 - its memory and files: `FARMEM.ASM`, `LBXFILE.ASM`, `EMS.ASM`;
 - its graphics: `VGAMODE.ASM`, `VGADRAW.ASM`, `VGAPAL.ASM`, `FONT.ASM`, `EMMANIM.ASM`,
   `TRANSIT.ASM`, `PAGES.ASM`, `FRAME.ASM`, `CLIPFRM.ASM`, `EMMFRM.ASM`, `BITMAP.ASM`, `TRIG.ASM`;
-- its mouse and sound: `MOUSE.ASM`, and `AIL.ASM`, the Audio Interface Library's runtime;
+- its mouse: `MOUSE.ASM`;
 - one file of the game itself: `PATHGRID.ASM`, the grid search behind the map's movement paths.
 
 Three things show it.
 
 - **Their routines are not compiled code.** All 2,099 C routines start with Borland's prologue,
-  `push bp; mov bp, sp`, then perhaps `sub sp, N` and `push si; push di`. Of the 262 routines in
-  these files, 258 have no frame at all, or save ES or DS too (`push es; push ds; push si;
+  `push bp; mov bp, sp`, then perhaps `sub sp, N` and `push si; push di`. Of the 189 routines in
+  these files, 185 have no frame at all, or save ES or DS too (`push es; push ds; push si;
   push di`, and other orders), which compiled code never does. The other four lie in the same
   segments as such routines, and a segment is one object file, from one source file.
 - **They lack the inline assembler's encodings.** Many instructions have two encodings. Borland's

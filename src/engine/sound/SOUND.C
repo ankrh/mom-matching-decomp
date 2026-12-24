@@ -160,38 +160,38 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     if (digi_driver > 0) {
         digi_driver_image = Segment_To_Far_Pointer(Load_LBX_Entry("SNDDRV.LBX", (digi_driver - 1) * 2 + 1));
     }
-    AIL_Startup();
+    AIL_startup();
     if (music_driver > 1) {
-        music_driver_handle = AIL_Register_Driver(music_driver_image);
+        music_driver_handle = AIL_register_driver(music_driver_image);
     }
     if (digi_driver > 0) {
-        digi_driver_handle = AIL_Register_Driver(digi_driver_image);
+        digi_driver_handle = AIL_register_driver(digi_driver_image);
     }
     if (music_driver_handle == -1 && music_driver > 1) {
-        AIL_Shutdown(0L);
+        AIL_shutdown(0L);
         playback_mode = 0;
         Quit_With_Sound_Error(1);
     }
     if (digi_driver_handle == -1 && digi_driver > 0) {
-        AIL_Shutdown(0L);
+        AIL_shutdown(0L);
         playback_mode = 0;
         Quit_With_Sound_Error(2);
     }
     if (music_driver > 1) {
-        music_driver_description = AIL_Describe_Driver(music_driver_handle);
+        music_driver_description = AIL_describe_driver(music_driver_handle);
     }
     if (digi_driver > 0) {
-        digi_driver_description = AIL_Describe_Driver(digi_driver_handle);
+        digi_driver_description = AIL_describe_driver(digi_driver_handle);
     }
     /* the driver type is tested before whether there is a driver: with none, the test reads
        through the unset description pointer, harmlessly, as the && then fails */
     if (music_driver_description->driver_type != 3 && music_driver > 1) {    /* not XMIDI */
-        AIL_Shutdown(0L);
+        AIL_shutdown(0L);
         playback_mode = 0;
         Quit_With_Sound_Error(3);
     }
     if (digi_driver_description->driver_type != 2 && digi_driver > 0) {      /* not DSP */
-        AIL_Shutdown(0L);
+        AIL_shutdown(0L);
         playback_mode = 0;
         Quit_With_Sound_Error(4);
     }
@@ -226,7 +226,7 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     }
     /* if the card is not found with the given settings, try again with the driver's own */
     if (music_driver > 1) {
-        if (AIL_Detect_Device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
+        if (AIL_detect_device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
             if (music_settings_given) {
                 /* BUG: when the music card is not found at the settings INSTALL gave it, the
                    retry meant to use the driver's own settings uses stray ones, and can quit the
@@ -238,21 +238,21 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
                 music_driver_description->dma_channel = music_dma_default;
                 music_driver_description->io_port = music_io_default;
                 music_driver_description->irq = music_irq_default;
-                if (AIL_Detect_Device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
+                if (AIL_detect_device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
                               music_driver_description->drq) == 0) {
-                    AIL_Shutdown(0L);
+                    AIL_shutdown(0L);
                     playback_mode = 0;
                     Quit_With_Sound_Error(5);
                 }
             } else {
-                AIL_Shutdown(0L);
+                AIL_shutdown(0L);
                 playback_mode = 0;
                 Quit_With_Sound_Error(6);
             }
         }
     }
     if (digi_driver > 0) {
-        if (AIL_Detect_Device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq) == 0) {
+        if (AIL_detect_device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq) == 0) {
             if (digi_settings_given) {
                 /* BUG: when the card of digi driver 6 or 7 is not found at the settings INSTALL
                    gave it, the retry meant to use the driver's own settings probes a stray I/O
@@ -263,24 +263,24 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
                 digi_driver_description->dma_channel = digi_dma_default;
                 digi_driver_description->io_port = digi_io_default;
                 digi_driver_description->irq = digi_irq_default;
-                if (AIL_Detect_Device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel,
+                if (AIL_detect_device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel,
                               digi_driver_description->drq) == 0) {
-                    AIL_Shutdown(0L);
+                    AIL_shutdown(0L);
                     playback_mode = 0;
                     Quit_With_Sound_Error(7);
                 }
             } else {
-                AIL_Shutdown(0L);
+                AIL_shutdown(0L);
                 playback_mode = 0;
                 Quit_With_Sound_Error(8);
             }
         }
     }
     if (digi_driver > 0) {
-        AIL_Init_Driver(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq);
+        AIL_init_driver(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq);
     }
     if (music_driver > 1) {
-        AIL_Init_Driver(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
+        AIL_init_driver(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
     }
     /* LATENT BUG: with only a digi driver, the music would get a state table, timbre file name
        and timbre cache made for no driver: a one-paragraph table and a FAT. name read from the
@@ -288,20 +288,20 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
        music_driver_handle -1 (for which the AIL calls return 0) and the unset
        music_driver_description (0:0); nothing uses them, as playback_mode then stays below 2
        and no music plays */
-    state_table_size = AIL_State_Table_Size(music_driver_handle);
+    state_table_size = AIL_state_table_size(music_driver_handle);
     state_table_seg = Allocate_Far_Space((state_table_size >> 4) + 1);
     sequence_state_table = (long)Segment_To_Far_Pointer(state_table_seg);
     strcpy(timbre_file_name, "FAT.");
     Far_String_Copy(timbre_file_suffix, 0, music_driver_description->data_suffix);
     strcat(timbre_file_name, timbre_file_suffix);
-    timbre_cache_size = AIL_Timbre_Cache_Size(music_driver_handle);
+    timbre_cache_size = AIL_default_timbre_cache_size(music_driver_handle);
     if (timbre_cache_size > 2000) {
         timbre_cache_size = 2000;
     }
     if (timbre_cache_size != 0) {
         timbre_cache_seg = Allocate_Far_Space(((unsigned long)timbre_cache_size >> 4) + 1);
         timbre_cache = Segment_To_Far_Pointer(timbre_cache_seg);
-        AIL_Define_Timbre_Cache(music_driver_handle, timbre_cache, timbre_cache_size);
+        AIL_define_timbre_cache(music_driver_handle, timbre_cache, timbre_cache_size);
     }
     sound_initialized = 1;
     timbre_buffer_seg = Allocate_Far_Space(20);    /* paragraphs */
@@ -338,7 +338,7 @@ int far Play_Music_Or_Sound(int entry_seg)
        VOC data has been formatted; the data follows in the next paragraph */
     if (playback_mode == 2) {
         if (Far_Peek_Word(entry_seg, 0) != 0xDEAF) {
-            AIL_Shutdown(0L);
+            AIL_shutdown(0L);
             Quit_With_Sound_Error(9);
         }
         type = Far_Peek_Word(entry_seg, 2);
@@ -350,20 +350,20 @@ int far Play_Music_Or_Sound(int entry_seg)
             Stop_Music();
             music_data = Segment_To_Far_Pointer(entry_seg);
             if (music_data == 0) {
-                AIL_Shutdown(0L);
+                AIL_shutdown(0L);
                 Quit_With_Sound_Error(10);
             }
-            if ((music_sequence = AIL_Register_Sequence(music_driver_handle, music_data, 0, sequence_state_table, 0L)) == -1) {
+            if ((music_sequence = AIL_register_sequence(music_driver_handle, music_data, 0, sequence_state_table, 0L)) == -1) {
                 Quit_With_Sound_Error(11);
             }
             if (music_driver != 10) {
                 timbre_file = DOS_Open_File(timbre_file_name, "rb");
-                while ((timbre = AIL_Timbre_Request(music_driver_handle, music_sequence)) != 0xFFFF) {
+                while ((timbre = AIL_timbre_request(music_driver_handle, music_sequence)) != 0xFFFF) {
                     cur_timbre = Load_Timbre(timbre_file, timbre >> 8, timbre & 0xFF);
                     if (cur_timbre != 0) {
-                        AIL_Install_Timbre(music_driver_handle, timbre >> 8, timbre & 0xFF, cur_timbre);
+                        AIL_install_timbre(music_driver_handle, timbre >> 8, timbre & 0xFF, cur_timbre);
                     } else {
-                        AIL_Shutdown(0L);
+                        AIL_shutdown(0L);
                         Quit_With_Sound_Error(12);
                     }
                 }
@@ -371,25 +371,25 @@ int far Play_Music_Or_Sound(int entry_seg)
                     DOS_Close_File(timbre_file);
                 }
             }
-            AIL_Start_Sequence(music_driver_handle, music_sequence);
+            AIL_start_sequence(music_driver_handle, music_sequence);
         } else if (type == 2) {
             if (digi_driver == 0) {
                 return 1;
             }
             sound_data = Segment_To_Far_Pointer(entry_seg);
             if (sound_data == 0) {
-                AIL_Shutdown(0L);
+                AIL_shutdown(0L);
                 Quit_With_Sound_Error(13);
             }
             if (Far_Peek_Word(entry_seg - 1, 4) != 0xDEAD) {
                 if (digi_driver_handle != -1 && digi_driver > 0) {
-                    AIL_Stop_Digital_Playback(digi_driver_handle);
+                    AIL_stop_digital_playback(digi_driver_handle);
                 }
                 Far_Poke_Word(entry_seg - 1, 4, 0xDEAD);
-                AIL_Format_VOC_File(digi_driver_handle, sound_data, -1);
+                AIL_format_VOC_file(digi_driver_handle, sound_data, -1);
             }
-            AIL_Play_VOC_File(digi_driver_handle, sound_data, -1);
-            AIL_Start_Digital_Playback(digi_driver_handle);
+            AIL_play_VOC_file(digi_driver_handle, sound_data, -1);
+            AIL_start_digital_playback(digi_driver_handle);
         } else {
             Quit_With_Sound_Error(14);
         }
@@ -399,7 +399,7 @@ int far Play_Music_Or_Sound(int entry_seg)
             return 1;
         }
         if (Far_Peek_Word(entry_seg, 0) != 0xDEAF) {
-            AIL_Shutdown(0L);
+            AIL_shutdown(0L);
             Quit_With_Sound_Error(15);
         }
         type = Far_Peek_Word(entry_seg, 2);
@@ -407,18 +407,18 @@ int far Play_Music_Or_Sound(int entry_seg)
         if (type == 2) {
             sound_data = Segment_To_Far_Pointer(entry_seg);
             if (sound_data == 0) {
-                AIL_Shutdown(0L);
+                AIL_shutdown(0L);
                 Quit_With_Sound_Error(16);
             }
             if (Far_Peek_Word(entry_seg - 1, 4) != 0xDEAD) {
                 if (digi_driver_handle != -1 && digi_driver > 0) {
-                    AIL_Stop_Digital_Playback(digi_driver_handle);
+                    AIL_stop_digital_playback(digi_driver_handle);
                 }
-                AIL_Format_VOC_File(digi_driver_handle, sound_data, -1);
+                AIL_format_VOC_file(digi_driver_handle, sound_data, -1);
                 Far_Poke_Word(entry_seg - 1, 4, 0xDEAD);
             }
-            AIL_Play_VOC_File(digi_driver_handle, sound_data, -1);
-            AIL_Start_Digital_Playback(digi_driver_handle);
+            AIL_play_VOC_file(digi_driver_handle, sound_data, -1);
+            AIL_start_digital_playback(digi_driver_handle);
         }
     }
 }
@@ -439,7 +439,7 @@ int far Unused_Set_Music_Volume(int percent)
             percent = 100;
         }
         volume = percent;
-        AIL_Set_Relative_Volume(music_driver_handle, music_sequence, volume, 0);
+        AIL_set_relative_volume(music_driver_handle, music_sequence, volume, 0);
     }
 }
 
@@ -452,7 +452,7 @@ int far Unused_Get_Music_Volume(void)
         return 0;
     }
     if (music_sequence != -2) {
-        volume = AIL_Relative_Volume(music_driver_handle, music_sequence);
+        volume = AIL_relative_volume(music_driver_handle, music_sequence);
         return volume;
     } else {
         return 0;
@@ -470,12 +470,12 @@ int far Fade_Music_And_Stop_Sound(void)
     }
     if (music_sequence != -2) {
         volume = 0;
-        if (AIL_Sequence_Status(music_driver_handle, music_sequence) == 1) {    /* playing */
-            AIL_Set_Relative_Volume(music_driver_handle, music_sequence, volume, 1000);
+        if (AIL_sequence_status(music_driver_handle, music_sequence) == 1) {    /* playing */
+            AIL_set_relative_volume(music_driver_handle, music_sequence, volume, 1000);
         }
     }
     if (digi_driver_handle != -1 && digi_driver > 0) {
-        AIL_Stop_Digital_Playback(digi_driver_handle);
+        AIL_stop_digital_playback(digi_driver_handle);
     }
 }
 
@@ -488,7 +488,7 @@ int far Get_Music_Status(void)
     if (sound_initialized == 0 || playback_mode < 2) {
         return 2;
     }
-    status = AIL_Sequence_Status(music_driver_handle, music_sequence);
+    status = AIL_sequence_status(music_driver_handle, music_sequence);
     return status;
 }
 
@@ -508,10 +508,10 @@ int far Stop_Music(void)
         }
     } else {
         if (music_sequence != -2) {
-            if (AIL_Sequence_Status(music_driver_handle, music_sequence) == 1) {
-                AIL_Stop_Sequence(music_driver_handle, music_sequence);
+            if (AIL_sequence_status(music_driver_handle, music_sequence) == 1) {
+                AIL_stop_sequence(music_driver_handle, music_sequence);
             }
-            AIL_Release_Sequence(music_driver_handle, music_sequence);
+            AIL_release_sequence_handle(music_driver_handle, music_sequence);
             music_sequence = -2;
         }
         if (digi_driver_handle != -1) {
@@ -519,11 +519,11 @@ int far Stop_Music(void)
     }
 }
 
-/* Shuts the sound drivers down (AIL_Shutdown) and marks the sound as not started. */
+/* Shuts the sound drivers down (AIL_shutdown) and marks the sound as not started. */
 void far Shutdown_Sound_Drivers(void)
 {
     if ((music_driver != 0 || digi_driver != 0) && sound_initialized != 0) {
-        AIL_Shutdown("");
+        AIL_shutdown("");
     }
     music_driver_handle = -1;
     digi_driver_handle = -1;

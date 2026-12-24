@@ -13,9 +13,13 @@ routine of its three programs is in the source, named and commented, and compile
 own code:
 
 - MAGIC.EXE, the program players start: the main menu, loading a game and setting up a new one
-  (796 routines);
-- WIZARDS.EXE, the game itself: the map, cities, combat, spells, diplomacy and the AI (2,080);
-- ITEMMAKE.EXE, the item editor (695).
+  (790 routines);
+- WIZARDS.EXE, the game itself: the map, cities, combat, spells, diplomacy and the AI (2,074);
+- ITEMMAKE.EXE, the item editor (689).
+
+All but one file is reconstructed. The three programs' sound library, the Audio Interface Library
+(AIL) 2.14 by John Miles, is his own source, unchanged: `src/engine/sound/AIL.ASM`, with
+`src/AIL.INC` and `src/AIL.MAC`. It assembles to the game's bytes.
 
 Where the original does what its programmers cannot have meant, the source says so in a `BUG:`
 comment, or `LATENT BUG:` where nothing in the game can set it off, and names the Community
@@ -98,3 +102,10 @@ This is a fan project, not affiliated with or endorsed by the holders of the rig
 Magic, whose name and trademarks belong to them. The repository holds none of the game's files,
 art or sound; checking the work needs a copy of the game you own. It exists for study and
 preservation.
+
+The Audio Interface Library is copyright 1991, 1992 Miles Design, Inc. John Miles released its
+source in 2000 as open-source freeware, for anyone to use for any purpose. The copy here comes
+from [Tronix286/AIL2](https://github.com/Tronix286/AIL2), which holds his notice, by way of
+[mom131-source-map](https://github.com/binaryalgorithm/mom131-source-map), whose authors found
+that the game was built with it. Some of the bugs noted in the source were found through that
+project's list of bugs.

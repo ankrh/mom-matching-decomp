@@ -92,7 +92,7 @@ from overlays import Overlays, Resident  # noqa: E402
 from version import (symbols_path, ENV, EXE_OF, VERSION, HEADER, NAME_PREFIX, PREFIX, Manifest, Symbols,  # noqa: E402
                          exe_name, make_problems, misplaced, source_files, version_path)
 
-NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|asm|inc|C|H|ASM|INC)$')
+NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|asm|inc|mac|C|H|ASM|INC|MAC)$')
 TASM_OPTS = '/ml'                   # case-sensitive names, as BCC's publics are
 
 # The toolchain, which tools/setup_toolchain.py sets up: each path comes from a task's match.json,
@@ -928,14 +928,20 @@ def cached(cfg, name):
     return os.path.join(object_cache(cfg), name)
 
 
+def tasm_options(cfg, name):
+    """TASM's options for the assembly file name: its own (cfg's tasm_own), then every file's."""
+    own = (cfg.get('tasm_own') or {}).get(name.upper())
+    return ' '.join(o for o in (own, cfg.get('tasm') or TASM_OPTS) if o)
+
+
 def build_key(cfg, name, data, headers):
     import hashlib
     h = hashlib.sha256(b'obj2\0')
     is_c = name.lower().endswith('.c')
-    h.update((cfg.get('bcc', '-mm') if is_c else cfg.get('tasm', TASM_OPTS)).encode() + b'\0')
+    h.update((cfg.get('bcc', '-mm') if is_c else tasm_options(cfg, name)).encode() + b'\0')
     h.update(name.upper().encode() + b'\0' + data)
     for hname, hdata in headers:
-        if is_c or hname.lower().endswith('.inc'):
+        if is_c or hname.lower().endswith(('.inc', '.mac')):
             h.update(b'\0' + hname.upper().encode() + b'\0' + hdata)
     return h.hexdigest()
 
@@ -950,7 +956,7 @@ def run_dosbox(cfg, borland, build, names):
             # -g0: no limit on warnings, which placeholders give many of; the code is the same
             bat.append(f'BCC -c -g0 {cfg.get("bcc", "-mm")} -IC:\\INCLUDE {f} > {stem}.OUT')
         else:
-            bat.append(f'TASM {cfg.get("tasm", TASM_OPTS)} {f} > {stem}.OUT')
+            bat.append(f'TASM {tasm_options(cfg, f)} {f} > {stem}.OUT')
     open(os.path.join(build, 'RUN.BAT'), 'w', newline='\r\n').write('\n'.join(bat) + '\n')
     cmd = [setting('dosbox', cfg), '-silent', '-fastlaunch', '-nogui', '-nomenu', '-defaultconf',
            '-set', 'dosbox memsize=16', '-set', 'sdl output=surface', *DOSBOX_CPU,
@@ -1081,7 +1087,7 @@ def compile_candidate(cfg, root, cache=True):
     files = list(paths)
     bad = [f for f in files if not NAME83.match(f)]
     if bad:
-        return None, 'source file names must be 8.3 .C, .H, .ASM or .INC names: ' + ', '.join(bad)
+        return None, 'source file names must be 8.3 .C, .H, .ASM, .INC or .MAC names: ' + ', '.join(bad)
     units = [f for f in files if f.lower().endswith(('.c', '.asm'))]
     if not units:
         return None, 'no .C or .ASM files in ' + src
@@ -1103,7 +1109,7 @@ def compile_candidate(cfg, root, cache=True):
         for f in units:
             if f.lower().endswith('.c'):
                 data[f] = follow_prototypes(data[f].decode('latin1'), mom_h).encode('latin1')
-    headers = sorted((f, d) for f, d in data.items() if f.lower().endswith(('.h', '.inc')))
+    headers = sorted((f, d) for f, d in data.items() if f.lower().endswith(('.h', '.inc', '.mac')))
     keys = {f: build_key(cfg, f, data[f], headers) for f in units}
     store = object_cache(cfg) if cache else None
     out, todo = {}, []
@@ -1316,7 +1322,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
     syms = Symbols(symbols_path(d))
     symbols = syms.of(exe.name)
     routines = man.routines(exe.name, syms)
-    bcfg = {**cfg, 'bcc': man.bcc, 'tasm': man.tasm or TASM_OPTS, 'src': os.path.abspath(d)}
+    bcfg = {**cfg, **man.options(), 'src': os.path.abspath(d)}
     with scratch() as tmp:
         bcfg.setdefault('build', os.path.join(tmp, 'build'))
         built, err = compile_candidate(bcfg, tmp)

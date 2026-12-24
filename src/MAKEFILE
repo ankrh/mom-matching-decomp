@@ -97,7 +97,7 @@ AIGROUPS.OBJ: wizards\ai\AIGROUPS.C
 	$(CC) $**
 
 AIL.OBJ: engine\sound\AIL.ASM
-	$(AS) $**, $(OUT)\$@
+	$(AS) /m $**, $(OUT)\$@
 
 AINEUTRL.OBJ: wizards\ai\AINEUTRL.C
 	$(CC) $**
