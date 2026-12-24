@@ -1,5 +1,5 @@
 #include "GLOBALS.H"
-int zoom_draw_beam;
+int zoom_draw_beam; /* nonzero: draw the beam between zoom_start_left..zoom_start_bottom and each zoom step */
 int zoom_start_bottom;
 int zoom_start_right;
 int zoom_start_top;
@@ -12,14 +12,14 @@ int list_box_row_controls[10];
 char *list_box_title;
 char **list_box_items;
 int list_box_rows;
-int list_box_first_item;
-int list_box_highlighted_row;
+int list_box_first_item; /* index of the item in the top row */
+int list_box_highlighted_row; /* row, from 0 */
 char unused_CABE[2];
 int list_box_bottom;
 int list_box_right;
 int list_box_top;
 int list_box_left;
-int list_box_scrolling;
+int list_box_scrolling; /* 1: with a scroll bar and up and down arrows, 0: without */
 int list_box_num_items;
 int confirm_no_button;
 int confirm_yes_button;
@@ -29,15 +29,15 @@ int notice_picture2_x;
 int notice_picture2_y;
 int notice_picture1_y;
 int notice_picture1_x;
-int notice_alt_side;
+int notice_alt_side; /* 0: side picture from notice_side_pictures, else from notice_alt_side_pictures */
 int notice_picture2;
 int notice_picture1;
-int notice_style;
+int notice_style; /* 0 to 3, the RESOURCE pictures' set; in Show_Notice, 2 shows the notice_realm picture */
 char unused_CAE4[2];
 int notice_alt_side_pictures[4];
 int notice_side_pictures[4];
 int notice_box_pictures[4];
-int notice_color_cycle;
+int notice_color_cycle; /* 0 none, 1 cycles colours 0xF4.. (11), 2 cycles colours 0xF7.. (8) */
 int notice_color_cycle_step;
 int warning_alt_bottom_picture;
 int warning_alt_box_picture;
@@ -60,11 +60,12 @@ int list_box_bottom_picture;
 int list_box_top_picture;
 int list_box_bottom_left_picture;
 int list_box_left_picture;
-int notice_realm;
+int notice_realm; /* index into notice_realm_pictures of the realm the human wizard has most spellbooks of */
 char *message_box_text;
 int message_box_y;
 int message_box_x;
-int warning_alt_style;
+int warning_alt_style; /* 1: warning_alt_box_picture, warning_alt_bottom_picture and warning_alt_shadow_colors colours, 0: warning_box_picture, warning_bottom_picture, warning_shadow_colors */
+int saved_map_y; /* used by MAPDRAW.C, in WIZARDS.EXE only */
 char message_shadow_colors[5] = {17, 17, 17, 17, 17};
 char message_text_colors[5] = {6, 9, 11, 13, 15};
 char list_box_title_colors[5] = {20, -78, -77, -76, -76};
@@ -73,12 +74,12 @@ char warning_shadow_colors[5] = {-28, -28, -28, -28, -28};
 char warning_alt_shadow_colors[5] = "-----";
 int confirm_box_x_offset = 0;
 int confirm_box_y_offset = 0;
-int notice_draw_mode = 0;
-char notice_shadow_colors[4][5] = {{-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {20, 20, 20, 20, 20}};
-char notice_text_colors[4][5] = {{25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}};
-int notice_realm_picture_x[5] = {-2, 0, -22, 8, 2};
-int notice_realm_picture_y[5] = {2, -20, -4, -12, -3};
-int notice_realm_text_x[5] = {70, 73, 62, 68, 70};
+int notice_draw_mode = 0; /* 0: waits for input, 1: draws once and returns, 2: copies the shown page first, then waits */
+char notice_shadow_colors[4][5] = {{-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {20, 20, 20, 20, 20}}; /* by notice_style */
+char notice_text_colors[4][5] = {{25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}}; /* by notice_style */
+int notice_realm_picture_x[5] = {-2, 0, -22, 8, 2}; /* by notice_realm, pixels from the box's left */
+int notice_realm_picture_y[5] = {2, -20, -4, -12, -3}; /* by notice_realm, pixels from the box's top */
+int notice_realm_text_x[5] = {70, 73, 62, 68, 70}; /* by notice_realm, pixels from the box's left */
 int bitmap_growth_step = 1; /* the next step, from 1, of Step_Bitmap_Growth's growth */
 
 /*
@@ -124,7 +125,7 @@ int far Show_Confirm_Box(char *question)
         /* BUG: playing without a mouse, Esc in a Yes/No confirmation box answers Yes instead of No
            ("Do you wish to flee?" flees the battle, for one). abs() turns the -1 Get_Input gives
            for Esc into 1, yes_button (the first control added), so the test for -1 is never true.
-           Fixed in CP 1.60. */
+           Fixed in WIZARDS.EXE in CP 1.60. */
         if (picked == -1 || picked == no_button) {
             done = 1;
             answer = 0;
@@ -306,7 +307,7 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
         picked = Get_Input();
         /* BUG: playing without a mouse, Esc does not close a list box. Get_Input gives -1 for Esc
            before it looks at cancel_area's Esc hotkey, and -1 is none of the controls tested here.
-           Fixed in CP 1.60. */
+           Fixed in WIZARDS.EXE in CP 1.60. */
         if (picked == cancel_area) {
             done = 1;
             choice = -1;

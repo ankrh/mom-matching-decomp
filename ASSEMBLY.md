@@ -20,14 +20,14 @@ These 22 files hold code that Borland C++ did not compile:
 
 Three things show it.
 
-- **Their routines are not compiled code.** All 2,124 C routines start with Borland's prologue,
+- **Their routines are not compiled code.** All 2,099 C routines start with Borland's prologue,
   `push bp; mov bp, sp`, then perhaps `sub sp, N` and `push si; push di`. Of the 262 routines in
   these files, 258 have no frame at all, or save ES or DS too (`push es; push ds; push si;
   push di`, and other orders), which compiled code never does. The other four lie in the same
   segments as such routines, and a segment is one object file, from one source file.
 - **They lack the inline assembler's encodings.** Many instructions have two encodings. Borland's
   inline assembler writes a register-to-register `mov`, `add`, `or` and the like with the 89/01
-  form; its code generator and TASM write 8B/03. Not one of the 2,053 C routines without inline
+  form; its code generator and TASM write 8B/03. Not one of the 2,028 C routines without inline
   assembly has the 89/01 form, and no instruction in these files has it. So their assembly is
   not inline assembly in a C file, and TASM assembles every line of them to the game's bytes.
 - **TASM's far call.** TASM assembles in one pass. A far call to a routine later in its own

@@ -2534,7 +2534,7 @@ void far Unused_Picture_Load_Step_3(void);
 extern char unused_itemmake_banner_colors[];
 extern char unused_last_retort_names[];
 
-extern int unused_M34C2;
+extern int unused_6E9C;
 
 extern char unused_magic_exe_banner_colors[];
 extern char *unused_magic_exe_city_size_names[];
@@ -2568,7 +2568,7 @@ extern char unused_M354A[];
    address order, in every executable that holds the file. Where files of two
    executables define the same globals, a file's may come in more than one group, and a
    global two files define is in the group of the first executable's. */
-/* SAVE_M.C */
+/* MAINMENU.C */
 extern int config_digi_io;
 extern char save_game_names[][20], unused_neutral_banished_wizards;
 extern int unused_neutral_rampaging_counter, config_midi_dma, config_midi_irq, config_midi_driver, config_midi_io, config_digi_irq, config_digi_driver;
@@ -2604,6 +2604,10 @@ extern char unused_deserted_outpost_names[], unused_num_deserted_outposts;
 extern char unused_last_hall_of_fame_race[], itemmake_save_game_names[][20];
 extern int itemmake_save_slot_used[], unused_itemmake_setup_magic, unused_itemmake_setup_land_size, unused_itemmake_setup_opponents, unused_itemmake_setup_difficulty, itemmake_input_mode, itemmake_sound_mode;
 /* GAME.C */
+extern char far *premade_items_used;
+extern struct Item_Record far *item_list;
+extern int spell_music, spell_sound, spell_animation;
+extern struct Spell_Data far *spell_data;
 extern int time_stop_player, *ai_city_own_value, *ai_city_enemy_value, *ai_city_own_strength, *unused_ai_city_enemy_strength;
 extern char *ai_known_spell_groups;
 extern int ai_num_known_spells;
@@ -2616,11 +2620,6 @@ extern int *ai_landmass_own_value[], *unused_ai_landmass_enemy_value[], *ai_land
 extern char unused_ai_target_bytes[];
 extern int ai_target_x[25], ai_target_y[25], ai_target_strength[25], ai_target_value[25], unused_8FC6, unused_8FC4;
 extern char ai_outpost_landmasses[2][8];
-/* SAVE.C */
-extern char far *premade_items_used;
-extern struct Item_Record far *item_list;
-extern int spell_music, spell_sound, spell_animation;
-extern struct Spell_Data far *spell_data;
 /* RESOURCE.C */
 extern char unused_998A[];
 extern int unused_move_walking_picture, unused_main_37_picture, unused_planar_travel_picture, unused_move_path_finding_picture, unused_move_flying_picture, unused_move_forester_picture, unused_move_mountaineer_picture, unused_move_swimming_picture, move_sailing_picture, plane_button_picture, armies_button_picture;
@@ -3073,10 +3072,8 @@ extern int (*terrain_type_tables)[256];
 extern int city_view_buf, city_has_fortress, city_has_summoning_circle, city_ground_frame, cityscap_109_picture, unused_cityscap_110_picture, (far *city_view_grid)[23], new_building;
 /* PATHCACH.C */
 extern int unused_path_cache_misses, unused_path_cache_hits;
-/* DIALOG_M.C */
-extern int unused_dialog_word;
 /* DIALOG.C */
-extern int warning_alt_style, message_box_x, message_box_y;
+extern int saved_map_y, warning_alt_style, message_box_x, message_box_y;
 extern char *message_box_text;
 extern int notice_realm, list_box_left_picture, list_box_bottom_left_picture, list_box_top_picture, list_box_bottom_picture, list_box_right_picture, list_box_bottom_right_picture, list_box_scroll_bar_picture, list_box_last_row_picture, list_box_row_pictures[], list_box_last_row_right_picture;
 extern int list_box_row_right_pictures[], list_box_up_button, list_box_down_button, list_box_scroll_top_picture, list_box_scroll_bottom_picture, list_box_up_arrow_picture, list_box_down_arrow_picture, warning_box_picture, warning_bottom_picture, warning_alt_box_picture, warning_alt_bottom_picture;
@@ -3099,7 +3096,7 @@ extern char unused_CBD2[];
 extern int unused_fallen_temple_picture, unused_ancient_ruins_picture, unused_monster_lair_picture, unused_abandoned_keep_picture, unused_ancient_temple_picture, unused_dungeon_picture, cave_picture, unused_road_center_picture, road_nw_picture, road_w_picture, road_sw_picture;
 extern int road_s_picture, road_se_picture, road_e_picture, road_ne_picture, road_n_picture, unused_enchanted_road_center_pic, enchanted_road_nw_picture, enchanted_road_w_picture, enchanted_road_sw_picture, enchanted_road_s_picture, enchanted_road_se_picture;
 extern int enchanted_road_e_picture, enchanted_road_ne_picture, enchanted_road_n_picture, unit_banner_pictures[], warped_node_buf, unused_CB8E, node_aura_pictures[], terrain_special_pictures[], unused_CB6C, corruption_picture;
-extern int unused_CB68, wild_game_picture, nightshade_picture, wild_game_overlay_picture, scratch_picture, warped_node_picture, redraw_all_squares, saved_map_redraw_countdown, saved_map_x, saved_map_y;
+extern int unused_CB68, wild_game_picture, nightshade_picture, wild_game_overlay_picture, scratch_picture, warped_node_picture, redraw_all_squares, saved_map_redraw_countdown, saved_map_x;
 /* PATHFIND.C */
 extern int path_prev_cells[];
 extern unsigned char path_cell_costs[];
@@ -3190,6 +3187,6 @@ extern char unused_E8C4[];
 extern int blaster_dma_channel, blaster_irq, blaster_io_port;
 extern char unused_E8B2[];
 extern unsigned timbre_size;
-/* SAVE_M.C */
+/* MAINMENU.C */
 extern char unused_M64B8[], unused_M65A4[], unused_M6630[], unused_M6716[], unused_M675A[], unused_neutral_record_start[], unused_neutral_record_rest[], unused_neutral_record_end[];
 extern char unused_magic_exe_config_rest[], unused_ai_square_threats[], unused_terrain_minimap_colors[];

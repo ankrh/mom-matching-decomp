@@ -2,7 +2,7 @@
 char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city, 6 with an Animists' Guild); 0x42 once a Healer healed it */
 char unused_CA6A[10];
 char unit_limit_message_lbx[8] = "message";
-char must_disband_units_text[74] = ". You must disband some units if you wish to build or summon any more.\000\000\000";
+char must_disband_units_text[] = ". You must disband some units if you wish to build or summon any more.";
 
 /* Recomputes the economy of every city (Update_City_Economy): when a game is loaded, when the human
    chooses a tax rate, and at the start and end of each turn. */

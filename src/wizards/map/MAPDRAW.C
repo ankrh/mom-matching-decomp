@@ -9,7 +9,6 @@
  * flags, as Borland's convention allows, and keeps SI, DI, DS and BP.
  */
 #include "GLOBALS.H"
-int saved_map_y;
 int saved_map_x;
 int saved_map_redraw_countdown;
 int redraw_all_squares;         /* 1 draws every square of the map window, 0 only animated tiles */

@@ -1,6 +1,6 @@
 C0M.OBJ +
 ..\build\ITEMEDIT.OBJ +
-..\build\DIALOG_M.OBJ +
+..\build\DIALOG.OBJ +
 ..\build\HELP.OBJ +
 ..\build\TIMER.OBJ +
 ..\build\DOSDISK.OBJ +

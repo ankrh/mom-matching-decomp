@@ -1,12 +1,12 @@
 C0M.OBJ +
 ..\build\MAINMENU.OBJ +
 /o +
-..\build\SAVE_M.OBJ +
+..\build\SAVE.OBJ +
 ..\build\SETTINGS.OBJ +
 ..\build\NEWGAME.OBJ +
 ..\build\WORLDGEN.OBJ +
-..\build\AUTOSV_M.OBJ +
-..\build\DIALOG_M.OBJ +
+..\build\AUTOSAVE.OBJ +
+..\build\DIALOG.OBJ +
 ..\build\PATHFIND.OBJ +
 ..\build\MAPBLOCK.OBJ +
 ..\build\INITGAME.OBJ +

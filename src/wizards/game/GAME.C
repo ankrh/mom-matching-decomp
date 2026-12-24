@@ -51,6 +51,12 @@ int *ai_city_own_strength;  /* by city: value of the wizard's own units in it */
 int *ai_city_enemy_value;  /* by city: worth taking, for hostile and neutral cities (population, buildings, fortress) */
 int *ai_city_own_value;  /* by city: worth of the wizard's own cities (population, buildings, fortress) */
 int time_stop_player;  /* 0 none, else the player index + 1 of the wizard whose Time Stop is in effect */
+struct Spell_Data far *spell_data;
+int spell_animation;
+int spell_sound;  /* -1 when none is loaded (sound effects off) */
+int spell_music;
+struct Item_Record far *item_list;
+char far *premade_items_used;
 struct Mouse_Region standard_mouse_regions[5] = {{1, 0, 0, 0, 319, 199}, {0, 0, 0, 0, 319, 199}, {6, 0, 0, 0, 319, 199},
     {1, 0, 0, 0, 319, 199}, {7, 4, 0, 0, 319, 158}};
 char unused_012A[6] = {1, 2, 4, 8, 16, 32};
