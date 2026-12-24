@@ -240,11 +240,11 @@ void far Run_Load_Screen(void)
     save_slot_box = Append_LBX_Entry_To_Space("LOAD.LBX", 9, screen_space);
     load_screen_settings_button = Append_LBX_Entry_To_Space("LOAD.LBX", 12, screen_space);
     selection_mark = Append_LBX_Entry_To_Space("LOAD.LBX", 10, screen_space);
-    fade_in_pending = 0;
+    screen_transition = TRANSITION_NONE;
     done = 0;
     faded = 0;
     if (settings_screen_state != SETTINGS_SCREEN_CLOSED) { /* not back from the settings screen: fade out and in */
-        fade_in_pending = 1;
+        screen_transition = TRANSITION_DUE;
         Fade_Out_4_Steps();
         VGA_Fill_Rectangle(0, 0, 319, 199, 0);
         Set_Draw_To_Shown_Page();
@@ -312,7 +312,7 @@ void far Run_Load_Screen(void)
         if (done == 0) {
             Draw_Load_Screen();
             Draw_Controls_And_Flip();
-            if (fade_in_pending != 0 && faded == 0) {
+            if (screen_transition != TRANSITION_NONE && faded == 0) {
                 Copy_Shown_Page_To_Back_Page();
                 Fade_In_4_Steps();
                 faded = 1;
@@ -393,8 +393,8 @@ int far Choose_New_Game_Options(void)
     register int input;
     register int settings_file;
 
-    fade_in_pending = 1;
-    if (fade_in_pending != 0) /* always true */
+    screen_transition = TRANSITION_DUE;
+    if (screen_transition != TRANSITION_NONE) /* always true */
         Fade_Out_4_Steps();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Set_Draw_To_Shown_Page();
@@ -484,7 +484,7 @@ int far Choose_New_Game_Options(void)
         if (done == 0) {
             Draw_New_Game_Screen();
             Draw_Controls_And_Flip();
-            if (fade_in_pending != 0 && faded == 0) {
+            if (screen_transition != TRANSITION_NONE && faded == 0) {
                 Copy_Shown_Page_To_Back_Page();
                 Fade_In_4_Steps();
                 faded = 1;

@@ -217,7 +217,7 @@ void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
         if (owner > PLAYER_NONE) {
             if (owner == PLAYER_NEUTRAL) {	
                 banner = BANNER_NEUTRAL;
-                /* past the 5 records: unused_neutral_banner, already 5 */
+                /* already so since the game's start */
                 wizard_records[owner].banner = BANNER_NEUTRAL;
             } else {
                 banner = wizard_records[owner].banner;
@@ -367,13 +367,13 @@ void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
 void far Draw_Selected_Units_Moves(void)
 {
     int moves;
-    unused_help_region17_entry = -1;
+    help_regions[17].help_entry = -1;
     if (num_cur_group_units <= 0)
         return;
     moves = Selected_Units_Moves();
     if (!moves)
         return;
-    unused_help_region17_entry = 236;
+    help_regions[17].help_entry = 236;
     /* drawn three times, the last over two shadows */
     Set_Font_Style_Shadow_Down(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);

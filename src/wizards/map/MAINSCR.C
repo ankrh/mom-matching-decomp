@@ -230,7 +230,7 @@ void far Run_Main_Screen(void)
         if (input == number_sign_key && Is_Debug_Disabled() == 0) {
         }
         if (input == debug_t_key && Is_Debug_Disabled() == 0) {
-            unused_debug_t_toggle = 1 - unused_debug_t_toggle;
+            show_frame_time = 1 - show_frame_time;
         }
         if (input == landmasses_key && Is_Debug_Disabled() == 0) {
             debug_landmasses = 1 - debug_landmasses;

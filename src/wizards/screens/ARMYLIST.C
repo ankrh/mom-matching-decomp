@@ -303,7 +303,7 @@ void far Army_List_Draw(void)
     if (army_num_groups <= 6) { /* the list cannot scroll: no help for the four arrows */
         help_regions[12].help_entry = HELP_NONE;
         help_regions[13].help_entry = HELP_NONE;
-        unused_help_region14_entry = -1;
+        help_regions[14].help_entry = -1;
         help_regions[15].help_entry = HELP_NONE;
     }
     unit = army_list_units[army_list_selected];

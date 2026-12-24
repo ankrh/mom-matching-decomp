@@ -310,6 +310,7 @@ struct Preset_Wizard {
 #define TRANSITION_DISSOLVE     3
 #define TRANSITION_ZOOM         4
 #define TRANSITION_PALETTE_ONLY 5
+#define TRANSITION_DUE          1   /* in MAGIC.EXE, which knows no kinds: a fade in is due */
 /* What a combat is fought for (combat_target_type). */
 #define COMBAT_TARGET_NONE  (-1)
 #define COMBAT_TARGET_UNITS 0  /* units in the open */

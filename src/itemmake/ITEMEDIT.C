@@ -1,110 +1,77 @@
-#include "GLOBALS.H"
-struct Item_Record shown_item;
-int prev_item_button;
-int next_item_button;
-int charges_button_pictures[4];
-int charges_picture;
-unsigned char *embeddable_spells;   /* spelldat_records indices */
-int *selected_type_pictures;
-int *type_pictures;
-int *listed_power_selected;   /* 1 where the power at the same place in listed_powers is chosen */
-int *listed_powers;   /* ITEM_POWER_ numbers by column */
-struct Item_Power_Record *item_power_records;
-char item_name[100];
-int num_embeddable_spells;
-int right_arrow_picture;
-int left_arrow_picture;
-int prev_picture_button;
-int name_field;
-int power_fields[ITEM_POWER_RECORDS];
-int down_arrow_picture;
-int up_arrow_picture;
-int next_picture_button;
-int scroll_up_button;
-int scroll_down_button;
-int done_button;
-int type_buttons[10];
-int item_picture_buf;
-int chosen_spell_entry;   /* 0-25 on the spell list's page; -1 none */
-int third_column_scroll;   /* first power shown of the third column */
-int unused_spell_embedded;
-int item_picture;
-int done_button_picture;
-int num_chosen_powers;
-int chosen_powers[MAX_ITEM_POWERS];   /* ITEM_POWER_ numbers */
-int column_lengths[3];   /* entries in each column, gaps included */
-int item_cost;
-int first_spell_entry;   /* embeddable_spells index of the spell list's first entry, in steps of 26 */
-int cur_item;   /* item_data index being edited, 0-249 */
-struct Item_Data far *item_data;
-int itemmake_item_glow_step;   /* 0-7, column of realm_glow_colors */
-int itemmake_item_glow_delay;   /* 0-1; itemmake_item_glow_step advances when it wraps to 0 */
-char unused_I1D46[8];
-char far *premade_items_used;   /* [250]: 1 once that ITEMDATA.LBX item has been given out */
-struct Spell_Data far *spelldat_records;
-int item_pictures[230];   /* by Item_Data picture; 116 loaded from ITEMS.LBX */
-int notice_realm_pictures[6];   /* RESOURCE.LBX 51-55, picked by the player's most numerous spell books */
-int button_click_sound;
-char unused_9416[4];
-int warning_sound;
-char unused_I1F36[76];
-int spell_list_next_picture;
-int spell_list_prev_picture;
-char unused_city_spell_view_picture[2];   /* unused here: the space of WIZARDS.EXE's city_spell_view_picture */
-int spell_list_picture;
-char unused_I1F8A[992];
-int show_frame_time;   /* nonzero: each page flip prints the timer ticks since the mark */
+#include "TYPES.H"
+#include "GAMEDEF.H"
+/* The rest of the globals: from premade_items_used up, an older version of those in SCRNDEF.H and the
+   other headers that WIZARDS.EXE and MAGIC.EXE share. */
+char unused_world_tables_space[410];   /* where WIZARDS.EXE has path_cache through player_heroes (160 bytes
+                                          more); never used here */
+int screen_transition;   /* the next page flip, a TRANSITION_ constant */
+char unused_turn_report_space[758];   /* the space of WIZARDS.EXE's random_events through
+                                         global_spells_dissipated; never used here */
+int transition_zoom_x;   /* screen x the zoom transition starts from */
+int transition_zoom_y;   /* screen y the zoom transition starts from */
+int transition_zoom_steps;   /* frames of the zoom transition */
+int cur_screen;
+int screen_space;   /* the current screen's pictures and sounds are loaded here */
+int work_picture_buf;   /* a picture is decoded here to be recoloured and drawn */
 char unused_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EXE's
                                             main_screen_background_picture through unused_998A, mostly
                                             Load_Main_Screen_Pictures' */
-int work_picture_buf;   /* a picture is decoded here to be recoloured and drawn */
-int screen_space;   /* the current screen's pictures and sounds are loaded here */
-int cur_screen;
-int transition_zoom_steps;   /* frames of the zoom transition */
-int transition_zoom_y;   /* screen y the zoom transition starts from */
-int transition_zoom_x;   /* screen x the zoom transition starts from */
-char unused_turn_report_space[758];   /* the space of WIZARDS.EXE's random_events through
-                                         global_spells_dissipated; never used here */
-int screen_transition;   /* the next page flip, a TRANSITION_ constant */
-char unused_world_tables_space[410];   /* where WIZARDS.EXE has path_cache through player_heroes (160 bytes
-                                          more); never used here */
-struct Wizard_Record wizard_records[NUM_PLAYERS];
-char unused_help_regions[500];   /* the space of WIZARDS.EXE's help_regions[50]; never used here */
-struct Sound_Config sound_config;
-int unused_worked_area_picture;
-int map_focus_y;
-int map_focus_x;
-int map_plane;
-int map_view_y;
-int map_view_x;
-int human_player;
-int cur_unit;
-int game_turn;
-int unit_count;
-int city_count;
-int game_difficulty;
-int game_magic;
-int land_size;
-int num_players;
-struct Game_Settings settings;
-unsigned char banner_colors[7][5] = {
-    {0x69, 0x6A, 0x6B, 0x6C, 0x6D},
-    {0x49, 0x4A, 0x4B, 0x4C, 0x4D},
-    {0x79, 0x7A, 0x7B, 0x7C, 0x7D},
-    {0xC9, 0xA5, 0xCB, 0xA6, 0x2D},
-    {0xA0, 0xA1, 0xA2, 0xB2, 0xB4},
-    {0x30, 0x31, 0x32, 0x33, 0x34},
-    {0x62, 0xD8, 0x7B, 0x2B, 0xB3}
-};
-unsigned char neutral_banner_color = 0x32;  /* colour of the neutral player (banner 5) on the map */
-int unused_banner_shades[16] = {  /* three each: red, purple, white, green, blue */
-    0xC9, 0xA5, 0xCB,
-    0x79, 0x7A, 0x7B,
-    0x0D, 0x0E, 0x0F,
-    0x49, 0x4A, 0x4B,
-    0x69, 0x6A, 0x6B,
-    0x00
-};
+int show_frame_time;   /* nonzero: each page flip prints the timer ticks since the mark */
+char unused_I1F8A[992];
+int spell_book_picture;
+char unused_city_spell_view_picture[2];   /* unused here: the space of WIZARDS.EXE's city_spell_view_picture */
+int spell_list_prev_picture;
+int spell_list_next_picture;
+char unused_I1F36[76];
+int warning_sound;
+char unused_9416[4];
+int button_click_sound;
+int notice_realm_pictures[6];   /* RESOURCE.LBX 51-55, picked by the player's most numerous spell books */
+int item_pictures[230];   /* by Item_Data picture; 116 loaded from ITEMS.LBX */
+struct Spell_Data far *spelldat_records;
+char far *premade_items_used;   /* [250]: 1 once that ITEMDATA.LBX item has been given out */
+char unused_I1D46[8];
+int itemmake_item_glow_delay;   /* 0-1; itemmake_item_glow_step advances when it wraps to 0 */
+int itemmake_item_glow_step;   /* 0-7, column of realm_glow_colors */
+struct Item_Data far *item_data;
+int cur_item;   /* item_data index being edited, 0-249 */
+int first_spell_entry;   /* embeddable_spells index of the spell list's first entry, in steps of 26 */
+int item_cost;
+int column_lengths[3];   /* entries in each column, gaps included */
+int chosen_powers[MAX_ITEM_POWERS];   /* ITEM_POWER_ numbers */
+int num_chosen_powers;
+int done_button_picture;
+int item_picture;
+int unused_spell_embedded;
+int third_column_scroll;   /* first power shown of the third column */
+int chosen_spell_entry;   /* 0-25 on the spell list's page; -1 none */
+int item_picture_buf;
+int type_buttons[10];
+int done_button;
+int scroll_down_button;
+int scroll_up_button;
+int next_picture_button;
+int up_arrow_picture;
+int down_arrow_picture;
+int power_fields[ITEM_POWER_RECORDS];
+int name_field;
+int prev_picture_button;
+int left_arrow_picture;
+int right_arrow_picture;
+int num_embeddable_spells;
+char item_name[100];
+struct Item_Power_Record *item_power_records;
+int *listed_powers;   /* ITEM_POWER_ numbers by column */
+int *listed_power_selected;   /* 1 where the power at the same place in listed_powers is chosen */
+int *type_pictures;
+int *selected_type_pictures;
+unsigned char *embeddable_spells;   /* spelldat_records indices */
+int charges_picture;
+int charges_button_pictures[4];
+int next_item_button;
+int prev_item_button;
+struct Item_Record shown_item;
+#include "GLOBALS.H"
 struct Mouse_Region standard_mouse_regions[4] = {
     {CURSOR_HAND, 0, 0, 0, 319, 199},
     {CURSOR_NONE, 0, 0, 0, 319, 199},
@@ -265,7 +232,7 @@ void far main(void)
    and next page arrows (35, 36). */
 void far Load_Spell_List_Pictures(void)
 {
-    spell_list_picture = Load_LBX_Entry("special2.LBX", 34);
+    spell_book_picture = Load_LBX_Entry("special2.LBX", 34);
     spell_list_prev_picture = Load_LBX_Entry("special2.LBX", 35);
     spell_list_next_picture = Load_LBX_Entry("special2.LBX", 36);
 }
@@ -966,7 +933,7 @@ void far Draw_Embed_Spell_List(void)
     Draw_Picture(281, 180, done_button_picture);
     Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
     Draw_Picture(7, 6, item_pictures[item_picture]);
-    Draw_Picture(x, y, spell_list_picture);
+    Draw_Picture(x, y, spell_book_picture);
     Draw_Picture(42, 16, spell_list_prev_picture);
     Draw_Picture(286, 16, spell_list_next_picture);
     font_colors[1] = 0xB1;
@@ -1016,7 +983,7 @@ unsigned char far Choose_Spell_To_Embed(void)
     int entry;
     x = 28;
     y = 12;
-    Load_Picture_Base_Palette(spell_list_picture);
+    Load_Picture_Base_Palette(spell_book_picture);
     Build_Shade_Remap_Table();
     chosen_spell_entry = -1;
     Clear_Controls();

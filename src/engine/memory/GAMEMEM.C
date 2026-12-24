@@ -1,5 +1,8 @@
 /* The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE. */
 #include "GLOBALS.H"
+/* The neutral player learns no spells: the computer players' arrays of planned landmasses lie in the
+   240 bytes of its spell statuses, and so are saved with the game. */
+#define NEUTRAL_SPELL_SPACE(offset) ((int *)((char *)wizard_records[PLAYER_NEUTRAL].spell_status + (offset)))
 
 /* Allocates the game's memory at start-up: its EMM handles, the screen, picture and music buffers,
    the map layers, the path and city area tables, and the city, hero, unit, node, site, event, item
@@ -63,20 +66,20 @@ void far Allocate_Game_Data(unsigned screen_space_blocks)
     spell_data = Segment_To_Far_Pointer(Allocate_Far_Space(0x1E5));
     unit_picture_buf = Allocate_Far_Space(0x3C);
     music_buf = Allocate_Far_Space(0x15E);
-    ai_target_landmass[0] = ai_target_landmass_arcanus_buf;
-    ai_target_landmass[1] = ai_target_landmass_myrror_buf;
-    ai_landmass_plan_countdown = ai_landmass_plan_countdown_buf;
-    unused_8FA6 = unused_B93E;
-    unused_8FA8 = unused_B952;
-    unused_8FA2 = unused_B966;
-    unused_8FA4 = unused_B97A;
-    ai_new_landmass[0] = ai_new_landmass_arcanus_buf;
-    ai_new_landmass[1] = ai_new_landmass_myrror_buf;
-    ai_new_landmass_x[0] = ai_new_landmass_x_arcanus_buf;
-    ai_new_landmass_x[1] = ai_new_landmass_x_myrror_buf;
-    ai_new_landmass_y[0] = ai_new_landmass_y_arcanus_buf;
-    ai_new_landmass_y[1] = ai_new_landmass_y_myrror_buf;
-    summoning_circle_countdown = summoning_circle_countdown_buf;
+    ai_target_landmass[0] = NEUTRAL_SPELL_SPACE(0);
+    ai_target_landmass[1] = NEUTRAL_SPELL_SPACE(12);
+    ai_landmass_plan_countdown = NEUTRAL_SPELL_SPACE(24);
+    unused_8FA6 = NEUTRAL_SPELL_SPACE(40);
+    unused_8FA8 = NEUTRAL_SPELL_SPACE(60);
+    unused_8FA2 = NEUTRAL_SPELL_SPACE(80);
+    unused_8FA4 = NEUTRAL_SPELL_SPACE(100);
+    ai_new_landmass[0] = NEUTRAL_SPELL_SPACE(120);
+    ai_new_landmass[1] = NEUTRAL_SPELL_SPACE(140);
+    ai_new_landmass_x[0] = NEUTRAL_SPELL_SPACE(160);
+    ai_new_landmass_x[1] = NEUTRAL_SPELL_SPACE(180);
+    ai_new_landmass_y[0] = NEUTRAL_SPELL_SPACE(200);
+    ai_new_landmass_y[1] = NEUTRAL_SPELL_SPACE(212);
+    summoning_circle_countdown = NEUTRAL_SPELL_SPACE(224);
     contxxx_emm_handle = Allocate_EMM_Handle(4, "CONTXXX", 1);
 }
 

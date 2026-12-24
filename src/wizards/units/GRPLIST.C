@@ -107,7 +107,7 @@ void far Draw_Group_List(void)
     int icon_picture, stat_x, stat_y, stats[5], saved_unit_type;
     int i, stat;
 
-    /* the neutral player: past the 5 records, unused_neutral_banner, already 5 */
+    /* already so since the game's start */
     if (group_list_owner == PLAYER_NEUTRAL)
         wizard_records[group_list_owner].banner = BANNER_NEUTRAL;
     font_colors[0] = banner_colors[6][wizard_records[group_list_owner].banner];

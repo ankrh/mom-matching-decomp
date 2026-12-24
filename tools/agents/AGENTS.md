@@ -75,6 +75,11 @@ first declared in an order that one order of `GLOBALS.H` cannot give together wi
 (Borland lays a file's uninitialized data out in the reverse of the order its globals first
 appear), that file includes `TYPES.H`, defines its uninitialized globals in the order the data
 shows, and then includes `GLOBALS.H` (user, 2026-12-21).
+The globals that the programs share are defined in headers by subject (`GAMEDEF.H`, `WORLDDEF.H`,
+`MAPDEF.H`, `SCRNDEF.H`, `CITYDEF.H`, `CMBTDEF.H`, `SPELLDEF.H` and `AIDEF.H`), which `GAME.C` and
+`MAINMENU.C` include between `TYPES.H` and `GLOBALS.H`, each in the order its program's data shows.
+`ITEMEDIT.C` includes only `GAMEDEF.H`, as ITEMMAKE.EXE has an older version of the rest (user,
+2026-12-24).
 The hardware's and DOS's numbers (ports, interrupts and their functions) have their names in
 `HARDWARE.INC`, which the assembly files include; those that inline assembly in C uses are
 also in `HARDWARE.H` under the same names, since Borland's inline assembler cannot read a TASM

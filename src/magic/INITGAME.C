@@ -86,8 +86,8 @@ struct Hero_Template hero_templates[NUM_HERO_TYPES] = {
      SPELL_HEALING, SPELL_HOLY_ARMOR, SPELL_LIONHEART}
 };
 /* Makes the computer wizards, gives them the default starting spells, sets every wizard's known
-   and learnable spells by its spell books, and clears unused_neutral_banished_wizards and
-   unused_neutral_rampaging_counter. */
+   and learnable spells by its spell books, and clears the neutral player's
+   banished_wizards and rampaging_monsters_counter. */
 void far Init_Wizards_And_Spells(void)
 {
     int player, spell;
@@ -103,8 +103,8 @@ void far Init_Wizards_And_Spells(void)
         }
     }
     Init_Wizard_Spells();
-    unused_neutral_banished_wizards = 0;
-    unused_neutral_rampaging_counter = 0;
+    wizard_records[PLAYER_NEUTRAL].banished_wizards[0] = 0;
+    rampaging_monsters_counter = 0;
 }
 
 /* Sets up a new game once the worlds are built: items, heroes, each wizard's starting values,

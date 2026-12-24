@@ -16,7 +16,7 @@ what it does and how to run it.
   medium model, overlaid segments if any through Borland's VROOMM overlay manager.
 - The version's source in a tree, `src/` at the repository's root (`version.py` gives its
   layout): a C or assembly file per code segment, two headers (one of record layouts, one of
-  globals and prototypes that every file includes), and the build: a `MAKEFILE` whose `CFLAGS`,
+  globals and prototypes that every file includes) and any others beside them, and the build: a `MAKEFILE` whose `CFLAGS`,
   `AFLAGS` and `LFLAGS` give the compiler's, assembler's and linker's options, whose rule for
   an assembly file may add options of its own (`$(AS) /m $**`) and whose rule for
   each executable may set DOS's date before linking (`date MM/DD/YYYY`), and a link response file

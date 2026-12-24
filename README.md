@@ -47,6 +47,8 @@ it, and what it calls and is called by. It can be searched and narrowed to the b
   that build it (`engine/` for code that two or three share, else `wizards/`, `magic/` or
   `itemmake/`) and within it by subsystem, such as `wizards/combat/`. `GLOBALS.H` declares the
   globals and routines, `TYPES.H` the game's records (units, cities, wizards, spells and so on).
+  The globals that the programs share are defined in eight headers by subject (`GAMEDEF.H`,
+  `MAPDEF.H`, `SPELLDEF.H` and so on), which each program's main file includes.
   The `MAKEFILE` and the link files (`WIZARDS.LNK` and the others) build the programs.
 - `ASSEMBLY.md`: why the parts written in assembly are in assembly.
 - `tools/`: Python tools that check every routine against the game and relink the programs.

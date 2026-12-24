@@ -1,130 +1,4 @@
 #include "GLOBALS.H"
-int work_picture_buf;
-int screen_space;
-int cur_screen;
-int transition_zoom_steps;    /* frames of the zoom transition */
-int transition_zoom_y;    /* screen y the zoom transition starts from */
-int transition_zoom_x;    /* screen x the zoom transition starts from */
-struct Random_Events far *random_events;
-int num_cur_group_units;
-struct Group_Unit cur_group_units[MAX_STACK_UNITS];
-char num_deserted_outposts;
-char deserted_outpost_names[14][20];    /* names of the player's deserted outposts this turn */
-char num_grown_outposts;
-unsigned char grown_outposts[MAX_REPORT_ITEMS];    /* city_list indices */
-signed char num_production_reports;
-struct Production_Report production_reports[MAX_REPORT_ITEMS];
-char destroyed_buildings_count;
-struct Destroyed_Building destroyed_buildings[MAX_REPORT_ITEMS];
-signed char num_disbanded_units;
-struct Disbanded_Unit disbanded_units[MAX_REPORT_ITEMS];
-char num_killed_units;
-struct Killed_Unit killed_units[MAX_REPORT_ITEMS];
-char num_grown_cities;
-unsigned char grown_cities[MAX_REPORT_ITEMS];    /* city_list indices */
-char num_city_deaths;
-unsigned char city_deaths[MAX_REPORT_ITEMS];    /* city_list indices */
-char num_unit_spells_dissipated;
-unsigned char unit_spells_dissipated[MAX_REPORT_ITEMS];    /* unit_list indices */
-char num_city_spells_dissipated;
-unsigned char city_spells_dissipated[MAX_REPORT_ITEMS];    /* city_list indices */
-char global_spells_dissipated;    /* 1 if the player's global spells dissipated this turn */
-int screen_transition;    /* the next page flip, a TRANSITION_ constant */
-struct Path_Cache_Entry far *path_cache;
-unsigned far *ai_square_threats[2];    /* per plane, y * 60 + x: others' unit and lair guard strength / 10
-                                          (bits 0-13), 0x4000 owner at peace, 0x8000 city, lair or node */
-char far *city_area_squares;
-char far *shared_city_area_squares;
-struct Path_Map far *path_map;
-unsigned char far *terrain_minimap_colors;    /* by square_terrain tile */
-char (far *square_movement_costs)[NUM_MOVE_COSTS][MAP_HEIGHT][MAP_WIDTH];
-unsigned char (far *square_explored)[MAP_HEIGHT][MAP_WIDTH];
-unsigned char (far *square_flags)[MAP_HEIGHT][MAP_WIDTH];
-unsigned char (far *square_terrain_specials)[MAP_HEIGHT][MAP_WIDTH];
-struct City_Data far *city_list;
-struct Lair_Site far *lair_sites;
-struct Tower_Site far *tower_sites;
-struct Fortress_Site far *wizard_fortresses;
-struct Magic_Node far *magic_nodes;
-unsigned char (far *square_landmass)[MAP_HEIGHT][MAP_WIDTH];
-unsigned char far *sailing_block_exits;
-unsigned char far *walking_block_exits;
-unsigned (far *square_terrain)[MAP_HEIGHT][MAP_WIDTH];
-char far *racial_unrest[NUM_RACES];    /* [capital race][city race]: unrest in tens of percent */
-int city_walls_build_picture;
-int world_data_space_size;
-int world_data_rest_block;
-int picture_space;
-int world_data_space;
-int grand_vizier;
-char unused_9D24[6];
-int far *coastal_square_heads[2];    /* per plane, by square_landmass: first entry of its coastal squares, -1 none */
-int far *coastal_square_next[2];    /* per plane: next entry of the same landmass, -1 last */
-char far *coastal_square_y[2];    /* per plane: each entry's y (coastal_square_x its x) */
-char far *coastal_square_x[2];
-int ai_num_groups;
-int far *ai_group_units[MAX_AI_GROUPS];    /* per group: its units' unit_list indices, -1 for one already
-                                              under orders */
-signed char far *ai_group_sizes;    /* per group: entries in ai_group_units */
-signed char far *ai_group_types;    /* per group: GROUP_TYPE_ constants */
-signed char far *ai_group_plane;
-signed char far *ai_group_y;
-signed char far *ai_group_x;
-int far *landmass_square_heads[2];    /* per plane, by square_landmass: first entry of its squares, -1 none */
-int far *landmass_square_next[2];    /* per plane: next entry of the same landmass, -1 last */
-char far *landmass_square_y[2];    /* per plane: each entry's y (landmass_square_x its x) */
-char far *landmass_square_x[2];
-int contxxx_emm_handle;
-struct Overland_Unit far *unit_list;
-struct Player_Hero far *player_heroes;
-struct Wizard_Record wizard_records[5];
-char unused_neutral_record_head[22];    /* wizard_records[5] (the neutrals'), portrait through capital_race;
-                                           only saved and loaded */
-char unused_neutral_banner;    /* banner of player 5, the neutrals, whose wizard record follows wizard_records; 5 */
-char unused_neutral_after_banner[49];    /* wizard_records[5] from 0x17 to 0x48; only saved and loaded */
-int rampaging_monsters_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 50 - 5 * game_difficulty
-                                      monsters leave a lair */
-char unused_neutral_after_rampaging[6];    /* wizard_records[5] at 0x4A to 0x50; only saved and loaded */
-int raiders_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 30 raiders leave a neutral city */
-char unused_neutral_after_raiders[530];    /* wizard_records[5] at 0x52 to 0x264, where
-                                              ai_target_landmass_arcanus_buf begins; only saved and loaded
-                                              */
-int ai_target_landmass_arcanus_buf[6];
-int ai_target_landmass_myrror_buf[6];
-int ai_landmass_plan_countdown_buf[8];
-int unused_B93E[10];
-int unused_B952[10];
-int unused_B966[10];
-int unused_B97A[10];
-int ai_new_landmass_arcanus_buf[10];
-int ai_new_landmass_myrror_buf[10];
-int ai_new_landmass_x_arcanus_buf[10];
-int ai_new_landmass_x_myrror_buf[10];
-int ai_new_landmass_y_arcanus_buf[6];
-int ai_new_landmass_y_myrror_buf[6];
-int summoning_circle_countdown_buf[194];
-struct Help_Region help_regions[14];
-int unused_help_region14_entry;    /* help_regions[14].help_entry */
-char unused_help_regions_after_14[28];    /* help_regions[14].x1 through help_regions[16] */
-int unused_help_region17_entry;    /* help_regions[17].help_entry */
-char unused_help_regions_after_17[328];    /* help_regions[17].x1 through help_regions[49], the last of the 50 */
-struct Sound_Config sound_config;
-int unused_worked_area_picture;
-int map_focus_y;
-int map_focus_x;    /* map square the view last centred on; the next unit is sought nearest it */
-int map_plane;    /* plane the main map shows */
-int map_view_y;    /* top row of the main map view */
-int map_view_x;    /* left column of the main map view */
-int human_player;    /* wizard_records index of the human player */
-int cur_unit;
-int game_turn;
-int unit_count;
-int city_count;
-int game_difficulty;
-int game_magic;
-int land_size;
-int num_players;
-struct Game_Settings settings;
 int city_resource_controls[7];    /* food eaten, food surplus, production, gold upkeep, gold surplus, power, research */
 int *townsfolk_controls;    /* one per townsperson who is not a rebel */
 int city_buy_disabled;    /* 1 when the Buy button is greyed out */
@@ -590,7 +464,7 @@ void far Draw_City_Screen(void)
             break;
         }
     }
-    unused_help_region14_entry = -1;
+    help_regions[14].help_entry = -1;
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
@@ -648,12 +522,12 @@ void far Draw_City_Screen_Details(void)
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     strcpy(text_buf, race_types[city_list[cur_city].race].name);
     if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_city == cur_city) {
-        unused_help_region14_entry = 0x300;
+        help_regions[14].help_entry = 0x300;
         strcat(text_buf, " (Plague)");
     }
     if (random_events->population_boom_status == EVENT_STATUS_LASTING &&
         random_events->population_boom_city == cur_city) {
-        unused_help_region14_entry = 769;
+        help_regions[14].help_entry = 769;
         strcat(text_buf, " (Pop. Boom)");
     }
     Draw_String(6, 19, text_buf);
