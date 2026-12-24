@@ -10,8 +10,8 @@ signed char path_y[120];
 signed char path_x[186]; /* [180..184]: 1 where each of the five Spell Wards barred entry */
 
 /*
- * Moves a player's group of num_units units toward (dest_x, dest_y) as far as its moves go (path_mode
- * 0 or 3: the cheapest path; 2: one square along the road its Engineers build), fighting the lair, city
+ * Moves a player's group of num_units units toward (dest_x, dest_y) as far as its moves go (path_mode, a
+ * PATH_ constant: the cheapest path, or one square along the road its Engineers build), fighting the lair, city
  * or units met at the end, charging the moves and setting go-to orders; *view_x, *view_y: the map
  * view. Returns 0 when the group has no moves left, no path, or is still building its road, else 1
  * (also when it is stopped before its first square).
@@ -46,7 +46,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
     int unused_last_builder;   /* never read */
     int total_construction;
     int move_types[9];
-    int need_transport[9];
+    int need_transport[MAX_STACK_UNITS];
     int unit;
     int i;
 
@@ -70,13 +70,15 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
        Only cases 0, 2 and 3 set num_steps; but Move_Group_To_Square passes only 0 and
        Continue_Group_Move only 0 or 2. */
     switch (path_mode) {
-    case 0:
-    case 3:
-        num_steps = Find_Group_Path(move_types[0], move_types[1], move_types[2], move_types[3],
-                      move_types[4], move_types[5], start_x, start_y, dest_x, dest_y, plane, path_x,
+    case PATH_CHEAPEST:
+    case PATH_CHEAPEST_2:
+        num_steps = Find_Group_Path(move_types[MOVE_TYPE_CAVALRY], move_types[MOVE_TYPE_FORESTER],
+            move_types[MOVE_TYPE_MOUNTAINEER], move_types[MOVE_TYPE_SWIMMING],
+                      move_types[MOVE_TYPE_SAILING], move_types[MOVE_TYPE_FLYING], start_x, start_y, dest_x,
+                      dest_y, plane, path_x,
                       path_y, path_move_costs, 1, group_moves, num_to_carry, num_units, player);
         break;
-    case 2:
+    case PATH_ROAD:
         /* the road's whole path, cut to the squares after the one the group stands on */
         road_from_x = unit_list[unit].road_from_x;
         road_from_y = unit_list[unit].road_from_y;
@@ -100,8 +102,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             }
         }
         /* each square's cost is the turns its road takes, shared among the group's Construction
-           (one more for each builder with Endurance), at least 1; here and below, a = a + b
-           and a = a - 1, not += and --, give the original's bytes */
+           (one more for each builder with Endurance), at least 1 */
         total_construction = 0;
         for (i = 0; i < num_units; i++) {
             unit = units[i];
@@ -134,10 +135,10 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             if (unit_list[units[i]].road_turns_left > 0) {
                 step = 0;
                 unit_list[units[i]].finished = 1;
-                unit_list[units[i]].road_turns_left = unit_list[units[i]].road_turns_left - 1;
+                unit_list[units[i]].road_turns_left -= 1;
             } else if (num_steps == 0) {
                 step = 0;
-                unit_list[units[i]].road_turns_left = -1;
+                unit_list[units[i]].road_turns_left = NOT_BUILDING_ROAD;
                 unit_list[units[i]].order = ORDER_NONE;
                 Build_Road(unit_list[units[i]].x, unit_list[units[i]].y, plane);
                 Update_Landmass_Road_Connections(unit_list[units[i]].x, unit_list[units[i]].y, plane);
@@ -198,7 +199,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             case 1: /* won: the group is the units left on the lair's square */
                 List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &num_units, units);
                 break;
-            case 99: /* the human player chose not to enter: all go back */
+            case LAIR_NOT_ENTERED: /* all go back */
                 for (i = 0; i < num_units; i++) {
                     unit_list[units[i]].x = attack_from_x;
                     unit_list[units[i]].y = attack_from_y;
@@ -214,8 +215,8 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
     /* charge the moves; a group stopped by its moves keeps a go-to order to (dest_x, dest_y) */
     for (i = 0; i < num_units; i++) {
         unit = units[i];
-        if (unit_list[unit].road_turns_left == 99)
-            unit_list[unit].road_turns_left = -1;
+        if (unit_list[unit].road_turns_left == ROAD_CANCELLED)
+            unit_list[unit].road_turns_left = NOT_BUILDING_ROAD;
         if (unit_list[unit].finished != 0)
             continue;
         if (unit_list[unit].order == ORDER_PATROL)
@@ -244,7 +245,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         }
         if (unit_list[unit].order == ORDER_GO_TO && unit_list[unit].x == unit_list[unit].dest_x
             && unit_list[unit].y == unit_list[unit].dest_y) {
-            if (unit_list[unit].road_turns_left == -1) {
+            if (unit_list[unit].road_turns_left == NOT_BUILDING_ROAD) {
                 unit_list[unit].order = ORDER_NONE;
                 unit_list[unit].dest_x = 0;
                 unit_list[unit].dest_y = 0;
@@ -305,13 +306,13 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
         visible = 1;
     /* a computer player's group is shown only with Enemy Moves on, when the human player sees a
        square of its path and not all its units are invisible */
-    if (player != human_player && enemy_moves == 1) {
+    if (player != human_player && settings.enemy_moves == 1) {
         for (i = 0; i < path_length && visible == 0; i++) {
             if (Square_Is_Visible(path_x[i], path_y[i], plane) == 1)
                 visible = 1;
         }
         if (visible == 1) {
-            dest_x = 0; /* reused, as the bytes need, to count invisible units */
+            dest_x = 0; /* reused to count invisible units */
             for (i = 0; i < num_units; i++) {
                 if (Unit_Has_Invisibility(units[i]) == 1)
                     dest_x++;
@@ -369,9 +370,9 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
         unit_list[units[i]].y = dest_y;
     }
     builds_road = 0;
-    if (unit_list[unit].road_turns_left != -1) {
-        if (unit_list[unit].road_turns_left == 99)
-            unit_list[unit].road_turns_left = -1;
+    if (unit_list[unit].road_turns_left != NOT_BUILDING_ROAD) {
+        if (unit_list[unit].road_turns_left == ROAD_CANCELLED)
+            unit_list[unit].road_turns_left = NOT_BUILDING_ROAD;
         builds_road = 1;
     }
     Reset_Window();
@@ -442,7 +443,7 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
             num_frames = 2;
         }
         if (visible == 1) {
-            if (Scroll_Map_View_At_Edge(view_x, view_y, cur_x, cur_y, 12, 10) == 1) {
+            if (Scroll_Map_View_At_Edge(view_x, view_y, cur_x, cur_y, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT) == 1) {
                 Reset_Map_Draw();
                 if (player != human_player) {
                     map_view_x = *view_x;
@@ -476,15 +477,16 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
                     Build_Main_Screen_Minimap();
                 }
                 Set_Window(0, 20, 239, 199);
-                Scroll_And_Draw_Map_View(0, 20, 12, 10, view_x, view_y, plane, *view_x, *view_y, player);
+                Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, view_x, view_y, plane,
+                    *view_x, *view_y, player);
                 Set_Window(0, 20, 239, 199);
                 Redraw_Map_Around_Square(from_screen_x, from_screen_y, plane, *view_x, *view_y);
                 Redraw_Map_Around_Square(to_screen_x, to_screen_y, plane, *view_x, *view_y);
-                Draw_Map_View_Cities(0, 20, 12, 10, *view_x, *view_y, plane);
+                Draw_Map_View_Cities(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, *view_x, *view_y, plane);
                 Set_Window(0, 20, 239, 199);
-                Draw_Unit_With_Banner(screen_x, screen_y, unit, 2);
+                Draw_Unit_With_Banner(screen_x, screen_y, unit, DRAW_UNIT_ON_MAP);
                 Set_Window(0, 20, 239, 199);
-                Draw_Unexplored_Squares(0, 20, 12, 10, *view_x, *view_y, plane);
+                Draw_Unexplored_Squares(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, *view_x, *view_y, plane);
                 Show_Back_Page();
             }
         }
@@ -533,7 +535,7 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
             continue;
         if (city_list[i].owner == PLAYER_NEUTRAL)
             continue;
-        if (city_list[i].plane != plane && city_list[i].plane != 2)
+        if (city_list[i].plane != plane && city_list[i].plane != PLANE_BOTH)
             continue;
         dist = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, MAP_WIDTH);
         if (dist > max_dist && dist > 3)
@@ -573,8 +575,8 @@ void far Block_Path_Map_Squares(char (far *move_cost)[MAP_WIDTH], int unused_num
     int num_group;
     int num_at_dest;
     int num_carried;
-    int group[9];
-    int at_dest[9];
+    int group[MAX_STACK_UNITS];
+    int at_dest[MAX_STACK_UNITS];
     int i;
 
     for (i = 0; i < unit_count; i++) {
@@ -590,7 +592,6 @@ void far Block_Path_Map_Squares(char (far *move_cost)[MAP_WIDTH], int unused_num
         ux = unit_list[i].x;
         uy = unit_list[i].y;
         if (unit_list[i].owner == PLAYER_NEUTRAL) {
-            /* the empty branches, not a negated test or a continue, give the original's bytes */
             if (player == PLAYER_NEUTRAL) {
                 if (unit_list[i].x == from_x && unit_list[i].y == from_y)
                     ;
@@ -619,7 +620,7 @@ void far Block_Path_Map_Squares(char (far *move_cost)[MAP_WIDTH], int unused_num
                             || Unit_Has_Wind_Walking(group[j]) == 1 || Unit_Is_Flying(group[j]) == 1)
                             num_carried--;
                     }
-                    if (num_carried - 1 <= transport_room && num_carried <= 9)
+                    if (num_carried - 1 <= transport_room && num_carried <= MAX_STACK_UNITS)
                         move_cost[uy][ux] = 2;
                 }
             } else {
@@ -627,7 +628,7 @@ void far Block_Path_Map_Squares(char (far *move_cost)[MAP_WIDTH], int unused_num
                     num_group = 0;
                 else
                     List_Owner_Units_At(ux, uy, plane, player, &num_group, group);
-                if (num_group + group_size > 9)
+                if (num_group + group_size > MAX_STACK_UNITS)
                     move_cost[uy][ux] = -1;
                 else if (square_landmass[plane][dest_y][dest_x] == 0) {
                     transport_room = 0;
@@ -643,7 +644,7 @@ void far Block_Path_Map_Squares(char (far *move_cost)[MAP_WIDTH], int unused_num
                                 || Unit_Has_Wind_Walking(group[j]) == 1 || Unit_Is_Flying(group[j]) == 1)
                                 num_carried--;
                         }
-                        if (num_carried - 1 <= transport_room && num_carried <= 9)
+                        if (num_carried - 1 <= transport_room && num_carried <= MAX_STACK_UNITS)
                             move_cost[uy][ux] = 2;
                     }
                 }
@@ -662,7 +663,7 @@ void far Block_Path_Map_Squares(char (far *move_cost)[MAP_WIDTH], int unused_num
             }
         }
     }
-    for (i = 0; i < 102; i++) {
+    for (i = 0; i < NUM_LAIR_SITES; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1) {
             if (lair_sites[i].y == dest_y && lair_sites[i].x == dest_x)
                 continue;
@@ -712,13 +713,13 @@ int far Patrol_Transported_Units(int num_units, int *units)
     int y;
     int plane;
     int player;
-    int stack[9];
+    int stack[MAX_STACK_UNITS];
     int i;
 
     x = unit_list[units[0]].x;
     y = unit_list[units[0]].y;
     plane = unit_list[units[0]].plane;
-    player = -1;
+    player = PLAYER_NONE;
     /* BUG: when every unit of a group dies attacking a Tower, and the stale entry after the
        group's list is a unit of the Tower's holder, the holder's units in the Tower are put on
        Patrol, their turn over, if a transport with moves left stands among them. With every
@@ -726,12 +727,12 @@ int far Patrol_Transported_Units(int num_units, int *units)
        owner as player; List_Owner_Units_At, though the dead units' plane is -1, still finds the
        units in_tower on their square. The break, not a second loop condition, gives the
        original's bytes */
-    for (i = 0; player == -1; i++) {
+    for (i = 0; player == PLAYER_NONE; i++) {
         if (i > num_units)
             break;
         player = unit_list[units[i]].owner;
     }
-    if (player == -1)
+    if (player == PLAYER_NONE)
         return 0;
     List_Owner_Units_At(x, y, plane, player, &num_stack, stack);
     has_transport = 0;

@@ -8,7 +8,7 @@ int astrologer_screen_x;
 int astrologer_background;
 int historian_background;
 /*
- * Opens advisor (0 Surveyor to 8 Mirror, as F1-F9 do), or for -1 first asks for one in the
+ * Opens advisor, or for ADVISOR_ASK first asks for one in the
  * "Select An Advisor" list (Grand Vizier starred when on); then returns to the main screen.
  */
 void far Run_Advisor(int advisor)
@@ -17,48 +17,48 @@ void far Run_Advisor(int advisor)
     char key[4];
     char *labels[10];
     char names[10][26];
-    register int i;
+    int i;
 
     strcpy(key, " (F");
-    if (advisor == -1) {
-        strcpy(names[0], "Surveyor");
-        strcat(names[0], "\035Q");
-        strcat(names[0], key);
-        strcat(names[0], "1)");
-        strcpy(names[1], "Cartographer");
-        strcat(names[1], "\035Q");
-        strcat(names[1], key);
-        strcat(names[1], "2)");
-        strcpy(names[2], "Apprentice");
-        strcat(names[2], "\035Q");
-        strcat(names[2], key);
-        strcat(names[2], "3)");
-        strcpy(names[3], "Historian");
-        strcat(names[3], "\035Q");
-        strcat(names[3], key);
-        strcat(names[3], "4)");
-        strcpy(names[4], "Astrologer");
-        strcat(names[4], "\035Q");
-        strcat(names[4], key);
-        strcat(names[4], "5)");
-        strcpy(names[5], "Chancellor");
-        strcat(names[5], "\035Q");
-        strcat(names[5], key);
-        strcat(names[5], "6)");
-        strcpy(names[6], "Tax Collector");
-        strcat(names[6], "\035Q");
-        strcat(names[6], key);
-        strcat(names[6], "7)");
-        strcpy(names[7], "Grand Vizier");
+    if (advisor == ADVISOR_ASK) {
+        strcpy(names[ADVISOR_SURVEYOR], "Surveyor");
+        strcat(names[ADVISOR_SURVEYOR], "\035Q");
+        strcat(names[ADVISOR_SURVEYOR], key);
+        strcat(names[ADVISOR_SURVEYOR], "1)");
+        strcpy(names[ADVISOR_CARTOGRAPHER], "Cartographer");
+        strcat(names[ADVISOR_CARTOGRAPHER], "\035Q");
+        strcat(names[ADVISOR_CARTOGRAPHER], key);
+        strcat(names[ADVISOR_CARTOGRAPHER], "2)");
+        strcpy(names[ADVISOR_APPRENTICE], "Apprentice");
+        strcat(names[ADVISOR_APPRENTICE], "\035Q");
+        strcat(names[ADVISOR_APPRENTICE], key);
+        strcat(names[ADVISOR_APPRENTICE], "3)");
+        strcpy(names[ADVISOR_HISTORIAN], "Historian");
+        strcat(names[ADVISOR_HISTORIAN], "\035Q");
+        strcat(names[ADVISOR_HISTORIAN], key);
+        strcat(names[ADVISOR_HISTORIAN], "4)");
+        strcpy(names[ADVISOR_ASTROLOGER], "Astrologer");
+        strcat(names[ADVISOR_ASTROLOGER], "\035Q");
+        strcat(names[ADVISOR_ASTROLOGER], key);
+        strcat(names[ADVISOR_ASTROLOGER], "5)");
+        strcpy(names[ADVISOR_CHANCELLOR], "Chancellor");
+        strcat(names[ADVISOR_CHANCELLOR], "\035Q");
+        strcat(names[ADVISOR_CHANCELLOR], key);
+        strcat(names[ADVISOR_CHANCELLOR], "6)");
+        strcpy(names[ADVISOR_TAX_COLLECTOR], "Tax Collector");
+        strcat(names[ADVISOR_TAX_COLLECTOR], "\035Q");
+        strcat(names[ADVISOR_TAX_COLLECTOR], key);
+        strcat(names[ADVISOR_TAX_COLLECTOR], "7)");
+        strcpy(names[ADVISOR_GRAND_VIZIER], "Grand Vizier");
         if (grand_vizier == 1)
-            strcat(names[7], "*");
-        strcat(names[7], "\035Q");
-        strcat(names[7], key);
-        strcat(names[7], "8)");
-        strcpy(names[8], "Mirror");
-        strcat(names[8], "\035Q");
-        strcat(names[8], key);
-        strcat(names[8], "9)");
+            strcat(names[ADVISOR_GRAND_VIZIER], "*");
+        strcat(names[ADVISOR_GRAND_VIZIER], "\035Q");
+        strcat(names[ADVISOR_GRAND_VIZIER], key);
+        strcat(names[ADVISOR_GRAND_VIZIER], "8)");
+        strcpy(names[ADVISOR_MIRROR], "Mirror");
+        strcat(names[ADVISOR_MIRROR], "\035Q");
+        strcat(names[ADVISOR_MIRROR], key);
+        strcat(names[ADVISOR_MIRROR], "9)");
         strcpy(names[9], "");
         for (i = 0; i < 10; i++)
             labels[i] = names[i];
@@ -69,32 +69,32 @@ void far Run_Advisor(int advisor)
         choice = advisor;
     }
     switch (choice) {
-    case 0:
+    case ADVISOR_SURVEYOR:
         Run_Surveyor_Screen();
         break;
-    case 1:
+    case ADVISOR_CARTOGRAPHER:
         Run_Cartographer_Screen();
         break;
-    case 2:
+    case ADVISOR_APPRENTICE:
         Run_Apprentice_Screen();
         break;
-    case 3:
+    case ADVISOR_HISTORIAN:
         Run_Historian_Screen();
         break;
-    case 4:
+    case ADVISOR_ASTROLOGER:
         Run_Astrologer_Screen();
         break;
-    case 5:
+    case ADVISOR_CHANCELLOR:
         Run_Chancellor_Screen(1);
         break;
-    case 6:
+    case ADVISOR_TAX_COLLECTOR:
         Run_Tax_Collector();
         break;
-    case 7:
+    case ADVISOR_GRAND_VIZIER:
         Toggle_Grand_Vizier();
         break;
-    case 8:
-        Run_Mirror_Screen(0, 150, 60, 180, 90);
+    case ADVISOR_MIRROR:
+        Run_Mirror_Screen(PLAYER_HUMAN, 150, 60, 180, 90);
         break;
     }
     screen_transition = TRANSITION_DISSOLVE;
@@ -173,7 +173,7 @@ void far Run_Tax_Collector(void)
 void far Run_Historian_Screen(void)
 {
     int leave_area, input;
-    register int done;
+    int done;
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
@@ -230,19 +230,19 @@ void far Draw_Historian_Screen(void)
     strcpy(months[9], "October");
     strcpy(months[10], "November");
     strcpy(months[11], "December");
-    banner_colors[0] = 0xac;
-    banner_colors[1] = 0xd8;
-    banner_colors[2] = 0x7c;
-    banner_colors[3] = 0xc9;
-    banner_colors[4] = 0xd3;
+    banner_colors[0] = 0xAC;
+    banner_colors[1] = 0xD8;
+    banner_colors[2] = 0x7C;
+    banner_colors[3] = 0xC9;
+    banner_colors[4] = 0xD3;
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, historian_background);
     for (i = 1; i < 6; i++)
-        font_colors[i] = i + 0xb1;
+        font_colors[i] = i + 0xB1;
     Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
-    Set_Text_Background_Color(0xf6);
-    Set_Text_Shadow_Color(0xfe);
+    Set_Text_Background_Color(0xF6);
+    Set_Text_Shadow_Color(0xFE);
     Draw_String_Centered(160, 10, "History Of Wizards Power");
     year = game_turn / 12;
     month = game_turn % 12;
@@ -251,11 +251,11 @@ void far Draw_Historian_Screen(void)
     strcat(text_buf, space);
     strcat(text_buf, text_part_buf);
     Set_Font_Style_Shadow_Down(2, 15, 0, 0);
-    Set_Text_Shadow_Color(0xfe);
+    Set_Text_Shadow_Color(0xFE);
     Draw_String_Right(309, 11, text_buf);
     /* the time axis: a tick each year, labelled every fifth year */
-    VGA_Draw_Line(16, 183, 303, 183, 180);
-    Draw_Rectangle_Effect(16, 184, 303, 184, 3);
+    VGA_Draw_Line(16, 183, 303, 183, 0xB4);
+    Draw_Rectangle_Effect(16, 184, 303, 184, RECTANGLE_DARKEN);
     first_year = 0;
     first_turn = 0;
     if (year > 23) {
@@ -267,18 +267,18 @@ void far Draw_Historian_Screen(void)
         first_turn = 23 - month;
     }
     Set_Font_Style_Shadow_Down(1, 0, 0, 0);
-    Set_Text_Shadow_Color(0xfe);
+    Set_Text_Shadow_Color(0xFE);
     Draw_Number(10, 186, first_year + 1400);
     turn = 1;
-    if (game_turn < 288)
+    if (game_turn < HISTORIAN_TURNS)
         num_turns = game_turn;
     else
-        num_turns = 287;
+        num_turns = HISTORIAN_TURNS - 1;
     for (i = 0; i < num_turns; turn++, i++) {
         if (turn % 12 == 0) {
             x = (turn / 12) * 12 + 16;
             y = 182;
-            VGA_Draw_Line(x, y, x, y + 2, 180);
+            VGA_Draw_Line(x, y, x, y + 2, 0xB4);
             if ((first_year + turn / 12) % 5 == 0)
                 Draw_Number((turn / 12) * 12 + 10, 186, first_year + turn / 12 + 1400);
         }
@@ -287,16 +287,16 @@ void far Draw_Historian_Screen(void)
         if (wizard_fortresses[i].active == 1 && wizard_records[human_player].contacted[i] == 1)
             Draw_Historian_Graph_Line(i, num_turns, first_turn);
     Draw_Historian_Graph_Line(human_player, num_turns, first_turn);
-    font_colors[0] = banner_colors[wizard_records[0].banner];
-    font_colors[1] = banner_colors[wizard_records[0].banner];
-    font_colors[2] = banner_colors[wizard_records[0].banner];
-    font_colors[3] = banner_colors[wizard_records[0].banner];
-    font_colors[4] = banner_colors[wizard_records[0].banner];
-    font_colors[5] = banner_colors[wizard_records[0].banner];
+    font_colors[0] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
+    font_colors[1] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
+    font_colors[2] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
+    font_colors[3] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
+    font_colors[4] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
+    font_colors[5] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
     Set_Font_Colors(3, font_colors);
     Set_Font_Style_Shadow_Down(3, 15, 0, 0);
-    Set_Text_Shadow_Color(0xfe);
-    Draw_String(10, 23, wizard_records[0].name);
+    Set_Text_Shadow_Color(0xFE);
+    Draw_String(10, 23, wizard_records[PLAYER_HUMAN].name);
     for (i = 1; i < num_players; i++) {
         if (wizard_records[human_player].contacted[i] == 1) {
             font_colors[0] = banner_colors[wizard_records[i].banner];
@@ -307,7 +307,7 @@ void far Draw_Historian_Screen(void)
             font_colors[5] = banner_colors[wizard_records[i].banner];
             Set_Font_Colors(3, font_colors);
             Set_Font_Style_Shadow_Down(3, 15, 0, 0);
-            Set_Text_Shadow_Color(0xfe);
+            Set_Text_Shadow_Color(0xFE);
             Draw_String(10, i * 9 + 23, wizard_records[i].name);
         }
     }
@@ -322,15 +322,15 @@ void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)
     unsigned char banner_colors[5];
     register int turn, prev_y;
 
-    banner_colors[0] = 0xac;
-    banner_colors[1] = 0xd8;
-    banner_colors[2] = 0x7c;
-    banner_colors[3] = 0xc9;
-    banner_colors[4] = 0xd3;
-    last = num_turns;   /* a local copy of num_turns: the compiler needs it for the bytes */
+    banner_colors[0] = 0xAC;
+    banner_colors[1] = 0xD8;
+    banner_colors[2] = 0x7C;
+    banner_colors[3] = 0xC9;
+    banner_colors[4] = 0xD3;
+    last = num_turns;   /* a copy of num_turns */
     for (col = 0, turn = first_turn; turn < last; col++, turn++) {
         x = col + 16;
-        y = 181 - (unsigned char)wizard_records[player].historian[turn];
+        y = 181 - wizard_records[player].historian[turn];
         if (y < 22) y = 22;
         if (turn > first_turn) {
             VGA_Draw_Line(prev_x, prev_y, x, y, banner_colors[wizard_records[player].banner]);
@@ -341,7 +341,7 @@ void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)
                wizard's line starts at the height of the oldest kept score, up to 23 turns older than
                the graph's first. The first point's prev_y reads historian[0], not historian[first_turn]. */
             prev_x = 16;
-            prev_y = 181 - (unsigned char)wizard_records[player].historian[0];
+            prev_y = 181 - wizard_records[player].historian[0];
             if (prev_y < 22) prev_y = 22;
         }
     }
@@ -352,7 +352,7 @@ void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)
 void far Run_Astrologer_Screen(void)
 {
     int leave_area, input;
-    register int done;
+    int done;
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
@@ -410,23 +410,23 @@ void far Draw_Astrologer_Screen(void)
     register int section, y;
 
     strcpy(space, " ");
-    banner_colors[0] = 0xac;
-    banner_colors[1] = 0xd8;
-    banner_colors[2] = 0x7c;
-    banner_colors[3] = 0xc9;
-    banner_colors[4] = 0xd3;
+    banner_colors[0] = 0xAC;
+    banner_colors[1] = 0xD8;
+    banner_colors[2] = 0x7C;
+    banner_colors[3] = 0xC9;
+    banner_colors[4] = 0xD3;
     Set_Draw_To_Back_Page();
     Draw_Picture(astrologer_screen_x, astrologer_screen_y, astrologer_background);
     for (i = 1; i < 6; i++)
-        font_colors[i] = i + 0xb1;
+        font_colors[i] = i + 0xB1;
     Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
-    Set_Text_Background_Color(0xf6);
-    Set_Text_Shadow_Color(0xfe);
+    Set_Text_Background_Color(0xF6);
+    Set_Text_Shadow_Color(0xFE);
     Draw_String_Centered(astrologer_screen_x + 138, astrologer_screen_y + 10, "Current Status Of Wizards");
     Set_Font_Style_Shadow_Down(2, 3, 0, 0);
-    Set_Text_Background_Color(0xf6);
-    Set_Text_Shadow_Color(0xfe);
+    Set_Text_Background_Color(0xF6);
+    Set_Text_Shadow_Color(0xFE);
     strcpy(text_buf, "Army");
     strcat(text_buf, space);
     strcat(text_buf, "Strength");
@@ -440,8 +440,8 @@ void far Draw_Astrologer_Screen(void)
     strcat(text_buf, "Research");
     Draw_String_Centered(astrologer_screen_x + 138, astrologer_screen_y + 121, text_buf);
     Set_Font_Style_Shadow_Down(0, 15, 0, 0);
-    Set_Text_Background_Color(0xf6);
-    Set_Text_Shadow_Color(0xfe);
+    Set_Text_Background_Color(0xF6);
+    Set_Text_Shadow_Color(0xFE);
     row = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[human_player].contacted[i] == 1) {
@@ -456,7 +456,7 @@ void far Draw_Astrologer_Screen(void)
                 y = astrologer_screen_y + section_top + row * 7;
                 Draw_String(astrologer_screen_x + 14, y, wizard_records[i].name);
                 Draw_Rectangle_Effect(astrologer_screen_x + 64, y + 2,
-                    astrologer_screen_x + values[section] + 65, y + 3, 3);
+                    astrologer_screen_x + values[section] + 65, y + 3, RECTANGLE_DARKEN);
                 VGA_Fill_Rectangle(astrologer_screen_x + 64, y + 1, astrologer_screen_x + values[section] + 64, y + 2,
                                    banner_colors[wizard_records[i].banner]);
             }
@@ -486,8 +486,8 @@ void far Run_Cartographer_Screen(void)
     cartographer_map_x = 16;
     cartographer_map_y = 27;
     Set_Cartographer_Help();
-    Draw_Cartographer_Map(0);
-    Draw_Cartographer_Map(1);
+    Draw_Cartographer_Map(PLANE_ARCANUS);
+    Draw_Cartographer_Map(PLANE_MYRROR);
     done = 0;
     while (!done) {
         Mark_Time();
@@ -545,27 +545,26 @@ int far Draw_Cartographer_Screen(void)
     int square_left;
     int square_top;
     int owner_colors[6];
-    register int i;
+    int i;
 
-    owner_colors[0] = 0xac;
+    owner_colors[0] = 0xAC;
     owner_colors[1] = banner_colors[6][1];
     owner_colors[2] = banner_colors[6][2];
-    owner_colors[3] = 0xc9;
+    owner_colors[3] = 0xC9;
     owner_colors[4] = banner_colors[6][4];
     owner_colors[5] = neutral_banner_color;
     Set_Draw_To_Back_Page();
     switch (cartographer_plane) {
-    case 0:
+    case PLANE_ARCANUS:
         Restore_Back_Page_From_Page_2();
         break;
-    case 1:
+    case PLANE_MYRROR:
         Restore_Back_Page_From_Page_3();
         break;
     }
     /* the mouse's pixel position, then the map square under it (4 pixels a square, 60 by 40) */
     x = Get_Pointer_X();
     y = Get_Pointer_Y();
-    /* four tests, each with its own return: one joined test compiles shorter */
     if (x < cartographer_map_x)
         return 0;
     if (y < cartographer_map_y)
@@ -581,20 +580,20 @@ int far Draw_Cartographer_Screen(void)
             && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] != 0) {
             square_left = cartographer_map_x + x * 4;
             square_top = cartographer_map_y + y * 4;
-            font_colors[0] = 1;
+            font_colors[0] = 0x01;
             font_colors[1] = owner_colors[wizard_records[city_list[i].owner].banner];
             Set_Font_Colors(0, font_colors);
             Set_Text_Shadow_Color(1);
             Set_Font_Style_Outline(0, 15, 0, 0);
             /* a city record begins with its name */
-            Draw_Far_String_Centered(square_left + 2, square_top - 6, &city_list[i]);
+            Draw_Far_String_Centered(square_left + 2, square_top - 6, city_list[i].name);
             break;
         }
     }
 }
 
 /*
- * Draws the Cartographer's map screen of plane (0 Arcanus, 1 Myrror): the map, a legend of the
+ * Draws the Cartographer's map screen of plane: the map, a legend of the
  * met wizards' banners and Neutral, the plane's name, dots for its explored nodes, lairs and towers
  * and its visible units, and squares for its explored cities; saves it to page 2 (Arcanus) or 3 (Myrror).
  */
@@ -609,24 +608,24 @@ void far Draw_Cartographer_Map(int plane)
     int owner_colors[6];
     register int i;
 
-    owner_colors[0] = 0xac;
+    owner_colors[0] = 0xAC;
     owner_colors[1] = banner_colors[6][1];
     owner_colors[2] = banner_colors[6][2];
-    owner_colors[3] = 0xc9;
+    owner_colors[3] = 0xC9;
     owner_colors[4] = banner_colors[6][4];
     owner_colors[5] = neutral_banner_color;
     Set_Draw_To_Back_Page();
     background = Load_LBX_Entry_Into_Space("RELOAD", 2, screen_space);
     Draw_Picture(0, 0, background);
-    cartographer_map_picture = Allocate_First_Space_Block(screen_space, 0x9c4);
+    cartographer_map_picture = Allocate_First_Space_Block(screen_space, 0x9C4);
     /* RELOAD 3-8: the legend's swatch for each banner, then Neutral's */
     for (i = 0; i < 6; i++)
         legend_pictures[i] = Append_LBX_Entry_To_Space("RELOAD", i + 3, screen_space);
     Build_Cartographer_Map(plane, cartographer_map_picture);
     Draw_Bitmap(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 16);
     Set_Font(1, 1, 0, 0);
-    Set_Text_Background_Color(0xee);
-    Set_Text_Shadow_Color(0xfe);
+    Set_Text_Background_Color(0xEE);
+    Set_Text_Shadow_Color(0xFE);
     Set_Font_Space_Width(1);
     row = 0;
     for (i = 0; i < num_players; i++) {
@@ -644,7 +643,7 @@ void far Draw_Cartographer_Map(int plane)
     Set_Text_Background_Color(0x19);
     Set_Font_Style_Outline(5, 15, 0, 0);
     Set_Text_Background_Color(0x19);
-    Set_Text_Shadow_Color(0xef);
+    Set_Text_Shadow_Color(0xEF);
     if (plane == PLANE_ARCANUS)
         strcpy(text_buf, "Arcanus");
     else
@@ -652,7 +651,7 @@ void far Draw_Cartographer_Map(int plane)
     strcat(text_buf, " Plane");
     Draw_String_Centered(160, 12, text_buf);
     /* one dot inside each map square, 4 pixels a square */
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < NUM_NODES; i++) {
         if (magic_nodes[i].plane == plane
             && square_explored[magic_nodes[i].plane][magic_nodes[i].y][magic_nodes[i].x] != 0) {
             x = cartographer_map_x + magic_nodes[i].x * 4 + 2;
@@ -660,7 +659,7 @@ void far Draw_Cartographer_Map(int plane)
             VGA_Draw_Pixel(x, y, 7);
         }
     }
-    for (i = 0; i < 102; i++) {
+    for (i = 0; i < NUM_LAIR_SITES; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1
             && square_explored[lair_sites[i].plane][lair_sites[i].y][lair_sites[i].x] != 0) {
             x = cartographer_map_x + lair_sites[i].x * 4 + 2;
@@ -668,11 +667,11 @@ void far Draw_Cartographer_Map(int plane)
             VGA_Draw_Pixel(x, y, 7);
         }
     }
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_TOWERS; i++) {
         if (square_explored[plane][tower_sites[i].y][tower_sites[i].x] != 0) {
             x = cartographer_map_x + tower_sites[i].x * 4 + 2;
             y = cartographer_map_y + tower_sites[i].y * 4 + 1;
-            VGA_Draw_Pixel(x, y, 0x8c);
+            VGA_Draw_Pixel(x, y, 0x8C);
         }
     }
     for (i = 0; i < unit_count; i++) {
@@ -681,7 +680,7 @@ void far Draw_Cartographer_Map(int plane)
             x = cartographer_map_x + unit_list[i].x * 4 + 2;
             y = cartographer_map_y + unit_list[i].y * 4 + 1;
             /* the player's own units, and other wizards' units that are not invisible; no
-               neutral ones (the continue, not a joined test, gives the bytes) */
+               neutral ones */
             if (unit_list[i].owner != PLAYER_NONE) {
                 if (unit_list[i].owner == human_player)
                     VGA_Draw_Pixel(x, y, owner_colors[wizard_records[unit_list[i].owner].banner]);
@@ -696,7 +695,7 @@ void far Draw_Cartographer_Map(int plane)
     }
     row = 0;
     for (i = 0; i < city_count; i++) {
-        if ((city_list[i].plane == plane || city_list[i].plane == 2)
+        if ((city_list[i].plane == plane || city_list[i].plane == PLANE_BOTH)
             && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] != 0) {
             x = cartographer_map_x + city_list[i].x * 4;
             y = cartographer_map_y + city_list[i].y * 4;
@@ -710,10 +709,10 @@ void far Draw_Cartographer_Map(int plane)
         }
     }
     switch (plane) {
-    case 0:
+    case PLANE_ARCANUS:
         Save_Back_Page_To_Page_2();
         break;
-    case 1:
+    case PLANE_MYRROR:
         Save_Back_Page_To_Page_3();
         break;
     }

@@ -22,8 +22,7 @@ int clip_bottom = 199;
    Init_Sound_Drivers takes them) and the mouse or keyboard input (Init_Input's input_mode), then seeds the
    random numbers and leaves drawing on the back page; input_mode -1 asks for defaults. */
 void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *font_file, int music_drv,
-    int music_io, int music_irq,
-    int music_dma, int digi_drv, int digi_io, int digi_irq, int digi_dma)
+    int music_io, int music_irq, int music_dma, int digi_drv, int digi_io, int digi_irq, int digi_dma)
 {
     Startup_Hook();
     Init_EMM();
@@ -32,10 +31,10 @@ void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *fon
         Load_Font_File("FONTS.LBX");
         /* LATENT BUG: the defaults would start the game with no digi driver loaded, yet with its sounds on,
            each handed to a driver that is not there. The call passes digi driver -1, not 0 (none), so
-           Init_Sound_Drivers loads none but sets playback_mode 1 (digitised sound only); it also passes eleven
+           Init_Sound_Drivers loads none but sets playback_mode 1 (digitized sound only); it also passes eleven
            arguments for Init_Sound_Drivers' nine, the last two unread. Every caller passes input_mode 1. */
-        Init_Sound_Drivers(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);
-        Init_Input(1);
+        Init_Sound_Drivers(DRIVER_NONE, PLAY_NOTHING, -1, -1, -1, -1, -1, -1, -1, -1, -1);
+        Init_Input(INPUT_MOUSE);
     } else {
         Load_Font_File(font_file);
         Init_Sound_Drivers(music_drv, sound_mode, music_io, music_irq, music_dma, digi_drv, digi_io,
@@ -59,8 +58,8 @@ void far Unused_Init_Sound_And_Input(int input_mode, int music_drv, int sound_mo
            could load the wrong driver or quit the game with a sound error. The calls pass two arguments for
            Init_Sound_Drivers' nine, so the other seven are whatever lies on the stack. Nothing calls this
            routine. */
-        Init_Sound_Drivers(2, 2);
-        Init_Input(1);
+        Init_Sound_Drivers(DRIVER_ADLIB, PLAY_MUSIC_AND_SOUNDS);
+        Init_Input(INPUT_MOUSE);
     } else {
         Load_Font_File(font_file);
         Init_Sound_Drivers(music_drv, sound_mode);
@@ -76,11 +75,10 @@ void far Load_Font_File(char *font_file)
     int i;
     strcpy(font_file_name, font_file);
     fonts_seg = Load_LBX_Entry(font_file, 0);
-    /* entry 1 into unused_fonts_entry_1_seg, the word after fonts_seg */
-    (&fonts_seg)[1] = Load_LBX_Entry(font_file, 1);
+    unused_fonts_entry_1_seg = Load_LBX_Entry(font_file, 1);
     /* Sizes in paragraphs of 16 bytes. */
     /* a palette entry: colours, colour sets, cursors, remap specs */
-    palette_buffer_seg = Allocate_Far_Space(0x15c);
+    palette_buffer_seg = Allocate_Far_Space(0x15C);
     palette_seg = Allocate_Far_Space(0x40);             /* 300h colour bytes, then 100h flags */
     palette_flags_seg = palette_seg + 0x30;
     saved_palette_seg = Allocate_Far_Space(0x30);
@@ -90,7 +88,7 @@ void far Load_Font_File(char *font_file)
     Allocate_Text_Line_Tables();
     for (i = 0; i < 0x300; i++)
         Far_Poke_Byte(palette_seg, i, 0);
-    for (i = 0; i < 256; i++)
+    for (i = 0; i < NUM_COLORS; i++)
         Far_Poke_Byte(palette_flags_seg, i, 1);
 }
 
@@ -101,8 +99,8 @@ void far Set_Window(int x1, int y1, int x2, int y2)
     int swap;
     if (x1 < 0) x1 = 0;
     if (y1 < 0) y1 = 0;
-    if (x2 > 319) x2 = 319;
-    if (y2 > 199) y2 = 199;
+    if (x2 > SCREEN_WIDTH - 1) x2 = SCREEN_WIDTH - 1;
+    if (y2 > SCREEN_HEIGHT - 1) y2 = SCREEN_HEIGHT - 1;
     if (x1 > x2) { swap = x2; x2 = x1; x1 = swap; }
     if (y1 > y2) { swap = y2; y2 = y1; y1 = swap; }
     clip_left = x1;
@@ -122,7 +120,7 @@ void far Reset_Window(void)
 
 /* Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.
    Returns 0 when it lies wholly outside the window, else nothing in particular. */
-int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)
+int far Fill_Clipped_Rectangle(int x1, int y1, int x2, int y2, int color)
 {
     if (x2 < clip_left) return 0;
     if (x1 > clip_right) return 0;
@@ -137,7 +135,7 @@ int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2,
 
 /* Draws the pixel (x, y) in color if it lies in the clip window. Returns 0 when it does not,
    else nothing in particular. */
-int far Unused_Draw_Clipped_Pixel(register int x, register int y, int color)
+int far Unused_Draw_Clipped_Pixel(int x, int y, int color)
 {
     if (x < clip_left) return 0;
     if (x > clip_right) return 0;
@@ -153,10 +151,10 @@ void far Draw_Clipped_Line(int x1, int y1, int x2, int y2, int color)
 }
 
 /* Draws the line from (x1, y1) to (x2, y2) in the len colours at pattern, from colour phase on,
-   clipped to the clip window. pattern is the colours' near address as an int, as the road path drawing passes it. */
-void far Draw_Clipped_Pattern_Line(int x1, int y1, int x2, int y2, int pattern, int len, int phase)
+   clipped to the clip window. */
+void far Draw_Clipped_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)
 {
-    Clip_And_Draw_Line(x1, y1, x2, y2, 1, 0, (char *)pattern, len, phase);
+    Clip_And_Draw_Line(x1, y1, x2, y2, 1, 0, pattern, len, phase);
 }
 
 /* Clips the line from (x1, y1) to (x2, y2) to the clip window and draws what is left: mode 0 in color,
@@ -256,7 +254,7 @@ void far Clip_And_Draw_Line(int x1, int y1, int x2, int y2, int mode, int color,
 
 /* Draws the outline of the rectangle from (x1, y1) to (x2, y2): top and left edges in top_left_color,
    bottom and right in bottom_right_color. Unclipped. Nothing calls it. */
-void far Unused_Draw_Two_Color_Outline(register int x1, register int y1, int x2, int y2, int top_left_color,
+void far Unused_Draw_Two_Color_Outline(int x1, int y1, int x2, int y2, int top_left_color,
     int bottom_right_color)
 {
     VGA_Draw_Line(x1, y1, x2, y1, top_left_color);
@@ -267,7 +265,7 @@ void far Unused_Draw_Two_Color_Outline(register int x1, register int y1, int x2,
 
 /* Draws in color the outline of the rectangle width by height pixels with its top left corner at (x, y). Unclipped.
    Nothing calls it. */
-void far Unused_Draw_Sized_Outline(register int x, register int y, int width, int height, int color)
+void far Unused_Draw_Sized_Outline(int x, int y, int width, int height, int color)
 {
     int right = x + width - 1;
     int bottom = y + height - 1;
@@ -279,7 +277,7 @@ void far Unused_Draw_Sized_Outline(register int x, register int y, int width, in
 
 /* Unused_Draw_Sized_Outline clipped to the clip window: draws in color the outline of the rectangle width by height
    pixels with its top left corner at (x, y). Nothing calls it. */
-void far Unused_Draw_Clip_Sized_Outline(register int x, register int y, int width, int height, int color)
+void far Unused_Draw_Clip_Sized_Outline(int x, int y, int width, int height, int color)
 {
     int right = x + width - 1;
     int bottom = y + height - 1;
@@ -292,7 +290,7 @@ void far Unused_Draw_Clip_Sized_Outline(register int x, register int y, int widt
 /* Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as Unused_Three_Button_Dialog's
    frame, title and buttons have: Unused_Draw_Two_Color_Outline's outline in the outer colours and, one
    pixel in, another in the inner colours. Unclipped. */
-void far Draw_Double_Outline(register int x1, register int y1, int x2, int y2, int outer_top_left_color,
+void far Draw_Double_Outline(int x1, int y1, int x2, int y2, int outer_top_left_color,
     int inner_top_left_color, int outer_bottom_right_color, int inner_bottom_right_color)
 {
     VGA_Draw_Line(x1, y1, x2, y1, outer_top_left_color);
@@ -309,21 +307,21 @@ void far Draw_Double_Outline(register int x1, register int y1, int x2, int y2, i
     VGA_Draw_Line(x2, y1 + 1, x2, y2, inner_bottom_right_color);
 }
 
-/* Treats the rectangle from (x1, y1) to (x2, y2) by mode: 0 nothing, 1 fill in colour arg1, 3 darken (remap
-   table 0), 15 remap through table arg1, 5, 7 and 13 the colour fills of the routines called (arg1-arg4 theirs),
-   16 grey from colour arg1 on. Callers pass only the args their mode uses, so it has no full prototype. */
-void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1,
+/* Treats the rectangle from (x1, y1) to (x2, y2) by mode, a RECTANGLE_ constant: arg1 is the fill colour, the
+   remap table or the first grey; the bands, cycle and noise take all four as the routines called do.
+   Callers pass only the args their mode uses, so it has no full prototype. */
+void far Draw_Rectangle_Effect(int x1, int y1, int x2, int y2, int mode, int arg1,
 int arg2, int arg3, int arg4)
 {
     switch (mode) {
-    case 0: break;
-    case 1: VGA_Fill_Rectangle(x1, y1, x2, y2, arg1); break;
-    case 3: Remap_Rect_Colors(x1, y1, x2, y2, 0); break;
-    case 15: Remap_Rect_Colors(x1, y1, x2, y2, arg1); break;
-    case 5: Fill_Vertical_Color_Bands(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
-    case 7: Fill_Diagonal_Color_Cycle(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
-    case 13: Fill_Two_Color_Noise(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
-    case 16: Greyscale_Rectangle(x1, y1, x2, y2, arg1); break;
+    case RECTANGLE_UNCHANGED: break;
+    case RECTANGLE_FILL: VGA_Fill_Rectangle(x1, y1, x2, y2, arg1); break;
+    case RECTANGLE_DARKEN: Remap_Rect_Colors(x1, y1, x2, y2, 0); break;
+    case RECTANGLE_REMAP: Remap_Rect_Colors(x1, y1, x2, y2, arg1); break;
+    case RECTANGLE_VERTICAL_BANDS: Fill_Vertical_Color_Bands(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
+    case RECTANGLE_DIAGONAL_CYCLE: Fill_Diagonal_Color_Cycle(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
+    case RECTANGLE_TWO_COLOR_NOISE: Fill_Two_Color_Noise(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
+    case RECTANGLE_GREYSCALE: Greyscale_Rectangle(x1, y1, x2, y2, arg1); break;
     }
 }
 

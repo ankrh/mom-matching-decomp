@@ -11,7 +11,7 @@ int far Toggle_Group_Unit(int index)
     int num_selected;
     int i;
     int can_select;
-    register int unit;
+    int unit;
 
     unit = cur_group_units[index].unit;
     if (unit_list[unit].order == ORDER_DONE || unit_list[unit].moves < 1)
@@ -33,13 +33,13 @@ int far Toggle_Group_Unit(int index)
         if (unit_list[unit].order > ORDER_NONE) {
             if (unit_list[unit].moves > 0) {
                 can_select = 1;
-                if (can_select == 1) {  /* always 1, but the bytes test it */
+                if (can_select == 1) {  /* always 1 */
                     cur_group_units[index].selected = 1;
                     if (unit_list[unit].order == ORDER_GO_TO)
                         path_shown = 0;
                     unit_list[unit].order = ORDER_NONE;
                     unit_list[unit].finished = 0;
-                    unit_list[unit].road_turns_left = -1;
+                    unit_list[unit].road_turns_left = NOT_BUILDING_ROAD;
                     if (unit_list[unit].moves < 1) {
                         cur_group_units[index].selected = 0;
                         unit_list[unit].finished = 1;
@@ -70,13 +70,13 @@ int far Toggle_Group_Unit(int index)
    and moves on to the next unit. Nothing moves into the map's top or bottom row; returns 0 then, else no value.
    Changed in CP 1.60 (W043FIX): when the group's moves run out, only its units with no moves left
    are marked Done, not all of them. */
-int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, int *view_y, register int *plane)
+int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, int *view_y, int *plane)
 {
     int unit, path_mode, moves_left, unit_x, unit_y, unused_unit_plane, num_units;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     int i;
 
-    path_mode = 0;  /* Move_Group_Toward: the cheapest path */
+    path_mode = PATH_CHEAPEST;
     if (dest_y == 0 || dest_y == MAP_HEIGHT - 1)
         return 0;
     List_Group_Units_To_Move(&num_units, units);
@@ -121,28 +121,28 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
 int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, int *view_x, int *view_y, int plane)
 {
     int unit, path_mode, num_units, moved, start_x, start_y, num_building_road;
-    int units[9];
-    register int i;
+    int units[MAX_STACK_UNITS];
+    int i;
 
     List_Units_Ordered_To(&num_units, units, dest_x, dest_y, player, lead_unit);
     if (num_units < 1)
         return 0;
     num_building_road = 0;
-    path_mode = 0;
+    path_mode = PATH_CHEAPEST;
     for (i = 0; i < num_units; i++) {
         unit = units[i];
-        if (unit_list[unit].road_turns_left != -1)
+        if (unit_list[unit].road_turns_left != NOT_BUILDING_ROAD)
             num_building_road++;
     }
     if (num_building_road == num_units)
-        path_mode = 2;  /* Move_Group_Toward: follow the road being built */
+        path_mode = PATH_ROAD;
     start_x = unit_list[lead_unit].x;
     start_y = unit_list[lead_unit].y;
     moved = Move_Group_Toward(player, dest_x, dest_y, path_mode, view_x, view_y, plane, num_units, units);
     /* units that could not leave their square give up their orders */
     for (i = 0; i < num_units; i++) {
         if (unit_list[units[i]].x == start_x && unit_list[units[i]].y == start_y &&
-            unit_list[units[i]].road_turns_left == -1 &&
+            unit_list[units[i]].road_turns_left == NOT_BUILDING_ROAD &&
             (unit_list[units[i]].order == ORDER_GO_TO || unit_list[units[i]].order == ORDER_MOVE) &&
             unit_list[units[i]].finished == 0) {
             unit_list[units[i]].move_blocked = 1;
@@ -153,8 +153,8 @@ int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, i
     }
     /* the first unit not building a road: free its cached path once it has arrived, else cache the rest */
     for (i = 0; i < num_units; i++) {
-        if (unit_list[units[i]].owner != PLAYER_NONE && unit_list[units[i]].road_turns_left == -1) {
-            if (unit_list[units[i]].order == ORDER_NONE) {  /* each branch its own call and break: the bytes */
+        if (unit_list[units[i]].owner != PLAYER_NONE && unit_list[units[i]].road_turns_left == NOT_BUILDING_ROAD) {
+            if (unit_list[units[i]].order == ORDER_NONE) {
                 Map_EMM_Data();
                 Free_Cached_Path();
                 break;
@@ -178,7 +178,7 @@ int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, i
 }
 
 /* Moves on to the player's next unit to move (Select_Next_Unit) and centres the map view
-   (*view_x, *view_y, *plane) on its group, first carrying each unit with a go to order (3) on
+   (*view_x, *view_y, *plane) on its group, first carrying each unit with a go-to order on
    along its path; when none is left, sets all_units_moved and redraws the map. */
 void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)
 {
@@ -204,13 +204,13 @@ void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)
         }
         if (done == 0) {
             done = 1;
-            switch (unit_list[cur_unit].order) {  /* one case, not an if: the bytes */
+            switch (unit_list[cur_unit].order) {
             case ORDER_GO_TO:
                 dest_x = unit_list[cur_unit].dest_x;
                 dest_y = unit_list[cur_unit].dest_y;
                 moving_on_go_to = 1;
                 if (unit_list[cur_unit].x == dest_x && unit_list[cur_unit].y == dest_y &&
-                    unit_list[cur_unit].road_turns_left == -1) {
+                    unit_list[cur_unit].road_turns_left == NOT_BUILDING_ROAD) {
                     unit_list[cur_unit].order = ORDER_NONE;  /* arrived */
                 } else {
                     Allocate_Main_Screen_Minimap();
@@ -244,7 +244,7 @@ int far Select_Next_Unit(int player, int *plane_ptr)
     int done, none_left, distance, i, wait_distance, wait_unit, best_distance, best_unit, j,
         other_plane_tried, unused;
     register int unit;
-    register int plane;
+    int plane;
     wait_distance = NO_DISTANCE;
     wait_unit = -1;
     best_distance = NO_DISTANCE;
@@ -262,7 +262,7 @@ int far Select_Next_Unit(int player, int *plane_ptr)
             unit_list[unit].owner != PLAYER_NONE && unit_list[unit].finished == 0) {
             distance = Wrapped_Distance(map_focus_x, map_focus_y, unit_list[unit].x, unit_list[unit].y, MAP_WIDTH);
             switch (unit_list[unit].order) {
-            case ORDER_PURIFY: break;   /* a break of its own, not shared with case 100: the bytes need both */
+            case ORDER_PURIFY: break;
             case ORDER_WAIT:
                 if (wait_distance > distance) { wait_distance = distance; wait_unit = unit; }
                 break;
@@ -278,7 +278,7 @@ int far Select_Next_Unit(int player, int *plane_ptr)
                 /* BUG: when the units left to move, other than those told to Wait, are on the
                    other plane, Wait keeps coming back to the waiting units on this one and never
                    moves on to them. With no best_unit on this plane, wait_unit is taken, and every
-                   order 5 cleared, before the other plane is searched. Fixed in CP 1.60 (W750FIX). */
+                   ORDER_WAIT cleared, before the other plane is searched. Fixed in CP 1.60 (W750FIX). */
                 if (wait_unit == -1) {
                     if (other_plane_tried == 1) { done = 1; none_left = 1; }
                     else {
@@ -288,7 +288,7 @@ int far Select_Next_Unit(int player, int *plane_ptr)
                         unused = -1; i = 0;
                     }
                 } else {
-                    if (plane == 2) plane = PLANE_ARCANUS;
+                    if (plane == PLANE_BOTH) plane = PLANE_ARCANUS;
                     *plane_ptr = plane;
                     cur_unit = wait_unit;
                     done = 1;
@@ -300,7 +300,7 @@ int far Select_Next_Unit(int player, int *plane_ptr)
                 }
             } else {
                 done = 1;
-                if (plane == 2) plane = PLANE_ARCANUS;
+                if (plane == PLANE_BOTH) plane = PLANE_ARCANUS;
                 *plane_ptr = plane;
                 cur_unit = best_unit;
                 map_focus_x = unit_list[cur_unit].x;
@@ -316,7 +316,7 @@ int far Select_Next_Unit(int player, int *plane_ptr)
 void far Update_Special_Action(void)
 {
     int num_units;
-    int units[9];
+    int units[MAX_STACK_UNITS];
 
     special_action = SPECIAL_ACTION_NONE;
     List_Selected_Group_Units(&num_units, units);
@@ -352,9 +352,9 @@ void far List_Selected_Group_Units(int *count, int *units)
 void far List_Group_Units_To_Move(int *num_units, int *units)
 {
     int count, num_transports, has_transport, num_need, capacity, need_idx, num_carried;
-    int need_transport[9];
-    int group_units[9];
-    register int i;
+    int need_transport[MAX_STACK_UNITS];
+    int group_units[MAX_STACK_UNITS];
+    int i;
 
     has_transport = 0;
     capacity = 0;
@@ -382,11 +382,11 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
         count = num_transports;
         if (Find_City_On_Square(unit_list[cur_group_units[0].unit].x, unit_list[cur_group_units[0].unit].y,
             unit_list[cur_group_units[0].unit].plane) == -1) {
-            for (i = 0; i < 9; i++)
+            for (i = 0; i < MAX_STACK_UNITS; i++)
                 need_transport[i] = -1;
             num_need = List_Units_Needing_Transport(num_cur_group_units, group_units, need_transport);
             if (num_need > 0) {
-                count = num_transports;  /* again, as the bytes need */
+                count = num_transports;
                 need_idx = 0;
                 num_carried = 0;
                 for (i = 0; i < num_cur_group_units; i++) {
@@ -449,11 +449,11 @@ void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_
 {
     int count, num_transports, num_stack, x, y, plane, has_transport, num_need, capacity, need_idx,
         num_carried, unused, road_turns_left;
-    int stack_units[9];
-    int need_transport[9];
-    int group_units[9];
+    int stack_units[MAX_STACK_UNITS];
+    int need_transport[MAX_STACK_UNITS];
+    int group_units[MAX_STACK_UNITS];
     register int i;
-    register int unit;
+    int unit;
 
     x = unit_list[lead_unit].x;
     y = unit_list[lead_unit].y;
@@ -467,7 +467,7 @@ void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_
             num_stack++;
         }
     }
-    count = 0;  /* this and the later repeated stores of count and unused: the bytes */
+    count = 0;
     has_transport = 0;
     capacity = 0;
     for (i = 0; i < num_stack; i++) {
@@ -495,7 +495,7 @@ void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_
         }
         count = num_transports;
         if (Find_City_On_Square(x, y, plane) == -1) {
-            for (i = 0; i < 9; i++) {
+            for (i = 0; i < MAX_STACK_UNITS; i++) {
                 need_transport[i] = -1;
             }
             num_need = List_Units_Needing_Transport(num_stack, group_units, need_transport);
@@ -557,7 +557,7 @@ int far Check_Build_Road_Action(int count, int *group_units)
 {
     int unit, type, has_construction;
     register int *units = group_units;
-    register int i;
+    int i;
 
     if (Square_Is_Sailable(unit_list[units[0]].x, unit_list[units[0]].y, unit_list[units[0]].plane) == 1)
         return 0;
@@ -581,7 +581,7 @@ int far Check_Purify_Action(int count, int *group_units)
 {
     int unit, type, has_purify, x, y;
     register int *units = group_units;
-    register int i;
+    int i;
 
     has_purify = 0;
     for (i = 0; i < count && has_purify == 0; i++) {
@@ -593,7 +593,7 @@ int far Check_Purify_Action(int count, int *group_units)
     if (has_purify == 1) {
         x = unit_list[units[0]].x;
         y = unit_list[units[0]].y;
-        if (((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) == SQUARE_CORRUPTION) {
+        if ((square_flags[map_plane][y][x] & SQUARE_CORRUPTION) == SQUARE_CORRUPTION) {
             special_action = SPECIAL_ACTION_PURIFY;
             return 1;
         }
@@ -633,7 +633,7 @@ int far Check_Meld_Action(int count, int *group_units)
             if (magic_nodes[node].owner != owner) {
                 if (magic_nodes[node].flags & NODE_WARPED)
                     return 0;
-                else    /* the else, needless after a return, is needed for the bytes */
+                else
                     special_action = SPECIAL_ACTION_MELD;
                 return 1;
             } else {
@@ -654,7 +654,7 @@ int far Check_Meld_Action(int count, int *group_units)
 void far Meld_Selected_Units(void)
 {
     int num_units;
-    int units[9];
+    int units[MAX_STACK_UNITS];
 
     List_Selected_Group_Units(&num_units, units);
     Meld_Spirit_Of_Group(num_units, units);
@@ -674,7 +674,7 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
     int melded;
     int roll;
     register int unit;
-    register int node;
+    int node;
 
     if (count < 1)
         return 0;
@@ -700,7 +700,7 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
     if (melder == -1)
         return 0;
     melded = 0;
-    if (node_owner == -1 || node_owner == owner)
+    if (node_owner == PLAYER_NONE || node_owner == owner)
         melded = 1;
     else if (magic_nodes[node].flags & NODE_GUARDIAN_SPIRIT) {
         roll = Roll_Die(100);
@@ -716,7 +716,7 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
         if (is_guardian_spirit == 1)
             magic_nodes[node].flags = magic_nodes[node].flags | NODE_GUARDIAN_SPIRIT;
     }
-    Remove_Unit(melder, 1);
+    Remove_Unit(melder, REMOVE_DISMISSED);
 }
 
 /* At a turn's end advances the Purify orders (8): a unit without Purify loses its order;
@@ -730,9 +730,9 @@ void far Advance_Purify_Orders(void)
     int num_units;
     int purify_turns;
     int owner;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     register int i;
-    register int j;
+    int j;
 
     /* mark this turn's purifiers ORDER_PURIFIED, so that each group is counted once */
     for (i = 0; i < unit_count; i++) {
@@ -788,7 +788,7 @@ void far Advance_Purify_Orders(void)
 int far Any_Unit_Without_Standing_Order(void)
 {
     register int i;
-    register int count;
+    int count;
 
     count = 0;
     for (i = 0; i < unit_count; i++) {
@@ -796,7 +796,7 @@ int far Any_Unit_Without_Standing_Order(void)
             unit_list[i].order != ORDER_GO_TO && unit_list[i].order != ORDER_PURIFY)
             count++;
     }
-    if (count > 0)  /* not "return count > 0", nor without the else: the bytes need both returns */
+    if (count > 0)
         return 1;
     else
         return 0;

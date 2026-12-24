@@ -21,7 +21,7 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
     int east;
     int wraps;
     int moved;
-    register int x, y;
+    int x, y;
 
     x = *view_x;
     y = *view_y;
@@ -104,7 +104,7 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
    column 0 bound for the far east starts from column 60 instead. */
 void far Clamp_Map_View_Target(void)
 {
-    if (map_view_target_y + 10 >= MAP_HEIGHT)
+    if (map_view_target_y + MAP_VIEW_HEIGHT >= MAP_HEIGHT)
         map_view_target_y = 30;
     if (map_view_target_x >= MAP_WIDTH)
         map_view_target_x = map_view_target_x - MAP_WIDTH;
@@ -124,16 +124,16 @@ int far Unused_Copy_Argument(int value)
     unused_copy = value;
 }
 
-/* Stops the active group blinking: it is drawn steadily on the map view (group_blink_frame -1). */
+/* Stops the active group blinking: it is drawn steadily on the map view. */
 void far Stop_Group_Blink(void)
 {
-    group_blink_frame = -1;
+    group_blink_frame = BLINK_STEADY;
 }
 
-/* Hides the active group: neither the blink nor the map view draws it (group_blink_frame -2). */
+/* Hides the active group: neither the blink nor the map view draws it. */
 void far Hide_Active_Group(void)
 {
-    group_blink_frame = -2;
+    group_blink_frame = BLINK_HIDDEN;
 }
 
 /* Starts the active group blinking (group_blink_frame 0) while it has units and some are left to
@@ -155,7 +155,7 @@ void far Draw_Group_Blink(int view_x, int view_y, int plane)
     int unit;
     int i;
 
-    if (group_blink_frame == -2)
+    if (group_blink_frame == BLINK_HIDDEN)
         return;
     if (unit_list[cur_group_units[0].unit].owner == PLAYER_NONE)
         return;
@@ -165,10 +165,10 @@ void far Draw_Group_Blink(int view_x, int view_y, int plane)
     x = unit_list[unit].x;
     y = unit_list[unit].y;
     in_view = Square_To_Map_View_Position(view_x, view_y, &x, &y);
-    if (group_blink_frame != -1)
+    if (group_blink_frame != BLINK_STEADY)
         group_blink_frame = (group_blink_frame + 1) % 8;
     /* hidden in frames 0..3 */
-    if (group_blink_frame != -1 && group_blink_frame <= 3)
+    if (group_blink_frame != BLINK_STEADY && group_blink_frame <= 3)
         return;
     /* drawn steadily, it is left to the map view's draw unless its square there is empty. The
        roundabout test is the original's: the plain one compiles differently. */
@@ -177,7 +177,8 @@ void far Draw_Group_Blink(int view_x, int view_y, int plane)
        word happens to be -1 or not. Square_To_Map_View_Position has made x and y the square's
        screen position in pixels, not its place in the view, so map_view_squares[y - view_y][x]
        reads the wrong word, mostly one outside map_view_squares. Fixed in CP 1.60. */
-    if ((group_blink_frame != -1 || map_view_squares[y - view_y][x] != -1) && group_blink_frame == -1)
+    if ((group_blink_frame != BLINK_STEADY || map_view_squares[y - view_y][x] != -1) &&
+        group_blink_frame == BLINK_STEADY)
         return;
     if (in_view == 1) {
         first_selected = 0;
@@ -188,7 +189,7 @@ void far Draw_Group_Blink(int view_x, int view_y, int plane)
             }
         }
         unit = cur_group_units[first_selected].unit;
-        Draw_Unit_With_Banner(x, y, unit, 2);
+        Draw_Unit_With_Banner(x, y, unit, DRAW_UNIT_ON_MAP);
     }
     unit = cur_group_units[0].unit;
     Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height,
@@ -237,10 +238,10 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
     int x, y;
     int in_view;
     int shown;
-    register int i;
+    int i;
 
-    for (row = 0; row < 10; row++)
-        for (i = 0; i < 12; i++)
+    for (row = 0; row < MAP_VIEW_HEIGHT; row++)
+        for (i = 0; i < MAP_VIEW_WIDTH; i++)
             map_view_squares[row][i] = -1;
 
     for (i = 0; i < unit_count; i++) {
@@ -264,7 +265,7 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
                     map_view_squares[y - view_y][x - view_x] = i;
             } else if (unit_list[i].draw_priority > 0) {
                 map_view_squares[y - view_y][x - view_x] = i;
-            } else if (unit_list[i].draw_priority == 0 && group_blink_frame == -1) {
+            } else if (unit_list[i].draw_priority == 0 && group_blink_frame == BLINK_STEADY) {
                 map_view_squares[y - view_y][x - view_x] = i;
             }
         } else {
@@ -279,14 +280,14 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
                     map_view_squares[y - view_y][x - view_x] = i;
             } else if (unit_list[i].draw_priority > 0) {
                 map_view_squares[y - view_y][x - view_x] = i;
-            } else if (unit_list[i].draw_priority == 0 && group_blink_frame == -1) {
+            } else if (unit_list[i].draw_priority == 0 && group_blink_frame == BLINK_STEADY) {
                 map_view_squares[y - view_y][x - view_x] = i;
             }
         }
     }
 
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].plane != plane && city_list[i].plane != 2)
+        if (city_list[i].plane != plane && city_list[i].plane != PLANE_BOTH)
             continue;
         if (square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] == 0)
             continue;
@@ -314,12 +315,12 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
 }
 
 /* Marks each explored node on the plane within the 12x10 map view at (view_x, view_y) in
-   map_view_squares, as 1100 + its node index; x wraps round the 60 columns. */
+   map_view_squares, as MAP_VIEW_NODE + its node index; x wraps round the 60 columns. */
 void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)
 {
     int y, in_view;
-    register int node, x;
-    for (node = 0; node < 30; node++) {
+    int node, x;
+    for (node = 0; node < NUM_NODES; node++) {
         if (magic_nodes[node].plane != plane)
             continue;
         if (square_explored[magic_nodes[node].plane][magic_nodes[node].y][magic_nodes[node].x] == 0)
@@ -343,7 +344,7 @@ void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)
             }
         }
         if (in_view == 1)
-            map_view_squares[y][x] = node + 1100;
+            map_view_squares[y][x] = node + MAP_VIEW_NODE;
     }
 }
 
@@ -352,7 +353,7 @@ void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)
 void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int view_x, int view_y)
 {
     int left, top, map_x, width;
-    register int height, map_y;
+    int height, map_y;
     width = 3;
     height = 3;
     left = screen_x - 20;
@@ -390,7 +391,7 @@ void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int vie
    invisible one. */
 void far Set_Unit_Draw_Priorities(void)
 {
-    register int i;
+    int i;
     int priority;
     for (i = 0; i < unit_count; i++) {
         priority = unit_types[unit_list[i].unit_type].melee + unit_types[unit_list[i].unit_type].range;
@@ -409,7 +410,7 @@ void far Set_Unit_Draw_Priorities(void)
 /* Gives the active group's units draw priority 0, so the map view leaves them to the group blink. */
 void far Clear_Group_Draw_Priority(void)
 {
-    register int i;
+    int i;
     int unit;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
@@ -421,9 +422,9 @@ void far Clear_Group_Draw_Priority(void)
    0; the plane is unused, as a tower stands on both. */
 int far Unsealed_Tower_At_Square(int x, int y, int unused_plane)
 {
-    register int tower, found;
+    int tower, found;
     found = 0;
-    for (tower = 0; tower < 6 && found == 0; tower++) {
+    for (tower = 0; tower < NUM_TOWERS && found == 0; tower++) {
         if (tower_sites[tower].x == x && tower_sites[tower].y == y)
             found = 1;
     }

@@ -20,7 +20,6 @@ void far Apply_Warp_Creature(int unit)
             if (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_MELEE) {
                 effect = -1;
             } else {
-                /* not |=, which compiles differently */
                 battle_units[unit].combat_spells = battle_units[unit].combat_spells | COMBAT_SPELL_WARP_MELEE;
             }
             break;
@@ -53,7 +52,7 @@ void far Apply_Wrack(int player)
     int i;
     int big;
     unsigned long enchantments;
-    int damage[3];
+    int damage[NUM_DAMAGE_KINDS];
     int num_hits;
     int screen_x;
     int screen_y;
@@ -62,11 +61,11 @@ void far Apply_Wrack(int player)
     int j;
     int hit;
 
-    damage[0] = 1;
-    damage[2] = 0;      /* in this order for the bytes */
-    damage[1] = 0;
+    damage[DAMAGE_NORMAL] = 1;
+    damage[DAMAGE_IRREVERSIBLE] = 0;
+    damage[DAMAGE_RAISES_UNDEAD] = 0;
     num_hits = 0;
-    for (i = 0; i < 36; i++) {
+    for (i = 0; i < MAX_BATTLE_UNITS; i++) {
         unit_hits[i] = 0;
     }
     Mark_Space(screen_space);
@@ -79,14 +78,14 @@ void far Apply_Wrack(int player)
         if (enchantments & ENCHANTMENT_WRAITH_FORM) continue;
         if (!(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
             for (j = 0; j < battle_units[i].figures; j++) {
-                if (Roll_Resist(battle_units[i], 1, 4) > 0) {
+                if (Roll_Resist(battle_units[i], 1, REALM_DEATH) > 0) {
                     /* BUG: when more than 36 of the foes' figures fail against Wrack, the hits
                        past the 36th are written over Apply_Wrack's other locals, and the damage
                        it deals can go wrong. hit_units holds 36 hits, one per figure that fails,
                        and num_hits is never checked against it; an army of many-figure units can
                        fail more often. Fixed in CP 1.60 (W697FIX). */
                     hit_units[num_hits] = i;
-                    unit_hits[i] = unit_hits[i] + 1;
+                    unit_hits[i] += 1;
                     num_hits++;
                 }
             }
@@ -100,7 +99,7 @@ void far Apply_Wrack(int player)
                     /* BUG: a unit n of whose figures fail against Wrack takes n * n damage, not n.
                        This runs once for each of the unit's n entries in hit_units and deals all
                        its unit_hits each time. Fixed in CP 1.60 (W697FIX). */
-                    damage[0] = unit_hits[hit_units[j]];
+                    damage[DAMAGE_NORMAL] = unit_hits[hit_units[j]];
                     Apply_Battle_Unit_Damage(hit_units[j], damage);
                 }
             }
@@ -138,11 +137,11 @@ void far Apply_Call_Lightning(int player)
 {
     unsigned long enchantments;
     int bolts;
-    int damage[3];
+    int damage[NUM_DAMAGE_KINDS];
     int unit;
     int tries;
 
-    for (unit = 0; unit < 3; unit++) {
+    for (unit = 0; unit < NUM_DAMAGE_KINDS; unit++) {
         damage[unit] = 0;
     }
     Mark_Space(screen_space);
@@ -181,8 +180,8 @@ void far Apply_Call_Lightning(int player)
 }
 /*
  * Life Drain on a battle unit: a Death Resist roll, at -1 per 5 mana spent (strength) over the
- * cost; the margin of failure goes in damage[1] (undead-raising) and heals the casting unit by as
- * much, the excess as extra hit points, or, cast by a wizard (caster 20 + the wizard), adds three
+ * cost; the margin of failure goes in damage[DAMAGE_RAISES_UNDEAD] (undead-raising) and heals the casting unit by as
+ * much, the excess as extra hit points, or, cast by a wizard (caster CASTER_WIZARD + the wizard), adds three
  * times it to the wizard's casting skill points.
  */
 void far Apply_Life_Drain(int unit, int *damage, int caster, int strength)
@@ -191,20 +190,20 @@ void far Apply_Life_Drain(int unit, int *damage, int caster, int strength)
     int modifier;
     int i;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < NUM_DAMAGE_KINDS; i++) {
         damage[i] = 0;
     }
-    strength = strength - spell_data[SPELL_LIFE_DRAIN].cost;    /* not -=, which compiles differently */
+    strength = strength - spell_data[SPELL_LIFE_DRAIN].cost;
     strength /= 5;
     if (strength < 0) {
         strength = 0;
     }
     modifier = -strength;
-    drained = Roll_Resist(battle_units[unit], modifier, 4);
+    drained = Roll_Resist(battle_units[unit], modifier, REALM_DEATH);
     if (drained > 0) {
-        damage[1] = drained;
-        if (caster >= 20) {
-            wizard_records[caster - 20].skill_points += drained * 3;
+        damage[DAMAGE_RAISES_UNDEAD] = drained;
+        if (caster >= CASTER_WIZARD) {
+            wizard_records[caster - CASTER_WIZARD].skill_points += drained * 3;
         } else {
             Heal_Battle_Unit(caster, drained, 1);
         }
@@ -213,7 +212,7 @@ void far Apply_Life_Drain(int unit, int *damage, int caster, int strength)
 
 /*
  * Raises the wall of Wall of Stone, Wall of Fire or Wall of Darkness (spell) around the city in
- * combat, showing it rise with the message that caster (a battle unit or 20 + the wizard) cast it.
+ * combat, showing it rise with the message that caster (a battle unit or CASTER_WIZARD + the wizard) cast it.
  */
 void far Cast_Wall_Spell(int spell, int caster)
 {
@@ -261,7 +260,7 @@ void far Cast_Wall_Spell(int spell, int caster)
 }
 
 /*
- * Tells that caster's (a battle unit, or 20 + the wizard) spell fizzled: by counter_spell of
+ * Tells that caster's (a battle unit, or CASTER_WIZARD + the wizard) spell fizzled: by counter_spell of
  * counter_player, or by the node's power for counter_player 5; a warning box, or under auto combat
  * a message at the top of the combat screen for 30 frames.
  */
@@ -273,7 +272,7 @@ void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, ch
     int length;
 
     if (counter_player != PLAYER_NEUTRAL) {
-        if (counter_player == 0) {
+        if (counter_player == PLAYER_HUMAN) {
             strcpy(message_buffer, "Your ");
         } else {
             strcpy(message_buffer, wizard_records[counter_player].name);
@@ -301,9 +300,9 @@ void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, ch
         }
         strcat(message_buffer, " Node has caused ");
     }
-    if (caster == 20) {             /* the human player */
+    if (caster == CASTER_WIZARD) {             /* the human player */
         strcat(message_buffer, "your ");
-    } else if (caster < 20) {
+    } else if (caster < CASTER_WIZARD) {
         hero_slot = unit_list[battle_units[caster].unit_idx].hero_idx;
         if (hero_slot > -1) {
             /* BUG: when a hero fighting for the other side (under Possession or Confusion) has
@@ -331,15 +330,15 @@ void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, ch
         }
     } else {
         /* strlen's &name[0], not name, which compiles differently */
-        strcat(message_buffer, wizard_records[caster - 20].name);
-        length = strlen(&wizard_records[caster - 20].name[0]);
-        if (wizard_records[caster - 20].name[length - 1] == 's') {
+        strcat(message_buffer, wizard_records[caster - CASTER_WIZARD].name);
+        length = strlen(&wizard_records[caster - CASTER_WIZARD].name[0]);
+        if (wizard_records[caster - CASTER_WIZARD].name[length - 1] == 's') {
             strcat(message_buffer, "' ");
         } else {
             strcat(message_buffer, "'s ");
         }
     }
-    Far_String_Copy(name, 0, &spell_data[spell]);    /* segment 0: DS */
+    Far_String_Copy(name, 0, spell_data[spell].name);    /* segment 0: DS */
     strcat(message_buffer, name);
     strcat(message_buffer, " spell to fizzle.");
     if (auto_combat == 0) {
@@ -378,7 +377,7 @@ int far Roll_Spell_Fizzle(int counter_strength, int cost, int wizard, int realm)
 
 /*
  * Plays Cracks Call's animation in the ground of combat square (x, y), under the units, with the
- * spell's sound and its cast message; caster is a battle unit or 20 + the casting wizard.
+ * spell's sound and its cast message; caster is a battle unit or CASTER_WIZARD + the casting wizard.
  */
 void far Animate_Cracks_Call(int x, int y, int caster)
 {
@@ -403,7 +402,7 @@ void far Animate_Cracks_Call(int x, int y, int caster)
 
 /*
  * Plays a Fireball, Fire Bolt, Ice Bolt or Doom Bolt (spell) flying onto combat square (x, y), with
- * its sound and the message that caster (a battle unit or 20 + the wizard) cast it.
+ * its sound and the message that caster (a battle unit or CASTER_WIZARD + the wizard) cast it.
  */
 void far Animate_Bolt_Spell(int x, int y, int spell, int caster)
 {
@@ -549,7 +548,7 @@ void far Move_By_Teleporting(int unit, int x, int y)
     to_x -= 13;
     from_y -= 27;
     to_y -= 27;
-    if (movement_animations == 0) {
+    if (settings.movement_animations == 0) {
         step = 50;
     } else {
         step = 20;
@@ -557,7 +556,7 @@ void far Move_By_Teleporting(int unit, int x, int y)
     old_x = battle_units[unit].x;
     old_y = battle_units[unit].y;
     Mark_Space(world_data_space);
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         sound = Append_LBX_Entry_To_Space("soundfx", SOUND_TELEPORT, world_data_space);
         Play_Music_Or_Sound(sound);
@@ -621,7 +620,7 @@ void far Move_By_Merging(int unit, int x, int y)
     old_x = battle_units[unit].x;
     old_y = battle_units[unit].y;
     Mark_Space(world_data_space);
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         sound = Append_LBX_Entry_To_Space("soundfx", SOUND_TUNNELING, world_data_space);
         Play_Music_Or_Sound(sound);
@@ -675,7 +674,7 @@ void far Move_By_Merging(int unit, int x, int y)
 /*
  * Plays a unit summoned, raised or animated in combat appearing on its combat square (x, y): the
  * summoning animation and sound, the unit rising out of it facing the foe, and the
- * message that caster (a battle unit or 20 + the wizard) cast spell (0: summoned a demon).
+ * message that caster (a battle unit or CASTER_WIZARD + the wizard) cast spell (0: summoned a demon).
  */
 void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
 {
@@ -697,7 +696,7 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
     tile_spell_animation = spell_animation;
     tile_spell_animating = 1;
     Mark_Space(world_data_space);
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", SOUND_COMBAT_SUMMONING, world_data_space);
     } else {
@@ -746,7 +745,7 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
 
 /*
  * Plays a lightning bolt striking combat square (x, y) from the top of the screen (Lightning Bolt,
- * Call Lightning), with spell_sound and the message that caster (a battle unit or 20 + the wizard)
+ * Call Lightning), with spell_sound and the message that caster (a battle unit or CASTER_WIZARD + the wizard)
  * cast Lightning Bolt; caster -1 (Call Lightning) shows none.
  */
 void far Animate_Lightning_Bolt(int x, int y, int caster)
@@ -769,7 +768,7 @@ void far Animate_Lightning_Bolt(int x, int y, int caster)
             Draw_Spell_Cast_Message(caster, SPELL_LIGHTNING_BOLT);
         }
         Combat_Square_To_Screen(x, y, 4, 4, &screen_x, &screen_y);
-        if (i == 0 && sound_effects == 1) {
+        if (i == 0 && settings.sound_effects == 1) {
             Play_Music_Or_Sound(spell_sound);
         }
         Set_Picture_Frame(spell_animation, Roll_Die(4) - 1);    /* a random one of the 4 bolts */
@@ -823,7 +822,7 @@ void far Set_Vortex_Move_Cursor(int vortex)
         x = Screen_To_Combat_Square_X(pointer_x, pointer_y);
         y = Screen_To_Combat_Square_Y(pointer_x, pointer_y);
         if ((vortexes[vortex].x != x || vortexes[vortex].y != y)
-            && combat_map->flying_costs[y][x] != 0xFF
+            && combat_map->flying_costs[y][x] != COST_IMPASSABLE
             && abs(x - vortexes[vortex].x) <= 1 && abs(y - vortexes[vortex].y) <= 1) {
             mouse_tile_shown = 1;
             mouse_tile_x = x;
@@ -855,7 +854,7 @@ void far Player_Move_Vortex(int vortex)
     int pointer_y;
     int y;
 
-    if (vortexes[vortex].owner == 0 && auto_combat == 0) {
+    if (vortexes[vortex].owner == PLAYER_HUMAN && auto_combat == 0) {
         Clear_Controls();
         map_control = Add_Grid_Control(0, 0, 1, 1, 319, 168, &pointer_x, &pointer_y, -1);
         done = 0;
@@ -867,7 +866,7 @@ void far Player_Move_Vortex(int vortex)
                 x = Screen_To_Combat_Square_X(pointer_x + 4, pointer_y + 4);
                 y = Screen_To_Combat_Square_Y(pointer_x + 4, pointer_y + 4);
                 if ((vortexes[vortex].x != x || vortexes[vortex].y != y)
-                    && combat_map->flying_costs[y][x] != 0xFF
+                    && combat_map->flying_costs[y][x] != COST_IMPASSABLE
                     && abs(x - vortexes[vortex].x) <= 1 && abs(y - vortexes[vortex].y) <= 1) {
                     Move_Vortex(vortex, x, y);
                     done = 1;
@@ -899,7 +898,7 @@ void far Move_Vortexes(void)
     int vortex_y;
     int tries;
 
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
         spell_sound = Append_LBX_Entry_To_Space("soundfx", SOUND_VORTEX, world_data_space);
@@ -918,7 +917,7 @@ void far Move_Vortexes(void)
                The bounds let x reach 21 and y 22, one past the map, and flying_costs is read
                before them; nothing sets it off, as x 21 reads the next row's x 0, always off the
                map (0xFF), and no vortex reaches the off-map bottom row, from which y 22 is rolled */
-            while ((x == vortex_x && y == vortex_y) || combat_map->flying_costs[y][x] == 0xFF ||
+            while ((x == vortex_x && y == vortex_y) || combat_map->flying_costs[y][x] == COST_IMPASSABLE ||
                    x < 0 || x > 21 || y < 0 || y > 22 ||
                    (abs(x - vortexes[i].prev_x) + abs(y - vortexes[i].prev_y) <= 1 && tries < 50)) {
                 tries++;
@@ -942,7 +941,7 @@ void far Move_Vortex(int vortex, int x, int y)
 {
     int dist_x;
     int dist_y;
-    int damage[3];
+    int damage[NUM_DAMAGE_KINDS];
     unsigned long enchantments;
     int old_x;
     int old_y;
@@ -953,7 +952,7 @@ void far Move_Vortex(int vortex, int x, int y)
     active_tile_shown = 0;
     vortexes[vortex].prev_x = x;
     vortexes[vortex].prev_y = y;
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         Play_Music_Or_Sound(spell_sound);
     }
     for (i = 0; i < 8; i++) {
@@ -964,7 +963,7 @@ void far Move_Vortex(int vortex, int x, int y)
     }
     vortexes[vortex].x = x;
     vortexes[vortex].y = y;
-    if (x >= 5 && x <= 8 && y >= 10 && y <= 13) {    /* the city's squares */
+    if (x >= CITY_MIN_X && x <= CITY_MAX_X && y >= CITY_MIN_Y && y <= CITY_MAX_Y) {
         collateral_damage += 5;
     }
     vortexes[vortex].prev_x = old_x;
@@ -976,9 +975,9 @@ void far Move_Vortex(int vortex, int x, int y)
         if (battle_units[i].x == x && battle_units[i].y == y &&
             !(battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) &&
             !(enchantments & ENCHANTMENT_RIGHTEOUSNESS)) {
-            damage[0] = 5;
-            damage[1] = 0;
-            damage[2] = 0;
+            damage[DAMAGE_NORMAL] = 5;
+            damage[DAMAGE_RAISES_UNDEAD] = 0;
+            damage[DAMAGE_IRREVERSIBLE] = 0;
             Apply_Battle_Unit_Damage(i, damage);
         }
         dist_x = abs(battle_units[i].x - x);
@@ -991,7 +990,7 @@ void far Move_Vortex(int vortex, int x, int y)
 }
 
 /*
- * Casts Call Chaos for caster (a battle unit or 20 + the wizard): a random effect on each unit of
+ * Casts Call Chaos for caster (a battle unit or CASTER_WIZARD + the wizard): a random effect on each unit of
  * the caster's foes in play, each with its animation, starting a random 0-4 frames late, the
  * effects dealt halfway through; animate 0 is meant to deal them unseen. Returns nothing useful.
  */
@@ -1004,13 +1003,13 @@ int far Cast_Call_Chaos(int caster, int animate)
     int screen_x;
     int screen_y;
     int effects[MAX_BATTLE_UNITS];
-    int effect_animations[8];
+    int effect_animations[NUM_CHAOS_EFFECTS];
     int delays[MAX_BATTLE_UNITS];
     int unit_x[MAX_BATTLE_UNITS];
     int unit_y[MAX_BATTLE_UNITS];
     int i;
 
-    player = caster > 19 ? caster - 20 : battle_units[caster].owner;
+    player = caster > CASTER_WIZARD - 1 ? caster - CASTER_WIZARD : battle_units[caster].owner;
     longest = 0;
     if (animate == 0) {
         /* LATENT BUG: Call Chaos cast unseen would deal its foes whatever effects the stack held,
@@ -1038,24 +1037,22 @@ int far Cast_Call_Chaos(int caster, int animate)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     Save_Screen_Space_To_EMM();
-    /* by Apply_Call_Chaos's effect: none, Healing (Life's), Chaos Channels and Warp Creature (Chaos's),
-       Fire Bolt (Flame Strike's), Warp Lightning, Doom Bolt (Chaos's), Disintegrate */
-    effect_animations[0] = Load_LBX_Entry_Into_Space("monster", 47, screen_space);
-    effect_animations[1] = Append_LBX_Entry_To_Space("specfx", 3, screen_space);
-    effect_animations[2] = Append_LBX_Entry_To_Space("specfx", 2, screen_space);
-    effect_animations[3] = effect_animations[2];
-    effect_animations[4] = Append_LBX_Entry_To_Space("cmbtfx", 33, screen_space);
-    effect_animations[5] = Append_LBX_Entry_To_Space("cmbtfx", 3, screen_space);
-    effect_animations[6] = effect_animations[2];
-    effect_animations[7] = Append_LBX_Entry_To_Space("cmbtfx", 4, screen_space);
+    effect_animations[CHAOS_EFFECT_NONE] = Load_LBX_Entry_Into_Space("monster", 47, screen_space);
+    effect_animations[CHAOS_EFFECT_HEALING] = Append_LBX_Entry_To_Space("specfx", 3, screen_space);
+    effect_animations[CHAOS_EFFECT_CHAOS_CHANNELS] = Append_LBX_Entry_To_Space("specfx", 2, screen_space);
+    effect_animations[CHAOS_EFFECT_WARP_CREATURE] = effect_animations[CHAOS_EFFECT_CHAOS_CHANNELS];
+    effect_animations[CHAOS_EFFECT_FIRE_BOLT] = Append_LBX_Entry_To_Space("cmbtfx", 33, screen_space);
+    effect_animations[CHAOS_EFFECT_WARP_LIGHTNING] = Append_LBX_Entry_To_Space("cmbtfx", 3, screen_space);
+    effect_animations[CHAOS_EFFECT_DOOM_BOLT] = effect_animations[CHAOS_EFFECT_CHAOS_CHANNELS];
+    effect_animations[CHAOS_EFFECT_DISINTEGRATE] = Append_LBX_Entry_To_Space("cmbtfx", 4, screen_space);
     for (i = 0; i < num_battle_units; i++) {
-        effects[i] = Roll_Die(8) - 1;
+        effects[i] = Roll_Die(NUM_CHAOS_EFFECTS) - 1;
         frames = Get_Picture_Frame_Count(effect_animations[effects[i]]);
         if (frames > longest) {
             longest = frames;
         }
     }
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         Load_Combat_Spell_Sound(SPELL_CALL_CHAOS);
         if (spell_sound != -1) {
             Play_Music_Or_Sound(spell_sound);
@@ -1074,20 +1071,22 @@ int far Cast_Call_Chaos(int caster, int animate)
             Draw_Spell_Cast_Message(caster, SPELL_CALL_CHAOS);
             Save_Back_Page_To_Page_2();
             Save_Screen_Space_To_EMM();
-            effect_animations[0] = Load_LBX_Entry_Into_Space("monster", 47, screen_space);
-            effect_animations[1] = Append_LBX_Entry_To_Space("specfx", 3, screen_space);
-            effect_animations[2] = Append_LBX_Entry_To_Space("specfx", 2, screen_space);
-            effect_animations[3] = effect_animations[2];
-            effect_animations[4] = Append_LBX_Entry_To_Space("cmbtfx", 33, screen_space);
-            effect_animations[5] = Append_LBX_Entry_To_Space("cmbtfx", 3, screen_space);
-            effect_animations[6] = effect_animations[2];
-            effect_animations[7] = Append_LBX_Entry_To_Space("cmbtfx", 4, screen_space);
+            effect_animations[CHAOS_EFFECT_NONE] = Load_LBX_Entry_Into_Space("monster", 47, screen_space);
+            effect_animations[CHAOS_EFFECT_HEALING] = Append_LBX_Entry_To_Space("specfx", 3, screen_space);
+            effect_animations[CHAOS_EFFECT_CHAOS_CHANNELS] = Append_LBX_Entry_To_Space("specfx", 2, screen_space);
+            effect_animations[CHAOS_EFFECT_WARP_CREATURE] = effect_animations[CHAOS_EFFECT_CHAOS_CHANNELS];
+            effect_animations[CHAOS_EFFECT_FIRE_BOLT] = Append_LBX_Entry_To_Space("cmbtfx", 33, screen_space);
+            effect_animations[CHAOS_EFFECT_WARP_LIGHTNING] = Append_LBX_Entry_To_Space("cmbtfx", 3, screen_space);
+            effect_animations[CHAOS_EFFECT_DOOM_BOLT] = effect_animations[CHAOS_EFFECT_CHAOS_CHANNELS];
+            effect_animations[CHAOS_EFFECT_DISINTEGRATE] = Append_LBX_Entry_To_Space("cmbtfx", 4, screen_space);
         }
         Restore_Back_Page_From_Page_2();
         for (i = 0; i < num_battle_units; i++) {
             if (delays[i] > -1) {
                 Combat_Square_To_Screen(unit_x[i], unit_y[i], 4, 4, &screen_x, &screen_y);
-                if (effects[i] == 2 || effects[i] == 3 || effects[i] == 6) {    /* the large ones */
+                /* the large ones */
+                if (effects[i] == CHAOS_EFFECT_CHAOS_CHANNELS || effects[i] == CHAOS_EFFECT_WARP_CREATURE ||
+                    effects[i] == CHAOS_EFFECT_DOOM_BOLT) {
                     screen_x -= 28;
                     screen_y -= 30;
                 } else {
@@ -1111,13 +1110,12 @@ int far Cast_Call_Chaos(int caster, int animate)
        caller, Cast_Spell_On_All_Units, ignores the result */
 }
 /*
- * Deals Call Chaos's effects to each unit in play that player does not own: effects[unit] is 0 none,
- * 1 Healing, 2 Chaos Channels, 3 Warp Creature, 4 Fire Bolt, 5 Warp Lightning, 6 Doom Bolt,
- * 7 Disintegrate.
+ * Deals Call Chaos's effects to each unit in play that player does not own: effects[unit] is a
+ * CHAOS_EFFECT_ constant.
  */
 void far Apply_Call_Chaos(int player, int *effects)
 {
-    int damage[3];
+    int damage[NUM_DAMAGE_KINDS];
     int result;
     int i;
 
@@ -1125,41 +1123,41 @@ void far Apply_Call_Chaos(int player, int *effects)
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != BATTLE_ACTIVE) continue;
         switch (effects[i]) {
-        case 0:
+        case CHAOS_EFFECT_NONE:
             break;
-        case 1:     /* Healing, not of a Death creature */
+        case CHAOS_EFFECT_HEALING:     /* Healing, not of a Death creature */
             if (battle_units[i].race != RACE_DEATH) {
                 Heal_Battle_Unit(i, 5, 0);
             }
             break;
-        case 2:
+        case CHAOS_EFFECT_CHAOS_CHANNELS:
             if (Unit_Not_Fantastic_Or_Undead(battle_units[i].unit_idx)) {
                 Apply_Chaos_Channels(battle_units[i].unit_idx);
             }
             break;
-        case 3:     /* Warp Creature: resist against Chaos at -1 */
-            result = Roll_Resist(battle_units[i], -1, 2);
+        case CHAOS_EFFECT_WARP_CREATURE:     /* Warp Creature: resist against Chaos at -1 */
+            result = Roll_Resist(battle_units[i], -1, REALM_CHAOS);
             if (result > 0) {
                 Apply_Warp_Creature(i);
             }
             break;
-        case 4:
+        case CHAOS_EFFECT_FIRE_BOLT:
             Roll_Spell_Damage(SPELL_FIRE_BOLT, i, damage, 15);    /* Fire Bolt of strength 15 */
             Apply_Battle_Unit_Damage(i, damage);
             break;
-        case 5:
+        case CHAOS_EFFECT_WARP_LIGHTNING:
             Roll_Spell_Damage(SPELL_WARP_LIGHTNING, i, damage, 0);
             Apply_Battle_Unit_Damage(i, damage);
             break;
-        case 6:
+        case CHAOS_EFFECT_DOOM_BOLT:
             Roll_Spell_Damage(SPELL_DOOM_BOLT, i, damage, 0);
             Apply_Battle_Unit_Damage(i, damage);
             break;
-        case 7:     /* Disintegrate: Chaos resistance under 10 */
-            if (Battle_Unit_Resistance(battle_units[i], 2) < 10) {
-                damage[0] = 0;
-                damage[1] = 0;
-                damage[2] = 200;
+        case CHAOS_EFFECT_DISINTEGRATE:     /* Disintegrate: Chaos resistance under 10 */
+            if (Battle_Unit_Resistance(battle_units[i], REALM_CHAOS) < 10) {
+                damage[DAMAGE_NORMAL] = 0;
+                damage[DAMAGE_RAISES_UNDEAD] = 0;
+                damage[DAMAGE_IRREVERSIBLE] = 200;
             }
             /* BUG: a unit that resists Call Chaos's Disintegrate still takes damage: the hits an
                earlier unit took from this Call Chaos, or whatever the stack held. damage[] is set

@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 struct Help_Record *help_record;
-char help_title_colors[5] = "\271////";
-char help_text_colors[5] = "\2707777";
+char help_title_colors[5] = {0xB9, 0x2F, 0x2F, 0x2F, 0x2F};
+char help_text_colors[5] = {0xB8, 0x37, 0x37, 0x37, 0x37};
 
 /*
  * Shows the help of a help region (Show_Help_At_Pointer): record first_record of HELP.LBX entry 2
@@ -19,23 +19,19 @@ void far Show_Help(int first_record)
     int picture_height, picture_width, old_control_count, picture_top, bitmap;
     int pictures[10];
     register int y;
-    register int record;
+    int record;
 
     Copy_Shown_Page_To_Back_Page();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    /* Saves screen_space to EMM, as Save_Screen_Space_To_EMM does. The bytes need the cast: they
-       push the count as a long, where Far_Copy's prototype pushes a word. */
+    Set_Mouse_Regions(1, standard_mouse_regions);
+    /* Saves screen_space to EMM, as Save_Screen_Space_To_EMM does. */
     page_frame = Map_VGA_File_Pages();
-    ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)page_frame + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
-    ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)(page_frame + 0x800) + (void near *)0,
-        (void _seg *)(screen_space + 0x800) + (void near *)0, 0x8000L);
+    Far_Copy(0, page_frame, 0, screen_space, 32768);
+    Far_Copy(0, page_frame + 0x800, 0, screen_space + 0x800, 32768);
     old_control_count = control_count;
     control_count = 0;
-    near_buffer_copy = Allocate_First_Space_Block(screen_space, 0xfc);
-    Far_Copy((void _seg *)near_buffer_copy + (void near *)0, (void _seg *)0 + (void near *)near_buffer, 0xfa0);
-    bitmap = Allocate_Next_Space_Block(screen_space, 0xfa);
+    near_buffer_copy = Allocate_First_Space_Block(screen_space, 0xFC);
+    Far_Copy(0, near_buffer_copy, near_buffer, 0, 4000);
+    bitmap = Allocate_Next_Space_Block(screen_space, 0xFA);
     Near_Allocate_Mark();
     help_record = Near_Allocate_First(sizeof(struct Help_Record));
     /* Counts the chain's records and finds the size of the largest picture. */
@@ -48,7 +44,7 @@ void far Show_Help(int first_record)
        entries of pictures; but no chain in HELP.LBX is that long, and 11 records, even without
        text, would make the box taller than the screen. */
     for (record = first_record; next_record != 0; record_count++) {
-        Load_LBX_Records_To_Buffer("HELP", 2, (char *)help_record, record, 1, sizeof(struct Help_Record));
+        Load_LBX_Records_To_Buffer("HELP", 2, help_record, record, 1, sizeof(struct Help_Record));
         next_record = help_record->next_record;
         if (next_record == -1) record++;
         else record = next_record;
@@ -86,7 +82,7 @@ void far Show_Help(int first_record)
     record = first_record;
     for (i = 0; i < record_count; i++) {
         Set_Font_Colors(1, help_text_colors);
-        Load_LBX_Records_To_Buffer("help", 2, (char *)help_record, record, 1, sizeof(struct Help_Record));
+        Load_LBX_Records_To_Buffer("help", 2, help_record, record, 1, sizeof(struct Help_Record));
         if (help_record->text[0] == 0) y += line_height + 4;
         else y += line_height + Get_Wrapped_Text_Height(180, help_record->text) + 6;
         next_record = help_record->next_record;
@@ -112,7 +108,7 @@ void far Show_Help(int first_record)
     record = first_record;
     for (i = 0; i < record_count; i++) {
         this_record = record;
-        Load_LBX_Records_To_Buffer("help", 2, (char *)help_record, record, 1, sizeof(struct Help_Record));
+        Load_LBX_Records_To_Buffer("help", 2, help_record, record, 1, sizeof(struct Help_Record));
         next_record = help_record->next_record;
         if (next_record == -1) record++;
         else record = next_record;
@@ -131,7 +127,7 @@ void far Show_Help(int first_record)
         Draw_String(title_x + box_x + 18, y + title_dy, help_record->title);
         Set_Font_Colors(1, help_text_colors);
         y += line_height;
-        Draw_Wrapped_Text(box_x + 20, y, 180, help_record->text, 0);
+        Draw_Wrapped_Text(box_x + 20, y, 180, help_record->text, ALIGN_LEFT);
         if (help_record->text[0] == 0) y += 4;
         else y += Get_Wrapped_Text_Height(180, help_record->text) + 6;
     }
@@ -142,16 +138,12 @@ void far Show_Help(int first_record)
     Set_Redraw_Routine(Help_Redraw_Nothing, 1);
     Wait_For_Input();
     Restore_Redraw_Routine();
-    Far_Copy((void _seg *)0 + (void near *)near_buffer, (void _seg *)near_buffer_copy + (void near *)0, 0xfa0);
+    Far_Copy(near_buffer, 0, 0, near_buffer_copy, 4000);
     Near_Allocate_Undo();
-    /* Restores screen_space from EMM, as Restore_Screen_Space_From_EMM does; the bytes need the
-       cast, as above. */
+    /* Restores screen_space from EMM, as Restore_Screen_Space_From_EMM does */
     page_frame = Map_VGA_File_Pages();
-    ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)screen_space + (void near *)0, (void _seg *)page_frame + (void near *)0, 0x8000L);
-    ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)(screen_space + 0x800) + (void near *)0,
-        (void _seg *)(page_frame + 0x800) + (void near *)0, 0x8000L);
+    Far_Copy(0, screen_space, 0, page_frame, 32768);
+    Far_Copy(0, screen_space + 0x800, 0, page_frame + 0x800, 32768);
     control_count = old_control_count;
 }
 

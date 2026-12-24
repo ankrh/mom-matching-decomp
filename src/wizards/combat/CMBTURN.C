@@ -12,10 +12,11 @@ void far List_Combat_Enchantment_Icons(void)
 
     num_attacker_enchantment_icons = 0;
     num_defender_enchantment_icons = 0;
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < NUM_COMBAT_WIDE; i++) {
         in_effect = 0;
         if (combat_wide_enchantments[i] == 1) in_effect = 1;
-        if (i == 20 || i == 21) {  /* Counter Magic: the entry holds its strength */
+        /* Counter Magic: the entry holds its strength */
+        if (i == COMBAT_WIDE_COUNTER_MAGIC || i == COMBAT_WIDE_COUNTER_MAGIC + 1) {
             if (combat_wide_enchantments[i] > 0)
                 in_effect = 1;
             else
@@ -69,11 +70,11 @@ void far AI_Cast_Then_Take_Combat_Turn(int player)
     int winner;
 
     if (player == human_side) {
-        /* empty branch: the compiler needs it for the bytes */
+        /* the human's wizard is left to the player */
     } else
-        Cast_Combat_Spell(player + 20, combat_x, combat_y, combat_plane);
+        Cast_Combat_Spell(player + CASTER_WIZARD, combat_x, combat_y, combat_plane);
     winner = Check_Combat_End();
-    if (winner == -1) {
+    if (winner == PLAYER_NONE) {
         List_Combat_Enchantment_Icons();
         AI_Take_Combat_Turn(player);
     }
@@ -89,7 +90,7 @@ void far End_Combat_Turn(void)
     mouse_battle_unit = -1;
     active_tile_shown = 0;
     mouse_tile_shown = 0;
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     combat_turn_started = 0;
     if (computer_side_moved == 0) {
         active_tile_shown = 0;
@@ -97,7 +98,7 @@ void far End_Combat_Turn(void)
         AI_Cast_Then_Take_Combat_Turn(computer_side);
     }
     winner = Check_Combat_End();
-    if (winner == -1) {
+    if (winner == PLAYER_NONE) {
         Start_Combat_Turn();
         if (combat_defender == computer_side) {
             AI_Cast_Then_Take_Combat_Turn(combat_defender);
@@ -120,7 +121,7 @@ int far Resolve_Fleeing_Units(int winner)
 {
     int num_attacker_fleeing, num_defender_fleeing, y, first_x, first_y, size, x, unit, num_lost,
         capacity, wind_walking;
-    int lost_unit_types[9];
+    int lost_unit_types[MAX_STACK_UNITS];
     int i, loser;
 
     num_lost = 0;
@@ -131,7 +132,8 @@ int far Resolve_Fleeing_Units(int winner)
     num_attacker_fleeing = 0;
     num_defender_fleeing = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (unit_list[battle_units[i].unit_idx].plane == 9)  /* a combat summon: gone with the combat */
+        /* a combat summon: gone with the combat */
+        if (unit_list[battle_units[i].unit_idx].plane == PLANE_COMBAT_SUMMON)
             battle_units[i].status = BATTLE_DEAD;
         if (battle_units[i].status == BATTLE_FLED) {
             if (battle_units[i].owner == combat_attacker)
@@ -160,7 +162,7 @@ int far Resolve_Fleeing_Units(int winner)
             if (battle_units[i].status == BATTLE_FLED) {
                 if (unit_list[battle_units[i].unit_idx].road_turns_left > -1) {
                     unit_list[battle_units[i].unit_idx].order = ORDER_NONE;
-                    unit_list[battle_units[i].unit_idx].road_turns_left = -1;
+                    unit_list[battle_units[i].unit_idx].road_turns_left = NOT_BUILDING_ROAD;
                 }
                 /* a human player on the lowest difficulties loses none; else half the units, a quarter of the heroes */
                 if (game_difficulty > DIFFICULTY_EASY || loser != human_player) {
@@ -252,11 +254,11 @@ int far Resolve_Fleeing_Units(int winner)
         if (battle_units[i].status == BATTLE_FLED) {
             if (loser != human_player) {
                 unit_list[battle_units[i].unit_idx].order = ORDER_NONE;
-                unit_list[battle_units[i].unit_idx].road_turns_left = -1;
+                unit_list[battle_units[i].unit_idx].road_turns_left = NOT_BUILDING_ROAD;
             }
             if (unit_list[battle_units[i].unit_idx].road_turns_left > -1) {
                 unit_list[battle_units[i].unit_idx].order = ORDER_NONE;
-                unit_list[battle_units[i].unit_idx].road_turns_left = -1;
+                unit_list[battle_units[i].unit_idx].road_turns_left = NOT_BUILDING_ROAD;
             }
             if (game_difficulty > DIFFICULTY_EASY || loser != human_player) {
                 if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
@@ -286,13 +288,13 @@ int far Resolve_Fleeing_Units(int winner)
         first_y = 0;
     first_x = combat_x - 1;
     if (first_x < 0)
-        first_x = first_x + 60;
+        first_x = first_x + MAP_WIDTH;
     size = 3;
     for (y = first_y; y < first_y + size; y++) {
-        if (y < 40) {
+        if (y < MAP_HEIGHT) {
             for (i = first_x; i < first_x + size; i++) {
-                if (i >= 60)
-                    x = i - 60;
+                if (i >= MAP_WIDTH)
+                    x = i - MAP_WIDTH;
                 else
                     x = i;
                 if (x == combat_x && y == combat_y)
@@ -336,18 +338,18 @@ int far Find_Owned_City_At(int x, int y, int plane, int owner)
 int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
 {
     int num_units, move_all, found, capacity, num_carried;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     int i, unit;
 
     List_First_9_Units_At(x, y, plane, &num_units, units);
     if (num_units > 0) {
         if (unit_list[units[0]].owner != player_idx)
             return 0;
-        if (num_units >= 9)
+        if (num_units >= MAX_STACK_UNITS)
             return 0;
     }
     found = 0;
-    for (i = 0; i < 6 && found == 0; i++) {
+    for (i = 0; i < NUM_TOWERS && found == 0; i++) {
         if (tower_sites[i].x == x && tower_sites[i].y == y)
             return 0;
     }
@@ -460,7 +462,7 @@ void far Set_Combat_Move_Cursor(void)
         active_tile_y = battle_units[active_battle_unit].y;
         if (units_immobilized == 1 && auto_combat == 0) {
             if (battle_units[active_battle_unit].owner != human_side) {
-            } else  /* the empty branch gives the original's jumps; == does not */
+            } else
                 active_tile_shown = 0;
         }
     }
@@ -472,16 +474,16 @@ void far Set_Combat_Move_Cursor(void)
         x = Screen_To_Combat_Square_X(pointer_x, pointer_y);
         y = Screen_To_Combat_Square_Y(pointer_x, pointer_y);
         switch (combat_grid[y][x]) {
-        case -2:  /* out of reach */
+        case GRID_OUT_OF_REACH:  /* out of reach */
             combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
             break;
-        case -1:  /* in reach */
+        case GRID_REACHABLE:  /* in reach */
             mouse_tile_shown = 1;
             mouse_tile_x = x;
             mouse_tile_y = y;
             combat_mouse_region->cursor = CURSOR_MOVE;
             break;
-        case 99:  /* a standing city wall */
+        case NOT_A_UNIT:  /* a standing city wall */
             mouse_tile_shown = 1;
             mouse_tile_x = x;
             mouse_tile_y = y;
@@ -573,7 +575,8 @@ int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
     return cursor;
 }
 /* Adds the combat screen's controls for the combat enchantments shown, up to 4 a side from
-   first_attacker/defender_enchantment_icon on: the human player's at x 247, the other's at 8. */
+   first_attacker_enchantment_icon and first_defender_enchantment_icon on: the human player's at x 247, the
+   other's at 8. */
 void far Add_Combat_Enchantment_Controls(void)
 {
     int i, x;
@@ -633,7 +636,8 @@ void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
            for slot i. */
         for (i = 0; i < num_battle_units; i++) {
             /* a combat summon */
-            if (battle_units[i].status > BATTLE_ACTIVE && unit_list[battle_units[i].unit_idx].plane == 9) {
+            if (battle_units[i].status > BATTLE_ACTIVE && unit_list[battle_units[i].unit_idx].plane
+                == PLANE_COMBAT_SUMMON) {
                 Load_Summoned_Battle_Unit(i, owner, unit_idx, x, y);
                 break;
             }
@@ -678,7 +682,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
        Island squares for that side, whether or not it brings one. attacker_floating_island and
        defender_floating_island are set to 1 below but never back to 0, and Run_Combat builds the
        combat map (Set_Up_Combat_Map) from them before this routine runs. Fixed in CP 1.60 (W456FIX). */
-    for (i = 0; i < 36; i++) {
+    for (i = 0; i < MAX_BATTLE_UNITS; i++) {
         battle_units[i].status = BATTLE_GONE;
         battle_units[i].figure_pictures_idx = -1;
     }
@@ -695,7 +699,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         battle_units[num_battle_units].owner = combat_attacker;
         if (battle_units[num_battle_units].owner != human_player) {
             unit_list[battle_units[num_battle_units].unit_idx].order = ORDER_NONE;
-            unit_list[battle_units[num_battle_units].unit_idx].road_turns_left = -1;
+            unit_list[battle_units[num_battle_units].unit_idx].road_turns_left = NOT_BUILDING_ROAD;
         }
         num_battle_units++;
     }
@@ -724,14 +728,14 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
             num_battle_units++;
         }
     }
-    if (combat_defender == -1)
-        combat_defender = 6;
-    if (combat_attacker == -1)
-        combat_attacker = 6;
+    if (combat_defender == PLAYER_NONE)
+        combat_defender = PLAYER_UNOWNED;
+    if (combat_attacker == PLAYER_NONE)
+        combat_attacker = PLAYER_UNOWNED;
     if (combat_defender != human_player)
         combat_opponent = combat_defender;
-    if (combat_opponent == -1)
-        combat_opponent = 6;
+    if (combat_opponent == PLAYER_NONE)
+        combat_opponent = PLAYER_UNOWNED;
     if (combat_attacker == human_player) {
         human_side = combat_attacker;
         computer_side = combat_defender;
@@ -753,7 +757,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         battle_units[i].unused_5A = 0;
         battle_units[i].always_animated = 0;
         battle_units[i].melee_animation = 0;
-        battle_units[i].picture_effect = 0;
+        battle_units[i].picture_effect = PICTURE_EFFECT_NONE;
         battle_units[i].animated_moving = 0;
         if (combat_target_type == COMBAT_TARGET_CITY
             && unit_types[unit_list[battle_units[i].unit_idx].unit_type].transport_capacity > 0
@@ -767,7 +771,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         wizard_records[combat_attacker].combat_skill_left = 0;
     else
         wizard_records[combat_attacker].combat_skill_left = wizard_records[combat_attacker].skill;
-    if (combat_defender != 6) {
+    if (combat_defender != PLAYER_UNOWNED) {
         if (wizard_records[combat_defender].casting_spell == SPELL_SPELL_OF_RETURN)
             wizard_records[combat_defender].combat_skill_left = 0;
         else
@@ -836,7 +840,7 @@ int far Get_Battle_Unit_Move_Sound(int battle_unit_idx)
 {
     int sound;
 
-    if (sound_effects == 1)
+    if (settings.sound_effects == 1)
         Play_Music_Or_Sound(silent_sound);
     Mark_Space(world_data_space);
     sound = Load_Battle_Unit_Move_Sound(battle_unit_idx);
@@ -858,11 +862,11 @@ void far Build_Flee_Losses_Message(int count, int *unit_types_lost)
     int j, listed, num_kinds;
     char number[6];
     int last;
-    int kinds[9][2];  /* [0] unit type, [1] how many were lost */
+    int kinds[MAX_STACK_UNITS][2];  /* [0] unit type, [1] how many were lost */
     int i;
 
     if (count > 0) {
-        for (i = 0; i < 9; i++)
+        for (i = 0; i < MAX_STACK_UNITS; i++)
             kinds[i][1] = 0;
         num_kinds = 0;
         for (i = 0; i < count; i++) {
@@ -888,9 +892,8 @@ void far Build_Flee_Losses_Message(int count, int *unit_types_lost)
             strcat(message_buffer, " ");  /* BCC stores this " " in the tail of "While fleeing you lost: " */
             strcat(message_buffer, unit_types[kinds[i][0]].name);
             if (kinds[i][1] == 1) {
-                /* one lost: drop the plural 's', but not from the Huntress's or the Priestess's name
-                   (the continue, not one joined condition, gives the original's jumps) */
-                if (kinds[i][0] == 8 || kinds[i][0] == 27)
+                /* one lost: drop the plural 's', but not from the Huntress's or the Priestess's name */
+                if (kinds[i][0] == UNIT_HERO_HUNTRESS || kinds[i][0] == UNIT_HERO_PRIESTESS)
                     continue;
                 last = strlen(message_buffer) - 1;
                 if (message_buffer[last] == 's')

@@ -1,13 +1,13 @@
 #include "GLOBALS.H"
-void *text_part_buf;
+char *text_part_buf;
 char *text_buf;
-char *breakdown_labels[15];
+char *breakdown_labels[NUM_BREAKDOWN_ROWS];
 int *breakdown_amounts; /* a row's amount per label; on page 3 building indices */
 int num_breakdown_rows;
 int breakdown_first_row; /* page 3 only: 0, or 17 after More */
 int breakdown_bottom_picture;
 int breakdown_top_picture;
-int breakdown_page; /* 0/1 food, 2 production, 3 building maintenance, 4 gold, 5 power, 6 research */
+int breakdown_page; /* a BREAKDOWN_ constant */
 int *city_view_unit_controls;
 int *city_view_units; /* unit_list indices */
 int num_city_view_units;
@@ -35,7 +35,7 @@ void far Run_City_View_Screen(void)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     Show_Back_Page();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_City_View_Screen, 1);
     city_view_x = 60;
@@ -48,7 +48,7 @@ void far Run_City_View_Screen(void)
     i = 0;
     while (i < num_city_view_units) {
         if (Unit_Has_Invisibility(city_view_units[i]) == 1) {
-            Near_Delete_Record(i, (char *)city_view_units, 2, num_city_view_units);
+            Near_Delete_Record(i, city_view_units, 2, num_city_view_units);
             num_city_view_units--;
         } else {
             i++;
@@ -171,26 +171,27 @@ void far Draw_City_View_Screen(void)
     char font_colors[6];
     int units_x;
     int units_y;
-    register int i;
+    int i;
 
-    help_regions[1].help_entry = city_list[cur_city].race + 279;
-    help_regions[2].help_entry = 301;
-    help_regions[3].help_entry = 501;
+    help_regions[1].help_entry = city_list[cur_city].race + HELP_ON_FIRST_TOWNSFOLK;
+    help_regions[2].help_entry = HELP_ON_CITY_ENCHANTMENTS;
+    help_regions[3].help_entry = HELP_ON_CITY_SCAPE;
     for (i = 0; i < num_city_view_area_controls; i++) {
         if (city_view_area_controls[i] == hovered_city_control) {
             if (city_view_areas[i].building >= FEATURE_SUMMONING_CIRCLE) {
-                help_regions[3].help_entry = city_view_areas[i].building + 649;
+                help_regions[3].help_entry = city_view_areas[i].building + HELP_ON_SUMMONING_CIRCLE -
+                    FEATURE_SUMMONING_CIRCLE;
             } else {
-                help_regions[3].help_entry = city_view_areas[i].building + 713;
+                help_regions[3].help_entry = city_view_areas[i].building + HELP_ON_TRADE_GOODS - BUILDING_TRADE_GOODS;
             }
             break;
         }
     }
     for (i = 0; i < 6; i++) {
-        help_regions[i + 5].help_entry = -1;
+        help_regions[i + 5].help_entry = HELP_NONE;
     }
     if (num_shown_city_spells > 0) {
-        help_regions[2].help_entry = -1;
+        help_regions[2].help_entry = HELP_NONE;
         for (i = 0; i < num_shown_city_spells; i++) {
             help_regions[i + 5].help_entry = Get_City_Spell_Help_Entry(city_spell_list[first_shown_city_spell + i]);
         }
@@ -203,7 +204,7 @@ void far Draw_City_View_Screen(void)
     Set_Text_Shadow_Color(0);
     strcpy(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
-    Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
+    Far_String_Copy(text_part_buf, 0, city_list[cur_city].name);
     strcat(text_buf, text_part_buf);
     Draw_String_Centered(city_view_x + 106, city_view_y + 3, text_buf);
     font_colors[0] = 0xBE;
@@ -217,7 +218,7 @@ void far Draw_City_View_Screen(void)
        rest; Run_City_View_Screen always sets city_view_y to 0. */
     Draw_String(city_view_x + 6, 43, "Units");
     Draw_Townsfolk(cur_city, city_view_x + 4, city_view_y + 27);
-    help_regions[4].help_entry = 502;
+    help_regions[4].help_entry = HELP_ON_CITY_GARRISON;
     Set_Font_Space_Width(1);
     if (Square_Is_Visible(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane) == 1) {
         for (i = 0; i < num_city_view_units; i++) {
@@ -229,11 +230,11 @@ void far Draw_City_View_Screen(void)
         units_x = city_view_x + 5;
         units_y = city_view_y + 52;
         for (i = 0; i < num_city_view_units; i++) {
-            Draw_Unit_Picture(units_x + (i % 6) * 22, units_y + (i / 6) * 20, city_view_units[i], 1);
+            Draw_Unit_Picture(units_x + (i % 6) * 22, units_y + (i / 6) * 20, city_view_units[i], DRAW_UNIT_SELECTED);
         }
         Step_Unit_Glow();
     } else {
-        help_regions[4].help_entry = 795;
+        help_regions[4].help_entry = HELP_ON_NO_REPORT;
         Draw_String(city_view_x + 54, city_view_y + 64, "No Report");
     }
     Draw_City_Spell_List(city_view_x + 139, city_view_y + 51);
@@ -316,7 +317,7 @@ int far Draw_Hovered_Building_Label(int control, int left, int owner)
             Set_Text_Shadow_Color(0);
             Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, "Destroyed");
             Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 6,
-                &building_data[city_view_areas[i].building]);
+                building_data[city_view_areas[i].building].name);
         } else {
             if (city_view_areas[i].label_x <= inner_left || city_view_areas[i].label_x > inner_right) {
                 Set_Font_Style_Outline(0, 0, 0, 0);
@@ -327,7 +328,7 @@ int far Draw_Hovered_Building_Label(int control, int left, int owner)
             Set_Text_Background_Color(8);
             Set_Text_Shadow_Color(0);
             Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y,
-                &building_data[city_view_areas[i].building]);
+                building_data[city_view_areas[i].building].name);
         }
     }
 }
@@ -337,7 +338,7 @@ int far Add_City(void)
 {
     int i;
 
-    if (city_count == 99) {
+    if (city_count == MAX_CITIES - 1) {
         return 0;
     }
     city_list[city_count].race = RACE_BARBARIAN;
@@ -394,7 +395,7 @@ int far Add_City(void)
 }
 
 /*
- * Hands a city to new_owner (captured, rebelling to the neutral player 5, or about to be destroyed): the
+ * Hands a city to new_owner (captured, rebelling to the neutral player, or about to be destroyed): the
  * old owner's city spells on it end, losing their fortress or last city banishes or defeats them
  * (Defeat_Wizard), a summoning circle there returns to their fortress, and the city starts over on
  * Trade Goods.
@@ -411,9 +412,8 @@ void far Change_City_Owner(int city, int new_owner)
     int i;
 
     old_owner = city_list[city].owner;
-    /* read as signed, as the bytes need */
-    city_spells = (signed char far *)city_list[city].city_spells;
-    for (i = 0; i < 26; i++) {
+    city_spells = city_list[city].city_spells;
+    for (i = 0; i < NUM_CITY_SPELLS; i++) {
         /* BUG: a wizard who conquers a city they have cursed keeps their own curse on it, Famine or
            Pestilence say, and goes on paying its upkeep. Only the old owner's city spells end here.
            */
@@ -464,9 +464,8 @@ void far Damage_City(int city, int population_lost, int destroy_chance, int *des
         num_destroyed = 0;
         for (i = 1; i < NUM_BUILDINGS; i++) {
             /* BUG: a building sold or destroyed earlier in the turn can be listed again among the
-               buildings a spell or battle destroys. The test >= 1 takes in state 2 (sold or
-               destroyed this turn) with 1 (built), and Destroy_Building marks it 2 again and
-               returns 1. */
+               buildings a spell or battle destroys. The test >= 1 takes in a building sold or destroyed
+               this turn, and Destroy_Building marks it destroyed again and returns 1. */
             if (city_list[city].buildings[i] >= BUILT) {
                 roll = Roll_Die(100);
                 if (roll <= destroy_chance && Destroy_Building(i, city) == 1) {
@@ -519,7 +518,7 @@ void far Remove_City(int city)
 }
 
 /*
- * Draws count city spells (city_spell_names indices, with their casters in owners, 10 for
+ * Draws count city spells (city_spell_names indices, with their casters in owners, CITY_SPELL_NATURAL for
  * Nightshade) in two columns of four from (left, top), each in its caster's banner colour; the
  * cities screen's list for the selected city. More than four take the small font.
  */
@@ -548,7 +547,7 @@ void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, in
             x = left + 63;
             y = top + (i - 4) * 7;
         }
-        if (owners[i] == 10) {
+        if (owners[i] == CITY_SPELL_NATURAL) {
             for (j = 0; j < 6; j++) {
                 colors[j] = 6;
             }
@@ -644,14 +643,14 @@ int far Can_Sell_Building(int building, int city, int *needed_by)
 
     if (city_list[city].buildings[building] == SOLD) {
         *needed_by = -1;
-        can_sell = 0;  /* stored before returning: the bytes need it */
+        can_sell = 0;
         return can_sell;
     }
     can_sell = 1;
     for (i = 1; i < NUM_BUILDINGS && can_sell == 1; i++) {
         if ((city_list[city].buildings[i] == BUILT || city_list[city].buildings[i] == REPLACED) &&
             (building_data[i].building_1_or_terrain == building || building_data[i].building_2 == building)) {
-            for (j = i; j < 36 && city_list[city].buildings[j] == REPLACED; j++) {
+            for (j = i; j < NUM_BUILDINGS && city_list[city].buildings[j] == REPLACED; j++) {
             }
             if (j < NUM_BUILDINGS) {
                 *needed_by = j;
@@ -688,7 +687,6 @@ void far Check_Producing_Buildings(int city)
     int producing;
 
     producing = city_list[city].producing;
-    /* each test keeps the empty then-branch: negated, it compiles differently */
     if (producing >= PRODUCING_UNIT) {
         producing -= 100;
         if ((city_list[city].buildings[unit_types[producing].building_1_or_portrait] == BUILT ||
@@ -698,7 +696,7 @@ void far Check_Producing_Buildings(int city)
         } else {
             Stop_Producing(city);
         }
-    } else if (building_data[producing].building_1_or_terrain > 100) {
+    } else if (building_data[producing].building_1_or_terrain > BUILDING_TERRAIN_NONE) {
         if (city_list[city].buildings[building_data[producing].building_2] == BUILT ||
             city_list[city].buildings[building_data[producing].building_2] == REPLACED) {
         } else {
@@ -719,10 +717,10 @@ void far Check_Producing_Buildings(int city)
 void far Stop_Producing(int city)
 {
     if (city_list[city].owner == human_player) {
-        if (num_production_reports < 20) {
+        if (num_production_reports < MAX_REPORT_ITEMS) {
             production_reports[num_production_reports].city = city;
             production_reports[num_production_reports].producing = -city_list[city].producing;
-            num_production_reports += 1;  /* ++ compiles differently */
+            num_production_reports += 1;
         } else {
             city_list[city].producing = BUILDING_HOUSING;
         }
@@ -739,7 +737,7 @@ int far Get_Building_Sell_Price(int building)
 
     price = building_data[building].cost / 3;
     if (building == BUILDING_CITY_WALLS) {
-        price = price / 2;
+        price /= 2;
     }
     if (price < 1) {
         price = 1;
@@ -805,27 +803,27 @@ void far Add_City_Resource_Controls(int city, int x, int y)
     int k;  /* the surplus's left edge; for a one-part row, its city_resource_controls index */
     int food_difference;
     int unused_gold_difference;  /* unused */
-    int row_totals[5];
+    int row_totals[NUM_RESOURCES];
     int icon_x;
     int amount;
     int i;
 
     food_difference = abs(city_list[city].food - city_list[city].population);
     unused_gold_difference = abs(city_list[city].gold - city_list[city].maintenance);
-    row_totals[0] = city_list[city].food + 1;
-    row_totals[1] = city_list[city].production;
-    row_totals[3] = city_list[city].power;
-    row_totals[4] = city_list[city].research;
+    row_totals[RESOURCE_FOOD] = city_list[city].food + 1;
+    row_totals[RESOURCE_PRODUCTION] = city_list[city].production;
+    row_totals[RESOURCE_POWER] = city_list[city].power;
+    row_totals[RESOURCE_RESEARCH] = city_list[city].research;
     if (city_list[city].gold >= city_list[city].maintenance) {
-        row_totals[2] = city_list[city].maintenance +
+        row_totals[RESOURCE_GOLD] = city_list[city].maintenance +
                         abs(city_list[city].gold - city_list[city].maintenance);
     } else {
-        row_totals[2] = city_list[city].gold +
+        row_totals[RESOURCE_GOLD] = city_list[city].gold +
                         abs(city_list[city].gold - city_list[city].maintenance);
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < NUM_RESOURCES; i++) {
         switch (i) {
-        case 0:  /* food: what the townsfolk eat, then the surplus or shortage */
+        case RESOURCE_FOOD:  /* food: what the townsfolk eat, then the surplus or shortage */
             if (city_list[city].population >= city_list[city].food) {
                 amount = city_list[city].food;
             } else {
@@ -837,7 +835,7 @@ void far Add_City_Resource_Controls(int city, int x, int y)
             if (amount > 0) {
                 icon_x = icon_x + 6;
             }
-            city_resource_controls[0] = Add_Click_Area(x, y + i * 8, icon_x, y + i * 8 + 7, "", -1);
+            city_resource_controls[BREAKDOWN_FOOD_EATEN] = Add_Click_Area(x, y + i * 8, icon_x, y + i * 8 + 7, "", -1);
             k = icon_x;
             if (city_list[city].food >= city_list[city].population) {
                 Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference,
@@ -846,9 +844,9 @@ void far Add_City_Resource_Controls(int city, int x, int y)
                 Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference,
                     food_deficit_ten_picture, food_deficit_one_picture);
             }
-            city_resource_controls[1] = Add_Click_Area(k, y + i * 8, 132, y + i * 8 + 7, "", -1);
+            city_resource_controls[BREAKDOWN_FOOD_SURPLUS] = Add_Click_Area(k, y + i * 8, 132, y + i * 8 + 7, "", -1);
             break;
-        case 2:  /* gold: what maintenance takes, then the surplus or shortage */
+        case RESOURCE_GOLD:  /* gold: what maintenance takes, then the surplus or shortage */
             icon_x = x;
             if (city_list[city].gold >= city_list[city].maintenance) {
                 amount = city_list[city].maintenance;
@@ -860,31 +858,32 @@ void far Add_City_Resource_Controls(int city, int x, int y)
             if (amount > 0) {
                 icon_x = icon_x + 5;
             }
-            city_resource_controls[3] = Add_Click_Area(x, y + i * 8, icon_x, y + i * 8 + 7, "", -1);
+            city_resource_controls[BREAKDOWN_MAINTENANCE] = Add_Click_Area(x, y + i * 8, icon_x, y + i * 8 + 7, "", -1);
             amount = abs(city_list[city].gold - city_list[city].maintenance);
             k = icon_x;
             if (city_list[city].gold >= city_list[city].maintenance) {
                 Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i],
                     resource_one_pictures[i]);
             } else {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, gold_deficit_ten_picture,
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount,
+                    resource_ten_pictures[RESOURCE_GOLD_DEFICIT],
                     gold_deficit_one_picture);
             }
-            city_resource_controls[4] = Add_Click_Area(k, y + i * 8, 132, y + i * 8 + 7, "", -1);
+            city_resource_controls[BREAKDOWN_GOLD] = Add_Click_Area(k, y + i * 8, 132, y + i * 8 + 7, "", -1);
             break;
         default:  /* production, power, research */
             icon_x = x;
             Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], row_totals[i], resource_ten_pictures[i],
                 resource_one_pictures[i]);
             switch (i) {
-            case 1:
-                k = 2;
+            case RESOURCE_PRODUCTION:
+                k = BREAKDOWN_PRODUCTION;
                 break;
-            case 3:
-                k = 5;
+            case RESOURCE_POWER:
+                k = BREAKDOWN_POWER;
                 break;
-            case 4:
-                k = 6;
+            case RESOURCE_RESEARCH:
+                k = BREAKDOWN_RESEARCH;
                 break;
             }
             city_resource_controls[k] = Add_Click_Area(x, y + i * 8, 132, y + i * 8 + 7, "", -1);
@@ -902,27 +901,27 @@ void far Draw_City_Resources(int city, int x, int y)
 {
     int food_difference;
     int unused_gold_difference;  /* unused */
-    int row_totals[5];
+    int row_totals[NUM_RESOURCES];
     int icon_x;
     int amount;
     int i;
 
     food_difference = abs(city_list[city].food - city_list[city].population);
     unused_gold_difference = abs(city_list[city].gold - city_list[city].maintenance);
-    row_totals[0] = city_list[city].food + 1;
-    row_totals[1] = city_list[city].production;
-    row_totals[3] = city_list[city].power;
-    row_totals[4] = city_list[city].research;
+    row_totals[RESOURCE_FOOD] = city_list[city].food + 1;
+    row_totals[RESOURCE_PRODUCTION] = city_list[city].production;
+    row_totals[RESOURCE_POWER] = city_list[city].power;
+    row_totals[RESOURCE_RESEARCH] = city_list[city].research;
     if (city_list[city].gold >= city_list[city].maintenance) {
-        row_totals[2] = city_list[city].maintenance +
+        row_totals[RESOURCE_GOLD] = city_list[city].maintenance +
                         abs(city_list[city].gold - city_list[city].maintenance);
     } else {
-        row_totals[2] = city_list[city].gold +
+        row_totals[RESOURCE_GOLD] = city_list[city].gold +
                         abs(city_list[city].gold - city_list[city].maintenance);
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < NUM_RESOURCES; i++) {
         switch (i) {
-        case 0:  /* food: what the townsfolk eat, then the surplus or shortage */
+        case RESOURCE_FOOD:  /* food: what the townsfolk eat, then the surplus or shortage */
             if (city_list[city].population >= city_list[city].food) {
                 amount = city_list[city].food;
             } else {
@@ -942,7 +941,7 @@ void far Draw_City_Resources(int city, int x, int y)
                     food_deficit_ten_picture, food_deficit_one_picture);
             }
             break;
-        case 2:  /* gold: what maintenance takes, then the surplus or shortage */
+        case RESOURCE_GOLD:  /* gold: what maintenance takes, then the surplus or shortage */
             icon_x = x;
             if (city_list[city].gold >= city_list[city].maintenance) {
                 amount = city_list[city].maintenance;
@@ -959,7 +958,8 @@ void far Draw_City_Resources(int city, int x, int y)
                 Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i],
                     resource_one_pictures[i]);
             } else {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, gold_deficit_ten_picture,
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount,
+                    resource_ten_pictures[RESOURCE_GOLD_DEFICIT],
                     gold_deficit_one_picture);
             }
             break;
@@ -1081,7 +1081,7 @@ void far Draw_Production_Progress(int city)
             Draw_Picture(x, y, production_empty_picture);
             if (i == num_filled && remainder > 0) {
                 /* the next box filled in part: a pixel for each 2 production */
-                remainder = remainder / 2;
+                remainder /= 2;
                 Set_Window(0, 0, x + remainder, 199);
                 Draw_Clipped_Picture(x, y, production_filled_picture);
                 Reset_Window();
@@ -1096,18 +1096,18 @@ void far List_City_Spells(int city, int *spells, int *owners, int *count)
 {
     int pass;
     int unused_city_owner; /* unused, but loaded */
-    signed char far *casters; /* read signed, as the compare's code shows */
+    signed char far *casters;
     int i;
     int n;
 
     unused_city_owner = city_list[city].owner;
-    casters = (signed char far *)city_list[city].city_spells;
+    casters = city_list[city].city_spells;
     n = 0;
-    for (i = 0; i < 26; i++) {
+    for (i = 0; i < NUM_CITY_SPELLS; i++) {
         if (casters[i] > 0) {
             spells[n] = i;
             if (!stricmp(city_spell_names[i], "Nightshade")) {
-                owners[n] = 10;
+                owners[n] = CITY_SPELL_NATURAL;
             } else {
                 owners[n] = casters[i] - 1;
             }
@@ -1157,13 +1157,14 @@ void far Draw_City_Spell_List(int left, int top)
     spell_colors[4] = 0xD3;
     spell_colors[5] = 0x32;
     for (i = 0; i < num_shown_city_spells; i++) {
-        if (city_spell_owners[i + first_shown_city_spell] == 10) {
+        if (city_spell_owners[i + first_shown_city_spell] == CITY_SPELL_NATURAL) {
             for (j = 0; j < 6; j++) {
                 colors[j] = 1;
             }
         } else {
             if (city_spell_owners[i + first_shown_city_spell] == PLAYER_NEUTRAL) {
-                wizard_records[5].banner = 5;  /* the neutral player's colour, set here each time */
+                /* the neutral player's colour, set here each time */
+                wizard_records[PLAYER_NEUTRAL].banner = BANNER_NEUTRAL;
             }
             banner = wizard_records[city_spell_owners[i + first_shown_city_spell]].banner;
             for (j = 0; j < 6; j++) {
@@ -1194,7 +1195,7 @@ void far Add_City_Spell_List_Controls(int left, int top)
         city_spells_up_control = Add_Button(left + 62, top - 1, "", city_spells_up_arrow_picture, "", -1);
         city_spells_down_control = Add_Button(left + 62, top + 34, "", city_spells_down_arrow_picture, "", -1);
     }
-    num_shown_city_spells = 0;  /* stored though overwritten: the bytes need it */
+    num_shown_city_spells = 0;
     num_shown_city_spells = num_city_spells - first_shown_city_spell;
     if (num_shown_city_spells > 6) {
         num_shown_city_spells = 6;
@@ -1355,14 +1356,14 @@ void far Clear_Sold_Buildings(void)
 /* Adds amount (or takes away, when negative) to the player's gold, up to 30000. */
 void far Add_Gold(int player, int amount)
 {
-    if (wizard_records[player].gold >= 30000) {
+    if (wizard_records[player].gold >= MAX_GOLD) {
         if (amount < 0) {
             wizard_records[player].gold += amount;
         } else {
-            wizard_records[player].gold = 30000;
+            wizard_records[player].gold = MAX_GOLD;
         }
-    } else if (30000 - wizard_records[player].gold < amount) {
-        wizard_records[player].gold = 30000;
+    } else if (MAX_GOLD - wizard_records[player].gold < amount) {
+        wizard_records[player].gold = MAX_GOLD;
     } else {
         wizard_records[player].gold += amount;
     }
@@ -1371,78 +1372,78 @@ void far Add_Gold(int player, int amount)
 /* Adds amount (or takes away, when negative) to the player's mana, up to 30000. */
 void far Add_Mana(int player, int amount)
 {
-    if (wizard_records[player].mana >= 30000) {
+    if (wizard_records[player].mana >= MAX_MANA) {
         if (amount < 0) {
             wizard_records[player].mana += amount;
         } else {
-            wizard_records[player].mana = 30000;
+            wizard_records[player].mana = MAX_MANA;
         }
-    } else if (30000 - wizard_records[player].mana < amount) {
-        wizard_records[player].mana = 30000;
+    } else if (MAX_MANA - wizard_records[player].mana < amount) {
+        wizard_records[player].mana = MAX_MANA;
     } else {
         wizard_records[player].mana += amount;
     }
 }
 
-/* Returns the help entry (a record of HELP.LBX entry 2) for a city spell, a city_spells index;
-   -1 for none. */
+/* Returns the help entry (a record of HELP.LBX entry 2) for a city spell, a CITY_SPELL_ constant;
+   -1 for none. A spell's help entry is its SPELL_ constant. */
 int far Get_City_Spell_Help_Entry(int city_spell)
 {
     switch (city_spell) {
-    case 0:
-        return 87;
-    case 1:
-        return 110;
-    case 2:
-        return 163;
-    case 3:
-        return 183;
-    case 4:
-        return 190;
-    case 5:
-        return 196;
-    case 6:
-        return 185;
-    case 7:
-        return 189;
-    case 8:
-        return 77;
-    case 9:
-        return 72;
-    case 10:
-        return 72;
-    case 11:
-        return 72;
-    case 12:
-        return 72;
-    case 13:
-        return 72;
-    case 14:
-        return 12;
-    case 15:
-        return 37;
-    case 16:
-        return 148;
-    case 17:
-        return 29;
-    case 18:
-        return 152;
-    case 19:
-        return 145;
-    case 20:
-        return 153;
-    case 21:
-        return 139;
-    case 22:
-        return 155;
-    case 23:
-        return 178;
-    case 24:
-        return 146;
-    case 25:
+    case CITY_SPELL_WALL_OF_FIRE:
+        return SPELL_WALL_OF_FIRE;
+    case CITY_SPELL_CHAOS_RIFT:
+        return SPELL_CHAOS_RIFT;
+    case CITY_SPELL_DARK_RITUALS:
+        return SPELL_DARK_RITUALS;
+    case CITY_SPELL_EVIL_PRESENCE:
+        return SPELL_EVIL_PRESENCE;
+    case CITY_SPELL_CURSED_LANDS:
+        return SPELL_CURSED_LANDS;
+    case CITY_SPELL_PESTILENCE:
+        return SPELL_PESTILENCE;
+    case CITY_SPELL_CLOUD_OF_SHADOW:
+        return SPELL_CLOUD_OF_SHADOW;
+    case CITY_SPELL_FAMINE:
+        return SPELL_FAMINE;
+    case CITY_SPELL_FLYING_FORTRESS:
+        return SPELL_FLYING_FORTRESS;
+    case CITY_SPELL_NATURE_WARD:
+        return SPELL_SPELL_WARD;
+    case CITY_SPELL_SORCERY_WARD:
+        return SPELL_SPELL_WARD;
+    case CITY_SPELL_CHAOS_WARD:
+        return SPELL_SPELL_WARD;
+    case CITY_SPELL_LIFE_WARD:
+        return SPELL_SPELL_WARD;
+    case CITY_SPELL_DEATH_WARD:
+        return SPELL_SPELL_WARD;
+    case CITY_SPELL_NATURES_EYE:
+        return SPELL_NATURES_EYE;
+    case CITY_SPELL_EARTH_GATE:
+        return SPELL_EARTH_GATE;
+    case CITY_SPELL_STREAM_OF_LIFE:
+        return SPELL_STREAM_OF_LIFE;
+    case CITY_SPELL_GAIAS_BLESSING:
+        return SPELL_GAIAS_BLESSING;
+    case CITY_SPELL_INSPIRATIONS:
+        return SPELL_INSPIRATIONS;
+    case CITY_SPELL_PROSPERITY:
+        return SPELL_PROSPERITY;
+    case CITY_SPELL_ASTRAL_GATE:
+        return SPELL_ASTRAL_GATE;
+    case CITY_SPELL_HEAVENLY_LIGHT:
+        return SPELL_HEAVENLY_LIGHT;
+    case CITY_SPELL_CONSECRATION:
+        return SPELL_CONSECRATION;
+    case CITY_SPELL_WALL_OF_DARKNESS:
+        return SPELL_WALL_OF_DARKNESS;
+    case CITY_SPELL_ALTAR_OF_BATTLE:
+        return SPELL_ALTAR_OF_BATTLE;
+    case CITY_SPELL_NIGHTSHADE:
         return 766;
     default:
-        return -1;
+        return HELP_NONE;
     }
 }
 
@@ -1475,7 +1476,7 @@ void far Run_Resource_Breakdown(int page)
     text_buf = Near_Allocate_First(80);
     text_part_buf = Near_Allocate_Next(80);
     breakdown_amounts = Near_Allocate_Next(100);
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
         breakdown_labels[i] = Near_Allocate_Next(50);
     }
     breakdown_top_picture = Load_LBX_Entry_Into_Space("HELP", 0, screen_space);
@@ -1498,74 +1499,74 @@ void far Run_Resource_Breakdown(int page)
        and the first 20 breakdown_amounts; the City_*_Breakdown routine called next zeroes and
        sets the 15 amounts shown, and nothing here reads text_part_buf. */
     switch (breakdown_page) {
-    case 0:  /* food eaten */
-    case 1:  /* food surplus */
+    case BREAKDOWN_FOOD_EATEN:  /* food eaten */
+    case BREAKDOWN_FOOD_SURPLUS:  /* food surplus */
         first_label = 0;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Food_Breakdown(cur_city, breakdown_amounts);
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;
             }
         }
         break;
-    case 2:  /* production */
+    case BREAKDOWN_PRODUCTION:  /* production */
         first_label = 15;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Production_Breakdown(cur_city, breakdown_amounts);
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;
             }
         }
         break;
-    case 4:  /* gold */
+    case BREAKDOWN_GOLD:  /* gold */
         first_label = 30;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Gold_Breakdown(cur_city, breakdown_amounts);
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;
             }
         }
         break;
-    case 5:  /* power */
+    case BREAKDOWN_POWER:  /* power */
         first_label = 45;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Power_Breakdown(cur_city, breakdown_amounts);
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;
             }
         }
         break;
-    case 6:  /* research */
+    case BREAKDOWN_RESEARCH:  /* research */
         first_label = 60;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Research_Breakdown(cur_city, breakdown_amounts);
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;
             }
         }
         break;
     }
-    if (breakdown_page == 3) {  /* building maintenance: breakdown_amounts lists the buildings */
+    if (breakdown_page == BREAKDOWN_MAINTENANCE) {  /* building maintenance: breakdown_amounts lists the buildings */
         num_breakdown_rows = 0;
         for (i = 1; i < NUM_BUILDINGS; i++) {
             if (city_list[cur_city].buildings[i] == BUILT || city_list[cur_city].buildings[i] == REPLACED) {
@@ -1627,7 +1628,7 @@ void far Draw_Resource_Breakdown(void)
     int n;
     int maintenance;
     register int i;
-    register int row;
+    int row;
 
     n = num_breakdown_rows;
     if (n > 17) {
@@ -1647,15 +1648,15 @@ void far Draw_Resource_Breakdown(void)
     row = y + 26;
     Set_Font_Colors(4, help_title_colors);
     switch (breakdown_page) {
-    case 0:
-    case 1:
+    case BREAKDOWN_FOOD_EATEN:
+    case BREAKDOWN_FOOD_SURPLUS:
         Draw_String_Centered(x + 103, row, "Food");
         row += 12;
         Set_Font_Colors(1, help_text_colors);
         icons_right = 0;
         labels_x = 0;
         first_row = row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = x + 20;
                 n = abs(breakdown_amounts[i]);
@@ -1663,8 +1664,8 @@ void far Draw_Resource_Breakdown(void)
                     icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, food_deficit_one_picture,
                         food_deficit_ten_picture);
                 } else {
-                    icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[0],
-                        resource_ten_pictures[0]);
+                    icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[RESOURCE_FOOD],
+                        resource_ten_pictures[RESOURCE_FOOD]);
                 }
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
@@ -1673,7 +1674,7 @@ void far Draw_Resource_Breakdown(void)
             }
         }
         row = first_row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
@@ -1694,19 +1695,19 @@ void far Draw_Resource_Breakdown(void)
             }
         }
         break;
-    case 2:
+    case BREAKDOWN_PRODUCTION:
         Draw_String_Centered(x + 103, row, "Production");
         row += 12;
         Set_Font_Colors(1, help_text_colors);
         icons_right = 0;
         labels_x = 0;
         first_row = row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = x + 20;
                 n = abs(breakdown_amounts[i]);
-                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[1],
-                    resource_ten_pictures[1]);
+                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[RESOURCE_PRODUCTION],
+                    resource_ten_pictures[RESOURCE_PRODUCTION]);
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
                 }
@@ -1714,7 +1715,7 @@ void far Draw_Resource_Breakdown(void)
             }
         }
         row = first_row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
@@ -1735,7 +1736,7 @@ void far Draw_Resource_Breakdown(void)
             }
         }
         break;
-    case 3:
+    case BREAKDOWN_MAINTENANCE:
         Draw_String_Centered(x + 103, row, "Building Maintenance");
         row += 12;
         Set_Font_Colors(1, help_text_colors);
@@ -1750,8 +1751,8 @@ void far Draw_Resource_Breakdown(void)
         for (i = 0; i < n && breakdown_first_row + i < num_breakdown_rows; i++) {
             draw_x = x + 20;
             maintenance = abs(building_data[breakdown_amounts[breakdown_first_row + i]].maintenance);
-            icons_right = Draw_Breakdown_Icons(draw_x, row - 1, maintenance, resource_one_pictures[2],
-                resource_ten_pictures[2]);
+            icons_right = Draw_Breakdown_Icons(draw_x, row - 1, maintenance, resource_one_pictures[RESOURCE_GOLD],
+                resource_ten_pictures[RESOURCE_GOLD]);
             if (icons_right > labels_x) {
                 labels_x = icons_right;
             }
@@ -1760,7 +1761,7 @@ void far Draw_Resource_Breakdown(void)
         row = first_row;
         for (i = 0; i < n && breakdown_first_row + i < num_breakdown_rows; i++) {
             draw_x = labels_x;
-            Far_String_Copy(text_part_buf, 0, &building_data[breakdown_amounts[breakdown_first_row + i]]);
+            Far_String_Copy(text_part_buf, 0, building_data[breakdown_amounts[breakdown_first_row + i]].name);
             strcpy(text_buf, text_part_buf);
             if (city_list[cur_city].buildings[breakdown_amounts[breakdown_first_row + i]] == REPLACED) {
                 strcat(text_buf, " (Replaced)");
@@ -1769,19 +1770,19 @@ void far Draw_Resource_Breakdown(void)
             row += 8;
         }
         break;
-    case 4:
+    case BREAKDOWN_GOLD:
         Draw_String_Centered(x + 103, row, "Gold");
         row += 12;
         Set_Font_Colors(1, help_text_colors);
         icons_right = 0;
         labels_x = 0;
         first_row = row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = x + 20;
                 n = abs(breakdown_amounts[i]);
-                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[2],
-                    resource_ten_pictures[2]);
+                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[RESOURCE_GOLD],
+                    resource_ten_pictures[RESOURCE_GOLD]);
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
                 }
@@ -1789,7 +1790,7 @@ void far Draw_Resource_Breakdown(void)
             }
         }
         row = first_row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
@@ -1810,14 +1811,14 @@ void far Draw_Resource_Breakdown(void)
             }
         }
         break;
-    case 5:
+    case BREAKDOWN_POWER:
         Draw_String_Centered(x + 103, row, "Magical Power");
         row += 12;
         Set_Font_Colors(1, help_text_colors);
         icons_right = 0;
         labels_x = 0;
         first_row = row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = x + 20;
                 /* the Wizards Guild's upkeep, as a minus */
@@ -1826,8 +1827,8 @@ void far Draw_Resource_Breakdown(void)
                     Draw_String(draw_x - 4, row, "-");
                 }
                 n = abs(breakdown_amounts[i]);
-                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[3],
-                    resource_ten_pictures[3]);
+                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[RESOURCE_POWER],
+                    resource_ten_pictures[RESOURCE_POWER]);
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
                 }
@@ -1835,7 +1836,7 @@ void far Draw_Resource_Breakdown(void)
             }
         }
         row = first_row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
@@ -1865,19 +1866,19 @@ void far Draw_Resource_Breakdown(void)
             }
         }
         break;
-    case 6:
+    case BREAKDOWN_RESEARCH:
         Draw_String_Centered(x + 103, row, "Spell Research");
         row += 12;
         Set_Font_Colors(1, help_text_colors);
         icons_right = 0;
         labels_x = 0;
         first_row = row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = x + 20;
                 n = abs(breakdown_amounts[i]);
-                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[4],
-                    resource_ten_pictures[4]);
+                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[RESOURCE_RESEARCH],
+                    resource_ten_pictures[RESOURCE_RESEARCH]);
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
                 }
@@ -1885,7 +1886,7 @@ void far Draw_Resource_Breakdown(void)
             }
         }
         row = first_row;
-        for (i = 0; i < 15; i++) {
+        for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
@@ -1924,7 +1925,7 @@ int far Draw_Breakdown_Icons(int x, int y, int amount, int one_picture, int ten_
         for (i = 0; i < tens; i++) {
             Draw_Picture(x + i * step, y, ten_picture);
         }
-        x = x + tens * step + 6;  /* not +=, -=: they compile differently */
+        x = x + tens * step + 6;
         amount = amount - tens * 10;
     }
     if (amount > 0) {

@@ -1,25 +1,25 @@
 #include "GLOBALS.H"
 
-/* Sets a hero's three item slots (1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc)
-   from its unit type's slot kind: 1 bow, 2 sword or stave, 3 stave and two misc, else sword. */
+/* Sets a hero's three item slots (ITEM_SLOT_ constants) from its unit type's slot kind (a HERO_SLOTS_
+   constant). */
 void far Set_Hero_Item_Slots(int unit_type, int *item_slots)
 {
-    if (unit_types[unit_type].building_2_or_slots == 2) {
-        item_slots[0] = 3;
-        item_slots[1] = 5;
-        item_slots[2] = 6;
-    } else if (unit_types[unit_type].building_2_or_slots == 3) {
-        item_slots[0] = 4;
-        item_slots[1] = 6;
-        item_slots[2] = 6;
-    } else if (unit_types[unit_type].building_2_or_slots == 1) {
-        item_slots[0] = 2;
-        item_slots[1] = 5;
-        item_slots[2] = 6;
+    if (unit_types[unit_type].building_2_or_slots == HERO_SLOTS_SWORD_OR_STAVE) {
+        item_slots[0] = ITEM_SLOT_SWORD_OR_STAVE;
+        item_slots[1] = ITEM_SLOT_ARMOR;
+        item_slots[2] = ITEM_SLOT_MISC;
+    } else if (unit_types[unit_type].building_2_or_slots == HERO_SLOTS_STAVE) {
+        item_slots[0] = ITEM_SLOT_STAVE;
+        item_slots[1] = ITEM_SLOT_MISC;
+        item_slots[2] = ITEM_SLOT_MISC;
+    } else if (unit_types[unit_type].building_2_or_slots == HERO_SLOTS_BOW) {
+        item_slots[0] = ITEM_SLOT_BOW;
+        item_slots[1] = ITEM_SLOT_ARMOR;
+        item_slots[2] = ITEM_SLOT_MISC;
     } else {
-        item_slots[0] = 1;
-        item_slots[1] = 5;
-        item_slots[2] = 6;
+        item_slots[0] = ITEM_SLOT_SWORD;
+        item_slots[1] = ITEM_SLOT_ARMOR;
+        item_slots[2] = ITEM_SLOT_MISC;
     }
 }
 
@@ -35,7 +35,7 @@ int far Cast_Death_Wish(int player)
     int owner;
     int num_items;
     int items[3];
-    int garrison[9];
+    int garrison[MAX_STACK_UNITS];
     int i;
     int j;
 
@@ -60,7 +60,7 @@ int far Cast_Death_Wish(int player)
         if (battle_unit->abilities & ABILITY_FANTASTIC) continue;
         num_items = 0;
         owner = unit_list[i].owner;
-        if (Roll_Resist(*battle_unit, 0, 4) <= 0) continue;
+        if (Roll_Resist(*battle_unit, 0, REALM_DEATH) <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
@@ -77,7 +77,7 @@ int far Cast_Death_Wish(int player)
         found_items_x = unit_list[i].x;
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
-        Remove_Unit(i, 0);
+        Remove_Unit(i, REMOVE_KILLED);
         Give_Items_To_Player(owner, num_items, items);
     }
     /* BUG: Nature's Wrath strikes back at a Death Wish only by chance. The routine returns no
@@ -97,7 +97,7 @@ int far Cast_Great_Unsummoning(int player)
     int num_items;
     int items[3];
     int owner;
-    int garrison[9];
+    int garrison[MAX_STACK_UNITS];
     int i;
     int j;
 
@@ -122,7 +122,7 @@ int far Cast_Great_Unsummoning(int player)
         if (unit_list[i].enchantments & ENCHANTMENT_SPELL_LOCK) continue;
         num_items = 0;
         owner = unit_list[i].owner;
-        if (Roll_Resist(*battle_unit, -3, 1) <= 0) continue;
+        if (Roll_Resist(*battle_unit, -3, REALM_SORCERY) <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
@@ -143,7 +143,7 @@ int far Cast_Great_Unsummoning(int player)
                 Give_Items_To_Player(owner, num_items, items);
             }
         }
-        Remove_Unit(i, 0);
+        Remove_Unit(i, REMOVE_KILLED);
     }
     /* LATENT BUG: were Great Unsummoning a Chaos or Death spell, Nature's Wrath would strike back
        at it only by chance. The routine returns no value, so Cast_Overland_Spell's ok is whatever
@@ -166,7 +166,7 @@ int far Cast_Black_Wind(int player)
     int ok;
     int i;
 
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         ok = Pick_Spell_Target(TARGET_ENEMY_GROUP, &x, &y, &plane, &left, &top, "Black Wind");
         y = unit_list[x].y;
         plane = unit_list[x].plane;
@@ -178,7 +178,7 @@ int far Cast_Black_Wind(int player)
         for (i = 0; i < city_count; i++) {
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
                 ok = Spell_Passes_City_Defenses(SPELL_BLACK_WIND, i, player,
-                    (city_list[i].owner == 0 || player == 0) ? 1 : 0);
+                    (city_list[i].owner == PLAYER_HUMAN || player == PLAYER_HUMAN) ? 1 : 0);
             }
         }
     }
@@ -186,7 +186,7 @@ int far Cast_Black_Wind(int player)
         /* BUG: the owner of unit number x, not of the group struck, takes Black Wind's relations
            penalty, and the animation also shows whenever that unit is the human player's. x is
            the target's map column by now, not a unit, here and in Change_Relations below */
-        if (player == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, plane) != 0) {
+        if (player == PLAYER_HUMAN || unit_list[x].owner == PLAYER_HUMAN || Square_Is_Visible(x, y, plane) != 0) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
@@ -240,13 +240,13 @@ int far Cast_Earth_Lore(int player)
     int y;
 
     ok = 0;
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         Reset_Screen_Space();
         Mark_Space(screen_space);
         ok = Pick_Spell_Target(TARGET_SQUARE, &target_x, &target_y, &plane, &left, &top, "Earth Lore");
     }
     sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, screen_space);
-    if (ok == 1 && player == 0) {
+    if (ok == 1 && player == PLAYER_HUMAN) {
         Build_Remap_Table_Range(1, 4);
         Open_EMM_Animation("specfx", 45);
         Load_Spell_Sound(SPELL_EARTH_LORE);
@@ -293,9 +293,9 @@ int far Cast_Spell_Binding(int player)
     int wizard;
     signed char far *enchantments;
     int ok;
-    register int chance;
+    int chance;
 
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         return Run_Disjunction_Screen(SPELL_SPELL_BINDING, player);
     }
     ok = AI_Pick_Enemy_Enchantment(&wizard, &enchantment, SPELL_SPELL_BINDING, player);
@@ -340,13 +340,13 @@ int far Cast_Change_Terrain(int player)
     int saved_view_y;
     int saved_plane;
     register int i;
-    register int ok;
+    int ok;
 
     saved_view_x = map_view_x;
     saved_view_y = map_view_y;
     saved_plane = map_plane;
     ok = 1;
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         done = 0;
         while (done == 0 && ok == 1) {
             ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &screen_x, &screen_y, "Change Terrain");
@@ -358,13 +358,15 @@ int far Cast_Change_Terrain(int player)
                     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
                     if (tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_SORCERY_NODE
                         || tile == TERRAIN_NATURE_NODE) {     /* a Chaos, Sorcery or Nature node */
-                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 34, 1, 150);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_NODE_NOT_CHANGED, 1,
+                            MESSAGE_RECORD_SIZE);
                         Show_Warning(message_buffer);
                     } else {
                         done = 1;
                     }
                 } else {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 35, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_TERRAIN_NOT_CHANGED, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 }
             }
@@ -375,9 +377,9 @@ int far Cast_Change_Terrain(int player)
     if (ok == 1) {
         /* BUG: with Enemy Spells off, the human player still sees a computer wizard's Change
            Terrain played out on any square they have explored. The test checks square_explored
-           for another caster but not enemy_spells, as the other spells' tests do. Fixed in
+           for another caster but not settings.enemy_spells, as the other spells' tests do. Fixed in
            CP 1.60 (W754FIX). */
-        if ((player == 0 || square_explored[plane][y][x] != 0) && spell_animations == 1) {
+        if ((player == PLAYER_HUMAN || square_explored[plane][y][x] != 0) && settings.spell_animations == 1) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
@@ -472,11 +474,11 @@ int far Cast_Raise_Volcano(int player)
     int nearby_cities[2];
     int num_nearby;
     int destroyed[36];      /* the buildings Damage_City destroys */
-    register int i;         /* also the picked square's tile */
+    int i;         /* also the picked square's tile */
 
     ok = 1;
     human_city_near = 0;
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         done = 0;
         while (done == 0 && ok == 1) {
             done = 1;
@@ -484,28 +486,33 @@ int far Cast_Raise_Volcano(int player)
             if (ok == 1) {
                 if (Square_Is_Sailable(x, y, plane)) {
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 36, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_VOLCANO_IN_WATER, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 }
                 if (Square_Is_Mountain(x, y, plane)) {
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 37, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_VOLCANO_IN_MOUNTAINS, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 }
                 if (Square_Is_Hills(x, y, plane)) {
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 38, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_VOLCANO_IN_HILLS, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 }
                 if (Square_Is_River(x, y, plane)) {
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 86, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_VOLCANO_ON_RIVER, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 }
                 i = square_terrain[plane][y][x] % NUM_TERRAINS;
-                if (i == 170 || i == 168 || i == 169) {     /* a Chaos, Sorcery or Nature node */
+                if (i == TERRAIN_CHAOS_NODE || i == TERRAIN_SORCERY_NODE || i == TERRAIN_NATURE_NODE) {
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 39, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_VOLCANO_ON_NODE, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 }
             }
@@ -523,23 +530,23 @@ int far Cast_Raise_Volcano(int player)
             if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 58) &&
                 abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
                 nearby_cities[num_nearby] = i;
-                if (city_list[i].owner == 0) {
+                if (city_list[i].owner == PLAYER_HUMAN) {
                     human_city_near = 1;
                 }
                 num_nearby++;
             }
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
                 ok = Spell_Passes_City_Defenses(SPELL_RAISE_VOLCANO, i, player,
-                    (city_list[i].owner == 0 || player == 0) ? 1 : 0);
+                    (city_list[i].owner == PLAYER_HUMAN || player == PLAYER_HUMAN) ? 1 : 0);
                 if (ok == 1) {
                     /* BUG: Raise Volcano on a city of the human player's can list in the turn's
                        report buildings it did not destroy. destroyed is never zeroed, as
                        Damage_City expects, so whatever the stack held past the buildings it lists
                        is reported too */
                     Damage_City(i, 0, 15, destroyed);
-                    if (city_list[i].owner == 0) {
+                    if (city_list[i].owner == PLAYER_HUMAN) {
                         for (j = 0; j < NUM_BUILDINGS; j++) {
-                            if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
+                            if (destroyed[j] > 0 && destroyed_buildings_count < MAX_REPORT_ITEMS) {
                                 /* BUG: the report names city number x, not the city struck,
                                    as the one that lost the building. x is the city's map
                                    column, not the city i */
@@ -556,9 +563,9 @@ int far Cast_Raise_Volcano(int player)
     if (ok == 1) {
         /* BUG: with Enemy Spells off, the human player still sees a computer wizard's Raise
            Volcano played out on any square they have explored. The test checks square_explored
-           for another caster but not enemy_spells, as the other spells' tests do. Fixed in
+           for another caster but not settings.enemy_spells, as the other spells' tests do. Fixed in
            CP 1.60 (W754FIX). */
-        if (player == 0 || human_city_near == 1 || square_explored[plane][y][x] != 0) {
+        if (player == PLAYER_HUMAN || human_city_near == 1 || square_explored[plane][y][x] != 0) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Load_Spell_Sound(SPELL_RAISE_VOLCANO);
@@ -600,7 +607,7 @@ int far Cast_Transmute(int player)
     Reset_Screen_Space();
     Mark_Space(screen_space);
     ok = 1;
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         done = 0;
         while (done == 0 && ok == 1) {
             ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &left, &top, "Transmute");
@@ -614,7 +621,8 @@ int far Cast_Transmute(int player)
                     (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_MITHRIL_ORE) {
                     done = 1;
                 } else {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 40, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_NOTHING_TO_TRANSMUTE, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 }
             }
@@ -624,13 +632,14 @@ int far Cast_Transmute(int player)
     }
     if (ok == 1) {
         /* seen by the human player with Enemy Spells on and Detect Magic */
-        if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 &&
+        if (player == PLAYER_HUMAN || (settings.enemy_spells == 1 &&
+            wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] > 0 &&
             square_explored[plane][y][x] != 0)) {
             Load_Spell_Sound(SPELL_TRANSMUTE);
             Load_Spell_Animation(SPELL_TRANSMUTE);
             Play_Overland_Spell_Animation(x, y, plane);
         }
-        /* each written as two stores, as the bytes need; the special's top four bits are cleared too */
+        /* clears the special's top four bits too */
         if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_MITHRIL_ORE) {
             square_terrain_specials[plane][y][x] = 0;
             square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] | SPECIAL_SILVER_ORE;
@@ -700,7 +709,7 @@ int far Cast_Corruption(int player)
     saved_plane = map_plane;
     saved_view_x = map_view_x;
     saved_view_y = map_view_y;
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         unused_sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, screen_space);
         done = 0;
         ok = 1;
@@ -710,13 +719,16 @@ int far Cast_Corruption(int player)
                 tile = square_terrain[plane][y][x] % NUM_TERRAINS;
                 if (tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_SORCERY_NODE
                     || tile == TERRAIN_NATURE_NODE) {     /* a Chaos, Sorcery or Nature node */
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 41, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_NODE_NOT_CORRUPTED, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 } else if (square_flags[plane][y][x] & SQUARE_CORRUPTION) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 42, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ALREADY_CORRUPTED, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 } else if (Square_Is_Sailable(x, y, plane)) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 43, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_WATER_NOT_CORRUPTED, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 } else {
                     done = 1;
@@ -739,20 +751,20 @@ int far Cast_Corruption(int player)
         if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 58) &&
             abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
             nearby_cities[num_nearby] = i;
-            if (city_list[i].owner == 0) {
+            if (city_list[i].owner == PLAYER_HUMAN) {
                 human_city_near = 1;
             }
             num_nearby++;
         }
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
             ok = Spell_Passes_City_Defenses(SPELL_CORRUPTION, i, player,
-                (city_list[i].owner == 0 || player == 0) ? 1 : 0);
+                (city_list[i].owner == PLAYER_HUMAN || player == PLAYER_HUMAN) ? 1 : 0);
         }
     }
     if (ok == 1) {
         /* seen by the human player near a city of theirs, or with Enemy Spells on and Detect Magic */
-        if (player == 0 || human_city_near == 1 || (enemy_spells == 1 &&
-            wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 && square_explored[plane][y][x] != 0)) {
+        if (player == PLAYER_HUMAN || human_city_near == 1 || (settings.enemy_spells == 1 &&
+            wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] > 0 && square_explored[plane][y][x] != 0)) {
             Load_Spell_Sound(SPELL_CORRUPTION);
             Load_Spell_Animation(SPELL_CORRUPTION);
             for (i = 0; i < 2; i++) {
@@ -775,7 +787,6 @@ int far Cast_Corruption(int player)
             for (i = 0; i < frames; i++) {
                 Mark_Time();
                 if (i == 11) {
-                    /* written out in full: |= compiles differently */
                     square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_CORRUPTION;
                 }
                 Set_Draw_To_Back_Page();
@@ -819,16 +830,16 @@ int far Cast_Word_Of_Recall(int player)
 
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         ok = Pick_Spell_Target(TARGET_FRIENDLY_UNIT, &unit, &target_y, &target_plane, &left, &top, "Word of Recall");
     } else {
         /* LATENT BUG: a computer wizard's Word of Recall would be spent for nothing.
            AI_Pick_Unit_Spell_Target has no case for it, so no unit is ever picked. Nothing sets it
            off: no computer wizard's choice of overland spells includes Word of Recall. */
-        ok = AI_Pick_Unit_Spell_Target(0, &unit, SPELL_WORD_OF_RECALL, player);
+        ok = AI_Pick_Unit_Spell_Target(TARGET_FRIENDLY_UNIT, &unit, SPELL_WORD_OF_RECALL, player);
     }
     if (ok == 1) {
-        if (player == 0 || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane)) {
+        if (player == PLAYER_HUMAN || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane)) {
             Load_Spell_Sound(SPELL_WORD_OF_RECALL);
             Load_Spell_Animation(SPELL_WORD_OF_RECALL);
             Play_Overland_Spell_Animation(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
@@ -872,13 +883,13 @@ int far Cast_Enchant_Road(int player)
     Reset_Screen_Space();
     Mark_Space(screen_space);
     sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, screen_space);
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &left, &top, "Enchant Road");
     } else {
         ok = AI_Pick_Square_Spell_Target(TARGET_SQUARE, &x, &y, &plane, SPELL_ENCHANT_ROAD, player);
     }
     if (ok == 1) {
-        if (player == 0 || (enemy_spells == 1 && square_explored[plane][y][x] != 0)) {
+        if (player == PLAYER_HUMAN || (settings.enemy_spells == 1 && square_explored[plane][y][x] != 0)) {
             Center_Map_View(&map_view_x, &map_view_y, x, y, plane);
             map_plane = plane;
             Mark_Time();
@@ -955,18 +966,19 @@ int far Cast_Spell_Ward(int player)
     ward_names[4] = "Death Ward";
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
             ok = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &city, &target_y, &target_plane, &left, &top, "Spell Ward");
             if (ok == 1) {
-                if ((signed char)city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0 &&
-                    (signed char)city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0 &&
-                    (signed char)city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] > 0 &&
-                    (signed char)city_list[city].city_spells[CITY_SPELL_LIFE_WARD] > 0 &&
-                    (signed char)city_list[city].city_spells[CITY_SPELL_DEATH_WARD] > 0) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 44, 1, 150);
+                if (city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0 &&
+                    city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0 &&
+                    city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] > 0 &&
+                    city_list[city].city_spells[CITY_SPELL_LIFE_WARD] > 0 &&
+                    city_list[city].city_spells[CITY_SPELL_DEATH_WARD] > 0) {
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_COMPLETELY_WARDED, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 } else {
                     /* BUG: for a city with no ward at all, the list of wards can be drawn wider
@@ -1016,16 +1028,16 @@ int far Cast_Spell_Ward(int player)
         ward += 9;
     }
     if (ok == 1) {
-        if (player == 0 || city_list[city].owner == 0 ||
-            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y]
-            [city_list[city].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
+        if (player == PLAYER_HUMAN || city_list[city].owner == PLAYER_HUMAN ||
+            (settings.enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y]
+            [city_list[city].x] && wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             Open_City_Spell_View(city, SPELL_SPELL_WARD, player);
         }
         city_spells = city_list[city].city_spells;
         city_spells[ward] = player + 1;
-        if (player == 0 || city_list[city].owner == 0 ||
-            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y]
-            [city_list[city].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
+        if (player == PLAYER_HUMAN || city_list[city].owner == PLAYER_HUMAN ||
+            (settings.enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y]
+            [city_list[city].x] && wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             Run_City_Spell_View(city, SPELL_SPELL_WARD, player);
         }
     }
@@ -1039,11 +1051,10 @@ int far Cast_Spell_Ward(int player)
    now gives it to them all. */
 void far Remove_Holy_Weapon_Enchantments(int player)
 {
-    register int unit;
+    int unit;
 
     for (unit = 0; unit < unit_count; unit++) {
         if (unit_list[unit].owner == player && (unit_list[unit].enchantments & ENCHANTMENT_HOLY_WEAPON)) {
-            /* spelled out, not ^=: the compiler needs it so for the bytes */
             unit_list[unit].enchantments = unit_list[unit].enchantments ^ ENCHANTMENT_HOLY_WEAPON;
         }
     }
@@ -1093,10 +1104,10 @@ void far Apply_Consecration(int city)
    both sides alike, and any peace treaty between them ends. */
 void far Apply_Subversion(int target)
 {
-    register int wizard;
+    int wizard;
 
     for (wizard = 0; wizard < num_players; wizard++) {
-        if (wizard == 0 || wizard == target) continue;
+        if (wizard == PLAYER_HUMAN || wizard == target) continue;
         if (wizard_records[wizard].contacted[target] != 1) continue;
         wizard_records[wizard].relations[target] -= 25;
         if (wizard_records[wizard].relations[target] < -100) {
@@ -1112,7 +1123,7 @@ void far Apply_Subversion(int target)
    wizard meet every other and works out contacts and sight anew; for a computer wizard, nothing. */
 void far Cast_Nature_Awareness(int player)
 {
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         Reset_Screen_Space();
         Apply_Nature_Awareness();
         Update_Wizard_Contacts();

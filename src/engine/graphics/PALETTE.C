@@ -188,15 +188,13 @@ void far Unused_Blacken_Palette_Range(int first, int last)
 /* Saves the shadow palette's colours (300h bytes, not the flags) in saved_palette_seg. */
 void far Unused_Save_Palette(void)
 {
-    Far_Copy((void _seg *)saved_palette_seg + (void near *)0,
-              (void _seg *)palette_seg + (void near *)0, 0x300);
+    Far_Copy(0, saved_palette_seg, 0, palette_seg, 0x300);
 }
 
 /* Restores the shadow palette's colours from the copy Unused_Save_Palette saved and flags all 256 entries. */
 void far Unused_Restore_Palette(void)
 {
-    Far_Copy((void _seg *)palette_seg + (void near *)0,
-              (void _seg *)saved_palette_seg + (void near *)0, 0x300);
+    Far_Copy(0, palette_seg, 0, saved_palette_seg, 0x300);
     Flag_Palette_Range(0, 255);
 }
 
@@ -204,14 +202,13 @@ void far Unused_Restore_Palette(void)
  * Copies count colours (3 bytes each: red, green, blue, 0-63) from colors into the shadow palette
  * from entry first on, and flags those entries for the DAC.
  */
-void far Unused_Set_Palette_Colors(register int first, register int count, unsigned char *colors)
+void far Unused_Set_Palette_Colors(int first, int count, unsigned char *colors)
 {
     int data_seg;
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
-    Far_Copy((void _seg *)palette_seg + (void near *)(first * 3),
-              (void _seg *)data_seg + (void near *)colors, count * 3);
+    Far_Copy(first * 3, palette_seg, colors, data_seg, count * 3);
     Flag_Palette_Range(first, first + count - 1);
 }
 
@@ -233,7 +230,7 @@ void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int 
     int blue;
     int green;
     register int dr;
-    register int dg;
+    int dg;
 
     dr = r2 - r1;
     dg = g2 - g1;
@@ -295,7 +292,7 @@ void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int 
  * Moves color_cycle_pos by color_cycle_step toward the gradient's second end while color_cycle_dir is 0,
  * back toward the first while it is 1, turning round just inside either end (one component's ends).
  */
-void far Step_Color_Cycle(register int *first_end, register int *second_end)
+void far Step_Color_Cycle(int *first_end, int *second_end)
 {
     /* LATENT BUG: a color cycling toward a darker one would jump between two values past the
        gradient's ends. Where second_end is below first_end, each turning test compares with the
@@ -336,12 +333,12 @@ void far Step_Color_Cycle(register int *first_end, register int *second_end)
  * Fills count shadow palette entries from first on with the even gradient from (r1, g1, b1) to
  * (r2, g2, b2) (0-63 each), both ends included, and flags them for the DAC.
  */
-void far Unused_Fill_Palette_Gradient(int first, register int count, int r1, int g1, int b1, int r2, int g2, int b2)
+void far Unused_Fill_Palette_Gradient(int first, int count, int r1, int g1, int b1, int r2, int g2, int b2)
 {
     int data_seg; /* DS, stored but not used */
     int red, green, blue;
     int offset; /* the entry's first colour byte */
-    register int i;
+    int i;
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax

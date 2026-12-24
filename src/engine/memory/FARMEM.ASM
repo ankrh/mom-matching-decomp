@@ -5,19 +5,9 @@
 ; A block, as the game's memory messages count them, is one 16-byte paragraph.
 
         INCLUDE HARDWARE.INC
+        INCLUDE TYPES.INC
 
-; The signature that marks a space's header: two words, the first at the lower address
-SPACE_SIGNATURE_1 EQU   12FAh
-SPACE_SIGNATURE_2 EQU   4ECFh
-
-; A space's header as the far allocator (ALLOC_I.C) writes it, at offset 0 of the space's segment
-SPACE_HDR_SIGNATURE_1 EQU 4             ; SPACE_SIGNATURE_1
-SPACE_HDR_SIGNATURE_2 EQU 6             ; SPACE_SIGNATURE_2
-SPACE_HDR_SIZE  EQU     8               ; the space's size in blocks
-SPACE_HDR_USED  EQU     10              ; blocks used, the header's own block included
-SPACE_HDR_MARK  EQU     14              ; blocks used when Mark_Space last marked it
-
-; The header that Unused_DOS_Allocate_Space writes instead, at offset 0 of the DOS block: the
+; The header that Unused_DOS_Allocate_Space writes in place of a SPACE_HDR_ one, at offset 0 of the DOS block: the
 ; same words, 4 bytes lower
 DOS_SPACE_HDR   EQU     0               ; its first word, SPACE_SIGNATURE_1
 

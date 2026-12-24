@@ -39,7 +39,7 @@ void far Clear_End_Of_Turn_Summary(void)
  */
 void far Advance_City_Production(int city)
 {
-    int garrison[9];
+    int garrison[MAX_STACK_UNITS];
     char city_name[20];
     int garrison_count;
     int cost;
@@ -51,11 +51,11 @@ void far Advance_City_Production(int city)
     if (city_list[city].producing < PRODUCING_UNIT) {
         if (city_list[city].producing < BUILDING_BARRACKS) {
             /* Trade Goods and Housing (or nothing) never finish; a computer wizard chooses again */
-            if (city_list[city].owner != 0) {
+            if (city_list[city].owner != PLAYER_HUMAN) {
                 city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
             }
         } else {
-            /* the neutral player (5) builds buildings at half speed */
+            /* the neutral player builds buildings at half speed */
             city_list[city].production_accumulated = city_list[city].production_accumulated +
                 (city_list[city].owner == PLAYER_NEUTRAL ? city_list[city].production / 2 : city_list[city].production);
             if (city_list[city].production_accumulated >= cost) {
@@ -71,16 +71,15 @@ void far Advance_City_Production(int city)
                         city_list[city].buildings[building_data[city_list[city].producing].replaces] = REPLACED;
                     }
                 } else {
-                    /* += 1, not ++: ++ compiles to other bytes */
                     city_list[city].buildings[city_list[city].producing] += 1;
                 }
-                if (city_list[city].producing == BUILDING_ORACLE && city_list[city].owner == 0) {
+                if (city_list[city].producing == BUILDING_ORACLE && city_list[city].owner == PLAYER_HUMAN) {
                     Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 6);
                 }
                 city_list[city].num_buildings++;
                 city_list[city].production_accumulated = 0;
-                if (city_list[city].owner == 0) {
-                    if (num_production_reports < 20) {
+                if (city_list[city].owner == PLAYER_HUMAN) {
+                    if (num_production_reports < MAX_REPORT_ITEMS) {
                         production_reports[num_production_reports].city = city;
                         production_reports[num_production_reports].producing = city_list[city].producing;
                         num_production_reports++;
@@ -96,7 +95,6 @@ void far Advance_City_Production(int city)
             }
         }
     } else {
-        /* written out, not +=, as the original compiles (so too above) */
         city_list[city].production_accumulated = city_list[city].production_accumulated + city_list[city].production;
         if (city_list[city].production_accumulated >= cost) {
             if (unit_count + 1 < MAX_UNITS) {
@@ -108,16 +106,17 @@ void far Advance_City_Production(int city)
                          city_list[city].x, city_list[city].y, city_list[city].plane, city);
                 Make_Room_In_Group(unit_count - 1);
                 List_City_Garrison(city, &garrison_count, garrison);
-                if (city_list[city].owner != 0 || grand_vizier == 1) {
+                if (city_list[city].owner != PLAYER_HUMAN || grand_vizier == 1) {
                     city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
                 }
-            } else if (city_list[city].owner == 0) {
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 66, 1, 150);
-                Far_String_Copy(city_name, 0, &city_list[city]);
+            } else if (city_list[city].owner == PLAYER_HUMAN) {
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_PRODUCTION_TOO_MANY_UNITS, 1,
+                    MESSAGE_RECORD_SIZE);
+                Far_String_Copy(city_name, 0, city_list[city].name);
                 strcat(message_buffer, city_name);
                 strcat(message_buffer, ". You must disband some units if you wish to build or summon any more.");
                 Show_Warning(message_buffer);
-                if (city_list[city].owner == 0 && grand_vizier == 0) {
+                if (city_list[city].owner == PLAYER_HUMAN && grand_vizier == 0) {
                     city_list[city].producing = BUILDING_TRADE_GOODS;
                 } else {
                     city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
@@ -128,7 +127,8 @@ void far Advance_City_Production(int city)
             city_list[city].production_accumulated = 0;
         }
     }
-    if (city_list[city].owner == 0 && grand_vizier == 1 && city_list[city].producing == PRODUCING_COMPUTER_CHOOSES) {
+    if (city_list[city].owner == PLAYER_HUMAN && grand_vizier == 1 &&
+        city_list[city].producing == PRODUCING_COMPUTER_CHOOSES) {
         Grand_Vizier_Choose_Production(city);
     }
 }
@@ -138,16 +138,16 @@ void far Advance_City_Production(int city)
 void far Collect_Gold_Income(void)
 {
     int surplus;
-    int gold[6];
-    int food[6];
-    int food_upkeep[6];
+    int gold[NUM_PLAYERS];
+    int food[NUM_PLAYERS];
+    int food_upkeep[NUM_PLAYERS];
     int i;
     int j;
 
     for (i = 0; i < num_players; i++) {
         gold[i] = 0;
         food[i] = 0;
-        for (j = 0; j < 6; j++) {
+        for (j = 0; j < MAX_HIRED_HEROES; j++) {
             if (wizard_records[i].heroes[j].unit_idx > -1 &&
                 (hero_stats[i][unit_list[wizard_records[i].heroes[j].unit_idx].unit_type].abilities &
                  HERO_NOBLE) > 0) {
@@ -219,12 +219,12 @@ void far Collect_Mana_Research_Skill(void)
 void far Pay_Upkeep(void)
 {
     int food_upkeep;
-    int gold_upkeep[6];
-    int mana_upkeep[6];
-    int food_surplus[6];
+    int gold_upkeep[NUM_PLAYERS];
+    int mana_upkeep[NUM_PLAYERS];
+    int food_surplus[NUM_PLAYERS];
     int i;
 
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_PLAYERS; i++) {
         food_surplus[i] = 0;
     }
     for (i = 0; i < city_count; i++) {
@@ -241,7 +241,6 @@ void far Pay_Upkeep(void)
         if (gold_upkeep[i] > wizard_records[i].gold && i == 0) {
             gold_upkeep[i] = Disband_Units_For_Gold(i, gold_upkeep[i]);
         }
-        /* written out, not -=, here and for mana below: -= compiles to other bytes */
         wizard_records[i].gold = wizard_records[i].gold - gold_upkeep[i];
         if (wizard_records[i].gold < 0) {
             wizard_records[i].gold = 0;
@@ -260,7 +259,7 @@ void far Pay_Upkeep(void)
    cities' food surplus feeds the rest; a Wind Walking unit's passengers drown with it. */
 void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
 {
-    int passengers[9];
+    int passengers[MAX_STACK_UNITS];
     int passenger_count;
     int j;
     int i;
@@ -293,20 +292,20 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
                     unit_list[i].unit_type > UNIT_HERO_CHOSEN) {
                     food_upkeep--;
                 }
-                if (num_disbanded_units < 20 && player == 0) {
+                if (num_disbanded_units < MAX_REPORT_ITEMS && player == PLAYER_HUMAN) {
                     disbanded_units[num_disbanded_units].unit_type = unit_list[i].unit_type;
-                    disbanded_units[num_disbanded_units].reason = 4;
+                    disbanded_units[num_disbanded_units].reason = DISBANDED_DROWNED;
                     num_disbanded_units++;
                 }
-                Remove_Unit(passengers[j], 0);
+                Remove_Unit(passengers[j], REMOVE_KILLED);
             }
         }
-        if (num_disbanded_units < 20 && player == 0) {
+        if (num_disbanded_units < MAX_REPORT_ITEMS && player == PLAYER_HUMAN) {
             disbanded_units[num_disbanded_units].unit_type = unit_list[i].unit_type;
-            disbanded_units[num_disbanded_units].reason = 0;
+            disbanded_units[num_disbanded_units].reason = DISBANDED_NO_FOOD;
             num_disbanded_units++;
         }
-        Remove_Unit(i, 1);
+        Remove_Unit(i, REMOVE_DISMISSED);
     }
 }
 
@@ -315,7 +314,7 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
    Changed in CP 1.60 (W434FEAT): heroes are never disbanded for lack of gold. */
 int far Disband_Units_For_Gold(int player, int gold_upkeep)
 {
-    int passengers[9];
+    int passengers[MAX_STACK_UNITS];
     int unit_upkeep;
     int passenger_count;
     int j;
@@ -340,20 +339,20 @@ int far Disband_Units_For_Gold(int player, int gold_upkeep)
         if (passenger_count > 0) {
             for (j = 0; j < passenger_count; j++) {
                 gold_upkeep -= Unit_Gold_Upkeep(passengers[j]);
-                if (num_disbanded_units < 20 && player == 0) {
+                if (num_disbanded_units < MAX_REPORT_ITEMS && player == PLAYER_HUMAN) {
                     disbanded_units[num_disbanded_units].unit_type = unit_list[passengers[j]].unit_type;
-                    disbanded_units[num_disbanded_units].reason = 4;
+                    disbanded_units[num_disbanded_units].reason = DISBANDED_DROWNED;
                     num_disbanded_units++;
                 }
-                Remove_Unit(passengers[j], 0);
+                Remove_Unit(passengers[j], REMOVE_KILLED);
             }
         }
-        if (num_disbanded_units < 20 && unit_list[i].owner == 0) {
+        if (num_disbanded_units < MAX_REPORT_ITEMS && unit_list[i].owner == PLAYER_HUMAN) {
             disbanded_units[num_disbanded_units].unit_type = unit_list[i].unit_type;
-            disbanded_units[num_disbanded_units].reason = 1;
+            disbanded_units[num_disbanded_units].reason = DISBANDED_NO_GOLD;
             num_disbanded_units++;
         }
-        Remove_Unit(i, 1);
+        Remove_Unit(i, REMOVE_DISMISSED);
     }
     return gold_upkeep;
 }
@@ -402,7 +401,7 @@ int far Dissipate_For_Mana_Upkeep(int player, int mana_upkeep)
    (their upkeep halved for Channeler); returns the mana upkeep still owed. */
 int far Dissipate_Fantastic_Units(int player, int mana_upkeep)
 {
-    int passengers[9];
+    int passengers[MAX_STACK_UNITS];
     int passenger_count;
     int j;
     int divisor;
@@ -429,20 +428,20 @@ int far Dissipate_Fantastic_Units(int player, int mana_upkeep)
         if (passenger_count > 0) {
             for (j = 0; j < passenger_count; j++) {
                 mana_upkeep -= Unit_Mana_Upkeep(passengers[j]) / divisor;
-                if (num_disbanded_units < 20 && player == 0) {
+                if (num_disbanded_units < MAX_REPORT_ITEMS && player == PLAYER_HUMAN) {
                     disbanded_units[num_disbanded_units].unit_type = unit_list[passengers[j]].unit_type;
-                    disbanded_units[num_disbanded_units].reason = 4;
+                    disbanded_units[num_disbanded_units].reason = DISBANDED_DROWNED;
                     num_disbanded_units++;
                 }
-                Remove_Unit(passengers[j], 0);
+                Remove_Unit(passengers[j], REMOVE_KILLED);
             }
         }
-        if (num_disbanded_units < 20 && player == 0) {
+        if (num_disbanded_units < MAX_REPORT_ITEMS && player == PLAYER_HUMAN) {
             disbanded_units[num_disbanded_units].unit_type = unit_list[i].unit_type;
-            disbanded_units[num_disbanded_units].reason = 2;
+            disbanded_units[num_disbanded_units].reason = DISBANDED_NO_MANA;
             num_disbanded_units++;
         }
-        Remove_Unit(i, 1);
+        Remove_Unit(i, REMOVE_DISMISSED);
     }
     return mana_upkeep;
 }
@@ -452,7 +451,7 @@ int far Dissipate_City_Spells(int player, int mana_upkeep)
 {
     int city;
     int spells_upkeep;
-    char far *spells;
+    signed char far *spells;
     int divisor;
     int i;
 
@@ -465,15 +464,15 @@ int far Dissipate_City_Spells(int player, int mana_upkeep)
         spells_upkeep = City_Spells_Upkeep(city, player) / divisor;
         if (spells_upkeep > 0) {
             mana_upkeep -= spells_upkeep;
-            spells = (char far *)city_list[city].city_spells;
-            for (i = 0; i < 26; i++) {
+            spells = city_list[city].city_spells;
+            for (i = 0; i < NUM_CITY_SPELLS; i++) {
                 if (spells[i] == player + 1) {
                     spells[i] = 0;
                 }
             }
-            if (player == 0 && num_city_spells_dissipated < 20) {
+            if (player == PLAYER_HUMAN && num_city_spells_dissipated < MAX_REPORT_ITEMS) {
                 city_spells_dissipated[num_city_spells_dissipated] = city;
-                num_city_spells_dissipated += 1;  /* not ++: ++ compiles to other bytes */
+                num_city_spells_dissipated += 1;
             }
         }
     }
@@ -498,12 +497,12 @@ int far Dissipate_Enchantments(int player, int mana_upkeep)
     if (enchantments_upkeep > 0) {
         mana_upkeep -= enchantments_upkeep;
         enchantments = wizard_records[player].enchantments;
-        for (i = 0; i < 24; i++) {
+        for (i = 0; i < NUM_GLOBAL_ENCHANTMENTS; i++) {
             if ((int)enchantments[i] > 0) {  /* without the cast Borland compares a byte, not the original's word */
                 enchantments[i] = 0;
             }
         }
-        if (player == 0) {
+        if (player == PLAYER_HUMAN) {
             global_spells_dissipated = 1;
         }
     }
@@ -546,12 +545,12 @@ int far Dissipate_Unit_Spells(int player, int mana_upkeep)
             unit_list[unit].enchantments = 0;
             /* the original's test: the widened char has bit 0x4000 only when stasis bit 0x80 is set,
                and the byte stored back is unchanged */
-            if ((char)unit_list[unit].mutations & 0x4000) {
+            if (unit_list[unit].mutations & 0x4000) {
                 unit_list[unit].mutations = unit_list[unit].mutations ^ 0x4000;
             }
-            if (player == 0 && num_unit_spells_dissipated < 20) {
+            if (player == PLAYER_HUMAN && num_unit_spells_dissipated < MAX_REPORT_ITEMS) {
                 unit_spells_dissipated[num_unit_spells_dissipated] = unit;
-                num_unit_spells_dissipated += 1;  /* not ++: ++ compiles to other bytes */
+                num_unit_spells_dissipated += 1;
             }
         }
     }
@@ -568,13 +567,13 @@ int far Unused_Gold_Upkeep_Shortfall(void)
 
     city_gold = 0;
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == 0) {
+        if (city_list[i].owner == PLAYER_HUMAN) {
             city_gold += city_list[i].gold;
         }
     }
-    upkeep = Army_Gold_Upkeep(0);
-    if (city_gold + wizard_records[0].gold < upkeep) {
-        return upkeep - city_gold - wizard_records[0].gold;
+    upkeep = Army_Gold_Upkeep(PLAYER_HUMAN);
+    if (city_gold + wizard_records[PLAYER_HUMAN].gold < upkeep) {
+        return upkeep - city_gold - wizard_records[PLAYER_HUMAN].gold;
     } else {
         return 0;
     }
@@ -588,10 +587,10 @@ int far Unused_Mana_Upkeep_Shortfall(void)
     int upkeep;
 
     Compute_Wizards_Power();
-    mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100;
-    upkeep = Total_Mana_Upkeep(0);
-    if (mana_income + wizard_records[0].mana < upkeep) {
-        return upkeep - mana_income - wizard_records[0].mana;
+    mana_income = wizard_records[PLAYER_HUMAN].mana_percent * wizard_records[PLAYER_HUMAN].power / 100;
+    upkeep = Total_Mana_Upkeep(PLAYER_HUMAN);
+    if (mana_income + wizard_records[PLAYER_HUMAN].mana < upkeep) {
+        return upkeep - mana_income - wizard_records[PLAYER_HUMAN].mana;
     } else {
         return 0;
     }
@@ -614,9 +613,8 @@ void far Advance_Cities(void)
     for (city = 0; city < city_count; city++) {
         if (city_list[city].population == 0) {  /* an outpost */
             if (city_list[city].population_tens <= 0) {
-                if (city_list[city].owner == 0 && num_deserted_outposts < 20) {
-                    Far_String_Copy(deserted_outpost_names[num_deserted_outposts], 0, &city_list[city]);
-                    /* += 1 and -= 1, here and below, not ++ and --: those compile to other bytes */
+                if (city_list[city].owner == PLAYER_HUMAN && num_deserted_outposts < MAX_REPORT_ITEMS) {
+                    Far_String_Copy(deserted_outpost_names[num_deserted_outposts], 0, city_list[city].name);
                     num_deserted_outposts += 1;
                 }
                 Remove_City(city);
@@ -630,7 +628,7 @@ void far Advance_Cities(void)
                 city_list[city].size = CITY_HAMLET;
                 city_list[city].farmers = City_Minimum_Farmers(city);
                 Update_City_Economy(city);
-                if (city_list[city].owner == 0 && num_grown_outposts < 20) {
+                if (city_list[city].owner == PLAYER_HUMAN && num_grown_outposts < MAX_REPORT_ITEMS) {
                     grown_outposts[num_grown_outposts] = city;
                     num_grown_outposts += 1;
                 }
@@ -638,8 +636,8 @@ void far Advance_Cities(void)
         } else {
             growth = City_Population_Growth(city);
             city_list[city].population_tens += growth;
-            if (city_list[city].population_tens >= 100 && city_list[city].population < 25) {
-                extra_farmers = City_Minimum_Farmers(city);  /* in two steps, as the bytes need */
+            if (city_list[city].population_tens >= 100 && city_list[city].population < MAX_CITY_POPULATION) {
+                extra_farmers = City_Minimum_Farmers(city);
                 extra_farmers = city_list[city].farmers - extra_farmers;
                 city_list[city].population += 1;
                 city_list[city].population_tens = 0;
@@ -658,7 +656,7 @@ void far Advance_Cities(void)
                 if (city_list[city].owner == PLAYER_NEUTRAL && city_list[city].population > 8) {
                     city_list[city].population = 8;
                 }
-                if (city_list[city].owner == 0 && num_grown_cities < 20) {
+                if (city_list[city].owner == PLAYER_HUMAN && num_grown_cities < MAX_REPORT_ITEMS) {
                     grown_cities[num_grown_cities] = city;
                     num_grown_cities += 1;
                 }
@@ -670,7 +668,7 @@ void far Advance_Cities(void)
                        named a Summoning Circle. The size is not capped at 5 here as on growth above.
                        Fixed in CP 1.60 (W605FIX). */
                     city_list[city].size = (city_list[city].population + 3) / 4;
-                    if (city_list[city].owner == 0 && num_city_deaths < 20) {
+                    if (city_list[city].owner == PLAYER_HUMAN && num_city_deaths < MAX_REPORT_ITEMS) {
                         city_deaths[num_city_deaths] = city;
                         num_city_deaths++;
                     }
@@ -679,31 +677,31 @@ void far Advance_Cities(void)
                     city_list[city].population_tens = 5;
                 }
             }
-            if ((signed char)city_list[city].city_spells[CITY_SPELL_PESTILENCE] > 0 &&
+            if (city_list[city].city_spells[CITY_SPELL_PESTILENCE] > 0 &&
                 city_list[city].population > Roll_Die(10)) {
                 /* BUG: a city that Pestilence shrinks below its size (a village of 5 to 4) keeps
                    the larger size and name. Unlike a death from hunger, the size is not set anew. */
                 city_list[city].population -= 1;
-                if (city_list[city].owner == 0 && num_city_deaths < 20) {
+                if (city_list[city].owner == PLAYER_HUMAN && num_city_deaths < MAX_REPORT_ITEMS) {
                     city_deaths[num_city_deaths] = city;
                     num_city_deaths++;
                 }
             }
             Advance_City_Production(city);
         }
-        if ((signed char)city_list[city].city_spells[CITY_SPELL_CONSECRATION] > 0) {
+        if (city_list[city].city_spells[CITY_SPELL_CONSECRATION] > 0) {
             Apply_Consecration(city);
         }
-        if ((signed char)city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] > 0) {
+        if (city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] > 0) {
             Stream_Of_Life_Heal_Garrison(city);
         }
-        if ((signed char)city_list[city].city_spells[CITY_SPELL_CHAOS_RIFT] > 0) {
+        if (city_list[city].city_spells[CITY_SPELL_CHAOS_RIFT] > 0) {
             Chaos_Rift_Strike_City(city);
         }
-        if ((signed char)city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
+        if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
             Gaias_Blessing_Restore_Land(city);
         }
-        if ((signed char)city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] > 0) {
+        if (city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] > 0) {
             Nightshade_Dispel_City_Spells(city);
         }
     }
@@ -720,9 +718,9 @@ int far Hero_Caster_Skill_Bonus(int player)
     int total;
     int slot;
 
-    bonus = 0;  /* never read before it is set again, but the bytes keep this store */
+    bonus = 0;  /* never read before it is set again */
     total = 0;
-    for (slot = 0; slot < 6; slot++) {
+    for (slot = 0; slot < MAX_HIRED_HEROES; slot++) {
         if (wizard_records[player].heroes[slot].unit_idx > -1 &&
             unit_list[wizard_records[player].heroes[slot].unit_idx].x == wizard_fortresses[player].x &&
             unit_list[wizard_records[player].heroes[slot].unit_idx].y == wizard_fortresses[player].y &&
@@ -786,7 +784,6 @@ void far Advance_Spell_Casting(void)
                 if (wizard_records[i].casting_cost_left < spent) {
                     spent = wizard_records[i].casting_cost_left;
                 }
-                /* a difference, not a == b: the bytes need it */
                 if (wizard_records[i].casting_cost_left - spent == 0) {
                     wizard_records[i].casting_cost_left -= spent;
                     wizard_records[i].mana -= spent;
@@ -824,12 +821,12 @@ void far Roll_Merchant_And_Hire_Offers(void)
     int level;
     int hired;
     int price;
-    int spell_books[5];
+    int spell_books[NUM_BOOK_REALMS];
     int chance;
     int i;
 
     /* the merchant's item may be of any realm */
-    for (k = 0; k < 5; k++) {
+    for (k = 0; k < REALM_ARCANE; k++) {
         spell_books[k] = 12;
     }
     for (i = 0; i < num_players; i++) {
@@ -849,15 +846,15 @@ void far Roll_Merchant_And_Hire_Offers(void)
                 chance = 10;
             }
             if (Roll_Die(100) <= chance) {
-                merchant_item = Create_Random_Item(0, spell_books, 0);
+                merchant_item = Create_Random_Item(ANY_ITEM, spell_books, 0);
                 /* the merchant comes only to a wizard with thrice the item's cost; Show_Merchant_Offer
                    works out the price again, so the halved price here is never used */
                 price = item_list[merchant_item].cost * 3;
-                if (wizard_records[0].gold >= price) {
-                    if (wizard_records[0].charismatic > 0) {
+                if (wizard_records[PLAYER_HUMAN].gold >= price) {
+                    if (wizard_records[PLAYER_HUMAN].charismatic > 0) {
                         price /= 2;
                     }
-                    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                    Set_Mouse_Regions(1, standard_mouse_regions);
                     Show_Merchant_Offer();
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 } else {
@@ -865,7 +862,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
                 }
             }
         }
-        if (unit_count >= 947) {
+        if (unit_count >= MAX_UNITS_FOR_COMPUTER - 3) {
             continue;
         }
         chance = fame / 20 + 1;
@@ -880,7 +877,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
         }
         if (Roll_Die(100) <= chance) {
             unit_type = 0;
-            Pick_Mercenary_Offer(i, (int)&x, (int)&y, (int)&plane, &count, &unit_type, &cost, &level);
+            Pick_Mercenary_Offer(i, &x, &y, &plane, &count, &unit_type, &cost, &level);
             /* the mercenaries arrive at the wizard's fortress */
             x = wizard_fortresses[i].x;
             y = wizard_fortresses[i].y;
@@ -888,14 +885,14 @@ void far Roll_Merchant_And_Hire_Offers(void)
             if (count > 0 && unit_count + count < MAX_UNITS && wizard_records[i].gold >= cost) {
                 hired = 1;
                 if (i == 0) {
-                    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                    Set_Mouse_Regions(1, standard_mouse_regions);
                     hired = Show_Mercenary_Offer(unit_type, count, level, cost);
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 }
                 if (hired == 1) {
                     wizard_records[i].gold -= cost;
                     for (k = 0; k < count; k++) {
-                        Add_Unit(unit_type, i, x, y, plane, -1);
+                        Add_Unit(unit_type, i, x, y, plane, HOME_CITY_NONE);
                         unit_list[unit_count - 1].level = level;
                         unit_list[unit_count - 1].experience = level_experience[level];
                         unit_list[unit_count - 1].finished = 0;
@@ -922,14 +919,14 @@ void far Roll_Merchant_And_Hire_Offers(void)
         if (i > 0) {
             chance += 10;
         }
-        chance = chance / ((Count_Wizard_Heroes(i) + 1) / 2 + 1);
+        chance /= (Count_Wizard_Heroes(i) + 1) / 2 + 1;
         if (Roll_Die(100) <= chance && unit_count + 1 < MAX_UNITS) {
             hero_slot = First_Empty_Hero_Slot(i);
-            unit_type = Pick_Random_Hero(i, 0, 0);
+            unit_type = Pick_Random_Hero(i, 0, HERO_KIND_ANY);
             if (hero_slot > -1 && unit_type > -1) {
                 if (i == 0) {
-                    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    Show_Hero_Offer(hero_slot, unit_type, 0);
+                    Set_Mouse_Regions(1, standard_mouse_regions);
+                    Show_Hero_Offer(hero_slot, unit_type, OFFER_FOR_HIRE);
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 } else {
                     AI_Hire_Hero(i, hero_slot, unit_type);
@@ -956,7 +953,7 @@ void far Learn_Researched_Spells(void)
         }
         if (wizard_records[i].researching_spell < 0 || (wizard_records[i].researching_spell == 0 && game_turn < 2)) {
             if (i == 0) {
-                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                Set_Mouse_Regions(1, standard_mouse_regions);
                 Choose_Research_Spell();
                 Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 if (learned == 1) {
@@ -991,12 +988,12 @@ void far Learn_Spell(int player, int spell, int notify)
     } else {
         wizard_records[player].spell_of_mastery_research = 0;
     }
-    realm = (spell - 1) / 40;
-    realm_spell = (spell - 1) % 40;
+    realm = (spell - 1) / SPELLS_PER_REALM;
+    realm_spell = (spell - 1) % SPELLS_PER_REALM;
     wizard_records[player].spell_status[realm][realm_spell] = SPELL_STATUS_KNOWN;
     if (wizard_records[player].researching_spell == spell) {
         was_researched = 1;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < NUM_RESEARCH_CHOICES; i++) {
             if (wizard_records[player].research_spells[i] == wizard_records[player].researching_spell) {
                 Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
                 wizard_records[player].research_spells[7] = 0;
@@ -1011,7 +1008,7 @@ void far Learn_Spell(int player, int spell, int notify)
             wizard_records[player].researching_spell = -wizard_records[player].researching_spell;
         }
     } else {
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < NUM_RESEARCH_CHOICES; i++) {
             if (wizard_records[player].research_spells[i] == spell) {
                 Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
                 wizard_records[player].research_spells[7] = 0;
@@ -1019,13 +1016,13 @@ void far Learn_Spell(int player, int spell, int notify)
             }
         }
     }
-    if (player == 0 && notify == 1) {
+    if (player == PLAYER_HUMAN && notify == 1) {
         Show_Learned_Spell(spell, was_researched);
         if (was_researched == 0) {
             Fade_Music_And_Stop_Sound();
             Play_Background_Music();
         }
-    } else if (was_researched == 1 && player != 0) {
+    } else if (was_researched == 1 && player != PLAYER_HUMAN) {
         /* a computer wizard chooses its next research at once */
         AI_Pick_Research_Spell(player);
         wizard_records[player].research_left = wizard_records[player].researching_spell == SPELL_SPELL_OF_MASTERY ?
@@ -1042,7 +1039,7 @@ void far Heal_Unit(int unit, int divisor, int by_healer)
 
     hit_points = Unit_Hit_Points(unit) * unit_types[unit_list[unit].unit_type].figures;
     if (by_healer != 0) {
-        unit_list[unit].damage = unit_list[unit].damage - hit_points / 5;
+        unit_list[unit].damage -= hit_points / 5;
         if (unit_list[unit].damage < 0) {
             unit_list[unit].damage = 0;
         }
@@ -1074,7 +1071,7 @@ void far Heal_All_Units(void)
     int k;
     int i;
 
-    unit_heal_divisors = (char far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space,
+    unit_heal_divisors = Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space,
         ((unsigned)unit_count >> 4) + 4));
     for (i = 0; i < unit_count; i++) {
         unit_heal_divisors[i] = 20;
@@ -1085,7 +1082,7 @@ void far Heal_All_Units(void)
            city owner's, so none ever does */
         for (k = 0; k < num_units; k++) {
             if (unit_list[units[k]].owner != city_list[i].owner) {
-                Remove_Unit(units[k], 2);
+                Remove_Unit(units[k], REMOVE_FOR_GOOD);
             }
         }
         for (k = 0; k < num_units; k++) {
@@ -1114,21 +1111,21 @@ void far Heal_All_Units(void)
             continue;
         }
         List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &num_units, units);
-        if (num_units > 9) {
+        if (num_units > MAX_STACK_UNITS) {
             /* more than a square holds: the neutral units go, and the others' too if the human's are there */
             human_present = 0;
             for (k = 0; k < num_units; k++) {
                 if (unit_list[units[k]].owner == PLAYER_NEUTRAL) {
-                    Remove_Unit(units[k], 2);
+                    Remove_Unit(units[k], REMOVE_FOR_GOOD);
                 }
-                if (unit_list[units[k]].owner == 0) {
+                if (unit_list[units[k]].owner == PLAYER_HUMAN) {
                     human_present = 1;
                 }
             }
             if (human_present == 1) {
                 for (k = 0; k < num_units; k++) {
-                    if (unit_list[units[k]].owner != 0) {
-                        Remove_Unit(units[k], 2);
+                    if (unit_list[units[k]].owner != PLAYER_HUMAN) {
+                        Remove_Unit(units[k], REMOVE_FOR_GOOD);
                     }
                 }
             }
@@ -1238,14 +1235,14 @@ void far End_Of_Turn_Unit_Effects(void)
     int num_units;
     int hero_unit;
     int new_level;
-    int units[9];
-    int slot_done[6];
+    int units[MAX_STACK_UNITS];
+    int slot_done[MAX_HIRED_HEROES];
     struct Battle_Unit stats;
     int i;
     int k;
 
     for (i = 0; i < unit_count; i++) {
-        /* Herb Mastery (global enchantment 9) heals all but Death and undead units fully */
+        /* Herb Mastery heals all but Death and undead units fully */
         if (wizard_records[unit_list[i].owner].enchantments[GLOBAL_HERB_MASTERY] > 0 &&
             unit_types[unit_list[i].unit_type].race != RACE_DEATH &&
             (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {
@@ -1254,7 +1251,7 @@ void far End_Of_Turn_Unit_Effects(void)
         /* Stasis: past its first turn the unit rolls each turn to resist (Sorcery) at -5 and go free */
         if (unit_list[i].mutations & MUTATION_STASIS) {
             Load_Battle_Unit(i, &stats);
-            if (Roll_Resist(stats, -5, 1) == 0) {
+            if (Roll_Resist(stats, -5, REALM_SORCERY) == 0) {
                 unit_list[i].mutations = unit_list[i].mutations ^ MUTATION_STASIS;
             }
         }
@@ -1271,7 +1268,7 @@ void far End_Of_Turn_Unit_Effects(void)
         if (time_stop_player == 0 || unit_list[i].owner == time_stop_player - 1) {
             unit_list[i].experience++;
             new_level = Calc_Unit_Level(i);
-            if (unit_list[i].hero_idx > -1 && unit_list[i].owner == 0 && unit_list[i].level < new_level) {
+            if (unit_list[i].hero_idx > -1 && unit_list[i].owner == PLAYER_HUMAN && unit_list[i].level < new_level) {
                 Show_Hero_Level_Up(i);
             }
             unit_list[i].level = Calc_Unit_Level(i);
@@ -1280,13 +1277,13 @@ void far End_Of_Turn_Unit_Effects(void)
     /* each group of a wizard's heroes once: its units that are no heroes gain its best Armsmaster's
        experience, (level + 1) * 2, or * 3 for Super Armsmaster */
     for (i = 0; i < num_players; i++) {
-        for (j = 0; j < 6; j++) {
+        for (j = 0; j < MAX_HIRED_HEROES; j++) {
             slot_done[j] = 0;
         }
         if (time_stop_player != 0 && time_stop_player - 1 != i) {
             continue;
         }
-        for (j = 0; j < 6; j++) {
+        for (j = 0; j < MAX_HIRED_HEROES; j++) {
             if (wizard_records[i].heroes[j].unit_idx <= -1) {
                 continue;
             }
@@ -1335,7 +1332,7 @@ void far Volcanoes_To_Mountains(void)
     int plane;
     unsigned terrain;
 
-    for (plane = 0; plane < 2; plane++) {
+    for (plane = 0; plane < NUM_PLANES; plane++) {
         for (x = 0; x < MAP_WIDTH; x++) {
             for (y = 0; y < MAP_HEIGHT; y++) {
                 /* Myrror's tiles are Arcanus's + NUM_TERRAINS */
@@ -1366,7 +1363,7 @@ int far Disband_Cheap_Units(void)
     char *in_garrison;
     int num_units;
     int disbanded;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     int k;
     int i;
 
@@ -1380,7 +1377,7 @@ int far Disband_Cheap_Units(void)
     if (game_turn % 25 == 0) {
         Compute_Average_Unit_Costs();
         for (i = 0; i < city_count; i++) {
-            if (city_list[i].owner != PLAYER_NEUTRAL /* neutral */ && city_list[i].owner != 0 /* human */) {
+            if (city_list[i].owner != PLAYER_NEUTRAL /* neutral */ && city_list[i].owner != PLAYER_HUMAN /* human */) {
                 List_City_Garrison(i, &num_units, units);
                 for (k = 0; k < num_units; k++) {
                     in_garrison[units[k]] = 1;
@@ -1389,7 +1386,7 @@ int far Disband_Cheap_Units(void)
                 for (k = 0; k < num_units && disbanded == 0; k++) {
                     if (unit_types[unit_list[units[k]].unit_type].cost <
                         wizard_records[city_list[i].owner].average_unit_cost / 2) {
-                        Remove_Unit(units[k], 0);
+                        Remove_Unit(units[k], REMOVE_KILLED);
                         disbanded = 1;
                     }
                 }
@@ -1397,7 +1394,7 @@ int far Disband_Cheap_Units(void)
         }
     } else {
         for (i = 0; i < city_count; i++) {
-            if (city_list[i].owner != PLAYER_NEUTRAL && city_list[i].owner != 0) {
+            if (city_list[i].owner != PLAYER_NEUTRAL && city_list[i].owner != PLAYER_HUMAN) {
                 List_City_Garrison(i, &num_units, units);
                 for (k = 0; k < num_units; k++) {
                     in_garrison[units[k]] = 1;
@@ -1415,7 +1412,7 @@ int far Disband_Cheap_Units(void)
             !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) && unit_types[type].construction == 0 &&
             unit_types[type].transport_capacity == 0 && type > UNIT_TRIREME &&
             unit_types[type].cost < wizard_records[owner].average_unit_cost / 2 && in_garrison[i] == 0) {
-            Remove_Unit(i, 0);
+            Remove_Unit(i, REMOVE_KILLED);
             scratch_count++;
         }
     }
@@ -1430,12 +1427,12 @@ int far Disband_Cheap_Units(void)
 void far Compute_Average_Unit_Costs(void)
 {
     int owner;
-    long cost_sum[6];
-    int num_units[6];
+    long cost_sum[NUM_PLAYERS];
+    int num_units[NUM_PLAYERS];
     int i;
     int type;
 
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_PLAYERS; i++) {
         cost_sum[i] = 0;
         num_units[i] = 0;
     }

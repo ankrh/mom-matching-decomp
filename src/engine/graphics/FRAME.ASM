@@ -22,12 +22,6 @@
 ; conventional copy). The frame offsets follow it, from size Picture_Header: a dword per frame,
 ; its offset from the picture's start; a frame's columns start one byte after it.
 
-; Pixel bytes of a frame
-PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
-PIC_REPEAT      EQU     0E0h    ; columns with repeat codes: this byte and up is a repeat code
-PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
-                                ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
-
         EXTRN   _EMM_Map_Four_Pages_Multiple:FAR                  ; map 4 EMS pages of a handle (EMS.ASM)
 
 DGROUP  GROUP   _DATA

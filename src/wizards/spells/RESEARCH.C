@@ -20,7 +20,7 @@ int far Update_Research_Spells(int wizard)
     has_mastery = 0;
     candidates = Near_Allocate_First(200);
     List_Research_Candidates(wizard, candidates);
-    if (wizard_records[wizard].spell_status[5][12] == SPELL_STATUS_KNOWN) {   /* Spell of Mastery known */
+    if (wizard_records[wizard].spell_status[REALM_ARCANE][12] == SPELL_STATUS_KNOWN) {   /* Spell of Mastery known */
         has_mastery = 1;
     } else {
         for (i = 0; i < num_slots; i++) {
@@ -38,8 +38,8 @@ int far Update_Research_Spells(int wizard)
         for (i = 0; i < num_slots; i++) {
             if (wizard_records[wizard].research_spells[i] == 0) {
                 wizard_records[wizard].research_spells[i] = candidates[pick];
-                index = (candidates[pick] - 1) % 40;
-                realm = (candidates[pick] - 1) / 40;
+                index = (candidates[pick] - 1) % SPELLS_PER_REALM;
+                realm = (candidates[pick] - 1) / SPELLS_PER_REALM;
                 wizard_records[wizard].spell_status[realm][index] = SPELL_STATUS_RESEARCH_CHOICE;
                 List_Research_Candidates(wizard, candidates);
                 break;
@@ -62,7 +62,7 @@ int far Update_Research_Spells(int wizard)
     }
     Sort_Research_Spells(wizard, num_choices);
     if (wizard_records[wizard].researching_spell == 0 && num_choices > 0 && game_turn > 1) {
-        if (wizard == 0) {
+        if (wizard == PLAYER_HUMAN) {
             Choose_Research_Spell();
         } else {
             AI_Pick_Research_Spell(wizard);
@@ -89,9 +89,9 @@ void far List_Research_Candidates(int wizard, int *list)
     int rarity;
 
     scratch_count = 0;
-    for (realm = 0; realm <= 4; realm++) {
+    for (realm = 0; realm <= REALM_DEATH; realm++) {
         found = 0;
-        for (index = 0; index < 40; index++) {
+        for (index = 0; index < SPELLS_PER_REALM; index++) {
             if (found == 0) {
                 rarity = index / 10;
             }
@@ -99,7 +99,7 @@ void far List_Research_Candidates(int wizard, int *list)
                 break;
             }
             if (wizard_records[wizard].spell_status[realm][index] == SPELL_STATUS_LEARNABLE) {
-                list[scratch_count] = realm * 40 + index + 1;
+                list[scratch_count] = realm * SPELLS_PER_REALM + index + 1;
                 scratch_count++;
                 found = 1;
             }
@@ -110,7 +110,7 @@ void far List_Research_Candidates(int wizard, int *list)
         if (found == 1 && (index == 3 || index == 8)) {
             break;
         }
-        if (wizard_records[wizard].spell_status[5][index] == SPELL_STATUS_LEARNABLE) {
+        if (wizard_records[wizard].spell_status[REALM_ARCANE][index] == SPELL_STATUS_LEARNABLE) {
             list[scratch_count] = index + SPELL_MAGIC_SPIRIT;
             scratch_count++;
             found = 1;
@@ -129,7 +129,7 @@ int far Random_Treasure_Spell(int player, int rarity)
     int roll;
     int found;
     int num_rarities;
-    int skip[6];
+    int skip[NUM_REALMS];
     int i;
     int realm;
 
@@ -172,7 +172,7 @@ int far Random_Treasure_Spell(int player, int rarity)
                     spell = (roll + i) % 10 + (rarity + step - 1) % num_rarities * 10;
                 if (wizard_records[player].spell_status[realm][spell] != SPELL_STATUS_KNOWN) {
                     found = 1;
-                    spell = realm * 40 + spell + 1;
+                    spell = realm * SPELLS_PER_REALM + spell + 1;
                 }
             }
         }
@@ -195,9 +195,9 @@ int far Random_Treasure_Spell(int player, int rarity)
    5 more if it is unknown, at least 1, instead of its research cost. */
 int far Wizard_Research_Cost(int wizard, int spell)
 {
-    register int cost = spell_data[spell].research_cost;
+    int cost = spell_data[spell].research_cost;
     register int realm = spell_data[spell].realm;
-    int index = (spell - 1) % 40;
+    int index = (spell - 1) % SPELLS_PER_REALM;
 
     if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 0)
         return -1;
@@ -224,13 +224,13 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
     int i, cost, count, spell, index, pick;
     unsigned char list[60];
     register int realm;
-    register int num_listed;
+    int num_listed;
 
     for (i = 0; i < 10; i++) spells[i] = 0;
     num_listed = 0;
     for (i = SPELL_EARTH_TO_MUD; i < SPELL_SPELL_OF_RETURN; i++) {
         realm = spell_data[i].realm;
-        index = (i - 1) % 40;
+        index = (i - 1) % SPELLS_PER_REALM;
         if (realm != REALM_ARCANE && (wizard_records[wizard].spell_books[realm] == 0 ||
             wizard_records[other_wizard].spell_books[realm] == 0)) {
             i += 39;   /* skip the rest of the realm */
@@ -256,7 +256,7 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
             cost = Wizard_Research_Cost(wizard, spell);
             if (cost < min_cost) continue;
             realm = spell_data[spell].realm;   /* realm and index go unused here, as in the original */
-            index = (spell - 1) % 40;
+            index = (spell - 1) % SPELLS_PER_REALM;
             spells[count++] = spell;
         }
     }
@@ -269,7 +269,7 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
    Changed in CP 1.60 (W168DIPL): Chaos Rift, Evil Presence, Cursed Lands and Famine lower relations
    by 6 instead of 5, Pestilence by 10 instead of 8, Call the Void by 40 instead of 20, Corruption
    by 5 instead of 25 and Raise Volcano by 10 instead of 50. */
-void far City_Attack_Spell_Relations(int caster, register int spell, register int city)
+void far City_Attack_Spell_Relations(int caster, int spell, int city)
 {
     switch (spell) {
     case SPELL_CHAOS_RIFT:
@@ -402,7 +402,7 @@ void far Sort_Research_Spells(int player, int count)
     int index;
     int prev_turns;
     int turns;
-    int realm_research[6];
+    int realm_research[NUM_REALMS];
     int slot;
 
     Compute_Wizards_Power();
@@ -413,8 +413,8 @@ void far Sort_Research_Spells(int player, int count)
        every Death and Arcane spell as if with it. Each realm's bonus is Spell_Research_Bonus's for
        the realm's first spell (realm * 40 + 1), not each choice's own; of those, only Skeletons and
        Magic Spirit are summonings. Fixed in CP 1.60 (W652FIX). */
-    for (realm = 0; realm < 6; realm++) {
-        bonus = Spell_Research_Bonus(player, realm * 40 + 1);
+    for (realm = 0; realm < NUM_REALMS; realm++) {
+        bonus = Spell_Research_Bonus(player, realm * SPELLS_PER_REALM + 1);
         realm_research[realm] = research + (long)research * bonus / 100;
     }
     for (index = 1; index < count; index++) {
@@ -427,7 +427,7 @@ void far Sort_Research_Spells(int player, int count)
         turns = (realm_research[spell_data[spell].realm] == 0)
             ? spell_data[spell].research_cost
             : spell_data[spell].research_cost / realm_research[spell_data[spell].realm];
-        while (slot > -1 && prev_turns > turns) {   /* > -1, not >= 0, for the original's compare */
+        while (slot > -1 && prev_turns > turns) {
             wizard_records[player].research_spells[slot + 1] = wizard_records[player].research_spells[slot];
             slot--;
             if (slot > -1) {
@@ -483,7 +483,7 @@ void far Add_Spell_Book(int wizard, int realm)
             while (num_unknown > 0 && new_spells[num_books][rarity] > 0) {
                 pick = Roll_Die(num_unknown) - 1;
                 wizard_records[wizard].spell_status[realm][unknown[pick]] = SPELL_STATUS_LEARNABLE;
-                Near_Delete_Record(pick, (char *)unknown, 2, num_unknown);
+                Near_Delete_Record(pick, unknown, 2, num_unknown);
                 num_unknown--;
                 new_spells[num_books][rarity]--;
             }
@@ -493,7 +493,7 @@ void far Add_Spell_Book(int wizard, int realm)
     Update_Research_Spells(wizard);
 }
 
-/* The wizard learns the two item-making spells, Enchant Item (207) and Create Artifact (211),
+/* The wizard learns the two item-making spells, Enchant Item and Create Artifact,
    without notice. Nothing calls it. */
 void far Unused_Learn_Item_Making_Spells(int wizard)
 {
@@ -531,7 +531,7 @@ int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
             num_found++;
         }
     }
-    if (wizard == 0) {
+    if (wizard == PLAYER_HUMAN) {
         Reset_Screen_Space();
         Redraw_And_Show_Main_Screen();
         Copy_Shown_Page_To_Back_Page();
@@ -548,34 +548,34 @@ int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
             break;
         case 1:
             strcpy(message_buffer, "You found a ");
-            Far_String_Copy(spell_name, 0, &spell_data[found_spells[0]]);
+            Far_String_Copy(spell_name, 0, spell_data[found_spells[0]].name);
             strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         case 2:
             strcpy(message_buffer, "You found a ");
-            Far_String_Copy(spell_name, 0, &spell_data[found_spells[0]]);
+            Far_String_Copy(spell_name, 0, spell_data[found_spells[0]].name);
             strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell and a ");
-            Far_String_Copy(spell_name, 0, &spell_data[found_spells[1]]);
+            Far_String_Copy(spell_name, 0, spell_data[found_spells[1]].name);
             strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         case 3:   /* never: at most two spells are taken */
             strcpy(message_buffer, "You found a ");
-            Far_String_Copy(spell_name, 0, &spell_data[found_spells[0]]);
+            Far_String_Copy(spell_name, 0, spell_data[found_spells[0]].name);
             strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell, a ");
-            Far_String_Copy(spell_name, 0, &spell_data[found_spells[1]]);
+            Far_String_Copy(spell_name, 0, spell_data[found_spells[1]].name);
             strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell and a ");
-            Far_String_Copy(spell_name, 0, &spell_data[found_spells[2]]);
+            Far_String_Copy(spell_name, 0, spell_data[found_spells[2]].name);
             strcat(message_buffer, (char *)spell_name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         }
         picture = Append_LBX_Entry_To_Space("Spellscr", 60, screen_space);
-        Show_Realm_Notice(0, 40, 2, message_buffer, 0, picture, 0, 9, 0, 0, 0, 1, 0);
+        Show_Realm_Notice(0, 40, NOTICE_GREEN, message_buffer, 0, picture, 0, 9, 0, 0, 0, NOTICE_CYCLE_11_COLORS, 0);
     }
     /* falls off the end with no return value; both callers ignore it */
 }

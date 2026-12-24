@@ -22,7 +22,7 @@ int far Run_Road_Building_Screen(void)
     int y;
     int builder_count;
     int turns;
-    int builders[9];
+    int builders[MAX_STACK_UNITS];
     register int unit;
     register int input;
     road_path_length = 0;
@@ -41,7 +41,6 @@ int far Run_Road_Building_Screen(void)
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
-            /* not +=, which compiles shorter */
             road_construction_total = road_construction_total + unit_types[unit_list[unit].unit_type].construction;
             unused_road_builder_unit = unit;
             if (Unit_Has_Endurance(unit) == 1) {
@@ -52,7 +51,7 @@ int far Run_Road_Building_Screen(void)
     }
     turns = Road_Building_Turns(road_start_x, road_start_y, map_plane);
     if (road_construction_total > 0) {
-        turns = turns / road_construction_total;
+        turns /= road_construction_total;
         if (turns < 1)
             turns = 1;
     }
@@ -149,7 +148,8 @@ void far Add_Road_Building_Controls(void)
     unused_control_1 = NO_CONTROL;
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, 20, 20, 18, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col,
+            &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
         minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
     map_cancel_control = Add_Button(280, 181, "", panel_cancel_button_picture, "C", -1);
@@ -163,8 +163,8 @@ void far Draw_Road_Building_Screen(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x,
-        map_view_target_y, human_player);
+    Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_view_x, &map_view_y, map_plane,
+        map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
     Draw_Menu_Bar_Buttons();
@@ -182,17 +182,17 @@ void far Draw_Road_Building_Panel(void)
     Draw_Picture(240, 76, road_building_panel_picture);
     Draw_Picture(240, 173, ok_cancel_panel_picture);
     Set_Font_Style_Shadow_Down(1, 0, 0, 0);
-    Set_Text_Shadow_Color(166);
+    Set_Text_Shadow_Color(0xA6);
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
     Set_Font_Colors(1, colors);
     Set_Font_Style_Shadow_Down(4, 0, 0, 0);
-    Set_Text_Shadow_Color(148);
+    Set_Text_Shadow_Color(0x94);
     Draw_String_Centered(280, 80, "Road");
     Draw_String_Centered(280, 90, "Building");
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
     Set_Font_Colors(1, colors);
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
-    Set_Text_Shadow_Color(148);
+    Set_Text_Shadow_Color(0x94);
     strcpy(text_buf, "");
     if (road_turns == -1)
         strcpy(text_buf, "Blocked.  Roads can not be built across large bodies of water.");
@@ -205,7 +205,7 @@ void far Draw_Road_Building_Panel(void)
             strcat(text_buf, "s");
         strcat(text_buf, " to complete the construction of this road.");
     }
-    Draw_Wrapped_Text(250, 106, 60, text_buf, 0);
+    Draw_Wrapped_Text(250, 106, 60, text_buf, ALIGN_LEFT);
 }
 
 /* Draws the planned road on the map, square centre to square centre, in 4 colors that cycle each frame
@@ -218,9 +218,9 @@ void far Draw_Road_Path(void)
     register int col, to_x;
     Set_Window(0, 20, 239, 199);
     if (road_turns == -1)
-        first_color = 200;
+        first_color = 0xC8;
     else
-        first_color = 108;
+        first_color = 0x6C;
     num_colors = 4;
     for (i = 0; i < num_colors; i++)
         colors[i] = first_color + i;
@@ -231,7 +231,7 @@ void far Draw_Road_Path(void)
        11), a planned road with squares west of column 0 is drawn with a stray line across the whole map
        view. A view column (road_start_x or path_x minus map_view_x) is wrapped only when below -30, not
        when above 30, so those squares are placed 60 columns too far east. */
-    if (start_col < -30) /* wrap around the world; "+= 60" compiles shorter, here and below */
+    if (start_col < -30) /* wrap around the world */
         start_col = start_col + MAP_WIDTH;
     start_row = road_start_y - map_view_y;
     from_x = start_col * 20; /* the screen point of the start square's centre */
@@ -253,7 +253,7 @@ void far Draw_Road_Path(void)
         to_x += center_x;
         to_y += center_y;
         if (skip == 0)
-            Draw_Clipped_Pattern_Line(from_x, from_y, to_x, to_y, (int)colors, num_colors, road_path_color_phase);
+            Draw_Clipped_Pattern_Line(from_x, from_y, to_x, to_y, colors, num_colors, road_path_color_phase);
         from_x = to_x;
         from_y = to_y;
     }
@@ -268,7 +268,7 @@ void far Draw_Road_Path(void)
 int far Plot_Road_Path(int x, int y)
 {
     int unused_blocked, lowest_movement, unused_movement; /* set but never read */
-    register int turns, i;
+    int turns, i;
     if (square_explored[map_plane][y][x] == 0) return 0;
     road_path_length = Get_Wrapped_Line_Path(road_start_x, road_start_y, x, y, path_x, path_y, MAP_WIDTH);
     if (road_path_length > 10) road_path_length = 10;
@@ -285,7 +285,7 @@ int far Plot_Road_Path(int x, int y)
     road_turns = 0;
     turns = Road_Building_Turns(road_start_x, road_start_y, map_plane);
     if (road_construction_total > 0) {
-        turns = turns / road_construction_total;
+        turns /= road_construction_total;
         if (turns < 1) turns = 1;
     }
     road_turns = turns;
@@ -298,7 +298,7 @@ int far Plot_Road_Path(int x, int y)
             break;
         }
         if (road_construction_total > 0) {
-            turns = turns / road_construction_total;
+            turns /= road_construction_total;
             if (turns < 1) turns = 1;
         }
         /* BUG: a road plotted past 120 turns is shown, and its turns counted, only as far as those
@@ -308,7 +308,7 @@ int far Plot_Road_Path(int x, int y)
         if (road_turns + turns > 120) {
             road_path_length = i;
             break;
-        } else /* the else keeps a jump the bytes need */
+        } else
             road_turns += turns;
     }
 }
@@ -317,7 +317,7 @@ int far Plot_Road_Path(int x, int y)
    or 0 if none. */
 int far Lowest_Group_Movement(void)
 {
-    register int unit;
+    int unit;
     register int i;
     register int lowest;
     lowest = 1000;
@@ -359,7 +359,7 @@ int far Order_Road_Building(int count, int *units, int x, int y)
     int unused_path_length; /* set but never read */
     int start_x;
     int start_y;
-    register int unit;
+    int unit;
     start_x = unit_list[units[0]].x;
     start_y = unit_list[units[0]].y;
     unused_path_length = Get_Wrapped_Line_Path(start_x, start_y, x, y, path_x, path_y, MAP_WIDTH);

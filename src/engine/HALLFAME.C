@@ -3,7 +3,7 @@
  */
 #include "GLOBALS.H"
 /* by race, as wizard_records' capital_race numbers them */
-char *hall_of_fame_race_names[14] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves",
+char *hall_of_fame_race_names[NUM_RACES] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves",
     "Gnolls", "Halflings", "High Elves", "High Men", "Klackons", "Lizardmen", "Nomads", "Orcs", "Trolls"};
 /*
  * Shows the Hall of Fame screen (from the main menu, or after the final score) until a click or
@@ -62,7 +62,7 @@ void far Run_Hall_Of_Fame_Screen(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Apply_Palette();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
 }
 
 /*
@@ -100,7 +100,7 @@ void far Draw_Hall_Of_Fame(void)
     Restore_Back_Page_From_Page_2();
     Set_Font_Colors(2, colors);
     Set_Font_Style_Shadow_Down(5, 15, 0, 0);
-    Set_Text_Shadow_Color(250);
+    Set_Text_Shadow_Color(0xFA);
     strcpy(text_buf, "Hall");
     strcat(text_buf, space);
     strcat(text_buf, "Of");
@@ -112,11 +112,11 @@ void far Draw_Hall_Of_Fame(void)
     colors[0] = 0xF6;
     Set_Font_Colors(2, colors);
     Set_Font_Style_Shadow_Down(2, 15, 0, 0);
-    Set_Text_Shadow_Color(250);
+    Set_Text_Shadow_Color(0xFA);
     x = 72;
     y = 42;
-    for (i = 0; i < 10; i++) {
-        if (hall_of_fame_scores[i] > 0) {
+    for (i = 0; i < NUM_HALL_OF_FAME; i++) {
+        if (settings.hall_of_fame_scores[i] > 0) {
             if (i == 0) {
                 Draw_String_Right(x, y, "Master");
             } else {
@@ -125,12 +125,12 @@ void far Draw_Hall_Of_Fame(void)
                 strcat(text_buf, ")");
                 Draw_String_Right(x, y, text_buf);
             }
-            strcpy(text_buf, hall_of_fame_names[i]);
+            strcpy(text_buf, settings.hall_of_fame_names[i]);
             strcat(text_buf, " of the ");
-            strcat(text_buf, hall_of_fame_race_names[hall_of_fame_races[i]]);
+            strcat(text_buf, hall_of_fame_race_names[settings.hall_of_fame_races[i]]);
             Draw_String(x + 9, y, text_buf);
-            Draw_Number_Right(x + 170, y, hall_of_fame_scores[i]);
-            percent = (long)hall_of_fame_scores[i] * 100 / 8000;
+            Draw_Number_Right(x + 170, y, settings.hall_of_fame_scores[i]);
+            percent = (long)settings.hall_of_fame_scores[i] * 100 / 8000;
             itoa(percent, text_part_buf, 10);
             strcpy(text_buf, "(");
             strcat(text_buf, text_part_buf);

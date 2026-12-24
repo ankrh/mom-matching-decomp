@@ -14,7 +14,7 @@ void far Run_Load_Save_Screen(void)
     int i, y;
     loaded = 0;
     load_screen_fade_in = 1;
-    if (settings_screen_state != 3) {
+    if (settings_screen_state != SETTINGS_SCREEN_CLOSED) {
         Fade_Out_4_Steps();
         VGA_Fill_Rectangle(0, 0, 319, 199, 0);
         Set_Draw_To_Shown_Page();
@@ -25,7 +25,7 @@ void far Run_Load_Save_Screen(void)
     /* this test repeats the one above and can never be true here: back from the settings screen,
        settings_screen_state stays 3, as the fade-in test below needs, until a way off this
        screen sets it. */
-    else if (settings_screen_state != 3) settings_screen_state = -1;
+    else if (settings_screen_state != SETTINGS_SCREEN_CLOSED) settings_screen_state = SETTINGS_SCREEN_NOT_USED;
     load_screen_background = Load_LBX_Entry_Into_Space("LOAD.LBX", 0, screen_space);
     quit_game_button = Append_LBX_Entry_To_Space("LOAD.LBX", 2, screen_space);
     load_game_button = Append_LBX_Entry_To_Space("LOAD.LBX", 1, screen_space);
@@ -37,7 +37,7 @@ void far Run_Load_Save_Screen(void)
     save_slot_highlight = Append_LBX_Entry_To_Space("LOAD.LBX", 10, screen_space);
     settings_button = Append_LBX_Entry_To_Space("LOAD.LBX", 12, screen_space);
     num_saved_game_slots = 0;
-    for (i = 1; i < 9; i++) {
+    for (i = 1; i < NUM_SAVE_SLOTS + 1; i++) {
         strcpy(file_name, "SAVE");
         itoa(i, slot_number, 10);
         strcat(file_name, slot_number);
@@ -65,8 +65,9 @@ void far Run_Load_Save_Screen(void)
     /* BUG: the save slots' names may be drawn shadowed instead of plain, as chance has it.
        Add_Text_Field is passed no font_style, its last parameter, so the fields take whatever
        word lies above the arguments on the stack: 1 or -1 shadows them, anything else is plain. */
-    for (i = 0; i < 8; i++)
-        slot_fields[i] = Add_Text_Field(x, i * 15 + 47, 260, saved_game_names[i], 19, 0, save_slot_highlight, -1);
+    for (i = 0; i < NUM_SAVE_SLOTS; i++)
+        slot_fields[i] = Add_Text_Field(x, i * 15 + 47, 260, settings.save_game_names[i], 19, 0,
+            save_slot_highlight, -1);
     selected_saved_game = -1;
     done = 0;
     Set_Redraw_Routine(Draw_Load_Save_Screen, 1);
@@ -74,7 +75,7 @@ void far Run_Load_Save_Screen(void)
     while (done == 0) {
         input = Get_Input();
         Mark_Time();
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < NUM_SAVE_SLOTS; i++) {
             if (slot_fields[i] == input) {
                 selected_save_slot = i;
                 selected_saved_game = -1;
@@ -83,30 +84,30 @@ void far Run_Load_Save_Screen(void)
             }
         }
         if (input == quit_game_control) {
-            settings_screen_state = -1;
+            settings_screen_state = SETTINGS_SCREEN_NOT_USED;
             Empty_Exit_Hook();
-            Save_Game(8);
+            Save_Game(AUTOSAVE_SLOT);
             Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
             done = 1;
         }
         if (input == ok_control || input == escape_hotkey) {
-            settings_screen_state = -1;
+            settings_screen_state = SETTINGS_SCREEN_NOT_USED;
             done = 1;
         }
         if (input == load_game_control && selected_saved_game >= 0) {
-            settings_screen_state = -1;
+            settings_screen_state = SETTINGS_SCREEN_NOT_USED;
             Clear_Help_Regions();
             Load_Game(selected_saved_game);
             loaded = 1;
             done = 1;
         }
         if (input == save_game_control && selected_save_slot >= 0) {
-            settings_screen_state = -1;
+            settings_screen_state = SETTINGS_SCREEN_NOT_USED;
             Save_Game(selected_save_slot);
             done = 1;
         }
         if (input == settings_control) {
-            settings_screen_state = 2;
+            settings_screen_state = SETTINGS_SCREEN_OPENED;
             Run_Settings_Screen();
             done = 1;
         }
@@ -115,7 +116,7 @@ void far Run_Load_Save_Screen(void)
             Draw_Controls_And_Flip();
             if (load_screen_fade_in != 0 && page_copied == 0) {
                 Copy_Shown_Page_To_Back_Page();
-                if (settings_screen_state != 3) Fade_In_4_Steps();
+                if (settings_screen_state != SETTINGS_SCREEN_CLOSED) Fade_In_4_Steps();
                 page_copied = 1;
             }
             Wait_Ticks_After_Mark(1);
@@ -124,7 +125,7 @@ void far Run_Load_Save_Screen(void)
     Clear_Controls();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
-    if (settings_screen_state == -1) cur_screen = SCREEN_MAIN;
+    if (settings_screen_state == SETTINGS_SCREEN_NOT_USED) cur_screen = SCREEN_MAIN;
     if (cur_screen == SCREEN_MAIN) {
         screen_transition = TRANSITION_FADE_IN;
         Fade_Out_4_Steps();
@@ -133,9 +134,9 @@ void far Run_Load_Save_Screen(void)
         VGA_Fill_Rectangle(0, 0, 319, 199, 0);
         Set_Draw_To_Back_Page();
         Load_Palette(0, -1);
-        Flag_Palette_Range(0, 0xff);
+        Flag_Palette_Range(0, 0xFF);
         Build_Remap_Tables();
-        Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
+        Cycle_Palette_Color(0xC6, 0x28, 0, 0, 0x3F, 0, 0, 1);
     }
     if (loaded == 1) Init_Game_After_Load();
 }
@@ -150,7 +151,7 @@ void far Draw_Load_Save_Screen(void)
     char copyright_colors[2];
     int pressed, i;
     copyright_colors[0] = 0x22;
-    copyright_colors[1] = 0x2b;
+    copyright_colors[1] = 0x2B;
     pressed = Get_Pressed_Control();
     x = 43;
     unused_y = 171;
@@ -182,7 +183,7 @@ void far Draw_Load_Save_Screen(void)
 /* Sets the in-game load/save screen's help: its 6 regions from HLPENTRY.LBX entry 27. */
 void far Set_Load_Save_Screen_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_SAVE_SCREEN, (char *)help_regions, 0, 6, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_SAVE_SCREEN, help_regions, 0, 6, sizeof(struct Help_Region));
     /* BUG: right-clicking the load/save screen outside its own help regions can show the help of
        an earlier screen, such as the main screen. Set_Help_Regions is passed the entry number, 27,
        as the count instead of 6, so the 21 help_regions records after the screen's own, left over
@@ -196,7 +197,7 @@ void far Set_Load_Save_Screen_Help(void)
 void far Init_Game_After_Load(void)
 {
     int i;
-    human_player = 0;
+    human_player = PLAYER_HUMAN;
     screen_transition = TRANSITION_NONE;
     Update_City_Areas();
     Init_Loaded_Game();
@@ -211,7 +212,7 @@ void far Init_Game_After_Load(void)
     Delete_Dead_Units();
     Reset_Computer_Unit_Turns();
     Reset_Overland_View();
-    if (game_difficulty == DIFFICULTY_INTRO) random_events_enabled = 0;
+    if (game_difficulty == DIFFICULTY_INTRO) settings.random_events_enabled = 0;
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;
     path_cache_idx = -1;

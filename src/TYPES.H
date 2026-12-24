@@ -1,11 +1,20 @@
-/* MoM 1.31's record layouts, which GLOBALS.H includes first. A table's struct is named for its
-   lowest known DS offset; fields are named for their offsets and keep one type throughout. */
+/* MoM 1.31's constants and record layouts, which GLOBALS.H includes first. A field keeps one type
+   throughout; one that nothing reads has a name beginning unused_. */
 #ifndef TYPES_H
 #define TYPES_H
 
+#define NUM_BOOK_REALMS  5     /* the realms with spell books: all but Arcane */
+
 /* One TERRSTAT record per terrain square picture: the cost of entering it for each movement
    mode, in half movement points (a road on Arcanus costs 1); -1 cannot be entered. */
-struct Terrain_Move_Cost { char f_0, walking_cost, forester_cost, mountaineer_cost, swimming_cost, sailing_cost; };
+struct Terrain_Move_Cost {
+    char cavalry_cost;
+    char walking_cost;
+    char forester_cost;
+    char mountaineer_cost;
+    char swimming_cost;
+    char sailing_cost;
+};
 /* Bits of a map square's square_flags (its low three bits hold a volcano's owner + 1). */
 #define SQUARE_ROAD            0x08
 #define SQUARE_ENCHANTED_ROAD  0x10  /* with SQUARE_ROAD: an enchanted road, costing no movement */
@@ -35,7 +44,7 @@ struct Credits_Line { char *role; char *name; };
 /* A hero's starting stats, one per hero unit type, from which Init_Hero_Stats fills hero_stats. */
 struct Hero_Template {
     int random_abilities;     /* how many random hero ability picks */
-    int random_ability_kind;  /* kind of those picks: 0 fighter, 1 mage, 2 any */
+    int random_ability_kind;  /* a PICKS_ constant */
     long abilities;           /* hero ability flags before the picks, bits as in Hero_Stats */
     int caster;               /* Caster rank before the picks, 0 none */
     int spell_1;              /* spell_data indices, 0 none */
@@ -47,17 +56,16 @@ struct Item_Power_Record {                /* an ITEMPOW.LBX record */
     char name[18];
     int item_types;                   /* bit n set: allowed on item type n (Sword .. Plate Mail) */
     int cost;                   /* mana; doubled for a Misc item's bonus */
-    signed char group;           /* powers sharing it exclude each other, 9 excepted; a bonus's names it
+    signed char group;           /* powers sharing it exclude each other, POWER_GROUP_FREE excepted; a bonus's names it
                                     ("of Strength") */
     char realm;                   /* whose spell books it needs: the index of a wizard's spell_books */
     signed char spell_books;           /* spell books the power needs */
-    char pad19;
     long power_bit;                  /* the power's bit in an item's powers */
 };
 struct Item_Data {
     char name[30];
     int picture;                          /* ITEMS.LBX entry; also picks a Misc item's kind */
-    signed char slot;                     /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
+    signed char slot;                     /* an ITEM_SLOT_ constant */
     signed char type;                     /* ITEM_ constants */
     int cost;                             /* <= 0: record unused */
     signed char attack, to_hit, defense;
@@ -65,27 +73,18 @@ struct Item_Data {
     signed char resistance, spell_skill, spell_save;
     unsigned char spell;                  /* spell_data index, 0 none */
     signed char charges;
-    char pad2D;
     long powers;
-    signed char required_spell_books[5];  /* by realm: Nature, Sorcery, Chaos, Life, Death */
+    signed char required_spell_books[NUM_BOOK_REALMS];  /* by realm: Nature, Sorcery, Chaos, Life, Death */
     signed char artifact;                 /* 1 if a power costs over 200: Create Artifact's, not Enchant Item's */
-};
-/* A SPELLDAT.LBX record as the item maker reads it (Spell_Data's layout). */
-struct Spelldat_Record {
-    char name[24];
-    signed char eligibility;  /* where it may be cast; below 1 it may be embedded in an item */
-    char pad19;
-    int cost;                 /* mana */
-    char pad1C[8];
 };
 /* A preset wizard: name, realm book counts, special ability (-1 for none). */
 struct Preset_Wizard {
     char name[10];
-    int spell_books[5];  /* by realm: Life, Sorcery, Nature, Death, Chaos */
-    int retort;          /* index in magic_exe_retort_names; -1 none */
+    int spell_books[NUM_BOOK_REALMS];  /* by PRESET_ constants */
+    int retort;          /* a RETORT_ constant; -1 none */
 };
 /* Terrain: square_terrain's tiles, the pictures of TERRAIN.LBX. Myrror's tiles follow Arcanus's NUM_TERRAINS
-   in the pictures and colors; square_terrain numbers both planes' alike. The numbered names are more
+   in the pictures and colours; square_terrain numbers both planes' alike. The numbered names are more
    pictures of the same terrain. */
 #define TERRAIN_OCEAN            0
 #define TERRAIN_OCEAN_2          0x259
@@ -354,13 +353,134 @@ struct Preset_Wizard {
 /* A plane's map. */
 #define MAP_WIDTH      60
 #define MAP_HEIGHT     40
+#define MAP_VIEW_WIDTH  12   /* the main screen's map view, in squares */
+#define MAP_VIEW_HEIGHT 10
 #define NUM_LANDMASSES 60  /* those the computer wizards plan for, 0 the sea */
 /* Limits of the game's tables. */
 #define MAX_UNITS        1000
+#define MAX_UNITS_FOR_COMPUTER 950  /* above it the computer wizards add none */
+#define MAX_UNITS_FOR_ALL 980  /* above it only combats and lairs add any */
 #define MAX_CITIES       100
 #define MAX_BATTLE_UNITS 36
+#define MAX_REPORT_ITEMS 20  /* of each kind, in the turn report */
+#define MAX_EMM_HANDLES  40  /* LBX files held in EMM */
+#define MAX_STACK_UNITS  9   /* on one square */
+#define MAX_HIRED_HEROES 6   /* of each wizard */
+#define MAX_AI_GROUPS    80  /* the computer's, while it plans */
+#define MAX_AI_PICKUPS   15  /* points where its transports pick units up */
+#define MAX_CITY_POPULATION 25 /* in thousands */
+#define ROAD_CONNECTION_BYTES 13 /* a bit for each city */
+#define NUM_WALL_SECTIONS 14 /* of a Wall of Fire or Darkness in combat */
+#define MAX_AREA_SQUARES 25  /* room for the 21 squares of a city's area */
+#define MAX_AI_TARGETS   25  /* the computer's, at a time */
+#define MAX_CACHED_STEPS 35  /* of a path in path_cache */
+#define MAX_CACHED_PATHS 140 /* in path_cache */
+#define MAX_VORTEXES     10
+#define MAX_REALM_BOOKS  11  /* spell books of one realm */
+#define NUM_RESEARCH_CHOICES 8 /* spells offered for research at a time */
+#define SPELLS_PER_PAGE  6   /* of the spell book */
+#define SPELLS_PER_RESEARCH_PAGE 4  /* of the Apprentice and research book */
+#define NUM_ITEM_TYPES   10
+#define NUM_DAMAGE_KINDS 3    /* DAMAGE_ constants */
+#define NUM_VAULT_ITEMS  4    /* a wizard's vault holds */
+#define NUM_HERO_ITEMS   3    /* a hero can carry */
+#define NUM_BREAKDOWN_ROWS 15 /* of a city resource, one per source */
+#define NUM_ARCANIAN_RACES 9    /* the races a new game offers without Myrran */
+#define NUM_MYRRAN_RACES   5
+#define NUM_RACES        14  /* of townsfolk */
+#define NUM_PERSONALITIES 6
+#define NUM_OBJECTIVES   5
+#define NUM_PLAYERS      6   /* five wizards and the neutral player */
+#define NUM_PLANES       2
+#define NUM_NODES        30
+#define NUM_TOWERS       6
+#define NUM_LAIR_SITES   102
+#define UNIT_RECORDS     1009 /* in unit_list, MAX_UNITS and spare */
+#define ITEM_RECORDS     138  /* in item_list, 132 items and spare */
+#define MAX_ITEMS        132
+#define SCRATCH_ITEM     136  /* item_list's record for random and premade items; SCRATCH_ITEM - player
+                                 for the item a computer wizard makes */
+#define DESIGNED_ITEM    137  /* the one the player is designing */
+#define NUM_ITEM_PICTURES 116
+#define NUM_PREMADE_ITEMS 250 /* ITEMDATA.LBX's */
+#define MAX_GOLD         30000
+#define MAX_MANA         30000
+#define SCREEN_WIDTH     320
+#define SCREEN_HEIGHT    200
+#define NUM_COLORS       256
+#define TREASURE_RETORT  100  /* plus the retort, among the realms of the books a lair holds */
+#define POWER_STILL_LISTED 100  /* added to a chosen item power while the powers are listed anew */
+#define UNITS1_PICTURES  120  /* unit types whose pictures are in UNITS1.LBX, the rest in UNITS2.LBX */
+#define NEAR_BUFFER_SIZE 0x1130
+#define NEAR_TEXT_SIZE   0x100  /* the near buffer's start, kept for message text */
+#define EMM_PAGE_SIZE    0x4000
+#define HISTORIAN_TURNS  288 /* turns the Historian's graph holds */
+/* The battlefield's size in squares, [y][x]. */
+#define COMBAT_MAP_WIDTH  21
+#define COMBAT_MAP_HEIGHT 22
+
+/* The combat spells' caster: a battle unit's index, or this plus the player's number for a wizard. */
+#define CASTER_WIZARD 20
+
+#define COST_IMPASSABLE 0xFF  /* move cost of a square the unit cannot enter; path cost of one not reached */
+
+/* A combat target or combat_grid square that is no battle unit: a city wall to attack, or a spell's
+   target when it is cast on a square or on none. */
+#define NOT_A_UNIT 99
+
+/* The way a battle unit or a missile faces on the screen. */
+#define FACING_UP         0
+#define FACING_UP_RIGHT   1
+#define FACING_RIGHT      2
+#define FACING_DOWN_RIGHT 3
+#define FACING_DOWN       4
+#define FACING_DOWN_LEFT  5
+#define FACING_LEFT       6
+#define FACING_UP_LEFT    7
+
+/* What is done to a battle unit's picture as it is drawn. */
+#define PICTURE_EFFECT_NONE        0
+#define PICTURE_EFFECT_GREY        1  /* Black Sleep */
+#define PICTURE_EFFECT_UNUSED_TINT 2
+#define PICTURE_EFFECT_WARPED      3  /* a red tint: Warp Creature */
+#define PICTURE_EFFECT_SILHOUETTE  4  /* an invisible unit the player can see */
+#define PICTURE_EFFECT_HIDDEN      5  /* an invisible unit the player cannot */
+
+/* The combat report's heading: how the combat ended for the human player. */
+#define COMBAT_REPORT_WON            1
+#define COMBAT_REPORT_LOST           2
+#define COMBAT_REPORT_FLED           3
+#define COMBAT_REPORT_OUT_OF_TURNS   4
+#define COMBAT_REPORT_ENEMY_FLED     5
+#define COMBAT_REPORT_WON_2          6
+#define COMBAT_REPORT_LOST_2         7
+#define COMBAT_REPORT_CITY_CONQUERED 12
+/* What monsters did with a city they took, for the combat report. */
+#define RAIDED_CITY_LEFT      666
+#define RAIDED_CITY_UNDECIDED 667  /* the report then decides it */
+#define RAIDED_CITY_RUINED    668
+/* Apply_Mana_Leak's side when both sides leak; else it is a wizard. */
+#define LEAKING_BOTH_SIDES 666
+
+/* How a computer wizard means to treat another wizard. */
+#define HOSTILITY_NONE        0
+#define HOSTILITY_HOSTILE     2
+#define HOSTILITY_WAR         3
+#define HOSTILITY_ALL_OUT_WAR 4
+
+/* Why a unit in the turn report was disbanded. */
+#define DISBANDED_NO_FOOD  0
+#define DISBANDED_NO_GOLD  1
+#define DISBANDED_NO_MANA  2
+#define DISBANDED_FOR_ROOM 3
+#define DISBANDED_DROWNED  4  /* the unit carrying it was destroyed */
+
+#define SPELLS_PER_REALM 40  /* spell n of a realm is spell realm * 40 + n */
+#define SPELLS_PER_RARITY 10 /* common, uncommon, rare and very rare, in this order */
+
 /* An entry of map_view_squares from this up is a city; below it, a unit. */
 #define MAP_VIEW_CITY 1000  /* plus its index in city_list */
+#define MAP_VIEW_NODE 1100  /* plus its index in magic_nodes */
 /* The nearest thing found so far, when none is: farther than any distance on the map. */
 #define NO_DISTANCE 1000
 /* A control that is not on the screen. */
@@ -385,8 +505,8 @@ struct Preset_Wizard {
 #define GAME_KEY_KEYPAD_1  0x1C
 #define GAME_KEY_KEYPAD_3  0x1D
 #define GAME_KEY_KEYPAD_5  0x1E
-#define GAME_KEY_F11       0x91
-#define GAME_KEY_F12       0x92
+#define GAME_KEY_F11       '\x91'
+#define GAME_KEY_F12       '\x92'
 /* Mouse pointers (Mouse_Region's cursor). */
 #define CURSOR_NONE            0
 #define CURSOR_HAND            1
@@ -452,6 +572,1046 @@ struct Preset_Wizard {
 #define SOUND_MALE_SCREAM      35
 #define SOUND_SILENCE          106  /* played to stop another */
 #define SOUND_COMBAT_SUMMONING 107
+/* The sound cards by INSTALL's codes, as CONFIG.MOM has them (Sound_Config). */
+#define CARD_NONE           0
+#define CARD_PC_SPEAKER     1
+#define CARD_ADLIB          0x10
+#define CARD_SOUND_BLASTER  0x12
+#define CARD_SB_PRO_EARLY   0x18
+#define CARD_PRO_AUDIO      0x19  /* Pro Audio Spectrum */
+#define CARD_SB_PRO_LATER   0x20
+#define CARD_PRO_AUDIO_PLUS 0x21  /* Pro Audio Spectrum Plus or 16 */
+#define CARD_ADLIB_GOLD     0x22  /* not in INSTALL's menu */
+#define CARD_MT32           0x30  /* Roland MT-32 */
+#define CARD_LAPC1          0x31  /* Roland LAPC-1 or CM-32L */
+#define CARD_GENERAL_MIDI   0x38
+/* The sound drivers: driver n's music part is SNDDRV.LBX entry 2n - 2 and its digitized sound part entry 2n - 1. */
+#define DRIVER_NONE           0
+#define DRIVER_PC_SPEAKER     1  /* plays no music */
+#define DRIVER_ADLIB          2
+#define DRIVER_SOUND_BLASTER  3
+#define DRIVER_SB_PRO_EARLY   4
+#define DRIVER_SB_PRO_LATER   5
+#define DRIVER_PRO_AUDIO      6
+#define DRIVER_PRO_AUDIO_PLUS 7
+#define DRIVER_ADLIB_GOLD     8
+#define DRIVER_MT32           9
+#define DRIVER_GENERAL_MIDI   10
+/* The BLASTER variable's card types (T). */
+#define BLASTER_1         1  /* Sound Blaster 1.0 or 1.5 */
+#define BLASTER_PRO_EARLY 2
+#define BLASTER_2         3  /* Sound Blaster 2.0 */
+#define BLASTER_PRO_LATER 4  /* Sound Blaster Pro 2, and later cards */
+/* What the sound drivers play (sound_mode, playback_mode). */
+#define PLAY_NOTHING          0
+#define PLAY_SOUNDS           1  /* digitized sound only */
+#define PLAY_MUSIC_AND_SOUNDS 2
+/* A piece of music's state, from AIL_sequence_status. */
+#define SEQUENCE_PLAYING 1
+#define SEQUENCE_DONE    2
+/* Why the game quits over sound (Quit_With_Sound_Error). */
+#define SOUND_ERROR_NO_BLASTER       0  /* no BLASTER variable */
+#define SOUND_ERROR_MUSIC_DRIVER     1
+#define SOUND_ERROR_DIGI_DRIVER      2
+#define SOUND_ERROR_NOT_XMIDI_DRIVER 3
+#define SOUND_ERROR_NOT_DSP_DRIVER   4
+#define SOUND_ERROR_MUSIC_SETTINGS   5  /* no music card at INSTALL's settings or the driver's */
+#define SOUND_ERROR_NO_MUSIC_CARD    6
+#define SOUND_ERROR_DIGI_SETTINGS    7
+#define SOUND_ERROR_NO_DIGI_CARD     8
+#define SOUND_ERROR_NOT_SOUND_FILE   9
+#define SOUND_ERROR_NO_MUSIC_DATA    10
+#define SOUND_ERROR_SEQUENCE         11
+#define SOUND_ERROR_TIMBRE           12
+#define SOUND_ERROR_NO_SOUND_DATA    13
+#define SOUND_ERROR_ENTRY_TYPE       14
+#define SOUND_ERROR_NOT_SOUND_FILE_2 15  /* as SOUND_ERROR_NOT_SOUND_FILE, playing sounds only */
+#define SOUND_ERROR_NO_SOUND_DATA_2  16
+/* Why the game quits over an LBX file (Quit_With_LBX_Error). */
+#define LBX_ERROR_NOT_FOUND               1
+#define LBX_ERROR_CORRUPTED               2
+#define LBX_ERROR_LOW_MEMORY              3
+#define LBX_ERROR_SPACE_CORRUPTED         4
+#define LBX_ERROR_SPACE_TOO_SMALL         5
+#define LBX_ERROR_NOT_LBX                 7
+#define LBX_ERROR_NO_ENTRY                8
+#define LBX_ERROR_RECORD_SIZE             9
+#define LBX_ERROR_NO_RECORD               10
+#define LBX_ERROR_EMM_RELOAD              11
+#define LBX_ERROR_LOW_EMM                 12
+#define LBX_ERROR_NOT_PICTURES            13
+#define LBX_ERROR_UNUSED_LOW_RESERVED_EMM 14
+#define LBX_ERROR_LOW_RESERVED_EMM        15
+#define LBX_ERROR_FRAME_TOO_LARGE         16
+/* Why the game quits over memory (Allocation_Error). */
+#define MEMORY_ERROR_LOW_MEMORY      1
+#define MEMORY_ERROR_SPACE_TOO_SMALL 2
+#define MEMORY_ERROR_SPACE_CORRUPTED 3
+#define MEMORY_ERROR_LOW_EMM         4
+/* Where an LBX entry is loaded. */
+#define LOAD_ALLOCATE 0  /* into new memory */
+#define LOAD_TO_SPACE 1  /* to a space's start, over what it held */
+#define LOAD_APPEND   2  /* after the blocks a space already holds */
+/* What AIL_describe_driver gives as a driver's type. */
+#define XMIDI_DRIVER 3
+#define DSP_DRIVER   2  /* digitized sound */
+/* What a sound entry of an LBX file holds. */
+#define ENTRY_MUSIC 1  /* XMIDI */
+#define ENTRY_SOUND 2  /* VOC */
+/* What controls the pointer (input_mode). */
+#define INPUT_KEYBOARD   0
+#define INPUT_MOUSE      1
+#define INPUT_KEYBOARD_2 2
+/* The city screen's resource breakdowns (Run_Resource_Breakdown). */
+#define BREAKDOWN_FOOD_EATEN   0
+#define BREAKDOWN_FOOD_SURPLUS 1
+#define BREAKDOWN_PRODUCTION   2
+#define BREAKDOWN_MAINTENANCE  3
+#define BREAKDOWN_GOLD         4
+#define BREAKDOWN_POWER        5
+#define BREAKDOWN_RESEARCH     6
+#define NUM_BREAKDOWNS         7
+/* What a hero's item slot holds, and where an item goes. */
+#define ITEM_SLOT_SWORD          1  /* sword, mace or axe */
+#define ITEM_SLOT_BOW            2  /* those or a bow */
+#define ITEM_SLOT_SWORD_OR_STAVE 3  /* sword, mace, axe, staff or wand */
+#define ITEM_SLOT_STAVE          4  /* staff or wand */
+#define ITEM_SLOT_ARMOR          5  /* shield, chain mail or plate mail */
+#define ITEM_SLOT_MISC           6
+/* A unit's weapons, in the MUTATION_WEAPON bits of its mutations. */
+#define WEAPON_NORMAL     0
+#define WEAPON_MAGIC      1
+#define WEAPON_MITHRIL    2
+#define WEAPON_ADAMANTIUM 3
+/* A battle unit's weapon_quality. */
+#define QUALITY_NORMAL     0
+#define QUALITY_ENCHANTED  1  /* of a hero or fantastic creature, or enchanted */
+#define QUALITY_MAGIC      2
+#define QUALITY_MITHRIL    3
+#define QUALITY_ADAMANTIUM 4
+/* What a confused battle unit does this turn (confusion). */
+#define CONFUSED_MOVES_AT_RANDOM 1
+#define CONFUSED_CHANGES_SIDE    2
+/* The combat map's squares within a city's walls, and those of the walls' gate. */
+#define CITY_MIN_X 5
+#define CITY_MAX_X 8
+#define CITY_MIN_Y 10
+#define CITY_MAX_Y 13
+#define CITY_GATE_X 8
+#define CITY_GATE_Y 12
+/* The wizards' portraits, and the preset_wizards of that look. */
+#define PORTRAIT_MERLIN 0
+#define PORTRAIT_RAVEN  1
+#define PORTRAIT_SHAREE 2
+#define PORTRAIT_LO_PAN 3
+#define PORTRAIT_JAFAR  4
+#define PORTRAIT_OBERIC 5
+#define PORTRAIT_RJAK   6
+#define PORTRAIT_SSSRA  7
+#define PORTRAIT_TAURON 8
+#define PORTRAIT_FREYA  9
+#define PORTRAIT_HORUS  10
+#define PORTRAIT_ARIEL  11
+#define PORTRAIT_TLALOC 12
+#define PORTRAIT_KALI   13
+#define PORTRAIT_CUSTOM 14
+#define NUM_PORTRAITS   14
+#define PORTRAIT_FRAMES 24   /* in which a wizard appears for diplomacy */
+/* The players' banners. */
+#define BANNER_BLUE    0
+#define BANNER_GREEN   1
+#define BANNER_PURPLE  2
+#define BANNER_RED     3
+#define BANNER_YELLOW  4
+#define BANNER_NEUTRAL 5
+#define NUM_BANNERS    5
+/* A Preset_Wizard's spell_books, not in the REALM_ order. */
+#define PRESET_LIFE    0
+#define PRESET_SORCERY 1
+#define PRESET_NATURE  2
+#define PRESET_DEATH   3
+#define PRESET_CHAOS   4
+/* The spell book's sections, when it is not ordered by realm. */
+#define SECTION_SPECIAL     0
+#define SECTION_SUMMONING   1
+#define SECTION_ENCHANTMENT 2
+#define SECTION_CITY        3
+#define SECTION_UNIT        4
+#define SECTION_COMBAT      5
+/* Where a spell may be cast. The first three both overland, at five times the cost, and in combat. */
+#define ELIGIBILITY_COMBAT_ONLY   (-1)  /* and -2 */
+#define ELIGIBILITY_BOTH          0
+#define ELIGIBILITY_OVERLAND_ONLY 1
+#define ELIGIBILITY_PROTECTION    2     /* the resistance, immunity and flight enchantments */
+#define ELIGIBILITY_COMBAT_WALL   3     /* Wall of Fire and Wall of Darkness */
+#define ELIGIBILITY_SAME_COST     4     /* both, at one cost: Word of Recall, Disenchant Area and True */
+#define ELIGIBILITY_NOT_IN_BOOKS  5     /* listed neither overland nor in combat: Spell of Return */
+/* A building's lot in the city view, in squares wide by high. */
+#define SHAPE_2X2 0
+#define SHAPE_3X2 1
+#define SHAPE_2X3 2
+#define SHAPE_3X3 3
+/* What Call Chaos does to a unit. */
+#define CHAOS_EFFECT_NONE           0
+#define CHAOS_EFFECT_HEALING        1
+#define CHAOS_EFFECT_CHAOS_CHANNELS 2
+#define CHAOS_EFFECT_WARP_CREATURE  3
+#define CHAOS_EFFECT_FIRE_BOLT      4
+#define CHAOS_EFFECT_WARP_LIGHTNING 5
+#define CHAOS_EFFECT_DOOM_BOLT      6
+#define CHAOS_EFFECT_DISINTEGRATE   7
+#define NUM_CHAOS_EFFECTS           8
+/* How text is aligned. */
+#define ALIGN_LEFT    0
+#define ALIGN_RIGHT   1
+#define ALIGN_CENTER  2
+#define ALIGN_JUSTIFY 3
+/* An empty combat_grid square, to the active battle unit. */
+#define GRID_REACHABLE    (-1)
+#define GRID_OUT_OF_REACH (-2)
+/* How a hero comes to the player (hero_offer_type). */
+#define OFFER_FOR_HIRE 0
+#define OFFER_SUMMONED 1
+#define OFFER_PRISONER 2
+#define OFFER_CHAMPION 3
+#define HERO_LEVEL_GONE (-20)  /* a hero in play, or gone for good (hero_stats level) */
+/* A lair's spell_or_special: 0 none, 1 to LAIR_VERY_RARE_SPELL a spell of that rarity. */
+#define LAIR_VERY_RARE_SPELL      4
+#define LAIR_ONE_BOOK_OR_RETORT   5
+#define LAIR_TWO_BOOKS_OR_RETORTS 6
+#define LAIR_NOT_ENTERED        99  /* Enter_Lair: the player chose to stay out */
+/* What becomes of a wizard whose fortress falls (Banish_Wizard). */
+#define BANISHED              0
+#define BANISHED_AND_RESIGNED 1
+#define BANISHED_FOR_GOOD     99  /* too weak to return */
+/* MAGIC.EXE's new-game screens. */
+#define NEW_GAME_CANCELLED (-1)
+#define NEW_GAME_OPTIONS   0
+#define NEW_GAME_WIZARD    1
+#define NEW_GAME_PICTURE   2
+#define NEW_GAME_NAME      3
+#define NEW_GAME_PICKS     4
+#define NEW_GAME_SPELLS    5
+#define NEW_GAME_RACE      6
+#define NEW_GAME_BANNER    7
+#define NEW_GAME_DONE      99
+/* What is wrong with a custom wizard's picks (pick_error). */
+#define PICK_ERROR_NONE           0
+#define PICK_ERROR_PICKS_LEFT     1  /* not all the picks are made */
+#define PICK_ERROR_TOO_MANY       2  /* retorts, or spells of a rarity */
+#define PICK_ERROR_REQUIREMENTS   3  /* a retort's are not met */
+#define PICK_ERROR_LIFE_AND_DEATH 4  /* no wizard has books of both */
+#define PICK_ERROR_NO_PICKS       5
+#define PICK_ERROR_RETORT_COST    6  /* the retort needs more picks */
+/* The main menu's choices. */
+#define MENU_NONE         (-1)
+#define MENU_CONTINUE     0
+#define MENU_LOAD         1
+#define MENU_NEW_GAME     2
+#define MENU_QUIT         3
+#define MENU_HALL_OF_FAME 4
+/* What the spell book is open for (spell_book_mode). */
+#define SPELL_BOOK_RESEARCH 0  /* choosing the next spell to research */
+#define SPELL_BOOK_VIEW     1
+#define SPELL_BOOK_BROWSE   2  /* with arrows to turn the pages */
+/* Which spells a spell book lists. */
+#define SPELLS_OVERLAND 0  /* known, and may be cast overland */
+#define SPELLS_COMBAT   1  /* known, and may be cast in combat */
+#define SPELLS_ALL      2  /* known or learnable */
+/* A wizard's greeting (greeting_state). */
+#define GREETING_NOT_MET 0
+#define GREETING_DUE     1
+#define GREETING_DONE    2
+/* How a Combat_Draw_Entry is drawn (kind). */
+#define DRAW_STILL     0
+#define DRAW_FIGURE    1
+#define DRAW_SPELL     2  /* cycles by combat_spell_frame */
+#define DRAW_MISSILE   3  /* cycles by missile_frame */
+#define DRAW_RECOLORED 4  /* a recolored decoration */
+/* The path a group moves by (path_mode). */
+#define PATH_CHEAPEST   0
+#define PATH_ROAD       2  /* the road being built */
+#define PATH_CHEAPEST_2 3  /* never used */
+/* The active group when it does not blink (group_blink_frame). */
+#define BLINK_STEADY (-1)
+#define BLINK_HIDDEN (-2)
+/* Whether a group may change planes where it stands (Check_Planar_Travel). */
+#define PLANAR_TRAVEL_ALLOWED (-1)
+#define PLANAR_TRAVEL_BARRED  (-2)
+#define PLANAR_TRAVEL_SEALED  99    /* Change_Planes: by Planar Seal */
+/* The settings screen, to the load screen that opens it (settings_screen_state). */
+#define SETTINGS_SCREEN_NOT_USED (-1)
+#define SETTINGS_SCREEN_OPENED   2
+#define SETTINGS_SCREEN_CLOSED   3
+/* A race's houses (house_type). */
+#define HOUSES_NORMAL 0
+#define HOUSES_TREES  1
+#define HOUSES_HUTS   2
+#define COMBAT_HOUSES_HUTS  1  /* and in the order of combat_house_pictures */
+#define COMBAT_HOUSES_TREES 2
+/* The random abilities a hero type draws from (random_ability_kind). */
+#define PICKS_FIGHTER 0
+#define PICKS_MAGE    1
+#define PICKS_ANY     2
+/* ability_icon_pictures: the unit view's ability icons, from SPECIAL.LBX and SPECIAL2. The tables of abilities give
+   the others beside their names. */
+#define ICON_TELEPORTING    0
+#define ICON_FORESTER       1
+#define ICON_MOUNTAINEER    2
+#define ICON_ITEM           3  /* under a hero's item */
+#define ICON_PATHFINDING    20
+#define ICON_CONSTRUCTION   36
+#define ICON_SCOUTING       37
+#define ICON_CASTER         55
+#define ICON_FIRST_LEVEL    102  /* one per level from Recruit */
+#define ICON_FIRST_SPECIAL2 111  /* the first of SPECIAL2.LBX */
+#define ICON_STASIS         115
+#define ICON_UNDEAD         120
+#define ICON_TO_HIT_BONUS   125
+#define ICON_TO_HIT_PENALTY 126
+#define ICON_AMMO           136
+#define ICON_SUMMON_DEMONS  139
+
+/* The icons of a unit's stats: stat_icon_pictures, bonus_stat_icon_pictures, combat_stat_icons and, up to THROWN,
+   active_unit_attack_icons. */
+#define STAT_ICON_MELEE        0  /* a sword of ordinary quality */
+#define STAT_ICON_MAGICAL      1  /* a magical ranged attack */
+#define STAT_ICON_MITHRIL      2
+#define STAT_ICON_MAGIC_WEAPON 3
+#define STAT_ICON_ADAMANTIUM   4
+#define STAT_ICON_BOW          5
+#define STAT_ICON_ROCK         6
+#define STAT_ICON_BREATH       7  /* breath or gaze */
+#define STAT_ICON_THROWN       8
+#define STAT_ICON_DEFENSE      9
+#define STAT_ICON_HITS         10
+#define STAT_ICON_WALKING      11
+#define STAT_ICON_FLYING       12
+#define STAT_ICON_SWIMMING     13
+#define STAT_ICON_RESISTANCE   14
+#define STAT_ICON_WHITE_MEDAL  15  /* the medals only in combat_stat_icons */
+#define STAT_ICON_GOLD_MEDAL   16
+#define STAT_ICON_RED_MEDAL    17
+/* build_screen_caller: the screen that opened the build screen. */
+#define BUILD_SCREEN_FROM_CITY_LIST 1
+#define BUILD_SCREEN_FROM_CITY      2
+/* opponent_wizards on the magic screen, when not a player's number. */
+#define OPPONENT_NOT_MET  (-1)
+#define OPPONENT_DEFEATED (-2)
+/* What Cast_Combat_Spell returns. */
+#define CAST_IMPOSSIBLE 0  /* no spell can be cast */
+#define CAST_NOTHING    1
+#define CAST_DONE       2  /* cast or fizzled */
+/* What Show_Combat_Cast_Warning says. */
+#define CAST_WARNING_ONCE_PER_TURN 1
+#define CAST_WARNING_NO_SPELL      2
+/* Roll_Attack_Damage's attack_mode. */
+#define ATTACK_MELEE            0
+#define ATTACK_THROWN_OR_BREATH 1  /* a gaze too */
+#define ATTACK_RANGED           2
+/* How a battle unit is hidden from an attacker. */
+#define HIDDEN_NOT              0
+#define HIDDEN_INVISIBLE        1
+#define HIDDEN_WALL_OF_DARKNESS 2
+/* notice_style: a notice box's frame. */
+#define NOTICE_BLUE  0
+#define NOTICE_RED   1
+#define NOTICE_GREEN 2  /* beside the notice_realm picture */
+#define NOTICE_BROWN 3
+/* A hero's item slots, building_2_or_slots of its unit type. */
+#define HERO_SLOTS_SWORD          0  /* sword, armor, misc */
+#define HERO_SLOTS_BOW            1  /* bow, armor, misc */
+#define HERO_SLOTS_SWORD_OR_STAVE 2  /* sword or stave, armor, misc */
+#define HERO_SLOTS_STAVE          3  /* stave, misc, misc */
+/* Where an item is on the hero item screen, when not a hero 0-5. */
+#define ITEM_AT_VAULT       6
+#define ITEM_AT_FOUND_PLACE 7  /* the square it was found on */
+/* The kinds of hero Pick_Random_Hero picks from. */
+#define HERO_KIND_ANY      0  /* but the Chosen */
+#define HERO_KIND_ORDINARY 1
+#define HERO_KIND_CHAMPION 2
+/* effect.w of the spells cast on a wizard. */
+#define WIZARD_EFFECT_SPELL_BLAST     0
+#define WIZARD_EFFECT_CRUEL_UNMINDING 1
+#define WIZARD_EFFECT_DRAIN_POWER     2
+#define WIZARD_EFFECT_SUBVERSION      3
+/* How the wizard's lab turns the spell book's page. */
+#define PAGE_TURN_BACK        0
+#define PAGE_TURN_FORWARD     1
+#define PAGE_TURN_TO_RESEARCH 666
+/* wizard_screen_mode, also the number of buttons in the right column. */
+#define WIZARD_SCREEN_NAMED   0  /* a preset wizard, once named */
+#define WIZARD_SCREEN_PICTURE 7  /* Select Picture, for a custom wizard */
+#define WIZARD_SCREEN_SELECT  8  /* Select Wizard, with Custom */
+#define HOME_CITY_NONE     (-1)
+#define HOME_CITY_NO_LIMIT 2000  /* Add_Unit: a combat's summoned unit or a lair's guard, let past the unit limits */
+#define OWNER_RECALLED     100   /* a unit recalled to the summoning circle during the combat, until it ends */
+#define TARGET_CANCELLED   999   /* a combat spell's target: the player cancelled the spell */
+#define CITY_SPELL_NATURAL 10    /* the caster listed for a city's Nightshade */
+#define PLANE_BOTH         2
+#define SQUARE_EXPLORED_FULLY 0x0F  /* square_explored: all four corners */
+#define POWER_GROUP_FREE    9    /* a group whose powers do not exclude each other */
+#define NUM_SAVE_SLOTS     8     /* the player's */
+#define NUM_HALL_OF_FAME   10
+#define AUTOSAVE_SLOT      8     /* SAVE9.GAM */
+/* What a computer wizard adds power to. */
+#define SHARE_MANA     0
+#define SHARE_SKILL    1
+#define SHARE_RESEARCH 2
+/* The game's messages, by their record in MESSAGE.LBX. */
+#define TEXT_ITEM_FOUR_POWERS_ONLY        0
+#define TEXT_ITEM_HAS_NO_POWERS           1
+#define TEXT_ITEM_CHOOSE_SPELL            2
+#define TEXT_INVISIBLE_AT_RANGE           3
+#define TEXT_WALL_OF_DARKNESS_BLOCKS      4
+#define TEXT_TRIUMPHANT                   5
+#define TEXT_DEFEATED                     6
+#define TEXT_FORCES_RETREATED             7
+#define TEXT_RETREAT_EXHAUSTED            8
+#define TEXT_OPPONENT_FLED                9
+#define TEXT_MONSTERS_RAMPAGE             10
+#define TEXT_LAST_PEOPLE_STAY             11
+#define TEXT_ASK_PLANAR_SEAL              12
+#define TEXT_ASK_NO_HERO_SLOT             13
+#define TEXT_ASK_NO_GLOBALS               14
+#define TEXT_ASK_NO_CONTACT               15
+#define TEXT_ASK_GLOBAL_ALREADY_CAST      16
+#define TEXT_HOLY_ARMS_IN_EFFECT          17
+#define TEXT_CITY_SPELLS_DISPELLED        18
+#define TEXT_UNIT_SPELLS_DISPELLED        19
+#define TEXT_STASIS_DISPELLED             20
+#define TEXT_SUMMONS_FAILS                21
+#define TEXT_IRON_SKIN_ALREADY            22
+#define TEXT_ELEMENTAL_ARMOR_ALREADY      23
+#define TEXT_MAGIC_IMMUNITY_ALREADY       24
+#define TEXT_CIRCLE_ALREADY_HERE          25
+#define TEXT_EVIL_PRESENCE_NO_EFFECT      26
+#define TEXT_NO_CONTACT                   27
+#define TEXT_NOTHING_TO_DISPEL            28
+#define TEXT_CHANNEL_NORMAL_UNITS_ONLY    29
+#define TEXT_NODE_ALREADY_WARPED          30
+#define TEXT_NODE_HAS_NO_OWNER            31
+#define TEXT_NODE_IS_YOURS                32
+#define TEXT_FORTRESS_ALREADY_HERE        33
+#define TEXT_NODE_NOT_CHANGED             34
+#define TEXT_TERRAIN_NOT_CHANGED          35
+#define TEXT_VOLCANO_IN_WATER             36
+#define TEXT_VOLCANO_IN_MOUNTAINS         37
+#define TEXT_VOLCANO_IN_HILLS             38
+#define TEXT_VOLCANO_ON_NODE              39
+#define TEXT_NOTHING_TO_TRANSMUTE         40
+#define TEXT_NODE_NOT_CORRUPTED           41
+#define TEXT_ALREADY_CORRUPTED            42
+#define TEXT_WATER_NOT_CORRUPTED          43
+#define TEXT_COMPLETELY_WARDED            44
+#define TEXT_COMBAT_GLOBALS_DISPELLED     45
+#define TEXT_COMBAT_CITY_SPELLS_DISPELLED 46
+#define TEXT_SUMMON_HERO_NO_ROOM          47
+#define TEXT_SUMMON_HERO_NO_ANSWER        48
+#define TEXT_INCARNATION_NO_ROOM          49
+#define TEXT_TOO_MANY_UNITS               50
+#define TEXT_INCARNATION_ONLY_ONE         51
+#define TEXT_NO_DEAD_HEROES               52
+#define TEXT_RESURRECTION_NO_ROOM         53
+#define TEXT_PLANAR_SEAL_STOPS_SHIFT      54
+#define TEXT_SHIFT_INTO_WATER             55
+#define TEXT_SHIFT_INTO_COMBAT            56
+#define TEXT_SHIFT_NO_ROOM                57
+#define TEXT_ISLAND_NOT_IN_WATER          58
+#define TEXT_ISLAND_ENEMY_UNITS           59
+#define TEXT_ISLAND_NO_ROOM               60
+#define TEXT_LYCANTHROPY_NOT_HEROES       62
+#define TEXT_LYCANTHROPY_NOT_SUMMONED     63
+#define TEXT_LYCANTHROPY_NOT_CHANGED      64
+#define TEXT_WALL_ALREADY_HERE            65
+#define TEXT_PRODUCTION_TOO_MANY_UNITS    66
+#define TEXT_HERO_DIED_ITEMS              67
+#define TEXT_BLAST_NO_MANA                68
+#define TEXT_NORMAL_UNITS_NOT_AFFECTED    69
+#define TEXT_STAR_FIRES_TARGETS           70
+#define TEXT_WEB_NOT_NON_CORPOREAL        71
+#define TEXT_WARP_WOOD_TARGETS            72
+#define TEXT_IMMUNE_TO_SORCERY            73
+#define TEXT_DEATH_NOT_HEALED             74
+#define TEXT_TEN_VORTEXES_ONLY            76
+#define TEXT_BATTLE_AT_CIRCLE             77
+#define TEXT_NO_HEROES_TO_RECALL          78
+#define TEXT_NO_CHAOS_OR_DEATH_UNITS      79
+#define TEXT_NO_DEAD_TO_ANIMATE           80
+#define TEXT_NO_DEAD_TO_RAISE             81
+#define TEXT_ALREADY_IN_EFFECT            82
+#define TEXT_NO_NORMAL_UNITS              83
+#define TEXT_NINE_IN_COMBAT_ONLY          84
+#define TEXT_RECALL_WHILE_BANISHED        85
+#define TEXT_VOLCANO_ON_RIVER             86
+#define TEXT_ABILITY_ALREADY              87
+#define TEXT_INVISIBLE_UNIT_THERE         88
+#define MESSAGE_RECORD_SIZE 150
+/* Help texts: records of HELP.LBX entry 2, whose first 213 are the spells', by SPELL_ constant. */
+#define HELP_NONE                    (-1)
+#define HELP_ON_DONE                 223
+#define HELP_ON_PATROL               224
+#define HELP_ON_WAIT                 225
+#define HELP_ON_BUILD                226
+#define HELP_ON_PURIFY               227
+#define HELP_ON_MELD                 228
+#define HELP_ON_NEXT_TURN            229
+#define HELP_ON_GOLD_INCOME          233
+#define HELP_ON_FOOD_RESERVE         234
+#define HELP_ON_MANA_INCOME          235
+#define HELP_ON_EMPTY_HERO_SLOT      243
+#define HELP_ON_UP_ARROW             244
+#define HELP_ON_DOWN_ARROW           245
+#define HELP_ON_WIZARD_GEM           262
+#define HELP_ON_SHATTERED_GEM        263
+#define HELP_ON_GLOBAL_ENCHANTMENTS  270
+#define HELP_ON_RELATIONS            271
+#define HELP_ON_FIRST_TOWNSFOLK      279
+#define HELP_ON_CITY_FOOD            295
+#define HELP_ON_CITY_PRODUCTION      296
+#define HELP_ON_CITY_GOLD            297
+#define HELP_ON_CITY_POWER           299
+#define HELP_ON_CITY_RESEARCH        300
+#define HELP_ON_CITY_ENCHANTMENTS    301
+#define HELP_ON_CITY_SCAPE_BUILDINGS 303
+#define HELP_ON_BUILDING_OPTIONS     374
+#define HELP_ON_UNIT_OPTIONS         375
+#define HELP_ON_BUILDING_DESCRIPTION 378
+#define HELP_ON_BUILDING_ALLOWS      379
+#define HELP_ON_BUILDING_MAINTENANCE 380
+#define HELP_ON_UNIT_MOVES           382
+#define HELP_ON_UNIT_MELEE           383
+#define HELP_ON_UNIT_RANGE           387
+#define HELP_ON_UNIT_ARMOR           393
+#define HELP_ON_UNIT_RESISTANCE      394
+#define HELP_ON_UNIT_HITS            395
+#define HELP_ON_UNIT_UPKEEP          496
+#define HELP_ON_CITY_SCAPE           501
+#define HELP_ON_CITY_GARRISON        502
+#define HELP_ON_UNIT_LIST            503
+#define HELP_ON_OUTPOST_SIZE         504
+#define HELP_ON_FIRST_LEVEL          527
+#define HELP_ON_FIRST_HERO_LEVEL     533
+#define HELP_ON_QUIVER               542
+#define HELP_ON_TO_HIT_BONUS         543
+#define HELP_ON_TO_HIT_PENALTY       544
+#define HELP_ON_CONSTRUCTION         545
+#define HELP_ON_SCOUTING             546
+#define HELP_ON_MERGING              547
+#define HELP_ON_TELEPORTING          548
+#define HELP_ON_PATHFINDING          549
+#define HELP_ON_MOUNTAINEER          550
+#define HELP_ON_FORESTER             551
+#define HELP_ON_SUMMON_DEMONS        552
+#define HELP_ON_UNDEAD               553
+#define HELP_ON_STASIS               554
+#define HELP_ON_CASTER               555
+#define HELP_ON_FIRST_ITEM_SLOT      583
+#define HELP_ON_DISPELS_NON_SORCERY  612
+#define HELP_ON_DISPELS_NON_CHAOS    613
+#define HELP_ON_DISPELS_NON_NATURE   614
+#define HELP_ON_SORCERY_NODE_AURA    615
+#define HELP_ON_CHAOS_NODE_AURA      616
+#define HELP_ON_NATURE_NODE_AURA     617
+#define HELP_ON_CLOUD_OF_DARKNESS    618
+#define HELP_ON_HOLY_LIGHT           619
+#define HELP_ON_CHAOS_SURGE          620
+#define HELP_ON_ETERNAL_NIGHT        621
+#define HELP_ON_CRUSADE              622
+#define HELP_ON_HOLY_ARMS            623
+#define HELP_ON_CHARM_OF_LIFE        624
+#define HELP_ON_ZOMBIE_MASTERY       625
+#define HELP_ON_CONTINUE             628
+#define HELP_ON_LOAD_GAME            629
+#define HELP_ON_NEW_GAME             630
+#define HELP_ON_QUIT_TO_DOS          631
+#define HELP_ON_SPELL_OF_RETURN      657
+#define HELP_ON_CUSTOM_WIZARD        673
+#define HELP_ON_ALCHEMY              693
+#define HELP_ON_WARLORD              694
+#define HELP_ON_CHANNELER            695
+#define HELP_ON_ARCHMAGE             696
+#define HELP_ON_ARTIFICER            697
+#define HELP_ON_CONJURER             698
+#define HELP_ON_SAGE_MASTER          699
+#define HELP_ON_MYRRAN               700
+#define HELP_ON_DIVINE_POWER         701
+#define HELP_ON_FAMOUS               702
+#define HELP_ON_RUNEMASTER           703
+#define HELP_ON_CHARISMATIC          704
+#define HELP_ON_CHAOS_MASTERY        705
+#define HELP_ON_NATURE_MASTERY       706
+#define HELP_ON_SORCERY_MASTERY      707
+#define HELP_ON_INFERNAL_POWER       708
+#define HELP_ON_MANA_FOCUSING        709
+#define HELP_ON_NODE_MASTERY         710
+#define HELP_ON_TRADE_GOODS          714
+#define HELP_ON_SUMMONING_CIRCLE     749
+#define HELP_ON_TREATIES             756
+#define HELP_ON_NOT_CASTING          761
+#define HELP_ON_FAME                 765
+#define HELP_ON_FIRST_EVENT          770
+#define HELP_ON_FIRST_PERSONALITY    782
+#define HELP_ON_FIRST_OBJECTIVE      788
+#define HELP_ON_WIZARD_PACT          793
+#define HELP_ON_ALLIANCE             794
+#define HELP_ON_NO_REPORT            795
+#define HELP_ON_HALL_OF_FAME         798
+/* The kinds of site Generate_Lair makes. */
+#define GUARDED_TOWER        0
+#define GUARDED_SORCERY_NODE 1
+#define GUARDED_NATURE_NODE  2
+#define GUARDED_CHAOS_NODE   3
+#define GUARDED_LAIR         4
+/* notice_draw_mode. */
+#define NOTICE_WAITS           0  /* shows the notice until input */
+#define NOTICE_DRAWS           1  /* draws it once and returns */
+#define NOTICE_DRAWS_OVER_PAGE 2  /* copies the shown page first, for a notice over a moving screen */
+#define NOT_BUILDING_ROAD  (-1)      /* road_turns_left */
+#define ROAD_CANCELLED     99        /* road_turns_left; nothing sets it */
+#define CONTROL_OUTSIDE    (-10000)  /* returned for a clipped control wholly outside the window */
+#define TARGET_NO_DETOUR   (-666)    /* AI_Move_Battle_Unit: no target, and no way round the walls either */
+#define COST_ITEM_SPELL    22222     /* the spell book's cost for a spell cast from an item's charges */
+/* A unit's experience level, a normal unit's then a hero's. */
+#define LEVEL_RECRUIT     0
+#define LEVEL_REGULAR     1
+#define LEVEL_VETERAN     2
+#define LEVEL_ELITE       3
+#define LEVEL_ULTRA_ELITE 4
+#define LEVEL_CHAMPION    5
+#define HERO_LEVEL_HERO       0
+#define HERO_LEVEL_MYRMIDON   1
+#define HERO_LEVEL_CAPTAIN    2
+#define HERO_LEVEL_COMMANDER  3
+#define HERO_LEVEL_CHAMPION   4
+#define HERO_LEVEL_LORD       5
+#define HERO_LEVEL_GRAND_LORD 6
+#define HERO_LEVEL_SUPER_HERO 7
+#define HERO_LEVEL_DEMI_GOD   8
+#define NUM_LEVELS            6
+#define NUM_HERO_LEVELS       9
+/* What Run_Summoning_Screen shows in place of a unit type. */
+#define SUMMONED_ITEM            (-1)
+#define SUMMONED_HERO            (-2)
+#define SUMMONED_HEROINE         (-3)
+#define SUMMONED_CHAMPION        (-20)
+#define SUMMONED_FEMALE_CHAMPION (-30)
+/* What a unit view's entry is in place of an enchantment that may be turned off. */
+#define LISTED_ABILITY   (-1L)   /* an ability, an experience level or a lasting enchantment */
+#define LISTED_ITEM_SLOT (-99L)  /* a hero's item slot */
+#define SEQUENCE_NONE    (-2)    /* music_sequence: no music loaded */
+#define RELATIONS_MESSAGE_ONLY (-10000)  /* Change_Relations: only queues the message */
+#define RAISED_BY_ITEM    10     /* Find_Undead_Creator, in place of a unit type: a hero's Vampiric item */
+/* Offsets, for the Far_Peek_ and Far_Poke_ routines, into the records that are held by segment. A space of
+   paragraphs that files are loaded into (FARMEM.ASM): */
+#define SPACE_HDR_SIGNATURE_1 4
+#define SPACE_HDR_SIGNATURE_2 6
+#define SPACE_HDR_SIZE        8   /* in blocks */
+#define SPACE_HDR_USED        10  /* blocks used, the header's own included */
+#define SPACE_HDR_MARK        14  /* blocks used when Mark_Space last marked it */
+#define SPACE_SIGNATURE_1     0x12FA
+#define SPACE_SIGNATURE_2     0x4ECF
+/* A bitmap (BITMAP.ASM); a picture has the same first two words. */
+#define BMP_WIDTH      0
+#define BMP_HEIGHT     2
+#define BMP_MARK       4
+#define BMP_FRAME      6
+#define BMP_REMAP_FLAG 8
+#define BMP_PIXELS     16
+#define BMP_MARK_VALUE 0xDE0A
+/* A picture: struct Picture_Header's fields. */
+#define PIC_NEXT_FRAME  4
+#define PIC_NUM_FRAMES  6
+#define PIC_LOOP_FRAME  8
+#define PIC_EMM_HANDLE  10
+#define PIC_EMM_PAGE    11
+#define PIC_EMM_OFFSET  12
+#define PIC_HAS_PALETTE 14
+#define PIC_FULL_FRAMES 16
+/* The bytes of a picture frame's pixels. */
+#define PIC_EMPTY_COLUMN 0xFF    /* a column's first byte: the column has no pixels */
+#define PIC_RUN_BYTES    0x7FFF  /* else its first two, high byte first: the bytes of its runs, bit 15 set
+                                    for repeat codes */
+#define PIC_REPEAT       0xE0    /* in a column with repeat codes, this byte and up is one */
+#define PIC_REPEAT_COUNT 0x1F    /* a repeat code's repeats less one */
+#define PIC_REMAP        0xE8    /* this colour and up remaps the pixel beneath, by table color - PIC_REMAP */
+#define BRIGHT_UNUSED    0xFF    /* Get_Bitmap_Color_Brightness: a colour the bitmap does not use */
+/* The current font, at the start of fonts_seg (FONT.ASM). */
+#define FONT_COLORS         0x00  /* the current colours, a colour set */
+#define FONT_HEIGHT         0x10
+#define FONT_STYLE          0x12
+#define FONT_COLOR_BLOCK    0x13  /* the colour block in use */
+#define FONT_COLOR_BLOCKS   0x14  /* colour blocks 0-2, a colour set each */
+#define FONT_LINE_ADVANCE   0x44  /* height + line gap */
+#define FONT_LINE_GAP       0x46
+#define FONT_CHAR_GAP       0x48
+#define FONT_WIDTHS         0x4A  /* a byte for each of FONT_CHARS characters */
+#define FONT_GLYPHS         0xAA  /* the offset of each character's glyph */
+/* The tables of the eight fonts after it, which Set_Font copies from. */
+#define FONTS_HEIGHTS       0x16A
+#define FONTS_CHAR_GAPS     0x17A
+#define FONTS_LINE_GAPS     0x18A
+#define FONTS_WIDTHS        0x19A
+#define FONTS_GLYPHS        0x49A
+#define FONT_FIRST_CHAR     0x20  /* the first character a font holds */
+#define FONT_END_CHAR       0x7E  /* the first that the routines do not draw or measure */
+#define FONT_CHARS          0x60
+#define COLOR_SETS          16    /* the palette's colour sets, at color_sets_seg */
+#define COLOR_SET_BYTES     16    /* the DAC entry of each of a glyph's 16 colour indices */
+/* FONT_STYLE: which copies of the text, in the shadow colour, are drawn before it. */
+#define FONT_PLAIN          0
+#define FONT_SHADOW_DOWN    1  /* one pixel down-right */
+#define FONT_SHADOW_UP      2  /* one pixel up-left */
+#define FONT_SHADOW_HEAVY   3  /* two pixels down-right */
+#define FONT_OUTLINE        4  /* one pixel all round */
+#define FONT_OUTLINE_HEAVY  5  /* the outline and two pixels down-right */
+/* An LBX file's header, and a sound entry's. */
+#define LBX_NUM_ENTRIES     0
+#define LBX_SIGNATURE_AT    2
+#define LBX_SIGNATURE       0xFEAD
+#define SOUND_SIGNATURE_AT  0
+#define SOUND_TYPE_AT       2
+#define SOUND_FORMATTED_AT  4   /* SOUND_FORMATTED once its VOC data has been formatted */
+#define SOUND_FORMATTED     0xDEAD
+#define SOUND_SIGNATURE     0xDEAF
+/* What Create_Random_Item may give. */
+#define ANY_ITEM 0
+#define NO_ARTIFACT   1
+#define ONLY_ARTIFACT 2
+/* How Remove_Unit takes a unit out of the game; the Chosen always as REMOVE_DISMISSED. */
+#define REMOVE_KILLED    0  /* a hero is dead, its item slots only emptied */
+#define REMOVE_DISMISSED 1  /* a hero's items are destroyed, and it can be hired again at its level */
+#define REMOVE_FOR_GOOD  2  /* a hero never comes back */
+/* What Draw_Rectangle_Effect does to the rectangle. */
+#define RECTANGLE_UNCHANGED       0
+#define RECTANGLE_FILL            1  /* in a colour */
+#define RECTANGLE_DARKEN          3
+#define RECTANGLE_VERTICAL_BANDS  5
+#define RECTANGLE_DIAGONAL_CYCLE  7
+#define RECTANGLE_TWO_COLOR_NOISE 13
+#define RECTANGLE_REMAP           15  /* through a colour remap table */
+#define RECTANGLE_GREYSCALE       16  /* from a colour on */
+/* How Draw_Unit_With_Banner and Draw_Unit_Picture draw a unit. */
+#define DRAW_UNIT_UNSELECTED 0  /* in the group panel */
+#define DRAW_UNIT_SELECTED   1  /* in it, or the human player's in a list or city */
+#define DRAW_UNIT_ON_MAP     2
+#define DRAW_UNIT_OF_OTHER   3  /* another wizard's in a list */
+/* square_explored: the square's explored corners. */
+#define EXPLORED_SW 0x01
+#define EXPLORED_NW 0x02
+#define EXPLORED_NE 0x04
+#define EXPLORED_SE 0x08
+#define EXPLORED_WEST       0x03
+#define EXPLORED_NORTH      0x06
+#define EXPLORED_EAST       0x0C
+#define EXPLORED_SOUTH      0x09
+#define EXPLORED_ALL_BUT_SW 0x0E
+#define EXPLORED_ALL_BUT_NW 0x0D
+#define EXPLORED_ALL_BUT_NE 0x0B
+#define EXPLORED_ALL_BUT_SE 0x07
+#define EXPLORED_SW_NE      0x05
+#define EXPLORED_NW_SE      0x0A
+/* A spell's rarity. */
+#define RARITY_COMMON    0
+#define RARITY_UNCOMMON  1
+#define RARITY_RARE      2
+#define RARITY_VERY_RARE 3
+/* The records of ITEMPOW.LBX, by the first of each kind. */
+#define ITEM_POWER_ATTACK      0  /* +1 to +6 */
+#define ITEM_POWER_DEFENSE     6  /* +1 to +6 */
+#define ITEM_POWER_TO_HIT      12  /* +1 to +3 */
+#define ITEM_POWER_MOVEMENT    15  /* +1 to +4 */
+#define ITEM_POWER_RESISTANCE  19  /* +1 to +6 */
+#define ITEM_POWER_SPELL_SKILL 25  /* +5 to +20 */
+#define ITEM_POWER_SPELL_SAVE  29  /* -1 to -4 */
+#define ITEM_POWER_SPELLS      33  /* the enchantments of a POWER_ bit, which need spell books */
+#define ITEM_POWER_CHARGES     65  /* the power that embeds a spell */
+#define NUM_ITEM_POWERS       66
+#define ITEM_POWER_RECORDS    67  /* in ITEMPOW.LBX */
+#define NO_ITEM_POWER         (-2)  /* an empty place among the chosen powers */
+#define POWER_LIST_GAP        (-1)  /* a gap between groups in the listed powers */
+#define MAX_ITEM_POWERS       4  /* of one item */
+#define NUM_UNIT_ENCHANTMENTS 32  /* ENCHANTMENT_ bits */
+/* The blocks the map is divided into for finding paths. */
+#define PATH_BLOCK_SIZE  5  /* squares, wide and high */
+#define PATH_BLOCKS_WIDE 12
+#define PATH_BLOCKS_HIGH 8
+#define NUM_PATH_BLOCKS  96
+/* The places in ai_spell_weights of the spells a computer wizard chooses among: one list for each AI_SPELL_KIND_. */
+/* Summonings (AI_Pick_Summoning_Spell) */
+#define AI_PICK_WAR_BEARS       1
+#define AI_PICK_SPRITES         2
+#define AI_PICK_GIANT_SPIDERS   3
+#define AI_PICK_BASILISK        4
+#define AI_PICK_STONE_GIANT     5
+#define AI_PICK_GORGONS         6
+#define AI_PICK_BEHEMOTH        7
+#define AI_PICK_COLOSSUS        8
+#define AI_PICK_GREAT_WYRM      9
+#define AI_PICK_FLOATING_ISLAND 10
+#define AI_PICK_STORM_GIANT     11
+#define AI_PICK_DJINN           12
+#define AI_PICK_SKY_DRAKE       13
+#define AI_PICK_HELL_HOUNDS     14
+#define AI_PICK_GARGOYLES       15
+#define AI_PICK_DOOM_BAT        16
+#define AI_PICK_CHAOS_SPAWN     17
+#define AI_PICK_FIRE_GIANT      18
+#define AI_PICK_CHIMERAS        19
+#define AI_PICK_EFREET          20
+#define AI_PICK_HYDRA           21
+#define AI_PICK_GREAT_DRAKE     22
+#define AI_PICK_UNICORNS        23
+#define AI_PICK_ANGEL           24
+#define AI_PICK_ARCH_ANGEL      25
+#define AI_PICK_SKELETONS       27
+#define AI_PICK_GHOULS          28
+#define AI_PICK_NIGHT_STALKER   29
+#define AI_PICK_WRAITHS         31
+#define AI_PICK_SHADOW_DEMONS   32
+#define AI_PICK_DEATH_KNIGHTS   33
+#define AI_PICK_DEMON_LORD      34
+#define AI_PICK_RESURRECTION    35
+#define AI_PICK_GUARDIAN_SPIRIT 36
+#define AI_PICK_MAGIC_SPIRIT    37
+#define AI_PICK_ENCHANT_ITEM    38
+#define AI_PICK_CREATE_ARTIFACT 39
+#define AI_PICK_INCARNATION     40
+#define AI_PICK_SUMMON_CHAMPION 41
+#define AI_PICK_SUMMON_HERO     42
+#define AI_PICK_COCKATRICES     43
+/* Spells for its own units, and Enchant Road (AI_Pick_Unit_Spell) */
+#define AI_PICK_RESIST_ELEMENTS 1
+#define AI_PICK_STONE_SKIN      2
+#define AI_PICK_ELEMENTAL_ARMOR 3
+#define AI_PICK_IRON_SKIN       4
+#define AI_PICK_REGENERATION    5
+#define AI_PICK_RESIST_MAGIC    6
+#define AI_PICK_BLUR            7
+#define AI_PICK_MAGIC_IMMUNITY  9
+#define AI_PICK_FLAME_BLADE     10
+#define AI_PICK_ELDRITCH_WEAPON 11
+#define AI_PICK_IMMOLATION      12
+#define AI_PICK_HOLY_WEAPON     13
+#define AI_PICK_BLESS           14
+#define AI_PICK_HOLY_ARMOR      15
+#define AI_PICK_HEROISM         16
+#define AI_PICK_TRUE_SIGHT      17
+#define AI_PICK_INVULNERABILITY 18
+#define AI_PICK_LIONHEART       19
+#define AI_PICK_RIGHTEOUSNESS   20
+#define AI_PICK_CLOAK_OF_FEAR   21
+#define AI_PICK_WRAITH_FORM     23
+#define AI_PICK_WATER_WALKING   24
+#define AI_PICK_PATH_FINDING    25
+#define AI_PICK_ENTANGLE        26
+#define AI_PICK_FLIGHT          27
+#define AI_PICK_WIND_WALKING    28
+#define AI_PICK_ENDURANCE       29
+#define AI_PICK_PLANE_SHIFT     30
+#define AI_PICK_PLANAR_TRAVEL   31
+#define AI_PICK_NATURES_CURES   32
+#define AI_PICK_ENCHANT_ROAD    33
+#define AI_PICK_SPELL_LOCK      34
+#define AI_PICK_INVISIBILITY    35
+#define AI_PICK_CHAOS_CHANNELS  36
+#define AI_PICK_LYCANTHROPY     37
+#define AI_PICK_BLACK_CHANNELS  38
+#define AI_PICK_GUARDIAN_WIND   39
+#define AI_PICK_GIANT_STRENGTH  40
+/* Enchantments that hinder other realms (AI_Pick_Opposing_Enchantment) */
+#define AI_PICK_NATURES_WRATH 1
+#define AI_PICK_LIFE_FORCE    2
+#define AI_PICK_TRANQUILITY   3
+#define AI_PICK_EVIL_OMENS    4
+/* Other Enchantments (AI_Pick_Enchantment) */
+#define AI_PICK_HERB_MASTERY      1
+#define AI_PICK_WIND_MASTERY      2
+#define AI_PICK_AURA_OF_MAJESTY   3
+#define AI_PICK_GREAT_UNSUMMONING 4
+#define AI_PICK_SUPPRESS_MAGIC    5
+#define AI_PICK_SPELL_BINDING     6
+#define AI_PICK_GREAT_WASTING     7
+#define AI_PICK_CHAOS_SURGE       8
+#define AI_PICK_DOOM_MASTERY      9
+#define AI_PICK_METEOR_STORM      10
+#define AI_PICK_ARMAGEDDON        11
+#define AI_PICK_JUST_CAUSE        12
+#define AI_PICK_PLANAR_SEAL       13
+#define AI_PICK_HOLY_ARMS         14
+#define AI_PICK_CHARM_OF_LIFE     15
+#define AI_PICK_CRUSADE           16
+#define AI_PICK_ETERNAL_NIGHT     17
+#define AI_PICK_DEATH_WISH        18
+#define AI_PICK_ZOMBIE_MASTERY    19
+#define AI_PICK_AWARENESS         20
+/* Spells against another wizard (AI_Pick_Hostile_Spell) */
+#define AI_PICK_ICE_STORM       1
+#define AI_PICK_EARTHQUAKE      2
+#define AI_PICK_SPELL_BLAST     3
+#define AI_PICK_STASIS          4
+#define AI_PICK_TIME_STOP       5
+#define AI_PICK_CORRUPTION      6
+#define AI_PICK_FIRE_STORM      7
+#define AI_PICK_RAISE_VOLCANO   8
+#define AI_PICK_CHAOS_RIFT      10
+#define AI_PICK_CALL_THE_VOID   11
+#define AI_PICK_FAMINE          12
+#define AI_PICK_WARP_NODE       13
+#define AI_PICK_BLACK_WIND      14
+#define AI_PICK_DRAIN_POWER     15
+#define AI_PICK_EVIL_PRESENCE   16
+#define AI_PICK_SUBVERSION      17
+#define AI_PICK_PESTILENCE      18
+#define AI_PICK_CURSED_LANDS    19
+#define AI_PICK_CRUEL_UNMINDING 20
+/* Spells for its own cities and lands (AI_Pick_City_Spell) */
+#define AI_PICK_WALL_OF_STONE    1
+#define AI_PICK_TRANSMUTE        2
+#define AI_PICK_CHANGE_TERRAIN   3
+#define AI_PICK_MOVE_FORTRESS    5
+#define AI_PICK_EARTH_GATE       6
+#define AI_PICK_GAIAS_BLESSING   7
+#define AI_PICK_FLYING_FORTRESS  8
+#define AI_PICK_WALL_OF_FIRE     9
+#define AI_PICK_HEAVENLY_LIGHT   10
+#define AI_PICK_STREAM_OF_LIFE   11
+#define AI_PICK_INSPIRATIONS     12
+#define AI_PICK_PROSPERITY       13
+#define AI_PICK_ASTRAL_GATE      14
+#define AI_PICK_DARK_RITUALS     15
+#define AI_PICK_CLOUD_OF_SHADOW  16
+#define AI_PICK_SPELL_WARD       17
+#define AI_PICK_CONSECRATION     18
+#define AI_PICK_WALL_OF_DARKNESS 19
+#define AI_PICK_ALTAR_OF_BATTLE  20
+#define NUM_AI_PICKS 50  /* places in ai_spell_weights */
+/* A square's neighbours in the masks that pick its river and river mouth tiles. */
+#define SIDE_NORTH 0x01
+#define SIDE_EAST  0x02
+#define SIDE_SOUTH 0x04
+#define SIDE_WEST  0x08
+/* A square's neighbours in the masks that pick its edge tiles (TERRTYPE.LBX). */
+#define NEIGHBOR_NW 0x01
+#define NEIGHBOR_N  0x02
+#define NEIGHBOR_NE 0x04
+#define NEIGHBOR_E  0x08
+#define NEIGHBOR_SE 0x10
+#define NEIGHBOR_S  0x20
+#define NEIGHBOR_SW 0x40
+#define NEIGHBOR_W  0x80
+/* Smooth_Explored_Edges: the neighbour a rule tests. */
+#define RULE_EAST  0
+#define RULE_SOUTH 1
+#define RULE_WEST  2
+/* The advisors, in the order of the keys F1 to F9. */
+#define ADVISOR_ASK           (-1)  /* which one is chosen from a list */
+#define ADVISOR_SURVEYOR      0
+#define ADVISOR_CARTOGRAPHER  1
+#define ADVISOR_APPRENTICE    2
+#define ADVISOR_HISTORIAN     3
+#define ADVISOR_ASTROLOGER    4
+#define ADVISOR_CHANCELLOR    5
+#define ADVISOR_TAX_COLLECTOR 6
+#define ADVISOR_GRAND_VIZIER  7
+#define ADVISOR_MIRROR        8
+/* The choices of the diplomacy screen's menu. */
+#define TALK_PROPOSE_TREATY  0
+#define TALK_THREATEN        1
+#define TALK_OFFER_TRIBUTE   2
+#define TALK_EXCHANGE_SPELLS 3
+#define TALK_GOOD_BYE        4
+/* The choices of its Propose Treaty menu. */
+#define PROPOSE_WIZARD_PACT    0
+#define PROPOSE_ALLIANCE       1
+#define PROPOSE_PEACE          2
+#define PROPOSE_WAR            3
+#define PROPOSE_BREAK_ALLIANCE 4
+#define PROPOSE_FORGET_IT      5
+/* The choices of its Threaten/Break Treaty menu. */
+#define THREATEN_BREAK_PACT     0
+#define THREATEN_BREAK_ALLIANCE 1
+#define THREATEN_TO_ATTACK      2
+#define THREATEN_FORGET_IT      3
+/* notice_color_cycle: the colours a notice cycles while it shows. */
+#define NOTICE_CYCLE_NONE      0
+#define NOTICE_CYCLE_11_COLORS 1  /* from colour 0xF4 */
+#define NOTICE_CYCLE_8_COLORS  2  /* from colour 0xF7 */
+/* The squares drawn on the combat screen. */
+#define COMBAT_SCREEN_ROWS    22  /* half a square apart */
+#define COMBAT_SCREEN_COLUMNS 11
+/* Check_Plane_Shift's results. */
+#define PLANE_SHIFT_ALLOWED 0
+#define PLANE_SHIFT_WATER   1  /* the group cannot cross the water there */
+#define PLANE_SHIFT_ENEMIES 2
+#define PLANE_SHIFT_NO_ROOM 3
+/* The kinds of damage in combat; the one a unit took most of decides how it died. */
+#define DAMAGE_NORMAL        0
+#define DAMAGE_RAISES_UNDEAD 1
+#define DAMAGE_IRREVERSIBLE  2  /* the unit cannot be raised */
+/* The mouse buttons of a click, as the mouse driver gives them. */
+#define CLICK_NONE  0
+#define CLICK_LEFT  1
+#define CLICK_RIGHT 2
+#define CLICK_BOTH  3
+/* The columns of ai_difficulty_percent: what the difficulty scales for the computer. */
+#define AI_PERCENT_POPULATION_GROWTH 0
+#define AI_PERCENT_OUTPOST_GROWTH    1  /* its chance to grow */
+#define AI_PERCENT_PRODUCTION        2
+#define AI_PERCENT_GOLD              3
+#define AI_PERCENT_POWER             4
+#define AI_PERCENT_RESEARCH          5
+#define AI_PERCENT_FOOD              6
+#define AI_PERCENT_UPKEEP            7  /* and maintenance */
+#define NUM_AI_PERCENTS             8
+/* The text codes: characters in a text that direct how it is drawn. */
+#define TEXT_COLOR_BLOCK_0   0x01
+#define TEXT_COLOR_BLOCK_1   0x02  /* on or off */
+#define TEXT_COLOR_BLOCK_2   0x03  /* on or off */
+#define TEXT_COLOR_BLOCK_1_2 0x04  /* the same as 0x02 */
+#define TEXT_NEW_LINE        0x0D
+#define TEXT_NEW_LINE_2      0x14  /* the same */
+#define TEXT_END             0x15  /* Wrap_Text puts it for the space it breaks a line at */
+#define TEXT_TAB             0x19  /* to the line's start plus the next byte */
+#define TEXT_TAB_2           0x1D  /* the same */
+/* A text field's font_style. */
+#define TEXT_FIELD_PLAIN       0
+#define TEXT_FIELD_SHADOW_UP   1
+#define TEXT_FIELD_SHADOW_DOWN (-1)
+/* A text entry's cursor_style. */
+#define ENTRY_CURSOR_BLOCK     0  /* rising */
+#define ENTRY_CURSOR_UNDERLINE 1
+/* The retorts' places on the picks screen, in three columns of six (retort_screen_order). */
+#define RETORT_PLACE_ALCHEMY         0
+#define RETORT_PLACE_WARLORD         1
+#define RETORT_PLACE_CHANNELER       2
+#define RETORT_PLACE_ARCHMAGE        3
+#define RETORT_PLACE_ARTIFICER       4
+#define RETORT_PLACE_CONJURER        5
+#define RETORT_PLACE_SAGE_MASTER     6
+#define RETORT_PLACE_MYRRAN          7
+#define RETORT_PLACE_DIVINE_POWER    8
+#define RETORT_PLACE_FAMOUS          9
+#define RETORT_PLACE_RUNEMASTER      10
+#define RETORT_PLACE_CHARISMATIC     11
+#define RETORT_PLACE_CHAOS_MASTERY   12
+#define RETORT_PLACE_NATURE_MASTERY  13
+#define RETORT_PLACE_SORCERY_MASTERY 14
+#define RETORT_PLACE_INFERNAL_POWER  15
+#define RETORT_PLACE_MANA_FOCUSING   16
+#define RETORT_PLACE_NODE_MASTERY    17
+/* The picks screen's spell book sliders, from the top (new_game_controls). */
+#define BOOK_SLIDER_LIFE    0
+#define BOOK_SLIDER_DEATH   1
+#define BOOK_SLIDER_CHAOS   2
+#define BOOK_SLIDER_NATURE  3
+#define BOOK_SLIDER_SORCERY 4
+/* A wizard's picks, and how they are spent. */
+#define NUM_PICKS              11
+#define MAX_PICKED_RETORTS     6
+#define NUM_TWO_PICK_RETORTS   5
+#define BOOK_PICTURES          3   /* of each realm, in the PRESET_ order (new_game_book_pictures) */
+#define NUM_STARTING_SPELLS    13  /* most of a realm: 10 common, 2 uncommon, 1 rare */
 /* The help regions of each screen: entries of HLPENTRY.LBX. */
 #define HELP_SPELL_BOOK       0
 #define HELP_MAIN_SCREEN      1
@@ -626,7 +1786,7 @@ struct Unit_Type {
     signed char melee;
     signed char range;
     signed char ranged_attack_type;        /* RANGED_ constants */
-    char pad5;
+    char unused_5;
     signed char to_hit;
     signed char defense;
     signed char resistance;
@@ -644,17 +1804,14 @@ struct Unit_Type {
     signed char figures;
     signed char construction;
     unsigned char ability_strength;
-    unsigned char movement_flags;
-    char pad19;
+    signed char movement_flags;
     int immunities;                        /* Lucky and each immunity (immunity_table), Summon Demons
                                               0x1800, Caster 0x6000; 0x8000 prefixes the race_types
                                               adjective */
     signed char spell_abilities;
-    char pad1D;
     int abilities;
     int attack_flags;
     unsigned char sounds;                  /* high nibble SOUNDFX move sound, low nibble CMBTSND attack sound */
-    char pad23;
 };
 /* Bits of a unit type's (and a battle unit's) abilities. */
 #define ABILITY_FANTASTIC 0x0001  /* a fantastic unit, summoned by a spell: it costs mana, not gold or food */
@@ -677,13 +1834,11 @@ struct Unit_Ability {
     char *name;
     int flag;               /* the ability's bit in the unit type's word its table is tested against */
     unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
-    char pad5;
     int help_entry;         /* HELP.LBX entry */
 };
 struct Hero_Ability {
     long flag;              /* the ability's bit in hero_stats abilities */
     unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
-    char pad5;
     int help_entry;         /* HELP.LBX entry */
 };
 /* A Thrown, Breath or Gaze ability, listed when a battle unit's ranged_attack_type matches. */
@@ -706,9 +1861,8 @@ struct Unit_Spell {
     char *name;
     long flag;              /* the spell's bit in unit_list enchantments, or the battle unit's combat_spells
                                or item_enchantments */
-    unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures; 69 more in the
-                               item enchantments' table */
-    char pad7;
+    unsigned char picture;  /* index into ability_icon_pictures, or into item_power_pictures in the item
+                               enchantments' table */
     int help_entry;         /* HELP.LBX entry */
 };
 /* The list List_Unit_Abilities and List_Unit_Type_Abilities fill for the unit view and build
@@ -770,7 +1924,42 @@ struct Ai_Group {
 #define REALM_LIFE    3
 #define REALM_DEATH   4
 #define REALM_ARCANE  5
-/* The rows of realm_glow_colors and itemmake_realm_glow_colors, the realms in the order of their
+#define NUM_REALMS    6
+/* A wizard's special abilities, in the order of Wizard_Record's fields. */
+#define RETORT_ALCHEMY         0
+#define RETORT_WARLORD         1
+#define RETORT_CHAOS_MASTERY   2
+#define RETORT_NATURE_MASTERY  3
+#define RETORT_SORCERY_MASTERY 4
+#define RETORT_INFERNAL_POWER  5
+#define RETORT_DIVINE_POWER    6
+#define RETORT_SAGE_MASTER     7
+#define RETORT_CHANNELER       8
+#define RETORT_MYRRAN          9
+#define RETORT_ARCHMAGE        10
+#define RETORT_MANA_FOCUSING   11
+#define RETORT_NODE_MASTERY    12
+#define RETORT_FAMOUS          13
+#define RETORT_RUNEMASTER      14
+#define RETORT_CONJURER        15
+#define RETORT_CHARISMATIC     16
+#define RETORT_ARTIFICER       17
+#define NUM_RETORTS            18
+/* What a city yields, as the city screen's rows and the resource pictures are ordered. */
+#define RESOURCE_FOOD         0
+#define RESOURCE_PRODUCTION   1
+#define RESOURCE_GOLD         2
+#define RESOURCE_POWER        3
+#define RESOURCE_RESEARCH     4
+#define RESOURCE_GOLD_DEFICIT 5  /* resource_ten_pictures only */
+#define NUM_RESOURCES         5
+/* Pictures of spell_screen_pictures after the realms' bar segments: the scroll or book and its page arrows. */
+#define SPELL_SCREEN_SCROLL       6
+#define SPELL_SCREEN_SCROLL_RIGHT 8
+#define SPELL_SCREEN_SCROLL_LEFT  9
+#define SPELL_SCREEN_BOOK_RIGHT   10
+#define SPELL_SCREEN_BOOK_LEFT    11
+/* The rows of realm_glow_colors and realm_glow_colors, the realms in the order of their
    names. */
 #define GLOW_NONE    (-1)
 #define GLOW_CHAOS   0
@@ -802,11 +1991,14 @@ struct Ai_Group {
 #define RACE_DEATH     20
 /* Owners that are no wizard; a wizard's number is its index in wizard_records, 0 the human
    player. */
+#define PLAYER_HUMAN   0
 #define PLAYER_NONE    (-1)  /* nobody; for a unit, one that is gone */
 #define PLAYER_NEUTRAL 5  /* the neutral cities, raiders and rampaging monsters */
+#define PLAYER_UNOWNED 6  /* in combat: the side of a lair's guards, whom nobody owns */
 /* Planes. */
 #define PLANE_ARCANUS 0
 #define PLANE_MYRROR  1
+#define PLANE_COMBAT_SUMMON 9  /* a unit summoned in combat, gone with it */
 /* A computer wizard's personality. */
 #define PERSONALITY_MANIACAL   0
 #define PERSONALITY_RUTHLESS   1
@@ -872,6 +2064,24 @@ struct Ai_Group {
 #define FEATURE_FORTRESS         104
 #define FEATURE_DARK_RITUALS     105
 #define FEATURE_ALTAR_OF_BATTLE  106
+/* The other values of a cell of city_view_grid. */
+#define CITY_VIEW_EMPTY      0
+#define CITY_VIEW_LOT        1
+#define CITY_VIEW_HOUSE      2
+#define CITY_VIEW_OFF_GROUND (-1)
+#define CITY_VIEW_ROAD       (-2)
+#define CITY_VIEW_TREE       (-3)
+#define CITY_VIEW_ROCK       (-4)
+#define CITY_VIEW_KEPT_ROAD  (-5)  /* a road beside a lot, kept when the roads are thinned out */
+/* The size of city_view_grid. */
+#define CITY_VIEW_ROWS    15
+#define CITY_VIEW_COLUMNS 23
+/* The terrain a building needs, in building_1_or_terrain in place of a building. */
+#define BUILDING_TERRAIN_NONE       100  /* the terrains are above it */
+#define BUILDING_TERRAIN_FOREST     101
+#define BUILDING_TERRAIN_GRASSLANDS 104
+#define BUILDING_TERRAIN_WATER      110
+#define BUILDING_TERRAIN_HILLS      200  /* or Mountain */
 /* The state of each of a city's buildings. */
 #define NOT_BUILT (-1)
 #define REPLACED  0  /* by a building that does more, such as a Shrine by a Temple */
@@ -907,6 +2117,7 @@ struct Ai_Group {
 #define CITY_SPELL_WALL_OF_DARKNESS 23
 #define CITY_SPELL_ALTAR_OF_BATTLE  24
 #define CITY_SPELL_NIGHTSHADE       25  /* no spell: the Nightshade in its area */
+#define NUM_CITY_SPELLS             26
 /* Global enchantments: the index of a wizard's enchantments. */
 #define GLOBAL_ETERNAL_NIGHT    0
 #define GLOBAL_EVIL_OMENS       1
@@ -932,6 +2143,7 @@ struct Ai_Group {
 #define GLOBAL_CHARM_OF_LIFE    21
 #define GLOBAL_DETECT_MAGIC     22
 #define GLOBAL_AWARENESS        23
+#define NUM_GLOBAL_ENCHANTMENTS 24
 /* Combat enchantments: the index of combat_wide_enchantments of the attacker's; the defender's is the
    next. */
 #define COMBAT_WIDE_TRUE_LIGHT        0
@@ -949,6 +2161,7 @@ struct Ai_Group {
 #define COMBAT_WIDE_ENTANGLE          24
 #define COMBAT_WIDE_MANA_LEAK         26
 #define COMBAT_WIDE_BLUR              28
+#define NUM_COMBAT_WIDE               30
 /* City sizes. */
 #define CITY_OUTPOST 0
 #define CITY_HAMLET  1
@@ -980,6 +2193,7 @@ struct Ai_Group {
 #define BATTLE_GONE        6  /* destroyed beyond raising */
 /* Ranged attack types; the 20s are missiles and the 30s magical attacks. */
 #define RANGED_NONE             (-1)
+#define MELEE_ATTACK            0    /* where an attack type may also be a melee attack */
 #define RANGED_ROCK             10
 #define RANGED_CANNON           11  /* no unit has it */
 #define RANGED_BOW              20
@@ -1307,6 +2521,7 @@ struct Ai_Group {
 #define COMBAT_SQUARE_GROUND_2 2  /* open ground of another look */
 #define COMBAT_SQUARE_RIVER    3
 #define COMBAT_SQUARE_OCEAN    4
+#define COMBAT_SQUARE_CLOUD    5
 /* A section of the City Walls: Combat_Map wall_sections. */
 #define WALL_SECTION_NONE     0
 #define WALL_SECTION_STANDING 1
@@ -1327,6 +2542,60 @@ struct Ai_Group {
 #define UNIT_VIEW_BUILD    0  /* a city's build choice */
 #define UNIT_VIEW_OVERLAND 1  /* with Ok and Dismiss */
 #define UNIT_VIEW_COMBAT   2  /* without buttons */
+/* A road's direction from its square: the index of map_road_pictures and map_enchanted_road_pictures. */
+#define MAP_ROAD_NORTH      0
+#define MAP_ROAD_NORTH_EAST 1
+#define MAP_ROAD_EAST       2
+#define MAP_ROAD_SOUTH_EAST 3
+#define MAP_ROAD_SOUTH      4
+#define MAP_ROAD_SOUTH_WEST 5
+#define MAP_ROAD_WEST       6
+#define MAP_ROAD_NORTH_WEST 7
+
+/* The icons a unit's or group's ways of moving are shown by: the index of move_icon_pictures. */
+#define MOVE_ICON_SAILING       0
+#define MOVE_ICON_SWIMMING      1  /* also a group mixing flying and swimming units */
+#define MOVE_ICON_MOUNTAINEER   2
+#define MOVE_ICON_FORESTER      3
+#define MOVE_ICON_FLYING        4
+#define MOVE_ICON_PATH_FINDING  5  /* also Non Corporeal and Wraith Form */
+#define MOVE_ICON_PLANAR_TRAVEL 6  /* Planar Travel or Plane Shift */
+#define MOVE_ICON_WIND_WALKING  7  /* MAIN.LBX 37, which nothing shows */
+#define MOVE_ICON_WALKING       8  /* no other way of moving */
+/* The ways of moving a group of units has: indexes of move_types, 1 where it has the way. */
+#define MOVE_TYPE_CAVALRY       0  /* always cleared */
+#define MOVE_TYPE_FORESTER      1
+#define MOVE_TYPE_MOUNTAINEER   2
+#define MOVE_TYPE_SWIMMING      3
+#define MOVE_TYPE_SAILING       4
+#define MOVE_TYPE_FLYING        5
+#define MOVE_TYPE_PLANAR_TRAVEL 6
+/* The layers of square_movement_costs. */
+#define MOVE_COST_CAVALRY     0
+#define MOVE_COST_WALKING     1
+#define MOVE_COST_FORESTER    2
+#define MOVE_COST_MOUNTAINEER 3
+#define MOVE_COST_SWIMMING    4
+#define MOVE_COST_SAILING     5
+#define NUM_MOVE_COSTS          6
+
+/* The effects the combat info window shows with a picture: the index of combat_effect_pictures. */
+#define COMBAT_EFFECT_CRUSADE             0
+#define COMBAT_EFFECT_HOLY_ARMS           1
+#define COMBAT_EFFECT_HOLY_LIGHT          2  /* Heavenly Light */
+#define COMBAT_EFFECT_CHARM_OF_LIFE       3
+#define COMBAT_EFFECT_CHAOS_SURGE         4
+#define COMBAT_EFFECT_DISPELS_NON_CHAOS   5
+#define COMBAT_EFFECT_CHAOS_NODE_AURA     6
+#define COMBAT_EFFECT_ETERNAL_NIGHT       7
+#define COMBAT_EFFECT_CLOUD_OF_DARKNESS   8  /* Cloud of Shadow */
+#define COMBAT_EFFECT_ZOMBIE_MASTERY      9
+#define COMBAT_EFFECT_DISPELS_NON_NATURE  10
+#define COMBAT_EFFECT_NATURE_NODE_AURA    11
+#define COMBAT_EFFECT_DISPELS_NON_SORCERY 12
+#define COMBAT_EFFECT_SORCERY_NODE_AURA   13
+#define NUM_COMBAT_EFFECTS                14
+
 /* What a computer wizard means to do on a landmass: Ai_Landmass_Plan status. */
 #define LANDMASS_HELD       1  /* its own cities */
 #define LANDMASS_CONTESTED  2  /* its own cities and others' */
@@ -1580,19 +2849,18 @@ struct Ai_Group {
 #define SPELL_SUMMON_CHAMPION   212
 #define SPELL_SPELL_OF_MASTERY  213
 #define SPELL_SPELL_OF_RETURN   214
+#define NUM_SPELLS              215  /* with SPELL_NONE */
 struct Spell_Data {
-    char pad0[0x13];
+    char name[19];
     char ai_group;                         /* a SPELL_GROUP_ constant */
-    char pad14;
+    char unused_14;
     char type;                             /* SPELL_TYPE_ constants */
-    char section;                          /* the spell book's grouping (0..5) */
+    char section;                          /* a SECTION_ constant */
     char realm;                            /* REALM_ constants */
-    char eligibility;                      /* where it may be cast: 1 not in combat, 5 neither list */
-    char pad19;
+    char eligibility;                      /* where it may be cast: ELIGIBILITY_ */
     int cost;                              /* mana */
     unsigned research_cost;
     char sound;                            /* SOUNDFX.LBX entry; -n: NEWSOUND.LBX entry n */
-    char pad1F;
     union {
         long l;
         int w;
@@ -1605,9 +2873,9 @@ struct Spell_Data {
     } effect;
 };
 struct Item_Record {
-    char pad0[0x1E];
+    char name[30];
     int picture;           /* image index; also picks a Misc item's kind */
-    signed char slot;      /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
+    signed char slot;      /* an ITEM_SLOT_ constant */
     signed char type;      /* ITEM_ constants */
     int cost;              /* <= 0: record unused */
     signed char attack;
@@ -1619,8 +2887,7 @@ struct Item_Record {
     signed char spell_save;
     unsigned char spell;   /* spell_data index, 0 none */
     signed char charges;
-    char pad2D;
-    unsigned long powers;
+    long powers;
 };
 /* Bits of an item's powers (item_powers). */
 #define POWER_VAMPIRIC 0x00000001L
@@ -1676,14 +2943,12 @@ struct Battle_Unit {
     signed char max_figures;
     signed char construction;
     signed char ability_strength;
-    unsigned char movement_flags;
-    char pad17;
+    signed char movement_flags;
     unsigned immunities;
-    unsigned char spell_abilities;
-    char pad1B;
+    signed char spell_abilities;
     int abilities;
     int attack_flags;
-    char pad20[0x22 - 0x20];
+    char unused_20[2];
     int combat_spells;
     signed char melee_to_hit;
     signed char ranged_to_hit;
@@ -1697,7 +2962,7 @@ struct Battle_Unit {
     signed char web_hit_points;
     signed char status;
     signed char owner;
-    unsigned char damage[3];
+    unsigned char damage[NUM_DAMAGE_KINDS];
     signed char front_figure_damage;
     unsigned long combat_enchantments;
     signed char times_attacked;
@@ -1716,12 +2981,11 @@ struct Battle_Unit {
     int moving;
     int action;            /* ACTION_ constants */
     unsigned char confusion;
-    char pad57;
     int hit_severity;
     int unused_5A;
     int always_animated;
     int melee_animation;
-    int picture_effect;
+    int picture_effect;    /* PICTURE_EFFECT_ constants */
     int animated_moving;
     signed char melee_bonus;
     signed char range_bonus;
@@ -1732,10 +2996,10 @@ struct Battle_Unit {
     signed char range_penalty;
     signed char defense_penalty;
     signed char resistance_penalty;
-    char pad6D;
 };
 /* Battle_Unit movement_flags bits */
-#define ABILITY_WALKING             0x01  /* on foot; nothing but the walking icon asks for it */
+#define ABILITY_CAVALRY             0x01  /* mounted, and every hero but the Huntress; nothing but its icon,
+                                             the walking one, asks for it */
 #define ABILITY_SAILING             0x02  /* a ship */
 #define ABILITY_SWIMMING            0x04  /* crosses water and land */
 #define ABILITY_FLYING              0x08
@@ -1760,12 +3024,12 @@ struct Battle_Unit {
 #define ABILITY_CASTER_40           0x4000  /* Caster: 40 mana for spells in combat */
 #define ABILITY_SUMMON_DEMONS       0x1800  /* Summon Demons: its uses left, ABILITY_SUMMON_DEMONS_USE each */
 #define ABILITY_SUMMON_DEMONS_USE   0x0800
+#define ABILITY_RACE_IN_NAME        0x8000  /* named with its race first, as Barbarian Spearmen */
 /* Battle_Unit spell_abilities bits; the rest as a unit type's */
 #define ABILITY_HEALING_SPELL       0x01
 #define ABILITY_WEB_SPELL           0x10
 #define ABILITY_RESISTANCE_TO_ALL   0x40  /* its side's units get ability_strength more resistance */
 #define ABILITY_HOLY_BONUS          0x80  /* its side's units get ability_strength more melee, defense and resistance */
-#define ABILITY_RACE_IN_NAME        0x8000  /* named with its race first, as Barbarian Spearmen */
 /* Battle_Unit abilities bits */
 #define ABILITY_LARGE_SHIELD        0x0002  /* +2 defense against all but melee */
 #define ABILITY_WALL_CRUSHER        0x0008  /* attacks and breaks the City Walls */
@@ -1813,14 +3077,15 @@ struct Battle_Unit {
 #define COMBAT_TILE_CLOUD 52  /* under a Flying Fortress */
 #define COMBAT_TILE_RIVER 56
 struct Combat_Map {
-    int tiles[22][21];                    /* [y][x] tile picture: COMBAT_TILE_ constants */
-    unsigned char terrain[22][21];        /* [y][x] COMBAT_SQUARE_ constants */
-    unsigned char roads[22][21];          /* [y][x] COMBAT_ROAD_ bits: a road's pieces, or Floating Island */
-    unsigned char walking_costs[22][21];  /* [y][x] walking cost, 0xFF impassable */
-    unsigned char flying_costs[22][21];   /* [y][x] flying cost, 0xFF off the map */
-    unsigned char unused_walking_costs[22][21];          /* [y][x] the walking costs again, for a move kind
-                                                            (3) no unit has */
-    unsigned char sailing_costs[22][21];  /* [y][x] sailing cost, 0xFF impassable */
+    int tiles[COMBAT_MAP_HEIGHT][COMBAT_MAP_WIDTH];                    /* [y][x] tile picture: COMBAT_TILE_ constants */
+    unsigned char terrain[COMBAT_MAP_HEIGHT][COMBAT_MAP_WIDTH];        /* [y][x] COMBAT_SQUARE_ constants */
+    /* [y][x] COMBAT_ROAD_ bits: a road's pieces, or Floating Island */
+    unsigned char roads[COMBAT_MAP_HEIGHT][COMBAT_MAP_WIDTH];
+    unsigned char walking_costs[COMBAT_MAP_HEIGHT][COMBAT_MAP_WIDTH];  /* [y][x] walking cost, 0xFF impassable */
+    unsigned char flying_costs[COMBAT_MAP_HEIGHT][COMBAT_MAP_WIDTH];   /* [y][x] flying cost, 0xFF off the map */
+    /* [y][x] the walking costs again, for a move kind (3) no unit has */
+    unsigned char unused_walking_costs[COMBAT_MAP_HEIGHT][COMBAT_MAP_WIDTH];
+    unsigned char sailing_costs[COMBAT_MAP_HEIGHT][COMBAT_MAP_WIDTH];  /* [y][x] sailing cost, 0xFF impassable */
     int num_decorations;
     int decoration_x[100];                /* screen x */
     int decoration_y[100];                /* screen y */
@@ -1829,7 +3094,7 @@ struct Combat_Map {
     int feature_x[100];                   /* screen x */
     int feature_y[100];                   /* screen y */
     int feature_pictures[100];            /* CMBGRASS-like file entries 53-57 */
-    unsigned char mud[22][21];            /* [y][x] 1 where Earth to Mud was cast */
+    unsigned char mud[COMBAT_MAP_HEIGHT][COMBAT_MAP_WIDTH];            /* [y][x] 1 where Earth to Mud was cast */
     int structure;                     /* a STRUCTURE_ constant */
     int num_houses;
     int house_x[16];                      /* square x */
@@ -1840,8 +3105,8 @@ struct Combat_Map {
     int wall_of_fire;
     int wall_of_darkness;
     int plane;
-    signed char city_enchantments[26];    /* the city's, owner + 1 or 0 */
-    char pad1598[0x15F8 - 0x1598];
+    signed char city_enchantments[NUM_CITY_SPELLS];    /* the city's, owner + 1 or 0 */
+    char unused_1598[96];
 };
 /* Combat_Map.roads bits. A road square's pieces join it to the neighbouring road squares, north
    being y - 1 and west x - 1; a Floating Island's squares have COMBAT_ROAD_FLOATING_ISLAND. */
@@ -1861,13 +3126,11 @@ struct Combat_Map {
 #define AI_WALLS_WALL_OF_DARKNESS   0x04
 struct Destroyed_Building {
     char city;
-    char pad1;
     int building;
 };
 struct Disbanded_Unit {
     int unit_type;
-    char reason;  /* 0 lack of food, 1 lack of gold, 2 lack of mana, 3 no room for new units, 4 drowned */
-    char pad3;
+    char reason;  /* DISBANDED_ constants */
 };
 struct Killed_Unit {
     int unit_type;
@@ -1880,25 +3143,23 @@ struct Race_Type {
     int forbidden_buildings[7];  /* building_data indices */
     int outpost_growth;          /* percent added to an outpost's chance to grow */
     int population_growth;       /* added to a city's growth points, -2 .. +2 */
-    int house_type;              /* 0 normal houses, 1 tree houses, 2 mud huts */
+    int house_type;              /* a HOUSES_ constant */
 };
 struct City_Data {
-    char name[0x0E];                         /* a "CITYNAME" name, which Pick_City_Name gives it */
+    char name[14];                           /* a "CITYNAME" name, which Pick_City_Name gives it */
     char race;
     char x, y, plane, owner;                 /* the last is a wizard index or PLAYER_NEUTRAL */
     char size;                               /* CITY_OUTPOST .. CITY_CAPITAL */
     signed char population;                  /* in thousands; 0 for an outpost */
     signed char farmers;
     char sold_building;                      /* 1 once a building is sold this turn */
-    char pad17;
     int population_tens;                     /* tens of people beyond the thousands; 100 adds a thousand */
     char known_to_wizards;                   /* one bit per wizard that knows of the city */
-    char pad1B;
     int producing;                           /* BUILDING_ constant, PRODUCING_UNIT + unit type, or
                                                 PRODUCING_COMPUTER_CHOOSES */
     char num_buildings;
-    signed char buildings[0x43 - 0x1F];      /* per building: NOT_BUILT, REPLACED, BUILT or SOLD */
-    unsigned char city_spells[0x5D - 0x43];  /* per city spell: 0 none, else its caster's wizard index + 1 */
+    signed char buildings[NUM_BUILDINGS];               /* per building: NOT_BUILT, REPLACED, BUILT or SOLD */
+    signed char city_spells[NUM_CITY_SPELLS];           /* per city spell: 0 none, else its caster's wizard index + 1 */
     unsigned char production;                /* per turn */
     int production_accumulated;              /* toward the building or unit under way */
     unsigned char gold;                      /* per turn */
@@ -1906,13 +3167,14 @@ struct City_Data {
     unsigned char power;                     /* per turn */
     unsigned char research;                  /* per turn */
     unsigned char food;                      /* per turn */
-    char road_connections[0x72 - 0x65];      /* one bit per city joined to this one by road */
+    char road_connections[ROAD_CONNECTION_BYTES];               /* one bit per city joined to this one by road */
 };
 struct Path_Map {
     char move_cost[MAP_HEIGHT][MAP_WIDTH];  /* cost of entering each square; -1: cannot be entered */
-    char pad960[0x12C0 - 0x960];
+    char total_cost[MAP_HEIGHT][MAP_WIDTH]; /* cost of the cheapest path to each square found so far */
     int prev_square[MAP_WIDTH * MAP_HEIGHT];   /* y * 60 + x of the square before each on its cheapest path;
                                                   its own when none */
+    int path_squares[256];    /* the squares of the path being followed back, from its end */
 };
 struct Lair_Site {
     char x;
@@ -1924,15 +3186,12 @@ struct Lair_Site {
     unsigned char guard1_count;  /* low 4 bits left, high 4 bits at the start */
     unsigned char guard2_unit_type;
     unsigned char guard2_count;  /* low 4 bits left, high 4 bits at the start */
-    char pad9;
     int gold;
     int mana;
-    char spell_or_special;                          /* 0 none, 1-4 a spell of that rarity, 5 one spell book
-                                           or retort, 6 two */
+    char spell_or_special;                          /* see LAIR_VERY_RARE_SPELL */
     char flags;                          /* bit 0 prisoner, bits 1-2 first and second guards
                                            scouted */
     char num_items;
-    char pad11;
     int item_value_1;            /* the item values are indexed from here */
     int item_value_2;
     int item_value_3;
@@ -1942,7 +3201,7 @@ struct Lair_Site {
 struct Tower_Site {
     signed char x, y;
     signed char owner;  /* wizard who cleared it, or PLAYER_NONE */
-    char pad3;
+    char unused_3;
 };
 struct Fortress_Site {
     char x;
@@ -1956,11 +3215,11 @@ struct Magic_Node {
     signed char plane;
     signed char owner;                /* PLAYER_NONE for none */
     signed char power;                /* number of aura squares: 5-10 Arcanus, 10-20 Myrror */
-    signed char aura_x[0x19 - 0x05];  /* map column of each aura square, the first the node's own */
-    signed char aura_y[0x2D - 0x19];  /* map row of each aura square */
+    signed char aura_x[20];           /* map column of each aura square, the first the node's own */
+    signed char aura_y[20];           /* map row of each aura square */
     signed char type;                 /* NODE_ constants */
     signed char flags;
-    char pad2F;
+    char unused_2F;
 };
 /* Bits of a Magic_Node's flags */
 #define NODE_WARPED 0x01  /* under Warp Node */
@@ -1976,24 +3235,22 @@ struct Overland_Unit {
     char dest_x, dest_y;   /* ORDER_PURIFY and ORDER_AI_WAIT of the AI reuse the first as a turn count */
     char order;          /* ORDER_ constants */
     char level;
-    char padD;
     int experience;
-    char move_blocked;             /* 1 when it could not leave its square on a go to or move order; cleared
+    unsigned char move_blocked;             /* 1 when it could not leave its square on a go to or move order; cleared
                                       each computer turn */
     char damage;           /* hit points lost, over all its figures */
     char draw_priority;    /* unit shown on its square: melee + range, +50 transports, -1 hidden */
-    char pad13;
     int in_tower;          /* 1 when it stands at a tower, on both planes */
     char scouting;
     signed char mutations;   /* bits 0-1 weapon quality, 4/8/0x10 Chaos Channels, 0x20 undead,
                            0x40/0x80 stasis */
     long enchantments;     /* ENCHANTMENT_ bits */
-    char road_turns_left;  /* turns left building a road, -1 none */
+    char road_turns_left;  /* turns left building a road; 99, which nothing sets, also ends it */
     char road_from_x;
     char road_from_y;
-    char pad1F;
 };
 /* Bits of an Overland_Unit's mutations */
+#define MUTATION_WEAPON 0x03             /* a WEAPON_ constant */
 #define MUTATION_DEMON_SKIN 0x04         /* Chaos Channels: +3 defense */
 #define MUTATION_DEMON_WINGS 0x08        /* Chaos Channels: flying */
 #define MUTATION_FIRE_BREATH 0x10        /* Chaos Channels: Fire Breath 2 */
@@ -2035,7 +3292,7 @@ struct Overland_Unit {
 #define ENCHANTMENT_RIGHTEOUSNESS    0x40000000L
 #define ENCHANTMENT_INVULNERABILITY  0x80000000L
 struct Player_Hero {
-    char pad0[0x0E];
+    char name[14];
     int experience;
 };
 struct Hero_Stats {
@@ -2043,7 +3300,6 @@ struct Hero_Stats {
     long abilities;
     signed char caster;     /* Caster rank, 0 none */
     signed char spells[4];  /* spell_data indices, 0 none */
-    char padB;
 };
 /* Bits of a hero's abilities (Hero_Stats, Hero_Template); a SUPER_ bit is the ability's stronger
    form, which the unit view marks with "}". */
@@ -2074,18 +3330,17 @@ struct Hero_Stats {
 struct Wizard_Hero {
     int unit_idx;       /* unit_list index, -1 for an empty place */
     char name[14];
-    int items[3];       /* item_list indices, -1 for an empty slot */
-    int item_slots[3];  /* per slot: 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc */
+    int items[NUM_HERO_ITEMS];  /* item_list indices, -1 for an empty slot */
+    int item_slots[3];  /* ITEM_SLOT_ constants */
 };
 struct Wizard_Record {
     signed char portrait;
     char name[20];
     char capital_race;
     signed char banner;
-    char pad17;
     int personality;                  /* PERSONALITY_ constants */
     int objective;                    /* OBJECTIVE_ constants */
-    char pad1C[0x22 - 0x1C];
+    char unused_1C[6];
     int spell_of_mastery_research;    /* research points; lowered by half of each spell learned */
     int fame;
     int power;
@@ -2093,14 +3348,13 @@ struct Wizard_Record {
     char research_percent;            /* percent of the magic income; the three shares add to 100 */
     signed char mana_percent;
     signed char skill_percent;
-    char pad2D;
     int summoning_circle_x;
     int summoning_circle_y;
     int summoning_circle_plane;
-    int research_spells[8];           /* spell numbers, 0 for an empty choice */
-    char pad44[0x48 - 0x44];
+    int research_spells[NUM_RESEARCH_CHOICES];           /* spell numbers, 0 for an empty choice */
+    char unused_44[4];
     int average_unit_cost;
-    char pad4A[0x4C - 0x4A];
+    char unused_4A[2];
     int combat_skill_left;
     int casting_cost_left;
     int casting_cost;
@@ -2108,7 +3362,7 @@ struct Wizard_Record {
     int skill_left;
     int skill;
     int tax_rate;                     /* 0..6: 0 to 3 GP per population in steps of .5 */
-    int spell_books[5];               /* by realm: Nature, Sorcery, Chaos, Life, Death */
+    int spell_books[NUM_BOOK_REALMS]; /* by realm: Nature, Sorcery, Chaos, Life, Death */
     signed char alchemy;
     char warlord;
     signed char chaos_mastery;
@@ -2127,68 +3381,70 @@ struct Wizard_Record {
     signed char conjurer;
     signed char charismatic;
     signed char artificer;
-    struct Wizard_Hero heroes[6];
-    char pad11E[2];
-    int vault_items[4];               /* item numbers, -1 for an empty slot */
-    char contacted[6];                /* per wizard: 1 once met */
-    int treaty_interest[6];           /* per wizard, -200..120 */
-    int peace_interest[6];            /* per wizard, -200..200 */
-    int exchange_interest[6];         /* per wizard */
-    signed char relations[6];         /* per wizard, -100 (Hate) to 100 (Harmony) */
-    signed char treaty[6];            /* per wizard: TREATY_ constants */
-    int diplomacy_reaction[6];        /* per wizard: the change of mood behind the pending message */
-    char diplomacy_message[6];        /* per wizard: the message the wizard opens with, a MESSAGE_ constant */
-    int diplomacy_subject[6];         /* per wizard: wizard, spell or unit type the message names */
-    char diplomacy_city[6];           /* per wizard: city the message names */
-    signed char base_relations[6];    /* per wizard: the mood (-100..100) drifts toward it */
-    signed char greeting_state[6];    /* per wizard: 0 not met, 1 met (greeting due), 2 greeted */
-    signed char broken_treaty[6];     /* per wizard: the TREATY_WIZARD_PACT or TREATY_ALLIANCE last broken */
-    int proposed_enemy[6];                     /* per wizard: the wizard named by DIPLOMSG_PROPOSED_ENEMY;
+    struct Wizard_Hero heroes[MAX_HIRED_HEROES];
+    char unused_11E[2];
+    int vault_items[NUM_VAULT_ITEMS]; /* item numbers, -1 for an empty slot */
+    char contacted[NUM_PLAYERS];                /* per wizard: 1 once met */
+    int treaty_interest[NUM_PLAYERS];           /* per wizard, -200..120 */
+    int peace_interest[NUM_PLAYERS];            /* per wizard, -200..200 */
+    int exchange_interest[NUM_PLAYERS];         /* per wizard */
+    signed char relations[NUM_PLAYERS];         /* per wizard, -100 (Hate) to 100 (Harmony) */
+    signed char treaty[NUM_PLAYERS];            /* per wizard: TREATY_ constants */
+    int diplomacy_reaction[NUM_PLAYERS];        /* per wizard: the change of mood behind the pending message */
+    char diplomacy_message[NUM_PLAYERS];        /* per wizard: the message the wizard opens with, a MESSAGE_ constant */
+    int diplomacy_subject[NUM_PLAYERS];         /* per wizard: wizard, spell or unit type the message names */
+    char diplomacy_city[NUM_PLAYERS];           /* per wizard: city the message names */
+    signed char base_relations[NUM_PLAYERS];    /* per wizard: the mood (-100..100) drifts toward it */
+    signed char greeting_state[NUM_PLAYERS];    /* per wizard: GREETING_ constants */
+    signed char broken_treaty[NUM_PLAYERS];     /* per wizard: the TREATY_WIZARD_PACT or TREATY_ALLIANCE last broken */
+    int proposed_enemy[NUM_PLAYERS];                     /* per wizard: the wizard named by DIPLOMSG_PROPOSED_ENEMY;
                                                   the game only clears it */
-    signed char hidden_relations[6];  /* per wizard: added to the mood in every diplomacy roll */
-    signed char break_alliance_target[6];
-    signed char reply_message[6];
-    int tribute_spell[6];
-    char incentive_spell[6];
-    int exchange_spell_wanted[6];
-    int exchange_spells[6][6];
-    char num_exchange_spells[6];
-    int incentive_gold[6];
-    signed char war_request_target[6];
-    char pad230[0x23C - 0x230];
-    int proposed_gold[6];                     /* per wizard: the gold DIPLOMSG_GOLD and DIPLOMSG_GOLD_OFFER
+    signed char hidden_relations[NUM_PLAYERS];  /* per wizard: added to the mood in every diplomacy roll */
+    signed char break_alliance_target[NUM_PLAYERS];
+    signed char reply_message[NUM_PLAYERS];
+    int tribute_spell[NUM_PLAYERS];
+    char incentive_spell[NUM_PLAYERS];
+    int exchange_spell_wanted[NUM_PLAYERS];
+    int exchange_spells[NUM_PLAYERS][6];
+    char num_exchange_spells[NUM_PLAYERS];
+    int incentive_gold[NUM_PLAYERS];
+    signed char war_request_target[NUM_PLAYERS];
+    char unused_230[12];
+    int proposed_gold[NUM_PLAYERS];                     /* per wizard: the gold DIPLOMSG_GOLD and DIPLOMSG_GOLD_OFFER
                                                  name; the game never sets it */
-    char pending_proposal[6];                    /* per wizard: nonzero queues MESSAGE_OFFERS_GOLD_FOR_WAR
+    char pending_proposal[NUM_PLAYERS];                    /* per wizard: nonzero queues MESSAGE_OFFERS_GOLD_FOR_WAR
                                                     (Choose_Diplomacy_Messages); cleared with proposed_enemy
                                                     at turn's end; the game never sets it */
-    signed char threats[6];
-    char border_warnings[6];          /* per wizard: 0, 1 warned, 2 warned twice; then the pact or alliance breaks */
+    signed char threats[NUM_PLAYERS];
+    char border_warnings[NUM_PLAYERS];          /* per wizard: 0, 1 warned, 2 warned twice; then the pact or
+                                                   alliance breaks */
     unsigned research_left;           /* research points left on the spell being researched */
     int mana;
     long skill_points;
     int researching_spell;            /* spell number; negative once learned until a new one is chosen */
-    char spell_status[6][40];         /* by realm and spell: SPELL_STATUS_ constants */
-    char banished_wizards[0x356 - 0x354];       /* a bit (Near_Set_Bit) for each wizard the human banished
+    char spell_status[NUM_REALMS][SPELLS_PER_REALM];         /* by realm and spell: SPELL_STATUS_ constants */
+    char banished_wizards[2];                   /* a bit (Near_Set_Bit) for each wizard the human banished
                                                    or defeated */
     int gold;
-    char pad358[0x35A - 0x358];
+    char unused_358[2];
     int astrologer_magic_power;
     int astrologer_spell_research;
     int astrologer_army_strength;
     int population_rating;            /* population of the wizard's cities / 10 */
-    char historian[0x120];            /* one score per turn, 0..160, drawn as the Historian graph */
-    signed char enchantments[24];
+    unsigned char historian[HISTORIAN_TURNS];              /* one score per turn, 0..160, drawn as the
+                                                              Historian graph */
+    signed char enchantments[NUM_GLOBAL_ENCHANTMENTS];
     int ai_mode;                      /* AI_MODE_ constants, chosen again every 16..25 turns (AI_Set_Mode) */
-    char pad49C[0x49E - 0x49C];
-    int hostility[6];                 /* per wizard: 0 none, 2 hostile, 3 war, 4 more so */
+    char unused_49C[2];
+    int hostility[NUM_PLAYERS];                 /* per wizard: HOSTILITY_ constants */
     int hostility_timer;              /* turns */
     int ai_mode_timer;                /* turns */
     int power_distribution_timer;     /* turns */
-    signed char peace_turns[6];       /* per wizard: turns left without declaring war */
+    signed char peace_turns[NUM_PLAYERS];       /* per wizard: turns left without declaring war */
     int unused_4B6, unused_4B8;
     int target_wizard_idx;            /* index into the list of hostile wizards, -1 none */
     int unused_4BC;
-    char pad4BE[0x4C4 - 0x4BE];
+    char unused_4BE[6];
     int primary_realm;                /* realm with the most spell books */
     int secondary_realm;              /* realm with the next most */
 };
@@ -2242,31 +3498,30 @@ struct Random_Events {
     int blue_conjunction_status;
     int blue_conjunction_duration;
     int mana_short_status;
-    int mana_short_duration;   /* the record is 100 bytes, as the save game writes it */
+    int mana_short_duration;
 };
 struct Spell_Book_Page {
-    char title[0x10];
-    int spells[6];  /* spell numbers; negative: not yet known */
+    char title[16];
+    int spells[SPELLS_PER_PAGE];  /* spell numbers; negative: not yet known */
     signed char num_spells;
-    char pad1D;
 };
 struct Combat_Effect {
     int picture;     /* COMPIX.LBX image; -1 for an empty slot */
     int help_entry;  /* record of HELP.LBX entry 2 to show */
-    char name[0x1A];
+    char name[26];
 };
 struct Building_Type {
-    char pad0[0x14];
-    int building_1_or_terrain;  /* first building needed (0 none); over 100, a terrain the city must have near it */
+    char name[20];
+    int building_1_or_terrain;  /* first building needed (0 none), or a BUILDING_TERRAIN_ constant */
     int building_2;             /* second building needed (0 none) */
     int replaces;               /* building it takes the place of, -1 none */
-    char pad1A[0x20 - 0x1A];
+    char unused_1A[6];
     int maintenance;            /* gold per turn, stored negative */
-    char pad22[0x28 - 0x22];
+    char unused_22[6];
     int unused_28;
-    char pad2A[0x2C - 0x2A];
+    char unused_2A[2];
     int cost;                   /* production; sells for a third */
-    char pad2E[0x30 - 0x2E];
+    char unused_2E[2];
     int shape;                  /* lot in the city view: 0 2x2, 1 3 wide by 2, 2 2 wide by 3, 3 3x3 */
     int category;               /* 0-9: the computer players' build weight (ai_building_category_weight) and
                                    objective bonus (ai_building_objective_bonus) */
@@ -2285,7 +3540,6 @@ struct City_View_Area {
    an item the city can no longer produce. */
 struct Production_Report {
     signed char city;  /* city_list index; -1 once reported */
-    char pad1;
     int producing;     /* the building completed, or minus the item no longer producible */
 };
 /* A help region: a screen rectangle, in pixels and edges included, whose help (Show_Help) is
@@ -2296,6 +3550,58 @@ struct Help_Region {
     int y1;
     int x2;
     int y2;
+};
+/* Game_Settings: the game's settings, its save slots and the Hall of Fame, which MAGIC.SET holds. The
+   first 18 are the settings screen's options, 1 for on. */
+struct Game_Settings {
+    int sound_effects;
+    int background_music;
+    int event_music;
+    int unused_city_spell_events;
+    int unused_overland_spell_events;
+    int unused_summoning_events;
+    int end_of_turn_summary;
+    int raze_city;
+    int random_events_enabled;
+    int end_of_turn_wait;
+    int strategic_combat_only;
+    int auto_unit_information;
+    int enemy_moves;
+    int enemy_spells;
+    int spell_book_ordering;
+    int spell_animations;
+    int show_node_owners;
+    int expanding_help;
+    int sound_mode;                    /* PLAY_ constants */
+    int input_mode;                    /* INPUT_ constants */
+    int setup_difficulty;              /* the choices for the next new game: DIFFICULTY_ constants */
+    int setup_opponents;               /* 1 to 4 */
+    int setup_land_size;               /* LAND_ constants */
+    int setup_magic;                   /* MAGIC_ constants */
+    int save_slot_used[8];             /* 1 if SAVEn.GAM holds a game */
+    char save_game_names[NUM_SAVE_SLOTS][20];
+    int movement_animations;
+    char hall_of_fame_names[NUM_HALL_OF_FAME][20];
+    int hall_of_fame_scores[NUM_HALL_OF_FAME];
+    int hall_of_fame_races[NUM_HALL_OF_FAME];
+};
+/* Sound_Config: the sound cards INSTALL found or was told of, which CONFIG.MOM holds. A driver is
+   a CARD_ constant. */
+struct Sound_Config {
+    int music_io;      /* I/O port */
+    int music_driver;
+    int music_irq;
+    int digi_io;
+    int digi_driver;
+    int digi_irq;
+    int digi_dma;
+    char unused_rest[4];
+};
+/* Message_Header: a diplomacy message's record in DIPLOMSG.LBX entry 0. */
+struct Message_Header {
+    int music;         /* which of the wizard's music to play, as Play_Diplomacy_Music takes it */
+    int mood;          /* the portrait_mood to show */
+    int num_variants;  /* texts to choose from */
 };
 struct Combat_Vortex {
     int x;
@@ -2321,8 +3627,7 @@ struct Combat_Draw_Entry {
     int frame;         /* for a unit figure, 1 while it walks, instead */
     int anchor_y;      /* pixels up from the point to the image's top */
     int anchor_x;      /* pixels left from the point to the image's left edge */
-    int kind;          /* 0 still, 1 unit figure, 2 cycling (combat_spell_frame), 3 missile (missile_frame),
-                          4 recoloured decoration */
+    int kind;          /* a DRAW_ constant */
     int owner;
     int facing;        /* 0-7, from the start to the target tile */
     int enchantment_outline;
@@ -2359,7 +3664,7 @@ struct Control {
             int unused;
             int background;         /* fill colour behind the text, 0 for none */
             int right_align;        /* nonzero: drawn right-aligned */
-            int cursor_style;       /* 0 rising block, 1 underline */
+            int cursor_style;       /* ENTRY_CURSOR_ constants */
             int max_len;
             char *cursor_colors;    /* the cursor's colour on each line */
         } text_entry;
@@ -2401,7 +3706,7 @@ struct Control {
             int background;         /* fill colour behind the text, 0 for none */
             int unused[2];
             int max_len;
-            int font_style;         /* 1 shadow up, -1 shadow down, else plain */
+            int font_style;         /* TEXT_FIELD_ constants */
         } text_field;
         struct {                    /* type 12 */
             int unused;
@@ -2412,44 +3717,35 @@ struct Control {
         } grid;
     } u;
     char hotkey;        /* upper-cased key that picks it; 0 for none */
-    char pad25[0x26 - 0x25];
 };
 struct Emm_Handle {
     char name[9];
     char reserved;  /* 0 an LBX file kept across programs; 1 counted against the EMM reserve, freed before exec */
     int handle;
 };
-struct Magic_Exe_Race_Type {
-    char *name;
-    int num_forbidden_buildings;
-    int forbidden_buildings[10];  /* building indices; [7] .. [9] hold race_types' outpost_growth,
-                                     population_growth, house_type */
-};
 struct Item_Power {
     char *name;
     char *description;        /* e.g. ", life draining" */
     unsigned long power_bit;  /* the power's bit in an item's powers */
 };
-struct Ai_Landmass_Plan {                 /* one per plane; each player's 180 bytes at player * 180: target
-                                             x, y and AI state of 60 landmasses */
+struct Ai_Landmass_Plan {                 /* one per plane and player: by landmass, its target square and state */
     signed char target_x[NUM_LANDMASSES];
     signed char target_y[NUM_LANDMASSES];
-    signed char status[780];      /* LANDMASS_ constants */
+    signed char status[NUM_LANDMASSES];      /* LANDMASS_ constants */
 };
 struct Path_Cache_Entry {
     int start_x;                       /* -1: record free */
     int start_y, dest_x, dest_y, plane;
     int num_steps;
-    signed char step_x[0x23];          /* each step after the start, to the destination */
-    signed char step_y[0x23];
-    signed char step_move_cost[0x23];  /* moves each step costs */
+    signed char step_x[MAX_CACHED_STEPS];            /* each step after the start, to the destination */
+    signed char step_y[MAX_CACHED_STEPS];
+    signed char step_move_cost[MAX_CACHED_STEPS];    /* moves each step costs */
 };
 struct Defeat_Frame {
     int x;              /* screen column of the picture's top left */
     int y;              /* screen row of the picture's top left */
     int angle;          /* rotation, degrees */
     signed char scale;  /* size, percent */
-    char pad7;
 };
 /* One unit of the group on the selected map square (Build_Group_At_Square). */
 struct Group_Unit {
@@ -2458,11 +3754,11 @@ struct Group_Unit {
 };
 /* One record of HELP.LBX entry 2: an item of help, which Show_Help shows with those chained after it. */
 struct Help_Record {
-    char title[0x1E];        /* drawn beside the picture */
-    char picture_lbx[0x0E];  /* LBX file of its picture; "" none */
+    char title[30];          /* drawn beside the picture */
+    char picture_lbx[14];    /* LBX file of its picture; "" none */
     int picture_entry;       /* entry of the picture in that LBX */
     int next_record;         /* record shown after it: -1 the following one, 0 none */
-    char text[0x3E8];        /* wrapped below the title, 180 pixels wide; "" none */
+    char text[1000];         /* wrapped below the title, 180 pixels wide; "" none */
 };
 struct Starting_Spells {
     int nature_common_spells[10];        /* spell numbers, 0 none */
@@ -2483,8 +3779,8 @@ struct Timbre_Entry {
 };
 struct Driver_Description {
     int api_version;             /* the AIL API version the driver needs, times 100: 210 is 2.10 */
-    int driver_type;             /* 2 digitised sound (DSP), 3 XMIDI music */
-    char data_suffix[0x0C - 4];  /* 4 bytes, ended by 0; then the far address of its device names */
+    int driver_type;             /* XMIDI_DRIVER or DSP_DRIVER */
+    char data_suffix[8];         /* 4 bytes, ended by 0; then the far address of its device names */
     int io_port;                 /* -1 none */
     int irq;                     /* -1 none */
     int dma_channel;             /* -1 none */

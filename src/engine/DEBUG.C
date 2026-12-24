@@ -12,7 +12,7 @@ int far Debug_Quit_With_Memory_Report(void)
 {
     if (debug_disabled == 1) return 0;
     Quit_With_Memory_Report();
-    /* No return value here: Quit_With_Memory_Report does not return, and the bytes have none. */
+    /* No return value here: Quit_With_Memory_Report does not return. */
 }
 
 /*
@@ -29,7 +29,7 @@ int far Save_Screen_Dump(void)
     char file_name[16];
     char digits[16];
     register int file;    /* a FILE *, as GLOBALS.H declares fopen */
-    register unsigned i;
+    unsigned i;
 
     if (debug_disabled == 1) return 0;
     /* Read the page on screen (draw_page_seg) and keep the mouse handler from redrawing the cursor. */
@@ -62,7 +62,7 @@ int far Save_Screen_Dump(void)
        no flags, 5 ticks per frame, then 110 reserved bytes. */
     dword = 0xfdb0L;
     fwrite(&dword, 4, 1, file);
-    word = 0xaf11; fwrite(&word, 2, 1, file);
+    word = 0xAF11; fwrite(&word, 2, 1, file);
     word = 1; fwrite(&word, 2, 1, file);
     word = 320; fwrite(&word, 2, 1, file);
     word = 200; fwrite(&word, 2, 1, file);
@@ -73,7 +73,7 @@ int far Save_Screen_Dump(void)
     for (i = 0; i < 55; i++) fwrite(&word, 2, 1, file);
     /* Frame header: frame size, magic F1FAh, 2 chunks, 8 reserved bytes. */
     dword = 0xfd20L; fwrite(&dword, 4, 1, file);
-    word = 0xf1fa; fwrite(&word, 2, 1, file);
+    word = 0xF1FA; fwrite(&word, 2, 1, file);
     word = 2; fwrite(&word, 2, 1, file);
     dword = 0; fwrite(&dword, 4, 1, file);
     fwrite(&dword, 4, 1, file);
@@ -85,7 +85,7 @@ int far Save_Screen_Dump(void)
     word = 0; fwrite(&word, 2, 1, file);
     for (i = 0; i < 4; i++) {
         Read_Palette_Quarter(i, buffer);
-        fwrite(buffer, 0xc0, 1, file);
+        fwrite(buffer, 0xC0, 1, file);
     }
     /* FLI_COPY (16) chunk: the 64000 pixels, row by row out of the four planes. */
     dword = 0xfa06L; fwrite(&dword, 4, 1, file);
@@ -96,7 +96,7 @@ int far Save_Screen_Dump(void)
     }
     /* Ring frame: a 16-byte frame header with no chunks. */
     dword = 16; fwrite(&dword, 4, 1, file);
-    word = 0xf1fa; fwrite(&word, 2, 1, file);
+    word = 0xF1FA; fwrite(&word, 2, 1, file);
     dword = 0;
     word = 0; fwrite(&word, 2, 1, file);
     fwrite(&dword, 4, 1, file);
@@ -220,7 +220,7 @@ int far Is_Debug_Disabled(void)
  */
 void far Copy_Screen_Rectangle_To_Bitmap(int left, int top, int right, int bottom, unsigned bitmap)
 {
-    register int width, height;
+    int width, height;
 
     Set_Draw_To_Back_Page();
     width = right - left + 1;

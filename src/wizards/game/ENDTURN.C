@@ -2,7 +2,7 @@
  * The end of a turn, and recomputing the cities' economy and farmers.
  */
 #include "GLOBALS.H"
-char unused_end_turn_bytes[2] = {0, 0};
+char unused_end_turn_bytes[2] = {0};
 long turn_random_seed = 0x2A57; /* random number state kept from one turn's end to the next */
 
 /* Ends the overland turn: the computer wizards move, then income, research, events, upkeep,
@@ -31,7 +31,7 @@ void far Process_End_Of_Turn(void)
         Collect_Mana_Research_Skill();
         Learn_Researched_Spells();
         Stop_Shortage_Flash();
-        if (debug_auto_end_turn == 0 && random_events_enabled == 1)
+        if (debug_auto_end_turn == 0 && settings.random_events_enabled == 1)
             Roll_Random_Event();
         Apply_Random_Events();
         Pay_Upkeep();
@@ -43,7 +43,7 @@ void far Process_End_Of_Turn(void)
             /* Grand Vizier: the human player's cities left for the computer to choose, and one in four of
                those on Housing or Trade Goods */
             for (i = 0; i < city_count; i++) {
-                if (city_list[i].owner == 0) {
+                if (city_list[i].owner == PLAYER_HUMAN) {
                     choose = 0;
                     if (city_list[i].producing == PRODUCING_COMPUTER_CHOOSES)
                         choose = 1;
@@ -82,7 +82,7 @@ void far Process_End_Of_Turn(void)
             wizard_records[time_stop_player - 1].mana = 0;
             /* wizard_records[time_stop_player - 1].enchantments[GLOBAL_TIME_STOP], Time Stop: BCC folds the
                -1 record into one displacement only in this form. */
-            wizard_records[time_stop_player].enchantments[GLOBAL_TIME_STOP - (int)sizeof(struct Wizard_Record)] = 0;
+            wizard_records[time_stop_player].enchantments[GLOBAL_TIME_STOP - sizeof(struct Wizard_Record)] = 0;
             if (time_stop_player == 1)
                 global_spells_dissipated = 1;
             time_stop_player = 0;
@@ -99,16 +99,16 @@ void far Process_End_Of_Turn(void)
     Check_Background_Music();
     game_turn++;
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].gold > 30000)
-            wizard_records[i].gold = 30000;
-        if (wizard_records[i].mana > 30000)
-            wizard_records[i].mana = 30000;
+        if (wizard_records[i].gold > MAX_GOLD)
+            wizard_records[i].gold = MAX_GOLD;
+        if (wizard_records[i].mana > MAX_MANA)
+            wizard_records[i].mana = MAX_MANA;
     }
     Start_Shortage_Flash();
     Autosave_Every_Fourth_Turn();
     Update_All_City_Economies();
     turn_random_seed = Get_Random_Seed();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
 }
 
 /* Recomputes every city's economy, raises its farmers to the fewest that feed it, then

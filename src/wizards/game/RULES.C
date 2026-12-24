@@ -6,9 +6,9 @@
  * home_city 0..1999 is the city that built it: its Fighters Guild, War College and Altar of Battle
  * give experience, its Alchemists Guild and ores its weapon quality (the owner's Alchemy at least
  * magic weapons), the owner's Doom Mastery Chaos Channels; Settlers cost it a thousand people, and
- * a city they empty is removed. home_city 2000 (combat summons,
- * lair guardians) passes the computer's 951 and everyone's 981 limits; -2 .. -4 start the unit at
- * level 1 .. 3; -1 is none.
+ * a city they empty is removed. home_city HOME_CITY_NO_LIMIT (combat summons,
+ * lair guardians) passes the computer's 951 and everyone's 981 limits; -1 - level starts the unit at
+ * that level; -1 is none.
  * Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950, 1980 and 2000 instead of 950,
  * 980 and 1000.
  */
@@ -16,8 +16,8 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
 {
     int player;
 
-    if (owner != 0 && unit_count > 950 && home_city != 2000) return 0;
-    if (home_city != 2000 && unit_count > 980) return 0;
+    if (owner != PLAYER_HUMAN && unit_count > MAX_UNITS_FOR_COMPUTER && home_city != HOME_CITY_NO_LIMIT) return 0;
+    if (home_city != HOME_CITY_NO_LIMIT && unit_count > MAX_UNITS_FOR_ALL) return 0;
     if (unit_count == MAX_UNITS) return 0;
     unit_list[unit_count].x = x;
     unit_list[unit_count].y = y;
@@ -33,27 +33,26 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
     unit_list[unit_count].dest_x = 0;
     unit_list[unit_count].dest_y = 0;
     unit_list[unit_count].order = ORDER_NONE;
-    unit_list[unit_count].level = 0;
+    unit_list[unit_count].level = LEVEL_RECRUIT;
     unit_list[unit_count].experience = 0;
     unit_list[unit_count].damage = 0;
     unit_list[unit_count].draw_priority = 0;
     unit_list[unit_count].enchantments = 0;
     unit_list[unit_count].mutations = 0;
     unit_list[unit_count].move_blocked = 0;
-    unit_list[unit_count].road_turns_left = -1;
-    if (home_city >= 0 && home_city < 2000) {
+    unit_list[unit_count].road_turns_left = NOT_BUILDING_ROAD;
+    if (home_city >= 0 && home_city < HOME_CITY_NO_LIMIT) {
         /* buildings: 1 built, 0 replaced by a better one */
         if (city_list[home_city].buildings[BUILDING_FIGHTERS_GUILD] == BUILT
             || city_list[home_city].buildings[BUILDING_FIGHTERS_GUILD] == REPLACED)
-            unit_list[unit_count].experience = level_experience[1];
+            unit_list[unit_count].experience = level_experience[LEVEL_REGULAR];
         if (city_list[home_city].buildings[BUILDING_WAR_COLLEGE] == BUILT
             || city_list[home_city].buildings[BUILDING_WAR_COLLEGE] == REPLACED)
-            unit_list[unit_count].experience = level_experience[2];
-        if ((signed char)city_list[home_city].city_spells[CITY_SPELL_ALTAR_OF_BATTLE] > 0)
-            unit_list[unit_count].experience = level_experience[3];
+            unit_list[unit_count].experience = level_experience[LEVEL_VETERAN];
+        if (city_list[home_city].city_spells[CITY_SPELL_ALTAR_OF_BATTLE] > 0)
+            unit_list[unit_count].experience = level_experience[LEVEL_ELITE];
         unit_list[unit_count].mutations = City_Weapon_Quality(home_city);
         if (unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) {  /* Settlers take a thousand people */
-            /* "-= 1" and "+= 1" on population, not "--" and "++": the compiler gives each its own code */
             city_list[home_city].population -= 1;
             if (city_list[home_city].population == 0) {
                 /* BUG: a fortress city of 1,000 people refused its Settlers keeps its thousand but
@@ -70,8 +69,9 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
                             && city_list[home_city].y == wizard_fortresses[player].y
                             && city_list[home_city].plane == wizard_fortresses[player].plane) {
                             city_list[home_city].population += 1;
-                            if (player == 0) {
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 11, 1, 150);
+                            if (player == PLAYER_HUMAN) {
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer,
+                                    TEXT_LAST_PEOPLE_STAY, 1, MESSAGE_RECORD_SIZE);
                                 Show_Warning(message_buffer);
                             }
                             return 0;
@@ -81,8 +81,8 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
                 Remove_City(home_city);
             }
         }
-        if (wizard_records[owner].alchemy > 0 && unit_list[unit_count].mutations == 0)
-            unit_list[unit_count].mutations = 1;  /* Magic Weapon */
+        if (wizard_records[owner].alchemy > 0 && unit_list[unit_count].mutations == WEAPON_NORMAL)
+            unit_list[unit_count].mutations = WEAPON_MAGIC;
         /* Doom Mastery, normal units */
         if (wizard_records[owner].enchantments[GLOBAL_DOOM_MASTERY] > 0
             && !(unit_types[unit_type].abilities & ABILITY_FANTASTIC))
@@ -136,7 +136,8 @@ int far Calculate_Spell_Cost(int player, int spell, int in_combat)
         }
         if (evil_omens == 1) cost = cost * 3 / 2;
     }
-    if ((spell_data[spell].eligibility == 0 || spell_data[spell].eligibility == 2 || spell_data[spell].eligibility == 3)
+    if ((spell_data[spell].eligibility == ELIGIBILITY_BOTH || spell_data[spell].eligibility == ELIGIBILITY_PROTECTION
+        || spell_data[spell].eligibility == ELIGIBILITY_COMBAT_WALL)
         && in_combat == 0)
         cost = cost * 5;
     cost -= (long)cost * reduction / 100;
@@ -175,7 +176,7 @@ int far Count_Wizard_Heroes(int player)
     int i;
 
     heroes = 0;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < MAX_HIRED_HEROES; i++) {
         if (wizard_records[player].heroes[i].unit_idx != -1) heroes++;
     }
     return heroes;
@@ -189,8 +190,8 @@ int far Count_Dead_Heroes(int player)
     int dead;
 
     dead = 0;
-    for (i = 0; i < 34; i++) {
-        if (hero_stats[player][i].level < 0 && hero_stats[player][i].level != -20) dead++;
+    for (i = 0; i < UNIT_HERO_CHOSEN; i++) {
+        if (hero_stats[player][i].level < 0 && hero_stats[player][i].level != HERO_LEVEL_GONE) dead++;
     }
     return dead;
 }
@@ -218,24 +219,24 @@ retry:  /* a goto, not a loop: a for (;;) with break gives other code */
     if (unit_count + 1 < MAX_UNITS) {
         do {
             tries++;
-            if (kind == 0) hero = Roll_Die(34) - 1;           /* Dwarf .. Chaos Warrior */
-            else if (kind == 1) hero = Roll_Die(24) - 1;      /* Dwarf .. Warlock */
+            if (kind == HERO_KIND_ANY) hero = Roll_Die(34) - 1;           /* Dwarf .. Chaos Warrior */
+            else if (kind == HERO_KIND_ORDINARY) hero = Roll_Die(24) - 1;      /* Dwarf .. Warlock */
             else hero = Roll_Die(10) + 23;                    /* Unknown .. Chaos Warrior */
             if (hero_stats[player][hero].level >= 0
-                /* Priestess, Paladin: Life */
-                && ((hero != 27 && hero != 28) || wizard_records[player].spell_books[REALM_LIFE] > 0)
-                /* Black Knight, Necromancer: Death */
-                && ((hero != 29 && hero != 32) || wizard_records[player].spell_books[REALM_DEATH] > 0)
+                && ((hero != UNIT_HERO_PRIESTESS && hero != UNIT_HERO_PALADIN)
+                || wizard_records[player].spell_books[REALM_LIFE] > 0)
+                && ((hero != UNIT_HERO_BLACK_KNIGHT && hero != UNIT_HERO_NECROMANCER)
+                || wizard_records[player].spell_books[REALM_DEATH] > 0)
                 && (unit_types[hero].cost - 100) / 10 <= fame)
                 found = 1;
         } while (found == 0 && tries < max_tries);
     }
-    if (kind == 2 && found == 0) {
+    if (kind == HERO_KIND_CHAMPION && found == 0) {
         /* BUG: Summon Champion with no champion left that the wizard can get finds another hero
            only if a single roll among all 34 heroes hits one it can get; else it finds none. tries
            is not reset before goto retry, so the do loop, already at max_tries, rolls once.
            Fixed in CP 1.60 (W285FIX). */
-        kind = 0;   /* no champion: the tries are used up, so one roll among all heroes */
+        kind = HERO_KIND_ANY;   /* no champion: the tries are used up, so one roll among all heroes */
         goto retry;
     }
     if (found == 0) return -1;
@@ -261,9 +262,9 @@ int far Calculate_Unit_Movement(int unit)
     enchantments = 0;
     if (unit_list[unit].hero_idx > -1) {
         items = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < NUM_HERO_ITEMS; i++) {
             if (items[i] > -1) {
-                if ((long)(item_list[items[i]].powers & POWER_ENDURANCE) > 0) item_endurance = 1;
+                if ((item_list[items[i]].powers & POWER_ENDURANCE) > 0) item_endurance = 1;
                 enchantments = enchantments | item_list[items[i]].powers;
                 item_movement += item_list[items[i]].movement;
             }
@@ -284,7 +285,7 @@ int far Calculate_Unit_Movement(int unit)
             }
         }
         if (wind_mastery > 0) movement = movement * 3 / 2;
-        if (wind_mastery < 0) movement = movement / 2;
+        if (wind_mastery < 0) movement /= 2;
     }
     return movement;
 }
@@ -314,22 +315,22 @@ void far Power_Cheat(void)
     int j;
     int i;
 
-    for (i = 0; i < 8; i++) wizard_records[0].research_spells[i] = SPELL_NONE;
+    for (i = 0; i < NUM_RESEARCH_CHOICES; i++) wizard_records[PLAYER_HUMAN].research_spells[i] = SPELL_NONE;
     for (i = 0; i < num_players; i++) {
         wizard_records[i].mana = 10000;
         wizard_records[i].gold = 10000;
         wizard_records[i].skill_points = 10000;
         wizard_records[i].skill = Calculate_Wizard_Skill(i);
         wizard_records[i].skill_left = wizard_records[i].skill;
-        for (realm = 0; realm <= 5; realm++) {
-            for (j = 0; j < 40; j++) {
+        for (realm = 0; realm <= REALM_ARCANE; realm++) {
+            for (j = 0; j < SPELLS_PER_REALM; j++) {
                 if (wizard_records[i].spell_status[realm][j] % 2 == 1)
                     wizard_records[i].spell_status[realm][j] = SPELL_STATUS_KNOWN;
             }
         }
     }
-    wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] = 1;
-    wizard_records[0].researching_spell = SPELL_NONE;
+    wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] = 1;
+    wizard_records[PLAYER_HUMAN].researching_spell = SPELL_NONE;
 }
 
 /* Returns a unit type's combat rating, as the AI weighs a lair's guards: the Defense_Rating of
@@ -340,7 +341,7 @@ void far Power_Cheat(void)
    Changed in CP 1.60 (W539): the unit type's To Hit raises its melee and ranged ratings. */
 int far Unit_Type_Rating(int unit_type)
 {
-    int hit_points;     /* later the Thrown, Breath or Gaze range: one variable, as the bytes need */
+    int hit_points;     /* later the Thrown, Breath or Gaze range */
     int rating;
 
     rating = 0;
@@ -368,7 +369,7 @@ int far Unit_Type_Rating(int unit_type)
 int far Unit_Rating(int unit)
 {
     int rating;
-    int hit_points;     /* later the Thrown, Breath or Gaze range: one variable, as the bytes need */
+    int hit_points;     /* later the Thrown, Breath or Gaze range */
 
     /* BUG: a computer unit whose unit type number equals the number of units in the game is
        weighed as whatever unit's record was left one past the last unit, not as 0. The test is
@@ -623,7 +624,6 @@ void far Remove_City_Production_Reports(int city)
     int i;
     int j;
 
-    /* "x -= 1" on these signed chars, not "x--": the compiler gives each its own code */
     for (i = 0; i < num_production_reports; i++) {
         if (production_reports[i].city > city) {
             production_reports[i].city -= 1;

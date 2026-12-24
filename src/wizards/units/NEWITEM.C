@@ -1,17 +1,17 @@
 #include "GLOBALS.H"
 int charges_choice_pictures[4];
 int charges_label_picture;
-char *known_embeddable_spells;   /* spell_data numbers, one byte each */
+unsigned char *known_embeddable_spells;   /* spell_data numbers, one byte each */
 int *chosen_item_type_pictures;
 int *item_type_pictures;
 int *listed_power_chosen;   /* 1 where the power at the same place in listed_item_powers is chosen */
-int *listed_item_powers;   /* item power numbers by column; -1 a gap between groups */
-char *itempow_records;   /* ITEMPOW.LBX records, 0x1E bytes each */
+int *listed_item_powers;   /* ITEM_POWER_ numbers by column */
+struct Item_Power_Record *itempow_records;   /* ITEMPOW.LBX entry 0 */
 int first_shown_spell_entry;   /* first spell shown of known_embeddable_spells, by pages of 28 */
 char *item_name_field_colors;
 int prev_item_picture_button;
 int item_name_field;
-int *item_power_fields;   /* -1000 for a gap */
+int *item_power_fields;   /* NO_CONTROL for a gap */
 int next_item_picture_button;
 int item_screen_done_button;
 int *item_type_buttons;
@@ -21,7 +21,7 @@ int unused_item_spell_embedded;
 int new_item_picture;
 int item_done_button_picture;
 int num_chosen_item_powers;
-int chosen_item_powers[4];   /* item power numbers; -2 none */
+int chosen_item_powers[MAX_ITEM_POWERS];   /* ITEM_POWER_ numbers */
 int power_column_lengths[3];   /* entries in each column, gaps included */
 int new_item_cost;   /* mana */
 int item_type_bit;   /* 1 << item type */
@@ -35,7 +35,7 @@ void far Load_New_Item_Screen(void)
     int i;
     int background;
 
-    itempow_records = Near_Allocate_First(67 * sizeof(struct Item_Power_Record));
+    itempow_records = Near_Allocate_First(ITEM_POWER_RECORDS * sizeof(struct Item_Power_Record));
     listed_item_powers = Near_Allocate_Next(54 * sizeof(int));
     listed_power_chosen = Near_Allocate_Next(54 * sizeof(int));
     item_type_pictures = Near_Allocate_Next(10 * sizeof(int));
@@ -44,7 +44,7 @@ void far Load_New_Item_Screen(void)
     item_power_fields = Near_Allocate_Next(54 * sizeof(int));
     chosen_item_type_pictures = Near_Allocate_Next(10 * sizeof(int));
     known_embeddable_spells = Near_Allocate_Next(120);
-    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 67, sizeof(struct Item_Power_Record));
+    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, ITEM_POWER_RECORDS, sizeof(struct Item_Power_Record));
     background = Load_LBX_Entry_Into_Space("SPELLSCR", 13, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, background);
@@ -97,7 +97,7 @@ void far Draw_New_Item_Screen(void)
         for (i = 0; i < column; i++) {
             first += power_column_lengths[i];
         }
-        if (listed_item_powers[first] == -1 && column != 2) {
+        if (listed_item_powers[first] == POWER_LIST_GAP && column != 2) {
             y = 36;
         } else {
             y = 41;
@@ -108,7 +108,7 @@ void far Draw_New_Item_Screen(void)
         }
         /* each entry is drawn twice, its shadow above and then below */
         for (entry = 0; entry < power_column_lengths[column]; entry++) {
-            if (listed_item_powers[entry + first] == -1) {   /* a gap between groups */
+            if (listed_item_powers[entry + first] == POWER_LIST_GAP) { 
                 y += 3;
                 continue;
             }
@@ -116,42 +116,42 @@ void far Draw_New_Item_Screen(void)
                 Set_Text_Shadow_Color(0x12);
                 Set_Font_Colors(3, chosen_colors);
                 Set_Font_Style_Shadow_Up(3, 15, 0, 0);
-                if (listed_item_powers[entry + first] == 0x41) {   /* Spell Charges */
-                    i = Draw_Far_String(x, y, &spell_data[item_list[137].spell]);
+                if (listed_item_powers[entry + first] == ITEM_POWER_CHARGES) { 
+                    i = Draw_Far_String(x, y, spell_data[item_list[DESIGNED_ITEM].spell].name);
                     i = Draw_String(i, y, " x");
-                    Draw_Number(i, y, item_list[137].charges);
+                    Draw_Number(i, y, item_list[DESIGNED_ITEM].charges);
                 } else if (column != 2) {
                     /* a bonus: its name's first three characters right-aligned, the rest after */
-                    ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = '\0';
+                    itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
                     Draw_String_Right(x + 10, y,
-                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        itempow_records[listed_item_powers[entry
                         + first]].name);
                     Draw_String(x + 14, y,
-                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        itempow_records[listed_item_powers[entry
                         + first]].name + 4);
-                    ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = ' ';
+                    itempow_records[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                    Draw_String(x, y, itempow_records[listed_item_powers[entry
                         + first]].name);
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, chosen_colors);
                 Set_Font_Style_Shadow_Down(3, 15, 0, 0);
-                if (listed_item_powers[entry + first] == 0x41) {
-                    i = Draw_Far_String(x, y, &spell_data[item_list[137].spell]);
+                if (listed_item_powers[entry + first] == ITEM_POWER_CHARGES) {
+                    i = Draw_Far_String(x, y, spell_data[item_list[DESIGNED_ITEM].spell].name);
                     i = Draw_String(i, y, " x");
-                    Draw_Number(i, y, item_list[137].charges);
+                    Draw_Number(i, y, item_list[DESIGNED_ITEM].charges);
                 } else if (column != 2) {
-                    ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = '\0';
+                    itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
                     Draw_String_Right(x + 10, y,
-                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        itempow_records[listed_item_powers[entry
                         + first]].name);
                     Draw_String(x + 14, y,
-                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        itempow_records[listed_item_powers[entry
                         + first]].name + 4);
-                    ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = ' ';
+                    itempow_records[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                    Draw_String(x, y, itempow_records[listed_item_powers[entry
                         + first]].name);
                 }
             } else {
@@ -159,32 +159,32 @@ void far Draw_New_Item_Screen(void)
                 Set_Font_Colors(3, unchosen_colors);
                 Set_Font_Style_Shadow_Up(3, 15, 0, 0);
                 if (column != 2) {
-                    ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = '\0';
+                    itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
                     Draw_String_Right(x + 10, y,
-                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        itempow_records[listed_item_powers[entry
                         + first]].name);
                     Draw_String(x + 14, y,
-                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        itempow_records[listed_item_powers[entry
                         + first]].name + 4);
-                    ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = ' ';
+                    itempow_records[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                    Draw_String(x, y, itempow_records[listed_item_powers[entry
                         + first]].name);
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, unchosen_colors);
                 Set_Font_Style_Shadow_Down(3, 15, 0, 0);
                 if (column != 2) {
-                    ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = '\0';
+                    itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
                     Draw_String_Right(x + 10, y,
-                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        itempow_records[listed_item_powers[entry
                         + first]].name);
                     Draw_String(x + 14, y,
-                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        itempow_records[listed_item_powers[entry
                         + first]].name + 4);
-                    ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = ' ';
+                    itempow_records[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                    Draw_String(x, y, itempow_records[listed_item_powers[entry
                         + first]].name);
                 }
             }
@@ -195,11 +195,11 @@ void far Draw_New_Item_Screen(void)
     Set_Font_Style_Shadow_Down(3, 15, 4, 4);
     Set_Text_Shadow_Color(0x11);
     x = Draw_String(198, 185, "Cost: ");
-    reduction = Spell_Cost_Reduction(0, SPELL_ENCHANT_ITEM);
+    reduction = Spell_Cost_Reduction(PLAYER_HUMAN, SPELL_ENCHANT_ITEM);
     cost = new_item_cost;
     cost -= (long)cost * reduction / 100;
     x = Draw_Number(x - 1, 185, cost);
-    Draw_Glowing_Item(137, item_picture_work_buf);
+    Draw_Glowing_Item(DESIGNED_ITEM, item_picture_work_buf);
     Draw_Bitmap(5, 4, item_picture_work_buf);
     Advance_Item_Glow();
 }
@@ -255,7 +255,7 @@ char *far Make_New_Item_Name(int item_idx)
 {
     int item_type;
     int highest_power;
-    int powers[4];
+    int powers[MAX_ITEM_POWERS];
     int has_bonus;
     char num_text[10];
     char name[30];
@@ -276,31 +276,31 @@ char *far Make_New_Item_Name(int item_idx)
         item_type++;
         i = i >> 1;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
         powers[i] = chosen_item_powers[i];
     }
     has_bonus = 0;
-    /* a weapon's Attack bonus (powers 0-5) or an armor's Defense bonus (6-11) leads: "+n " */
-    for (i = 0; i < 4; i++) {
-        if (powers[i] > -1 && powers[i] < 6 && item_type < ITEM_MISC) {
+    /* a weapon's Attack bonus (ITEM_POWER_ATTACK) or an armor's Defense bonus (ITEM_POWER_DEFENSE) leads: "+n " */
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
+        if (powers[i] > -1 && powers[i] < ITEM_POWER_DEFENSE && item_type < ITEM_MISC) {
             strcpy(name, "+");
             itoa(powers[i] + 1, num_text, 10);
             strcat(name, num_text);
             strcat(name, " ");
             strcat(name, Get_Item_Type_Name(item_idx));
-            powers[i] = -2;
+            powers[i] = NO_ITEM_POWER;
             has_bonus = 1;
             break;
         }
     }
-    for (i = 0; i < 4; i++) {
-        if (powers[i] > 5 && powers[i] < 12 && item_type > ITEM_MISC) {
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
+        if (powers[i] > ITEM_POWER_DEFENSE - 1 && powers[i] < ITEM_POWER_TO_HIT && item_type > ITEM_MISC) {
             strcpy(name, "+");
-            itoa(powers[i] - 5, num_text, 10);
+            itoa(powers[i] - (ITEM_POWER_DEFENSE - 1), num_text, 10);
             strcat(name, num_text);
             strcat(name, " ");
             strcat(name, Get_Item_Type_Name(item_idx));
-            powers[i] = -2;
+            powers[i] = NO_ITEM_POWER;
             has_bonus = 1;
             break;
         }
@@ -313,18 +313,18 @@ char *far Make_New_Item_Name(int item_idx)
         }
         strcpy(name, Get_Item_Type_Name(item_idx));
     }
-    /* the highest other power gives "of ...": a bonus its group's word, 65 the embedded spell */
+    /* the highest other power gives "of ...": a bonus its group's word, ITEM_POWER_CHARGES the embedded spell */
     highest_power = -1;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
         if (powers[i] > highest_power) {
             highest_power = powers[i];
         }
     }
     if (highest_power > -1) {
         strcat(name, " of ");
-        if (highest_power >= 33) {
-            if (highest_power == 65) {
-                Far_String_Copy(spell_name, 0, &spell_data[item_list[item_idx].spell]);
+        if (highest_power >= ITEM_POWER_SPELLS) {
+            if (highest_power == ITEM_POWER_CHARGES) {
+                Far_String_Copy(spell_name, 0, spell_data[item_list[item_idx].spell].name);
                 strcat(name, spell_name);
                 if (strlen(name) < 26) {
                     strcat(name, " x");
@@ -332,10 +332,10 @@ char *far Make_New_Item_Name(int item_idx)
                     strcat(name, num_text);
                 }
             } else {
-                strcat(name, ((struct Item_Power_Record *)itempow_records)[highest_power].name);
+                strcat(name, itempow_records[highest_power].name);
             }
         } else {
-            strcat(name, group_names[((struct Item_Power_Record *)itempow_records)[highest_power].group]);
+            strcat(name, group_names[itempow_records[highest_power].group]);
         }
     }
     /* too long for the name field: drop the "+n " */
@@ -351,14 +351,14 @@ char *far Make_New_Item_Name(int item_idx)
     return name;
 }
 /* Returns the mana cost of the item being made, item_list[item_idx], from the item type and the
-   chosen item powers; spell charges (power 65) cost 20 times the spell's cost per charge. */
+   chosen item powers; spell charges (ITEM_POWER_CHARGES) cost 20 times the spell's cost per charge. */
 int far Calc_Item_Cost(int item_idx)
 {
     int bit;
     int item_type;
     int base_costs[10] = { 100, 100, 100, 100, 300, 200, 50, 100, 100, 300 };
     register int i;
-    register int cost;
+    int cost;
 
     bit = item_type_bit;
     item_type = 0;
@@ -367,15 +367,15 @@ int far Calc_Item_Cost(int item_idx)
         bit = bit >> 1;
     }
     cost = base_costs[item_type];
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
         if (chosen_item_powers[i] > -1) {
-            if (chosen_item_powers[i] == 0x41) {
+            if (chosen_item_powers[i] == ITEM_POWER_CHARGES) {
                 cost += spell_data[item_list[item_idx].spell].cost * item_list[item_idx].charges * 20;
-            } else if (item_type == ITEM_MISC && chosen_item_powers[i] < 0x21) {
+            } else if (item_type == ITEM_MISC && chosen_item_powers[i] < ITEM_POWER_SPELLS) {
                 /* a Misc item's bonus costs double */
-                cost += ((struct Item_Power_Record *)itempow_records)[chosen_item_powers[i]].cost * 2;
+                cost += itempow_records[chosen_item_powers[i]].cost * 2;
             } else {
-                cost += ((struct Item_Power_Record *)itempow_records)[chosen_item_powers[i]].cost;
+                cost += itempow_records[chosen_item_powers[i]].cost;
             }
         }
     }
@@ -389,18 +389,19 @@ void far List_Known_Embeddable_Spells(void)
     int realm_spell;
     int unused;   /* set, never read; its store is in the code */
     unsigned char spell;
-    register int i;
+    int i;
 
     scratch_count = 0;
     for (i = 0; i < 92; i++) {   /* only 92 of the 120 entries: see the BUG in Choose_Spell_Charges */
         known_embeddable_spells[i] = SPELL_NONE;
     }
-    for (i = 0; i < 6; i++) {   /* i: realm */
-        for (realm_spell = 0; realm_spell < 40; realm_spell++) {
+    for (i = 0; i < NUM_REALMS; i++) {   /* i: realm */
+        for (realm_spell = 0; realm_spell < SPELLS_PER_REALM; realm_spell++) {
             unused = 0;
             spell = i * 40 + realm_spell + 1;
-            if (wizard_records[0].spell_status[i][realm_spell] == SPELL_STATUS_KNOWN
-                && spell_data[spell].eligibility != 1 && spell_data[spell].eligibility != 5) {
+            if (wizard_records[PLAYER_HUMAN].spell_status[i][realm_spell] == SPELL_STATUS_KNOWN
+                && spell_data[spell].eligibility != ELIGIBILITY_OVERLAND_ONLY
+                && spell_data[spell].eligibility != ELIGIBILITY_NOT_IN_BOOKS) {
                 known_embeddable_spells[scratch_count] = spell;
                 scratch_count++;
             }
@@ -423,7 +424,7 @@ void far Add_New_Item_Controls(void)
     Clear_Controls();
     Set_Font_Colors(1, item_text_colors);
     Set_Font(1, 15, 4, 4);
-    Set_Text_Background_Color(17);
+    Set_Text_Background_Color(0x11);
     /* "" is the tail of "ITEMPOW" */
     item_name_field = Add_Text_Entry(30, 13, 118, message_buffer, 26, 0, 0, 0, item_name_field_colors, "", -1);
     for (i = 0; i < 10; i++) {
@@ -443,7 +444,7 @@ void far Add_New_Item_Controls(void)
         for (j = 0; j < column; j++) {
             first += power_column_lengths[j];
         }
-        if (listed_item_powers[first] == -1 && column != 2) {
+        if (listed_item_powers[first] == POWER_LIST_GAP && column != 2) {
             y = 36;
         } else {
             y = 41;
@@ -453,7 +454,7 @@ void far Add_New_Item_Controls(void)
             x += 17;
         }
         for (i = 0; i < power_column_lengths[column]; i++) {
-            if (listed_item_powers[i + first] == -1) {
+            if (listed_item_powers[i + first] == POWER_LIST_GAP) {
                 item_power_fields[i + first] = NO_CONTROL;
                 y += 3;
                 continue;
@@ -489,7 +490,7 @@ int far Run_New_Item_Screen(int player, int artifact)
                                  { 107, 9 }, { 72, 35 }, { 62, 10 }, { 47, 8 }, { 55, 7 } };
     register int k;
 
-    Far_Clear(&item_list[137], sizeof(struct Item_Record));
+    Far_Clear(&item_list[DESIGNED_ITEM], sizeof(struct Item_Record));
     if (artifact != 0) {
         max_power_cost = 10000;
     } else {
@@ -503,17 +504,17 @@ int far Run_New_Item_Screen(int player, int artifact)
     List_Available_Item_Powers(player, max_power_cost);
     Set_Redraw_Routine(Draw_New_Item_Screen, 2);
     num_chosen_item_powers = 0;
-    for (k = 0; k < 4; k++) {
-        chosen_item_powers[k] = -2;
+    for (k = 0; k < MAX_ITEM_POWERS; k++) {
+        chosen_item_powers[k] = NO_ITEM_POWER;
     }
     screen_transition = TRANSITION_DISSOLVE;
     done = 0;
     for (j = 0; j < 54; j++) {
         listed_power_chosen[j] = 0;
     }
-    new_item_cost = Calc_Item_Cost(137);
-    strcpy(message_buffer, Make_New_Item_Name(137), 0);
-    Store_New_Item(137);
+    new_item_cost = Calc_Item_Cost(DESIGNED_ITEM);
+    strcpy(message_buffer, Make_New_Item_Name(DESIGNED_ITEM), 0);
+    Store_New_Item(DESIGNED_ITEM);
     Add_New_Item_Controls();
 again:
     while (done == 0) {
@@ -525,29 +526,29 @@ again:
             if (item_power_fields[i] != input) {
                 continue;
             }
-            /* unchoose the other powers of its group; group 9's do not exclude each other */
-            if (((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].group != 9) {
-                group = ((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].group;
+            /* unchoose the other powers of its group; POWER_GROUP_FREE's do not exclude each other */
+            if (itempow_records[listed_item_powers[i]].group != POWER_GROUP_FREE) {
+                group = itempow_records[listed_item_powers[i]].group;
                 /* LATENT BUG: choosing an item power could leave another power of its group chosen
                    with it. A gap's -1 in listed_item_powers reads the group of itempow_records[-1],
                    a byte of near_buffer's message text; were it the clicked power's group, the first
                    search would stop at an earlier gap and the second at the power after it. That
                    byte is 0, the Attack bonuses' group, which is listed first, before any gap, so the
                    search passes the gaps. Fixed in CP 1.60. */
-                for (j = 0; ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].group != group; j++) {
+                for (j = 0; itempow_records[listed_item_powers[j]].group != group; j++) {
                 }
-                for (; ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].group == group; j++) {
+                for (; itempow_records[listed_item_powers[j]].group == group; j++) {
                     if (i == j) {
                         continue;
                     }
                     if (listed_power_chosen[j] > 0) {
                         num_chosen_item_powers--;
-                        for (k = 0; k < 4; k++) {
+                        for (k = 0; k < MAX_ITEM_POWERS; k++) {
                             if (chosen_item_powers[k] == listed_item_powers[j]) {
-                                item_list[137].powers = item_list[137].powers
-                                    ^ ((struct Item_Power_Record *)itempow_records)[listed_item_powers[j]].power_bit;
+                                item_list[DESIGNED_ITEM].powers = item_list[DESIGNED_ITEM].powers
+                                    ^ itempow_records[listed_item_powers[j]].power_bit;
                                 Near_Delete_Record(k, chosen_item_powers, 2, 4);
-                                chosen_item_powers[3] = -2;
+                                chosen_item_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                             }
                         }
                     }
@@ -555,18 +556,18 @@ again:
                 }
             }
             /* a chosen power clicked again is removed */
-            for (k = 0; k < 4; k++) {
+            for (k = 0; k < MAX_ITEM_POWERS; k++) {
                 if (chosen_item_powers[k] == listed_item_powers[i]) {
                     /* BUG: Spell Charges chosen and then clicked off leaves its spell and charges on
                        the item, which is made with them at no cost, and its hero can cast the spell
                        in combat. Removing a power clears only its power_bit and chosen_item_powers
                        entry, not item_list[137].spell and .charges, which Store_New_Item keeps;
-                       Calc_Item_Cost counts charges only while power 65 is chosen. Fixed in
+                       Calc_Item_Cost counts charges only while ITEM_POWER_CHARGES is chosen. Fixed in
                        CP 1.60. */
-                    item_list[137].powers = item_list[137].powers
-                        ^ ((struct Item_Power_Record *)itempow_records)[listed_item_powers[i]].power_bit;
+                    item_list[DESIGNED_ITEM].powers = item_list[DESIGNED_ITEM].powers
+                        ^ itempow_records[listed_item_powers[i]].power_bit;
                     Near_Delete_Record(k, chosen_item_powers, 2, 4);
-                    chosen_item_powers[3] = -2;
+                    chosen_item_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                     num_chosen_item_powers--;
                     listed_power_chosen[i] = 1 - listed_power_chosen[i];
                     removed = 1;
@@ -576,23 +577,25 @@ again:
                only by a removal above or the clearing after each click, so on the first click
                this test reads whatever the stack held there, and a 1 leaves the power unchosen.
                Fixed in CP 1.60. */
-            if (num_chosen_item_powers == 4) {
+            if (num_chosen_item_powers == MAX_ITEM_POWERS) {
                 Clear_Controls();
-                Load_LBX_Records_To_Buffer("message", 0, text, 0, 1, 150);   /* only four powers */
+                /* only four powers */
+                Load_LBX_Records_To_Buffer("message", 0, text, TEXT_ITEM_FOUR_POWERS_ONLY, 1,
+                    MESSAGE_RECORD_SIZE);
                 Show_Warning(text);
             } else if (removed != 1) {
-                if (listed_item_powers[i] == 65) {   /* Spell Charges */
+                if (listed_item_powers[i] == ITEM_POWER_CHARGES) {
                     List_Known_Embeddable_Spells();
-                    j = (unsigned char)Choose_Spell_Charges();
+                    j = Choose_Spell_Charges();
                     if (j > SPELL_NONE) {
-                        item_list[137].spell = j;
+                        item_list[DESIGNED_ITEM].spell = j;
                         unused_item_spell_embedded = 1;
                         chosen_item_powers[num_chosen_item_powers] = listed_item_powers[i];
                         num_chosen_item_powers++;
                         listed_power_chosen[i] = 1 - listed_power_chosen[i];
                     } else {
-                        item_list[137].charges = 0;
-                        item_list[137].spell = SPELL_NONE;
+                        item_list[DESIGNED_ITEM].charges = 0;
+                        item_list[DESIGNED_ITEM].spell = SPELL_NONE;
                         unused_item_spell_embedded = 0;
                     }
                     Set_Redraw_Routine(Draw_New_Item_Screen, 2);
@@ -603,7 +606,7 @@ again:
                 }
             }
             removed = 0;
-            new_item_cost = Calc_Item_Cost(137);
+            new_item_cost = Calc_Item_Cost(DESIGNED_ITEM);
         }
         /* a new item type: its first picture, its powers listed, the chosen powers it allows kept */
         for (i = 0; i < 10; i++) {
@@ -618,37 +621,37 @@ again:
                 j = j >> 1;
             }
             new_item_picture = type_pictures[item_type][0];
-            item_list[137].picture = new_item_picture;
+            item_list[DESIGNED_ITEM].picture = new_item_picture;
             List_Available_Item_Powers(player, max_power_cost);
             /* a chosen power still listed is marked by adding 100 */
             for (j = 0; j < power_column_lengths[0] + power_column_lengths[1] + power_column_lengths[2]; j++) {
                 listed_power_chosen[j] = 0;
-                for (k = 0; k < 4; k++) {
+                for (k = 0; k < MAX_ITEM_POWERS; k++) {
                     if (listed_item_powers[j] == chosen_item_powers[k]) {
-                        chosen_item_powers[k] += 100;
+                        chosen_item_powers[k] += POWER_STILL_LISTED;
                         listed_power_chosen[j] = 1;
                     }
                 }
             }
-            for (k = 0; k < 4; k++) {
-                if (chosen_item_powers[k] < 100) {
+            for (k = 0; k < MAX_ITEM_POWERS; k++) {
+                if (chosen_item_powers[k] < POWER_STILL_LISTED) {
                     if (chosen_item_powers[k] > -1) {
-                        if (chosen_item_powers[k] == 65) {   /* Spell Charges */
-                            item_list[137].charges = 0;
-                            item_list[137].spell = SPELL_NONE;
+                        if (chosen_item_powers[k] == ITEM_POWER_CHARGES) {
+                            item_list[DESIGNED_ITEM].charges = 0;
+                            item_list[DESIGNED_ITEM].spell = SPELL_NONE;
                         }
-                        item_list[137].powers = item_list[137].powers
-                            ^ ((struct Item_Power_Record *)itempow_records)[chosen_item_powers[k]].power_bit;
+                        item_list[DESIGNED_ITEM].powers = item_list[DESIGNED_ITEM].powers
+                            ^ itempow_records[chosen_item_powers[k]].power_bit;
                         Near_Delete_Record(k, chosen_item_powers, 2, 4);
                         k--;
-                        chosen_item_powers[3] = -2;
+                        chosen_item_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                         num_chosen_item_powers--;
                     }
                 } else {
-                    chosen_item_powers[k] -= 100;
+                    chosen_item_powers[k] -= POWER_STILL_LISTED;
                 }
             }
-            new_item_cost = Calc_Item_Cost(137);
+            new_item_cost = Calc_Item_Cost(DESIGNED_ITEM);
             break;
         }
         if (input == item_name_field) {
@@ -668,9 +671,9 @@ again:
             }
         }
         Add_New_Item_Controls();
-        Store_New_Item(137);
+        Store_New_Item(DESIGNED_ITEM);
         if (name_edited == 0) {
-            strcpy(message_buffer, Make_New_Item_Name(137), 0);
+            strcpy(message_buffer, Make_New_Item_Name(DESIGNED_ITEM), 0);
         }
         if (done == 0) {
             Set_Draw_To_Back_Page();
@@ -680,15 +683,15 @@ again:
             screen_transition = TRANSITION_NONE;
         }
     }
-    reduction = Spell_Cost_Reduction(0, SPELL_ENCHANT_ITEM);   /* Enchant Item's, for Create Artifact too */
+    reduction = Spell_Cost_Reduction(PLAYER_HUMAN, SPELL_ENCHANT_ITEM);   /* Enchant Item's, for Create Artifact too */
     new_item_cost -= (long)new_item_cost * reduction / 100;
     /* an item without powers is confirmed, and then costs nothing */
     if (num_chosen_item_powers == 0) {
-        Load_LBX_Records_To_Buffer("message", 0, text, 1, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, text, TEXT_ITEM_HAS_NO_POWERS, 1, MESSAGE_RECORD_SIZE);
         done = Show_Confirm_Box(text);
         new_item_cost = 0;
         if (done == 0) {
-            goto again;   /* back to the screen; a do-while loop gives other bytes */
+            goto again;   /* back to the screen */
         }
     }
     Clear_Controls();
@@ -696,7 +699,7 @@ again:
 }
 /* Writes the item being made into item_list[item_idx]: its name from message_buffer, picture, type
    and slot, cost, the bonuses and other chosen item powers; its embedded spell and charges are kept. */
-void far Store_New_Item(register int item_idx)
+void far Store_New_Item(int item_idx)
 {
     int item_type;
     int spell;
@@ -706,7 +709,7 @@ void far Store_New_Item(register int item_idx)
     spell = item_list[item_idx].spell;
     charges = item_list[item_idx].charges;
     Far_Clear(&item_list[item_idx], sizeof(struct Item_Record));
-    Far_String_Copy(&item_list[item_idx], message_buffer, 0);
+    Far_String_Copy(item_list[item_idx].name, message_buffer, 0);
     item_list[item_idx].spell = spell;
     item_list[item_idx].charges = charges;
     i = item_type_bit;
@@ -722,43 +725,44 @@ void far Store_New_Item(register int item_idx)
     case ITEM_SWORD:
     case ITEM_MACE:
     case ITEM_AXE:
-        item_list[item_idx].slot = 1;
+        item_list[item_idx].slot = ITEM_SLOT_SWORD;
         break;
     case ITEM_BOW:
-        item_list[item_idx].slot = 2;
+        item_list[item_idx].slot = ITEM_SLOT_BOW;
         break;
     case ITEM_STAFF:
     case ITEM_WAND:
-        item_list[item_idx].slot = 4;
+        item_list[item_idx].slot = ITEM_SLOT_STAVE;
         break;
     case ITEM_MISC:
-        item_list[item_idx].slot = 6;
+        item_list[item_idx].slot = ITEM_SLOT_MISC;
         break;
     case ITEM_SHIELD:
     case ITEM_CHAIN_MAIL:
     case ITEM_PLATE_MAIL:
-        item_list[item_idx].slot = 5;
+        item_list[item_idx].slot = ITEM_SLOT_ARMOR;
         break;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
         if (chosen_item_powers[i] > -1) {
-            if (chosen_item_powers[i] < 6) {
+            if (chosen_item_powers[i] < ITEM_POWER_DEFENSE) {
                 item_list[item_idx].attack = chosen_item_powers[i] + 1;
-            } else if (chosen_item_powers[i] < 12) {
-                item_list[item_idx].defense = chosen_item_powers[i] - 5;
-            } else if (chosen_item_powers[i] < 15) {
-                item_list[item_idx].to_hit = chosen_item_powers[i] - 11;
-            } else if (chosen_item_powers[i] < 19) {
-                item_list[item_idx].movement = (chosen_item_powers[i] - 14) * 2;   /* in half moves */
-            } else if (chosen_item_powers[i] < 25) {
-                item_list[item_idx].resistance = chosen_item_powers[i] - 18;
-            } else if (chosen_item_powers[i] < 29) {
-                item_list[item_idx].spell_skill = (chosen_item_powers[i] - 24) * 5;
-            } else if (chosen_item_powers[i] < 33) {
-                item_list[item_idx].spell_save = chosen_item_powers[i] - 28;
+            } else if (chosen_item_powers[i] < ITEM_POWER_TO_HIT) {
+                item_list[item_idx].defense = chosen_item_powers[i] - (ITEM_POWER_DEFENSE - 1);
+            } else if (chosen_item_powers[i] < ITEM_POWER_MOVEMENT) {
+                item_list[item_idx].to_hit = chosen_item_powers[i] - (ITEM_POWER_TO_HIT - 1);
+            } else if (chosen_item_powers[i] < ITEM_POWER_RESISTANCE) {
+                /* in half moves */
+                item_list[item_idx].movement = (chosen_item_powers[i] - (ITEM_POWER_MOVEMENT - 1)) * 2;
+            } else if (chosen_item_powers[i] < ITEM_POWER_SPELL_SKILL) {
+                item_list[item_idx].resistance = chosen_item_powers[i] - (ITEM_POWER_RESISTANCE - 1);
+            } else if (chosen_item_powers[i] < ITEM_POWER_SPELL_SAVE) {
+                item_list[item_idx].spell_skill = (chosen_item_powers[i] - (ITEM_POWER_SPELL_SKILL - 1)) * 5;
+            } else if (chosen_item_powers[i] < ITEM_POWER_SPELLS) {
+                item_list[item_idx].spell_save = chosen_item_powers[i] - (ITEM_POWER_SPELL_SAVE - 1);
             } else {
                 item_list[item_idx].powers = item_list[item_idx].powers
-                    | ((struct Item_Power_Record *)itempow_records)[chosen_item_powers[i]].power_bit;
+                    | itempow_records[chosen_item_powers[i]].power_bit;
             }
         }
     }
@@ -772,7 +776,7 @@ void far Store_New_Item(register int item_idx)
 }
 
 /* Lists into listed_item_powers, by column, the item powers the item type (item_type_bit) allows that
-   cost at most max_power_cost mana: the bonuses (powers below 33) in columns 0 and 1, a -1 gap
+   cost at most max_power_cost mana: the bonuses in columns 0 and 1, a -1 gap
    between groups and a new column past 16 rows; then in column 2 the other powers for which the
    player has enough spell books of the power's realm. Returns the number of entries, gaps included. */
 int far List_Available_Item_Powers(int player, int max_power_cost)
@@ -780,7 +784,7 @@ int far List_Available_Item_Powers(int player, int max_power_cost)
     int prev_group;
     int last_gap;   /* entry number of the last gap */
     register int column;
-    register int num_listed;
+    int num_listed;
     register int power;
 
     num_listed = 0;
@@ -789,19 +793,19 @@ int far List_Available_Item_Powers(int player, int max_power_cost)
     for (power = 0; power < 3; power++) {
         power_column_lengths[power] = 0;
     }
-    for (power = 0; power < 33; power++) {
-        if ((((struct Item_Power_Record *)itempow_records)[power].item_types & item_type_bit) > 0
-            && ((struct Item_Power_Record *)itempow_records)[power].cost <= max_power_cost) {
-            if (num_listed != 0 && ((struct Item_Power_Record *)itempow_records)[power].group != prev_group) {
-                listed_item_powers[num_listed] = -1;
+    for (power = ITEM_POWER_ATTACK; power < ITEM_POWER_SPELLS; power++) {
+        if ((itempow_records[power].item_types & item_type_bit) > 0
+            && itempow_records[power].cost <= max_power_cost) {
+            if (num_listed != 0 && itempow_records[power].group != prev_group) {
+                listed_item_powers[num_listed] = POWER_LIST_GAP;
                 last_gap = num_listed;
                 power_column_lengths[column] = power_column_lengths[column] + 1;
                 num_listed++;
             }
-            prev_group = ((struct Item_Power_Record *)itempow_records)[power].group;
+            prev_group = itempow_records[power].group;
             power_column_lengths[column] = power_column_lengths[column] + 1;
             /* a gap that would start a column is dropped */
-            if (power_column_lengths[column] > 0x11 && listed_item_powers[num_listed - 1] == -1) {
+            if (power_column_lengths[column] > 17 && listed_item_powers[num_listed - 1] == POWER_LIST_GAP) {
                 num_listed--;
                 power_column_lengths[column] = power_column_lengths[column] - 1;
             }
@@ -816,11 +820,11 @@ int far List_Available_Item_Powers(int player, int max_power_cost)
         }
     }
     column = 2;
-    for (power = 33; power < 66; power++) {
-        if ((((struct Item_Power_Record *)itempow_records)[power].item_types & item_type_bit) > 0
-            && wizard_records[player].spell_books[((struct Item_Power_Record *)itempow_records)[power].realm]
-                >= ((struct Item_Power_Record *)itempow_records)[power].spell_books
-            && ((struct Item_Power_Record *)itempow_records)[power].cost <= max_power_cost) {
+    for (power = ITEM_POWER_SPELLS; power < NUM_ITEM_POWERS; power++) {
+        if ((itempow_records[power].item_types & item_type_bit) > 0
+            && wizard_records[player].spell_books[itempow_records[power].realm]
+                >= itempow_records[power].spell_books
+            && itempow_records[power].cost <= max_power_cost) {
             listed_item_powers[num_listed] = power;
             power_column_lengths[column] = power_column_lengths[column] + 1;
             num_listed++;
@@ -859,7 +863,9 @@ void far Draw_Spell_Charges_Screen(void)
     Set_Text_Background_Color(0x13);
     Set_Font_Colors(4, colors);
     Set_Font_Style_Outline(4, 15);
-    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 2, 1, 150);   /* the title */
+    /* the title */
+    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ITEM_CHOOSE_SPELL, 1,
+        MESSAGE_RECORD_SIZE);
     Draw_String_Centered(160, 2, message_buffer);
     for (i = 1; i < 5; i++) {
         colors[i] = 0x27;
@@ -868,10 +874,10 @@ void far Draw_Spell_Charges_Screen(void)
         chosen_colors[i] = 0xA6;
     }
     if (first_shown_spell_entry > 0) {
-        Draw_Picture(left + 13, top + 4, spell_book_left_arrow_picture);
+        Draw_Picture(left + 13, top + 4, spell_screen_pictures[SPELL_SCREEN_BOOK_LEFT]);
     }
     if (first_shown_spell_entry + 28 < scratch_count) {
-        Draw_Picture(left + 258, top + 4, spell_book_right_arrow_picture);
+        Draw_Picture(left + 258, top + 4, spell_screen_pictures[SPELL_SCREEN_BOOK_RIGHT]);
     }
     for (i = 0; i < 28 && i + first_shown_spell_entry < scratch_count; i++) {
         if (chosen_spell_list_entry == i) {
@@ -883,7 +889,7 @@ void far Draw_Spell_Charges_Screen(void)
         }
         Set_Font_Style_Shadow_Down(3, 15);
         Draw_Far_String(left + i / 14 * 130 + 30, top + i % 14 * 10 + 7,
-                  &spell_data[(unsigned char)known_embeddable_spells[i + first_shown_spell_entry]]);
+                  spell_data[known_embeddable_spells[i + first_shown_spell_entry]].name);
     }
     if (chosen_spell_list_entry < 0) {
         return;
@@ -964,11 +970,11 @@ unsigned char far Choose_Spell_Charges(void)
                names. List_Known_Embeddable_Spells sets only entries 0-91 (92) of the 120 in
                known_embeddable_spells to SPELL_NONE, so this test reads entries 92-111 as the near
                buffer last held them. Fixed in CP 1.60. */
-            if (fields[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry]
+            if (fields[i] == input && known_embeddable_spells[i + first_shown_spell_entry]
                 > SPELL_NONE) {
-                spell = (unsigned char)known_embeddable_spells[i + first_shown_spell_entry];
+                spell = known_embeddable_spells[i + first_shown_spell_entry];
                 chosen_spell_list_entry = i;
-                item_list[137].charges = 0;
+                item_list[DESIGNED_ITEM].charges = 0;
                 Clear_Controls();
                 /* the charges buttons go in the other column, by the spell's row: done serves as the
                    spell's column, i as its row */
@@ -989,15 +995,15 @@ unsigned char far Choose_Spell_Charges(void)
                                                 top + done * 10 + i * 10 + 11, "",
                                                 charges_choice_pictures[choice], "", -1);
                 }
-                i = scratch_count;   /* meant to end the rows' loop, as the break below does; the bytes keep it */
-                while (item_list[137].charges == 0) {
+                i = scratch_count;   /* meant to end the rows' loop, as the break below does */
+                while (item_list[DESIGNED_ITEM].charges == 0) {
                     input = Get_Input();
                     for (choice = 0; choice < 4; choice++) {
                         if (fields[choice] == input) {
-                            item_list[137].charges = choice + 1;
+                            item_list[DESIGNED_ITEM].charges = choice + 1;
                         }
                     }
-                    if (item_list[137].charges == 0) {
+                    if (item_list[DESIGNED_ITEM].charges == 0) {
                         Set_Draw_To_Back_Page();
                         Draw_Spell_Charges_Screen();
                         Show_Back_Page();
@@ -1018,7 +1024,7 @@ unsigned char far Choose_Spell_Charges(void)
 }
 
 /* Adds to the item list premade item premade_item, marking it given out, or with -1 the item
-   Build_Random_Item built in the scratch record item_list[136]; returns the new item's index, or -1. */
+   Build_Random_Item built in the scratch record item_list[SCRATCH_ITEM]; returns the new item's index, or -1. */
 int far Add_Premade_Or_Random_Item(int premade_item)
 {
     struct Item_Data record;
@@ -1026,11 +1032,11 @@ int far Add_Premade_Or_Random_Item(int premade_item)
 
     if (premade_item != -1) {
         premade_items_used[premade_item] = 1;
-        Load_LBX_Records_To_Buffer("Itemdata", 0, (char *)&record, premade_item, 1, sizeof(struct Item_Data));
+        Load_LBX_Records_To_Buffer("Itemdata", 0, &record, premade_item, 1, sizeof(struct Item_Data));
         record.movement *= 2;   /* an Item_Record counts half moves */
-        Far_Copy(&item_list[136], (void far *)&record, sizeof(struct Item_Record));
+        Far_Copy(&item_list[SCRATCH_ITEM], (void far *)&record, sizeof(struct Item_Record));
     }
-    new_item = Add_New_Item(136);
+    new_item = Add_New_Item(SCRATCH_ITEM);
     return new_item;
 }
 
@@ -1039,10 +1045,10 @@ int far Add_Premade_Or_Random_Item(int premade_item)
 int far Add_New_Item(int item_idx)
 {
     register int i;
-    register int new_item;
+    int new_item;
 
     new_item = -1;
-    for (i = 0; i < 132; i++) {
+    for (i = 0; i < MAX_ITEMS; i++) {
         if (item_list[i].cost <= 0) {
             Far_Copy(&item_list[i], &item_list[item_idx], sizeof(struct Item_Record));
             new_item = i;
@@ -1053,7 +1059,7 @@ int far Add_New_Item(int item_idx)
 }
 
 /*
- * Builds a random item in the scratch record item_list[136]: a random item type and picture, then
+ * Builds a random item in the scratch record item_list[SCRATCH_ITEM]: a random item type and picture, then
  * random bonuses of different groups until it has its most powers, costs over budget mana (0: 800
  * to 1700) or 50 tries have passed. Mode 1 allows only powers of at most 200 mana, two at most.
  */
@@ -1073,13 +1079,13 @@ void far Build_Random_Item(int mode, int budget)
 
     num_powers = 0;
     new_item_cost = 0;
-    for (i = 0; i < 4; i++) {
-        chosen_item_powers[i] = -2;
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
+        chosen_item_powers[i] = NO_ITEM_POWER;
     }
     if (budget == 0) {
         budget = Roll_Die(10) * 100 + 700;
     }
-    if (mode == 1) {
+    if (mode == NO_ARTIFACT) {
         max_power_cost = 200;
         max_powers = 2;
     } else {
@@ -1096,31 +1102,31 @@ void far Build_Random_Item(int mode, int budget)
     item_type = Roll_Die(10) - 1;
     item_type_bit = 1 << item_type;
     new_item_picture = type_pictures[item_type][0] + Roll_Die(type_pictures[item_type][1]) - 1;
-    item_list[136].spell = SPELL_NONE;
-    item_list[136].charges = 0;
-    item_list[136].type = item_type;
-    item_list[136].picture = new_item_picture;
-    itempow_records = Near_Allocate_First(67 * sizeof(struct Item_Power_Record));
-    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 67, sizeof(struct Item_Power_Record));
+    item_list[SCRATCH_ITEM].spell = SPELL_NONE;
+    item_list[SCRATCH_ITEM].charges = 0;
+    item_list[SCRATCH_ITEM].type = item_type;
+    item_list[SCRATCH_ITEM].picture = new_item_picture;
+    itempow_records = Near_Allocate_First(ITEM_POWER_RECORDS * sizeof(struct Item_Power_Record));
+    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, ITEM_POWER_RECORDS, sizeof(struct Item_Power_Record));
     more = 1;
     tries = 0;
     while (more) {
         tries++;
-        power = Roll_Die(33) - 1;   /* a bonus, 0-32 */
-        if ((((struct Item_Power_Record *)itempow_records)[power].item_types & item_type_bit) > 0
-            && ((struct Item_Power_Record *)itempow_records)[power].cost <= max_power_cost) {
+        power = Roll_Die(ITEM_POWER_SPELLS) - 1;   /* a bonus */
+        if ((itempow_records[power].item_types & item_type_bit) > 0
+            && itempow_records[power].cost <= max_power_cost) {
             for (i = 0; i < num_powers; i++) {
-                if (((struct Item_Power_Record *)itempow_records)[power].group
-                    == ((struct Item_Power_Record *)itempow_records)[chosen_item_powers[i]].group) {
+                if (itempow_records[power].group
+                    == itempow_records[chosen_item_powers[i]].group) {
                     power = -1;
                     break;
                 }
             }
             if (power >= 0) {
                 chosen_item_powers[num_powers] = power;
-                new_item_cost = Calc_Item_Cost(136);
-                strcpy(message_buffer, Make_New_Item_Name(136));
-                Store_New_Item(136);
+                new_item_cost = Calc_Item_Cost(SCRATCH_ITEM);
+                strcpy(message_buffer, Make_New_Item_Name(SCRATCH_ITEM));
+                Store_New_Item(SCRATCH_ITEM);
                 num_powers++;
             }
         }
@@ -1140,7 +1146,7 @@ void far Build_Random_Item(int mode, int budget)
 
 /*
  * Adds a random item to the item list: a premade one not yet given out, within spell_books (by realm),
- * costing half of budget to budget (0: any), mode 1 no artifact, mode 2 an artifact (as Enchant Item
+ * costing half of budget to budget (0: any), mode NO_ARTIFACT or ONLY_ARTIFACT (as Enchant Item
  * and Create Artifact); else after 50 tries one Build_Random_Item builds. Returns its index, or -1.
  */
 int far Create_Random_Item(int mode, int *spell_books, int budget)
@@ -1148,26 +1154,26 @@ int far Create_Random_Item(int mode, int *spell_books, int budget)
     struct Item_Data record;
     int tries;
     register int premade_item;
-    register int realm;
+    int realm;
 
     premade_item = -1;
     tries = 0;
     while (premade_item == -1 && tries < 50) {
         tries++;
-        premade_item = Roll_Die(250) - 1;
-        Load_LBX_Records_To_Buffer("Itemdata", 0, (char *)&record, premade_item, 1, sizeof(struct Item_Data));
+        premade_item = Roll_Die(NUM_PREMADE_ITEMS) - 1;
+        Load_LBX_Records_To_Buffer("Itemdata", 0, &record, premade_item, 1, sizeof(struct Item_Data));
         if (premade_items_used[premade_item] == 1) {
             premade_item = -1;
         }
-        for (realm = 0; realm < 5; realm++) {
+        for (realm = 0; realm < REALM_ARCANE; realm++) {
             if (record.required_spell_books[realm] > spell_books[realm]) {
                 premade_item = -1;
             }
         }
-        if (mode == 1 && record.artifact > 0) {
+        if (mode == NO_ARTIFACT && record.artifact > 0) {
             premade_item = -1;
         }
-        if (mode == 2 && record.artifact == 0) {
+        if (mode == ONLY_ARTIFACT && record.artifact == 0) {
             premade_item = -1;
         }
         if ((record.cost > budget || budget / 2 > record.cost) && budget != 0) {

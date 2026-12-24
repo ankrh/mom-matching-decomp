@@ -15,7 +15,7 @@ int hero_items_alchemy_button;
 int hero_items_y;
 int hero_items_x;
 int destroy_item_field;
-int held_item_source;         /* hero 0-5, 6 vault, 7 the place it was found, -1 none */
+int held_item_source;         /* hero 0-5 or an ITEM_AT_ constant, -1 none */
 int held_item;         /* item_list index, -1 none */
 /* Runs the hero item screen: moving items among the heroes' slots and the vault (left-click), viewing
    items and heroes (right-click), destroying the held item, Alchemy, and placing any pending new items.
@@ -47,8 +47,8 @@ void far Run_Hero_Items_Screen(void)
             Hero_Items_Redraw();
             Show_Pending_Item_Popup();
             held_item = pending_item;
-            held_item_source = 6;
-            if (found_items_at_square == 1) held_item_source = 7;
+            held_item_source = ITEM_AT_VAULT;
+            if (found_items_at_square == 1) held_item_source = ITEM_AT_FOUND_PLACE;
             Set_Redraw_Routine(Hero_Items_Redraw, 1);
             Hero_Items_Allocate_And_Load();
             continue;
@@ -75,7 +75,7 @@ void far Run_Hero_Items_Screen(void)
             screen_transition = TRANSITION_DISSOLVE;
         }
         /* right-click on a portrait: the hero's unit view */
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < MAX_HIRED_HEROES; i++) {
             if (held_item == -1 && -hero_portrait_fields[i] == input) {
                 Play_Click_Sound_2();
                 Clear_Help_Regions();
@@ -90,17 +90,17 @@ void far Run_Hero_Items_Screen(void)
             }
         }
         /* right-click on an item: its item view */
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < MAX_HIRED_HEROES; i++) {
             for (j = 0; j < 3; j++) {
                 if (-hero_item_slot_fields[i][j] == input && wizard_records[human_player].heroes[i].items[j] > -1) {
                     Clear_Help_Regions();
                     Play_Click_Sound_2();
                     x = hero_items_x + i % 2 * 136 + j * 29 + 54;
                     y = hero_items_y + i / 2 * 47 + 28;
-                    if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                    if (held_item != -1) Set_Mouse_Regions(1, standard_mouse_regions);
                     /* restarts screen_space for the popup's pictures */
                     unused_popup_space = Allocate_First_Space_Block(screen_space, 1);
-                    Show_Item_Popup(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
+                    Show_Item_Popup(wizard_records[PLAYER_HUMAN].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                     Set_Redraw_Routine(Hero_Items_Redraw, 1);
                     Hero_Items_Allocate_And_Load();
@@ -110,14 +110,15 @@ void far Run_Hero_Items_Screen(void)
                 }
             }
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < NUM_VAULT_ITEMS; i++) {
             if (-vault_item_fields[i] == input && wizard_records[human_player].vault_items[i] > -1) {
                 Play_Click_Sound_2();
                 Clear_Help_Regions();
-                if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                if (held_item != -1) Set_Mouse_Regions(1, standard_mouse_regions);
                 /* restarts screen_space for the popup's pictures */
                 unused_popup_space = Allocate_First_Space_Block(screen_space, 1);
-                Show_Item_Popup(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
+                Show_Item_Popup(wizard_records[PLAYER_HUMAN].vault_items[i], hero_items_x + i * 21 + 59,
+                    hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 Hero_Items_Allocate_And_Load();
@@ -127,7 +128,7 @@ void far Run_Hero_Items_Screen(void)
             }
         }
         /* left-click on a slot: take, place or swap the held item */
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < MAX_HIRED_HEROES; i++) {
             for (j = 0; j < 3; j++) {
                 if (hero_item_slot_fields[i][j] == input) {
                     Play_Click_Sound();
@@ -140,11 +141,11 @@ void far Run_Hero_Items_Screen(void)
                 }
             }
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < NUM_VAULT_ITEMS; i++) {
             if (vault_item_fields[i] == input) {
                 Play_Click_Sound();
                 Clear_Help_Regions();
-                Hero_Items_Click_Item_Slot(6, i);
+                Hero_Items_Click_Item_Slot(ITEM_AT_VAULT, i);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 Clear_Help_Regions();
                 Set_Hero_Items_Help();
@@ -189,18 +190,18 @@ void far Hero_Items_Draw(void)
     char font_colors[6];
     int unused_unit_type;   /* looked up and never used */
     int i, j;
-    Set_Mouse_Regions(1, held_item > -1 ? &standard_mouse_regions[1] : &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, held_item > -1 ? &standard_mouse_regions[1] : standard_mouse_regions);
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     Draw_Picture(hero_items_x, hero_items_y, hero_items_background_picture);
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < MAX_HIRED_HEROES; i++) {
         hero = &wizard_records[human_player].heroes[i];
         if (hero->unit_idx > -1) {
             unused_unit_type = unit_list[hero->unit_idx].unit_type;
             Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
             Draw_Picture(x1, y1, hero_items_row_picture);
             Draw_Picture(x1 + 1, y1 + 1, hero_portrait_pictures[i]);
-            font_colors[0] = 0xe1; font_colors[1] = 0xb3;
+            font_colors[0] = 0xE1; font_colors[1] = 0xB3;
             Set_Font_Colors(1, font_colors);
             Set_Font_Style_Shadow_Down(1, 15, 0, 0);
             Set_Text_Shadow_Color(0);
@@ -210,26 +211,27 @@ void far Hero_Items_Draw(void)
                     Draw_Glowing_Item(hero->items[j], hero_items_picture_buf);
                     Draw_Bitmap(x1 + j * 29 + 40, y1 + 15, hero_items_picture_buf);
                 } else {
-                    Draw_Picture(x1 + j * 29 + 41, y1 + 17, item_slot_pictures[hero->item_slots[j]]);
-                    help_regions[5 + i * 3 + j].help_entry = hero->item_slots[j] + 582;
+                    Draw_Picture(x1 + j * 29 + 41, y1 + 17, item_slot_pictures[hero->item_slots[j] - 1]);
+                    help_regions[5 + i * 3 + j].help_entry = hero->item_slots[j] + HELP_ON_FIRST_ITEM_SLOT -
+                        ITEM_SLOT_SWORD;
                 }
             }
             if (held_item_source > -1) {
                 if (Same_Location_As_Item_Source(held_item_source, i) == 1) {
-                    font_colors[0] = 0xe1; font_colors[1] = 0x9d;
+                    font_colors[0] = 0xE1; font_colors[1] = 0x9D;
                     Set_Font_Colors(1, font_colors);
                     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
                     Set_Text_Shadow_Color(0);
                     Draw_String(x1 + 37, y1 + 7, "Same Location");
                 } else {
                     Set_Font_Style_Shadow_Down(1, 2, 0, 0);
-                    Set_Text_Background_Color(0xe1);
+                    Set_Text_Background_Color(0xE1);
                     Draw_String(x1 + 37, y1 + 7, "Item Teleport");
                 }
             }
         }
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_VAULT_ITEMS; i++) {
         if (wizard_records[human_player].vault_items[i] > -1) {
             x = hero_items_x + i * 21 + 52;
             y = hero_items_y + 170;
@@ -241,9 +243,9 @@ void far Hero_Items_Draw(void)
         Set_Font_Style_Shadow_Down(0, 0, 0, 0);
     else Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Shadow_Color(0);
-    Set_Text_Background_Color(0xe1);
-    Draw_Number_Right(hero_items_x + 166, hero_items_y + 164, wizard_records[0].gold);
-    Draw_Number_Right(hero_items_x + 200, hero_items_y + 164, wizard_records[0].mana);
+    Set_Text_Background_Color(0xE1);
+    Draw_Number_Right(hero_items_x + 166, hero_items_y + 164, wizard_records[PLAYER_HUMAN].gold);
+    Draw_Number_Right(hero_items_x + 200, hero_items_y + 164, wizard_records[PLAYER_HUMAN].mana);
     Set_Font_Style_Shadow_Down(0, 0, 0, 0);
     Set_Text_Shadow_Color(0);
     Draw_String(hero_items_x + 169, hero_items_y + 164, "GP");
@@ -269,7 +271,7 @@ void far Hero_Items_Allocate_And_Load(void)
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     vault_item_fields = Near_Allocate_Next(8);
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < MAX_HIRED_HEROES; i++)
         hero_item_slot_fields[i] = Near_Allocate_Next(6);
     hero_portrait_fields = Near_Allocate_Next(12);
     hero_items_picture_buf = Allocate_First_Space_Block(screen_space, 30);
@@ -277,7 +279,7 @@ void far Hero_Items_Allocate_And_Load(void)
     hero_items_row_picture = Append_LBX_Entry_To_Space("ARMYLIST", 6, screen_space);
     hero_alchemy_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 7, screen_space);
     hero_items_ok_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 8, screen_space);
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < MAX_HIRED_HEROES; i++) {
         hero_unit = wizard_records[human_player].heroes[i].unit_idx;
         if (hero_unit > -1 && unit_list[hero_unit].owner != PLAYER_NONE)
             hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT",
@@ -290,31 +292,31 @@ void far Hero_Items_Allocate_And_Load(void)
 int far Same_Location_As_Item_Source(int source, int destination)
 {
     int same;
-    if (destination == 6) return 1;
-    if (source == 6) {
-        if (unit_list[wizard_records[0].heroes[destination].unit_idx].x == wizard_fortresses->x &&
-            unit_list[wizard_records[0].heroes[destination].unit_idx].y == wizard_fortresses->y &&
-            unit_list[wizard_records[0].heroes[destination].unit_idx].plane == wizard_fortresses->plane)
+    if (destination == ITEM_AT_VAULT) return 1;
+    if (source == ITEM_AT_VAULT) {
+        if (unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].x == wizard_fortresses->x &&
+            unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].y == wizard_fortresses->y &&
+            unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].plane == wizard_fortresses->plane)
             return 1;
         else return 0;
     }
-    if (source == 7) {
-        if (unit_list[wizard_records[0].heroes[destination].unit_idx].x == found_items_x &&
-            unit_list[wizard_records[0].heroes[destination].unit_idx].y == found_items_y &&
-            unit_list[wizard_records[0].heroes[destination].unit_idx].plane == found_items_plane)
+    if (source == ITEM_AT_FOUND_PLACE) {
+        if (unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].x == found_items_x &&
+            unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].y == found_items_y &&
+            unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].plane == found_items_plane)
             return 1;
         else return 0;
     }
-    if (unit_list[wizard_records[0].heroes[source].unit_idx].x ==
-        unit_list[wizard_records[0].heroes[destination].unit_idx].x &&
-        unit_list[wizard_records[0].heroes[source].unit_idx].y ==
-        unit_list[wizard_records[0].heroes[destination].unit_idx].y &&
-        unit_list[wizard_records[0].heroes[source].unit_idx].plane ==
-        unit_list[wizard_records[0].heroes[destination].unit_idx].plane)
+    if (unit_list[wizard_records[PLAYER_HUMAN].heroes[source].unit_idx].x ==
+        unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].x &&
+        unit_list[wizard_records[PLAYER_HUMAN].heroes[source].unit_idx].y ==
+        unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].y &&
+        unit_list[wizard_records[PLAYER_HUMAN].heroes[source].unit_idx].plane ==
+        unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].plane)
         same = 1;
     else
         same = 0;
-    return same;   /* through a variable, unlike the returns above: the bytes need it */
+    return same;
 }
 
 /* Draws the held item (an item_list index) glowing at (x, y) with its name centred below, clipped
@@ -323,7 +325,7 @@ void far Hero_Items_Draw_Held_Item(int x, int y, int item)
 {
     Draw_Glowing_Item(item, hero_items_picture_buf);
     Draw_Bitmap_Clipped(x, y, hero_items_picture_buf);
-    Far_String_Copy(text_buf, 0, &item_list[item]);
+    Far_String_Copy(text_buf, 0, item_list[item].name);
     Draw_Clipped_String_Centered(x + 12, y + 19, text_buf);
 }
 
@@ -334,7 +336,7 @@ void far Hero_Items_Destroy_Held_Item(void)
     int item, x, y;
     int mana;
     Clear_Controls();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     item = held_item;   /* the screen is drawn without it at the pointer */
     held_item = -1;
     Hero_Items_Redraw();
@@ -346,19 +348,19 @@ void far Hero_Items_Destroy_Held_Item(void)
     Copy_Shown_Page_To_Back_Page();
     mana = item_list[held_item].cost / 2;
     strcpy(text_buf, "Do you want to destroy your \002");
-    Far_String_Copy(text_part_buf, 0, &item_list[held_item]);
+    Far_String_Copy(text_part_buf, 0, item_list[held_item].name);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, "\001 and gain ");
     itoa(mana, text_part_buf, 10);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " mana crystals?");
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     if (Show_Confirm_Box(text_buf) == 1) {
         Add_Mana(human_player, mana);
         item_list[held_item].cost = -1;   /* the record is free */
         held_item_source = -1;
         held_item = -1;
-        Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+        Set_Mouse_Regions(1, standard_mouse_regions);
     } else Set_Mouse_Regions(1, &standard_mouse_regions[1]);
 }
 
@@ -371,12 +373,12 @@ void far Hero_Items_Click_Item_Slot(int hero, int slot)
     int allowed;   /* the item fits the slot, then also the move goes ahead */
     int *items;    /* the hero's items or the vault's */
     int removable;
-    if (hero == 6) items = wizard_records[human_player].vault_items;
+    if (hero == ITEM_AT_VAULT) items = wizard_records[human_player].vault_items;
     else items = wizard_records[human_player].heroes[hero].items;
     if (held_item == -1) {
         if (items[slot] > -1) {
             removable = 1;
-            if (hero != 6 && Can_Remove_Item_Without_Drowning(hero, items[slot]) == 0) removable = 0;
+            if (hero != ITEM_AT_VAULT && Can_Remove_Item_Without_Drowning(hero, items[slot]) == 0) removable = 0;
             if (removable == 1) {
                 held_item_source = hero;
                 held_item = items[slot];
@@ -390,30 +392,30 @@ void far Hero_Items_Click_Item_Slot(int hero, int slot)
            record's other fields; harmless, since any item goes into the vault. */
         allowed = 0;
         if (items[slot] < 0) {
-            if (wizard_records[human_player].heroes[hero].item_slots[slot] == 3 &&
-                (item_list[held_item].slot == 1 || item_list[held_item].slot == 4))
+            if (wizard_records[human_player].heroes[hero].item_slots[slot] == ITEM_SLOT_SWORD_OR_STAVE &&
+                (item_list[held_item].slot == ITEM_SLOT_SWORD || item_list[held_item].slot == ITEM_SLOT_STAVE))
                 allowed = 1;
-            if (wizard_records[0].heroes[hero].item_slots[slot] == 2 &&
-                (item_list[held_item].slot == 1 || item_list[held_item].slot == 2))
+            if (wizard_records[PLAYER_HUMAN].heroes[hero].item_slots[slot] == ITEM_SLOT_BOW &&
+                (item_list[held_item].slot == ITEM_SLOT_SWORD || item_list[held_item].slot == ITEM_SLOT_BOW))
                 allowed = 1;
-            if (item_list[held_item].slot == wizard_records[0].heroes[hero].item_slots[slot])
+            if (item_list[held_item].slot == wizard_records[PLAYER_HUMAN].heroes[hero].item_slots[slot])
                 allowed = 1;
-            if (hero == 6) allowed = 1;
+            if (hero == ITEM_AT_VAULT) allowed = 1;
         } else {
             /* a swap: the held item fits where an item of its own slot type is */
-            if (hero == 6) allowed = 1;
+            if (hero == ITEM_AT_VAULT) allowed = 1;
             if (item_list[held_item].slot == item_list[items[slot]].slot)
                 allowed = 1;
-            if (wizard_records[0].heroes[hero].item_slots[slot] == 3 &&
-                (item_list[held_item].slot == 1 || item_list[held_item].slot == 4))
+            if (wizard_records[PLAYER_HUMAN].heroes[hero].item_slots[slot] == ITEM_SLOT_SWORD_OR_STAVE &&
+                (item_list[held_item].slot == ITEM_SLOT_SWORD || item_list[held_item].slot == ITEM_SLOT_STAVE))
                 allowed = 1;
-            if (wizard_records[0].heroes[hero].item_slots[slot] == 2 &&
-                (item_list[held_item].slot == 1 || item_list[held_item].slot == 2))
+            if (wizard_records[PLAYER_HUMAN].heroes[hero].item_slots[slot] == ITEM_SLOT_BOW &&
+                (item_list[held_item].slot == ITEM_SLOT_SWORD || item_list[held_item].slot == ITEM_SLOT_BOW))
                 allowed = 1;
         }
         if (allowed != 1) return;
         removable = 1;
-        if (hero != 6 && items[slot] > -1 && Can_Remove_Item_Without_Drowning(hero, items[slot]) == 0) {
+        if (hero != ITEM_AT_VAULT && items[slot] > -1 && Can_Remove_Item_Without_Drowning(hero, items[slot]) == 0) {
             removable = 0;
             allowed = 0;
         }
@@ -421,7 +423,7 @@ void far Hero_Items_Click_Item_Slot(int hero, int slot)
             if (Same_Location_As_Item_Source(held_item_source, hero) == 1) {
                 allowed = 1;
             } else if (wizard_records[human_player].mana >= 20) {
-                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                Set_Mouse_Regions(1, standard_mouse_regions);
                 Show_Back_Page();
                 strcpy(text_buf, "Do you wish to make this transfer at a cost of \002");
                 itoa(20, text_part_buf, 10);
@@ -432,7 +434,7 @@ void far Hero_Items_Click_Item_Slot(int hero, int slot)
                 if (allowed == 1)
                     wizard_records[human_player].mana = wizard_records[human_player].mana - 20;
             } else {
-                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                Set_Mouse_Regions(1, standard_mouse_regions);
                 Copy_Shown_Page_To_Back_Page();
                 Show_Back_Page();
                 Show_Alt_Warning("You do not have enough mana crystals to transfer this item.");
@@ -445,7 +447,7 @@ void far Hero_Items_Click_Item_Slot(int hero, int slot)
                 held_item_source = -1;
                 items[slot] = held_item;
                 held_item = -1;
-                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                Set_Mouse_Regions(1, standard_mouse_regions);
             }
         } else if (allowed == 1) {
             Set_Mouse_Regions(1, &standard_mouse_regions[1]);
@@ -463,12 +465,12 @@ void far Hero_Items_Add_Controls(void)
 {
     int x, y, x1, y1, x2, y2;
     int i, j;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < MAX_HIRED_HEROES; i++) {
         hero_item_slot_fields[i][0] = NO_CONTROL;
         hero_item_slot_fields[i][1] = NO_CONTROL;
         hero_item_slot_fields[i][2] = NO_CONTROL;
         hero_portrait_fields[i] = NO_CONTROL;
-        if (wizard_records[0].heroes[i].unit_idx > -1) {
+        if (wizard_records[PLAYER_HUMAN].heroes[i].unit_idx > -1) {
             Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
             hero_portrait_fields[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             for (j = 0; j < 3; j++)
@@ -476,7 +478,7 @@ void far Hero_Items_Add_Controls(void)
                     y1 + 33, "", -1);
         }
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_VAULT_ITEMS; i++) {
         x = hero_items_x + i * 21 + 52;
         y = hero_items_y + 172;
         vault_item_fields[i] = Add_Click_Area(x, y, x + 19, y + 15, "", -1);
@@ -515,7 +517,7 @@ void far Hero_Items_Place_New_Items(int num_items, int *items)
     Run_Hero_Items_Screen();
     screen_transition = TRANSITION_NONE;
     pending_item = -1;
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     has_pending_items = 0;
 }
 
@@ -535,7 +537,7 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
     int drowns, num_units, stranded, group_wind_walks, wind_walks, unused;
     unsigned long powers;
     int other_item;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     int unit, i;
     unit = wizard_records[human_player].heroes[hero].unit_idx;
     if (unit == -1) return 1;

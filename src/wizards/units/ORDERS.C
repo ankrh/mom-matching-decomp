@@ -43,7 +43,7 @@ int far Carry_Out_Meld_Order(int unit)
     int y;
     int plane;
     int owner;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     int i;
 
     if (unit_list[unit].finished == 1)
@@ -68,7 +68,7 @@ int far Carry_Out_Create_Outpost_Order(int unit)
     int y;
     int plane;
     int owner;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     int i;
 
     if (unit_list[unit].finished == 1)
@@ -88,7 +88,7 @@ int far Carry_Out_Create_Outpost_Order(int unit)
 int far Selected_Units_Create_Outpost(void)
 {
     int count;
-    int units[9];
+    int units[MAX_STACK_UNITS];
 
     List_Selected_Group_Units(&count, units);
     return Group_Create_Outpost(count, units);
@@ -151,7 +151,7 @@ int far Continue_Unit_Move(int unit)
 int far Unused_Find_Land_Square_Near(int x, int y, int plane, int owner, int *found_x, int *found_y)
 {
     int top, left, size, square_x, found, room, nearby_x, nearby_y;
-    register int row, column;
+    int row, column;
 
     top = y - 1;
     if (top < 0) top = 0;
@@ -185,14 +185,14 @@ int far Unused_Find_Land_Square_Near(int x, int y, int plane, int owner, int *fo
    they are another wizard's, already 9, or the square is water or a tower's. */
 int far Land_Square_Room(int x, int y, int plane, int owner)
 {
-    int count, room, is_tower, units[9];
+    int count, room, is_tower, units[MAX_STACK_UNITS];
     int i, allowed;
 
     List_First_9_Units_At(x, y, plane, &count, units);
     if (count > 0) {
         if (unit_list[units[0]].owner != owner)
             return 0;
-        if (count >= 9)
+        if (count >= MAX_STACK_UNITS)
             return 0;
     }
     allowed = 0;
@@ -202,7 +202,7 @@ int far Land_Square_Room(int x, int y, int plane, int owner)
     else
         allowed = 1;
     is_tower = 0;
-    for (i = 0; i < 6 && is_tower == 0; i++) {
+    for (i = 0; i < NUM_TOWERS && is_tower == 0; i++) {
         if (tower_sites[i].x == x && tower_sites[i].y == y)
             is_tower = 1;
     }
@@ -264,7 +264,7 @@ void far Move_Unit_Nearby_Or_Remove(int unit)
         units[0] = unit;
         Enter_Or_Leave_Tower(1, units, unit_list[unit].plane);
     } else {
-        Remove_Unit(unit, 1);
+        Remove_Unit(unit, REMOVE_DISMISSED);
     }
 }
 
@@ -273,16 +273,16 @@ void far Move_Unit_Nearby_Or_Remove(int unit)
    Wind Walking in the unit or a unit there, flight or crossing water; a ship needs flight on land. */
 int far Square_Room_For_Unit(int x, int y, int plane, int owner, int unit)
 {
-    int count, room, found, other, units[9];
-    register int i, allowed;
+    int count, room, found, other, units[MAX_STACK_UNITS];
+    int i, allowed;
 
     List_First_9_Units_At(x, y, plane, &count, units);
     if (count > 0) {
         if (unit_list[units[0]].owner != owner) return 0;
-        if (count >= 9) return 0;
+        if (count >= MAX_STACK_UNITS) return 0;
     }
-    found = 0;  /* stays 0: the loop leaves by return, but the test is in the bytes */
-    for (i = 0; i < 6 && found == 0; i++) {
+    found = 0;  /* stays 0: the loop leaves by return */
+    for (i = 0; i < NUM_TOWERS && found == 0; i++) {
         if (tower_sites[i].x == x && tower_sites[i].y == y) return 0;
     }
     allowed = 0;
@@ -325,7 +325,7 @@ int far Square_Room_For_Unit(int x, int y, int plane, int owner, int unit)
    the order when they run out or another of its owner's units joins it on its square. */
 int far Count_Down_AI_Wait(int unit)
 {
-    int count, x, y, plane, owner, units[9];
+    int count, x, y, plane, owner, units[MAX_STACK_UNITS];
 
     if (unit_list[unit].finished == 1)
         return 0;
@@ -334,7 +334,7 @@ int far Count_Down_AI_Wait(int unit)
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
     List_Owner_Units_At(x, y, plane, owner, &count, units);
-    unit_list[unit].dest_x -= 1;  /* not --, which compiles shorter */
+    unit_list[unit].dest_x -= 1;
     if (unit_list[unit].dest_x < 1 || count > 1) {
         unit_list[unit].order = ORDER_NONE;
         unit_list[unit].dest_x = 0;
@@ -346,8 +346,8 @@ int far Count_Down_AI_Wait(int unit)
    first path square's turns divided by their total Construction (Endurance adds 1). */
 int far Start_Road_Building(int unit)
 {
-    int unused_path_length, dest_x, dest_y, x, y, plane, owner, count, construction_total, units[9];
-    register int i;
+    int unused_path_length, dest_x, dest_y, x, y, plane, owner, count, construction_total, units[MAX_STACK_UNITS];
+    int i;
 
     if (unit_list[unit].finished == 1)
         return 0;
@@ -362,7 +362,6 @@ int far Start_Road_Building(int unit)
     construction_total = 0;
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == ORDER_BUILD_ROAD) {
-            /* not +=, which compiles differently */
             construction_total = construction_total + unit_types[unit_list[units[i]].unit_type].construction;
             if (Unit_Has_Endurance(units[i]) == 1)
                 construction_total++;
@@ -390,13 +389,13 @@ int far Group_Can_Change_Planes_At(int x, int y, int plane)
 {
     int count;
     int other_count;
-    int unused;  /* set to 0 and never read, but its slot is in the bytes */
+    int unused;  /* set to 0 and never read */
     int found;
     int unit;
     int owner;
     int other_plane;
-    int units[9];
-    int other_units[9];
+    int units[MAX_STACK_UNITS];
+    int other_units[MAX_STACK_UNITS];
     int allowed;
     int i;
 
@@ -406,13 +405,13 @@ int far Group_Can_Change_Planes_At(int x, int y, int plane)
     if (count < 1)
         return 0;
     owner = unit_list[units[0]].owner;
-    if (count > 0) {  /* always so, and the owner always matches: in the bytes */
+    if (count > 0) {  /* always so, and the owner always matches */
         if (unit_list[units[0]].owner != owner)
             return 0;
         /* BUG: a computer player's stack of nine units never crosses to the other plane, through
            a tower or its city's Astral Gate. count >= 9 returns 0 where > 9 was meant, as the
            tests of the other plane below show. Fixed in CP 1.60 (W593FIX). */
-        if (count >= 9)
+        if (count >= MAX_STACK_UNITS)
             return 0;
     }
     other_plane = 1 - plane;
@@ -420,9 +419,9 @@ int far Group_Can_Change_Planes_At(int x, int y, int plane)
     if (other_count > 0) {
         if (unit_list[other_units[0]].owner != owner)
             return 0;
-        if (other_count > 9)
+        if (other_count > MAX_STACK_UNITS)
             return 0;
-        if (other_count + count > 9)
+        if (other_count + count > MAX_STACK_UNITS)
             return 0;
     }
     if (Find_Lair_At(x, y, other_plane) != -1)

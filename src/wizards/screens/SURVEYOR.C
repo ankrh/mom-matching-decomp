@@ -16,7 +16,7 @@ void far Run_Surveyor_Screen(void)
     int saved_plane;
     int esc_hotkey;
     register int input;
-    register int done;
+    int done;
 
     Stop_Group_Blink();
     Set_Text_Shadow_Color(0);
@@ -100,7 +100,8 @@ void far Add_Surveyor_Controls(void)
     Add_Menu_Bar_Buttons();
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, 20, 20, 18, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col,
+            &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
         minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
     map_cancel_control = Add_Button(263, 181, "", panel_cancel_button_picture, "C", -1);
@@ -112,8 +113,8 @@ void far Draw_Surveyor_Screen(void)
 {
     Reset_Window();
     Set_Draw_To_Back_Page();
-    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x,
-        map_view_target_y, human_player);
+    Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_view_x, &map_view_y, map_plane,
+        map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
     Draw_Menu_Bar_Buttons();
@@ -207,16 +208,16 @@ void far Draw_Surveyor_Panel(void)
             if (site_problem > SITE_PROBLEM_NONE) {
                 strcpy(text_part_buf, "Cities cannot be built ");
                 strcat(text_part_buf, text_buf);
-                Draw_Wrapped_Text(246, 143, 67, text_part_buf, 0);
+                Draw_Wrapped_Text(246, 143, 67, text_part_buf, ALIGN_LEFT);
             }
         }
         if (square_explored[map_plane][y][x] != 0) {
             /* the first of: city, corruption, mineral, wild game, nightshade, lair, node */
             special = Surveyor_City_At(x, y, map_plane);
             if (special == 0)
-                special = (unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION;
+                special = square_flags[map_plane][y][x] & SQUARE_CORRUPTION;
             else if (square_flags[map_plane][y][x] & SQUARE_CORRUPTION)
-                special = special + ((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) +
+                special = special + (square_flags[map_plane][y][x] & SQUARE_CORRUPTION) +
                     SURVEY_CORRUPTED;
             if (special == 0)
                 special = square_terrain_specials[map_plane][y][x] & SPECIAL_MINERAL_MASK;     /* its mineral */
@@ -332,7 +333,7 @@ void far Draw_Surveyor_Square(int terrain, int special)
         strcpy(text_buf, "Corruption");
         strcpy(text_part_buf, "");
         if (special > SURVEY_CORRUPTED)     /* a city on corrupted land: city code + 32 + 1000 */
-            special = special - (SURVEY_CORRUPTED + SQUARE_CORRUPTION);   /* not -=, which compiles differently */
+            special = special - (SURVEY_CORRUPTED + SQUARE_CORRUPTION);
     }
     Draw_String_Centered(280, 98, text_buf);
     Draw_String_Centered(280, 105, text_part_buf);
@@ -342,7 +343,7 @@ void far Draw_Surveyor_Square(int terrain, int special)
         strcpy(text_buf, city_size_names[city_list[special].size]);
         strcat(text_buf, " of");
         Draw_String_Centered(280, 114, text_buf);
-        Far_String_Copy(text_buf, 0, &city_list[special]);
+        Far_String_Copy(text_buf, 0, city_list[special].name);
         Draw_String_Centered(280, 121, text_buf);
         return;
     }
@@ -414,7 +415,7 @@ void far Draw_Surveyor_Square(int terrain, int special)
         Draw_String_Centered(280, 128, surveyor_guard2_name);
     }
     Set_Surveyor_Detail_Font();
-    Draw_Wrapped_Text(247, 121, 66, text_buf, 2);
+    Draw_Wrapped_Text(247, 121, 66, text_buf, ALIGN_CENTER);
 }
 
 /* Finds the standing tower or lair (not a node) at x, y on plane, puts its name and its scouted
@@ -425,7 +426,7 @@ int far Surveyor_Lair_At(int x, int y, int plane)
     register int special;
 
     special = 0;
-    for (i = 0; i < 102 && special == 0; i++) {
+    for (i = 0; i < NUM_LAIR_SITES && special == 0; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1 &&
             (lair_sites[i].type == LAIR_TOWER || lair_sites[i].type > LAIR_SORCERY_NODE) &&
             lair_sites[i].x == x && lair_sites[i].y == y) {
@@ -479,7 +480,7 @@ int far Surveyor_Node_At(int x, int y, int plane)
     register int i;
 
     special = 0;
-    for (i = 0; i < 30 && special == 0; i++) {
+    for (i = 0; i < NUM_NODES && special == 0; i++) {
         if (magic_nodes[i].plane == plane && magic_nodes[i].x == x && magic_nodes[i].y == y) {
             switch (magic_nodes[i].type) {
             case NODE_SORCERY:
@@ -503,7 +504,7 @@ int far Surveyor_Node_At(int x, int y, int plane)
                     strcpy(surveyor_guard1_text, "Magic Spirit");
             } else {
                 found = 0;
-                for (j = 0; j < 102 && found == 0; j++) {
+                for (j = 0; j < NUM_LAIR_SITES && found == 0; j++) {
                     if (lair_sites[j].plane == plane && lair_sites[j].active == 1 &&
                         lair_sites[j].x == x && lair_sites[j].y == y) {
                         found = 1;
@@ -543,9 +544,9 @@ void far Set_Surveyor_Title_Font(void)
 {
     char colors[4];
 
-    colors[0] = 8;
-    colors[1] = 0xa1;
-    colors[2] = 0xa1;
+    colors[0] = 0x08;
+    colors[1] = 0xA1;
+    colors[2] = 0xA1;
     Set_Font_Colors(1, colors);
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     Set_Text_Shadow_Color(0x94);

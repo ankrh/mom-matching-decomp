@@ -19,8 +19,8 @@ int far Autosave_Every_Fourth_Turn(void)
     wait_region.x2 = 319;
     wait_region.y2 = 199;
     Set_Mouse_Regions(1, &wait_region);
-    Save_Game(8);
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Save_Game(AUTOSAVE_SLOT);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     unused_CA74 = 0;
     /* no return value here: the original falls off the end */
 }

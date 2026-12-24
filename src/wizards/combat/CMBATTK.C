@@ -26,13 +26,13 @@ void far Set_Spell_Target_Cursor(void)
         switch (combat_grid[y][x]) {
         /* two empty-square cases, -2 out of reach and -1 in reach, each with its own
            copy of the code: the original's bytes have both */
-        case -2:
+        case GRID_OUT_OF_REACH:
             if (spell_target_mode < SPELL_AIM_ENEMY)
                 combat_mouse_region->cursor = CURSOR_SPELL;
             else
                 combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
             break;
-        case -1:
+        case GRID_REACHABLE:
             if (spell_target_mode < SPELL_AIM_ENEMY)
                 combat_mouse_region->cursor = CURSOR_SPELL;
             else
@@ -45,7 +45,7 @@ void far Set_Spell_Target_Cursor(void)
             tile_cursor_frame = (tile_cursor_frame + 1) % 3;
             unit = combat_grid[y][x];
             mouse_battle_unit = unit;
-            if (battle_units[unit].owner != 0) {
+            if (battle_units[unit].owner != PLAYER_HUMAN) {
                 if (spell_target_mode == SPELL_AIM_ENEMY || spell_target_mode == SPELL_AIM_SQUARE
                     || spell_target_mode == SPELL_AIM_ANY_UNIT
                     || (spell_target_mode == SPELL_AIM_NORMAL_ENEMY && battle_units[unit].race < RACE_ARCANE))
@@ -110,12 +110,12 @@ void far Draw_Combat_Spell_Target_Screen(void)
     Set_Text_Background_Color(0xE3);
     Set_Font_Style_Shadow_Down(0, 0, 0, 0);
     Set_Font_Space_Width(1);
-    Draw_Wrapped_Text(241, 168, 75, message_buffer, 0);
+    Draw_Wrapped_Text(241, 168, 75, message_buffer, ALIGN_LEFT);
     Set_Spell_Target_Cursor();
 }
 
 /* The human player aims a combat spell on the battlefield, warned of each target it may not
-   take; returns the target battle unit, 99 for a square with no unit or 999 if cancelled, and
+   take; returns the target battle unit, NOT_A_UNIT for a square with no unit or 999 if cancelled, and
    the square in *square_x, *square_y. */
 int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
 {
@@ -158,7 +158,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
             spell_target_mode = SPELL_AIM_NORMAL_OWN;
             break;
         case SPELL_TYPE_SUMMONING:  /* a summoning: a square on the caster's own half */
-            if (combat_attacker == 0)
+            if (combat_attacker == PLAYER_HUMAN)
                 spell_target_mode = SPELL_AIM_RIGHT_HALF;
             else
                 spell_target_mode = SPELL_AIM_LEFT_HALF;
@@ -167,7 +167,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
             if (spell == SPELL_HEALING)
                 spell_target_mode = SPELL_AIM_OWN;
             if (spell == SPELL_RAISE_DEAD || spell == SPELL_ANIMATE_DEAD) {
-                if (combat_attacker == 0)
+                if (combat_attacker == PLAYER_HUMAN)
                     spell_target_mode = SPELL_AIM_RIGHT_HALF;
                 else
                     spell_target_mode = SPELL_AIM_LEFT_HALF;
@@ -193,14 +193,14 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
     done = 0;
     while (done == 0) {
         strcpy(message_buffer, "Select a target for a ");
-        Far_String_Copy(spell_name, 0, &spell_data[spell]);
+        Far_String_Copy(spell_name, 0, spell_data[spell].name);
         strcat(message_buffer, spell_name);
         strcat(message_buffer, " spell.");
         Mark_Time();
         input = Get_Input();
         if (input == cancel_button) {
             done = 1;
-            unit = 999;
+            unit = TARGET_CANCELLED;
         }
         if (input == map_control) {
             /* the pointer's hotspot is 4 pixels in, as in Set_Spell_Target_Cursor */
@@ -222,13 +222,13 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                 }
                 /* BUG: Dispel Magic aimed at a vortex with no unit on its square also has the
                    stats of a battle unit before the start of battle_units recalculated, overwriting
-                   the memory there. unit is the square's combat_grid value, -1 or -2, not 99, and
+                   the memory there. unit is the square's combat_grid value, -1 or -2, not NOT_A_UNIT, and
                    Apply_Combat_Spell recalculates battle_units[unit] after the dispel */
                 unit = combat_grid[*square_y][*square_x];
                 if (unit >= 0) {
                     enchantments = unit_list[battle_units[unit].unit_idx].enchantments
                         | battle_units[unit].item_enchantments | battle_units[unit].combat_enchantments;
-                    if (battle_units[unit].owner != 0) {
+                    if (battle_units[unit].owner != PLAYER_HUMAN) {
                         if (spell_target_mode == SPELL_AIM_ENEMY || spell_target_mode == SPELL_AIM_SQUARE
                             || spell_target_mode == SPELL_AIM_ANY_UNIT)
                             done = 1;
@@ -237,15 +237,17 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         /* Creature Binding on a normal unit */
                         if (spell == SPELL_CREATURE_BINDING && battle_units[unit].race < RACE_ARCANE) {
                             done = 0;
-                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 69, 1, 150);
-                            Far_String_Copy(spell_name, 0, &spell_data[spell]);
+                            Load_LBX_Records_To_Buffer("message", 0, message_buffer,
+                                TEXT_NORMAL_UNITS_NOT_AFFECTED, 1, MESSAGE_RECORD_SIZE);
+                            Far_String_Copy(spell_name, 0, spell_data[spell].name);
                             strcat(message_buffer, spell_name);
                             Show_Alt_Warning(message_buffer);
                         }
                         if (spell == SPELL_BANISH && battle_units[unit].race < RACE_ARCANE) {
                             done = 0;
-                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 69, 1, 150);
-                            Far_String_Copy(spell_name, 0, &spell_data[spell]);
+                            Load_LBX_Records_To_Buffer("message", 0, message_buffer,
+                                TEXT_NORMAL_UNITS_NOT_AFFECTED, 1, MESSAGE_RECORD_SIZE);
+                            Far_String_Copy(spell_name, 0, spell_data[spell].name);
                             strcat(message_buffer, spell_name);
                             Show_Alt_Warning(message_buffer);
                         }
@@ -258,18 +260,21 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         if (spell == SPELL_STAR_FIRES && battle_units[unit].race != RACE_CHAOS
                             && battle_units[unit].race != RACE_DEATH) {
                             done = 0;
-                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 70, 1, 150);
+                            Load_LBX_Records_To_Buffer("message", 0, message_buffer,
+                                TEXT_STAR_FIRES_TARGETS, 1, MESSAGE_RECORD_SIZE);
                             Show_Alt_Warning(message_buffer);
                         }
                         if (spell == SPELL_WEB && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL)) {
                             done = 0;
-                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 71, 1, 150);
+                            Load_LBX_Records_To_Buffer("message", 0, message_buffer,
+                                TEXT_WEB_NOT_NON_CORPOREAL, 1, MESSAGE_RECORD_SIZE);
                             Show_Alt_Warning(message_buffer);
                         }
                         if (spell == SPELL_WARP_WOOD
                             && battle_units[unit].ranged_attack_type / 10 != RANGED_KIND_MISSILES) {
                             done = 0;
-                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 72, 1, 150);
+                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_WARP_WOOD_TARGETS,
+                                1, MESSAGE_RECORD_SIZE);
                             Show_Alt_Warning(message_buffer);
                         }
                         /* a curse the unit already has, or one of a realm it is immune to */
@@ -283,7 +288,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                             if (spell == SPELL_WEB) {
                                 if (battle_units[unit].web_hit_points > 0) {
                                     done = 0;
-                                    Far_String_Copy(spell_name, 0, &spell_data[spell]);
+                                    Far_String_Copy(spell_name, 0, spell_data[spell].name);
                                     strcpy(message_buffer, "That unit already has ");
                                     strcat(message_buffer, spell_name);
                                     strcat(message_buffer, " cast on it");
@@ -291,7 +296,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                                 }
                             } else if (battle_units[unit].combat_spells & spell_data[spell].effect.l) {
                                 done = 0;
-                                Far_String_Copy(spell_name, 0, &spell_data[spell]);
+                                Far_String_Copy(spell_name, 0, spell_data[spell].name);
                                 strcpy(message_buffer, "That unit already has ");
                                 strcat(message_buffer, spell_name);
                                 strcat(message_buffer, " cast on it");
@@ -300,7 +305,8 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                                 if (spell_data[spell].realm == REALM_SORCERY
                                     && (battle_units[unit].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                                     done = 0;
-                                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 73, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message", 0, message_buffer,
+                                        TEXT_IMMUNE_TO_SORCERY, 1, MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell_data[spell].realm == REALM_DEATH
@@ -322,7 +328,8 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         if (spell == SPELL_HEALING && (battle_units[unit].race == RACE_DEATH
                             || (unit_list[battle_units[unit].unit_idx].mutations & MUTATION_UNDEAD))) {
                             done = 0;
-                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 74, 1, 150);
+                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_DEATH_NOT_HEALED,
+                                1, MESSAGE_RECORD_SIZE);
                             Show_Alt_Warning(message_buffer);
                         }
                         /* an enchantment the unit already has, as a spell, item or ability */
@@ -331,7 +338,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                             if (spell == SPELL_HASTE) {
                                 if (battle_units[unit].combat_spells & COMBAT_SPELL_HASTE) {
                                     done = 0;
-                                    Far_String_Copy(spell_name, 0, &spell_data[spell]);
+                                    Far_String_Copy(spell_name, 0, spell_data[spell].name);
                                     strcpy(message_buffer, "That unit already has ");
                                     strcat(message_buffer, spell_name);
                                     strcat(message_buffer, " cast on it");
@@ -339,7 +346,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                                 }
                             } else if (enchantments & spell_data[spell].effect.l) {
                                 done = 0;
-                                Far_String_Copy(spell_name, 0, &spell_data[spell]);
+                                Far_String_Copy(spell_name, 0, spell_data[spell].name);
                                 strcpy(message_buffer, "That unit already has ");
                                 strcat(message_buffer, spell_name);
                                 strcat(message_buffer, " cast on it");
@@ -412,7 +419,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                 } else {
                     if (spell_target_mode == SPELL_AIM_EMPTY_SQUARE || spell_target_mode == SPELL_AIM_SQUARE) {
                         done = 1;
-                        unit = 99;
+                        unit = NOT_A_UNIT;
                     }
                     /* BUG: the human player can put a summoned creature on a square off the
                        battlefield's diamond, on the central structure's square (6, 11) or on a
@@ -421,24 +428,26 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                     /* a summoning: on the caster's own half, and not on an invisible unit's square */
                     if (spell_target_mode == SPELL_AIM_LEFT_HALF && *square_x < 11) {
                         done = 1;
-                        unit = 99;
+                        unit = NOT_A_UNIT;
                         for (j = 0; j < num_battle_units && done == 1; j++) {
                             if (battle_units[j].status == BATTLE_ACTIVE && battle_units[j].x == *square_x
                                 && battle_units[j].y == *square_y) {
                                 done = 0;
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 88, 1, 150);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer,
+                                    TEXT_INVISIBLE_UNIT_THERE, 1, MESSAGE_RECORD_SIZE);
                                 Show_Alt_Warning(message_buffer);
                             }
                         }
                     }
                     if (spell_target_mode == SPELL_AIM_RIGHT_HALF && *square_x >= 11) {
                         done = 1;
-                        unit = 99;
+                        unit = NOT_A_UNIT;
                         for (j = 0; j < num_battle_units && done == 1; j++) {
                             if (battle_units[j].status == BATTLE_ACTIVE && battle_units[j].x == *square_x
                                 && battle_units[j].y == *square_y) {
                                 done = 0;
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 88, 1, 150);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer,
+                                    TEXT_INVISIBLE_UNIT_THERE, 1, MESSAGE_RECORD_SIZE);
                                 Show_Alt_Warning(message_buffer);
                             }
                         }
@@ -448,7 +457,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
         }
         if (done == 0) {
             strcpy(message_buffer, "Select a target for a ");
-            Far_String_Copy(spell_name, 0, &spell_data[spell]);
+            Far_String_Copy(spell_name, 0, spell_data[spell].name);
             strcat(message_buffer, spell_name);
             strcat(message_buffer, " spell.");
             Draw_Combat_Spell_Target_Screen();
@@ -462,7 +471,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
 }
 
 /* Animates battle unit attacker's ranged attack on target, or on the city wall on square (x, y)
-   when target is 99: turns the shooter, plays its missiles' flight and sound, and shows the
+   when target is NOT_A_UNIT: turns the shooter, plays its missiles' flight and sound, and shows the
    target's hit with target_damage, the damage it takes. */
 void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int x, int y)
 {
@@ -473,7 +482,7 @@ void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int 
     int distance;
     int step;  /* the missiles' advance per frame, in percent of the way */
 
-    if (target != 99) {
+    if (target != NOT_A_UNIT) {
         distance = Battle_Unit_Distance(attacker, target);
         battle_units[attacker].facing_x = battle_units[target].x;
         battle_units[attacker].facing_y = battle_units[target].y;
@@ -486,11 +495,11 @@ void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int 
             distance = step;
     }
     /* 3 frames close by or without Movement Animations, else 4 */
-    if (distance < 3 || movement_animations == 0)
+    if (distance < 3 || settings.movement_animations == 0)
         step = 49;
     else
         step = 33;
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
     }
@@ -498,69 +507,69 @@ void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int 
     switch (battle_units[attacker].ranged_attack_type) {
     case RANGED_ROCK:
         picture = 4;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_ROCK, world_data_space);
         break;
     case RANGED_CANNON:
         picture = 14;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_CANNON, world_data_space);
         break;
     case RANGED_BOW:
         picture = 1;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_BOW, world_data_space);
         break;
     case RANGED_SLING:
         picture = 5;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SLING, world_data_space);
         break;
     case RANGED_LIGHTNING:
         picture = 0;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_LIGHTNING, world_data_space);
         break;
     case RANGED_FIREBALL:
         picture = 2;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_FIREBALL, world_data_space);
         break;
     case RANGED_ILLUSION:
         picture = 3;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_ILLUSION, world_data_space);
         break;
     case RANGED_DEATH_BOLT:
         picture = 6;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_DEATH_BOLT, world_data_space);
         break;
     case RANGED_ICE_BOLT:
         picture = 7;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_ICE_BOLT, world_data_space);
         break;
     case RANGED_HOLY:
         picture = 9;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_HOLY, world_data_space);
         break;
     case RANGED_DARK_ELF:
         picture = 10;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_DARK_ELF, world_data_space);
         break;
     case RANGED_SPRITE:
     case RANGED_NATURE:
         picture = 11;
-        if (sound_effects == 1)
+        if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SPRITE, world_data_space);
         break;
     }
-    if (sound_effects == 0)
+    if (settings.sound_effects == 0)
         sound = -1;
-    if (target != 99)
+    if (target != NOT_A_UNIT)
         Start_Ranged_Attack_Missiles(battle_units[attacker].figures, battle_units[target].figures,
             battle_units[attacker].x, battle_units[attacker].y,
                   battle_units[target].x, battle_units[target].y, picture);
@@ -575,7 +584,7 @@ void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int 
         if (i + step > 99) {  /* the last frame: the missiles arrive */
             missile_frame = 4;
             unused_missile_frame = 4;
-            if (target != 99)
+            if (target != NOT_A_UNIT)
                 Start_Battle_Unit_Hit_Animation(target, target_damage);
         } else {
             missile_frame = (missile_frame + 1) % 3;
@@ -590,14 +599,14 @@ void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int 
         }
     }
     num_combat_missiles = 0;
-    if (target != 99)
+    if (target != NOT_A_UNIT)
         Clear_Figures_Hit(target);
-    if (sound_effects == 1)
+    if (settings.sound_effects == 1)
         Undo_Space_To_Mark(world_data_space);
 }
 
 /* Animates battle unit attacker's melee attack on target, or on the city wall on square (x, y)
-   when target is 99: the two face and strike each other, with the attack sound, showing
+   when target is NOT_A_UNIT: the two face and strike each other, with the attack sound, showing
    attacker_damage and target_damage, the damage each takes. */
 void far Animate_Melee_Attack(int attacker, int target, int attacker_damage, int target_damage, int x, int y)
 {
@@ -605,12 +614,12 @@ void far Animate_Melee_Attack(int attacker, int target, int attacker_damage, int
     int num_frames;  /* 5 with Movement Animations, else 1 */
     int sound;
 
-    if (movement_animations == 1)
+    if (settings.movement_animations == 1)
         num_frames = 5;
     else
         num_frames = 1;
     Start_Battle_Unit_Hit_Animation(attacker, attacker_damage);
-    if (target != 99) {
+    if (target != NOT_A_UNIT) {
         Start_Battle_Unit_Hit_Animation(target, target_damage);
         battle_units[target].melee_animation = 2;
         battle_units[target].facing_x = battle_units[attacker].x;
@@ -622,7 +631,7 @@ void far Animate_Melee_Attack(int attacker, int target, int attacker_damage, int
         battle_units[attacker].facing_y = y;
     }
     battle_units[attacker].melee_animation = 1;
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
         sound = Load_Battle_Unit_Attack_Sound(attacker);
@@ -636,17 +645,17 @@ void far Animate_Melee_Attack(int attacker, int target, int attacker_damage, int
         Wait_Ticks_After_Mark(2);
     }
     Clear_Figures_Hit(attacker);
-    if (target != 99) {
+    if (target != NOT_A_UNIT) {
         Clear_Figures_Hit(target);
         battle_units[target].melee_animation = 0;
     }
     battle_units[attacker].melee_animation = 0;
-    if (sound_effects == 1)
+    if (settings.sound_effects == 1)
         Undo_Space_To_Mark(world_data_space);
 }
 
 /* Rolls a damage spell's hits on battle unit unit, as Fire Bolt, Fireball or Warp Lightning deal
-   them, into new_damage[0] (the other kinds 0); strength, when above 0, replaces the spell's own.
+   them, into new_damage[DAMAGE_NORMAL] (the other kinds 0); strength, when above 0, replaces the spell's own.
    Magic Immunity, or Righteousness against Chaos or Death, leaves it 0 and returns 0. */
 int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)
 {
@@ -668,7 +677,7 @@ int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)
     enchantments = unit_list[battle_units[unit].unit_idx].enchantments
         | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     total_damage = 0;
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < NUM_DAMAGE_KINDS; i++)
         new_damage[i] = 0;
     /* against Chaos or Death */
     if (((enchantments & ENCHANTMENT_RIGHTEOUSNESS)
@@ -747,15 +756,15 @@ int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)
     total_damage = total_damage - battle_units[unit].front_figure_damage;
     if (total_damage < 0)
         total_damage = 0;
-    new_damage[0] = total_damage;
+    new_damage[DAMAGE_NORMAL] = total_damage;
     /* LATENT BUG: a caller that used the result of rolled damage would get a leftover value. The
        routine falls off the end with no return value, though it returns 0 above; every caller
        ignores the result */
 }
 
-/* Deals damage to a battle unit in play: new_damage[3] by kind (0 normal, 1 raising undead, 2
-   irreversible) is added to its tallies and kills whole figures. When the last falls it decides
-   combat_winner and, by the largest tally, how the unit died: BATTLE_DEAD, BATTLE_UNDEAD or BATTLE_GONE. */
+/* Deals damage to a battle unit in play: new_damage[3] by kind (DAMAGE_ constants) is added to its tallies
+   and kills whole figures. When the last falls it decides combat_winner and, by the largest tally, how the
+   unit died: BATTLE_DEAD, BATTLE_UNDEAD or BATTLE_GONE. */
 void far Apply_Battle_Unit_Damage(int unit, int *new_damage)
 {
     int total_damage;
@@ -763,13 +772,13 @@ void far Apply_Battle_Unit_Damage(int unit, int *new_damage)
     int i;
 
     total_damage = 0;
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < NUM_DAMAGE_KINDS; i++)
         total_damage += new_damage[i];
     if (total_damage <= 0)
         return;
     if (battle_units[unit].status != BATTLE_ACTIVE)
         return;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < NUM_DAMAGE_KINDS; i++) {
         if (battle_units[unit].damage[i] + new_damage[i] > 200)
             battle_units[unit].damage[i] = 200;
         else
@@ -791,26 +800,26 @@ void far Apply_Battle_Unit_Damage(int unit, int *new_damage)
        Get_Combat_Winner counts it in play and returns -1. Fixed in CP 1.60 (W561FIX). */
     combat_winner = Get_Combat_Winner();
     if (Battle_Unit_Is_Combat_Summon(unit) != 0)
-        unit_list[battle_units[unit].unit_idx].plane = 9;  /* gone with the combat */
-    if (battle_units[unit].damage[2] >= battle_units[unit].damage[1]
-        && battle_units[unit].damage[2] >= battle_units[unit].damage[0]) {
+        unit_list[battle_units[unit].unit_idx].plane = PLANE_COMBAT_SUMMON;  /* gone with the combat */
+    if (battle_units[unit].damage[DAMAGE_IRREVERSIBLE] >= battle_units[unit].damage[DAMAGE_RAISES_UNDEAD]
+        && battle_units[unit].damage[DAMAGE_IRREVERSIBLE] >= battle_units[unit].damage[DAMAGE_NORMAL]) {
         battle_units[unit].status = BATTLE_GONE;
-    } else if (battle_units[unit].damage[1] > battle_units[unit].damage[2]
-               && battle_units[unit].damage[1] >= battle_units[unit].damage[0]) {
-        if (unit_list[battle_units[unit].unit_idx].plane == 9)
+    } else if (battle_units[unit].damage[DAMAGE_RAISES_UNDEAD] > battle_units[unit].damage[DAMAGE_IRREVERSIBLE]
+               && battle_units[unit].damage[DAMAGE_RAISES_UNDEAD] >= battle_units[unit].damage[DAMAGE_NORMAL]) {
+        if (unit_list[battle_units[unit].unit_idx].plane == PLANE_COMBAT_SUMMON)
             battle_units[unit].status = BATTLE_GONE;
         else
             battle_units[unit].status = BATTLE_UNDEAD;
-    } else if (battle_units[unit].damage[0] > battle_units[unit].damage[2]
-               && battle_units[unit].damage[0] > battle_units[unit].damage[1]) {
+    } else if (battle_units[unit].damage[DAMAGE_NORMAL] > battle_units[unit].damage[DAMAGE_IRREVERSIBLE]
+               && battle_units[unit].damage[DAMAGE_NORMAL] > battle_units[unit].damage[DAMAGE_RAISES_UNDEAD]) {
         battle_units[unit].status = BATTLE_DEAD;
     }
     Set_Sees_Invisible();
 }
 
-/* Whether an attacker can see its target to shoot at it: 0 it can, 1 the target is invisible
-   (Invisibility, unless the attacker has True Sight or Illusions Immunity), 2 the target stands
-   behind a Wall of Darkness, seen from outside without True Sight. */
+/* Whether an attacker can see its target to shoot at it, as a HIDDEN_ constant: an invisible target is hidden
+   unless the attacker has True Sight or Illusions Immunity, one behind a Wall of Darkness from an
+   attacker outside it without True Sight. */
 int far Target_Hidden_From_Attacker(int attacker, int target)
 {
     unsigned long attacker_enchantments;
@@ -822,13 +831,13 @@ int far Target_Hidden_From_Attacker(int attacker, int target)
     attacker_enchantments = battle_units[attacker].combat_enchantments
         | battle_units[attacker].item_enchantments
         | unit_list[battle_units[attacker].unit_idx].enchantments;
-    hidden = 0;
+    hidden = HIDDEN_NOT;
     if ((attacker_enchantments & ENCHANTMENT_TRUE_SIGHT)
         || (battle_units[attacker].immunities & ABILITY_ILLUSIONS_IMMUNITY))
-        hidden = 0;
+        hidden = HIDDEN_NOT;
     else if ((target_enchantments & ENCHANTMENT_INVISIBILITY)
         || (battle_units[target].abilities & ABILITY_INVISIBILITY))
-        hidden = 1;
+        hidden = HIDDEN_INVISIBLE;
     /* BUG: a unit with Illusions Immunity cannot shoot from outside a Wall of Darkness at units
        within it, though it sees invisible units and AI_Pick_Battle_Unit_Target lets the computer's
        such units aim through the wall. Only the True Sight enchantment is tested here, not the
@@ -837,7 +846,7 @@ int far Target_Hidden_From_Attacker(int attacker, int target)
     if (combat_map->wall_of_darkness == 1 && !(attacker_enchantments & ENCHANTMENT_TRUE_SIGHT)
         && Battle_Unit_Within_City_Walls(target) == 1
         && Battle_Unit_Within_City_Walls(attacker) == 0)
-        hidden = 2;
+        hidden = HIDDEN_WALL_OF_DARKNESS;
     return hidden;
 }
 
@@ -972,7 +981,6 @@ void far Use_Summon_Demons(int unit)
     int y;
     int x;
 
-    /* a = a ^ b, not a ^= b: that compiles to other bytes */
     uses_left = battle_units[unit].immunities & ABILITY_SUMMON_DEMONS;
     if (uses_left == ABILITY_SUMMON_DEMONS_USE) {
         battle_units[unit].immunities = battle_units[unit].immunities ^ ABILITY_SUMMON_DEMONS_USE;
@@ -986,7 +994,7 @@ void far Use_Summon_Demons(int unit)
        in play, the most the summoning spells allow. Neither this nor Cast_Combat_Spell, which calls
        it for the human player's unit, counts them; the computer's (AI_Pick_Battle_Unit_Target)
        does. Fixed in CP 1.60 (W129FIX). */
-    Add_Unit(UNIT_DEMON, battle_units[unit].owner, 0, 0, 9, 2000);  /* a Demon, as a combat summon */
+    Add_Unit(UNIT_DEMON, battle_units[unit].owner, 0, 0, PLANE_COMBAT_SUMMON, HOME_CITY_NO_LIMIT);
     /* columns 11..13 for the attacker, 8..10 for the defender; rows 9..11; tried until one is empty */
     /* BUG: the Demon can appear on the square of a unit hidden by Invisibility, and with all nine
        squares of the block taken the game hangs. combat_grid leaves out invisible units, and the
@@ -1014,40 +1022,41 @@ int far City_Walls_Allow_Melee(int attacker, int target)
         && (battle_units[attacker].movement_flags & ABILITY_MERGING) == 0
         && (battle_units[attacker].abilities & ABILITY_NON_CORPOREAL) == 0
         && Battle_Unit_Within_City_Walls(target) == 1 && Battle_Unit_Within_City_Walls(attacker) == 0
-        && !(battle_units[target].x == 8 && battle_units[target].y == 12)
+        && !(battle_units[target].x == CITY_GATE_X && battle_units[target].y == CITY_GATE_Y)
         && Square_Has_Standing_City_Wall(battle_units[target].x, battle_units[target].y) == 1)
         return 0;
-    else  /* the else keeps the original's jump over return 1 */
+    else
         return 1;
 }
 
 /* Mana Leak at the start of a combat turn: each unit in play on the side it was cast against
    loses 5 mana and one shot of a magical ranged attack (losing that attack with no shots and
-   under 3 mana left), and that side's wizard loses 5 mana; 666 stands for both sides. */
+   under 3 mana left), and that side's wizard loses 5 mana. */
 void far Apply_Mana_Leak(void)
 {
     int leaking_side;
     int i;
 
-    leaking_side = -1;
+    leaking_side = PLAYER_NONE;
     if (combat_wide_enchantments[COMBAT_WIDE_MANA_LEAK] > 0) {  /* the attacker's Mana Leak */
         leaking_side = combat_defender;
         if (combat_wide_enchantments[COMBAT_WIDE_MANA_LEAK + 1] > 0)
-            leaking_side = 0x29A;
+            leaking_side = LEAKING_BOTH_SIDES;
     } else if (combat_wide_enchantments[COMBAT_WIDE_MANA_LEAK + 1] > 0) {  /* the defender's */
         leaking_side = combat_attacker;
     }
     if (leaking_side < 0)
         return;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == BATTLE_ACTIVE && (battle_units[i].owner == leaking_side || leaking_side == 666)) {
+        if (battle_units[i].status == BATTLE_ACTIVE && (battle_units[i].owner == leaking_side
+            || leaking_side == LEAKING_BOTH_SIDES)) {
             if (battle_units[i].mana >= 5)
                 battle_units[i].mana -= 5;
             else
                 battle_units[i].mana = 0;
             if (battle_units[i].ranged_attack_type / 10 == RANGED_KIND_MAGIC) {  /* a magical ranged attack */
                 if (battle_units[i].ammo > 0)
-                    battle_units[i].ammo -= 1;  /* not --: that compiles otherwise */
+                    battle_units[i].ammo -= 1;
                 if (battle_units[i].ammo == 0 && battle_units[i].mana < 3) {
                     battle_units[i].ranged_attack_type = RANGED_NONE;
                     battle_units[i].range = 0;
@@ -1059,7 +1068,7 @@ void far Apply_Mana_Leak(void)
         wizard_records[leaking_side].mana -= 5;
         if (wizard_records[leaking_side].mana < 0)
             wizard_records[leaking_side].mana = 0;
-    } else if (leaking_side != 5) {  /* both sides; only the clamp, not the loss, reaches a neutral side */
+    } else if (leaking_side != PLAYER_NEUTRAL) {  /* both sides; only the clamp, not the loss, reaches a neutral side */
         if (combat_attacker < num_players)
             wizard_records[combat_attacker].mana -= 5;
         if (wizard_records[combat_attacker].mana < 0)
@@ -1089,7 +1098,7 @@ void far Draw_Combat_Message(void)
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     Set_Text_Background_Color(0xB6);
     Set_Text_Shadow_Color(2);
-    width = Get_Wrapped_Text_Width(150, message_buffer, 2);
+    width = Get_Wrapped_Text_Width(150, message_buffer, ALIGN_CENTER);
     height = Get_Wrapped_Text_Height(150, message_buffer, 2);
     x1 = 160 - width / 2 - 5;
     x2 = width / 2 + 168;
@@ -1100,11 +1109,11 @@ void far Draw_Combat_Message(void)
     VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
     VGA_Draw_Line(x2, y1, x2, y2, 0xED);
     VGA_Draw_Line(x1 + 1, y2, x2, y2, 0xED);
-    Draw_Wrapped_Text(x1 + 6, 8, 150, message_buffer, 2);
+    Draw_Wrapped_Text(x1 + 6, 8, 150, message_buffer, ALIGN_CENTER);
 }
 
 /* Draws the "<caster> has cast <spell>" message in a box at the top of the combat screen, while
-   a spell is shown; caster is a battle unit, or 20 + the casting wizard, and spell 0 is "summon demon". */
+   a spell is shown; caster is a battle unit, or CASTER_WIZARD + the casting wizard, and spell 0 is "summon demon". */
 void far Draw_Spell_Cast_Message(int caster, int spell)
 {
     int x1;
@@ -1115,8 +1124,8 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
     int width;
     char spell_name[20];
 
-    if (caster >= 20) {
-        strcpy(message_buffer, wizard_records[caster - 20].name);
+    if (caster >= CASTER_WIZARD) {
+        strcpy(message_buffer, wizard_records[caster - CASTER_WIZARD].name);
         strcat(message_buffer, " has cast ");
     } else if (unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         /* BUG: a hero under Confusion or Possession that casts is named after the other wizard's
@@ -1135,7 +1144,7 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
             strcat(message_buffer, " has cast ");
     }
     if (spell != SPELL_NONE) {
-        Far_String_Copy(spell_name, 0, &spell_data[spell]);
+        Far_String_Copy(spell_name, 0, spell_data[spell].name);
         strcat(message_buffer, spell_name);
     } else {
         strcat(message_buffer, "summon demon");
@@ -1193,12 +1202,12 @@ int far Get_Combat_Winner(void)
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == BATTLE_ACTIVE) {
             if (battle_units[i].owner == combat_attacker) {
-                if (battle_units[i].confusion == 2)
+                if (battle_units[i].confusion == CONFUSED_CHANGES_SIDE)
                     defender_units++;
                 else
                     attacker_units++;
             } else if (battle_units[i].owner == combat_defender) {
-                if (battle_units[i].confusion == 2)
+                if (battle_units[i].confusion == CONFUSED_CHANGES_SIDE)
                     attacker_units++;
                 else
                     defender_units++;

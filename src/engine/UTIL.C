@@ -8,9 +8,10 @@
 
 #include "HARDWARE.H"
 
-unsigned long random_seed = 0x35683568;
+unsigned random_seed_low = 0x3568;
+unsigned random_seed_high = 0x3568;
 int bit_masks[8] = {1, 2, 4, 8, 16, 32, 64, 128};
-int dialog_box_color = 100;
+int dialog_box_color = 0x64;
 int unused_dialog_style_setting = 50;
 int dialog_color_set = 0;
 int dialog_font = 0;
@@ -57,25 +58,24 @@ void far Clear_Both_Pages(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
 }
 
-/* Sets the random number generator's state random_seed to seed, so that a run of rolls can be repeated. */
-void far Set_Random_Seed(long seed)
+/* Sets the random number generator's state (random_seed_high and _low) to seed, so that a run of rolls can
+   be repeated. */
+void far Set_Random_Seed(unsigned long seed)
 {
-    /* Word by word: the compiler's long assignment stores the words in another order. */
-    ((unsigned *)&random_seed)[0] = ((unsigned *)&seed)[0];
-    ((unsigned *)&random_seed)[1] = ((unsigned *)&seed)[1];
+    random_seed_low = seed;
+    random_seed_high = seed >> 16;
 }
 
-/* Returns the random number generator's state random_seed, to be restored later with Set_Random_Seed. */
+/* Returns the random number generator's state, to be restored later with Set_Random_Seed. */
 long far Get_Random_Seed(void)
 {
     long seed;
-    /* Built from its two words: the compiler's long load gives other code. */
-    seed = ((unsigned long)((unsigned *)&random_seed)[1] << 16) + ((unsigned *)&random_seed)[0];
+    seed = ((unsigned long)random_seed_high << 16) + random_seed_low;
     return seed;
 }
 
 /*
- * Seeds the random number generator: random_seed = the BIOS timer's tick count (ticks since
+ * Seeds the random number generator with the BIOS timer's tick count (ticks since
  * midnight, 18.2 a second), read from the BIOS data area.
  */
 void far Seed_Random_From_Timer(void)
@@ -92,8 +92,8 @@ void far Seed_Random_From_Timer(void)
     asm mov ticks_high, ax
     asm pop es
     /* The count becomes the generator's state. */
-    ((unsigned *)&random_seed)[0] = ticks_low;
-    ((unsigned *)&random_seed)[1] = ticks_high;
+    random_seed_low = ticks_low;
+    random_seed_high = ticks_high;
 }
 
 /*
@@ -110,12 +110,12 @@ int far Roll_Die(int faces)
         Quit_With_Message("RND no 0's");
     bits = 0;
     /* Assembly: the 32-bit shift register (ASSEMBLY.md). Nine steps of the linear feedback shift
-       register random_seed (feedback = state bits 0, 1, 2, 4, 6 and 31 xored, shifted in at bit 31),
-       the nine feedback bits collected into bits, first highest; a state of 0 is reset to 30BEh. */
+       register random_seed_high:random_seed_low (feedback = state bits 0, 1, 2, 4, 6 and 31 xored, shifted
+       in at bit 31), the nine feedback bits collected into bits, first highest; a state of 0 is reset to 30BEh. */
     asm push si
     asm push di
-    asm mov si, word ptr random_seed
-    asm mov di, word ptr random_seed+2
+    asm mov si, random_seed_low
+    asm mov di, random_seed_high
     asm mov cx, 9
 next:
     asm mov ax, si
@@ -152,8 +152,8 @@ next:
     asm jne store
     asm mov si, 0x30BE
 store:
-    asm mov word ptr random_seed, si
-    asm mov word ptr random_seed+2, di
+    asm mov random_seed_low, si
+    asm mov random_seed_high, di
     asm pop di
     asm pop si
     /* Through a local, not returned directly: the game's code stores it first. */
@@ -338,17 +338,17 @@ int far Near_Delete_Record(int idx, void *table, int record_size, int count)
  * means DS), moving the records after it up one; the last stays as it was. Returns 0 if idx is
  * the last record or past it.
  */
-int far Far_Delete_Record(int idx, void far *table, int record_size, int count)
+int far Far_Delete_Record(int idx, unsigned table_offset, unsigned table_segment, int record_size, int count)
 {
     int record_offset;
     int bytes_after;
     _BX = idx;  /* idx is kept in BX in the original */
-    if (((unsigned *)&table)[1] == 0)
+    if (table_segment == 0)
     {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         /* A segment of 0 stands for DS. */
         asm mov ax, ds
-        asm mov word ptr table+2, ax
+        asm mov table_segment, ax
     }
     if (_BX + 1 >= count)
         return 0;
@@ -363,11 +363,11 @@ int far Far_Delete_Record(int idx, void far *table, int record_size, int count)
         /* DI = the record deleted, SI = the record after it, ES = DS = table's segment
            (DS last, since the locals are read through SS:BP). */
         asm mov di, record_offset
-        asm add di, word ptr table
+        asm add di, table_offset
         asm mov si, di
         asm add si, record_size
         asm mov cx, bytes_after
-        asm mov ax, word ptr table+2
+        asm mov ax, table_segment
         asm mov es, ax
         asm mov ds, ax
         /* Move the records after it up one. */
@@ -384,22 +384,22 @@ int far Far_Delete_Record(int idx, void far *table, int record_size, int count)
  * 0 in either pointer means DS. Merges a layer of movement costs into path_map. Returns 0 if n
  * is 0.
  */
-int far Far_Min_Bytes(void far *dst, void far *src, int n)
+int far Far_Min_Bytes(unsigned dst_offset, unsigned dst_segment, unsigned src_offset, unsigned src_segment, int n)
 {
     if (n == 0)
         return 0;
-    if (((unsigned *)&dst)[1] == 0)
+    if (dst_segment == 0)
     {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         /* A segment of 0 stands for DS. */
         asm mov ax, ds
-        asm mov word ptr dst+2, ax
+        asm mov dst_segment, ax
     }
-    if (((unsigned *)&src)[1] == 0)
+    if (src_segment == 0)
     {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         asm mov ax, ds
-        asm mov word ptr src+2, ax
+        asm mov src_segment, ax
     }
     /* Assembly: a string move (ASSEMBLY.md). */
     asm push ds
@@ -407,11 +407,11 @@ int far Far_Min_Bytes(void far *dst, void far *src, int n)
     asm push si
     asm push di
     /* ES:DI = dst, DS:SI = src, CX = n; DS is loaded last, after the arguments are read. */
-    asm mov di, word ptr dst
-    asm mov si, word ptr src
+    asm mov di, dst_offset
+    asm mov si, src_offset
     asm mov cx, n
-    asm mov bx, word ptr src+2
-    asm mov ax, word ptr dst+2
+    asm mov bx, src_segment
+    asm mov ax, dst_segment
     asm mov es, ax
     asm mov ds, bx
     /* For each byte: store src's byte over dst's unless dst's is already below it. */
@@ -431,16 +431,16 @@ keep:
 }
 
 /* Clears n bytes at the far pointer dst (segment 0 means DS). Returns 0 if n is 0. */
-int far Far_Clear(void far *dst, int n)
+int far Far_Clear(unsigned dst_offset, unsigned dst_segment, int n)
 {
     if (n == 0)
         return 0;
-    if (((unsigned *)&dst)[1] == 0)
+    if (dst_segment == 0)
     {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         /* A segment of 0 stands for DS. */
         asm mov ax, ds
-        asm mov word ptr dst+2, ax
+        asm mov dst_segment, ax
     }
     /* Assembly: a string move (ASSEMBLY.md). */
     asm push ds
@@ -448,9 +448,9 @@ int far Far_Clear(void far *dst, int n)
     asm push si
     asm push di
     /* ES:DI = dst, CX = n; fill with 0. */
-    asm mov di, word ptr dst
+    asm mov di, dst_offset
     asm mov cx, n
-    asm mov ax, word ptr dst+2
+    asm mov ax, dst_segment
     asm mov es, ax
     asm mov ds, ax
     asm mov al, 0
@@ -465,16 +465,16 @@ int far Far_Clear(void far *dst, int n)
  * Fills n bytes at the far pointer dst (segment 0 means DS) with value's low byte. Returns 0 if
  * n is 0.
  */
-int far Far_Fill(void far *dst, int n, int value)
+int far Far_Fill(unsigned dst_offset, unsigned dst_segment, int n, int value)
 {
     if (n == 0)
         return 0;
-    if (((unsigned *)&dst)[1] == 0)
+    if (dst_segment == 0)
     {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         /* A segment of 0 stands for DS. */
         asm mov ax, ds
-        asm mov word ptr dst+2, ax
+        asm mov dst_segment, ax
     }
     /* Assembly: a string move (ASSEMBLY.md). */
     asm push ds
@@ -482,10 +482,10 @@ int far Far_Fill(void far *dst, int n, int value)
     asm push si
     asm push di
     /* ES:DI = dst, CX = n; fill with AL = value. */
-    asm mov di, word ptr dst
+    asm mov di, dst_offset
     asm mov cx, n
     asm mov ax, value
-    asm mov bx, word ptr dst+2
+    asm mov bx, dst_segment
     asm mov es, bx
     asm mov ds, bx
     asm rep stosb
@@ -539,22 +539,22 @@ next:
  * Copies n bytes from the far pointer src to the far pointer dst (segment 0 in either means DS),
  * by words when n is even. Returns 0 if n is 0, otherwise nothing useful.
  */
-int far Far_Copy(void far *dst, void far *src, unsigned n)
+int far Far_Copy(unsigned dst_offset, unsigned dst_segment, unsigned src_offset, unsigned src_segment, unsigned n)
 {
     if (n == 0)
         return 0;
-    if (((unsigned *)&dst)[1] == 0)
+    if (dst_segment == 0)
     {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         /* A segment of 0 stands for DS. */
         asm mov ax, ds
-        asm mov word ptr dst+2, ax
+        asm mov dst_segment, ax
     }
-    if (((unsigned *)&src)[1] == 0)
+    if (src_segment == 0)
     {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         asm mov ax, ds
-        asm mov word ptr src+2, ax
+        asm mov src_segment, ax
     }
     if (n & 1) {
         /* Assembly: a string move (ASSEMBLY.md). */
@@ -563,11 +563,11 @@ int far Far_Copy(void far *dst, void far *src, unsigned n)
         asm push si
         asm push di
         /* Odd count: ES:DI = dst, DS:SI = src, copy n bytes. */
-        asm mov ax, word ptr dst+2
+        asm mov ax, dst_segment
         asm mov es, ax
-        asm mov di, word ptr dst
-        asm mov bx, word ptr src+2
-        asm mov si, word ptr src
+        asm mov di, dst_offset
+        asm mov bx, src_segment
+        asm mov si, src_offset
         asm mov cx, n
         asm mov ds, bx
         asm rep movsb
@@ -582,11 +582,11 @@ int far Far_Copy(void far *dst, void far *src, unsigned n)
         asm push si
         asm push di
         /* Even count: ES:DI = dst, DS:SI = src, copy n / 2 words. */
-        asm mov ax, word ptr dst+2
+        asm mov ax, dst_segment
         asm mov es, ax
-        asm mov di, word ptr dst
-        asm mov bx, word ptr src+2
-        asm mov si, word ptr src
+        asm mov di, dst_offset
+        asm mov bx, src_segment
+        asm mov si, src_offset
         asm mov cx, n
         asm shr cx, 1
         asm mov ds, bx
@@ -617,7 +617,6 @@ int far Far_Test_Bit(int bit, char far *bits)
 void far Far_Set_Bit(int bit, char far *bits)
 {
     int index = bit >> 3;
-    /* Written out, not |=: the compiler then reads the byte back for the bytes the game has. */
     bits[index] = bits[index] | bit_masks[bit & 7];
 }
 
@@ -626,7 +625,7 @@ void far Far_Clear_Bit(int bit_number, char far *bits)
 {
     /* A register copy, not a register parameter: the game has bit in SI and index in DI. */
     register int bit = bit_number;
-    register int index = bit >> 3;
+    int index = bit >> 3;
     bits[index] = bits[index] & (255 - bit_masks[bit & 7]);
 }
 
@@ -728,8 +727,7 @@ void far Unused_Set_Dialog_Style(int box_color, int unused_setting, int font, in
  * Draw_Unit_View's new code.
  */
 int far Unused_Three_Button_Dialog(char *title, char *label1, char *label2, char *label3, int cancel_result,
-    int result1,
-                  int result2, int result3)
+    int result1, int result2, int result3)
 {
     int done;
     int button1;
@@ -819,8 +817,8 @@ void far Zoom_To_Back_Page(int x, int y, int steps, unsigned work_seg)
         percent = (frame + 1) * 100 / steps;
         right = percent * 32 / 10 + left;
         bottom = percent * 2 + top;
-        if (right > 320) left = 320 - percent * 32 / 10;
-        if (bottom > 200) top = 200 - percent * 2;
+        if (right > SCREEN_WIDTH) left = SCREEN_WIDTH - percent * 32 / 10;
+        if (bottom > SCREEN_HEIGHT) top = SCREEN_HEIGHT - percent * 2;
         Scale_Bitmap(picture_seg, percent, percent);
         Replace_Bitmap_Color(picture_seg, 0, 1);
         Set_Draw_To_Back_Page();

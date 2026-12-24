@@ -51,6 +51,7 @@ class Parser:
     def __init__(self, text):
         self.toks = [m.group(1) or m.group(2) for m in TOKEN.finditer(strip(text))
                      if m.group(1) or (m.group(2) and not m.group(2).isspace())]
+        self.names = dict(defines(text))
         self.i = 0
 
     def peek(self, k=0):
@@ -121,7 +122,7 @@ class Parser:
                 while self.peek() != ']':
                     expr += self.take()
                 self.take(']')
-                dims.append(dim(expr))
+                dims.append(dim(expr, self.names))
             out.append((name, ptr, dims))
             if self.peek() == ';':
                 self.take()
@@ -129,8 +130,9 @@ class Parser:
             self.take(',')
 
 
-def dim(expr):
-    """An array dimension's value: a constant expression of numbers."""
+def dim(expr, names):
+    """An array dimension's value: a constant expression of numbers and #defined names."""
+    expr = re.sub(r'\b[A-Za-z_]\w*', lambda m: str(names.get(m.group(), m.group())), expr)
     if not re.fullmatch(r'[0-9A-Fa-fxX+\-*/() ]+', expr):
         raise SystemExit(f'{TYPES}: array dimension {expr!r}')
     return int(eval(re.sub(r'\b(0[xX][0-9A-Fa-f]+|\d+)\b', lambda m: str(int(m.group(1), 0)),

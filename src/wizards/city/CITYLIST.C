@@ -25,7 +25,7 @@ void far Run_Cities_Screen(void)
     int redraw;
     int escape_key;
     int num_garrison;
-    int garrison[9];
+    int garrison[MAX_STACK_UNITS];
     int i;
     int input;
 
@@ -49,7 +49,7 @@ void far Run_Cities_Screen(void)
     Set_Redraw_Routine(Draw_Cities_Screen, 1);
     Set_Input_Delay(1);
     Draw_City_List_Minimap();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     Count_Shown_City_Rows();
     cities_screen_cur_row = 0;
     Set_Cities_Screen_Help();
@@ -64,27 +64,27 @@ void far Run_Cities_Screen(void)
         ok_button = Add_Button(239, 182, "", cities_screen_ok_button_picture, "O", -1);
         escape_key = Add_Hotkey("\033");
         if (first_shown_row == 0) {
-            help_regions[0].help_entry = -1;
-            help_regions[2].help_entry = -1;
+            help_regions[0].help_entry = HELP_NONE;
+            help_regions[2].help_entry = HELP_NONE;
             up_key = NO_CONTROL;
             up_left_button = NO_CONTROL;
             up_right_button = NO_CONTROL;
         } else {
-            help_regions[0].help_entry = 244;
-            help_regions[2].help_entry = 244;
+            help_regions[0].help_entry = HELP_ON_UP_ARROW;
+            help_regions[2].help_entry = HELP_ON_UP_ARROW;
             up_key = Add_Hotkey("U");
             up_left_button = Add_Button(11, 26, "", cities_screen_up_arrow_picture, "", -1);
             up_right_button = Add_Button(299, 26, "", cities_screen_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities) {
-            help_regions[1].help_entry = -1;
-            help_regions[3].help_entry = -1;
+            help_regions[1].help_entry = HELP_NONE;
+            help_regions[3].help_entry = HELP_NONE;
             down_key = NO_CONTROL;
             down_left_button = NO_CONTROL;
             down_right_button = NO_CONTROL;
         } else {
-            help_regions[1].help_entry = 245;
-            help_regions[3].help_entry = 245;
+            help_regions[1].help_entry = HELP_ON_DOWN_ARROW;
+            help_regions[3].help_entry = HELP_ON_DOWN_ARROW;
             down_key = Add_Hotkey("D");
             down_left_button = Add_Button(11, 139, "", cities_screen_down_arrow_picture, "", -1);
             down_right_button = Add_Button(299, 139, "", cities_screen_down_arrow_picture, "", -1);
@@ -157,7 +157,7 @@ void far Run_Cities_Screen(void)
                     redraw = 1;
                 } else {
                     cur_screen = SCREEN_BUILD;
-                    build_screen_caller = 1;
+                    build_screen_caller = BUILD_SCREEN_FROM_CITY_LIST;
                     done = 1;
                 }
                 break;
@@ -319,17 +319,17 @@ void far Draw_Cities_Screen(void)
             Draw_Rectangle_Effect(195, top + 1, 270, top + 9, 0xF, 1);
             Draw_Rectangle_Effect(275, top + 1, 289, top + 9, 0xF, 1);
         }
-        Draw_Far_String(31, i * 14 + 27, &city_list[city]);  /* the name begins the record */
+        Draw_Far_String(31, i * 14 + 27, city_list[city].name);  /* the name begins the record */
         Draw_String(87, i * 14 + 27, race_types[city_list[city].race].name);
         Draw_Number_Right(148, i * 14 + 27, city_list[city].population);
         Draw_Number_Right(168, i * 14 + 27, city_list[city].gold - city_list[city].maintenance);
         Draw_Number_Right(188, i * 14 + 27, city_list[city].production);
         producing = city_list[city].producing;
         if (producing >= PRODUCING_UNIT) {
-            n = producing - PRODUCING_UNIT;  /* kept in a variable, as the bytes need */
+            n = producing - PRODUCING_UNIT;
             strcpy(text_buf, unit_types[n].name);
         } else {
-            Far_String_Copy(text_buf, 0, &building_data[producing]);
+            Far_String_Copy(text_buf, 0, building_data[producing].name);
         }
         Draw_String(196, i * 14 + 27, text_buf);
         production_left = City_Production_Left(producing, city);
@@ -344,7 +344,7 @@ void far Draw_Cities_Screen(void)
         colors[2] = 0x81;
         Set_Font_Colors(1, colors);
         Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
-        Far_String_Copy(text_buf, 0, &city_list[city]);
+        Far_String_Copy(text_buf, 0, city_list[city].name);
         String_To_Upper(text_buf);
         Draw_String(99, 158, text_buf);
         List_City_Spells(city, city_spell_list, city_spell_owners, &num_city_spells);

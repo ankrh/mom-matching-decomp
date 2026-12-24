@@ -9,7 +9,7 @@ int unused_control_3;
 int unused_control_4;
 int special_action; /* a SPECIAL_ACTION_ constant */
 int next_turn_control;
-int group_unit_controls[9];
+int group_unit_controls[MAX_STACK_UNITS];
 int moving_on_go_to; /* 1 while Advance_To_Next_Unit carries a unit on along its go-to order; nothing acts on it */
 int num_path_steps; /* squares in path_x/path_y */
 int path_shown; /* 1 while the group's go-to path is drawn */
@@ -29,7 +29,7 @@ int group_grid_top;
 int group_grid_left;
 int minimap_picture;
 int unused_main_screen_changed; /* set to 1 after each change to the main screen; never read */
-int debug_strategic_combat = 0; /* debug key K flips it with strategic_combat_only; never read */
+int debug_strategic_combat = 0; /* debug key K flips it with settings.strategic_combat_only; never read */
 int debug_auto_end_turn = 0; /* debug key A: 1 ends each turn by itself after a few idle loops, with no random events */
 int starting_city_named = 0; /* 1 once the player has named the starting city */
 
@@ -92,7 +92,7 @@ void far Run_Main_Screen(void)
     int deselect_u_key;
     int personality_key;
     register int input;
-    register int skip_draw; /* 1 when this pass draws no frame of the main screen */
+    int skip_draw; /* 1 when this pass draws no frame of the main screen */
 
     Reset_Window();
     Clear_Controls();
@@ -169,47 +169,47 @@ void far Run_Main_Screen(void)
         auto_end_turn_key = Add_Key_String("A");
         input = Get_Input();
         if (input == surveyor_key) {
-            Run_Advisor(0);
+            Run_Advisor(ADVISOR_SURVEYOR);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == cartographer_key) {
-            Run_Advisor(1);
+            Run_Advisor(ADVISOR_CARTOGRAPHER);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == apprentice_key) {
-            Run_Advisor(2);
+            Run_Advisor(ADVISOR_APPRENTICE);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == historian_key) {
-            Run_Advisor(3);
+            Run_Advisor(ADVISOR_HISTORIAN);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == astrologer_key) {
-            Run_Advisor(4);
+            Run_Advisor(ADVISOR_ASTROLOGER);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == chancellor_key) {
-            Run_Advisor(5);
+            Run_Advisor(ADVISOR_CHANCELLOR);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == tax_collector_key) {
-            Run_Advisor(6);
+            Run_Advisor(ADVISOR_TAX_COLLECTOR);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == grand_vizier_key) {
-            Run_Advisor(7);
+            Run_Advisor(ADVISOR_GRAND_VIZIER);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == mirror_key) {
-            Run_Advisor(8);
+            Run_Advisor(ADVISOR_MIRROR);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
@@ -224,7 +224,7 @@ void far Run_Main_Screen(void)
             }
         }
         if (input == strategic_combat_key && Is_Debug_Disabled() == 0) {
-            strategic_combat_only = 1 - strategic_combat_only;
+            settings.strategic_combat_only = 1 - settings.strategic_combat_only;
             debug_strategic_combat = 1 - debug_strategic_combat;
         }
         if (input == number_sign_key && Is_Debug_Disabled() == 0) {
@@ -236,7 +236,7 @@ void far Run_Main_Screen(void)
             debug_landmasses = 1 - debug_landmasses;
         }
         if (input == save_game_key) {
-            Save_Game(8);
+            Save_Game(AUTOSAVE_SLOT);
         }
         if (input == x_key) {
         }
@@ -303,7 +303,7 @@ void far Run_Main_Screen(void)
         if (input == patrol_control) {
             Play_Click_Sound();
             Start_Group_Blink();
-            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 1, 0, 0);
+            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, ORDER_PATROL, 0, 0);
             Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
             Restore_Main_Screen();
             if (all_units_moved == 1) {
@@ -330,7 +330,7 @@ void far Run_Main_Screen(void)
                 Restore_Main_Screen();
                 break;
             case SPECIAL_ACTION_PURIFY:
-                Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 8, 0, 0);
+                Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, ORDER_PURIFY, 0, 0);
                 Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 Restore_Main_Screen();
                 if (all_units_moved == 1) {
@@ -359,7 +359,7 @@ void far Run_Main_Screen(void)
         if (input == done_control) {
             Play_Click_Sound();
             Start_Group_Blink();
-            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 4, 0, 0);
+            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, ORDER_DONE, 0, 0);
             Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
             Restore_Main_Screen();
             if (all_units_moved == 1) {
@@ -371,7 +371,7 @@ void far Run_Main_Screen(void)
         if (input == wait_control) {
             Play_Click_Sound();
             Start_Group_Blink();
-            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 5, 0, 0);
+            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, ORDER_WAIT, 0, 0);
             Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
             Restore_Main_Screen();
             if (all_units_moved == 1) {
@@ -424,7 +424,8 @@ void far Run_Main_Screen(void)
             }
         }
         if (input == next_turn_control || (time_stop_player > 0 && human_player + 1 != time_stop_player) ||
-            (all_units_moved == 1 && asked == 0 && end_of_turn_wait == 0 && Any_Unit_Without_Standing_Order() == 1)) {
+            (all_units_moved == 1 && asked == 0 && settings.end_of_turn_wait == 0 &&
+            Any_Unit_Without_Standing_Order() == 1)) {
             Play_Click_Sound();
             Wizard_Net_Income(human_player, &gold, &food, &mana);
             skip_draw = 1;
@@ -498,15 +499,13 @@ void far Run_Main_Screen(void)
         if (input == map_grid_control && num_cur_group_units != 0) {
             moves_left = Selected_Units_Moves();
             if (moves_left < 1) {
-                Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 3,
-                    (map_view_x + map_grid_col) % MAP_WIDTH,
-                    (map_view_y + map_grid_row) % MAP_HEIGHT);
+                Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, ORDER_GO_TO,
+                    (map_view_x + map_grid_col) % MAP_WIDTH, (map_view_y + map_grid_row) % MAP_HEIGHT);
                 unit = cur_group_units[0].unit;
                 Find_Go_To_Path(unit);
                 if (num_path_steps < 1) {
-                    Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 0,
-                        (map_view_x + map_grid_col) % MAP_WIDTH,
-                        (map_view_y + map_grid_row) % MAP_HEIGHT);
+                    Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, ORDER_NONE,
+                        (map_view_x + map_grid_col) % MAP_WIDTH, (map_view_y + map_grid_row) % MAP_HEIGHT);
                 }
                 Set_Standard_Cursor();
                 Reset_Map_Draw();
@@ -517,7 +516,7 @@ void far Run_Main_Screen(void)
                 unit = cur_group_units[0].unit;
                 if (unit_list[unit].plane == map_plane) {
                     unit_y = unit_list[unit].y;
-                    if (unit_y >= map_view_y && map_view_y + 10 > unit_y) {
+                    if (unit_y >= map_view_y && map_view_y + MAP_VIEW_HEIGHT > unit_y) {
                         in_view = 0;
                         unit_col = unit_list[unit].x;
                         if (unit_col >= map_view_x) {
@@ -525,13 +524,13 @@ void far Run_Main_Screen(void)
                             in_view = 1;
                         } else {
                             unit_col += MAP_WIDTH; /* the map wraps east to west */
-                            if (unit_col >= map_view_x && map_view_x + 12 > unit_col) {
+                            if (unit_col >= map_view_x && map_view_x + MAP_VIEW_WIDTH > unit_col) {
                                 unit_col -= map_view_x;
                                 in_view = 1;
                             }
                         }
                         if (in_view == 1 && map_grid_col == unit_col && unit_y - map_view_y == map_grid_row) {
-                            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 0, 0, 0);
+                            Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, ORDER_NONE, 0, 0);
                             moving_on_go_to = 0;
                             path_shown = 0;
                         }
@@ -606,7 +605,7 @@ void far Run_Main_Screen(void)
                     }
                     skip_draw = 1;
                     unused_main_screen_changed = 1;
-                } else if (square_entry < 1100) {
+                } else if (square_entry < MAP_VIEW_NODE) {
                     cur_city = square_entry - MAP_VIEW_CITY;
                     if (city_list[cur_city].owner == human_player) {
                         if (city_list[cur_city].size == CITY_OUTPOST) {
@@ -728,7 +727,7 @@ void far Add_Main_Screen_Controls(void)
     magic_control = NO_CONTROL;
     info_control = NO_CONTROL;
     plane_control = NO_CONTROL;
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < MAX_STACK_UNITS; i++) {
         group_unit_controls[i] = NO_CONTROL;
     }
     if (num_cur_group_units > 0) {
@@ -738,7 +737,8 @@ void far Add_Main_Screen_Controls(void)
     }
     /* the same test twice, not one block: the code tests again */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
-        map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, 20, 20, 18, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col,
+            &map_grid_row, -1);
     }
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
         minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
@@ -791,49 +791,49 @@ void far Draw_Group_Order_Buttons(void)
     if (num_cur_group_units > 0) {
         Set_Picture_Frame(group_done_button_picture, 0);
         Draw_Picture(246, 176, group_done_button_picture);
-        help_regions[7].help_entry = 223;
+        help_regions[7].help_entry = HELP_ON_DONE;
         Set_Picture_Frame(group_patrol_button_picture, 0);
         Draw_Picture(280, 176, group_patrol_button_picture);
-        help_regions[8].help_entry = 224;
+        help_regions[8].help_entry = HELP_ON_PATROL;
         Set_Picture_Frame(group_wait_button_picture, 0);
         Draw_Picture(246, 186, group_wait_button_picture);
-        help_regions[9].help_entry = 225;
+        help_regions[9].help_entry = HELP_ON_WAIT;
         if (special_action != SPECIAL_ACTION_NONE) {
             switch (special_action) {
             case SPECIAL_ACTION_PURIFY:
                 Set_Picture_Frame(group_purify_button_picture, 0);
                 Draw_Picture(280, 186, group_purify_button_picture);
-                help_regions[10].help_entry = 227;
+                help_regions[10].help_entry = HELP_ON_PURIFY;
                 break;
             case SPECIAL_ACTION_MELD:
                 Set_Picture_Frame(group_meld_button_picture, 0);
                 Draw_Picture(280, 186, group_meld_button_picture);
-                help_regions[10].help_entry = 228;
+                help_regions[10].help_entry = HELP_ON_MELD;
                 break;
             default:
                 Set_Picture_Frame(group_build_button_picture, 0);
                 Draw_Picture(280, 186, group_build_button_picture);
-                help_regions[10].help_entry = 226;
+                help_regions[10].help_entry = HELP_ON_BUILD;
                 break;
             }
         } else {
-            Set_Picture_Frame(no_special_action_picture, 0);
-            Draw_Picture(280, 186, no_special_action_picture);
-            help_regions[10].help_entry = -1;
+            Set_Picture_Frame(group_build_disabled_picture, 0);
+            Draw_Picture(280, 186, group_build_disabled_picture);
+            help_regions[10].help_entry = HELP_NONE;
         }
     } else {
         Set_Picture_Frame(group_done_disabled_picture, 0);
         Draw_Picture(246, 176, group_done_disabled_picture);
-        help_regions[7].help_entry = -1;
+        help_regions[7].help_entry = HELP_NONE;
         Set_Picture_Frame(group_patrol_disabled_picture, 0);
         Draw_Picture(280, 176, group_patrol_disabled_picture);
-        help_regions[8].help_entry = -1;
-        Set_Picture_Frame(no_special_action_picture, 0);
-        Draw_Picture(280, 186, no_special_action_picture);
-        help_regions[10].help_entry = -1;
+        help_regions[8].help_entry = HELP_NONE;
+        Set_Picture_Frame(group_build_disabled_picture, 0);
+        Draw_Picture(280, 186, group_build_disabled_picture);
+        help_regions[10].help_entry = HELP_NONE;
         Set_Picture_Frame(group_wait_button_picture, 0);
         Draw_Picture(246, 186, group_wait_button_picture);
-        help_regions[9].help_entry = -1;
+        help_regions[9].help_entry = HELP_NONE;
     }
 }
 
@@ -936,7 +936,7 @@ void far Move_Group_One_Square(int direction)
     if (moves <= 0) {
         return;
     }
-    if (all_units_moved != 0) {  /* a test of its own, not joined with ||: the bytes */
+    if (all_units_moved != 0) {
         return;
     }
     /* BUG: in the map's leftmost column, the keys 7, 4 and 1 send the group across the edge one

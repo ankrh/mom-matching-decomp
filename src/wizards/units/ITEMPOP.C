@@ -75,7 +75,7 @@ void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)
     Set_Text_Background_Color(0x2E);
     Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0x2F);
-    Draw_Far_String_To_Bitmap(31, 12, &item_list[item], popup_bitmap);	/* its name begins the record */
+    Draw_Far_String_To_Bitmap(31, 12, item_list[item].name, popup_bitmap);	/* its name begins the record */
     List_Item_Popup_Powers(item, names, descriptions, &num_powers);
     /* icon_bitmap now holds the marker drawn before each power */
     Draw_Picture_To_Bitmap(row_marker_picture, icon_bitmap);
@@ -115,7 +115,7 @@ void far Show_Pending_Item_Popup(void)
     item_popup_picture = Allocate_First_Space_Block(screen_space, 0x4B0);
     hero_items_picture_buf = Allocate_Next_Space_Block(screen_space, 0x3C);
     Set_Redraw_Routine(Draw_Pending_Item_Popup, 1);
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     done = 0;
     while (!done) {
         Mark_Time();
@@ -149,7 +149,7 @@ void far Draw_Pending_Item_Popup(void)
 void far Draw_Glowing_Item(int item, unsigned bitmap)
 {
     unsigned long powers;
-    int realm;   /* 0 Chaos, 1 Death, 2 Life, 3 Nature, 4 Sorcery; -1 no glow */
+    int realm;   /* a GLOW_ constant */
     Draw_Picture_To_Bitmap(item_pictures[item_list[item].picture], work_picture_buf);
     Create_Blank_Bitmap(19, 19, bitmap);
     Draw_Bitmap_To_Bitmap(2, 2, bitmap, work_picture_buf);
@@ -199,7 +199,7 @@ void far Draw_Glowing_Item(int item, unsigned bitmap)
 /* Advances the item picture's glow, item_glow_step, one frame every second call. */
 void far Advance_Item_Glow(void)
 {
-    /* wraps by compare and reset, not ITEMMAKE's % 2 and % 8: the bytes need it */
+    /* wraps by compare and reset, where ITEMMAKE takes % 2 and % 8 */
     item_glow_delay = item_glow_delay + 1;
     if (item_glow_delay > 1)
         item_glow_delay = 0;

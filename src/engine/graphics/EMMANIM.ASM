@@ -22,12 +22,6 @@
 ; Picture_Header_remap_colors). In the EMM copy the frame offsets follow it, from size Picture_Header:
 ; a dword per frame, its offset from the data's start.
 
-; Pixel bytes of a frame
-PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
-PIC_REPEAT      EQU     0E0h    ; repeat-coded columns: this byte and up is a repeat code
-PIC_REMAP       EQU     0E8h    ; Draw_EMM_Animation_Remap_Frame: this colour and up picks colour-remap table
-                                ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
-
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _emm_pic_plane_masks

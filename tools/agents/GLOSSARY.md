@@ -23,7 +23,7 @@ messages name `Allocate_Space()` and `Allocate_Next_Block()`.
 
 ## The world
 
-Constants: `PLANE_`, `MAP_` (a plane's size), `TERRAIN_`, `TERRAIN_CLASS_` (how tiles fit together), `SPECIAL_`, `LAIR_`, `NODE_`, `SURVEY_` (what the Surveyor names), `SITE_PROBLEM_` (why no city can be built).
+Constants: `PLANE_`, `MAP_` (a plane's size), `TERRAIN_`, `TERRAIN_CLASS_` (how tiles fit together), `SPECIAL_`, `LAIR_`, `NODE_`, `SURVEY_` (what the Surveyor names), `SITE_PROBLEM_` (why no city can be built), `SQUARE_` (a square's flags), `EXPLORED_` (the explored corners of a square), `NEIGHBOR_` and `SIDE_` (a square's neighbours and sides), `GUARDED_` (kinds of guarded site), `ROAD_`, `PATH_` and `BLOCK_` (the map's path blocks).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -81,7 +81,7 @@ Constants: `PLANE_`, `MAP_` (a plane's size), `TERRAIN_`, `TERRAIN_CLASS_` (how 
 
 ## Wizards
 
-Constants: `PLAYER_` (owners that are no wizard), `WIZARD_` (portraits), `RETORT_`, `REALM_` (see Spells), `PERSONALITY_`, `OBJECTIVE_`, `ADVISOR_`; for the computer wizards `AI_MODE_`, `LANDMASS_` (plans for a landmass), `GROUP_TYPE_`.
+Constants: `PLAYER_` (the human player, and owners that are no wizard), `PORTRAIT_`, `RETORT_`, `REALM_` (see Spells), `PERSONALITY_`, `OBJECTIVE_`, `ADVISOR_`, `BANNER_`, `PRESET_` (a ready-made wizard's spell books), `WIZARD_EFFECT_` (what a spell does to a wizard), `SHARE_` (of power), `OPPONENT_`, `BANISHED_`; for the computer wizards `AI_MODE_`, `LANDMASS_` (plans for a landmass), `GROUP_TYPE_`, `HOSTILITY_`, `AI_PERCENT_` (difficulty's bonuses), `AI_THREAT_`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -174,7 +174,7 @@ Advisors (F1 to F9):
 
 ## Diplomacy
 
-Constants: `TREATY_`, `RELATION_`, `MESSAGE_` (DIPLOMSG.LBX entries), `PROPOSAL_`, `DIPLOMACY_` (what the diplomacy screen does), `ANSWER_` (to a proposal), `INTEREST_`, `DIPLOMSG_` (codes in the messages' texts).
+Constants: `TREATY_`, `MESSAGE_` (DIPLOMSG.LBX entries), `PROPOSAL_`, `DIPLOMACY_` (what the diplomacy screen does), `ANSWER_` (to a proposal), `INTEREST_`, `DIPLOMSG_` (codes in the messages' texts), `TALK_`, `PROPOSE_` and `THREATEN_` (choices of the player's menus), `GREETING_`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -201,7 +201,7 @@ Constants: `TREATY_`, `RELATION_`, `MESSAGE_` (DIPLOMSG.LBX entries), `PROPOSAL_
 
 ## Cities
 
-Constants: `CITY_` (sizes), `BUILDING_`, `FEATURE_` (what else stands in the city view); a building is `NOT_BUILT`, `REPLACED`, `BUILT` or `SOLD`.
+Constants: `CITY_` (sizes), `BUILDING_`, `FEATURE_` (what else stands in the city view); a building is `NOT_BUILT`, `REPLACED`, `BUILT` or `SOLD`; `PRODUCING_`, `RESOURCE_`, `BREAKDOWN_` (the parts of a resource's income), `HOUSES_`, `SHAPE_` (the city view's lots), `RAIDED_CITY_`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -273,7 +273,7 @@ Buildings, in BUILDDAT.LBX's order. The game writes the guilds with an apostroph
 
 ## Units
 
-Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `SPECIAL_ACTION_` (the main screen's special button), `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `ACTION_` (what a battle unit is to do this turn), `UNIT_VIEW_` (what a unit view shows).
+Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `SPECIAL_ACTION_` (the main screen's special button), `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `ACTION_` (what a battle unit is to do this turn), `UNIT_VIEW_` (what a unit view shows), `WEAPON_` and `QUALITY_` (what a unit's weapons are made of), `MUTATION_`, `ATTACK_`, `MELEE_ATTACK`, `MOVE_TYPE_`, `MOVE_ICON_`, `ICON_` and `STAT_ICON_`, `PLANAR_TRAVEL_`, `DISBANDED_` (why), `REMOVE_` (how), `OFFER_` (of a hero or mercenaries), `PICKS_` (the kinds of abilities a hero may get), `SUMMONED_`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -572,7 +572,7 @@ Heroes. The game names a hero's unit type for its kind and gives it a name from 
 
 ## Spells
 
-Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `SPELL_AIM_` (what a combat spell is aimed at), `SPELL_STATUS_` (whether a wizard knows it), `SPELL_GROUP_` and `AI_SPELL_KIND_` (how the computer wizards sort spells), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order).
+Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `SPELL_AIM_` (what a combat spell is aimed at), `SPELL_STATUS_` (whether a wizard knows it), `SPELL_GROUP_` and `AI_SPELL_KIND_` (how the computer wizards sort spells), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order), `SECTION_` (of the spell book), `ELIGIBILITY_` (where a spell may be cast), `SPELLS_`, `SPELL_BOOK_`, `CAST_` (what came of casting), `CHAOS_EFFECT_`, `CONFUSED_`, `AI_PICK_` (the spells the computer picks among).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -849,7 +849,7 @@ Spells, by realm in SPELLDAT.LBX's order. The game misspells one; its record's s
 
 ## Items
 
-Constants: `ITEM_` (item types), `SLOT_`, `POWER_` (item powers).
+Constants: `ITEM_` (item types), `ITEM_SLOT_`, `POWER_` (item powers).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -917,7 +917,7 @@ Item powers that are not a bonus to Attack, Defense, To Hit, Movement, Resistanc
 
 ## Combat
 
-Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `COMBAT_TERRAIN_` (the place, for the rules), `BATTLEFIELD_` (the land its map is made of), `COMBAT_SQUARE_` (a square of that map), `STRUCTURE_` (what stands on the battlefield), `WALL_SECTION_`, `WALL_RISE_` (the wall a spell raises), `MOVE_KIND_`.
+Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `COMBAT_TERRAIN_` (the place, for the rules), `BATTLEFIELD_` (the land its map is made of), `COMBAT_SQUARE_` (a square of that map), `STRUCTURE_` (what stands on the battlefield), `WALL_SECTION_`, `WALL_RISE_` (the wall a spell raises), `MOVE_KIND_`, `COMBAT_MAP_`, `CITY_GATE_`, `COMBAT_EFFECT_`, `COMBAT_REPORT_`, `DAMAGE_`, `FACING_`, `HIDDEN_`, `GRID_` (squares a unit can reach).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -972,7 +972,7 @@ Constants: `EVENT_`, `EVENT_STATUS_`, `EVENT_MESSAGE_`, `EVENTMSG_` (codes in th
 
 ## Game setup and settings
 
-Constants: `DIFFICULTY_`, `LAND_`, `MAGIC_`. The settings are fields of MAGIC.SET.
+Constants: `DIFFICULTY_`, `LAND_`, `MAGIC_`; making a new game `NEW_GAME_`, `WIZARD_SCREEN_`, `RETORT_PLACE_` and `BOOK_SLIDER_` (the picks screen), `PICK_ERROR_`; the main menu `MENU_`. The settings are fields of MAGIC.SET.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -1006,7 +1006,7 @@ Constants: `DIFFICULTY_`, `LAND_`, `MAGIC_`. The settings are fields of MAGIC.SE
 
 ## Engine
 
-Constants: `SCREEN_`, `TRANSITION_`, `GAME_KEY_`, `CURSOR_`, `HELP_` (HLPENTRY.LBX entries), `MUSIC_` (MUSIC.LBX), `SOUND_` (SOUNDFX.LBX).
+Constants: `SCREEN_`, `TRANSITION_`, `GAME_KEY_`, `CURSOR_`, `HELP_` (HLPENTRY.LBX entries), `MUSIC_` (MUSIC.LBX), `SOUND_` (SOUNDFX.LBX), `TEXT_` (MESSAGE.LBX records; also the codes in a text), `PIC_`, `BMP_`, `FONT_` and `FONTS_` (offsets in a picture, a bitmap and the fonts), `CONTROL_` (kinds of control), `CLICK_`, `INPUT_`, `ALIGN_`, `DRAW_`, `RECTANGLE_`, `NOTICE_`; for the sound setup `CARD_`, `DRIVER_`, `BLASTER_`. Counts begin `NUM_`, limits `MAX_`.
 
 Simtex's own words for its engine, from the game's messages.
 

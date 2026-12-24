@@ -2,7 +2,6 @@
 /* Lifts Corruption from a square: clears its SQUARE_CORRUPTION flag. */
 void far Remove_Corruption(int x, int y, int plane)
 {
-    /* not "&=": that compiles differently */
     square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_CORRUPTION;
 }
 
@@ -10,7 +9,7 @@ void far Remove_Corruption(int x, int y, int plane)
 int far Square_Is_Node(int x, int y, int plane)
 {
     int unused = 0;
-    register unsigned tile;
+    unsigned tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_SORCERY_NODE || tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_NATURE_NODE)
         return 1;
@@ -24,7 +23,7 @@ int far Square_Is_Node(int x, int y, int plane)
 int far Square_Food_In_Quarters(int x, int y, int plane)
 {
     register int food = 0;  /* in halves until doubled below */
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_OCEAN) return 0;
     if (tile >= TERRAIN_OCEAN_2) return 0;        /* open Ocean, Tundra */
@@ -52,7 +51,7 @@ int far Square_Food_In_Quarters(int x, int y, int plane)
     case TERRAIN_VOLCANO: food = 0; break;
     case TERRAIN_HILLS: food = 1; break;
     }
-    food = food + food;  /* not "+=" or "*= 2": they compile differently */
+    food = food + food;
     if (Square_Is_Shared(x, y, plane)) food /= 2;
     return food;
 }
@@ -63,7 +62,7 @@ int far Square_Food_In_Quarters(int x, int y, int plane)
 int far Square_Production_Bonus(int x, int y, int plane, int gaias_blessing)
 {
     register int tile;
-    register int bonus = 0;
+    int bonus = 0;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile > TERRAIN_LAST_DESERT_EDGE)
         return 0;
@@ -95,7 +94,7 @@ int far Square_Production_Bonus(int x, int y, int plane, int gaias_blessing)
 int far Square_Gold_Bonus(int x, int y, int plane)
 {
     int bonus, on_river, by_water;
-    register int dy, dx;
+    int dy, dx;
     on_river = 0;
     by_water = 0;
     for (dy = -1; dy < 2; dy++) {
@@ -122,11 +121,11 @@ int far Square_Gold_Bonus(int x, int y, int plane)
 
 /* A city's gold bonus in percent from the cities joined to it by road: 1 per thousand people of each,
    half that for one of its own race, at most three times its own population. */
-int far Road_Gold_Bonus(register int city)
+int far Road_Gold_Bonus(int city)
 {
     int byte_idx, bit, other;
-    register int bonus = 0;
-    for (byte_idx = 0; byte_idx < 13; byte_idx++) {
+    int bonus = 0;
+    for (byte_idx = 0; byte_idx < ROAD_CONNECTION_BYTES; byte_idx++) {
         if (city_list[city].road_connections[byte_idx]) {
             for (bit = 0; bit < 8; bit++) {
                 other = byte_idx * 8 + bit;
@@ -149,7 +148,7 @@ int far Road_Gold_Bonus(register int city)
 int far Square_Is_River(int map_x, int map_y, int plane)
 {
     register int tile;
-    register int y;
+    int y;
     register int x;
     x = map_x;
     y = map_y;
@@ -185,10 +184,10 @@ int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, i
 
 /* The gold a square's Silver Ore gives a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if
    it has none. */
-int far Square_Silver_Ore_Gold(register int x, int y, int plane, int miners_guild, int dwarven)
+int far Square_Silver_Ore_Gold(int x, int y, int plane, int miners_guild, int dwarven)
 {
     int special;
-    register int gold;
+    int gold;
     special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     gold = 0;
     if (special == SPECIAL_SILVER_ORE) gold = 2;
@@ -199,10 +198,10 @@ int far Square_Silver_Ore_Gold(register int x, int y, int plane, int miners_guil
 }
 
 /* The gold a square's Gold Ore gives a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none. */
-int far Square_Gold_Ore_Gold(register int x, int y, int plane, int miners_guild, int dwarven)
+int far Square_Gold_Ore_Gold(int x, int y, int plane, int miners_guild, int dwarven)
 {
     int special;
-    register int gold;
+    int gold;
     special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     gold = 0;
     if (special == SPECIAL_GOLD_ORE) gold = 3;
@@ -213,10 +212,10 @@ int far Square_Gold_Ore_Gold(register int x, int y, int plane, int miners_guild,
 }
 
 /* The gold a square's Gems give a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none. */
-int far Square_Gems_Gold(register int x, int y, int plane, int miners_guild, int dwarven)
+int far Square_Gems_Gold(int x, int y, int plane, int miners_guild, int dwarven)
 {
     int special;
-    register int gold;
+    int gold;
     special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     gold = 0;
     if (special == SPECIAL_GEMS) gold = 5;
@@ -230,7 +229,7 @@ int far Square_Gems_Gold(register int x, int y, int plane, int miners_guild, int
    with a Miners Guild, halved if two cities share the square. */
 int far Square_Terrain_Special_Power(int x, int y, int plane, int miners_guild, int dwarven)
 {
-    register int special;
+    int special;
     register int power;
     special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
@@ -246,10 +245,10 @@ int far Square_Terrain_Special_Power(int x, int y, int plane, int miners_guild, 
 
 /* The magic power a square's Mithril Ore gives a city each turn, 0 if it has none; reckoned as in
    Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
-int far Square_Mithril_Ore_Power(register int x, int y, int plane, int unused_miners_guild, int dwarven)
+int far Square_Mithril_Ore_Power(int x, int y, int plane, int unused_miners_guild, int dwarven)
 {
     int special;
-    register int power;
+    int power;
     special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
     if (special == SPECIAL_MITHRIL_ORE) power = 1;
@@ -260,10 +259,10 @@ int far Square_Mithril_Ore_Power(register int x, int y, int plane, int unused_mi
 
 /* The magic power a square's Adamantium Ore gives a city each turn, 0 if it has none; reckoned as in
    Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
-int far Square_Adamantium_Ore_Power(register int x, int y, int plane, int unused_miners_guild, int dwarven)
+int far Square_Adamantium_Ore_Power(int x, int y, int plane, int unused_miners_guild, int dwarven)
 {
     int special;
-    register int power;
+    int power;
     special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
     if (special == SPECIAL_ADAMANTIUM_ORE) power = 2;
@@ -274,10 +273,10 @@ int far Square_Adamantium_Ore_Power(register int x, int y, int plane, int unused
 
 /* The magic power a square's Quork Crystals give a city each turn, 0 if it has none; reckoned as in
    Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
-int far Square_Quork_Crystals_Power(register int x, int y, int plane, int unused_miners_guild, int dwarven)
+int far Square_Quork_Crystals_Power(int x, int y, int plane, int unused_miners_guild, int dwarven)
 {
     int special;
-    register int power;
+    int power;
     special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
     if (special == SPECIAL_QUORK_CRYSTALS) power = 3;
@@ -288,10 +287,10 @@ int far Square_Quork_Crystals_Power(register int x, int y, int plane, int unused
 
 /* The magic power a square's Crysx Crystals give a city each turn, 0 if it has none; reckoned as in
    Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
-int far Square_Crysx_Crystals_Power(register int x, int y, int plane, int unused_miners_guild, int dwarven)
+int far Square_Crysx_Crystals_Power(int x, int y, int plane, int unused_miners_guild, int dwarven)
 {
     int special;
-    register int power;
+    int power;
     special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     power = 0;
     if (special == SPECIAL_CRYSX_CRYSTALS) power = 5;
@@ -324,10 +323,10 @@ int far Square_Has_Adamantium_Ore(int x, int y, int plane)
    a Miners Guild, doubled if the city is Dwarven, halved if two cities share the square.
    Changed in CP 1.60 (W251FIX): a Miners' Guild raises Iron Ore's cut in unit costs to 7% instead
    of 10%, and Coal's to 15% instead of 20%. */
-int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_guild, int dwarven)
+int far Square_Unit_Cost_Reduction(int x, int y, int plane, int miners_guild, int dwarven)
 {
     int special;
-    register int percent;
+    int percent;
     special = square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK;
     percent = 0;
     if (special == SPECIAL_IRON_ORE) {
@@ -338,7 +337,7 @@ int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_
         if (miners_guild == 1) percent = 20;
         else percent = 10;
     }
-    if (dwarven == 1) percent = percent * 2;  /* not "*= 2": that compiles differently */
+    if (dwarven == 1) percent = percent * 2;
     if (Square_Is_Shared(x, y, plane)) percent /= 2;
     return percent;
 }
@@ -348,7 +347,7 @@ int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_
 int far City_Weapon_Quality(int city_arg)
 {
     int special, num_squares, plane, quality;
-    int square_x[25], square_y[25];
+    int square_x[MAX_AREA_SQUARES], square_y[MAX_AREA_SQUARES];
     register int city, i;
     city = city_arg;
     quality = 0;
@@ -369,7 +368,7 @@ int far City_Weapon_Quality(int city_arg)
 /* Turns a road on the square takes to build with one point of Construction (the callers divide by
    the group's): 0 where it has one, -1 on ocean or shore, where none can be built; else 2 to 8 by
    its terrain (Grasslands 3, Mountain 8). */
-int far Road_Building_Turns(register int x, register int y, int plane)
+int far Road_Building_Turns(int x, int y, int plane)
 {
     int tile;
     if (square_flags[plane][y][x] & SQUARE_ROAD) return 0;
@@ -407,7 +406,7 @@ int far Road_Building_Turns(register int x, register int y, int plane)
    Swamp and Tundra, 6 Hills, 12 Mountain; no routine calls it. */
 int far Unused_Square_Terrain_Value(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 4;
     if (tile == TERRAIN_GRASSLANDS_5) return 0;
@@ -439,7 +438,7 @@ int far Unused_Square_Terrain_Value(int x, int y, int plane)
 /* Returns 1 if the square is ocean or shore other than TERRAIN_LAKE, a lake with land on every side, else 0. */
 int far Square_Is_Sea(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 0;
     if (tile >= TERRAIN_FIRST_RIVER_MOUTH_3) return 1;
@@ -455,7 +454,7 @@ int far Square_Is_Sea(int x, int y, int plane)
 
 /* Returns 1 if the human player has explored the square and it is Forest or a
    Nature node, else 0. */
-int far Square_Is_Forest(register int x, register int y, int plane)
+int far Square_Is_Forest(int x, int y, int plane)
 {
     int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
@@ -469,7 +468,7 @@ int far Square_Is_Forest(register int x, register int y, int plane)
    it takes the same tiles as Square_Is_Ocean_Or_Shore. */
 int far Square_Is_Sailable(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 0;
     if (tile > TERRAIN_LAST_RIVER_3) return 1;
@@ -485,7 +484,7 @@ int far Square_Is_Sailable(int x, int y, int plane)
 /* Returns 1 if the square is open Ocean (tile 0 or 0x259), not shore, else 0. */
 int far Square_Is_Ocean(int x, int y, int plane)
 {
-    register unsigned tile;
+    unsigned tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_OCEAN || tile == TERRAIN_OCEAN_2)
         return 1;
@@ -497,7 +496,7 @@ int far Square_Is_Ocean(int x, int y, int plane)
    beside their units to pick them up by ship. */
 int far Square_Is_Ship_Pickup_Water(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_GRASSLANDS_5) return 0;
     if (tile == TERRAIN_LAKE) return 0;
@@ -511,34 +510,34 @@ int far Square_Is_Ship_Pickup_Water(int x, int y, int plane)
     return 0;
 }
 
-/* The terrain a building may require (building_1_or_terrain over 100) that the square gives: 101 Forest,
-   104 Grasslands or river, 110 ocean or shore, 200 Hills or Mountain; 0 for Desert, Swamp and Tundra. */
+/* The terrain a building may require that the square gives, a BUILDING_TERRAIN_ constant; 0 for Desert,
+   Swamp and Tundra. */
 int far Square_Building_Terrain(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 0;
-    if (tile == TERRAIN_GRASSLANDS_5) return 104;
-    if (tile < TERRAIN_GRASSLANDS) return 110;
-    if (tile > TERRAIN_LAST_RIVER_3) return 110;
-    if (tile > TERRAIN_LAST_RIVER_MOUTH_2) return 104;
-    if (tile > TERRAIN_LAST_DESERT_EDGE) return 110;
+    if (tile == TERRAIN_GRASSLANDS_5) return BUILDING_TERRAIN_GRASSLANDS;
+    if (tile < TERRAIN_GRASSLANDS) return BUILDING_TERRAIN_WATER;
+    if (tile > TERRAIN_LAST_RIVER_3) return BUILDING_TERRAIN_WATER;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH_2) return BUILDING_TERRAIN_GRASSLANDS;
+    if (tile > TERRAIN_LAST_DESERT_EDGE) return BUILDING_TERRAIN_WATER;
     if (tile > TERRAIN_LAST_HILLS_EDGE) return 0;
-    if (tile > TERRAIN_LAST_RIVER_2) return 200;
-    if (tile > TERRAIN_FOREST_3) return 104;
+    if (tile > TERRAIN_LAST_RIVER_2) return BUILDING_TERRAIN_HILLS;
+    if (tile > TERRAIN_FOREST_3) return BUILDING_TERRAIN_GRASSLANDS;
     switch (tile) {
     case TERRAIN_GRASSLANDS: case TERRAIN_GRASSLANDS_2: case TERRAIN_GRASSLANDS_3:
-    case TERRAIN_GRASSLANDS_4: return 104;
-    case TERRAIN_FOREST: case TERRAIN_FOREST_2: case TERRAIN_FOREST_3: return 101;
-    case TERRAIN_MOUNTAIN: return 200;
+    case TERRAIN_GRASSLANDS_4: return BUILDING_TERRAIN_GRASSLANDS;
+    case TERRAIN_FOREST: case TERRAIN_FOREST_2: case TERRAIN_FOREST_3: return BUILDING_TERRAIN_FOREST;
+    case TERRAIN_MOUNTAIN: return BUILDING_TERRAIN_HILLS;
     case TERRAIN_DESERT: case TERRAIN_DESERT_2: case TERRAIN_DESERT_3: case TERRAIN_DESERT_4: return 0;
     case TERRAIN_SWAMP: case TERRAIN_SWAMP_2: case TERRAIN_SWAMP_3: return 0;
     case TERRAIN_TUNDRA: case TERRAIN_TUNDRA_2: case TERRAIN_TUNDRA_3: return 0;
-    case TERRAIN_SORCERY_NODE: return 104;
-    case TERRAIN_NATURE_NODE: return 101;
-    case TERRAIN_CHAOS_NODE: return 200;
-    case TERRAIN_VOLCANO: return 200;
-    case TERRAIN_HILLS: return 200;
+    case TERRAIN_SORCERY_NODE: return BUILDING_TERRAIN_GRASSLANDS;
+    case TERRAIN_NATURE_NODE: return BUILDING_TERRAIN_FOREST;
+    case TERRAIN_CHAOS_NODE: return BUILDING_TERRAIN_HILLS;
+    case TERRAIN_VOLCANO: return BUILDING_TERRAIN_HILLS;
+    case TERRAIN_HILLS: return BUILDING_TERRAIN_HILLS;
     }
     return 0;
 }
@@ -546,7 +545,7 @@ int far Square_Building_Terrain(int x, int y, int plane)
 /* Returns 1 if the square is Hills, else 0. */
 int far Square_Is_Hills(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_HILLS) return 1;
     if (tile > TERRAIN_LAST_MOUNTAIN_EDGE && tile < TERRAIN_FIRST_DESERT_EDGE) return 1;
@@ -556,7 +555,7 @@ int far Square_Is_Hills(int x, int y, int plane)
 /* Returns 1 if the square is Mountain, a Chaos node or a Volcano, else 0. */
 int far Square_Is_Mountain(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_MOUNTAIN || tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_VOLCANO) return 1;
     if (tile > TERRAIN_LAST_RIVER_2 && tile < TERRAIN_FIRST_HILLS_EDGE) return 1;
@@ -566,7 +565,7 @@ int far Square_Is_Mountain(int x, int y, int plane)
 /* Returns 1 if the square is Desert, else 0. */
 int far Square_Is_Desert(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile > TERRAIN_LAST_HILLS_EDGE && tile < TERRAIN_FIRST_RIVER_MOUTH_2) return 1;
     if (tile == TERRAIN_DESERT || tile == TERRAIN_DESERT_2 || tile == TERRAIN_DESERT_3
@@ -577,7 +576,7 @@ int far Square_Is_Desert(int x, int y, int plane)
 /* Returns 1 if the square is Tundra, else 0. */
 int far Square_Is_Tundra(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_TUNDRA || tile == TERRAIN_TUNDRA_2 || tile == TERRAIN_TUNDRA_3) return 1;
     /* BUG: "> 0x25A" misses the first tile of the Tundra run 0x25A-0x2F9, so a square of it is no
@@ -589,7 +588,7 @@ int far Square_Is_Tundra(int x, int y, int plane)
 /* Returns 1 if the square is Swamp, else 0. */
 int far Square_Is_Swamp(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_SWAMP || tile == TERRAIN_SWAMP_2 || tile == TERRAIN_SWAMP_3) return 1;
     return 0;
@@ -598,7 +597,7 @@ int far Square_Is_Swamp(int x, int y, int plane)
 /* Returns 1 if the square is Grasslands or a Sorcery node, else 0. */
 int far Square_Is_Grasslands(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_GRASSLANDS || tile == TERRAIN_GRASSLANDS_2 || tile == TERRAIN_GRASSLANDS_3
         || tile == TERRAIN_GRASSLANDS_4 || tile == TERRAIN_SORCERY_NODE) return 1;
@@ -609,7 +608,7 @@ int far Square_Is_Grasslands(int x, int y, int plane)
    which the Surveyor also calls "Volcano". */
 int far Square_Is_Volcano(int x, int y, int plane)
 {
-    register unsigned tile;
+    unsigned tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_VOLCANO) return 1;
     return 0;
@@ -618,7 +617,7 @@ int far Square_Is_Volcano(int x, int y, int plane)
 /* Returns 1 if square (x, y) of a plane has Corruption (SQUARE_CORRUPTION), else 0. */
 int far Square_Has_Corruption(int x, int y, int plane)
 {
-    if (square_flags[plane][y][x] & SQUARE_CORRUPTION)  /* not "return ... != 0": that compiles differently */
+    if (square_flags[plane][y][x] & SQUARE_CORRUPTION)
         return 1;
     else
         return 0;
@@ -627,7 +626,7 @@ int far Square_Has_Corruption(int x, int y, int plane)
 /* Returns 1 if square (x, y) of a plane has square_flags bit 0x40 set, else 0. */
 int far Unused_Square_Has_Flag_40(int x, int y, int plane)
 {
-    if (square_flags[plane][y][x] & 0x40)  /* not "return ... != 0": that compiles differently */
+    if (square_flags[plane][y][x] & 0x40)
         return 1;
     else
         return 0;
@@ -647,10 +646,10 @@ void far Count_Nightshade_In_Cities(void)
     int unused_plane;
     int num_squares;
     int city_plane;
-    int square_x[25];
-    int square_y[25];
+    int square_x[MAX_AREA_SQUARES];
+    int square_y[MAX_AREA_SQUARES];
     register int city;
-    register int i;
+    int i;
 
     for (city = 0; city < city_count; city++) {
         unused_x = city_list[city].x;
@@ -689,7 +688,7 @@ void far Count_Nightshade_In_Cities(void)
 /* Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 is Grasslands). */
 int far Square_Is_Land(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 1;
     if (tile == TERRAIN_GRASSLANDS_5) return 1;
@@ -704,7 +703,7 @@ int far Square_Is_Land(int x, int y, int plane)
 int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
 {
     register int tile;
-    register int y;
+    int y;
     register int x;
     x = map_x;
     y = map_y;
@@ -730,7 +729,7 @@ int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
 int far Unused_Square_Water_Value(int x, int y, int plane)
 {
     register int value = 0;
-    register int tile;
+    int tile;
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     /* LATENT BUG: with no "else" between these the last test that holds decides, so every tile over
        0xB8 gets 25 and Grasslands (tile 1) 10; nothing calls this routine */

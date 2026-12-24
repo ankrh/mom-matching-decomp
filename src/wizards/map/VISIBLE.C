@@ -1,10 +1,11 @@
 /* The human player's sight on the overland map: which squares of each plane its units and cities
    see, and the wizards it meets by seeing their cities and units. */
 #include "GLOBALS.H"
-/* Clears a plane's square_visible bits: no square of it is in the human player's sight. */
+/* Clears a plane's square_visible_arcanus or square_visible_myrror bits: no square of it is in the human
+   player's sight. */
 void far Clear_Visible_Squares(int plane)
 {
-    register int size = MAP_WIDTH * MAP_HEIGHT;  /* one bit a square */
+    int size = MAP_WIDTH * MAP_HEIGHT;  /* one bit a square */
     register int i;
     size = size / 8;
     if (plane == PLANE_ARCANUS) {
@@ -17,7 +18,7 @@ void far Clear_Visible_Squares(int plane)
 }
 
 /* Returns 1 if square (x, y) of a plane is in the human player's sight and explored, else 0. */
-int far Square_Is_Visible(register int x, register int y, int plane)
+int far Square_Is_Visible(int x, int y, int plane)
 {
     int in_sight, explored, bit;
     bit = y * MAP_WIDTH + x;
@@ -35,7 +36,7 @@ int far Square_Is_Visible(register int x, register int y, int plane)
 /* Puts square (x, y) of a plane in the human player's sight. */
 void far Set_Square_Visible(int x, int y, int plane)
 {
-    register int bit = y * MAP_WIDTH + x;
+    int bit = y * MAP_WIDTH + x;
     if (plane == PLANE_ARCANUS)
         Far_Set_Bit(bit, square_visible_arcanus);
     else
@@ -45,7 +46,7 @@ void far Set_Square_Visible(int x, int y, int plane)
 /* Takes square (x, y) of a plane out of the human player's sight. */
 void far Unused_Clear_Square_Visible(int x, int y, int plane)
 {
-    register int bit = y * MAP_WIDTH + x;
+    int bit = y * MAP_WIDTH + x;
     if (plane == PLANE_ARCANUS)
         Far_Clear_Bit(bit, square_visible_arcanus);
     else
@@ -60,7 +61,7 @@ void far Unused_Clear_Square_Visible(int x, int y, int plane)
 void far Update_Visible_Squares(void)
 {
     int y, pass, range;
-    register int i, plane;  /* i is the square's column, then the unit or city */
+    int i, plane;  /* i is the square's column, then the unit or city */
     plane = PLANE_ARCANUS;
     for (pass = 0; pass < 2; pass++) {
         Clear_Visible_Squares(plane);
@@ -92,7 +93,7 @@ void far Update_Visible_Squares(void)
             }
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].owner == human_player &&
-                    (city_list[i].plane == plane || city_list[i].plane == 2)) {
+                    (city_list[i].plane == plane || city_list[i].plane == PLANE_BOTH)) {
                     range = 2;
                     if (city_list[i].buildings[BUILDING_CITY_WALLS] != NOT_BUILT)
                         range = 3;
@@ -108,7 +109,7 @@ void far Update_Visible_Squares(void)
             }
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].owner != human_player && city_list[i].owner != PLAYER_NEUTRAL &&
-                    (city_list[i].plane == plane || city_list[i].plane == 2) &&
+                    (city_list[i].plane == plane || city_list[i].plane == PLANE_BOTH) &&
                     Square_Is_Visible(city_list[i].x, city_list[i].y, plane) == 1 &&
                     city_list[i].owner < PLAYER_NEUTRAL) {
                     wizard_records[human_player].contacted[city_list[i].owner] = 1;
@@ -153,7 +154,7 @@ int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)
 
 /* Marks the human player and another wizard as having met if that wizard's unit is on plane (or
    in a tower), in the human player's sight there, and not under Invisibility. */
-void far Contact_Visible_Unit_Owner(register int unit, register int plane)
+void far Contact_Visible_Unit_Owner(int unit, int plane)
 {
     if (unit_list[unit].owner != human_player && unit_list[unit].owner != PLAYER_NONE &&
         unit_list[unit].owner != PLAYER_NEUTRAL &&
@@ -168,7 +169,7 @@ void far Contact_Visible_Unit_Owner(register int unit, register int plane)
 /* Returns 1 if square (x, y) of a plane is explored, at least partly, else 0. */
 int far Square_Is_Explored(int x, int y, int plane)
 {
-    if (square_explored[plane][y][x] != 0)  /* not "return ... != 0": that compiles differently */
+    if (square_explored[plane][y][x] != 0)
         return 1;
     else
         return 0;

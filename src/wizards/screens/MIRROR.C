@@ -16,7 +16,7 @@ void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)
 {
     int key;
     int done_key;
-    register int done;
+    int done;
 
     mirror_wizard = wizard;
     Clear_Controls();
@@ -87,24 +87,24 @@ void far Draw_Mirror_Page(void)
     register int x;
 
     strcpy(space, " ");
-    retort_helps[0] = 693;
-    retort_helps[1] = 694;
-    retort_helps[2] = 705;
-    retort_helps[3] = 706;
-    retort_helps[4] = 707;
-    retort_helps[5] = 708;
-    retort_helps[6] = 701;
-    retort_helps[7] = 699;
-    retort_helps[8] = 695;
-    retort_helps[9] = 700;
-    retort_helps[10] = 696;
-    retort_helps[11] = 709;
-    retort_helps[12] = 710;
-    retort_helps[13] = 702;
-    retort_helps[14] = 703;
-    retort_helps[15] = 698;
-    retort_helps[16] = 704;
-    retort_helps[17] = 697;
+    retort_helps[RETORT_ALCHEMY] = HELP_ON_ALCHEMY;
+    retort_helps[RETORT_WARLORD] = HELP_ON_WARLORD;
+    retort_helps[RETORT_CHAOS_MASTERY] = HELP_ON_CHAOS_MASTERY;
+    retort_helps[RETORT_NATURE_MASTERY] = HELP_ON_NATURE_MASTERY;
+    retort_helps[RETORT_SORCERY_MASTERY] = HELP_ON_SORCERY_MASTERY;
+    retort_helps[RETORT_INFERNAL_POWER] = HELP_ON_INFERNAL_POWER;
+    retort_helps[RETORT_DIVINE_POWER] = HELP_ON_DIVINE_POWER;
+    retort_helps[RETORT_SAGE_MASTER] = HELP_ON_SAGE_MASTER;
+    retort_helps[RETORT_CHANNELER] = HELP_ON_CHANNELER;
+    retort_helps[RETORT_MYRRAN] = HELP_ON_MYRRAN;
+    retort_helps[RETORT_ARCHMAGE] = HELP_ON_ARCHMAGE;
+    retort_helps[RETORT_MANA_FOCUSING] = HELP_ON_MANA_FOCUSING;
+    retort_helps[RETORT_NODE_MASTERY] = HELP_ON_NODE_MASTERY;
+    retort_helps[RETORT_FAMOUS] = HELP_ON_FAMOUS;
+    retort_helps[RETORT_RUNEMASTER] = HELP_ON_RUNEMASTER;
+    retort_helps[RETORT_CONJURER] = HELP_ON_CONJURER;
+    retort_helps[RETORT_CHARISMATIC] = HELP_ON_CHARISMATIC;
+    retort_helps[RETORT_ARTIFICER] = HELP_ON_ARTIFICER;
     if (mirror_wizard != human_player)
         Redraw_Zoom_Beam();
     Set_Draw_To_Back_Page();
@@ -117,10 +117,10 @@ void far Draw_Mirror_Page(void)
     Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Draw_String_Centered(mirror_left + 114, mirror_top + 11, wizard_records[mirror_wizard].name);
-    help_regions[14].help_entry = -1;
-    help_regions[15].help_entry = -1;
-    help_regions[16].help_entry = -1;
-    help_regions[17].help_entry = -1;
+    help_regions[14].help_entry = HELP_NONE;
+    help_regions[15].help_entry = HELP_NONE;
+    help_regions[16].help_entry = HELP_NONE;
+    help_regions[17].help_entry = HELP_NONE;
     if (mirror_wizard != human_player) {
         relation = (wizard_records[mirror_wizard].relations[human_player] + 100) / 20;
         Set_Font_Style_Shadow_Down(1, 15, 0, 0);
@@ -128,7 +128,7 @@ void far Draw_Mirror_Page(void)
         strcat(text_buf, space);
         strcat(text_buf, relation_treaty_names[relation]);
         Draw_String(mirror_left + 59, mirror_top + 25, text_buf);
-        help_regions[14].help_entry = 271;
+        help_regions[14].help_entry = HELP_ON_RELATIONS;
         help_regions[14].x1 = mirror_left + 59;
         help_regions[14].y1 = mirror_top + 25;
         help_regions[14].x2 = mirror_left + 159;
@@ -137,11 +137,11 @@ void far Draw_Mirror_Page(void)
         strcat(text_buf, space);
         strcat(text_buf, relation_treaty_names[wizard_records[mirror_wizard].treaty[human_player] + 11]);
         Draw_String(mirror_left + 59, mirror_top + 33, text_buf);
-        help_regions[15].help_entry = -1;
+        help_regions[15].help_entry = HELP_NONE;
         if (wizard_records[mirror_wizard].treaty[human_player] == TREATY_WIZARD_PACT)
-            help_regions[15].help_entry = 793;
+            help_regions[15].help_entry = HELP_ON_WIZARD_PACT;
         if (wizard_records[mirror_wizard].treaty[human_player] == TREATY_ALLIANCE)
-            help_regions[15].help_entry = 794;
+            help_regions[15].help_entry = HELP_ON_ALLIANCE;
         help_regions[15].x1 = mirror_left + 59;
         help_regions[15].y1 = mirror_top + 33;
         help_regions[15].x2 = mirror_left + 159;
@@ -150,7 +150,7 @@ void far Draw_Mirror_Page(void)
         strcat(text_buf, space);
         strcat(text_buf, personality_names[wizard_records[mirror_wizard].personality]);
         Draw_String(mirror_left + 59, mirror_top + 41, text_buf);
-        help_regions[16].help_entry = wizard_records[mirror_wizard].personality + 782;
+        help_regions[16].help_entry = wizard_records[mirror_wizard].personality + HELP_ON_FIRST_PERSONALITY;
         help_regions[16].x1 = mirror_left + 59;
         help_regions[16].y1 = mirror_top + 41;
         help_regions[16].x2 = mirror_left + 159;
@@ -159,7 +159,7 @@ void far Draw_Mirror_Page(void)
         strcat(text_buf, space);
         strcat(text_buf, objective_names[wizard_records[mirror_wizard].objective]);
         Draw_String(mirror_left + 59, mirror_top + 49, text_buf);
-        help_regions[17].help_entry = wizard_records[mirror_wizard].objective + 788;
+        help_regions[17].help_entry = wizard_records[mirror_wizard].objective + HELP_ON_FIRST_OBJECTIVE;
         help_regions[17].x1 = mirror_left + 59;
         help_regions[17].y1 = mirror_top + 49;
         help_regions[17].x2 = mirror_left + 159;
@@ -176,24 +176,24 @@ void far Draw_Mirror_Page(void)
     books_left = mirror_left + (90 - i);
     for (i = 0; i < mirror_num_books; i++)
         Draw_Picture(books_left + i * 8, mirror_top + 66, mirror_book_pictures[i]);
-    help_regions[7].help_entry = -1;
+    help_regions[7].help_entry = HELP_NONE;
     fame = Wizard_Fame(mirror_wizard);
     if (fame > 0) {
-        help_regions[7].help_entry = 765;
+        help_regions[7].help_entry = HELP_ON_FAME;
         Set_Font_Style_Shadow_Down(2, 15, 0, 0);
         Draw_Number_Right(mirror_left + 79, mirror_top + 96, fame);
         Draw_String(mirror_left + 85, mirror_top + 96, "Fame");
     }
-    help_regions[8].help_entry = -1;
-    help_regions[9].help_entry = -1;
-    help_regions[10].help_entry = -1;
-    help_regions[11].help_entry = -1;
-    help_regions[12].help_entry = -1;
-    help_regions[13].help_entry = -1;
+    help_regions[8].help_entry = HELP_NONE;
+    help_regions[9].help_entry = HELP_NONE;
+    help_regions[10].help_entry = HELP_NONE;
+    help_regions[11].help_entry = HELP_NONE;
+    help_regions[12].help_entry = HELP_NONE;
+    help_regions[13].help_entry = HELP_NONE;
     strcpy(text_buf, "");
     count = 0;
     retorts = &wizard_records[mirror_wizard].alchemy;
-    for (i = 0; i < 18; i++) {
+    for (i = 0; i < NUM_RETORTS; i++) {
         if (retorts[i] == 1)
             retort_list[count++] = i;
     }
@@ -245,7 +245,7 @@ void far Draw_Mirror_Page(void)
     Draw_String(mirror_left + 74, mirror_top + 131, "Heroes");
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     count = 0;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < MAX_HIRED_HEROES; i++) {
         hero_unit = wizard_records[mirror_wizard].heroes[i].unit_idx;
         if (hero_unit > -1 && unit_list[hero_unit].owner != PLAYER_NONE) {
             strcpy(text_buf, wizard_records[mirror_wizard].heroes[i].name);
@@ -268,7 +268,7 @@ void far Load_Mirror_Pictures(void)
     int variant;            /* each realm has 3 book pictures, used in turn */
     int realm_pictures;     /* the realm's first book picture */
     register int i;
-    register int realm;
+    int realm;
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(20);
@@ -281,7 +281,7 @@ void far Load_Mirror_Pictures(void)
     for (i = 0; i < 15; i++)
         treaty_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 60, screen_space);
     mirror_num_books = 0;
-    for (realm = 0; realm < 5; realm++) {
+    for (realm = 0; realm < REALM_ARCANE; realm++) {
         realm_pictures = realm * 3;
         variant = 0;
         for (i = 0; i < wizard_records[mirror_wizard].spell_books[realm]; i++) {

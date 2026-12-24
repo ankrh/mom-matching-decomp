@@ -19,12 +19,12 @@ void far Save_Game(int slot)
        DOS_Open_File then returns DOS's error code, which is written to as if it were the file's
        handle, and nothing tests it. */
     file = DOS_Open_File(file_name, "wb");
-    DOS_Write_File(hero_stats[0], sizeof(struct Hero_Stats), 35, file);
-    DOS_Write_File(hero_stats[1], sizeof(struct Hero_Stats), 35, file);
-    DOS_Write_File(hero_stats[2], sizeof(struct Hero_Stats), 35, file);
-    DOS_Write_File(hero_stats[3], sizeof(struct Hero_Stats), 35, file);
-    DOS_Write_File(hero_stats[4], sizeof(struct Hero_Stats), 35, file);
-    DOS_Write_File(hero_stats[5], sizeof(struct Hero_Stats), 35, file);
+    DOS_Write_File(hero_stats[PLAYER_HUMAN], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Write_File(hero_stats[1], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Write_File(hero_stats[2], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Write_File(hero_stats[3], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Write_File(hero_stats[4], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Write_File(hero_stats[5], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
     /* Near data goes as its offset and a segment of 0, which stands for DS. */
     DOS_Write_File(&num_players, 0, sizeof(int), 1, file);
     DOS_Write_File(&land_size, 0, sizeof(int), 1, file);
@@ -34,34 +34,34 @@ void far Save_Game(int slot)
     DOS_Write_File(&unit_count, 0, sizeof(int), 1, file);
     DOS_Write_File(&game_turn, 0, sizeof(int), 1, file);
     DOS_Write_File(&cur_unit, 0, sizeof(int), 1, file);
-    DOS_Write_File(wizard_records, 0, sizeof(struct Wizard_Record), 6, file);
+    DOS_Write_File(wizard_records, 0, sizeof(struct Wizard_Record), NUM_PLAYERS, file);
     /* The maps go as two planes each. */
-    DOS_Write_File(square_terrain, sizeof(square_terrain[0]), 2, file);
-    DOS_Write_File(walking_block_exits, 96, 2, file);
-    DOS_Write_File(sailing_block_exits, 96, 2, file);
-    DOS_Write_File(square_landmass, sizeof(square_landmass[0]), 2, file);
-    DOS_Write_File(magic_nodes, sizeof(struct Magic_Node), 30, file);
-    DOS_Write_File(wizard_fortresses, sizeof(struct Fortress_Site), 6, file);
-    DOS_Write_File(tower_sites, sizeof(struct Tower_Site), 6, file);
-    DOS_Write_File(lair_sites, sizeof(struct Lair_Site), 102, file);
-    DOS_Write_File(item_list, sizeof(struct Item_Record), 138, file);
-    DOS_Write_File(city_list, sizeof(struct City_Data), 100, file);
-    DOS_Write_File(unit_list, sizeof(struct Overland_Unit), 1009, file);
-    DOS_Write_File(square_terrain_specials, sizeof(square_terrain_specials[0]), 2, file);
-    DOS_Write_File(square_explored, sizeof(square_explored[0]), 2, file);
+    DOS_Write_File(square_terrain, sizeof(square_terrain[0]), NUM_PLANES, file);
+    DOS_Write_File(walking_block_exits, 96, NUM_PLANES, file);
+    DOS_Write_File(sailing_block_exits, 96, NUM_PLANES, file);
+    DOS_Write_File(square_landmass, sizeof(square_landmass[0]), NUM_PLANES, file);
+    DOS_Write_File(magic_nodes, sizeof(struct Magic_Node), NUM_NODES, file);
+    DOS_Write_File(wizard_fortresses, sizeof(struct Fortress_Site), NUM_PLAYERS, file);
+    DOS_Write_File(tower_sites, sizeof(struct Tower_Site), NUM_TOWERS, file);
+    DOS_Write_File(lair_sites, sizeof(struct Lair_Site), NUM_LAIR_SITES, file);
+    DOS_Write_File(item_list, sizeof(struct Item_Record), ITEM_RECORDS, file);
+    DOS_Write_File(city_list, sizeof(struct City_Data), MAX_CITIES, file);
+    DOS_Write_File(unit_list, sizeof(struct Overland_Unit), UNIT_RECORDS, file);
+    DOS_Write_File(square_terrain_specials, sizeof(square_terrain_specials[0]), NUM_PLANES, file);
+    DOS_Write_File(square_explored, sizeof(square_explored[0]), NUM_PLANES, file);
     Map_EMM_Data();     /* square_movement_costs lies in expanded memory */
-    DOS_Write_File(square_movement_costs, sizeof(square_movement_costs[0]), 2, file);
-    DOS_Write_File(random_events, 100, 1, file);    /* the record and Mana Short's duration after it */
-    DOS_Write_File(square_flags, sizeof(square_flags[0]), 2, file);
+    DOS_Write_File(square_movement_costs, sizeof(square_movement_costs[0]), NUM_PLANES, file);
+    DOS_Write_File(random_events, sizeof(struct Random_Events), 1, file);
+    DOS_Write_File(square_flags, sizeof(square_flags[0]), NUM_PLANES, file);
     DOS_Write_File(&grand_vizier, 0, sizeof(int), 1, file);
-    DOS_Write_File(premade_items_used, 1, 250, file);
-    DOS_Write_File(player_heroes, sizeof(struct Player_Hero), 35, file);
+    DOS_Write_File(premade_items_used, 1, NUM_PREMADE_ITEMS, file);
+    DOS_Write_File(player_heroes, sizeof(struct Player_Hero), NUM_HERO_TYPES, file);
     DOS_Close_File(file);
-    if (slot < 8) {
-        save_slot_used[slot] = 1;
-        /* MAGIC.SET is the data from sound_effects through hall_of_fame_races. */
+    if (slot < NUM_SAVE_SLOTS) {
+        settings.save_slot_used[slot] = 1;
+        /* MAGIC.SET holds settings. */
         settings_file = fopen("MAGIC.SET", "wb");
-        fwrite(&sound_effects, 466, 1, settings_file);
+        fwrite(&settings, sizeof(settings), 1, settings_file);
         fclose(settings_file);
     }
 }
@@ -85,12 +85,12 @@ void far Load_Game(int slot)
     if (Get_File_Size(file_name) != 123300L)
         wrong_size = 1;
     file = DOS_Open_File(file_name, "rb");
-    DOS_Read_File(hero_stats[0], sizeof(struct Hero_Stats), 35, file);
-    DOS_Read_File(hero_stats[1], sizeof(struct Hero_Stats), 35, file);
-    DOS_Read_File(hero_stats[2], sizeof(struct Hero_Stats), 35, file);
-    DOS_Read_File(hero_stats[3], sizeof(struct Hero_Stats), 35, file);
-    DOS_Read_File(hero_stats[4], sizeof(struct Hero_Stats), 35, file);
-    DOS_Read_File(hero_stats[5], sizeof(struct Hero_Stats), 35, file);
+    DOS_Read_File(hero_stats[PLAYER_HUMAN], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Read_File(hero_stats[1], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Read_File(hero_stats[2], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Read_File(hero_stats[3], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Read_File(hero_stats[4], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
+    DOS_Read_File(hero_stats[5], sizeof(struct Hero_Stats), NUM_HERO_TYPES, file);
     /* Near data goes as its offset and a segment of 0, which stands for DS. */
     DOS_Read_File(&num_players, 0, sizeof(int), 1, file);
     DOS_Read_File(&land_size, 0, sizeof(int), 1, file);
@@ -100,29 +100,29 @@ void far Load_Game(int slot)
     DOS_Read_File(&unit_count, 0, sizeof(int), 1, file);
     DOS_Read_File(&game_turn, 0, sizeof(int), 1, file);
     DOS_Read_File(&cur_unit, 0, sizeof(int), 1, file);
-    DOS_Read_File(wizard_records, 0, sizeof(struct Wizard_Record), 6, file);
+    DOS_Read_File(wizard_records, 0, sizeof(struct Wizard_Record), NUM_PLAYERS, file);
     /* The maps go as two planes each. */
-    DOS_Read_File(square_terrain, sizeof(square_terrain[0]), 2, file);
-    DOS_Read_File(walking_block_exits, 96, 2, file);
-    DOS_Read_File(sailing_block_exits, 96, 2, file);
-    DOS_Read_File(square_landmass, sizeof(square_landmass[0]), 2, file);
-    DOS_Read_File(magic_nodes, sizeof(struct Magic_Node), 30, file);
-    DOS_Read_File(wizard_fortresses, sizeof(struct Fortress_Site), 6, file);
-    DOS_Read_File(tower_sites, sizeof(struct Tower_Site), 6, file);
-    DOS_Read_File(lair_sites, sizeof(struct Lair_Site), 102, file);
-    DOS_Read_File(item_list, sizeof(struct Item_Record), 138, file);
-    DOS_Read_File(city_list, sizeof(struct City_Data), 100, file);
-    DOS_Read_File(unit_list, sizeof(struct Overland_Unit), 1009, file);
-    DOS_Read_File(square_terrain_specials, sizeof(square_terrain_specials[0]), 2, file);
-    DOS_Read_File(square_explored, sizeof(square_explored[0]), 2, file);
+    DOS_Read_File(square_terrain, sizeof(square_terrain[0]), NUM_PLANES, file);
+    DOS_Read_File(walking_block_exits, 96, NUM_PLANES, file);
+    DOS_Read_File(sailing_block_exits, 96, NUM_PLANES, file);
+    DOS_Read_File(square_landmass, sizeof(square_landmass[0]), NUM_PLANES, file);
+    DOS_Read_File(magic_nodes, sizeof(struct Magic_Node), NUM_NODES, file);
+    DOS_Read_File(wizard_fortresses, sizeof(struct Fortress_Site), NUM_PLAYERS, file);
+    DOS_Read_File(tower_sites, sizeof(struct Tower_Site), NUM_TOWERS, file);
+    DOS_Read_File(lair_sites, sizeof(struct Lair_Site), NUM_LAIR_SITES, file);
+    DOS_Read_File(item_list, sizeof(struct Item_Record), ITEM_RECORDS, file);
+    DOS_Read_File(city_list, sizeof(struct City_Data), MAX_CITIES, file);
+    DOS_Read_File(unit_list, sizeof(struct Overland_Unit), UNIT_RECORDS, file);
+    DOS_Read_File(square_terrain_specials, sizeof(square_terrain_specials[0]), NUM_PLANES, file);
+    DOS_Read_File(square_explored, sizeof(square_explored[0]), NUM_PLANES, file);
     Map_EMM_Data();     /* square_movement_costs lies in expanded memory */
-    DOS_Read_File(square_movement_costs, sizeof(square_movement_costs[0]), 2, file);
-    DOS_Read_File(random_events, 100, 1, file);     /* the record and Mana Short's duration after it */
-    DOS_Read_File(square_flags, sizeof(square_flags[0]), 2, file);
+    DOS_Read_File(square_movement_costs, sizeof(square_movement_costs[0]), NUM_PLANES, file);
+    DOS_Read_File(random_events, sizeof(struct Random_Events), 1, file);
+    DOS_Read_File(square_flags, sizeof(square_flags[0]), NUM_PLANES, file);
     DOS_Read_File(&grand_vizier, 0, sizeof(int), 1, file);
-    DOS_Read_File(premade_items_used, 1, 250, file);
+    DOS_Read_File(premade_items_used, 1, NUM_PREMADE_ITEMS, file);
     if (!wrong_size)
-        DOS_Read_File(player_heroes, sizeof(struct Player_Hero), 35, file);
+        DOS_Read_File(player_heroes, sizeof(struct Player_Hero), NUM_HERO_TYPES, file);
     else
         /* LATENT BUG: loading a saved game of the wrong size would leave the Chosen the experience,
            and all but the first letter of the name, held from before the load. Far_Clear clears 545

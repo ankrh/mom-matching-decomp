@@ -56,7 +56,7 @@ int far Run_Chancellor_Screen(int from_advisor)
     }
     for (i = 0; i < num_grown_outposts; i++) {
         strcpy(message_buffer, "The outpost of ");
-        Far_String_Copy(city_name, 0, &city_list[(unsigned char)grown_outposts[i]]);
+        Far_String_Copy(city_name, 0, city_list[grown_outposts[i]].name);
         strcat(message_buffer, city_name);
         strcat(message_buffer, " has grown into a hamlet.");
         Show_Warning(message_buffer);
@@ -65,7 +65,7 @@ int far Run_Chancellor_Screen(int from_advisor)
     for (i = 0; i < num_grown_cities; i++) {
         for (j = 0; j < num_city_deaths; j++) {
             if (grown_cities[i] == city_deaths[j]) {
-                Near_Delete_Record(j, (char *)city_deaths, 1, num_city_deaths);
+                Near_Delete_Record(j, city_deaths, 1, num_city_deaths);
                 num_city_deaths = num_city_deaths - 1;
                 j--;
             }
@@ -75,10 +75,10 @@ int far Run_Chancellor_Screen(int from_advisor)
         num_unit_spells_dissipated + num_city_spells_dissipated + num_killed_units +
         global_spells_dissipated + num_city_deaths;
     if (from_advisor == 1) {
-        if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_player == 0)
+        if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_player == PLAYER_HUMAN)
             num_random_events++;
         if (random_events->population_boom_status == EVENT_STATUS_LASTING &&
-            random_events->population_boom_player == 0)
+            random_events->population_boom_player == PLAYER_HUMAN)
             num_random_events++;
         if (random_events->good_moon_status == EVENT_STATUS_LASTING) num_random_events++;
         if (random_events->bad_moon_status == EVENT_STATUS_LASTING) num_random_events++;
@@ -195,10 +195,10 @@ void far Draw_Turn_Event_Report(int from_advisor)
 
     num_random_events = 0;
     if (from_advisor != 0) {
-        if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_player == 0)
+        if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_player == PLAYER_HUMAN)
             num_random_events++;
         if (random_events->population_boom_status == EVENT_STATUS_LASTING &&
-            random_events->population_boom_player == 0)
+            random_events->population_boom_player == PLAYER_HUMAN)
             num_random_events++;
         if (random_events->good_moon_status == EVENT_STATUS_LASTING) num_random_events++;
         if (random_events->bad_moon_status == EVENT_STATUS_LASTING) num_random_events++;
@@ -218,17 +218,17 @@ void far Draw_Turn_Event_Report(int from_advisor)
         y += 11;
         Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
-        if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_player == 0) {
+        if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_player == PLAYER_HUMAN) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Plague in ");
             Draw_Far_String_Clipped(prefix_end_x, report_text_top + report_scroll_y + y,
-                &city_list[random_events->plague_city]);
+                city_list[random_events->plague_city].name);
             y += 7;
         }
         if (random_events->population_boom_status == EVENT_STATUS_LASTING &&
-            random_events->population_boom_player == 0) {
+            random_events->population_boom_player == PLAYER_HUMAN) {
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y, "Population Boom in ");
             Draw_Far_String_Clipped(prefix_end_x, report_text_top + report_scroll_y + y,
-                &city_list[random_events->population_boom_city]);
+                city_list[random_events->population_boom_city].name);
             y += 7;
         }
         if (random_events->good_moon_status == EVENT_STATUS_LASTING) {
@@ -267,20 +267,20 @@ void far Draw_Turn_Event_Report(int from_advisor)
             prefix_end_x = Draw_Clipped_String(70, report_text_top + report_scroll_y + y,
                 unit_types[disbanded_units[i].unit_type].name);
             switch (disbanded_units[i].reason) {
-            case 0:
+            case DISBANDED_NO_FOOD:
                 Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y, " - deserted: lack of food.");
                 break;
-            case 1:
+            case DISBANDED_NO_GOLD:
                 Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y, " - deserted: lack of gold.");
                 break;
-            case 2:
+            case DISBANDED_NO_MANA:
                 Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y, " - dispelled: lack of mana.");
                 break;
-            case 3:
+            case DISBANDED_FOR_ROOM:
                 Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y,
                     " deserted to make room for new units");
                 break;
-            case 4:
+            case DISBANDED_DROWNED:
                 Draw_Clipped_String(prefix_end_x, report_text_top + report_scroll_y + y,
                     " drowned because unit carrying it was destroyed.");
                 break;
@@ -297,15 +297,15 @@ void far Draw_Turn_Event_Report(int from_advisor)
         Set_Font_Space_Width(2);
         for (i = 0; i < num_killed_units; i++) {
             if (killed_units[i].unit_type <= UNIT_HERO_CHOSEN)  /* a hero's unit type */
-                Far_String_Copy(message_buffer, 0, &player_heroes[killed_units[i].unit_type]);
+                Far_String_Copy(message_buffer, 0, player_heroes[killed_units[i].unit_type].name);
             else
                 strcpy(message_buffer, unit_types[killed_units[i].unit_type].name);
             strcat(message_buffer, " killed by ");
-            Far_String_Copy(name, 0, &spell_data[killed_units[i].spell]);
+            Far_String_Copy(name, 0, spell_data[killed_units[i].spell].name);
             strcat(message_buffer, name);
             if (killed_units[i].city >= 0) {
                 strcat(message_buffer, " in ");
-                Far_String_Copy(name, 0, &city_list[killed_units[i].city]);
+                Far_String_Copy(name, 0, city_list[killed_units[i].city].name);
                 strcat(message_buffer, name);
             }
             Draw_Clipped_String(70, report_text_top + report_scroll_y + y, message_buffer);
@@ -320,7 +320,7 @@ void far Draw_Turn_Event_Report(int from_advisor)
         Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(1);
         for (i = 0; i < num_grown_cities; i++) {
-            end_x = Draw_Far_String_Clipped(70, report_text_top + report_scroll_y + y, &city_list[grown_cities[i]]);
+            end_x = Draw_Far_String_Clipped(70, report_text_top + report_scroll_y + y, city_list[grown_cities[i]].name);
             end_x = Draw_Clipped_String(end_x + 1, report_text_top + report_scroll_y + y,
                 " has grown to a population of ");
             Draw_Clipped_Number(end_x + 1, report_text_top + report_scroll_y + y,
@@ -336,7 +336,7 @@ void far Draw_Turn_Event_Report(int from_advisor)
         Set_Font_Colors(1, text_colors);
         Set_Font_Space_Width(2);
         for (i = 0; i < num_city_deaths; i++) {
-            end_x = Draw_Far_String_Clipped(70, report_text_top + report_scroll_y + y, &city_list[city_deaths[i]]);
+            end_x = Draw_Far_String_Clipped(70, report_text_top + report_scroll_y + y, city_list[city_deaths[i]].name);
             end_x = Draw_Clipped_String(end_x + 1, report_text_top + report_scroll_y + y, " now has a population of ");
             Draw_Clipped_Number(end_x + 1, report_text_top + report_scroll_y + y, city_list[city_deaths[i]].population);
             y += 7;
@@ -351,10 +351,10 @@ void far Draw_Turn_Event_Report(int from_advisor)
         Set_Font_Space_Width(2);
         for (i = 0; i < destroyed_buildings_count; i++) {
             end_x = Draw_Far_String_Clipped(70, report_text_top + report_scroll_y + y,
-                &city_list[destroyed_buildings[i].city]);
+                city_list[destroyed_buildings[i].city].name);
             end_x = Draw_Clipped_String(end_x + 1, report_text_top + report_scroll_y + y, " has lost its ");
             end_x = Draw_Far_String_Clipped(end_x + 1, report_text_top + report_scroll_y + y,
-                &building_data[destroyed_buildings[i].building]);
+                building_data[destroyed_buildings[i].building].name);
             y += 7;
         }
         y += 2;
@@ -385,7 +385,7 @@ void far Draw_Turn_Event_Report(int from_advisor)
         Set_Font_Space_Width(2);
         for (i = 0; i < num_city_spells_dissipated; i++) {
             end_x = Draw_Far_String_Clipped(70, report_text_top + report_scroll_y + y,
-                &city_list[city_spells_dissipated[i]]);
+                city_list[city_spells_dissipated[i]].name);
             y += 7;
         }
         y += 2;

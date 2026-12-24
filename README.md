@@ -25,6 +25,11 @@ Where the original does what its programmers cannot have meant, the source says 
 comment, or `LATENT BUG:` where nothing in the game can set it off, and names the Community
 Patch 1.60 patch that fixes it, where applicable.
 
+Some code takes a longer way than it needs: `x = x + 1` for `x++`, two tests for one with `||`, an
+`else` after a `return`, an empty branch, a `goto` for a loop, a parameter copied into a variable.
+The shorter way compiles to other code than the game's, so this is how its programmers wrote it, and
+it is left without a comment.
+
 AI agents did the work, under one person's direction. The compiler proves the code: every
 routine compiles to the game's bytes. It proves nothing about the names, comments and bug notes,
 which the agents wrote and checked against the code. Some will be wrong. Please report what you

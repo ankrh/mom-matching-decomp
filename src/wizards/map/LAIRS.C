@@ -15,9 +15,9 @@ char *lair_site_articles[11] = {"a", "a", "a", "a", "a", "a", "an", "an", "a", "
 /* Returns the index of the standing lair on map square x, y of plane, or -1 if there is none. */
 int far Find_Lair_At(int x, int y, int plane)
 {
-    register int lair_idx = -1;
+    int lair_idx = -1;
     register int i;
-    for (i = 0; i < 102 && lair_idx == -1; i++) {
+    for (i = 0; i < NUM_LAIR_SITES && lair_idx == -1; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1 &&
             lair_sites[i].y == y && lair_sites[i].x == x)
             lair_idx = i;
@@ -30,12 +30,12 @@ int far Find_Lair_At(int x, int y, int plane)
 void far Clear_Lair(int lair)
 {
     register int lair_idx = lair;   /* copied: a register parameter takes another register */
-    register int twin_found;
+    int twin_found;
     register int i;
     lair_sites[lair_idx].active = 0;
     if (lair_sites[lair_idx].type == LAIR_TOWER) {
         twin_found = -1;
-        for (i = 0; i < 102 && twin_found == -1; i++) {
+        for (i = 0; i < NUM_LAIR_SITES && twin_found == -1; i++) {
             if (lair_sites[i].active == 1 && lair_sites[i].y == lair_sites[lair_idx].y &&
                 lair_sites[i].x == lair_sites[lair_idx].x) {
                 lair_sites[i].active = 0;
@@ -50,18 +50,18 @@ void far Clear_Lair(int lair)
 int far Unused_Enter_Lair_At(int x, int y, int plane, int player)
 {
     register int lair_idx = Find_Lair_At(x, y, plane);
-    register int result = 1;
+    int result = 1;
     if (lair_idx != -1)
         result = Enter_Lair(lair_idx, player);
     return result;
 }
 
 /* Has player enter lair_sites[lair]: the human player is asked first, the guardians are fought, and
-   a win gives the treasure and clears the lair. Returns 1 for a win, 0 for a loss, 99 when the human
+   a win gives the treasure and clears the lair. Returns 1 for a win, 0 for a loss, LAIR_NOT_ENTERED when the human
    player chooses not to enter.
    Changed in CP 1.60 (W264FEAT): a hero found with a full group is pushed out of it as a unit added
    to a full square is (Make_Room_In_Group). */
-int far Enter_Lair(register int lair, register int player)
+int far Enter_Lair(int lair, int player)
 {
     int result;
     int notice_top;         /* the treasure notice's y */
@@ -76,10 +76,10 @@ int far Enter_Lair(register int lair, register int player)
     int books_and_retorts[2];
 
     Clear_Controls();
-    notice_draw_mode = 0;
+    notice_draw_mode = NOTICE_WAITS;
     result = 1;
     if (player == human_player) {
-        if (event_music == 1) {
+        if (settings.event_music == 1) {
             music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_SITE_DISCOVERY, music_buf);
             Play_Music_Or_Sound(music);
         }
@@ -87,10 +87,10 @@ int far Enter_Lair(register int lair, register int player)
         Far_Set_Bit(1, &lair_sites[lair].flags);
         Play_Background_Music();
         if (result == 0)
-            return 99;
+            return LAIR_NOT_ENTERED;
     }
     notice_top = 100;
-    notice_draw_mode = 0;
+    notice_draw_mode = NOTICE_WAITS;
     /* LATENT BUG: a lair entered through Unused_Enter_Lair_At would place its prisoner, and count
        the units for it, on another lair's square. The square is taken from
        lair_sites[combat_target_idx], not lair, and Unused_Enter_Lair_At leaves combat_target_idx
@@ -99,7 +99,7 @@ int far Enter_Lair(register int lair, register int player)
     combat_y = lair_sites[combat_target_idx].y;
     combat_plane = lair_sites[combat_target_idx].plane;
     if (result == 1 && (lair_sites[lair].guard1_count & 15) > 0) {
-        notice_draw_mode = 0;
+        notice_draw_mode = NOTICE_WAITS;
         result = Attack_Lair(lair, player);
         if (player == human_player)
             Far_Set_Bit(2, &lair_sites[lair].flags);
@@ -124,10 +124,10 @@ int far Enter_Lair(register int lair, register int player)
             Show_Lair_Treasure(lair, notice_top, items, spell, prisoner_slot, total_entries,
                                num_books_and_retorts, books_and_retorts);
         Award_Lair_Gold_And_Mana(lair, player);
-        notice_draw_mode = 0;
+        notice_draw_mode = NOTICE_WAITS;
         if (prisoner_slot != -1 && player == human_player) {
             Stop_Group_Blink();
-            if (Show_Hero_Offer(prisoner_slot, prisoner_hero, 2) == 1) {   /* 2: a prisoner */
+            if (Show_Hero_Offer(prisoner_slot, prisoner_hero, OFFER_PRISONER) == 1) {
                 unit_list[unit_count - 1].x = combat_x;
                 unit_list[unit_count - 1].y = combat_y;
                 unit_list[unit_count - 1].plane = combat_plane;
@@ -163,7 +163,7 @@ int far Enter_Lair(register int lair, register int player)
     }
     confirm_box_x_offset = 0;
     confirm_box_y_offset = 0;
-    notice_draw_mode = 0;
+    notice_draw_mode = NOTICE_WAITS;
     if (player == human_player)
         Replace_Known_Research_Spell(0);
     return result;
@@ -176,9 +176,9 @@ int far Enter_Lair(register int lair, register int player)
    for one or two, "a few" for three or four, "many" for five or more.
    Changed in CP 1.60 (W307FEAT): the scouts report 1-2 defenders as spotted, 3-4 as a few and 5 or
    more as many. */
-int far Ask_Enter_Lair(register int lair)
+int far Ask_Enter_Lair(int lair)
 {
-    register int lair_type;
+    int lair_type;
     int picture;
     char *unused_text;      /* allocated, but never used */
     int guarded;
@@ -199,7 +199,7 @@ int far Ask_Enter_Lair(register int lair)
         guarded = 1;
         strcat(treasure_text, "  Scouts have spotted ");
         if (unit_types[lair_sites[lair].guard1_unit_type].figures == 1) {
-            strcat(treasure_text, Indefinite_Article((int)unit_types[lair_sites[lair].guard1_unit_type].name));
+            strcat(treasure_text, Indefinite_Article(unit_types[lair_sites[lair].guard1_unit_type].name));
             strcat(treasure_text, " ");
         }
         strcat(treasure_text, unit_types[lair_sites[lair].guard1_unit_type].name);
@@ -212,8 +212,8 @@ int far Ask_Enter_Lair(register int lair)
         color_cycle = 1;
     Save_Screen_Space_To_EMM();
     picture = Load_LBX_Entry_Into_Space("RELOAD", lair_type + 9, screen_space);
-    confirm_yes_button = Append_LBX_Entry_To_Space("RESOURCE", 3, screen_space);
-    confirm_no_button = Append_LBX_Entry_To_Space("RESOURCE", 4, screen_space);
+    confirm_right_button = Append_LBX_Entry_To_Space("RESOURCE", 3, screen_space);
+    confirm_left_button = Append_LBX_Entry_To_Space("RESOURCE", 4, screen_space);
     enter = Show_Treasure_Box(160, 60, treasure_text, picture, 0, 0, guarded, color_cycle);
     Restore_Screen_Space_From_EMM();
     if (guarded == 0)
@@ -229,7 +229,7 @@ void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prison
                    int num_books_and_retorts, int *books_and_retorts)
 {
     register int i;
-    register int total = total_entries;
+    int total = total_entries;
     char *entry_text;
     char *item_names[3];
     int counts[3];      /* how many alike of each entry; -1 for one counted with an earlier one */
@@ -271,8 +271,8 @@ void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prison
     }
     if (spell > -1) {
         Add_List_Separator(&listed, total, treasure_text);
-        Far_String_Copy(spell_name, 0, &spell_data[spell]);    /* segment 0: DS */
-        strcat(treasure_text, Indefinite_Article((int)spell_name));
+        Far_String_Copy(spell_name, 0, spell_data[spell].name);    /* segment 0: DS */
+        strcat(treasure_text, Indefinite_Article(spell_name));
         strcat(treasure_text, " ");
         strcat(treasure_text, spell_name);
         strcat(treasure_text, " spell");
@@ -288,17 +288,17 @@ void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prison
         }
         for (i = 0; i < num_books_and_retorts; i++) {
             Add_List_Separator(&listed, total, treasure_text);
-            if (books_and_retorts[i] < 100) {
+            if (books_and_retorts[i] < TREASURE_RETORT) {
                 itoa(counts[i], entry_text, 10);
                 strcat(treasure_text, entry_text);
                 strcat(treasure_text, " ");
-                strcat(treasure_text, realm_names[books_and_retorts[i]]);
+                strcat(treasure_text, realm_names[books_and_retorts[i] + 2]);
                 strcat(treasure_text, " spell book");
                 if (counts[i] > 1)
                     strcat(treasure_text, "s");
             } else {
                 strcat(treasure_text, "a retort of ");
-                strcat(treasure_text, retort_names[books_and_retorts[i] - 100]);
+                strcat(treasure_text, retort_names[books_and_retorts[i] - TREASURE_RETORT]);
             }
         }
     }
@@ -339,18 +339,18 @@ void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prison
                 strcat(treasure_text, "s");
             } else {
                 strcpy(entry_text, item_names[i]);
-                strcat(treasure_text, Indefinite_Article((int)entry_text));
+                strcat(treasure_text, Indefinite_Article(entry_text));
                 strcat(treasure_text, " ");
                 strcat(treasure_text, entry_text);
             }
         }
     }
     strcat(treasure_text, ".");
-    Show_Notice(190, top, 3, treasure_text, 0, picture, 2, 8, 0, 0, 0, 2, 0);
+    Show_Notice(190, top, NOTICE_BROWN, treasure_text, 0, picture, 2, 8, 0, 0, 0, NOTICE_CYCLE_8_COLORS, 0);
 }
 
 /* Gives player the gold and mana of the treasure of lair_sites[lair]. */
-void far Award_Lair_Gold_And_Mana(register int lair, register int player)
+void far Award_Lair_Gold_And_Mana(int lair, int player)
 {
     Add_Gold(player, lair_sites[lair].gold);
     Add_Mana(player, lair_sites[lair].mana);
@@ -361,7 +361,7 @@ void far Award_Lair_Gold_And_Mana(register int lair, register int player)
 void far Add_List_Separator(int *listed_count, int total, char *list_text)
 {
     register int *listed = listed_count;
-    register char *text = list_text;
+    char *text = list_text;
     *listed = *listed + 1;
     if (*listed == total) {
         if (*listed > 1)
@@ -372,11 +372,10 @@ void far Add_List_Separator(int *listed_count, int total, char *list_text)
     }
 }
 
-/* Returns the article for the name at name_address (a string's address, as the callers pass it),
-   "an" before a vowel, else "a". */
-char *far Indefinite_Article(int name_address)
+/* Returns the article for name: "an" before a vowel, else "a". */
+char *far Indefinite_Article(char *name)
 {
-    register char *first = (char *)name_address;
+    char *first = name;
     char *articles[3];  /* the third is never used, but the original's frame has it */
     articles[0] = "an";
     articles[1] = "a";
@@ -397,7 +396,7 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
                    int *total_entries, int *num_books_and_retorts, int *books_and_retorts)
 {
     register int lair_idx = lair;   /* copied: a register parameter takes another register */
-    register int total;
+    int total;
     int i;
     int gold;
     int mana;
@@ -405,7 +404,7 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
     int has_prisoner;
     int num_items;
     int num_units;
-    int units[9];
+    int units[MAX_STACK_UNITS];
 
     gold = lair_sites[lair_idx].gold;
     mana = lair_sites[lair_idx].mana;
@@ -428,25 +427,25 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
                 *spell = -1;
             }
             break;
-        case 5:     /* one spell book or retort, else an item worth up to 1200 or 1000 mana */
+        case LAIR_ONE_BOOK_OR_RETORT:     /* else an item worth up to 1200 or 1000 mana */
             Award_Lair_Books_And_Retorts(player, lair_idx, 1, num_books_and_retorts, books_and_retorts);
             if (*num_books_and_retorts < 1) {
                 if (lair_sites[lair_idx].num_items < 3) {
-                    lair_sites[lair_idx].num_items += 1;    /* not ++, which compiles otherwise */
+                    lair_sites[lair_idx].num_items += 1;
                     num_items = lair_sites[lair_idx].num_items;
-                    items[num_items - 1] = Create_Random_Item(0, wizard_records[player].spell_books, 1200);
+                    items[num_items - 1] = Create_Random_Item(ANY_ITEM, wizard_records[player].spell_books, 1200);
                 } else {
                     lair_sites[lair_idx].mana += 1000;
                 }
             }
             break;
-        case 6:     /* two */
+        case LAIR_TWO_BOOKS_OR_RETORTS:
             Award_Lair_Books_And_Retorts(player, lair_idx, 2, num_books_and_retorts, books_and_retorts);
             if (*num_books_and_retorts < 1) {
                 if (lair_sites[lair_idx].num_items < 3) {
                     lair_sites[lair_idx].num_items += 1;
                     num_items = lair_sites[lair_idx].num_items;
-                    items[num_items - 1] = Create_Random_Item(0, wizard_records[player].spell_books, 1200);
+                    items[num_items - 1] = Create_Random_Item(ANY_ITEM, wizard_records[player].spell_books, 1200);
                 } else {
                     lair_sites[lair_idx].mana += 1000;
                 }
@@ -459,7 +458,7 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
     if (has_prisoner > 0) {
         /* none when the player's group there is full */
         List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &num_units, units);
-        if (num_units >= 9) {
+        if (num_units >= MAX_STACK_UNITS) {
             has_prisoner = 0;
             *prisoner_slot = -1;
         } else {
@@ -483,7 +482,7 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
     if (special > 0) total++;
     if (has_prisoner > 0) total++;
     total += num_items;
-    total = total + *num_books_and_retorts;     /* not +=, which compiles otherwise */
+    total = total + *num_books_and_retorts;
     *total_entries = total;
 }
 
@@ -491,11 +490,10 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
    Yes/No buttons when has_buttons is 1, until a pick. Returns 1 for Yes, 0 for No or a click elsewhere.
    x and y are never used; picture_x and picture_y are stored but Draw_Treasure_Box draws at a fixed place. */
 int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, int picture_x, int picture_y,
-    int has_buttons,
-                  int color_cycle)
+    int has_buttons, int color_cycle)
 {
     register int bottom_y;
-    register int picked;
+    int picked;
     int text_height;
     int box_height;
     int done;
@@ -531,8 +529,8 @@ int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, i
     no_button = NO_CONTROL;
     unused_box_area = NO_CONTROL;
     if (treasure_box_has_buttons == 1) {
-        yes_button = Add_Button(message_box_x + 100, bottom_y + 5, "", confirm_yes_button, "Y", -1);
-        no_button = Add_Button(message_box_x + 17, bottom_y + 5, "", confirm_no_button, "N", -1);
+        yes_button = Add_Button(message_box_x + 100, bottom_y + 5, "", confirm_right_button, "Y", -1);
+        no_button = Add_Button(message_box_x + 17, bottom_y + 5, "", confirm_left_button, "N", -1);
         unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 184, bottom_y + 28, "", -1);
     }
     anywhere = Add_Click_Area(0, 0, 319, 199, "\033", -1);
@@ -591,15 +589,15 @@ void far Draw_Treasure_Box(void)
     Set_Font(4, 15, 15);
     Set_Font_Line_Spacing(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 58, message_box_y + 55);
-    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 11, 166, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 11, 166, message_box_text, ALIGN_LEFT);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 57, message_box_y + 55);
-    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 11, 166, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 11, 166, message_box_text, ALIGN_LEFT);
     Set_Text_Background_Color(0x12);
     Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
     Set_Font_Line_Spacing(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 57, message_box_y + 55);
-    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, ALIGN_LEFT);
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(247, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
@@ -619,32 +617,32 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
     int num_retorts;
     int roll;
     int num_books;
-    int two_pick_retorts[5];
+    int two_pick_retorts[NUM_TWO_PICK_RETORTS];
     int done;
     int ok;
     int tries;
     int realm;
-    register int j;
+    int j;
 
-    two_pick_retorts[0] = 1;    /* Warlord */
-    two_pick_retorts[1] = 8;    /* Channeler */
-    two_pick_retorts[2] = 6;    /* Divine Power */
-    two_pick_retorts[3] = 13;   /* Famous */
-    two_pick_retorts[4] = 5;    /* Infernal Power */
+    two_pick_retorts[0] = RETORT_WARLORD;
+    two_pick_retorts[1] = RETORT_CHANNELER;
+    two_pick_retorts[2] = RETORT_DIVINE_POWER;
+    two_pick_retorts[3] = RETORT_FAMOUS;
+    two_pick_retorts[4] = RETORT_INFERNAL_POWER;
     *given = 0;
     done = 0;
     for (i = 0; i < num_picks && done == 0; i++) {
         num_retorts = 0;
         retorts = &wizard_records[player].alchemy;
-        for (j = 0; j < 18; j++)
+        for (j = 0; j < NUM_RETORTS; j++)
             if (retorts[j] == 1) num_retorts++;
         roll = Roll_Die(100);
         num_books = 0;
-        for (j = 0; j < 5; j++)
+        for (j = 0; j < REALM_ARCANE; j++)
             num_books += wizard_records[player].spell_books[j];
-        if (num_retorts > 5 && num_books > 12) done = -1;
+        if (num_retorts > MAX_PICKED_RETORTS - 1 && num_books > 12) done = -1;
         if (done != 0) continue;
-        if (num_retorts > 5) roll = 0;
+        if (num_retorts > MAX_PICKED_RETORTS - 1) roll = 0;
         if (num_books > 12) roll = 100;
         if (roll < 75) {
             realm = Lair_Spell_Book_Realm(lair);
@@ -660,12 +658,12 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
             }
         } else {
             for (tries = 0; tries < 100; tries++) {
-                retort = Roll_Die(18) - 1;
+                retort = Roll_Die(NUM_RETORTS) - 1;
                 if (retorts[retort] != 0) continue;
                 ok = 0;
                 for (j = 0; j < 5 && ok == 0; j++)
                     if (two_pick_retorts[j] == retort) ok = 1;
-                if (retort == 9) ok = 0;    /* never Myrran */
+                if (retort == RETORT_MYRRAN) ok = 0;   
                 if (ok == 1) {
                     /* BUG: a wizard with Life spell books can find Infernal Power in a lair, and one
                        with Death books Divine Power. Both are in two_pick_retorts, so they come only
@@ -673,22 +671,22 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
                     if (i == 0 && num_picks == 2) {
                         retorts[retort] = 1;
                         tries = 1000;
-                        books_and_retorts[*given] = retort + 100;
+                        books_and_retorts[*given] = retort + TREASURE_RETORT;
                         *given = 1;
                         done = -1;
                     }
                 } else {
                     ok = 1;
-                    if (retort == 9) ok = 0;
-                    if (retort == 5 && wizard_records[player].spell_books[REALM_LIFE] > 0) ok = 0;
-                    if (retort == 6 && wizard_records[player].spell_books[REALM_DEATH] > 0) ok = 0;
+                    if (retort == RETORT_MYRRAN) ok = 0;
+                    if (retort == RETORT_INFERNAL_POWER && wizard_records[player].spell_books[REALM_LIFE] > 0) ok = 0;
+                    if (retort == RETORT_DIVINE_POWER && wizard_records[player].spell_books[REALM_DEATH] > 0) ok = 0;
                     if (ok == 1) {
                         retorts[retort] = 1;
-                        books_and_retorts[*given] = retort + 100;
+                        books_and_retorts[*given] = retort + TREASURE_RETORT;
                         *given = *given + 1;
-                        /* BUG: Famous found in a lair brings none of its 10 fame. Famous (13) is in
+                        /* BUG: Famous found in a lair brings none of its 10 fame. Famous is in
                            two_pick_retorts, given only above, so this never runs. Fixed in CP 1.60. */
-                        if (retort == 13) wizard_records[player].fame += 10;
+                        if (retort == RETORT_FAMOUS) wizard_records[player].fame += 10;
                         tries = 1000;
                     }
                 }
@@ -697,8 +695,8 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
     }
 }
 
-/* Returns the realm of the spell book that lair_sites[lair] yields (0 Nature, 1 Sorcery, 2 Chaos,
-   3 Life, 4 Death): a node's own, Life from temples, Death from dungeons, keeps and ancient ruins, else random. */
+/* Returns the realm of the spell book that lair_sites[lair] yields: a node's own, Life from temples, Death
+   from dungeons, keeps and ancient ruins, else random. */
 int far Lair_Spell_Book_Realm(int lair)
 {
     int realm;

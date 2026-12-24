@@ -11,7 +11,7 @@ void far AI_Manage_City_Production(int player)
 {
     int choose_anew;
     register int i;
-    register int p = player;
+    int p = player;
 
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == p) {
@@ -23,12 +23,12 @@ void far AI_Manage_City_Production(int player)
                 || city_list[i].producing == BUILDING_TRADE_GOODS) && Roll_Die(6) == 1)
                 choose_anew = 1;
             if (choose_anew == 1) {
-                if (p == 5)
+                if (p == PLAYER_NEUTRAL)
                     AI_Choose_Neutral_Production(i);
                 else
                     AI_Choose_City_Production(p, i);
             } else if (city_list[i].producing != BUILDING_HOUSING
-                && city_list[i].producing != BUILDING_TRADE_GOODS && p != 5)
+                && city_list[i].producing != BUILDING_TRADE_GOODS && p != PLAYER_NEUTRAL)
                 AI_Consider_Buy_Production(p, i);  /* Housing and Trade Goods cannot be bought */
         }
     }
@@ -75,7 +75,7 @@ int far AI_Choose_City_Production(int player, int city)
     int human_landmass;
     int choices[50];
     int weights[50];
-    register int i;
+    int i;
 
     num_trade_goods = 0;
     num_cities = 0;
@@ -92,7 +92,7 @@ int far AI_Choose_City_Production(int player, int city)
         }
     }
     trade_goods_chance = (num_cities / 8 - num_trade_goods) * 10 + 40;
-    if (player == 0)
+    if (player == PLAYER_HUMAN)
         trade_goods_chance = 0;
     /* the human player's fortress is the first */
     if (game_turn > 200)
@@ -165,8 +165,8 @@ int far AI_Choose_City_Production(int player, int city)
         return 0;
     }
     for (i = 0; i < num_choices; i++) {
-        if (choices[i] >= 100) {
-            weights[i] = unit_types[choices[i] - 100].cost / 10;
+        if (choices[i] >= PRODUCING_UNIT) {
+            weights[i] = unit_types[choices[i] - PRODUCING_UNIT].cost / 10;
             weights[i] *= weights[i];
         } else {
             weights[i] = ai_building_category_weight[building_data[choices[i]].category]
@@ -178,13 +178,13 @@ int far AI_Choose_City_Production(int player, int city)
        above `i` is `num_choices`, so `city_list[i]` is read, not `city_list[city]`. */
     if (city_list[i].population < 5) {
         for (i = 0; i < num_choices; i++) {
-            if (choices[i] == 2)  /* Housing */
+            if (choices[i] == BUILDING_HOUSING)
                 weights[i] *= 2;
         }
     }
     for (i = 0; i < num_choices; i++) {
-        if (choices[i] >= 100) {
-            unit_type = choices[i] - 100;
+        if (choices[i] >= PRODUCING_UNIT) {
+            unit_type = choices[i] - PRODUCING_UNIT;
             if (unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) {
                 if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)
@@ -232,7 +232,7 @@ void far AI_Choose_Neutral_Production(int city)
     int num_supported, num_units, num_choices, pick, build_units, unused_landmass;  /* landmass is never read */
     int choices[50];
     int weights[50];
-    register int i;
+    int i;
 
     List_Build_Choices(city, &num_choices, &num_supported, &num_units, choices);
     unused_landmass = square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x];
@@ -241,8 +241,8 @@ void far AI_Choose_Neutral_Production(int city)
     else
         build_units = 0;
     for (i = 0; i < num_choices; i++) {
-        if (choices[i] >= 100) {
-            weights[i] = unit_types[choices[i] - 100].cost / 10;
+        if (choices[i] >= PRODUCING_UNIT) {
+            weights[i] = unit_types[choices[i] - PRODUCING_UNIT].cost / 10;
             weights[i] *= weights[i];
         } else {
             weights[i] = ai_building_category_weight[building_data[choices[i]].category];
@@ -250,10 +250,10 @@ void far AI_Choose_Neutral_Production(int city)
     }
     /* no settlers (Create Outpost), ships or engineers */
     for (i = 0; i < num_choices; i++) {
-        if (choices[i] >= 100) {
-            if ((unit_types[choices[i] - 100].abilities & ABILITY_CREATE_OUTPOST)
-                || unit_types[choices[i] - 100].transport_capacity != 0
-                || unit_types[choices[i] - 100].construction != 0)
+        if (choices[i] >= PRODUCING_UNIT) {
+            if ((unit_types[choices[i] - PRODUCING_UNIT].abilities & ABILITY_CREATE_OUTPOST)
+                || unit_types[choices[i] - PRODUCING_UNIT].transport_capacity != 0
+                || unit_types[choices[i] - PRODUCING_UNIT].construction != 0)
                 weights[i] = 0;
             else if (build_units == 0)
                 weights[i] = 0;
@@ -261,8 +261,8 @@ void far AI_Choose_Neutral_Production(int city)
             weights[i] = 0;
     }
     for (i = 0; i < num_choices; i++) {
-        if (choices[i] == 12) weights[i] = 0;  /* Ship Wrights Guild */
-        if (choices[i] == 14) weights[i] = 0;  /* Maritime Guild */
+        if (choices[i] == BUILDING_SHIP_WRIGHTS_GUILD) weights[i] = 0;
+        if (choices[i] == BUILDING_MARITIME_GUILD) weights[i] = 0;
     }
     if (city_list[city].buildings[BUILDING_BARRACKS] == NOT_BUILT)
         city_list[city].producing = BUILDING_BARRACKS;
@@ -279,8 +279,8 @@ void far AI_Choose_Neutral_Production(int city)
    than settlers, instead of 2 to 5 and 4 to 8 times. */
 void far AI_Consider_Buy_Production(int player, int city)
 {
-    register int c = city;  /* a register copy, not a register parameter: that allocates otherwise */
-    register int threshold;
+    register int c = city;
+    int threshold;
 
     if (city_list[c].producing >= PRODUCING_UNIT) {
         if (unit_types[city_list[c].producing - PRODUCING_UNIT].abilities & ABILITY_CREATE_OUTPOST)
@@ -317,7 +317,7 @@ int far Grand_Vizier_Choose_Production(int city)
     int player;
     int choices[50];
     int weights[50];
-    register int i;
+    int i;
 
     if (city_list[city].population == 0)
         return 0;
@@ -383,8 +383,8 @@ int far Grand_Vizier_Choose_Production(int city)
         return 0;
     }
     for (i = 0; i < num_choices; i++) {
-        if (choices[i] >= 100) {
-            weights[i] = unit_types[choices[i] - 100].cost / 10;
+        if (choices[i] >= PRODUCING_UNIT) {
+            weights[i] = unit_types[choices[i] - PRODUCING_UNIT].cost / 10;
             weights[i] *= weights[i];
         } else {
             weights[i] = ai_building_category_weight[building_data[choices[i]].category]
@@ -396,13 +396,13 @@ int far Grand_Vizier_Choose_Production(int city)
        above `i` is `num_choices`, so `city_list[i]` is read, not `city_list[city]`. */
     if (city_list[i].population < 5) {
         for (i = 0; i < num_choices; i++) {
-            if (choices[i] == 2)  /* Housing */
+            if (choices[i] == BUILDING_HOUSING)
                 weights[i] *= 2;
         }
     }
     for (i = 0; i < num_choices; i++) {
-        if (choices[i] >= 100) {
-            unit_type = choices[i] - 100;
+        if (choices[i] >= PRODUCING_UNIT) {
+            unit_type = choices[i] - PRODUCING_UNIT;
             if (unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) {
                 if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)

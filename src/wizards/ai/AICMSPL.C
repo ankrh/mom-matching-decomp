@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 
 /*
- * Chooses the combat spell caster (a battle unit, or player + 20) casts for a computer player, or the human
+ * Chooses the combat spell caster (a battle unit, or CASTER_WIZARD + player) casts for a computer player, or the human
  * on auto combat: of the spells it can afford (a wizard's at its Combat_Cost_Multiplier), the one
  * AI_Score_Combat_Spell scores highest at the player's Rate_Combat_Odds; 0, no spell, if none scores above 0.
  */
@@ -15,11 +15,11 @@ int far AI_Choose_Combat_Spell(int caster)
     int odds;
     int spells[92];
 
-    player = caster > 19 ? caster - 20 : battle_units[caster].owner;
+    player = caster > CASTER_WIZARD - 1 ? caster - CASTER_WIZARD : battle_units[caster].owner;
     best_score = 0;
     best_spell = SPELL_NONE;
-    if (caster > 19) {
-        value = Combat_Cost_Multiplier(caster - 20);
+    if (caster > CASTER_WIZARD - 1) {
+        value = Combat_Cost_Multiplier(caster - CASTER_WIZARD);
     } else {
         value = 1;
     }
@@ -115,7 +115,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     int i;
     int count;
     int score;
-    int tmp;                    /* a second count, then the first of the enemy's combat_wide_enchantments */
+    int count2;                    /* a second count, then the first of the enemy's combat_wide_enchantments */
     int *enemy_realm_strength;
     int enemy_realms;           /* bit 1 << realm per realm of the enemy's affordable damage and curse spells */
     int bonus;
@@ -151,7 +151,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
        Bless, True Sight, Righteousness), and Counter Magic gets only its 30 for them.
        defender_spell_threat and attacker_spell_threat are set nowhere, so bonus is always 0. Fixed in
        CP 1.60 (W313AI, W202AI). */
-    /* enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect, is
+    /* unused_enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect, is
        set and never read */
     if (player == combat_attacker) {
         enemy_realms = defender_spell_realms;
@@ -240,17 +240,17 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         break;
     case SPELL_EARTH_TO_MUD:    /* Earth to Mud: when player's ranged attacks outweigh the enemy's by half again */
         count = 0;
-        tmp = 0;
+        count2 = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == BATTLE_ACTIVE && Battle_Unit_Has_Ranged_Attack(i)) {
                 if (battle_units[i].owner == player) {
                     count += battle_units[i].range * battle_units[i].figures;
                 } else {
-                    tmp += battle_units[i].range * battle_units[i].figures;
+                    count2 += battle_units[i].range * battle_units[i].figures;
                 }
             }
         }
-        if (count * 2 > tmp * 3) {
+        if (count * 2 > count2 * 3) {
             score += 15;
         } else {
             score -= 100;
@@ -299,7 +299,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         break;
     case SPELL_RESIST_MAGIC:
         count = 0;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < NUM_BOOK_REALMS; i++) {
             count += enemy_realm_strength[i];
         }
         score += count / 4;
@@ -346,7 +346,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
            200 or more, when losing (odds below 2) or when the unit is near death */
         if (wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN) {
             score = -100;
-        } else if (player == 0) {
+        } else if (player == PLAYER_HUMAN) {
             score = -100;
         } else {
             count = 0;
@@ -452,7 +452,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         break;
     case SPELL_MAGIC_IMMUNITY:
         count = 0;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < NUM_BOOK_REALMS; i++) {
             count += enemy_realm_strength[i];
         }
         score += count / 2;
@@ -741,7 +741,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner == player
                 && battle_units[i].race < RACE_ARCANE && battle_units[i].status != BATTLE_GONE
-                && unit_list[battle_units[i].unit_idx].plane != 9) {
+                && unit_list[battle_units[i].unit_idx].plane != PLANE_COMBAT_SUMMON) {
                 count++;
             }
         }
@@ -758,7 +758,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
-                && Battle_Unit_Resistance(battle_units[i], 3) - 2 < 10
+                && Battle_Unit_Resistance(battle_units[i], REALM_LIFE) - 2 < 10
                 && battle_units[i].race >= RACE_ARCANE) {
                 count += battle_units[i].figures;
             }
@@ -856,7 +856,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
-                && Battle_Unit_Resistance(battle_units[i], 4) + 1 < 10
+                && Battle_Unit_Resistance(battle_units[i], REALM_DEATH) + 1 < 10
                 && !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
                 count++;
             }
@@ -889,7 +889,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
-                && Battle_Unit_Resistance(battle_units[i], 4) + 1 < 10
+                && Battle_Unit_Resistance(battle_units[i], REALM_DEATH) + 1 < 10
                 && !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
                 count += battle_units[i].figures;
             }
@@ -908,7 +908,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
-                && Battle_Unit_Resistance(battle_units[i], 4) - 2 < 10
+                && Battle_Unit_Resistance(battle_units[i], REALM_DEATH) - 2 < 10
                 && !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
                 count += battle_units[i].figures;
             }
@@ -926,7 +926,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
             if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].status != BATTLE_GONE
                 && battle_units[i].race != RACE_DEATH
                 && unit_list[battle_units[i].unit_idx].hero_idx == -1
-                && unit_list[battle_units[i].unit_idx].plane != 9) {
+                && unit_list[battle_units[i].unit_idx].plane != PLANE_COMBAT_SUMMON) {
                 count++;
             }
         }
@@ -961,16 +961,16 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
            Holy Weapon) and the enemy's combat-wide enchantments cast in this combat */
         count = 0;
         score = 0;
-        tmp = 0;
+        count2 = 0;
         for (i = 0; i < num_battle_units; i++) {
-            /* tmp counts the units, live or not, of any side but wizard 0's (the human's) without
+            /* count2 counts the units, live or not, of any side but wizard 0's (the human's) without
                Invisibility; 150 more when there is none */
             if (!(battle_units[i].combat_enchantments & ENCHANTMENT_INVISIBILITY)
                 && !(battle_units[i].item_enchantments & ENCHANTMENT_INVISIBILITY)
                 && !(battle_units[i].abilities & ABILITY_INVISIBILITY)
                 && !(unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVISIBILITY)
-                && battle_units[i].owner != 0) {
-                tmp++;
+                && battle_units[i].owner != PLAYER_HUMAN) {
+                count2++;
             }
             if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
                 && (battle_units[i].combat_spells & (int)0x97FF) > 0) {
@@ -990,16 +990,16 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
             }
         }
         score += count * 6;
-        if (tmp == 0) {
+        if (count2 == 0) {
             score += 150;
         }
         if (player == combat_attacker) {
-            tmp = 1;
+            count2 = 1;
         } else {
-            tmp = 0;
+            count2 = 0;
         }
         count = 0;
-        for (i = tmp; i < 30; i += 2) {
+        for (i = count2; i < NUM_COMBAT_WIDE; i += 2) {
             if (combat_wide_enchantments[i] == 1) {
                 count++;
             }
@@ -1016,7 +1016,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         if (wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN) {
             score = -100;
         }
-        if (player == 0) {
+        if (player == PLAYER_HUMAN) {
             score = -100;
         } else {
             count = 0;
@@ -1084,10 +1084,9 @@ void far Calculate_Realm_Threats(void)
        which AI_Score_Combat_Spell and Pick_Dispel_Magic_Target read.
        Fixed in CP 1.60 (W481AI). */
     cost_multiplier = Combat_Cost_Multiplier(combat_attacker);
-    List_Castable_Combat_Spells(combat_attacker + 20, spells, cost_multiplier);
+    List_Castable_Combat_Spells(combat_attacker + CASTER_WIZARD, spells, cost_multiplier);
     for (i = 0; i < scratch_count; i++) {
         type = spell_data[spells[i]].type;
-        /* "x = x | ..." below, not "|=": the bytes need it */
         if (type == SPELL_TYPE_DAMAGE || type == SPELL_TYPE_VARIABLE_DAMAGE
             || type == SPELL_TYPE_DESTRUCTION || type == SPELL_TYPE_CURSE
             || type == SPELL_TYPE_NORMAL_UNIT_CURSE
@@ -1096,7 +1095,7 @@ void far Calculate_Realm_Threats(void)
         }
     }
     cost_multiplier = Combat_Cost_Multiplier(combat_defender);
-    List_Castable_Combat_Spells(combat_defender + 20, spells, cost_multiplier);
+    List_Castable_Combat_Spells(combat_defender + CASTER_WIZARD, spells, cost_multiplier);
     for (i = 0; i < scratch_count; i++) {
         type = spell_data[spells[i]].type;
         /* the same, in another order, and Chaos Channels too */
@@ -1110,7 +1109,7 @@ void far Calculate_Realm_Threats(void)
     Calculate_Realm_Strength(combat_attacker, attacker_realm_strength);
     Calculate_Realm_Strength(combat_defender, defender_realm_strength);
 }
-/* Fills realm_strength[realm] (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death) with the percent of the
+/* Fills realm_strength[realm] with the percent of the
    player's combat units' strength (melee, range, abilities) that its realm's breaths, gazes, touches and spells give.
    Changed in CP 1.60 (W312AI): the routine is rewritten: as well as 1.31's breaths, gazes, touches
    and spells, a unit's magical ranged attack counts for its realm by its strength, and a unit with
@@ -1122,11 +1121,10 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
     long enchantments;
 
     total = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < NUM_BOOK_REALMS; i++) {
         realm_strength[i] = 0;
     }
     for (i = 0; i < num_battle_units; i++) {
-        /* two tests, not one ||: the bytes need them apart */
         if (battle_units[i].owner != player) {
             continue;
         }
@@ -1200,15 +1198,16 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
         }
     }
     if (total != 0) {
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < NUM_BOOK_REALMS; i++) {
             realm_strength[i] = (long)realm_strength[i] * 100 / total;
         }
     }
 }
 
-/* Lists in spells, counting them in scratch_count, the combat spells a caster (battle unit, or player + 20) can afford:
-   a wizard within its combat skill left and its mana at cost_multiplier tenths, a unit within its own mana.
-   A Caster creature gets its realm's spells; other units and wizards the wizard's known spells, a hero also its own. */
+/* Lists in spells, counting them in scratch_count, the combat spells a caster (battle unit, or
+   CASTER_WIZARD + player) can afford: a wizard within its combat skill left and its mana at cost_multiplier
+   tenths, a unit within its own mana. A Caster creature gets its realm's spells; other units and wizards
+   the wizard's known spells, a hero also its own. */
 void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplier)
 {
     int spell;
@@ -1220,8 +1219,8 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
     int max_cost;
 
     scratch_count = 0;
-    if (caster > 19) {
-        player = caster - 20;
+    if (caster > CASTER_WIZARD - 1) {
+        player = caster - CASTER_WIZARD;
         max_cost = wizard_records[player].combat_skill_left;
         /* BUG: a wizard with 16384 mana or more casts no combat spell, by the computer's choice or on
            auto combat, in a battle at their own fortress. There cost_multiplier is 5, so
@@ -1234,11 +1233,11 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
         player = battle_units[caster].owner;
         max_cost = battle_units[caster].mana;
     }
-    if (caster < 20 && (battle_units[caster].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) {
-        /* Caster: every spell of its race's realm (races 16 Nature to 20 Death) */
-        for (i = 0; i < 40; i++) {
-            spell = (battle_units[caster].race - RACE_NATURE) * 40 + i + 1;
-            if (spell_data[spell].eligibility != 1) {
+    if (caster < CASTER_WIZARD && (battle_units[caster].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) {
+        /* Caster: every spell of its race's realm (RACE_NATURE to RACE_DEATH) */
+        for (i = 0; i < SPELLS_PER_REALM; i++) {
+            spell = (battle_units[caster].race - RACE_NATURE) * SPELLS_PER_REALM + i + 1;
+            if (spell_data[spell].eligibility != ELIGIBILITY_OVERLAND_ONLY) {
                 cost = spell_data[spell].cost;
                 if (cost <= max_cost) {
                     spells[scratch_count++] = spell;
@@ -1246,12 +1245,12 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
             }
         }
     } else {
-        for (realm = 0; realm < 6; realm++) {
-            for (i = 0; i < 40; i++) {
-                spell = realm * 40 + i + 1;
+        for (realm = 0; realm < NUM_REALMS; realm++) {
+            for (i = 0; i < SPELLS_PER_REALM; i++) {
+                spell = realm * SPELLS_PER_REALM + i + 1;
                 if (wizard_records[player].spell_status[realm][i] == SPELL_STATUS_KNOWN
-                    && spell_data[spell].eligibility != 1) {
-                    cost = caster > 19 ? Calculate_Spell_Cost(player, spell, 1) : spell_data[spell].cost;
+                    && spell_data[spell].eligibility != ELIGIBILITY_OVERLAND_ONLY) {
+                    cost = caster > CASTER_WIZARD - 1 ? Calculate_Spell_Cost(player, spell, 1) : spell_data[spell].cost;
                     if (cost <= max_cost) {
                         spells[scratch_count++] = spell;
                     }
@@ -1262,7 +1261,7 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
            spells. The test is "< 19", not "< 20" as Build_Combat_Spell_Book has it, but heroes enter
            combat only in the two armies of at most 9 units each, battle units 0 to 17, and units added
            later are summoned, never heroes. Fixed in CP 1.60 (W720FIX). */
-        if (caster < 19) {
+        if (caster < CASTER_WIZARD - 1) {
             for (k = 0; k < 4; k++) {
                 /* BUG: a hero's own Life spells from True Light on and its Death spells (Prayer, Holy
                    Word, Black Sleep, Wrack and the like) are never offered to it, by the computer's
@@ -1270,7 +1269,8 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
                    a signed char, so a spell number of 128 or more reads negative and fails
                    "spell > SPELL_NONE". Fixed in CP 1.60 (IW074). */
                 spell = hero_stats[player][unit_list[battle_units[caster].unit_idx].unit_type].spells[k];
-                if (spell > SPELL_NONE && spell_data[spell].eligibility != 1 && spell_data[spell].cost <= max_cost) {
+                if (spell > SPELL_NONE && spell_data[spell].eligibility != ELIGIBILITY_OVERLAND_ONLY
+                    && spell_data[spell].cost <= max_cost) {
                     spells[scratch_count++] = spell;
                 }
             }

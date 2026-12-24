@@ -15,7 +15,7 @@ int score_townsfolk_picture;     /* HALOFAM picture of the player's capital race
 void far Run_Final_Score_Screen(void)
 {
     int done, input, exit_control, banished_count, settings_file;
-    register int i, j;
+    int i, j;
 
     final_score = 0;
     Fade_Music_And_Stop_Sound();
@@ -35,7 +35,7 @@ void far Run_Final_Score_Screen(void)
     Build_Remap_Tables();
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     score_year_picture = Load_LBX_Entry_Into_Space("HALOFAM", 29, screen_space);
@@ -78,18 +78,18 @@ void far Run_Final_Score_Screen(void)
     Disable_Redraw_Routine();
     Clear_Help_Regions();
     /* the first of the ten Hall of Fame entries the score beats takes it, the rest move down one */
-    for (i = 0; i < 10; i++) {
-        if (hall_of_fame_scores[i] < final_score) {
+    for (i = 0; i < NUM_HALL_OF_FAME; i++) {
+        if (settings.hall_of_fame_scores[i] < final_score) {
             for (j = 8; j >= i; j--) {
-                strcpy(hall_of_fame_names[j + 1], hall_of_fame_names[j]);
-                hall_of_fame_scores[j + 1] = hall_of_fame_scores[j];
-                hall_of_fame_races[j + 1] = hall_of_fame_races[j];
+                strcpy(settings.hall_of_fame_names[j + 1], settings.hall_of_fame_names[j]);
+                settings.hall_of_fame_scores[j + 1] = settings.hall_of_fame_scores[j];
+                settings.hall_of_fame_races[j + 1] = settings.hall_of_fame_races[j];
             }
-            hall_of_fame_scores[i] = final_score;
-            hall_of_fame_races[i] = wizard_records[human_player].capital_race;
-            strcpy(hall_of_fame_names[i], wizard_records[human_player].name);
+            settings.hall_of_fame_scores[i] = final_score;
+            settings.hall_of_fame_races[i] = wizard_records[human_player].capital_race;
+            strcpy(settings.hall_of_fame_names[i], wizard_records[human_player].name);
             settings_file = fopen("MAGIC.SET", "wb");
-            fwrite(&sound_effects, 466, 1, settings_file);  /* the settings, the Hall of Fame among them */
+            fwrite(&settings, sizeof(settings), 1, settings_file);  /* the settings, the Hall of Fame among them */
             fclose(settings_file);
             break;
         }
@@ -105,7 +105,7 @@ void far Run_Final_Score_Screen(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Apply_Palette();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
 }
 
 /* Redraws the final score screen: the player's known spells, townsfolk, banished wizards, fame, year and
@@ -114,31 +114,31 @@ void far Draw_Final_Score_Screen(void)
 {
     int i, realm, x, y, banished_count, left;
     char colors[4], colon_plus[6], space[2];  /* colors is filled but never used */
-    register int points, total;
+    int points, total;
 
     strcpy(colon_plus, ": +");
     strcpy(space, " ");
     for (i = 0; i < 4; i++) colors[i] = i + 0x75;
-    colors[0] = 0xf0;
+    colors[0] = 0xF0;
     left = 47;
     Set_Draw_To_Back_Page();
     Reset_Window();
     Restore_Back_Page_From_Page_2();
     Set_Font_Style_Shadow_Down(3, 4, 0, 0);
-    Set_Text_Shadow_Color(250);
-    Set_Text_Background_Color(246);
+    Set_Text_Shadow_Color(0xFA);
+    Set_Text_Background_Color(0xF6);
     Draw_String_Centered(160, 3, wizard_records[human_player].name);
     total = 0;
 
     /* Spells: one point for each spell the player knows */
     points = 0;
-    for (realm = 0; realm < 6; realm++)
-        for (i = 0; i < 40; i++)
+    for (realm = 0; realm < NUM_REALMS; realm++)
+        for (i = 0; i < SPELLS_PER_REALM; i++)
             if (wizard_records[human_player].spell_status[realm][i] == SPELL_STATUS_KNOWN) points++;
     total += points;
     Set_Font_Style_Shadow_Down(2, 4, 0, 0);
-    Set_Text_Shadow_Color(250);
-    Set_Text_Background_Color(246);
+    Set_Text_Shadow_Color(0xFA);
+    Set_Text_Background_Color(0xF6);
     itoa(points, text_part_buf, 10);
     strcpy(text_buf, text_part_buf);
     strcat(text_buf, space);
@@ -262,7 +262,7 @@ void far Draw_Final_Score_Screen(void)
 
     /* Final Score: the sum, scaled by difficulty (Intro, Easy, Normal, Hard, Impossible) */
     switch (game_difficulty) {
-    case DIFFICULTY_INTRO: total = total / 2; break;
+    case DIFFICULTY_INTRO: total /= 2; break;
     case DIFFICULTY_EASY: total = total * 3 / 4; break;
     case DIFFICULTY_NORMAL: break;
     case DIFFICULTY_HARD: total = total * 2; break;
@@ -280,12 +280,12 @@ void far Draw_Final_Score_Screen(void)
                                       *   but not kept from going below 0, so the bar's right end, points + 49,
                                       *   lies left of its start at 49, and VGA_Fill_Rectangle fills far
                                       *   beyond it */
-    Draw_Rectangle_Effect(47, 189, 251, 189, 3);
-    Draw_Rectangle_Effect(47, 190, 47, 197, 3);
-    Draw_Rectangle_Effect(48, 197, 251, 197, 15, 1);
-    Draw_Rectangle_Effect(251, 190, 251, 196, 15, 1);
+    Draw_Rectangle_Effect(47, 189, 251, 189, RECTANGLE_DARKEN);
+    Draw_Rectangle_Effect(47, 190, 47, 197, RECTANGLE_DARKEN);
+    Draw_Rectangle_Effect(48, 197, 251, 197, RECTANGLE_REMAP, 1);
+    Draw_Rectangle_Effect(251, 190, 251, 196, RECTANGLE_REMAP, 1);
     VGA_Fill_Rectangle(48, 190, 250, 196, 0);
-    VGA_Fill_Rectangle(49, 191, points + 49, 195, 77);
+    VGA_Fill_Rectangle(49, 191, points + 49, 195, 0x4D);
     final_score = total;
 }
 

@@ -2,11 +2,8 @@
 int wizlab_background;
 int spell_of_mastery_wizard;
 char unused_C9F8[2];
-int num_wizard_enchantments[6]; /* by wizard: how many global enchantments they hold */
-int *wizard1_enchantments;
-int *unused_wizard2_enchantments;
-int *unused_wizard3_enchantments;
-int *unused_wizard4_enchantments;
+int num_wizard_enchantments[NUM_PLAYERS]; /* by wizard: how many global enchantments they hold */
+int *wizard_enchantments[4]; /* [wizard - 1]: their part of active_enchantment_spells */
 char unused_CA0E[2];
 int max_additional_power;
 int spell_strength; /* cost plus extra power; also the global spell screen's stage (0-119) and the points a
@@ -43,7 +40,7 @@ int far Pick_Hero_To_Resurrect(int count, int *heroes)
        blank line, and Cast_Resurrection offers up to 34 */
     label_text = Near_Allocate_First(0x4D8);
     for (i = 0; i < count; i++) {
-        Far_String_Copy(label_text[i], 0, &player_heroes[heroes[i]]);
+        Far_String_Copy(label_text[i], 0, player_heroes[heroes[i]].name);
         strcat(label_text[i], " the ");
         strcat(label_text[i], unit_types[heroes[i]].name);
         labels[i] = label_text[i];
@@ -123,9 +120,9 @@ void far Draw_Overland_Additional_Power(void)
     Draw_String(x + 4, y + 8, "Additional Power:");
     Draw_String_Right(x + 144, y + 8, power_text);
     spell_strength += spell_data[cur_spell].cost;
-    wizard_records[0].casting_cost = spell_strength;
-    wizard_records[0].casting_cost_left = spell_strength
-        - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
+    wizard_records[PLAYER_HUMAN].casting_cost = spell_strength;
+    wizard_records[PLAYER_HUMAN].casting_cost_left = spell_strength
+        - (long)spell_strength * Spell_Cost_Reduction(PLAYER_HUMAN, cur_spell) / 100;
     Draw_Picture_To_Bitmap(spell_screen_picture3, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 199);
     Draw_Bitmap_Clipped(x + animation_frame + 8, y + 23, work_picture_buf2);
@@ -165,9 +162,9 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     leave_screen = 0;
     spell_strength = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
     spell_strength += spell_data[cur_spell].cost;
-    wizard_records[0].casting_cost = spell_strength;
-    wizard_records[0].casting_cost_left = spell_strength
-        - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
+    wizard_records[PLAYER_HUMAN].casting_cost = spell_strength;
+    wizard_records[PLAYER_HUMAN].casting_cost_left = spell_strength
+        - (long)spell_strength * Spell_Cost_Reduction(PLAYER_HUMAN, cur_spell) / 100;
     while (leave_screen == 0) {
         Mark_Time();
         input = Get_Input();
@@ -206,9 +203,9 @@ void far Load_Combat_Additional_Power(void)
     spell_screen_picture3 = Append_LBX_Entry_To_Space("SPELLSCR", 4, screen_space);
     spell_screen_picture = Append_LBX_Entry_To_Space("SPELLSCR", 42, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_REALMS; i++) {
         realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
-        Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
+        Draw_Picture_To_Bitmap(spell_screen_pictures[i], realm_bar_pictures[i]);
     }
     Reset_Color_Cycle();
 }
@@ -252,10 +249,10 @@ void far Draw_Combat_Additional_Power(void)
     Draw_String_Right(x + 144, y + 8, power_text);
     spell_strength += spell_data[cur_spell].cost;
     if (dissolve_mask_picture > 0x13) {
-        wizard_records[0].casting_cost_left = spell_strength
-            - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
+        wizard_records[PLAYER_HUMAN].casting_cost_left = spell_strength
+            - (long)spell_strength * Spell_Cost_Reduction(PLAYER_HUMAN, cur_spell) / 100;
     } else {
-        wizard_records[0].casting_cost_left = spell_strength;
+        wizard_records[PLAYER_HUMAN].casting_cost_left = spell_strength;
     }
     Draw_Picture_To_Bitmap(spell_screen_picture3, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 199);
@@ -283,20 +280,22 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     /* the extra power: at most 4 times the cost, and what the casting skill and mana left allow */
-    if (caster > 19) {
-        x = Spell_Cost_Reduction(0, cur_spell);
+    if (caster > CASTER_WIZARD - 1) {
+        x = Spell_Cost_Reduction(PLAYER_HUMAN, cur_spell);
         max_additional_power = spell_data[cur_spell].cost << 2;
-        if ((int)(wizard_records[0].combat_skill_left * (x + 100L) / 100) < max_additional_power) {
-            max_additional_power = wizard_records[0].combat_skill_left * (x + 100L) / 100;
+        if ((int)(wizard_records[PLAYER_HUMAN].combat_skill_left * (x + 100L) / 100) < max_additional_power) {
+            max_additional_power = wizard_records[PLAYER_HUMAN].combat_skill_left * (x + 100L) / 100;
         }
         while (max_additional_power + spell_data[spell].cost
                - (int)((max_additional_power + (long)spell_data[spell].cost) * x / 100)
-                   > wizard_records[0].combat_skill_left) {
+                   > wizard_records[PLAYER_HUMAN].combat_skill_left) {
             max_additional_power--;
         }
-        x = Combat_Cost_Multiplier(0);
-        if ((int)(wizard_records[0].mana * 10L / x) - Calculate_Spell_Cost(0, spell, 1) < max_additional_power) {
-            max_additional_power = (int)(wizard_records[0].mana * 10L / x) - Calculate_Spell_Cost(0, spell, 1);
+        x = Combat_Cost_Multiplier(PLAYER_HUMAN);
+        if ((int)(wizard_records[PLAYER_HUMAN].mana * 10L / x)
+            - Calculate_Spell_Cost(PLAYER_HUMAN, spell, 1) < max_additional_power) {
+            max_additional_power = (int)(wizard_records[PLAYER_HUMAN].mana * 10L / x)
+                - Calculate_Spell_Cost(PLAYER_HUMAN, spell, 1);
         }
     } else {
         max_additional_power = battle_units[caster].mana - spell_data[cur_spell].cost;
@@ -399,11 +398,12 @@ void far Load_Disjunction_Screen(int spell)
         num_wizard_enchantments[active_enchantment_owners[i]]++;
     }
     /* the list runs by wizard, so each rival's enchantments start after those before them */
-    wizard1_enchantments = active_enchantment_spells + num_wizard_enchantments[0];
-    unused_wizard2_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1]);
-    unused_wizard3_enchantments = active_enchantment_spells
+    wizard_enchantments[0] = active_enchantment_spells + num_wizard_enchantments[0];
+    wizard_enchantments[1] = active_enchantment_spells
+        + (num_wizard_enchantments[0] + num_wizard_enchantments[1]);
+    wizard_enchantments[2] = active_enchantment_spells
         + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]);
-    unused_wizard4_enchantments = active_enchantment_spells
+    wizard_enchantments[3] = active_enchantment_spells
         + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]
         + num_wizard_enchantments[3]);
     for (i = 0; i < num_players - 1; i++) {
@@ -441,7 +441,7 @@ void far Draw_Disjunction_Screen(void)
     for (wizard = 1; wizard < num_players; wizard++) {
         row_x = left + 8;
         row_y = top + (wizard - 1) * 46 + 14;
-        if ((wizard_records[0].contacted[wizard] == 1 && wizard_fortresses[wizard].active == 1)
+        if ((wizard_records[PLAYER_HUMAN].contacted[wizard] == 1 && wizard_fortresses[wizard].active == 1)
             || num_wizard_enchantments[wizard] > 0) {
             Draw_Picture(row_x, row_y, wizard_portrait_pictures[wizard]);
         } else if (wizard_fortresses[wizard].active == 1) {
@@ -458,15 +458,14 @@ void far Draw_Disjunction_Screen(void)
                 }
                 Set_Font(2, 1, 0, 0);
                 Set_Text_Background_Color(0xBA);
-                /* wizard1_enchantments..unused_wizard4_enchantments, indexed as one array */
-                Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[wizard - 1][line
-                    + enchantment_list_scroll[wizard - 1]]]);
+                Far_String_Copy(name, 0, spell_data[wizard_enchantments[wizard - 1][line
+                    + enchantment_list_scroll[wizard - 1]]].name);
                 Draw_String(row_x, row_y + line * 13, name);
             }
         }
     }
     Set_Font_Colors(4, colors);
-    /* spell 76 is Spell Binding, any other Disjunction; spell_screen_subject is 1 when the spell took */
+    /* Spell Binding, or else Disjunction; spell_screen_subject is 1 when the spell took */
     if (showing_prompt == 1) {
         strcpy(message_buffer, "Select a spell to ");
         strcat(message_buffer, cur_spell != SPELL_SPELL_BINDING ? "disjunct." : "bind.");
@@ -485,7 +484,7 @@ void far Draw_Disjunction_Screen(void)
 }
 
 /*
- * Runs the human player's Disjunction, Disjunction True or Spell Binding (spell 76) on the
+ * Runs the human player's Disjunction, Disjunction True or Spell Binding on the
  * Disjunction screen: they pick a rival wizard's global enchantment, and the spell is tried on it.
  */
 int far Run_Disjunction_Screen(int spell, int player)
@@ -509,12 +508,12 @@ int far Run_Disjunction_Screen(int spell, int player)
     spell_screen_detail = 0;
     cur_spell = spell;
     Load_Disjunction_Screen(spell);
-    if (num_active_enchantments - num_wizard_enchantments[0] <= 0) {
+    if (num_active_enchantments - num_wizard_enchantments[PLAYER_HUMAN] <= 0) {
         strcpy(message_buffer, "There are no global spells to ");
         strcat(message_buffer, spell != SPELL_SPELL_BINDING ? "disjunct." : "bind.");
         Show_Warning(message_buffer);
         enchantment = -1;
-        wizard = -1;
+        wizard = PLAYER_NONE;
     } else {
         Set_Redraw_Routine(Draw_Disjunction_Screen, 2);
         /* three enchantment lines per rival wizard, and arrows to scroll each wizard's list */
@@ -548,7 +547,7 @@ int far Run_Disjunction_Screen(int spell, int player)
             for (i = 0; i < (num_players - 1) * 3; i++) {
                 if (line_areas[i] == input && hovered_spell_screen_control != 0) {
                     Play_Click_Sound();
-                    enchantment = (&wizard1_enchantments)[i / 3][i % 3 + enchantment_list_scroll[i / 3]];
+                    enchantment = wizard_enchantments[i / 3][i % 3 + enchantment_list_scroll[i / 3]];
                     wizard = i / 3 + 1;
                     line = i;
                     leave_screen = 1;
@@ -635,7 +634,7 @@ void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
     left = 50;
     top = (5 - num_players) * 23;
     Build_Remap_Table_Range(9, 10);
-    enchantment = (&wizard1_enchantments)[wizard - 1][line % 3 + enchantment_list_scroll[wizard - 1]];
+    enchantment = wizard_enchantments[wizard - 1][line % 3 + enchantment_list_scroll[wizard - 1]];
     /* the computer's Spell Binding (Cast_Spell_Binding) has no such 20 times strength */
     wizard_records[player].casting_cost *= 20;
     success = 0;
@@ -656,7 +655,7 @@ void far Apply_Spell_Binding(int line, int player, int spell, int wizard)
     spell_screen_subject = success;
     line_x = left + 73;
     line_y = top + line * 13 + line / 3 * 7 + 16;
-    Far_String_Copy(name, 0, &spell_data[enchantment]);
+    Far_String_Copy(name, 0, spell_data[enchantment].name);
     chance = strlen(name);
     chance = chance * 5 / 2;
     animation_x = line_x + chance - 18;
@@ -715,7 +714,7 @@ void far Apply_Disjunction(int line, int player, int spell, int wizard)
 
     left = 50;
     top = (5 - num_players) * 23;
-    enchantment = (&wizard1_enchantments)[wizard - 1][line % 3 + enchantment_list_scroll[wizard - 1]];
+    enchantment = wizard_enchantments[wizard - 1][line % 3 + enchantment_list_scroll[wizard - 1]];
     /* BUG: Runemaster does not double the strength of the human player's Disjunction, as it does
        the computer's: unlike Cast_Overland_Spell, this never doubles casting_cost for runemaster */
     if (spell == SPELL_DISJUNCTION_TRUE) {

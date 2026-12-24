@@ -26,16 +26,16 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
     unsigned char cost;
     register int cell;
     register int neighbor;
-    register int dir;
+    int dir;
 
     combat_path_length = 0;
-    if (combat_move_costs[to_y * 21 + to_x] == 0xFF)
+    if (combat_move_costs[to_y * COMBAT_MAP_WIDTH + to_x] == COST_IMPASSABLE)
         return 0;
-    for (i = 0; i < 462; i++)
+    for (i = 0; i < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT; i++)
         combat_path_from_cells[i] = i;
-    for (i = 0; i < 462; i++)
-        combat_path_costs[i] = 0xFF;
-    combat_path_costs[from_x + from_y * 21] = 0;
+    for (i = 0; i < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT; i++)
+        combat_path_costs[i] = COST_IMPASSABLE;
+    combat_path_costs[from_x + from_y * COMBAT_MAP_WIDTH] = 0;
     changed = 1;
     /* BUG: a unit moving in combat may take a path that is not the cheapest, or lose more moves than
        its path costs. The sweeps repeat only while some square's combat_path_from_cells changes, not
@@ -49,13 +49,13 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
         cell = 0;
         for (row = 0; row < rows; row++) {
             cost = combat_move_costs[cell];
-            if (cost != 0xFF) {
+            if (cost != COST_IMPASSABLE) {
                 old_from = combat_path_from_cells[cell];
                 for (dir = 0; dir < 4; dir++) {
                     neighbor = cell + combat_path_left_edge_offsets[dir];
-                    if (neighbor >= 0 && neighbor < 462) {
+                    if (neighbor >= 0 && neighbor < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT) {
                         neighbor_cost = combat_path_costs[neighbor];
-                        if (neighbor_cost != 0xFF) {
+                        if (neighbor_cost != COST_IMPASSABLE) {
                             new_cost = neighbor_cost + cost + 1;
                             if (combat_path_costs[cell] > new_cost) {
                                 combat_path_from_cells[cell] = neighbor;
@@ -68,9 +68,9 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
                 }
                 for (dir = 4; dir < 8; dir++) {
                     neighbor = cell + combat_path_left_edge_offsets[dir];
-                    if (neighbor >= 0 && neighbor < 462) {
+                    if (neighbor >= 0 && neighbor < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT) {
                         neighbor_cost = combat_path_costs[neighbor];
-                        if (neighbor_cost != 0xFF) {
+                        if (neighbor_cost != COST_IMPASSABLE) {
                             new_cost = neighbor_cost + cost;
                             if (combat_path_costs[cell] > new_cost) {
                                 combat_path_from_cells[cell] = neighbor;
@@ -85,13 +85,13 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
             cell++;
             for (col = 0; col < cols; col++) {
                 cost = combat_move_costs[cell];
-                if (cost != 0xFF) {
+                if (cost != COST_IMPASSABLE) {
                     old_from = combat_path_from_cells[cell];
                     for (dir = 0; dir < 4; dir++) {
                         neighbor = cell + combat_path_neighbor_offsets[dir];
-                        if (neighbor >= 0 && neighbor < 462) {
+                        if (neighbor >= 0 && neighbor < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT) {
                             neighbor_cost = combat_path_costs[neighbor];
-                            if (neighbor_cost != 0xFF) {
+                            if (neighbor_cost != COST_IMPASSABLE) {
                                 new_cost = neighbor_cost + cost + 1;
                                 if (combat_path_costs[cell] > new_cost) {
                                     combat_path_from_cells[cell] = neighbor;
@@ -104,9 +104,9 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
                     }
                     for (dir = 4; dir < 8; dir++) {
                         neighbor = cell + combat_path_neighbor_offsets[dir];
-                        if (neighbor >= 0 && neighbor < 462) {
+                        if (neighbor >= 0 && neighbor < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT) {
                             neighbor_cost = combat_path_costs[neighbor];
-                            if (neighbor_cost != 0xFF) {
+                            if (neighbor_cost != COST_IMPASSABLE) {
                                 new_cost = neighbor_cost + cost;
                                 if (combat_path_costs[cell] > new_cost) {
                                     combat_path_from_cells[cell] = neighbor;
@@ -121,13 +121,13 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
                 cell++;
             }
             cost = combat_move_costs[cell];
-            if (cost != 0xFF) {
+            if (cost != COST_IMPASSABLE) {
                 old_from = combat_path_from_cells[cell];
                 for (dir = 0; dir < 4; dir++) {
                     neighbor = cell + combat_path_right_edge_offsets[dir];
-                    if (neighbor >= 0 && neighbor < 462) {
+                    if (neighbor >= 0 && neighbor < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT) {
                         neighbor_cost = combat_path_costs[neighbor];
-                        if (neighbor_cost != 0xFF) {
+                        if (neighbor_cost != COST_IMPASSABLE) {
                             new_cost = neighbor_cost + cost + 1;
                             if (combat_path_costs[cell] > new_cost) {
                                 combat_path_from_cells[cell] = neighbor;
@@ -140,9 +140,9 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
                 }
                 for (dir = 4; dir < 8; dir++) {
                     neighbor = cell + combat_path_right_edge_offsets[dir];
-                    if (neighbor >= 0 && neighbor < 462) {
+                    if (neighbor >= 0 && neighbor < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT) {
                         neighbor_cost = combat_path_costs[neighbor];
-                        if (neighbor_cost != 0xFF) {
+                        if (neighbor_cost != COST_IMPASSABLE) {
                             new_cost = neighbor_cost + cost;
                             if (combat_path_costs[cell] > new_cost) {
                                 combat_path_from_cells[cell] = neighbor;
@@ -162,17 +162,17 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
        cells, 2 bytes each, overwrite the costs of the first squares of combat_move_costs, and
        AI_Move_Battle_Unit then reads them and seeks its 16 paths into the walls' block over them
        without reloading them. Fixed in CP 1.60 (W625FIX). */
-    combat_path_reverse_cells = (int *)combat_move_costs;
+    combat_path_reverse_cells = combat_move_costs;
     combat_path_length = 0;
-    cell = to_x + to_y * 21;
+    cell = to_x + to_y * COMBAT_MAP_WIDTH;
     while (combat_path_from_cells[cell] != cell) {
         combat_path_reverse_cells[combat_path_length] = cell;
         cell = combat_path_from_cells[cell];
         combat_path_length++;
     }
     for (i = 0; i < combat_path_length; i++) {
-        combat_path_x[i] = combat_path_reverse_cells[combat_path_length - 1 - i] % 21;
-        combat_path_y[i] = combat_path_reverse_cells[combat_path_length - 1 - i] / 21;
+        combat_path_x[i] = combat_path_reverse_cells[combat_path_length - 1 - i] % COMBAT_MAP_WIDTH;
+        combat_path_y[i] = combat_path_reverse_cells[combat_path_length - 1 - i] / COMBAT_MAP_WIDTH;
     }
     /* LATENT BUG: a caller that asked whether a path was found would get a meaningless answer for a
        passable destination. Find_Combat_Path falls off its end here and returns whatever AX last
@@ -201,14 +201,14 @@ void far Mark_Combat_Reach(int from_x, int from_y, int moves)
     unsigned char cost;
     register int cell;
     register int neighbor;
-    register int dir;
+    int dir;
 
     combat_path_length = 0;
-    for (i = 0; i < 462; i++)
+    for (i = 0; i < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT; i++)
         combat_path_from_cells[i] = i;
-    for (i = 0; i < 462; i++)
-        combat_path_costs[i] = 0xFF;
-    combat_path_costs[from_x + from_y * 21] = 0;
+    for (i = 0; i < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT; i++)
+        combat_path_costs[i] = COST_IMPASSABLE;
+    combat_path_costs[from_x + from_y * COMBAT_MAP_WIDTH] = 0;
     changed = 1;
     /* BUG: a unit in combat may be shown unable to move to a square its moves would reach. As in
        Find_Combat_Path, the sweeps repeat only while some square's combat_path_from_cells changes, so
@@ -222,13 +222,13 @@ void far Mark_Combat_Reach(int from_x, int from_y, int moves)
         cell = 0;
         for (row = 0; row < rows; row++) {
             cost = combat_move_costs[cell];
-            if (cost != 0xFF) {
+            if (cost != COST_IMPASSABLE) {
                 old_from = combat_path_from_cells[cell];
                 for (dir = 0; dir < 8; dir++) {
                     neighbor = cell + combat_path_left_edge_offsets[dir];
-                    if (neighbor >= 0 && neighbor < 462) {
+                    if (neighbor >= 0 && neighbor < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT) {
                         neighbor_cost = combat_path_costs[neighbor];
-                        if (neighbor_cost != 0xFF) {
+                        if (neighbor_cost != COST_IMPASSABLE) {
                             new_cost = neighbor_cost + cost;
                             if (combat_path_costs[cell] > new_cost) {
                                 combat_path_from_cells[cell] = neighbor;
@@ -243,13 +243,13 @@ void far Mark_Combat_Reach(int from_x, int from_y, int moves)
             cell++;
             for (col = 0; col < cols; col++) {
                 cost = combat_move_costs[cell];
-                if (cost != 0xFF) {
+                if (cost != COST_IMPASSABLE) {
                     old_from = combat_path_from_cells[cell];
                     for (dir = 0; dir < 8; dir++) {
                         neighbor = cell + combat_path_neighbor_offsets[dir];
-                        if (neighbor >= 0 && neighbor < 462) {
+                        if (neighbor >= 0 && neighbor < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT) {
                             neighbor_cost = combat_path_costs[neighbor];
-                            if (neighbor_cost != 0xFF) {
+                            if (neighbor_cost != COST_IMPASSABLE) {
                                 new_cost = neighbor_cost + cost;
                                 if (combat_path_costs[cell] > new_cost) {
                                     combat_path_from_cells[cell] = neighbor;
@@ -264,13 +264,13 @@ void far Mark_Combat_Reach(int from_x, int from_y, int moves)
                 cell++;
             }
             cost = combat_move_costs[cell];
-            if (cost != 0xFF) {
+            if (cost != COST_IMPASSABLE) {
                 old_from = combat_path_from_cells[cell];
                 for (dir = 0; dir < 8; dir++) {
                     neighbor = cell + combat_path_right_edge_offsets[dir];
-                    if (neighbor >= 0 && neighbor < 462) {
+                    if (neighbor >= 0 && neighbor < COMBAT_MAP_WIDTH * COMBAT_MAP_HEIGHT) {
                         neighbor_cost = combat_path_costs[neighbor];
-                        if (neighbor_cost != 0xFF) {
+                        if (neighbor_cost != COST_IMPASSABLE) {
                             new_cost = neighbor_cost + cost;
                             if (combat_path_costs[cell] > new_cost) {
                                 combat_path_from_cells[cell] = neighbor;
@@ -285,11 +285,11 @@ void far Mark_Combat_Reach(int from_x, int from_y, int moves)
             cell++;
         }
     }
-    for (y = 0; y < 22; y++) {
-        for (x = 0; x < 21; x++) {
-            cell = y * 21 + x;
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
+            cell = y * COMBAT_MAP_WIDTH + x;
             combat_path_from_cells[cell] = 0;
-            if (combat_path_costs[cell] != 0xFF) {
+            if (combat_path_costs[cell] != COST_IMPASSABLE) {
                 cost = combat_move_costs[cell];
                 spent_before = combat_path_costs[cell] - cost;
                 if (moves > spent_before)

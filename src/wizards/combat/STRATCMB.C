@@ -11,9 +11,9 @@ void far Allocate_Strategic_Combat_Tables(void)
 {
     int i;
 
-    battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0xF9));
-    combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
-    for (i = 0; i < 30; i++) {
+    battle_units = Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0xF9));
+    combat_wide_enchantments = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
+    for (i = 0; i < NUM_COMBAT_WIDE; i++) {
         combat_wide_enchantments[i] = 0;
     }
     unused_C8A2 = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 4));
@@ -26,8 +26,7 @@ void far Allocate_Strategic_Combat_Tables(void)
  * Strategic combat: fights the attack of the stack units[num_attackers] on the square x, y, plane
  * without the combat map, by each side's strength ratings and the spells its wizard's mana buys, then
  * kills the loser's units, hurts the winner's and settles the combat; returns 1 if the attacker won.
- * num_items and items are the int * Settle_Combat_Results fills with the slain heroes' items, passed
- * as int.
+ * Settle_Combat_Results fills num_items and items with the slain heroes' items.
  * Changed in CP 1.60 (W111FIX): the winner's hits fall on a unit by a weight of 55 less a tenth of
  * its cost, 5 from a cost of 500 up, instead of 30 less its defense.
  * Changed in CP 1.60 (W112FEAT): each hit picks its unit anew, instead of staying on one unit until
@@ -40,16 +39,16 @@ void far Allocate_Strategic_Combat_Tables(void)
  * healing no longer halves in each ranged round, and ranged fire lasts up to 10 rounds instead of
  * 3.
  */
-int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, int plane, int num_items, int items)
+int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, int plane, int *num_items, int *items)
 {
     register int i;
-    register int books;
+    int books;
     int winner;
     int num_defenders;
     int unit;
     int last_hit;           /* the unit hit last, while still alive; later the combat report's heading */
     int pick;
-    int damage[3];
+    int damage[NUM_DAMAGE_KINDS];
     int terrain;
     /* a side's defense is the sum of its units' Defense_Rating: its staying power, which damage
        wears down; ranged and melee are its Ranged_ and Melee_Attack_Rating */
@@ -118,7 +117,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             combat_defender = unit_list[i].owner;
             Load_Battle_Unit(i, &battle_units[num_battle_units]);
             if (battle_units[num_battle_units].owner == PLAYER_NONE) {
-                battle_units[num_battle_units].owner = 6;
+                battle_units[num_battle_units].owner = PLAYER_UNOWNED;
             }
             num_battle_units++;
         }
@@ -211,7 +210,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
        _healing afresh, and one Death book's 15 healing is 0 after the / 20. Fixed in CP 1.60
        (IW052). */
     /* the spell books by realm: Nature, Sorcery, Chaos, Life, Death; of each kind of spell, the last
-       realm with books that gives it sets it. A node (terrain 2 Sorcery, 3 Nature, 4 Chaos) bars the
+       realm with books that gives it sets it. A node bars the
        attacker's other realms. */
     if (combat_attacker < num_players) {
         attacker_mana = 10L * wizard_records[combat_attacker].mana / Combat_Cost_Multiplier(combat_attacker);
@@ -324,8 +323,8 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     }
     attacker_start_defense = attacker_defense;
     defender_start_defense = defender_defense;
-    /* with the human player (0) not in the combat, a computer wizard's side counts half again */
-    if (combat_attacker != 0 && combat_defender != 0) {
+    /* with the human player not in the combat, a computer wizard's side counts half again */
+    if (combat_attacker != PLAYER_HUMAN && combat_defender != PLAYER_HUMAN) {
         if (combat_attacker != PLAYER_NEUTRAL) {
             attacker_boost += attacker_boost / 2;
             attacker_bonus_damage += attacker_bonus_damage / 2;
@@ -363,7 +362,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             attacker_boost = attacker_spell_boost * attacker_spend / 5;
             attacker_healing = attacker_spell_healing * attacker_spend / 5;
             attacker_bonus_damage += (int)(attacker_ranged * attacker_boost / 100);
-            attacker_spell_healing = attacker_spell_healing / 2;
+            attacker_spell_healing /= 2;
             wizard_records[combat_attacker].mana -= Combat_Cost_Multiplier(combat_attacker) * attacker_spend / 10;
             attacker_mana -= attacker_spend;
             if (attacker_spend > attacker_mana) {
@@ -382,7 +381,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
                percent boost to its side's ranged attack counts. "=" where the attacker's has "+=":
                the boost's damage replaces defender_bonus_damage. Fixed in CP 1.60 (IW051). */
             defender_bonus_damage = defender_ranged * defender_boost / 100;
-            defender_spell_healing = defender_spell_healing / 2;
+            defender_spell_healing /= 2;
             wizard_records[combat_defender].mana -= Combat_Cost_Multiplier(combat_defender) * defender_spend / 10;
             defender_mana -= defender_spend;
             if (defender_spend > defender_mana) {
@@ -486,10 +485,10 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         }
     }
     /* 3 normal damage a hit, on a unit picked by weight, again on it while it lives */
-    damage[0] = 3;
-    damage[1] = 0;
-    damage[2] = 0;
-    if (winner != -1) {
+    damage[DAMAGE_NORMAL] = 3;
+    damage[DAMAGE_RAISES_UNDEAD] = 0;
+    damage[DAMAGE_IRREVERSIBLE] = 0;
+    if (winner != PLAYER_NONE) {
         for (last_hit = -1; hit_points_left > hit_points_kept; hit_points_left -= 3) {
             pick = last_hit > -1 ? last_hit : Pick_By_Weight(weights, num_battle_units);
             weights[pick] += 50;
@@ -502,7 +501,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             }
         }
     }
-    if (winner == 0) {
+    if (winner == PLAYER_HUMAN) {
         last_hit = 6;
     } else {
         last_hit = 7;
@@ -525,26 +524,26 @@ void far Heal_Battle_Unit(int unit, int amount, int life_steal)
     int leftover;
     int healable;
     int moves_left;
-    int damage[3];
+    int damage[NUM_DAMAGE_KINDS];
     int i;
 
-    healable = battle_units[unit].damage[1] + battle_units[unit].damage[0];
+    healable = battle_units[unit].damage[DAMAGE_RAISES_UNDEAD] + battle_units[unit].damage[DAMAGE_NORMAL];
     leftover = 0;
     if (!life_steal && amount > healable) {
         amount = healable;
     }
-    damage[0] = battle_units[unit].damage[0];
-    damage[1] = battle_units[unit].damage[1];
-    damage[2] = battle_units[unit].damage[2];
-    damage[0] -= amount;
-    if (damage[0] < 0) {
-        damage[1] += damage[0];
-        damage[0] = 0;
-        if (damage[1] < 0) {
-            damage[1] = 0;
+    damage[DAMAGE_NORMAL] = battle_units[unit].damage[DAMAGE_NORMAL];
+    damage[DAMAGE_RAISES_UNDEAD] = battle_units[unit].damage[DAMAGE_RAISES_UNDEAD];
+    damage[DAMAGE_IRREVERSIBLE] = battle_units[unit].damage[DAMAGE_IRREVERSIBLE];
+    damage[DAMAGE_NORMAL] -= amount;
+    if (damage[DAMAGE_NORMAL] < 0) {
+        damage[DAMAGE_RAISES_UNDEAD] += damage[DAMAGE_NORMAL];
+        damage[DAMAGE_NORMAL] = 0;
+        if (damage[DAMAGE_RAISES_UNDEAD] < 0) {
+            damage[DAMAGE_RAISES_UNDEAD] = 0;
         }
     }
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < NUM_DAMAGE_KINDS; i++) {
         battle_units[unit].damage[i] = damage[i];
     }
     battle_units[unit].front_figure_damage -= amount;
@@ -552,8 +551,8 @@ void far Heal_Battle_Unit(int unit, int amount, int life_steal)
         leftover = battle_units[unit].front_figure_damage;
         battle_units[unit].front_figure_damage = 0;
         /* BUG: Life Steal and Life Drain bring back figures that irreversible damage slew. With
-           life_steal the amount is not capped at damage[0] + damage[1], so the figures revived
-           include those damage[2] still counts. Fixed in CP 1.60 (W700FIX). */
+           life_steal the amount is not capped at damage[DAMAGE_NORMAL] + damage[DAMAGE_RAISES_UNDEAD], so
+           the figures revived include those damage[DAMAGE_IRREVERSIBLE] still counts. Fixed in CP 1.60 (W700FIX). */
         while (leftover < 0 && battle_units[unit].max_figures > battle_units[unit].figures) {
             battle_units[unit].figures++;
             leftover += battle_units[unit].hit_points;
@@ -596,7 +595,7 @@ int far Defense_Rating(int hit_points, int defense)
     } else {
         switch (defense) {
         case 0:
-            result = result / 2;
+            result /= 2;
             break;
         case 1:
             result = result * 3 / 5;
@@ -627,7 +626,7 @@ int far Ranged_Attack_Rating(int range, int figures, int attack_flags)
 {
     int result;
 
-    result = 0;  /* needed for the bytes, though the return below makes it moot */
+    result = 0;
     if (range == 0) {
         return 0;
     }

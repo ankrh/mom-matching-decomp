@@ -5,6 +5,7 @@
 ; also draws colours E8h-FFh as remaps of the pixels beneath, for remap pictures), for Draw_Bitmap_Quad.
 
         INCLUDE HARDWARE.INC
+        INCLUDE TYPES.INC
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -584,9 +585,6 @@ cs_clip_lo LABEL WORD
 cs_clip_hi LABEL WORD
         db      0, 0                            ; clip_hi
 _Scale_By_Sine ENDP
-
-; A bitmap's colour from which its pixels are remaps of the pixel beneath
-PIC_REMAP       EQU     0E8h                    ; colour-remap table (colour - PIC_REMAP)
 
 ; void far Draw_Quad_Strip(int x, int y, int columns, int rows, int col_rows_step, int col_dst_step,
 ;                    int col_dst_frac, int col_dst_extra, unsigned src_off, unsigned src_seg,

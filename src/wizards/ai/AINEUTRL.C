@@ -12,7 +12,7 @@ void far AI_Trim_Neutral_Garrisons(void)
     int plane;
     int max_garrison;
     register int city;
-    register int unit;
+    int unit;
 
     for (city = 0; city < city_count; city++) {
         if (city_list[city].owner != PLAYER_NEUTRAL) continue;
@@ -39,7 +39,7 @@ void far AI_Trim_Neutral_Garrisons(void)
             city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED)
             max_garrison += 2;
         if (garrison > max_garrison && cheapest != -1) {
-            Remove_Unit(cheapest, 0);
+            Remove_Unit(cheapest, REMOVE_KILLED);
         }
     }
 }
@@ -47,7 +47,7 @@ void far AI_Trim_Neutral_Garrisons(void)
 /*
  * Once rampaging_monsters_counter reaches 50 - 5 * game_difficulty, from turn 50 on, sends monsters
  * of its first guards' realm (Death for a normal race's) out of a random lair, not a Life one, that
- * shares a landmass with a wizard's city, as the neutral player 5's units beside it: 2d(game_difficulty
+ * shares a landmass with a wizard's city, as the neutral player's units beside it: 2d(game_difficulty
  * + 1) * game_turn / 5 worth, halved when a computer wizard's fortress is on that landmass and the
  * human's is not. Returns 0 when it stops early, and no value otherwise.
  */
@@ -56,9 +56,9 @@ int far AI_Spawn_Rampaging_Monsters(void)
     int strength, num_lairs, lair, x, y, plane, landmass, dest_x, dest_y;
     int attempts, candidate, race, num_monsters, near_computer_fortress;
     int monster_types[10];
-    register int i;
+    int i;
     num_lairs = 0;
-    for (i = 0; i < 102; i++)
+    for (i = 0; i < NUM_LAIR_SITES; i++)
         if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 &&
             unit_types[lair_sites[i].guard1_unit_type].race != RACE_LIFE)
             num_lairs++;
@@ -88,7 +88,7 @@ int far AI_Spawn_Rampaging_Monsters(void)
            back to -1 when Roll_Die(3) > 1 and the lair is off wizard_fortresses[0]'s plane, so the
            loop above picks nothing new. With no lair found after 1000 tries it also reads
            lair_sites[-1], harmlessly. Fixed in CP 1.60. */
-    } while (Roll_Die(3) > 1 && wizard_fortresses[0].plane != lair_sites[lair].plane);
+    } while (Roll_Die(3) > 1 && wizard_fortresses[PLAYER_HUMAN].plane != lair_sites[lair].plane);
     if (attempts >= 1000) return 0;
     x = lair_sites[lair].x;
     y = lair_sites[lair].y;
@@ -99,7 +99,8 @@ int far AI_Spawn_Rampaging_Monsters(void)
        other plane. The fortresses' square_landmass numbers are compared with landmass with no test
        of their plane, but each plane numbers its landmasses from 1, so a fortress on the
        same-numbered landmass of the other plane counts as on the lair's. Fixed in CP 1.60. */
-    if (square_landmass[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != landmass)
+    if (square_landmass[wizard_fortresses[PLAYER_HUMAN].plane][wizard_fortresses[PLAYER_HUMAN].y]
+        [wizard_fortresses[PLAYER_HUMAN].x] != landmass)
         for (i = 1; i < num_players; i++)
             if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y]
                 [wizard_fortresses[i].x] == landmass)
@@ -114,7 +115,8 @@ int far AI_Spawn_Rampaging_Monsters(void)
     strength = (Roll_Die(game_difficulty + 1) + Roll_Die(game_difficulty + 1)) * game_turn / 5;
     if (near_computer_fortress == 1) strength /= 2;
     num_monsters = Pick_Random_Monsters(strength, race, monster_types);
-    for (i = 0; i < num_monsters; i++) Add_Unit(monster_types[i], PLAYER_NEUTRAL, dest_x, dest_y, plane, -1);
+    for (i = 0; i < num_monsters; i++)
+        Add_Unit(monster_types[i], PLAYER_NEUTRAL, dest_x, dest_y, plane, HOME_CITY_NONE);
 }
 
 /*
@@ -129,8 +131,8 @@ int far AI_Spawn_Raiders(void)
 {
     int i, x, y, plane, unused, dest_x, dest_y, start_level, landmass, num_units, num_raiders, have_neutral_city;
     int done, attempts, city, near_wizard_city, unit_type, num_sent, near_computer_fortress;
-    int units[9];
-    register int j;
+    int units[MAX_STACK_UNITS];
+    int j;
     have_neutral_city = 0;
     for (i = 0; i < city_count; i++)
         if (city_list[i].owner == PLAYER_NEUTRAL) have_neutral_city = 1;
@@ -171,10 +173,10 @@ int far AI_Spawn_Raiders(void)
         if (near_computer_fortress == 1) num_raiders = num_raiders * 2 / 3;
         if (plane == PLANE_MYRROR && game_turn < 200) num_raiders /= 2;
         if (num_raiders < 1) num_raiders = 1;
-        /* Add_Unit's home city -2 .. -4 start the unit at level 1 .. 3 */
-        if (game_turn > 250) start_level = -4;
-        else if (game_turn > 120) start_level = -3;
-        else if (game_turn > 40) start_level = -2;
+        /* Add_Unit's home city -1 - level starts the unit at that level */
+        if (game_turn > 250) start_level = -1 - LEVEL_ELITE;
+        else if (game_turn > 120) start_level = -1 - LEVEL_VETERAN;
+        else if (game_turn > 40) start_level = -1 - LEVEL_REGULAR;
         else start_level = -1;
         num_sent = 0;
         for (j = 0; j < num_raiders; j++) {
@@ -187,14 +189,14 @@ int far AI_Spawn_Raiders(void)
                 num_sent++;
             }
         }
-        for (j = 0; j < num_sent / 3; j++) Remove_Unit(units[j], 0);
+        for (j = 0; j < num_sent / 3; j++) Remove_Unit(units[j], REMOVE_KILLED);
         done = 1;
     }
     if (done == 0) rampaging_monsters_counter += 15;
 }
 
 /*
- * Sends each group of the neutral player 5 outside cities to attack a wizard's city. A city
+ * Sends each group of the neutral player outside cities to attack a wizard's city. A city
  * scores 10 less its units and its distance, plus 5 (above Normal, 10 above Hard) for the human's.
  * A group on a go to order turns to an adjacent city that scores better than its destination.
  * Any other group goes to the best of the first 30 cities on its plane and its landmass (any
@@ -207,10 +209,10 @@ void far AI_Send_Neutral_Groups(void)
     int city, x, y, landmass, plane, targets, near_city, best_score, unused_chosen, group, target, score,
         defenders, dest_x, dest_y;
     int units[18];
-    register int j;
+    int j;
 
     Map_EMM_Data();
-    Find_Neutral_Groups(5);
+    Find_Neutral_Groups(PLAYER_NEUTRAL);
     for (group = 0; group < ai_num_own_groups; group++) {
         x = ai_own_groups[group].x;
         y = ai_own_groups[group].y;
@@ -239,14 +241,14 @@ void far AI_Send_Neutral_Groups(void)
                     city_list[near_city].plane, &defenders, units);
                 best_score = 10 - defenders - Wrapped_Distance(city_list[near_city].x,
                     city_list[near_city].y, x, y, MAP_WIDTH);
-                if (game_difficulty > DIFFICULTY_NORMAL && city_list[near_city].owner == 0) best_score += 5;
-                if (game_difficulty > DIFFICULTY_HARD && city_list[near_city].owner == 0) best_score += 5;
+                if (game_difficulty > DIFFICULTY_NORMAL && city_list[near_city].owner == PLAYER_HUMAN) best_score += 5;
+                if (game_difficulty > DIFFICULTY_HARD && city_list[near_city].owner == PLAYER_HUMAN) best_score += 5;
                 List_Square_Units(dest_x, dest_y, plane, &defenders, units);
                 score = 10 - defenders - Wrapped_Distance(dest_x, dest_y, x, y, MAP_WIDTH);
-                if (game_difficulty > DIFFICULTY_NORMAL && city_list[target].owner == 0) score += 5;
-                if (game_difficulty > DIFFICULTY_HARD && city_list[target].owner == 0) score += 5;
+                if (game_difficulty > DIFFICULTY_NORMAL && city_list[target].owner == PLAYER_HUMAN) score += 5;
+                if (game_difficulty > DIFFICULTY_HARD && city_list[target].owner == PLAYER_HUMAN) score += 5;
                 if (best_score > score) {
-                    AI_Group_Attack(group, city_list[near_city].x, city_list[near_city].y, 5);
+                    AI_Group_Attack(group, city_list[near_city].x, city_list[near_city].y, PLAYER_NEUTRAL);
                     ai_own_groups[group].group_order = ORDER_GO_TO;
                 }
             }
@@ -263,8 +265,8 @@ void far AI_Send_Neutral_Groups(void)
                 square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x] == landmass) {
                 List_Square_Units(city_list[city].x, city_list[city].y, city_list[city].plane, &defenders, units);
                 score = 10 - defenders - Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, MAP_WIDTH);
-                if (game_difficulty > DIFFICULTY_NORMAL && city_list[city].owner == 0) score += 5;
-                if (game_difficulty > DIFFICULTY_HARD && city_list[city].owner == 0) score += 5;
+                if (game_difficulty > DIFFICULTY_NORMAL && city_list[city].owner == PLAYER_HUMAN) score += 5;
+                if (game_difficulty > DIFFICULTY_HARD && city_list[city].owner == PLAYER_HUMAN) score += 5;
                 if (score > best_score) {
                     target = city;
                     best_score = score;
@@ -274,10 +276,11 @@ void far AI_Send_Neutral_Groups(void)
         }
         if (targets > 0) {
             unused_chosen = target;  /* never read */
-            AI_Group_Attack(group, city_list[target].x, city_list[target].y, 5);
+            AI_Group_Attack(group, city_list[target].x, city_list[target].y, PLAYER_NEUTRAL);
         } else {
             for (j = 0; j < unit_count; j++) {
-                if (unit_list[j].x == x && unit_list[j].y == y && unit_list[j].plane == plane) Remove_Unit(j, 0);
+                if (unit_list[j].x == x && unit_list[j].y == y && unit_list[j].plane == plane)
+                    Remove_Unit(j, REMOVE_KILLED);
             }
         }
     }
@@ -312,13 +315,13 @@ void far AI_Allocate_Tables(void)
 /* Every 16..25 turns chooses computer wizard `player`'s ai_mode anew. It is the last that applies:
    AI_MODE_NONE; AI_MODE_LOW_UPKEEP if its upkeep is below the human's; AI_MODE_SKILL if its skill is
    under 20 or under 1.5 times the human's; AI_MODE_RESEARCH if it knows under 20 spells; AI_MODE_WAR
-   at war (hostility 3) with anyone; AI_MODE_HOSTILE_SPELLS if it knows Spell Blast, Drain Power
+   at war (HOSTILITY_WAR) with anyone; AI_MODE_HOSTILE_SPELLS if it knows Spell Blast, Drain Power
    or Cruel Unminding and the human casts Spell of Mastery or it is hostile to the human and casts a
    spell costing Cruel Unminding's or more. Returns 0 while the timer runs; else falls off the end.
    Changed in CP 1.60 (W224AI): the mode is reset every 6 to 10 turns, not 16 to 25; research mode
    with under 15 spells known or no more than 4/5 of the human's; skill mode with casting skill
    under 80, not 20; and never AI_MODE_LOW_UPKEEP nor AI_MODE_HOSTILE_SPELLS. */
-int far AI_Set_Mode(register int player)
+int far AI_Set_Mode(int player)
 {
     int at_war;
     int mode;
@@ -333,10 +336,11 @@ int far AI_Set_Mode(register int player)
     wizard_records[player].ai_mode_timer = Roll_Die(10) + 15;
     at_war = 0;
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[player].hostility[i] >= 3) at_war = 1;
+        if (wizard_records[player].hostility[i] >= HOSTILITY_WAR) at_war = 1;
     }
     /* upkeep: its units' gold and twice its mana (units, city spells, enchantments) */
-    if (Army_Gold_Upkeep(player) + Total_Mana_Upkeep(player) * 2 < Army_Gold_Upkeep(0) + Total_Mana_Upkeep(0) * 2) {
+    if (Army_Gold_Upkeep(player) + Total_Mana_Upkeep(player) * 2 < Army_Gold_Upkeep(PLAYER_HUMAN) +
+        Total_Mana_Upkeep(PLAYER_HUMAN) * 2) {
         weaker = 1;
     } else {
         weaker = 0;
@@ -362,7 +366,7 @@ int far AI_Set_Mode(register int player)
     if (Army_Gold_Upkeep(player) * 2 > wizard_records[player].gold) unused_mode = 2;
     mode = AI_MODE_NONE;
     if (weaker == 1) mode = AI_MODE_LOW_UPKEEP;
-    if (Calculate_Wizard_Skill(player) < Calculate_Wizard_Skill(0) * 3 / 2 ||
+    if (Calculate_Wizard_Skill(player) < Calculate_Wizard_Skill(PLAYER_HUMAN) * 3 / 2 ||
         Calculate_Wizard_Skill(player) < 20)
         mode = AI_MODE_SKILL;
     if (few_spells == 1) mode = AI_MODE_RESEARCH;
@@ -370,9 +374,9 @@ int far AI_Set_Mode(register int player)
     if (Wizard_Knows_Spell(player, SPELL_SPELL_BLAST) == 1 ||
         Wizard_Knows_Spell(player, SPELL_DRAIN_POWER) == 1 ||
         Wizard_Knows_Spell(player, SPELL_CRUEL_UNMINDING) == 1) {
-        if (wizard_records[0].casting_spell == SPELL_SPELL_OF_MASTERY) mode = AI_MODE_HOSTILE_SPELLS;
+        if (wizard_records[PLAYER_HUMAN].casting_spell == SPELL_SPELL_OF_MASTERY) mode = AI_MODE_HOSTILE_SPELLS;
         /* the wizard's own spell, not the human's as in the test above */
-        if (wizard_records[player].hostility[0] >= 2 &&
+        if (wizard_records[player].hostility[PLAYER_HUMAN] >= HOSTILITY_HOSTILE &&
             spell_data[wizard_records[player].casting_spell].cost >= spell_data[SPELL_CRUEL_UNMINDING].cost)
             mode = AI_MODE_HOSTILE_SPELLS;
     }
@@ -400,27 +404,27 @@ int far AI_Set_Hostility(int player)
     wizard_records[player].hostility_timer--;
     if (wizard_records[player].hostility_timer > 0) return 0;
     wizard_records[player].hostility_timer = Roll_Die(10) + 15;
-    wizard_records[player].hostility[5] = 3;
+    wizard_records[player].hostility[5] = HOSTILITY_WAR;
     for (other = 0; other < num_players; other++) {
-        wizard_records[player].hostility[other] = 0;
+        wizard_records[player].hostility[other] = HOSTILITY_NONE;
         if (other == player) continue;
         if (wizard_records[player].contacted[other] != 1) continue;
         /* BUG: a computer wizard does not go to war with a wizard casting Spell of Mastery; it
            turns hostile to it only by the roll below. The test is for the wizard's own
            casting_spell being SPELL_FIRE_ELEMENTAL (90), a combat spell no wizard casts overland,
-           where the other's being SPELL_SPELL_OF_MASTERY (213) was meant, as in the tests below
+           where the other's being SPELL_SPELL_OF_MASTERY was meant, as in the tests below
            and in AI_Choose_Target_Landmass. Fixed in CP 1.60 (W252AI, W661DIPL). */
         /* War, Fire Elemental */
         if (wizard_records[player].treaty[other] == TREATY_WAR ||
             wizard_records[player].casting_spell == SPELL_FIRE_ELEMENTAL) {
-            wizard_records[player].hostility[other] = 3;
+            wizard_records[player].hostility[other] = HOSTILITY_WAR;
             /* Maniacal 40%, Ruthless 20%, Chaotic, Lawful and Peaceful 10%; Aggressive never */
             if (wizard_records[player].personality == PERSONALITY_MANIACAL) {
-                if (Roll_Die(10) <= 4) wizard_records[player].hostility[other] = 4;
+                if (Roll_Die(10) <= 4) wizard_records[player].hostility[other] = HOSTILITY_ALL_OUT_WAR;
             } else if (wizard_records[player].personality == PERSONALITY_RUTHLESS) {
-                if (Roll_Die(10) <= 2) wizard_records[player].hostility[other] = 4;
+                if (Roll_Die(10) <= 2) wizard_records[player].hostility[other] = HOSTILITY_ALL_OUT_WAR;
             } else if (wizard_records[player].personality >= PERSONALITY_CHAOTIC) {
-                if (Roll_Die(10) == 1) wizard_records[player].hostility[other] = 4;
+                if (Roll_Die(10) == 1) wizard_records[player].hostility[other] = HOSTILITY_ALL_OUT_WAR;
             }
             continue;
         }
@@ -442,9 +446,9 @@ int far AI_Set_Hostility(int player)
         chance += wizard_records[player].hidden_relations[other];
         if (wizard_records[other].casting_spell == SPELL_SPELL_OF_MASTERY) chance += 50;
         if (Roll_Die(100) < chance) {
-            wizard_records[player].hostility[other] = 2;
+            wizard_records[player].hostility[other] = HOSTILITY_HOSTILE;
             if (Roll_Die(100) < chance && Roll_Die(100) < chance)
-                wizard_records[player].hostility[other] = 3;
+                wizard_records[player].hostility[other] = HOSTILITY_WAR;
         }
     }
 }

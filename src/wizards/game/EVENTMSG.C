@@ -1,6 +1,6 @@
 #include "GLOBALS.H"
 char *event_message_record;
-char *event_message_text;
+unsigned char *event_message_text;
 /* by mineral, each to follow the message's "a": "an iron", "a coal" */
 char *mineral_names[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium",
     " quork", " crysx"};
@@ -30,22 +30,23 @@ int far Show_Random_Event(void)
     Build_Event_Message();
     Clear_Controls();
     Set_Input_Delay(1);
-    if (event_music == 1) {
+    if (settings.event_music == 1) {
         if (event_is_good[event_type] == 1)
             music_track = MUSIC_GOOD_EVENT;
         else
             music_track = MUSIC_BAD_EVENT;
         /* the human player is wizard 0; a Good Moon is bad news to a Death wizard */
-        if (event_type == EVENT_GOOD_MOON && wizard_records[0].spell_books[REALM_DEATH] > 0)
+        if (event_type == EVENT_GOOD_MOON && wizard_records[PLAYER_HUMAN].spell_books[REALM_DEATH] > 0)
             music_track = MUSIC_BAD_EVENT;
         /* and a Bad Moon to a Life wizard */
-        if (event_type == EVENT_BAD_MOON && wizard_records[0].spell_books[REALM_LIFE] > 0)
+        if (event_type == EVENT_BAD_MOON && wizard_records[PLAYER_HUMAN].spell_books[REALM_LIFE] > 0)
             music_track = MUSIC_BAD_EVENT;
         music = Load_LBX_Entry_Into_Space("MUSIC", music_track, music_buf);
         Play_Music_Or_Sound(music);
     }
     event_picture = Load_LBX_Entry_Into_Space("EVENTS", event_type - 1, screen_space);
-    Show_Realm_Notice(160, 70, 2, event_message_text, 1, event_picture, 0, 8, 0, 0, 0, 1, 1);
+    Show_Realm_Notice(160, 70, NOTICE_GREEN, event_message_text, 1, event_picture, 0, 8, 0, 0, 0,
+        NOTICE_CYCLE_11_COLORS, 1);
     Fade_Music_And_Stop_Sound();
     Unflag_Palette_Range(0, 255);
     Flag_Palette_Range(0, 223);
@@ -72,9 +73,9 @@ void far Build_Event_Message(void)
     Load_LBX_Records_To_Buffer("EVENTMSG", 0, event_message_record, record, 1, 200);
     for (in = 0; in < 200 && event_message_record[in] != 0; in++) {
         event_message_text[out] = event_message_record[in];
-        switch ((unsigned char)event_message_text[out]) {
+        switch (event_message_text[out]) {
         case EVENTMSG_CITY:
-            Far_String_Copy(event_message_text + out, 0, &city_list[event_city]);
+            Far_String_Copy(event_message_text + out, 0, city_list[event_city].name);
             out = strlen(event_message_text);
             break;
         case EVENTMSG_CITY_SIZE:
@@ -82,7 +83,7 @@ void far Build_Event_Message(void)
             out = strlen(event_message_text);
             break;
         case EVENTMSG_OTHER_CITY:
-            Far_String_Copy(event_message_text + out, 0, &city_list[event_value]);
+            Far_String_Copy(event_message_text + out, 0, city_list[event_value].name);
             out = strlen(event_message_text);
             break;
         case EVENTMSG_OTHER_CITY_SIZE:
@@ -105,7 +106,7 @@ void far Build_Event_Message(void)
             out = strlen(event_message_text);
             break;
         case EVENTMSG_ITEM:
-            Far_String_Copy(event_message_text + out, 0, &item_list[event_value]);
+            Far_String_Copy(event_message_text + out, 0, item_list[event_value].name);
             out = strlen(event_message_text);
             break;
         case EVENTMSG_UNITS_LOST:
@@ -184,7 +185,7 @@ int far Pick_Event_Wizard(int good_event)
     register int i;
     register int total;
 
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < NUM_PLAYERS; i++)
         weights[i] = 0;
     for (i = 0; i < num_players; i++)
         weights[i] = wizard_records[i].astrologer_magic_power +
@@ -201,7 +202,7 @@ int far Pick_Event_Wizard(int good_event)
     while (done == 0) {
         total = 0;
         for (i = 0; i < num_players; i++)
-            total = total + weights[i]; /* not +=, which compiles to different bytes */
+            total = total + weights[i];
         if (total > 500) {
             for (i = 0; i < num_players; i++)
                 weights[i] /= 2;

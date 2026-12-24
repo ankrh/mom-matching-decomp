@@ -12,8 +12,8 @@
  * The current font lives at segment fonts_seg (FONT.ASM gives the whole layout):
  *   00h-0Fh  current colours (the DAC entry drawn for each of a glyph's 16 colour indices)
  *   10h      height, 12h style (byte), 13h colour block in use (byte)
- *   14h-43h  colour blocks 0, 1 and 2, 16 bytes each, which the text's codes 1-4 select
- *   44h      line advance, 46h line gap, 48h gap between characters
+ *   14h-43h colour blocks 0, 1 and 2, 16 bytes each, which the text's codes TEXT_COLOR_BLOCK_0 to
+ *   TEXT_COLOR_BLOCK_1_2 select 44h      line advance, 46h line gap, 48h gap between characters
  *   4Ah-A9h  widths of characters 20h-7Fh, a byte each
  * color_sets_seg is the segment of the palette's 16 colour sets of 16 entries each.
  *
@@ -21,8 +21,7 @@
  *   1 one pixel down-right, 2 one pixel up-left, 3 two pixels down-right, 4 a one-pixel
  *   outline all round, 5 the outline and two pixels down-right; 0 none.
  *
- * Text codes: 1 colour block 0; 2 and 4 toggle block 1; 3 toggles block 2; 0Dh and 14h new
- * line; 19h and 1Dh set x to the line's start plus the next byte; 15h end of the text.
+ * TYPES.H lists the text codes (TEXT_COLOR_BLOCK_0 to TEXT_TAB_2).
  *
  * The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bottom (bottom), inclusive.
  * pen_x and pen_y are the pen's x and y while a string is drawn.
@@ -37,8 +36,7 @@ int cur_font;             /* 0-7 */
 int pen_y;
 int pen_x;
 int fonts_seg;             /* FONTS.LBX entry 0: the current font, then fonts 0-7 */
-int unused_fonts_entry_1_seg;             /* FONTS.LBX entry 1, set by Load_Font_File through
-                                             (&fonts_seg)[1]; nothing reads it */
+int unused_fonts_entry_1_seg;             /* FONTS.LBX entry 1 */
 int cursor_shapes_seg;             /* 16 cursor shapes, 16 paragraphs each */
 int palette_table_40_seg;             /* 100h bytes from paragraph 40h of the loaded palette entry, between
                                          the colour sets and the cursor shapes; read only to find
@@ -68,7 +66,7 @@ int text_background_transparent = 0;         /* nonzero: Draw_Unstyled_String dr
 void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)
 {
     Set_Font(font, color_set_0, color_set_1, color_set_2);
-    Far_Poke_Byte(fonts_seg, 0x12, 1);
+    Far_Poke_Byte(fonts_seg, FONT_STYLE, FONT_SHADOW_DOWN);
 }
 
 /*
@@ -77,7 +75,7 @@ void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, 
 void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)
 {
     Set_Font(font, color_set_0, color_set_1, color_set_2);
-    Far_Poke_Byte(fonts_seg, 0x12, 2);
+    Far_Poke_Byte(fonts_seg, FONT_STYLE, FONT_SHADOW_UP);
 }
 
 /*
@@ -86,7 +84,7 @@ void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, in
 void far Unused_Set_Font_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)
 {
     Set_Font(font, color_set_0, color_set_1, color_set_2);
-    Far_Poke_Byte(fonts_seg, 0x12, 3);
+    Far_Poke_Byte(fonts_seg, FONT_STYLE, FONT_SHADOW_HEAVY);
 }
 
 /*
@@ -95,7 +93,7 @@ void far Unused_Set_Font_Shadow_Heavy(int font, int color_set_0, int color_set_1
 void far Set_Font_Style_Outline(int font, int color_set_0, int color_set_1, int color_set_2)
 {
     Set_Font(font, color_set_0, color_set_1, color_set_2);
-    Far_Poke_Byte(fonts_seg, 0x12, 4);
+    Far_Poke_Byte(fonts_seg, FONT_STYLE, FONT_OUTLINE);
 }
 
 /*
@@ -104,7 +102,7 @@ void far Set_Font_Style_Outline(int font, int color_set_0, int color_set_1, int 
 void far Set_Font_Style_Outline_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)
 {
     Set_Font(font, color_set_0, color_set_1, color_set_2);
-    Far_Poke_Byte(fonts_seg, 0x12, 5);
+    Far_Poke_Byte(fonts_seg, FONT_STYLE, FONT_OUTLINE_HEAVY);
 }
 
 /*
@@ -121,15 +119,15 @@ void far Set_Text_Shadow_Color(int color)
  */
 void far Set_Font_Line_Spacing(int gap)
 {
-    Far_Poke_Word(fonts_seg, 0x44, Far_Peek_Word(fonts_seg, 0x10) + gap);
+    Far_Poke_Word(fonts_seg, FONT_LINE_ADVANCE, Far_Peek_Word(fonts_seg, FONT_HEIGHT) + gap);
 }
 
 /*
- * Sets the width of the space, character 20h (byte 4Ah), in the current font.
+ * Sets the width of the space, the first of the widths, in the current font.
  */
 void far Set_Font_Space_Width(int width)
 {
-    Far_Poke_Byte(fonts_seg, 0x4A, width);
+    Far_Poke_Byte(fonts_seg, FONT_WIDTHS, width);
 }
 
 /*
@@ -137,7 +135,7 @@ void far Set_Font_Space_Width(int width)
  */
 void far Set_Font_Char_Spacing(int gap)
 {
-    Far_Poke_Word(fonts_seg, 0x48, gap);
+    Far_Poke_Word(fonts_seg, FONT_CHAR_GAP, gap);
 }
 
 /*
@@ -188,9 +186,9 @@ void far Set_Text_Background_Color(int color)
         Far_Poke_Byte(color_sets_seg, i * 16, color);
     }
     Far_Poke_Byte(fonts_seg, 0, color);
-    Far_Poke_Byte(fonts_seg, 0x14, color);
-    Far_Poke_Byte(fonts_seg, 0x24, color);
-    Far_Poke_Byte(fonts_seg, 0x34, color);
+    Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCKS, color);
+    Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCKS + COLOR_SET_BYTES, color);
+    Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCKS + 2 * COLOR_SET_BYTES, color);
 }
 
 /*
@@ -205,9 +203,9 @@ void far Save_Text_Background_Colors(void)
         saved_color_set_backgrounds[i] = Far_Peek_Byte(color_sets_seg, i * 16);
     }
     saved_font_backgrounds[0] = Far_Peek_Byte(fonts_seg, 0);
-    saved_font_backgrounds[1] = Far_Peek_Byte(fonts_seg, 0x14);
-    saved_font_backgrounds[2] = Far_Peek_Byte(fonts_seg, 0x24);
-    saved_font_backgrounds[3] = Far_Peek_Byte(fonts_seg, 0x34);
+    saved_font_backgrounds[1] = Far_Peek_Byte(fonts_seg, FONT_COLOR_BLOCKS);
+    saved_font_backgrounds[2] = Far_Peek_Byte(fonts_seg, FONT_COLOR_BLOCKS + COLOR_SET_BYTES);
+    saved_font_backgrounds[3] = Far_Peek_Byte(fonts_seg, FONT_COLOR_BLOCKS + 2 * COLOR_SET_BYTES);
 }
 
 /*
@@ -221,9 +219,9 @@ void far Restore_Text_Background_Colors(void)
         Far_Poke_Byte(color_sets_seg, i * 16, saved_color_set_backgrounds[i]);
     }
     Far_Poke_Byte(fonts_seg, 0, saved_font_backgrounds[0]);
-    Far_Poke_Byte(fonts_seg, 0x14, saved_font_backgrounds[1]);
-    Far_Poke_Byte(fonts_seg, 0x24, saved_font_backgrounds[2]);
-    Far_Poke_Byte(fonts_seg, 0x34, saved_font_backgrounds[3]);
+    Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCKS, saved_font_backgrounds[1]);
+    Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCKS + COLOR_SET_BYTES, saved_font_backgrounds[2]);
+    Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCKS + 2 * COLOR_SET_BYTES, saved_font_backgrounds[3]);
 }
 
 /*
@@ -508,36 +506,36 @@ int far Draw_Styled_String(int x, int y, char *text, int width)
     int style;
     int i;
 
-    style = Far_Peek_Byte(fonts_seg, 0x12);
-    if (style != 0) {
+    style = Far_Peek_Byte(fonts_seg, FONT_STYLE);
+    if (style != FONT_PLAIN) {
         for (i = 0; i < 0x10; i++) {
             Far_Poke_Byte(fonts_seg, i, text_shadow_color);
         }
         text_background_transparent = 1;
-        if (style != 2) {
+        if (style != FONT_SHADOW_UP) {
             Draw_Unstyled_String(x + 1, y + 1, text, 0, width);
             Draw_Unstyled_String(x, y + 1, text, 0, width);
             Draw_Unstyled_String(x + 1, y, text, 0, width);
         }
-        if (style != 1 && style != 3) {
+        if (style != FONT_SHADOW_DOWN && style != FONT_SHADOW_HEAVY) {
             Draw_Unstyled_String(x - 1, y, text, 0, width);
             Draw_Unstyled_String(x - 1, y - 1, text, 0, width);
             Draw_Unstyled_String(x, y - 1, text, 0, width);
         }
-        if (style == 3 || style == 5) {
+        if (style == FONT_SHADOW_HEAVY || style == FONT_OUTLINE_HEAVY) {
             Draw_Unstyled_String(x + 2, y + 2, text, 0, width);
             Draw_Unstyled_String(x + 1, y + 2, text, 0, width);
             Draw_Unstyled_String(x + 2, y + 1, text, 0, width);
         }
-        if (style > 3) {
+        if (style > FONT_SHADOW_HEAVY) {
             Draw_Unstyled_String(x + 1, y - 1, text, 0, width);
             Draw_Unstyled_String(x - 1, y + 1, text, 0, width);
         }
-        if (style == 5) {
+        if (style == FONT_OUTLINE_HEAVY) {
             Draw_Unstyled_String(x + 2, y, text, 0, width);
             Draw_Unstyled_String(x, y + 2, text, 0, width);
         }
-        Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13));
+        Select_Color_Block(Far_Peek_Byte(fonts_seg, FONT_COLOR_BLOCK));
     }
     text_background_transparent = 0;
     Draw_Unstyled_String(x, y, text, 1, width);
@@ -570,8 +568,8 @@ int far Draw_Unstyled_String(int x, int y, char *text, int use_color_codes, int 
         scan = 0;
         space_count = 0;
         /* count the spaces of the first line */
-        for (; text[scan] != 0 && text[scan] != 0x0D && text[scan] != 0x14 && text[scan] != 0x19 &&
-               text[scan] != 0x15 && text[scan] != 0x1D; scan++) {
+        for (; text[scan] != 0 && text[scan] != TEXT_NEW_LINE && text[scan] != TEXT_NEW_LINE_2 &&
+            text[scan] != TEXT_TAB && text[scan] != TEXT_END && text[scan] != TEXT_TAB_2; scan++) {
             if (text[scan] == ' ') {
                 space_count++;
             }
@@ -590,39 +588,39 @@ int far Draw_Unstyled_String(int x, int y, char *text, int use_color_codes, int 
     }
     for (; (ch = text[pos]) != 0; pos++) {
         switch (ch) {
-        case 1:
+        case TEXT_COLOR_BLOCK_0:
             if (use_color_codes) {
                 Select_Color_Block_0();
             }
             break;
-        case 2:
+        case TEXT_COLOR_BLOCK_1:
             if (use_color_codes) {
                 Toggle_Color_Block_1();
             }
             break;
-        case 3:
+        case TEXT_COLOR_BLOCK_2:
             if (use_color_codes) {
                 Toggle_Color_Block_2();
             }
             break;
-        case 4:
+        case TEXT_COLOR_BLOCK_1_2:
             if (use_color_codes) {
                 Toggle_Color_Block_1();
             }
             break;
-        case 0x0D:
-        case 0x14:
+        case TEXT_NEW_LINE:
+        case TEXT_NEW_LINE_2:
             /* new line */
-            pen_y += Far_Peek_Word(fonts_seg, 0x44);
+            pen_y += Far_Peek_Word(fonts_seg, FONT_LINE_ADVANCE);
             pen_x = x;
             break;
-        case 0x19:
-        case 0x1D:
+        case TEXT_TAB:
+        case TEXT_TAB_2:
             /* tab: x to the line's start plus the next byte */
             pen_x = x + (unsigned char)text[pos + 1];
             pos++;
             break;
-        case 0x15:
+        case TEXT_END:
             return pen_x;
         default:
             if (text_background_transparent == 0) {
@@ -655,7 +653,7 @@ void far Unused_Set_Text_Bg_Transparent(void)
 }
 
 /*
- * Text code 1: makes colour block 0 the current colours (Select_Color_Block).
+ * TEXT_COLOR_BLOCK_0: makes colour block 0 the current colours (Select_Color_Block).
  */
 void far Select_Color_Block_0(void)
 {
@@ -663,20 +661,20 @@ void far Select_Color_Block_0(void)
 }
 
 /*
- * Text codes 2 and 4: makes colour block 1 the current colours, or block 0 again if block 1 is
+ * TEXT_COLOR_BLOCK_1 and TEXT_COLOR_BLOCK_1_2: makes colour block 1 the current colours, or block 0 again if block 1 is
  * in use.
  */
 void far Toggle_Color_Block_1(void)
 {
-    Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13) == 1 ? 0 : 1);
+    Select_Color_Block(Far_Peek_Byte(fonts_seg, FONT_COLOR_BLOCK) == 1 ? 0 : 1);
 }
 
 /*
- * Text code 3: makes colour block 2 the current colours, or block 0 again if block 2 is in use.
+ * TEXT_COLOR_BLOCK_2: makes colour block 2 the current colours, or block 0 again if block 2 is in use.
  */
 void far Toggle_Color_Block_2(void)
 {
-    Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13) == 2 ? 0 : 2);
+    Select_Color_Block(Far_Peek_Byte(fonts_seg, FONT_COLOR_BLOCK) == 2 ? 0 : 2);
 }
 
 /*
@@ -692,7 +690,7 @@ void far Select_Color_Block(int block)
     for (i = 0; i < 0x10; i += 2) {
         Far_Poke_Word(fonts_seg, i, Far_Peek_Word(fonts_seg, i + block_offset));
     }
-    Far_Poke_Byte(fonts_seg, 0x13, block);
+    Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCK, block);
 }
 
 /*
@@ -827,11 +825,13 @@ void far Draw_Debug_String_Box(int x, int y, char *text)
     Set_Font(0, 0);
     /* draw on the page being shown ... */
     Set_Draw_To_Shown_Page();
-    Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
+    Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4,
+        y + Far_Peek_Byte(fonts_seg, FONT_HEIGHT) + 5, 0);
     Draw_Clipped_String(x + 1, y + 1, text);
     /* ... and on the back page */
     Set_Draw_To_Back_Page();
-    Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
+    Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4,
+        y + Far_Peek_Byte(fonts_seg, FONT_HEIGHT) + 5, 0);
     Draw_Clipped_String(x + 1, y + 1, text);
     Set_Window(saved_clip_left, saved_clip_top, saved_clip_right, saved_clip_bottom);
     /* LATENT BUG: the caller's text after it would lose its shadow or outline and its
@@ -852,35 +852,35 @@ int far Draw_Clipped_String(int x, int y, char *text)
     int style;
     int i;
 
-    style = Far_Peek_Byte(fonts_seg, 0x12);
-    if (style != 0) {
+    style = Far_Peek_Byte(fonts_seg, FONT_STYLE);
+    if (style != FONT_PLAIN) {
         for (i = 0; i < 0x10; i++) {
             Far_Poke_Byte(fonts_seg, i, text_shadow_color);
         }
-        if (style != 2) {
+        if (style != FONT_SHADOW_UP) {
             Draw_Clipped_Unstyled_String(x + 1, y + 1, text, 0);
             Draw_Clipped_Unstyled_String(x, y + 1, text, 0);
             Draw_Clipped_Unstyled_String(x + 1, y, text, 0);
         }
-        if (style != 1 && style != 3) {
+        if (style != FONT_SHADOW_DOWN && style != FONT_SHADOW_HEAVY) {
             Draw_Clipped_Unstyled_String(x - 1, y, text, 0);
             Draw_Clipped_Unstyled_String(x - 1, y - 1, text, 0);
             Draw_Clipped_Unstyled_String(x, y - 1, text, 0);
         }
-        if (style == 3 || style == 5) {
+        if (style == FONT_SHADOW_HEAVY || style == FONT_OUTLINE_HEAVY) {
             Draw_Clipped_Unstyled_String(x + 2, y + 2, text, 0);
             Draw_Clipped_Unstyled_String(x + 1, y + 2, text, 0);
             Draw_Clipped_Unstyled_String(x + 2, y + 1, text, 0);
         }
-        if (style > 3) {
+        if (style > FONT_SHADOW_HEAVY) {
             Draw_Clipped_Unstyled_String(x + 1, y - 1, text, 0);
             Draw_Clipped_Unstyled_String(x - 1, y + 1, text, 0);
         }
-        if (style == 5) {
+        if (style == FONT_OUTLINE_HEAVY) {
             Draw_Clipped_Unstyled_String(x + 2, y, text, 0);
             Draw_Clipped_Unstyled_String(x, y + 2, text, 0);
         }
-        Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13));
+        Select_Color_Block(Far_Peek_Byte(fonts_seg, FONT_COLOR_BLOCK));
     }
     Draw_Clipped_Unstyled_String(x, y, text, 1);
 }
@@ -902,7 +902,7 @@ int far Draw_Clipped_Unstyled_String(int x, int y, char *text, int use_color_cod
     pos = 0;
     pen_x = x;
     pen_y = y;
-    height = Far_Peek_Word(fonts_seg, 0x10);
+    height = Far_Peek_Word(fonts_seg, FONT_HEIGHT);
     if (y > clip_bottom) {
         return 0;
     }
@@ -918,31 +918,31 @@ int far Draw_Clipped_Unstyled_String(int x, int y, char *text, int use_color_cod
     }
     for (; (ch = text[pos]) != 0; pos++) {
         switch (ch) {
-        case 1:
+        case TEXT_COLOR_BLOCK_0:
             if (use_color_codes) {
                 Select_Color_Block_0();
             }
             break;
-        case 2:
+        case TEXT_COLOR_BLOCK_1:
             if (use_color_codes) {
                 Toggle_Color_Block_1();
             }
             break;
-        case 3:
+        case TEXT_COLOR_BLOCK_2:
             if (use_color_codes) {
                 Toggle_Color_Block_2();
             }
             break;
-        case 4:
+        case TEXT_COLOR_BLOCK_1_2:
             if (use_color_codes) {
                 Toggle_Color_Block_1();
             }
             break;
-        case 0x0D:
-        case 0x14:
-        case 0x19:
-        case 0x1D:
-        case 0x15:
+        case TEXT_NEW_LINE:
+        case TEXT_NEW_LINE_2:
+        case TEXT_TAB:
+        case TEXT_TAB_2:
+        case TEXT_END:
             /* new line, tab or end: the line ends here */
             return pen_x;
         default:
@@ -972,7 +972,7 @@ int far Draw_Clipped_Char(int x, int y, int ch)
     int first_row;
     int end_row;
 
-    glyph = ch - 0x20;
+    glyph = ch - FONT_FIRST_CHAR;
     if (glyph < 0 || glyph > 0x5E) {
         return x;
     }
@@ -1103,7 +1103,7 @@ int far Get_Font_Line_Spacing(void)
 {
     int gap;
 
-    gap = Far_Peek_Byte(fonts_seg, 0x44) - Far_Peek_Word(fonts_seg, 0x10);
+    gap = Far_Peek_Byte(fonts_seg, FONT_LINE_ADVANCE) - Far_Peek_Word(fonts_seg, FONT_HEIGHT);
     return gap;
 }
 
@@ -1158,35 +1158,35 @@ int far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsign
     int style;
     int i;
 
-    style = Far_Peek_Byte(fonts_seg, 0x12);
-    if (style != 0) {
+    style = Far_Peek_Byte(fonts_seg, FONT_STYLE);
+    if (style != FONT_PLAIN) {
         for (i = 0; i < 0x10; i++) {
             Far_Poke_Byte(fonts_seg, i, text_shadow_color);
         }
-        if (style != 2) {
+        if (style != FONT_SHADOW_UP) {
             Draw_Unstyled_String_To_Bitmap(x + 1, y + 1, text, 0, width, bitmap_seg);
             Draw_Unstyled_String_To_Bitmap(x, y + 1, text, 0, width, bitmap_seg);
             Draw_Unstyled_String_To_Bitmap(x + 1, y, text, 0, width, bitmap_seg);
         }
-        if (style != 1 && style != 3) {
+        if (style != FONT_SHADOW_DOWN && style != FONT_SHADOW_HEAVY) {
             Draw_Unstyled_String_To_Bitmap(x - 1, y, text, 0, width, bitmap_seg);
             Draw_Unstyled_String_To_Bitmap(x - 1, y - 1, text, 0, width, bitmap_seg);
             Draw_Unstyled_String_To_Bitmap(x, y - 1, text, 0, width, bitmap_seg);
         }
-        if (style == 3 || style == 5) {
+        if (style == FONT_SHADOW_HEAVY || style == FONT_OUTLINE_HEAVY) {
             Draw_Unstyled_String_To_Bitmap(x + 2, y + 2, text, 0, width, bitmap_seg);
             Draw_Unstyled_String_To_Bitmap(x + 1, y + 2, text, 0, width, bitmap_seg);
             Draw_Unstyled_String_To_Bitmap(x + 2, y + 1, text, 0, width, bitmap_seg);
         }
-        if (style > 3) {
+        if (style > FONT_SHADOW_HEAVY) {
             Draw_Unstyled_String_To_Bitmap(x + 1, y - 1, text, 0, width, bitmap_seg);
             Draw_Unstyled_String_To_Bitmap(x - 1, y + 1, text, 0, width, bitmap_seg);
         }
-        if (style == 5) {
+        if (style == FONT_OUTLINE_HEAVY) {
             Draw_Unstyled_String_To_Bitmap(x + 2, y, text, 0, width, bitmap_seg);
             Draw_Unstyled_String_To_Bitmap(x, y + 2, text, 0, width, bitmap_seg);
         }
-        Select_Color_Block(Far_Peek_Byte(fonts_seg, 0x13));
+        Select_Color_Block(Far_Peek_Byte(fonts_seg, FONT_COLOR_BLOCK));
     }
     Draw_Unstyled_String_To_Bitmap(x, y, text, 1, width, bitmap_seg);
 }
@@ -1194,7 +1194,7 @@ int far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsign
 /*
  * Draw_Unstyled_String into the bitmap at segment bitmap_seg: draws one copy of text (near, DS)
  * at (x, y), without the font's style, a character at a time with Draw_Char_To_Bitmap (colour
- * index 0 drawn). Obeys the same text codes but 19h, the colour codes only when use_color_codes
+ * index 0 drawn). Obeys the same text codes but TEXT_TAB, the colour codes only when use_color_codes
  * is nonzero, and justifies the first line to width pixels unless width is 0. Returns the x
  * after the last character, the pen's x (pen_x).
  */
@@ -1215,8 +1215,9 @@ int far Draw_Unstyled_String_To_Bitmap(int x, int y, char *text, int use_color_c
         spaces_drawn = 0;
         leftover = 0;
         /* count the spaces of the first line */
-        for (scan = 0, space_count = 0; text[scan] != 0 && text[scan] != 0x0D && text[scan] != 0x14 &&
-               text[scan] != 0x19 && text[scan] != 0x15 && text[scan] != 0x1D; scan++) {
+        for (scan = 0, space_count = 0; text[scan] != 0 && text[scan] != TEXT_NEW_LINE &&
+            text[scan] != TEXT_NEW_LINE_2 &&
+               text[scan] != TEXT_TAB && text[scan] != TEXT_END && text[scan] != TEXT_TAB_2; scan++) {
             if (text[scan] == ' ') {
                 space_count++;
             }
@@ -1235,42 +1236,42 @@ int far Draw_Unstyled_String_To_Bitmap(int x, int y, char *text, int use_color_c
     }
     for (; (ch = text[pos]) != 0; pos++) {
         switch (ch) {
-        case 1:
+        case TEXT_COLOR_BLOCK_0:
             if (use_color_codes) {
                 Select_Color_Block_0();
             }
             break;
-        case 2:
+        case TEXT_COLOR_BLOCK_1:
             if (use_color_codes) {
                 Toggle_Color_Block_1();
             }
             break;
-        case 3:
+        case TEXT_COLOR_BLOCK_2:
             if (use_color_codes) {
                 Toggle_Color_Block_2();
             }
             break;
-        case 4:
+        case TEXT_COLOR_BLOCK_1_2:
             if (use_color_codes) {
                 Toggle_Color_Block_1();
             }
             break;
-        case 0x0D:
-        case 0x14:
+        case TEXT_NEW_LINE:
+        case TEXT_NEW_LINE_2:
             /* new line */
-            pen_y += Far_Peek_Word(fonts_seg, 0x44);
+            pen_y += Far_Peek_Word(fonts_seg, FONT_LINE_ADVANCE);
             pen_x = x;
             break;
         /* LATENT BUG: a 19h tab in text drawn into a bitmap would not move x, and the tab's x
            byte after it would be drawn as a character. 19h, a tab to Draw_Unstyled_String and
            to the space count above, has no case here, and Draw_Char_To_Bitmap draws nothing for
            it; no text the game draws into a bitmap holds 19h */
-        case 0x1D:
+        case TEXT_TAB_2:
             /* tab: x to the line's start plus the next byte */
             pen_x = x + (unsigned char)text[pos + 1];
             pos++;
             break;
-        case 0x15:
+        case TEXT_END:
             return pen_x;
         default:
             pen_x = Draw_Char_To_Bitmap(pen_x, pen_y, ch, bitmap_seg);

@@ -23,7 +23,7 @@ int turns_since_last_event = 0; /* counts up to 5; no event until it reaches 5 *
  */
 int far Roll_Random_Event(void)
 {
-    register int event, player;
+    int event, player;
     int chance, tries, i;
     int unused_turn_scale;     /* set by difficulty and never used */
     int x, y;           /* the Depletion or New Mine square, unused here */
@@ -32,7 +32,7 @@ int far Roll_Random_Event(void)
     int plane, mineral; /* the Depletion or New Mine square, unused here */
     int garrison_count, fantastic_units, normal_units;
     int amount;         /* the lasting moons and conjunctions, then the gold Pirates steal */
-    int garrison[9];
+    int garrison[MAX_STACK_UNITS];
 
     if (random_events_on == 0) {
         random_events->meteor_status = EVENT_STATUS_OFF;
@@ -77,7 +77,7 @@ int far Roll_Random_Event(void)
         chance = 0;
     }
     switch (game_difficulty) {     /* Impossible keeps the full chance */
-    case DIFFICULTY_INTRO: chance = chance / 2; break;
+    case DIFFICULTY_INTRO: chance /= 2; break;
     case DIFFICULTY_EASY: chance = chance * 2 / 3; break;
     case DIFFICULTY_NORMAL: chance = chance * 3 / 4; break;
     case DIFFICULTY_HARD: chance = chance * 4 / 5; break;
@@ -87,10 +87,10 @@ int far Roll_Random_Event(void)
     for (tries = 0; tries < 5 && event == EVENT_NONE; tries++) {
         event = Roll_Die(18);
         player = Pick_Event_Wizard(event_is_good[event]);
-        if (player == -1) event = EVENT_NONE;
+        if (player == PLAYER_NONE) event = EVENT_NONE;
         /* reads index -1 when no wizard was picked; harmless */
         if (wizard_fortresses[player].active == 0) event = EVENT_NONE;
-        /* an event that is off (3) or still lasting (2) cannot strike again */
+        /* an event that is off or still lasting cannot strike again */
         if (event == EVENT_METEOR && (random_events->meteor_status == EVENT_STATUS_OFF ||
             random_events->meteor_status == EVENT_STATUS_LASTING))
             event = EVENT_NONE;
@@ -164,7 +164,7 @@ int far Roll_Random_Event(void)
             city = Pick_Event_City(player);
             if (city == -1) event = EVENT_NONE;
             if (event == EVENT_DIPLOMATIC_MARRIAGE) {
-                neutral_city = Pick_Event_City(5);  /* 5: the neutral player */
+                neutral_city = Pick_Event_City(PLAYER_NEUTRAL);
                 if (neutral_city == -1) event = EVENT_NONE;
             }
         }
@@ -202,7 +202,7 @@ int far Roll_Random_Event(void)
     if (event == EVENT_NONE) return;
     random_events->last_event_turn = game_turn;
     turns_since_last_event = 0;
-    switch (game_difficulty) {     /* turn_scale is never used; kept for the original's bytes */
+    switch (game_difficulty) {
     case DIFFICULTY_INTRO: unused_turn_scale = game_turn / 20; break;
     case DIFFICULTY_EASY: unused_turn_scale = game_turn / 18; break;
     case DIFFICULTY_NORMAL: unused_turn_scale = game_turn / 15; break;
@@ -218,7 +218,7 @@ int far Roll_Random_Event(void)
     case EVENT_THE_GIFT:
         random_events->gift_status = EVENT_STATUS_NEW;
         random_events->gift_player = player;
-        random_events->gift_item = Create_Random_Item(2, wizard_records[player].spell_books, 0);
+        random_events->gift_item = Create_Random_Item(ONLY_ARTIFACT, wizard_records[player].spell_books, 0);
         break;
     case EVENT_DISJUNCTION:
         random_events->disjunction_status = EVENT_STATUS_NEW;
@@ -238,7 +238,7 @@ int far Roll_Random_Event(void)
         random_events->pirates_status = EVENT_STATUS_NEW;
         random_events->pirates_player = player;
         /* 30-50% of the wizard's gold, rounded down to tens */
-        amount = (long)wizard_records[player].gold * (Roll_Die(21) + 29L) / 100;
+        amount = wizard_records[player].gold * (Roll_Die(21) + 29L) / 100;
         amount -= amount % 10;
         random_events->pirates_gold = amount;
         break;
@@ -285,11 +285,11 @@ int far Roll_Random_Event(void)
  */
 void far Apply_Random_Events(void)
 {
-    register int city, i;  /* city: the Diplomatic Marriage's; i also the Depletion or New Mine city */
+    int city, i;  /* city: the Diplomatic Marriage's; i also the Depletion or New Mine city */
     int enchantment, player;
     unsigned char *enchantments; /* read unsigned: any nonzero entry counts */
     int unit_count, x, y, plane, mineral, old_population, units_before, item_count;
-    int units[9];   /* a city's units; for The Gift, the item */
+    int units[MAX_STACK_UNITS];   /* a city's units; for The Gift, the item */
     int items[18];  /* the items of heroes an Earthquake slays */
     unused_C2EA = 0;
     if (random_events->meteor_status == EVENT_STATUS_NEW || random_events->meteor_status == EVENT_STATUS_LASTING) {
@@ -333,7 +333,7 @@ void far Apply_Random_Events(void)
             Build_Shade_Remap_Table();
             Set_Draw_To_Back_Page();
             Redraw_Main_Screen();
-            Draw_Rectangle_Effect(0, 0, 319, 199, 3);
+            Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
             Show_Back_Page();
             Copy_Shown_Page_To_Back_Page();
             units[0] = random_events->gift_item;
@@ -349,10 +349,10 @@ void far Apply_Random_Events(void)
         event_player = EVENT_PLAYER_ALL;
         event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
         random_events->disjunction_status = EVENT_STATUS_NONE;
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < NUM_PLAYERS; i++) {
             enchantments = (unsigned char *)wizard_records[i].enchantments;
-            for (enchantment = 0; enchantment < 24; enchantment++)
-                if ((int)enchantments[enchantment] > 0) enchantments[enchantment] = 0; /* the bytes need the (int) */
+            for (enchantment = 0; enchantment < NUM_GLOBAL_ENCHANTMENTS; enchantment++)
+                if ((int)enchantments[enchantment] > 0) enchantments[enchantment] = 0;
         }
         Show_Random_Event();
     }
@@ -399,7 +399,6 @@ void far Apply_Random_Events(void)
         event_population_lost = old_population - city_list[event_city].population;
         List_City_Garrison(event_city, &unit_count, units);
         event_units_lost = units_before - unit_count;
-        /* an empty then-branch: the inverted test compiles otherwise */
         if (event_units_lost == 0 && event_population_lost == 0 && event_buildings_destroyed == 0) {
         } else {   /* shown only if the Earthquake did harm */
             Show_Random_Event();
@@ -427,7 +426,7 @@ void far Apply_Random_Events(void)
         else event_message_variant = EVENT_MESSAGE_OTHER_WIZARD;
         if (Roll_Die(10) < city_list[random_events->plague_city].population &&
             city_list[random_events->plague_city].population > 2)
-            city_list[random_events->plague_city].population = city_list[random_events->plague_city].population - 1;
+            city_list[random_events->plague_city].population -= 1;
         if (random_events->plague_status == EVENT_STATUS_NEW) {
             Show_Random_Event();
             random_events->plague_status = EVENT_STATUS_LASTING;
@@ -461,7 +460,7 @@ void far Apply_Random_Events(void)
                 Disband_Unit(units[i]);
             else unit_list[units[i]].owner = PLAYER_NEUTRAL;
         }
-        Change_City_Owner(event_city, 5);
+        Change_City_Owner(event_city, PLAYER_NEUTRAL);
         Show_Random_Event();
     }
     if (random_events->donation_status == EVENT_STATUS_NEW || random_events->donation_status == EVENT_STATUS_LASTING) {
@@ -641,10 +640,10 @@ int far Any_Enchantment_Active(void)
     unsigned char *enchantments; /* read unsigned: any nonzero entry counts */
     int found;
     found = 0;
-    for (player = 0; player < 6 && found == 0; player++) {
+    for (player = 0; player < NUM_PLAYERS && found == 0; player++) {
         enchantments = (unsigned char *)wizard_records[player].enchantments;
-        for (enchantment = 0; enchantment < 24 && found == 0; enchantment++)
-            if ((int)enchantments[enchantment] > 0) found = 1; /* the original's bytes need the (int) */
+        for (enchantment = 0; enchantment < NUM_GLOBAL_ENCHANTMENTS && found == 0; enchantment++)
+            if ((int)enchantments[enchantment] > 0) found = 1;
     }
     return found;
 }

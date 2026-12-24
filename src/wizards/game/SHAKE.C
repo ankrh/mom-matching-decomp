@@ -2,7 +2,7 @@
 /* One frame of a screen shake (Nature's Wrath, Earthquake): draws the screen stored in page 2
    to the back page moved shift_x pixels right and shift_y down, and blacks out the strips
    at the left and top that it uncovers. */
-void far Draw_Screen_Shake_Frame(register int shift_x, register int shift_y)
+void far Draw_Screen_Shake_Frame(int shift_x, int shift_y)
 {
     Copy_Stored_Screen_Shifted(shift_x, shift_y);
     if (shift_x) {
@@ -22,7 +22,7 @@ void far Unused_Blinds_Wipe_To_Back_Page(void)
     int band_top;
 
     for (row = 19; row >= 0; row--) {
-        for (band_top = 0; band_top < 200; band_top = band_top + 20) {
+        for (band_top = 0; band_top < SCREEN_HEIGHT; band_top = band_top + 20) {
             VGA_Copy_Back_Page_Line(0, band_top + row, 319, band_top + row, 0);
         }
     }
@@ -34,12 +34,12 @@ void far Unused_Blinds_Wipe_To_Back_Page(void)
    saves the new background under the cursor. Has no caller. */
 void far Unused_Squares_Wipe_To_Back_Page(void)
 {
-    register int left, top;
+    int left, top;
     int inset;
 
     for (inset = 0; inset < 10; inset++) {
-        for (left = 0; left < 320; left += 20) {
-            for (top = 0; top < 200; top += 20) {
+        for (left = 0; left < SCREEN_WIDTH; left += 20) {
+            for (top = 0; top < SCREEN_HEIGHT; top += 20) {
                 Copy_Back_Page_Square_Ring(left, top, inset);
             }
         }
@@ -49,7 +49,7 @@ void far Unused_Squares_Wipe_To_Back_Page(void)
 
 /* Copies from the back page to the shown page the outline of the 20-by-20 square whose
    top left corner is (left, top), drawn inset pixels in from its edges. */
-void far Copy_Back_Page_Square_Ring(register int left, register int top, int inset)
+void far Copy_Back_Page_Square_Ring(int left, int top, int inset)
 {
     int right, bottom;
 
@@ -70,7 +70,7 @@ void far Copy_Back_Page_Square_Ring(register int left, register int top, int ins
    background under the cursor. Has no caller. */
 void far Unused_Interlaced_Slide_To_Back(void)
 {
-    register int step;
+    int step;
 
     for (step = 0; step < 40; step++) {
         VGA_Interlaced_Slide_Shift();
@@ -86,7 +86,7 @@ void far Unused_Interlaced_Slide_To_Back(void)
 void far Unused_Banded_Slide_To_Back_Page(void)
 {
     int pairs, lead_step;
-    register int step, first_pair;
+    int step, first_pair;
 
     for (step = 0; step < 139; step++) {
         /* The band still sliding: from first_pair, whose own step is lead_step, down pairs row
@@ -115,7 +115,7 @@ void far Unused_Banded_Slide_To_Back_Page(void)
    then flips the pages and saves the background under the cursor. Has no caller. */
 void far Unused_Scroll_Left_To_Back_Page(void)
 {
-    register int step;
+    int step;
 
     for (step = 0; step < 40; step++) {
         Scroll_Screen_Left_Step(step);
@@ -128,7 +128,7 @@ void far Unused_Scroll_Left_To_Back_Page(void)
    then flips the pages and saves the background under the cursor. Has no caller. */
 void far Unused_Scroll_Right_To_Back_Page(void)
 {
-    register int step;
+    int step;
 
     for (step = 0; step < 40; step++) {
         Scroll_Screen_Right_Step(step);

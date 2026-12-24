@@ -18,7 +18,7 @@ int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane
     int count;
     int selected_units[9];
     register int i;
-    register int going_unit;
+    int going_unit;
     group_newly_selected = 1;
     Build_Group_At_Square(player, plane, x, y);
     if (num_cur_group_units == 0) return 0;
@@ -65,7 +65,7 @@ void far Sort_Group_Set_Cur_Unit(void)
             if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) strength = 50;
             if (unit_types[unit_list[next_unit].unit_type].transport_capacity > 0) next_strength = 50;
             if (strength < next_strength)
-                Near_Swap((char *)&cur_group_units[i], (char *)&cur_group_units[i + 1], 4);
+                Near_Swap(&cur_group_units[i], &cur_group_units[i + 1], 4);
         }
     }
     cur_unit = cur_group_units[0].unit;
@@ -83,10 +83,10 @@ void far Sort_Group_Set_Cur_Unit(void)
 void far Build_Group_At_Square(int player, int plane, int x, int y)
 {
     register int i;
-    register int count;
+    int count;
     register int unit;
     count = 0;
-    for (i = 0; i < 9; i++)
+    for (i = 0; i < MAX_STACK_UNITS; i++)
         cur_group_units[i].selected = 0;
     for (i = 0; i < unit_count; i++) {
         unit = i;
@@ -109,21 +109,21 @@ void far Build_Group_At_Square(int player, int plane, int x, int y)
 
 /* Brings square x, y into the map view (top left square *view_x, *view_y, 12 by 10 squares): centres
    the view on it if it is out of view, else scrolls one square if it lies on the edge; redraws the plane's map. */
-void far Show_Square_In_Map_View(register int * view_x, register int * view_y, int x, int y, int plane)
+void far Show_Square_In_Map_View(int * view_x, int * view_y, int x, int y, int plane)
 {
     int col;
     int row;
     int in_view;
     row = y;
     in_view = 0;
-    if (*view_y <= row && *view_y + 10 > row) {
+    if (*view_y <= row && *view_y + MAP_VIEW_HEIGHT > row) {
         col = x;
-        if (*view_x <= col && *view_x + 12 > col) {
+        if (*view_x <= col && *view_x + MAP_VIEW_WIDTH > col) {
             col -= *view_x;
             in_view = 1;
         } else {
             col += MAP_WIDTH;  /* the view may wrap past the last column */
-            if (*view_x <= col && *view_x + 12 > col) {
+            if (*view_x <= col && *view_x + MAP_VIEW_WIDTH > col) {
                 col -= *view_x;
                 in_view = 1;
             }
@@ -142,7 +142,7 @@ void far Show_Square_In_Map_View(register int * view_x, register int * view_y, i
         unused_map_view_pixel_x = map_view_target_x * 20;
         unused_map_view_pixel_y = map_view_target_y * 18;
     } else {
-        Scroll_Map_View_At_Edge(view_x, view_y, x, y, 12, 10);
+        Scroll_Map_View_At_Edge(view_x, view_y, x, y, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT);
     }
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
@@ -151,10 +151,9 @@ void far Show_Square_In_Map_View(register int * view_x, register int * view_y, i
 
 /* Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square
    wherever square x, y lies on its edge, the columns wrapping round; returns 1 if it scrolled. */
-int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, int x, int y, int width, int height)
+int far Scroll_Map_View_At_Edge(int * view_x, int * view_y, int x, int y, int width, int height)
 {
-    register int scrolled;
-    /* the "*v = *v + n" and "*v = *v - 1" lines below need that form, not "+=" or "-=", for the game's bytes */
+    int scrolled;
     scrolled = 0;
     if (*view_x == x) {
         --*view_x;
@@ -194,12 +193,12 @@ int far Empty_Selected_Units_Hook(int count, int * unused_units)
     return 0;
 }
 
-/* Gives the group's selected units an order: 0 none (all units), 1 Patrol, 2 build road, 3 go to square
-   dest_x, dest_y (all units ordered 0, 3 or 4), 4 Done, 5 Wait, 8 Purify; then redraws the map at *view_x,
+/* Gives the group's selected units an order (an ORDER_ constant): ORDER_NONE goes to all its
+   units, ORDER_GO_TO to square (dest_x, dest_y) to all with no order, Go To or Done; then redraws the map at *view_x,
    *view_y, *plane. */
 void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * plane, int order, int dest_x, int dest_y)
 {
-    register int i;
+    int i;
     register int unit;
     int count;
     int type;
@@ -232,7 +231,7 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
                 cur_group_units[i].selected = 0;
                 unit_list[unit].finished = 1;
                 unit_list[unit].order = ORDER_DONE;
-                unit_list[unit].road_turns_left = -1;
+                unit_list[unit].road_turns_left = NOT_BUILDING_ROAD;
                 unit_list[unit].moves = 0;
                 unit_list[unit].dest_x = 0;
                 unit_list[unit].dest_y = 0;
@@ -255,7 +254,7 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             unit_list[unit].order = ORDER_NONE;
-            unit_list[unit].road_turns_left = -1;
+            unit_list[unit].road_turns_left = NOT_BUILDING_ROAD;
             if (unit_list[unit].moves > 0) {
                 cur_group_units[i].selected = 1;
                 unit_list[unit].finished = 0;
@@ -275,7 +274,7 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
                 unit_list[unit].order = ORDER_GO_TO;
                 unit_list[unit].dest_x = dest_x;
                 unit_list[unit].dest_y = dest_y;
-                unit_list[unit].road_turns_left = -1;
+                unit_list[unit].road_turns_left = NOT_BUILDING_ROAD;
             }
         }
         break;
@@ -291,7 +290,7 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
                     unit_list[unit].moves = 0;
                     unit_list[unit].dest_x = 0;
                     unit_list[unit].dest_y = 0;
-                    unit_list[unit].road_turns_left = -1;
+                    unit_list[unit].road_turns_left = NOT_BUILDING_ROAD;
                 }
             }
         }
@@ -315,9 +314,9 @@ int far Move_Group_Through_Earth_Gate(int x, int y, int plane)
     int scouting_range;
     int num_units_there;
     int num_moving;
-    int units_there[9];
+    int units_there[MAX_STACK_UNITS];
     register int unit;
-    register int i;
+    int i;
 
     if (num_cur_group_units < 1)
         return 0;
@@ -325,7 +324,7 @@ int far Move_Group_Through_Earth_Gate(int x, int y, int plane)
     if (to_city == -1)
         return 0;
     List_Owner_Units_At(x, y, plane, human_player, &num_units_there, units_there);
-    if (num_units_there >= 9)
+    if (num_units_there >= MAX_STACK_UNITS)
         return 0;
     num_moving = 0;
     moved = 0;
@@ -341,14 +340,14 @@ int far Move_Group_Through_Earth_Gate(int x, int y, int plane)
                 && unit_list[unit].moves > 0)
                 num_moving++;
         }
-        if (num_moving + num_units_there <= 9) {
+        if (num_moving + num_units_there <= MAX_STACK_UNITS) {
             for (i = 0; i < num_cur_group_units; i++) {
                 unit = cur_group_units[i].unit;
                 if (unit_list[unit].finished == 0 && cur_group_units[i].selected == 1
                     && unit_list[unit].moves > 0) {
                     unit_list[unit].x = city_list[to_city].x;
                     unit_list[unit].y = city_list[to_city].y;
-                    unit_list[unit].moves = unit_list[unit].moves - 2;  /* in half moves */
+                    unit_list[unit].moves -= 2;  /* in half moves */
                     if (unit_list[unit].moves < 1)
                         unit_list[unit].finished = 1;
                 }
@@ -370,9 +369,9 @@ int far Move_Group_Through_Earth_Gate(int x, int y, int plane)
 /* Opens the overland unit view (Ok and Dismiss) of a unit at screen 31, 6, zooming out from
    the rectangle left, top, right, bottom where the unit was clicked; loads the unit into
    battle_unit first, for the stats the view shows. */
-void far Show_Overland_Unit_View(register int unit, int left, int top, int right, int bottom)
+void far Show_Overland_Unit_View(int unit, int left, int top, int right, int bottom)
 {
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     Load_Battle_Unit(unit, battle_unit);
     Run_Overland_Unit_View(31, 6, left, top, right, bottom, UNIT_VIEW_OVERLAND, unit);
 }

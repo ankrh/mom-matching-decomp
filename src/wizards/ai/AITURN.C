@@ -27,7 +27,7 @@ int far AI_Will_Hire_Mercenary(int player, int cost)
 void far AI_Take_Overland_Turn(void)
 {
     register int player;
-    register int i;
+    int i;
     /* a unit off the map loses its owner */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane < PLANE_ARCANUS || unit_list[i].plane > PLANE_MYRROR) {
@@ -87,7 +87,7 @@ void far AI_Take_Overland_Turn(void)
            and Count_Down_Peace_Turns puts them back to 0. Fixed in CP 1.60 (W223DIPL). */
         for (i = 0; i < num_players; i++)
             if (wizard_records[player].peace_turns[i] != 0)
-                wizard_records[player].peace_turns[i] = wizard_records[player].peace_turns[i] - 1;
+                wizard_records[player].peace_turns[i] -= 1;
         AI_Manage_City_Production(player);
         AI_Build_Square_Threats(player);
         AI_Update_Landmass_Plans(player);
@@ -97,17 +97,17 @@ void far AI_Take_Overland_Turn(void)
     }
     Map_EMM_Data();
     for (i = 0; i < unit_count; i++)
-        if (unit_list[i].owner != 0) unit_list[i].move_blocked = 0;
+        if (unit_list[i].owner != PLAYER_HUMAN) unit_list[i].move_blocked = 0;
     for (player = 1; player < num_players; player++)
         if ((time_stop_player == 0 || time_stop_player - 1 == player) &&
             (wizard_fortresses[player].active == 1 || wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN))
             Carry_Out_Unit_Orders(player);
-    /* then the neutral player's (5) cities and units */
+    /* then the neutral player's cities and units */
     Map_EMM_Data();
-    AI_Manage_City_Production(5);
+    AI_Manage_City_Production(PLAYER_NEUTRAL);
     AI_Set_Neutral_City_Farmers();
     AI_Send_Neutral_Groups();
-    Carry_Out_Unit_Orders(5);
+    Carry_Out_Unit_Orders(PLAYER_NEUTRAL);
     AI_Spawn_Raiders();
     AI_Spawn_Rampaging_Monsters();
     AI_Trim_Neutral_Garrisons();
@@ -121,7 +121,7 @@ void far AI_Take_Overland_Turn(void)
 void far AI_Evaluate_Landmasses(int player)
 {
     int landmass, plane, surplus;
-    register int i;
+    int i;
     for (i = 0; i < NUM_LANDMASSES; i++) {
         ai_landmass_own_strength[0][i] = 0; ai_landmass_own_strength[1][i] = 0;
         ai_landmass_enemy_strength[0][i] = 0; ai_landmass_enemy_strength[1][i] = 0;
@@ -138,7 +138,7 @@ void far AI_Evaluate_Landmasses(int player)
         landmass = square_landmass[plane][enemy_groups[i].y][enemy_groups[i].x];
         if (landmass < NUM_LANDMASSES) ai_landmass_enemy_strength[plane][landmass] += enemy_groups[i].strength / 10;
     }
-    for (i = 0; i < 102; i++) {
+    for (i = 0; i < NUM_LAIR_SITES; i++) {
         if (lair_sites[i].active == 1) {
             plane = lair_sites[i].plane;
             landmass = square_landmass[plane][lair_sites[i].y][lair_sites[i].x];
@@ -160,7 +160,7 @@ void far AI_Evaluate_Landmasses(int player)
             unused_ai_landmass_enemy_value[plane][landmass] += ai_city_enemy_value[i];
         }
     }
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < NUM_NODES; i++) {
         plane = magic_nodes[i].plane;
         landmass = square_landmass[plane][magic_nodes[i].y][magic_nodes[i].x];
         if (landmass < NUM_LANDMASSES) {
@@ -170,7 +170,7 @@ void far AI_Evaluate_Landmasses(int player)
                 unused_ai_landmass_enemy_value[plane][landmass] += magic_nodes[i].power * (game_magic + 1) * 2;
         }
     }
-    for (plane = 0; plane < 2; plane++) {
+    for (plane = 0; plane < NUM_PLANES; plane++) {
         for (landmass = 0; landmass < NUM_LANDMASSES; landmass++) {
             surplus = ai_landmass_own_strength[plane][landmass] -
                 ai_landmass_own_value[plane][landmass] / 10 - ai_landmass_enemy_strength[plane][landmass];
@@ -199,7 +199,7 @@ int far AI_Set_Power_Distribution(int player)
     int roll;
     int skill;
     int mana;
-    int share;  /* 0 mana, 1 skill, 2 research */
+    int share;  /* SHARE_ constants */
 
     skill = Calculate_Wizard_Skill(player);
     mana = wizard_records[player].mana;
@@ -208,8 +208,8 @@ int far AI_Set_Power_Distribution(int player)
         return 0;
     wizard_records[player].power_distribution_timer = Roll_Die(10) + 15;
     learnable = 0;
-    for (realm = 0; realm < 6 && learnable == 0; realm++) {
-        for (spell = 0; spell < 40 && learnable == 0; spell++) {
+    for (realm = 0; realm < NUM_REALMS && learnable == 0; realm++) {
+        for (spell = 0; spell < SPELLS_PER_REALM && learnable == 0; spell++) {
             if (wizard_records[player].spell_status[realm][spell] == SPELL_STATUS_LEARNABLE)
                 learnable++;
         }
@@ -228,40 +228,40 @@ int far AI_Set_Power_Distribution(int player)
         for (roll = 0; roll < 5; roll++) {
             share = Roll_Die(3) - 1;
             if (wizard_records[player].objective == OBJECTIVE_THEURGIST && Roll_Die(3) == 1)
-                share = 2;
+                share = SHARE_RESEARCH;
             if (wizard_records[player].objective == OBJECTIVE_MILITARIST && Roll_Die(3) == 1)
-                share = 1;
+                share = SHARE_SKILL;
             if (wizard_records[player].objective == OBJECTIVE_PERFECTIONIST && Roll_Die(3) == 1)
-                share = 0;
+                share = SHARE_MANA;
             if (Calculate_Wizard_Skill(player) > 100 && Roll_Die(3) == 1)
-                share = 2;
+                share = SHARE_RESEARCH;
             if (wizard_records[player].alchemy != 0 && Roll_Die(3) == 1)
-                share = 0;
+                share = SHARE_MANA;
             if (wizard_records[player].ai_mode == 6 && Roll_Die(3) == 1)  /* never: AI_Set_Mode sets 0..5 */
-                share = 0;
+                share = SHARE_MANA;
             if (wizard_records[player].ai_mode == AI_MODE_RESEARCH && Roll_Die(3) == 1)
-                share = 2;
+                share = SHARE_RESEARCH;
             if (wizard_records[player].ai_mode == AI_MODE_SKILL && Roll_Die(3) == 1)
-                share = 1;
+                share = SHARE_SKILL;
             if (wizard_records[player].mana < game_turn * 3 && Roll_Die(2) == 1)
-                share = 0;
+                share = SHARE_MANA;
             if (wizard_records[player].mana > 1000) {
                 if (Roll_Die(2) == 1)
-                    share = 2;
+                    share = SHARE_RESEARCH;
                 else
-                    share = 1;
+                    share = SHARE_SKILL;
             }
             /* no more skill while mana is under a quarter of it */
-            if (share == 1 && mana * 4 < skill)
-                share = 0;
+            if (share == SHARE_SKILL && mana * 4 < skill)
+                share = SHARE_MANA;
             switch (share) {
-            case 1:
+            case SHARE_SKILL:
                 wizard_records[player].skill_percent += 10;
                 break;
-            case 0:
+            case SHARE_MANA:
                 wizard_records[player].mana_percent += 10;
                 break;
-            case 2:
+            case SHARE_RESEARCH:
                 wizard_records[player].research_percent += 10;
                 break;
             }
@@ -269,7 +269,7 @@ int far AI_Set_Power_Distribution(int player)
         /* BUG: a computer wizard researching Fire Elemental puts 70% of its power into research,
            10% into casting skill and 20% into mana whatever its rolls, and one researching Spell of
            Mastery gets no such push. The test is for researching_spell SPELL_FIRE_ELEMENTAL (90)
-           where SPELL_SPELL_OF_MASTERY (213) was meant, the same mix-up as in
+           where SPELL_SPELL_OF_MASTERY was meant, the same mix-up as in
            AI_Choose_Target_Landmass. */
         if (wizard_records[player].researching_spell == SPELL_FIRE_ELEMENTAL) {
             wizard_records[player].research_percent = 70;
@@ -297,7 +297,8 @@ int far Wizard_Knows_Spell(int player, int spell)
 {
     if (spell == SPELL_NONE)
         return 0;
-    if (wizard_records[player].spell_status[(spell - 1) / 40][(spell - 1) % 40] == SPELL_STATUS_KNOWN)
+    if (wizard_records[player].spell_status[(spell - 1) / SPELLS_PER_REALM][(spell -
+        1) % SPELLS_PER_REALM] == SPELL_STATUS_KNOWN)
         return 1;
     return 0;
 }
@@ -305,10 +306,10 @@ int far Wizard_Knows_Spell(int player, int spell)
 /* Returns how many spells wizard `player` knows, over all realms. */
 int far Count_Known_Spells(int player)
 {
-    register int realm, spell, count;
+    int realm, spell, count;
     count = 0;
-    for (realm = 0; realm < 6; realm++)
-        for (spell = 0; spell < 40; spell++)
+    for (realm = 0; realm < NUM_REALMS; realm++)
+        for (spell = 0; spell < SPELLS_PER_REALM; spell++)
             if (wizard_records[player].spell_status[realm][spell] == SPELL_STATUS_KNOWN)
                 count++;
     return count;
@@ -316,7 +317,7 @@ int far Count_Known_Spells(int player)
 
 /* Surveys the map for computer wizard `player`: values its and its enemies' cities, gathers its
    own and all other units by square into groups, rates the forces at each city and counts its
-   transports. It also handles the neutral player (5), which no caller passes.
+   transports. It also handles the neutral player, which no caller passes.
    Changed in CP 1.60 (IW136): a group is marked as holding a hero only for unit types below 34, no
    longer up to 39, which take in ships, the Catapult and Barbarian Spearmen.
    Changed in CP 1.60 (W279AI): an enemy's fortress city adds 7, not 200, to its value as a target
@@ -336,7 +337,7 @@ void far AI_Survey_Cities_And_Groups(int player)
     int melds;
     int crosses_water;
     int k;
-    register int unit;
+    int unit;
 
     for (city = 0; city < city_count; city++) {
         unused_ai_city_enemy_strength[city] = 0;
@@ -358,7 +359,7 @@ void far AI_Survey_Cities_And_Groups(int player)
             if (wizard_fortresses[player].x == city_list[city].x && wizard_fortresses[player].y == city_list[city].y &&
                 wizard_fortresses[player].plane == city_list[city].plane)
                 ai_city_own_value[city] += game_turn * 2;
-        } else if ((wizard_records[player].hostility[owner] >= 2 &&
+        } else if ((wizard_records[player].hostility[owner] >= HOSTILITY_HOSTILE &&
             wizard_records[player].peace_turns[owner] == 0) || owner == PLAYER_NEUTRAL) {
             ai_city_enemy_value[city] = city_list[city].population;
             if (city_list[city].race == RACE_BEASTMEN || city_list[city].race == RACE_DARK_ELF ||
@@ -373,7 +374,7 @@ void far AI_Survey_Cities_And_Groups(int player)
                enemies' cities. `unit`, not yet set here, indexes city_list where `city` was likely
                meant; it holds the caller's `player`, left in SI, so every enemy city's value is
                doubled, or none is, by whether city number `player` is the human's. */
-            if (city_list[unit].owner == 0)
+            if (city_list[unit].owner == PLAYER_HUMAN)
                 ai_city_enemy_value[city] *= 2;
         }
     }
@@ -389,19 +390,17 @@ void far AI_Survey_Cities_And_Groups(int player)
         if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_MELD_WITH_NODE) melds = 1; else melds = 0;
         if (unit_list[unit].owner == player) {
             if (ai_num_own_groups < 80) {
-                /* `x = x | n`, `x = x + 1` and `x = x - 1` on the groups' char fields, not `|=`,
-                   `++` or `--`: the bytes need them. */
                 found = 0;
                 for (j = 0; j < ai_num_own_groups && found == 0; j++) {
                     if (unit_list[unit].x == ai_own_groups[j].x && unit_list[unit].y == ai_own_groups[j].y &&
                         unit_list[unit].plane == ai_own_groups[j].plane) {
-                        ai_own_groups[j].num_units = ai_own_groups[j].num_units + 1;
+                        ai_own_groups[j].num_units += 1;
                         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                             ai_own_groups[j].flags = ai_own_groups[j].flags | AI_GROUP_TRANSPORT;
                             ai_own_groups[j].transport_room += unit_types[unit_list[unit].unit_type].transport_capacity;
                             rating = 0;
                         } else if (crosses_water == 0 && flying == 0) {
-                            ai_own_groups[j].transport_room = ai_own_groups[j].transport_room - 1;
+                            ai_own_groups[j].transport_room -= 1;
                         }
                         if (unit_types[unit_list[unit].unit_type].construction > 0) {
                             ai_own_groups[j].flags = ai_own_groups[j].flags | AI_GROUP_CONSTRUCTION;
@@ -579,7 +578,7 @@ void far AI_Survey_Cities_And_Groups(int player)
        unused_ai_city_enemy_strength, in ai_own_groups, which follows it. The doubled threats
        themselves are never read. Fixed in CP 1.60 (W467FIX). */
     for (unit = 0; unit < ai_num_enemy_groups; unit++)
-        if (wizard_records[player].hostility[owner] == 2)
+        if (wizard_records[player].hostility[owner] == HOSTILITY_HOSTILE)
             unused_ai_city_enemy_strength[unit] *= 2;
     /* BUG: a computer wizard's Wind Walking groups are not marked as able to cross water; its
        group numbered as the cities are many is instead, or with 80 cities or more a byte of an
@@ -598,12 +597,12 @@ void far AI_Survey_Cities_And_Groups(int player)
    `player` is hostile to and has no peace turns left with.
    Changed in CP 1.60 (W271FIX): a wizard counts as hostile only once contacted, so curses are not
    aimed at wizards not met or already gone. */
-void far AI_List_Hostile_Wizards(register int player)
+void far AI_List_Hostile_Wizards(int player)
 {
-    register int other;
+    int other;
     ai_num_hostile_wizards = 0;
     for (other = 0; other < num_players; other++) {
-        if (wizard_records[player].hostility[other] >= 2 &&
+        if (wizard_records[player].hostility[other] >= HOSTILITY_HOSTILE &&
             wizard_records[player].peace_turns[other] == 0 && player != other) {
             ai_hostile_wizards[ai_num_hostile_wizards] = other;
             ai_num_hostile_wizards++;
@@ -618,11 +617,11 @@ void far AI_List_Hostile_Wizards(register int player)
 int far Unused_AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plane)
 {
     int best_landmass, min_surplus;
-    register int plane, landmass, best_plane;
+    int plane, landmass, best_plane;
     best_landmass = -1;
     best_plane = -1;
     min_surplus = 10000;
-    for (plane = 0; plane < 2; plane++)
+    for (plane = 0; plane < NUM_PLANES; plane++)
         for (landmass = 0; landmass < NUM_LANDMASSES; landmass++)
             if (ai_landmass_own_value[plane][landmass] != 0 && ai_landmass_surplus[plane][landmass] < min_surplus) {
                 best_landmass = landmass;
@@ -638,7 +637,7 @@ int far Unused_AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plan
 /* Returns how many units, of any owner, stand on square `x`, `y` of `plane`. */
 int far Count_Units_At(int x, int y, int plane)
 {
-    register int count, unit;
+    int count, unit;
     count = 0;
     for (unit = 0; unit < unit_count; unit++)
         if (unit_list[unit].x == x && unit_list[unit].y == y &&
@@ -673,7 +672,7 @@ void far AI_Balance_Gold_And_Mana(int player)
         wizard_records[player].gold = 0;
     } else if (wizard_records[player].alchemy == 1) {
         if (game_turn < 150) {
-            total = (long)wizard_records[player].gold + (long)wizard_records[player].mana;
+            total = wizard_records[player].gold + (long)wizard_records[player].mana;
             gold = total * 9 / 10;
             if (gold > 30000L) gold = 30000L;
             mana = total - gold;
@@ -690,7 +689,7 @@ void far AI_Balance_Gold_And_Mana(int player)
     } else {
         if (wizard_records[player].mana == 0) {  /* half its gold at half rate */
             wizard_records[player].mana = wizard_records[player].gold / 4;
-            wizard_records[player].gold = wizard_records[player].gold / 2;
+            wizard_records[player].gold /= 2;
         }
         if (Roll_Die(10) == 1) {
             if (wizard_records[player].mana < wizard_records[player].gold / 5) {
@@ -740,8 +739,8 @@ void far AI_Balance_Gold_And_Mana(int player)
    again. */
 void far AI_Set_Tax_Rate_And_Farmers(int player_arg)
 {
-    register int player = player_arg;  /* a copy in a register; a register parameter compiles otherwise */
-    register int city;
+    register int player = player_arg;
+    int city;
     int unused1, unused2, unused3;  /* set to 0 and never read: they hold their places in the frame */
     int tries, gold, mana, food;
     unused1 = 0;
@@ -762,7 +761,7 @@ void far AI_Set_Tax_Rate_And_Farmers(int player_arg)
         while (food > 0 && tries < 50) {
             city = Roll_Die(city_count) - 1;
             if (city_list[city].owner == player && city_list[city].farmers < city_list[city].population) {
-                city_list[city].farmers = city_list[city].farmers + 1;
+                city_list[city].farmers += 1;
                 food -= 2;
             }
             tries++;
@@ -808,7 +807,7 @@ void far AI_Trim_Settlers_And_Engineers(int player)
     int landmass;
     int settlers[NUM_LANDMASSES];
     int engineers[NUM_LANDMASSES];
-    register int unit;
+    int unit;
     /* BUG: a computer wizard's settler or engineer is disbanded when another of its own stands on
        the same-numbered landmass of the other plane. settlers and engineers count by landmass
        number alone, though each plane numbers its landmasses from 1. Fixed in CP 1.60 (W334AI). */
@@ -822,14 +821,14 @@ void far AI_Trim_Settlers_And_Engineers(int player)
                 landmass = square_landmass[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
                 if (landmass != 0 && landmass < NUM_LANDMASSES) {
                     settlers[landmass]++;
-                    if (settlers[landmass] > 1) Remove_Unit(unit, 0);
+                    if (settlers[landmass] > 1) Remove_Unit(unit, REMOVE_KILLED);
                 }
             }
             if (unit_types[unit_list[unit].unit_type].construction > 0 && game_turn > 200) {
                 landmass = square_landmass[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
                 if (landmass != 0 && landmass < NUM_LANDMASSES) {
                     engineers[landmass]++;
-                    if (engineers[landmass] > 1) Remove_Unit(unit, 0);
+                    if (engineers[landmass] > 1) Remove_Unit(unit, REMOVE_KILLED);
                 }
             }
         }
@@ -841,12 +840,12 @@ void far AI_Trim_Settlers_And_Engineers(int player)
    Changed in CP 1.60 (W227AI): the computer no longer disbands its units in Stasis. */
 void far AI_Disband_Units_In_Stasis(void)
 {
-    register int unit;
+    int unit;
     for (unit = 0; unit < unit_count; unit++)
-        if (unit_list[unit].owner != 0 && (unit_list[unit].mutations & (MUTATION_STASIS_FIRST_TURN |
+        if (unit_list[unit].owner != PLAYER_HUMAN && (unit_list[unit].mutations & (MUTATION_STASIS_FIRST_TURN |
             MUTATION_STASIS)) &&
             unit_types[unit_list[unit].unit_type].resistance < 7)
-            Remove_Unit(unit, 0);
+            Remove_Unit(unit, REMOVE_KILLED);
 }
 
 /* Maps CONTXXX's four EMM pages into the page frame and points the AI's work tables (the landmass
@@ -857,30 +856,30 @@ void far Map_AI_Tables(void)
     int i;
 
     EMM_Map_Four_Pages_Multiple(0, contxxx_emm_handle);
-    landmass_square_x[0] = (char far *)Segment_To_Far_Pointer(emm_page_frame);
-    landmass_square_x[1] = (char far *)Segment_To_Far_Pointer(emm_page_frame + 100);
-    landmass_square_y[0] = (char far *)Segment_To_Far_Pointer(emm_page_frame + 200);
-    landmass_square_y[1] = (char far *)Segment_To_Far_Pointer(emm_page_frame + 300);
+    landmass_square_x[0] = Segment_To_Far_Pointer(emm_page_frame);
+    landmass_square_x[1] = Segment_To_Far_Pointer(emm_page_frame + 100);
+    landmass_square_y[0] = Segment_To_Far_Pointer(emm_page_frame + 200);
+    landmass_square_y[1] = Segment_To_Far_Pointer(emm_page_frame + 300);
     landmass_square_next[0] = Segment_To_Far_Pointer(emm_page_frame + 400);
     landmass_square_next[1] = Segment_To_Far_Pointer(emm_page_frame + 600);
     landmass_square_heads[0] = Segment_To_Far_Pointer(emm_page_frame + 800);
     landmass_square_heads[1] = Segment_To_Far_Pointer(emm_page_frame + 825);
-    ai_group_x = (signed char far *)Segment_To_Far_Pointer(emm_page_frame + 850);
-    ai_group_y = (signed char far *)Segment_To_Far_Pointer(emm_page_frame + 860);
-    ai_group_plane = (signed char far *)Segment_To_Far_Pointer(emm_page_frame + 870);
-    ai_group_types = (signed char far *)Segment_To_Far_Pointer(emm_page_frame + 880);
-    ai_group_sizes = (signed char far *)Segment_To_Far_Pointer(emm_page_frame + 890);
-    ai_square_threats[0] = (unsigned far *)Segment_To_Far_Pointer(emm_page_frame + 900);
-    ai_square_threats[1] = (unsigned far *)Segment_To_Far_Pointer(emm_page_frame + 1500);
-    coastal_square_x[0] = (char far *)Segment_To_Far_Pointer(emm_page_frame + 2100);
-    coastal_square_x[1] = (char far *)Segment_To_Far_Pointer(emm_page_frame + 2200);
-    coastal_square_y[0] = (char far *)Segment_To_Far_Pointer(emm_page_frame + 2300);
-    coastal_square_y[1] = (char far *)Segment_To_Far_Pointer(emm_page_frame + 2400);
+    ai_group_x = Segment_To_Far_Pointer(emm_page_frame + 850);
+    ai_group_y = Segment_To_Far_Pointer(emm_page_frame + 860);
+    ai_group_plane = Segment_To_Far_Pointer(emm_page_frame + 870);
+    ai_group_types = Segment_To_Far_Pointer(emm_page_frame + 880);
+    ai_group_sizes = Segment_To_Far_Pointer(emm_page_frame + 890);
+    ai_square_threats[0] = Segment_To_Far_Pointer(emm_page_frame + 900);
+    ai_square_threats[1] = Segment_To_Far_Pointer(emm_page_frame + 1500);
+    coastal_square_x[0] = Segment_To_Far_Pointer(emm_page_frame + 2100);
+    coastal_square_x[1] = Segment_To_Far_Pointer(emm_page_frame + 2200);
+    coastal_square_y[0] = Segment_To_Far_Pointer(emm_page_frame + 2300);
+    coastal_square_y[1] = Segment_To_Far_Pointer(emm_page_frame + 2400);
     coastal_square_next[0] = Segment_To_Far_Pointer(emm_page_frame + 2500);
     coastal_square_next[1] = Segment_To_Far_Pointer(emm_page_frame + 2700);
     coastal_square_heads[0] = Segment_To_Far_Pointer(emm_page_frame + 2900);
     coastal_square_heads[1] = Segment_To_Far_Pointer(emm_page_frame + 3000);
-    for (i = 0; i < 80; i++) {
+    for (i = 0; i < MAX_AI_GROUPS; i++) {
         ai_group_units[i] = Segment_To_Far_Pointer(emm_page_frame + i * 2 + 3200);
     }
 }
@@ -896,7 +895,7 @@ void far Build_Landmass_Square_Lists(void)
     int num_squares[2];
     int landmass;
     int last;
-    register int plane;
+    int plane;
 
     Map_AI_Tables();
     for (i = 0; i < NUM_LANDMASSES; i++) {
@@ -909,7 +908,7 @@ void far Build_Landmass_Square_Lists(void)
     }
     num_squares[0] = 0;
     num_squares[1] = 0;
-    for (plane = 0; plane < 2; plane++) {
+    for (plane = 0; plane < NUM_PLANES; plane++) {
         for (y = 0; y < MAP_HEIGHT; y++) {
             for (x = 0; x < MAP_WIDTH; x++) {
                 landmass = square_landmass[plane][y][x];
@@ -950,7 +949,7 @@ void far Build_Coastal_Square_Lists(void)
     int dx;
     int dy;
     int coastal;
-    register int plane;
+    int plane;
 
     Map_AI_Tables();
     /* BUG: the computer may take another island's coast for a landmass's own: a landmass numbered
@@ -963,7 +962,7 @@ void far Build_Coastal_Square_Lists(void)
     }
     num_squares[0] = 0;
     num_squares[1] = 0;
-    for (plane = 0; plane < 2; plane++) {
+    for (plane = 0; plane < NUM_PLANES; plane++) {
         for (y = 0; y < MAP_HEIGHT; y++) {
             for (x = 0; x < MAP_WIDTH; x++) {
                 landmass = square_landmass[plane][y][x];

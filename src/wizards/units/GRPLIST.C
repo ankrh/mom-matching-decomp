@@ -17,7 +17,7 @@ char unused_C2D6[2];
 int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
 {
     int input, unused_hovered, skip_draw, chosen_unit, unused_block, unused_x_hotkey;
-    register int i, done;   /* done: 1 on Esc, -1 when a unit is picked */
+    int i, done;   /* done: 1 on Esc, -1 when a unit is picked */
     Load_Pictures_For_Group_List();
     Load_Picture_Base_Palette(group_list_top_picture);
     Apply_Palette();
@@ -26,14 +26,14 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
     Save_Back_Page_To_Page_2();
     chosen_unit = -1;
     group_list_unit = unit;
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     group_list_units = Near_Allocate_Next(18);
     group_list_row_controls = Near_Allocate_Next(18);
     group_list_owner = unit_list[group_list_unit].owner;
     group_list_count = 0;
-    for (i = 0; i < unit_count && group_list_count < 9; i++) {
+    for (i = 0; i < unit_count && group_list_count < MAX_STACK_UNITS; i++) {
         if (unit_list[i].owner == unit_list[group_list_unit].owner &&
             (unit_list[i].plane == unit_list[group_list_unit].plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == unit_list[group_list_unit].x &&
@@ -105,11 +105,11 @@ void far Draw_Group_List(void)
     int row_x, row_y, unit_type;
     char font_colors[6];
     int icon_picture, stat_x, stat_y, stats[5], saved_unit_type;
-    register int i, stat;
+    int i, stat;
 
     /* the neutral player: past the 5 records, unused_neutral_banner, already 5 */
     if (group_list_owner == PLAYER_NEUTRAL)
-        wizard_records[group_list_owner].banner = 5;
+        wizard_records[group_list_owner].banner = BANNER_NEUTRAL;
     font_colors[0] = banner_colors[6][wizard_records[group_list_owner].banner];
     font_colors[1] = banner_colors[6][wizard_records[group_list_owner].banner];
     font_colors[2] = banner_colors[6][wizard_records[group_list_owner].banner];
@@ -120,7 +120,7 @@ void far Draw_Group_List(void)
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Set_Text_Shadow_Color(0);
     for (i = 0; i < 50; i++)
-        help_regions[i].help_entry = -1;
+        help_regions[i].help_entry = HELP_NONE;
     Set_Draw_To_Back_Page();
     Redraw_Zoom_Beam();
     Set_Window(0, 0, 319, group_list_bottom);
@@ -137,17 +137,17 @@ void far Draw_Group_List(void)
         strcat(text_buf, " Units");
     }
     Set_Font_Style_Outline(4, 15, 0, 0);
-    Set_Text_Shadow_Color(252);
+    Set_Text_Shadow_Color(0xFC);
     Draw_String_Centered(group_list_left + 118, group_list_top + 7, text_buf);
     row_x = group_list_left + group_list_rows_left;
     row_y = group_list_top + group_list_rows_top;
     for (i = 0; i < group_list_count; i++) {
         unit_type = unit_list[group_list_units[i]].unit_type;
         Draw_Unit_With_Banner(row_x, row_y, group_list_units[i],
-                  unit_list[group_list_units[i]].owner == human_player ? 1 : 3);
+                  unit_list[group_list_units[i]].owner == human_player ? DRAW_UNIT_SELECTED : DRAW_UNIT_OF_OTHER);
         index = unit_list[group_list_units[i]].hero_idx;
         if (index != -1)
-            strcpy(text_buf, wizard_records[(int)unit_list[group_list_units[i]].owner].heroes[index].name);
+            strcpy(text_buf, wizard_records[unit_list[group_list_units[i]].owner].heroes[index].name);
         else
             strcpy(text_buf, unit_types[unit_type].name);
         font_colors[0] = 0xC5;
@@ -156,7 +156,7 @@ void far Draw_Group_List(void)
         font_colors[3] = -1;
         Set_Font_Colors(2, font_colors);
         Set_Font_Style_Outline(2, 15, 0, 0);
-        Set_Text_Shadow_Color(251);
+        Set_Text_Shadow_Color(0xFB);
         Draw_String(row_x + 24, row_y + 5, text_buf);
         saved_unit_type = unit_list[group_list_units[i]].unit_type;
         Load_Battle_Unit(group_list_units[i], battle_unit);
@@ -165,7 +165,7 @@ void far Draw_Group_List(void)
         font_colors[1] = 0xFC;
         Set_Font_Colors(1, font_colors);
         Set_Font(1, 15, 0, 0);
-        Set_Text_Shadow_Color(252);
+        Set_Text_Shadow_Color(0xFC);
         stat_x = group_list_left + 140;
         stat_y = row_y + 7;
         stats[0] = battle_unit->melee;
@@ -188,32 +188,32 @@ void far Draw_Group_List(void)
                 help_regions[i * 5 + stat].y2 = stat_y + 5;
                 switch (stat) {
                 case 0:
-                    help_regions[i * 5 + stat].help_entry = 383;
+                    help_regions[i * 5 + stat].help_entry = HELP_ON_UNIT_MELEE;
                     Get_Melee_Icon(battle_unit->weapon_quality, &index);
                     icon_picture = stat_icon_pictures[index];
                     break;
                 case 1:
-                    help_regions[i * 5 + stat].help_entry = 387;
+                    help_regions[i * 5 + stat].help_entry = HELP_ON_UNIT_RANGE;
                     Get_Range_Icon(battle_unit->ranged_attack_type, &index);
                     icon_picture = stat_icon_pictures[index];
                     break;
                 case 2:
-                    help_regions[i * 5 + stat].help_entry = 393;
-                    icon_picture = stat_icon_pictures[9];
+                    help_regions[i * 5 + stat].help_entry = HELP_ON_UNIT_ARMOR;
+                    icon_picture = stat_icon_pictures[STAT_ICON_DEFENSE];
                     break;
                 case 3:
-                    help_regions[i * 5 + stat].help_entry = 395;
-                    icon_picture = stat_icon_pictures[10];
+                    help_regions[i * 5 + stat].help_entry = HELP_ON_UNIT_HITS;
+                    icon_picture = stat_icon_pictures[STAT_ICON_HITS];
                     break;
                 case 4:
-                    help_regions[i * 5 + stat].help_entry = 382;
-                    Get_Movement_Icon((signed char)battle_unit->movement_flags, &index);
+                    help_regions[i * 5 + stat].help_entry = HELP_ON_UNIT_MOVES;
+                    Get_Movement_Icon(battle_unit->movement_flags, &index);
                     icon_picture = stat_icon_pictures[index];
                     break;
                 }
                 Draw_Picture(stat_x + 1, stat_y - 2, icon_picture);
-                VGA_Draw_Line(stat_x + 1, stat_y - 1, stat_x + 1, stat_y + 5, 197);
-                VGA_Draw_Line(stat_x + 1, stat_y + 5, stat_x + 9, stat_y + 5, 246);
+                VGA_Draw_Line(stat_x + 1, stat_y - 1, stat_x + 1, stat_y + 5, 0xC5);
+                VGA_Draw_Line(stat_x + 1, stat_y + 5, stat_x + 9, stat_y + 5, 0xF6);
             }
             stat_x += 20;
         }
@@ -223,7 +223,7 @@ void far Draw_Group_List(void)
     help_regions[group_list_count * 5].y1 = group_list_top;
     help_regions[group_list_count * 5].x2 = group_list_left + 237;
     help_regions[group_list_count * 5].y2 = group_list_bottom + 4;
-    help_regions[group_list_count * 5].help_entry = 503;
+    help_regions[group_list_count * 5].help_entry = HELP_ON_UNIT_LIST;
     Step_Unit_Glow();
 }
 
@@ -232,9 +232,9 @@ void far Draw_Group_List(void)
 void far Add_Group_List_Controls(int pick_unit)
 {
     int row_x;
-    register int i, row_y;
+    int i, row_y;
 
-    for (i = 0; i < 9; i++)
+    for (i = 0; i < MAX_STACK_UNITS; i++)
         group_list_row_controls[i] = NO_CONTROL;
     unused_group_list_control = NO_CONTROL;
     if (pick_unit == 1) {

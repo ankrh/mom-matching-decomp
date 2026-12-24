@@ -16,7 +16,8 @@ int raise_background_picture;
 void far Load_Mastery_Loss_Screen(int portrait)
 {
     background_picture = Load_LBX_Entry_Into_Space("spellose", 28, screen_space);
-    familiar_picture = Append_LBX_Entry_To_Space("spellose", wizard_records[0].primary_realm + 30, screen_space);
+    familiar_picture = Append_LBX_Entry_To_Space("spellose",
+        wizard_records[PLAYER_HUMAN].primary_realm + 30, screen_space);
     Load_Picture_Base_Palette(background_picture);
     Apply_Palette();
     Set_Draw_To_Back_Page();
@@ -44,7 +45,7 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
     int wizard_x;
     int effect_x;
     char font_colors[16];
-    register int i;
+    int i;
     register int lift;
 
     for (i = 0; i < 16; i++)
@@ -113,7 +114,7 @@ void far Lose_To_Spell_Of_Mastery(void)
     Clear_Controls();
     Fade_Music_And_Stop_Sound();
     spell_music = Load_LBX_Entry_Into_Space("music", MUSIC_MASTERY_DEFEAT, music_buf);
-    if (background_music == 1)
+    if (settings.background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Fade_Out_4_Steps();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
@@ -121,7 +122,7 @@ void far Lose_To_Spell_Of_Mastery(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
-    Load_Mastery_Loss_Screen(wizard_records[0].portrait);
+    Load_Mastery_Loss_Screen(wizard_records[PLAYER_HUMAN].portrait);
     Set_Redraw_Routine(Draw_Spell_Of_Mastery_Loss_Frame, 2);
     animation_frame = 0;
     screen_transition = TRANSITION_DISSOLVE;
@@ -136,7 +137,7 @@ void far Lose_To_Spell_Of_Mastery(void)
         Wait_Ticks_After_Mark(2);
     }
     Load_World_Data_Space();
-    Show_Defeat_Scene(0);
+    Show_Defeat_Scene(PLAYER_HUMAN);
     Run_Final_Score_Screen();
     Empty_Exit_Hook();
     Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
@@ -153,7 +154,7 @@ void far Draw_Mastery_Started_Frame(void)
     int frames_to_draw;
 
     frames_to_draw = Get_EMM_Animation_Frame();
-    frames_to_draw = frames_to_draw + 1;  /* two statements, as the bytes need */
+    frames_to_draw = frames_to_draw + 1;
     Set_EMM_Animation_Frame(0);
     Set_Draw_To_Back_Page();
     for (frame = 0; frame < frames_to_draw; frame++)
@@ -192,7 +193,7 @@ void far Show_Mastery_Started_Screen(int player)
     Draw_Controls_And_Flip();
     Fade_In_4_Steps();
     Set_Redraw_Routine(Draw_Mastery_Started_Frame, 2);
-    if (background_music == 1)
+    if (settings.background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
     key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
@@ -289,7 +290,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     spell_of_mastery_winner = caster;
     Save_World_Data_Space();
     Disable_Redraw_Routine();
-    if (caster != 0)
+    if (caster != PLAYER_HUMAN)
         Lose_To_Spell_Of_Mastery();
     animation_frame = 0;
     spell_of_mastery_wizard = caster;
@@ -306,7 +307,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     Draw_Spell_Of_Mastery_Frame();
     Draw_Controls_And_Flip();
     Fade_In_4_Steps();
-    if (background_music == 1)
+    if (settings.background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
     key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
@@ -353,7 +354,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     Copy_Shown_Page_To_Back_Page();
     Fade_In_4_Steps();
     Load_World_Data_Space();
-    Show_Victory_Scene(0);
+    Show_Victory_Scene(PLAYER_HUMAN);
     Run_Final_Score_Screen();
     Empty_Exit_Hook();
     Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
@@ -362,21 +363,21 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
 /*
  * Loads the pictures of the screen of units raised from the dead after combat: its background,
  * the layers rising out of the ground and the "Monster" picture of unit_type (Zombies, or the
- * units' creator; 10, for none, has its own picture, and the types below 10, which no caller
+ * units' creator; RAISED_BY_ITEM, has its own picture, and the types below 10, which no caller
  * passes, share another). Marks screen_space first, for the caller to free them.
  */
-void far Load_Raise_Undead_Pictures(register int unit_type)
+void far Load_Raise_Undead_Pictures(int unit_type)
 {
     Mark_Space(screen_space);
     raise_background_picture = Append_LBX_Entry_To_Space("cmbtfx", 27, screen_space);
     raise_rise_overlay_picture = Append_LBX_Entry_To_Space("cmbtfx", 29, screen_space);
     raise_far_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 30, screen_space);
     raise_near_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 31, screen_space);
-    /* spell_data[201]'s unit is the first fantastic unit, Monster entry 0 */
-    if (unit_type > 10)
+    /* Magic Spirit's unit is the first fantastic unit, Monster entry 0 */
+    if (unit_type > RAISED_BY_ITEM)
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster",
             unit_type - spell_data[SPELL_MAGIC_SPIRIT].effect.w, screen_space);
-    else if (unit_type == 10)
+    else if (unit_type == RAISED_BY_ITEM)
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 46, screen_space);
     else
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 47, screen_space);
@@ -389,7 +390,7 @@ void far Load_Raise_Undead_Pictures(register int unit_type)
  */
 void far Draw_Raise_Undead_Frame(void)
 {
-    register int x = 70;
+    int x = 70;
     register int y = 14;
     int rise_frames = 40;
 
@@ -410,7 +411,7 @@ void far Draw_Raise_Undead_Frame(void)
     Set_Text_Shadow_Color(0x10);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(0xBE);
-    Draw_Wrapped_Text(x + 7, y + 114, 165, message_buffer, 2);
+    Draw_Wrapped_Text(x + 7, y + 114, 165, message_buffer, ALIGN_CENTER);
 }
 
 /*
@@ -421,7 +422,7 @@ void far Show_Raise_Undead_Screen(int unit_type)
 {
     int input;
     int key;
-    register int done;
+    int done;
 
     Load_Raise_Undead_Pictures(unit_type);
     animation_frame = 0;  /* the loop sets it again; the original stores it twice */

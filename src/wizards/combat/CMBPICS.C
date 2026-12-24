@@ -52,10 +52,10 @@ void far Draw_Combat_Background(void)
     Set_Draw_To_Back_Page();
     Reset_Window();
     Reset_Combat_Tile_EMM_Space();
-    for (screen_row = 0; screen_row < 22; screen_row++) {
+    for (screen_row = 0; screen_row < COMBAT_SCREEN_ROWS; screen_row++) {
         first_x = screen_row / 2;
         first_y = (screen_row + 1) / 2 + 9;
-        for (screen_col = 0; screen_col < 11; screen_col++) {
+        for (screen_col = 0; screen_col < COMBAT_SCREEN_COLUMNS; screen_col++) {
             square_x = first_x + screen_col;
             square_y = first_y - screen_col;
             screen_x = screen_col * 32 - (screen_row & 1) * 16;
@@ -80,7 +80,7 @@ void far Draw_Combat_Background(void)
         Combat_Square_To_Screen(6, 11, 0, 0, &screen_x, &screen_y);
         screen_x -= 46;
         screen_y -= 13;
-        Draw_Picture(screen_x, screen_y, combat_chaos_node_still_picture);
+        Draw_Picture(screen_x, screen_y, combat_chaos_node_pictures[8]);
     }
     if (walk_frame_falling == 0) {
         walk_frame++;
@@ -131,14 +131,14 @@ void far Load_Wall_Rise_Pictures(int wall_kind)
            with a hit of no severity. wall_rise_pictures holds 13, so the 14th frame goes into
            hit_pictures[0], from which Add_Combat_Wall_Of_Fire reads it back for section 13; nothing else
            writes hit_pictures[0], and Draw_Combat_Draw_List draws no hit of hit_severity 0. */
-        for (i = 0; i < 14; i++)
+        for (i = 0; i < NUM_WALL_SECTIONS; i++)
             wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", 36 + i, screen_space);
         break;
     case WALL_RISE_DARKNESS:
         /* LATENT BUG: as for Wall of Fire, the rising Wall of Darkness's last section would share its
            picture with a hit of no severity: the 14th frame goes into hit_pictures[0], from which
            Add_Combat_Wall_Of_Darkness reads it back. */
-        for (i = 0; i < 14; i++)
+        for (i = 0; i < NUM_WALL_SECTIONS; i++)
             wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", 50 + i, screen_space);
         break;
     }
@@ -149,12 +149,12 @@ void far Load_Wall_Rise_Pictures(int wall_kind)
    its movement and path tables at the start of the near heap (Allocate_Combat_Near_Buffers redoes these). */
 void far Allocate_Combat_Buffers(void)
 {
-    combat_map = (struct Combat_Map far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0x15C));
+    combat_map = Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0x15C));
     combat_draw_entries =
-        (struct Combat_Draw_Entry far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space,
+        Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space,
         0x1E2));
-    combat_missiles = (struct Combat_Missile far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0xA));
-    vortexes = (struct Combat_Vortex far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
+    combat_missiles = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0xA));
+    vortexes = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
     combat_move_costs = Near_Allocate_First(0x1F8);
     combat_path_costs = Near_Allocate_Next(0x1F8);
     combat_path_from_cells = Near_Allocate_Next(0x3F0);
@@ -165,8 +165,7 @@ void far Allocate_Combat_Buffers(void)
 /* Starts a ranged attack's missiles: one from each of the shooter's num_figures figures on square
    (from_x, from_y) to a figure on square (to_x, to_y), facing one of 8 ways, drawn from missile_pictures[picture]. */
 void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, int from_x, int from_y,
-    int to_x, int to_y,
-                   int picture)
+    int to_x, int to_y, int picture)
 {
     int i;
     int facing;
@@ -201,21 +200,21 @@ void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, i
         /* the facing is the 45-degree sector of the angle, in degrees, from the shooter's square */
         angle = Vector_Angle(target_x - square_x, target_y - square_y);
         if (angle < 22 || angle > 337)
-            facing = 2;
+            facing = FACING_RIGHT;
         else if (angle < 69)
-            facing = 3;
+            facing = FACING_DOWN_RIGHT;
         else if (angle < 112)
-            facing = 4;
+            facing = FACING_DOWN;
         else if (angle < 158)
-            facing = 5;
+            facing = FACING_DOWN_LEFT;
         else if (angle < 202)
-            facing = 6;
+            facing = FACING_LEFT;
         else if (angle < 248)
-            facing = 7;
+            facing = FACING_UP_LEFT;
         else if (angle < 292)
-            facing = 0;
+            facing = FACING_UP;
         else
-            facing = 1;
+            facing = FACING_UP_RIGHT;
         combat_missiles[i].start_x = start_x;
         combat_missiles[i].start_y = start_y;
         combat_missiles[i].target_x = target_x;
@@ -260,6 +259,6 @@ int far Load_Figure_Picture_Set(int unit_type, int figure_pictures_idx)
     first_entry = unit_type % 15 * 8;
     for (i = 0; i < 8; i++)
         pictures[i] = Append_LBX_Entry_To_Space(lbx_name, first_entry + i, emm_page_frame + offset);
-    Draw_Figure_Picture_To_Bitmap(figure_pictures_idx, 0, 0, 0, 0);
+    Draw_Figure_Picture_To_Bitmap(figure_pictures_idx, FACING_UP, PLAYER_HUMAN, 0, 0);
     return figure_pictures_idx;
 }

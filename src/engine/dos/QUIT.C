@@ -163,7 +163,7 @@ void far Unused_Quit_With_Text_Screen(char *name)
         } else if (text[0] == 16) {
             row = -1;
         } else if (text[0] == 17) {
-            /* a blank row (an empty branch, not != 17, for the bytes) */
+            /* a blank row */
         } else {
             Text_Mode_Print(column, row, color, background, text, 0);
         }
@@ -180,9 +180,9 @@ void far Unused_Quit_With_Text_Screen(char *name)
  * Text_Mode_Print: Prints text at (column 0-79, row 0-24) straight into text-mode screen memory
  * (TEXT_SEGMENT) in foreground color 0-15 on background 0-7 (8-15 blinks); text_seg is the
  * text's segment, 0 for DS. Neither moves the cursor nor wraps: past column 79 it runs on into
- * the next row. row is volatile for the bytes: the code reads it from the stack each time.
+ * the next row.
  */
-void far Text_Mode_Print(int column, volatile int row, int color, int background, char *text, unsigned text_seg)
+void far Text_Mode_Print(int column, int row, int color, int background, char *text, unsigned text_seg)
 {
     int attribute;
     if (!text_seg) {
@@ -190,12 +190,22 @@ void far Text_Mode_Print(int column, volatile int row, int color, int background
         asm mov ax, ds
         asm mov text_seg, ax
     }
-    /* The attribute: background colour in the high nibble, foreground in the low. The shifts
-       are written one at a time for the bytes (background * 16 compiles differently). */
-    attribute = ((((background << 1) << 1) << 1) << 1) + color;
+    /* The attribute: background colour in the high nibble, foreground in the low. */
+    asm mov ax, background
+    asm shl ax, 1
+    asm shl ax, 1
+    asm shl ax, 1
+    asm shl ax, 1
+    asm add ax, color
+    asm mov attribute, ax
     /* Segment of the row's first cell: TEXT_SEGMENT + row * 10, as a row of 80 two-byte cells
-       is 10 paragraphs; spelled out as shifts and an add, as the bytes have it. */
-    _AX = (((row << 1 << 1) + row) << 1) + TEXT_SEGMENT;
+       is 10 paragraphs. */
+    asm mov ax, row
+    asm shl ax, 1
+    asm shl ax, 1
+    asm add ax, row
+    asm shl ax, 1
+    asm add ax, TEXT_SEGMENT
     /* Assembly: ES saved around a far access; DS switched for a string loop (ASSEMBLY.md). */
     /* Destination ES:DI = the cell at column (2 bytes a cell); source DS:SI = text_seg:text;
        BL = the attribute. */

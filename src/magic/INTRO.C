@@ -23,7 +23,7 @@ void far Play_Intro_Animation(void)
     music = Load_LBX_Entry_Into_Space("music.lbx", MUSIC_INTRO, screen_space);
     Mark_Space(screen_space);
     sound = Append_LBX_Entry_To_Space("soundfx.lbx", SOUND_INTRO_SPEECH_1, screen_space);
-    if (background_music == 1) Play_Music_Or_Sound(music);
+    if (settings.background_music == 1) Play_Music_Or_Sound(music);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
     screen_area = Add_Click_Area(0, 0, 319, 199, "", -1);
@@ -50,38 +50,38 @@ void far Play_Intro_Animation(void)
                 Draw_String_Centered(160, 192, "Copyright  Simtex Software, 1995   V1.31");
             }
             /* each new batch of sounds replaces the last in screen_space, after the music */
-            if (scene == 4 && frame == 0 && sound_effects == 1) Play_Music_Or_Sound(sound);
+            if (scene == 4 && frame == 0 && settings.sound_effects == 1) Play_Music_Or_Sound(sound);
             if (scene == 5 && frame == 10) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound = Append_LBX_Entry_To_Space("soundfx.lbx", SOUND_INTRO_SPEECH_2, screen_space);
                 later_sound = Append_LBX_Entry_To_Space("soundfx.lbx", SOUND_INTRO_SPEECH_3, screen_space);
-                if (sound_effects == 1) Play_Music_Or_Sound(sound);
+                if (settings.sound_effects == 1) Play_Music_Or_Sound(sound);
             }
-            if (scene == 6 && frame == 0 && sound_effects == 1) Play_Music_Or_Sound(later_sound);
+            if (scene == 6 && frame == 0 && settings.sound_effects == 1) Play_Music_Or_Sound(later_sound);
             if (scene == 7 && frame == 2) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound = Append_LBX_Entry_To_Space("soundfx.lbx", SOUND_INTRO_SPEECH_4, screen_space);
                 repeat_sound = Append_LBX_Entry_To_Space("soundfx.lbx", SOUND_LIGHTNING_BOLT, screen_space);
-                if (sound_effects == 1) Play_Music_Or_Sound(sound);
+                if (settings.sound_effects == 1) Play_Music_Or_Sound(sound);
             }
             if (scene == 9 && frame == 0) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound = Append_LBX_Entry_To_Space("soundfx.lbx", SOUND_INTRO_SPEECH_5, screen_space);
                 repeat_sound = Append_LBX_Entry_To_Space("soundfx.lbx", SOUND_LIGHTNING_BOLT, screen_space);
-                if (sound_effects == 1) Play_Music_Or_Sound(sound);
+                if (settings.sound_effects == 1) Play_Music_Or_Sound(sound);
             }
             if (scene == 11 && frame == 2) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound = Append_LBX_Entry_To_Space("soundfx.lbx", SOUND_INTRO_SPEECH_6, screen_space);
-                if (sound_effects == 1) Play_Music_Or_Sound(sound);
+                if (settings.sound_effects == 1) Play_Music_Or_Sound(sound);
             }
-            if (scene == 8 && frame == 3 && sound_effects == 1) Play_Music_Or_Sound(repeat_sound);
-            if (scene == 8 && frame == 9 && sound_effects == 1) Play_Music_Or_Sound(repeat_sound);
-            if (scene == 10 && frame == 2 && sound_effects == 1) Play_Music_Or_Sound(repeat_sound);
+            if (scene == 8 && frame == 3 && settings.sound_effects == 1) Play_Music_Or_Sound(repeat_sound);
+            if (scene == 8 && frame == 9 && settings.sound_effects == 1) Play_Music_Or_Sound(repeat_sound);
+            if (scene == 10 && frame == 2 && settings.sound_effects == 1) Play_Music_Or_Sound(repeat_sound);
             Draw_Controls_And_Flip();
             if (frame == 0 && scene > 2) {
                 Fade_In_3_Steps();

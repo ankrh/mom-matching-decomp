@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 
 /* The computer's target for a combat spell cast by player's wizard or one of its units (the human's too in
-   auto combat), by the spell's type: the best battle unit's index, 99 for a spell cast with no unit
+   auto combat), by the spell's type: the best battle unit's index, NOT_A_UNIT for a spell cast with no unit
    target (a summoning's or square spell's spot in *target_x, *target_y), else -1: none worth it.
    AI_Score_Combat_Spell scores no spell that finds no target.
    Changed in CP 1.60 (IW054): a Death curse of normal units and heroes (Possession) is not aimed at
@@ -36,8 +36,8 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
     int n;                          /* a resistance, a side, a count of units or of tries */
     unsigned long enchantments;
     int modifier;
-    int damage[3];
-    register int i;
+    int damage[NUM_DAMAGE_KINDS];
+    int i;
 
     best = -1;
     result = -1;
@@ -46,9 +46,9 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
     /* damage: the visible enemy unit it hurts most, the more so the less health it has left */
     case SPELL_TYPE_VARIABLE_DAMAGE:
         for (i = 0; i < num_battle_units; i++) {
-            damage[0] = 0;
-            damage[1] = 0;
-            damage[2] = 0;
+            damage[DAMAGE_NORMAL] = 0;
+            damage[DAMAGE_RAISES_UNDEAD] = 0;
+            damage[DAMAGE_IRREVERSIBLE] = 0;
             if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
             /* Star Fires: only Chaos and Death creatures */
             if (spell == SPELL_STAR_FIRES && battle_units[i].race != RACE_DEATH
@@ -68,14 +68,14 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             if (battle_units[i].status != BATTLE_ACTIVE) continue;
             if (!Battle_Unit_Is_Visible(i)) continue;
             if (spell == SPELL_LIFE_DRAIN) {    /* Life Drain: reckoned as 13 less Death resistance */
-                damage[1] = 13 - Battle_Unit_Resistance(battle_units[i], 4);
-                if (damage[1] < 0) {
-                    damage[1] = 0;
+                damage[DAMAGE_RAISES_UNDEAD] = 13 - Battle_Unit_Resistance(battle_units[i], REALM_DEATH);
+                if (damage[DAMAGE_RAISES_UNDEAD] < 0) {
+                    damage[DAMAGE_RAISES_UNDEAD] = 0;
                 }
             } else {
                 Roll_Spell_Damage(spell, i, damage, 25);
             }
-            score = damage[0] + damage[1] + damage[2];
+            score = damage[DAMAGE_NORMAL] + damage[DAMAGE_RAISES_UNDEAD] + damage[DAMAGE_IRREVERSIBLE];
             if (score > 0) {
                 score += 100 - battle_units[i].figures * battle_units[i].hit_points
                     + battle_units[i].front_figure_damage;
@@ -155,7 +155,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
                 | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((enchantments & spell_data[spell].effect.l) != 0) continue;
             /* Heroism: below Elite */
-            if (spell == SPELL_HEROISM && unit_list[battle_units[i].unit_idx].level > 2) continue;
+            if (spell == SPELL_HEROISM && unit_list[battle_units[i].unit_idx].level > LEVEL_VETERAN) continue;
             score = battle_units[i].figures * 10 + battle_units[i].melee;
             if (score > best) {
                 best = score;
@@ -272,7 +272,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
         } else if (spell == SPELL_HOLY_WORD) {
             result = Pick_Holy_Word_Target(player);
         } else {
-            result = 99;
+            result = NOT_A_UNIT;
         }
         break;
     case SPELL_TYPE_SPECIAL:     /* special spells, each with its own picker */
@@ -282,7 +282,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
         if (spell == SPELL_MASS_HEALING) {              /* Mass Healing: if anyone needs healing */
             result = Pick_Healing_Target(player);
             if (result > -1) {
-                result = 99;
+                result = NOT_A_UNIT;
             }
         }
         if (spell == SPELL_WARP_WOOD) {
@@ -304,7 +304,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             result = Pick_Cracks_Call_Target(player, target_x, target_y);
         }
         if (spell == SPELL_RAISE_DEAD) {
-            result = 99;
+            result = NOT_A_UNIT;
             *target_x = 0;
             *target_y = 0;
         }
@@ -322,7 +322,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
                     n++;
                 }
             }
-            if (n < 9 && num_battle_units < MAX_BATTLE_UNITS) {
+            if (n < MAX_STACK_UNITS && num_battle_units < MAX_BATTLE_UNITS) {
                 n = 0;
                 do {
                     if (player == combat_attacker) {
@@ -333,20 +333,20 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
                     *target_y = Roll_Die(3) + 8;
                     n++;
                 } while (combat_grid[*target_y][*target_x] >= 0 && n < 200);
-                result = 99;
+                result = NOT_A_UNIT;
             }
         }
         break;
     case SPELL_TYPE_DISENCHANT:    /* needs no target */
-        result = 99;
+        result = NOT_A_UNIT;
         break;
     default:
         break;
     }
     return result;
 }
-/* The computer's target for True Light or Darkness: 99, cast with no unit target,
-   if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1. */
+/* The computer's target for True Light or Darkness: NOT_A_UNIT, cast with no unit target,
+   if any live battle unit is a Life or Death creature, else -1. */
 int far Pick_True_Light_Darkness_Target(int spell)
 {
     int unused_is_true_light;  /* set but never used, in the original too */
@@ -367,7 +367,7 @@ int far Pick_True_Light_Darkness_Target(int spell)
     for (i = 0; i < num_battle_units; i++) {
         if ((battle_units[i].race == RACE_LIFE || battle_units[i].race == RACE_DEATH)
             && battle_units[i].status == BATTLE_ACTIVE) {
-            result = 99;
+            result = NOT_A_UNIT;
         }
     }
     return result;
@@ -423,7 +423,7 @@ int far Pick_Warp_Wood_Target(int player)
             | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (enchantments & ENCHANTMENT_RIGHTEOUSNESS) continue;
         if (battle_units[i].owner == player) continue;
-        if (battle_units[i].status == BATTLE_ACTIVE) {      /* nested, not a continue: the bytes need it */
+        if (battle_units[i].status == BATTLE_ACTIVE) {
             if (!Battle_Unit_Is_Visible(i)) continue;
             /* BUG: the computer may cast Warp Wood on an enemy unit that has used up its ammo, taking
                nothing from it. best starts at -1, so a unit with arrows or bullets but no ammo left,
@@ -536,7 +536,7 @@ int far Pick_Dispel_Magic_Target(int player)
     int unused_enemy_realms;
     int unused_bonus;
     register int score;
-    register int i;
+    int i;
 
     best = 0;
     result = -1;
@@ -563,7 +563,9 @@ int far Pick_Dispel_Magic_Target(int player)
             && (battle_units[i].combat_spells & 0x87FF)) {
             score = Battle_Unit_Rating(i);
             if (battle_units[i].combat_spells & COMBAT_SPELL_VERTIGO) score += 20;
-            if ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion != 2) score += 30;
+            if ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION)
+                && battle_units[i].confusion != CONFUSED_CHANGES_SIDE)
+                score += 30;
             if (battle_units[i].combat_spells & COMBAT_SPELL_MIND_STORM) score += 40;
             if (battle_units[i].combat_spells & COMBAT_SPELL_SHATTER) score += 10;
             if (battle_units[i].combat_spells & COMBAT_SPELL_WEAKNESS) score += 10;
@@ -582,7 +584,8 @@ int far Pick_Dispel_Magic_Target(int player)
             && (enchantments > 0
                 || (battle_units[i].combat_spells & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING
                 | COMBAT_SPELL_POSSESSION))
-                || ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion == 2))) {
+                || ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION)
+                && battle_units[i].confusion == CONFUSED_CHANGES_SIDE))) {
             if (!Battle_Unit_Is_Visible(i)) continue;
             score = Battle_Unit_Rating(i);
             /* BUG: the computer weighs dispelling an enemy's Elemental Armor by Sorcery spells, not Chaos
@@ -590,7 +593,9 @@ int far Pick_Dispel_Magic_Target(int player)
                Chaos and Death. Three tests below mask player_realms (bit 1 << realm) with the wrong bits:
                2 and 0 (none), not 4 and 1; 1, not 2; 2 and 8, not 4 and 16. Fixed in CP 1.60 (W640FIX). */
             if (enchantments & ENCHANTMENT_IMMOLATION) score += 20;
-            if ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion != 2) score += 30;
+            if ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION)
+                && battle_units[i].confusion != CONFUSED_CHANGES_SIDE)
+                score += 30;
             if (enchantments & ENCHANTMENT_GUARDIAN_WIND) score += 10;
             if (enchantments & ENCHANTMENT_CLOAK_OF_FEAR) score += 10;
             if (enchantments & ENCHANTMENT_WRAITH_FORM) score += 10;
@@ -621,7 +626,7 @@ int far Pick_Dispel_Magic_Target(int player)
  * Animates a combat spell and puts its effect on battle unit unit or square x, y by the spell's kind:
  * damage, curses resisted figure by figure or whole, unit enchantments, combat enchantments, Dispel
  * Magic and Disenchant Area, walls, other special spells and summonings. caster is a battle unit or
- * 20 + the wizard; unit is 99 for a spell with no target; strength is the mana spent, 0 for a unit's
+ * CASTER_WIZARD + the wizard; unit is NOT_A_UNIT for a spell with no target; strength is the mana spent, 0 for a unit's
  * own spell ability; animate 0 shows no animation.
  * Changed in CP 1.60 (W567FIX): Haste doubles the moves the unit has left at once, not only from
  * the next turn.
@@ -629,7 +634,7 @@ int far Pick_Dispel_Magic_Target(int player)
  * left at once (not below 0), and no unit's full moves are worked out afresh after a combat
  * enchantment.
  */
-void far Apply_Combat_Spell(register int spell, register int unit, int caster, int x, int y,
+void far Apply_Combat_Spell(int spell, int unit, int caster, int x, int y,
                    int strength, int animate)
 {
     int resisted;   /* also a combat enchantment's index */
@@ -638,11 +643,11 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
     int count;      /* figures; also what Add_Unit returns */
     int modifier;   /* to the target's Resist roll; also Dispel Magic's count of notices */
     long enchantments;
-    int damage[3];
+    int damage[NUM_DAMAGE_KINDS];
     int value;      /* a damage spell's strength, or the target's moves */
     int full_moves;
 
-    owner = caster >= 20 ? caster - 20 : battle_units[caster].owner;
+    owner = caster >= CASTER_WIZARD ? caster - CASTER_WIZARD : battle_units[caster].owner;
     /* BUG: Spell Lock or Righteousness cast on a unit in combat, or from its items, need not ward off
        Banish, Dispel Evil or a Chaos or Death curse that takes no Resist roll, while another unit's
        may. The combat and item enchantments are read from battle unit i, which is not yet set, not
@@ -653,16 +658,17 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
     /* BUG: a hero fighting for another side (Possession, Confusion) casts with the Spell Save of the
        items of that wizard's hero in its slot, not of its own. heroes is indexed by owner, the side
        the hero casts for, not by its own wizard. Fixed in CP 1.60 (W722FIX). */
-    /* a casting hero's items' Spell Save. The original tests caster < 19 here and elsewhere, not < 20 */
-    if (caster < 19 && unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
-        for (i = 0; i < 3; i++) {
+    /* a casting hero's items' Spell Save. The original tests caster < CASTER_WIZARD - 1 here and elsewhere,
+       not < CASTER_WIZARD */
+    if (caster < CASTER_WIZARD - 1 && unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
+        for (i = 0; i < NUM_HERO_ITEMS; i++) {
             if (wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[i] > -1) {
                 modifier -= item_list[wizard_records[owner]
                     .heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[i]].spell_save;
             }
         }
     }
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < NUM_DAMAGE_KINDS; i++) {
         damage[i] = 0;
     }
     switch (spell_data[spell].type) {
@@ -709,14 +715,12 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         break;
     case SPELL_TYPE_DESTRUCTION:
     case SPELL_TYPE_VARIABLE_DESTRUCTION:
-        /* a curse that destroys figures. Spell Lock wards off Banish and Dispel Evil; the empty
-           branch is the original's, which a negated test does not compile to */
-        if ((spell == SPELL_BANISH || spell == SPELL_DISPEL_EVIL) && (enchantments & ENCHANTMENT_SPELL_LOCK)) {
-        } else {
+        /* a curse that destroys figures. Spell Lock wards off Banish and Dispel Evil */
+        if (!((spell == SPELL_BANISH || spell == SPELL_DISPEL_EVIL) && (enchantments & ENCHANTMENT_SPELL_LOCK))) {
             Animate_Combat_Spell(x, y, spell, owner, animate, caster);
             if (spell == SPELL_DISINTEGRATE) {    /* Disintegrate: destroys a unit of Chaos resistance below 10 */
-                if (Battle_Unit_Resistance(battle_units[unit], 2) + modifier < 10) {
-                    damage[2] = 200;
+                if (Battle_Unit_Resistance(battle_units[unit], REALM_CHAOS) + modifier < 10) {
+                    damage[DAMAGE_IRREVERSIBLE] = 200;
                     Apply_Battle_Unit_Damage(unit, damage);
                 }
             } else {
@@ -729,15 +733,13 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
                 if (spell == SPELL_BANISH) {
                     modifier -= (strength - spell_data[SPELL_BANISH].cost) / 15;
                 }
-                /* Petrify cannot touch Stoning Immunity; empty branch as above. Else each figure
-                   that fails to resist dies */
-                if (spell == SPELL_PETRIFY && (battle_units[unit].immunities & ABILITY_STONING_IMMUNITY)) {
-                } else {
+                /* Petrify cannot touch Stoning Immunity. Else each figure that fails to resist dies */
+                if (!(spell == SPELL_PETRIFY && (battle_units[unit].immunities & ABILITY_STONING_IMMUNITY))) {
                     count = battle_units[unit].figures;
                     for (i = 0; i < count; i++) {
                         resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
                         if (resisted > 0) {
-                            damage[2] = battle_units[unit].hit_points;
+                            damage[DAMAGE_IRREVERSIBLE] = battle_units[unit].hit_points;
                             Apply_Battle_Unit_Damage(unit, damage);
                         }
                     }
@@ -762,7 +764,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
                 } else {
                     battle_units[unit].owner = combat_attacker;
                 }
-                if (battle_units[unit].owner == 0) {
+                if (battle_units[unit].owner == PLAYER_HUMAN) {
                     battle_units[unit].action = ACTION_NONE;
                 }
             }
@@ -905,7 +907,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         Draw_Combat_Screen();
         Show_Back_Page();
         screen_transition = TRANSITION_NONE;
-        if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
+        if (caster > CASTER_WIZARD - 1 && wizard_records[caster - CASTER_WIZARD].runemaster > 0) {
             strength *= 2;
         }
         if (spell == SPELL_DISENCHANT_TRUE) {
@@ -938,7 +940,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         Draw_Combat_Screen();
         Show_Back_Page();
         screen_transition = TRANSITION_NONE;
-        if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
+        if (caster > CASTER_WIZARD - 1 && wizard_records[caster - CASTER_WIZARD].runemaster > 0) {
             strength *= 2;
         }
         if (spell == SPELL_DISPEL_MAGIC_TRUE) {
@@ -1047,7 +1049,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         }
         break;
     case SPELL_TYPE_SUMMONING:     /* a summoning: the unit joins the battle if Add_Unit returns 1 */
-        count = Add_Unit(spell_data[spell].effect.w, owner, 0, 0, 9, 2000);
+        count = Add_Unit(spell_data[spell].effect.w, owner, 0, 0, PLANE_COMBAT_SUMMON, HOME_CITY_NO_LIMIT);
         if (count == 1) {
             Add_Summoned_Battle_Unit(owner, unit_count - 1, x, y);
             Animate_Unit_Appearing(num_battle_units - 1, x, y, spell, caster);
@@ -1059,11 +1061,11 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
 }
 
 /* The computer's test for Holy Word, cast by player's side: looks for an enemy fantastic unit
-   without Spell Lock, setting found to 99 (no unit target) if there is one, else 0. */
+   without Spell Lock, setting found to NOT_A_UNIT if there is one, else 0. */
 int far Pick_Holy_Word_Target(int player)
 {
     int i;
-    int found;  /* 99 when one is found */
+    int found;  /* NOT_A_UNIT when one is found */
 
     found = 0;
     for (i = 0; i < num_battle_units && found == 0; i++) {

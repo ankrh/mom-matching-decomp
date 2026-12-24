@@ -14,17 +14,15 @@ int diplomacy_background;
 int drawn_portrait_mood;
 int portrait_mood;     /* 0-2 portrait appearing, then 3 or 4 (MOODWIZ frame 0 or 1) */
 char *message_cache;
-char *message_text;
+unsigned char *message_text;
 int requested_target;
 int proposal_message;
 int message_variant;     /* 0-14; -1 picks a variant and reloads the message */
 int cur_message;
-int diplomacy_mode;     /* 0 main menu, 1 message only, 2 proposal pending, 6 reply only */
+int diplomacy_mode;     /* DIPLOMACY_ constants */
 char *menu_options[7];
 int diplomacy_wizard;
-int message_music;
-int message_mood;
-int num_message_variants;
+struct Message_Header message_header;    /* the message being shown's */
 /*
  * At a turn's end, runs the diplomacy screen that computer wizard diplomacy_wizard opens to give the
  * human its pending message: for a proposal, asks the reply and carries it out (the treaty, peace, the
@@ -39,7 +37,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
     int click_area;
     int proceed;     /* 0 when the player refuses to break an alliance with the wizard's enemy */
     register int input;     /* also holds the reply from Get_Proposal_Reply */
-    register int done;
+    int done;
 
     Clamp_Treaty_Interest();
     cur_music_mode = -1;
@@ -51,7 +49,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
     Set_Input_Delay(1);
     Clear_Controls();
     diplomacy_mode = DIPLOMACY_MESSAGE;
-    cur_message = wizard_records[0].diplomacy_message[diplomacy_wizard];
+    cur_message = wizard_records[PLAYER_HUMAN].diplomacy_message[diplomacy_wizard];
     screen_transition = TRANSITION_NONE;
     if (cur_message == MESSAGE_THANKS_FOR_SPELL || cur_message == MESSAGE_THANKS_FOR_TRIBUTE)
         return 0;
@@ -68,7 +66,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
         proposal_message = cur_message;
         cur_message = MESSAGE_GREETS_WARMLY;
         diplomacy_mode = DIPLOMACY_PROPOSAL;
-        requested_target = wizard_records[0].war_request_target[diplomacy_wizard];
+        requested_target = wizard_records[PLAYER_HUMAN].war_request_target[diplomacy_wizard];
     }
     click_area = NO_CONTROL;
     /* LATENT BUG: a wizard that refused to talk would leave the player on a diplomacy screen that
@@ -88,20 +86,20 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                     input = Get_Proposal_Reply();
                     if (input == 0) {
                         if (cur_message == MESSAGE_PROPOSES_WIZARD_PACT)
-                            Set_Treaty(0, diplomacy_wizard, TREATY_WIZARD_PACT);
+                            Set_Treaty(PLAYER_HUMAN, diplomacy_wizard, TREATY_WIZARD_PACT);
                         if (cur_message == MESSAGE_PROPOSES_ALLIANCE)
-                            Set_Treaty(0, diplomacy_wizard, TREATY_ALLIANCE);
+                            Set_Treaty(PLAYER_HUMAN, diplomacy_wizard, TREATY_ALLIANCE);
                         if (cur_message == MESSAGE_PROPOSES_PEACE) {
-                            Make_Peace_Treaty(0, diplomacy_wizard);
-                            if (wizard_records[0].relations[diplomacy_wizard] < 80)
-                                wizard_records[0].relations[diplomacy_wizard] += 20;
-                            wizard_records[diplomacy_wizard].relations[0] =
-                                wizard_records[0].relations[diplomacy_wizard];
-                            Lower_Diplomacy_Interest(0, diplomacy_wizard);
-                            Lower_Diplomacy_Interest(0, diplomacy_wizard);
+                            Make_Peace_Treaty(PLAYER_HUMAN, diplomacy_wizard);
+                            if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] < 80)
+                                wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] += 20;
+                            wizard_records[diplomacy_wizard].relations[PLAYER_HUMAN] =
+                                wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard];
+                            Lower_Diplomacy_Interest(PLAYER_HUMAN, diplomacy_wizard);
+                            Lower_Diplomacy_Interest(PLAYER_HUMAN, diplomacy_wizard);
                         }
                         if (cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD)
-                            Declare_War(0, requested_target);
+                            Declare_War(PLAYER_HUMAN, requested_target);
                         /* BUG: a player who accepts a computer wizard's wizard pact, alliance or peace
                            at once still gets its incentive, gold or a spell that was never offered.
                            Get_Proposal_Reply offers incentive_gold and incentive_spell only after a
@@ -110,27 +108,29 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                         if (cur_message == MESSAGE_PROPOSES_WIZARD_PACT
                             || cur_message == MESSAGE_PROPOSES_ALLIANCE
                             || cur_message == MESSAGE_PROPOSES_PEACE) {
-                            Add_Gold(human_player, wizard_records[0].incentive_gold[diplomacy_wizard]);
-                            if (wizard_records[0].incentive_spell[diplomacy_wizard] != SPELL_NONE)
-                                Learn_Diplomacy_Spell(0, wizard_records[0].incentive_spell[diplomacy_wizard]);
+                            Add_Gold(human_player, wizard_records[PLAYER_HUMAN].incentive_gold[diplomacy_wizard]);
+                            if (wizard_records[PLAYER_HUMAN].incentive_spell[diplomacy_wizard] != SPELL_NONE)
+                                Learn_Diplomacy_Spell(PLAYER_HUMAN,
+                                    wizard_records[PLAYER_HUMAN].incentive_spell[diplomacy_wizard]);
                         }
                     } else if (cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD) {
-                        Break_Treaty(diplomacy_wizard, 0);
+                        Break_Treaty(diplomacy_wizard, PLAYER_HUMAN);
                     }
                     /* BUG: a spell exchange a computer wizard proposes gives the player the spell
                        chosen for nothing: the wizard never receives the spell it asked for. For
                        MESSAGE_PROPOSES_SPELL_EXCHANGE only the player is passed to Learn_Diplomacy_Spell; nothing gives
                        diplomacy_wizard its exchange_spell_wanted. Fixed in CP 1.60 (W075DIPL). */
                     if (input > -1 && cur_message == MESSAGE_PROPOSES_SPELL_EXCHANGE)
-                        Learn_Diplomacy_Spell(0, wizard_records[0].exchange_spells[diplomacy_wizard][input]);
+                        Learn_Diplomacy_Spell(PLAYER_HUMAN,
+                            wizard_records[PLAYER_HUMAN].exchange_spells[diplomacy_wizard][input]);
                 }
-                Lower_Diplomacy_Interest(0, diplomacy_wizard);
+                Lower_Diplomacy_Interest(PLAYER_HUMAN, diplomacy_wizard);
                 if (cur_message == MESSAGE_PROPOSES_WIZARD_PACT || cur_message == MESSAGE_PROPOSES_ALLIANCE)
-                    wizard_records[0].treaty_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
+                    wizard_records[PLAYER_HUMAN].treaty_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
                 if (cur_message == MESSAGE_PROPOSES_PEACE)
-                    wizard_records[0].peace_interest[diplomacy_wizard] -= Roll_Die(50) + 50;
+                    wizard_records[PLAYER_HUMAN].peace_interest[diplomacy_wizard] -= Roll_Die(50) + 50;
                 if (cur_message == MESSAGE_PROPOSES_SPELL_EXCHANGE)
-                    wizard_records[0].exchange_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
+                    wizard_records[PLAYER_HUMAN].exchange_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
                 done = 1;
             }
             break;
@@ -319,8 +319,9 @@ int far Get_Proposal_Reply(void)
         break;
     case MESSAGE_PROPOSES_SPELL_EXCHANGE:
         i = 0;     /* a dead store the game has */
-        for (i = 0; i < wizard_records[0].num_exchange_spells[diplomacy_wizard] && i < 4; i++) {
-            Far_String_Copy(spell_name, 0, spell_data + wizard_records[0].exchange_spells[diplomacy_wizard][i]);
+        for (i = 0; i < wizard_records[PLAYER_HUMAN].num_exchange_spells[diplomacy_wizard] && i < 4; i++) {
+            Far_String_Copy(spell_name, 0, spell_data
+                + wizard_records[PLAYER_HUMAN].exchange_spells[diplomacy_wizard][i]);
             strcat(menu_options[i], spell_name);
         }
         forget_it_reply = i;
@@ -335,7 +336,7 @@ int far Get_Proposal_Reply(void)
     reply = default_reply;
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
-    Set_Text_Background_Color(187);
+    Set_Text_Background_Color(0xBB);
     Set_Font_Line_Spacing(1);
     text_height = Get_Wrapped_Text_Height(245, message_text);
     if (text_height > 39) {
@@ -356,29 +357,29 @@ int far Get_Proposal_Reply(void)
         if (cur_message == MESSAGE_PROPOSES_SPELL_EXCHANGE) {
             strcpy(message_text, "In exchange you will receive:");
             Set_Font(1, 4, 3);
-            Set_Text_Background_Color(187);
+            Set_Text_Background_Color(0xBB);
             reply = Run_List_Menu(38, 147, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
         }
     } else {
         Set_Font(1, 4, 3);
-        Set_Text_Background_Color(187);
+        Set_Text_Background_Color(0xBB);
         reply = Run_List_Menu(38, text_height + 133, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
         if ((reply == 1 || reply == -1)
-            && (wizard_records[0].incentive_spell[diplomacy_wizard] != SPELL_NONE
-            || wizard_records[0].incentive_gold[diplomacy_wizard] != 0)) {
+            && (wizard_records[PLAYER_HUMAN].incentive_spell[diplomacy_wizard] != SPELL_NONE
+            || wizard_records[PLAYER_HUMAN].incentive_gold[diplomacy_wizard] != 0)) {
             wording = Roll_Die(2);
             if (wording == 1)
                 strcpy(message_text, "What if we were to also offer ");
             else
                 strcpy(message_text, "Perhaps you would reconsider if we also provided ");
-            Append_Incentive_Text(wizard_records[0].incentive_spell[diplomacy_wizard],
-                wizard_records[0].incentive_gold[diplomacy_wizard]);
+            Append_Incentive_Text(wizard_records[PLAYER_HUMAN].incentive_spell[diplomacy_wizard],
+                wizard_records[PLAYER_HUMAN].incentive_gold[diplomacy_wizard]);
             if (wording == 1)
                 strcat(message_text, " as an incentive");
             strcat(message_text, "?");
             Set_Font_Style_Shadow_Down(4, 4);
             Set_Text_Shadow_Color(0);
-            Set_Text_Background_Color(187);
+            Set_Text_Background_Color(0xBB);
             Set_Font_Line_Spacing(1);
             text_height = Get_Wrapped_Text_Height(245, message_text);
             if (text_height > 39) {
@@ -386,7 +387,7 @@ int far Get_Proposal_Reply(void)
                 text_height = Get_Wrapped_Text_Height(245, message_text);
             }
             Set_Font(1, 4, 3);
-            Set_Text_Background_Color(187);
+            Set_Text_Background_Color(0xBB);
             if (cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD)
                 reply = 0;
             else
@@ -415,12 +416,12 @@ void far Draw_Diplomacy_Proposal_Screen(void)
     Draw_Relations_Images();
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
-    Set_Text_Background_Color(187);
+    Set_Text_Background_Color(0xBB);
     Set_Font_Line_Spacing(1);
     height = Get_Wrapped_Text_Height(245, message_text);
     if (height > 39)
         Set_Font_Line_Spacing(0);
-    Draw_Wrapped_Text(38, 140, 245, message_text, 0);
+    Draw_Wrapped_Text(38, 140, 245, message_text, ALIGN_LEFT);
 }
 
 /*
@@ -432,29 +433,29 @@ void far Draw_Diplomacy_Proposal_Screen(void)
 void far Build_Diplomacy_Message(int message, int wizard)
 {
     int i;
-    int unused;    /* set but never read; the bytes need it */
-    int entry;     /* a copy of message, which the bytes need */
+    int unused;    /* set but never read */
+    int entry;     /* a copy of message */
     char buf[30];
-    register int pos = 0;
+    int pos = 0;
 
     unused = 0;
     entry = message;
     if (message_variant == -1) {
-        /* message_music, message_mood and num_message_variants, from the message's 6-byte header */
-        Load_LBX_Records_To_Buffer("DIPLOMSG", 0, (char *)&message_music, message, 1, 6);
+        Load_LBX_Records_To_Buffer("DIPLOMSG", 0, &message_header, message, 1,
+            sizeof(struct Message_Header));
         if (num_players == 2)
-            message_variant = Roll_Die(num_message_variants) - 2;
+            message_variant = Roll_Die(message_header.num_variants) - 2;
         else
-            message_variant = Roll_Die(num_message_variants) - 1;
+            message_variant = Roll_Die(message_header.num_variants) - 1;
         if (message_variant < 0)
             message_variant = 0;
         Load_LBX_Records_To_Buffer("DIPLOMSG", 1, message_cache, message_variant + entry * 15, 1, 200);
         for (i = 0; i < 200 && message_cache[i] != 0; i++) {
             message_text[pos] = message_cache[i];
-            switch ((unsigned char)message_text[pos]) {
+            switch (message_text[pos]) {
             case DIPLOMSG_PLAYER:
                 message_text[pos] = 0;
-                strcat(message_text, wizard_records[0].name);
+                strcat(message_text, wizard_records[PLAYER_HUMAN].name);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_SPEAKER:
@@ -464,51 +465,53 @@ void far Build_Diplomacy_Message(int message, int wizard)
                 break;
             case DIPLOMSG_SUBJECT_WIZARD:
                 message_text[pos] = 0;
-                strcat(message_text, wizard_records[wizard_records[0].diplomacy_subject[wizard]].name);
+                strcat(message_text, wizard_records[wizard_records[PLAYER_HUMAN].diplomacy_subject[wizard]].name);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_CITY:
-                Far_String_Copy(message_text + pos, 0, &city_list[wizard_records[0].diplomacy_city[wizard]]);
+                Far_String_Copy(message_text + pos, 0,
+                    city_list[wizard_records[PLAYER_HUMAN].diplomacy_city[wizard]].name);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_CITY_SIZE:
-                strcpy(message_text + pos, city_size_names[city_list[wizard_records[0].diplomacy_city[wizard]].size]);
+                strcpy(message_text + pos,
+                    city_size_names[city_list[wizard_records[PLAYER_HUMAN].diplomacy_city[wizard]].size]);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_WAR_TARGET:
                 message_text[pos] = 0;
-                strcat(message_text, wizard_records[wizard_records[0].war_request_target[wizard]].name);
+                strcat(message_text, wizard_records[wizard_records[PLAYER_HUMAN].war_request_target[wizard]].name);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_PROPOSED_ENEMY:
                 message_text[pos] = 0;
-                strcat(message_text, wizard_records[wizard_records[0].proposed_enemy[wizard]].name);
+                strcat(message_text, wizard_records[wizard_records[PLAYER_HUMAN].proposed_enemy[wizard]].name);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_GOLD:
                 message_text[pos] = 0;
-                itoa(wizard_records[0].proposed_gold[wizard], buf, 10);
+                itoa(wizard_records[PLAYER_HUMAN].proposed_gold[wizard], buf, 10);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_WANTED_SPELL:
                 message_text[pos] = 0;
-                Far_String_Copy(buf, 0, &spell_data[wizard_records[0].exchange_spell_wanted[wizard]]);
+                Far_String_Copy(buf, 0, spell_data[wizard_records[PLAYER_HUMAN].exchange_spell_wanted[wizard]].name);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_GOLD_OFFER:
                 message_text[pos] = 0;
-                itoa(wizard_records[0].proposed_gold[wizard], buf, 10);
+                itoa(wizard_records[PLAYER_HUMAN].proposed_gold[wizard], buf, 10);
                 strcat(message_text, buf);
                 strcat(message_text, " gold");
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_BROKEN_TREATY:
                 message_text[pos] = 0;
-                if (wizard_records[0].broken_treaty[wizard] == TREATY_ALLIANCE)
+                if (wizard_records[PLAYER_HUMAN].broken_treaty[wizard] == TREATY_ALLIANCE)
                     strcat(message_text, "Alliance");
-                else if (wizard_records[0].broken_treaty[wizard] == TREATY_WIZARD_PACT)
+                else if (wizard_records[PLAYER_HUMAN].broken_treaty[wizard] == TREATY_WIZARD_PACT)
                     strcat(message_text, "Wizard Pact");
                 else
                     strcat(message_text, "treaty");
@@ -516,26 +519,26 @@ void far Build_Diplomacy_Message(int message, int wizard)
                 break;
             case DIPLOMSG_SUBJECT_SPELL:
                 message_text[pos] = 0;
-                Far_String_Copy(buf, 0, &spell_data[wizard_records[0].diplomacy_subject[wizard]]);
+                Far_String_Copy(buf, 0, spell_data[wizard_records[PLAYER_HUMAN].diplomacy_subject[wizard]].name);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_SUBJECT_UNIT:
                 message_text[pos] = 0;
-                strcat(message_text, unit_types[wizard_records[0].diplomacy_subject[wizard]].name);
+                strcat(message_text, unit_types[wizard_records[PLAYER_HUMAN].diplomacy_subject[wizard]].name);
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_A_OR_AN:
                 message_text[pos] = 0;
                 strcat(message_text,
-                    Indefinite_Article((int)unit_types[wizard_records[0].diplomacy_subject[wizard]].name));
+                    Indefinite_Article(unit_types[wizard_records[PLAYER_HUMAN].diplomacy_subject[wizard]].name));
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_TREATY:
                 message_text[pos] = 0;
-                if (wizard_records[0].treaty[wizard] == TREATY_ALLIANCE)
+                if (wizard_records[PLAYER_HUMAN].treaty[wizard] == TREATY_ALLIANCE)
                     strcat(message_text, "Alliance");
-                else if (wizard_records[0].treaty[wizard] == TREATY_WIZARD_PACT)
+                else if (wizard_records[PLAYER_HUMAN].treaty[wizard] == TREATY_WIZARD_PACT)
                     strcat(message_text, "Wizard Pact");
                 else
                     strcat(message_text, "treaty");
@@ -549,7 +552,7 @@ void far Build_Diplomacy_Message(int message, int wizard)
                 break;
             case DIPLOMSG_REPLY_SPELL:
                 message_text[pos] = 0;
-                Far_String_Copy(buf, 0, &spell_data[reply_spell]);
+                Far_String_Copy(buf, 0, spell_data[reply_spell].name);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;
@@ -576,8 +579,8 @@ void far Build_Diplomacy_Message(int message, int wizard)
         }
         message_text[pos] = 0;
         strcpy(message_cache, message_text);
-        Play_Diplomacy_Music(message_music);
-        portrait_mood = message_mood;
+        Play_Diplomacy_Music(message_header.music);
+        portrait_mood = message_header.mood;
     } else {
         strcpy(message_text, message_cache);
     }

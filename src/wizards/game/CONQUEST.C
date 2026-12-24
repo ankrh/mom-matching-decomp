@@ -1,19 +1,6 @@
 #include "GLOBALS.H"
-int crusade_picture;
-int holy_arms_picture;
-int holy_light_picture;
-int charm_of_life_picture;
-int chaos_surge_picture;
-int dispels_non_chaos_picture;
-int chaos_node_aura_picture;
-int eternal_night_picture;
-int cloud_of_darkness_picture;
-int zombie_mastery_picture;
-int dispels_non_nature_picture;
-int nature_node_aura_picture;
-int dispels_non_sorcery_picture;
-int sorcery_node_aura_picture;
-int active_unit_attack_icons[9]; /* COMPIX 29-37, indexed like combat_stat_icons */
+int combat_effect_pictures[NUM_COMBAT_EFFECTS]; /* by COMBAT_EFFECT_ constant */
+int active_unit_attack_icons[9]; /* by STAT_ICON_ constant */
 int defeat_scaled_picture; /* the scaled and rotated copy of ending_wizard_picture */
 int defeat_frame_idx; /* index into defeat_frames */
 int ending_wizard_picture; /* victory: WIN portrait + 3; defeat: LOSE portrait + 1 */
@@ -30,33 +17,33 @@ int conquest_front_picture; /* CONQUEST 14, then 32, drawn in front of conquest_
 int conquest_conqueror_picture;
 int conquest_lab_picture;
 struct Defeat_Frame defeat_frames[27] = {
-    {0, 90, 0, 100, 0},
-    {12, 73, 10, 100, 0},
-    {25, 57, 20, 100, 0},
-    {32, 45, 30, 100, 0},
-    {40, 29, 40, 100, 0},
-    {42, 15, 50, 100, 0},
-    {55, 3, 60, 100, 0},
-    {77, -4, 70, 100, 0},
-    {119, -10, 80, 95, 0},
-    {147, -8, 90, 90, 0},
-    {170, -5, 100, 85, 0},
-    {190, 7, 110, 80, 0},
-    {212, 19, 120, 75, 0},
-    {218, 40, 130, 70, 0},
-    {227, 59, 140, 65, 0},
-    {217, 79, 150, 60, 0},
-    {212, 97, 160, 55, 0},
-    {196, 106, 170, 50, 0},
-    {179, 113, 180, 45, 0},
-    {160, 109, 190, 40, 0},
-    {145, 105, 200, 35, 0},
-    {135, 100, 210, 30, 0},
-    {130, 94, 220, 25, 0},
-    {135, 87, 230, 20, 0},
-    {147, 87, 240, 15, 0},
-    {152, 89, 250, 10, 0},
-    {159, 98, 260, 5, 0}
+    {0, 90, 0, 100},
+    {12, 73, 10, 100},
+    {25, 57, 20, 100},
+    {32, 45, 30, 100},
+    {40, 29, 40, 100},
+    {42, 15, 50, 100},
+    {55, 3, 60, 100},
+    {77, -4, 70, 100},
+    {119, -10, 80, 95},
+    {147, -8, 90, 90},
+    {170, -5, 100, 85},
+    {190, 7, 110, 80},
+    {212, 19, 120, 75},
+    {218, 40, 130, 70},
+    {227, 59, 140, 65},
+    {217, 79, 150, 60},
+    {212, 97, 160, 55},
+    {196, 106, 170, 50},
+    {179, 113, 180, 45},
+    {160, 109, 190, 40},
+    {145, 105, 200, 35},
+    {135, 100, 210, 30},
+    {130, 94, 220, 25},
+    {135, 87, 230, 20},
+    {147, 87, 240, 15},
+    {152, 89, 250, 10},
+    {159, 98, 260, 5}
 };
 /*
  * defeated has lost their fortress or their last city (city, -1 none) to conqueror (5: raiders). One who
@@ -74,9 +61,9 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
     signed char *enchantments;
     signed char far *city_spells;
     int cities_held;
-    int banishment; /* Banish_Wizard's result: 0 banished, 1 the human resigns, 99 cannot return */
-    int garrison[9];
-    register int i;
+    int banishment;
+    int garrison[MAX_STACK_UNITS];
+    int i;
 
     cities_held = 0;
     for (i = 0; i < city_count && cities_held < 2; i++) {
@@ -84,12 +71,12 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
             cities_held++;
         }
     }
-    banishment = 0;
+    banishment = BANISHED;
     if (cities_held > 1) {
         banishment = Banish_Wizard(defeated, conqueror);
     }
-    /* banished: the test stays apart from the call above, as the bytes need */
-    if (cities_held >= 2 && banishment < 1) {
+    /* banished */
+    if (cities_held >= 2 && banishment < BANISHED_AND_RESIGNED) {
         return;
     }
     if (city != -1) {
@@ -98,9 +85,9 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
     wizard_fortresses[defeated].active = 0;
     wizard_records[conqueror].fame += 5;
     for (i = 0; i < city_count; i++) {
-        /* the city spells defeated cast end; read as signed, as the bytes need */
-        city_spells = (signed char far *)city_list[i].city_spells;
-        for (k = 0; k < 26; k++) {
+        /* the city spells defeated cast end */
+        city_spells = city_list[i].city_spells;
+        for (k = 0; k < NUM_CITY_SPELLS; k++) {
             if (city_spells[k] > 0 && city_spells[k] - 1 == defeated) {
                 city_spells[k] = 0;
             }
@@ -110,9 +97,9 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
             for (k = 0; k < garrison_count; k++) {
                 if (unit_list[garrison[k]].owner == defeated) {
                     if (unit_types[unit_list[garrison[k]].unit_type].abilities & ABILITY_FANTASTIC) {
-                        Remove_Unit(garrison[k], 1);
+                        Remove_Unit(garrison[k], REMOVE_DISMISSED);
                     } else if (unit_list[garrison[k]].hero_idx != -1) {
-                        Remove_Unit(garrison[k], 1);
+                        Remove_Unit(garrison[k], REMOVE_DISMISSED);
                     } else {  /* normal units stay, neutral */
                         unit_list[garrison[k]].owner = PLAYER_NEUTRAL;
                     }
@@ -123,7 +110,7 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
             }
         }
     }
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < NUM_NODES; i++) {
         if (magic_nodes[i].owner == defeated) {
             magic_nodes[i].owner = PLAYER_NONE;
             magic_nodes[i].flags = 0;
@@ -133,7 +120,7 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
     Add_Mana(conqueror, wizard_records[defeated].mana / 2);
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == defeated) {
-            Remove_Unit(i, 1);
+            Remove_Unit(i, REMOVE_DISMISSED);
         }
     }
     /* BUG: a defeated computer wizard goes on casting. Its spell in progress is not cleared, and
@@ -141,10 +128,10 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
        Spell of Return, or was too weak to (Banish_Wizard sets the spell first), counts as banished
        and still takes its turns. Fixed in CP 1.60 (W102FIX). */
     enchantments = wizard_records[defeated].enchantments;  /* their overland enchantments */
-    for (i = 0; i < 24; i++) {
+    for (i = 0; i < NUM_GLOBAL_ENCHANTMENTS; i++) {
         enchantments[i] = 0;
     }
-    if (banishment != 1) {  /* a resigning human has seen it already */
+    if (banishment != BANISHED_AND_RESIGNED) {  /* a resigning human has seen it already */
         Show_Conquest_Scene(defeated, conqueror);
     }
     for (i = 0; i < num_players; i++) {
@@ -173,7 +160,7 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
 /*
  * Shows the conquest scene of conqueror (5: raiders) taking defeated's fortress: "X banishes Y" if defeated
  * holds more than one city, else "X defeats Y"; a click, Esc or 31 frames end it. Returns 0, showing nothing,
- * if a wizard takes the raiders' (5) fortress; else nothing.
+ * if a wizard takes the raiders' fortress; else nothing.
  */
 int far Show_Conquest_Scene(int defeated, int conqueror)
 {
@@ -183,10 +170,10 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     int music;
     int cities_held;
     char space[4];
-    register int i; /* also a picture, then a MUSIC entry */
+    int i; /* also a picture, then a MUSIC entry */
 
     strcpy(space, " ");
-    if (conqueror != PLAYER_NEUTRAL && defeated == 5) {
+    if (conqueror != PLAYER_NEUTRAL && defeated == PLAYER_NEUTRAL) {
         return 0;
     }
     if (conqueror == human_player) {
@@ -249,7 +236,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 14, screen_space);
     conquest_back_picture = Append_LBX_Entry_To_Space("CONQUEST", 15, screen_space);
     Open_EMM_Animation("CONQUEST", 17);
-    if (background_music == 1) {
+    if (settings.background_music == 1) {
         i = MUSIC_VICTORY; /* the victory scene's music; the defeat scene's if the human is defeated */
         if (defeated == human_player) {
             i = MUSIC_DEFEAT;
@@ -301,7 +288,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     Play_Background_Music();
 }
 
@@ -327,7 +314,7 @@ void far Draw_Conquest_Scene_Frame(void)
             if (scene_frame < 11) {
                 Draw_Conquest_Effect(1);
             } else if (scene_frame < 19) {
-                if (conquest_conqueror != PLAYER_NEUTRAL && scene_frame == 11 && sound_effects == 1) {
+                if (conquest_conqueror != PLAYER_NEUTRAL && scene_frame == 11 && settings.sound_effects == 1) {
                     Play_Music_Or_Sound(conquest_sound);
                 }
                 Draw_Conquest_Animation();
@@ -404,12 +391,12 @@ int far Start_Conquest_Effect(void)
         wizard_records[conquest_defeated].portrait + 18, screen_space);
     conquest_effect_animation = Append_LBX_Entry_To_Space("CONQUEST", 16, screen_space);
     conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 32, screen_space);
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         switch (wizard_records[conquest_defeated].portrait) {
-        case 2:
-        case 9:
-        case 11:
-        case 13:
+        case PORTRAIT_SHAREE:
+        case PORTRAIT_FREYA:
+        case PORTRAIT_ARIEL:
+        case PORTRAIT_KALI:
             sound = SOUND_FEMALE_SCREAM;
             break;
         default:
@@ -442,7 +429,7 @@ int far Draw_Conquest_Effect(int forward)
         Draw_Picture(177, 62, conquest_effect_animation);
         Set_Picture_Frame(conquest_effect_animation, frame - 1);
         frame = Get_Picture_Frame(conquest_defeated_animation);
-        /* draws frames 0 to frame, each over the last; written out case by case as the bytes need */
+        /* draws frames 0 to frame, each over the last */
         switch (frame) {
         case 0:
             Draw_Picture(66, 16, conquest_defeated_animation);
@@ -506,7 +493,7 @@ int far All_Opponents_Defeated(void)
     int city;
     int cities_held;
     register int player;
-    register int opponents_left;
+    int opponents_left;
 
     opponents_left = 0;
     for (player = 1; player < num_players; player++) {
@@ -559,21 +546,21 @@ void far Show_Victory_Scene(int player)
     pic = Load_LBX_Entry_Into_Space("WIN", 0, screen_space);
     Draw_Picture(0, 0, pic);
     switch (wizard_records[player].portrait) {
-    case 1:
+    case PORTRAIT_RAVEN:
         entry = 20;
         break;
-    case 2:
+    case PORTRAIT_SHAREE:
         entry = 19;
         break;
-    case 5:
+    case PORTRAIT_OBERIC:
         entry = 21;
         break;
-    case 7:
+    case PORTRAIT_SSSRA:
         entry = 22;
         break;
-    case 9:
-    case 11:
-    case 13:
+    case PORTRAIT_FREYA:
+    case PORTRAIT_ARIEL:
+    case PORTRAIT_KALI:
         entry = 18;
         break;
     default:
@@ -587,7 +574,7 @@ void far Show_Victory_Scene(int player)
     ending_wizard_picture = Load_LBX_Entry_Into_Space("WIN", wizard_records[player].portrait + 3, screen_space);
     win_overlay_picture = Load_LBX_Entry_Into_Space("WIN", 1, world_data_space);
     Open_EMM_Animation("WIN", 2);
-    if (background_music == 1) {
+    if (settings.background_music == 1) {
         pic = MUSIC_VICTORY;
         music = Load_LBX_Entry_Into_Space("MUSIC", pic, music_buf);
         Play_Music_Or_Sound(music);
@@ -694,7 +681,7 @@ void far Show_Defeat_Scene(int player)
     ending_wizard_picture = Load_LBX_Entry_Into_Space("LOSE", wizard_records[player].portrait + 1, screen_space);
     defeat_scaled_picture = Allocate_Next_Space_Block(screen_space, 0x190);
     Open_EMM_Animation("LOSE", 0);
-    if (background_music == 1) {
+    if (settings.background_music == 1) {
         music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_DEFEAT, music_buf);
         Play_Music_Or_Sound(music);
     }
@@ -762,7 +749,7 @@ void far Draw_Defeat_Scene_Frame(void)
 
 /*
  * Banishes defeated, whose fortress conqueror took: they start casting the Spell of Return and lose
- * half their mana to conqueror. Returns 99, having only set the spell, for a computer wizard too weak
+ * half their mana to conqueror. Returns BANISHED_FOR_GOOD, having only set the spell, for a computer wizard too weak
  * to return (skill under 40 or no mana), whom Defeat_Wizard then defeats; else 1 if the human resigns,
  * else 0.
  * Changed in CP 1.60 (W103DIPL, W505DIPL): the other wizards' moods with the conqueror fall by 20
@@ -787,7 +774,7 @@ int far Banish_Wizard(int defeated, int conqueror)
     if (defeated != human_player
         && (Calculate_Wizard_Skill(defeated) + Hero_Caster_Skill_Bonus(defeated) < 40
         || wizard_records[defeated].mana < 1)) {
-        return 99;
+        return BANISHED_FOR_GOOD;
     }
     wizard_fortresses[defeated].active = 0;
     wizard_records[conqueror].fame += 5;
@@ -809,7 +796,7 @@ int far Banish_Wizard(int defeated, int conqueror)
         strcat(message_buffer, turns_text);
         strcat(message_buffer, " turns remaining until you may return. Do you wish to resign?");
         resigned = Show_Confirm_Box(message_buffer);
-    } else if (defeated != 5) {
+    } else if (defeated != PLAYER_NEUTRAL) {
         Save_Back_Page_To_Page_2();
         Show_Spell_Of_Return_Scene(defeated);
         Take_Fallen_Wizard_Spells(conqueror, defeated);
@@ -869,7 +856,7 @@ void far Show_Spell_Of_Return_Scene(int player)
 void far Draw_Spell_Of_Return_Frame(void)
 {
     register int x = 51;
-    register int y = 28;
+    int y = 28;
 
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
@@ -877,8 +864,8 @@ void far Draw_Spell_Of_Return_Frame(void)
     Draw_Picture(x + 8, y + 8, conquest_defeated_animation);
     Set_Text_Shadow_Color(0x10);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
-    Set_Text_Background_Color(0xbe);
-    Draw_Wrapped_Text(x + 7, y + 114, 165, text_buf, 2);
+    Set_Text_Background_Color(0xBE);
+    Draw_Wrapped_Text(x + 7, y + 114, 165, text_buf, ALIGN_CENTER);
     scene_frame++;
 }
 

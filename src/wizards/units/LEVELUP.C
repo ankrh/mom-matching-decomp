@@ -11,7 +11,7 @@ int level_up_unit;
 int far Show_Hero_Level_Up(int unit)
 {
     int done, control, screen_control, y, unused_bottom, music;
-    register int i, x;
+    int i, x;
     if (unit_list[unit].level > 7) return 0;
     Fade_Music_And_Stop_Sound();
     Reset_Screen_Space();
@@ -25,12 +25,12 @@ int far Show_Hero_Level_Up(int unit)
     Clear_Controls();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Hero_Level_Up_Panel, 1);
-    unit_list[level_up_unit].level = unit_list[level_up_unit].level + 1;
+    unit_list[level_up_unit].level += 1;
     Load_Battle_Unit(unit, battle_unit);
     level_up_top_pic = Load_LBX_Entry_Into_Space("RELOAD", 23, screen_space);
     level_up_bottom_pic = Append_LBX_Entry_To_Space("RELOAD", 24, screen_space);
     hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", battle_unit->portrait, screen_space);
-    if (event_music == 1) {
+    if (settings.event_music == 1) {
         music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_LEVEL_UP, music_buf);
         Play_Music_Or_Sound(music);
     }
@@ -108,17 +108,17 @@ void far Draw_Hero_Level_Up_Panel(void)
     Draw_Clipped_Picture(level_up_x, level_up_y, level_up_top_pic);
     Draw_Picture(level_up_x, bottom, level_up_bottom_pic);
     Draw_Picture(level_up_x + 10, level_up_y + 10, hero_portrait_pic);
-    font_colors[0] = 0xf0; font_colors[1] = 0xb2; font_colors[2] = 0xb3; font_colors[3] = 0xb4; font_colors[4] = 0xb4;
+    font_colors[0] = 0xF0; font_colors[1] = 0xB2; font_colors[2] = 0xB3; font_colors[3] = 0xB4; font_colors[4] = 0xB4;
     Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
-    Set_Text_Shadow_Color(0xf0);
+    Set_Text_Shadow_Color(0xF0);
     strcpy(text_buf, wizard_records[owner].heroes[unit_list[level_up_unit].hero_idx].name);
     strcat(text_buf, " has made a level.");
     Draw_String(level_up_x + 48, level_up_y + 9, text_buf);
-    font_colors[0] = 0xf0; font_colors[1] = 0xb2; font_colors[2] = 0xb2; font_colors[3] = 0xb2; font_colors[4] = 0xb2;
+    font_colors[0] = 0xF0; font_colors[1] = 0xB2; font_colors[2] = 0xB2; font_colors[3] = 0xB2; font_colors[4] = 0xB2;
     Set_Font_Colors(2, font_colors);
     Set_Font_Style_Shadow_Down(2, 15, 0, 0);
-    Set_Text_Shadow_Color(0xf0);
+    Set_Text_Shadow_Color(0xF0);
     Draw_Picture(level_up_x + 47, level_up_y + 25, row_marker_picture);
     Draw_String(level_up_x + 55, level_up_y + 24, "+1 Hit Points");
     Draw_Picture(level_up_x + 47, level_up_y + 35, row_marker_picture);
@@ -165,9 +165,9 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
     hero_type = unit_list[unit].unit_type;
     owner = unit_list[unit].owner;
     strcpy(list->names[num], hero_level_names[unit_list[unit].level]);
-    list->enchantments[num] = -1L;
-    list->pictures[num] = ability_icon_pictures[102 + unit_list[unit].level];
-    list->help_entries[num] = 533 + unit_list[unit].level;
+    list->enchantments[num] = LISTED_ABILITY;
+    list->pictures[num] = ability_icon_pictures[ICON_FIRST_LEVEL + unit_list[unit].level];
+    list->help_entries[num] = HELP_ON_FIRST_HERO_LEVEL + unit_list[unit].level;
     num++;
     if (unit_list[unit].level == 2 || unit_list[unit].level == 5 || unit_list[unit].level == 8) {
         strcpy(list->names[num], "+");
@@ -175,9 +175,9 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
         itoa(amount, number, 10);
         strcat(list->names[num], number);
         strcat(list->names[num], " To Hit");
-        list->enchantments[num] = -1L;
-        list->pictures[num] = ability_icon_pictures[125];
-        list->help_entries[num] = 543;
+        list->enchantments[num] = LISTED_ABILITY;
+        list->pictures[num] = ability_icon_pictures[ICON_TO_HIT_BONUS];
+        list->help_entries[num] = HELP_ON_TO_HIT_BONUS;
         num++;
     }
     /* "}" after a name marks the hero ability's super form (as in the unit
@@ -307,7 +307,7 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
                     strcat(list->names[num], " +");
                     strcat(list->names[num], number);
                 }
-                list->enchantments[num] = -1L;
+                list->enchantments[num] = LISTED_ABILITY;
                 list->pictures[num] = ability_icon_pictures[hero_abilities[i].picture];
                 list->help_entries[num] = hero_abilities[i].help_entry;
                 num++;
@@ -334,9 +334,9 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
             strcat(list->names[num], number);
         }
         strcat(list->names[num], " mp");
-        list->enchantments[num] = -1L;
-        list->pictures[num] = ability_icon_pictures[55];
-        list->help_entries[num] = 555;
+        list->enchantments[num] = LISTED_ABILITY;
+        list->pictures[num] = ability_icon_pictures[ICON_CASTER];
+        list->help_entries[num] = HELP_ON_CASTER;
         num++;
     }
     *count = num;

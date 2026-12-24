@@ -219,8 +219,7 @@ int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_
     int slope;
     int fraction;
 
-    /* aim at the copy of (x2, y2) beyond the wrap if that one is nearer;
-       x2 = x2 - width and x2 = x2 + width, not -= or +=, for the bytes */
+    /* aim at the copy of (x2, y2) beyond the wrap if that one is nearer */
     if (abs(width - x2 + x1) < abs(x2 - x1))
         x2 = x2 - width;
     if (abs(width - x1 + x2) < abs(x2 - x1))

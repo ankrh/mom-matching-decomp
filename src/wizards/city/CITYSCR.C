@@ -7,27 +7,27 @@ int transition_zoom_y;    /* screen y the zoom transition starts from */
 int transition_zoom_x;    /* screen x the zoom transition starts from */
 struct Random_Events far *random_events;
 int num_cur_group_units;
-struct Group_Unit cur_group_units[9];
+struct Group_Unit cur_group_units[MAX_STACK_UNITS];
 char num_deserted_outposts;
 char deserted_outpost_names[14][20];    /* names of the player's deserted outposts this turn */
 char num_grown_outposts;
-char grown_outposts[20];    /* city_list indices */
+unsigned char grown_outposts[MAX_REPORT_ITEMS];    /* city_list indices */
 signed char num_production_reports;
-struct Production_Report production_reports[20];
+struct Production_Report production_reports[MAX_REPORT_ITEMS];
 char destroyed_buildings_count;
-struct Destroyed_Building destroyed_buildings[20];
+struct Destroyed_Building destroyed_buildings[MAX_REPORT_ITEMS];
 signed char num_disbanded_units;
-struct Disbanded_Unit disbanded_units[20];
+struct Disbanded_Unit disbanded_units[MAX_REPORT_ITEMS];
 char num_killed_units;
-struct Killed_Unit killed_units[20];
+struct Killed_Unit killed_units[MAX_REPORT_ITEMS];
 char num_grown_cities;
-unsigned char grown_cities[20];    /* city_list indices */
+unsigned char grown_cities[MAX_REPORT_ITEMS];    /* city_list indices */
 char num_city_deaths;
-unsigned char city_deaths[20];    /* city_list indices */
+unsigned char city_deaths[MAX_REPORT_ITEMS];    /* city_list indices */
 char num_unit_spells_dissipated;
-unsigned char unit_spells_dissipated[20];    /* unit_list indices */
+unsigned char unit_spells_dissipated[MAX_REPORT_ITEMS];    /* unit_list indices */
 char num_city_spells_dissipated;
-unsigned char city_spells_dissipated[20];    /* city_list indices */
+unsigned char city_spells_dissipated[MAX_REPORT_ITEMS];    /* city_list indices */
 char global_spells_dissipated;    /* 1 if the player's global spells dissipated this turn */
 int screen_transition;    /* the next page flip, a TRANSITION_ constant */
 struct Path_Cache_Entry far *path_cache;
@@ -37,9 +37,9 @@ char far *city_area_squares;
 char far *shared_city_area_squares;
 struct Path_Map far *path_map;
 unsigned char far *terrain_minimap_colors;    /* by square_terrain tile */
-char (far *square_movement_costs)[6][MAP_HEIGHT][MAP_WIDTH];
-char (far *square_explored)[MAP_HEIGHT][MAP_WIDTH];
-char (far *square_flags)[MAP_HEIGHT][MAP_WIDTH];
+char (far *square_movement_costs)[NUM_MOVE_COSTS][MAP_HEIGHT][MAP_WIDTH];
+unsigned char (far *square_explored)[MAP_HEIGHT][MAP_WIDTH];
+unsigned char (far *square_flags)[MAP_HEIGHT][MAP_WIDTH];
 unsigned char (far *square_terrain_specials)[MAP_HEIGHT][MAP_WIDTH];
 struct City_Data far *city_list;
 struct Lair_Site far *lair_sites;
@@ -47,10 +47,10 @@ struct Tower_Site far *tower_sites;
 struct Fortress_Site far *wizard_fortresses;
 struct Magic_Node far *magic_nodes;
 unsigned char (far *square_landmass)[MAP_HEIGHT][MAP_WIDTH];
-char far *sailing_block_exits;
-char far *walking_block_exits;
+unsigned char far *sailing_block_exits;
+unsigned char far *walking_block_exits;
 unsigned (far *square_terrain)[MAP_HEIGHT][MAP_WIDTH];
-char far *racial_unrest[14];    /* [capital race][city race]: unrest in tens of percent */
+char far *racial_unrest[NUM_RACES];    /* [capital race][city race]: unrest in tens of percent */
 int city_walls_build_picture;
 int world_data_space_size;
 int world_data_rest_block;
@@ -63,7 +63,8 @@ int far *coastal_square_next[2];    /* per plane: next entry of the same landmas
 char far *coastal_square_y[2];    /* per plane: each entry's y (coastal_square_x its x) */
 char far *coastal_square_x[2];
 int ai_num_groups;
-int far *ai_group_units[80];    /* per group: its units' unit_list indices, -1 for one already under orders */
+int far *ai_group_units[MAX_AI_GROUPS];    /* per group: its units' unit_list indices, -1 for one already
+                                              under orders */
 signed char far *ai_group_sizes;    /* per group: entries in ai_group_units */
 signed char far *ai_group_types;    /* per group: GROUP_TYPE_ constants */
 signed char far *ai_group_plane;
@@ -80,7 +81,7 @@ struct Wizard_Record wizard_records[5];
 char unused_neutral_record_head[22];    /* wizard_records[5] (the neutrals'), portrait through capital_race;
                                            only saved and loaded */
 char unused_neutral_banner;    /* banner of player 5, the neutrals, whose wizard record follows wizard_records; 5 */
-char unused_neutral_after_banner[49];    /* wizard_records[5] at pad17 to 0x48; only saved and loaded */
+char unused_neutral_after_banner[49];    /* wizard_records[5] from 0x17 to 0x48; only saved and loaded */
 int rampaging_monsters_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 50 - 5 * game_difficulty
                                       monsters leave a lair */
 char unused_neutral_after_rampaging[6];    /* wizard_records[5] at 0x4A to 0x50; only saved and loaded */
@@ -107,18 +108,11 @@ int unused_help_region14_entry;    /* help_regions[14].help_entry */
 char unused_help_regions_after_14[28];    /* help_regions[14].x1 through help_regions[16] */
 int unused_help_region17_entry;    /* help_regions[17].help_entry */
 char unused_help_regions_after_17[328];    /* help_regions[17].x1 through help_regions[49], the last of the 50 */
-int config_file_digi_io;
-int config_file_digi_driver;    /* INSTALL's card code: 0 none, 0x10, 0x12, 0x18 ... 0x38 */
-int config_file_digi_irq;
-int config_file_midi_io;
-int config_file_midi_driver;    /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
-int config_file_midi_irq;
-int config_file_midi_dma;
-char unused_config_file_rest[4];    /* CONFIG.MOM's last 4 of its 18 bytes, read but never used */
-int unused_BD80;
+struct Sound_Config sound_config;
+int unused_worked_area_picture;
 int map_focus_y;
 int map_focus_x;    /* map square the view last centred on; the next unit is sought nearest it */
-int map_plane;    /* plane the main map shows: 0 Arcanus, 1 Myrror */
+int map_plane;    /* plane the main map shows */
 int map_view_y;    /* top row of the main map view */
 int map_view_x;    /* left column of the main map view */
 int human_player;    /* wizard_records index of the human player */
@@ -130,36 +124,7 @@ int game_difficulty;
 int game_magic;
 int land_size;
 int num_players;
-int sound_effects;
-int background_music;
-int event_music;
-int unused_city_spell_events;
-int unused_overland_spell_events;
-int unused_summoning_events;
-int end_of_turn_summary;
-int raze_city;
-int random_events_enabled;
-int end_of_turn_wait;
-int strategic_combat_only;
-int auto_unit_information;
-int enemy_moves;
-int enemy_spells;
-int spell_book_ordering;
-int spell_animations;
-int show_node_owners;
-int expanding_help;
-int sound_mode;
-int input_mode;
-int setup_difficulty;
-int setup_opponents;
-int setup_land_size;
-int setup_magic;
-int save_slot_used[8];
-char saved_game_names[8][20];
-int movement_animations;
-char hall_of_fame_names[10][20];
-int hall_of_fame_scores[10];
-int hall_of_fame_races[10];
+struct Game_Settings settings;
 int city_resource_controls[7];    /* food eaten, food surplus, production, gold upkeep, gold surplus, power, research */
 int *townsfolk_controls;    /* one per townsperson who is not a rebel */
 int city_buy_disabled;    /* 1 when the Buy button is greyed out */
@@ -176,7 +141,7 @@ int unused_BF94;
 int city_spells_scroll;    /* 1 when the city spell list has more than 6 and shows its scroll arrows */
 int first_shown_city_spell;
 int num_city_spells;
-int *city_spell_owners;    /* per city_spell_list entry: its caster, 10 for Nightshade */
+int *city_spell_owners;    /* per city_spell_list entry: its caster, CITY_SPELL_NATURAL for Nightshade */
 int *city_spell_list;    /* city_spells indices of the city's spells, sorted by city_spell_owners, highest first */
 int *city_spell_controls;    /* one per shown city spell */
 int city_unit_grid_top;
@@ -189,7 +154,7 @@ char *producing_name;
 int production_left;    /* production still needed to finish what the city is producing */
 int production_turns_left;    /* turns to finish it; 999 when it never will */
 int city_screen_new_building;    /* building_data index just completed, which the city screen dissolves in; -1 none */
-int build_screen_caller;    /* screen that opened the build screen: 1 cities screen, 2 city screen */
+int build_screen_caller;    /* BUILD_SCREEN_FROM_ constants */
 char unused_BFB8[2];
 /*
  * Runs the city screen of city cur_city until the player leaves it for the main screen,
@@ -202,7 +167,7 @@ void far Run_City_Screen(void)
 {
     int done, redraw, i, k, x, y, debug_hotkey, gold, building, x1, y1, x2, y2, min_farmers, rebels, no_units;
     register int debug_row;
-    register int input;
+    int input;
 
     Set_City_Screen_Help();
     if (screen_transition != TRANSITION_NONE && screen_transition != TRANSITION_DISSOLVE)
@@ -242,7 +207,7 @@ void far Run_City_Screen(void)
         k = city_list[cur_city].producing - PRODUCING_UNIT;
         strcpy(producing_name, unit_types[k].name);
     } else {
-        Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
+        Far_String_Copy(producing_name, 0, building_data[city_list[cur_city].producing].name);
     }
     num_city_view_areas = 0;
     Set_City_Buy_Disabled();
@@ -262,7 +227,7 @@ void far Run_City_Screen(void)
         debug_hotkey = Add_Hotkey("X");
         input = Get_Input();
         hovered_city_control = Get_Hovered_Control();
-        for (i = 0; i < 7; i++) {
+        for (i = 0; i < NUM_BREAKDOWNS; i++) {
             if (city_resource_controls[i] == input) {
                 Run_Resource_Breakdown(i);
                 redraw = 1;
@@ -275,7 +240,7 @@ void far Run_City_Screen(void)
                     k = city_list[cur_city].producing - PRODUCING_UNIT;
                     strcpy(producing_name, unit_types[k].name);
                 } else {
-                    Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
+                    Far_String_Copy(producing_name, 0, building_data[city_list[cur_city].producing].name);
                 }
                 Load_Producing_Unit_Figure();
                 Fill_City_Spell_List();
@@ -332,7 +297,7 @@ void far Run_City_Screen(void)
         }
         if (input == city_change_control) {
             Play_Click_Sound();
-            build_screen_caller = 2;
+            build_screen_caller = BUILD_SCREEN_FROM_CITY;
             Run_Build_Screen();
             Allocate_City_Screen_Buffers();
             Clear_Help_Regions();
@@ -346,10 +311,10 @@ void far Run_City_Screen(void)
                 k = city_list[cur_city].producing - PRODUCING_UNIT;
                 strcpy(producing_name, unit_types[k].name);
             } else {
-                Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
+                Far_String_Copy(producing_name, 0, building_data[city_list[cur_city].producing].name);
             }
             Load_Producing_Unit_Figure();
-            build_screen_caller = 2;
+            build_screen_caller = BUILD_SCREEN_FROM_CITY;
             redraw = 1;
         }
         if (input == city_ok_control || input == city_escape_control) {
@@ -361,7 +326,7 @@ void far Run_City_Screen(void)
             Clear_Help_Regions();
             if (no_units == 1) {    /* has no effect: the count is already 0 */
                 num_cur_group_units = 0;
-            } else {    /* empty, but the bytes have its jump */
+            } else {
             }
             done = 1;
             cur_screen = SCREEN_MAIN;
@@ -371,13 +336,13 @@ void far Run_City_Screen(void)
             gold = wizard_records[human_player].gold;
             if (production_turns_left > 1 && Get_Buy_Price(cur_city) <= gold) {
                 Clear_Help_Regions();
-                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+                Set_Mouse_Regions(1, standard_mouse_regions);
                 strcpy(text_buf, "Do you wish to spend \002");
                 itoa(Get_Buy_Price(cur_city), text_part_buf, 10);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, " Gold");
                 strcat(text_buf, "\001 by purchasing ");
-                strcat(text_buf, Indefinite_Article((int)producing_name));
+                strcat(text_buf, Indefinite_Article(producing_name));
                 strcat(text_buf, " ");
                 strcat(text_buf, producing_name);
                 strcat(text_buf, "?");
@@ -389,7 +354,7 @@ void far Run_City_Screen(void)
                 production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                 production_turns_left = City_Production_Turns(production_left, cur_city);
                 Set_City_Buy_Disabled();
-            } else {    /* empty, but the bytes have its jump */
+            } else {
             }
             Disable_Redraw_Routine();
             Set_Redraw_Routine(Draw_City_Screen, 1);
@@ -439,13 +404,13 @@ void far Run_City_Screen(void)
                         k = 0;
                         if (Building_Unneeded_By_Producing(cur_city, building) == 0) {
                             strcpy(text_buf, "Selling back your \002");
-                            Far_String_Copy(text_part_buf, 0, &building_data[building]);
+                            Far_String_Copy(text_part_buf, 0, building_data[building].name);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, "\001 will cease production of your \002");
                             if (city_list[cur_city].producing >= PRODUCING_UNIT) {
                                 strcat(text_buf, unit_types[city_list[cur_city].producing - PRODUCING_UNIT].name);
                             } else {
-                                Far_String_Copy(text_part_buf, 0, &building_data[city_list[cur_city].producing]);
+                                Far_String_Copy(text_part_buf, 0, building_data[city_list[cur_city].producing].name);
                                 strcat(text_buf, text_part_buf);
                             }
                             strcat(text_buf, "\001.");
@@ -455,7 +420,7 @@ void far Run_City_Screen(void)
                         Clear_Help_Regions();
                         gold = Get_Building_Sell_Price(building, cur_city);
                         strcpy(text_buf, "Do you wish to sell back the \002");
-                        Far_String_Copy(text_part_buf, 0, &building_data[building]);
+                        Far_String_Copy(text_part_buf, 0, building_data[building].name);
                         strcat(text_buf, text_part_buf);
                         strcat(text_buf, "\001 for ");
                         itoa(gold, text_part_buf, 10);
@@ -474,7 +439,7 @@ void far Run_City_Screen(void)
                                 k = city_list[cur_city].producing - PRODUCING_UNIT;
                                 strcpy(producing_name, unit_types[k].name);
                             } else {
-                                Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
+                                Far_String_Copy(producing_name, 0, building_data[city_list[cur_city].producing].name);
                             }
                             city_list[cur_city].sold_building = 1;
                         }
@@ -482,10 +447,10 @@ void far Run_City_Screen(void)
                         Clear_Help_Regions();
                         if (k > -1) {
                             strcpy(text_buf, "You cannot sell back the ");
-                            Far_String_Copy(text_part_buf, 0, &building_data[building]);
+                            Far_String_Copy(text_part_buf, 0, building_data[building].name);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, " because it is required by the ");
-                            Far_String_Copy(text_part_buf, 0, &building_data[k]);
+                            Far_String_Copy(text_part_buf, 0, building_data[k].name);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, ".");
                             Copy_Shown_Page_To_Back_Page();
@@ -526,7 +491,7 @@ void far Run_City_Screen(void)
                     k = city_list[cur_city].producing - PRODUCING_UNIT;
                     strcpy(producing_name, unit_types[k].name);
                 } else {
-                    Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
+                    Far_String_Copy(producing_name, 0, building_data[city_list[cur_city].producing].name);
                 }
                 redraw = 1;
                 Load_Producing_Unit_Figure();
@@ -588,39 +553,40 @@ void far Run_City_Screen(void)
  */
 void far Draw_City_Screen(void)
 {
-    register int i;
+    int i;
 
-    help_regions[1].help_entry = city_list[cur_city].race + 279;
-    help_regions[2].help_entry = -1;
+    help_regions[1].help_entry = city_list[cur_city].race + HELP_ON_FIRST_TOWNSFOLK;
+    help_regions[2].help_entry = HELP_NONE;
     if (city_list[cur_city].food > 0)
-        help_regions[2].help_entry = 295;
-    help_regions[3].help_entry = -1;
+        help_regions[2].help_entry = HELP_ON_CITY_FOOD;
+    help_regions[3].help_entry = HELP_NONE;
     if (city_list[cur_city].production > 0)
-        help_regions[3].help_entry = 296;
-    help_regions[4].help_entry = -1;
+        help_regions[3].help_entry = HELP_ON_CITY_PRODUCTION;
+    help_regions[4].help_entry = HELP_NONE;
     if (city_list[cur_city].gold > 0 || city_list[cur_city].maintenance > 0)
-        help_regions[4].help_entry = 297;
-    help_regions[5].help_entry = -1;
+        help_regions[4].help_entry = HELP_ON_CITY_GOLD;
+    help_regions[5].help_entry = HELP_NONE;
     if (city_list[cur_city].power > 0)
-        help_regions[5].help_entry = 299;
-    help_regions[6].help_entry = -1;
+        help_regions[5].help_entry = HELP_ON_CITY_POWER;
+    help_regions[6].help_entry = HELP_NONE;
     if (city_list[cur_city].research > 0)
-        help_regions[6].help_entry = 300;
-    help_regions[7].help_entry = 301;
+        help_regions[6].help_entry = HELP_ON_CITY_RESEARCH;
+    help_regions[7].help_entry = HELP_ON_CITY_ENCHANTMENTS;
     for (i = 0; i < 6; i++)
-        help_regions[i + 16].help_entry = -1;
+        help_regions[i + 16].help_entry = HELP_NONE;
     if (num_shown_city_spells > 0) {
-        help_regions[7].help_entry = -1;
+        help_regions[7].help_entry = HELP_NONE;
         for (i = 0; i < num_shown_city_spells; i++)
             help_regions[i + 16].help_entry = Get_City_Spell_Help_Entry(city_spell_list[first_shown_city_spell + i]);
     }
-    help_regions[9].help_entry = 303;
+    help_regions[9].help_entry = HELP_ON_CITY_SCAPE_BUILDINGS;
     for (i = 0; i < num_city_view_area_controls; i++) {
         if (city_view_area_controls[i] == hovered_city_control) {
             if (city_view_areas[i].building >= FEATURE_SUMMONING_CIRCLE)
-                help_regions[9].help_entry = city_view_areas[i].building + 649;
+                help_regions[9].help_entry = city_view_areas[i].building + HELP_ON_SUMMONING_CIRCLE -
+                    FEATURE_SUMMONING_CIRCLE;
             else
-                help_regions[9].help_entry = city_view_areas[i].building + 713;
+                help_regions[9].help_entry = city_view_areas[i].building + HELP_ON_TRADE_GOODS - BUILDING_TRADE_GOODS;
             break;
         }
     }
@@ -650,9 +616,9 @@ void far Draw_City_Screen(void)
         Set_Text_Background_Color(0x1A);
         Set_Font_Line_Spacing(0);
         if (city_list[cur_city].producing == BUILDING_TRADE_GOODS)
-            Draw_Wrapped_Text(262, 159, 50, "Converts production to gold.", 2);
+            Draw_Wrapped_Text(262, 159, 50, "Converts production to gold.", ALIGN_CENTER);
         else
-            Draw_Wrapped_Text(262, 159, 50, "Increases population growth rate.", 2);
+            Draw_Wrapped_Text(262, 159, 50, "Increases population growth rate.", ALIGN_CENTER);
     } else {
         Draw_Production_Progress(cur_city);
     }
@@ -665,11 +631,11 @@ void far Draw_City_Screen_Details(void)
     int producing, bitmap, left, top, width, height, x, y;
     char font_colors[6];
     register int n;    /* the population, then its growth */
-    register int k;    /* the unit type produced, then the producing name's width, height and top */
+    int k;    /* the unit type produced, then the producing name's width, height and top */
 
     strcpy(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
-    Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
+    Far_String_Copy(text_part_buf, 0, city_list[cur_city].name);
     strcat(text_buf, text_part_buf);
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
     Set_Text_Background_Color(0x1A);
@@ -762,7 +728,7 @@ void far Draw_City_Screen_Details(void)
     Set_Font_Line_Spacing(0);
     Set_Text_Background_Color(0x1A);
     Set_Font_Space_Width(1);
-    k = Get_Wrapped_Text_Width(44, producing_name, 0);
+    k = Get_Wrapped_Text_Width(44, producing_name, ALIGN_LEFT);
     if (k > 42 || k <= 0) {
         Set_Font_Style_Shadow_Up(0, 0, 0, 0);
         Set_Font_Line_Spacing(0);
@@ -780,7 +746,7 @@ void far Draw_City_Screen_Details(void)
         Draw_String(216, 179, producing_name);
     } else {
         k = 179 - (k - 6);
-        Draw_Wrapped_Text(216, k, 44, producing_name, 2);
+        Draw_Wrapped_Text(216, k, 44, producing_name, ALIGN_CENTER);
     }
     Set_Text_Shadow_Color(0);
 }
@@ -797,7 +763,7 @@ void far Add_City_Screen_Controls(void)
     map_grid_control = NO_CONTROL;
     minimap_control = NO_CONTROL;
     unused_BF94 = 0;
-    for (i = 0; i < 9; i++)
+    for (i = 0; i < MAX_STACK_UNITS; i++)
         group_unit_controls[i] = -100;
     city_buy_control = NO_CONTROL;
     city_change_control = NO_CONTROL;
@@ -885,19 +851,19 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
     strcpy(text_buf, "The ");
     strcat(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
-    Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
+    Far_String_Copy(text_part_buf, 0, city_list[cur_city].name);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " has completed the construction of ");
-    Far_String_Copy(text_part_buf, 0, &building_data[completed_building]);
-    strcat(text_buf, Indefinite_Article((int)text_part_buf));
+    Far_String_Copy(text_part_buf, 0, building_data[completed_building].name);
+    strcat(text_buf, Indefinite_Article(text_part_buf));
     strcat(text_buf, " ");
     if (completed_building == BUILDING_CITY_WALLS) {    /* City Walls: "a City Wall" */
         len = strlen(text_part_buf);
-        ((char *)text_part_buf)[len - 1] = 0;
+        text_part_buf[len - 1] = 0;
     }
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ".");
-    if (event_music == 1) {
+    if (settings.event_music == 1) {
         music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_BUILDING_FINISHED, music_buf);
         Play_Music_Or_Sound(music);
     }
@@ -912,11 +878,11 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
     y = y + ((43 - height) / 2 - top);
     Copy_Shown_Page_To_Back_Page();
     if (completed_building == BUILDING_CITY_WALLS)
-        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8,
-            city_walls_build_picture, x, y, 0, 0);
+        Show_Realm_Notice(160, 60, NOTICE_GREEN, text_buf, 0, building_backdrop_picture, 0, 8,
+            city_walls_build_picture, x, y, NOTICE_CYCLE_NONE, 0);
     else
-        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8,
-            building_pictures[building], x, y, 0, 0);
+        Show_Realm_Notice(160, 60, NOTICE_GREEN, text_buf, 0, building_backdrop_picture, 0, 8,
+            building_pictures[building], x, y, NOTICE_CYCLE_NONE, 0);
     Play_Background_Music();
     Start_Building_Dissolve();
     city_screen_new_building = building;
@@ -924,7 +890,7 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
 
 /* Lets the player name the starting city, city: offers a name picked for its race, and keeps that
    name if the player clears it. */
-void far Name_Starting_City(register int city)
+void far Name_Starting_City(int city)
 {
     int unused_result, x, y;
     char name[16], picked_name[16], cursor_colors[14];
@@ -939,25 +905,25 @@ void far Name_Starting_City(register int city)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Name_Starting_City_Dialog, 1);
     Save_Back_Page_To_Page_2();
-    Pick_City_Name(city_list[city].race, &city_list[city]);
-    Far_String_Copy(name, 0, &city_list[city]);
+    Pick_City_Name(city_list[city].race, city_list[city].name);
+    Far_String_Copy(name, 0, city_list[city].name);
     strcpy(picked_name, name);
     Clear_Controls();
     Set_Font(4, 4, 3, 3);
     Set_Font_Space_Width(1);
-    Set_Text_Background_Color(103);
+    Set_Text_Background_Color(0x67);
     unused_result = Edit_Text(x + 16, y + 21, 75, name, 12, 0, 0, 0, cursor_colors, -1);
     Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, picked_name);
-    Far_String_Copy(&city_list[city], name, 0);
+    Far_String_Copy(city_list[city].name, name, 0);
     screen_transition = TRANSITION_DISSOLVE;
 }
 
 /* Redraws the Name Starting City dialog: the saved screen, the dialog's picture and its title. */
 void far Draw_Name_Starting_City_Dialog(void)
 {
-    register int x = 60, y = 30;
+    int x = 60, y = 30;
 
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
@@ -970,7 +936,7 @@ void far Draw_Name_Starting_City_Dialog(void)
    destroyed this turn) that it cannot sell back, 1 for the rest. */
 void far Set_Buildings_Sellable(int city)
 {
-    register int i;
+    int i;
     int needed_by;
 
     for (i = 1; i < NUM_BUILDINGS; i++) {
@@ -987,14 +953,14 @@ void far Set_Buildings_Sellable(int city)
 int far Draw_City_Units(int unused_left, int unused_top)
 {
     int unit, x1, y1, x2, y2;
-    register int i;
+    int i;
 
     if (cur_unit == -1)
         return 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
-        Draw_Unit_With_Banner(x1, y1, unit, 1);
+        Draw_Unit_With_Banner(x1, y1, unit, DRAW_UNIT_SELECTED);
     }
     Step_Unit_Glow();
 }
@@ -1033,7 +999,7 @@ void far Load_Producing_Unit_Figure(void)
 {
     int unit_type;
 
-    minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 0x12F);
     if (city_list[cur_city].producing >= PRODUCING_UNIT) {
         unit_type = city_list[cur_city].producing - PRODUCING_UNIT;
         Load_Unit_Figure_Picture(unit_type, 1);
@@ -1046,8 +1012,8 @@ void far Load_Producing_Unit_Figure(void)
  * solid box of its largest frame, to centre it by in the city screen's production box and the
  * build screen's panel.
  */
-void far Draw_Building_To_Bitmap(int city, register int building, int *left, int *top, int *width,
-    int *height, register unsigned bitmap)
+void far Draw_Building_To_Bitmap(int city, int building, int *left, int *top, int *width,
+    int *height, unsigned bitmap)
 {
     int start_frame, num_frames, best_left, best_top, best_width, best_height, frame_left, frame_top,
         frame_height, frame_width, frame;
@@ -1161,7 +1127,7 @@ void far Draw_City_Map_Overlays(void)
         for (col = 0; col < 5; col++) {
             corner = 0;    /* the flag, not an else, gives the original's code */
             if ((row == 0 || row == 4) && (col == 0 || col == 4)) {
-                Draw_Rectangle_Effect(x, y, x + 19, y + 17, 15, 7);
+                Draw_Rectangle_Effect(x, y, x + 19, y + 17, RECTANGLE_REMAP, 7);
                 corner = 1;
             }
             if (corner == 0) {

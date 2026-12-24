@@ -24,49 +24,13 @@
 ; pixel x of it is at byte x / 4 in plane x mod 4.
 
         INCLUDE HARDWARE.INC
-
-; The current font, at offset 0 of fonts_seg (TYPES.H does not describe it)
-FONT_COLORS     EQU     00h     ; 16 bytes: the current colours, the DAC entry of each colour index
-FONT_HEIGHT     EQU     10h     ; word: height in pixels
-FONT_STYLE      EQU     12h     ; byte: style (0 none, else a shadow or outline); 13h, the
-                                ; colour block in use, is the word's high byte
-FONT_COLOR_BLOCKS EQU   14h     ; 3 * 16 bytes: colour blocks 0, 1 and 2
-FONT_LINE_ADVANCE EQU   44h     ; word: height + line gap
-FONT_LINE_GAP   EQU     46h     ; word: rows between lines
-FONT_CHAR_GAP   EQU     48h     ; word: pixels between characters
-FONT_WIDTHS     EQU     4Ah     ; FONT_CHARS bytes: width of each character from FONT_FIRST_CHAR
-FONT_GLYPHS     EQU     0AAh    ; FONT_CHARS words: offset of each character's glyph in fonts_seg
-
-; The tables of fonts 0-7 after it, which Set_Font copies from
-FONTS_HEIGHTS   EQU     16Ah    ; 8 words: each font's height
-FONTS_CHAR_GAPS EQU     17Ah    ; 8 words: each font's gap between characters
-FONTS_LINE_GAPS EQU     18Ah    ; 8 words: each font's line gap
-FONTS_WIDTHS    EQU     19Ah    ; 8 * FONT_CHARS bytes: each font's widths
-FONTS_GLYPHS    EQU     49Ah    ; 8 * FONT_CHARS words: each font's glyph offsets
-
-FONT_FIRST_CHAR EQU     20h     ; the first character a font holds (space)
-FONT_END_CHAR   EQU     7Eh     ; the first character the routines do not draw or measure
-FONT_CHARS      EQU     60h     ; characters of a font's tables, 20h-7Fh
+        INCLUDE TYPES.INC
 
 ; A glyph's bytes
 GLYPH_SKIP      EQU     80h     ; bit 7: a skip of (byte & GLYPH_SKIP_ROWS) rows, or the end
 GLYPH_SKIP_ROWS EQU     7Fh     ; a skip's rows
 GLYPH_END       EQU     80h     ; the end of a column
 GLYPH_INDEX     EQU     0Fh     ; a run's colour index; its pixels are byte >> 4
-
-; The palette's colour sets, at color_sets_seg
-COLOR_SETS      EQU     10h     ; colour sets 0-15
-COLOR_SET_BYTES EQU     10h     ; a set's 16 DAC entries, a colour block's worth
-
-; A bitmap's header paragraph (BITMAP.ASM gives the whole layout); its pixels follow it
-BMP_HEIGHT      EQU     02h     ; word: height, the bytes of each column
-
-; The text codes that end Get_String_Width's measure (TEXT.C gives them all)
-TEXT_NEW_LINE   EQU     0Dh     ; new line
-TEXT_NEW_LINE_2 EQU     14h     ; new line too
-TEXT_END        EQU     15h     ; end of the text
-TEXT_TAB        EQU     19h     ; x to the line's start plus the next byte
-TEXT_TAB_2      EQU     1Dh     ; the same
 
 CLIP_TRANSPARENT EQU    0FFh    ; VGA_Write_Clipped_Glyph: a pixel of cs_column that is not drawn
 

@@ -1,8 +1,5 @@
 #include "GLOBALS.H"
-char shown_item_name[30];
-int shown_item_picture;
-char unused_shown_item_attributes[14];   /* slot through pad2D of the copied Item_Data */
-long shown_item_powers;
+struct Item_Record shown_item;
 int prev_item_button;
 int next_item_button;
 int charges_button_pictures[4];
@@ -11,7 +8,7 @@ unsigned char *embeddable_spells;   /* spelldat_records indices */
 int *selected_type_pictures;
 int *type_pictures;
 int *listed_power_selected;   /* 1 where the power at the same place in listed_powers is chosen */
-int *listed_powers;   /* item power numbers by column; -1 a gap between groups */
+int *listed_powers;   /* ITEM_POWER_ numbers by column */
 struct Item_Power_Record *item_power_records;
 char item_name[100];
 int num_embeddable_spells;
@@ -19,7 +16,7 @@ int right_arrow_picture;
 int left_arrow_picture;
 int prev_picture_button;
 int name_field;
-int power_fields[67];
+int power_fields[ITEM_POWER_RECORDS];
 int down_arrow_picture;
 int up_arrow_picture;
 int next_picture_button;
@@ -34,21 +31,21 @@ int unused_spell_embedded;
 int item_picture;
 int done_button_picture;
 int num_chosen_powers;
-int chosen_powers[4];   /* item power numbers; -2 none */
+int chosen_powers[MAX_ITEM_POWERS];   /* ITEM_POWER_ numbers */
 int column_lengths[3];   /* entries in each column, gaps included */
 int item_cost;
 int first_spell_entry;   /* embeddable_spells index of the spell list's first entry, in steps of 26 */
 int cur_item;   /* item_data index being edited, 0-249 */
 struct Item_Data far *item_data;
-int itemmake_item_glow_step;   /* 0-7, column of itemmake_realm_glow_colors */
+int itemmake_item_glow_step;   /* 0-7, column of realm_glow_colors */
 int itemmake_item_glow_delay;   /* 0-1; itemmake_item_glow_step advances when it wraps to 0 */
 char unused_I1D46[8];
-char far *itemmake_premade_items_used;   /* [250]: 1 once that ITEMDATA.LBX item has been given out */
-struct Spelldat_Record far *spelldat_records;
-int itemmake_item_pictures[230];   /* by Item_Data picture; 116 loaded from ITEMS.LBX */
+char far *premade_items_used;   /* [250]: 1 once that ITEMDATA.LBX item has been given out */
+struct Spell_Data far *spelldat_records;
+int item_pictures[230];   /* by Item_Data picture; 116 loaded from ITEMS.LBX */
 int notice_realm_pictures[6];   /* RESOURCE.LBX 51-55, picked by the player's most numerous spell books */
-int itemmake_button_click_sound;
-char unused_I1F30[4];
+int button_click_sound;
+char unused_9416[4];
 int warning_sound;
 char unused_I1F36[76];
 int spell_list_next_picture;
@@ -62,71 +59,64 @@ char unused_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EX
                                             Load_Main_Screen_Pictures' */
 int work_picture_buf;   /* a picture is decoded here to be recoloured and drawn */
 int screen_space;   /* the current screen's pictures and sounds are loaded here */
-char unused_itemmake_cur_screen[2];   /* unused here: the space of WIZARDS.EXE's cur_screen */
-int itemmake_transition_zoom_steps;   /* frames of the zoom transition */
-int itemmake_transition_zoom_y;   /* screen y the zoom transition starts from */
-int itemmake_transition_zoom_x;   /* screen x the zoom transition starts from */
+int cur_screen;
+int transition_zoom_steps;   /* frames of the zoom transition */
+int transition_zoom_y;   /* screen y the zoom transition starts from */
+int transition_zoom_x;   /* screen x the zoom transition starts from */
 char unused_turn_report_space[758];   /* the space of WIZARDS.EXE's random_events through
                                          global_spells_dissipated; never used here */
-int itemmake_screen_transition;   /* the next page flip, a TRANSITION_ constant */
+int screen_transition;   /* the next page flip, a TRANSITION_ constant */
 char unused_world_tables_space[410];   /* where WIZARDS.EXE has path_cache through player_heroes (160 bytes
                                           more); never used here */
-struct Wizard_Record wizard_records[6];
+struct Wizard_Record wizard_records[NUM_PLAYERS];
 char unused_help_regions[500];   /* the space of WIZARDS.EXE's help_regions[50]; never used here */
-int itemmake_config_digi_io;
-int itemmake_config_digi_driver;   /* INSTALL's card code: 0 none, 0x10, 0x12, 0x18 ... 0x38 */
-int itemmake_config_digi_irq;
-int itemmake_config_midi_io;
-int itemmake_config_midi_driver;   /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
-int itemmake_config_midi_irq;
-int itemmake_config_midi_dma;
-char unused_config_rest[34];   /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space
-                                  of WIZARDS.EXE's unused_BD80 through num_players */
-int itemmake_sound_effects;
-int unused_itemmake_background_music;
-int unused_itemmake_event_music;
-int unused_i_city_spell_events;
-int unused_i_overland_spell_events;
-int unused_itemmake_summoning_events;
-int unused_end_of_turn_summary;
-char unused_itemmake_raze_city[2];   /* MAGIC.SET's Raze City setting; not used here */
-int unused_random_events_enabled;
-int unused_itemmake_end_of_turn_wait;
-int unused_strategic_combat_only;
-int unused_auto_unit_information;
-int unused_itemmake_enemy_moves;
-int unused_itemmake_enemy_spells;
-int unused_spell_book_ordering;
-int unused_itemmake_spell_animations;
-int unused_itemmake_show_node_owners;
-int expanding_help;
-int itemmake_sound_mode;
-int itemmake_input_mode;
-int unused_itemmake_setup_difficulty;
-int unused_itemmake_setup_opponents;
-int unused_itemmake_setup_land_size;
-int unused_itemmake_setup_magic;
-int itemmake_save_slot_used[8];
-char itemmake_save_game_names[20][20];   /* rows 0-7 the save slots' names; MAGIC.SET's hall of fame follows */
-char unused_last_hall_of_fame_race[2];   /* MAGIC.SET's last 2 bytes, WIZARDS.EXE's hall_of_fame_races[9];
-                                            only loaded and saved */
-char unused_itemmake_banner_colors[68] =
-    "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y"
-    /* [7][5] as in WIZARDS.EXE, then the neutral banner colour and 16 colour words; not used here */
-    "\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";
-struct Mouse_Region standard_mouse_regions[7] = {
+struct Sound_Config sound_config;
+int unused_worked_area_picture;
+int map_focus_y;
+int map_focus_x;
+int map_plane;
+int map_view_y;
+int map_view_x;
+int human_player;
+int cur_unit;
+int game_turn;
+int unit_count;
+int city_count;
+int game_difficulty;
+int game_magic;
+int land_size;
+int num_players;
+struct Game_Settings settings;
+unsigned char banner_colors[7][5] = {
+    {0x69, 0x6A, 0x6B, 0x6C, 0x6D},
+    {0x49, 0x4A, 0x4B, 0x4C, 0x4D},
+    {0x79, 0x7A, 0x7B, 0x7C, 0x7D},
+    {0xC9, 0xA5, 0xCB, 0xA6, 0x2D},
+    {0xA0, 0xA1, 0xA2, 0xB2, 0xB4},
+    {0x30, 0x31, 0x32, 0x33, 0x34},
+    {0x62, 0xD8, 0x7B, 0x2B, 0xB3}
+};
+unsigned char neutral_banner_color = 0x32;  /* colour of the neutral player (banner 5) on the map */
+int unused_banner_shades[16] = {  /* three each: red, purple, white, green, blue */
+    0xC9, 0xA5, 0xCB,
+    0x79, 0x7A, 0x7B,
+    0x0D, 0x0E, 0x0F,
+    0x49, 0x4A, 0x4B,
+    0x69, 0x6A, 0x6B,
+    0x00
+};
+struct Mouse_Region standard_mouse_regions[4] = {
     {CURSOR_HAND, 0, 0, 0, 319, 199},
     {CURSOR_NONE, 0, 0, 0, 319, 199},
     {CURSOR_HAND, 0, 0, 0, 319, 199},
-    {CURSOR_MOVE, 4, 0, 0, 319, 158},
-    {513, 0x804, 0x2010, 0x2F2, 0x2FA, 0x302},
-    {0x310, 0x31F, 0x32F, 0x33E, 0x34B, 0x357},
-    {0x361, 0x368, 0x371, 0x37F, 0x38C, 0x393}
+    {CURSOR_MOVE, 4, 0, 0, 319, 158}
 };
-/* not used here: the pointers of retort_names[15..17] (Conjurer, Charismatic, Artificer) as in WIZARDS.EXE,
-   then random_events_on (1) */
-char unused_last_retort_names[8] = {-98, 3, -89, 3, -77, 3, 1, 0};
-unsigned char itemmake_realm_glow_colors[5][8][8] =
+char unused_bit_masks[6] = {1, 2, 4, 8, 16, 32};
+char *retort_names[18] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery",
+    "Sorcery Mastery", "Infernal Power", "Divine Power", "Sage Master", "Channeler", "Myrran", "Archmage",
+    "Mana Focusing", "Node Mastery", "Famous", "Runemaster", "Conjurer", "Charismatic", "Artificer"};
+int random_events_on = 1;
+unsigned char realm_glow_colors[5][8][8] =
     {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"},
     {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !",
     "#$#\"! !\""},
@@ -135,11 +125,13 @@ unsigned char itemmake_realm_glow_colors[5][8][8] =
     {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}},
     {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"},
     {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
-int itemmake_item_type_bit = 1;   /* 1 << the edited item's type (sword 0 ... plate mail 9) */
-char item_editor_text_colors[4] = {17, 9, 8, 8};   /* font colours of the name field, cost and item number */
+int item_type_bit = 1;   /* 1 << the edited item's type (sword 0 ... plate mail 9) */
+char item_editor_text_colors[4] = {0x11, 0x09, 0x08, 0x08};   /* font colours of the name field, cost and item number */
 /* one colour per row of the name field's cursor */
-char item_name_cursor_colors[16] = {-79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76, -79, -78,
-    -77, -76};
+char item_name_cursor_colors[16] = {
+    0xB1, 0xB2, 0xB3, 0xB4, 0xB1, 0xB2, 0xB3, 0xB4,
+    0xB1, 0xB2, 0xB3, 0xB4, 0xB1, 0xB2, 0xB3, 0xB4
+};
 /* ITEMMAKE.EXE's start: reads CONFIG.MOM and MAGIC.SET, starts the sound drivers, loads ITEMDATA.LBX's
    250 premade items through the item editor, runs the editor and writes the items back. */
 void far main(void)
@@ -159,112 +151,112 @@ void far main(void)
     register int music_drv;
     register int music_dma;
 
-    reserved_emm_left = 0x9e;
+    reserved_emm_left = 0x9E;
     if (!Find_File("CONFIG.MOM", found_name))
         Quit_With_Message("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     file = fopen("CONFIG.MOM", "rb");
-    fread(&itemmake_config_digi_io, 18, 1, file);
+    fread(&sound_config, sizeof(sound_config), 1, file);
     fclose(file);
     Load_Game_Settings();
-    /* CONFIG.MOM's first card, in itemmake_config_digi_*, goes to the music driver (Init_Sound_Drivers'
-       order), the second, in itemmake_config_midi_*, to the digi driver. Each INSTALL card code becomes a
-       SNDDRV.LBX driver number; a -1 setting lets the driver find its own. */
+    /* CONFIG.MOM's music card goes to the music driver and its other card to the digi driver. Each CARD_ code
+       becomes a DRIVER_ number; a -1 setting lets the driver find its own. */
     /* LATENT BUG: a card code not listed here would start the sound drivers with a stray driver number.
        Only the switch's cases set music_drv (and below, digi_drv); INSTALL writes no other code. */
-    music_io = itemmake_config_digi_io;
-    music_irq = itemmake_config_digi_irq;
+    music_io = sound_config.music_io;
+    music_irq = sound_config.music_irq;
     music_dma = -1;
-    switch (itemmake_config_digi_driver) {
-    case 0: music_drv = 0; music_io = -1; music_irq = -1; music_dma = -1; break;
-    case 1: music_drv = 1; music_io = -1; music_irq = -1; music_dma = -1; break;
-    case 0x10: music_drv = 2; music_io = -1; music_irq = -1; music_dma = -1; break;
-    case 0x12: music_drv = 3; music_irq = -1; music_dma = -1; break;
-    case 0x18: music_drv = 4; music_irq = -1; music_dma = -1; break;
-    case 0x20: music_drv = 5; music_irq = -1; music_dma = -1; break;
-    case 0x19: music_drv = 6; music_io = -1; music_irq = -1; music_dma = -1; break;
-    case 0x21: music_drv = 7; music_io = -1; music_irq = -1; music_dma = -1; break;
-    case 0x22: music_drv = 8; music_io = -1; music_irq = -1; music_dma = -1; break;
-    case 0x30: music_drv = 9; music_dma = -1; break;
-    case 0x31: music_drv = 9; music_dma = -1; break;
-    case 0x38: music_drv = 10; music_dma = -1; break;
+    switch (sound_config.music_driver) {
+    case CARD_NONE: music_drv = DRIVER_NONE; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case CARD_PC_SPEAKER: music_drv = DRIVER_PC_SPEAKER; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case CARD_ADLIB: music_drv = DRIVER_ADLIB; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case CARD_SOUND_BLASTER: music_drv = DRIVER_SOUND_BLASTER; music_irq = -1; music_dma = -1; break;
+    case CARD_SB_PRO_EARLY: music_drv = DRIVER_SB_PRO_EARLY; music_irq = -1; music_dma = -1; break;
+    case CARD_SB_PRO_LATER: music_drv = DRIVER_SB_PRO_LATER; music_irq = -1; music_dma = -1; break;
+    case CARD_PRO_AUDIO: music_drv = DRIVER_PRO_AUDIO; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case CARD_PRO_AUDIO_PLUS: music_drv = DRIVER_PRO_AUDIO_PLUS; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case CARD_ADLIB_GOLD: music_drv = DRIVER_ADLIB_GOLD; music_io = -1; music_irq = -1; music_dma = -1; break;
+    case CARD_MT32: music_drv = DRIVER_MT32; music_dma = -1; break;
+    case CARD_LAPC1: music_drv = DRIVER_MT32; music_dma = -1; break;
+    case CARD_GENERAL_MIDI: music_drv = DRIVER_GENERAL_MIDI; music_dma = -1; break;
     }
-    if (music_drv >= 9) {
+    if (music_drv >= DRIVER_MT32) {
         DOS_Print_String("Initializing Roland Drivers...$");
         Mark_Time();
         Wait_Ticks_After_Mark(2);
     }
-    digi_io = itemmake_config_midi_io;
-    digi_irq = itemmake_config_midi_irq;
-    digi_dma = itemmake_config_midi_dma;
-    switch (itemmake_config_midi_driver) {
-    case 0: digi_drv = 0; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
-    case 1: digi_drv = 1; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
-    case 0x10: digi_drv = 0; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
-    case 0x12: digi_drv = 3; break;
-    case 0x18: digi_drv = 4; break;
+    digi_io = sound_config.digi_io;
+    digi_irq = sound_config.digi_irq;
+    digi_dma = sound_config.digi_dma;
+    switch (sound_config.digi_driver) {
+    case CARD_NONE: digi_drv = DRIVER_NONE; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case CARD_PC_SPEAKER: digi_drv = DRIVER_PC_SPEAKER; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case CARD_ADLIB: digi_drv = DRIVER_NONE; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case CARD_SOUND_BLASTER: digi_drv = DRIVER_SOUND_BLASTER; break;
+    case CARD_SB_PRO_EARLY: digi_drv = DRIVER_SB_PRO_EARLY; break;
     /* the music driver gets this card's IRQ and DMA */
-    case 0x20: digi_drv = 5; music_irq = digi_irq; music_dma = digi_dma; break;
-    case 0x19: digi_drv = 6; digi_io = -1; break;
-    case 0x21: digi_drv = 7; digi_io = -1; break;
-    case 0x22: digi_drv = 8; break;
-    case 0x30: digi_drv = 9; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
-    case 0x31: digi_drv = 9; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
-    case 0x38: digi_drv = 10; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case CARD_SB_PRO_LATER: digi_drv = DRIVER_SB_PRO_LATER; music_irq = digi_irq; music_dma = digi_dma; break;
+    case CARD_PRO_AUDIO: digi_drv = DRIVER_PRO_AUDIO; digi_io = -1; break;
+    case CARD_PRO_AUDIO_PLUS: digi_drv = DRIVER_PRO_AUDIO_PLUS; digi_io = -1; break;
+    case CARD_ADLIB_GOLD: digi_drv = DRIVER_ADLIB_GOLD; break;
+    case CARD_MT32: digi_drv = DRIVER_MT32; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case CARD_LAPC1: digi_drv = DRIVER_MT32; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
+    case CARD_GENERAL_MIDI: digi_drv = DRIVER_GENERAL_MIDI; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
     }
-    if (music_drv == 2)
-        digi_drv = 2;
-    if (itemmake_sound_mode > 2 || itemmake_sound_mode < 0)  /* moot: itemmake_sound_mode is set to 2 below */
-        itemmake_sound_mode = 0;
-    itemmake_input_mode = 1;
+    if (music_drv == DRIVER_ADLIB)
+        digi_drv = DRIVER_ADLIB;
+    /* moot: settings.sound_mode is set to 2 below */
+    if (settings.sound_mode > PLAY_MUSIC_AND_SOUNDS || settings.sound_mode < PLAY_NOTHING)
+        settings.sound_mode = PLAY_NOTHING;
+    settings.input_mode = INPUT_MOUSE;
     /* A save slot whose SAVEn.GAM is gone is freed and its name cleared, in MAGIC.SET too. */
-    for (save_number = 1; save_number < 9; save_number++) {
-        if (itemmake_save_slot_used[save_number - 1] != 0) {
+    for (save_number = 1; save_number < NUM_SAVE_SLOTS + 1; save_number++) {
+        if (settings.save_slot_used[save_number - 1] != 0) {
             itoa(save_number, found_name, 10);
             strcpy(file_name, "SAVE");
             strcat(file_name, found_name);
             strcat(file_name, ".GAM");
             Find_File(file_name, found_name);
             if (found_name[0] == 0) {
-                itemmake_save_slot_used[save_number - 1] = 0;
-                strcpy(itemmake_save_game_names[save_number - 1], item_picture_ranges + 47);
+                settings.save_slot_used[save_number - 1] = 0;
+                strcpy(settings.save_game_names[save_number - 1], "");
                 file = fopen("MAGIC.SET", "wb");
-                fwrite(&itemmake_sound_effects, 466, 1, file);
+                fwrite(&settings, sizeof(settings), 1, file);
                 fclose(file);
             }
         }
     }
-    itemmake_input_mode = 1;
-    itemmake_sound_mode = 2;
-    Init_Graphics_Sound_And_Input(itemmake_input_mode, itemmake_sound_mode, "FONTS.LBX", music_drv, music_io,
+    settings.input_mode = INPUT_MOUSE;
+    settings.sound_mode = PLAY_MUSIC_AND_SOUNDS;
+    Init_Graphics_Sound_And_Input(settings.input_mode, settings.sound_mode, "FONTS.LBX", music_drv, music_io,
         music_irq, music_dma, digi_drv, digi_io, digi_irq, digi_dma);
     Disable_Cancel();
     Load_LBX_To_Reserved_EMM("RESOURCE.LBX");
     Load_LBX_To_Reserved_EMM("SPEcial2.LBX");
     Load_Item_Editor_Sounds();
     Load_Spell_List_Pictures();
-    spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX",
+    spelldat_records = (struct Spell_Data far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX",
         0, 0, 212, 36));
     screen_space = Allocate_Far_Space(0x1068);
     work_picture_buf = Allocate_Far_Space(100);
     Load_Palette(0, -1);
     Build_Remap_Tables();
-    for (picture = 0; picture < 116; picture++)
-        itemmake_item_pictures[picture] = Load_LBX_Entry("ITEMS.LBX", picture);
+    for (picture = 0; picture < NUM_ITEM_PICTURES; picture++)
+        item_pictures[picture] = Load_LBX_Entry("ITEMS.LBX", picture);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    item_data = (struct Item_Data far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x36d));
+    item_data = (struct Item_Data far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x36D));
     Init_Item_Editor();
-    itemdata_file = DOS_Open_File("ITEMDATA.LBX", item_picture_ranges + 0x72);
+    itemdata_file = DOS_Open_File("ITEMDATA.LBX", "r");
     DOS_Seek_File(itemdata_file, 0x224L, 0);
-    DOS_Read_File(item_data, 0x38, 0xfa, itemdata_file);
+    DOS_Read_File(item_data, 0x38, 0xFA, itemdata_file);
     DOS_Close_File(itemdata_file);
-    for (cur_item = 0; cur_item < 250; cur_item++) {
+    for (cur_item = 0; cur_item < NUM_PREMADE_ITEMS; cur_item++) {
         Load_Edited_Item();
         Store_Edited_Item();
     }
     Run_Item_Editor();
     itemdata_file = DOS_Open_File("ITEMDATA.LBX", "r+");
     DOS_Seek_File(itemdata_file, 0x224L, 0);
-    DOS_Write_File(item_data, 0x38, 0xfa, itemdata_file);
+    DOS_Write_File(item_data, 0x38, 0xFA, itemdata_file);
     DOS_Close_File(itemdata_file);
     Quit_With_Memory_Report();
 }
@@ -285,14 +277,15 @@ void far Load_Spell_List_Pictures(void)
 void far Init_Item_Editor(void)
 {
     int background_picture;
-    register int i;
-    item_power_records = Near_Allocate_First(67 * sizeof(struct Item_Power_Record));
+    int i;
+    item_power_records = Near_Allocate_First(ITEM_POWER_RECORDS * sizeof(struct Item_Power_Record));
     listed_powers = Near_Allocate_Next(68 * sizeof(int));
     listed_power_selected = Near_Allocate_Next(68 * sizeof(int));
     type_pictures = Near_Allocate_Next(10 * sizeof(int));
     selected_type_pictures = Near_Allocate_Next(10 * sizeof(int));
     embeddable_spells = Near_Allocate_Next(130);
-    Load_LBX_Records_To_Buffer("ITEMPOW.LBX", 0, (char *)item_power_records, 0, 67, sizeof(struct Item_Power_Record));
+    Load_LBX_Records_To_Buffer("ITEMPOW.LBX", 0, item_power_records, 0, ITEM_POWER_RECORDS,
+        sizeof(struct Item_Power_Record));
     background_picture = Load_LBX_Entry_Into_Space("SPELLSCR.LBX", 13, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, background_picture);
@@ -300,9 +293,9 @@ void far Init_Item_Editor(void)
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     done_button_picture = Load_LBX_Entry_Into_Space("SPELLSCR.LBX", 24, screen_space);
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < NUM_ITEM_TYPES; i++)
         type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR.LBX", i + 14, screen_space);
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < NUM_ITEM_TYPES; i++)
         selected_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR.LBX", i + 25, screen_space);
     left_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 35, screen_space);
     right_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 36, screen_space);
@@ -323,8 +316,8 @@ void far Init_Item_Editor(void)
 void far Draw_Item_Editor(void)
 {
     int column, n, y, x;   /* n: first a column counter, then the x after a drawn string */
-    char chosen_colors[4] = {0, 0xb1, 0xb2, 0xb3};
-    char unchosen_colors[4] = {0, 0x1f, 0x1d, 0x1c};
+    char chosen_colors[4] = {0, 0xB1, 0xB2, 0xB3};
+    char unchosen_colors[4] = {0, 0x1F, 0x1D, 0x1C};
     char number_text[6];
     int first_shown;
     char item_number_text[20];
@@ -335,7 +328,7 @@ void far Draw_Item_Editor(void)
         first = 0;
         for (n = 0; n < column; n++)
             first += column_lengths[n];
-        if (listed_powers[first] == -1 && column != 2)
+        if (listed_powers[first] == POWER_LIST_GAP && column != 2)
             y = 36;
         else
             y = 41;
@@ -347,17 +340,17 @@ void far Draw_Item_Editor(void)
         }
         /* the third column shows 12 powers from third_column_scroll on */
         for (i = first_shown; i < column_lengths[column] && (i - first_shown < 12 || column != 2); i++) {
-            if (listed_powers[i + first] == -1) {
+            if (listed_powers[i + first] == POWER_LIST_GAP) {
                 y += 3;
                 continue;
             }
             /* each name is drawn twice, with the shadow up and then down */
             if (listed_power_selected[i + first] == 1) {
-                Set_Text_Shadow_Color(18);
+                Set_Text_Shadow_Color(0x12);
                 Set_Font_Colors(3, chosen_colors);
                 Set_Font_Style_Shadow_Up(3, 15, 0, 0);
-                if (listed_powers[i + first] == 65) {
-                    Far_String_Copy(spell_name, 0, &spelldat_records[item_data[cur_item].spell]);
+                if (listed_powers[i + first] == ITEM_POWER_CHARGES) {
+                    Far_String_Copy(spell_name, 0, spelldat_records[item_data[cur_item].spell].name);
                     n = Draw_String(x, y, spell_name);
                     n = Draw_String(n, y, " x");
                     Draw_Number(n, y, item_data[cur_item].charges);
@@ -370,11 +363,11 @@ void far Draw_Item_Editor(void)
                 } else {
                     Draw_String(x, y, item_power_records[listed_powers[i + first]].name);
                 }
-                Set_Text_Shadow_Color(16);
+                Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, chosen_colors);
                 Set_Font_Style_Shadow_Down(3, 15, 0, 0);
-                if (listed_powers[i + first] == 65) {
-                    Far_String_Copy(spell_name, 0, &spelldat_records[item_data[cur_item].spell]);
+                if (listed_powers[i + first] == ITEM_POWER_CHARGES) {
+                    Far_String_Copy(spell_name, 0, spelldat_records[item_data[cur_item].spell].name);
                     n = Draw_String(x, y, spell_name);
                     n = Draw_String(n, y, " x");
                     Draw_Number(n, y, item_data[cur_item].charges);
@@ -387,7 +380,7 @@ void far Draw_Item_Editor(void)
                     Draw_String(x, y, item_power_records[listed_powers[i + first]].name);
                 }
             } else {
-                Set_Text_Shadow_Color(18);
+                Set_Text_Shadow_Color(0x12);
                 Set_Font_Colors(3, unchosen_colors);
                 Set_Font_Style_Shadow_Up(3, 15, 0, 0);
                 if (column != 2) {
@@ -398,7 +391,7 @@ void far Draw_Item_Editor(void)
                 } else {
                     Draw_String(x, y, item_power_records[listed_powers[i + first]].name);
                 }
-                Set_Text_Shadow_Color(16);
+                Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, unchosen_colors);
                 Set_Font_Style_Shadow_Down(3, 15, 0, 0);
                 if (column != 2) {
@@ -415,15 +408,14 @@ void far Draw_Item_Editor(void)
     }
     Set_Font_Colors(3, item_editor_text_colors);
     Set_Font_Style_Shadow_Down(3, 15, 4, 4);
-    Set_Text_Shadow_Color(17);
+    Set_Text_Shadow_Color(0x11);
     x = Draw_String(198, 185, "Cost: ");
     x = Draw_Number(x - 1, 185, item_cost);
     strcpy(item_number_text, "Item #");
     itoa(cur_item + 1, number_text, 10);
     strcat(item_number_text, number_text);
     Draw_String_Centered(85, 23, item_number_text);
-    /* the record's name through powers into shown_item_name ... shown_item_powers */
-    Far_Copy(shown_item_name, &item_data[cur_item], 50);
+    Far_Copy((void far *)&shown_item, &item_data[cur_item], sizeof(struct Item_Record));
     Draw_Glowing_Item_Picture(item_picture_buf);
     Draw_Bitmap(6, 5, item_picture_buf);
     Step_Item_Glow();
@@ -434,12 +426,11 @@ void far Draw_Item_Editor(void)
    Returns its own stack buffer, which the caller copies at once. */
 char *far Make_Item_Name(int picture)
 {
-    int item_type, value, powers[4], has_bonus;   /* value: first the type bit, then the highest power */
+    int item_type, value, powers[MAX_ITEM_POWERS], has_bonus;   /* value: first the type bit, then the highest power */
     char num_text[10];
     char *type_names[16];
     char name[30];
-    /* the 5th is "Power", the tail of "Infernal Power" */
-    char *group_names[7] = {"Strength", "Accuracy", "Defense", "Wizardry", item_picture_ranges + 0x6E,
+    char *group_names[7] = {"Strength", "Accuracy", "Defense", "Wizardry", "Power",
         "Speed", "Protection"};
     char spell_name[20];
     register int i;
@@ -449,30 +440,30 @@ char *far Make_Item_Name(int picture)
     type_names[9] = "Bow"; type_names[10] = "Staff"; type_names[11] = "Wand";
     type_names[12] = "Misc"; type_names[13] = "Shield"; type_names[14] = "Chain Mail";
     type_names[15] = "Plate Mail";
-    value = itemmake_item_type_bit;
+    value = item_type_bit;
     item_type = 0;
     while (value > 1) { item_type++; value = value >> 1; }
-    for (i = 0; i < 4; i++) powers[i] = chosen_powers[i];
+    for (i = 0; i < MAX_ITEM_POWERS; i++) powers[i] = chosen_powers[i];
     has_bonus = 0;
-    /* a weapon's Attack bonus (powers 0-5) or an armor's Defense bonus (6-11) leads: "+n " */
-    for (i = 0; i < 4; i++) {
-        if (powers[i] > -1 && powers[i] < 6 && item_type < ITEM_MISC) {
+    /* a weapon's Attack bonus (ITEM_POWER_ATTACK) or an armor's Defense bonus (ITEM_POWER_DEFENSE) leads: "+n " */
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
+        if (powers[i] > -1 && powers[i] < ITEM_POWER_DEFENSE && item_type < ITEM_MISC) {
             strcpy(name, "+");
             itoa(powers[i] + 1, num_text, 10);
             strcat(name, num_text);
             strcat(name, " ");
             strcat(name, type_names[item_type + 6]);
-            powers[i] = -2; has_bonus = 1; break;
+            powers[i] = NO_ITEM_POWER; has_bonus = 1; break;
         }
     }
-    for (i = 0; i < 4; i++) {
-        if (powers[i] > 5 && powers[i] < 12 && item_type > ITEM_MISC) {
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
+        if (powers[i] > ITEM_POWER_DEFENSE - 1 && powers[i] < ITEM_POWER_TO_HIT && item_type > ITEM_MISC) {
             strcpy(name, "+");
-            itoa(powers[i] - 5, num_text, 10);
+            itoa(powers[i] - (ITEM_POWER_DEFENSE - 1), num_text, 10);
             strcat(name, num_text);
             strcat(name, " ");
             strcat(name, type_names[item_type + 6]);
-            powers[i] = -2; has_bonus = 1; break;
+            powers[i] = NO_ITEM_POWER; has_bonus = 1; break;
         }
     }
     if (has_bonus != 1) {
@@ -482,14 +473,14 @@ char *far Make_Item_Name(int picture)
         if (item_type == ITEM_MISC) strcpy(name, type_names[(picture - 39) / 2]);
         else strcpy(name, type_names[item_type + 6]);
     }
-    /* the highest other power gives "of ...": a bonus its group's word, 65 the embedded spell */
+    /* the highest other power gives "of ...": a bonus its group's word, ITEM_POWER_CHARGES the embedded spell */
     value = -1;
-    for (i = 0; i < 4; i++) if (powers[i] > value) value = powers[i];
+    for (i = 0; i < MAX_ITEM_POWERS; i++) if (powers[i] > value) value = powers[i];
     if (value > -1) {
         strcat(name, " of ");
-        if (value >= 33) {
-            if (value == 65) {
-                Far_String_Copy(spell_name, 0, &spelldat_records[item_data[cur_item].spell]);
+        if (value >= ITEM_POWER_SPELLS) {
+            if (value == ITEM_POWER_CHARGES) {
+                Far_String_Copy(spell_name, 0, spelldat_records[item_data[cur_item].spell].name);
                 strcat(name, spell_name);
                 if (strlen(name) < 25) {
                     strcat(name, " x");
@@ -512,19 +503,19 @@ int far Calculate_Item_Cost(void)
     int bit, item_type;
     int base_costs[10] = {100, 100, 100, 100, 300, 200, 50, 100, 100, 300};
     register int i, cost;
-    bit = itemmake_item_type_bit;
+    bit = item_type_bit;
     item_type = 0;
     while (bit > 1) { item_type++; bit = bit >> 1; }
     cost = base_costs[item_type];
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
         if (chosen_powers[i] > -1) {
-            if (chosen_powers[i] == 65)
+            if (chosen_powers[i] == ITEM_POWER_CHARGES)
                 cost += spelldat_records[item_data[cur_item].spell].cost * item_data[cur_item].charges * 20;
             /* BUG: a Misc item's bonuses are not doubled in its cost, so the item maker saves
                every Misc item that has one with too low a cost. The test reads bit, which the loop
                above has shifted down to 1, where item_type == ITEM_MISC was meant, as the game's
                Calc_Item_Cost has it. */
-            else if (bit == 6 && chosen_powers[i] < 33)
+            else if (bit == 6 && chosen_powers[i] < ITEM_POWER_SPELLS)
                 cost += item_power_records[chosen_powers[i]].cost * 2;
             else
                 cost += item_power_records[chosen_powers[i]].cost;
@@ -532,20 +523,6 @@ int far Calculate_Item_Cost(void)
     }
     return cost;
 }
-
-/* by item type: int first picture, int count; then the retort names' strings */
-char item_picture_ranges[243] = { 0x00, 0x00, 0x09, 0x00, 0x09, 0x00, 0x0b, 0x00, 0x14, 0x00, 0x09, 0x00,
-    0x1d, 0x00, 0x09, 0x00, 0x26, 0x00, 0x09, 0x00, 0x6b, 0x00, 0x09, 0x00, 0x48, 0x00, 0x23, 0x00, 0x3e,
-    0x00, 0x0a, 0x00, 0x2f, 0x00, 0x08, 0x00, 0x37, 0x00, 0x07, 0x00, 0x41, 0x6c, 0x63, 0x68, 0x65, 0x6d,
-    0x79, 0x00, 0x57, 0x61, 0x72, 0x6c, 0x6f, 0x72, 0x64, 0x00, 0x43, 0x68, 0x61, 0x6f, 0x73, 0x20, 0x4d,
-    0x61, 0x73, 0x74, 0x65, 114, 121, 0, 78, 97, 116, 117, 114, 101, 32, 77, 97, 115, 116, 101, 114, 121, 0,
-    83, 111, 114, 99, 101, 114, 121, 32, 77, 97, 115, 116, 101, 114, 121, 0, 73, 110, 102, 101, 114, 110,
-    97, 108, 32, 80, 111, 119, 101, 114, 0, 68, 105, 118, 105, 110, 101, 32, 80, 111, 119, 101, 114, 0, 83,
-    97, 103, 101, 32, 77, 97, 115, 116, 101, 114, 0, 67, 104, 97, 110, 110, 101, 108, 101, 114, 0, 77, 121,
-    114, 114, 97, 110, 0, 65, 114, 99, 104, 109, 97, 103, 101, 0, 77, 97, 110, 97, 32, 70, 111, 99, 117,
-    115, 105, 110, 103, 0, 78, 111, 100, 101, 32, 77, 97, 115, 116, 101, 114, 121, 0, 70, 97, 109, 111, 117,
-    115, 0, 82, 117, 110, 101, 109, 97, 115, 116, 101, 114, 0, 67, 111, 110, 106, 117, 114, 101, 114, 0, 67,
-    104, 97, 114, 105, 115, 109, 97, 116, 105, 99, 0, 65, 114, 116, 105, 102, 105, 99, 101, 114, 0 };
 
 /* Lists in embeddable_spells the spells that may be embedded in an item, taking 40 from each of
    the five realms and Arcane, and counts them in num_embeddable_spells. */
@@ -560,10 +537,10 @@ void far List_Embeddable_Spells(void)
        SPELLDAT.LBX records 0-211, so spells 212-240 (the last three Arcane spells and 26 that do not
        exist) are read from the memory past the records, and each whose byte read as eligibility is
        below 1 is listed. */
-    for (realm = 0; realm < 6; realm++) {
-        for (n = 0; n < 40; n++) {
+    for (realm = 0; realm < NUM_REALMS; realm++) {
+        for (n = 0; n < SPELLS_PER_REALM; n++) {
             unused = 0;
-            spell = realm * 40 + n + 1;
+            spell = realm * SPELLS_PER_REALM + n + 1;
             if (spelldat_records[spell].eligibility < 1) {
                 embeddable_spells[num_embeddable_spells] = spell;
                 num_embeddable_spells++;
@@ -581,43 +558,42 @@ void far Add_Item_Editor_Controls(void)
     Clear_Controls();
     Set_Font_Colors(1, item_editor_text_colors);
     Set_Font(1, 15, 4, 4);
-    Set_Text_Background_Color(17);
-    /* item_picture_ranges + 0x2F: "", the end of "Alchemy"; Done's hotkey is Esc */
+    Set_Text_Background_Color(0x11);
     name_field = Add_Text_Entry(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors,
-        item_picture_ranges + 47, -1);
-    for (i = 0; i < 10; i++) {
-        if ((1 << i) == itemmake_item_type_bit)
-            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 47,
-                selected_type_pictures[i], item_picture_ranges + 47, -1);
+        "", -1);
+    for (i = 0; i < NUM_ITEM_TYPES; i++) {
+        if ((1 << i) == item_type_bit)
+            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, "",
+                selected_type_pictures[i], "", -1);
         else
-            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 47,
-                type_pictures[i], item_picture_ranges + 47, -1);
+            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, "",
+                type_pictures[i], "", -1);
     }
-    done_button = Add_Button(281, 180, item_picture_ranges + 47, done_button_picture, "\033", -1);
-    prev_picture_button = Add_Button(4, 24, item_picture_ranges + 47, left_arrow_picture, item_picture_ranges + 47, -1);
-    next_picture_button = Add_Button(17, 24, item_picture_ranges + 47, right_arrow_picture,
-        item_picture_ranges + 47, -1);
-    prev_item_button = Add_Button(45, 24, item_picture_ranges + 47, left_arrow_picture, item_picture_ranges + 47, -1);
-    next_item_button = Add_Button(117, 24, item_picture_ranges + 47, right_arrow_picture, item_picture_ranges + 47, -1);
-    scroll_up_button = Add_Button(305, 40, item_picture_ranges + 47, up_arrow_picture, item_picture_ranges + 47, -1);
-    scroll_down_button = Add_Button(305, 165, item_picture_ranges + 47, down_arrow_picture,
-        item_picture_ranges + 47, -1);
-    for (j = 0; j < 67; j++) power_fields[j] = NO_CONTROL;
+    done_button = Add_Button(281, 180, "", done_button_picture, "\033", -1);
+    prev_picture_button = Add_Button(4, 24, "", left_arrow_picture, "", -1);
+    next_picture_button = Add_Button(17, 24, "", right_arrow_picture,
+        "", -1);
+    prev_item_button = Add_Button(45, 24, "", left_arrow_picture, "", -1);
+    next_item_button = Add_Button(117, 24, "", right_arrow_picture, "", -1);
+    scroll_up_button = Add_Button(305, 40, "", up_arrow_picture, "", -1);
+    scroll_down_button = Add_Button(305, 165, "", down_arrow_picture,
+        "", -1);
+    for (j = 0; j < ITEM_POWER_RECORDS; j++) power_fields[j] = NO_CONTROL;
     /* laid out as Draw_Item_Editor draws them; the third column's 12 areas stand for whichever
        powers it shows scrolled */
     for (column = 0; column < 3; column++) {
         first = 0;
         for (j = 0; j < column; j++) first += column_lengths[j];
-        if (listed_powers[first] == -1 && column != 2) y = 36; else y = 41;
+        if (listed_powers[first] == POWER_LIST_GAP && column != 2) y = 36; else y = 41;
         x = column * 85 + 10;
         if (column == 2) x += 17;
         for (i = 0; i < column_lengths[column] && (i < 12 || column != 2); i++) {
-            if (listed_powers[i + first] == -1) {
+            if (listed_powers[i + first] == POWER_LIST_GAP) {
                 power_fields[i + first] = NO_CONTROL;
                 y += 3;
             } else {
                 if (column != 2) width = 78; else width = 98;
-                power_fields[i + first] = Add_Click_Area(x, y - 2, x + width, y + 7, item_picture_ranges + 47, -1);
+                power_fields[i + first] = Add_Click_Area(x, y - 2, x + width, y + 7, "", -1);
                 y += 11;
             }
         }
@@ -633,9 +609,20 @@ int far Run_Item_Editor(void)
 {
     /* value: a counter, the type bit or the chosen spell */
     int i, group, input, done, name_edited, removed, value, item_type, scroll, unused;
-    struct range_array { struct { int first, count; } r[10]; } picture_ranges;   /* by item type */
+    /* by item type */
+    struct { int first, count; } picture_ranges[10] = {
+        {0, 9},
+        {9, 11},
+        {20, 9},
+        {29, 9},
+        {38, 9},
+        {107, 9},
+        {72, 35},
+        {62, 10},
+        {47, 8},
+        {55, 7}
+    };
     register int j;
-    picture_ranges = *(struct range_array *)item_picture_ranges;
     third_column_scroll = 0;
     first_spell_entry = 0;
     cur_item = 0;
@@ -646,11 +633,11 @@ int far Run_Item_Editor(void)
     for (value = 0; value < 68; value++) listed_power_selected[value] = 0;
     List_Item_Powers();
     Load_Edited_Item();
-    value = itemmake_item_type_bit;
+    value = item_type_bit;
     item_type = 0;
     while (value > 1) { item_type++; value = value >> 1; }
     Set_Redraw_Routine(Draw_Item_Editor, 2);
-    itemmake_screen_transition = TRANSITION_DISSOLVE;
+    screen_transition = TRANSITION_DISSOLVE;
     done = 0;
     item_cost = Calculate_Item_Cost();
     Add_Item_Editor_Controls();
@@ -670,8 +657,8 @@ int far Run_Item_Editor(void)
         for (i = 0; i < column_lengths[0] + column_lengths[1] + 12; i++) {
             if (i >= column_lengths[0] + column_lengths[1]) scroll = third_column_scroll; else scroll = 0;
             if (power_fields[i] == input) {
-                /* unchoose the other powers of its group; group 9's do not exclude each other */
-                if (item_power_records[listed_powers[i + scroll]].group != 9) {
+                /* unchoose the other powers of its group; POWER_GROUP_FREE's do not exclude each other */
+                if (item_power_records[listed_powers[i + scroll]].group != POWER_GROUP_FREE) {
                     group = item_power_records[listed_powers[i + scroll]].group;
                     /* LATENT BUG: choosing an item power could leave another power of its group
                        chosen with it. A gap's -1 in listed_powers reads the group of
@@ -684,12 +671,12 @@ int far Run_Item_Editor(void)
                         if (i + scroll != value) {
                             if (listed_power_selected[value] > 0) {
                                 num_chosen_powers--;
-                                for (j = 0; j < 4; j++) {
+                                for (j = 0; j < MAX_ITEM_POWERS; j++) {
                                     if (chosen_powers[j] == listed_powers[value]) {
                                         item_data[cur_item].powers = item_data[cur_item].powers
                                             & ~item_power_records[listed_powers[value]].power_bit;
-                                        Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
-                                        chosen_powers[3] = -2;
+                                        Near_Delete_Record(j, chosen_powers, 2, 4);
+                                        chosen_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                                     }
                                 }
                             }
@@ -698,7 +685,7 @@ int far Run_Item_Editor(void)
                     }
                 }
                 /* a chosen power clicked again is removed */
-                for (j = 0; j < 4; j++) {
+                for (j = 0; j < MAX_ITEM_POWERS; j++) {
                     if (chosen_powers[j] == listed_powers[i + scroll]) {
                         /* BUG: an embedded spell clicked off stays in the item: it is saved with
                            the spell and its charges, and shows the spell chosen again when next
@@ -708,21 +695,21 @@ int far Run_Item_Editor(void)
                         item_data[cur_item].powers =
                             item_data[cur_item].powers & ~item_power_records[listed_powers[i +
                             scroll]].power_bit;
-                        Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
-                        chosen_powers[3] = -2;
+                        Near_Delete_Record(j, chosen_powers, 2, 4);
+                        chosen_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                         num_chosen_powers--;
                         value = 1 - listed_power_selected[i + scroll];
                         listed_power_selected[i + scroll] = value;
                         removed = 1;
                     }
                 }
-                if (num_chosen_powers == 4)
+                if (num_chosen_powers == MAX_ITEM_POWERS)
                     Show_Warning("Only four powers may be enchanted into an item");
                 /* BUG: the editor's first power click may leave the power unchosen. removed is set
                    only by a removal above or the clearing after each click, so on the first click
                    this test reads whatever the stack held there, and a 1 leaves the power unchosen. */
                 else if (removed != 1) {
-                    if (listed_powers[i + scroll] == 65) {
+                    if (listed_powers[i + scroll] == ITEM_POWER_CHARGES) {
                         List_Embeddable_Spells();
                         value = Choose_Spell_To_Embed();
                         if (value > SPELL_NONE) {
@@ -749,42 +736,42 @@ int far Run_Item_Editor(void)
             }
         }
         /* a new item type: its first picture, its powers listed, the chosen powers it allows kept */
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_ITEM_TYPES; i++) {
             if (type_buttons[i] == input) {
-                itemmake_item_type_bit = 1 << i;
-                value = itemmake_item_type_bit;
+                item_type_bit = 1 << i;
+                value = item_type_bit;
                 item_type = 0;
                 while (value > 1) { item_type++; value = value >> 1; }
-                item_picture = picture_ranges.r[item_type].first;
+                item_picture = picture_ranges[item_type].first;
                 item_data[cur_item].picture = item_picture;
                 List_Item_Powers();
                 third_column_scroll = 0;
                 /* a chosen power still listed is marked by adding 100 */
                 for (value = 0; value < column_lengths[0] + column_lengths[1] + column_lengths[2]; value++) {
                     listed_power_selected[value] = 0;
-                    for (j = 0; j < 4; j++) {
+                    for (j = 0; j < MAX_ITEM_POWERS; j++) {
                         if (listed_powers[value] == chosen_powers[j]) {
-                            chosen_powers[j] += 100;
+                            chosen_powers[j] += POWER_STILL_LISTED;
                             listed_power_selected[value] = 1;
                         }
                     }
                 }
                 /* BUG: an embedded spell that the new item type does not allow stays in the item:
                    it is saved with the spell and its charges, and has it chosen again when next
-                   loaded. Dropping power 65 from chosen_powers here leaves item_data[cur_item].spell
+                   loaded. Dropping ITEM_POWER_CHARGES from chosen_powers here leaves item_data[cur_item].spell
                    and .charges set. */
-                for (j = 0; j < 4; j++) {
-                    if (chosen_powers[j] < 100) {
+                for (j = 0; j < MAX_ITEM_POWERS; j++) {
+                    if (chosen_powers[j] < POWER_STILL_LISTED) {
                         if (chosen_powers[j] > -1) {
                             item_data[cur_item].powers =
                                 item_data[cur_item].powers & ~item_power_records[chosen_powers[j]].power_bit;
-                            Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
+                            Near_Delete_Record(j, chosen_powers, 2, 4);
                             j--;
-                            chosen_powers[3] = -2;
+                            chosen_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                             num_chosen_powers--;
                         }
                     } else {
-                        chosen_powers[j] -= 100;
+                        chosen_powers[j] -= POWER_STILL_LISTED;
                     }
                 }
                 if (name_edited == 0) strcpy(item_name, Make_Item_Name(item_picture), 0);
@@ -798,15 +785,15 @@ int far Run_Item_Editor(void)
         /* the picture arrows cycle through the item type's pictures; a Misc item's name follows its picture */
         if (input == prev_picture_button) {
             item_picture--;
-            if (item_picture < picture_ranges.r[item_type].first)
-                item_picture = item_picture + picture_ranges.r[item_type].count;
-            if (itemmake_item_type_bit == 64 && name_edited == 0) strcpy(item_name, Make_Item_Name(item_picture), 0);
+            if (item_picture < picture_ranges[item_type].first)
+                item_picture = item_picture + picture_ranges[item_type].count;
+            if (item_type_bit == 1 << ITEM_MISC && name_edited == 0) strcpy(item_name, Make_Item_Name(item_picture), 0);
         }
         if (input == next_picture_button) {
             item_picture++;
-            if (item_picture == picture_ranges.r[item_type].first + picture_ranges.r[item_type].count)
-                item_picture = picture_ranges.r[item_type].first;
-            if (itemmake_item_type_bit == 64 && name_edited == 0) strcpy(item_name, Make_Item_Name(item_picture), 0);
+            if (item_picture == picture_ranges[item_type].first + picture_ranges[item_type].count)
+                item_picture = picture_ranges[item_type].first;
+            if (item_type_bit == 1 << ITEM_MISC && name_edited == 0) strcpy(item_name, Make_Item_Name(item_picture), 0);
         }
         Add_Item_Editor_Controls();
         Store_Edited_Item();
@@ -815,7 +802,7 @@ int far Run_Item_Editor(void)
             Draw_Item_Editor();
             Draw_Controls();
             Show_Back_Page();
-            itemmake_screen_transition = TRANSITION_NONE;
+            screen_transition = TRANSITION_NONE;
         }
     }
     return item_cost;
@@ -826,22 +813,23 @@ int far Run_Item_Editor(void)
 void far Store_Edited_Item(void)
 {
     int item_type, spell, charges;
-    register int i;
+    int i;
     spell = item_data[cur_item].spell;
     charges = item_data[cur_item].charges;
     Far_Clear(&item_data[cur_item], sizeof(struct Item_Data));
     item_data[cur_item].spell = spell;
     item_data[cur_item].charges = charges;
-    Far_String_Copy(&item_data[cur_item], item_name, 0);
-    i = itemmake_item_type_bit;
+    Far_String_Copy(item_data[cur_item].name, item_name, 0);
+    i = item_type_bit;
     item_type = 0;
     while (i > 1) { item_type++; i = i >> 1; }
-    for (i = 0; i < 5; i++) item_data[cur_item].required_spell_books[i] = 0;
+    for (i = 0; i < REALM_ARCANE; i++) item_data[cur_item].required_spell_books[i] = 0;
     /* BUG: the item maker saves each item's spell books needed under the wrong realms, and the game
        (Create_Random_Item) gives premade items out by those. required_spell_books is indexed here by
-       the power's place among the chosen ones, i, not by its realm. Fixed in CP 1.60. */
-    for (i = 0; i < 4; i++) {
-        if (chosen_powers[i] > 33 && item_data[cur_item].required_spell_books[i] <
+       the power's place among the chosen ones, i, not by its realm; and Flaming, the first of
+       the ITEM_POWER_SPELLS, is left out. Fixed in CP 1.60. */
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
+        if (chosen_powers[i] > ITEM_POWER_SPELLS && item_data[cur_item].required_spell_books[i] <
             item_power_records[chosen_powers[i]].spell_books)
             item_data[cur_item].required_spell_books[i] = item_power_records[chosen_powers[i]].spell_books;
         if (chosen_powers[i] >= 0 && item_power_records[chosen_powers[i]].cost > 200)
@@ -851,21 +839,27 @@ void far Store_Edited_Item(void)
     item_data[cur_item].type = item_type;
     item_data[cur_item].cost = item_cost;
     switch (item_type) {
-    case ITEM_SWORD: case ITEM_MACE: case ITEM_AXE: item_data[cur_item].slot = 1; break;
-    case ITEM_BOW: item_data[cur_item].slot = 2; break;
-    case ITEM_STAFF: case ITEM_WAND: item_data[cur_item].slot = 4; break;
-    case ITEM_MISC: item_data[cur_item].slot = 6; break;
-    case ITEM_SHIELD: case ITEM_CHAIN_MAIL: case ITEM_PLATE_MAIL: item_data[cur_item].slot = 5; break;
+    case ITEM_SWORD: case ITEM_MACE: case ITEM_AXE: item_data[cur_item].slot = ITEM_SLOT_SWORD; break;
+    case ITEM_BOW: item_data[cur_item].slot = ITEM_SLOT_BOW; break;
+    case ITEM_STAFF: case ITEM_WAND: item_data[cur_item].slot = ITEM_SLOT_STAVE; break;
+    case ITEM_MISC: item_data[cur_item].slot = ITEM_SLOT_MISC; break;
+    case ITEM_SHIELD: case ITEM_CHAIN_MAIL: case ITEM_PLATE_MAIL: item_data[cur_item].slot = ITEM_SLOT_ARMOR; break;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_ITEM_POWERS; i++) {
         if (chosen_powers[i] > -1) {
-            if (chosen_powers[i] < 6) item_data[cur_item].attack = chosen_powers[i] + 1;
-            else if (chosen_powers[i] < 12) item_data[cur_item].defense = chosen_powers[i] - 5;
-            else if (chosen_powers[i] < 15) item_data[cur_item].to_hit = chosen_powers[i] - 11;
-            else if (chosen_powers[i] < 19) item_data[cur_item].movement = chosen_powers[i] - 14;
-            else if (chosen_powers[i] < 25) item_data[cur_item].resistance = chosen_powers[i] - 18;
-            else if (chosen_powers[i] < 29) item_data[cur_item].spell_skill = (chosen_powers[i] - 24) * 5;
-            else if (chosen_powers[i] < 33) item_data[cur_item].spell_save = chosen_powers[i] - 28;
+            if (chosen_powers[i] < ITEM_POWER_DEFENSE) item_data[cur_item].attack = chosen_powers[i] + 1;
+            else if (chosen_powers[i] < ITEM_POWER_TO_HIT)
+                item_data[cur_item].defense = chosen_powers[i] - (ITEM_POWER_DEFENSE - 1);
+            else if (chosen_powers[i] < ITEM_POWER_MOVEMENT)
+                item_data[cur_item].to_hit = chosen_powers[i] - (ITEM_POWER_TO_HIT - 1);
+            else if (chosen_powers[i] < ITEM_POWER_RESISTANCE)
+                item_data[cur_item].movement = chosen_powers[i] - (ITEM_POWER_MOVEMENT - 1);
+            else if (chosen_powers[i] < ITEM_POWER_SPELL_SKILL)
+                item_data[cur_item].resistance = chosen_powers[i] - (ITEM_POWER_RESISTANCE - 1);
+            else if (chosen_powers[i] < ITEM_POWER_SPELL_SAVE)
+                item_data[cur_item].spell_skill = (chosen_powers[i] - (ITEM_POWER_SPELL_SKILL - 1)) * 5;
+            else if (chosen_powers[i] < ITEM_POWER_SPELLS)
+                item_data[cur_item].spell_save = chosen_powers[i] - (ITEM_POWER_SPELL_SAVE - 1);
             else item_data[cur_item].powers = item_data[cur_item].powers |
                 item_power_records[chosen_powers[i]].power_bit;
         }
@@ -877,46 +871,51 @@ void far Store_Edited_Item(void)
 void far Load_Edited_Item(void)
 {
     int listed, j;
-    register int count, k;
-    for (k = 0; k < 4; k++) chosen_powers[k] = -2;
+    int count, k;
+    for (k = 0; k < MAX_ITEM_POWERS; k++) chosen_powers[k] = NO_ITEM_POWER;
     for (k = 0; k < 68; k++) listed_power_selected[k] = 0;
     count = 0;
-    itemmake_item_type_bit = 1 << item_data[cur_item].type;
+    item_type_bit = 1 << item_data[cur_item].type;
     item_picture = item_data[cur_item].picture;
-    Far_String_Copy(item_name, 0, &item_data[cur_item]);
+    Far_String_Copy(item_name, 0, item_data[cur_item].name);
     if (item_data[cur_item].attack > 0) chosen_powers[count++] = item_data[cur_item].attack - 1;
-    if (item_data[cur_item].defense > 0) chosen_powers[count++] = item_data[cur_item].defense + 5;
-    if (item_data[cur_item].to_hit > 0) chosen_powers[count++] = item_data[cur_item].to_hit + 11;
-    if (item_data[cur_item].movement > 0) chosen_powers[count++] = item_data[cur_item].movement + 14;
-    if (item_data[cur_item].resistance > 0) chosen_powers[count++] = item_data[cur_item].resistance + 18;
-    if (item_data[cur_item].spell_skill > 0) chosen_powers[count++] = item_data[cur_item].spell_skill / 5 + 24;
-    if (item_data[cur_item].spell_save > 0) chosen_powers[count++] = item_data[cur_item].spell_save + 28;
-    for (k = 33; k < 65; k++)
+    if (item_data[cur_item].defense > 0)
+        chosen_powers[count++] = item_data[cur_item].defense + (ITEM_POWER_DEFENSE - 1);
+    if (item_data[cur_item].to_hit > 0) chosen_powers[count++] = item_data[cur_item].to_hit + (ITEM_POWER_TO_HIT - 1);
+    if (item_data[cur_item].movement > 0)
+        chosen_powers[count++] = item_data[cur_item].movement + (ITEM_POWER_MOVEMENT - 1);
+    if (item_data[cur_item].resistance > 0)
+        chosen_powers[count++] = item_data[cur_item].resistance + (ITEM_POWER_RESISTANCE - 1);
+    if (item_data[cur_item].spell_skill > 0)
+        chosen_powers[count++] = item_data[cur_item].spell_skill / 5 + (ITEM_POWER_SPELL_SKILL - 1);
+    if (item_data[cur_item].spell_save > 0)
+        chosen_powers[count++] = item_data[cur_item].spell_save + (ITEM_POWER_SPELL_SAVE - 1);
+    for (k = ITEM_POWER_SPELLS; k < ITEM_POWER_CHARGES; k++)
         if (item_data[cur_item].powers & item_power_records[k].power_bit) chosen_powers[count++] = k;
-    if (item_data[cur_item].spell > SPELL_NONE) chosen_powers[count++] = 65;
+    if (item_data[cur_item].spell > SPELL_NONE) chosen_powers[count++] = ITEM_POWER_CHARGES;
     num_chosen_powers = count;
-    for (k = count; k < 4; k++) chosen_powers[k] = -2;
+    for (k = count; k < MAX_ITEM_POWERS; k++) chosen_powers[k] = NO_ITEM_POWER;
     List_Item_Powers();
     for (listed = 0; listed < column_lengths[0] + column_lengths[1] + column_lengths[2]; listed++)
-        for (j = 0; j < 4; j++)
+        for (j = 0; j < MAX_ITEM_POWERS; j++)
             if (listed_powers[listed] == chosen_powers[j]) listed_power_selected[listed] = 1;
     item_cost = Calculate_Item_Cost();
 }
 
-/* Lists in listed_powers the item powers the edited item's type allows: the bonuses (0-32) in
+/* Lists in listed_powers the item powers the edited item's type allows: the bonuses in
    columns 0 and 1, a -1 gap between groups, the other powers in column 2; returns how many. */
 int far List_Item_Powers(void)
 {
     int prev_group, last_gap;
-    register int num_listed, column, power;
+    int num_listed, column, power;
     num_listed = 0;
     last_gap = 0;
     column = 0;
     for (power = 0; power < 3; power++) column_lengths[power] = 0;
-    for (power = 0; power < 33; power++) {
-        if ((item_power_records[power].item_types & itemmake_item_type_bit) > 0) {
+    for (power = ITEM_POWER_ATTACK; power < ITEM_POWER_SPELLS; power++) {
+        if ((item_power_records[power].item_types & item_type_bit) > 0) {
             if (num_listed && item_power_records[power].group != prev_group) {
-                listed_powers[num_listed] = -1;
+                listed_powers[num_listed] = POWER_LIST_GAP;
                 last_gap = num_listed;
                 column_lengths[column] = column_lengths[column] + 1;
                 num_listed++;
@@ -924,7 +923,7 @@ int far List_Item_Powers(void)
             prev_group = item_power_records[power].group;
             column_lengths[column] = column_lengths[column] + 1;
             /* a gap that would be the column's 17th entry is dropped */
-            if (column_lengths[column] > 17 && listed_powers[num_listed - 1] == -1) {
+            if (column_lengths[column] > 17 && listed_powers[num_listed - 1] == POWER_LIST_GAP) {
                 num_listed--;
                 column_lengths[column] = column_lengths[column] - 1;
             }
@@ -939,8 +938,8 @@ int far List_Item_Powers(void)
         }
     }
     column = 2;
-    for (power = 33; power < 66; power++) {
-        if ((item_power_records[power].item_types & itemmake_item_type_bit) > 0) {
+    for (power = ITEM_POWER_SPELLS; power < NUM_ITEM_POWERS; power++) {
+        if ((item_power_records[power].item_types & item_type_bit) > 0) {
             listed_powers[num_listed] = power;
             column_lengths[column] = column_lengths[column] + 1;
             num_listed++;
@@ -965,27 +964,27 @@ void far Draw_Embed_Spell_List(void)
     Draw_Item_Editor();
     Reset_Picture_Frame(done_button_picture);
     Draw_Picture(281, 180, done_button_picture);
-    Draw_Rectangle_Effect(0, 0, 319, 199, 3);
-    Draw_Picture(7, 6, itemmake_item_pictures[item_picture]);
+    Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
+    Draw_Picture(7, 6, item_pictures[item_picture]);
     Draw_Picture(x, y, spell_list_picture);
     Draw_Picture(42, 16, spell_list_prev_picture);
     Draw_Picture(286, 16, spell_list_next_picture);
-    font_colors[1] = 0xb1;
-    font_colors[2] = 0xb2;
-    font_colors[3] = 0xb3;
-    font_colors[4] = 0xb3;
-    Set_Text_Shadow_Color(19);
+    font_colors[1] = 0xB1;
+    font_colors[2] = 0xB2;
+    font_colors[3] = 0xB3;
+    font_colors[4] = 0xB3;
+    Set_Text_Shadow_Color(0x13);
     Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15);
-    Set_Text_Background_Color(19);
+    Set_Text_Background_Color(0x13);
     Draw_String_Centered(160, 2, "Choose a spell to embed in this item");
     for (i = 1; i < 5; i++)
         font_colors[i] = 0x27;
-    Set_Text_Shadow_Color(192);
+    Set_Text_Shadow_Color(0xC0);
     Set_Font_Colors(3, font_colors);
     Set_Font_Style_Shadow_Down(3, 15);
     for (i = first_spell_entry; i < first_spell_entry + 26 && i < num_embeddable_spells; i++) {
-        Far_String_Copy(spell_name, 0, &spelldat_records[embeddable_spells[i]]);
+        Far_String_Copy(spell_name, 0, spelldat_records[embeddable_spells[i]].name);
         Draw_String(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, spell_name);
     }
     /* the Charges box goes in the other column, level with the chosen spell (row 1 for row 0,
@@ -1014,7 +1013,7 @@ unsigned char far Choose_Spell_To_Embed(void)
 {
     int spell, input, done, cancel_field, j, x, y, prev_page_field, next_page_field;
     int spell_fields[26];   /* by entry on the page; then the four Charges buttons */
-    register int entry;
+    int entry;
     x = 28;
     y = 12;
     Load_Picture_Base_Palette(spell_list_picture);
@@ -1035,7 +1034,7 @@ unsigned char far Choose_Spell_To_Embed(void)
        SPELL_NONE, which Run_Item_Editor takes as cancelled. */
     for (entry = 0; entry + first_spell_entry < num_embeddable_spells && entry < 26; entry++)
         spell_fields[entry] = Add_Click_Area(x + entry / 13 * 140 + 18, y + entry % 13 * 10 + 17,
-            x + entry / 13 * 140 + 123, y + entry % 13 * 10 + 26, item_picture_ranges + 47, -1);
+            x + entry / 13 * 140 + 123, y + entry % 13 * 10 + 26, "", -1);
     done = 0;
     while (done == 0) {
         input = Get_Input();
@@ -1062,7 +1061,7 @@ unsigned char far Choose_Spell_To_Embed(void)
                 if (entry == 0) entry = 1;
                 for (j = 0; j < 4; j++)
                     spell_fields[j] = Add_Button(x + j * 23 + 158 - done * 140, y + entry % 13 * 10 + 11,
-                        item_picture_ranges + 47, charges_button_pictures[j], item_picture_ranges + 47, -1);
+                        "", charges_button_pictures[j], "", -1);
                 while (item_data[cur_item].charges == 0) {
                     input = Get_Input();
                     for (j = 0; j < 4; j++)
@@ -1089,14 +1088,14 @@ unsigned char far Choose_Spell_To_Embed(void)
 /* Gives out premade item premade_item, as the game does: marks it used, loads its ITEMDATA.LBX
    record into item_data[132] and adds a copy of it with Add_Item. Here item_data holds the
    edited items, so this would overwrite Item #133. */
-void far Unused_Add_Premade_Item(register int premade_item)
+void far Unused_Add_Premade_Item(int premade_item)
 {
     struct Item_Data record;
-    itemmake_premade_items_used[premade_item] = 1;
-    Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, (char *)&record, premade_item, 1, sizeof(struct Item_Data));
-    Far_Copy(&item_data[132], &record, sizeof(struct Item_Data));
+    premade_items_used[premade_item] = 1;
+    Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, &record, premade_item, 1, sizeof(struct Item_Data));
+    Far_Copy(&item_data[132], (void far *)&record, sizeof(struct Item_Data));
     Add_Item(132);
-    return;   /* compiles to a jump to the epilogue, which the bytes have */
+    return;
 }
 
 /* Copies item item_idx into the first unused item_data record of 0-132 (132 itself being the
@@ -1123,16 +1122,16 @@ int far Unused_Choose_Premade_Item(int unused_mode, int *spell_books, int max_co
     int cost_limit;
     struct Item_Data record;
     register int premade_item = -1;
-    register int realm;
+    int realm;
     if (max_cost == 0) cost_limit = 20000;
     else cost_limit = max_cost;
     /* LATENT BUG: with no premade item left that fits, the item maker would hang. The loop rolls
        until one fits, without the 50-try limit of the game's Create_Random_Item; nothing calls it. */
     while (premade_item == -1) {
-        premade_item = Roll_Die(250) - 1;
-        Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, (char *)&record, premade_item, 1, sizeof(struct Item_Data));
-        if (itemmake_premade_items_used[premade_item] == 1) premade_item = -1;
-        for (realm = 0; realm < 5; realm++)
+        premade_item = Roll_Die(NUM_PREMADE_ITEMS) - 1;
+        Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, &record, premade_item, 1, sizeof(struct Item_Data));
+        if (premade_items_used[premade_item] == 1) premade_item = -1;
+        for (realm = 0; realm < REALM_ARCANE; realm++)
             if (record.required_spell_books[realm] > spell_books[realm]) premade_item = -1;
         if (record.cost > cost_limit) premade_item = -1;
     }
@@ -1149,7 +1148,7 @@ void far Unused_Delete_Item(int item_idx)
    does not check the Sound Effects setting. */
 void far Unused_Play_Button_Click_Sound(void)
 {
-    Play_Music_Or_Sound(itemmake_button_click_sound);
+    Play_Music_Or_Sound(button_click_sound);
 }
 
 /* Plays the warning sound (SOUNDFX.LBX entry 0); unlike WIZARDS.EXE's Play_Warning_Sound it does not
@@ -1163,30 +1162,30 @@ void far Play_Warning_Sound(void)
    beside Play_Click_Sound); nothing in ITEMMAKE.EXE calls either. */
 void far Unused_Play_Button_Click_Sound_2(void)
 {
-    Play_Music_Or_Sound(itemmake_button_click_sound);
+    Play_Music_Or_Sound(button_click_sound);
 }
 
-/* Shows the back page with the transition itemmake_screen_transition asks for, resets it,
+/* Shows the back page with the transition screen_transition asks for, resets it,
    and prints the frame's ticks if show_frame_time. */
 void far Show_Back_Page(void)
 {
-    switch (itemmake_screen_transition) {
+    switch (screen_transition) {
     case TRANSITION_NONE: Apply_Palette(); Draw_Controls_And_Flip(); break;
     case TRANSITION_WIPE: Left_To_Right_Wipe_To_Back_Page(); break;
     case TRANSITION_FADE_IN: Draw_Controls_And_Flip(); Fade_In_4_Steps(); break;
     case TRANSITION_DISSOLVE: Apply_Palette(); Dissolve_To_Back_Page(); break;
     case TRANSITION_ZOOM:
-        Zoom_To_Back_Page(itemmake_transition_zoom_x, itemmake_transition_zoom_y,
-            itemmake_transition_zoom_steps, screen_space); break;
+        Zoom_To_Back_Page(transition_zoom_x, transition_zoom_y,
+            transition_zoom_steps, screen_space); break;
     }
-    itemmake_screen_transition = TRANSITION_NONE;
+    screen_transition = TRANSITION_NONE;
     if (show_frame_time) Draw_Debug_Labeled_Number(26, 0, Ticks_Since_Mark(), "Time:");
 }
 
 /* Fades the whole screen to black in four steps of 25%, one tick each. */
 void far Fade_Out_4_Steps(void)
 {
-    register int fade_percent;
+    int fade_percent;
     for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
@@ -1199,7 +1198,7 @@ void far Fade_Out_4_Steps(void)
    it starts at 75%, as if the screen were already black. */
 void far Fade_In_4_Steps(void)
 {
-    register int fade_percent;
+    int fade_percent;
     for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
@@ -1213,7 +1212,7 @@ void far Fade_In_4_Steps(void)
 void far Load_Item_Editor_Sounds(void)
 {
     warning_sound = Load_LBX_Entry("SOUNDFX.LBX", SOUND_WARNING);
-    itemmake_button_click_sound = Load_LBX_Entry("SOUNDFX.LBX", SOUND_BUTTON_CLICK);
+    button_click_sound = Load_LBX_Entry("SOUNDFX.LBX", SOUND_BUTTON_CLICK);
 }
 
 /* Advances the item picture's glow, itemmake_item_glow_step, one frame every second call. */
@@ -1225,18 +1224,18 @@ void far Step_Item_Glow(void)
 }
 
 /*
- * Draws the item editor's item picture, itemmake_item_pictures[shown_item_picture], into the 19x19
- * bitmap and, if the item has an item power (shown_item_powers), outlines it in the glow of the
- * realm of the first power found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
+ * Draws the item editor's item picture, item_pictures[shown_item.picture], into the 19x19
+ * bitmap and, if the item has an item power (shown_item.powers), outlines it in the glow of the
+ * realm of the first power found (realm_glow_colors, frame itemmake_item_glow_step).
  */
 void far Draw_Glowing_Item_Picture(unsigned bitmap)
 {
     unsigned long powers;
-    register int realm;   /* 0 Chaos, 1 Death, 2 Life, 3 Nature, 4 Sorcery; -1 no glow */
-    Draw_Picture_To_Bitmap(itemmake_item_pictures[shown_item_picture], work_picture_buf);
+    int realm;   /* a GLOW_ constant */
+    Draw_Picture_To_Bitmap(item_pictures[shown_item.picture], work_picture_buf);
     Create_Blank_Bitmap(19, 19, bitmap);
     Draw_Bitmap_To_Bitmap(2, 2, bitmap, work_picture_buf);
-    powers = shown_item_powers;
+    powers = shown_item.powers;
     realm = GLOW_NONE;
     if (powers != 0) {
         if (powers & POWER_HASTE) realm = GLOW_SORCERY;
@@ -1274,7 +1273,7 @@ void far Draw_Glowing_Item_Picture(unsigned bitmap)
     }
     if (realm != GLOW_NONE) {
         Outline_Bitmap(bitmap, 255);
-        Replace_Bitmap_Color_Scattered(bitmap, 255, itemmake_realm_glow_colors[realm][itemmake_item_glow_step]);
+        Replace_Bitmap_Color_Scattered(bitmap, 255, realm_glow_colors[realm][itemmake_item_glow_step]);
     }
 }
 
@@ -1292,7 +1291,7 @@ void far Unused_Item_Stub_2(void)
 void far Unused_Discard_Input(void)
 {
     Get_Input();
-    return;   /* compiles to a jump to the epilogue, which the bytes have */
+    return;
 }
 
 /* Loads the game settings and save slots from MAGIC.SET, or, if there is none, sets them to their
@@ -1302,14 +1301,14 @@ void far Load_Game_Settings(void)
     char found_name[30];
     int settings_file;
 
-    /* MAGIC.SET is the 0x1D2 bytes from itemmake_sound_effects through the hall of fame. */
+    /* MAGIC.SET holds settings. */
     if (!Find_File("MAGIC.SET", found_name)) {
         Default_Game_Settings();
         settings_file = fopen("MAGIC.SET", "wb");
-        fwrite(&itemmake_sound_effects, 466, 1, settings_file);
+        fwrite(&settings, sizeof(settings), 1, settings_file);
     } else {
         settings_file = fopen("MAGIC.SET", "rb");
-        fread(&itemmake_sound_effects, 466, 1, settings_file);
+        fread(&settings, sizeof(settings), 1, settings_file);
     }
     fclose(settings_file);
 }
@@ -1319,31 +1318,31 @@ void far Load_Game_Settings(void)
 void far Default_Game_Settings(void)
 {
     int slot;
-    itemmake_sound_effects = 0;
-    unused_itemmake_background_music = 0;
-    unused_itemmake_event_music = 0;
-    unused_itemmake_enemy_moves = 0;
-    unused_itemmake_enemy_spells = 0;
-    unused_random_events_enabled = 0;
-    unused_itemmake_end_of_turn_wait = 0;
-    unused_end_of_turn_summary = 0;
-    unused_spell_book_ordering = 0;
-    unused_strategic_combat_only = 0;
-    unused_itemmake_spell_animations = 0;
-    unused_i_city_spell_events = 0;
-    unused_i_overland_spell_events = 0;
-    unused_itemmake_summoning_events = 0;
-    unused_auto_unit_information = 0;
-    unused_itemmake_show_node_owners = 0;
-    expanding_help = 0;
-    unused_itemmake_setup_difficulty = DIFFICULTY_INTRO;
-    unused_itemmake_setup_opponents = 4;
-    unused_itemmake_setup_magic = MAGIC_NORMAL;
-    unused_itemmake_setup_land_size = LAND_MEDIUM;
-    itemmake_input_mode = 1;
-    itemmake_sound_mode = 2;
-    for (slot = 0; slot < 8; slot++)
-        itemmake_save_slot_used[slot] = 0;
+    settings.sound_effects = 0;
+    settings.background_music = 0;
+    settings.event_music = 0;
+    settings.enemy_moves = 0;
+    settings.enemy_spells = 0;
+    settings.random_events_enabled = 0;
+    settings.end_of_turn_wait = 0;
+    settings.end_of_turn_summary = 0;
+    settings.spell_book_ordering = 0;
+    settings.strategic_combat_only = 0;
+    settings.spell_animations = 0;
+    settings.unused_city_spell_events = 0;
+    settings.unused_overland_spell_events = 0;
+    settings.unused_summoning_events = 0;
+    settings.auto_unit_information = 0;
+    settings.show_node_owners = 0;
+    settings.expanding_help = 0;
+    settings.setup_difficulty = DIFFICULTY_INTRO;
+    settings.setup_opponents = 4;
+    settings.setup_magic = MAGIC_NORMAL;
+    settings.setup_land_size = LAND_MEDIUM;
+    settings.input_mode = INPUT_MOUSE;
+    settings.sound_mode = PLAY_MUSIC_AND_SOUNDS;
+    for (slot = 0; slot < NUM_SAVE_SLOTS; slot++)
+        settings.save_slot_used[slot] = 0;
 }
 
 /* Empty: in WIZARDS.EXE and MAGIC.EXE called by Zoom_Window_To (Expanding Help's zoom of a window)

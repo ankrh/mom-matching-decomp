@@ -36,8 +36,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
     int result;
     int unused_1, unused_2, unused_3; /* set each pass, never read */
     int garrison_count;
-    int garrison[9];
-    register int occupant, valid; /* occupant: unit, 1000 + city or 1100 + node, as in map_view_squares */
+    int garrison[MAX_STACK_UNITS];
+    int occupant, valid; /* occupant: unit, MAP_VIEW_CITY + city or MAP_VIEW_NODE + node, as in map_view_squares */
 
     screen_transition = TRANSITION_NONE;
     spell_target_spell = wizard_records[human_player].casting_spell;
@@ -95,7 +95,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                 occupant = Find_Node_At((map_view_x + map_grid_col) % MAP_WIDTH,
                     (map_view_y + map_grid_row) % MAP_HEIGHT, map_plane);
                 if (occupant != -1)
-                    occupant += 1100;
+                    occupant += MAP_VIEW_NODE;
             } else {
                 occupant = map_view_squares[map_grid_row][map_grid_col];
             }
@@ -116,7 +116,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                             spell_target_kind == TARGET_ENEMY_UNIT || spell_target_kind == TARGET_SQUARE) {
                             valid = 1;
                         }
-                    } else if (occupant < 1100) {
+                    } else if (occupant < MAP_VIEW_NODE) {
                         /* a city: a unit or group target is the city's first garrison unit */
                         occupant = occupant - MAP_VIEW_CITY;
                         switch (spell_target_kind) {
@@ -150,16 +150,16 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                             break;
                         }
                     } else if (spell_target_kind == TARGET_NODE) {
-                        occupant = occupant - 1100;
+                        occupant = occupant - MAP_VIEW_NODE;
                         valid = 1;
                     }
                     if (valid == 1) {
                         spell_target_col = map_grid_col;
                         spell_target_row = map_grid_row;
                         if (spell_target_col == 0) spell_target_col++;
-                        if (spell_target_col == 11) spell_target_col--;
+                        if (spell_target_col == MAP_VIEW_WIDTH - 1) spell_target_col--;
                         if (spell_target_row == 0) spell_target_row++;
-                        if (spell_target_row == 9) spell_target_row--;
+                        if (spell_target_row == MAP_VIEW_HEIGHT - 1) spell_target_row--;
                         switch (spell_target_kind) {
                         case TARGET_SQUARE:
                             Set_Spell_Target_Square(map_grid_col, map_grid_row);
@@ -283,7 +283,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                         Set_Spell_Target_Help();
                         redraw = 1;
                     }
-                } else if (occupant < 1100) {
+                } else if (occupant < MAP_VIEW_NODE) {
                     valid = 0;
                     occupant = occupant - MAP_VIEW_CITY;
                     switch (spell_target_kind) {
@@ -337,7 +337,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
         }
         redraw = 0;
     }
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
     Clear_Help_Regions();
     Disable_Redraw_Routine();
     Clear_Controls();
@@ -364,7 +364,8 @@ void far Add_Spell_Target_Controls(void)
     Add_Menu_Bar_Buttons();
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, 20, 20, 18, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col,
+            &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
         minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
     spell_target_cancel_control = Add_Button(263, 181, "", panel_cancel_button_picture, "C", -1);
@@ -377,8 +378,8 @@ void far Draw_Spell_Target_Screen(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x,
-        map_view_target_y, human_player);
+    Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_view_x, &map_view_y, map_plane,
+        map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
     Draw_Disabled_Order_Buttons();
@@ -399,15 +400,15 @@ int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)
 
     in_view = 0;
     row = *y;
-    if (row >= view_y && row < view_y + 10) {
+    if (row >= view_y && row < view_y + MAP_VIEW_HEIGHT) {
         row = row - view_y;
         col = *x;
-        if (col >= view_x && col < view_x + 12) {
+        if (col >= view_x && col < view_x + MAP_VIEW_WIDTH) {
             col -= view_x;
             in_view = 1;
         } else {
             col += MAP_WIDTH;
-            if (col >= view_x && col < view_x + 12) {
+            if (col >= view_x && col < view_x + MAP_VIEW_WIDTH) {
                 col -= view_x;
                 in_view = 1;
             }
@@ -427,7 +428,7 @@ int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)
    screen_space, then near the map view's mouse regions and the casting prompt. */
 void far Allocate_Spell_Target_Buffers(void)
 {
-    minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 0x12F);
     spell_target_mouse_regions = Near_Allocate_First(0x618);
     spell_target_prompt = Near_Allocate_Next(100);
 }
@@ -448,7 +449,7 @@ void far Build_Spell_Target_Prompt(int kind, char *spell_name)
     case TARGET_NODE: strcat(spell_target_prompt, " magic node "); break;
     }
     strcat(spell_target_prompt, "as the target for ");
-    strcat(spell_target_prompt, Indefinite_Article((int)spell_name));
+    strcat(spell_target_prompt, Indefinite_Article(spell_name));
     strcat(spell_target_prompt, " \002");
     strcat(spell_target_prompt, spell_name);
     strcat(spell_target_prompt, "\001 spell.");
@@ -461,9 +462,9 @@ void far Unused_Clamp_Spell_Target_Cell(int *col, int *row, int new_col, int new
     *col = new_col;
     *row = new_row;
     if (*col == 0) ++*col;
-    if (*col == 11) --*col;
+    if (*col == MAP_VIEW_WIDTH - 1) --*col;
     if (*row == 0) ++*row;
-    if (*row == 9) --*row;
+    if (*row == MAP_VIEW_HEIGHT - 1) --*row;
 }
 
 /* Clears the spell target: no unit, city, node or square chosen. */
@@ -507,16 +508,16 @@ void far Set_Spell_Target_Node(int node_idx)
 }
 
 /* Targets the map square under map view cell col, row; 1 if it is explored or the spell is
-   Earth Lore (spell 10), else 0 and the target is cleared. */
+   Earth Lore, else 0 and the target is cleared. */
 int far Set_Spell_Target_Square(int col, int row)
 {
     int result = 0;
     spell_target_col = col;
     spell_target_row = row;
     if (spell_target_col == 0) spell_target_col++;
-    if (spell_target_col == 11) spell_target_col--;
+    if (spell_target_col == MAP_VIEW_WIDTH - 1) spell_target_col--;
     if (spell_target_row == 0) spell_target_row++;
-    if (spell_target_row == 9) spell_target_row--;
+    if (spell_target_row == MAP_VIEW_HEIGHT - 1) spell_target_row--;
     spell_target = map_view_x + col;
     if (spell_target >= MAP_WIDTH) spell_target = spell_target - MAP_WIDTH;
     spell_target_y = map_view_y + row;
@@ -536,8 +537,8 @@ void far Set_Spell_Target_Mouse_Regions(void)
 {
     int col, row, square_x, square_y, left, top, right, bottom;
     int garrison_count;
-    int garrison[9];
-    register int region, occupant; /* occupant: unit, 1000 + city or 1100 + node, as in map_view_squares */
+    int garrison[MAX_STACK_UNITS];
+    int region, occupant; /* occupant: unit, MAP_VIEW_CITY + city or MAP_VIEW_NODE + node, as in map_view_squares */
 
     if (spell_target_kind == TARGET_NODE)
         Add_Nodes_To_Map_View_Squares(map_view_x, map_view_y, map_plane);
@@ -549,8 +550,8 @@ void far Set_Spell_Target_Mouse_Regions(void)
     spell_target_mouse_regions[0].y2 = 199;
     spell_target_cursor = spell_target_cursor_frame + CURSOR_SPELL_ANIMATION;
     region = 1;
-    for (row = 0; row < 10; row++) {
-        for (col = 0; col < 12; col++) {
+    for (row = 0; row < MAP_VIEW_HEIGHT; row++) {
+        for (col = 0; col < MAP_VIEW_WIDTH; col++) {
             left = col * 20;
             top = row * 18 + 20;
             right = left + 19;
@@ -589,7 +590,7 @@ void far Set_Spell_Target_Mouse_Regions(void)
                                 spell_target_mouse_regions[region].cursor = CURSOR_NOT_ALLOWED;
                             break;
                         }
-                    } else if (occupant < 1100) {
+                    } else if (occupant < MAP_VIEW_NODE) {
                         occupant = occupant - MAP_VIEW_CITY;
                         switch (spell_target_kind) {
                         case TARGET_FRIENDLY_CITY:
@@ -637,18 +638,18 @@ void far Draw_Casting_Panel(void)
     char cycle_colors[8]; /* filled but never used */
     int first_color, i;
     char font_colors[4];
-    register int cycle_length;
+    int cycle_length;
 
     Draw_Picture(242, 173, bottom_panel_backdrop_picture);
-    first_color = 124;
+    first_color = 0x7C;
     cycle_length = 4;
     for (i = 0; i < cycle_length; i++)
         cycle_colors[i] = first_color + i;
     Draw_Picture(240, 76, casting_panel_picture);
     Draw_Picture(240, 173, cancel_panel_picture);
-    font_colors[0] = 8;
-    font_colors[1] = 0xa1;
-    font_colors[2] = 0xa1;
+    font_colors[0] = 0x08;
+    font_colors[1] = 0xA1;
+    font_colors[2] = 0xA1;
     Set_Font_Colors(1, font_colors);
     Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
@@ -659,7 +660,7 @@ void far Draw_Casting_Panel(void)
     if (casting_cycle_down < 0) casting_cycle_down = cycle_length - 1;
     casting_cycle_up++;
     if (casting_cycle_up == cycle_length) casting_cycle_up = 0;
-    Draw_Wrapped_Text(249, 114, 60, spell_target_prompt, 0);
+    Draw_Wrapped_Text(249, 114, 60, spell_target_prompt, ALIGN_LEFT);
     Set_Text_Shadow_Color(0);
 }
 

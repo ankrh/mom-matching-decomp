@@ -45,17 +45,17 @@ void far Load_Summoning_Screen(int unit_type, int player)
     summon_back_picture = Append_LBX_Entry_To_Space("Spellscr", 10, screen_space);
     summon_front_picture = Append_LBX_Entry_To_Space("Spellscr", 11, screen_space);
     if (unit_type > 0) {
-        /* MONSTER.LBX's pictures begin with Magic Spirit's, the unit spell 201 summons */
+        /* MONSTER.LBX's pictures begin with Magic Spirit's, the first of them */
         summoned_picture = Append_LBX_Entry_To_Space("Monster",
             unit_type - spell_data[SPELL_MAGIC_SPIRIT].effect.w, screen_space);
     } else {
-        if (unit_type == -1) {
+        if (unit_type == SUMMONED_ITEM) {
             summoned_picture = Append_LBX_Entry_To_Space("Monster", 46, screen_space);
         }
-        if (unit_type == -2 || unit_type == -20) {
+        if (unit_type == SUMMONED_HERO || unit_type == SUMMONED_CHAMPION) {
             summoned_picture = Append_LBX_Entry_To_Space("Monster", 45, screen_space);
         }
-        if (unit_type == -3 || unit_type == -30) {
+        if (unit_type == SUMMONED_HEROINE || unit_type == SUMMONED_FEMALE_CHAMPION) {
             summoned_picture = Append_LBX_Entry_To_Space("Monster", 44, screen_space);
         }
     }
@@ -72,7 +72,7 @@ void far Load_Summoning_Screen(int unit_type, int player)
  */
 void far Draw_Summoning_Screen(void)
 {
-    register int x;     /* the screen's left edge */
+    int x;     /* the screen's left edge */
     register int y;     /* and top */
 
     x = 30;
@@ -82,15 +82,15 @@ void far Draw_Summoning_Screen(void)
     Draw_Clipped_Picture(x + 8, y + 3, casting_wizard_picture);
     Draw_Picture(x + 55, y + 54, summon_back_picture);
     Set_Window(0, 0, 319, y + 105);
-    if (animation_frame < 30 && spell_animations == 1 && spell_screen_subject == 0) {
+    if (animation_frame < 30 && settings.spell_animations == 1 && spell_screen_subject == 0) {
         Draw_Clipped_Picture(x + 76, y + 110 - animation_frame * 3, summoned_picture);
     } else {
         Draw_Clipped_Picture(x + 76, y + 18, summoned_picture);
     }
     Draw_Picture(x + 64, y + 80, summon_front_picture);
-    Set_Text_Shadow_Color(16);
+    Set_Text_Shadow_Color(0x10);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
-    Set_Text_Background_Color(190);
+    Set_Text_Background_Color(0xBE);
     if (hovered_spell_screen_control > 0) {
         strcpy(message_buffer,
             unit_types[spell_data[wizard_records[spell_screen_subject].casting_spell].effect.w].name);
@@ -107,7 +107,7 @@ void far Draw_Summoning_Screen(void)
 
 /*
  * Shows player summoning unit_type (as Load_Summoning_Screen) to the music of the spell's rarity
- * (0-3, Very Rare for items and heroes), for 130 frames, 40 with spell animations off, or a click.
+ * (RARITY_VERY_RARE for items and heroes), for 130 frames, 40 with spell animations off, or a click.
  */
 void far Run_Summoning_Screen(int unit_type, int rarity, int player)
 {
@@ -117,7 +117,7 @@ void far Run_Summoning_Screen(int unit_type, int rarity, int player)
 
     Fade_Music_And_Stop_Sound();
     spell_music = Load_LBX_Entry_Into_Space("Music", rarity + MUSIC_SUMMONING, music_buf);
-    if (background_music == 1) {
+    if (settings.background_music == 1) {
         Play_Music_Or_Sound(spell_music);
     }
     animation_frame = 0;
@@ -130,7 +130,7 @@ void far Run_Summoning_Screen(int unit_type, int rarity, int player)
     screen_transition = TRANSITION_DISSOLVE;
     Clear_Controls();
     done_control = Add_Click_Area(0, 0, 319, 199, "", -1);
-    if (spell_animations == 1) {
+    if (settings.spell_animations == 1) {
         num_frames = 130;
     } else {
         num_frames = 40;
@@ -153,7 +153,7 @@ void far Run_Summoning_Screen(int unit_type, int rarity, int player)
     Fade_Music_And_Stop_Sound();
     Undo_Space_To_Mark(screen_space);
     Play_Background_Music();
-    Set_Mouse_Regions(1, player == 0 ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
+    Set_Mouse_Regions(1, player == PLAYER_HUMAN ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
 }
 
 /*
@@ -168,23 +168,23 @@ void far Load_City_Spell_View(int spell, int player)
     city_spell_view_picture = Load_LBX_Entry_Into_Space("spellscr", 73, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(53, 38, city_spell_view_picture);
-    Set_Text_Shadow_Color(17);
+    Set_Text_Shadow_Color(0x11);
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
     strcpy(message_buffer, city_size_names[city_list[spell_screen_subject].size]);
     strcat(message_buffer, " of ");
-    Far_String_Copy(name, 0, &city_list[spell_screen_subject]);
+    Far_String_Copy(name, 0, city_list[spell_screen_subject].name);
     strcat(message_buffer, name);
     Draw_String_Centered(160, 44, message_buffer);
-    Set_Text_Shadow_Color(17);
+    Set_Text_Shadow_Color(0x11);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
-    Set_Text_Background_Color(24);
-    if (player == 0) {
+    Set_Text_Background_Color(0x18);
+    if (player == PLAYER_HUMAN) {
         strcpy(message_buffer, "You cast ");
     } else {
         strcpy(message_buffer, wizard_records[player].name);
         strcat(message_buffer, " casts ");
     }
-    Far_String_Copy(name, 0, &spell_data[spell]);
+    Far_String_Copy(name, 0, spell_data[spell].name);
     strcat(message_buffer, name);
     Draw_String_Centered(160, 164, message_buffer);
     Save_Back_Page_To_Page_2();
@@ -216,13 +216,13 @@ void far Draw_City_Spell_View(void)
                     city_size_names[city_view_areas[area].building - 94]);
             } else if (city_list[spell_screen_subject].buildings[city_view_areas[area].building] == SOLD) {
                 Set_Font_Style_Outline(1, 2, 0, 0);
-                Set_Text_Background_Color(166);
+                Set_Text_Background_Color(0xA6);
                 Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, "Destroyed");
                 Draw_Far_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y + 6,
-                    &building_data[city_view_areas[area].building]);
+                    building_data[city_view_areas[area].building].name);
             } else {
                 Draw_Far_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y,
-                    &building_data[city_view_areas[area].building]);
+                    building_data[city_view_areas[area].building].name);
             }
         }
     }
@@ -239,7 +239,7 @@ int far Open_City_Spell_View(int city, int spell, int player)
     int x;              /* the city's map square, then its position in the map view */
     int y;
     int music_entry;    /* Load_Spell_Music's first realm piece: 6 for a city curse, else 0 */
-    register int frame; /* for Earthquake the shake's size, falling */
+    int frame; /* for Earthquake the shake's size, falling */
 
     Fade_Music_And_Stop_Sound();
     if (spell_data[spell].type == SPELL_TYPE_CITY_CURSE) {
@@ -248,7 +248,7 @@ int far Open_City_Spell_View(int city, int spell, int player)
         music_entry = MUSIC_SPELL;
     }
     Load_Spell_Music(spell, music_entry);
-    if (background_music == 1) {
+    if (settings.background_music == 1) {
         Play_Music_Or_Sound(spell_music);
     }
     showing_prompt = 1;
@@ -257,25 +257,25 @@ int far Open_City_Spell_View(int city, int spell, int player)
     switch (spell) {    /* the feature the spell creates (100-106): its lot kept, the feature not drawn */
     case SPELL_MOVE_FORTRESS:
     case SPELL_SPELL_OF_RETURN:
-        spell_screen_detail = 104;   /* Fortress */
+        spell_screen_detail = FEATURE_FORTRESS;
         break;
     case SPELL_EARTH_GATE:
-        spell_screen_detail = 101;
+        spell_screen_detail = FEATURE_EARTH_GATE;
         break;
     case SPELL_STREAM_OF_LIFE:
-        spell_screen_detail = 102;
+        spell_screen_detail = FEATURE_STREAM_OF_LIFE;
         break;
     case SPELL_ASTRAL_GATE:
-        spell_screen_detail = 103;
+        spell_screen_detail = FEATURE_ASTRAL_GATE;
         break;
     case SPELL_SUMMONING_CIRCLE:
-        spell_screen_detail = 100;
+        spell_screen_detail = FEATURE_SUMMONING_CIRCLE;
         break;
     case SPELL_DARK_RITUALS:
-        spell_screen_detail = 105;
+        spell_screen_detail = FEATURE_DARK_RITUALS;
         break;
     case SPELL_ALTAR_OF_BATTLE:
-        spell_screen_detail = 106;
+        spell_screen_detail = FEATURE_ALTAR_OF_BATTLE;
         break;
     default:
         spell_screen_detail = 0;
@@ -292,9 +292,9 @@ int far Open_City_Spell_View(int city, int spell, int player)
     Set_Draw_To_Back_Page();
     Draw_City_Spell_View();
     showing_prompt = 0;
-    if (spell_animations == 0) {
+    if (settings.spell_animations == 0) {
         return 0;
-    } else {    /* this else, needless after the return, is needed for the bytes */
+    } else {
         x = city_list[city].x;
         y = city_list[city].y;
         Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y);
@@ -345,7 +345,7 @@ void far Run_City_Spell_View(int city, int spell, int unused_player)
     int x2;
     int y1;
     int y2;
-    register int i;
+    int i;
 
     spell_screen_subject = city;
     if (spell != SPELL_EARTHQUAKE) {
@@ -394,9 +394,9 @@ void far Run_City_Spell_View(int city, int spell, int unused_player)
  * Loads the pictures of the screen of player casting a global spell, for stage spell_strength: the wizard's
  * portrait and frame, the background (stages 0-19) or the spell's picture, and the dissolve mask.
  */
-void far Load_Global_Spell_Pictures(register int spell, int player)
+void far Load_Global_Spell_Pictures(int spell, int player)
 {
-    register int animation;     /* the spell's SPECFX.LBX picture, less 15 */
+    int animation;     /* the spell's SPECFX.LBX picture, less 15 */
 
     casting_wizard_mood_picture = Append_LBX_Entry_To_Space("moodwiz", wizard_records[player].portrait, screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);
@@ -411,7 +411,7 @@ void far Load_Global_Spell_Pictures(register int spell, int player)
     }
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x302);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x302);
-    if (spell_strength == 20 || spell_animations == 0) {
+    if (spell_strength == 20 || settings.spell_animations == 0) {
         spell_animation = Append_LBX_Entry_To_Space("Specfx", animation + 15, screen_space);
         dissolve_mask_picture = Append_LBX_Entry_To_Space("Specfx", 54, screen_space);
         Reset_Picture_Frame(dissolve_mask_picture);
@@ -438,7 +438,7 @@ void far Load_Global_Spell_Pictures(register int spell, int player)
 void far Draw_Global_Spell_Screen(void)
 {
     register int x;     /* the portrait frame's left edge */
-    register int y;     /* and top */
+    int y;     /* and top */
 
     x = 58;
     y = 28;
@@ -448,7 +448,7 @@ void far Draw_Global_Spell_Screen(void)
     Redraw_Main_Screen();
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0, 0, 0);
-    if (spell_animations == 1) {
+    if (settings.spell_animations == 1) {
         if (spell_strength < 34) {
             if (spell_screen_subject == 0) {
                 strcpy(message_buffer, "You have completed casting...");
@@ -482,7 +482,7 @@ void far Draw_Global_Spell_Screen(void)
         } else {
             Draw_Picture(x, y, portrait_frame_picture);
             Draw_Picture(x + 10, y + 8, spell_animation);
-            Draw_Far_String_Centered(x + 62, y + 133, &spell_data[cur_spell]);
+            Draw_Far_String_Centered(x + 62, y + 133, spell_data[cur_spell].name);
         }
     } else {
         if (spell_screen_subject == 0) {
@@ -494,7 +494,7 @@ void far Draw_Global_Spell_Screen(void)
         Draw_String_Centered(x + 62, y + 133, message_buffer);
         Draw_Picture(x, y, portrait_frame_picture);
         Draw_Picture(x + 10, y + 8, spell_animation);
-        Draw_Far_String_Centered(x + 62, y + 153, &spell_data[cur_spell]);
+        Draw_Far_String_Centered(x + 62, y + 153, spell_data[cur_spell].name);
     }
 }
 
@@ -521,7 +521,7 @@ void far Run_Global_Spell_Screen(int player, int spell)
     } else {
         spell_music = Load_LBX_Entry_Into_Space("Music", animation + MUSIC_GLOBAL_ENCHANTMENT, music_buf);
     }
-    if (background_music == 1) {
+    if (settings.background_music == 1) {
         Play_Music_Or_Sound(spell_music);
     }
     spell_strength = 0;
@@ -603,11 +603,11 @@ void far Load_Target_Wizard_Screen(int spell)
     Redraw_Main_Screen();
     Draw_Picture(x - 5, y - 10, wizard_target_background);
     Set_Font(0, 3, 0, 0);
-    Set_Text_Background_Color(249);
+    Set_Text_Background_Color(0xF9);
     for (slot = 0; slot < 4; slot++) {
         slot_x = x + slot % 2 * 77 + 19;
         slot_y = y + slot / 2 * 61 + 27;
-        if (wizard_records[0].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
+        if (wizard_records[PLAYER_HUMAN].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
             Draw_Picture(slot_x, slot_y, wizard_portrait_pictures[slot + 1]);
         } else if (wizard_fortresses[slot + 1].active == 1) {
             Draw_Picture(slot_x, slot_y, wizard_gem_picture);
@@ -617,7 +617,7 @@ void far Load_Target_Wizard_Screen(int spell)
     }
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    Load_LBX_Records_To_Buffer("hlpentry", HELP_TARGET_WIZARD, (char *)help_regions, 0, 7, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_TARGET_WIZARD, help_regions, 0, 7, sizeof(struct Help_Region));
 }
 
 /*
@@ -629,7 +629,7 @@ void far Load_Target_Wizard_Screen(int spell)
 void far Draw_Target_Wizard_Screen(void)
 {
     register int x;     /* the panel's left edge */
-    register int y;     /* and top */
+    int y;     /* and top */
     int slot;
     int slot_x;
     int slot_y;
@@ -640,63 +640,64 @@ void far Draw_Target_Wizard_Screen(void)
 
     x = 50;
     y = 20;
-    font_colors[0] = 249;
-    for (slot = 1; slot < 6; slot++) {
+    font_colors[0] = 0xF9;
+    for (slot = 1; slot < NUM_PLAYERS; slot++) {
         font_colors[slot] = slot + 177;
     }
     Restore_Back_Page_From_Page_2();
     Set_Font(0, 3, 0, 0);
-    Set_Text_Background_Color(249);
+    Set_Text_Background_Color(0xF9);
     for (slot = 0; slot < 4; slot++) {
         slot_x = x + slot % 2 * 77 + 19;
         slot_y = y + slot / 2 * 61 + 27;
-        if (wizard_records[0].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
+        if (wizard_records[PLAYER_HUMAN].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
             if (cur_spell != SPELL_SPELL_BLAST) {
                 relation = (wizard_records[slot + 1].relations[human_player] + 100) / 20;
                 Draw_String_Centered(slot_x + 21, slot_y + 49, relation_treaty_names[relation]);
             } else {
                 /* Spell Blast: the mana it costs to blast the hovered wizard's spell */
                 if (opponent_wizards[slot] == hovered_spell_screen_control) {
-                    Set_Text_Shadow_Color(254);
+                    Set_Text_Shadow_Color(0xFE);
                     Set_Font_Colors(4, font_colors);
                     itoa(wizard_records[slot + 1].casting_cost - wizard_records[slot + 1].casting_cost_left, text, 10);
                     strcat(text, " MP");
                     Draw_String_Centered(x + 39, y + 149, text);
                 }
                 Set_Font(0, 3, 0, 0);
-                Set_Text_Background_Color(249);
-                Draw_Far_String_Centered(slot_x + 21, slot_y + 49, &spell_data[wizard_records[slot + 1].casting_spell]);
+                Set_Text_Background_Color(0xF9);
+                Draw_Far_String_Centered(slot_x + 21, slot_y + 49,
+                    spell_data[wizard_records[slot + 1].casting_spell].name);
             }
         }
     }
-    Set_Text_Shadow_Color(151);
+    Set_Text_Shadow_Color(0x97);
     Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Set_Font_Line_Spacing(1);
     if (showing_prompt == 1) {
         strcpy(message_buffer, "Choose target for a ");
-        Far_String_Copy(text, 0, &spell_data[cur_spell]);
+        Far_String_Copy(text, 0, spell_data[cur_spell].name);
         strcat(message_buffer, text);
         strcat(message_buffer, " spell");
     } else {
         strcpy(message_buffer, wizard_records[spell_screen_subject].name);
         switch (spell_data[cur_spell].effect.w) {    /* the spell's effect, as Run_Target_Wizard_Screen applies it */
-        case 0:
+        case WIZARD_EFFECT_SPELL_BLAST:
             strcat(message_buffer, " has been spell blasted");
             break;
-        case 1:
+        case WIZARD_EFFECT_CRUEL_UNMINDING:
             strcat(message_buffer, " loses ");
             itoa(spell_strength, points_text, 10);
             strcat(message_buffer, points_text);
             strcat(message_buffer, " points of casting ability");
             break;
-        case 2:
+        case WIZARD_EFFECT_DRAIN_POWER:
             strcat(message_buffer, " loses ");
             itoa(spell_strength, points_text, 10);
             strcat(message_buffer, points_text);
             strcat(message_buffer, " points of mana");
             break;
-        case 3:
+        case WIZARD_EFFECT_SUBVERSION:
             /* BUG: the Subversion message reads "<wizard>'s  relations have been subverted", with
                two spaces. The possessive ("' " or "'s ") ends in a space and the text strcat'd
                after it begins with one. */
@@ -705,7 +706,7 @@ void far Draw_Target_Wizard_Screen(void)
             break;
         }
     }
-    Draw_Wrapped_Text(x + 5, y - 1, 144, message_buffer, 2);
+    Draw_Wrapped_Text(x + 5, y - 1, 144, message_buffer, ALIGN_CENTER);
 }
 
 /*
@@ -740,18 +741,18 @@ int far Run_Target_Wizard_Screen(int spell)
     }
     if (spell != SPELL_SPELL_BLAST) {
         cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, "\033", -1);
-        help_regions[1].help_entry = -1;
-        help_regions[2].help_entry = -1;
+        help_regions[1].help_entry = HELP_NONE;
+        help_regions[2].help_entry = HELP_NONE;
         for (slot = 0; slot < 4; slot++) {
-            help_regions[slot + 3].help_entry = 271;
+            help_regions[slot + 3].help_entry = HELP_ON_RELATIONS;
         }
     } else {
         /* a wizard's help is the spell it is casting */
         cancel_control = Add_Button(x + 78, y + 145, "", cancel_button, "\033", -1);
-        help_regions[0].help_entry = -1;
+        help_regions[0].help_entry = HELP_NONE;
         for (slot = 0; slot < 4; slot++) {
             if (wizard_records[slot + 1].casting_spell == SPELL_NONE) {
-                help_regions[slot + 3].help_entry = 761;
+                help_regions[slot + 3].help_entry = HELP_ON_NOT_CASTING;
             } else {
                 help_regions[slot + 3].help_entry = wizard_records[slot + 1].casting_spell;
             }
@@ -767,14 +768,15 @@ int far Run_Target_Wizard_Screen(int spell)
             cancelled = 1;
         }
         for (slot = 0; slot < 4; slot++) {
-            if (opponent_wizards[slot] == input && wizard_records[0].contacted[slot + 1] == 1 &&
+            if (opponent_wizards[slot] == input && wizard_records[PLAYER_HUMAN].contacted[slot + 1] == 1 &&
                 wizard_fortresses[slot + 1].active == 1) {
                 Play_Click_Sound();
                 target = slot + 1;
                 if (spell == SPELL_SPELL_BLAST) {
                     blast_cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
-                    if (blast_cost > wizard_records[0].mana) {
-                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 68, 1, 150);
+                    if (blast_cost > wizard_records[PLAYER_HUMAN].mana) {
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_BLAST_NO_MANA, 1,
+                            MESSAGE_RECORD_SIZE);
                         Show_Alt_Warning(message_buffer);
                     } else {
                         leave_screen = 1;
@@ -784,7 +786,7 @@ int far Run_Target_Wizard_Screen(int spell)
                 }
             }
             /* a right click */
-            if (-opponent_wizards[slot] == input && wizard_records[0].contacted[slot + 1] == 1 &&
+            if (-opponent_wizards[slot] == input && wizard_records[PLAYER_HUMAN].contacted[slot + 1] == 1 &&
                 wizard_fortresses[slot + 1].active == 1) {
                 Play_Click_Sound();
                 target = slot + 1;
@@ -800,17 +802,17 @@ int far Run_Target_Wizard_Screen(int spell)
                 }
                 if (spell != SPELL_SPELL_BLAST) {
                     cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, "\033", -1);
-                    help_regions[1].help_entry = -1;
-                    help_regions[2].help_entry = -1;
+                    help_regions[1].help_entry = HELP_NONE;
+                    help_regions[2].help_entry = HELP_NONE;
                     for (slot = 0; slot < 4; slot++) {
-                        help_regions[slot + 3].help_entry = 271;
+                        help_regions[slot + 3].help_entry = HELP_ON_RELATIONS;
                     }
                 } else {
                     cancel_control = Add_Button(x + 78, y + 145, "", cancel_button, "\033", -1);
-                    help_regions[0].help_entry = -1;
+                    help_regions[0].help_entry = HELP_NONE;
                     for (slot = 0; slot < 4; slot++) {
                         if (wizard_records[slot + 1].casting_spell == SPELL_NONE) {
-                            help_regions[slot + 3].help_entry = 761;
+                            help_regions[slot + 3].help_entry = HELP_ON_NOT_CASTING;
                         } else {
                             help_regions[slot + 3].help_entry = wizard_records[slot + 1].casting_spell;
                         }
@@ -838,10 +840,10 @@ int far Run_Target_Wizard_Screen(int spell)
         Clear_Controls();
         cancel_control = Add_Click_Area(0, 0, 319, 199, "", -1);
         switch (spell_data[spell].effect.w) {
-        case 0:     /* Spell Blast */
+        case WIZARD_EFFECT_SPELL_BLAST:
             blast_cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
-            if (blast_cost <= wizard_records[0].mana) {
-                wizard_records[0].mana -= blast_cost;
+            if (blast_cost <= wizard_records[PLAYER_HUMAN].mana) {
+                wizard_records[PLAYER_HUMAN].mana -= blast_cost;
                 if (wizard_records[target].casting_spell != SPELL_SPELL_OF_RETURN) {
                     wizard_records[target].casting_spell = SPELL_NONE;
                     wizard_records[target].casting_cost_left = 0;
@@ -851,13 +853,13 @@ int far Run_Target_Wizard_Screen(int spell)
                 }
             }
             break;
-        case 1:     /* Cruel Unminding */
+        case WIZARD_EFFECT_CRUEL_UNMINDING:
             spell_strength = Apply_Cruel_Unminding(target);
             break;
-        case 2:     /* Drain Power */
+        case WIZARD_EFFECT_DRAIN_POWER:
             spell_strength = Apply_Drain_Power(target);
             break;
-        case 3:     /* Subversion */
+        case WIZARD_EFFECT_SUBVERSION:
             Apply_Subversion(target);
             break;
         }

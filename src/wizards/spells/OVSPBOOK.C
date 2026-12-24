@@ -8,11 +8,11 @@ void far Save_Overland_Spell_Book_Screen(void)
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     Redraw_Main_Screen();
-    Draw_Rectangle_Effect(0, 0, 319, 199, 3);   /* darken the whole screen */
+    Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);   /* darken the whole screen */
     Draw_Picture(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    Load_LBX_Records_To_Buffer("hlpentry", HELP_SPELL_BOOK, (char *)help_regions, 0, 15, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", HELP_SPELL_BOOK, help_regions, 0, 15, sizeof(struct Help_Region));
 }
 
 /* Redraws the overland spell book screen: the background Save_Overland_Spell_Book_Screen saved in page 2,
@@ -55,12 +55,12 @@ void far Run_Overland_Spell_Book(void)
     Build_Shade_Remap_Table();
     Reset_Color_Cycle();
     Save_Overland_Spell_Book_Screen();
-    Build_Overland_Spell_Book(0, 6);
-    spell_book_mode = 1;
+    Build_Overland_Spell_Book(SPELLS_OVERLAND, SPELLS_PER_PAGE);
+    spell_book_mode = SPELL_BOOK_VIEW;
     found = 0;
     for (i = 0; i < num_spell_book_pages && found == 0; i++) {
         for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
-            if (abs(spell_book_pages[i].spells[j]) == wizard_records[0].casting_spell) {
+            if (abs(spell_book_pages[i].spells[j]) == wizard_records[PLAYER_HUMAN].casting_spell) {
                 if (i % 2 == 1)
                     cur_spell_book_page = i - 1;
                 else
@@ -78,38 +78,38 @@ void far Run_Overland_Spell_Book(void)
     Set_Help_Regions(help_regions, 15);
     x = 16;
     y = 12;
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < SPELLS_PER_PAGE; i++)
         spell_fields[i] = Add_Click_Area(x + 16, y + i * 22 + 17, x + 137, y + i * 22 + 34, "", -1);
-    for (i = 0; i < 6; i++)
-        spell_fields[i + 6] = Add_Click_Area(x + 148, y + i * 22 + 17, x + 268, y + i * 22 + 34, "", -1);
+    for (i = 0; i < SPELLS_PER_PAGE; i++)
+        spell_fields[i + SPELLS_PER_PAGE] = Add_Click_Area(x + 148, y + i * 22 + 17, x + 268, y + i * 22 + 34, "", -1);
     close_button = Add_Click_Area(x + 159, y + 154, x + 177, y + 183, (char *)-1, -1);
     next_button = Add_Click_Area(x + 259, y + 2, x + 272, y + 15, "F", -1);
     prev_button = Add_Click_Area(x + 13, y + 2, x + 26, y + 14, "B", -1);
     done = 0;
     while (done == 0) {
         input = Get_Input();
-        /* each row's help is its spell's HELP.LBX record; Spell of Return (214) has record 657 */
-        for (i = 0; i < 6; i++) {
+        /* each row's help is its spell's HELP.LBX record; Spell of Return has record 657 */
+        for (i = 0; i < SPELLS_PER_PAGE; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
-                    help_regions[i + 3].help_entry = 0x291;
+                    help_regions[i + 3].help_entry = HELP_ON_SPELL_OF_RETURN;
                 else
                     help_regions[i + 3].help_entry = abs(spell_book_pages[cur_spell_book_page].spells[i]);
             } else {
-                help_regions[i + 3].help_entry = -1;
+                help_regions[i + 3].help_entry = HELP_NONE;
             }
         }
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < SPELLS_PER_PAGE; i++) {
             if (spell_book_pages[cur_spell_book_page + 1].num_spells > i) {
                 /* BUG: a right-page spell in the row of a left-page Spell of Return shows Spell of Return's
                    help, and Spell of Return on the right page shows HELP.LBX record 214's. The test reads
                    spell_book_pages[cur_spell_book_page].spells[i], the left page's, not cur_spell_book_page + 1's. */
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
-                    help_regions[i + 9].help_entry = 0x291;
+                    help_regions[i + 9].help_entry = HELP_ON_SPELL_OF_RETURN;
                 else
                     help_regions[i + 9].help_entry = abs(spell_book_pages[cur_spell_book_page + 1].spells[i]);
             } else {
-                help_regions[i + 9].help_entry = -1;
+                help_regions[i + 9].help_entry = HELP_NONE;
             }
         }
         if (input == close_button) {
@@ -135,17 +135,17 @@ void far Run_Overland_Spell_Book(void)
                     Play_Click_Sound();
                     slot = i;
                     spell = spell_book_pages[cur_spell_book_page].spells[i];
-                    if (spell == wizard_records[0].casting_spell) {
+                    if (spell == wizard_records[PLAYER_HUMAN].casting_spell) {
                         spell = -1;
                         strcpy(message_buffer, "Do you wish to abort your ");
-                        Far_String_Copy(spell_name, 0, &spell_data[wizard_records[0].casting_spell]);
+                        Far_String_Copy(spell_name, 0, spell_data[wizard_records[PLAYER_HUMAN].casting_spell].name);
                         strcat(message_buffer, spell_name);
                         strcat(message_buffer, " spell?");
                         answer = Show_Confirm_Box(message_buffer);
                         if (answer == 1) {
-                            wizard_records[0].casting_cost_left = 0;
-                            wizard_records[0].casting_cost = 0;
-                            wizard_records[0].casting_spell = SPELL_NONE;
+                            wizard_records[PLAYER_HUMAN].casting_cost_left = 0;
+                            wizard_records[PLAYER_HUMAN].casting_cost = 0;
+                            wizard_records[PLAYER_HUMAN].casting_spell = SPELL_NONE;
                             spell = -1;
                             done = 1;
                         }
@@ -158,17 +158,17 @@ void far Run_Overland_Spell_Book(void)
                     Play_Click_Sound();
                     spell = spell_book_pages[cur_spell_book_page + 1].spells[i - 6];
                     slot = i;
-                    if (spell == wizard_records[0].casting_spell) {
+                    if (spell == wizard_records[PLAYER_HUMAN].casting_spell) {
                         spell = -1;
                         strcpy(message_buffer, "Do you wish to abort your ");
-                        Far_String_Copy(spell_name, 0, &spell_data[wizard_records[0].casting_spell]);
+                        Far_String_Copy(spell_name, 0, spell_data[wizard_records[PLAYER_HUMAN].casting_spell].name);
                         strcat(message_buffer, spell_name);
                         strcat(message_buffer, " spell?");
                         answer = Show_Confirm_Box(message_buffer);
                         if (answer == 1) {
-                            wizard_records[0].casting_cost_left = 0;
-                            wizard_records[0].casting_cost = 0;
-                            wizard_records[0].casting_spell = SPELL_NONE;
+                            wizard_records[PLAYER_HUMAN].casting_cost_left = 0;
+                            wizard_records[PLAYER_HUMAN].casting_cost = 0;
+                            wizard_records[PLAYER_HUMAN].casting_spell = SPELL_NONE;
                             done = 1;
                         }
                     }
@@ -178,17 +178,17 @@ void far Run_Overland_Spell_Book(void)
             }
             if (spell > -1) {
                 /* another spell: the one in progress, and the mana spent on it, is given up first */
-                if (wizard_records[0].casting_spell > SPELL_NONE) {
+                if (wizard_records[PLAYER_HUMAN].casting_spell > SPELL_NONE) {
                     strcpy(message_buffer, "Do you wish to abort your ");
-                    Far_String_Copy(spell_name, 0, &spell_data[wizard_records[0].casting_spell]);
+                    Far_String_Copy(spell_name, 0, spell_data[wizard_records[PLAYER_HUMAN].casting_spell].name);
                     strcat(message_buffer, spell_name);
                     strcat(message_buffer, " spell?");
                     answer = Show_Confirm_Box(message_buffer);
                     if (answer == 1) {
-                        wizard_records[0].casting_cost_left = wizard_records[0].casting_cost_left
-                            - wizard_records[0].casting_cost;
-                        wizard_records[0].casting_cost = 0;
-                        wizard_records[0].casting_spell = SPELL_NONE;
+                        wizard_records[PLAYER_HUMAN].casting_cost_left = wizard_records[PLAYER_HUMAN].casting_cost_left
+                            - wizard_records[PLAYER_HUMAN].casting_cost;
+                        wizard_records[PLAYER_HUMAN].casting_cost = 0;
+                        wizard_records[PLAYER_HUMAN].casting_spell = SPELL_NONE;
                     } else {
                         spell = -1;
                     }
@@ -199,7 +199,7 @@ void far Run_Overland_Spell_Book(void)
                 if (answer == 1) {
                     done = 1;
                     cast = 1;
-                    wizard_records[0].casting_spell = spell;
+                    wizard_records[PLAYER_HUMAN].casting_spell = spell;
                 }
             }
         }
@@ -208,10 +208,11 @@ void far Run_Overland_Spell_Book(void)
             Clear_Controls();
             x = 16;
             y = 12;
-            for (i = 0; i < 6; i++)
+            for (i = 0; i < SPELLS_PER_PAGE; i++)
                 spell_fields[i] = Add_Click_Area(x + 16, y + i * 22 + 17, x + 137, y + i * 22 + 34, "", -1);
-            for (i = 0; i < 6; i++)
-                spell_fields[i + 6] = Add_Click_Area(x + 148, y + i * 22 + 17, x + 268, y + i * 22 + 34, "", -1);
+            for (i = 0; i < SPELLS_PER_PAGE; i++)
+                spell_fields[i + SPELLS_PER_PAGE] = Add_Click_Area(x + 148, y + i * 22 + 17, x + 268,
+                    y + i * 22 + 34, "", -1);
             close_button = Add_Click_Area(x + 159, y + 154, x + 177, y + 183, "\033", -1);   /* now Esc closes it too */
             next_button = Add_Click_Area(x + 259, y + 2, x + 272, y + 15, "F", -1);
             prev_button = Add_Click_Area(x + 13, y + 2, x + 26, y + 14, "B", -1);
@@ -227,7 +228,7 @@ void far Run_Overland_Spell_Book(void)
     Start_Shortage_Flash();
     Clear_Help_Regions();
     if (cast == 1)
-        Start_Casting_Overland_Spell(0, spell, slot);
+        Start_Casting_Overland_Spell(PLAYER_HUMAN, spell, slot);
     else
         Dissolve_To_Main_Screen();
 }
@@ -250,22 +251,22 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
     wizard_records[player].casting_spell = spell;
     castable = wizard_records[player].skill_left > wizard_records[player].mana ? wizard_records[player].mana
                                                           : wizard_records[player].skill_left;
-    if (spell_data[spell].type >= SPELL_TYPE_VARIABLE && player == 0) {
-        wizard_records[player].casting_cost_left = Calculate_Spell_Cost(0, spell, 0);
+    if (spell_data[spell].type >= SPELL_TYPE_VARIABLE && player == PLAYER_HUMAN) {
+        wizard_records[player].casting_cost_left = Calculate_Spell_Cost(PLAYER_HUMAN, spell, 0);
         Run_Overland_Additional_Power(spell, slot);
     } else if (spell_data[spell].type == SPELL_TYPE_ITEM_CREATION) {
         /* item creation: the new item waits in a spare item_list record */
         if (spell == SPELL_ENCHANT_ITEM) {
-            if (player == 0) {
-                wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 0);
+            if (player == PLAYER_HUMAN) {
+                wizard_records[player].casting_cost_left = Run_New_Item_Screen(PLAYER_HUMAN, 0);
                 /* BUG: a rival's Suppress Magic counters the player's Enchant Item by the cost of the last
                    random or premade item, not the new item's, and always when that is 0. casting_cost is
-                   read from item_list[136], the scratch record of random and premade items, while
-                   Run_New_Item_Screen designs the item in item_list[137]. Fixed in CP 1.60. */
-                wizard_records[player].casting_cost = item_list[136].cost;
+                   read from item_list[SCRATCH_ITEM], the scratch record of random and premade items, while
+                   Run_New_Item_Screen designs the item in item_list[DESIGNED_ITEM]. Fixed in CP 1.60. */
+                wizard_records[player].casting_cost = item_list[SCRATCH_ITEM].cost;
                 Reset_Screen_Space();
             } else {
-                item = Create_Random_Item(1, wizard_records[player].spell_books, 1000);
+                item = Create_Random_Item(NO_ARTIFACT, wizard_records[player].spell_books, 1000);
                 wizard_records[player].casting_cost = item_list[item].cost;
                 /* BUG: a computer wizard's Enchant Item is dropped at once, so it never makes an item.
                    casting_cost_left is set to its old value, 0 once the last spell is done, less the
@@ -273,30 +274,27 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
                    spell is dropped below. Fixed in CP 1.60. */
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * reduction / 100);
-                Far_Copy(&item_list[136 - player], &item_list[item], 50);
+                Far_Copy(&item_list[SCRATCH_ITEM - player], &item_list[item], sizeof(struct Item_Record));
                 Destroy_Item(item);
             }
         }
         if (spell == SPELL_CREATE_ARTIFACT) {
-            if (player == 0) {
-                wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 1);
-                wizard_records[player].casting_cost = item_list[136].cost;     /* BUG: a rival's Suppress Magic counters
-                                                                                  the player's Create
-                                                                                  Artifact by the cost of
-                                                                                  the last random or premade
-                                                                                  item in item_list[136], as
-                                                                                  for Enchant Item above.
-                                                                                  Fixed in CP 1.60. */
+            if (player == PLAYER_HUMAN) {
+                wizard_records[player].casting_cost_left = Run_New_Item_Screen(PLAYER_HUMAN, 1);
+                /* BUG: a rival's Suppress Magic counters the player's Create Artifact by the cost of the last
+                   random or premade item in item_list[SCRATCH_ITEM], as for Enchant Item above. Fixed in CP
+                   1.60. */
+                wizard_records[player].casting_cost = item_list[SCRATCH_ITEM].cost;
                 Reset_Screen_Space();
             } else {
-                item = Create_Random_Item(2, wizard_records[player].spell_books, 30000);
+                item = Create_Random_Item(ONLY_ARTIFACT, wizard_records[player].spell_books, 30000);
                 wizard_records[player].casting_cost = item_list[item].cost;
                 /* BUG: a computer wizard's Create Artifact is dropped at once, so it never makes an
                    artifact: casting_cost_left is its old value less the never-set reduction, as for Enchant
                    Item above. Fixed in CP 1.60. */
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * reduction / 100);
-                Far_Copy(&item_list[136 - player], &item_list[item], 50);
+                Far_Copy(&item_list[SCRATCH_ITEM - player], &item_list[item], sizeof(struct Item_Record));
                 Destroy_Item(item);
             }
         }
@@ -311,7 +309,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
         }
         wizard_records[player].casting_cost = spell_data[spell].cost;
         wizard_records[player].casting_cost_left = Calculate_Spell_Cost(player, spell, 0);
-        if (player != 0 && spell_data[spell].type >= SPELL_TYPE_VARIABLE) {
+        if (player != PLAYER_HUMAN && spell_data[spell].type >= SPELL_TYPE_VARIABLE) {
             wizard_records[player].casting_cost_left *= 3;
             wizard_records[player].casting_cost *= 3;
         }
@@ -319,7 +317,8 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
             wizard_records[player].casting_cost = wizard_records[player].casting_cost_left;
     }
     if (wizard_records[player].casting_spell != SPELL_NONE) {
-        if (player == 0) {                              /* the human player casts at once what this turn can pay */
+        /* the human player casts at once what this turn can pay */
+        if (player == PLAYER_HUMAN) {
             if (wizard_records[player].casting_cost_left < castable)
                 castable = wizard_records[player].casting_cost_left;
             if (castable < 0)
@@ -327,7 +326,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
             if (wizard_records[player].casting_cost_left <= castable) {
                 wizard_records[player].skill_left -= castable;
                 wizard_records[player].mana -= castable;
-                if (player == 0)                        /* always so here; the test is kept for the bytes */
+                if (player == PLAYER_HUMAN)                        /* always so here */
                     Dissolve_To_Main_Screen();
                 cast = 1;
                 Cast_Overland_Spell(player);
@@ -336,7 +335,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
     } else {
         wizard_records[player].casting_cost = 0;
     }
-    if (spell > SPELL_NONE && spell_data[spell].type < SPELL_TYPE_ITEM_CREATION && player == 0)
+    if (spell > SPELL_NONE && spell_data[spell].type < SPELL_TYPE_ITEM_CREATION && player == PLAYER_HUMAN)
         Dissolve_To_Main_Screen();
     return cast;
 }
@@ -350,7 +349,7 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
     int i;
     int cast;
     int player;
-    unsigned char far *enchantments;    /* unsigned and far, unlike the field: the bytes need both */
+    unsigned char far *enchantments;
     int found;
 
     cast = *answer;
@@ -361,14 +360,14 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
                 found = 1;
         }
         if (found == 1) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 12, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ASK_PLANAR_SEAL, 1, MESSAGE_RECORD_SIZE);
             cast = Show_Confirm_Box(message_buffer);
         }
     }
     if (spell == SPELL_INCARNATION || spell == SPELL_SUMMON_HERO || spell == SPELL_SUMMON_CHAMPION) {
-        found = First_Empty_Hero_Slot(0);
+        found = First_Empty_Hero_Slot(PLAYER_HUMAN);
         if (found == -1) {                              /* no room for another hero */
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 13, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ASK_NO_HERO_SLOT, 1, MESSAGE_RECORD_SIZE);
             cast = Show_Confirm_Box(message_buffer);
         }
     }
@@ -376,13 +375,13 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
         found = 0;                                      /* no other wizard has an enchantment */
         for (player = 1; player < num_players && found == 0; player++) {
             enchantments = (unsigned char far *)wizard_records[player].enchantments;
-            for (i = 0; i < 24 && found == 0; i++) {
+            for (i = 0; i < NUM_GLOBAL_ENCHANTMENTS && found == 0; i++) {
                 if (enchantments[i] > 0)
                     found++;
             }
         }
         if (found == 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 14, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ASK_NO_GLOBALS, 1, MESSAGE_RECORD_SIZE);
             cast = Show_Confirm_Box(message_buffer);
         }
     }
@@ -395,25 +394,26 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
         || spell_data[spell].type == SPELL_TYPE_VARIABLE_AGAINST_WIZARD) {   /* aimed at another wizard */
         found = 0;                                      /* none met with a fortress standing */
         for (player = 1; player < num_players; player++) {
-            if (wizard_records[0].contacted[player] == 1 && wizard_fortresses[player].active == 1)
+            if (wizard_records[PLAYER_HUMAN].contacted[player] == 1 && wizard_fortresses[player].active == 1)
                 found = 1;
         }
         if (found == 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 15, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ASK_NO_CONTACT, 1, MESSAGE_RECORD_SIZE);
             cast = Show_Confirm_Box(message_buffer);
         }
     }
     /* an Enchantment: does the player have it already? */
     if (spell_data[spell].type == SPELL_TYPE_GLOBAL_ENCHANTMENT) {
-        enchantments = (unsigned char far *)wizard_records[0].enchantments;
+        enchantments = (unsigned char far *)wizard_records[PLAYER_HUMAN].enchantments;
         if (enchantments[spell_data[spell].effect.w] > 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 16, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ASK_GLOBAL_ALREADY_CAST, 1,
+                MESSAGE_RECORD_SIZE);
             cast = Show_Confirm_Box(message_buffer);
         }
     }
     /* Holy Weapon under Holy Arms */
-    if (spell == SPELL_HOLY_WEAPON && wizard_records[0].enchantments[GLOBAL_HOLY_ARMS] > 0) {
-        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 17, 1, 150);
+    if (spell == SPELL_HOLY_WEAPON && wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_HOLY_ARMS] > 0) {
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_HOLY_ARMS_IN_EFFECT, 1, MESSAGE_RECORD_SIZE);
         Show_Warning(message_buffer);
         cast = 0;
     }
@@ -449,7 +449,7 @@ int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, 
     int fizzle_picture;
     char spell_name[20];
 
-    if (caster != 0 && counter_player != 0)
+    if (caster != PLAYER_HUMAN && counter_player != PLAYER_HUMAN)
         return 0;
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
@@ -461,9 +461,9 @@ int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, 
     Mark_Space(screen_space);
     fizzle_picture = Append_LBX_Entry_To_Space("Specfx", 50, screen_space);
     spell_music = Append_LBX_Entry_To_Space("MUSIC", MUSIC_SPELL_FAILURE, screen_space);
-    if (background_music == 1)
+    if (settings.background_music == 1)
         Play_Music_Or_Sound(spell_music);
-    if (counter_player == 0) {
+    if (counter_player == PLAYER_HUMAN) {
         strcpy(message_buffer, "Your ");
     } else {
         strcpy(message_buffer, wizard_records[counter_player].name);
@@ -475,7 +475,7 @@ int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, 
     }
     strcat(message_buffer, counter_spell);
     strcat(message_buffer, " spell has caused ");
-    if (caster == 0) {
+    if (caster == PLAYER_HUMAN) {
         strcat(message_buffer, "your ");
     } else {
         strcat(message_buffer, wizard_records[caster].name);
@@ -485,12 +485,13 @@ int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, 
         else
             strcat(message_buffer, "'s ");
     }
-    Far_String_Copy(spell_name, 0, &spell_data[spell]);
+    Far_String_Copy(spell_name, 0, spell_data[spell].name);
     strcat(message_buffer, spell_name);
     strcat(message_buffer, " spell to fizzle.");
     Copy_Shown_Page_To_Back_Page();
     Show_Back_Page();
-    Show_Realm_Notice(160, 80, 1, message_buffer, 0, fizzle_picture, -1, 7, 0, 0, 0, 1, 0);
+    Show_Realm_Notice(160, 80, NOTICE_RED, message_buffer, 0, fizzle_picture, -1, 7, 0, 0, 0,
+        NOTICE_CYCLE_11_COLORS, 0);
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
@@ -600,7 +601,7 @@ int far Load_Spell_Animation(int spell)
    Effects are on, else sets spell_sound to -1 (none); the overland copy of Load_Combat_Spell_Sound. */
 void far Load_Spell_Sound(int spell)
 {
-    if (sound_effects == 1) {
+    if (settings.sound_effects == 1) {
         if (spell_data[spell].sound > -1)
             spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", spell_data[spell].sound, screen_space);
         else

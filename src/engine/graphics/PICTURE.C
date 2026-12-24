@@ -36,22 +36,22 @@ int emm_animation_entry;
 void far Copy_Bitmap(unsigned dest, unsigned source)
 {
     int size;
-    size = Far_Peek_Word(source, 0) * Far_Peek_Word(source, 2) + 16;
-    Far_Copy((void _seg *)dest + (void near *)0, (void _seg *)source + (void near *)0, size);
+    size = Far_Peek_Word(source, BMP_WIDTH) * Far_Peek_Word(source, BMP_HEIGHT) + 16;
+    Far_Copy(0, dest, 0, source, size);
 }
 
 /*
  * Create_Blank_Bitmap: makes the space at segment bitmap a blank bitmap of width by height, all colour 0
  * (header words 4, 6 and 8 DE0Ah, 0, 0, so no remap flag).
  */
-void far Create_Blank_Bitmap(register int width, int height, unsigned bitmap)
+void far Create_Blank_Bitmap(int width, int height, unsigned bitmap)
 {
     int count;
-    Far_Poke_Word(bitmap, 0, width);
-    Far_Poke_Word(bitmap, 2, height);
-    Far_Poke_Word(bitmap, 4, 0xDE0A);
-    Far_Poke_Word(bitmap, 6, 0);
-    Far_Poke_Word(bitmap, 8, 0);
+    Far_Poke_Word(bitmap, BMP_WIDTH, width);
+    Far_Poke_Word(bitmap, BMP_HEIGHT, height);
+    Far_Poke_Word(bitmap, BMP_MARK, BMP_MARK_VALUE);
+    Far_Poke_Word(bitmap, BMP_FRAME, 0);
+    Far_Poke_Word(bitmap, BMP_REMAP_FLAG, 0);
     count = width * height;
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
@@ -82,10 +82,10 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
     int kept;          /* pixels of the column that stay in it */
     char far *pixels;
     register int i;
-    register int column;
+    int column;
 
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     if (x1 < 0) x1 = 0;
     /* LATENT BUG: a shear reaching the bitmap's right edge would also shift the memory just past
        its last column. x2 is held to width, one past the last column, and the loop runs to x2
@@ -102,7 +102,7 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
     } else {
         step = (long)(y2 - y1) * 1000 / (x2 - x1);
     }
-    pixels = (char far *)Segment_To_Far_Pointer(bitmap + 1);
+    pixels = Segment_To_Far_Pointer(bitmap + 1);
     column = height * x1;
     for (x = x1; x <= x2; x++) {
         offset = offset_1000 / 1000;
@@ -146,11 +146,11 @@ void far Shift_Bitmap_Columns(signed char *offsets, unsigned bitmap)
     int kept;          /* pixels of the column that stay in it */
     char far *pixels;
     register int i;
-    register int column;
+    int column;
 
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
-    pixels = (char far *)Segment_To_Far_Pointer(bitmap + 1);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
+    pixels = Segment_To_Far_Pointer(bitmap + 1);
     column = 0;
     for (x = 0; x < width; x++) {
         offset = offsets[x];
@@ -189,12 +189,12 @@ void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
     int width, y, offset, unused, zero, kept, offset_bytes;
     char far *pixels;
     int size;
-    register int i, height;
+    int i, height;
 
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
-    pixels = (char far *)Segment_To_Far_Pointer(bitmap + 1);
-    zero = 0;  /* added to an index below; the bytes need it */
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
+    pixels = Segment_To_Far_Pointer(bitmap + 1);
+    zero = 0;  /* added to an index below */
     size = width * height;
     for (y = 0; y < height; y++) {
         offset = offsets[y];
@@ -234,14 +234,14 @@ void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
  * Create_Filled_Bitmap: as Create_Blank_Bitmap, makes the space at segment bitmap a bitmap of width by height, but
  * fills its pixels with color instead of 0.
  */
-void far Create_Filled_Bitmap(register int width, int height, unsigned bitmap, int color)
+void far Create_Filled_Bitmap(int width, int height, unsigned bitmap, int color)
 {
     int count;
-    Far_Poke_Word(bitmap, 0, width);
-    Far_Poke_Word(bitmap, 2, height);
-    Far_Poke_Word(bitmap, 4, 0xDE0A);
-    Far_Poke_Word(bitmap, 6, 0);
-    Far_Poke_Word(bitmap, 8, 0);
+    Far_Poke_Word(bitmap, BMP_WIDTH, width);
+    Far_Poke_Word(bitmap, BMP_HEIGHT, height);
+    Far_Poke_Word(bitmap, BMP_MARK, BMP_MARK_VALUE);
+    Far_Poke_Word(bitmap, BMP_FRAME, 0);
+    Far_Poke_Word(bitmap, BMP_REMAP_FLAG, 0);
     count = width * height;
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
@@ -264,8 +264,8 @@ void far Create_Filled_Bitmap(register int width, int height, unsigned bitmap, i
 void far Unused_Add_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)
 {
     int height, unused_width, start, rows, columns, skip, unused_value;
-    unused_width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    unused_width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     rows = bottom - top + 1;
     /* start: one column's skip before the rectangle's first pixel, left * height + top + 10h. */
     start = left * height + 16 - height + rows + top;
@@ -318,8 +318,8 @@ void far Unused_Replace_Bitmap_Rect_Color(int left, int top, int right, int bott
                    int new_color)
 {
     int height, unused_width, start, rows, columns, skip;
-    unused_width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    unused_width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     rows = bottom - top + 1;
     /* start: one column's skip before the rectangle's first pixel, left * height + top + 10h. */
     start = left * height + 16 - height + rows + top;
@@ -380,8 +380,8 @@ replace_next:
 void far Silhouette_Bitmap(unsigned bitmap, int color)
 {
     int height, width, count;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;
     /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push ds
@@ -416,10 +416,10 @@ replace_nonzero_next:
 /*
  * Load_Picture_Base_Palette: loads picture's own palette, the colours of its frame 0, if it carries one.
  */
-void far Load_Picture_Base_Palette(register unsigned picture)
+void far Load_Picture_Base_Palette(unsigned picture)
 {
     struct Picture_Header header;
-    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)picture + (void near *)0, 16);
+    Far_Copy(&header, 0, 0, picture, 16);
     if (header.palette_offset != 0)
         Load_Picture_Palette(picture, 0);
 }
@@ -428,17 +428,17 @@ void far Load_Picture_Base_Palette(register unsigned picture)
  * Draw_Picture: draws picture's next frame, unclipped, with its top left corner at screen (x, y)
  * of the draw page, loading its palette first if it carries one, and moves the picture on a frame.
  */
-void far Draw_Picture(register int x, register int y, unsigned picture)
+void far Draw_Picture(int x, int y, unsigned picture)
 {
     int remap, frame, frame_off, frame_seg;
     struct Picture_Header header;
-    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)picture + (void near *)0, 16);
+    Far_Copy(&header, 0, 0, picture, 16);
     frame = header.next_frame;
     header.next_frame++;
     if (header.next_frame >= header.num_frames)
-        Far_Poke_Word(picture, 4, header.loop_frame);
+        Far_Poke_Word(picture, PIC_NEXT_FRAME, header.loop_frame);
     else
-        Far_Poke_Word(picture, 4, header.next_frame);
+        Far_Poke_Word(picture, PIC_NEXT_FRAME, header.next_frame);
     if (header.palette_offset != 0)
         Load_Picture_Palette(picture, frame);
     if (header.emm_handle == 0) {
@@ -462,7 +462,7 @@ void far Draw_Picture(register int x, register int y, unsigned picture)
         /* Make it a far address of the frame's first column, one byte on: offset the low
            nibble + 1, segment picture + the offset / 16. */
         asm mov bx, ax
-        asm and bx, 0x0f
+        asm and bx, 0x0F
         asm inc bx
         asm mov frame_off, bx
         asm shr dx, 1
@@ -498,7 +498,7 @@ int far Draw_Clipped_Picture(int x, int y, unsigned picture)
 
     if (x > clip_right) return 0;
     if (y > clip_bottom) return 0;
-    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)picture + (void near *)0, 16);
+    Far_Copy(&header, 0, 0, picture, 16);
     right = x + header.width - 1;
     if (right < clip_left) return 0;
     bottom = y + header.height - 1;
@@ -522,9 +522,9 @@ int far Draw_Clipped_Picture(int x, int y, unsigned picture)
     frame = header.next_frame;
     header.next_frame++;
     if (header.next_frame >= header.num_frames)
-        Far_Poke_Word(picture, 4, header.loop_frame);
+        Far_Poke_Word(picture, PIC_NEXT_FRAME, header.loop_frame);
     else
-        Far_Poke_Word(picture, 4, header.next_frame);
+        Far_Poke_Word(picture, PIC_NEXT_FRAME, header.next_frame);
     if (header.palette_offset != 0)
         Load_Picture_Palette(picture, frame);
     if (header.emm_handle == 0) {
@@ -548,7 +548,7 @@ int far Draw_Clipped_Picture(int x, int y, unsigned picture)
         /* Make it a far address of the frame's first column, one byte on: offset the low
            nibble + 1, segment picture + the offset / 16. */
         asm mov bx, ax
-        asm and bx, 0x0f
+        asm and bx, 0x0F
         asm inc bx
         asm mov frame_off, bx
         asm shr dx, 1
@@ -580,16 +580,16 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
 {
     int remap, i, full_frames, last, pos, page, handle, frame_off, frame_seg;
     struct Picture_Header header;
-    register int frame, first;
-    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)picture + (void near *)0, 16);
+    int frame, first;
+    Far_Copy(&header, 0, 0, picture, 16);
     frame = header.next_frame;
     header.next_frame++;
-    if (header.next_frame >= header.num_frames) Far_Poke_Word(picture, 4, header.loop_frame);
-    else Far_Poke_Word(picture, 4, header.next_frame);
+    if (header.next_frame >= header.num_frames) Far_Poke_Word(picture, PIC_NEXT_FRAME, header.loop_frame);
+    else Far_Poke_Word(picture, PIC_NEXT_FRAME, header.next_frame);
     if (header.palette_offset != 0) Load_Picture_Palette(picture, frame);
     Prepare_Frame_Bitmap(picture, bitmap, frame);
     if (header.emm_handle == 0) {
-        full_frames = Far_Peek_Byte(picture, 16);
+        full_frames = Far_Peek_Byte(picture, PIC_FULL_FRAMES);
         if (full_frames == 0) first = 0; else first = frame;
         last = frame;
         for (i = first; i <= last; i++) {
@@ -613,7 +613,7 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
             /* Make it a far address of the frame's first column, one byte on: offset the low
                nibble + 1, segment picture + the offset / 16. */
             asm mov bx, ax
-            asm and bx, 0x0f
+            asm and bx, 0x0F
             asm inc bx
             asm mov frame_off, bx
             asm shr dx, 1
@@ -636,7 +636,7 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
         pos = header.emm_offset + 16;
         page = header.emm_page;
         handle = header.emm_handle;
-        if (pos >= 0x4000) { pos -= 0x4000; page++; }
+        if (pos >= EMM_PAGE_SIZE) { pos -= EMM_PAGE_SIZE; page++; }
         /* Assembly: DS switched (ASSEMBLY.md); EMS interrupt. */
         asm push ds
         /* EMS: map logical page BX (a byte) of handle DX (a byte) into physical page 0. */
@@ -665,16 +665,16 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
  * Set_Picture_Frame: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last
  * wraps round into the loop from the loop frame to the last.
  */
-void far Set_Picture_Frame(register unsigned picture, register unsigned frame)
+void far Set_Picture_Frame(unsigned picture, unsigned frame)
 {
     unsigned num_frames, loop_frame, loop_length;
-    frame = frame & 0x7fff;
-    num_frames = Far_Peek_Word(picture, 6);
-    loop_frame = Far_Peek_Word(picture, 8);
+    frame = frame & 0x7FFF;
+    num_frames = Far_Peek_Word(picture, PIC_NUM_FRAMES);
+    loop_frame = Far_Peek_Word(picture, PIC_LOOP_FRAME);
     loop_length = num_frames - loop_frame;
     if (frame >= num_frames)
         frame = loop_frame + (frame - num_frames) % loop_length;
-    Far_Poke_Word(picture, 4, frame);
+    Far_Poke_Word(picture, PIC_NEXT_FRAME, frame);
 }
 
 /*
@@ -682,7 +682,7 @@ void far Set_Picture_Frame(register unsigned picture, register unsigned frame)
  */
 void far Reset_Picture_Frame(unsigned picture)
 {
-    Far_Poke_Word(picture, 4, 0);
+    Far_Poke_Word(picture, PIC_NEXT_FRAME, 0);
 }
 
 /*
@@ -690,7 +690,7 @@ void far Reset_Picture_Frame(unsigned picture)
  */
 int far Get_Picture_Frame(unsigned picture)
 {
-    return Far_Peek_Word(picture, 4);
+    return Far_Peek_Word(picture, PIC_NEXT_FRAME);
 }
 
 /*
@@ -698,7 +698,7 @@ int far Get_Picture_Frame(unsigned picture)
  */
 int far Get_Picture_Frame_Count(unsigned picture)
 {
-    return Far_Peek_Word(picture, 6);
+    return Far_Peek_Word(picture, PIC_NUM_FRAMES);
 }
 
 /*
@@ -706,7 +706,7 @@ int far Get_Picture_Frame_Count(unsigned picture)
  */
 int far Get_Bitmap_Width(unsigned bitmap)
 {
-    return Far_Peek_Word(bitmap, 0);
+    return Far_Peek_Word(bitmap, BMP_WIDTH);
 }
 
 /*
@@ -714,7 +714,7 @@ int far Get_Bitmap_Width(unsigned bitmap)
  */
 int far Get_Bitmap_Height(unsigned bitmap)
 {
-    return Far_Peek_Word(bitmap, 2);
+    return Far_Peek_Word(bitmap, BMP_HEIGHT);
 }
 
 /*
@@ -724,11 +724,10 @@ int far Get_Bitmap_Height(unsigned bitmap)
 void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)
 {
     int x2, y2, x3, y3, x4, y4, width;
-    /* A register copy of bitmap, not a register parameter: the bytes need it in SI, height in DI. */
     register unsigned seg, height;
     seg = bitmap;
-    width = Far_Peek_Word(seg, 0);
-    height = Far_Peek_Word(seg, 2);
+    width = Far_Peek_Word(seg, BMP_WIDTH);
+    height = Far_Peek_Word(seg, BMP_HEIGHT);
     /* Turned, the top left corner (x, y) and the others, clockwise from it. */
     Rotate_Box_Corners(angle, width, height, &x, &y, &x2, &y2, &x3, &y3, &x4, &y4);
     Draw_Bitmap_Quad(x, y, x2, y2, x3, y3, x4, y4, seg, height, width);
@@ -759,7 +758,7 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
     register int col_src_frac1;
 
     height = bitmap_height;
-    remap = Far_Peek_Byte(bitmap, 8);
+    remap = Far_Peek_Byte(bitmap, BMP_REMAP_FLAG);
     corner_x[0] = x1;
     corner_x[1] = x2;
     corner_x[2] = x3;
@@ -795,9 +794,9 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
     if (corner_x[0] == corner_x[1]) {
         /* The left edge is upright: one strip, from it to the third corner. */
         if (corner_y[0] > corner_y[1]) {
-            Swap_Ints(&corner_x[0], &corner_x[1]);
-            Swap_Ints(&corner_y[0], &corner_y[1]);
-            Swap_Ints(&corner[0], &corner[1]);
+            Swap_Ints(corner_x, &corner_x[1]);
+            Swap_Ints(corner_y, &corner_y[1]);
+            Swap_Ints(corner, &corner[1]);
         }
         strip_x = corner_x[0];
         strip_y = corner_y[0];
@@ -1193,13 +1192,13 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
  * across the line and centred on it (Draw_Bitmap_Quad), x scaled by 12/10 for the screen's aspect.
  * Nothing calls it.
  */
-void far Unused_Draw_Bitmap_Along_Line(register int x1, int y1, int x2, int y2, unsigned bitmap)
+void far Unused_Draw_Bitmap_Along_Line(int x1, int y1, int x2, int y2, unsigned bitmap)
 {
     int x3, y3, x4, y4, dy, dx, width, angle, unused_remap, across, half_x, half_y;
-    register int height;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
-    unused_remap = Far_Peek_Word(bitmap, 8);  /* read but never used */
+    int height;
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
+    unused_remap = Far_Peek_Word(bitmap, BMP_REMAP_FLAG);  /* read but never used */
     dx = x2 - x1;
     dy = y2 - y1;
     angle = Vector_Angle(dx, dy);
@@ -1259,9 +1258,9 @@ void far Rotate_Box_Corners(int angle, int width, int height, int *x1, int *y1, 
  * Draw_Bitmap: draws bitmap whole, unclipped, with its top left at screen column x, row y of the
  * page at draw_page_seg (Draw_Bitmap_Part).
  */
-void far Draw_Bitmap(int x, int y, register unsigned bitmap)
+void far Draw_Bitmap(int x, int y, unsigned bitmap)
 {
-    Draw_Bitmap_Part(x, y, 16, bitmap, Far_Peek_Word(bitmap, 0), Far_Peek_Word(bitmap, 2), 0);
+    Draw_Bitmap_Part(x, y, 16, bitmap, Far_Peek_Word(bitmap, BMP_WIDTH), Far_Peek_Word(bitmap, BMP_HEIGHT), 0);
 }
 
 /*
@@ -1269,14 +1268,14 @@ void far Draw_Bitmap(int x, int y, register unsigned bitmap)
  * draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom
  * (Draw_Bitmap_Part). Returns 0 if it lies wholly outside the window; otherwise nothing.
  */
-int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)
+int far Draw_Bitmap_Clipped(int x, int y, unsigned bitmap)
 {
     int right, bottom, skip_rows, width, height, first_column, first_row, draw_x, draw_y, rows, columns,
         start;
     if (x > clip_right) return 0;
     if (y > clip_bottom) return 0;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     right = x + width - 1;
     if (right < clip_left) return 0;
     bottom = y + height - 1;
@@ -1303,13 +1302,13 @@ int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)
 {
     int right, bottom, src_skip, dst_skip, width, src_x, src_y, dst_x, dst_y, columns, src_off, dst_off;
     register int height, rows;
-    width = Far_Peek_Word(dst, 0);
-    height = Far_Peek_Word(dst, 2);
+    width = Far_Peek_Word(dst, BMP_WIDTH);
+    height = Far_Peek_Word(dst, BMP_HEIGHT);
     if (width - 1 < x) return 0;
     if (height - 1 < y) return 0;
-    right = x + Far_Peek_Word(src, 0) - 1;
+    right = x + Far_Peek_Word(src, BMP_WIDTH) - 1;
     if (right < 0) return 0;
-    bottom = y + Far_Peek_Word(src, 2) - 1;
+    bottom = y + Far_Peek_Word(src, BMP_HEIGHT) - 1;
     if (bottom < 0) return 0;
     if (x >= 0) { src_x = 0; dst_x = x; }
     else { src_x = -x; dst_x = 0; }
@@ -1321,8 +1320,8 @@ int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)
     if (rows > height) rows = height;
     dst_off = dst_x * height + dst_y + 16;
     dst_skip = height - rows;
-    src_off = Far_Peek_Word(src, 2) * src_x + src_y + 16;
-    src_skip = Far_Peek_Word(src, 2) - rows;
+    src_off = Far_Peek_Word(src, BMP_HEIGHT) * src_x + src_y + 16;
+    src_skip = Far_Peek_Word(src, BMP_HEIGHT) - rows;
     Copy_Bitmap_Part(dst_off, dst, src_off, src, dst_skip, src_skip, columns, rows);
 }
 
@@ -1335,13 +1334,13 @@ int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)
 {
     int right, bottom, mask_skip, dst_skip, width, mask_x, mask_y, dst_x, dst_y, columns, mask_off, dst_off;
     register int height, rows;
-    width = Far_Peek_Word(dst, 0);
-    height = Far_Peek_Word(dst, 2);
+    width = Far_Peek_Word(dst, BMP_WIDTH);
+    height = Far_Peek_Word(dst, BMP_HEIGHT);
     if (width - 1 < x) return 0;
     if (height - 1 < y) return 0;
-    right = x + Far_Peek_Word(mask, 0) - 1;
+    right = x + Far_Peek_Word(mask, BMP_WIDTH) - 1;
     if (right < 0) return 0;
-    bottom = y + Far_Peek_Word(mask, 2) - 1;
+    bottom = y + Far_Peek_Word(mask, BMP_HEIGHT) - 1;
     if (bottom < 0) return 0;
     if (x >= 0) { mask_x = 0; dst_x = x; }
     else { mask_x = -x; dst_x = 0; }
@@ -1353,8 +1352,8 @@ int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)
     if (rows > height) rows = height;
     dst_off = dst_x * height + dst_y + 16;
     dst_skip = height - rows;
-    mask_off = Far_Peek_Word(mask, 2) * mask_x + mask_y + 16;
-    mask_skip = Far_Peek_Word(mask, 2) - rows;
+    mask_off = Far_Peek_Word(mask, BMP_HEIGHT) * mask_x + mask_y + 16;
+    mask_skip = Far_Peek_Word(mask, BMP_HEIGHT) - rows;
     Mask_Bitmap_Columns(dst_off, dst, mask_off, mask, dst_skip, mask_skip, columns, rows);
 }
 
@@ -1365,8 +1364,8 @@ int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)
 void far Clear_Bitmap_Color_Range(unsigned bitmap, int first_color, int last_color)
 {
     int count, width, height;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;
     /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push ds
@@ -1407,12 +1406,12 @@ clear_range_next:
  * (right, bottom) inclusive, clipped to the bitmap. Clears the whole bitmap and returns 0 if
  * the rectangle lies outside it; otherwise nothing. Nothing calls it.
  */
-int far Unused_Clear_Bitmap_Outside_Rect(int left, int top, register int right, int bottom, unsigned bitmap)
+int far Unused_Clear_Bitmap_Outside_Rect(int left, int top, int right, int bottom, unsigned bitmap)
 {
     int width, x, rows_below;
-    register int height;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    int height;
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     if (left >= width || top >= height || right < 0 || bottom < 0) {
         Far_Zero_Bytes(16, bitmap, height * width);
         return 0;
@@ -1444,8 +1443,8 @@ int far Unused_Clear_Bitmap_Outside_Rect(int left, int top, register int right, 
 int far Clear_Bitmap_Rectangle(int left, int top, int right, int bottom, unsigned bitmap)
 {
     int width, height, skip, start, columns, rows;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     /* LATENT BUG: a rectangle wholly outside the bitmap would clear the whole bitmap instead of
        nothing. The test and clear are those of Unused_Clear_Bitmap_Outside_Rect, where clearing
        everything is right; its users, the spell book's pages and the newly learned spell's entry
@@ -1490,7 +1489,7 @@ clear_rectangle:
  * Unused_Recolor_Bmp_By_Brightness: recolours bitmap by brightness into all num_steps colours of the table colors,
  * darkest to brightest (Recolor_Bitmap_Brightness_Steps with every step). Nothing calls it.
  */
-void far Unused_Recolor_Bmp_By_Brightness(unsigned bitmap, unsigned char *colors, register int num_steps)
+void far Unused_Recolor_Bmp_By_Brightness(unsigned bitmap, unsigned char *colors, int num_steps)
 {
     Recolor_Bitmap_Brightness_Steps(bitmap, colors, num_steps, 0, num_steps - 1);
 }
@@ -1499,8 +1498,8 @@ void far Unused_Recolor_Bmp_By_Brightness(unsigned bitmap, unsigned char *colors
  * Unused_Recolor_Bmp_Bright_Range: as Unused_Recolor_Bmp_By_Brightness, but recolours only the colours in
  * brightness steps first_step to last_step, clamped to 0 to num_steps - 1. Nothing calls it.
  */
-void far Unused_Recolor_Bmp_Bright_Range(unsigned bitmap, unsigned char *colors, register int num_steps,
-                   register int first_step, int last_step)
+void far Unused_Recolor_Bmp_Bright_Range(unsigned bitmap, unsigned char *colors, int num_steps,
+                   int first_step, int last_step)
 {
     if (first_step < 0) first_step = 0;
     if (last_step >= num_steps) last_step = num_steps - 1;
@@ -1515,10 +1514,10 @@ void far Unused_Recolor_Bmp_Bright_Range(unsigned bitmap, unsigned char *colors,
  * Only Unused_Recolor_Bmp_By_Brightness and Unused_Recolor_Bmp_Bright_Range call it, and nothing
  * calls them.
  */
-int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, register unsigned char *colors, int num_steps, int first_step,
+int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, int num_steps, int first_step,
                   int last_step)
 {
-    register int color;
+    int color;
     unsigned char darkest, brightest;
     int range;
     int step;
@@ -1528,26 +1527,26 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, register unsigned char 
     Get_Bitmap_Color_Brightness(bitmap, brightness);
     brightest = 0;
     darkest = 0xFF;
-    for (color = 0; color < 256; color++) {
-        if (brightness[color] != 0xFF) {  /* FFh: a colour the bitmap does not use */
+    for (color = 0; color < NUM_COLORS; color++) {
+        if (brightness[color] != BRIGHT_UNUSED) {
             if (brightness[color] < darkest) darkest = brightness[color];
             if (brightness[color] > brightest) brightest = brightness[color];
         }
     }
     range = brightest - darkest;
     if (range != 0) {
-        for (color = 0; color < 256; color++) {
-            if (brightness[color] != 0xFF) {
+        for (color = 0; color < NUM_COLORS; color++) {
+            if (brightness[color] != BRIGHT_UNUSED) {
                 step = (brightness[color] + range / num_steps / 2 - darkest) * (num_steps - 1) / range;
                 if (step >= first_step && step <= last_step)
                     brightness[color] = colors[step];
                 else
-                    brightness[color] = 0xFF;
+                    brightness[color] = BRIGHT_UNUSED;
             }
         }
     } else {
-        for (color = 0; color < 256; color++) {
-            if (brightness[color] != 0xFF) brightness[color] = colors[0];
+        for (color = 0; color < NUM_COLORS; color++) {
+            if (brightness[color] != BRIGHT_UNUSED) brightness[color] = colors[0];
         }
     }
     /* brightness[] now holds each colour's new colour, FFh to leave it. */
@@ -1555,8 +1554,8 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, register unsigned char 
        later, would be recoloured again, to that colour's new colour. Replace_Bitmap_Color
        recolours the whole bitmap one colour at a time; nothing calls the routines that call this
        one. */
-    for (color = 0; color < 256; color++) {
-        if (brightness[color] != 0xFF) Replace_Bitmap_Color(bitmap, color, brightness[color]);
+    for (color = 0; color < NUM_COLORS; color++) {
+        if (brightness[color] != BRIGHT_UNUSED) Replace_Bitmap_Color(bitmap, color, brightness[color]);
     }
 }
 
@@ -1565,11 +1564,11 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, register unsigned char 
  * enlarging (Enlarge_Bitmap) and then shrinking (Shrink_Bitmap) as each needs; blanks it instead
  * (Create_Blank_Bitmap) if either would come to less than one pixel.
  */
-void far Scale_Bitmap(unsigned bitmap, register int x_percent, register int y_percent)
+void far Scale_Bitmap(unsigned bitmap, int x_percent, int y_percent)
 {
     int shrink_x, shrink_y, width, height;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     if (x_percent <= 0 || y_percent <= 0 || width * x_percent / 100 < 1 || height * y_percent / 100 < 1) {
         Create_Blank_Bitmap(width, height, bitmap);
     } else {
@@ -1595,8 +1594,8 @@ void far Open_EMM_Animation(char *lbx_name, int entry)
     emm_animation_entry = entry;
     Load_EMM_Animation_Data(0L, 0x3facL, 0);
     EMM_Read(0, emm_animation_seg, 0L, 16, vga_file_handle);
-    Far_Poke_Word(emm_animation_seg, 10, vga_file_handle);  /* emm_handle; its high byte clears emm_page */
-    Far_Poke_Word(emm_animation_seg, 12, 0);                /* emm_offset */
+    Far_Poke_Word(emm_animation_seg, PIC_EMM_HANDLE, vga_file_handle);  /* its high byte clears PIC_EMM_PAGE */
+    Far_Poke_Word(emm_animation_seg, PIC_EMM_OFFSET, 0);
 }
 
 /*
@@ -1607,27 +1606,27 @@ void far Open_EMM_Animation(char *lbx_name, int entry)
 void far Draw_EMM_Animation(void)
 {
     register int frame;
-    register unsigned next_frame;
+    unsigned next_frame;
     long frame_start;
     long frame_in_page_1;  /* 4000h: the start of EMS page 1 */
     long frame_end;
     long frame_size;
 
-    frame = Far_Peek_Word(emm_animation_seg, 4);
+    frame = Far_Peek_Word(emm_animation_seg, PIC_NEXT_FRAME);
     next_frame = frame + 1;
     /* Words 4, 6, 8 and 0Eh of the header: next_frame, num_frames, loop_frame, palette_offset. */
-    if (Far_Peek_Word(emm_animation_seg, 6) <= next_frame)
-        Far_Poke_Word(emm_animation_seg, 4, Far_Peek_Word(emm_animation_seg, 8));
+    if (Far_Peek_Word(emm_animation_seg, PIC_NUM_FRAMES) <= next_frame)
+        Far_Poke_Word(emm_animation_seg, PIC_NEXT_FRAME, Far_Peek_Word(emm_animation_seg, PIC_LOOP_FRAME));
     else
-        Far_Poke_Word(emm_animation_seg, 4, next_frame);
-    if (Far_Peek_Word(emm_animation_seg, 14))
+        Far_Poke_Word(emm_animation_seg, PIC_NEXT_FRAME, next_frame);
+    if (Far_Peek_Word(emm_animation_seg, PIC_HAS_PALETTE))
         Load_Picture_Palette(emm_animation_seg, frame);
     /* The frame table, a dword offset per frame, follows the 12h-byte header. */
     EMM_Read(&frame_start, 0, (long)(frame * 4 + 0x12), 4, vga_file_handle);
     EMM_Read(&frame_end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
     frame_size = frame_end - frame_start;
     if (frame_size > 0x10000L)
-        Quit_With_LBX_Error(emm_animation_lbx_name, 16, emm_animation_entry);
+        Quit_With_LBX_Error(emm_animation_lbx_name, LBX_ERROR_FRAME_TOO_LARGE, emm_animation_entry);
     frame_in_page_1 = 0x4000L;
     EMM_Write((unsigned)&frame_in_page_1, 0, frame * 4 + 0x12, 4, vga_file_handle);
     Load_EMM_Animation_Data(frame_start, frame_size, 1);
@@ -1652,7 +1651,7 @@ void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
     register int lbx_handle;
 
     if (vga_file_handle == 0)
-        Quit_With_LBX_Error(emm_animation_lbx_name, 12, 0);
+        Quit_With_LBX_Error(emm_animation_lbx_name, LBX_ERROR_LOW_EMM, 0);
     lbx_handle = Open_LBX_Entry(emm_animation_lbx_name, emm_animation_entry, &offset, &size, 0);
     offset += skip;
     size -= skip;
@@ -1660,18 +1659,18 @@ void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
        in its error message. These two errors name lbx_name, a local never filled in, not
        emm_animation_lbx_name; the game's animation files are neither. */
     if (size <= 0)
-        Quit_With_LBX_Error(lbx_name, 2, emm_animation_entry);
+        Quit_With_LBX_Error(lbx_name, LBX_ERROR_CORRUPTED, emm_animation_entry);
     if (max_size < size)
         size = max_size;
     if (LBX_Seek(offset, lbx_handle) == 0)
-        Quit_With_LBX_Error(lbx_name, 2, emm_animation_entry);
+        Quit_With_LBX_Error(lbx_name, LBX_ERROR_CORRUPTED, emm_animation_entry);
     num_pages = size / 0x4000L;
     if (size % 0x4000L)
         num_pages++;
     page_frame = EMM_Get_Page_Frame();
     page = first_page;
     bytes_left = size;
-    read_size = 0x4000;
+    read_size = EMM_PAGE_SIZE;
     while (bytes_left >= 0x4000L) {
         bytes_left -= 0x4000L;
         EMM_Map_Four_Pages(vga_file_handle, page);
@@ -1691,7 +1690,7 @@ void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
  */
 int far Get_EMM_Animation_Frame(void)
 {
-    return Far_Peek_Word(emm_animation_seg, 4);
+    return Far_Peek_Word(emm_animation_seg, PIC_NEXT_FRAME);
 }
 
 /*
@@ -1700,7 +1699,7 @@ int far Get_EMM_Animation_Frame(void)
  */
 void far Set_EMM_Animation_Frame(int frame)
 {
-    Far_Poke_Word(emm_animation_seg, 4, frame);
+    Far_Poke_Word(emm_animation_seg, PIC_NEXT_FRAME, frame);
 }
 
 /*
@@ -1714,12 +1713,13 @@ int far Get_Picture_Full_Frames_Flag(unsigned picture)
     unsigned long emm_offset;
     int emm_handle;
 
-    emm_handle = Far_Peek_Byte(picture, 10);
+    emm_handle = Far_Peek_Byte(picture, PIC_EMM_HANDLE);
     full_frames = 0;
     if (!emm_handle)
-        full_frames = Far_Peek_Byte(picture, 16);
+        full_frames = Far_Peek_Byte(picture, PIC_FULL_FRAMES);
     else {
-        emm_offset = ((unsigned long)(unsigned)Far_Peek_Byte(picture, 11) << 14) + (unsigned)Far_Peek_Word(picture, 12);
+        emm_offset = ((unsigned long)(unsigned)Far_Peek_Byte(picture, PIC_EMM_PAGE) << 14) +
+            (unsigned)Far_Peek_Word(picture, PIC_EMM_OFFSET);
         EMM_Read(&full_frames, 0, emm_offset + 16, 1, emm_handle);
     }
     return full_frames;
@@ -1731,7 +1731,7 @@ int far Get_Picture_Full_Frames_Flag(unsigned picture)
  */
 void far Set_Bitmap_Remap_Flag(unsigned bitmap)
 {
-    Far_Poke_Byte(bitmap, 8, 1);
+    Far_Poke_Byte(bitmap, BMP_REMAP_FLAG, 1);
 }
 
 /*
@@ -1742,8 +1742,8 @@ void far Set_Bitmap_Remap_Flag(unsigned bitmap)
 void far Outline_Bitmap(unsigned bitmap, int color)
 {
     int height, width, count;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;
     /* Assembly: DS switched, and string moves (ASSEMBLY.md). */
     asm push ds
@@ -1860,8 +1860,8 @@ outline_row_loop:
 void far Outline_Bitmap_Skip_Remaps(unsigned bitmap, int color)
 {
     int height, width, count;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;
     /* Assembly: DS switched, and string moves (ASSEMBLY.md). */
     asm push ds
@@ -1886,7 +1886,7 @@ edge_col:
     asm je edge_col_empty
     asm cmp al, ah
     asm je edge_col_empty
-    asm cmp al, 0xdf
+    asm cmp al, 0xDF
     asm ja edge_col_empty
     /* Solid: outline the transparent pixel above it, if there was one. */
     asm cmp bh, 0
@@ -1938,7 +1938,7 @@ edge_row:
     asm je edge_row_empty
     asm cmp al, ah
     asm je edge_row_empty
-    asm cmp al, 0xdf
+    asm cmp al, 0xDF
     asm ja edge_row_empty
     /* Solid: outline the transparent pixel to its left, if there was one. */
     asm cmp bh, 0
@@ -1982,8 +1982,8 @@ edge_row_loop:
 void far Replace_Bitmap_Color_Scattered(unsigned bitmap, int color, unsigned char *colors)
 {
     int width, count, height;
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;
     /* Assembly: ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push es
@@ -2031,15 +2031,15 @@ void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int
     char far *pixels;
     int x, y;
 
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     unused_size = height * width;
     /* LATENT BUG: the rectangle would land in the wrong place and could overwrite the bitmap's
        header, and none of it would be drawn on the bitmap's row 0 or column 0. The pixels are
        indexed from the header's start, not 16 bytes on, a column is stepped by box_height, not
        height, and the tests are > 0, not >= 0; nothing calls Unused_Draw_Rectangle_To_Bitmap.
        Fixed in CP 1.60. */
-    pixels = (char far *)Segment_To_Far_Pointer(bitmap);
+    pixels = Segment_To_Far_Pointer(bitmap);
     if (left < width && left > 0) {
         for (y = top; y < top + box_height; y++) {
             if (y < height && y > 0)
@@ -2076,10 +2076,10 @@ void far Get_Bitmap_Solid_Bounds(unsigned bitmap, int *left, int *top, int *box_
     int height, width, max_y, max_x, unused_size, x, y, pos;  /* size is never used */
     char far *pixels;
 
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     unused_size = height * width;
-    pixels = (char far *)Segment_To_Far_Pointer(bitmap);
+    pixels = Segment_To_Far_Pointer(bitmap);
     *left = 1000;
     *top = 1000;
     max_x = 0;

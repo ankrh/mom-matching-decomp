@@ -1,12 +1,13 @@
 #include "GLOBALS.H"
 
 /*
- * Casts Summon Hero (kind 1) or Summon Champion (kind 2) for player: a random hero of that kind for
- * a free hero slot, offered to the human, joining a computer wizard. Returns 0 if no slot, hero or room.
+ * Casts Summon Hero (HERO_KIND_ORDINARY) or Summon Champion (HERO_KIND_CHAMPION) for player: a random hero
+ * of that kind for a free hero slot, offered to the human, joining a computer wizard. Returns 0 if no slot,
+ * hero or room.
  * Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950 and 1980 instead of 950 and
  * 980.
  */
-int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
+int far Cast_Summon_Hero_Or_Champion(int player, int kind)
 {
     int hero_slot;
     int accepted;
@@ -14,37 +15,38 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
 
     hero_slot = First_Empty_Hero_Slot(player);
     if (hero_slot == -1) {
-        if (player == 0) {
+        if (player == PLAYER_HUMAN) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 47, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_SUMMON_HERO_NO_ROOM, 1, MESSAGE_RECORD_SIZE);
             Show_Warning(message_buffer);
         }
         return 0;
     }
     hero = Pick_Random_Hero(player, 1, kind);
-    if (hero == -1 || (unit_count >= 950 && player != 0) || unit_count >= 980) {
-        if (player == 0) {
+    if (hero == -1 || (unit_count >= MAX_UNITS_FOR_COMPUTER && player != PLAYER_HUMAN)
+        || unit_count >= MAX_UNITS_FOR_ALL) {
+        if (player == PLAYER_HUMAN) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 48, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_SUMMON_HERO_NO_ANSWER, 1,
+                MESSAGE_RECORD_SIZE);
             Show_Warning(message_buffer);
         }
         return 0;
     }
-    /* a heroine is shown with the female summoning picture (-3, -30), a hero with the male (-2, -20) */
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         if (hero_stats[player][hero].abilities & HERO_FEMALE) {
-            if (kind == 1)
-                Run_Summoning_Screen(-3, 3, player);
+            if (kind == HERO_KIND_ORDINARY)
+                Run_Summoning_Screen(SUMMONED_HEROINE, RARITY_VERY_RARE, player);
             else
-                Run_Summoning_Screen(-30, 3, player);
+                Run_Summoning_Screen(SUMMONED_FEMALE_CHAMPION, RARITY_VERY_RARE, player);
         } else {
-            if (kind == 1)
-                Run_Summoning_Screen(-2, 3, player);
+            if (kind == HERO_KIND_ORDINARY)
+                Run_Summoning_Screen(SUMMONED_HERO, RARITY_VERY_RARE, player);
             else
-                Run_Summoning_Screen(-20, 3, player);
+                Run_Summoning_Screen(SUMMONED_CHAMPION, RARITY_VERY_RARE, player);
         }
         Reset_Screen_Space();
-        accepted = Show_Hero_Offer(hero_slot, hero, kind == 1 ? 1 : 3);
+        accepted = Show_Hero_Offer(hero_slot, hero, kind == HERO_KIND_ORDINARY ? OFFER_SUMMONED : OFFER_CHAMPION);
         if (accepted == 1) {
             map_focus_x = unit_list[unit_count - 1].x;
             map_focus_y = unit_list[unit_count - 1].y;
@@ -54,18 +56,18 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
     } else {
         /* shown with the Enemy Spells option on to a human with Detect Magic who has met player */
         /* BUG: a computer wizard's Summon Champion is shown to the human as "Hero Summoned", not
-           "Champion Summoned". kind is not tested here, so Run_Summoning_Screen gets -2 or -3,
-           never -20 or -30. */
-        if (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0
-            && wizard_records[0].contacted[player] == 1) {
+           "Champion Summoned". kind is not tested here, so Run_Summoning_Screen gets SUMMONED_HERO
+           or SUMMONED_HEROINE, never a champion's constant. */
+        if (settings.enemy_spells == 1 && wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] > 0
+            && wizard_records[PLAYER_HUMAN].contacted[player] == 1) {
             if (hero_stats[player][hero].abilities & HERO_FEMALE)
-                Run_Summoning_Screen(-3, 3, player);
+                Run_Summoning_Screen(SUMMONED_HEROINE, RARITY_VERY_RARE, player);
             else
-                Run_Summoning_Screen(-2, 3, player);
+                Run_Summoning_Screen(SUMMONED_HERO, RARITY_VERY_RARE, player);
         }
         Add_Hero(player, hero, hero_slot, 0);
         Make_Room_In_Group(unit_count - 1);
-        hero_stats[player][hero].level = -20;
+        hero_stats[player][hero].level = HERO_LEVEL_GONE;
     }
     /* LATENT BUG: were the spell Chaos or Death, Nature's Wrath would answer a successful cast
        only by chance. No value is returned on success, so Cast_Overland_Spell's ok holds whatever
@@ -78,7 +80,7 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
  * Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950 and 1980 instead of 950 and
  * 980.
  */
-int far Cast_Incarnation(register int player)
+int far Cast_Incarnation(int player)
 {
     int hero_slot;
     int accepted;
@@ -86,38 +88,38 @@ int far Cast_Incarnation(register int player)
 
     hero_slot = First_Empty_Hero_Slot(player);
     if (hero_slot == -1) {
-        if (player == 0) {
+        if (player == PLAYER_HUMAN) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 49, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_INCARNATION_NO_ROOM, 1, MESSAGE_RECORD_SIZE);
             Show_Warning(message_buffer);
         }
         return 0;
     }
     /* only -20 counts as already had: Remove_Unit stores a Chosen who has died or left at its
        level, so Incarnation calls it back at that level */
-    if (hero_stats[player][34].level != -20)
-        hero = 34;
+    if (hero_stats[player][UNIT_HERO_CHOSEN].level != HERO_LEVEL_GONE)
+        hero = UNIT_HERO_CHOSEN;
     else
         hero = -1;
-    if (unit_count >= 980 || (unit_count >= 950 && player != 0)) {
-        if (player == 0) {
+    if (unit_count >= MAX_UNITS_FOR_ALL || (unit_count >= MAX_UNITS_FOR_COMPUTER && player != PLAYER_HUMAN)) {
+        if (player == PLAYER_HUMAN) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 50, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_TOO_MANY_UNITS, 1, MESSAGE_RECORD_SIZE);
             Show_Warning(message_buffer);
         }
         return 0;
     }
     if (hero == -1) {
-        if (player == 0) {
+        if (player == PLAYER_HUMAN) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 51, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_INCARNATION_ONLY_ONE, 1, MESSAGE_RECORD_SIZE);
             Show_Warning(message_buffer);
         }
         return 0;
     }
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         Reset_Screen_Space();
-        accepted = Show_Hero_Offer(hero_slot, hero, 1);
+        accepted = Show_Hero_Offer(hero_slot, hero, OFFER_SUMMONED);
         if (accepted == 1) {
             map_focus_x = wizard_records[player].summoning_circle_x;
             map_focus_y = wizard_records[player].summoning_circle_y;
@@ -127,7 +129,7 @@ int far Cast_Incarnation(register int player)
     } else {
         Add_Hero(player, hero, hero_slot, 0);
         Make_Room_In_Group(unit_count - 1);
-        hero_stats[player][hero].level = -20;
+        hero_stats[player][hero].level = HERO_LEVEL_GONE;
     }
     /* LATENT BUG: were the spell Chaos or Death, Nature's Wrath would answer a successful cast
        only by chance. No value is returned on success, so Cast_Overland_Spell's ok holds whatever
@@ -146,7 +148,7 @@ void far Chaos_Rift_Strike_City(int city)
     int old_count;
     int survivor;       /* the next of garrison[] to match against old_garrison[] */
     int num_items;
-    int garrison[9];
+    int garrison[MAX_STACK_UNITS];
     int old_garrison[9];
     int items[18];      /* the slain heroes' items */
     int destroyed[36];  /* Damage_City's list of destroyed buildings */
@@ -169,7 +171,7 @@ void far Chaos_Rift_Strike_City(int city)
     found_items_y = city_list[city].y;
     found_items_plane = city_list[city].plane;
     Give_Items_To_Player(city_list[city].owner, num_items, items);
-    if (count != old_count && city_list[city].owner == 0) {
+    if (count != old_count && city_list[city].owner == PLAYER_HUMAN) {
         survivor = 0;
         for (i = 0; i < old_count; i++) {
             /* BUG: a unit Chaos Rift slays can go unreported in the human's End of Turn Summary: such
@@ -177,11 +179,11 @@ void far Chaos_Rift_Strike_City(int city)
                falls. List_City_Garrison leaves garrison[] past the new count as it was, so a slain
                unit can still match a stale entry there. */
             if (garrison[survivor] != old_garrison[i]) {
-                if (num_killed_units < 20) {
+                if (num_killed_units < MAX_REPORT_ITEMS) {
                     killed_units[num_killed_units].unit_type = unit_list[old_garrison[i]].unit_type;
                     killed_units[num_killed_units].city = city;
                     killed_units[num_killed_units].spell = SPELL_CHAOS_RIFT;
-                    num_killed_units = num_killed_units + 1;
+                    num_killed_units += 1;
                 }
             } else {
                 survivor++;
@@ -192,9 +194,9 @@ void far Chaos_Rift_Strike_City(int city)
         destroyed[k] = 0;
     }
     Damage_City(city, 0, 5, destroyed);
-    if (city_list[city].owner == 0) {
+    if (city_list[city].owner == PLAYER_HUMAN) {
         for (k = 0; k < NUM_BUILDINGS; k++) {
-            if (destroyed[k] > 0 && destroyed_buildings_count < 20) {
+            if (destroyed[k] > 0 && destroyed_buildings_count < MAX_REPORT_ITEMS) {
                 destroyed_buildings[destroyed_buildings_count].city = city;
                 destroyed_buildings[destroyed_buildings_count].building = destroyed[k];
                 destroyed_buildings_count++;
@@ -213,9 +215,9 @@ void far Meteor_Storm_Strike(int player)
     int owner;
     int num_items;
     int items[3];       /* the slain hero's items */
-    int garrison[9];
+    int garrison[MAX_STACK_UNITS];
     int destroyed[36];  /* Damage_City's list of destroyed buildings */
-    register int j;
+    int j;
     char *in_city;      /* by unit_list index: 1 for a unit in a city's garrison */
 
     in_city = Near_Allocate_First(unit_count);
@@ -235,9 +237,9 @@ void far Meteor_Storm_Strike(int player)
         for (j = 0; j < NUM_BUILDINGS; j++)
             destroyed[j] = 0;
         Damage_City(i, 0, 1, destroyed);
-        if (city_list[i].owner == 0) {
+        if (city_list[i].owner == PLAYER_HUMAN) {
             for (j = 0; j < NUM_BUILDINGS; j++) {
-                if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
+                if (destroyed[j] > 0 && destroyed_buildings_count < MAX_REPORT_ITEMS) {
                     destroyed_buildings[destroyed_buildings_count].city = i;
                     destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
                     destroyed_buildings_count++;
@@ -256,21 +258,22 @@ void far Meteor_Storm_Strike(int player)
         found_items_plane = unit_list[i].plane;
         Strike_Unit_With_Spell(i, SPELL_CALL_CHAOS, &num_items, items, 0);     /* with Call Chaos's damage */
         Give_Items_To_Player(owner, num_items, items);
-        if (owner == 0 && unit_list[i].owner == PLAYER_NONE && num_killed_units < 20) {     /* the human's, slain */
+        /* the human's, slain */
+        if (owner == PLAYER_HUMAN && unit_list[i].owner == PLAYER_NONE && num_killed_units < MAX_REPORT_ITEMS) {
             killed_units[num_killed_units].unit_type = unit_list[i].unit_type;
             killed_units[num_killed_units].city = -1;
             killed_units[num_killed_units].spell = SPELL_METEOR_STORM;
-            num_killed_units = num_killed_units + 1;
+            num_killed_units += 1;
         }
     }
 }
 /* Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death
-   fantastic units (race 20) and undead units. */
+   fantastic units and undead units. */
 void far Stream_Of_Life_Heal_Garrison(int city)
 {
     int count;
-    int garrison[9];
-    register int i;
+    int garrison[MAX_STACK_UNITS];
+    int i;
 
     List_City_Garrison(city, &count, garrison);
     for (i = 0; i < count; i++) {
@@ -295,7 +298,7 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
        all the same. Hire offers stop at 947 units and the summonings at 950 and 980, but
        Roll_Lair_Treasure checks no unit limit for a prisoner. */
     Add_Unit(unit_type, player, wizard_fortresses[player].x, wizard_fortresses[player].y,
-        wizard_fortresses[player].plane, -1);
+        wizard_fortresses[player].plane, HOME_CITY_NONE);
     unit_list[unit_count - 1].finished = 0;
     unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
     unit_list[unit_count - 1].hero_idx = hero_slot;
@@ -304,9 +307,9 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
     for (i = 0; i < 3; i++)
         wizard_records[player].heroes[hero_slot].items[i] = -1;
     if (resurrected == 1) {
-        if (player == 0) {
+        if (player == PLAYER_HUMAN) {
             /* the human's heroes keep their name and experience in player_heroes */
-            Far_String_Copy(wizard_records[0].heroes[hero_slot].name, 0, &player_heroes[unit_type]);
+            Far_String_Copy(wizard_records[PLAYER_HUMAN].heroes[hero_slot].name, 0, player_heroes[unit_type].name);
             unit_list[unit_count - 1].experience = player_heroes[unit_type].experience;
             unit_list[unit_count - 1].level = Calc_Unit_Level(unit_count - 1);
         } else {
@@ -334,39 +337,39 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
  * Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950 and 1980 instead of 950 and
  * 980.
  */
-int far Cast_Resurrection(register int player)
+int far Cast_Resurrection(int player)
 {
     int i;
     int hero;           /* the hero's unit type, its hero_stats index */
     int hero_slot;
-    int dead_heroes[34];    /* the Chosen (34) cannot be brought back */
+    int dead_heroes[34];    /* the Chosen cannot be brought back */
     int count;
 
     count = 0;
-    if (unit_count >= 980 || (unit_count >= 950 && player != 0)) {
+    if (unit_count >= MAX_UNITS_FOR_ALL || (unit_count >= MAX_UNITS_FOR_COMPUTER && player != PLAYER_HUMAN)) {
         /* BUG: a computer wizard's Resurrection past 950 units shows the human the message on the
            unit limit. Unlike the routine's other messages, this one is shown without testing
-           player == 0. */
+           player == PLAYER_HUMAN. */
         Redraw_And_Show_Main_Screen();
-        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 50, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_TOO_MANY_UNITS, 1, MESSAGE_RECORD_SIZE);
         Show_Warning(message_buffer);
         return 0;
     }
     /* dead heroes have a level of -(level + 1); -20 is hired or gone for good */
-    for (i = 0; i < 34; i++) {
-        if (hero_stats[player][i].level < 0 && hero_stats[player][i].level != -20) {
+    for (i = 0; i < UNIT_HERO_CHOSEN; i++) {
+        if (hero_stats[player][i].level < 0 && hero_stats[player][i].level != HERO_LEVEL_GONE) {
             dead_heroes[count] = i;
             count++;
         }
     }
     hero_slot = First_Empty_Hero_Slot(player);
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         if (count == 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 52, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_NO_DEAD_HEROES, 1, MESSAGE_RECORD_SIZE);
             Show_Warning(message_buffer);
             return 0;
-        } else if (hero_slot == -1) {   /* else-if chain kept: early returns compile differently */
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 53, 1, 150);
+        } else if (hero_slot == -1) {
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_RESURRECTION_NO_ROOM, 1, MESSAGE_RECORD_SIZE);
             Show_Warning(message_buffer);
             return 0;
         } else {
@@ -389,7 +392,7 @@ int far Cast_Resurrection(register int player)
                 wizard_records[player].summoning_circle_y, wizard_records[player].summoning_circle_plane);
             unit_list[unit_count - 1].finished = 0;
             unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
-            if (player == 0) {
+            if (player == PLAYER_HUMAN) {
                 map_focus_x = unit_list[unit_count - 1].x;
                 map_focus_y = unit_list[unit_count - 1].y;
                 map_plane = unit_list[unit_count - 1].plane;
@@ -405,7 +408,7 @@ int far Cast_Resurrection(register int player)
         Add_Hero(player, hero, hero_slot, 1);
         Make_Room_In_Group(unit_count - 1);
     }
-    hero_stats[player][hero].level = -20;
+    hero_stats[player][hero].level = HERO_LEVEL_GONE;
     /* LATENT BUG: were the spell Chaos or Death, Nature's Wrath would answer a successful cast
        only by chance. No value is returned on success, so Cast_Overland_Spell's ok holds whatever
        is left in AX; it reads ok only to test for Nature's Wrath, which answers only Chaos and
@@ -413,37 +416,37 @@ int far Cast_Resurrection(register int player)
 }
 
 /*
- * Whether Plane Shift may move the group on (x, y) of plane to the other plane: 0 if so; 1 if water
- * there it cannot cross, 2 if enemy units stand there, 3 if more than 9 units would be together.
+ * Whether Plane Shift may move the group on (x, y) of plane to the other plane: a PLANE_SHIFT_
+ * constant.
  */
-int far Check_Plane_Shift(register int x, int y, int plane)
+int far Check_Plane_Shift(int x, int y, int plane)
 {
     int count;
     int other_count;
     int other_plane;
-    int units[9];
-    int other_units[9];
+    int units[MAX_STACK_UNITS];
+    int other_units[MAX_STACK_UNITS];
     int move_types[6];
-    register int result;
+    int result;
 
-    result = 0;
+    result = PLANE_SHIFT_ALLOWED;
     other_plane = 1 - plane;
     List_Square_Units(x, y, plane, &count, units);
     Get_Group_Move_Types(move_types, units, count);
     if (Square_Is_Sailable(x, y, other_plane)) {
-        result = 1;
+        result = PLANE_SHIFT_WATER;
         /* swimming, sailing or flying */
-        if (move_types[3] > 0 || move_types[4] > 0 || move_types[5] > 0)
-            result = 0;
+        if (move_types[MOVE_TYPE_SWIMMING] > 0 || move_types[MOVE_TYPE_SAILING] > 0 || move_types[MOVE_TYPE_FLYING] > 0)
+            result = PLANE_SHIFT_ALLOWED;
     }
     other_count = 0;
     List_Square_Units(x, y, other_plane, &other_count, other_units);
     if (other_count > 0) {
         if (unit_list[other_units[0]].owner == unit_list[units[0]].owner) {
-            if (count + other_count > 9)
-                result = 3;
+            if (count + other_count > MAX_STACK_UNITS)
+                result = PLANE_SHIFT_NO_ROOM;
         } else
-            result = 2;
+            result = PLANE_SHIFT_ENEMIES;
     }
     return result;
 }
@@ -452,13 +455,13 @@ int far Check_Plane_Shift(register int x, int y, int plane)
  * For Plane Shift's animation: draws the map with the units on (x, y) of plane moved to the other
  * plane, copies that square's picture, without them, into spell_animation, then puts them back.
  */
-void far Capture_Square_Without_Units(register int x, int y, int plane)
+void far Capture_Square_Without_Units(int x, int y, int plane)
 {
     int count;
     int screen_x;
     int screen_y;
-    int units[9];
-    register int i;
+    int units[MAX_STACK_UNITS];
+    int i;
 
     screen_x = x;
     screen_y = y;
@@ -494,13 +497,13 @@ int far Cast_Plane_Shift(register int player)
     int count;
     int scouting;
     int frame;          /* the dissolving copy of spell_animation */
-    int blocked;        /* Check_Plane_Shift's result, 0 if the shift may go ahead */
+    int blocked;        /* Check_Plane_Shift's result */
     int other_plane;
     int sound;          /* SOUNDFX.LBX entry 106 */
     int old_view_x;
     int old_view_y;
     int old_map_plane;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     register int i;
 
     old_view_x = map_view_x;
@@ -509,14 +512,15 @@ int far Cast_Plane_Shift(register int player)
     count = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] > 0) {
-            if (player == 0) {
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 54, 1, 150);
+            if (player == PLAYER_HUMAN) {
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_PLANAR_SEAL_STOPS_SHIFT, 1,
+                    MESSAGE_RECORD_SIZE);
                 Show_Warning(message_buffer);
             }
             return 0;
         }
     }
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         picked = Pick_Spell_Target(TARGET_FRIENDLY_GROUP, &x, &y, &plane, &screen_x, &screen_y, "Plane Shift");
         y = unit_list[x].y;
         plane = unit_list[x].plane;
@@ -528,7 +532,7 @@ int far Cast_Plane_Shift(register int player)
         List_Square_Units(x, y, plane, &count, units);
         blocked = Check_Plane_Shift(x, y, plane);
         /* the group fades out where it stands */
-        if (player == 0 || (blocked == 0 && Square_Is_Visible(x, y, plane) != 0)) {
+        if (player == PLAYER_HUMAN || (blocked == PLANE_SHIFT_ALLOWED && Square_Is_Visible(x, y, plane) != 0)) {
             Reset_Screen_Space();
             Mark_Space(screen_space);
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SILENCE, screen_space);
@@ -543,8 +547,8 @@ int far Cast_Plane_Shift(register int player)
             if (spell_sound != -1)
                 Play_Music_Or_Sound(spell_sound);
             Capture_Square_Without_Units(x, y, plane);
-            if (player == 0 || Square_Is_Visible(x, y, plane) != 0) {
-                for (i = 0; i < 101; i += 5) {     /* not <= 100: that compiles differently */
+            if (player == PLAYER_HUMAN || Square_Is_Visible(x, y, plane) != 0) {
+                for (i = 0; i < 101; i += 5) {
                     Copy_Bitmap(frame, spell_animation);
                     Set_Draw_To_Back_Page();
                     Redraw_Main_Screen();
@@ -555,10 +559,10 @@ int far Cast_Plane_Shift(register int player)
                 }
             }
         }
-        if (blocked == 0) {
+        if (blocked == PLANE_SHIFT_ALLOWED) {
             for (i = 0; i < count; i++)
                 unit_list[units[i]].plane = (unit_list[units[i]].plane + 1) % 2;
-            if (player == 0) {
+            if (player == PLAYER_HUMAN) {
                 map_plane = (map_plane + 1) % 2;
                 scouting = Group_Scouting_Range(player, x, y, map_plane);
                 Make_Contacts_In_Scouting_Range(player, x, y, map_plane, scouting);
@@ -573,11 +577,11 @@ int far Cast_Plane_Shift(register int player)
                    group fade out, which alone sets sound and frame; toggling it here shows the
                    arrival below without them. Fixed in CP 1.60 (W663FIX). */
                 map_plane = (map_plane + 1) % 2;
-        } else if (player == 0) {
+        } else if (player == PLAYER_HUMAN) {
             /* the human sees the group shift across and bounce back */
             for (i = 0; i < count; i++)
                 unit_list[units[i]].plane = (unit_list[units[i]].plane + 1) % 2;
-            if (player == 0 || Square_Is_Visible(x, y, other_plane) != 0) {    /* always true here */
+            if (player == PLAYER_HUMAN || Square_Is_Visible(x, y, other_plane) != 0) {    /* always true here */
                 map_plane = (map_plane + 1) % 2;
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 Explore_Square(x, y, map_plane);
@@ -599,7 +603,7 @@ int far Cast_Plane_Shift(register int player)
                     Show_Back_Page();
                 }
             }
-            if (player == 0) {      /* always true here */
+            if (player == PLAYER_HUMAN) {      /* always true here */
                 for (i = 50; i <= 100; i += 10) {
                     Copy_Bitmap(frame, spell_animation);
                     Set_Draw_To_Back_Page();
@@ -613,25 +617,28 @@ int far Cast_Plane_Shift(register int player)
             }
             for (i = 0; i < count; i++)
                 unit_list[units[i]].plane = 1 - unit_list[units[i]].plane;
-            if (player == 0) {      /* always true here */
+            if (player == PLAYER_HUMAN) {      /* always true here */
                 switch (blocked) {
-                case 1:
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 55, 1, 150);
+                case PLANE_SHIFT_WATER:
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_SHIFT_INTO_WATER, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                     break;
-                case 2:
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 56, 1, 150);
+                case PLANE_SHIFT_ENEMIES:
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_SHIFT_INTO_COMBAT, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                     break;
-                case 3:
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 57, 1, 150);
+                case PLANE_SHIFT_NO_ROOM:
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_SHIFT_NO_ROOM, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                     break;
                 }
             }
         }
         /* the group fades in where it now stands */
-        if (player == 0 || (blocked == 0 && Square_Is_Visible(x, y, map_plane) != 0)) {
+        if (player == PLAYER_HUMAN || (blocked == PLANE_SHIFT_ALLOWED && Square_Is_Visible(x, y, map_plane) != 0)) {
             Play_Music_Or_Sound(sound);
             screen_x = x;
             screen_y = y;
@@ -676,7 +683,7 @@ void far Great_Wasting_Corrupt_Land(int player)
     void *unused_1;  /* allocated and never used */
     void *unused_2;
     register int city;
-    register int ok;
+    int ok;
 
     unused_1 = Near_Allocate_First(50);
     unused_2 = Near_Allocate_Next(50);
@@ -700,7 +707,6 @@ void far Great_Wasting_Corrupt_Land(int player)
             if (Square_Has_Corruption(x, y, plane))
                 ok = 0;
             if (ok == 1)
-                /* not |=: that compiles differently */
                 square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_CORRUPTION;
         }
     }
@@ -757,7 +763,7 @@ void far Armageddon_Raise_Volcanoes(int player)
     int y;
     int plane;
     int tile;
-    register int city;
+    int city;
     register int ok;
 
     num_volcanoes = Roll_Die(3) + 3;
@@ -798,7 +804,7 @@ void far Armageddon_Raise_Volcanoes(int player)
  */
 void far Cast_Floating_Island(int player_arg)
 {
-    register int player = player_arg;   /* not a register parameter: that takes other registers */
+    register int player = player_arg;
     int x;
     int y;
     int plane;
@@ -806,10 +812,10 @@ void far Cast_Floating_Island(int player_arg)
     int screen_y;
     int ok;
     int count;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     register int picked;
 
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         ok = 0;
         picked = 1;
         while (ok == 0 && picked == 1) {
@@ -819,18 +825,21 @@ void far Cast_Floating_Island(int player_arg)
             ok = 1;
             if (Square_Is_Sailable(x, y, plane) == 0) {
                 ok = 0;
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 58, 1, 150);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ISLAND_NOT_IN_WATER, 1,
+                    MESSAGE_RECORD_SIZE);
                 Show_Warning(message_buffer);
             }
             List_Square_Units(x, y, plane, &count, units);
             if (count > 0) {
                 if (unit_list[units[0]].owner != player) {
                     ok = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 59, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ISLAND_ENEMY_UNITS, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
-                } else if (count == 9) {
+                } else if (count == MAX_STACK_UNITS) {
                     ok = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 60, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ISLAND_NO_ROOM, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 }
             }
@@ -840,8 +849,8 @@ void far Cast_Floating_Island(int player_arg)
     if (picked == 1) {
         /* BUG: a computer wizard's Floating Island is shown to the human on a visible square even
            with the Enemy Spells option off. Unlike the other spells' tests, this one does not
-           test enemy_spells. Fixed in CP 1.60 (W754FIX). */
-        if ((player == 0 || Square_Is_Visible(x, y, plane) != 0) && spell_animations == 1) {
+           test settings.enemy_spells. Fixed in CP 1.60 (W754FIX). */
+        if ((player == PLAYER_HUMAN || Square_Is_Visible(x, y, plane) != 0) && settings.spell_animations == 1) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
@@ -852,7 +861,7 @@ void far Cast_Floating_Island(int player_arg)
             Undo_Space_To_Mark(screen_space);
         }
         /* Floating Island's unit type */
-        Add_Unit(spell_data[SPELL_FLOATING_ISLAND].effect.w, player, x, y, plane, -1);
+        Add_Unit(spell_data[SPELL_FLOATING_ISLAND].effect.w, player, x, y, plane, HOME_CITY_NONE);
     }
 }
 
@@ -860,13 +869,13 @@ void far Cast_Floating_Island(int player_arg)
  * Nightshade's effect each turn: tries to dispel each city spell on the city cast by a wizard other
  * than its owner, at strength 100 per Nightshade (counted in city_spells[CITY_SPELL_NIGHTSHADE]).
  */
-void far Nightshade_Dispel_City_Spells(register int city)
+void far Nightshade_Dispel_City_Spells(int city)
 {
     int chance;
     int caster;
     unsigned char far *city_spells;
     int spell;
-    register int i;
+    int i;
 
     city_spells = city_list[city].city_spells;
     /* BUG: a city's Nightshade can dispel itself: Meteor Storm then strikes the city that turn
@@ -875,13 +884,13 @@ void far Nightshade_Dispel_City_Spells(register int city)
        as if wizard count - 1 had cast a spell there, so a count other than the owner's number + 1
        may be dispelled to 0; Count_Nightshade_In_Cities counts it anew only after Meteor Storm
        strikes, and skips such a city. */
-    for (i = 0; i < 26; i++) {
+    for (i = 0; i < NUM_CITY_SPELLS; i++) {
         if (city_spells[i] > 0 && city_spells[i] != city_list[city].owner + 1) {
             spell = City_Spell_To_Spell(i);
             caster = city_spells[i] - 1;
             chance = Cost_Against_Dispel(spell_data[spell].cost, caster, spell_data[spell].realm)
-                + (signed char)city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] * 100;
-            chance = (long)(signed char)city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] * 25000L / chance;
+                + city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] * 100;
+            chance = city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] * 25000L / chance;
             if (Roll_Die(250) <= chance)
                 city_spells[i] = 0;
         }
@@ -906,7 +915,7 @@ int far Cast_Lycanthropy(register int player)
 
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         picked = 1;
         ok = 0;
         while (picked == 1 && ok == 0) {
@@ -915,16 +924,19 @@ int far Cast_Lycanthropy(register int player)
                 continue;
             if (unit_list[unit].unit_type < NUM_HERO_TYPES) {                          /* a hero */
                 Redraw_And_Show_Main_Screen();
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 62, 1, 150);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_LYCANTHROPY_NOT_HEROES, 1,
+                    MESSAGE_RECORD_SIZE);
                 Show_Warning(message_buffer);
             } else if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) {
                 Redraw_And_Show_Main_Screen();
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 63, 1, 150);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_LYCANTHROPY_NOT_SUMMONED, 1,
+                    MESSAGE_RECORD_SIZE);
                 Show_Warning(message_buffer);
             } else if (unit_list[unit].mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS
                                                     | MUTATION_FIRE_BREATH | MUTATION_UNDEAD)) {
                 Redraw_And_Show_Main_Screen();
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 64, 1, 150);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_LYCANTHROPY_NOT_CHANGED, 1,
+                    MESSAGE_RECORD_SIZE);
                 Show_Warning(message_buffer);
             } else
                 ok = 1;
@@ -933,12 +945,13 @@ int far Cast_Lycanthropy(register int player)
         /* BUG: a computer wizard may turn a Chaos Channeled or undead unit into Werewolves that
            keep their Demon Skin, Demon Wings, Fire Breath or undeath. Unlike the human's pick,
            AI_Pick_Unit_Spell_Target does not refuse units with those mutations. */
-        picked = AI_Pick_Unit_Spell_Target(0, &unit, SPELL_LYCANTHROPY, player);
+        picked = AI_Pick_Unit_Spell_Target(TARGET_FRIENDLY_UNIT, &unit, SPELL_LYCANTHROPY, player);
     if (picked == 1) {
         /* BUG: a computer wizard's Lycanthropy is shown to the human on a visible square even with
            the Enemy Spells option off. Unlike the other spells' tests, this one does not test
-           enemy_spells. Fixed in CP 1.60 (W754FIX). */
-        if (player == 0 || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) != 0) {
+           settings.enemy_spells. Fixed in CP 1.60 (W754FIX). */
+        if (player == PLAYER_HUMAN || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y,
+            unit_list[unit].plane) != 0) {
             Load_Spell_Sound(SPELL_LYCANTHROPY);
             Load_Spell_Animation(SPELL_LYCANTHROPY);
             Play_Overland_Spell_Animation(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
@@ -969,32 +982,33 @@ int far Cast_Wall_Of_Stone(register int player)
 
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         ok = 0;
         picked = 1;
         while (ok == 0 && picked == 1) {
             picked = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &city, &y, &plane, &screen_x, &screen_y, "Wall of Stone");
             if (picked == 1) {
                 if (city_list[city].buildings[BUILDING_CITY_WALLS] > REPLACED) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 65, 1, 150);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_WALL_ALREADY_HERE, 1,
+                        MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 } else
                     ok = 1;
             }
         }
     } else
-        picked = AI_Pick_City_Spell_Target(5, &city, SPELL_WALL_OF_STONE, player);
+        picked = AI_Pick_City_Spell_Target(TARGET_FRIENDLY_CITY, &city, SPELL_WALL_OF_STONE, player);
     if (picked == 1) {
-        if (player == 0 || city_list[city].owner == 0
-            || (enemy_spells == 1
+        if (player == PLAYER_HUMAN || city_list[city].owner == PLAYER_HUMAN
+            || (settings.enemy_spells == 1
                 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0
-                && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
+                && wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] > 0))
             Open_City_Spell_View(city, SPELL_WALL_OF_STONE, player);
         city_list[city].buildings[BUILDING_CITY_WALLS] = BUILT;
-        if (player == 0 || city_list[city].owner == 0
-            || (enemy_spells == 1
+        if (player == PLAYER_HUMAN || city_list[city].owner == PLAYER_HUMAN
+            || (settings.enemy_spells == 1
                 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0
-                && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
+                && wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] > 0))
             Run_City_Spell_View(city, SPELL_WALL_OF_STONE, player);
     }
     Undo_Space_To_Mark(screen_space);
@@ -1009,17 +1023,17 @@ int far Cast_Wall_Of_Stone(register int player)
  */
 int far Cast_Spell_Of_Return(int player_arg)
 {
-    register int player = player_arg;   /* not a register parameter: that takes other registers */
+    register int player = player_arg;
     int city;
     int y;              /* the pick's other outputs, unused for a city */
     int plane;
     int screen_x;
     int screen_y;
-    register int picked;
+    int picked;
 
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (player == 0) {
+    if (player == PLAYER_HUMAN) {
         do
             picked = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &city, &y, &plane, &screen_x, &screen_y,
                 "Spell of Return");
@@ -1028,7 +1042,7 @@ int far Cast_Spell_Of_Return(int player_arg)
         /* BUG: a banished computer wizard with no units in its cities spends its Spell of Return
            with no effect and stays banished. Move Fortress's pick, AI_Find_Move_Fortress_City,
            takes only a city whose own units rate above those at the old fortress, and finds none. */
-        picked = AI_Pick_City_Spell_Target(5, &city, SPELL_MOVE_FORTRESS, player);
+        picked = AI_Pick_City_Spell_Target(TARGET_FRIENDLY_CITY, &city, SPELL_MOVE_FORTRESS, player);
     if (picked == 1) {
         Open_City_Spell_View(city, SPELL_SPELL_OF_RETURN, player);
         wizard_records[player].summoning_circle_x = city_list[city].x;

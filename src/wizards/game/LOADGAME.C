@@ -11,18 +11,18 @@
    again, to 1-50. */
 void far Init_Loaded_Game(void)
 {
-    register int i;
+    int i;
     Recompute_Loaded_Game_Values();
     for (i = 0; i < city_count; i++)
         city_list[i].buildings[BUILDING_NONE] = REPLACED;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].plane == 2) unit_list[i].plane = PLANE_ARCANUS;
+        if (unit_list[i].plane == PLANE_BOTH) unit_list[i].plane = PLANE_ARCANUS;
         if (Unsealed_Tower_At_Square(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1)
             unit_list[i].in_tower = 1;
         else unit_list[i].in_tower = 0;
     }
     skill_locked = 0; mana_locked = 0; research_locked = 0;
-    wizard_records[0].skill = Calculate_Wizard_Skill(0);
+    wizard_records[PLAYER_HUMAN].skill = Calculate_Wizard_Skill(PLAYER_HUMAN);
     unused_map_view_pixel_x = 0; unused_map_view_pixel_y = 0; map_view_target_x = 0; map_view_target_y = 0;
     map_view_x = 0; map_view_y = 0;
     Empty_Player_Group_Hook(human_player);
@@ -47,7 +47,7 @@ void far Init_Loaded_Game(void)
 void far Recompute_Loaded_Game_Values(void)
 {
     long debug_seed;
-    register int city, player;
+    int city, player;
 
     Seed_Random_From_Timer();
     debug_seed = 1000L;

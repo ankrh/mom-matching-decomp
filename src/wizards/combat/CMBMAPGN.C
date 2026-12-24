@@ -27,18 +27,18 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
     int unused_fortress_found;
     int city_walls;
     int wall_spells;
-    unsigned char far *src;
-    unsigned char far *dst;
+    signed char far *src;
+    signed char far *dst;
     int road_flags[9];   /* the 3x3 squares around the battle's, [4] its own: 1 where a road runs */
     int river_flags[9];  /* never set: no river is laid */
-    register int i;
+    int i;
 
     wall_spell_animating = 0;
     wall_spells = 0;
-    src = (unsigned char far *)combat_map->city_enchantments;
+    src = combat_map->city_enchantments;
     /* LATENT BUG: clearing the city enchantments would also clear whatever the combat map kept in
        the 4 bytes after them. The loop clears 30 bytes from combat_map->city_enchantments, which
-       holds 26; nothing is kept in the space after it (pad1598), so nothing is lost. */
+       holds 26; nothing is kept in the space after it (unused_1598), so nothing is lost. */
     for (i = 0; i < 30; i++)
         src[i] = 0;
     site_kind = COMBAT_SITE_OPEN;
@@ -63,10 +63,10 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
                 }
                 /* the combat house pictures come as normal houses, mud huts, tree houses */
                 house_set = race_types[city_list[i].race].house_type;
-                if (house_set == 1)
-                    house_set = 2;
-                else if (house_set == 2)
-                    house_set = 1;
+                if (house_set == HOUSES_TREES)
+                    house_set = COMBAT_HOUSES_TREES;
+                else if (house_set == HOUSES_HUTS)
+                    house_set = COMBAT_HOUSES_HUTS;
                 if (city_list[i].city_spells[CITY_SPELL_FLYING_FORTRESS] != 0)
                     flying_fortress = 1;
                 else
@@ -84,19 +84,19 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
                 else
                     city_walls = 0;
             }
-            for (src = city_list[i].city_spells, dst = (unsigned char far *)combat_map->city_enchantments;
+            for (src = city_list[i].city_spells, dst = combat_map->city_enchantments;
                  src <= &city_list[i].city_spells[CITY_SPELL_NIGHTSHADE]; src++, dst++)
                 *dst = *src;
         }
     }
     combat_map->plane = plane;
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < NUM_TOWERS; i++)
         if (tower_sites[i].x == x && tower_sites[i].y == y)
             site_kind = COMBAT_SITE_LAIR + LAIR_TOWER;
-    for (i = 0; i < 30; i++)
+    for (i = 0; i < NUM_NODES; i++)
         if (magic_nodes[i].x == x && magic_nodes[i].y == y && magic_nodes[i].plane == plane)
             site_kind = COMBAT_SITE_LAIR + LAIR_SORCERY_NODE - magic_nodes[i].type;
-    for (i = 0; i < 102; i++)
+    for (i = 0; i < NUM_LAIR_SITES; i++)
         if (lair_sites[i].x == x && lair_sites[i].y == y && lair_sites[i].plane == plane &&
             lair_sites[i].active == 1)
             site_kind = lair_sites[i].type + COMBAT_SITE_LAIR;
@@ -175,7 +175,7 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
     int block_y;
     long saved_seed;
     register int x;
-    register int y;
+    int y;
 
     combat_map->num_houses = 0;
     for (y = 0; y <= 3; y++)
@@ -347,8 +347,8 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
         break;
     }
     Set_Random_Seed(saved_seed);
-    for (y = 0; y < 22; y++)
-        for (x = 0; x < 21; x++)
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++)
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++)
             combat_map->mud[y][x] = 0;
     if (wall_spells & 1)
         combat_map->wall_of_fire = 1;
@@ -359,13 +359,13 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
     else
         combat_map->wall_of_darkness = 0;
     combat_enchanted_road = enchanted_road;
-    for (y = 0; y < 22; y++)
-        for (x = 0; x < 21; x++)
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++)
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++)
             combat_map->roads[y][x] = 0;
     if (terrain_kind == BATTLEFIELD_WATER) {
         /* open sea: only the Floating Islands give footing, the defender's in the middle */
-        for (y = 0; y < 22; y++)
-            for (x = 0; x < 21; x++)
+        for (y = 0; y < COMBAT_MAP_HEIGHT; y++)
+            for (x = 0; x < COMBAT_MAP_WIDTH; x++)
                 combat_map->terrain[y][x] = COMBAT_SQUARE_OCEAN;
         if (defender_has_floating_island == 1) {
             combat_map->roads[12][5] = COMBAT_ROAD_FLOATING_ISLAND;
@@ -407,8 +407,8 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
             }
         }
     } else {
-        for (y = 0; y < 22; y++)
-            for (x = 0; x < 21; x++)
+        for (y = 0; y < COMBAT_MAP_HEIGHT; y++)
+            for (x = 0; x < COMBAT_MAP_WIDTH; x++)
                 combat_map->terrain[y][x] = COMBAT_SQUARE_OPEN;
         num_rough_patches = 0;
         num_terrain_2_patches = 8;
@@ -467,7 +467,7 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
     int misses;
     int per_cluster;
     register int x;
-    register int y;
+    int y;
 
     if (terrain_kind == BATTLEFIELD_GRASSLANDS || terrain_kind == BATTLEFIELD_HILLS)
         num_wanted = Roll_Die(20);
@@ -495,8 +495,8 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
     pick_centre:
         if (misses > 500)
             return;
-        cluster_x = Roll_Die(21) - 1;
-        cluster_y = Roll_Die(22) - 1;
+        cluster_x = Roll_Die(COMBAT_MAP_WIDTH) - 1;
+        cluster_y = Roll_Die(COMBAT_MAP_HEIGHT) - 1;
         if (combat_map->roads[cluster_y][cluster_x] != 0)
             goto pick_centre;
         if (combat_map->terrain[cluster_y][cluster_x] != COMBAT_SQUARE_OPEN)
@@ -521,12 +521,11 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
                 blocked = 1;
             if (cluster_y < 0)
                 blocked = 1;
-            if (cluster_x >= 21)
+            if (cluster_x >= COMBAT_MAP_WIDTH)
                 blocked = 1;
-            if (cluster_y >= 22)
+            if (cluster_y >= COMBAT_MAP_HEIGHT)
                 blocked = 1;
-            /* except on open land and at towers, not on the middle squares (5-7, 11-13); the
-               empty branch is needed for the bytes */
+            /* except on open land and at towers, not on the middle squares (5-7, 11-13) */
             if (site_kind == COMBAT_SITE_OPEN || site_kind == COMBAT_SITE_LAIR + LAIR_TOWER) {
             } else if (y >= 11 && y <= 13 && x >= 5 && x <= 7)
                 blocked = 1;
@@ -537,8 +536,7 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
             if (combat_map->tiles[y][x] == 0xFF)
                 blocked = 1;
             if (combat_map->structure != STRUCTURE_NONE && combat_map->structure != STRUCTURE_NATURE_NODE &&
-                x >= 5 && x <= 7 &&
-                y >= 10 && y <= 12)
+                x >= 5 && x <= 7 && y >= 10 && y <= 12)
                 blocked = 1;
             /* a city's: the squares of its walls' east and south sides */
             if ((combat_map->structure == STRUCTURE_CITY || combat_map->structure == STRUCTURE_FORTRESS_CITY) &&
@@ -547,13 +545,13 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
                  (x == 7 && y == 13) || (x == 8 && y == 13)))
                 blocked = 1;
             Combat_Square_To_Screen(x, y, sub_x, sub_y, &screen_x, &screen_y);
-            if (blocked == 0 && screen_x > 0 && screen_x < 320 && screen_y > 0 && screen_y < 180) {
+            if (blocked == 0 && screen_x > 0 && screen_x < SCREEN_WIDTH && screen_y > 0 && screen_y < 180) {
                 combat_map->decoration_x[combat_map->num_decorations] = screen_x - 5;
                 combat_map->decoration_y[combat_map->num_decorations] = screen_y;
                 if (combat_map->walking_costs[y][x] < 4)
-                    combat_map->walking_costs[y][x] = combat_map->walking_costs[y][x] + 1;
+                    combat_map->walking_costs[y][x] += 1;
                 if (combat_map->unused_walking_costs[y][x] < 4)
-                    combat_map->unused_walking_costs[y][x] = combat_map->unused_walking_costs[y][x] + 1;
+                    combat_map->unused_walking_costs[y][x] += 1;
                 combat_map->decoration_kinds[combat_map->num_decorations] = Roll_Die(5) - 1;
                 combat_map->num_decorations++;
             } else {
@@ -583,7 +581,7 @@ void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
     int screen_x;
     int screen_y;
     register int x;
-    register int y;
+    int y;
 
     if (terrain_kind == BATTLEFIELD_GRASSLANDS || terrain_kind == BATTLEFIELD_HILLS)
         num_wanted = Roll_Die(5) - 1;
@@ -597,13 +595,12 @@ void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
         num_wanted = Roll_Die(8);
     combat_map->num_features = 0;
     for (k = 0; k < num_wanted; k++) {
-        x = Roll_Die(21) - 1;
-        y = Roll_Die(22) - 1;
+        x = Roll_Die(COMBAT_MAP_WIDTH) - 1;
+        y = Roll_Die(COMBAT_MAP_HEIGHT) - 1;
         sub_x = Roll_Die(2) + 3;
         sub_y = Roll_Die(2) + 3;
         blocked = 0;
-        /* except on open land and at towers, not on the middle squares (5-7, 11-13); the empty
-           branch is needed for the bytes */
+        /* except on open land and at towers, not on the middle squares (5-7, 11-13) */
         if (site_kind == COMBAT_SITE_OPEN || site_kind == COMBAT_SITE_LAIR + LAIR_TOWER) {
         } else if (y >= 11 && y <= 13 && x >= 5 && x <= 7)
             blocked = 1;
@@ -614,8 +611,7 @@ void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
         if (combat_map->tiles[y][x] == 0xFF)
             blocked = 1;
         if (combat_map->structure != STRUCTURE_NONE && combat_map->structure != STRUCTURE_NATURE_NODE &&
-            x >= 5 && x <= 7 &&
-            y >= 10 && y <= 12)
+            x >= 5 && x <= 7 && y >= 10 && y <= 12)
             blocked = 1;
         /* BUG: on every battlefield, not only a city's, squares (8, 11-13) and (5-7, 13) get no
            terrain feature. The bracket of the structure test closes after the first square, so
@@ -627,13 +623,13 @@ void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
             (x == 8 && y == 13))
             blocked = 1;
         Combat_Square_To_Screen(x, y, sub_x, sub_y, &screen_x, &screen_y);
-        if (blocked == 0 && screen_x > 0 && screen_x < 320 && screen_y > 0 && screen_y < 180) {
+        if (blocked == 0 && screen_x > 0 && screen_x < SCREEN_WIDTH && screen_y > 0 && screen_y < 180) {
             combat_map->feature_x[combat_map->num_features] = screen_x - 5;
             combat_map->feature_y[combat_map->num_features] = screen_y;
             if (combat_map->walking_costs[y][x] < 4)
-                combat_map->walking_costs[y][x] = combat_map->walking_costs[y][x] + 1;
+                combat_map->walking_costs[y][x] += 1;
             if (combat_map->unused_walking_costs[y][x] < 4)
-                combat_map->unused_walking_costs[y][x] = combat_map->unused_walking_costs[y][x] + 1;
+                combat_map->unused_walking_costs[y][x] += 1;
             combat_map->feature_pictures[combat_map->num_features] = terrain_feature_pictures[Roll_Die(5) - 1];
             combat_map->num_features++;
         } else
@@ -666,10 +662,10 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
     int south;
     int unused_south_east;
     register int x;
-    register int y;
+    int y;
 
-    for (y = 0; y < 22; y++)
-        for (x = 0; x < 21; x++)
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++)
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++)
             combat_map->roads[y][x] = 0;
 
     /* each road keeps its direction for two steps, then mostly heads on toward its edge, at
@@ -688,12 +684,12 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
             prev_dir = 3;
             dir = 3;
             straight_steps = 0;
-            while (x < 20) {
+            while (x < COMBAT_MAP_WIDTH - 1) {
                 if (straight_steps < 2) {
                     dir = prev_dir;
                     straight_steps++;
                 } else {
-                pick_east:      /* a do-while compiles shorter than the original's goto */
+                pick_east:
                     if (Roll_Die(4) != 1)
                         dir = 3;
                     else
@@ -705,7 +701,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 prev_dir = dir;
                 next_x = x + direction_dx[dir];
                 next_y = y + direction_dy[dir];
-                if (next_x >= 0 && next_x < 21 && next_y >= 0 && dir != 1 && next_y < 22) {
+                if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && dir != 1 && next_y < COMBAT_MAP_HEIGHT) {
                     x = next_x;
                     y = next_y;
                     combat_map->roads[y][x] = 1;
@@ -741,7 +737,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 prev_dir = dir;
                 next_x = x + direction_dx[dir];
                 next_y = y + direction_dy[dir];
-                if (next_x >= 0 && next_x < 21 && next_y >= 0 && next_y < 22) {
+                if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && next_y < COMBAT_MAP_HEIGHT) {
                     x = next_x;
                     y = next_y;
                     combat_map->roads[y][x] = 1;
@@ -776,7 +772,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 prev_dir = dir;
                 next_x = x + direction_dx[dir];
                 next_y = y + direction_dy[dir];
-                if (next_x >= 0 && next_x < 21 && next_y >= 0 && next_y < 22) {
+                if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && next_y < COMBAT_MAP_HEIGHT) {
                     x = next_x;
                     y = next_y;
                     combat_map->roads[y][x] = 1;
@@ -794,7 +790,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
             prev_dir = 0;
             dir = 0;
             straight_steps = 0;
-            while (y < 21) {
+            while (y < COMBAT_MAP_HEIGHT - 1) {
                 if (straight_steps < 2) {
                     dir = prev_dir;
                     straight_steps++;
@@ -811,7 +807,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 prev_dir = dir;
                 next_x = x + direction_dx[dir];
                 next_y = y + direction_dy[dir];
-                if (next_x >= 0 && next_x < 21 && next_y >= 0 && next_y < 22) {
+                if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && next_y < COMBAT_MAP_HEIGHT) {
                     x = next_x;
                     y = next_y;
                     combat_map->roads[y][x] = 1;
@@ -822,8 +818,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
 
     /* a piece for each pair of its north, south, east and west neighbours that are road; off the
        grid counts as road */
-    for (y = 0; y < 22; y++) {
-        for (x = 0; x < 21; x++) {
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
             if (combat_map->roads[y][x] != 0) {
                 unused_north_west = combat_map->roads[y - 1][x - 1];
                 north = combat_map->roads[y - 1][x];
@@ -839,7 +835,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                     north = 1;
                     unused_north_east = 1;
                 }
-                if (y == 21) {
+                if (y == COMBAT_MAP_HEIGHT - 1) {
                     unused_south_west = 1;
                     south = 1;
                     unused_south_east = 1;
@@ -849,34 +845,34 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                     west = 1;
                     unused_south_west = 1;
                 }
-                if (x == 20) {
+                if (x == COMBAT_MAP_WIDTH - 1) {
                     unused_north_east = 1;
                     east = 1;
                     unused_south_east = 1;
                 }
                 if (west != 0 && east != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_WEST_EAST;
+                    combat_map->roads[y][x] += COMBAT_ROAD_WEST_EAST;
                 if (north != 0 && south != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_NORTH_SOUTH;
+                    combat_map->roads[y][x] += COMBAT_ROAD_NORTH_SOUTH;
                 if (north != 0 && west != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_NORTH_WEST;
+                    combat_map->roads[y][x] += COMBAT_ROAD_NORTH_WEST;
                 if (east != 0 && north != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_NORTH_EAST;
+                    combat_map->roads[y][x] += COMBAT_ROAD_NORTH_EAST;
                 if (south != 0 && east != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_SOUTH_EAST;
+                    combat_map->roads[y][x] += COMBAT_ROAD_SOUTH_EAST;
                 if (west != 0 && south != 0)
-                    combat_map->roads[y][x] = combat_map->roads[y][x] + COMBAT_ROAD_SOUTH_WEST;
+                    combat_map->roads[y][x] += COMBAT_ROAD_SOUTH_WEST;
             }
         }
     }
 
     /* half the road squares, at random, drawn in the other style */
-    for (y = 0; y < 22; y++)
-        for (x = 0; x < 21; x++)
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++)
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++)
             if (combat_map->roads[y][x] != 0 && Roll_Die(2) == 1)
                 combat_map->roads[y][x] = combat_map->roads[y][x] & ~COMBAT_ROAD_FIRST_STYLE;
 }
-/* Lays a river (terrain 3) across the combat map when river_flags, the 3x3 overland squares around
+/* Lays a river across the combat map when river_flags, the 3x3 overland squares around
    the battle's ([4] its own, [1] north, [5] east), marks its own: a random walk east and north if
    it marks E, NE, W or SW, else east and south if NW, N, S or SE. Set_Up_Combat_Map passes an array it
    only zeroes, so no river is ever laid. */
@@ -896,7 +892,7 @@ void far Lay_Combat_River(int *river_flags)
     if (river_flags[5] == 1 || river_flags[2] == 1 || river_flags[3] == 1 || river_flags[6] == 1) {
         x = 7;
         y = 20;
-        while (x < 20 && y > 0) {
+        while (x < COMBAT_MAP_WIDTH - 1 && y > 0) {
             if (Roll_Die(2) != 1) {
                 if (alternate == 0)
                     dir = 3;
@@ -912,7 +908,7 @@ void far Lay_Combat_River(int *river_flags)
                 allowed = 0;
             if (dir == 0)
                 allowed = 0;
-            if (next_x >= 0 && next_x < 21 && next_y >= 0 && allowed == 1 && next_y < 22) {
+            if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && allowed == 1 && next_y < COMBAT_MAP_HEIGHT) {
                 x = next_x;
                 y = next_y;
                 combat_map->terrain[y][x] = COMBAT_SQUARE_RIVER;
@@ -925,7 +921,7 @@ void far Lay_Combat_River(int *river_flags)
            south, to row 21, ends the loop. Set_Up_Combat_Map never sets a river flag, so no river
            is laid. Fixed in CP 1.60 (W691FEAT). */
         y = 20;
-        while (x < 20 && y < 21) {
+        while (x < COMBAT_MAP_WIDTH - 1 && y < COMBAT_MAP_HEIGHT - 1) {
             if (Roll_Die(2) != 1) {
                 if (alternate == 0)
                     dir = 3;
@@ -941,7 +937,7 @@ void far Lay_Combat_River(int *river_flags)
                 allowed = 0;
             if (dir == 2)
                 allowed = 0;
-            if (next_x >= 0 && next_x < 21 && next_y >= 0 && allowed == 1 && next_y < 22) {
+            if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && allowed == 1 && next_y < COMBAT_MAP_HEIGHT) {
                 x = next_x;
                 y = next_y;
                 combat_map->terrain[y][x] = COMBAT_SQUARE_RIVER;
@@ -954,13 +950,13 @@ void far Lay_Combat_River(int *river_flags)
    square between two such squares, left and right or above and below, becomes one too. */
 void far Fill_Combat_Terrain_Gaps(void)
 {
-    register int pass;
+    int pass;
     register int x;
     register int y;
 
     for (pass = 0; pass < 10; pass++) {
-        for (y = 0; y < 22; y++) {
-            for (x = 0; x < 21; x++) {
+        for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+            for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
                 if (combat_map->terrain[y][x] != COMBAT_SQUARE_OPEN)
                     continue;
                 if (combat_map->terrain[y][x + 1] == COMBAT_SQUARE_GROUND_2 &&
@@ -974,18 +970,18 @@ void far Fill_Combat_Terrain_Gaps(void)
     }
 }
 
-/* Trims the combat map's rough ground (terrain 1): over 8 passes, a rough square next to a
+/* Trims the combat map's rough ground: over 8 passes, a rough square next to a
    terrain-2 square or on a road becomes open; at any site but open land so do
    the rough squares of the middle block, rows 10-13, columns 5-8, where its buildings stand. */
 void far Trim_Combat_Rough_Ground(int site_kind)
 {
-    register int pass;
+    int pass;
     register int x;
     register int y;
 
     for (pass = 0; pass < 8; pass++) {
-        for (y = 0; y < 22; y++) {
-            for (x = 0; x < 21; x++) {
+        for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+            for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
                 if (combat_map->terrain[y][x] != COMBAT_SQUARE_ROUGH)
                     continue;
                 if (combat_map->terrain[y - 1][x - 1] == COMBAT_SQUARE_GROUND_2 ||
@@ -1031,15 +1027,15 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
     int unused_base;
     int rough_base;
     register int x;
-    register int y;
+    int y;
 
     ground_base = 0;
     terrain_2_base = 0;
     edge_base = 0;
     unused_base = 0;
     rough_base = 0;
-    for (y = 0; y < 22; y++) {
-        for (x = 0; x < 21; x++) {
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
             north_west = combat_map->terrain[y - 1][x - 1];
             north = combat_map->terrain[y - 1][x];
             north_east = combat_map->terrain[y - 1][x + 1];
@@ -1055,7 +1051,7 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                 north = COMBAT_SQUARE_OPEN;
                 north_east = COMBAT_SQUARE_OPEN;
             }
-            if (y == 21) {
+            if (y == COMBAT_MAP_HEIGHT - 1) {
                 south_west = COMBAT_SQUARE_OPEN;
                 south = COMBAT_SQUARE_OPEN;
                 south_east = COMBAT_SQUARE_OPEN;
@@ -1065,7 +1061,7 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                 west = COMBAT_SQUARE_OPEN;
                 south_west = COMBAT_SQUARE_OPEN;
             }
-            if (x == 20) {
+            if (x == COMBAT_MAP_WIDTH - 1) {
                 north_east = COMBAT_SQUARE_OPEN;
                 east = COMBAT_SQUARE_OPEN;
                 south_east = COMBAT_SQUARE_OPEN;
@@ -1117,7 +1113,7 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                     north = COMBAT_SQUARE_RIVER;
                     north_east = COMBAT_SQUARE_RIVER;
                 }
-                if (y == 21) {
+                if (y == COMBAT_MAP_HEIGHT - 1) {
                     south_west = COMBAT_SQUARE_RIVER;
                     south = COMBAT_SQUARE_RIVER;
                     south_east = COMBAT_SQUARE_RIVER;
@@ -1127,14 +1123,14 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                     west = COMBAT_SQUARE_RIVER;
                     south_west = COMBAT_SQUARE_RIVER;
                 }
-                if (x == 20) {
+                if (x == COMBAT_MAP_WIDTH - 1) {
                     north_east = COMBAT_SQUARE_RIVER;
                     east = COMBAT_SQUARE_RIVER;
                     south_east = COMBAT_SQUARE_RIVER;
                 }
                 /* LATENT BUG: a river square with river on one side only, such as the first one
                    Lay_Combat_River lays, would show whatever tile the memory last held. None of
-                   these tests sets its tile; but only Lay_Combat_River lays river (terrain 3), and
+                   these tests sets its tile; but only Lay_Combat_River lays river, and
                    Set_Up_Combat_Map never gives it a river flag. Fixed in CP 1.60 (W691FEAT). */
                 if (west == COMBAT_SQUARE_RIVER && east == COMBAT_SQUARE_RIVER)
                     combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + COMBAT_TILE_RIVER;
@@ -1153,7 +1149,7 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                     north = COMBAT_SQUARE_OPEN;
                     north_east = COMBAT_SQUARE_OPEN;
                 }
-                if (y == 21) {
+                if (y == COMBAT_MAP_HEIGHT - 1) {
                     south_west = COMBAT_SQUARE_OPEN;
                     south = COMBAT_SQUARE_OPEN;
                     south_east = COMBAT_SQUARE_OPEN;
@@ -1163,7 +1159,7 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                     west = COMBAT_SQUARE_OPEN;
                     south_west = COMBAT_SQUARE_OPEN;
                 }
-                if (x == 20) {
+                if (x == COMBAT_MAP_WIDTH - 1) {
                     north_east = COMBAT_SQUARE_OPEN;
                     east = COMBAT_SQUARE_OPEN;
                     south_east = COMBAT_SQUARE_OPEN;
@@ -1173,7 +1169,7 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                 combat_map->tiles[y][x] = Roll_Die(4) + terrain_2_base + 3;
             if (square == COMBAT_SQUARE_OCEAN)
                 combat_map->tiles[y][x] = Roll_Die(4) + COMBAT_TILE_OCEAN - 1;
-            if (square == 5)
+            if (square == COMBAT_SQUARE_CLOUD)
                 combat_map->tiles[y][x] = Roll_Die(4) + COMBAT_TILE_CLOUD - 1;
             if (square == COMBAT_SQUARE_ROUGH) {
                 if (north == COMBAT_SQUARE_ROUGH) {
@@ -1239,29 +1235,29 @@ void far Set_Combat_Move_Costs(int unused_site_kind, int unused_city_walls)
 {
     register int y;
     register int x;
-    register int square;
+    int square;
 
-    for (y = 0; y < 22; y++) {
-        for (x = 0; x < 21; x++) {
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
             square = combat_map->terrain[y][x];
             switch (square) {
             case COMBAT_SQUARE_OPEN:
                 combat_map->walking_costs[y][x] = 2;
                 combat_map->flying_costs[y][x] = 2;
                 combat_map->unused_walking_costs[y][x] = 2;
-                combat_map->sailing_costs[y][x] = 0xFF;
+                combat_map->sailing_costs[y][x] = COST_IMPASSABLE;
                 break;
             case COMBAT_SQUARE_ROUGH:
                 combat_map->walking_costs[y][x] = 4;
                 combat_map->flying_costs[y][x] = 2;
                 combat_map->unused_walking_costs[y][x] = 4;
-                combat_map->sailing_costs[y][x] = 0xFF;
+                combat_map->sailing_costs[y][x] = COST_IMPASSABLE;
                 break;
             case COMBAT_SQUARE_GROUND_2:
                 combat_map->walking_costs[y][x] = 2;
                 combat_map->flying_costs[y][x] = 2;
                 combat_map->unused_walking_costs[y][x] = 2;
-                combat_map->sailing_costs[y][x] = 0xFF;
+                combat_map->sailing_costs[y][x] = COST_IMPASSABLE;
                 break;
             case COMBAT_SQUARE_RIVER:
                 combat_map->walking_costs[y][x] = 4;
@@ -1270,69 +1266,69 @@ void far Set_Combat_Move_Costs(int unused_site_kind, int unused_city_walls)
                 combat_map->sailing_costs[y][x] = 2;
                 break;
             case COMBAT_SQUARE_OCEAN:
-                combat_map->walking_costs[y][x] = 0xFF;
+                combat_map->walking_costs[y][x] = COST_IMPASSABLE;
                 combat_map->flying_costs[y][x] = 2;
-                combat_map->unused_walking_costs[y][x] = 0xFF;
+                combat_map->unused_walking_costs[y][x] = COST_IMPASSABLE;
                 combat_map->sailing_costs[y][x] = 2;
                 break;
             }
         }
     }
 
-    for (y = 0; y < 22; y++) {
-        for (x = 0; x < 21; x++) {
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
             square = combat_map->roads[y][x];
             /* a Floating Island's picture square, beside the island, gives no footing */
             if (square != 0 && square != (COMBAT_ROAD_FLOATING_ISLAND | COMBAT_ROAD_ISLAND_PICTURE)) {
                 combat_map->walking_costs[y][x] = 1;
                 combat_map->flying_costs[y][x] = 2;
                 combat_map->unused_walking_costs[y][x] = 1;
-                combat_map->sailing_costs[y][x] = 0xFF;
+                combat_map->sailing_costs[y][x] = COST_IMPASSABLE;
             }
         }
     }
 
     for (y = 0; y < 11; y++) {
         for (x = 0; x < 11 - y; x++) {
-            combat_map->walking_costs[y][x] = 0xFF;
-            combat_map->flying_costs[y][x] = 0xFF;
-            combat_map->unused_walking_costs[y][x] = 0xFF;
-            combat_map->sailing_costs[y][x] = 0xFF;
+            combat_map->walking_costs[y][x] = COST_IMPASSABLE;
+            combat_map->flying_costs[y][x] = COST_IMPASSABLE;
+            combat_map->unused_walking_costs[y][x] = COST_IMPASSABLE;
+            combat_map->sailing_costs[y][x] = COST_IMPASSABLE;
         }
     }
-    for (y = 10; y < 22; y++) {
+    for (y = 10; y < COMBAT_MAP_HEIGHT; y++) {
         for (x = 0; x < y - 9; x++) {
-            combat_map->walking_costs[y][x] = 0xFF;
-            combat_map->flying_costs[y][x] = 0xFF;
-            combat_map->unused_walking_costs[y][x] = 0xFF;
-            combat_map->sailing_costs[y][x] = 0xFF;
+            combat_map->walking_costs[y][x] = COST_IMPASSABLE;
+            combat_map->flying_costs[y][x] = COST_IMPASSABLE;
+            combat_map->unused_walking_costs[y][x] = COST_IMPASSABLE;
+            combat_map->sailing_costs[y][x] = COST_IMPASSABLE;
         }
     }
     for (y = 0; y < 12; y++) {
-        for (x = y + 10; x < 21; x++) {
-            combat_map->walking_costs[y][x] = 0xFF;
-            combat_map->flying_costs[y][x] = 0xFF;
-            combat_map->unused_walking_costs[y][x] = 0xFF;
-            combat_map->sailing_costs[y][x] = 0xFF;
+        for (x = y + 10; x < COMBAT_MAP_WIDTH; x++) {
+            combat_map->walking_costs[y][x] = COST_IMPASSABLE;
+            combat_map->flying_costs[y][x] = COST_IMPASSABLE;
+            combat_map->unused_walking_costs[y][x] = COST_IMPASSABLE;
+            combat_map->sailing_costs[y][x] = COST_IMPASSABLE;
         }
     }
-    for (y = 10; y < 22; y++) {
+    for (y = 10; y < COMBAT_MAP_HEIGHT; y++) {
         /* BUG: units can walk off the bottom of the visible battlefield. Starting at 32 - y leaves
            open the squares whose x + y is 31, which Draw_Combat_Map never draws, and 30, of which
            it shows only the top above the panel. Fixed in CP 1.60 (W559FIX). */
-        for (x = 32 - y; x < 21; x++) {
-            combat_map->walking_costs[y][x] = 0xFF;
-            combat_map->flying_costs[y][x] = 0xFF;
-            combat_map->unused_walking_costs[y][x] = 0xFF;
-            combat_map->sailing_costs[y][x] = 0xFF;
+        for (x = 32 - y; x < COMBAT_MAP_WIDTH; x++) {
+            combat_map->walking_costs[y][x] = COST_IMPASSABLE;
+            combat_map->flying_costs[y][x] = COST_IMPASSABLE;
+            combat_map->unused_walking_costs[y][x] = COST_IMPASSABLE;
+            combat_map->sailing_costs[y][x] = COST_IMPASSABLE;
         }
     }
 
     if (combat_map->structure != STRUCTURE_NONE && combat_map->structure != STRUCTURE_CITY) {
-        combat_map->walking_costs[11][6] = 0xFF;
-        combat_map->flying_costs[11][6] = 0xFF;
-        combat_map->unused_walking_costs[11][6] = 0xFF;
-        combat_map->sailing_costs[11][6] = 0xFF;
+        combat_map->walking_costs[11][6] = COST_IMPASSABLE;
+        combat_map->flying_costs[11][6] = COST_IMPASSABLE;
+        combat_map->unused_walking_costs[11][6] = COST_IMPASSABLE;
+        combat_map->sailing_costs[11][6] = COST_IMPASSABLE;
     }
 }
 
@@ -1350,11 +1346,11 @@ void far Scatter_Combat_Terrain(int terrain, int num_patches, int step_range, in
     int num_steps;
     int step;
     register int x;
-    register int y;
+    int y;
 
     for (patch = 0; patch < num_patches; patch++) {
-        start_x = Roll_Die(21) - 1;
-        start_y = Roll_Die(22) - 1;
+        start_x = Roll_Die(COMBAT_MAP_WIDTH) - 1;
+        start_y = Roll_Die(COMBAT_MAP_HEIGHT) - 1;
         walk_x = direction_dx[Roll_Die(4) - 1] + start_x;
         walk_y = direction_dy[Roll_Die(4) - 1] + start_y;
         unused = -1;
@@ -1363,10 +1359,10 @@ void far Scatter_Combat_Terrain(int terrain, int num_patches, int step_range, in
             dir = Roll_Die(4) - 1;
             x = walk_x + direction_dx[dir];
             y = walk_y + direction_dy[dir];
-            if (x >= 21)
-                x = 20;
-            if (y >= 22)
-                y = 21;
+            if (x >= COMBAT_MAP_WIDTH)
+                x = COMBAT_MAP_WIDTH - 1;
+            if (y >= COMBAT_MAP_HEIGHT)
+                y = COMBAT_MAP_HEIGHT - 1;
             if (x < 0)
                 x = 0;
             if (y < 0)
@@ -1385,7 +1381,7 @@ void far Scatter_Combat_Terrain(int terrain, int num_patches, int step_range, in
 void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen_x, int *screen_y)
 {
     register int sx;
-    register int sy;
+    int sy;
 
     sx = (x - y) * 16 + 158;
     sy = (x + y) * 8 - 80;
@@ -1400,7 +1396,7 @@ void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen
 void far Apply_Earth_To_Mud(int x, int y)
 {
     register int dx;
-    register int dy;
+    int dy;
 
     /* BUG: Earth to Mud near the grid's edge spreads past it. Within two squares of the west or
        east edge the mud runs on into the row before or after, on the grid's far side, where most
@@ -1468,7 +1464,7 @@ void far Load_World_Data_Space(void)
 {
     int rest_paragraphs;
     register int first_paragraphs;
-    register int handle;
+    int handle;
 
     /* In two parts, as a byte count must fit a signed int: at most 0x7FF paragraphs, then the rest */
     first_paragraphs = world_data_space_size;
@@ -1490,7 +1486,7 @@ void far Save_World_Data_Space(void)
 {
     int rest_paragraphs;
     register int first_paragraphs;
-    register int handle;
+    int handle;
 
     /* In two parts, as a byte count must fit a signed int: at most 0x7FF paragraphs, then the rest */
     first_paragraphs = world_data_space_size;

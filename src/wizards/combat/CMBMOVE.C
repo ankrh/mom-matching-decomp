@@ -109,9 +109,9 @@ void far Start_Combat_Turn(void)
                 battle_units[i].moves = 0;
             }
             if (roll == 2)          /* moves at random */
-                battle_units[i].confusion = 1;
+                battle_units[i].confusion = CONFUSED_MOVES_AT_RANDOM;
             if (roll == 3) {        /* fights for the other side this turn */
-                battle_units[i].confusion = 2;
+                battle_units[i].confusion = CONFUSED_CHANGES_SIDE;
                 if (battle_units[i].owner == combat_attacker)
                     battle_units[i].owner = combat_defender;
                 else
@@ -145,28 +145,30 @@ void far Load_Combat_Move_Costs(int unit)
     switch (kind) {
     case 0:
     case MOVE_KIND_WALKING:
-        Far_Copy(combat_move_costs, combat_map->walking_costs, sizeof combat_map->walking_costs);
+        Far_Copy((void far *)combat_move_costs, combat_map->walking_costs, sizeof combat_map->walking_costs);
         break;
     case MOVE_KIND_FLYING:
-        Far_Copy(combat_move_costs, combat_map->flying_costs, sizeof combat_map->flying_costs);
+        Far_Copy((void far *)combat_move_costs, combat_map->flying_costs, sizeof combat_map->flying_costs);
         break;
     case MOVE_KIND_UNUSED:   /* Get_Move_Kind never gives it */
-        Far_Copy(combat_move_costs, combat_map->unused_walking_costs, sizeof combat_map->unused_walking_costs);
+        Far_Copy((void far *)combat_move_costs, combat_map->unused_walking_costs,
+            sizeof combat_map->unused_walking_costs);
         break;
     case MOVE_KIND_SAILING:
-        Far_Copy(combat_move_costs, combat_map->sailing_costs, sizeof combat_map->sailing_costs);
+        Far_Copy((void far *)combat_move_costs, combat_map->sailing_costs, sizeof combat_map->sailing_costs);
         break;
     case MOVE_KIND_SWIMMING: /* by land or water */
-        for (y = 0; y < 22; y++) {
-            for (x = 0; x < 21; x++) {
-                combat_move_costs[y * 21 + x] = combat_map->sailing_costs[y][x] > combat_map->walking_costs[y][x] ?
+        for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+            for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
+                combat_move_costs[y * COMBAT_MAP_WIDTH + x] =
+                    combat_map->sailing_costs[y][x] > combat_map->walking_costs[y][x] ?
                     combat_map->walking_costs[y][x] : combat_map->sailing_costs[y][x];
             }
         }
         break;
     case MOVE_KIND_TELEPORTING:
     case MOVE_KIND_MERGING:
-        Far_Copy(combat_move_costs, combat_map->flying_costs, sizeof combat_map->flying_costs);
+        Far_Copy((void far *)combat_move_costs, combat_map->flying_costs, sizeof combat_map->flying_costs);
         break;
     }
 }
@@ -193,12 +195,12 @@ int far Move_Battle_Unit(int unit, int x, int y)
     Load_Combat_Move_Costs(unit);
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == BATTLE_ACTIVE)
-            combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
+            combat_move_costs[battle_units[i].y * COMBAT_MAP_WIDTH + battle_units[i].x] = COST_IMPASSABLE;
     }
     for (i = 0; i < num_vortexes; i++)
-        combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
+        combat_move_costs[vortexes[i].y * COMBAT_MAP_WIDTH + vortexes[i].x] = COST_IMPASSABLE;
     if (combat_map->structure != STRUCTURE_NONE)
-        combat_move_costs[11 * 21 + 6] = 0xFF;
+        combat_move_costs[11 * COMBAT_MAP_WIDTH + 6] = COST_IMPASSABLE;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0)
         Block_Moves_Through_City_Walls(unit);
     teleports_or_merges = 0;
@@ -222,11 +224,11 @@ int far Move_Battle_Unit(int unit, int x, int y)
         for (step = 0; step < combat_path_length; step++) {
             battle_units[unit].facing_x = combat_path_x[step];
             battle_units[unit].facing_y = combat_path_y[step];
-            if (sound_effects == 1)
+            if (settings.sound_effects == 1)
                 Play_Music_Or_Sound(move_sound);
-            if (movement_animations == 1) {
+            if (settings.movement_animations == 1) {
                 for (i = 0; i < 8; i++) {
-                    battle_units[unit].move_step = battle_units[unit].move_step + 1;    /* not ++, for the bytes */
+                    battle_units[unit].move_step = battle_units[unit].move_step + 1;
                     Draw_Combat_Screen();
                     Show_Back_Page();
                 }
@@ -235,7 +237,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
                 Draw_Combat_Screen();
                 Show_Back_Page();
             }
-            if (sound_effects == 1)
+            if (settings.sound_effects == 1)
                 Play_Music_Or_Sound(silent_sound);
             Apply_Wall_Of_Fire_Damage(unit);
             if (battle_units[unit].status > BATTLE_ACTIVE)      /* the Wall of Fire killed it */
@@ -267,7 +269,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
         battle_units[unit].y = battle_units[unit].facing_y;
         battle_units[unit].facing_x = last_x + dx;
         battle_units[unit].facing_y = last_y + dy;
-        battle_units[unit].moves -= combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x];
+        battle_units[unit].moves -= combat_path_costs[battle_units[unit].y * COMBAT_MAP_WIDTH + battle_units[unit].x];
     } else if (battle_units[unit].moves > 2) {
         battle_units[unit].moves -= 2;
     } else {
@@ -300,12 +302,12 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
     int ranged_kind;
     int target_x;
     int target_y;
-    int target;     /* a battle unit's index, 99 a city wall, -1 a square it can reach */
+    int target;     /* a battle unit's index, NOT_A_UNIT a city wall, -1 a square it can reach */
 
     target = combat_grid[y][x];
-    if (target == 99 || (target >= 0 && battle_units[target].owner != battle_units[unit].owner &&
+    if (target == NOT_A_UNIT || (target >= 0 && battle_units[target].owner != battle_units[unit].owner &&
                          battle_units[target].status == BATTLE_ACTIVE)) {
-        if (target == 99) {
+        if (target == NOT_A_UNIT) {
             target_x = x;
             target_y = y;
         } else {
@@ -316,7 +318,7 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
         dy = abs(target_y - battle_units[unit].y);
         unused_result = -2;
         if (battle_units[unit].moves > 0) {
-            if (target == 99) {
+            if (target == NOT_A_UNIT) {
                 if (dx <= 1 && dy <= 1) {
                     Battle_Unit_Attack(unit, target, target_x, target_y);
                 } else {
@@ -352,7 +354,7 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
     }
 }
 /* Fills combat_grid for the active battle unit: the live battle units not hidden by Invisibility, -1 the
-   squares it can move to, 99 the standing city walls a Wall Crusher attacker can attack, -2 the rest. */
+   squares it can move to, NOT_A_UNIT the standing city walls a Wall Crusher attacker can attack, -2 the rest. */
 void far Fill_Combat_Grid(void)
 {
     int x;      /* also a battle unit's index */
@@ -370,12 +372,12 @@ void far Fill_Combat_Grid(void)
     Load_Combat_Move_Costs(active_battle_unit);
     for (x = 0; x < num_battle_units; x++) {
         if (battle_units[x].status == BATTLE_ACTIVE)
-            combat_move_costs[battle_units[x].y * 21 + battle_units[x].x] = 0xFF;
+            combat_move_costs[battle_units[x].y * COMBAT_MAP_WIDTH + battle_units[x].x] = COST_IMPASSABLE;
     }
     for (x = 0; x < num_vortexes; x++)
-        combat_move_costs[vortexes[x].y * 21 + vortexes[x].x] = 0xFF;
+        combat_move_costs[vortexes[x].y * COMBAT_MAP_WIDTH + vortexes[x].x] = COST_IMPASSABLE;
     if (combat_map->structure != STRUCTURE_NONE)
-        combat_move_costs[11 * 21 + 6] = 0xFF;
+        combat_move_costs[11 * COMBAT_MAP_WIDTH + 6] = COST_IMPASSABLE;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0)
         Block_Moves_Through_City_Walls(active_battle_unit);
     teleports_or_merges = 0;
@@ -386,22 +388,22 @@ void far Fill_Combat_Grid(void)
     unused_movement = Calculate_Unit_Movement(battle_units[active_battle_unit].unit_idx);
     unused_unit_x = battle_units[active_battle_unit].x;
     unused_unit_y = battle_units[active_battle_unit].y;
-    for (y = 0; y < 22; y++) {
-        for (x = 0; x < 21; x++)
-            combat_grid[y][x] = -2;
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++)
+            combat_grid[y][x] = GRID_OUT_OF_REACH;
     }
     if (combat_map->city_walls == 1 && battle_units[active_battle_unit].owner == combat_attacker &&
         (battle_units[active_battle_unit].abilities & ABILITY_WALL_CRUSHER)) {
-        for (y = 0; y < 22; y++) {
-            for (x = 0; x < 21; x++) {
+        for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+            for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
                 if (Square_Has_Standing_City_Wall(x, y) == 1)
-                    combat_grid[y][x] = 99;
+                    combat_grid[y][x] = NOT_A_UNIT;
             }
         }
     }
     for (x = 0; x < num_battle_units; x++) {
         /* 5: hidden by Invisibility */
-        if (battle_units[x].status == BATTLE_ACTIVE && battle_units[x].picture_effect != 5)
+        if (battle_units[x].status == BATTLE_ACTIVE && battle_units[x].picture_effect != PICTURE_EFFECT_HIDDEN)
             combat_grid[battle_units[x].y][battle_units[x].x] = x;
     }
     reach = 0;
@@ -411,11 +413,11 @@ void far Fill_Combat_Grid(void)
         reach = 20;
     num_reachable = 0;
     Mark_Combat_Reach(battle_units[active_battle_unit].x, battle_units[active_battle_unit].y, reach);
-    for (y = 0; y < 22; y++) {
-        row_start = y * 21;
-        for (x = 0; x < 21; x++) {
+    for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
+        row_start = y * COMBAT_MAP_WIDTH;
+        for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
             if (combat_path_from_cells[row_start + x] == 1) {
-                combat_grid[y][x] = -1;
+                combat_grid[y][x] = GRID_REACHABLE;
                 num_reachable++;
             }
         }

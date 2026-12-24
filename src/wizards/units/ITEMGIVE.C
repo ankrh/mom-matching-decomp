@@ -3,13 +3,13 @@ char message_buffer[154];
 /* Gives a player new items (item_list indices): those of heroes slain in combat, by a spell or by
    an earthquake, or a computer wizard's item made by Enchant Item or Create Artifact. The human
    player is told so and places them on the hero item screen, a computer wizard hands them out. */
-void far Give_Items_To_Player(register int player, register int num_items, int *items)
+void far Give_Items_To_Player(int player, int num_items, int *items)
 {
     if (num_items > 0) {
-        if (player == 0) {
+        if (player == PLAYER_HUMAN) {
             Reset_Screen_Space();
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 67, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_HERO_DIED_ITEMS, 1, MESSAGE_RECORD_SIZE);
             Show_Warning(message_buffer);
             Dissolve_To_Main_Screen();
             Hero_Items_Place_New_Items(num_items, items);
@@ -29,7 +29,7 @@ void far Destroy_Item(int item_idx)
 
 /* Equips a computer wizard's heroes from num_items new items and all the items they already
    carry, highest unit type first; what no hero takes becomes mana at half its cost.
-   The neutral player (5) destroys the new items.
+   The neutral player destroys the new items.
    Changed in CP 1.60 (W294AI): the items in the computer wizard's vault join the pool, and those no
    hero takes go into the vault, only those it has no room for becoming mana. */
 void far AI_Distribute_Hero_Items(int player, int num_items, int *items)
@@ -38,8 +38,8 @@ void far AI_Distribute_Hero_Items(int player, int num_items, int *items)
     int k;
     int num_heroes;
     int pool[40];
-    int hero_units[6];  /* unit_list indices */
-    register int i;
+    int hero_units[MAX_HIRED_HEROES];  /* unit_list indices */
+    int i;
 
     if (player == PLAYER_NEUTRAL) {
         for (i = 0; i < num_items; i++)
@@ -52,7 +52,7 @@ void far AI_Distribute_Hero_Items(int player, int num_items, int *items)
         pool[pool_count] = items[i];
         pool_count++;
     }
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < MAX_HIRED_HEROES; i++) {
         if (wizard_records[player].heroes[i].unit_idx > -1) {
             hero_units[num_heroes] = wizard_records[player].heroes[i].unit_idx;
             num_heroes++;
@@ -93,13 +93,13 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
     int count;
     int worth;
     int unit_type;
-    register int i;
+    int i;
 
     count = *pool_count;
-    for (slot = 0; slot < 3; slot++) {
+    for (slot = 0; slot < NUM_HERO_ITEMS; slot++) {
         unit_type = unit_list[wizard_records[player].heroes[hero_idx].unit_idx].unit_type;
         switch (wizard_records[player].heroes[hero_idx].item_slots[slot]) {
-        case 1:  /* sword: sword, mace or axe */
+        case ITEM_SLOT_SWORD:
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
@@ -119,7 +119,7 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
                 }
             }
             break;
-        case 2:  /* bow: sword, mace, axe or bow */
+        case ITEM_SLOT_BOW:
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
@@ -141,7 +141,7 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
                 }
             }
             break;
-        case 3:  /* sword or stave: sword, mace, axe, staff or wand */
+        case ITEM_SLOT_SWORD_OR_STAVE:
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
@@ -159,7 +159,7 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
                 }
             }
             break;
-        case 4:  /* stave: staff or wand */
+        case ITEM_SLOT_STAVE:
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
@@ -176,7 +176,7 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
                armor is left. Case 4 has no break, so it falls into case 5, which resets best
                and searches the pool for types 7 to 9; only AI_Fill_Empty_Hero_Slots then puts a
                staff or wand in a stave slot left empty. Fixed in CP 1.60 (W293FIX). */
-        case 5:  /* armor: shield, chain mail or plate mail */
+        case ITEM_SLOT_ARMOR:
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
@@ -190,7 +190,7 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
                 }
             }
             break;
-        case 6:  /* misc */
+        case ITEM_SLOT_MISC:
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
@@ -229,11 +229,11 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
     int i;
 
     count = *pool_count;
-    for (slot = 0; slot < 3; slot++) {
+    for (slot = 0; slot < NUM_HERO_ITEMS; slot++) {
         unused_unit_type = unit_list[wizard_records[player].heroes[hero_idx].unit_idx].unit_type;
         if (wizard_records[player].heroes[hero_idx].items[slot] < 0) {
             switch (wizard_records[player].heroes[hero_idx].item_slots[slot]) {
-            case 1:  /* sword: sword, mace or axe */
+            case ITEM_SLOT_SWORD:
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
@@ -247,7 +247,7 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                     }
                 }
                 break;
-            case 2:  /* bow: sword, mace, axe or bow */
+            case ITEM_SLOT_BOW:
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
@@ -261,7 +261,7 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                     }
                 }
                 break;
-            case 3:  /* sword or stave: sword, mace, axe, staff or wand */
+            case ITEM_SLOT_SWORD_OR_STAVE:
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
@@ -276,7 +276,7 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                     }
                 }
                 break;
-            case 4:  /* stave: staff or wand */
+            case ITEM_SLOT_STAVE:
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
@@ -289,7 +289,7 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                     }
                 }
                 break;
-            case 5:  /* armor: shield, chain mail or plate mail */
+            case ITEM_SLOT_ARMOR:
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
@@ -303,7 +303,7 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                     }
                 }
                 break;
-            case 6:  /* misc */
+            case ITEM_SLOT_MISC:
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {

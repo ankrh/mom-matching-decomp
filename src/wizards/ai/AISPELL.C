@@ -1,5 +1,5 @@
 #include "GLOBALS.H"
-int ai_spell_weights[50]; /* chance weight of each candidate spell, by its slot in the picking routine */
+int ai_spell_weights[NUM_AI_PICKS]; /* chance weight of each candidate spell, by its slot in the picking routine */
 int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the AI's and it has no Meld With
                         Node unit there, else 0 */
 
@@ -69,10 +69,10 @@ int far AI_Pick_Research_Spell(int player)
     }
     for (i = 0; i <= SPELL_GROUP_SPELL_OF_MASTERY; i++)
         known_groups[i] = 0;
-    for (i = 0; i < 6; i++)
-        for (slot = 0; slot < 40; slot++)
+    for (i = 0; i < NUM_REALMS; i++)
+        for (slot = 0; slot < SPELLS_PER_REALM; slot++)
             if (wizard_records[player].spell_status[i][slot] == SPELL_STATUS_KNOWN)
-                known_groups[spell_data[i * 40 + slot + 1].ai_group] = 1;
+                known_groups[spell_data[i * SPELLS_PER_REALM + slot + 1].ai_group] = 1;
     max_weight = 0;
     for (i = 0; i < num_candidates; i++) {
         ai_group = spell_data[candidates[i]].ai_group;
@@ -112,8 +112,8 @@ int far AI_Pick_Research_Spell(int player)
         if (known_groups[ai_group] == 0 && ai_group == SPELL_GROUP_COMBAT_SUMMONING_4)
             weights[i] /= 3;
         /* Consecration while the human player's main realm is Death or Chaos; Spell Ward always */
-        if (((wizard_records[0].primary_realm == REALM_DEATH
-            || wizard_records[0].primary_realm == REALM_CHAOS) && candidates[i] == SPELL_CONSECRATION)
+        if (((wizard_records[PLAYER_HUMAN].primary_realm == REALM_DEATH
+            || wizard_records[PLAYER_HUMAN].primary_realm == REALM_CHAOS) && candidates[i] == SPELL_CONSECRATION)
             || candidates[i] == SPELL_SPELL_WARD)
             weights[i] /= 2;
         if (candidates[i] == SPELL_DISENCHANT_AREA)
@@ -242,7 +242,7 @@ int far AI_Pick_Spell_Kind(int player)
     long own_strength;    /* summed and never used */
     long enemy_strength;  /* summed and never used */
     char *spell_status;   /* by spell number */
-    int hostile_weights[6];  /* by place in ai_hostile_wizards */
+    int hostile_weights[NUM_PLAYERS];  /* by place in ai_hostile_wizards */
     int kind_weights[12];
     int i;
 
@@ -274,7 +274,7 @@ int far AI_Pick_Spell_Kind(int player)
             && (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE))
             has_melder = 1;
     if (has_melder == 0) {
-        for (i = 0; i < 30 && ai_needs_melder == 0; i++)
+        for (i = 0; i < NUM_NODES && ai_needs_melder == 0; i++)
             if (magic_nodes[i].plane == circle_plane && magic_nodes[i].owner != player)
                 ai_needs_melder = 1;
         if (ai_needs_melder == 1)
@@ -307,16 +307,16 @@ int far AI_Pick_Spell_Kind(int player)
                 if (city_list[i].city_spells[CITY_SPELL_FAMINE])
                     kind_weights[AI_SPELL_KIND_DISENCHANT] += 40;
             }
-            if (city_list[i].owner == 0 && city_list[i].city_spells[CITY_SPELL_FLYING_FORTRESS])
+            if (city_list[i].owner == PLAYER_HUMAN && city_list[i].city_spells[CITY_SPELL_FLYING_FORTRESS])
                 kind_weights[AI_SPELL_KIND_DISENCHANT] += 300;
         }
-        for (i = 0; i < 30; i++)
+        for (i = 0; i < NUM_NODES; i++)
             if (magic_nodes[i].owner == player && (magic_nodes[i].flags & NODE_WARPED) > 0)
                 kind_weights[AI_SPELL_KIND_DISENCHANT] += 100;
         fortress_landmass = square_landmass[wizard_fortresses[player].plane][wizard_fortresses[player].y]
             [wizard_fortresses[player].x];
         for (i = 0; i < unit_count; i++)
-            if (unit_list[i].owner == 0 && unit_list[i].enchantments != 0
+            if (unit_list[i].owner == PLAYER_HUMAN && unit_list[i].enchantments != 0
                 && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == fortress_landmass)
                 kind_weights[AI_SPELL_KIND_DISENCHANT] += 5;
     }
@@ -402,7 +402,7 @@ int far AI_Pick_Spell_Kind(int player)
         kind_weights[AI_SPELL_KIND_SPELL_OF_MASTERY] = 500;
     /* the target wizard: the likelier the worse the relations, at war, and the human player by difficulty */
     if (ai_num_hostile_wizards > 0) {
-        for (i = 0; i < 6; i++)
+        for (i = 0; i < NUM_PLAYERS; i++)
             hostile_weights[i] = 0;
         for (i = 0; i < ai_num_hostile_wizards; i++) {
             hostile_weights[i] = 100 - wizard_records[player].relations[ai_hostile_wizards[i]]
@@ -442,7 +442,7 @@ int far AI_Pick_Spell_Kind(int player)
     if (kind_weights[AI_SPELL_KIND_HOSTILE] < 0)
         kind_weights[AI_SPELL_KIND_HOSTILE] = 0;
     if (ai_known_spell_groups[SPELL_GROUP_CITY_1] == 1 || ai_known_spell_groups[SPELL_GROUP_CITY_2] == 1) {
-        if (wizard_records[0].contacted[player] == 1)
+        if (wizard_records[PLAYER_HUMAN].contacted[player] == 1)
             kind_weights[AI_SPELL_KIND_CITY] = 50;
         else
             kind_weights[AI_SPELL_KIND_CITY] = 5;
@@ -483,10 +483,10 @@ int far AI_Pick_Spell_Kind(int player)
         kind_weights[AI_SPELL_KIND_ENCHANTMENT] += 100;
     if (spell_status[SPELL_NATURES_WRATH] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_NATURES_WRATH] == 0
-        && (wizard_records[0].primary_realm == REALM_DEATH
-        || wizard_records[0].secondary_realm == REALM_DEATH
-        || wizard_records[0].primary_realm == REALM_CHAOS
-        || wizard_records[0].secondary_realm == REALM_CHAOS))
+        && (wizard_records[PLAYER_HUMAN].primary_realm == REALM_DEATH
+        || wizard_records[PLAYER_HUMAN].secondary_realm == REALM_DEATH
+        || wizard_records[PLAYER_HUMAN].primary_realm == REALM_CHAOS
+        || wizard_records[PLAYER_HUMAN].secondary_realm == REALM_CHAOS))
         kind_weights[AI_SPELL_KIND_OPPOSING_ENCHANTMENT] += 100;
     if (spell_status[SPELL_WIND_MASTERY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_WIND_MASTERY] == 0)
@@ -538,20 +538,23 @@ int far AI_Pick_Spell_Kind(int player)
         kind_weights[AI_SPELL_KIND_ENCHANTMENT] += 100;
     if (spell_status[SPELL_LIFE_FORCE] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_LIFE_FORCE] == 0
-        && (wizard_records[0].primary_realm == REALM_DEATH || wizard_records[0].secondary_realm == REALM_DEATH))
+        && (wizard_records[PLAYER_HUMAN].primary_realm == REALM_DEATH
+        || wizard_records[PLAYER_HUMAN].secondary_realm == REALM_DEATH))
         kind_weights[AI_SPELL_KIND_OPPOSING_ENCHANTMENT] += 100;
     if (spell_status[SPELL_TRANQUILITY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_TRANQUILITY] == 0
-        && (wizard_records[0].primary_realm == REALM_CHAOS || wizard_records[0].secondary_realm == REALM_CHAOS))
+        && (wizard_records[PLAYER_HUMAN].primary_realm == REALM_CHAOS
+        || wizard_records[PLAYER_HUMAN].secondary_realm == REALM_CHAOS))
         kind_weights[AI_SPELL_KIND_OPPOSING_ENCHANTMENT] += 100;
     if (spell_status[SPELL_ETERNAL_NIGHT] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_ETERNAL_NIGHT] == 0)
         kind_weights[AI_SPELL_KIND_ENCHANTMENT] += 100;
     if (spell_status[SPELL_EVIL_OMENS] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_EVIL_OMENS] == 0
-        && (wizard_records[0].primary_realm == REALM_LIFE || wizard_records[0].secondary_realm == REALM_LIFE
-        || wizard_records[0].primary_realm == REALM_NATURE
-        || wizard_records[0].secondary_realm == REALM_NATURE))
+        && (wizard_records[PLAYER_HUMAN].primary_realm == REALM_LIFE
+        || wizard_records[PLAYER_HUMAN].secondary_realm == REALM_LIFE
+        || wizard_records[PLAYER_HUMAN].primary_realm == REALM_NATURE
+        || wizard_records[PLAYER_HUMAN].secondary_realm == REALM_NATURE))
         kind_weights[AI_SPELL_KIND_OPPOSING_ENCHANTMENT] += 100;
     if (spell_status[SPELL_ZOMBIE_MASTERY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_ZOMBIE_MASTERY] == 0)
@@ -591,10 +594,10 @@ void far AI_List_Known_Spells(int player)
     ai_num_known_spells = 0;
     for (group = 0; group <= SPELL_GROUP_SPELL_OF_MASTERY; group++)
         ai_known_spell_groups[group] = 0;
-    for (realm = 0; realm < 6; realm++)
-        for (slot = 0; slot < 40; slot++) {
+    for (realm = 0; realm < NUM_REALMS; realm++)
+        for (slot = 0; slot < SPELLS_PER_REALM; slot++) {
             if (wizard_records[player].spell_status[realm][slot] == SPELL_STATUS_KNOWN) {
-                spell = realm * 40 + slot + 1;
+                spell = realm * SPELLS_PER_REALM + slot + 1;
                 ai_group = spell_data[spell].ai_group;
                 if (ai_group != SPELL_GROUP_COMBAT_ATTACK_1 && ai_group != SPELL_GROUP_COMBAT_ATTACK_2
                     && ai_group != SPELL_GROUP_COMBAT_ATTACK_3 && ai_group != SPELL_GROUP_COMBAT_ATTACK_4
@@ -637,140 +640,140 @@ int far AI_Pick_Summoning_Spell(int player)
     int pick;
 
     spell_status = wizard_records[player].spell_status[0] - 1;
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < NUM_AI_PICKS; i++)
         ai_spell_weights[i] = 0;
     /* the creatures: a tenth of the casting cost, squared below */
     if (spell_status[SPELL_WAR_BEARS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[1] = spell_data[SPELL_WAR_BEARS].cost / 10;
+        ai_spell_weights[AI_PICK_WAR_BEARS] = spell_data[SPELL_WAR_BEARS].cost / 10;
     if (spell_status[SPELL_SPRITES] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[2] = spell_data[SPELL_SPRITES].cost / 10;
+        ai_spell_weights[AI_PICK_SPRITES] = spell_data[SPELL_SPRITES].cost / 10;
     if (spell_status[SPELL_GIANT_SPIDERS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[3] = spell_data[SPELL_GIANT_SPIDERS].cost / 10;
+        ai_spell_weights[AI_PICK_GIANT_SPIDERS] = spell_data[SPELL_GIANT_SPIDERS].cost / 10;
     if (spell_status[SPELL_BASILISK] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[4] = spell_data[SPELL_BASILISK].cost / 10;
+        ai_spell_weights[AI_PICK_BASILISK] = spell_data[SPELL_BASILISK].cost / 10;
     if (spell_status[SPELL_STONE_GIANT] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[5] = spell_data[SPELL_STONE_GIANT].cost / 10;
+        ai_spell_weights[AI_PICK_STONE_GIANT] = spell_data[SPELL_STONE_GIANT].cost / 10;
     if (spell_status[SPELL_GORGONS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[6] = spell_data[SPELL_GORGONS].cost / 10;
+        ai_spell_weights[AI_PICK_GORGONS] = spell_data[SPELL_GORGONS].cost / 10;
     if (spell_status[SPELL_BEHEMOTH] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[7] = spell_data[SPELL_BEHEMOTH].cost / 10;
+        ai_spell_weights[AI_PICK_BEHEMOTH] = spell_data[SPELL_BEHEMOTH].cost / 10;
     if (spell_status[SPELL_COLOSSUS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[8] = spell_data[SPELL_COLOSSUS].cost / 10;
+        ai_spell_weights[AI_PICK_COLOSSUS] = spell_data[SPELL_COLOSSUS].cost / 10;
     if (spell_status[SPELL_GREAT_WYRM] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[9] = spell_data[SPELL_GREAT_WYRM].cost / 10;
+        ai_spell_weights[AI_PICK_GREAT_WYRM] = spell_data[SPELL_GREAT_WYRM].cost / 10;
     /* Floating Island: while the wizard has fewer than 10 transports and fewer than one per 60 turns */
     if (spell_status[SPELL_FLOATING_ISLAND] == SPELL_STATUS_KNOWN && ai_num_transports < 10
         && game_turn / 60 > ai_num_transports)
-        ai_spell_weights[10] = spell_data[SPELL_FLOATING_ISLAND].cost / 5;
+        ai_spell_weights[AI_PICK_FLOATING_ISLAND] = spell_data[SPELL_FLOATING_ISLAND].cost / 5;
     if (spell_status[SPELL_STORM_GIANT] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[11] = spell_data[SPELL_STORM_GIANT].cost / 10;
+        ai_spell_weights[AI_PICK_STORM_GIANT] = spell_data[SPELL_STORM_GIANT].cost / 10;
     if (spell_status[SPELL_DJINN] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[12] = spell_data[SPELL_DJINN].cost / 10;
+        ai_spell_weights[AI_PICK_DJINN] = spell_data[SPELL_DJINN].cost / 10;
     if (spell_status[SPELL_SKY_DRAKE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[13] = spell_data[SPELL_SKY_DRAKE].cost / 10;
+        ai_spell_weights[AI_PICK_SKY_DRAKE] = spell_data[SPELL_SKY_DRAKE].cost / 10;
     if (spell_status[SPELL_HELL_HOUNDS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[14] = spell_data[SPELL_HELL_HOUNDS].cost / 10;
+        ai_spell_weights[AI_PICK_HELL_HOUNDS] = spell_data[SPELL_HELL_HOUNDS].cost / 10;
     if (spell_status[SPELL_GARGOYLES] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[15] = spell_data[SPELL_GARGOYLES].cost / 10;
+        ai_spell_weights[AI_PICK_GARGOYLES] = spell_data[SPELL_GARGOYLES].cost / 10;
     if (spell_status[SPELL_DOOM_BAT] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[16] = spell_data[SPELL_DOOM_BAT].cost / 10;
+        ai_spell_weights[AI_PICK_DOOM_BAT] = spell_data[SPELL_DOOM_BAT].cost / 10;
     if (spell_status[SPELL_CHAOS_SPAWN] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[17] = spell_data[SPELL_CHAOS_SPAWN].cost / 10;
+        ai_spell_weights[AI_PICK_CHAOS_SPAWN] = spell_data[SPELL_CHAOS_SPAWN].cost / 10;
     if (spell_status[SPELL_FIRE_GIANT] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[18] = spell_data[SPELL_FIRE_GIANT].cost / 10;
+        ai_spell_weights[AI_PICK_FIRE_GIANT] = spell_data[SPELL_FIRE_GIANT].cost / 10;
     if (spell_status[SPELL_CHIMERAS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[19] = spell_data[SPELL_CHIMERAS].cost / 10;
+        ai_spell_weights[AI_PICK_CHIMERAS] = spell_data[SPELL_CHIMERAS].cost / 10;
     if (spell_status[SPELL_EFREET] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[20] = spell_data[SPELL_EFREET].cost / 10;
+        ai_spell_weights[AI_PICK_EFREET] = spell_data[SPELL_EFREET].cost / 10;
     if (spell_status[SPELL_HYDRA] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[21] = spell_data[SPELL_HYDRA].cost / 10;
+        ai_spell_weights[AI_PICK_HYDRA] = spell_data[SPELL_HYDRA].cost / 10;
     if (spell_status[SPELL_GREAT_DRAKE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[22] = spell_data[SPELL_GREAT_DRAKE].cost / 10;
+        ai_spell_weights[AI_PICK_GREAT_DRAKE] = spell_data[SPELL_GREAT_DRAKE].cost / 10;
     if (spell_status[SPELL_UNICORNS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[23] = spell_data[SPELL_UNICORNS].cost / 10;
+        ai_spell_weights[AI_PICK_UNICORNS] = spell_data[SPELL_UNICORNS].cost / 10;
     if (spell_status[SPELL_ANGEL] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[24] = spell_data[SPELL_ANGEL].cost / 10;
+        ai_spell_weights[AI_PICK_ANGEL] = spell_data[SPELL_ANGEL].cost / 10;
     if (spell_status[SPELL_ARCH_ANGEL] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[25] = spell_data[SPELL_ARCH_ANGEL].cost / 10;
-    ai_spell_weights[26] = 0;     /* an unused slot, as is 30 */
+        ai_spell_weights[AI_PICK_ARCH_ANGEL] = spell_data[SPELL_ARCH_ANGEL].cost / 10;
+    ai_spell_weights[26] = 0;     /* stands for no spell, nor does 30 */
     if (spell_status[SPELL_SKELETONS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[27] = spell_data[SPELL_SKELETONS].cost / 10;
+        ai_spell_weights[AI_PICK_SKELETONS] = spell_data[SPELL_SKELETONS].cost / 10;
     if (spell_status[SPELL_GHOULS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[28] = spell_data[SPELL_GHOULS].cost / 10;
+        ai_spell_weights[AI_PICK_GHOULS] = spell_data[SPELL_GHOULS].cost / 10;
     if (spell_status[SPELL_NIGHT_STALKER] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[29] = spell_data[SPELL_NIGHT_STALKER].cost / 10;
+        ai_spell_weights[AI_PICK_NIGHT_STALKER] = spell_data[SPELL_NIGHT_STALKER].cost / 10;
     if (spell_status[SPELL_WRAITHS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[31] = spell_data[SPELL_WRAITHS].cost / 10;
+        ai_spell_weights[AI_PICK_WRAITHS] = spell_data[SPELL_WRAITHS].cost / 10;
     if (spell_status[SPELL_SHADOW_DEMONS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[32] = spell_data[SPELL_SHADOW_DEMONS].cost / 10;
+        ai_spell_weights[AI_PICK_SHADOW_DEMONS] = spell_data[SPELL_SHADOW_DEMONS].cost / 10;
     if (spell_status[SPELL_DEATH_KNIGHTS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[33] = spell_data[SPELL_DEATH_KNIGHTS].cost / 10;
+        ai_spell_weights[AI_PICK_DEATH_KNIGHTS] = spell_data[SPELL_DEATH_KNIGHTS].cost / 10;
     if (spell_status[SPELL_DEMON_LORD] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[34] = spell_data[SPELL_DEMON_LORD].cost / 10;
-    /* BUG: the computer wizards almost never summon Storm Giants. Slot 11 is left out of the
+        ai_spell_weights[AI_PICK_DEMON_LORD] = spell_data[SPELL_DEMON_LORD].cost / 10;
+    /* BUG: the computer wizards almost never summon Storm Giants. AI_PICK_STORM_GIANT is left out of the
        squaring, so its weight stays a tenth of the cost while the other creatures' are squared.
        Fixed in CP 1.60 (IW144). */
-    ai_spell_weights[1] *= ai_spell_weights[1];
-    ai_spell_weights[2] *= ai_spell_weights[2];
-    ai_spell_weights[3] *= ai_spell_weights[3];
-    ai_spell_weights[4] *= ai_spell_weights[4];
-    ai_spell_weights[5] *= ai_spell_weights[5];
-    ai_spell_weights[6] *= ai_spell_weights[6];
-    ai_spell_weights[7] *= ai_spell_weights[7];
-    ai_spell_weights[8] *= ai_spell_weights[8];
-    ai_spell_weights[9] *= ai_spell_weights[9];
-    ai_spell_weights[10] *= ai_spell_weights[10];
-    ai_spell_weights[12] *= ai_spell_weights[12];
-    ai_spell_weights[13] *= ai_spell_weights[13];
-    ai_spell_weights[14] *= ai_spell_weights[14];
-    ai_spell_weights[15] *= ai_spell_weights[15];
-    ai_spell_weights[16] *= ai_spell_weights[16];
-    ai_spell_weights[17] *= ai_spell_weights[17];
-    ai_spell_weights[18] *= ai_spell_weights[18];
-    ai_spell_weights[19] *= ai_spell_weights[19];
-    ai_spell_weights[20] *= ai_spell_weights[20];
-    ai_spell_weights[21] *= ai_spell_weights[21];
-    ai_spell_weights[22] *= ai_spell_weights[22];
-    ai_spell_weights[23] *= ai_spell_weights[23];
-    ai_spell_weights[24] *= ai_spell_weights[24];
-    ai_spell_weights[25] *= ai_spell_weights[25];
+    ai_spell_weights[AI_PICK_WAR_BEARS] *= ai_spell_weights[AI_PICK_WAR_BEARS];
+    ai_spell_weights[AI_PICK_SPRITES] *= ai_spell_weights[AI_PICK_SPRITES];
+    ai_spell_weights[AI_PICK_GIANT_SPIDERS] *= ai_spell_weights[AI_PICK_GIANT_SPIDERS];
+    ai_spell_weights[AI_PICK_BASILISK] *= ai_spell_weights[AI_PICK_BASILISK];
+    ai_spell_weights[AI_PICK_STONE_GIANT] *= ai_spell_weights[AI_PICK_STONE_GIANT];
+    ai_spell_weights[AI_PICK_GORGONS] *= ai_spell_weights[AI_PICK_GORGONS];
+    ai_spell_weights[AI_PICK_BEHEMOTH] *= ai_spell_weights[AI_PICK_BEHEMOTH];
+    ai_spell_weights[AI_PICK_COLOSSUS] *= ai_spell_weights[AI_PICK_COLOSSUS];
+    ai_spell_weights[AI_PICK_GREAT_WYRM] *= ai_spell_weights[AI_PICK_GREAT_WYRM];
+    ai_spell_weights[AI_PICK_FLOATING_ISLAND] *= ai_spell_weights[AI_PICK_FLOATING_ISLAND];
+    ai_spell_weights[AI_PICK_DJINN] *= ai_spell_weights[AI_PICK_DJINN];
+    ai_spell_weights[AI_PICK_SKY_DRAKE] *= ai_spell_weights[AI_PICK_SKY_DRAKE];
+    ai_spell_weights[AI_PICK_HELL_HOUNDS] *= ai_spell_weights[AI_PICK_HELL_HOUNDS];
+    ai_spell_weights[AI_PICK_GARGOYLES] *= ai_spell_weights[AI_PICK_GARGOYLES];
+    ai_spell_weights[AI_PICK_DOOM_BAT] *= ai_spell_weights[AI_PICK_DOOM_BAT];
+    ai_spell_weights[AI_PICK_CHAOS_SPAWN] *= ai_spell_weights[AI_PICK_CHAOS_SPAWN];
+    ai_spell_weights[AI_PICK_FIRE_GIANT] *= ai_spell_weights[AI_PICK_FIRE_GIANT];
+    ai_spell_weights[AI_PICK_CHIMERAS] *= ai_spell_weights[AI_PICK_CHIMERAS];
+    ai_spell_weights[AI_PICK_EFREET] *= ai_spell_weights[AI_PICK_EFREET];
+    ai_spell_weights[AI_PICK_HYDRA] *= ai_spell_weights[AI_PICK_HYDRA];
+    ai_spell_weights[AI_PICK_GREAT_DRAKE] *= ai_spell_weights[AI_PICK_GREAT_DRAKE];
+    ai_spell_weights[AI_PICK_UNICORNS] *= ai_spell_weights[AI_PICK_UNICORNS];
+    ai_spell_weights[AI_PICK_ANGEL] *= ai_spell_weights[AI_PICK_ANGEL];
+    ai_spell_weights[AI_PICK_ARCH_ANGEL] *= ai_spell_weights[AI_PICK_ARCH_ANGEL];
     ai_spell_weights[26] *= ai_spell_weights[26];
-    ai_spell_weights[27] *= ai_spell_weights[27];
-    ai_spell_weights[28] *= ai_spell_weights[28];
-    ai_spell_weights[29] *= ai_spell_weights[29];
-    ai_spell_weights[31] *= ai_spell_weights[31];
-    ai_spell_weights[32] *= ai_spell_weights[32];
-    ai_spell_weights[33] *= ai_spell_weights[33];
-    ai_spell_weights[34] *= ai_spell_weights[34];
+    ai_spell_weights[AI_PICK_SKELETONS] *= ai_spell_weights[AI_PICK_SKELETONS];
+    ai_spell_weights[AI_PICK_GHOULS] *= ai_spell_weights[AI_PICK_GHOULS];
+    ai_spell_weights[AI_PICK_NIGHT_STALKER] *= ai_spell_weights[AI_PICK_NIGHT_STALKER];
+    ai_spell_weights[AI_PICK_WRAITHS] *= ai_spell_weights[AI_PICK_WRAITHS];
+    ai_spell_weights[AI_PICK_SHADOW_DEMONS] *= ai_spell_weights[AI_PICK_SHADOW_DEMONS];
+    ai_spell_weights[AI_PICK_DEATH_KNIGHTS] *= ai_spell_weights[AI_PICK_DEATH_KNIGHTS];
+    ai_spell_weights[AI_PICK_DEMON_LORD] *= ai_spell_weights[AI_PICK_DEMON_LORD];
     /* Resurrection, while a hero is dead and the wizard has room for one */
     if (spell_status[SPELL_RESURRECTION] == SPELL_STATUS_KNOWN && Count_Wizard_Heroes(player) < 6
         && Count_Dead_Heroes(player) > 0)
-        ai_spell_weights[35] = 100;
-    ai_spell_weights[36] = 0;
-    ai_spell_weights[37] = 0;
+        ai_spell_weights[AI_PICK_RESURRECTION] = 100;
+    ai_spell_weights[AI_PICK_GUARDIAN_SPIRIT] = 0;
+    ai_spell_weights[AI_PICK_MAGIC_SPIRIT] = 0;
     /* a spirit to meld with nodes: Guardian Spirit, else Magic Spirit */
     if (spell_status[SPELL_GUARDIAN_SPIRIT] == SPELL_STATUS_KNOWN) {
         if (ai_needs_melder == 1)
-            ai_spell_weights[36] = 200;
+            ai_spell_weights[AI_PICK_GUARDIAN_SPIRIT] = 200;
         else
-            ai_spell_weights[36] = 0;
+            ai_spell_weights[AI_PICK_GUARDIAN_SPIRIT] = 0;
     } else if (spell_status[SPELL_MAGIC_SPIRIT] == SPELL_STATUS_KNOWN) {
         if (ai_needs_melder == 1)
-            ai_spell_weights[37] = 100;
+            ai_spell_weights[AI_PICK_MAGIC_SPIRIT] = 100;
         else
-            ai_spell_weights[37] = 0;
+            ai_spell_weights[AI_PICK_MAGIC_SPIRIT] = 0;
     }
     if (spell_status[SPELL_ENCHANT_ITEM] == SPELL_STATUS_KNOWN) {
         if (wizard_records[player].artificer != 0)
-            ai_spell_weights[38] = 30;
+            ai_spell_weights[AI_PICK_ENCHANT_ITEM] = 30;
         else
-            ai_spell_weights[38] = 20;
+            ai_spell_weights[AI_PICK_ENCHANT_ITEM] = 20;
     }
     if (spell_status[SPELL_CREATE_ARTIFACT] == SPELL_STATUS_KNOWN) {
         if (wizard_records[player].artificer != 0)
-            ai_spell_weights[39] = 40;
+            ai_spell_weights[AI_PICK_CREATE_ARTIFACT] = 40;
         else
-            ai_spell_weights[39] = 30;
+            ai_spell_weights[AI_PICK_CREATE_ARTIFACT] = 30;
     }
     /* BUG: the computer wizards weigh Incarnation only while they own Barbarian Spearmen. The
        units are searched for Barbarian Spearmen, which has nothing to do with
@@ -781,38 +784,38 @@ int far AI_Pick_Summoning_Spell(int player)
             owns_spearmen = 1;
     if (Count_Wizard_Heroes(player) < 6) {
         if (spell_status[SPELL_INCARNATION] == SPELL_STATUS_KNOWN && owns_spearmen == 1)
-            ai_spell_weights[40] = 500;
+            ai_spell_weights[AI_PICK_INCARNATION] = 500;
         else if (spell_status[SPELL_SUMMON_CHAMPION] == SPELL_STATUS_KNOWN)
-            ai_spell_weights[41] = 400;
+            ai_spell_weights[AI_PICK_SUMMON_CHAMPION] = 400;
         else if (spell_status[SPELL_SUMMON_HERO] == SPELL_STATUS_KNOWN)
-            ai_spell_weights[42] = 200;
+            ai_spell_weights[AI_PICK_SUMMON_HERO] = 200;
     }
     if (spell_status[SPELL_COCKATRICES] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[43] = spell_data[SPELL_COCKATRICES].cost / 5;
+        ai_spell_weights[AI_PICK_COCKATRICES] = spell_data[SPELL_COCKATRICES].cost / 5;
     if (AI_Life_Spells_Opposed() == 1) {
-        ai_spell_weights[23] = ai_spell_weights[23] * 2 / 3;
-        ai_spell_weights[24] = ai_spell_weights[24] * 2 / 3;
-        ai_spell_weights[25] = ai_spell_weights[25] * 2 / 3;
+        ai_spell_weights[AI_PICK_UNICORNS] = ai_spell_weights[AI_PICK_UNICORNS] * 2 / 3;
+        ai_spell_weights[AI_PICK_ANGEL] = ai_spell_weights[AI_PICK_ANGEL] * 2 / 3;
+        ai_spell_weights[AI_PICK_ARCH_ANGEL] = ai_spell_weights[AI_PICK_ARCH_ANGEL] * 2 / 3;
         ai_spell_weights[26] = ai_spell_weights[26] * 2 / 3;
-        ai_spell_weights[35] = ai_spell_weights[35] * 2 / 3;
-        ai_spell_weights[36] = ai_spell_weights[36] * 2 / 3;
-        ai_spell_weights[40] = ai_spell_weights[40] * 2 / 3;
+        ai_spell_weights[AI_PICK_RESURRECTION] = ai_spell_weights[AI_PICK_RESURRECTION] * 2 / 3;
+        ai_spell_weights[AI_PICK_GUARDIAN_SPIRIT] = ai_spell_weights[AI_PICK_GUARDIAN_SPIRIT] * 2 / 3;
+        ai_spell_weights[AI_PICK_INCARNATION] = ai_spell_weights[AI_PICK_INCARNATION] * 2 / 3;
     }
     if (AI_Nature_Spells_Opposed() == 1) {
-        ai_spell_weights[1] = ai_spell_weights[1] * 2 / 3;
-        ai_spell_weights[2] = ai_spell_weights[2] * 2 / 3;
-        ai_spell_weights[3] = ai_spell_weights[3] * 2 / 3;
-        ai_spell_weights[4] = ai_spell_weights[4] * 2 / 3;
-        ai_spell_weights[5] = ai_spell_weights[5] * 2 / 3;
-        ai_spell_weights[6] = ai_spell_weights[6] * 2 / 3;
-        ai_spell_weights[7] = ai_spell_weights[7] * 2 / 3;
-        ai_spell_weights[8] = ai_spell_weights[8] * 2 / 3;
-        ai_spell_weights[9] = ai_spell_weights[9] * 2 / 3;
-        ai_spell_weights[10] = ai_spell_weights[10] * 2 / 3;
-        ai_spell_weights[43] = ai_spell_weights[43] * 2 / 3;
+        ai_spell_weights[AI_PICK_WAR_BEARS] = ai_spell_weights[AI_PICK_WAR_BEARS] * 2 / 3;
+        ai_spell_weights[AI_PICK_SPRITES] = ai_spell_weights[AI_PICK_SPRITES] * 2 / 3;
+        ai_spell_weights[AI_PICK_GIANT_SPIDERS] = ai_spell_weights[AI_PICK_GIANT_SPIDERS] * 2 / 3;
+        ai_spell_weights[AI_PICK_BASILISK] = ai_spell_weights[AI_PICK_BASILISK] * 2 / 3;
+        ai_spell_weights[AI_PICK_STONE_GIANT] = ai_spell_weights[AI_PICK_STONE_GIANT] * 2 / 3;
+        ai_spell_weights[AI_PICK_GORGONS] = ai_spell_weights[AI_PICK_GORGONS] * 2 / 3;
+        ai_spell_weights[AI_PICK_BEHEMOTH] = ai_spell_weights[AI_PICK_BEHEMOTH] * 2 / 3;
+        ai_spell_weights[AI_PICK_COLOSSUS] = ai_spell_weights[AI_PICK_COLOSSUS] * 2 / 3;
+        ai_spell_weights[AI_PICK_GREAT_WYRM] = ai_spell_weights[AI_PICK_GREAT_WYRM] * 2 / 3;
+        ai_spell_weights[AI_PICK_FLOATING_ISLAND] = ai_spell_weights[AI_PICK_FLOATING_ISLAND] * 2 / 3;
+        ai_spell_weights[AI_PICK_COCKATRICES] = ai_spell_weights[AI_PICK_COCKATRICES] * 2 / 3;
     }
     if (AI_Death_Spells_Opposed() == 1)
-        for (i = 27; i <= 34; i++) {
+        for (i = AI_PICK_SKELETONS; i <= AI_PICK_DEMON_LORD; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
@@ -821,7 +824,7 @@ int far AI_Pick_Summoning_Spell(int player)
                 ai_spell_weights[i] /= 2;
         }
     if (AI_Chaos_Spells_Opposed() == 1)
-        for (i = 14; i <= 22; i++) {
+        for (i = AI_PICK_HELL_HOUNDS; i <= AI_PICK_GREAT_DRAKE; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
@@ -829,50 +832,50 @@ int far AI_Pick_Summoning_Spell(int player)
             else
                 ai_spell_weights[i] /= 2;
         }
-    pick = Pick_By_Weight(ai_spell_weights, 50);
+    pick = Pick_By_Weight(ai_spell_weights, NUM_AI_PICKS);
     switch (pick) {
-    case 1: return SPELL_WAR_BEARS;
-    case 2: return SPELL_SPRITES;
-    case 3: return SPELL_GIANT_SPIDERS;
-    case 4: return SPELL_BASILISK;
-    case 5: return SPELL_STONE_GIANT;
-    case 6: return SPELL_GORGONS;
-    case 7: return SPELL_BEHEMOTH;
-    case 8: return SPELL_COLOSSUS;
-    case 9: return SPELL_GREAT_WYRM;
-    case 10: return SPELL_FLOATING_ISLAND;
-    case 11: return SPELL_STORM_GIANT;
-    case 12: return SPELL_DJINN;
-    case 13: return SPELL_SKY_DRAKE;
-    case 14: return SPELL_HELL_HOUNDS;
-    case 15: return SPELL_GARGOYLES;
-    case 16: return SPELL_DOOM_BAT;
-    case 17: return SPELL_CHAOS_SPAWN;
-    case 18: return SPELL_FIRE_GIANT;
-    case 19: return SPELL_CHIMERAS;
-    case 20: return SPELL_EFREET;
-    case 21: return SPELL_HYDRA;
-    case 22: return SPELL_GREAT_DRAKE;
-    case 23: return SPELL_UNICORNS;
-    case 24: return SPELL_ANGEL;
-    case 25: return SPELL_ARCH_ANGEL;
+    case AI_PICK_WAR_BEARS: return SPELL_WAR_BEARS;
+    case AI_PICK_SPRITES: return SPELL_SPRITES;
+    case AI_PICK_GIANT_SPIDERS: return SPELL_GIANT_SPIDERS;
+    case AI_PICK_BASILISK: return SPELL_BASILISK;
+    case AI_PICK_STONE_GIANT: return SPELL_STONE_GIANT;
+    case AI_PICK_GORGONS: return SPELL_GORGONS;
+    case AI_PICK_BEHEMOTH: return SPELL_BEHEMOTH;
+    case AI_PICK_COLOSSUS: return SPELL_COLOSSUS;
+    case AI_PICK_GREAT_WYRM: return SPELL_GREAT_WYRM;
+    case AI_PICK_FLOATING_ISLAND: return SPELL_FLOATING_ISLAND;
+    case AI_PICK_STORM_GIANT: return SPELL_STORM_GIANT;
+    case AI_PICK_DJINN: return SPELL_DJINN;
+    case AI_PICK_SKY_DRAKE: return SPELL_SKY_DRAKE;
+    case AI_PICK_HELL_HOUNDS: return SPELL_HELL_HOUNDS;
+    case AI_PICK_GARGOYLES: return SPELL_GARGOYLES;
+    case AI_PICK_DOOM_BAT: return SPELL_DOOM_BAT;
+    case AI_PICK_CHAOS_SPAWN: return SPELL_CHAOS_SPAWN;
+    case AI_PICK_FIRE_GIANT: return SPELL_FIRE_GIANT;
+    case AI_PICK_CHIMERAS: return SPELL_CHIMERAS;
+    case AI_PICK_EFREET: return SPELL_EFREET;
+    case AI_PICK_HYDRA: return SPELL_HYDRA;
+    case AI_PICK_GREAT_DRAKE: return SPELL_GREAT_DRAKE;
+    case AI_PICK_UNICORNS: return SPELL_UNICORNS;
+    case AI_PICK_ANGEL: return SPELL_ANGEL;
+    case AI_PICK_ARCH_ANGEL: return SPELL_ARCH_ANGEL;
     case 26:
-    case 27: return SPELL_SKELETONS;
-    case 28: return SPELL_GHOULS;
-    case 29: return SPELL_NIGHT_STALKER;
-    case 31: return SPELL_WRAITHS;
-    case 32: return SPELL_SHADOW_DEMONS;
-    case 33: return SPELL_DEATH_KNIGHTS;
-    case 34: return SPELL_DEMON_LORD;
-    case 35: return SPELL_RESURRECTION;
-    case 36: return SPELL_GUARDIAN_SPIRIT;
-    case 37: return SPELL_MAGIC_SPIRIT;
-    case 38: return SPELL_ENCHANT_ITEM;
-    case 39: return SPELL_CREATE_ARTIFACT;
-    case 40: return SPELL_INCARNATION;
-    case 41: return SPELL_SUMMON_CHAMPION;
-    case 42: return SPELL_SUMMON_HERO;
-    case 43: return SPELL_COCKATRICES;
+    case AI_PICK_SKELETONS: return SPELL_SKELETONS;
+    case AI_PICK_GHOULS: return SPELL_GHOULS;
+    case AI_PICK_NIGHT_STALKER: return SPELL_NIGHT_STALKER;
+    case AI_PICK_WRAITHS: return SPELL_WRAITHS;
+    case AI_PICK_SHADOW_DEMONS: return SPELL_SHADOW_DEMONS;
+    case AI_PICK_DEATH_KNIGHTS: return SPELL_DEATH_KNIGHTS;
+    case AI_PICK_DEMON_LORD: return SPELL_DEMON_LORD;
+    case AI_PICK_RESURRECTION: return SPELL_RESURRECTION;
+    case AI_PICK_GUARDIAN_SPIRIT: return SPELL_GUARDIAN_SPIRIT;
+    case AI_PICK_MAGIC_SPIRIT: return SPELL_MAGIC_SPIRIT;
+    case AI_PICK_ENCHANT_ITEM: return SPELL_ENCHANT_ITEM;
+    case AI_PICK_CREATE_ARTIFACT: return SPELL_CREATE_ARTIFACT;
+    case AI_PICK_INCARNATION: return SPELL_INCARNATION;
+    case AI_PICK_SUMMON_CHAMPION: return SPELL_SUMMON_CHAMPION;
+    case AI_PICK_SUMMON_HERO: return SPELL_SUMMON_HERO;
+    case AI_PICK_COCKATRICES: return SPELL_COCKATRICES;
     }
     return SPELL_NONE;
 }
@@ -888,192 +891,192 @@ int far AI_Pick_Unit_Spell(int player)
     int pick;
 
     spell_status = wizard_records[player].spell_status[0] - 1;
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < NUM_AI_PICKS; i++)
         ai_spell_weights[i] = 0;
     if (spell_status[SPELL_RESIST_ELEMENTS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[1] = 5;
+        ai_spell_weights[AI_PICK_RESIST_ELEMENTS] = 5;
     if (spell_status[SPELL_STONE_SKIN] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[2] = 15;
+        ai_spell_weights[AI_PICK_STONE_SKIN] = 15;
     if (spell_status[SPELL_ELEMENTAL_ARMOR] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[3] = 5;
+        ai_spell_weights[AI_PICK_ELEMENTAL_ARMOR] = 5;
     if (spell_status[SPELL_IRON_SKIN] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[4] = 30;
+        ai_spell_weights[AI_PICK_IRON_SKIN] = 30;
     if (spell_status[SPELL_REGENERATION] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[5] = 10;
+        ai_spell_weights[AI_PICK_REGENERATION] = 10;
     if (spell_status[SPELL_RESIST_MAGIC] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[6] = 5;
+        ai_spell_weights[AI_PICK_RESIST_MAGIC] = 5;
     if (spell_status[SPELL_BLUR] == SPELL_STATUS_KNOWN)  /* never chosen */
-        ai_spell_weights[7] = 0;
+        ai_spell_weights[AI_PICK_BLUR] = 0;
     if (spell_status[SPELL_MAGIC_IMMUNITY] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[9] = 20;
+        ai_spell_weights[AI_PICK_MAGIC_IMMUNITY] = 20;
     if (spell_status[SPELL_FLAME_BLADE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[10] = 30;
+        ai_spell_weights[AI_PICK_FLAME_BLADE] = 30;
     if (spell_status[SPELL_ELDRITCH_WEAPON] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[11] = 15;
+        ai_spell_weights[AI_PICK_ELDRITCH_WEAPON] = 15;
     if (spell_status[SPELL_IMMOLATION] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[12] = 10;
+        ai_spell_weights[AI_PICK_IMMOLATION] = 10;
     if (spell_status[SPELL_HOLY_WEAPON] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[13] = 10;
+        ai_spell_weights[AI_PICK_HOLY_WEAPON] = 10;
     if (spell_status[SPELL_BLESS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[14] = 5;
+        ai_spell_weights[AI_PICK_BLESS] = 5;
     if (spell_status[SPELL_HOLY_ARMOR] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[15] = 10;
+        ai_spell_weights[AI_PICK_HOLY_ARMOR] = 10;
     if (spell_status[SPELL_HEROISM] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[16] = 10;
+        ai_spell_weights[AI_PICK_HEROISM] = 10;
     if (spell_status[SPELL_TRUE_SIGHT] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[17] = 5;
+        ai_spell_weights[AI_PICK_TRUE_SIGHT] = 5;
     if (spell_status[SPELL_INVULNERABILITY] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[18] = 20;
+        ai_spell_weights[AI_PICK_INVULNERABILITY] = 20;
     if (spell_status[SPELL_LIONHEART] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[19] = 30;
+        ai_spell_weights[AI_PICK_LIONHEART] = 30;
     if (spell_status[SPELL_RIGHTEOUSNESS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[20] = 5;
+        ai_spell_weights[AI_PICK_RIGHTEOUSNESS] = 5;
     if (spell_status[SPELL_CLOAK_OF_FEAR] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[21] = 10;
+        ai_spell_weights[AI_PICK_CLOAK_OF_FEAR] = 10;
     if (spell_status[SPELL_WRAITH_FORM] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[23] = 5;
+        ai_spell_weights[AI_PICK_WRAITH_FORM] = 5;
     if (spell_status[SPELL_WATER_WALKING] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[24] = 30;
+        ai_spell_weights[AI_PICK_WATER_WALKING] = 30;
     if (spell_status[SPELL_PATH_FINDING] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[25] = 5;
+        ai_spell_weights[AI_PICK_PATH_FINDING] = 5;
     if (spell_status[SPELL_ENTANGLE] == SPELL_STATUS_KNOWN)  /* never chosen */
-        ai_spell_weights[26] = 0;
+        ai_spell_weights[AI_PICK_ENTANGLE] = 0;
     if (spell_status[SPELL_FLIGHT] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[27] = 25;
+        ai_spell_weights[AI_PICK_FLIGHT] = 25;
     if (spell_status[SPELL_WIND_WALKING] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[28] = 50;
+        ai_spell_weights[AI_PICK_WIND_WALKING] = 50;
     if (spell_status[SPELL_ENDURANCE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[29] = 10;
-    /* Plane Shift, unless a wizard has Planar Seal (enchantment 20). */
+        ai_spell_weights[AI_PICK_ENDURANCE] = 10;
+    /* Plane Shift, unless a wizard has Planar Seal. */
     /* BUG: with four opponents the computer may cast Plane Shift under the fourth one's Planar
        Seal, which makes it useless. Only wizards 0 to 3 are tested; wizard 4's seal goes unseen. */
     if (spell_status[SPELL_PLANE_SHIFT] == SPELL_STATUS_KNOWN
-        && wizard_records[0].enchantments[GLOBAL_PLANAR_SEAL] == 0
+        && wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_PLANAR_SEAL] == 0
         && wizard_records[1].enchantments[GLOBAL_PLANAR_SEAL] == 0
         && wizard_records[2].enchantments[GLOBAL_PLANAR_SEAL] == 0
         && wizard_records[3].enchantments[GLOBAL_PLANAR_SEAL] == 0)
-        ai_spell_weights[30] = 20;
+        ai_spell_weights[AI_PICK_PLANE_SHIFT] = 20;
     if (spell_status[SPELL_PLANAR_TRAVEL] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[31] = 5;
+        ai_spell_weights[AI_PICK_PLANAR_TRAVEL] = 5;
     if (spell_status[SPELL_NATURES_CURES] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[32] = 5;
+        ai_spell_weights[AI_PICK_NATURES_CURES] = 5;
     if (spell_status[SPELL_ENCHANT_ROAD] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[33] = 10;
+        ai_spell_weights[AI_PICK_ENCHANT_ROAD] = 10;
     if (spell_status[SPELL_SPELL_LOCK] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[34] = 10;
+        ai_spell_weights[AI_PICK_SPELL_LOCK] = 10;
     if (spell_status[SPELL_INVISIBILITY] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[35] = 40;
+        ai_spell_weights[AI_PICK_INVISIBILITY] = 40;
     /* not under its own Doom Mastery */
     if (spell_status[SPELL_CHAOS_CHANNELS] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_DOOM_MASTERY] == 0)
-        ai_spell_weights[36] = 25;
+        ai_spell_weights[AI_PICK_CHAOS_CHANNELS] = 25;
     /* not under its own Zombie Mastery */
     if (spell_status[SPELL_LYCANTHROPY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_ZOMBIE_MASTERY] == 0)
-        ai_spell_weights[37] = 25;
+        ai_spell_weights[AI_PICK_LYCANTHROPY] = 25;
     if (spell_status[SPELL_BLACK_CHANNELS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[38] = 25;
+        ai_spell_weights[AI_PICK_BLACK_CHANNELS] = 25;
     if (spell_status[SPELL_GUARDIAN_WIND] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[39] = 10;
+        ai_spell_weights[AI_PICK_GUARDIAN_WIND] = 10;
     if (spell_status[SPELL_GIANT_STRENGTH] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[40] = 10;
+        ai_spell_weights[AI_PICK_GIANT_STRENGTH] = 10;
     if (AI_Life_Spells_Opposed() == 1) {
-        for (i = 13; i <= 20; i++)
+        for (i = AI_PICK_HOLY_WEAPON; i <= AI_PICK_RIGHTEOUSNESS; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
-        ai_spell_weights[29] = ai_spell_weights[29] * 2 / 3;
-        ai_spell_weights[30] = ai_spell_weights[30] * 2 / 3;
-        ai_spell_weights[31] = ai_spell_weights[31] * 2 / 3;
+        ai_spell_weights[AI_PICK_ENDURANCE] = ai_spell_weights[AI_PICK_ENDURANCE] * 2 / 3;
+        ai_spell_weights[AI_PICK_PLANE_SHIFT] = ai_spell_weights[AI_PICK_PLANE_SHIFT] * 2 / 3;
+        ai_spell_weights[AI_PICK_PLANAR_TRAVEL] = ai_spell_weights[AI_PICK_PLANAR_TRAVEL] * 2 / 3;
     }
     if (AI_Nature_Spells_Opposed() == 1) {
-        for (i = 1; i <= 5; i++)
+        for (i = AI_PICK_RESIST_ELEMENTS; i <= AI_PICK_REGENERATION; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
-        ai_spell_weights[24] = ai_spell_weights[24] * 2 / 3;
-        ai_spell_weights[25] = ai_spell_weights[25] * 2 / 3;
-        ai_spell_weights[26] = ai_spell_weights[26] * 2 / 3;
-        ai_spell_weights[32] = ai_spell_weights[32] * 2 / 3;
-        ai_spell_weights[40] = ai_spell_weights[40] / 2;
+        ai_spell_weights[AI_PICK_WATER_WALKING] = ai_spell_weights[AI_PICK_WATER_WALKING] * 2 / 3;
+        ai_spell_weights[AI_PICK_PATH_FINDING] = ai_spell_weights[AI_PICK_PATH_FINDING] * 2 / 3;
+        ai_spell_weights[AI_PICK_ENTANGLE] = ai_spell_weights[AI_PICK_ENTANGLE] * 2 / 3;
+        ai_spell_weights[AI_PICK_NATURES_CURES] = ai_spell_weights[AI_PICK_NATURES_CURES] * 2 / 3;
+        ai_spell_weights[AI_PICK_GIANT_STRENGTH] /= 2;
     }
     if (AI_Death_Spells_Opposed() == 1) {
-        for (i = 21; i <= 23; i++) {
+        for (i = AI_PICK_CLOAK_OF_FEAR; i <= AI_PICK_WRAITH_FORM; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
-                ai_spell_weights[i] = ai_spell_weights[i] / 3;
+                ai_spell_weights[i] /= 3;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
-        i = 37;
+        i = AI_PICK_LYCANTHROPY;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
         else if (ai_spell_weights[i] < 50)
-            ai_spell_weights[i] = ai_spell_weights[i] / 3;
+            ai_spell_weights[i] /= 3;
         else
             ai_spell_weights[i] = ai_spell_weights[i] / 2;
-        i = 38;
+        i = AI_PICK_BLACK_CHANNELS;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
         else if (ai_spell_weights[i] < 50)
-            ai_spell_weights[i] = ai_spell_weights[i] / 3;
+            ai_spell_weights[i] /= 3;
         else
             ai_spell_weights[i] = ai_spell_weights[i] / 2;
     }
     if (AI_Chaos_Spells_Opposed() == 1) {
-        for (i = 10; i <= 12; i++) {
+        for (i = AI_PICK_FLAME_BLADE; i <= AI_PICK_IMMOLATION; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
-                ai_spell_weights[i] = ai_spell_weights[i] / 3;
+                ai_spell_weights[i] /= 3;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
-        i = 36;
+        i = AI_PICK_CHAOS_CHANNELS;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
         else if (ai_spell_weights[i] < 50)
-            ai_spell_weights[i] = ai_spell_weights[i] / 3;
+            ai_spell_weights[i] /= 3;
         else
             ai_spell_weights[i] = ai_spell_weights[i] / 2;
     }
-    pick = Pick_By_Weight(ai_spell_weights, 50);
+    pick = Pick_By_Weight(ai_spell_weights, NUM_AI_PICKS);
     switch (pick) {
-    case 1: return SPELL_RESIST_ELEMENTS;
-    case 2: return SPELL_STONE_SKIN;
-    case 3: return SPELL_ELEMENTAL_ARMOR;
-    case 4: return SPELL_IRON_SKIN;
-    case 5: return SPELL_REGENERATION;
-    case 6: return SPELL_RESIST_MAGIC;
-    case 7: break;
-    case 9: return SPELL_MAGIC_IMMUNITY;
-    case 10: return SPELL_FLAME_BLADE;
-    case 11: return SPELL_ELDRITCH_WEAPON;
-    case 12: return SPELL_IMMOLATION;
-    case 13: return SPELL_HOLY_WEAPON;
-    case 14: return SPELL_BLESS;
-    case 15: return SPELL_HOLY_ARMOR;
-    case 16: return SPELL_HEROISM;
-    case 17: return SPELL_TRUE_SIGHT;
-    case 18: return SPELL_INVULNERABILITY;
-    case 19: return SPELL_LIONHEART;
-    case 20: return SPELL_RIGHTEOUSNESS;
-    case 21: return SPELL_CLOAK_OF_FEAR;
-    case 23: return SPELL_WRAITH_FORM;
-    case 24: return SPELL_WATER_WALKING;
-    case 25: return SPELL_PATH_FINDING;
-    case 26: return SPELL_ENTANGLE;
-    case 27: return SPELL_FLIGHT;
-    case 28: return SPELL_WIND_WALKING;
-    case 29: return SPELL_ENDURANCE;
-    case 30: return SPELL_PLANE_SHIFT;
-    case 31: return SPELL_PLANAR_TRAVEL;
-    case 32: return SPELL_NATURES_CURES;
-    case 33: return SPELL_ENCHANT_ROAD;
-    case 34: return SPELL_SPELL_LOCK;
-    case 35: return SPELL_INVISIBILITY;
-    case 36: return SPELL_CHAOS_CHANNELS;
-    case 37: return SPELL_LYCANTHROPY;
-    case 38: return SPELL_BLACK_CHANNELS;
-    case 39: return SPELL_GUARDIAN_WIND;
-    case 40: return SPELL_GIANT_STRENGTH;
+    case AI_PICK_RESIST_ELEMENTS: return SPELL_RESIST_ELEMENTS;
+    case AI_PICK_STONE_SKIN: return SPELL_STONE_SKIN;
+    case AI_PICK_ELEMENTAL_ARMOR: return SPELL_ELEMENTAL_ARMOR;
+    case AI_PICK_IRON_SKIN: return SPELL_IRON_SKIN;
+    case AI_PICK_REGENERATION: return SPELL_REGENERATION;
+    case AI_PICK_RESIST_MAGIC: return SPELL_RESIST_MAGIC;
+    case AI_PICK_BLUR: break;
+    case AI_PICK_MAGIC_IMMUNITY: return SPELL_MAGIC_IMMUNITY;
+    case AI_PICK_FLAME_BLADE: return SPELL_FLAME_BLADE;
+    case AI_PICK_ELDRITCH_WEAPON: return SPELL_ELDRITCH_WEAPON;
+    case AI_PICK_IMMOLATION: return SPELL_IMMOLATION;
+    case AI_PICK_HOLY_WEAPON: return SPELL_HOLY_WEAPON;
+    case AI_PICK_BLESS: return SPELL_BLESS;
+    case AI_PICK_HOLY_ARMOR: return SPELL_HOLY_ARMOR;
+    case AI_PICK_HEROISM: return SPELL_HEROISM;
+    case AI_PICK_TRUE_SIGHT: return SPELL_TRUE_SIGHT;
+    case AI_PICK_INVULNERABILITY: return SPELL_INVULNERABILITY;
+    case AI_PICK_LIONHEART: return SPELL_LIONHEART;
+    case AI_PICK_RIGHTEOUSNESS: return SPELL_RIGHTEOUSNESS;
+    case AI_PICK_CLOAK_OF_FEAR: return SPELL_CLOAK_OF_FEAR;
+    case AI_PICK_WRAITH_FORM: return SPELL_WRAITH_FORM;
+    case AI_PICK_WATER_WALKING: return SPELL_WATER_WALKING;
+    case AI_PICK_PATH_FINDING: return SPELL_PATH_FINDING;
+    case AI_PICK_ENTANGLE: return SPELL_ENTANGLE;
+    case AI_PICK_FLIGHT: return SPELL_FLIGHT;
+    case AI_PICK_WIND_WALKING: return SPELL_WIND_WALKING;
+    case AI_PICK_ENDURANCE: return SPELL_ENDURANCE;
+    case AI_PICK_PLANE_SHIFT: return SPELL_PLANE_SHIFT;
+    case AI_PICK_PLANAR_TRAVEL: return SPELL_PLANAR_TRAVEL;
+    case AI_PICK_NATURES_CURES: return SPELL_NATURES_CURES;
+    case AI_PICK_ENCHANT_ROAD: return SPELL_ENCHANT_ROAD;
+    case AI_PICK_SPELL_LOCK: return SPELL_SPELL_LOCK;
+    case AI_PICK_INVISIBILITY: return SPELL_INVISIBILITY;
+    case AI_PICK_CHAOS_CHANNELS: return SPELL_CHAOS_CHANNELS;
+    case AI_PICK_LYCANTHROPY: return SPELL_LYCANTHROPY;
+    case AI_PICK_BLACK_CHANNELS: return SPELL_BLACK_CHANNELS;
+    case AI_PICK_GUARDIAN_WIND: return SPELL_GUARDIAN_WIND;
+    case AI_PICK_GIANT_STRENGTH: return SPELL_GIANT_STRENGTH;
     }
     return SPELL_NONE;
 }
@@ -1090,40 +1093,40 @@ int far AI_Pick_Opposing_Enchantment(int player)
     int pick;
 
     spell_status = wizard_records[player].spell_status[0] - 1;
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < NUM_AI_PICKS; i++)
         ai_spell_weights[i] = 0;
     /* BUG: the computer may cast again a Nature's Wrath, Life Force, Tranquility or Evil Omens it
        already has in effect, spending its mana for nothing. Unlike AI_Pick_Enchantment, none of
        these tests wizard_records[player].enchantments. Fixed in CP 1.60 (W231AI). */
     if (spell_status[SPELL_NATURES_WRATH] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[1] = spell_data[SPELL_NATURES_WRATH].cost / 10;
+        ai_spell_weights[AI_PICK_NATURES_WRATH] = spell_data[SPELL_NATURES_WRATH].cost / 10;
     if (spell_status[SPELL_LIFE_FORCE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[2] = spell_data[SPELL_LIFE_FORCE].cost / 10;
+        ai_spell_weights[AI_PICK_LIFE_FORCE] = spell_data[SPELL_LIFE_FORCE].cost / 10;
     if (spell_status[SPELL_TRANQUILITY] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[3] = spell_data[SPELL_TRANQUILITY].cost / 10;
+        ai_spell_weights[AI_PICK_TRANQUILITY] = spell_data[SPELL_TRANQUILITY].cost / 10;
     if (spell_status[SPELL_EVIL_OMENS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[4] = spell_data[SPELL_EVIL_OMENS].cost / 10;
+        ai_spell_weights[AI_PICK_EVIL_OMENS] = spell_data[SPELL_EVIL_OMENS].cost / 10;
     if (AI_Life_Spells_Opposed() == 1)
-        for (i = 2; i <= 3; i++)
+        for (i = AI_PICK_LIFE_FORCE; i <= AI_PICK_TRANQUILITY; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (AI_Nature_Spells_Opposed() == 1)
-        for (i = 1; i <= 1; i++)
+        for (i = AI_PICK_NATURES_WRATH; i <= AI_PICK_NATURES_WRATH; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (AI_Death_Spells_Opposed() == 1)
-        for (i = 4; i <= 4; i++) {
+        for (i = AI_PICK_EVIL_OMENS; i <= AI_PICK_EVIL_OMENS; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
-                ai_spell_weights[i] = ai_spell_weights[i] / 3;
+                ai_spell_weights[i] /= 3;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
-    pick = Pick_By_Weight(ai_spell_weights, 50);
+    pick = Pick_By_Weight(ai_spell_weights, NUM_AI_PICKS);
     switch (pick) {
-    case 1: return SPELL_NATURES_WRATH;
-    case 2: return SPELL_LIFE_FORCE;
-    case 3: return SPELL_TRANQUILITY;
-    case 4: return SPELL_EVIL_OMENS;
+    case AI_PICK_NATURES_WRATH: return SPELL_NATURES_WRATH;
+    case AI_PICK_LIFE_FORCE: return SPELL_LIFE_FORCE;
+    case AI_PICK_TRANQUILITY: return SPELL_TRANQUILITY;
+    case AI_PICK_EVIL_OMENS: return SPELL_EVIL_OMENS;
     }
     return SPELL_NONE;
 }
@@ -1139,111 +1142,111 @@ int far AI_Pick_Enchantment(int player)
     int pick;
 
     spell_status = wizard_records[player].spell_status[0] - 1;
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < NUM_AI_PICKS; i++)
         ai_spell_weights[i] = 0;
     if (spell_status[SPELL_HERB_MASTERY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_HERB_MASTERY] == 0)
-        ai_spell_weights[1] = spell_data[SPELL_HERB_MASTERY].cost / 10;
+        ai_spell_weights[AI_PICK_HERB_MASTERY] = spell_data[SPELL_HERB_MASTERY].cost / 10;
     if (spell_status[SPELL_WIND_MASTERY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_WIND_MASTERY] == 0)
-        ai_spell_weights[2] = spell_data[SPELL_WIND_MASTERY].cost / 10;
+        ai_spell_weights[AI_PICK_WIND_MASTERY] = spell_data[SPELL_WIND_MASTERY].cost / 10;
     if (spell_status[SPELL_AURA_OF_MAJESTY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_AURA_OF_MAJESTY] == 0)
-        ai_spell_weights[3] = spell_data[SPELL_AURA_OF_MAJESTY].cost / 10;
+        ai_spell_weights[AI_PICK_AURA_OF_MAJESTY] = spell_data[SPELL_AURA_OF_MAJESTY].cost / 10;
     if (spell_status[SPELL_GREAT_UNSUMMONING] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[4] = spell_data[SPELL_GREAT_UNSUMMONING].cost / 10;
+        ai_spell_weights[AI_PICK_GREAT_UNSUMMONING] = spell_data[SPELL_GREAT_UNSUMMONING].cost / 10;
     if (spell_status[SPELL_SUPPRESS_MAGIC] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_SUPPRESS_MAGIC] == 0)
-        ai_spell_weights[5] = spell_data[SPELL_SUPPRESS_MAGIC].cost / 10;
+        ai_spell_weights[AI_PICK_SUPPRESS_MAGIC] = spell_data[SPELL_SUPPRESS_MAGIC].cost / 10;
     if (spell_status[SPELL_SPELL_BINDING] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[6] = spell_data[SPELL_SPELL_BINDING].cost / 10;
+        ai_spell_weights[AI_PICK_SPELL_BINDING] = spell_data[SPELL_SPELL_BINDING].cost / 10;
     if (spell_status[SPELL_GREAT_WASTING] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_GREAT_WASTING] == 0)
-        ai_spell_weights[7] = spell_data[SPELL_GREAT_WASTING].cost / 10;
+        ai_spell_weights[AI_PICK_GREAT_WASTING] = spell_data[SPELL_GREAT_WASTING].cost / 10;
     if (spell_status[SPELL_CHAOS_SURGE] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_CHAOS_SURGE] == 0)
-        ai_spell_weights[8] = spell_data[SPELL_CHAOS_SURGE].cost / 10;
+        ai_spell_weights[AI_PICK_CHAOS_SURGE] = spell_data[SPELL_CHAOS_SURGE].cost / 10;
     if (spell_status[SPELL_DOOM_MASTERY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_DOOM_MASTERY] == 0)
-        ai_spell_weights[9] = spell_data[SPELL_DOOM_MASTERY].cost / 10;
+        ai_spell_weights[AI_PICK_DOOM_MASTERY] = spell_data[SPELL_DOOM_MASTERY].cost / 10;
     if (spell_status[SPELL_METEOR_STORM] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_METEOR_STORM] == 0)
-        ai_spell_weights[10] = spell_data[SPELL_METEOR_STORM].cost / 10;
+        ai_spell_weights[AI_PICK_METEOR_STORM] = spell_data[SPELL_METEOR_STORM].cost / 10;
     if (spell_status[SPELL_ARMAGEDDON] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_ARMAGEDDON] == 0)
-        ai_spell_weights[11] = spell_data[SPELL_ARMAGEDDON].cost / 10;
+        ai_spell_weights[AI_PICK_ARMAGEDDON] = spell_data[SPELL_ARMAGEDDON].cost / 10;
     if (spell_status[SPELL_JUST_CAUSE] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_JUST_CAUSE] == 0)
-        ai_spell_weights[12] = spell_data[SPELL_JUST_CAUSE].cost / 10;
+        ai_spell_weights[AI_PICK_JUST_CAUSE] = spell_data[SPELL_JUST_CAUSE].cost / 10;
     if (spell_status[SPELL_PLANAR_SEAL] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_PLANAR_SEAL] == 0
         && More_Myrror_Cities_Than_Human(player))
-        ai_spell_weights[13] = spell_data[SPELL_PLANAR_SEAL].cost / 20;
+        ai_spell_weights[AI_PICK_PLANAR_SEAL] = spell_data[SPELL_PLANAR_SEAL].cost / 20;
     if (spell_status[SPELL_HOLY_ARMS] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_HOLY_ARMS] == 0)
-        ai_spell_weights[14] = spell_data[SPELL_HOLY_ARMS].cost / 10;
+        ai_spell_weights[AI_PICK_HOLY_ARMS] = spell_data[SPELL_HOLY_ARMS].cost / 10;
     if (spell_status[SPELL_CHARM_OF_LIFE] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_CHARM_OF_LIFE] == 0)
-        ai_spell_weights[15] = spell_data[SPELL_CHARM_OF_LIFE].cost / 10;
+        ai_spell_weights[AI_PICK_CHARM_OF_LIFE] = spell_data[SPELL_CHARM_OF_LIFE].cost / 10;
     if (spell_status[SPELL_CRUSADE] == SPELL_STATUS_KNOWN && wizard_records[player].enchantments[GLOBAL_CRUSADE] == 0)
-        ai_spell_weights[16] = spell_data[SPELL_CRUSADE].cost / 10;
+        ai_spell_weights[AI_PICK_CRUSADE] = spell_data[SPELL_CRUSADE].cost / 10;
     if (spell_status[SPELL_ETERNAL_NIGHT] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_ETERNAL_NIGHT] == 0)
-        ai_spell_weights[17] = spell_data[SPELL_ETERNAL_NIGHT].cost / 10;
+        ai_spell_weights[AI_PICK_ETERNAL_NIGHT] = spell_data[SPELL_ETERNAL_NIGHT].cost / 10;
     if (spell_status[SPELL_DEATH_WISH] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[18] = spell_data[SPELL_DEATH_WISH].cost / 10;
+        ai_spell_weights[AI_PICK_DEATH_WISH] = spell_data[SPELL_DEATH_WISH].cost / 10;
     if (spell_status[SPELL_ZOMBIE_MASTERY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_ZOMBIE_MASTERY] == 0)
-        ai_spell_weights[19] = spell_data[SPELL_ZOMBIE_MASTERY].cost / 10;
+        ai_spell_weights[AI_PICK_ZOMBIE_MASTERY] = spell_data[SPELL_ZOMBIE_MASTERY].cost / 10;
     if (spell_status[SPELL_AWARENESS] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_AWARENESS] == 0)
-        ai_spell_weights[20] = spell_data[SPELL_AWARENESS].cost / 10;
+        ai_spell_weights[AI_PICK_AWARENESS] = spell_data[SPELL_AWARENESS].cost / 10;
     if (AI_Life_Spells_Opposed() == 1)
-        for (i = 12; i <= 16; i++)
+        for (i = AI_PICK_JUST_CAUSE; i <= AI_PICK_CRUSADE; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (AI_Nature_Spells_Opposed() == 1)
-        for (i = 1; i <= 1; i++)
+        for (i = AI_PICK_HERB_MASTERY; i <= AI_PICK_HERB_MASTERY; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (AI_Death_Spells_Opposed() == 1)
-        for (i = 17; i <= 19; i++) {
+        for (i = AI_PICK_ETERNAL_NIGHT; i <= AI_PICK_ZOMBIE_MASTERY; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
-                ai_spell_weights[i] = ai_spell_weights[i] / 3;
+                ai_spell_weights[i] /= 3;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
     if (AI_Chaos_Spells_Opposed() == 1)
-        for (i = 7; i <= 11; i++) {
+        for (i = AI_PICK_GREAT_WASTING; i <= AI_PICK_ARMAGEDDON; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
-                ai_spell_weights[i] = ai_spell_weights[i] / 3;
+                ai_spell_weights[i] /= 3;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
-    pick = Pick_By_Weight(ai_spell_weights, 50);
+    pick = Pick_By_Weight(ai_spell_weights, NUM_AI_PICKS);
     switch (pick) {
-    case 1: return SPELL_HERB_MASTERY;
-    case 2: return SPELL_WIND_MASTERY;
-    case 3: return SPELL_AURA_OF_MAJESTY;
-    case 4: return SPELL_GREAT_UNSUMMONING;
-    case 5: return SPELL_SUPPRESS_MAGIC;
-    case 6: return SPELL_SPELL_BINDING;
-    case 7: return SPELL_GREAT_WASTING;
-    case 8: return SPELL_CHAOS_SURGE;
-    case 9: return SPELL_DOOM_MASTERY;
-    case 10: return SPELL_METEOR_STORM;
-    case 11: return SPELL_ARMAGEDDON;
-    case 12: return SPELL_JUST_CAUSE;
-    case 13: return SPELL_PLANAR_SEAL;
-    case 14: return SPELL_HOLY_ARMS;
-    case 15: return SPELL_CHARM_OF_LIFE;
-    case 16: return SPELL_CRUSADE;
-    case 17: return SPELL_ETERNAL_NIGHT;
-    case 18: return SPELL_DEATH_WISH;
-    case 19: return SPELL_ZOMBIE_MASTERY;
-    case 20: return SPELL_AWARENESS;
+    case AI_PICK_HERB_MASTERY: return SPELL_HERB_MASTERY;
+    case AI_PICK_WIND_MASTERY: return SPELL_WIND_MASTERY;
+    case AI_PICK_AURA_OF_MAJESTY: return SPELL_AURA_OF_MAJESTY;
+    case AI_PICK_GREAT_UNSUMMONING: return SPELL_GREAT_UNSUMMONING;
+    case AI_PICK_SUPPRESS_MAGIC: return SPELL_SUPPRESS_MAGIC;
+    case AI_PICK_SPELL_BINDING: return SPELL_SPELL_BINDING;
+    case AI_PICK_GREAT_WASTING: return SPELL_GREAT_WASTING;
+    case AI_PICK_CHAOS_SURGE: return SPELL_CHAOS_SURGE;
+    case AI_PICK_DOOM_MASTERY: return SPELL_DOOM_MASTERY;
+    case AI_PICK_METEOR_STORM: return SPELL_METEOR_STORM;
+    case AI_PICK_ARMAGEDDON: return SPELL_ARMAGEDDON;
+    case AI_PICK_JUST_CAUSE: return SPELL_JUST_CAUSE;
+    case AI_PICK_PLANAR_SEAL: return SPELL_PLANAR_SEAL;
+    case AI_PICK_HOLY_ARMS: return SPELL_HOLY_ARMS;
+    case AI_PICK_CHARM_OF_LIFE: return SPELL_CHARM_OF_LIFE;
+    case AI_PICK_CRUSADE: return SPELL_CRUSADE;
+    case AI_PICK_ETERNAL_NIGHT: return SPELL_ETERNAL_NIGHT;
+    case AI_PICK_DEATH_WISH: return SPELL_DEATH_WISH;
+    case AI_PICK_ZOMBIE_MASTERY: return SPELL_ZOMBIE_MASTERY;
+    case AI_PICK_AWARENESS: return SPELL_AWARENESS;
     }
     return SPELL_NONE;
 }
@@ -1265,105 +1268,105 @@ int far AI_Pick_Hostile_Spell(int player)
     int pick;
 
     spell_status = wizard_records[player].spell_status[0] - 1;
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < NUM_AI_PICKS; i++)
         ai_spell_weights[i] = 0;
     if (spell_status[SPELL_ICE_STORM] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[1] = spell_data[SPELL_ICE_STORM].cost / 10;
+        ai_spell_weights[AI_PICK_ICE_STORM] = spell_data[SPELL_ICE_STORM].cost / 10;
     if (spell_status[SPELL_EARTHQUAKE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[2] = spell_data[SPELL_EARTHQUAKE].cost / 10;
+        ai_spell_weights[AI_PICK_EARTHQUAKE] = spell_data[SPELL_EARTHQUAKE].cost / 10;
     if (spell_status[SPELL_SPELL_BLAST] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[3] = spell_data[SPELL_SPELL_BLAST].cost / 2;
+        ai_spell_weights[AI_PICK_SPELL_BLAST] = spell_data[SPELL_SPELL_BLAST].cost / 2;
     if (spell_status[SPELL_STASIS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[4] = spell_data[SPELL_STASIS].cost / 5;
+        ai_spell_weights[AI_PICK_STASIS] = spell_data[SPELL_STASIS].cost / 5;
     if (spell_status[SPELL_TIME_STOP] == SPELL_STATUS_KNOWN && wizard_records[player].mana >= 3000)
-        ai_spell_weights[5] = spell_data[SPELL_TIME_STOP].cost / 10;
+        ai_spell_weights[AI_PICK_TIME_STOP] = spell_data[SPELL_TIME_STOP].cost / 10;
     if (spell_status[SPELL_CORRUPTION] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[6] = spell_data[SPELL_CORRUPTION].cost / 5;
+        ai_spell_weights[AI_PICK_CORRUPTION] = spell_data[SPELL_CORRUPTION].cost / 5;
     if (spell_status[SPELL_FIRE_STORM] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[7] = spell_data[SPELL_FIRE_STORM].cost / 10;
+        ai_spell_weights[AI_PICK_FIRE_STORM] = spell_data[SPELL_FIRE_STORM].cost / 10;
     /* not under its own Armageddon */
     if (spell_status[SPELL_RAISE_VOLCANO] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_ARMAGEDDON] == 0)
-        ai_spell_weights[8] = spell_data[SPELL_RAISE_VOLCANO].cost / 10;
+        ai_spell_weights[AI_PICK_RAISE_VOLCANO] = spell_data[SPELL_RAISE_VOLCANO].cost / 10;
     if (spell_status[SPELL_CHAOS_RIFT] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[10] = spell_data[SPELL_CHAOS_RIFT].cost / 3;
+        ai_spell_weights[AI_PICK_CHAOS_RIFT] = spell_data[SPELL_CHAOS_RIFT].cost / 3;
     if (spell_status[SPELL_CALL_THE_VOID] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[11] = spell_data[SPELL_CALL_THE_VOID].cost / 2;
+        ai_spell_weights[AI_PICK_CALL_THE_VOID] = spell_data[SPELL_CALL_THE_VOID].cost / 2;
     if (spell_status[SPELL_FAMINE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[12] = spell_data[SPELL_FAMINE].cost / 5;
+        ai_spell_weights[AI_PICK_FAMINE] = spell_data[SPELL_FAMINE].cost / 5;
     if (spell_status[SPELL_WARP_NODE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[13] = spell_data[SPELL_WARP_NODE].cost / 3;
+        ai_spell_weights[AI_PICK_WARP_NODE] = spell_data[SPELL_WARP_NODE].cost / 3;
     if (spell_status[SPELL_BLACK_WIND] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[14] = spell_data[SPELL_BLACK_WIND].cost / 10;
+        ai_spell_weights[AI_PICK_BLACK_WIND] = spell_data[SPELL_BLACK_WIND].cost / 10;
     if (spell_status[SPELL_DRAIN_POWER] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[15] = spell_data[SPELL_DRAIN_POWER].cost / 5;
+        ai_spell_weights[AI_PICK_DRAIN_POWER] = spell_data[SPELL_DRAIN_POWER].cost / 5;
     if (spell_status[SPELL_EVIL_PRESENCE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[16] = spell_data[SPELL_EVIL_PRESENCE].cost / 5;
+        ai_spell_weights[AI_PICK_EVIL_PRESENCE] = spell_data[SPELL_EVIL_PRESENCE].cost / 5;
     if (spell_status[SPELL_SUBVERSION] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[17] = spell_data[SPELL_SUBVERSION].cost / 10;
+        ai_spell_weights[AI_PICK_SUBVERSION] = spell_data[SPELL_SUBVERSION].cost / 10;
     if (spell_status[SPELL_PESTILENCE] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[18] = spell_data[SPELL_PESTILENCE].cost / 2;
+        ai_spell_weights[AI_PICK_PESTILENCE] = spell_data[SPELL_PESTILENCE].cost / 2;
     if (spell_status[SPELL_CURSED_LANDS] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[19] = spell_data[SPELL_CURSED_LANDS].cost / 5;
+        ai_spell_weights[AI_PICK_CURSED_LANDS] = spell_data[SPELL_CURSED_LANDS].cost / 5;
     if (spell_status[SPELL_CRUEL_UNMINDING] == SPELL_STATUS_KNOWN)
-        ai_spell_weights[20] = spell_data[SPELL_CRUEL_UNMINDING].cost / 5;
+        ai_spell_weights[AI_PICK_CRUEL_UNMINDING] = spell_data[SPELL_CRUEL_UNMINDING].cost / 5;
     if (Wizard_Knows_Any_City(player) == 0) {
-        ai_spell_weights[16] = 0;
-        ai_spell_weights[19] = 0;
-        ai_spell_weights[18] = 0;
-        ai_spell_weights[12] = 0;
-        ai_spell_weights[2] = 0;
-        ai_spell_weights[10] = 0;
-        ai_spell_weights[6] = 0;
-        ai_spell_weights[8] = 0;
-        ai_spell_weights[11] = 0;
-        ai_spell_weights[13] = 0;
+        ai_spell_weights[AI_PICK_EVIL_PRESENCE] = 0;
+        ai_spell_weights[AI_PICK_CURSED_LANDS] = 0;
+        ai_spell_weights[AI_PICK_PESTILENCE] = 0;
+        ai_spell_weights[AI_PICK_FAMINE] = 0;
+        ai_spell_weights[AI_PICK_EARTHQUAKE] = 0;
+        ai_spell_weights[AI_PICK_CHAOS_RIFT] = 0;
+        ai_spell_weights[AI_PICK_CORRUPTION] = 0;
+        ai_spell_weights[AI_PICK_RAISE_VOLCANO] = 0;
+        ai_spell_weights[AI_PICK_CALL_THE_VOID] = 0;
+        ai_spell_weights[AI_PICK_WARP_NODE] = 0;
     }
     if (AI_Nature_Spells_Opposed() == 1)
-        for (i = 1; i <= 2; i++)
+        for (i = AI_PICK_ICE_STORM; i <= AI_PICK_EARTHQUAKE; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (AI_Death_Spells_Opposed() == 1)
-        for (i = 12; i <= 20; i++) {
+        for (i = AI_PICK_FAMINE; i <= AI_PICK_CRUEL_UNMINDING; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
-                ai_spell_weights[i] = ai_spell_weights[i] / 3;
+                ai_spell_weights[i] /= 3;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
     /* BUG: under Tranquility or Nature's Wrath the computer picks Corruption as often as ever,
-       while every other Chaos spell here is cut. Its slot, 6, lies outside the slots 7 to 11
+       while every other Chaos spell here is cut. Its place, AI_PICK_CORRUPTION, lies before those
        lowered here. */
     if (AI_Chaos_Spells_Opposed() == 1)
-        for (i = 7; i <= 11; i++) {
+        for (i = AI_PICK_FIRE_STORM; i <= AI_PICK_CALL_THE_VOID; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
-                ai_spell_weights[i] = ai_spell_weights[i] / 3;
+                ai_spell_weights[i] /= 3;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
-    pick = Pick_By_Weight(ai_spell_weights, 50);
+    pick = Pick_By_Weight(ai_spell_weights, NUM_AI_PICKS);
     switch (pick) {
-    case 1: return SPELL_ICE_STORM;
-    case 2: return SPELL_EARTHQUAKE;
-    case 3: return SPELL_SPELL_BLAST;
-    case 4: return SPELL_STASIS;
-    case 5: return SPELL_TIME_STOP;
-    case 6: return SPELL_CORRUPTION;
-    case 7: return SPELL_FIRE_STORM;
-    case 8: return SPELL_RAISE_VOLCANO;
-    case 10: return SPELL_CHAOS_RIFT;
-    case 11: return SPELL_CALL_THE_VOID;
-    case 12: return SPELL_FAMINE;
-    case 13: return SPELL_WARP_NODE;
-    case 14: return SPELL_BLACK_WIND;
-    case 15: return SPELL_DRAIN_POWER;
-    case 16: return SPELL_EVIL_PRESENCE;
-    case 17: return SPELL_SUBVERSION;
-    case 18: return SPELL_PESTILENCE;
-    case 19: return SPELL_CURSED_LANDS;
-    case 20: return SPELL_CRUEL_UNMINDING;
+    case AI_PICK_ICE_STORM: return SPELL_ICE_STORM;
+    case AI_PICK_EARTHQUAKE: return SPELL_EARTHQUAKE;
+    case AI_PICK_SPELL_BLAST: return SPELL_SPELL_BLAST;
+    case AI_PICK_STASIS: return SPELL_STASIS;
+    case AI_PICK_TIME_STOP: return SPELL_TIME_STOP;
+    case AI_PICK_CORRUPTION: return SPELL_CORRUPTION;
+    case AI_PICK_FIRE_STORM: return SPELL_FIRE_STORM;
+    case AI_PICK_RAISE_VOLCANO: return SPELL_RAISE_VOLCANO;
+    case AI_PICK_CHAOS_RIFT: return SPELL_CHAOS_RIFT;
+    case AI_PICK_CALL_THE_VOID: return SPELL_CALL_THE_VOID;
+    case AI_PICK_FAMINE: return SPELL_FAMINE;
+    case AI_PICK_WARP_NODE: return SPELL_WARP_NODE;
+    case AI_PICK_BLACK_WIND: return SPELL_BLACK_WIND;
+    case AI_PICK_DRAIN_POWER: return SPELL_DRAIN_POWER;
+    case AI_PICK_EVIL_PRESENCE: return SPELL_EVIL_PRESENCE;
+    case AI_PICK_SUBVERSION: return SPELL_SUBVERSION;
+    case AI_PICK_PESTILENCE: return SPELL_PESTILENCE;
+    case AI_PICK_CURSED_LANDS: return SPELL_CURSED_LANDS;
+    case AI_PICK_CRUEL_UNMINDING: return SPELL_CRUEL_UNMINDING;
     }
     return SPELL_NONE;
 }
@@ -1388,111 +1391,110 @@ int far AI_Pick_City_Spell(int player)
     int i;
 
     spell_status = wizard_records[player].spell_status[0] - 1;
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < NUM_AI_PICKS; i++)
         ai_spell_weights[i] = 0;
     if (spell_status[SPELL_WALL_OF_STONE] == SPELL_STATUS_KNOWN && AI_Find_Wall_Of_Stone_City(player, &city) == 1)
-        ai_spell_weights[1] = game_turn / 6;
+        ai_spell_weights[AI_PICK_WALL_OF_STONE] = game_turn / 6;
     if (spell_status[SPELL_TRANSMUTE] == SPELL_STATUS_KNOWN && AI_Find_Transmute_Square(player, &x, &y, &plane) == 1)
-        ai_spell_weights[2] = 200;
+        ai_spell_weights[AI_PICK_TRANSMUTE] = 200;
     if (spell_status[SPELL_CHANGE_TERRAIN] == SPELL_STATUS_KNOWN
         && AI_Find_Change_Terrain_Square(player, &x, &y, &plane) == 1)
-        ai_spell_weights[3] = 50;
+        ai_spell_weights[AI_PICK_CHANGE_TERRAIN] = 50;
     if (spell_status[SPELL_MOVE_FORTRESS] == SPELL_STATUS_KNOWN && AI_Find_Move_Fortress_City(player, &city) == 1)
-        ai_spell_weights[5] = game_turn / 15;
+        ai_spell_weights[AI_PICK_MOVE_FORTRESS] = game_turn / 15;
     if (spell_status[SPELL_EARTH_GATE] == SPELL_STATUS_KNOWN && AI_Find_Earth_Gate_City(player, &city) == 1)
-        ai_spell_weights[6] = game_turn / 15;
+        ai_spell_weights[AI_PICK_EARTH_GATE] = game_turn / 15;
     if (spell_status[SPELL_GAIAS_BLESSING] == SPELL_STATUS_KNOWN && AI_Find_Gaias_Blessing_City(player, &city) == 1)
-        ai_spell_weights[7] = 300;
+        ai_spell_weights[AI_PICK_GAIAS_BLESSING] = 300;
     if (spell_status[SPELL_FLYING_FORTRESS] == SPELL_STATUS_KNOWN && AI_Find_Flying_Fortress_City(player, &city) == 1)
-        ai_spell_weights[8] = 100;
+        ai_spell_weights[AI_PICK_FLYING_FORTRESS] = 100;
     if (spell_status[SPELL_WALL_OF_FIRE] == SPELL_STATUS_KNOWN && AI_Find_Wall_Of_Fire_City(player, &city) == 1)
-        ai_spell_weights[9] = game_turn / 20;
+        ai_spell_weights[AI_PICK_WALL_OF_FIRE] = game_turn / 20;
     if (spell_status[SPELL_HEAVENLY_LIGHT] == SPELL_STATUS_KNOWN && AI_Find_Heavenly_Light_City(player, &city) == 1)
-        ai_spell_weights[10] = game_turn / 25;
+        ai_spell_weights[AI_PICK_HEAVENLY_LIGHT] = game_turn / 25;
     if (spell_status[SPELL_STREAM_OF_LIFE] == SPELL_STATUS_KNOWN && AI_Find_Stream_Of_Life_City(player, &city) == 1)
-        ai_spell_weights[11] = game_turn / 10;
+        ai_spell_weights[AI_PICK_STREAM_OF_LIFE] = game_turn / 10;
     if (spell_status[SPELL_INSPIRATIONS] == SPELL_STATUS_KNOWN && AI_Find_Inspirations_City(player, &city) == 1)
-        ai_spell_weights[12] = 300;
+        ai_spell_weights[AI_PICK_INSPIRATIONS] = 300;
     if (spell_status[SPELL_PROSPERITY] == SPELL_STATUS_KNOWN && AI_Find_Prosperity_City(player, &city) == 1)
-        ai_spell_weights[13] = 300;
+        ai_spell_weights[AI_PICK_PROSPERITY] = 300;
     /* never chosen */
     if (spell_status[SPELL_ASTRAL_GATE] == SPELL_STATUS_KNOWN
         && AI_Pick_Astral_Gate_City(player, &city) == 1)
-        ai_spell_weights[14] = 0;
+        ai_spell_weights[AI_PICK_ASTRAL_GATE] = 0;
     if (spell_status[SPELL_DARK_RITUALS] == SPELL_STATUS_KNOWN && AI_Pick_Dark_Rituals_City(player, &city) == 1)
-        ai_spell_weights[15] = 100;
+        ai_spell_weights[AI_PICK_DARK_RITUALS] = 100;
     if (spell_status[SPELL_CLOUD_OF_SHADOW] == SPELL_STATUS_KNOWN && AI_Pick_Cloud_Of_Shadow_City(player, &city) == 1)
-        ai_spell_weights[16] = game_turn / 20;
+        ai_spell_weights[AI_PICK_CLOUD_OF_SHADOW] = game_turn / 20;
     if (spell_status[SPELL_SPELL_WARD] == SPELL_STATUS_KNOWN && AI_Pick_Spell_Ward_City(player, &city, &realm) == 1)
-        ai_spell_weights[17] = 100;
+        ai_spell_weights[AI_PICK_SPELL_WARD] = 100;
     if (spell_status[SPELL_CONSECRATION] == SPELL_STATUS_KNOWN && AI_Pick_Consecration_City(player, &city) == 1)
-        ai_spell_weights[18] = 100;
+        ai_spell_weights[AI_PICK_CONSECRATION] = 100;
     if (spell_status[SPELL_WALL_OF_DARKNESS] == SPELL_STATUS_KNOWN && AI_Find_Wall_Of_Darkness_City(player, &city) == 1)
-        ai_spell_weights[19] = game_turn / 20;
+        ai_spell_weights[AI_PICK_WALL_OF_DARKNESS] = game_turn / 20;
     if (spell_status[SPELL_ALTAR_OF_BATTLE] == SPELL_STATUS_KNOWN && AI_Find_Altar_Of_Battle_City(player, &city) == 1)
-        ai_spell_weights[20] = 50;
+        ai_spell_weights[AI_PICK_ALTAR_OF_BATTLE] = 50;
     if (AI_Life_Spells_Opposed() == 1) {
-        for (i = 10; i <= 14; i++)
+        for (i = AI_PICK_HEAVENLY_LIGHT; i <= AI_PICK_ASTRAL_GATE; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
-        ai_spell_weights[18] = ai_spell_weights[18] * 2 / 3;
-        ai_spell_weights[20] = ai_spell_weights[20] * 2 / 3;
+        ai_spell_weights[AI_PICK_CONSECRATION] = ai_spell_weights[AI_PICK_CONSECRATION] * 2 / 3;
+        ai_spell_weights[AI_PICK_ALTAR_OF_BATTLE] = ai_spell_weights[AI_PICK_ALTAR_OF_BATTLE] * 2 / 3;
     }
     if (AI_Nature_Spells_Opposed() == 1)
-        for (i = 1; i <= 7; i++)
+        for (i = AI_PICK_WALL_OF_STONE; i <= AI_PICK_GAIAS_BLESSING; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (AI_Death_Spells_Opposed() == 1) {
-        for (i = 15; i <= 16; i++) {
+        for (i = AI_PICK_DARK_RITUALS; i <= AI_PICK_CLOUD_OF_SHADOW; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else if (ai_spell_weights[i] < 50)
-                ai_spell_weights[i] = ai_spell_weights[i] / 3;
+                ai_spell_weights[i] /= 3;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] / 2;
         }
-        i = 19;
+        i = AI_PICK_WALL_OF_DARKNESS;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
         else if (ai_spell_weights[i] < 50)
-            ai_spell_weights[i] = ai_spell_weights[i] / 3;
+            ai_spell_weights[i] /= 3;
         else
             ai_spell_weights[i] = ai_spell_weights[i] / 2;
     }
     if (AI_Chaos_Spells_Opposed() == 1) {
-        i = 9;
+        i = AI_PICK_WALL_OF_FIRE;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
         else if (ai_spell_weights[i] < 50)
-            ai_spell_weights[i] = ai_spell_weights[i] / 3;
+            ai_spell_weights[i] /= 3;
         else
             ai_spell_weights[i] = ai_spell_weights[i] / 2;
     }
-    pick = Pick_By_Weight(ai_spell_weights, 50);
+    pick = Pick_By_Weight(ai_spell_weights, NUM_AI_PICKS);
     switch (pick) {
-    case 1: return SPELL_WALL_OF_STONE;
-    case 2: return SPELL_TRANSMUTE;
-    case 3: return SPELL_CHANGE_TERRAIN;
-    case 5: return SPELL_MOVE_FORTRESS;
-    case 6: return SPELL_EARTH_GATE;
-    case 7: return SPELL_GAIAS_BLESSING;
-    case 8: return SPELL_FLYING_FORTRESS;
-    case 9: return SPELL_WALL_OF_FIRE;
-    case 10: return SPELL_HEAVENLY_LIGHT;
-    case 11: return SPELL_STREAM_OF_LIFE;
-    case 12: return SPELL_INSPIRATIONS;
-    case 13: return SPELL_PROSPERITY;
-    case 14: return SPELL_ASTRAL_GATE;
-    case 15: return SPELL_DARK_RITUALS;
-    case 16: return SPELL_CLOUD_OF_SHADOW;
-    case 17: return SPELL_SPELL_WARD;
-    case 18: return SPELL_CONSECRATION;
-    case 19: return SPELL_WALL_OF_DARKNESS;
-    case 20: return SPELL_ALTAR_OF_BATTLE;
+    case AI_PICK_WALL_OF_STONE: return SPELL_WALL_OF_STONE;
+    case AI_PICK_TRANSMUTE: return SPELL_TRANSMUTE;
+    case AI_PICK_CHANGE_TERRAIN: return SPELL_CHANGE_TERRAIN;
+    case AI_PICK_MOVE_FORTRESS: return SPELL_MOVE_FORTRESS;
+    case AI_PICK_EARTH_GATE: return SPELL_EARTH_GATE;
+    case AI_PICK_GAIAS_BLESSING: return SPELL_GAIAS_BLESSING;
+    case AI_PICK_FLYING_FORTRESS: return SPELL_FLYING_FORTRESS;
+    case AI_PICK_WALL_OF_FIRE: return SPELL_WALL_OF_FIRE;
+    case AI_PICK_HEAVENLY_LIGHT: return SPELL_HEAVENLY_LIGHT;
+    case AI_PICK_STREAM_OF_LIFE: return SPELL_STREAM_OF_LIFE;
+    case AI_PICK_INSPIRATIONS: return SPELL_INSPIRATIONS;
+    case AI_PICK_PROSPERITY: return SPELL_PROSPERITY;
+    case AI_PICK_ASTRAL_GATE: return SPELL_ASTRAL_GATE;
+    case AI_PICK_DARK_RITUALS: return SPELL_DARK_RITUALS;
+    case AI_PICK_CLOUD_OF_SHADOW: return SPELL_CLOUD_OF_SHADOW;
+    case AI_PICK_SPELL_WARD: return SPELL_SPELL_WARD;
+    case AI_PICK_CONSECRATION: return SPELL_CONSECRATION;
+    case AI_PICK_WALL_OF_DARKNESS: return SPELL_WALL_OF_DARKNESS;
+    case AI_PICK_ALTAR_OF_BATTLE: return SPELL_ALTAR_OF_BATTLE;
     }
     return SPELL_NONE;
 }
 
-/* Global enchantments by index in a wizard's record: 1 Evil Omens, 8 Nature's Wrath,
-   15 Tranquility, 16 Life Force. Each test below counts the asking wizard too. */
+/* Each test below counts the asking wizard too. */
 
 /* Returns 1 if any wizard has Evil Omens, which hinders Life spells, else 0. */
 int far AI_Life_Spells_Opposed(void)
@@ -2037,8 +2039,8 @@ int far AI_Pick_Spell_Ward_City(int owner, int *city, int *realm)
 
     best_city = -1;
     max_value = 0;
-    human_primary = wizard_records[0].primary_realm;
-    human_secondary = wizard_records[0].secondary_realm;
+    human_primary = wizard_records[PLAYER_HUMAN].primary_realm;
+    human_secondary = wizard_records[PLAYER_HUMAN].secondary_realm;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner != owner)
             continue;
@@ -2115,8 +2117,8 @@ int far AI_Pick_Consecration_City(int owner, int *city)
 
     best_city = -1;
     max_value = 0;
-    human_primary = wizard_records[0].primary_realm;
-    human_secondary = wizard_records[0].secondary_realm;
+    human_primary = wizard_records[PLAYER_HUMAN].primary_realm;
+    human_secondary = wizard_records[PLAYER_HUMAN].secondary_realm;
     if (human_primary == REALM_DEATH || human_secondary == REALM_DEATH || human_primary == REALM_CHAOS
         || human_secondary == REALM_CHAOS || Roll_Die(10) == 1)
         for (i = 0; i < city_count; i++)
@@ -2148,7 +2150,7 @@ void far Unused_Debug_List_Known_Spells(int player)
        Unused_Debug_List_Known_Spells. */
     for (spell = SPELL_NONE; spell < SPELL_CREATE_ARTIFACT; spell++) {
         if (spell_status[spell] == SPELL_STATUS_KNOWN) {
-            Far_String_Copy(near_buffer, 0, &spell_data[spell]);
+            Far_String_Copy(near_buffer, 0, spell_data[spell].name);
             Draw_Debug_String(20, row, near_buffer);
             row++;
         }
@@ -2166,7 +2168,7 @@ int far AI_Quit_Spell_Not_Found(int spell)
 {
     if (Is_Debug_Disabled() == 1)
         return 0;
-    Far_String_Copy(near_buffer, 0, &spell_data[spell]);
+    Far_String_Copy(near_buffer, 0, spell_data[spell].name);
     strcat(near_buffer, " could not be found for CP.");
     Quit_With_Message(near_buffer);
 }
@@ -2243,8 +2245,8 @@ void far AI_Cancel_Harmful_Enchantments(int player)
 }
 
 /*
- * The computer player's target city for a city spell: for target kind 5 (its own city) the
- * spell's own picker; for kind 6 (an enemy city: a curse, Earthquake or Call the Void) the city it
+ * The computer player's target city for a city spell: for its own city the
+ * spell's own picker; for an enemy city (a curse, Earthquake or Call the Void) the city it
  * knows of with the highest ai_city_enemy_value that has no Consecration, ward or the curse already.
  * Stores the city_list index in *city and returns 1, or 0 if none; a spell it does not list
  * goes to AI_Quit_Spell_Not_Found.
@@ -2259,7 +2261,7 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
     int best_city;
     int max_value;
 
-    if (target_kind == 5) {
+    if (target_kind == TARGET_FRIENDLY_CITY) {
         switch (spell) {
         case SPELL_WALL_OF_DARKNESS: return AI_Find_Wall_Of_Darkness_City(player, city);
         case SPELL_WALL_OF_STONE: return AI_Find_Wall_Of_Stone_City(player, city);
@@ -2280,7 +2282,7 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
         case SPELL_GAIAS_BLESSING: return AI_Find_Gaias_Blessing_City(player, city);
         default: AI_Quit_Spell_Not_Found(spell);
         }
-    } else if (target_kind == 6) {
+    } else if (target_kind == TARGET_ENEMY_CITY) {
         if (spell == SPELL_EARTHQUAKE || spell == SPELL_CHAOS_RIFT || spell == SPELL_CALL_THE_VOID)
             death_curse = 0;
         else if (spell == SPELL_EVIL_PRESENCE || spell == SPELL_CURSED_LANDS || spell == SPELL_PESTILENCE
@@ -2353,7 +2355,7 @@ int far Wizard_Knows_Any_City(int player)
     return 0;
 }
 /*
- * The computer player's target unit for a unit spell (target kind 0): passes the spell's
+ * The computer player's target unit for a unit spell: passes the spell's
  * enchantment bit and limits to AI_Pick_Unit_Enchantment_Target, which stores the unit in *unit.
  * Returns 1 if it found one, else 0; Blur is never cast. Chaos Channels and Lycanthropy, whose
  * special routines call it too, pass no bit; Word of Recall, which Cast_Word_Of_Recall passes,
@@ -2361,7 +2363,7 @@ int far Wizard_Knows_Any_City(int player)
  */
 int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int player)
 {
-    if (target_kind == 0) {
+    if (target_kind == TARGET_FRIENDLY_UNIT) {
         switch (spell) {
         case SPELL_RESIST_ELEMENTS:
             return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_RESIST_ELEMENTS, unit, 0, 0, 0, 0,
@@ -2444,8 +2446,7 @@ int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int pla
    Catapult and the first two Barbarian units); movement_spell (Water Walking, Flight, Planar Travel)
    admits Floating Island and rates units whose type flies or swims at 0. */
 int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic,
-    int fantastic_only,
-                  int above_type_28, int movement_spell, int unused)
+    int fantastic_only, int above_type_28, int movement_spell, int unused)
 {
     int value;
     int best;
@@ -2542,7 +2543,7 @@ int far AI_Pick_Warp_Node_Target(int *node, int spell)
     if (spell != SPELL_WARP_NODE || ai_num_hostile_wizards == 0)
         return 0;
     if (Roll_Die(2) == 1)
-        target_wizard = 0;
+        target_wizard = PLAYER_HUMAN;
     else
         /* BUG: the computer may aim Warp Node at a wizard it is not hostile to, or at its own
            nodes. The roll, 1 to ai_num_hostile_wizards, is taken as a wizard number instead of
@@ -2551,7 +2552,7 @@ int far AI_Pick_Warp_Node_Target(int *node, int spell)
         target_wizard = Roll_Die(ai_num_hostile_wizards);
     best_node = -1;
     max_power = 0;
-    for (i = 0; i < 30; i++)
+    for (i = 0; i < NUM_NODES; i++)
         /* BUG: the computer's Warp Node never warps a fresh node, only one already warped, to no
            effect. The test takes only nodes with NODE_WARPED, which Warp Node sets and the human
            player's own casting refuses. Fixed in CP 1.60 (W510AI). */
@@ -2584,10 +2585,10 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
        Magic, and those that work against its realms, as Tranquility against a Chaos wizard.
        weights is signed char, as the code compares it, so the weights of 200 and 250 wrap below 0
        and never win. Fixed in CP 1.60 (W238FIX). */
-    char weights[6][25];
+    char weights[NUM_PLAYERS][NUM_GLOBAL_ENCHANTMENTS + 1];
 
     for (i = 0; i < 6; i++)
-        for (j = 0; j < 25; j++)
+        for (j = 0; j < NUM_GLOBAL_ENCHANTMENTS + 1; j++)
             weights[i][j] = 0;
     other = 0;
     if (spell == SPELL_SPELL_BINDING) {
@@ -2655,10 +2656,10 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
                 weights[other][23] = 1;
         }
         best_enchantment = -1;
-        best_wizard = -1;
+        best_wizard = PLAYER_NONE;
         max_weight = 0;
-        for (other = 0; other < 6; other++)
-            for (i = 0; i < 25; i++)
+        for (other = 0; other < NUM_PLAYERS; other++)
+            for (i = 0; i < NUM_GLOBAL_ENCHANTMENTS + 1; i++)
                 if (weights[other][i] > max_weight) {
                     best_wizard = other;
                     max_weight = weights[other][i];
@@ -2762,10 +2763,10 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
                 weights[other][23] = 1;
         }
         best_enchantment = -1;
-        best_wizard = -1;
+        best_wizard = PLAYER_NONE;
         max_weight = 0;
         for (other = 0; other < num_players; other++)
-            for (i = 0; i < 25; i++)
+            for (i = 0; i < NUM_GLOBAL_ENCHANTMENTS + 1; i++)
                 if (weights[other][i] > max_weight) {
                     best_wizard = other;
                     max_weight = weights[other][i];
@@ -2809,7 +2810,7 @@ int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int
         return AI_Pick_Natures_Cures_Square(owner, out_x, out_y, out_plane);
     else
         AI_Quit_Spell_Not_Found(spell);
-    unused_kind = target_kind;  /* an unused local the code stores target_kind in, kept for the bytes */
+    unused_kind = target_kind;  /* never read */
 }
 /* The computer wizard's Ice Storm, Fire Storm, Black Wind or Stasis target: stores the square of the
    strongest enemy group within 2 squares of one of owner's cities (3 with City Walls, 5 with an
@@ -2826,7 +2827,7 @@ int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_p
     int y;
     int plane;
     register int i;
-    register int j;
+    int j;
 
     best_x = -1;
     best_strength = 0;
@@ -2898,7 +2899,7 @@ int far AI_Pick_Floating_Island_Square(int owner, int *out_x, int *out_y, int *o
     int tries;
     int city;
     register int r;
-    register int found;
+    int found;
 
     unused_owner = owner;
     found = 0;
@@ -2978,7 +2979,7 @@ int far AI_Pick_Enchant_Road_Square(int owner, int *out_x, int *out_y, int *out_
     int has_enchanted_road;
     int unused_owner;
     register int i;
-    register int best;
+    int best;
 
     unused_owner = owner;
     best = -1;
@@ -3028,10 +3029,11 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
     int best_city;
     int best_unit;
     int landmass;
-    register int i;
+    int i;
 
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == 0 && city_list[i].city_spells[CITY_SPELL_FLYING_FORTRESS] != 0 && Roll_Die(2) == 1) {
+        if (city_list[i].owner == PLAYER_HUMAN && city_list[i].city_spells[CITY_SPELL_FLYING_FORTRESS] != 0
+            && Roll_Die(2) == 1) {
             *out_x = city_list[i].x;
             *out_y = city_list[i].y;
             *out_plane = city_list[i].plane;
@@ -3039,7 +3041,7 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
         }
     best_node = -1;
     max = 0;
-    for (i = 0; i < 30; i++)
+    for (i = 0; i < NUM_NODES; i++)
         if (magic_nodes[i].owner == owner && (magic_nodes[i].flags & NODE_WARPED) > 0 && magic_nodes[i].power > max) {
             best_node = i;
             max = magic_nodes[i].power;
@@ -3072,7 +3074,7 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
     best_unit = -1;
     max = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner != 0)
+        if (unit_list[i].owner != PLAYER_HUMAN)
             continue;
         if (unit_list[i].enchantments == 0)
             continue;
@@ -3243,7 +3245,7 @@ int far Unused_AI_Pick_Enemy_Flat_Square(int owner, int *out_x, int *out_y, int 
    strongest whose Myrror square takes it (sailable for a group with a transport, else land) and
    returns 1; else 0. The first parameter, the owner, is the loop index, overwritten before use, as
    the code does. */
-int far AI_Pick_Plane_Shift_Square(register int i, int *out_x, int *out_y, int *out_plane)
+int far AI_Pick_Plane_Shift_Square(int i, int *out_x, int *out_y, int *out_plane)
 {
     int best_strength;
     int strength;
@@ -3264,11 +3266,11 @@ int far AI_Pick_Plane_Shift_Square(register int i, int *out_x, int *out_y, int *
         if (strength <= best_strength)
             continue;
         if (ai_own_groups[i].flags & AI_GROUP_TRANSPORT) {
-            if (Square_Is_Sailable(ai_own_groups[i].x, ai_own_groups[i].y, 1) == 1) {
+            if (Square_Is_Sailable(ai_own_groups[i].x, ai_own_groups[i].y, PLANE_MYRROR) == 1) {
                 best = i;
                 best_strength = strength;
             }
-        } else if (Wrapped_Square_Is_Ocean_Or_Shore(ai_own_groups[i].x, ai_own_groups[i].y, 1) == 0) {
+        } else if (Wrapped_Square_Is_Ocean_Or_Shore(ai_own_groups[i].x, ai_own_groups[i].y, PLANE_MYRROR) == 0) {
             best = i;
             best_strength = strength;
         }
@@ -3353,7 +3355,7 @@ int far More_Myrror_Cities_Than_Human(int owner)
        the human player's cities on Myrror. human_arcanus and human_myrror are never set to 0, so
        the human's cities are counted on top of it. */
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == 0) {
+        if (city_list[i].owner == PLAYER_HUMAN) {
             if (city_list[i].plane == PLANE_ARCANUS)
                 human_arcanus++;
             else
@@ -3420,7 +3422,7 @@ int far AI_Pick_Summoning_Circle_City(int owner, int *city)
     int best_plane;
     int plane;
     int score;
-    register int i;
+    int i;
 
     fortress_city = -1;
     circle_city = -1;
@@ -3439,7 +3441,7 @@ int far AI_Pick_Summoning_Circle_City(int owner, int *city)
         summoning_circle_countdown[owner] = Roll_Die(50) + Roll_Die(50);
         *city = fortress_city;
         return 1;
-    } else {  /* the else, though the branch above returns, is needed for the bytes */
+    } else {
         summoning_circle_countdown[owner] = Roll_Die(30) + 20;
         best = -100;
         best_landmass = -1;
@@ -3496,7 +3498,7 @@ int far Summoning_Circle_At_Fortress(int owner)
 {
     int fortress_city;
     int circle_city;
-    register int i;
+    int i;
 
     fortress_city = -1;
     circle_city = -1;

@@ -6,9 +6,9 @@ void far Load_Battle_Unit_From_Unit_Type(int unit_type, struct Battle_Unit far *
     /* A battle unit's first 0x22 bytes take the unit type's stats from melee on; the copy's last
        2 bytes lie past the record (the next unit type's name) and fill combat_spells, which
        Load_Battle_Unit clears and this does not. */
-    Far_Copy(record, &unit_types[unit_type].melee, 0x24);
+    Far_Copy(record, (void far *)&unit_types[unit_type].melee, sizeof(struct Unit_Type));
     record->front_figure_damage = 0;
-    record->weapon_quality = 0;
+    record->weapon_quality = QUALITY_NORMAL;
     record->melee_bonus = 0;
     record->range_bonus = 0;
     record->defense_bonus = 0;
@@ -38,7 +38,7 @@ void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)
     int entry;
     char file_number[6];
     char file_name[20];
-    register int unit_type;
+    int unit_type;
     if (is_unit_type == 1)
         unit_type = unit_or_type;
     else
@@ -61,10 +61,10 @@ void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
 {
     long enchantments;
     signed char mutations;
-    register int i, n;
+    int i, n;
     enchantments = unit_list[unit].enchantments;
     n = 0;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < NUM_UNIT_ENCHANTMENTS; i++) {
         if (enchantments & unit_enchantment_table[i].flag) {
             strcpy(names[n], unit_enchantment_table[i].name);
             n++;
@@ -98,7 +98,7 @@ void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
         figures = battle_unit->figures;
         owner = unit_list[unit].owner;
         banner = wizard_records[owner].banner;
-        /* spell 111, Hydra: its unit is drawn as one figure, its figures being its heads */
+        /* Hydra: its unit is drawn as one figure, its figures being its heads */
         if (spell_data[SPELL_HYDRA].effect.w == unit_type)
             figures = 1;
     }
@@ -199,10 +199,10 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
     int other_wind_walker;
     int self_wind_walker;
     int group_dies;
-    int group[9];
-    register int i;
+    int group[MAX_STACK_UNITS];
+    int i;
     spell_idx = -1;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < NUM_UNIT_ENCHANTMENTS; i++) {
         if (unit_enchantment_table[i].flag == enchantment) {
             spell_idx = i;
             break;
@@ -290,7 +290,6 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
 /* Turns a unit's enchantment (its bit in unit_list enchantments) on if off, off if on. */
 void far Toggle_Unit_Enchantment(int unit, long enchantment)
 {
-    /* written out, not ^=, which compiles to other bytes */
     unit_list[unit].enchantments = unit_list[unit].enchantments ^ enchantment;
 }
 
@@ -308,7 +307,7 @@ void far Unused_Disband_Stranded_Unit(int unit)
     int unused;
     int capacity;
     int passengers;
-    int group[9];
+    int group[MAX_STACK_UNITS];
     int i;
 
     stranded = 0;
@@ -382,8 +381,8 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
     int self_wind_walker;
     int carries_group;
     int n;
-    int group[9];
-    register int i;
+    int group[MAX_STACK_UNITS];
+    int i;
 
     n = 0;
     *passenger_count = 0;

@@ -10,7 +10,7 @@ int completed_building;
 void far Delete_Dead_Units(void)
 {
     register int unit;
-    register int player;
+    int player;
     int hero;
     int unused_unit_type;  /* read and never used; the original reads it */
     unit = 0;
@@ -19,7 +19,7 @@ void far Delete_Dead_Units(void)
         if (unit_list[unit].owner < 0 || unit_list[unit].owner > PLAYER_NEUTRAL) {
             Far_Delete_Record(unit, unit_list, sizeof(struct Overland_Unit), unit_count);
             for (player = 0; player < num_players; player++) {
-                for (hero = 0; hero < 6; hero++) {
+                for (hero = 0; hero < MAX_HIRED_HEROES; hero++) {
                     if (wizard_records[player].heroes[hero].unit_idx != -1 &&
                         wizard_records[player].heroes[hero].unit_idx > unit)
                         wizard_records[player].heroes[hero].unit_idx--;
@@ -36,7 +36,7 @@ void far Delete_Dead_Units(void)
    counting units in a tower on either plane; at least 1. */
 int far Group_Scouting_Range(int player, int x, int y, int plane)
 {
-    register int i;
+    int i;
     char range = 1;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player &&
@@ -66,7 +66,7 @@ void far Unused_Turn_Stub(void)
 void far Run_Next_Turn(void)
 {
     register int report;
-    register int item;  /* a building index, or a unit type + 100 */
+    int item;  /* a building index, or a unit type + 100 */
     char building_name[20];
     int saved_plane;
     Delete_Dead_Units();
@@ -78,7 +78,7 @@ void far Run_Next_Turn(void)
     Load_Pictures_For_Overland();
     Delete_Dead_Units();
     Update_Units_In_Towers();
-    if (end_of_turn_summary == 1)
+    if (settings.end_of_turn_summary == 1)
         Run_Chancellor_Screen(0);
     if (num_production_reports > 0) {
         Empty_Player_Group_Hook(human_player);
@@ -88,21 +88,21 @@ void far Run_Next_Turn(void)
                 saved_plane = map_plane;
                 map_plane = city_list[cur_city].plane;
                 if (production_reports[report].producing < 0) {
-                    /* no message when the Grand Vizier is to choose (-4) */
+                    /* no message when the Grand Vizier is to choose */
                     if (city_list[cur_city].producing != PRODUCING_COMPUTER_CHOOSES) {
                         strcpy(message_buffer, "The ");
                         strcat(message_buffer, city_size_names[city_list[cur_city].size]);
                         strcat(message_buffer, " of ");
-                        Far_String_Copy(near_buffer, 0, &city_list[cur_city]);
+                        Far_String_Copy(near_buffer, 0, city_list[cur_city].name);
                         strcat(message_buffer, near_buffer);
                         strcat(message_buffer, " can no longer produce ");
                         item = city_list[cur_city].producing;
-                        if (item >= 100) {
-                            item -= 100;
+                        if (item >= PRODUCING_UNIT) {
+                            item -= PRODUCING_UNIT;
                             strcat(message_buffer, unit_types[item].name);
                         } else {
-                            Far_String_Copy(building_name, 0, &building_data[item]);
-                            strcat(message_buffer, Indefinite_Article((int)building_name));
+                            Far_String_Copy(building_name, 0, building_data[item].name);
+                            strcat(message_buffer, Indefinite_Article(building_name));
                             strcat(message_buffer, " ");
                             strcat(message_buffer, building_name);
                         }
@@ -164,7 +164,7 @@ void far Reset_Computer_Unit_Turns(void)
    a road, casting or in Stasis finished; then runs Update_Wizard_Contacts. */
 void far Reset_Unit_Turns(void)
 {
-    register int unit;
+    int unit;
     for (unit = 0; unit < unit_count; unit++) {
         unit_list[unit].finished = 0;
         /* patrol, build road and casting go on: the unit stays finished */
@@ -188,7 +188,7 @@ void far Reset_Unit_Turns(void)
    human player's sight anew (Update_Visible_Squares). */
 void far Update_Wizard_Contacts(void)
 {
-    register int player, unit;
+    int player, unit;
     for (player = 0; player < num_players; player++) {
         wizard_records[player].contacted[player] = 1;
         if (wizard_records[player].enchantments[GLOBAL_NATURE_AWARENESS] != 0) {

@@ -69,7 +69,7 @@ int far Draw_Credits_Frame(void)
     int i;
     int role_width;
     register int line_y;
-    register int dot_x;
+    int dot_x;
 
     credits_frame_count++;
     if (credits_frame_count > 30000) credits_frame_count = 70;

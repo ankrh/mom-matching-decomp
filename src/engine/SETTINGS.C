@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 int settings_control;
 char unused_C982[4];
-int unused_settings_pictures[3];
+int unused_option_down_marks[3];
 int option_off_marks[3];
 int option_on_marks[3];
 int *settings_options;
@@ -24,7 +24,7 @@ int load_game_button;
 int quit_game_button;
 int load_screen_background; /* LOAD.LBX 0, or 11 on the settings screen */
 struct Mouse_Region load_screen_mouse_region = {CURSOR_HAND, 0, 0, 0, 319, 199};
-int settings_screen_state = -1; /* -1 none, 2 settings opened from the game's load/save screen, 3 back from settings */
+int settings_screen_state = SETTINGS_SCREEN_NOT_USED; /* a SETTINGS_SCREEN_ constant */
 /* Runs the settings screen: loads MAGIC.SET (or the defaults), lets the player toggle each option, and
    writes MAGIC.SET back on OK; Esc leaves without writing, though the toggles stay in effect. Opened
    from the game's load/save screen, it goes back to that screen. */
@@ -50,21 +50,21 @@ void far Run_Settings_Screen(void)
     for (i = 0; i < 3; i++)
         option_off_marks[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 16, screen_space);
     for (i = 0; i < 2; i++) /* LOAD.LBX 19 and 20, which nothing draws */
-        unused_settings_pictures[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 19, screen_space);
+        unused_option_down_marks[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 19, screen_space);
     if (Find_File("MAGIC.SET", found_name) == 0) {
         Reset_Settings_And_Hall_Of_Fame();
     } else {
         settings_file = fopen("MAGIC.SET", "rb");
-        fread(&sound_effects, 466, 1, settings_file);
+        fread(&settings, sizeof(settings), 1, settings_file);
         fclose(settings_file);
     }
-    settings_options = &sound_effects;
+    settings_options = &settings.sound_effects;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
     Clear_Controls();
     escape_hotkey = Add_Hotkey("\033");
     ok_control = Add_Click_Area(265, 175, 306, 189, "O", -1);
     /* Sound and Music, then Messages through Raze City */
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < NUM_SAVE_SLOTS; i++) {
         row = i;
         if (row == 7)
             row = 8;
@@ -74,7 +74,7 @@ void far Run_Settings_Screen(void)
     option_controls[8] = Add_Click_Area(31, row_tops[11], 175, row_tops[11] + 9, "", -1);
     option_controls[9] = Add_Click_Area(31, row_tops[12], 175, row_tops[12] + 9, "", -1);
     /* Strategic Combat Only and Auto Unit Information, then Display */
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < NUM_SAVE_SLOTS; i++) {
         row = i;
         if (i > 5)
             row++;
@@ -98,7 +98,7 @@ void far Run_Settings_Screen(void)
             done = 1;
         if (input == ok_control) {
             settings_file = fopen("MAGIC.SET", "wb");
-            fwrite(&sound_effects, 466, 1, settings_file);
+            fwrite(&settings, sizeof(settings), 1, settings_file);
             fclose(settings_file);
             done = 1;
         }
@@ -110,7 +110,7 @@ void far Run_Settings_Screen(void)
                     settings_options[i] = 0;
             }
             /* toggling Spell Book Ordering turns every spell book back to its first page
-               (the original repeats this test for each option; outside the loop the bytes differ) */
+               (tested again for each option) */
             if (input == option_controls[14]) {
                 combat_spell_book_page = 0;
                 casting_spell_book_page = 0;
@@ -118,7 +118,7 @@ void far Run_Settings_Screen(void)
             }
         }
         if (input == movement_animations_control)
-            movement_animations = 1 - movement_animations;
+            settings.movement_animations = 1 - settings.movement_animations;
         if (done == 0) {
             Draw_Settings_Screen();
             Draw_Controls_And_Flip();
@@ -131,9 +131,9 @@ void far Run_Settings_Screen(void)
     }
     Disable_Redraw_Routine();
     Clear_Help_Regions();
-    if (settings_screen_state == 2)
+    if (settings_screen_state == SETTINGS_SCREEN_OPENED)
         cur_screen = SCREEN_LOAD_SAVE;
-    settings_screen_state = 3;
+    settings_screen_state = SETTINGS_SCREEN_CLOSED;
 }
 
 /* Draws the settings screen: each option's on or off mark and name, the group headings, and the
@@ -195,7 +195,7 @@ void far Draw_Settings_Screen(void)
         marks_drawn++;
     }
     /* Movement Animations, the third Combat option, lies outside settings_options' run */
-    if (movement_animations == 0)
+    if (settings.movement_animations == 0)
         Draw_Picture(192, 74, option_off_marks[0]);
     else
         Draw_Picture(192, 74, option_on_marks[0]);
@@ -239,32 +239,32 @@ void far Load_Settings_File(void)
     int settings_file;
     int i;
 
-    /* MAGIC.SET is the 0x1D2 bytes from sound_effects through the hall of fame. */
-    if (Find_File("MAGIC.SET", found_name) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2L) {
+    /* MAGIC.SET holds settings. */
+    if (Find_File("MAGIC.SET", found_name) == 0 || Get_File_Size("MAGIC.SET") != sizeof(settings)) {
         Reset_Settings_And_Hall_Of_Fame();
         settings_file = fopen("MAGIC.SET", "wb");
-        fwrite(&sound_effects, 466, 1, settings_file);
+        fwrite(&settings, sizeof(settings), 1, settings_file);
     } else {
         settings_file = fopen("MAGIC.SET", "rb");
-        fread(&sound_effects, 466, 1, settings_file);
+        fread(&settings, sizeof(settings), 1, settings_file);
     }
     fclose(settings_file);
-    if (movement_animations > 1)
-        movement_animations = 1;
-    if (movement_animations < 0)
-        movement_animations = 1;
-    if (raze_city > 1)
-        raze_city = 1;
-    if (raze_city < 0)
-        raze_city = 1;
-    if (hall_of_fame_scores[0] == 0) {
-        for (i = 0; i < 10; i++) {
-            hall_of_fame_scores[i] = 0;
-            hall_of_fame_races[i] = 0;
-            strcpy(hall_of_fame_names[i], "");
+    if (settings.movement_animations > 1)
+        settings.movement_animations = 1;
+    if (settings.movement_animations < 0)
+        settings.movement_animations = 1;
+    if (settings.raze_city > 1)
+        settings.raze_city = 1;
+    if (settings.raze_city < 0)
+        settings.raze_city = 1;
+    if (settings.hall_of_fame_scores[0] == 0) {
+        for (i = 0; i < NUM_HALL_OF_FAME; i++) {
+            settings.hall_of_fame_scores[i] = 0;
+            settings.hall_of_fame_races[i] = 0;
+            strcpy(settings.hall_of_fame_names[i], "");
         }
         settings_file = fopen("MAGIC.SET", "wb");
-        fwrite(&sound_effects, 466, 1, settings_file);
+        fwrite(&settings, sizeof(settings), 1, settings_file);
         fclose(settings_file);
     }
 }
@@ -274,44 +274,44 @@ void far Load_Settings_File(void)
 void far Reset_Settings_And_Hall_Of_Fame(void)
 {
     int i;
-    sound_effects = 1;
-    background_music = 1;
-    event_music = 1;
-    enemy_moves = 1;
-    enemy_spells = 1;
-    random_events_enabled = 1;
-    end_of_turn_wait = 1;
-    end_of_turn_summary = 1;
-    raze_city = 1;
-    spell_book_ordering = 1;
-    strategic_combat_only = 0;
-    spell_animations = 1;
-    unused_city_spell_events = 1;
-    unused_overland_spell_events = 1;
-    unused_summoning_events = 1;
-    auto_unit_information = 1;
-    show_node_owners = 1;
-    expanding_help = 1;
-    movement_animations = 1;
-    setup_difficulty = DIFFICULTY_INTRO;
-    setup_opponents = 4;
-    setup_magic = MAGIC_NORMAL;
-    setup_land_size = LAND_MEDIUM;
-    input_mode = 1;
-    sound_mode = 2;
-    for (i = 0; i < 8; i++)
-        save_slot_used[i] = 0;
-    for (i = 0; i < 10; i++) {
-        hall_of_fame_scores[i] = 0;
-        hall_of_fame_races[i] = 0;
-        strcpy(hall_of_fame_names[i], "");
+    settings.sound_effects = 1;
+    settings.background_music = 1;
+    settings.event_music = 1;
+    settings.enemy_moves = 1;
+    settings.enemy_spells = 1;
+    settings.random_events_enabled = 1;
+    settings.end_of_turn_wait = 1;
+    settings.end_of_turn_summary = 1;
+    settings.raze_city = 1;
+    settings.spell_book_ordering = 1;
+    settings.strategic_combat_only = 0;
+    settings.spell_animations = 1;
+    settings.unused_city_spell_events = 1;
+    settings.unused_overland_spell_events = 1;
+    settings.unused_summoning_events = 1;
+    settings.auto_unit_information = 1;
+    settings.show_node_owners = 1;
+    settings.expanding_help = 1;
+    settings.movement_animations = 1;
+    settings.setup_difficulty = DIFFICULTY_INTRO;
+    settings.setup_opponents = 4;
+    settings.setup_magic = MAGIC_NORMAL;
+    settings.setup_land_size = LAND_MEDIUM;
+    settings.input_mode = INPUT_MOUSE;
+    settings.sound_mode = PLAY_MUSIC_AND_SOUNDS;
+    for (i = 0; i < NUM_SAVE_SLOTS; i++)
+        settings.save_slot_used[i] = 0;
+    for (i = 0; i < NUM_HALL_OF_FAME; i++) {
+        settings.hall_of_fame_scores[i] = 0;
+        settings.hall_of_fame_races[i] = 0;
+        strcpy(settings.hall_of_fame_names[i], "");
     }
 }
 
 /* Sets the settings screen's help: its 21 regions from HLPENTRY.LBX entry 34. */
 void far Set_Settings_Screen_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_SETTINGS,(char *)help_regions, 0, 21, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_SETTINGS,help_regions, 0, 21, sizeof(struct Help_Region));
     Set_Help_Regions(help_regions, 21);
 }
 

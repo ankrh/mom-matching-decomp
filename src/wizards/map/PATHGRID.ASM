@@ -4,8 +4,6 @@
         INCLUDE TYPES.INC
 
 ; The map's size, as Path_Map lays out each of its arrays: MAP_SQUARES squares, indexed y * 60 + x
-MAP_WIDTH       EQU     60
-MAP_HEIGHT      EQU     40
 MAP_SQUARES     EQU     MAP_WIDTH * MAP_HEIGHT
 
 ; A move cost (Path_Map_move_cost) of a square that cannot be entered, -1 in C
@@ -44,7 +42,7 @@ pass_changed LABEL BYTE                         ; 1 when the current pass has lo
 start_row LABEL WORD                            ; start_y * 60: the index of the start row's column 0
         db      0, 0
 
-; void far Find_Cheapest_Paths(int, int, struct Path_Map far *)
+; void far Find_Cheapest_Paths(int start_x, int start_y, struct Path_Map far *path_map)
 ;
 ; Finds the cheapest path from one square to every square of a Path_Map (60 x 40, wrapping from
 ; east to west), for the movement code of TERRAIN.C and PATHCACH.C, which then follow prev_square
@@ -58,7 +56,7 @@ start_row LABEL WORD                            ; start_y * 60: the index of the
 ; The map's three arrays, of MAP_SQUARES (2400) squares each, indexed y * 60 + x:
 ;   Path_Map_move_cost    bytes: cost of entering each square, CANNOT_ENTER (FFh) where it cannot
 ;                         be entered (filled by the caller)
-;   Path_Map_pad960       bytes: the total cost, the cheapest from the start to each square; set
+;   Path_Map_total_cost   bytes: the total cost, the cheapest from the start to each square; set
 ;                         here to FFh, unreached, and 0 at the start
 ;   Path_Map_prev_square  words: index of the square before each one on its cheapest path; set
 ;                         here to the square's own index, which it keeps when no path reaches it
@@ -107,7 +105,7 @@ _Find_Cheapest_Paths PROC FAR
         mov     es, ax
 
         ; Every square unreached: total cost FFh
-        mov     di, Path_Map_pad960
+        mov     di, Path_Map_total_cost
         mov     cx, MAP_SQUARES / 2
         mov     ax, 0FFFFh                      ; two squares a word
         rep stosw
@@ -123,7 +121,7 @@ init_prev_square:
 
         ; The start square costs nothing to reach
         mov     di, dx
-        add     di, Path_Map_pad960
+        add     di, Path_Map_total_cost
         mov     ax, 0
         stosb
 
@@ -142,7 +140,7 @@ next_pass:                                      ; a pass: first sweep the start 
         ; or 39, but a human player's road-building group follows Get_Wrapped_Line_Path's straight
         ; line (Move_Group_Toward, path_mode 2) to wherever Plot_Road_Path ends the road.
         mov     si, Path_Map_move_cost
-        mov     bx, Path_Map_pad960
+        mov     bx, Path_Map_total_cost
         mov     di, Path_Map_prev_square
         add     si, word ptr cs:start_row
         add     bx, word ptr cs:start_row
@@ -648,7 +646,7 @@ dn_c59_done:                                    ; step BX and DI to the next row
 up_sweep:                                       ; then sweep the start row and those above it
         ; Point SI, BX and DI at column 0 of the start row again
         mov     si, Path_Map_move_cost
-        mov     bx, Path_Map_pad960
+        mov     bx, Path_Map_total_cost
         mov     di, Path_Map_prev_square
         add     si, word ptr cs:start_row
         add     bx, word ptr cs:start_row

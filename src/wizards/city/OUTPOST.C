@@ -14,7 +14,7 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
     result = City_Site_Problem(x, y, plane);
     if (result == 0) {
         if (Add_City() == 1) {
-            Remove_Unit(settlers, 1);
+            Remove_Unit(settlers, REMOVE_DISMISSED);
             city = city_count - 1;
             cur_city = city;
             city_list[city].population_tens = 3;
@@ -25,7 +25,7 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
             city_list[city].race = race;
             if (owner == human_player) {
                 Fade_Music_And_Stop_Sound();
-                if (event_music == 1) {
+                if (settings.event_music == 1) {
                     music = Load_LBX_Entry_Into_Space("MUSIC", MUSIC_NEW_OUTPOST, music_buf);
                     Play_Music_Or_Sound(music);
                 }
@@ -34,7 +34,7 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
                 Play_Background_Music();
                 Explore_Scouting_Range(x, y, plane, 2);
             } else {
-                Pick_City_Name(city_list[city].race, &city_list[city]);
+                Pick_City_Name(city_list[city].race, city_list[city].name);
             }
             for (wizard = 0; wizard < num_players; wizard++) {
                 if (wizard_records[wizard].enchantments[GLOBAL_AWARENESS] > 0) {
@@ -68,7 +68,7 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
 
 /* Runs the outpost screen of cur_city: turning off the human player's city spells, and unless
    just_founded, clicking a unit to select the outpost's units on the map or right-clicking it to
-   view it; the callers' zoom origin zoom_x, zoom_y goes unused. */
+   view it; the callers' zoom origin goes unused. */
 void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom_y)
 {
     int i, input;
@@ -99,7 +99,7 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        for (i = 0; i < 9; i++) group_unit_controls[i] = -100;
+        for (i = 0; i < MAX_STACK_UNITS; i++) group_unit_controls[i] = -100;
         if (outpost_just_founded == 0) {
             for (i = 0; i < num_outpost_units; i++) {
                 Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
@@ -207,16 +207,16 @@ void far Draw_Outpost_Screen(void)
     x = 30;
     y = 50;
     Reset_Window();
-    help_regions[0].help_entry = race_types[city_list[cur_city].race].house_type + 504;
+    help_regions[0].help_entry = race_types[city_list[cur_city].race].house_type + HELP_ON_OUTPOST_SIZE;
     Set_Draw_To_Back_Page();
     Draw_Picture(x, y, outpost_background_picture);
     Draw_Outpost_View(cur_city, x + 185, y + 30);
     Reset_Window();
-    if (num_outpost_units > 0) help_regions[1].help_entry = -1;
-    else help_regions[1].help_entry = 502;
+    if (num_outpost_units > 0) help_regions[1].help_entry = HELP_NONE;
+    else help_regions[1].help_entry = HELP_ON_CITY_GARRISON;
     for (i = 0; i < num_outpost_units; i++) {
         Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
-        Draw_Unit_Picture(x1, y1, outpost_units[i], 1);
+        Draw_Unit_Picture(x1, y1, outpost_units[i], DRAW_UNIT_SELECTED);
     }
     house_type = race_types[city_list[cur_city].race].house_type;
     population = Outpost_Population(cur_city);
@@ -227,21 +227,21 @@ void far Draw_Outpost_Screen(void)
         else Draw_Picture(x1, y1, outpost_empty_house_pictures[house_type]);
     }
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
-    Set_Text_Background_Color(26);
+    Set_Text_Background_Color(0x1A);
     Set_Text_Shadow_Color(1);
     if (outpost_just_founded == 1) {
         Draw_String_Centered(x + 124, y + 6, "New Outpost Founded");
     } else {
         strcpy(text_buf, "Outpost Of ");
-        Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
+        Far_String_Copy(text_part_buf, 0, city_list[cur_city].name);
         strcat(text_buf, text_part_buf);
         Draw_String_Centered(x + 124, y + 6, text_buf);
     }
     Draw_City_Spell_List(x + 114, y + 54);
-    colors[0] = 0xbe;
-    colors[1] = 0xb3;
+    colors[0] = 0xBE;
+    colors[1] = 0xB3;
     Set_Font_Colors(0, colors);
-    Set_Text_Shadow_Color(19);
+    Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     Draw_String(x + 6, y + 23, race_types[city_list[cur_city].race].name);
 }
@@ -303,9 +303,9 @@ void far Name_New_Outpost(int city, int unused_owner)
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Show_Back_Page();
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    Pick_City_Name(city_list[city].race, &city_list[city]);
-    Far_String_Copy(name, 0, &city_list[city]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
+    Pick_City_Name(city_list[city].race, city_list[city].name);
+    Far_String_Copy(name, 0, city_list[city].name);
     strcpy(picked_name, name);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_New_Outpost_Dialog, 1);
@@ -317,7 +317,7 @@ void far Name_New_Outpost(int city, int unused_owner)
     Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, picked_name);
-    Far_String_Copy(&city_list[city], name, 0);
+    Far_String_Copy(city_list[city].name, name, 0);
     Disable_Redraw_Routine();
     Clear_Controls();
 }
@@ -341,11 +341,11 @@ int far City_Site_Problem(int x, int y, int plane)
     int distance;
     int i;
     if (Square_Is_Sailable(x, y, plane) == 1) return 1;
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < NUM_TOWERS; i++)
         if (tower_sites[i].x == x && tower_sites[i].y == y) return 3;
-    for (i = 0; i < 30; i++)
+    for (i = 0; i < NUM_NODES; i++)
         if (magic_nodes[i].plane == plane && magic_nodes[i].y == y && magic_nodes[i].x == x) return 4;
-    for (i = 0; i < 102; i++)
+    for (i = 0; i < NUM_LAIR_SITES; i++)
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1 && lair_sites[i].y == y &&
             lair_sites[i].x == x)
             return 2;

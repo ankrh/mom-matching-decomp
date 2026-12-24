@@ -28,7 +28,7 @@ int far Draw_Group_Units(int unused_grid_left, int unused_grid_top)
    the cursor after it redraws the map or returns from another screen. */
 void far Set_Standard_Cursor(void)
 {
-    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, standard_mouse_regions);
 }
 
 /* Does nothing; Move_Group_To_Square calls it as a group sets off while group_move_started is 0, as it always is:
@@ -66,25 +66,25 @@ int far Pick_Background_Music_Track(void)
     int track, highest;
     int i, lowest, turn;
     track = MUSIC_BACKGROUND_NEUTRAL;
-    if (game_turn < 288)
+    if (game_turn < HISTORIAN_TURNS)
         turn = game_turn - 1;
     else
-        turn = 287;   /* the last entry of historian[] */
+        turn = HISTORIAN_TURNS - 1;   /* the last entry of historian[] */
     if (turn < 0)
         turn = 0;
     highest = 0;
     lowest = 0xFF;
     for (i = 1; i < num_players; i++) {
-        if ((unsigned char)wizard_records[i].historian[turn] > highest)
-            highest = (unsigned char)wizard_records[i].historian[turn];
-        if ((unsigned char)wizard_records[i].historian[turn] < lowest)
-            lowest = (unsigned char)wizard_records[i].historian[turn];
+        if (wizard_records[i].historian[turn] > highest)
+            highest = wizard_records[i].historian[turn];
+        if (wizard_records[i].historian[turn] < lowest)
+            lowest = wizard_records[i].historian[turn];
     }
     if (lowest == 0xFF)
         lowest = 0;
-    if ((unsigned char)wizard_records[human_player].historian[turn] + highest / 10 >= highest)
+    if (wizard_records[human_player].historian[turn] + highest / 10 >= highest)
         track = MUSIC_BACKGROUND_GOOD;
-    if (lowest > 0 && (unsigned char)wizard_records[human_player].historian[turn] - lowest / 10 <= lowest)
+    if (lowest > 0 && wizard_records[human_player].historian[turn] - lowest / 10 <= lowest)
         track = MUSIC_BACKGROUND_BAD;
     return track;
 }
@@ -96,7 +96,7 @@ void far Play_Background_Music(void)
     int music;
     int track;
     /* the fade written in both branches: the game's bytes call it twice */
-    if (background_music == 1) {
+    if (settings.background_music == 1) {
         Fade_Music_And_Stop_Sound();
         track = Pick_Background_Music_Track();
         background_music_track = track;

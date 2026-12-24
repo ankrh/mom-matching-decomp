@@ -30,7 +30,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
     int empty_city;     /* 1 if the city fought over is left with no population: it is removed */
     int items[18];      /* the slain heroes' items, at most 18 */
     register int i;
-    register int defender;
+    int defender;
 
     empty_city = 0;
     city_razed = 0;
@@ -80,7 +80,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         defender = unit_list[defender].owner;
         break;
     case COMBAT_TARGET_CITY:
-        wizard_records[5].banner = 5;
+        wizard_records[PLAYER_NEUTRAL].banner = BANNER_NEUTRAL;
         combat_x = city_list[combat_target_idx].x;
         combat_y = city_list[combat_target_idx].y;
         combat_plane = city_list[combat_target_idx].plane;
@@ -92,7 +92,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         }
         break;
     case COMBAT_TARGET_LAIR:
-        wizard_records[5].banner = 5;
+        wizard_records[PLAYER_NEUTRAL].banner = BANNER_NEUTRAL;
         Create_Lair_Guards(combat_target_idx);
         combat_x = lair_sites[combat_target_idx].x;
         combat_y = lair_sites[combat_target_idx].y;
@@ -112,7 +112,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
                 combat_target_idx = -1;
                 combat_target_type = COMBAT_TARGET_NONE;
                 return 0;
-            } else if (attacker < 6 && defender < 6) {
+            } else if (attacker < NUM_PLAYERS && defender < NUM_PLAYERS) {
                 Change_Relations(-40, attacker, defender, MESSAGE_TREATY_BROKEN, 0, 0);
                 Break_Treaty(defender, attacker);
             }
@@ -128,22 +128,22 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         result = 1;
         num_items = 0;
         Conquer_Undefended_City(count, units);
-    } else if ((attacker == human_player || defender == human_player) && strategic_combat_only == 0) {
+    } else if ((attacker == human_player || defender == human_player) && settings.strategic_combat_only == 0) {
         Fade_Music_And_Stop_Sound();
         result = Run_Combat(attacker, defender, units, count, combat_x, combat_y, combat_plane,
-            (int)&num_items, (int)items);
+            &num_items, items);
         Play_Background_Music();
     } else {
-        result = Resolve_Strategic_Combat(units, count, combat_x, combat_y, combat_plane, (int)&num_items,
-            (int)items);
+        result = Resolve_Strategic_Combat(units, count, combat_x, combat_y, combat_plane, &num_items,
+            items);
         /* the items of heroes slain in a strategic combat go to no one: they are lost */
         num_items = 0;
     }
     if (result == 1) {
-        /* units recalled to the summoning circle during the combat (marked owner 100) stay there,
+        /* units recalled to the summoning circle during the combat stay there,
            done for the turn; the rest move onto the square won */
         for (i = 0; i < count; i++) {
-            if (unit_list[units[i]].owner == 100) {
+            if (unit_list[units[i]].owner == OWNER_RECALLED) {
                 unit_list[units[i]].owner = attacker;
                 unit_list[units[i]].finished = 1;
             } else {
@@ -161,13 +161,12 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         /* a city taken: kept unless razed; neutral monsters (a fantastic lead unit) take no city */
         if (combat_target_type == COMBAT_TARGET_CITY && city_list[combat_target_idx].owner != attacker) {
             if (city_list[combat_target_idx].size != CITY_OUTPOST) {
-                if (attacker < 6 && defender < 6)
+                if (attacker < NUM_PLAYERS && defender < NUM_PLAYERS)
                     Change_Relations(-40, attacker, defender, MESSAGE_WARNS_OF_ATTACKED_CITY, combat_target_idx, 0);
-                /* the empty "then"s here are the original's: the tests inverted compile differently */
                 if (attacker == PLAYER_NEUTRAL &&
                     (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
                 } else {
-                    if (attacker < 6 && defender < 6)
+                    if (attacker < NUM_PLAYERS && defender < NUM_PLAYERS)
                         Declare_War(attacker, defender);
                     if (city_razed == 0) {
                         Change_City_Owner(combat_target_idx, attacker);
@@ -192,7 +191,8 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
                         Change_City_Owner(combat_target_idx, defender);
                 } else
                     empty_city = 1;
-            } else if (attacker < 6 && defender < 6 && city_list[combat_target_idx].size != CITY_OUTPOST) {
+            } else if (attacker < NUM_PLAYERS && defender < NUM_PLAYERS &&
+                city_list[combat_target_idx].size != CITY_OUTPOST) {
                 if (Find_Fortress_City(defender) == combat_target_idx)
                     Change_Relations(-60, attacker, defender, MESSAGE_WARNS_OF_ATTACKED_CITY, combat_target_idx, 0);
                 else
@@ -237,36 +237,36 @@ void far Create_Lair_Guards(int lair)
     int i;
     num_guards = lair_sites[lair].guard1_count & 15;
     num_created = 0;
-    for (i = 0; i < num_guards && num_created < 9; i++) {
+    for (i = 0; i < num_guards && num_created < MAX_STACK_UNITS; i++) {
         if (Add_Unit(lair_sites[lair].guard1_unit_type, PLAYER_NEUTRAL, lair_sites[lair].x, lair_sites[lair].y,
-                lair_sites[lair].plane, 2000) == 1) {
-            if (lair_sites[lair].guard1_unit_type < 154)  /* not "|=": that compiles differently */
+                lair_sites[lair].plane, HOME_CITY_NO_LIMIT) == 1) {
+            if (lair_sites[lair].guard1_unit_type < UNIT_MAGIC_SPIRIT)
                 unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | MUTATION_UNDEAD;
             num_created++;
         }
     }
     num_guards = lair_sites[lair].guard2_count & 15;
-    for (i = 0; i < num_guards && num_created < 9; i++) {
+    for (i = 0; i < num_guards && num_created < MAX_STACK_UNITS; i++) {
         if (Add_Unit(lair_sites[lair].guard2_unit_type, PLAYER_NEUTRAL, lair_sites[lair].x, lair_sites[lair].y,
-                lair_sites[lair].plane, 2000) == 1) {
-            if (lair_sites[lair].guard2_unit_type < 154)
+                lair_sites[lair].plane, HOME_CITY_NO_LIMIT) == 1) {
+            if (lair_sites[lair].guard2_unit_type < UNIT_MAGIC_SPIRIT)
                 unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | MUTATION_UNDEAD;
             num_created++;
         }
     }
 }
 
-/* Sends a player's units standing at lair_sites[lair] against its guardians (the neutral player
-   5); returns 1 if the player won. */
-int far Attack_Lair(register int lair, register int player)
+/* Sends a player's units standing at lair_sites[lair] against its guardians (the neutral player); returns 1
+   if the player won. */
+int far Attack_Lair(int lair, int player)
 {
     int won;   /* the original's own local: returning the call directly changes the frame */
     int num_units;
-    int units[9];
+    int units[MAX_STACK_UNITS];
 
     List_Owner_Units_At(lair_sites[lair].x, lair_sites[lair].y, lair_sites[lair].plane,
         player, &num_units, units);
-    won = Resolve_Group_Attack(player, 5, num_units, units);
+    won = Resolve_Group_Attack(player, PLAYER_NEUTRAL, num_units, units);
     return won;
 }
 
@@ -275,7 +275,7 @@ int far Attack_Lair(register int lair, register int player)
 void far Unused_Human_Group_Attack_Unit(int target_unit, int unit, int plane)
 {
     int num_units, y, on_plane, defender;
-    int units[9];
+    int units[MAX_STACK_UNITS];
     register int u, x;
 
     u = unit;
@@ -301,11 +301,11 @@ void far Unused_Human_Group_Attack_Unit(int target_unit, int unit, int plane)
    alliance. */
 void far Provoke_Hostility(int attacker, int defender)
 {
-    wizard_records[defender].hostility[attacker] = 2;
+    wizard_records[defender].hostility[attacker] = HOSTILITY_HOSTILE;
     if (wizard_records[defender].treaty[attacker] >= TREATY_WAR)
-        wizard_records[defender].hostility[attacker] = 3;
+        wizard_records[defender].hostility[attacker] = HOSTILITY_WAR;
     if (wizard_records[defender].treaty[attacker] == TREATY_ALLIANCE)
-        wizard_records[defender].hostility[attacker] = 0;
+        wizard_records[defender].hostility[attacker] = HOSTILITY_NONE;
     wizard_records[defender].hostility_timer = Roll_Die(10) + 15;
 }
 

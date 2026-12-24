@@ -9,7 +9,7 @@ int vga_file_handle;
 int found_emm_reserved;   /* the reserved flag of the handle Find_EMM_Handle last found */
 int yo_moma_handle;
 int emm_ready;   /* 1 once Init_EMM has set EMM up */
-struct Emm_Handle emm_handles[40];
+struct Emm_Handle emm_handles[MAX_EMM_HANDLES];
 int emm_page_frame = 0;   /* segment */
 char emm_device_name[] = "EMMXXXX0";
 /* four (logical, physical) page word pairs */
@@ -19,7 +19,7 @@ int num_emm_handles = 0;
 
 char yo_moma_name[] = "YO MOMA";
 char new_yo_moma_name[] = "YO MOMA";
-char unused_emm_zero_bytes[2] = { 0x00, 0x00 };
+char unused_emm_zero_bytes[2] = {0};
 /*
  * Sets up EMM at startup: finds or allocates the "YO MOMA" handle, takes the LBX files an earlier
  * program left in EMM into emm_handles, quits if there is too little EMM, and reserves VGAFILEH and EMMDATAH.
@@ -28,7 +28,7 @@ void far Init_EMM(void)
 {
     int num_handles;
     char buf[100];   /* a handle's name, or the quit message */
-    register int handle;
+    int handle;
 
     if (EMM_Detect() != 0) {
         num_handles = EMM_Get_Handle_Count();
@@ -52,7 +52,7 @@ void far Init_EMM(void)
         }
         emm_ready = 1;
         /* The named handles after YO MOMA are LBX files an earlier program loaded. */
-        for (handle = yo_moma_handle + 1; handle < 50 && num_emm_handles < 40; handle++) {
+        for (handle = yo_moma_handle + 1; handle < 50 && num_emm_handles < MAX_EMM_HANDLES; handle++) {
             if (EMM_Get_Handle_Name(buf, handle) != 0 && buf[0] != 0) {
                 emm_handles[num_emm_handles].reserved = 0;
                 strcpy(emm_handles[num_emm_handles].name, buf);
@@ -116,8 +116,8 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
             already_loaded = 1;
     }
     if (already_loaded != 0)
-        Quit_With_LBX_Error(emm_name, 11, 0);
-    if (emm_ready != 0 && num_emm_handles < 40) {
+        Quit_With_LBX_Error(emm_name, LBX_ERROR_EMM_RELOAD, 0);
+    if (emm_ready != 0 && num_emm_handles < MAX_EMM_HANDLES) {
         strcpy(file_name, emm_name);
         strcat(file_name, ".LBX");
         size = Get_File_Size(file_name);
@@ -136,7 +136,7 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
                     file_handle = LBX_Open(file_name);
                     if (file_handle != 0) {
                         offset = 0;
-                        chunk = 0x4000;
+                        chunk = EMM_PAGE_SIZE;
                         while (size >= 0x4000L) {
                             size -= 0x4000L;
                             EMM_Map_Four_Pages(handle, page);
@@ -153,7 +153,7 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
                     }
                 }
             } else if (reserved == 1) {
-                Quit_With_LBX_Error(name, 15, 0);
+                Quit_With_LBX_Error(name, LBX_ERROR_LOW_RESERVED_EMM, 0);
             }
         }
     }
@@ -198,7 +198,7 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
     char lbx_name[20];
     char padded_emm_name[20];
     register int i;
-    register int j;
+    int j;
 
     Normalize_LBX_Name(name);
     strcpy(lbx_name, name);
@@ -214,21 +214,21 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
             already_loaded = 1;
     }
     if (already_loaded != 0)
-        Quit_With_LBX_Error(lbx_name, 11, 0);
-    if (emm_ready != 0 && num_emm_handles < 40) {
+        Quit_With_LBX_Error(lbx_name, LBX_ERROR_EMM_RELOAD, 0);
+    if (emm_ready != 0 && num_emm_handles < MAX_EMM_HANDLES) {
         file_handle = Open_LBX_Entry(lbx_name, entry, &offset, &size, second_header);
         if (LBX_Seek(offset, file_handle) == 0)
-            Quit_With_LBX_Error(lbx_name, 2, entry);
+            Quit_With_LBX_Error(lbx_name, LBX_ERROR_CORRUPTED, entry);
         num_pages = size / 0x4000L;
         if (size % 0x4000L)
             num_pages++;
         handle = Allocate_EMM_Handle(num_pages, padded_emm_name, 0);
         if (handle == 0)
-            Quit_With_LBX_Error(lbx_name, 12, 0);
+            Quit_With_LBX_Error(lbx_name, LBX_ERROR_LOW_EMM, 0);
         page_frame = EMM_Get_Page_Frame();
         page = 0;
         left = size;
-        chunk = 0x4000;
+        chunk = EMM_PAGE_SIZE;
         while (left >= 0x4000L) {
             left -= 0x4000L;
             EMM_Map_Four_Pages(handle, page);
@@ -278,7 +278,7 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
     char lbx_name[20];
     char padded_emm_name[20];
     register int i;
-    register int j;
+    int j;
 
     Normalize_LBX_Name(name);
     strcpy(lbx_name, name);
@@ -294,17 +294,17 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
             already_loaded = 1;
     }
     if (already_loaded != 0)
-        Quit_With_LBX_Error(lbx_name, 11, 0);
-    if (emm_ready != 0 && num_emm_handles < 40) {
+        Quit_With_LBX_Error(lbx_name, LBX_ERROR_EMM_RELOAD, 0);
+    if (emm_ready != 0 && num_emm_handles < MAX_EMM_HANDLES) {
         file_handle = Open_LBX_Entry(lbx_name, entry, &offset, &size, second_header);
         offset += skip;
         size -= skip;
         if (size <= 0)
-            Quit_With_LBX_Error(lbx_name, 2, entry);
+            Quit_With_LBX_Error(lbx_name, LBX_ERROR_CORRUPTED, entry);
         if (max_size < size)
             size = max_size;
         if (LBX_Seek(offset, file_handle) == 0)
-            Quit_With_LBX_Error(lbx_name, 2, entry);
+            Quit_With_LBX_Error(lbx_name, LBX_ERROR_CORRUPTED, entry);
         num_pages = size / 0x4000L;
         if (size % 0x4000L)
             num_pages++;
@@ -314,11 +314,11 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
            Unused_Load_Entry_Part_To_EMM or Unused_Load_2nd_Hdr_Part_To_EMM, the only ways here. */
         handle = Allocate_EMM_Handle(num_pages, padded_emm_name);
         if (handle == 0)
-            Quit_With_LBX_Error(lbx_name, 12, 0);
+            Quit_With_LBX_Error(lbx_name, LBX_ERROR_LOW_EMM, 0);
         page_frame = EMM_Get_Page_Frame();
         page = 0;
         left = size;
-        chunk = 0x4000;
+        chunk = EMM_PAGE_SIZE;
         while (left >= 0x4000L) {
             left -= 0x4000L;
             EMM_Map_Four_Pages(handle, page);
@@ -335,9 +335,9 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
 /*
  * Loads entry of LBX file name, if it is in EMM, counted in its first or second header, into new
  * space, space seg or the end of space seg (mode 0, 1, 2); returns the segment, or 0. A picture in
- * reserved EMM stays there: only its header is loaded, by Load_Reserved_EMM_Picture. name is a near address as an int.
+ * reserved EMM stays there: only its header is loaded, by Load_Reserved_EMM_Picture.
  */
-int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int second_header)
+int far Load_EMM_LBX_Entry(char *name, int entry, unsigned seg, int mode, int second_header)
 {
     int handle;
     int num_entries;
@@ -348,7 +348,7 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
     long start;
     long size;
     long pos;
-    register unsigned space = seg;   /* copied into a register, as the code has it */
+    register unsigned space = seg;
     register int result = 0;
 
     handle = Find_EMM_Handle(name);
@@ -357,7 +357,7 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
             /* The LBX header's word 6 is the file's type, 0 for pictures. */
             EMM_Read(&lbx_type, 0, 6L, 2, handle);
             if (lbx_type != 0)
-                Quit_With_LBX_Error(name, 13, entry);
+                Quit_With_LBX_Error(name, LBX_ERROR_NOT_PICTURES, entry);
             else
                 result = Load_Reserved_EMM_Picture(handle, name, entry, space, mode, second_header);
         } else {
@@ -379,20 +379,20 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
                 if (num_blocks & 0xF)
                     num_blocks++;
                 switch (mode) {
-                case 0:
+                case LOAD_ALLOCATE:
                     result = Allocate_Entry_Space(num_blocks);
                     if (result == 0)
                         return 0;
                     break;
-                case 1:
+                case LOAD_TO_SPACE:
                     if (Check_Space_Signature(space) == 0)
                         return 0;
-                    if (Far_Peek_Word(space, 8) - 1 < num_blocks)
+                    if (Far_Peek_Word(space, SPACE_HDR_SIZE) - 1 < num_blocks)
                         return 0;
                     result = space + 1;
-                    Far_Poke_Word(space, 10, num_blocks + 1);
+                    Far_Poke_Word(space, SPACE_HDR_USED, num_blocks + 1);
                     break;
-                case 2:
+                case LOAD_APPEND:
                     /* LATENT BUG: an entry appended to a corrupted space would be loaded into it instead
                        of refused. Check_Space_Signature is passed space == 0, not space, so it tests
                        segment 0 (or 1), which has no signature; the game loads no LBX file into
@@ -401,8 +401,8 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
                         return 0;
                     if (Space_Free_Blocks(space) < num_blocks)
                         return 0;
-                    result = space + Far_Peek_Word(space, 10);
-                    Far_Poke_Word(space, 10, num_blocks + Far_Peek_Word(space, 10));
+                    result = space + Far_Peek_Word(space, SPACE_HDR_USED);
+                    Far_Poke_Word(space, SPACE_HDR_USED, num_blocks + Far_Peek_Word(space, SPACE_HDR_USED));
                     break;
                 }
                 if (result != 0) {
@@ -430,7 +430,7 @@ int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int seco
  * new paragraph, paragraph of space seg or paragraph at its end (mode 0, 1, 2), and points it at the
  * picture's data in EMM (handle, 16K page, offset); returns its segment. second_header is unused.
  */
-int far Load_Reserved_EMM_Picture(int handle, int name, int entry, unsigned seg, int mode, int unused_second_header)
+int far Load_Reserved_EMM_Picture(int handle, char *name, int entry, unsigned seg, int mode, int unused_second_header)
 {
     int num_entries;
     unsigned num_blocks;
@@ -438,58 +438,57 @@ int far Load_Reserved_EMM_Picture(int handle, int name, int entry, unsigned seg,
     int page;
     long start;
     long pos;
-    register unsigned space = seg;   /* copied into a register, as the code has it */
-    register int result = 0;
+    register unsigned space = seg;
+    int result = 0;
 
     EMM_Read(&num_entries, 0, 0, 0, 2, handle);
     if (entry >= num_entries)
-        Quit_With_LBX_Error(name, 8, entry);
+        Quit_With_LBX_Error(name, LBX_ERROR_NO_ENTRY, entry);
     pos = ((long)entry << 2) + 8;
     EMM_Read(&start, 0, pos, 4, handle);
     num_blocks = 1;
     switch (mode) {
-    case 0:
+    case LOAD_ALLOCATE:
         result = Allocate_Entry_Space(num_blocks);
         if (result == 0)
-            Quit_With_LBX_Error(name, 3, entry);
+            Quit_With_LBX_Error(name, LBX_ERROR_LOW_MEMORY, entry);
         break;
-    case 1:
+    case LOAD_TO_SPACE:
         if (Check_Space_Signature(space) == 0)
-            Quit_With_LBX_Error(name, 4, entry);
-        if (Far_Peek_Word(space, 8) - 1 < num_blocks)
-            Quit_With_LBX_Error(name, 5, entry, 1);
+            Quit_With_LBX_Error(name, LBX_ERROR_SPACE_CORRUPTED, entry);
+        if (Far_Peek_Word(space, SPACE_HDR_SIZE) - 1 < num_blocks)
+            Quit_With_LBX_Error(name, LBX_ERROR_SPACE_TOO_SMALL, entry, 1);
         result = space + 1;
-        Far_Poke_Word(space, 10, num_blocks + 1);
+        Far_Poke_Word(space, SPACE_HDR_USED, num_blocks + 1);
         break;
-    case 2:
+    case LOAD_APPEND:
         /* LATENT BUG: a picture appended to a corrupted space would be loaded into it instead of the
            game quitting with an error. Check_Space_Signature is passed space == 0, not space, so it
            tests segment 0 (or 1), which has no signature; the game appends pictures only to spaces
            it has set up. */
         if (Check_Space_Signature(space == 0) != 0)
-            Quit_With_LBX_Error(name, 4, entry);
+            Quit_With_LBX_Error(name, LBX_ERROR_SPACE_CORRUPTED, entry);
         if (Space_Free_Blocks(space) < num_blocks)
-            Quit_With_LBX_Error(name, 5, entry, 1);
-        result = space + Far_Peek_Word(space, 10);
-        Far_Poke_Word(space, 10, num_blocks + Far_Peek_Word(space, 10));
+            Quit_With_LBX_Error(name, LBX_ERROR_SPACE_TOO_SMALL, entry, 1);
+        result = space + Far_Peek_Word(space, SPACE_HDR_USED);
+        Far_Poke_Word(space, SPACE_HDR_USED, num_blocks + Far_Peek_Word(space, SPACE_HDR_USED));
         break;
     }
     page = start / 0x4000L;
     page_offset = start % 0x4000L;
     EMM_Read(0, result, start, 16, handle);
     /* Bytes 10 to 13 of the picture's header say where its data is in EMM. */
-    Far_Poke_Byte(result, 10, handle);
-    Far_Poke_Byte(result, 11, page);
-    Far_Poke_Word(result, 12, page_offset);
+    Far_Poke_Byte(result, PIC_EMM_HANDLE, handle);
+    Far_Poke_Byte(result, PIC_EMM_PAGE, page);
+    Far_Poke_Word(result, PIC_EMM_OFFSET, page_offset);
     return result;
 }
 /*
  * Loads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into new
  * space, space seg or the end of space seg (mode 0, 1, 2); returns the segment, or 0 if it is not in
- * EMM, the entry, record size or count does not fit, or there is no room. name is the string's near
- * address as an int, as the callers pass it.
+ * EMM, the entry, record size or count does not fit, or there is no room.
  */
-int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int first, int count, int record_size)
+int far Load_EMM_LBX_Records(char *name, int entry, unsigned seg, int mode, int first, int count, int record_size)
 {
     int result;
     int num_entries;
@@ -526,20 +525,20 @@ int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int fi
             size = (long)count * entry_record_size;
             paras = size / 16 + 1;
             switch (mode) {
-            case 0:
+            case LOAD_ALLOCATE:
                 result = Allocate_Entry_Space(paras);
                 if (result == 0)
                     return 0;
                 break;
-            case 1:
+            case LOAD_TO_SPACE:
                 if (Check_Space_Signature(seg) == 0)
                     return 0;
-                if (Far_Peek_Word(seg, 8) - 1 < paras)
+                if (Far_Peek_Word(seg, SPACE_HDR_SIZE) - 1 < paras)
                     return 0;
                 result = seg + 1;
-                Far_Poke_Word(seg, 10, paras + 1);
+                Far_Poke_Word(seg, SPACE_HDR_USED, paras + 1);
                 break;
-            case 2:
+            case LOAD_APPEND:
                 /* LATENT BUG: records appended to a corrupted space would be loaded into it instead of
                    refused. Check_Space_Signature is passed seg == 0, not seg, so it tests segment 0
                    (or 1), which has no signature; nothing calls Unused_Append_Records_To_Space, the
@@ -548,8 +547,8 @@ int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int fi
                     return 0;
                 if (Space_Free_Blocks(seg) < paras)
                     return 0;
-                result = seg + Far_Peek_Word(seg, 10);
-                Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));
+                result = seg + Far_Peek_Word(seg, SPACE_HDR_USED);
+                Far_Poke_Word(seg, SPACE_HDR_USED, paras + Far_Peek_Word(seg, SPACE_HDR_USED));
                 break;
             }
             if (result != 0) {
@@ -573,8 +572,8 @@ int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int fi
 }
 /* Reads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into
    the near buffer buf in one read; returns -1, or 0 if it is not in EMM or the entry, record size
-   or count does not fit. name and buf are near addresses as ints, as the callers pass them. */
-int far Read_EMM_LBX_Records(int name, int entry, int buf, int first, int count, int record_size)
+   or count does not fit. */
+int far Read_EMM_LBX_Records(char *name, int entry, void *buf, int first, int count, int record_size)
 {
     int unused = 0;   /* set and never read, as the code has it */
     int num_entries;
@@ -585,10 +584,9 @@ int far Read_EMM_LBX_Records(int name, int entry, int buf, int first, int count,
     long start;
     long size;
     long pos;
-    register int handle;
+    int handle;
 
     handle = Find_EMM_Handle(name);
-    /* The test for a found handle comes first and the not-found return last, for the bytes. */
     if (handle != 0) {
         EMM_Read(&num_entries, 0, 0, 0, 2, handle);
         if (entry >= num_entries)
@@ -618,16 +616,15 @@ int far Read_EMM_LBX_Records(int name, int entry, int buf, int first, int count,
     return -1;
 }
 
-/* Returns the EMM handle that name is loaded under, or 0; sets found_emm_reserved to its reserved flag.
-   name is the string's near address as an int, as the callers pass it. */
-int far Find_EMM_Handle(int name)
+/* Returns the EMM handle that name is loaded under, or 0; sets found_emm_reserved to its reserved flag. */
+int far Find_EMM_Handle(char *name)
 {
     int i;
     int handle;
 
     handle = 0;
     for (i = 0; i < num_emm_handles && handle == 0; i++) {
-        if (stricmp(emm_handles[i].name, (char *)name) == 0) {
+        if (stricmp(emm_handles[i].name, name) == 0) {
             handle = emm_handles[i].handle;
             found_emm_reserved = emm_handles[i].reserved;
         }
@@ -669,10 +666,9 @@ void far Unused_Unload_LBX_From_EMM(char *name)
 
     strcpy(base_name, name);
     Normalize_LBX_Name(base_name);
-    handle = Find_EMM_Handle((int)base_name);
+    handle = Find_EMM_Handle(base_name);
     strcpy(file_name, base_name);
     strcat(file_name, ".LBX");
-    /* Two separate returns, for the bytes. */
     if (handle == 0) {
         return;
     }
@@ -774,7 +770,7 @@ int far Allocate_EMM_Handle(int num_pages, register char *name, int reserved)
    code. */
 void far Unused_Save_Segment_To_VGA_File(unsigned seg)
 {
-    EMM_Write(0, seg, 0x10000L, 0x4000, vga_file_handle);
+    EMM_Write(0, seg, 0x10000L, EMM_PAGE_SIZE, vga_file_handle);
 }
 
 /* Restores the 16K at seg:0 from VGAFILEH's fifth 16K page, as Unused_Save_Segment_To_VGA_File saved it.
@@ -782,7 +778,7 @@ void far Unused_Save_Segment_To_VGA_File(unsigned seg)
    code. */
 void far Unused_Load_Seg_From_VGA_File(unsigned seg)
 {
-    EMM_Read(0, seg, 0x10000L, 0x4000, vga_file_handle);
+    EMM_Read(0, seg, 0x10000L, EMM_PAGE_SIZE, vga_file_handle);
 }
 
 /* Saves count bytes of the near buffer buf into VGAFILEH's fifth 16K page.
@@ -830,12 +826,12 @@ int far Allocate_First_EMM_Block(int num_blocks)
     num_blocks = num_blocks + 1;   /* now with the block's header */
     free_blocks = 0xFFA - emm_data_used;
     if (free_blocks < num_blocks)
-        Allocation_Error(4, num_blocks - free_blocks);
-    Far_Poke_Word(block, 4, 0x12FA);
-    Far_Poke_Word(block, 6, 0x4ECF);
-    Far_Poke_Word(block, 8, num_blocks - 1);
-    Far_Poke_Word(block, 10, 1);
-    Far_Poke_Word(block, 14, 1);
+        Allocation_Error(MEMORY_ERROR_LOW_EMM, num_blocks - free_blocks);
+    Far_Poke_Word(block, SPACE_HDR_SIGNATURE_1, SPACE_SIGNATURE_1);
+    Far_Poke_Word(block, SPACE_HDR_SIGNATURE_2, SPACE_SIGNATURE_2);
+    Far_Poke_Word(block, SPACE_HDR_SIZE, num_blocks - 1);
+    Far_Poke_Word(block, SPACE_HDR_USED, 1);
+    Far_Poke_Word(block, SPACE_HDR_MARK, 1);
     emm_data_used += num_blocks + 1;
     return block + 1;
 }
@@ -855,12 +851,12 @@ int far Allocate_Next_EMM_Block(int num_blocks)
     num_blocks = num_blocks + 1;   /* now with the block's header */
     free_blocks = 0xFFA - emm_data_used;
     if (free_blocks < num_blocks)
-        Allocation_Error(4, num_blocks - free_blocks);
-    Far_Poke_Word(block, 4, 0x12FA);
-    Far_Poke_Word(block, 6, 0x4ECF);
-    Far_Poke_Word(block, 8, num_blocks - 1);
-    Far_Poke_Word(block, 10, 1);
-    Far_Poke_Word(block, 14, 1);
+        Allocation_Error(MEMORY_ERROR_LOW_EMM, num_blocks - free_blocks);
+    Far_Poke_Word(block, SPACE_HDR_SIGNATURE_1, SPACE_SIGNATURE_1);
+    Far_Poke_Word(block, SPACE_HDR_SIGNATURE_2, SPACE_SIGNATURE_2);
+    Far_Poke_Word(block, SPACE_HDR_SIZE, num_blocks - 1);
+    Far_Poke_Word(block, SPACE_HDR_USED, 1);
+    Far_Poke_Word(block, SPACE_HDR_MARK, 1);
     emm_data_used += num_blocks + 1;
     return block + 1;
 }
@@ -902,7 +898,7 @@ void far Unused_Reload_LBX_To_EMM(char *name, int handle)
     strcat(file_name, ".LBX");
     size = Get_File_Size(file_name);
     if (size == 0)
-        Quit_With_LBX_Error(name, 15, 0);
+        Quit_With_LBX_Error(name, LBX_ERROR_LOW_RESERVED_EMM, 0);
     num_pages = size / 0x4000L;
     if (size % 0x4000L)
         num_pages++;
@@ -921,7 +917,7 @@ void far Unused_Reload_LBX_To_EMM(char *name, int handle)
         file_handle = LBX_Open(name);
         if (file_handle != 0) {
             offset = 0;
-            chunk = 0x4000;
+            chunk = EMM_PAGE_SIZE;
             while (size >= 0x4000L) {
                 size -= 0x4000L;
                 EMM_Map_Four_Pages(handle, page);

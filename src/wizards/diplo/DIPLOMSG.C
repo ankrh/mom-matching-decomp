@@ -7,9 +7,9 @@ void far Queue_New_Contact_Greetings(void)
     int wizard;
 
     for (wizard = 1; wizard < num_players; wizard++) {
-        if (wizard_records[human_player].greeting_state[wizard] == 0 &&
+        if (wizard_records[human_player].greeting_state[wizard] == GREETING_NOT_MET &&
             wizard_records[human_player].contacted[wizard] == 1) {
-            wizard_records[human_player].greeting_state[wizard] = 1;
+            wizard_records[human_player].greeting_state[wizard] = GREETING_DUE;
             wizard_records[human_player].treaty[wizard] = TREATY_NONE;
             wizard_records[wizard].treaty[human_player] = TREATY_NONE;
         }
@@ -40,60 +40,61 @@ int far Choose_Diplomacy_Messages(void)
 {
     int lowest_interest, mood;
     register int wizard;
-    register int chance;   /* percent; twice the change of mood behind the pending message */
+    int chance;   /* percent; twice the change of mood behind the pending message */
 
     if (wizard_records[human_player].casting_spell == SPELL_SPELL_OF_RETURN) return 0;
     Clamp_Treaty_Interest();
     for (wizard = 1; wizard < num_players; wizard++) {
         if (wizard_fortresses[wizard].active == 0) {
-            wizard_records[0].diplomacy_message[wizard] = MESSAGE_NONE;
+            wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_NONE;
             continue;
         }
-        if (wizard_records[0].treaty[wizard] == TREATY_FINAL_WAR) {
+        if (wizard_records[PLAYER_HUMAN].treaty[wizard] == TREATY_FINAL_WAR) {
             /* final war: no more talks */
-            wizard_records[0].diplomacy_message[wizard] = MESSAGE_NONE;
-        } else if (wizard_records[0].greeting_state[wizard] == 1) {
+            wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_NONE;
+        } else if (wizard_records[PLAYER_HUMAN].greeting_state[wizard] == GREETING_DUE) {
             /* the greeting of the wizard's personality */
-            wizard_records[0].greeting_state[wizard] = 2;
-            wizard_records[0].diplomacy_message[wizard] = wizard_records[wizard].personality + MESSAGE_GREETING;
-        } else if (wizard_records[0].pending_proposal[wizard] != 0) {
-            wizard_records[0].diplomacy_message[wizard] = MESSAGE_OFFERS_GOLD_FOR_WAR;
-        } else if (wizard_records[0].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR ||
-            wizard_records[0].diplomacy_message[wizard] == MESSAGE_ENDS_TREATY ||
-                   wizard_records[0].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_FROM_BOREDOM ||
-                   wizard_records[0].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_TIRED_OF_PEACE) {
+            wizard_records[PLAYER_HUMAN].greeting_state[wizard] = GREETING_DONE;
+            wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = wizard_records[wizard].personality +
+                MESSAGE_GREETING;
+        } else if (wizard_records[PLAYER_HUMAN].pending_proposal[wizard] != 0) {
+            wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_OFFERS_GOLD_FOR_WAR;
+        } else if (wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR ||
+            wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_ENDS_TREATY ||
+                   wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_FROM_BOREDOM ||
+                   wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_TIRED_OF_PEACE) {
             /* a declaration of war or a broken treaty already pending is kept */
         } else {
             diplomacy_wizard = wizard;
             lowest_interest = Lowest_Diplomacy_Interest();
-            mood = wizard_records[0].hidden_relations[diplomacy_wizard] +
-                wizard_records[0].relations[diplomacy_wizard] + lowest_interest +
+            mood = wizard_records[PLAYER_HUMAN].hidden_relations[diplomacy_wizard] +
+                wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] + lowest_interest +
                 personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
             /* BUG: a friendly wizard all but never proposes a treaty, peace or spell exchange to the
                human, and one too hostile to talk still does. The test lets the wizard act only at
                mood + relations below -100, counting relations twice and the wrong way round, where
                Choose_Diplomacy_Opening refuses to talk at mood - relations <= -100.
                Fixed in CP 1.60 (W082DIPL). */
-            if (mood + wizard_records[0].relations[diplomacy_wizard] >= -100) {
-                wizard_records[0].diplomacy_message[wizard] = MESSAGE_NONE;
+            if (mood + wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] >= -100) {
+                wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_NONE;
             } else {
-                chance = wizard_records[0].diplomacy_reaction[wizard] * 2;
-                if (wizard_records[0].diplomacy_reaction[wizard] < 0) {
+                chance = wizard_records[PLAYER_HUMAN].diplomacy_reaction[wizard] * 2;
+                if (wizard_records[PLAYER_HUMAN].diplomacy_reaction[wizard] < 0) {
                     /* angered: after a threat always, else by how much */
-                    if (wizard_records[0].threats[wizard] > 0 || Roll_Die(75) < abs(chance)) {
+                    if (wizard_records[PLAYER_HUMAN].threats[wizard] > 0 || Roll_Die(75) < abs(chance)) {
                         Consider_War_Or_Propose_Peace(wizard);
                     } else {
-                        wizard_records[0].diplomacy_message[wizard] = MESSAGE_NONE;
+                        wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_NONE;
                     }
-                } else if (wizard_records[0].treaty[wizard] == TREATY_WAR &&
-                    Roll_Die(100) + 30 < wizard_records[0].peace_interest[wizard]) {
+                } else if (wizard_records[PLAYER_HUMAN].treaty[wizard] == TREATY_WAR &&
+                    Roll_Die(100) + 30 < wizard_records[PLAYER_HUMAN].peace_interest[wizard]) {
                     Consider_War_Or_Propose_Peace(wizard);
                 } else {
-                    if (wizard_records[0].threats[wizard] == 0) chance += 3;
+                    if (wizard_records[PLAYER_HUMAN].threats[wizard] == 0) chance += 3;
                     if (Roll_Die(100) < chance && Roll_Die(4) == 1) {
                         /* pleased: a past threat is forgotten, else it proposes */
-                        if (wizard_records[0].threats[wizard] > 0) {
-                            wizard_records[0].threats[wizard] = 0;
+                        if (wizard_records[PLAYER_HUMAN].threats[wizard] > 0) {
+                            wizard_records[PLAYER_HUMAN].threats[wizard] = 0;
                         } else {
                             Propose_Treaty_Or_Exchange(0, wizard);
                         }
@@ -103,8 +104,10 @@ int far Choose_Diplomacy_Messages(void)
                 }
             }
         }
-        if (wizard_records[0].diplomacy_message[wizard] == MESSAGE_NONE) Consider_Treaty_Break_Or_War(0, wizard);
-        if (wizard_records[0].diplomacy_message[wizard] == MESSAGE_NONE) React_To_Units_Near_Cities(wizard, 0);
+        if (wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_NONE)
+            Consider_Treaty_Break_Or_War(0, wizard);
+        if (wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_NONE)
+            React_To_Units_Near_Cities(wizard, 0);
     }
 }
 
@@ -203,7 +206,7 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
         /* BUG: a computer wizard turns on another computer wizard because the human is at war with
            its ally, not because the other wizard is. The test reads the human's wars,
            wizard_records[0].treaty[i], where target's are meant. Fixed in CP 1.60 (W090DIPL). */
-        if (wizard_records[0].treaty[i] == TREATY_WAR &&
+        if (wizard_records[PLAYER_HUMAN].treaty[i] == TREATY_WAR &&
             wizard_records[wizard].treaty[i] == TREATY_ALLIANCE &&
             wizard_records[target].peace_turns[wizard] < 1 && Roll_Die(10) == 1 &&
             wizard_records[wizard].treaty[target] != TREATY_ALLIANCE)
@@ -212,7 +215,7 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
     if (game_difficulty < DIFFICULTY_NORMAL) return 0;
     /* no more wars on the human than the difficulty level; it counts the human's wars for a computer target too */
     num_wars = 0;
-    for (i = 1; i < num_players; i++) if (wizard_records[0].treaty[i] >= TREATY_WAR) num_wars++;
+    for (i = 1; i < num_players; i++) if (wizard_records[PLAYER_HUMAN].treaty[i] >= TREATY_WAR) num_wars++;
     if (num_wars >= game_difficulty) return 0;
     if (wizard_records[target].relations[wizard] < -30 && wizard_records[target].peace_turns[wizard] < 1) {
         score = -wizard_records[target].relations[wizard] / 10;
@@ -237,7 +240,7 @@ int far Break_Treaty_Or_Declare_War(int target, int wizard)
              (Roll_Die(4) == 1 || (Roll_Die(2) == 1 && wizard_records[wizard].objective == OBJECTIVE_EXPANSIONIST))) ||
             (wizard_records[target].treaty[wizard] == TREATY_WIZARD_PACT &&
              (Roll_Die(2) == 1 || wizard_records[wizard].objective == OBJECTIVE_EXPANSIONIST))) {
-            Change_Relations(-10000, target, wizard, MESSAGE_ENDS_TREATY, 0, 0);
+            Change_Relations(RELATIONS_MESSAGE_ONLY, target, wizard, MESSAGE_ENDS_TREATY, 0, 0);
             Break_Treaty(wizard, target);
             if (wizard_records[target].relations[wizard] > 30) {
                 wizard_records[target].relations[wizard] = 30;
@@ -247,9 +250,9 @@ int far Break_Treaty_Or_Declare_War(int target, int wizard)
     } else if (wizard_records[target].peace_turns[wizard] < 1) {
         /* 39 when the mood is already bad, 41 when it is not */
         if (wizard_records[target].relations[wizard] < 0) {
-            Change_Relations(-10000, target, wizard, MESSAGE_DECLARES_WAR, 0, 0);
+            Change_Relations(RELATIONS_MESSAGE_ONLY, target, wizard, MESSAGE_DECLARES_WAR, 0, 0);
         } else {
-            Change_Relations(-10000, target, wizard, MESSAGE_DECLARES_WAR_TIRED_OF_PEACE, 0, 0);
+            Change_Relations(RELATIONS_MESSAGE_ONLY, target, wizard, MESSAGE_DECLARES_WAR_TIRED_OF_PEACE, 0, 0);
         }
         Declare_War(wizard, target);
     }
@@ -260,12 +263,12 @@ int far Break_Treaty_Or_Declare_War(int target, int wizard)
  * human has met and is not at war with (-1 none) as the wizard it asks the human to war on (message
  * DIPLOMSG_WAR_TARGET); then clears its diplomacy message.
  */
-void far Choose_War_Request_Target(register int wizard)
+void far Choose_War_Request_Target(int wizard)
 {
-    volatile int human;  /* volatile, as the bytes need: the game's code reloads both from the stack */
+    volatile int human;  /* volatile: the game's code reloads both from the stack */
     volatile int ally;
     int target;
-    register int other;
+    int other;
     human = 0;
     ally = wizard;
     if (wizard_records[human].treaty[ally] == TREATY_ALLIANCE && Roll_Die(10) == 1) {
@@ -275,7 +278,7 @@ void far Choose_War_Request_Target(register int wizard)
                 wizard_records[human].contacted[other] == 1 && wizard_records[human].treaty[other] != TREATY_WAR)
                 target = other;
         }
-        wizard_records[0].war_request_target[ally] = target;
+        wizard_records[PLAYER_HUMAN].war_request_target[ally] = target;
     } else {
         /* empty, kept: the game's code has the jump over it */
     }
@@ -283,7 +286,7 @@ void far Choose_War_Request_Target(register int wizard)
        chosen above, but the message is then cleared where the request, MESSAGE_ASKS_TO_TURN_ON_WIZARD, was surely meant
        to be set, so the player's answer to it in Run_Wizard_Initiated_Diplomacy is never reached.
        */
-    wizard_records[0].diplomacy_message[wizard] = MESSAGE_NONE;
+    wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_NONE;
 }
 
 /*
@@ -297,11 +300,11 @@ int far Deliver_Diplomacy_Messages(void)
     int wizard;
     if (wizard_records[human_player].casting_spell == SPELL_SPELL_OF_RETURN) return 0;
     for (wizard = 1; wizard < num_players; wizard++) {
-        if (wizard_records[0].diplomacy_message[wizard]) {
+        if (wizard_records[PLAYER_HUMAN].diplomacy_message[wizard]) {
             diplomacy_wizard = wizard;
             Run_Wizard_Initiated_Diplomacy();
         }
-        wizard_records[0].diplomacy_message[wizard] = MESSAGE_NONE;
+        wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_NONE;
     }
 }
 
@@ -371,11 +374,10 @@ int far React_To_Units_Near_Cities(int wizard, int intruder)
 /* Each turn, counts down every wizard's peace treaty turns toward each other wizard, to no less than 0. */
 void far Count_Down_Peace_Turns(void)
 {
-    register int player, other;
+    int player, other;
     for (player = 0; player < num_players; player++) {
         for (other = 0; other < num_players; other++) {
             if (player != other) {
-                /* not --, which compiles to other bytes */
                 wizard_records[player].peace_turns[other] -= 1;
                 if (wizard_records[player].peace_turns[other] < 0)
                     wizard_records[player].peace_turns[other] = 0;
@@ -389,7 +391,7 @@ void far Count_Down_Peace_Turns(void)
    10. */
 void far Raise_Diplomacy_Interests(void)
 {
-    register int player, other;
+    int player, other;
     for (player = 0; player < num_players; player++) {
         for (other = 0; other < num_players; other++) {
             if (player != other) {

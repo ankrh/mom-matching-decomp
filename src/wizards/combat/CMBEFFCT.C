@@ -18,13 +18,13 @@ int far Check_Combat_End(void)
         if (battle_units[i].status == BATTLE_ACTIVE) {
             /* a unit Confusion has turned to the enemy counts for the enemy */
             if (battle_units[i].owner == combat_attacker) {
-                if (battle_units[i].confusion == 2) {
+                if (battle_units[i].confusion == CONFUSED_CHANGES_SIDE) {
                     defender_units++;
                 } else {
                     attacker_units++;
                 }
             } else if (battle_units[i].owner == combat_defender) {
-                if (battle_units[i].confusion == 2) {
+                if (battle_units[i].confusion == CONFUSED_CHANGES_SIDE) {
                     attacker_units++;
                 } else {
                     defender_units++;
@@ -41,7 +41,7 @@ int far Check_Combat_End(void)
     if (combat_turn > 50) {
         return combat_defender;
     }
-    if (computer_side != 5 && wizard_city_combat == 0 && combat_turn > 1 &&
+    if (computer_side != PLAYER_NEUTRAL && wizard_city_combat == 0 && combat_turn > 1 &&
         Computer_Should_Flee_Combat(computer_side) == 1) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == computer_side) {
@@ -80,40 +80,38 @@ void far Highlight_Mouse_Battle_Unit(int unit)
 }
 
 /*
- * Applies a battle unit's picture_effect to its figure picture in work_picture_buf: 1 greys it (Black
- * Sleep), 2 and 3 tint it (3 for Warp Creature), 4 makes a silhouette of a seen invisible unit, 5 clears
- * a hidden one's colours 1-0xE4; each but 0 also clears remap colour 0xE8. -a word-aligns the jump table.
+ * Applies a battle unit's picture_effect to its figure picture in work_picture_buf. Each effect but
+ * PICTURE_EFFECT_NONE also clears remap colour 0xE8.
  */
 void far Apply_Picture_Effect(int effect)
 {
     Set_Bitmap_Remap_Flag(work_picture_buf);
     switch (effect) {
-    case 1:
+    case PICTURE_EFFECT_GREY:
         Clear_Bitmap_Color_Range(work_picture_buf, 0xE8, 0xE8);
         Greyscale_Bitmap(work_picture_buf, 1);
         break;
-    case 2:
+    case PICTURE_EFFECT_UNUSED_TINT:
         Clear_Bitmap_Color_Range(work_picture_buf, 0xE8, 0xE8);
         Tint_Bitmap(work_picture_buf, 0x68);
         break;
-    case 3:
+    case PICTURE_EFFECT_WARPED:
         Clear_Bitmap_Color_Range(work_picture_buf, 0xE8, 0xE8);
         Tint_Bitmap(work_picture_buf, 0x28);
         break;
-    case 4:
+    case PICTURE_EFFECT_SILHOUETTE:
         Clear_Bitmap_Color_Range(work_picture_buf, 0xE8, 0xE8);
         Silhouette_Bitmap(work_picture_buf, 0xE9);
         break;
-    case 5:
+    case PICTURE_EFFECT_HIDDEN:
         Clear_Bitmap_Color_Range(work_picture_buf, 1, 0xE4);
         Clear_Bitmap_Color_Range(work_picture_buf, 0xE8, 0xE8);
         break;
     }
 }
 
-/* Sets the battle unit's enchantment_outline to the realm_glow_colors row (0 Chaos, 1 Death, 2 Life,
-   3 Nature, 4 Sorcery) of the first of its unit enchantments, or Haste, in a fixed order; -1 if it
-   has none or is invisible. */
+/* Sets the battle unit's enchantment_outline to the realm_glow_colors row (a GLOW_ constant) of the first
+   of its unit enchantments, or Haste, in a fixed order; -1 if it has none or is invisible. */
 void far Set_Enchantment_Outline(int unit)
 {
     unsigned long flags;
@@ -232,8 +230,8 @@ void far Set_Sees_Invisible(void)
     }
 }
 
-/* Sets an invisible battle unit's picture_effect: 4 (a silhouette) when the human player owns it, the
-   other side sees invisible units or an enemy unit stands next to it; else 5 (hidden). */
+/* Sets an invisible battle unit's picture_effect: PICTURE_EFFECT_SILHOUETTE when the human player owns it, the
+   other side sees invisible units or an enemy unit stands next to it; else PICTURE_EFFECT_HIDDEN. */
 void far Set_Invisibility_Effect(int unit)
 {
     int i;
@@ -253,24 +251,24 @@ void far Set_Invisibility_Effect(int unit)
         seen = 0;
         if (owner == combat_defender && attacker_sees_invisible == 1) {
             seen = 1;
-            battle_units[unit].picture_effect = 4;
+            battle_units[unit].picture_effect = PICTURE_EFFECT_SILHOUETTE;
         }
         if (owner == combat_attacker && defender_sees_invisible == 1) {
             seen = 1;
-            battle_units[unit].picture_effect = 4;
+            battle_units[unit].picture_effect = PICTURE_EFFECT_SILHOUETTE;
         }
         if (owner == human_side) {
             seen = 1;
-            battle_units[unit].picture_effect = 4;
+            battle_units[unit].picture_effect = PICTURE_EFFECT_SILHOUETTE;
         }
         if (seen == 0) {
-            battle_units[unit].picture_effect = 5;
+            battle_units[unit].picture_effect = PICTURE_EFFECT_HIDDEN;
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != owner) {
                     distance = Battle_Unit_Distance(unit, i);
                     if (distance < 2) {
                         seen = 1;
-                        battle_units[unit].picture_effect = 4;
+                        battle_units[unit].picture_effect = PICTURE_EFFECT_SILHOUETTE;
                     }
                 }
             }
@@ -278,18 +276,18 @@ void far Set_Invisibility_Effect(int unit)
     }
 }
 
-/* Sets the battle unit's picture_effect for Black Sleep (1, grey) or Warp Creature (3, tinted), and
-   returns the combat_spell_pictures index of its first combat spell shown over it, or -1:
-   Vertigo, Confusion, Whirlwind, Mind Storm, Shatter, Weakness, Mind Twist, or Web while it holds. */
+/* Sets the battle unit's picture_effect for Black Sleep or Warp Creature, and returns the
+   combat_spell_pictures index of its first combat spell shown over it, or -1: Vertigo, Confusion,
+   Whirlwind, Mind Storm, Shatter, Weakness, Mind Twist, or Web while it holds. */
 int far Set_Combat_Spell_Effect(int unit)
 {
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_BLACK_SLEEP) != 0) {
-        battle_units[unit].picture_effect = 1;
+        battle_units[unit].picture_effect = PICTURE_EFFECT_GREY;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_WARP_MELEE) != 0 ||
         (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_DEFENSE) != 0 ||
         (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_RESISTANCE) != 0) {
-        battle_units[unit].picture_effect = 3;
+        battle_units[unit].picture_effect = PICTURE_EFFECT_WARPED;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_VERTIGO) != 0) {
         return 0;
@@ -341,7 +339,7 @@ void far Set_Battle_Unit_Animation(int unit)
     battle_units[unit].animated_moving = animated_moving;
 }
 
-/* Returns the battle unit's Melee icon (a combat_stat_icons or active_unit_attack_icons index), as
+/* Returns the battle unit's Melee icon (a STAT_ICON_ constant), as
    Get_Melee_Icon picks it from its weapon_quality, or -1 if it has no melee attack. */
 int far Battle_Unit_Melee_Icon(int unit)
 {
@@ -351,29 +349,29 @@ int far Battle_Unit_Melee_Icon(int unit)
     icon = -1;
     if (battle_units[unit].melee > 0) {
         weapon_quality = battle_units[unit].weapon_quality;
-        if (weapon_quality > 0) {
+        if (weapon_quality > QUALITY_NORMAL) {
             switch (weapon_quality) {
-            case 2:
-                icon = 3;
+            case QUALITY_MAGIC:
+                icon = STAT_ICON_MAGIC_WEAPON;
                 break;
-            case 3:
-                icon = 2;
+            case QUALITY_MITHRIL:
+                icon = STAT_ICON_MITHRIL;
                 break;
-            case 4:
-                icon = 4;
+            case QUALITY_ADAMANTIUM:
+                icon = STAT_ICON_ADAMANTIUM;
                 break;
             default:
-                icon = 0;
+                icon = STAT_ICON_MELEE;
                 break;
             }
         } else {
-            icon = 0;
+            icon = STAT_ICON_MELEE;
         }
     }
     return icon;
 }
 
-/* Returns the battle unit's Range icon (a combat_stat_icons or active_unit_attack_icons index), as
+/* Returns the battle unit's Range icon (a STAT_ICON_ constant), as
    Get_Range_Icon picks it (1 magical, 6 rocks or bullets, 5 arrows), or -1 unless its
    ranged_attack_type is of the rocks, missile or magic kind.
    Changed in CP 1.60 (W696FEAT): Thrown and Breath attacks get their icons too, so their strength
@@ -391,7 +389,7 @@ int far Battle_Unit_Range_Icon(int unit)
         /* Get_Range_Icon's switch: its Thrown, breath and gaze cases never get past the test above */
         switch (ranged_attack_type) {
         case RANGED_THROWN:
-            icon = 8;
+            icon = STAT_ICON_THROWN;
             break;
         case RANGED_LIGHTNING:
         case RANGED_FIREBALL:
@@ -402,21 +400,21 @@ int far Battle_Unit_Range_Icon(int unit)
         case RANGED_DARK_ELF:
         case RANGED_SPRITE:
         case RANGED_NATURE:
-            icon = 1;
+            icon = STAT_ICON_MAGICAL;
             break;
         case RANGED_FIRE_BREATH:
         case RANGED_LIGHTNING_BREATH:
         case RANGED_STONING_GAZE:
-            icon = 7;
+            icon = STAT_ICON_BREATH;
             break;
         case RANGED_ROCK:
         case RANGED_CANNON:
         case RANGED_SLING:
         case RANGED_MISSILE_22:
-            icon = 6;
+            icon = STAT_ICON_ROCK;
             break;
         default:
-            icon = 5;
+            icon = STAT_ICON_BOW;
             break;
         }
     }
@@ -449,7 +447,6 @@ void far Draw_Auto_Unit_Information(void)
     int defense;
     int resistance;
 
-    /* two tests: joined with || they compile differently */
     if (mouse_battle_unit == -1) {
         return;
     }
@@ -494,30 +491,30 @@ void far Draw_Auto_Unit_Information(void)
         Draw_Picture(left + 11, top + 15, combat_stat_icons[idx]);
     }
     if (battle_units[mouse_battle_unit].moves != 0) {
-        Draw_Half_Moves(left + 9, top + 24, battle_units[mouse_battle_unit].moves, 1);
+        Draw_Half_Moves(left + 9, top + 24, battle_units[mouse_battle_unit].moves, ALIGN_RIGHT);
     } else {
         Draw_Number_Right(left + 9, top + 24, battle_units[mouse_battle_unit].moves);
     }
     /* the walking, flying or sailing/swimming icon */
     move_kind = Get_Move_Kind(mouse_battle_unit);
-    idx = 11;
+    idx = STAT_ICON_WALKING;
     if (move_kind == MOVE_KIND_FLYING) {
-        idx = 12;
+        idx = STAT_ICON_FLYING;
     }
     if (move_kind == MOVE_KIND_SAILING || move_kind == MOVE_KIND_SWIMMING) {
-        idx = 13;
+        idx = STAT_ICON_SWIMMING;
     }
     Draw_Picture(left + 11, top + 22, combat_stat_icons[idx]);
     Draw_String(left + 3, top + 32, "Hits");
-    Draw_Rectangle_Effect(left + 19, top + 34, left + 38, top + 34, 3);
+    Draw_Rectangle_Effect(left + 19, top + 34, left + 38, top + 34, RECTANGLE_DARKEN);
     VGA_Draw_Line(left + 19, top + 35, left + 38, top + 35, 1);
     Draw_Damage_Bar(mouse_battle_unit, left + 19, top + 34);
     defense = battle_units[mouse_battle_unit].defense;
     Draw_Number_Right(left + 48, top + 10, defense);
-    Draw_Picture(left + 50, top + 8, combat_stat_icons[9]);
+    Draw_Picture(left + 50, top + 8, combat_stat_icons[STAT_ICON_DEFENSE]);
     resistance = battle_units[mouse_battle_unit].resistance;
     Draw_Number_Right(left + 48, top + 17, resistance);
-    Draw_Picture(left + 50, top + 15, combat_stat_icons[14]);
+    Draw_Picture(left + 50, top + 15, combat_stat_icons[STAT_ICON_RESISTANCE]);
     if (battle_units[mouse_battle_unit].mana > 0) {
         Draw_Number_Right(left + 48, top + 24, battle_units[mouse_battle_unit].mana);
         Draw_String(left + 51, top + 24, "mp");
@@ -527,13 +524,13 @@ void far Draw_Auto_Unit_Information(void)
     }
     if (unit_list[unit_idx].level > 0) {
         if (unit_list[unit_idx].level > 6) {
-            level_icon = combat_stat_icons[17];
+            level_icon = combat_stat_icons[STAT_ICON_RED_MEDAL];
             idx = 6;
         } else if (unit_list[unit_idx].level > 3) {
-            level_icon = combat_stat_icons[16];
+            level_icon = combat_stat_icons[STAT_ICON_GOLD_MEDAL];
             idx = 3;
         } else {
-            level_icon = combat_stat_icons[15];
+            level_icon = combat_stat_icons[STAT_ICON_WHITE_MEDAL];
             idx = 0;
         }
         for (i = 0, value = idx; value < unit_list[unit_idx].level; i++, value++) {

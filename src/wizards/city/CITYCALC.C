@@ -8,12 +8,11 @@ int tax_rate_unrest[6] = {0, 10, 20, 30, 45, 60}; /* unrest percent, indexed by 
 void far Build_Road(int x, int y, int plane)
 {
     Map_EMM_Data();
-    square_movement_costs[plane][0][y][x] = 1;
-    square_movement_costs[plane][1][y][x] = 1;
-    square_movement_costs[plane][2][y][x] = 1;
-    square_movement_costs[plane][3][y][x] = 1;
-    square_movement_costs[plane][4][y][x] = 1;
-    /* written out in full: |= and &= compile differently */
+    square_movement_costs[plane][MOVE_COST_CAVALRY][y][x] = 1;
+    square_movement_costs[plane][MOVE_COST_WALKING][y][x] = 1;
+    square_movement_costs[plane][MOVE_COST_FORESTER][y][x] = 1;
+    square_movement_costs[plane][MOVE_COST_MOUNTAINEER][y][x] = 1;
+    square_movement_costs[plane][MOVE_COST_SWIMMING][y][x] = 1;
     square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_ROAD;
     square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ENCHANTED_ROAD;
     if (plane == PLANE_MYRROR) {
@@ -25,13 +24,12 @@ void far Enchant_Road_Square(int x, int y, int plane)
 {
     Map_EMM_Data();
     if (square_flags[plane][y][x] & SQUARE_ROAD) {
-        /* written out in full: |= compiles differently */
         square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_ENCHANTED_ROAD;
-        square_movement_costs[plane][0][y][x] = 0;
-        square_movement_costs[plane][1][y][x] = 0;
-        square_movement_costs[plane][2][y][x] = 0;
-        square_movement_costs[plane][3][y][x] = 0;
-        square_movement_costs[plane][4][y][x] = 0;
+        square_movement_costs[plane][MOVE_COST_CAVALRY][y][x] = 0;
+        square_movement_costs[plane][MOVE_COST_WALKING][y][x] = 0;
+        square_movement_costs[plane][MOVE_COST_FORESTER][y][x] = 0;
+        square_movement_costs[plane][MOVE_COST_MOUNTAINEER][y][x] = 0;
+        square_movement_costs[plane][MOVE_COST_SWIMMING][y][x] = 0;
     }
 }
 /* Does nothing: an empty stub, called for each square near the human player's
@@ -49,13 +47,13 @@ void far Explore_Hook_Near_Human_Cities(void)
     int radius;
 
     for (city = 0; city < city_count; city++) {
-        if (city_list[city].owner != 0) {
+        if (city_list[city].owner != PLAYER_HUMAN) {
             continue;
         }
         x = city_list[city].x;
         y = city_list[city].y;
         plane = city_list[city].plane;
-        /* An empty size test, kept: the bytes need it (the radius may once have grown with size). */
+        /* An empty size test: the radius may once have grown with size. */
         if (city_list[city].population >= 8) {
         } else {
         }
@@ -88,8 +86,8 @@ int far City_Terrain_Food(int city)
 {
     int num_squares;
     int plane;
-    int xs[25];
-    int ys[25];
+    int xs[MAX_AREA_SQUARES];
+    int ys[MAX_AREA_SQUARES];
     int k;
     int quarters;
 
@@ -99,7 +97,7 @@ int far City_Terrain_Food(int city)
     for (k = 0; k < num_squares; k++) {
         quarters += Square_Food_In_Quarters(xs[k], ys[k], plane);
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
         quarters = quarters * 3 / 2;
     }
     return quarters / 4;
@@ -111,8 +109,8 @@ int far City_Wild_Game_Food(int city)
     int num_squares;
     int plane;
     int square;
-    int xs[25];
-    int ys[25];
+    int xs[MAX_AREA_SQUARES];
+    int ys[MAX_AREA_SQUARES];
     int k;
     int food;
 
@@ -195,7 +193,7 @@ int far City_Food(int city)
         || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
         food += 2;
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
         food /= 2;
     }
     if (food > terrain_food) {
@@ -219,7 +217,7 @@ int far City_Maximum_Population(int city)
     int max_population;
 
     max_population = City_Terrain_Food(city);
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
         max_population /= 2;
     }
     if (city_list[city].buildings[BUILDING_GRANARY] == BUILT
@@ -245,8 +243,8 @@ int far City_Production(int city)
     int plane;
     int gaias_blessing;
     int half_points_per_worker;
-    int xs[25];
-    int ys[25];
+    int xs[MAX_AREA_SQUARES];
+    int ys[MAX_AREA_SQUARES];
     int percent;
 
     if (city_list[city].population == 0) {
@@ -265,7 +263,7 @@ int far City_Production(int city)
         half_points_per_worker = 4;
     }
     production = (workers * half_points_per_worker + city_list[city].farmers + 1) / 2;
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
         gaias_blessing = 1;
     } else {
         gaias_blessing = 0;
@@ -290,11 +288,11 @@ int far City_Production(int city)
         || city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == REPLACED) {
         percent += 50;
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
         percent += 100;
     }
     production = (long)production * percent / 100;
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] > 0) {
         production = (production + 1) / 2;
     }
     return production;
@@ -311,8 +309,8 @@ int far City_Gold(int city)
     int miners_guild;
     int dwarven;
     int percent;
-    int xs[25];
-    int ys[25];
+    int xs[MAX_AREA_SQUARES];
+    int ys[MAX_AREA_SQUARES];
 
     if (city_list[city].population == 0) {
         return 0;
@@ -344,7 +342,7 @@ int far City_Gold(int city)
         || city_list[city].buildings[BUILDING_MARKETPLACE] == REPLACED) {
         percent += 50;
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
         percent += 100;
     }
     if (owner == PLAYER_NEUTRAL) {
@@ -413,8 +411,8 @@ int far City_Power(int city)
     int dwarven;
     int miners_guild;
     int num_spell_books;
-    int xs[25];
-    int ys[25];
+    int xs[MAX_AREA_SQUARES];
+    int ys[MAX_AREA_SQUARES];
     int power;
 
     owner = city_list[city].owner;
@@ -552,17 +550,17 @@ int far City_Population_Growth(int city)
         || city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) {
         growth += 3;
     }
-    if (city_list[city].population >= 25) {
+    if (city_list[city].population >= MAX_CITY_POPULATION) {
         return 0;
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] > 0) {
         growth *= 2;
     }
     if (random_events->population_boom_status != EVENT_STATUS_NONE && random_events->population_boom_city == city) {
         growth *= 2;
     }
     percent = 0;
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_DARK_RITUALS] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_DARK_RITUALS] > 0) {
         percent -= 25;
     }
     /* Housing: the workers' share, more with Sawmill and Builders Hall */
@@ -581,7 +579,7 @@ int far City_Population_Growth(int city)
             || city_list[city].buildings[BUILDING_BUILDERS_HALL] == REPLACED) {
             percent += 15;
         }
-        if (city_list[city].population >= 25) {
+        if (city_list[city].population >= MAX_CITY_POPULATION) {
             return 0;
         }
     }
@@ -592,8 +590,8 @@ int far City_Population_Growth(int city)
         if (city_list[city].population >= (game_difficulty + 1) * 2) {
             growth = 0;
         }
-    } else if (city_list[city].owner != 0) {
-        growth = (long)growth * ai_difficulty_percent[game_difficulty][0] / 100;
+    } else if (city_list[city].owner != PLAYER_HUMAN) {
+        growth = (long)growth * ai_difficulty_percent[game_difficulty][AI_PERCENT_POPULATION_GROWTH] / 100;
     }
     if (growth <= 0) {
         growth = 0;
@@ -612,8 +610,8 @@ int far City_Production_Cost(int city)
     int k;
     int percent;
     int miners_guild;
-    int xs[25];
-    int ys[25];
+    int xs[MAX_AREA_SQUARES];
+    int ys[MAX_AREA_SQUARES];
     int producing;
 
     Map_EMM_Data();
@@ -730,20 +728,21 @@ int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, 
             }
         }
     }
-    if (units_on[1][1] < 9) {
+    if (units_on[1][1] < MAX_STACK_UNITS) {
         *out_x = x;
         *out_y = y;
         *out_plane = plane;
         return 1;
     }
     any_terrain = 0;
-    if (unit_types[unit_type].movement_flags == 8 || unit_types[unit_type].movement_flags == 4
-        || unit_types[unit_type].movement_flags == 2) {
+    if (unit_types[unit_type].movement_flags == ABILITY_FLYING
+        || unit_types[unit_type].movement_flags == ABILITY_SWIMMING
+        || unit_types[unit_type].movement_flags == ABILITY_SAILING) {
         any_terrain = 1;
     }
     for (row = -1; row <= 1; row++) {
         for (col = -1; col <= 1; col++) {
-            if (units_on[row + 1][col + 1] < 9
+            if (units_on[row + 1][col + 1] < MAX_STACK_UNITS
                 && (Square_Is_Sailable(x + col, y + row, plane) == 0 || any_terrain == 1)) {
                 *out_x = x + col;
                 *out_y = y + row;
@@ -758,10 +757,9 @@ int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, 
 /* Picks the mercenaries offered to a wizard: 1-3 of a random normal unit type of a race from a
    plane where the wizard has units, cities or a tower, at a level rolled from Fame, and their cost.
    The count is 0 before turn 30, if 20 tries find none, if the wizard's gold is no more than the
-   cost (before Charismatic halves it), or if a computer player will not hire. The caller passes
-   the addresses of its x, y and plane, which go unused; returns 0 when it finds none, and no
+   cost (before Charismatic halves it), or if a computer player will not hire. Returns 0 when it finds none, and no
    value otherwise, which the caller does not read. */
-int far Pick_Mercenary_Offer(int player, int unused_x, int unused_y, int unused_plane, int *out_count,
+int far Pick_Mercenary_Offer(int player, int *unused_x, int *unused_y, int *unused_plane, int *out_count,
                   int *out_unit_type, int *out_cost, int *out_level)
 {
     int i;
@@ -795,7 +793,7 @@ int far Pick_Mercenary_Offer(int player, int unused_x, int unused_y, int unused_
             }
         }
     }
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_TOWERS; i++) {
         if (tower_sites[i].owner == player) {
             arcanus = 1;
             myrror = 1;
@@ -804,14 +802,14 @@ int far Pick_Mercenary_Offer(int player, int unused_x, int unused_y, int unused_
     fame = Wizard_Fame(player);
     roll = Roll_Die(100) + fame;
     if (roll > 90) {
-        level = 3;
+        level = LEVEL_ELITE;
     } else if (roll > 60) {
-        level = 2;
+        level = LEVEL_VETERAN;
     } else {
-        level = 1;
+        level = LEVEL_REGULAR;
     }
     tries = 0;
-retry:   /* a goto, not a loop: a loop gives the variables other registers */
+retry:
     tries++;
     if (tries > 20 || game_turn < 30) {
         *out_count = 0;
@@ -824,7 +822,7 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
     if (unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) {
         goto retry;
     }
-    if (unit_types[unit_type].movement_flags == 2) {   /* sails */
+    if (unit_types[unit_type].movement_flags == ABILITY_SAILING) {
         goto retry;
     }
     if (unit_type < NUM_HERO_TYPES) {   /* heroes */
@@ -863,7 +861,7 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
     } else {
         count = 1;
     }
-    cost = cost * count;
+    cost *= count;
     /* BUG: a Charismatic wizard is offered no mercenaries it could afford only at the halved
        price. The gold is compared with the cost before Charismatic halves it. Fixed in CP 1.60
        (IW098). */
@@ -871,9 +869,9 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
         count = 0;
     }
     if (wizard_records[player].charismatic != 0) {
-        cost = cost / 2;
+        cost /= 2;
     }
-    if (player != 0 && AI_Will_Hire_Mercenary(player, cost) == 0) {
+    if (player != PLAYER_HUMAN && AI_Will_Hire_Mercenary(player, cost) == 0) {
         count = 0;
     }
     *out_count = count;
@@ -892,7 +890,7 @@ void far List_Squares_With_Flag_40(void)
     int y;
 
     num_flag_40_squares = 0;
-    for (plane = 0; plane < 2 && num_flag_40_squares < 5; plane++) {
+    for (plane = 0; plane < NUM_PLANES && num_flag_40_squares < 5; plane++) {
         for (y = 0; y < MAP_HEIGHT && num_flag_40_squares < 5; y++) {
             for (x = 0; x < MAP_WIDTH; x++) {
                 if ((square_flags[plane][y][x] & 0x40) && num_flag_40_squares < 5) {
@@ -947,7 +945,7 @@ int far City_Minimum_Farmers(int city)
             || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
             food += 2;
         }
-        if ((signed char)city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
+        if (city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
             food /= 2;
         }
         if (food > terrain_food) {
@@ -967,8 +965,8 @@ void far Update_Outpost_Growth(void)
     int mineral;
     int plane;
     int k;
-    int xs[25];
-    int ys[25];
+    int xs[MAX_AREA_SQUARES];
+    int ys[MAX_AREA_SQUARES];
     int city;
     int grow_chance;
 
@@ -1014,9 +1012,9 @@ void far Update_Outpost_Growth(void)
             }
             /* BUG: on Hard and above, the human player's and the neutral outposts grow faster too,
                not only the computer players'. The computer players' growth chance percent,
-               ai_difficulty_percent[game_difficulty][1], is applied to every outpost, whatever
+               ai_difficulty_percent[game_difficulty][AI_PERCENT_OUTPOST_GROWTH], is applied to every outpost, whatever
                its owner. */
-            grow_chance = (long)grow_chance * ai_difficulty_percent[game_difficulty][1] / 100;
+            grow_chance = (long)grow_chance * ai_difficulty_percent[game_difficulty][AI_PERCENT_OUTPOST_GROWTH] / 100;
             if (Roll_Die(100) <= grow_chance) {
                 city_list[city].population_tens += Roll_Die(3);
             }
@@ -1103,16 +1101,16 @@ void far Update_Astrologer_And_Historian(void)
             scores[player] = (long)scores[player] * 160 / max_score;
         }
     }
-    if (game_turn < 288) {
+    if (game_turn < HISTORIAN_TURNS) {
         for (player = 0; player < num_players; player++) {
             wizard_records[player].historian[game_turn] = scores[player];
         }
     } else {
         for (player = 0; player < num_players; player++) {
-            for (k = 0; k < 287; k++) {
+            for (k = 0; k < HISTORIAN_TURNS - 1; k++) {
                 wizard_records[player].historian[k] = wizard_records[player].historian[k + 1];
             }
-            wizard_records[player].historian[287] = scores[player];
+            wizard_records[player].historian[HISTORIAN_TURNS - 1] = scores[player];
         }
     }
 }
@@ -1158,8 +1156,8 @@ int far Spell_Research_Rating(int player)
     int sum;
 
     sum = 0;
-    for (realm = 0; realm < 6; realm++) {
-        for (spell = 0; spell < 40; spell++) {
+    for (realm = 0; realm < NUM_REALMS; realm++) {
+        for (spell = 0; spell < SPELLS_PER_REALM; spell++) {
             if (wizard_records[player].spell_status[realm][spell] == SPELL_STATUS_KNOWN) {
                 sum += spell + 1;
             }
@@ -1406,7 +1404,7 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
             }
         }
     }
-    *max_population = *max_population / 4;
+    *max_population /= 4;
     if (city_found == 1) {
         *max_population = City_Maximum_Population(city);
         if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT
@@ -1425,7 +1423,7 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
             || city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == REPLACED) {
             *production_bonus += 50;
         }
-        if ((signed char)city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
+        if (city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
             *production_bonus += 100;
         }
         if (city_list[city].race == RACE_NOMAD) {
@@ -1446,12 +1444,12 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
             || city_list[city].buildings[BUILDING_MARKETPLACE] == REPLACED) {
             *gold_bonus += 50;
         }
-        if ((signed char)city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
+        if (city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
             *gold_bonus += 100;
         }
     }
-    if (*max_population > 25) {
-        *max_population = 25;
+    if (*max_population > MAX_CITY_POPULATION) {
+        *max_population = MAX_CITY_POPULATION;
     }
     for (square_y = y - 1; square_y < y + 2; square_y++) {
         if (square_y > 0 && square_y < MAP_HEIGHT) {
@@ -1489,7 +1487,7 @@ void far Update_City_Areas(void)
 
     Map_EMM_Data();
     /* a plane's 2400 squares take 300 bytes of bits, yet the planes' maps lie 2400 bytes apart */
-    for (plane = 0; plane < 2; plane++) {
+    for (plane = 0; plane < NUM_PLANES; plane++) {
         for (i = 0; i < 300; i++) {
             (city_area_squares + plane * (MAP_WIDTH * MAP_HEIGHT))[i] = 0;
             (shared_city_area_squares + plane * (MAP_WIDTH * MAP_HEIGHT))[i] = 0;
@@ -1546,12 +1544,11 @@ void far Remove_Road(int x, int y, int plane)
     /* BUG: the square of a razed city costs every kind of movement what grassland does, even on
        forest, hills, mountains or swamp. square_movement_costs is set to 2 whatever the terrain.
        Fixed in CP 1.60 (W818FIX). */
-    square_movement_costs[plane][0][y][x] = 2;
-    square_movement_costs[plane][1][y][x] = 2;
-    square_movement_costs[plane][2][y][x] = 2;
-    square_movement_costs[plane][3][y][x] = 2;
-    square_movement_costs[plane][4][y][x] = 2;
-    /* written out in full: &= compiles differently */
+    square_movement_costs[plane][MOVE_COST_CAVALRY][y][x] = 2;
+    square_movement_costs[plane][MOVE_COST_WALKING][y][x] = 2;
+    square_movement_costs[plane][MOVE_COST_FORESTER][y][x] = 2;
+    square_movement_costs[plane][MOVE_COST_MOUNTAINEER][y][x] = 2;
+    square_movement_costs[plane][MOVE_COST_SWIMMING][y][x] = 2;
     square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ROAD;
     square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ENCHANTED_ROAD;
 }
@@ -1569,7 +1566,7 @@ int far City_Food_Breakdown(int city, int *breakdown)
     int total;
 
     Map_EMM_Data();
-    for (k = 0; k < 15; k++) {
+    for (k = 0; k < NUM_BREAKDOWN_ROWS; k++) {
         breakdown[k] = 0;
     }
     if (city_list[city].population == 0) {
@@ -1626,7 +1623,7 @@ int far City_Food_Breakdown(int city, int *breakdown)
         }
         breakdown[6] = food - breakdown[0] - breakdown[1];
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
         /* BUG: when the farmers make more than the terrain's food, the Famine row shows a larger
            loss than the city suffers. breakdown[7] halves the food after it is cut above the
            terrain's food, though City_Food halves it before the cut. Fixed in CP 1.60 (W669FIX). */
@@ -1659,11 +1656,11 @@ int far City_Gold_Breakdown(int city, int *gold)
     int dwarven;
     int bonus_percent;
     int sum;
-    int square_x[25];
-    int square_y[25];
+    int square_x[MAX_AREA_SQUARES];
+    int square_y[MAX_AREA_SQUARES];
 
     Map_EMM_Data();
-    for (idx = 0; idx < 15; idx++) {
+    for (idx = 0; idx < NUM_BREAKDOWN_ROWS; idx++) {
         gold[idx] = 0;
     }
     if (city_list[city].population == 0) {
@@ -1699,7 +1696,7 @@ int far City_Gold_Breakdown(int city, int *gold)
         sum += Square_Gems_Gold(square_x[idx], square_y[idx], plane, 0, dwarven);
     }
     gold[4] = sum;
-    /* a building counts if built (1) or replaced by a better one (0) */
+    /* a building counts if built or replaced by a better one */
     if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
         miners_guild = 1;
@@ -1743,7 +1740,7 @@ int far City_Gold_Breakdown(int city, int *gold)
            specials' gold too. Fixed in CP 1.60 (W666FIX). */
         gold[9] = gold[0];                  /* Merchants Guild */
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
         gold[10] = gold[0] + gold[2] + gold[3] + gold[4] + gold[5];
         /* BUG: in a Dwarven city the Prosperity row shows more gold than the spell gives. gold[0]
            is already doubled for Dwarven, so adding it again counts their taxes twice over.
@@ -1778,11 +1775,11 @@ int far City_Production_Breakdown(int city, int *production)
     int gaias_blessing;
     int half_points_per_worker;
     int blessed_percent;
-    int square_x[25];
-    int square_y[25];
+    int square_x[MAX_AREA_SQUARES];
+    int square_y[MAX_AREA_SQUARES];
 
     Map_EMM_Data();
-    for (idx = 0; idx < 15; idx++) {
+    for (idx = 0; idx < NUM_BREAKDOWN_ROWS; idx++) {
         production[idx] = 0;
     }
     if (city_list[city].population == 0) {
@@ -1809,7 +1806,7 @@ int far City_Production_Breakdown(int city, int *production)
         bonus_percent += Square_Production_Bonus(square_x[idx], square_y[idx], plane, gaias_blessing);
     }
     production[2] = (long)total * bonus_percent / 100;
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
         gaias_blessing = 1;
     } else {
         gaias_blessing = 0;
@@ -1819,7 +1816,7 @@ int far City_Production_Breakdown(int city, int *production)
         blessed_percent += Square_Production_Bonus(square_x[idx], square_y[idx], plane, gaias_blessing);
     }
     production[7] = (long)total * blessed_percent / 100 - production[2];
-    /* a building counts if built (1) or replaced by a better one (0) */
+    /* a building counts if built or replaced by a better one */
     if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
         production[4] = (long)total * 25 / 100;     /* Foresters Guild */
@@ -1836,12 +1833,12 @@ int far City_Production_Breakdown(int city, int *production)
         || city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == REPLACED) {
         production[6] = (long)total * 50 / 100;     /* Mechanicians Guild */
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
         bonus_percent += 100;
         production[8] = production[0] + production[1];
     }
     total = (long)total * bonus_percent / 100;
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] > 0) {
         production[9] = (production[0] + production[1] + production[2] + production[3] + production[4]
                          + production[5] + production[6] + production[7] + production[8]) / 2;
     }
@@ -1858,14 +1855,14 @@ int far City_Research_Breakdown(int city, int *research)
     int owner;
 
     Map_EMM_Data();
-    for (row = 0; row < 15; row++) {
+    for (row = 0; row < NUM_BREAKDOWN_ROWS; row++) {
         research[row] = 0;
     }
     owner = city_list[city].owner;
     if (city_list[city].population == 0 || owner == PLAYER_NEUTRAL) {
         return 0;
     }
-    /* a building counts if built (1) or replaced by a better one (0) */
+    /* a building counts if built or replaced by a better one */
     if (city_list[city].buildings[BUILDING_LIBRARY] == BUILT
         || city_list[city].buildings[BUILDING_LIBRARY] == REPLACED) {
         research[0] = 2;    /* Library */
@@ -1908,11 +1905,11 @@ int far City_Power_Breakdown(int city, int *power)
     int miners_guild;
     int without_guild;
     int spell_books;
-    int square_x[25];
-    int square_y[25];
+    int square_x[MAX_AREA_SQUARES];
+    int square_y[MAX_AREA_SQUARES];
 
     Map_EMM_Data();
-    for (idx = 0; idx < 15; idx++) {
+    for (idx = 0; idx < NUM_BREAKDOWN_ROWS; idx++) {
         power[idx] = 0;
     }
     owner = city_list[city].owner;
@@ -1927,7 +1924,7 @@ int far City_Power_Breakdown(int city, int *power)
     if (wizard_records[owner].divine_power != 0 || wizard_records[owner].infernal_power != 0) {
         religious_percent = 150;
     }
-    /* a building counts if built (1) or replaced by a better one (0) */
+    /* a building counts if built or replaced by a better one */
     if (city_list[city].buildings[BUILDING_SHRINE] == BUILT || city_list[city].buildings[BUILDING_SHRINE] == REPLACED) {
         power[2] = 1;       /* Shrine */
         religious++;

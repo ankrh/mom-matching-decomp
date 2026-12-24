@@ -14,43 +14,23 @@ int saved_map_redraw_countdown;
 int redraw_all_squares;         /* 1 draws every square of the map window, 0 only animated tiles */
 int warped_node_picture;
 int scratch_picture;         /* segment of a 70-paragraph picture, copied and recoloured before drawing */
-int wild_game_overlay_picture;         /* drawn over wild_game_picture where square_terrain_specials has
+int hunters_lodge_picture;         /* drawn over wild_game_picture where square_terrain_specials has
                                           SPECIAL_WILD_GAME_OVERLAY */
 int nightshade_picture;
 int wild_game_picture;
-int unused_CB68;
+int unused_mine_picture;
 int corruption_picture;
-int unused_CB6C;
+int unused_mud_picture;
 int terrain_special_pictures[10];     /* by square_terrain_specials low nibble, 1-9; [0] unused */
 int node_aura_pictures[6];      /* by banner */
-int unused_CB8E;
+int unused_lumber_camp_picture;
 int warped_node_buf;         /* segment of a 24-paragraph (20 x 18) picture */
 int unit_banner_pictures[7];      /* by banner, 5 the neutral player */
-int enchanted_road_n_picture;
-int enchanted_road_ne_picture;
-int enchanted_road_e_picture;
-int enchanted_road_se_picture;
-int enchanted_road_s_picture;
-int enchanted_road_sw_picture;
-int enchanted_road_w_picture;
-int enchanted_road_nw_picture;
+int map_enchanted_road_pictures[8]; /* by MAP_ROAD_ direction */
 int unused_enchanted_road_center_pic;
-int road_n_picture;
-int road_ne_picture;
-int road_e_picture;
-int road_se_picture;
-int road_s_picture;
-int road_sw_picture;
-int road_w_picture;
-int road_nw_picture;
+int map_road_pictures[8]; /* by MAP_ROAD_ direction */
 int unused_road_center_picture;
-int cave_picture;
-int unused_dungeon_picture;
-int unused_ancient_temple_picture;
-int unused_abandoned_keep_picture;
-int unused_monster_lair_picture;
-int unused_ancient_ruins_picture;
-int unused_fallen_temple_picture;
+int lair_pictures[7]; /* by lair type less LAIR_MYSTERIOUS_CAVE */
 char unused_CBD2[2];
 int tower_picture;         /* a tower no wizard has cleared */
 int owned_tower_picture;         /* a cleared tower, recoloured to its owner's banner */
@@ -67,19 +47,26 @@ char unused_CC2A[4];
 int terrain_frame = 0;     /* 0-3 */
 int enchanted_road_frame = 0;     /* 0-5 */
 int node_aura_frame = 0;     /* 0-29999; a square's frame is (this + square) % 6 */
-char unused_6FFA[2] = {0, 0};
+int unused_6FFA = 0;
 int animation_toggle = 0;     /* 0 or 1; the animation counters advance when it turns 0 */
 int last_map_x = -1;    /* -1 forgets it, so that the next draw redraws every square */
 int last_map_y = -1;
 int map_redraw_countdown = 2;     /* calls left that redraw every square after the window moves */
 int debug_landmasses = 0;     /* 1 prints each square's landmass and x over the map */
-char unused_7006[4] = {0, 0, 0, 0};
-unsigned char banner_minimap_colors[6] = {171, 216, 205, 201, 210, 50};   /* by banner */
-unsigned char neutral_minimap_color = 50;
+int unused_7006[2] = {0};
+unsigned char banner_minimap_colors[6] = {0xAB, 0xD8, 0xCD, 0xC9, 0xD2, 0x32};   /* by banner */
+unsigned char neutral_minimap_color = 0x32;
 /* by banner: 5 shades, each colour + 1 */
-unsigned char banner_city_colors[7][5] = {"`abcd", "HIJKL", {205, 206, 207, 208, 209},
-    {201, 165, 203, 166, 45}, {209, 210, 211, 212, 213}, {29, 29, 28, 28, 27}, {29, 29, 28, 28, 27}};
-signed char warped_node_offsets[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};     /* -1..1 each */
+unsigned char banner_city_colors[7][5] = {
+    {0x60, 0x61, 0x62, 0x63, 0x64},
+    {0x48, 0x49, 0x4A, 0x4B, 0x4C},
+    {0xCD, 0xCE, 0xCF, 0xD0, 0xD1},
+    {0xC9, 0xA5, 0xCB, 0xA6, 0x2D},
+    {0xD1, 0xD2, 0xD3, 0xD4, 0xD5},
+    {0x1D, 0x1D, 0x1C, 0x1C, 0x1B},
+    {0x1D, 0x1D, 0x1C, 0x1C, 0x1B}
+};
+signed char warped_node_offsets[20] = {0};     /* -1..1 each */
 long warped_node_seed = 0xF9F9B;     /* the game's random seed before a warped node's drift rolls, which its
                                         dissolve runs on */
 
@@ -168,7 +155,7 @@ void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int
     int y;
     int tile_base;
     register int draw_y;
-    register int draw_x;
+    int draw_x;
 
     /* Myrror's tiles follow Arcanus's NUM_TERRAINS in terrain_picture_table. */
     if (plane == PLANE_ARCANUS)
@@ -267,8 +254,8 @@ void far Draw_Map_Unexplored_Edges(int screen_x, int screen_y, int width, int he
                 wrapped_x = x;
             tile = square_terrain[plane][y][wrapped_x];
             if (redraw_all_squares == 1 || (terrain_picture_table[tile][0] & TERRAIN_PICTURE_ANIMATED)) {
-                explored = (unsigned char)square_explored[plane][y][wrapped_x];
-                if (explored != 0 && explored != 15)
+                explored = square_explored[plane][y][wrapped_x];
+                if (explored != 0 && explored != SQUARE_EXPLORED_FULLY)
                     Draw_Picture(draw_x, draw_y, unexplored_edge_pictures[explored]);
             }
             draw_x += 20;
@@ -372,7 +359,7 @@ void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int 
     int draw_x;
     int draw_y;
 
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_TOWERS; i++) {
         x = tower_sites[i].x;
         y = tower_sites[i].y;
         if (square_explored[plane][y][x] == 0)
@@ -413,7 +400,7 @@ void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int m
     int draw_x;
     int draw_y;
 
-    for (i = 0; i < 102; i++) {
+    for (i = 0; i < NUM_LAIR_SITES; i++) {
         if (lair_sites[i].plane != plane)
             continue;
         if (lair_sites[i].active != 1)
@@ -430,9 +417,7 @@ void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int m
             if (y >= 0 && y < height && x >= 0 && x < width) {
                 draw_x = x * 20 + screen_x;
                 draw_y = y * 18 + screen_y;
-                /* cave_picture .. unused_fallen_temple_picture, seven globals in a row, read as one table
-                   by lair type 4-10. */
-                Draw_Picture(draw_x, draw_y, (&cave_picture)[lair_sites[i].type - 4]);
+                Draw_Picture(draw_x, draw_y, lair_pictures[lair_sites[i].type - LAIR_MYSTERIOUS_CAVE]);
             }
         }
     }
@@ -457,13 +442,13 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
     int offset;
     long saved_seed;
 
-    for (node = 0; node < 30; node++) {
+    for (node = 0; node < NUM_NODES; node++) {
         if (magic_nodes[node].plane != plane)
             continue;
         owner = magic_nodes[node].owner;
         if (owner == PLAYER_NONE)
             continue;
-        if (show_node_owners != 1)
+        if (settings.show_node_owners != 1)
             continue;
         aura_picture = node_aura_pictures[wizard_records[owner].banner];
         unused_power = magic_nodes[node].power;
@@ -575,7 +560,7 @@ void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width,
                     if (has_city == 0) {
                         Draw_Picture(draw_x, draw_y, wild_game_picture);
                         if (specials & SPECIAL_WILD_GAME_OVERLAY)
-                            Draw_Picture(draw_x, draw_y, wild_game_overlay_picture);
+                            Draw_Picture(draw_x, draw_y, hunters_lodge_picture);
                     }
                 }
                 if (specials & SPECIAL_NIGHTSHADE)
@@ -646,7 +631,7 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
     char enchanted;
     char far *p;
     register int draw_y;
-    register int draw_x;
+    int draw_x;
 
     draw_y = screen_y;
     for (y = map_y; y < map_y + height; y++) {
@@ -671,53 +656,53 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
                     enchanted = p[61] & SQUARE_ENCHANTED_ROAD;
                     if (enchanted == 0) {
                         if (p[1] & SQUARE_ROAD)
-                            Draw_Picture(draw_x, draw_y, road_n_picture);
+                            Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_NORTH]);
                         if (p[2] & SQUARE_ROAD)
-                            Draw_Picture(draw_x, draw_y, road_ne_picture);
+                            Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_NORTH_EAST]);
                         if (p[62] & SQUARE_ROAD)
-                            Draw_Picture(draw_x, draw_y, road_e_picture);
+                            Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_EAST]);
                         if (p[122] & SQUARE_ROAD)
-                            Draw_Picture(draw_x, draw_y, road_se_picture);
+                            Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_SOUTH_EAST]);
                         if (p[121] & SQUARE_ROAD)
-                            Draw_Picture(draw_x, draw_y, road_s_picture);
+                            Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_SOUTH]);
                         if (p[120] & SQUARE_ROAD)
-                            Draw_Picture(draw_x, draw_y, road_sw_picture);
+                            Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_SOUTH_WEST]);
                         if (p[MAP_WIDTH] & SQUARE_ROAD)
-                            Draw_Picture(draw_x, draw_y, road_w_picture);
+                            Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_WEST]);
                         if (p[0] & SQUARE_ROAD)
-                            Draw_Picture(draw_x, draw_y, road_nw_picture);
+                            Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_NORTH_WEST]);
                     } else {
                         if (p[1] & SQUARE_ROAD) {
-                            Set_Picture_Frame(enchanted_road_n_picture, enchanted_road_frame);
-                            Draw_Picture(draw_x, draw_y, enchanted_road_n_picture);
+                            Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_NORTH], enchanted_road_frame);
+                            Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_NORTH]);
                         }
                         if (p[2] & SQUARE_ROAD) {
-                            Set_Picture_Frame(enchanted_road_ne_picture, enchanted_road_frame);
-                            Draw_Picture(draw_x, draw_y, enchanted_road_ne_picture);
+                            Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_NORTH_EAST], enchanted_road_frame);
+                            Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_NORTH_EAST]);
                         }
                         if (p[62] & SQUARE_ROAD) {
-                            Set_Picture_Frame(enchanted_road_e_picture, enchanted_road_frame);
-                            Draw_Picture(draw_x, draw_y, enchanted_road_e_picture);
+                            Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_EAST], enchanted_road_frame);
+                            Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_EAST]);
                         }
                         if (p[122] & SQUARE_ROAD) {
-                            Set_Picture_Frame(enchanted_road_se_picture, enchanted_road_frame);
-                            Draw_Picture(draw_x, draw_y, enchanted_road_se_picture);
+                            Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_SOUTH_EAST], enchanted_road_frame);
+                            Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_SOUTH_EAST]);
                         }
                         if (p[121] & SQUARE_ROAD) {
-                            Set_Picture_Frame(enchanted_road_s_picture, enchanted_road_frame);
-                            Draw_Picture(draw_x, draw_y, enchanted_road_s_picture);
+                            Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_SOUTH], enchanted_road_frame);
+                            Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_SOUTH]);
                         }
                         if (p[120] & SQUARE_ROAD) {
-                            Set_Picture_Frame(enchanted_road_sw_picture, enchanted_road_frame);
-                            Draw_Picture(draw_x, draw_y, enchanted_road_sw_picture);
+                            Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_SOUTH_WEST], enchanted_road_frame);
+                            Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_SOUTH_WEST]);
                         }
                         if (p[MAP_WIDTH] & SQUARE_ROAD) {
-                            Set_Picture_Frame(enchanted_road_w_picture, enchanted_road_frame);
-                            Draw_Picture(draw_x, draw_y, enchanted_road_w_picture);
+                            Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_WEST], enchanted_road_frame);
+                            Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_WEST]);
                         }
                         if (p[0] & SQUARE_ROAD) {
-                            Set_Picture_Frame(enchanted_road_nw_picture, enchanted_road_frame);
-                            Draw_Picture(draw_x, draw_y, enchanted_road_nw_picture);
+                            Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_NORTH_WEST], enchanted_road_frame);
+                            Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_NORTH_WEST]);
                         }
                     }
                 }
@@ -762,9 +747,8 @@ void far Draw_Map_Units(int screen_x, int screen_y, int width, int height, int m
         for (col = 0; col < width; col++) {
             unit = map_view_squares[row + row_offset][col + col_offset];
             if (unit != -1 && unit < MAP_VIEW_CITY) {
-                Draw_Unit_With_Banner(draw_x, draw_y, unit, 2);
+                Draw_Unit_With_Banner(draw_x, draw_y, unit, DRAW_UNIT_ON_MAP);
             } else {
-                /* empty, as the original's: the bytes need its jump */
             }
             draw_x += 20;
         }
@@ -792,7 +776,7 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
     unsigned (far *terrain)[MAP_WIDTH];
     unsigned char far *pixels;
     register int pixel_x;
-    register int pixel_y;
+    int pixel_y;
 
     /* Myrror's tiles follow Arcanus's NUM_TERRAINS in terrain_minimap_colors. */
     if (plane == PLANE_ARCANUS)
@@ -802,7 +786,7 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
     explored = square_explored[plane];
     terrain = square_terrain[plane];
     /* The pixels, column by column, start a paragraph on, after the picture's header. */
-    pixels = (unsigned char far *)Segment_To_Far_Pointer(picture + 1);
+    pixels = Segment_To_Far_Pointer(picture + 1);
     Create_Filled_Bitmap(width, height, picture, 1);
     for (row = 0; row < height; row++) {
         for (col = 0; col < width; col++) {
@@ -877,14 +861,14 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
     int explored;
     int color;
     int map_seg;
-    char far *palette;          /* plain char, as the bytes need: DAC levels are 0-63 anyway */
+    char far *palette;          /* DAC levels, 0-63 */
     unsigned char far *grey_map;
     register unsigned x;
 
     map_seg = buffer_seg + 0x10;
     Create_Blank_Bitmap(240, 160, map_seg);
-    palette = (char far *)Segment_To_Far_Pointer(palette_seg);
-    grey_map = (unsigned char far *)Segment_To_Far_Pointer(buffer_seg);
+    palette = Segment_To_Far_Pointer(palette_seg);
+    grey_map = Segment_To_Far_Pointer(buffer_seg);
     /* The grey map: each of the 256 colours of palette_seg (DAC levels 0-63, red, green, blue) to
        one of the 32 greys 0xE0-0xFF, by (r + g + b / 2) / 5; colours 0x66 and 0x67 to colour 0. */
     color = 0;
@@ -1023,18 +1007,17 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
     pixel_offset = 0;
     for (x = 0; x < MAP_WIDTH; pixel_offset += 0x1E0, x++) {
         for (y = 0; y < MAP_HEIGHT; pixel_offset += 4, y++) {
-            explored = (unsigned char)square_explored[plane][y][x];
-            /* Two tests, not one ||, which compiles shorter. */
+            explored = square_explored[plane][y][x];
             if (explored == 0)
                 continue;
-            if (explored == 15)
+            if (explored == SQUARE_EXPLORED_FULLY)
                 continue;
             /* Assembly: ES saved around far writes (ASSEMBLY.md). */
             /* Each case points ES:DI at the square's block (map_seg:pixel_offset) and stores
                colour 0 (AL) in the pixels of the sides and corners that this explored value leaves
                unexplored, an inner pixel rounding the corner where two sides meet. */
             switch (explored) {
-            case 1:     /* top and right sides, inner pixel (2, 1) */
+            case EXPLORED_SW:  /* top and right sides, inner pixel (2, 1) */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1052,7 +1035,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 2:     /* bottom and right sides, inner pixel (2, 2) */
+            case EXPLORED_NW:  /* bottom and right sides, inner pixel (2, 2) */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1070,7 +1053,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 3:     /* right side */
+            case EXPLORED_WEST:  /* right side */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1084,7 +1067,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 4:     /* left and bottom sides, inner pixel (1, 2) */
+            case EXPLORED_NE:  /* left and bottom sides, inner pixel (1, 2) */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1102,7 +1085,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 5:     /* bottom left and top right corners */
+            case EXPLORED_SW_NE:  /* bottom left and top right corners */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1114,7 +1097,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 6:     /* bottom side */
+            case EXPLORED_NORTH:  /* bottom side */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1128,7 +1111,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 7:     /* bottom right corner */
+            case EXPLORED_ALL_BUT_SE:  /* bottom right corner */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1139,7 +1122,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 8:     /* left and top sides, inner pixel (1, 1) */
+            case EXPLORED_SE:  /* left and top sides, inner pixel (1, 1) */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1157,7 +1140,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 9:     /* top side */
+            case EXPLORED_SOUTH:  /* top side */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1171,7 +1154,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 10:    /* top left and bottom right corners */
+            case EXPLORED_NW_SE:  /* top left and bottom right corners */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1183,7 +1166,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 11:    /* bottom left corner */
+            case EXPLORED_ALL_BUT_NE:  /* bottom left corner */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1194,7 +1177,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 12:    /* left side */
+            case EXPLORED_EAST:  /* left side */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1208,7 +1191,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 13:    /* top left corner */
+            case EXPLORED_ALL_BUT_NW:  /* top left corner */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1219,7 +1202,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 asm pop di
                 asm pop es
                 break;
-            case 14:    /* top right corner */
+            case EXPLORED_ALL_BUT_SW:  /* top right corner */
                 asm push es
                 asm push di
                 asm mov al, 0
@@ -1244,7 +1227,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
  */
 int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
 {
-    register int tile;
+    int tile;
 
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_GRASSLANDS_5)

@@ -1,80 +1,80 @@
 #include "GLOBALS.H"
 struct Hero_Ability hero_abilities[23] = {
-    {HERO_LEADERSHIP, 43, 0, 515},
-    {HERO_SUPER_LEADERSHIP, 43, 0, 515},
-    {HERO_LEGENDARY, 45, 0, 516},
-    {HERO_SUPER_LEGENDARY, 45, 0, 516},
-    {HERO_BLADEMASTER, 47, 0, 517},
-    {HERO_SUPER_BLADEMASTER, 47, 0, 517},
-    {HERO_ARMSMASTER, 46, 0, 518},
-    {HERO_SUPER_ARMSMASTER, 46, 0, 518},
-    {HERO_CONSTITUTION, 50, 0, 519},
-    {HERO_SUPER_CONSTITUTION, 50, 0, 519},
-    {HERO_MIGHT, 52, 0, 520},
-    {HERO_SUPER_MIGHT, 52, 0, 520},
-    {HERO_ARCANE_POWER, 54, 0, 521},
-    {HERO_SUPER_ARCANE_POWER, 54, 0, 521},
-    {HERO_SAGE, 61, 0, 522},
-    {HERO_SUPER_SAGE, 61, 0, 522},
-    {HERO_PRAYERMASTER, 57, 0, 523},
-    {HERO_SUPER_PRAYERMASTER, 57, 0, 523},
-    {HERO_AGILITY, 143, 0, 627},
-    {HERO_SUPER_AGILITY, 143, 0, 627},
-    {HERO_LUCKY, 58, 0, 524},
-    {HERO_CHARMED, 59, 0, 525},
-    {HERO_NOBLE, 60, 0, 526}
+    {HERO_LEADERSHIP, 43, 515},
+    {HERO_SUPER_LEADERSHIP, 43, 515},
+    {HERO_LEGENDARY, 45, 516},
+    {HERO_SUPER_LEGENDARY, 45, 516},
+    {HERO_BLADEMASTER, 47, 517},
+    {HERO_SUPER_BLADEMASTER, 47, 517},
+    {HERO_ARMSMASTER, 46, 518},
+    {HERO_SUPER_ARMSMASTER, 46, 518},
+    {HERO_CONSTITUTION, 50, 519},
+    {HERO_SUPER_CONSTITUTION, 50, 519},
+    {HERO_MIGHT, 52, 520},
+    {HERO_SUPER_MIGHT, 52, 520},
+    {HERO_ARCANE_POWER, 54, 521},
+    {HERO_SUPER_ARCANE_POWER, 54, 521},
+    {HERO_SAGE, 61, 522},
+    {HERO_SUPER_SAGE, 61, 522},
+    {HERO_PRAYERMASTER, 57, 523},
+    {HERO_SUPER_PRAYERMASTER, 57, 523},
+    {HERO_AGILITY, 143, 627},
+    {HERO_SUPER_AGILITY, 143, 627},
+    {HERO_LUCKY, 58, 524},
+    {HERO_CHARMED, 59, 525},
+    {HERO_NOBLE, 60, 526}
 };
 struct Unit_Ability ability_table[15] = {
-    {"Large Shield", ABILITY_LARGE_SHIELD, 14, 0, 396},
-    {"Plane Shift", ABILITY_PLANE_SHIFT, 4, 0, 397},
-    {"Wall Crusher", ABILITY_WALL_CRUSHER, 15, 0, 398},
-    {"Healer", ABILITY_HEALER, 16, 0, 399},
-    {"Create Outpost", ABILITY_CREATE_OUTPOST, 17, 0, 400},
-    {"Invisibility", ABILITY_INVISIBILITY, 18, 0, 401},
-    {"Create Undead", ABILITY_CREATE_UNDEAD, 19, 0, 402},
-    {"Long Range", ABILITY_LONG_RANGE, 129, 0, 403},
-    {"Land Corruption", ABILITY_LAND_CORRUPTION, 21, 0, 404},
-    {"Meld With Node", ABILITY_MELD_WITH_NODE, 40, 0, 405},
-    {"Non Corporeal", ABILITY_NON_CORPOREAL, 22, 0, 406},
-    {"Wind Walking", ABILITY_WIND_WALKING, 23, 0, 407},
-    {"Regeneration", ABILITY_REGENERATION, 24, 0, 408},
-    {"Purify", ABILITY_PURIFY, 25, 0, 409},
-    {"Negate First Strike", ABILITY_NEGATE_FIRST_STRIKE, 48, 0, 410}
+    {"Large Shield", ABILITY_LARGE_SHIELD, 14, 396},
+    {"Plane Shift", ABILITY_PLANE_SHIFT, 4, 397},
+    {"Wall Crusher", ABILITY_WALL_CRUSHER, 15, 398},
+    {"Healer", ABILITY_HEALER, 16, 399},
+    {"Create Outpost", ABILITY_CREATE_OUTPOST, 17, 400},
+    {"Invisibility", ABILITY_INVISIBILITY, 18, 401},
+    {"Create Undead", ABILITY_CREATE_UNDEAD, 19, 402},
+    {"Long Range", ABILITY_LONG_RANGE, 129, 403},
+    {"Land Corruption", ABILITY_LAND_CORRUPTION, 21, 404},
+    {"Meld With Node", ABILITY_MELD_WITH_NODE, 40, 405},
+    {"Non Corporeal", ABILITY_NON_CORPOREAL, 22, 406},
+    {"Wind Walking", ABILITY_WIND_WALKING, 23, 407},
+    {"Regeneration", ABILITY_REGENERATION, 24, 408},
+    {"Purify", ABILITY_PURIFY, 25, 409},
+    {"Negate First Strike", ABILITY_NEGATE_FIRST_STRIKE, 48, 410}
 };
 struct Unit_Ability immunity_table[10] = {
-    {"Lucky", ABILITY_LUCKY, 127, 0, 411},
-    {"Poison Immunity", ABILITY_POISON_IMMUNITY, 5, 0, 412},
-    {"Fire Immunity", ABILITY_FIRE_IMMUNITY, 6, 0, 413},
-    {"Stoning Immunity", ABILITY_STONING_IMMUNITY, 7, 0, 414},
-    {"Weapon Immunity", ABILITY_WEAPON_IMMUNITY, 8, 0, 415},
-    {"Missiles Immunity", ABILITY_MISSILES_IMMUNITY, 9, 0, 416},
-    {"Illusions Immunity", ABILITY_ILLUSIONS_IMMUNITY, 10, 0, 417},
-    {"Cold Immunity", ABILITY_COLD_IMMUNITY, 11, 0, 418},
-    {"Magic Immunity", ABILITY_MAGIC_IMMUNITY, 12, 0, 419},
-    {"Death Immunity", ABILITY_DEATH_IMMUNITY, 49, 0, 420}
+    {"Lucky", ABILITY_LUCKY, 127, 411},
+    {"Poison Immunity", ABILITY_POISON_IMMUNITY, 5, 412},
+    {"Fire Immunity", ABILITY_FIRE_IMMUNITY, 6, 413},
+    {"Stoning Immunity", ABILITY_STONING_IMMUNITY, 7, 414},
+    {"Weapon Immunity", ABILITY_WEAPON_IMMUNITY, 8, 415},
+    {"Missiles Immunity", ABILITY_MISSILES_IMMUNITY, 9, 416},
+    {"Illusions Immunity", ABILITY_ILLUSIONS_IMMUNITY, 10, 417},
+    {"Cold Immunity", ABILITY_COLD_IMMUNITY, 11, 418},
+    {"Magic Immunity", ABILITY_MAGIC_IMMUNITY, 12, 419},
+    {"Death Immunity", ABILITY_DEATH_IMMUNITY, 49, 420}
 };
 struct Unit_Ability spell_ability_table[8] = {
-    {"Healing Spell", ABILITY_HEALING_SPELL, 38, 0, 421},
-    {"Fire Ball Spell", ABILITY_FIREBALL_SPELL, 39, 0, 422},
-    {"Doombolt Spell", ABILITY_DOOM_BOLT_SPELL, 41, 0, 423},
-    {"Immolation", ABILITY_IMMOLATION, 32, 0, 424},
-    {"Cause Fear Spell", ABILITY_CAUSE_FEAR_SPELL, 132, 0, 425},
-    {"Web Spell", ABILITY_WEB_SPELL, 131, 0, 426},
-    {"Resistance To All", ABILITY_RESISTANCE_TO_ALL, 33, 0, 427},
-    {"Holy Bonus", ABILITY_HOLY_BONUS, 34, 0, 428}
+    {"Healing Spell", ABILITY_HEALING_SPELL, 38, 421},
+    {"Fire Ball Spell", ABILITY_FIREBALL_SPELL, 39, 422},
+    {"Doombolt Spell", ABILITY_DOOM_BOLT_SPELL, 41, 423},
+    {"Immolation", ABILITY_IMMOLATION, 32, 424},
+    {"Cause Fear Spell", ABILITY_CAUSE_FEAR_SPELL, 132, 425},
+    {"Web Spell", ABILITY_WEB_SPELL, 131, 426},
+    {"Resistance To All", ABILITY_RESISTANCE_TO_ALL, 33, 427},
+    {"Holy Bonus", ABILITY_HOLY_BONUS, 34, 428}
 };
 struct Unit_Ability attack_flag_table[11] = {
-    {"Armor Piercing", ABILITY_ARMOR_PIERCING, 28, 0, 429},
-    {"First Strike", ABILITY_FIRST_STRIKE, 29, 0, 430},
-    {"Poison", ABILITY_POISON, 30, 0, 431},
-    {"Life Steal", ABILITY_LIFE_STEAL, 31, 0, 432},
-    {"Automatic Damage", ABILITY_AUTOMATIC_DAMAGE, 140, 0, 433},
-    {"Destruction", ABILITY_DESTRUCTION, 116, 0, 434},
-    {"Illusion", ABILITY_ILLUSION, 35, 0, 435},
-    {"Stoning Touch", ABILITY_STONING_TOUCH, 27, 0, 436},
-    {"Death Touch", ABILITY_DEATH_TOUCH, 141, 0, 437},
-    {"Power Drain", ABILITY_POWER_DRAIN, 142, 0, 438},
-    {"Dispel Evil", ABILITY_DISPEL_EVIL, 133, 0, 439}
+    {"Armor Piercing", ABILITY_ARMOR_PIERCING, 28, 429},
+    {"First Strike", ABILITY_FIRST_STRIKE, 29, 430},
+    {"Poison", ABILITY_POISON, 30, 431},
+    {"Life Steal", ABILITY_LIFE_STEAL, 31, 432},
+    {"Automatic Damage", ABILITY_AUTOMATIC_DAMAGE, 140, 433},
+    {"Destruction", ABILITY_DESTRUCTION, 116, 434},
+    {"Illusion", ABILITY_ILLUSION, 35, 435},
+    {"Stoning Touch", ABILITY_STONING_TOUCH, 27, 436},
+    {"Death Touch", ABILITY_DEATH_TOUCH, 141, 437},
+    {"Power Drain", ABILITY_POWER_DRAIN, 142, 438},
+    {"Dispel Evil", ABILITY_DISPEL_EVIL, 133, 439}
 };
 struct Chaos_Channel_Ability chaos_channel_abilities[3] = {
     {"Chaos Channel", MUTATION_DEMON_SKIN, 62, 440},
@@ -90,82 +90,82 @@ struct Ranged_Attack_Ability ranged_attack_abilities[6] = {
     {"Death Gaze", RANGED_DEATH_GAZE, 135, 448}
 };
 struct Unit_Spell unit_enchantment_table[32] = {
-    {"Immolation", ENCHANTMENT_IMMOLATION, 117, 0, 449},
-    {"Guardian Wind", ENCHANTMENT_GUARDIAN_WIND, 118, 0, 450},
-    {"Berserk", ENCHANTMENT_BERSERK, 128, 0, 451},
-    {"Cloak Of Fear", ENCHANTMENT_CLOAK_OF_FEAR, 97, 0, 452},
-    {"Black Channels", ENCHANTMENT_BLACK_CHANNELS, 67, 0, 453},
-    {"Wraith Form", ENCHANTMENT_WRAITH_FORM, 68, 0, 454},
-    {"Regenerate", ENCHANTMENT_REGENERATION, 69, 0, 455},
-    {"Path Finding", ENCHANTMENT_PATH_FINDING, 70, 0, 456},
-    {"Water Walking", ENCHANTMENT_WATER_WALKING, 71, 0, 457},
-    {"Elemental Armor", ENCHANTMENT_ELEMENTAL_ARMOR, 73, 0, 458},
-    {"Resist Elements", ENCHANTMENT_RESIST_ELEMENTS, 72, 0, 459},
-    {"Stone Skin", ENCHANTMENT_STONE_SKIN, 74, 0, 460},
-    {"Iron Skin", ENCHANTMENT_IRON_SKIN, 75, 0, 461},
-    {"Endurance", ENCHANTMENT_ENDURANCE, 76, 0, 462},
-    {"Spell Lock", ENCHANTMENT_SPELL_LOCK, 119, 0, 463},
-    {"Invisibility", ENCHANTMENT_INVISIBILITY, 78, 0, 464},
-    {"Wind Walking", ENCHANTMENT_WIND_WALKING, 79, 0, 465},
-    {"Flight", ENCHANTMENT_FLIGHT, 80, 0, 466},
-    {"Resist Magic", ENCHANTMENT_RESIST_MAGIC, 81, 0, 467},
-    {"Magic Immunity", ENCHANTMENT_MAGIC_IMMUNITY, 82, 0, 468},
-    {"Flame Blade", ENCHANTMENT_FLAME_BLADE, 83, 0, 469},
-    {"Eldritch Weapon", ENCHANTMENT_ELDRITCH_WEAPON, 84, 0, 470},
-    {"True Sight", ENCHANTMENT_TRUE_SIGHT, 85, 0, 471},
-    {"Holy Weapon", ENCHANTMENT_HOLY_WEAPON, 86, 0, 472},
-    {"Heroism", ENCHANTMENT_HEROISM, 87, 0, 473},
-    {"Bless", ENCHANTMENT_BLESS, 88, 0, 474},
-    {"Lion Heart", ENCHANTMENT_LIONHEART, 89, 0, 475},
-    {"Giant Strength", ENCHANTMENT_GIANT_STRENGTH, 65, 0, 476},
-    {"Planar Travel", ENCHANTMENT_PLANAR_TRAVEL, 91, 0, 477},
-    {"Holy Armor", ENCHANTMENT_HOLY_ARMOR, 92, 0, 478},
-    {"Righteousness", ENCHANTMENT_RIGHTEOUSNESS, 93, 0, 479},
-    {"Invulnerability", ENCHANTMENT_INVULNERABILITY, 94, 0, 480}
+    {"Immolation", ENCHANTMENT_IMMOLATION, 117, 449},
+    {"Guardian Wind", ENCHANTMENT_GUARDIAN_WIND, 118, 450},
+    {"Berserk", ENCHANTMENT_BERSERK, 128, 451},
+    {"Cloak Of Fear", ENCHANTMENT_CLOAK_OF_FEAR, 97, 452},
+    {"Black Channels", ENCHANTMENT_BLACK_CHANNELS, 67, 453},
+    {"Wraith Form", ENCHANTMENT_WRAITH_FORM, 68, 454},
+    {"Regenerate", ENCHANTMENT_REGENERATION, 69, 455},
+    {"Path Finding", ENCHANTMENT_PATH_FINDING, 70, 456},
+    {"Water Walking", ENCHANTMENT_WATER_WALKING, 71, 457},
+    {"Elemental Armor", ENCHANTMENT_ELEMENTAL_ARMOR, 73, 458},
+    {"Resist Elements", ENCHANTMENT_RESIST_ELEMENTS, 72, 459},
+    {"Stone Skin", ENCHANTMENT_STONE_SKIN, 74, 460},
+    {"Iron Skin", ENCHANTMENT_IRON_SKIN, 75, 461},
+    {"Endurance", ENCHANTMENT_ENDURANCE, 76, 462},
+    {"Spell Lock", ENCHANTMENT_SPELL_LOCK, 119, 463},
+    {"Invisibility", ENCHANTMENT_INVISIBILITY, 78, 464},
+    {"Wind Walking", ENCHANTMENT_WIND_WALKING, 79, 465},
+    {"Flight", ENCHANTMENT_FLIGHT, 80, 466},
+    {"Resist Magic", ENCHANTMENT_RESIST_MAGIC, 81, 467},
+    {"Magic Immunity", ENCHANTMENT_MAGIC_IMMUNITY, 82, 468},
+    {"Flame Blade", ENCHANTMENT_FLAME_BLADE, 83, 469},
+    {"Eldritch Weapon", ENCHANTMENT_ELDRITCH_WEAPON, 84, 470},
+    {"True Sight", ENCHANTMENT_TRUE_SIGHT, 85, 471},
+    {"Holy Weapon", ENCHANTMENT_HOLY_WEAPON, 86, 472},
+    {"Heroism", ENCHANTMENT_HEROISM, 87, 473},
+    {"Bless", ENCHANTMENT_BLESS, 88, 474},
+    {"Lion Heart", ENCHANTMENT_LIONHEART, 89, 475},
+    {"Giant Strength", ENCHANTMENT_GIANT_STRENGTH, 65, 476},
+    {"Planar Travel", ENCHANTMENT_PLANAR_TRAVEL, 91, 477},
+    {"Holy Armor", ENCHANTMENT_HOLY_ARMOR, 92, 478},
+    {"Righteousness", ENCHANTMENT_RIGHTEOUSNESS, 93, 479},
+    {"Invulnerability", ENCHANTMENT_INVULNERABILITY, 94, 480}
 };
 struct Unit_Spell combat_spell_table[15] = {
-    {"Vertigo", COMBAT_SPELL_VERTIGO, 101, 0, 481},
-    {"Confusion", COMBAT_SPELL_CONFUSION, 111, 0, 482},
-    {"Whirlwind", COMBAT_SPELL_WHIRLWIND, 112, 0, 483},
-    {"Mind Storm", COMBAT_SPELL_MIND_STORM, 113, 0, 484},
-    {"Shatter", COMBAT_SPELL_SHATTER, 95, 0, 485},
-    {"Weakness", COMBAT_SPELL_WEAKNESS, 96, 0, 486},
-    {"Black Sleep", COMBAT_SPELL_BLACK_SLEEP, 114, 0, 487},
-    {"Warp Creature", COMBAT_SPELL_WARP_MELEE, 122, 0, 488},
-    {"Warp Creature", COMBAT_SPELL_WARP_DEFENSE, 123, 0, 489},
-    {"Warp Creature", COMBAT_SPELL_WARP_RESISTANCE, 124, 0, 490},
-    {"Mind Twist", COMBAT_SPELL_MIND_TWIST, 121, 0, 491},
-    {"Haste", COMBAT_SPELL_HASTE, 77, 0, 492},
-    {"Web", COMBAT_SPELL_WEB, 99, 0, 493},
-    {"Creature Binding", COMBAT_SPELL_CREATURE_BINDING, 100, 0, 494},
-    {"Posession", COMBAT_SPELL_POSSESSION, 98, 0, 495}
+    {"Vertigo", COMBAT_SPELL_VERTIGO, 101, 481},
+    {"Confusion", COMBAT_SPELL_CONFUSION, 111, 482},
+    {"Whirlwind", COMBAT_SPELL_WHIRLWIND, 112, 483},
+    {"Mind Storm", COMBAT_SPELL_MIND_STORM, 113, 484},
+    {"Shatter", COMBAT_SPELL_SHATTER, 95, 485},
+    {"Weakness", COMBAT_SPELL_WEAKNESS, 96, 486},
+    {"Black Sleep", COMBAT_SPELL_BLACK_SLEEP, 114, 487},
+    {"Warp Creature", COMBAT_SPELL_WARP_MELEE, 122, 488},
+    {"Warp Creature", COMBAT_SPELL_WARP_DEFENSE, 123, 489},
+    {"Warp Creature", COMBAT_SPELL_WARP_RESISTANCE, 124, 490},
+    {"Mind Twist", COMBAT_SPELL_MIND_TWIST, 121, 491},
+    {"Haste", COMBAT_SPELL_HASTE, 77, 492},
+    {"Web", COMBAT_SPELL_WEB, 99, 493},
+    {"Creature Binding", COMBAT_SPELL_CREATURE_BINDING, 100, 494},
+    {"Posession", COMBAT_SPELL_POSSESSION, 98, 495}
 };
 struct Unit_Spell item_enchantment_table[21] = {
-    {"Magic Immunity", POWER_MAGIC_IMMUNITY, 0, 0, 556},
-    {"Regenerate", POWER_REGENERATION, 1, 0, 557},
-    {"Haste", POWER_HASTE, 2, 0, 558},
-    {"True Sight", POWER_TRUE_SIGHT, 3, 0, 559},
-    {"Path Finding", POWER_PATH_FINDING, 4, 0, 560},
-    {"Water Walking", POWER_WATER_WALKING, 5, 0, 561},
-    {"Bless", POWER_BLESS, 6, 0, 562},
-    {"Lion Heart", POWER_LIONHEART, 7, 0, 563},
-    {"Invisibility", POWER_INVISIBILITY, 8, 0, 564},
-    {"Planar Travel", POWER_PLANAR_TRAVEL, 9, 0, 565},
-    {"Endurance", POWER_ENDURANCE, 10, 0, 566},
-    {"Righteousness", POWER_RIGHTEOUSNESS, 11, 0, 567},
-    {"Invulnerability", POWER_INVULNERABILITY, 12, 0, 568},
-    {"Resist Elements", POWER_RESIST_ELEMENTS, 13, 0, 569},
-    {"Elemental Armor", POWER_ELEMENTAL_ARMOR, 14, 0, 570},
-    {"Cloak Of Fear", POWER_CLOAK_OF_FEAR, 15, 0, 571},
-    {"Flight", POWER_FLIGHT, 16, 0, 572},
-    {"Resist Magic", POWER_RESIST_MAGIC, 17, 0, 573},
-    {"Guardian Wind", POWER_GUARDIAN_WIND, 21, 0, 574},
-    {"Giant Strength", POWER_GIANT_STRENGTH, 20, 0, 575},
-    {"Merging", POWER_MERGING, 18, 0, 576}
+    {"Magic Immunity", POWER_MAGIC_IMMUNITY, 0, 556},
+    {"Regenerate", POWER_REGENERATION, 1, 557},
+    {"Haste", POWER_HASTE, 2, 558},
+    {"True Sight", POWER_TRUE_SIGHT, 3, 559},
+    {"Path Finding", POWER_PATH_FINDING, 4, 560},
+    {"Water Walking", POWER_WATER_WALKING, 5, 561},
+    {"Bless", POWER_BLESS, 6, 562},
+    {"Lion Heart", POWER_LIONHEART, 7, 563},
+    {"Invisibility", POWER_INVISIBILITY, 8, 564},
+    {"Planar Travel", POWER_PLANAR_TRAVEL, 9, 565},
+    {"Endurance", POWER_ENDURANCE, 10, 566},
+    {"Righteousness", POWER_RIGHTEOUSNESS, 11, 567},
+    {"Invulnerability", POWER_INVULNERABILITY, 12, 568},
+    {"Resist Elements", POWER_RESIST_ELEMENTS, 13, 569},
+    {"Elemental Armor", POWER_ELEMENTAL_ARMOR, 14, 570},
+    {"Cloak Of Fear", POWER_CLOAK_OF_FEAR, 15, 571},
+    {"Flight", POWER_FLIGHT, 16, 572},
+    {"Resist Magic", POWER_RESIST_MAGIC, 17, 573},
+    {"Guardian Wind", POWER_GUARDIAN_WIND, 21, 574},
+    {"Giant Strength", POWER_GIANT_STRENGTH, 20, 575},
+    {"Merging", POWER_MERGING, 18, 576}
 };
 /* by level: Recruit to Ultra Elite, then Champion */
-char *unit_level_names[6] = {"Recruit", "Regular", "Veteran", "Elite", "Ultra Elite", "Champion"};
-char *hero_level_names[9] = {"Hero", "Myrmidon", "Captain", "Commander", "Champion", "Lord", "Grand Lord",
+char *unit_level_names[NUM_LEVELS] = {"Recruit", "Regular", "Veteran", "Elite", "Ultra Elite", "Champion"};
+char *hero_level_names[NUM_HERO_LEVELS] = {"Hero", "Myrmidon", "Captain", "Commander", "Champion", "Lord", "Grand Lord",
     "Super Hero", "Demi-God"}; /* by level: Hero to Demi-God */
 /* Fills list with unit unit's experience level, a hero's items, abilities and enchantments for the
    unit view and the offers to hire a hero or mercenaries, and stores how many in *count.
@@ -200,7 +200,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     int ammo_kind;
     char buf[20];
     char roman[5][5];
-    register int n;
+    int n;
 
     strcpy(roman[0], "");
     strcpy(roman[1], "I");
@@ -220,12 +220,12 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         itoa(unit_list[unit].experience, buf, 10);
         strcat(list->names[n], buf);
         strcat(list->names[n], " ep)");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[102 + unit_list[unit].level];
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_FIRST_LEVEL + unit_list[unit].level];
         if (unit_list[unit].hero_idx != -1)
-            list->help_entries[n] = 533 + unit_list[unit].level;
+            list->help_entries[n] = HELP_ON_FIRST_HERO_LEVEL + unit_list[unit].level;
         else
-            list->help_entries[n] = 527 + unit_list[unit].level;
+            list->help_entries[n] = HELP_ON_FIRST_LEVEL + unit_list[unit].level;
         n++;
     }
     if (unit_list[unit].hero_idx != -1) {
@@ -234,14 +234,14 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         for (i = 0; i < 3; i++) {
             item = wizard_records[owner].heroes[hero].items[i];
             if (item > -1) {
-                Far_String_Copy(list->names[n], 0, &item_list[item]);
-                list->enchantments[n] = -99L;
+                Far_String_Copy(list->names[n], 0, item_list[item].name);
+                list->enchantments[n] = LISTED_ITEM_SLOT;
                 list->pictures[n] = item_pictures[item_list[item].picture];
                 list->help_entries[n] = item;
             } else {
                 strcpy(list->names[n], "");
-                list->enchantments[n] = -99L;
-                list->pictures[n] = ability_icon_pictures[wizard_records[owner].heroes[hero].item_slots[i] - 78];
+                list->enchantments[n] = LISTED_ITEM_SLOT;
+                list->pictures[n] = unit_view_item_slot_pictures[wizard_records[owner].heroes[hero].item_slots[i] - 1];
                 list->help_entries[n] = -(wizard_records[owner].heroes[hero].item_slots[i] + 576);
             }
             n++;
@@ -249,8 +249,8 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         for (i = 0; i < 21; i++) {
             if (battle_unit->item_enchantments & item_enchantment_table[i].flag) {
                 strcpy(list->names[n], item_enchantment_table[i].name);
-                list->enchantments[n] = -1L;
-                list->pictures[n] = ability_icon_pictures[item_enchantment_table[i].picture - 69];
+                list->enchantments[n] = LISTED_ABILITY;
+                list->pictures[n] = item_power_pictures[item_enchantment_table[i].picture];
                 list->help_entries[n] = item_enchantment_table[i].help_entry;
                 n++;
             }
@@ -377,7 +377,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                     strcat(list->names[n], " +");
                     strcat(list->names[n], buf);
                 }
-                list->enchantments[n] = -1L;
+                list->enchantments[n] = LISTED_ABILITY;
                 list->pictures[n] = ability_icon_pictures[hero_abilities[i].picture];
                 list->help_entries[n] = hero_abilities[i].help_entry;
                 n++;
@@ -403,32 +403,32 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                 }
                 strcat(list->names[n], " mp");
             }
-            list->enchantments[n] = -1L;
-            list->pictures[n] = ability_icon_pictures[55];
-            list->help_entries[n] = 555;
+            list->enchantments[n] = LISTED_ABILITY;
+            list->pictures[n] = ability_icon_pictures[ICON_CASTER];
+            list->help_entries[n] = HELP_ON_CASTER;
             n++;
         }
     }
     /* ammo by ranged attack type: 10s rock, 20 arrow, other 20s bullet, 30s spell; a caster shows mana instead */
     ammo_kind = battle_unit->ranged_attack_type / 10;
-    if (ammo_kind == 1 || ammo_kind == 2 || ammo_kind == 3) {
+    if (ammo_kind == RANGED_KIND_ROCKS || ammo_kind == RANGED_KIND_MISSILES || ammo_kind == RANGED_KIND_MAGIC) {
         /* BUG: whether a unit with a magical ranged attack lists its Spell ammo hangs on whatever
            lies in memory, not on whether its type has Caster. The test reads
            battle_units[type].immunities, the combat units' scratch memory at the unit type's
            index, instead of unit_types[type].immunities. Fixed in CP 1.60 (W749FIX). */
-        if ((ammo_kind == 3 && (battle_units[type].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) ||
+        if ((ammo_kind == RANGED_KIND_MAGIC && (battle_units[type].immunities & (ABILITY_CASTER_20 |
+            ABILITY_CASTER_40))) ||
             (unit_list[unit].hero_idx != -1 && hero_stats[unit_list[unit].owner][type].caster > 0)) {
-            /* empty: the compiler needs this form for the bytes */
         } else {
-            if (ammo_kind == 1)
+            if (ammo_kind == RANGED_KIND_ROCKS)
                 strcpy(list->names[n], "Rock");
-            if (ammo_kind == 2) {
+            if (ammo_kind == RANGED_KIND_MISSILES) {
                 if (battle_unit->ranged_attack_type == RANGED_BOW)
                     strcpy(list->names[n], "Arrow");
                 else
                     strcpy(list->names[n], "Bullet");
             }
-            if (ammo_kind == 3)
+            if (ammo_kind == RANGED_KIND_MAGIC)
                 strcpy(list->names[n], "Spell");
             value = battle_unit->ammo;
             itoa(value, buf, 10);
@@ -436,9 +436,9 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                 strcat(list->names[n], "s");
             strcat(list->names[n], " x");
             strcat(list->names[n], buf);
-            list->enchantments[n] = -1L;
-            list->pictures[n] = ability_icon_pictures[136];
-            list->help_entries[n] = 542;
+            list->enchantments[n] = LISTED_ABILITY;
+            list->pictures[n] = ability_icon_pictures[ICON_AMMO];
+            list->help_entries[n] = HELP_ON_QUIVER;
             n++;
         }
     }
@@ -447,23 +447,23 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         itoa(value, buf, 10);
         if (value > 0) {
             strcpy(list->names[n], "+");
-            list->pictures[n] = ability_icon_pictures[125];
-            list->help_entries[n] = 543;
+            list->pictures[n] = ability_icon_pictures[ICON_TO_HIT_BONUS];
+            list->help_entries[n] = HELP_ON_TO_HIT_BONUS;
         } else {
             strcpy(list->names[n], "");
-            list->pictures[n] = ability_icon_pictures[126];
-            list->help_entries[n] = 544;
+            list->pictures[n] = ability_icon_pictures[ICON_TO_HIT_PENALTY];
+            list->help_entries[n] = HELP_ON_TO_HIT_PENALTY;
         }
         strcat(list->names[n], buf);
         strcat(list->names[n], " To Hit");
-        list->enchantments[n] = -1L;
+        list->enchantments[n] = LISTED_ABILITY;
         n++;
     }
     if (battle_unit->construction > 0) {
         strcpy(list->names[n], "Construction");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[0x24];
-        list->help_entries[n] = 545;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_CONSTRUCTION];
+        list->help_entries[n] = HELP_ON_CONSTRUCTION;
         n++;
     }
     if (battle_unit->scouting > 1) {
@@ -472,51 +472,51 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         strcpy(buf, roman[value]);
         strcat(list->names[n], " ");
         strcat(list->names[n], buf);
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[0x25];
-        list->help_entries[n] = 546;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_SCOUTING];
+        list->help_entries[n] = HELP_ON_SCOUTING;
         n++;
     }
     if (battle_unit->movement_flags & ABILITY_MERGING) {
         strcpy(list->names[n], "Merging");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = merging_picture;
-        list->help_entries[n] = 547;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = item_power_pictures[18];
+        list->help_entries[n] = HELP_ON_MERGING;
         n++;
     }
     if (battle_unit->movement_flags & ABILITY_TELEPORTING) {
         strcpy(list->names[n], "Teleporting");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[0];
-        list->help_entries[n] = 548;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_TELEPORTING];
+        list->help_entries[n] = HELP_ON_TELEPORTING;
         n++;
     }
     if ((battle_unit->movement_flags & ABILITY_FORESTER) && (battle_unit->movement_flags & ABILITY_MOUNTAINEER)) {
         strcpy(list->names[n], "Pathfinding");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[20];
-        list->help_entries[n] = 549;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_PATHFINDING];
+        list->help_entries[n] = HELP_ON_PATHFINDING;
         n++;
     } else {
         if (battle_unit->movement_flags & ABILITY_MOUNTAINEER) {
             strcpy(list->names[n], "Mountaineer");
-            list->enchantments[n] = -1L;
-            list->pictures[n] = ability_icon_pictures[2];
-            list->help_entries[n] = 550;
+            list->enchantments[n] = LISTED_ABILITY;
+            list->pictures[n] = ability_icon_pictures[ICON_MOUNTAINEER];
+            list->help_entries[n] = HELP_ON_MOUNTAINEER;
             n++;
         }
         if (battle_unit->movement_flags & ABILITY_FORESTER) {
             strcpy(list->names[n], "Forester");
-            list->enchantments[n] = -1L;
-            list->pictures[n] = ability_icon_pictures[1];
-            list->help_entries[n] = 551;
+            list->enchantments[n] = LISTED_ABILITY;
+            list->pictures[n] = ability_icon_pictures[ICON_FORESTER];
+            list->help_entries[n] = HELP_ON_FORESTER;
             n++;
         }
     }
     for (i = 0; i < 15 && n < 39; i++) {
         if (battle_unit->abilities & ability_table[i].flag) {
             strcpy(list->names[n], ability_table[i].name);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[ability_table[i].picture];
             list->help_entries[n] = ability_table[i].help_entry;
             n++;
@@ -532,9 +532,9 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         itoa(value, buf, 10);
         strcat(list->names[n], " ");
         strcat(list->names[n], buf);
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[139];
-        list->help_entries[n] = 552;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_SUMMON_DEMONS];
+        list->help_entries[n] = HELP_ON_SUMMON_DEMONS;
         n++;
     }
     if (unit_types[type].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40)) {
@@ -555,24 +555,24 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             strcat(list->names[n], buf);
         }
         strcat(list->names[n], " mp");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[55];
-        list->help_entries[n] = 555;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_CASTER];
+        list->help_entries[n] = HELP_ON_CASTER;
         n++;
     }
     for (i = 0; i < 10 && n < 39; i++) {
         if (unit_types[type].immunities & immunity_table[i].flag) {
             strcpy(list->names[n], immunity_table[i].name);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[immunity_table[i].picture];
             list->help_entries[n] = immunity_table[i].help_entry;
             n++;
         }
     }
     for (i = 0; i < 8 && n < 39; i++) {
-        if (spell_ability_table[i].flag & (signed char)battle_unit->spell_abilities) {
+        if (spell_ability_table[i].flag & battle_unit->spell_abilities) {
             strcpy(list->names[n], spell_ability_table[i].name);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[spell_ability_table[i].picture];
             list->help_entries[n] = spell_ability_table[i].help_entry;
             n++;
@@ -593,7 +593,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                 strcat(list->names[n], " ");
                 strcat(list->names[n], buf);
             }
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[attack_flag_table[i].picture];
             list->help_entries[n] = attack_flag_table[i].help_entry;
             n++;
@@ -613,7 +613,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             itoa(value, buf, 10);
             strcat(list->names[n], " ");
             strcat(list->names[n], buf);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[ranged_attack_abilities[i].picture];
             list->help_entries[n] = ranged_attack_abilities[i].help_entry;
             n++;
@@ -623,7 +623,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                 itoa(value, buf, 10);
                 strcat(list->names[n], " ");
                 strcat(list->names[n], buf);
-                list->enchantments[n] = -1L;
+                list->enchantments[n] = LISTED_ABILITY;
                 list->pictures[n] = ability_icon_pictures[ranged_attack_abilities[i + 1].picture];
                 list->help_entries[n] = ranged_attack_abilities[i + 1].help_entry;
                 n++;
@@ -632,7 +632,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                 itoa(value, buf, 10);
                 strcat(list->names[n], " ");
                 strcat(list->names[n], buf);
-                list->enchantments[n] = -1L;
+                list->enchantments[n] = LISTED_ABILITY;
                 list->pictures[n] = ability_icon_pictures[ranged_attack_abilities[i - 1].picture];
                 list->help_entries[n] = ranged_attack_abilities[i - 1].help_entry;
                 n++;
@@ -640,9 +640,9 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         }
     }
     for (i = 0; i < 15 && n < 39; i++) {
-        if ((long)battle_unit->combat_spells & combat_spell_table[i].flag) {
+        if (battle_unit->combat_spells & combat_spell_table[i].flag) {
             strcpy(list->names[n], combat_spell_table[i].name);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[combat_spell_table[i].picture];
             list->help_entries[n] = combat_spell_table[i].help_entry;
             n++;
@@ -652,7 +652,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     for (i = 0; i < 3 && n < 39; i++) {
         if (chaos_channel_abilities[i].flag & mutations) {
             strcpy(list->names[n], chaos_channel_abilities[i].name);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[chaos_channel_abilities[i].picture];
             list->help_entries[n] = chaos_channel_abilities[i].help_entry;
             n++;
@@ -661,21 +661,21 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     mutations = unit_list[unit].mutations;
     if (mutations & MUTATION_UNDEAD) {
         strcpy(list->names[n], "Undead");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[120];
-        list->help_entries[n] = 553;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_UNDEAD];
+        list->help_entries[n] = HELP_ON_UNDEAD;
         n++;
     }
     mutations = unit_list[unit].mutations;
     if (mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) {
         strcpy(list->names[n], "Stasis");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[115];
-        list->help_entries[n] = 554;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_STASIS];
+        list->help_entries[n] = HELP_ON_STASIS;
         n++;
     }
     enchantments = unit_list[unit].enchantments;
-    for (i = 0; i < 32 && n < 39; i++) {
+    for (i = 0; i < NUM_UNIT_ENCHANTMENTS && n < 39; i++) {
         if (enchantments & unit_enchantment_table[i].flag) {
             strcpy(list->names[n], unit_enchantment_table[i].name);
             list->enchantments[n] = unit_enchantment_table[i].flag;
@@ -743,9 +743,9 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
     n = 0;
     if (unit_types[type].construction > 0) {
         strcpy(list->names[n], "Construction");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[0x24];
-        list->help_entries[n] = 545;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_CONSTRUCTION];
+        list->help_entries[n] = HELP_ON_CONSTRUCTION;
         n++;
     }
     if (unit_types[type].scouting > 1) {
@@ -754,36 +754,36 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
         strcpy(buf, roman[value]);
         strcat(list->names[n], " ");
         strcat(list->names[n], buf);
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[0x25];
-        list->help_entries[n] = 546;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_SCOUTING];
+        list->help_entries[n] = HELP_ON_SCOUTING;
         n++;
     }
     if (unit_types[type].movement_flags & ABILITY_TELEPORTING) {
         strcpy(list->names[n], "Teleporting");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[0];
-        list->help_entries[n] = 548;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_TELEPORTING];
+        list->help_entries[n] = HELP_ON_TELEPORTING;
         n++;
     }
     if (unit_types[type].movement_flags & ABILITY_FORESTER) {
         strcpy(list->names[n], "Forester");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[1];
-        list->help_entries[n] = 551;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_FORESTER];
+        list->help_entries[n] = HELP_ON_FORESTER;
         n++;
     }
     if (unit_types[type].movement_flags & ABILITY_MOUNTAINEER) {
         strcpy(list->names[n], "Mountaineer");
-        list->enchantments[n] = -1L;
-        list->pictures[n] = ability_icon_pictures[2];
-        list->help_entries[n] = 550;
+        list->enchantments[n] = LISTED_ABILITY;
+        list->pictures[n] = ability_icon_pictures[ICON_MOUNTAINEER];
+        list->help_entries[n] = HELP_ON_MOUNTAINEER;
         n++;
     }
     for (i = 0; i < 15; i++) {
         if (unit_types[type].abilities & ability_table[i].flag) {
             strcpy(list->names[n], ability_table[i].name);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[ability_table[i].picture];
             list->help_entries[n] = ability_table[i].help_entry;
             n++;
@@ -792,7 +792,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
     for (i = 0; i < 10; i++) {
         if (unit_types[type].immunities & immunity_table[i].flag) {
             strcpy(list->names[n], immunity_table[i].name);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[immunity_table[i].picture];
             list->help_entries[n] = immunity_table[i].help_entry;
             n++;
@@ -801,7 +801,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
     for (i = 0; i < 8; i++) {
         if (spell_ability_table[i].flag & unit_types[type].spell_abilities) {
             strcpy(list->names[n], spell_ability_table[i].name);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[spell_ability_table[i].picture];
             list->help_entries[n] = spell_ability_table[i].help_entry;
             n++;
@@ -822,7 +822,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
                 strcat(list->names[n], " ");
                 strcat(list->names[n], buf);
             }
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[attack_flag_table[i].picture];
             list->help_entries[n] = attack_flag_table[i].help_entry;
             n++;
@@ -840,7 +840,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
             itoa(value, buf, 10);
             strcat(list->names[n], " ");
             strcat(list->names[n], buf);
-            list->enchantments[n] = -1L;
+            list->enchantments[n] = LISTED_ABILITY;
             list->pictures[n] = ability_icon_pictures[ranged_attack_abilities[i].picture];
             list->help_entries[n] = ranged_attack_abilities[i].help_entry;
             n++;
@@ -850,7 +850,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
                 itoa(value, buf, 10);
                 strcat(list->names[n], " ");
                 strcat(list->names[n], buf);
-                list->enchantments[n] = -1L;
+                list->enchantments[n] = LISTED_ABILITY;
                 list->pictures[n] = ability_icon_pictures[ranged_attack_abilities[i + 1].picture];
                 list->help_entries[n] = ranged_attack_abilities[i + 1].help_entry;
                 n++;
@@ -859,7 +859,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
                 itoa(value, buf, 10);
                 strcat(list->names[n], " ");
                 strcat(list->names[n], buf);
-                list->enchantments[n] = -1L;
+                list->enchantments[n] = LISTED_ABILITY;
                 list->pictures[n] = ability_icon_pictures[ranged_attack_abilities[i - 1].picture];
                 list->help_entries[n] = ranged_attack_abilities[i - 1].help_entry;
                 n++;
@@ -871,7 +871,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
 
 /* Fills names with item item's bonuses, spell charges and item powers for its popup, at most five,
    each power's description (", life draining") in descriptions, and stores how many in *count. */
-void far List_Item_Popup_Powers(int item, register char (*names)[20], char (*descriptions)[40], int *count)
+void far List_Item_Popup_Powers(int item, char (*names)[20], char (*descriptions)[40], int *count)
 {
     int i;
     char buf[30];
@@ -931,7 +931,7 @@ void far List_Item_Popup_Powers(int item, register char (*names)[20], char (*des
         n++;
     }
     if (item_list[item].spell > SPELL_NONE && n < 5) {
-        Far_String_Copy(buf, 0, &spell_data[item_list[item].spell]);
+        Far_String_Copy(buf, 0, spell_data[item_list[item].spell].name);
         strcpy(names[n], buf);
         strcat(names[n], " x");
         itoa(item_list[item].charges, buf, 10);

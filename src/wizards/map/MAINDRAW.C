@@ -7,16 +7,59 @@ char unused_C090[2];
 int weapon_icon_frame = 0;	/* 0-3 */
 int glow_step = 0;	/* 0-7, column of realm_glow_colors */
 int glow_delay = 0;	/* 0-1; glow_step advances when it wraps to 0 */
-/* by realm: 0 Chaos, 1 Death, 2 Life, 3 Nature, 4 Sorcery; 8 steps of 8 palette colors */
-unsigned char realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*",
-    "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"},
-    {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !",
-    "#$#\"! !\""},
-    {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12},
-    {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15},
-    {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}},
-    {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"},
-    {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
+/* by realm: 8 steps of 8 palette colours */
+unsigned char realm_glow_colors[5][8][8] = {
+    {   /* Chaos */
+        {0x2D, 0x2C, 0x2B, 0x2A, 0x29, 0x2A, 0x2B, 0x2C},
+        {0x2C, 0x2B, 0x2A, 0x29, 0x2A, 0x2B, 0x2C, 0x2D},
+        {0x2B, 0x2A, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2C},
+        {0x2A, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2C, 0x2B},
+        {0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2C, 0x2B, 0x2A},
+        {0x2A, 0x2B, 0x2C, 0x2D, 0x2C, 0x2B, 0x2A, 0x29},
+        {0x2B, 0x2C, 0x2D, 0x2C, 0x2B, 0x2A, 0x29, 0x2A},
+        {0x2C, 0x2D, 0x2C, 0x2B, 0x2A, 0x29, 0x2A, 0x2B}
+    },
+    {   /* Death */
+        {0x24, 0x23, 0x22, 0x21, 0x20, 0x21, 0x22, 0x23},
+        {0x23, 0x22, 0x21, 0x20, 0x21, 0x22, 0x23, 0x24},
+        {0x22, 0x21, 0x20, 0x21, 0x22, 0x23, 0x24, 0x23},
+        {0x21, 0x20, 0x21, 0x22, 0x23, 0x24, 0x23, 0x22},
+        {0x20, 0x21, 0x22, 0x23, 0x24, 0x23, 0x22, 0x21},
+        {0x21, 0x22, 0x23, 0x24, 0x23, 0x22, 0x21, 0x20},
+        {0x22, 0x23, 0x24, 0x23, 0x22, 0x21, 0x20, 0x21},
+        {0x23, 0x24, 0x23, 0x22, 0x21, 0x20, 0x21, 0x22}
+    },
+    {   /* Life */
+        {0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x0E, 0x0D, 0x0C},
+        {0x0C, 0x0D, 0x0E, 0x0F, 0x0E, 0x0D, 0x0C, 0x0B},
+        {0x0D, 0x0E, 0x0F, 0x0E, 0x0D, 0x0C, 0x0B, 0x0C},
+        {0x0E, 0x0F, 0x0E, 0x0D, 0x0C, 0x0B, 0x0C, 0x0D},
+        {0x0F, 0x0E, 0x0D, 0x0C, 0x0B, 0x0C, 0x0D, 0x0E},
+        {0x0E, 0x0D, 0x0C, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F},
+        {0x0D, 0x0C, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x0E},
+        {0x0C, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x0E, 0x0D}
+    },
+    {   /* Nature */
+        {0x44, 0x43, 0x42, 0x41, 0x40, 0x41, 0x42, 0x43},
+        {0x43, 0x42, 0x41, 0x40, 0x41, 0x42, 0x43, 0x44},
+        {0x42, 0x41, 0x40, 0x41, 0x42, 0x43, 0x44, 0x43},
+        {0x41, 0x40, 0x41, 0x42, 0x43, 0x44, 0x43, 0x42},
+        {0x40, 0x41, 0x42, 0x43, 0x44, 0x43, 0x42, 0x41},
+        {0x41, 0x42, 0x43, 0x44, 0x43, 0x42, 0x41, 0x40},
+        {0x42, 0x43, 0x44, 0x43, 0x42, 0x41, 0x40, 0x41},
+        {0x43, 0x44, 0x43, 0x42, 0x41, 0x40, 0x41, 0x42}
+    },
+    {   /* Sorcery */
+        {0x64, 0x63, 0x62, 0x61, 0x60, 0x61, 0x62, 0x63},
+        {0x63, 0x62, 0x61, 0x60, 0x61, 0x62, 0x63, 0x64},
+        {0x62, 0x61, 0x60, 0x61, 0x62, 0x63, 0x64, 0x63},
+        {0x61, 0x60, 0x61, 0x62, 0x63, 0x64, 0x63, 0x62},
+        {0x60, 0x61, 0x62, 0x63, 0x64, 0x63, 0x62, 0x61},
+        {0x61, 0x62, 0x63, 0x64, 0x63, 0x62, 0x61, 0x60},
+        {0x62, 0x63, 0x64, 0x63, 0x62, 0x61, 0x60, 0x61},
+        {0x63, 0x64, 0x63, 0x62, 0x61, 0x60, 0x61, 0x62}
+    }
+};
 /* Draws the human player's gold (GP) and mana (MP) on the main screen, in font style 0
  * instead of 1 when either has five digits. */
 void far Draw_Gold_And_Mana(void)
@@ -42,14 +85,14 @@ void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int
 {
     Reset_Map_Draw();
     Set_Minimap_Size(58, 30);
-    Scroll_And_Draw_Map_View(0, 20, 12, 10, view_x, view_y, plane, target_x, target_y, player);
+    Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, view_x, view_y, plane, target_x, target_y, player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
     /* the Next Turn panel's help and the income panel's Gold, Food and Mana help, until they are drawn */
-    help_regions[11].help_entry = -1;
-    help_regions[15].help_entry = -1;
-    help_regions[16].help_entry = -1;
-    help_regions[24].help_entry = -1;
+    help_regions[11].help_entry = HELP_NONE;
+    help_regions[15].help_entry = HELP_NONE;
+    help_regions[16].help_entry = HELP_NONE;
+    help_regions[24].help_entry = HELP_NONE;
     if (num_cur_group_units > 0) {
         Draw_Group_Units(group_grid_left, group_grid_top);
         Draw_Group_Order_Buttons();
@@ -150,7 +193,7 @@ void far Add_Unit_Spell_Glow(int unit)
 /* Advances the enchanted units' outline glow, glow_step, one frame every second call. */
 void far Step_Unit_Glow(void)
 {
-    glow_delay = glow_delay + 1;	/* not ++, here or below: that compiles to other bytes */
+    glow_delay = glow_delay + 1;
     if (glow_delay > 1)
         glow_delay = 0;
     if (glow_delay < 1) {
@@ -160,22 +203,22 @@ void far Step_Unit_Glow(void)
     }
 }
 
-/* Draws a unit at x, y: its owner's banner square, unless mode is 0, then Draw_Unit_Picture's picture.
- * mode: 0 unselected and 1 selected in the group panel (1 also the human player's in a list or
- * city), 2 on the map, 3 another wizard's in a list. */
+/* Draws a unit at x, y: its owner's banner square, unless mode is DRAW_UNIT_UNSELECTED, then
+ * Draw_Unit_Picture's picture. */
 void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
 {
     int owner, banner;
     switch (mode) {
-    case 0:
+    case DRAW_UNIT_UNSELECTED:
         break;
-    case 1:
+    case DRAW_UNIT_SELECTED:
     default:
         owner = unit_list[unit].owner;
         if (owner > PLAYER_NONE) {
             if (owner == PLAYER_NEUTRAL) {	
-                banner = 5;
-                wizard_records[owner].banner = 5;	/* past the 5 records: unused_neutral_banner, already 5 */
+                banner = BANNER_NEUTRAL;
+                /* past the 5 records: unused_neutral_banner, already 5 */
+                wizard_records[owner].banner = BANNER_NEUTRAL;
             } else {
                 banner = wizard_records[owner].banner;
             }
@@ -187,7 +230,7 @@ void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
 }
 
 /* Draws a unit's picture at x, y in its owner's banner colors: invisible ones outlined, the human
- * player's patrolling ones grey, with its spell glow; modes 0 and 1 (as Draw_Unit_With_Banner) add the human
+ * player's patrolling ones grey, with its spell glow; in the group panel (mode) it adds the human
  * player's order letter: B build road, P purify, G go to (B if building a road), C casting. */
 void far Draw_Unit_Picture(int x, int y, int unit, int mode)
 {
@@ -198,36 +241,37 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
     unit_type = unit_list[unit].unit_type;
     Set_Picture_Frame(unit_types[unit_type].picture, 0);
     switch (mode) {
-    case 0:
+    case DRAW_UNIT_UNSELECTED:
         Set_Picture_Frame(unit_types[unit_type].picture, 1);
         Draw_Picture_To_Bitmap(unit_types[unit_type].picture, unit_picture_buf);
         owner = unit_list[unit].owner;
         if (owner == PLAYER_NEUTRAL)
-            banner = 5;
+            banner = BANNER_NEUTRAL;
         else
             banner = wizard_records[owner].banner;
         for (i = 0; i < 5; i++)
-            Replace_Bitmap_Color(unit_picture_buf, i + 0xd6, banner_colors[banner][i]);
+            Replace_Bitmap_Color(unit_picture_buf, i + 0xD6, banner_colors[banner][i]);
         break;
-    case 1:
+    case DRAW_UNIT_SELECTED:
     default:
         Set_Picture_Frame(unit_types[unit_type].picture, 1);
         owner = unit_list[unit].owner;
         if (owner == PLAYER_NEUTRAL)
-            banner = 5;
+            banner = BANNER_NEUTRAL;
         else
             banner = wizard_records[owner].banner;
         Draw_Picture_To_Bitmap(unit_types[unit_type].picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
-            Replace_Bitmap_Color(unit_picture_buf, i + 0xd6, banner_colors[banner][i]);
+            Replace_Bitmap_Color(unit_picture_buf, i + 0xD6, banner_colors[banner][i]);
         break;
     }
-    if (mode == 1 || mode == 0 || mode == 2 || mode == 3) {
+    if (mode == DRAW_UNIT_SELECTED || mode == DRAW_UNIT_UNSELECTED || mode == DRAW_UNIT_ON_MAP ||
+        mode == DRAW_UNIT_OF_OTHER) {
         if (Unit_Has_Invisibility(unit) == 1) {
-            Silhouette_Bitmap(unit_picture_buf, 0xe9);
+            Silhouette_Bitmap(unit_picture_buf, 0xE9);
             Outline_Bitmap(unit_picture_buf, 1);
         }
-        if (mode != 3 && unit_list[unit].order == ORDER_PATROL && Unit_Has_Invisibility(unit) == 0 &&
+        if (mode != DRAW_UNIT_OF_OTHER && unit_list[unit].order == ORDER_PATROL && Unit_Has_Invisibility(unit) == 0 &&
             owner == human_player)
             Greyscale_Bitmap(unit_picture_buf, 1);	/* patrolling */
         Add_Unit_Spell_Glow(unit);
@@ -235,12 +279,12 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
     }	/* empty, but the original's bytes have its jump */
     Set_Bitmap_Remap_Flag(unit_picture_buf);
     Draw_Bitmap(x + 1, y + 1, unit_picture_buf);
-    if (owner == human_player && (mode == 1 || mode == 0)) {
-        colors[0] = 10;
-        colors[1] = 15;
+    if (owner == human_player && (mode == DRAW_UNIT_SELECTED || mode == DRAW_UNIT_UNSELECTED)) {
+        colors[0] = 0x0A;
+        colors[1] = 0x0F;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(4);
-        Set_Font_Style_Shadow_Down(0, 0xf, 0, 0);
+        Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
         switch (unit_list[unit].order) {
         case ORDER_BUILD_ROAD:
             Draw_String(x + 2, y + 2, "B");
@@ -249,7 +293,7 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
             Draw_String(x + 2, y + 2, "P");
             break;
         case ORDER_GO_TO:
-            Draw_String(x + 2, y + 2, unit_list[unit].road_turns_left != -1 ? "B" : "G");
+            Draw_String(x + 2, y + 2, unit_list[unit].road_turns_left != NOT_BUILDING_ROAD ? "B" : "G");
             return;
         case ORDER_CASTING:
         case 7:
@@ -283,13 +327,13 @@ void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
     if (unit_list[unit].level > 0) {
         /* one pip a level, in the colour of its group of three */
         if (unit_list[unit].level > 6) {
-            picture = high_level_pip_picture;
+            picture = red_medal_picture;
             first_level = 6;
         } else if (unit_list[unit].level > 3) {
-            picture = mid_level_pip_picture;
+            picture = gold_medal_picture;
             first_level = 3;
         } else {
-            picture = low_level_pip_picture;
+            picture = white_medal_picture;
             first_level = 0;
         }
         for (pip = 0, level = first_level; level < unit_list[unit].level; pip++, level++) {
@@ -298,18 +342,18 @@ void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
             Draw_Picture(pip_x, pip_y, picture);
         }
     }
-    weapon = unit_list[unit].mutations & 3;	/* 1 Magic, 2 Mithril, 3 Adamantium */
-    if (weapon > 0) {
+    weapon = unit_list[unit].mutations & MUTATION_WEAPON;
+    if (weapon > WEAPON_NORMAL) {
         weapon_x = x + 13;
         weapon_y = y + 19;
         switch (weapon) {
-        case 1:
+        case WEAPON_MAGIC:
             picture = magic_weapon_picture;
             break;
-        case 2:
+        case WEAPON_MITHRIL:
             picture = mithril_weapon_picture;
             break;
-        case 3:
+        case WEAPON_ADAMANTIUM:
             picture = adamantium_weapon_picture;
             break;
         }
@@ -335,16 +379,16 @@ void far Draw_Selected_Units_Moves(void)
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0);
     Draw_String(246, 167, "Moves:");
-    Draw_Half_Moves(275, 167, moves, 0);
+    Draw_Half_Moves(275, 167, moves, ALIGN_LEFT);
     Set_Font(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0);
     Draw_String(246, 168, "Moves:");
-    Draw_Half_Moves(275, 168, moves, 0);
+    Draw_Half_Moves(275, 168, moves, ALIGN_LEFT);
     Set_Font(1, 0, 0, 0);
     Set_Text_Background_Color(0);
     Draw_String(246, 167, "Moves:");
-    Draw_Half_Moves(275, 167, moves, 0);
+    Draw_Half_Moves(275, 167, moves, ALIGN_LEFT);
     Draw_Move_Type_Icons(286, 167, -1);
 }
 
@@ -354,7 +398,7 @@ void far Draw_Selected_Units_Moves(void)
 int far Draw_Move_Type_Icons(int x, int y, int unit)
 {
     int icon_x, unit_copy;	/* Get_Group_Move_Types takes a list of units */
-    int move_types[9], icons[9];	/* icons index the table from move_sailing_picture */
+    int move_types[9], icons[9];	/* icons: MOVE_ICON_ constants */
     int num_icons, i;
 
     if (num_cur_group_units < 1 && unit == -1)
@@ -368,32 +412,32 @@ int far Draw_Move_Type_Icons(int x, int y, int unit)
         Get_Group_Move_Types(move_types, &unit_copy, 1);
     }
     if (Selected_Units_Can_Change_Planes() == 1)
-        move_types[6] = 1;
+        move_types[MOVE_TYPE_PLANAR_TRAVEL] = 1;
     num_icons = 0;
-    if (move_types[6] == 1)                 /* planar travel */
-        icons[num_icons++] = 6;
-    if (move_types[5] == 1)                 /* flying */
-        icons[num_icons++] = 4;
-    else if (move_types[4] == 1)            /* sailing */
-        icons[num_icons++] = 0;
+    if (move_types[MOVE_TYPE_PLANAR_TRAVEL] == 1)
+        icons[num_icons++] = MOVE_ICON_PLANAR_TRAVEL;
+    if (move_types[MOVE_TYPE_FLYING] == 1)
+        icons[num_icons++] = MOVE_ICON_FLYING;
+    else if (move_types[MOVE_TYPE_SAILING] == 1)
+        icons[num_icons++] = MOVE_ICON_SAILING;
     else {
-        if (move_types[1] == 1 && move_types[2] == 1)
-            icons[num_icons++] = 5;         /* forester and mountaineer: path finding */
+        if (move_types[MOVE_TYPE_FORESTER] == 1 && move_types[MOVE_TYPE_MOUNTAINEER] == 1)
+            icons[num_icons++] = MOVE_ICON_PATH_FINDING;
         else {
-            if (move_types[1] == 1)         /* forester */
-                icons[num_icons++] = 3;
-            if (move_types[2] == 1)         /* mountaineer */
-                icons[num_icons++] = 2;
+            if (move_types[MOVE_TYPE_FORESTER] == 1)
+                icons[num_icons++] = MOVE_ICON_FORESTER;
+            if (move_types[MOVE_TYPE_MOUNTAINEER] == 1)
+                icons[num_icons++] = MOVE_ICON_MOUNTAINEER;
         }
-        if (move_types[3] == 1)             /* swimming */
-            icons[num_icons++] = 1;
+        if (move_types[MOVE_TYPE_SWIMMING] == 1)
+            icons[num_icons++] = MOVE_ICON_SWIMMING;
     }
     if (num_icons == 0)                     /* walking */
-        icons[num_icons++] = 8;
+        icons[num_icons++] = MOVE_ICON_WALKING;
     x += (3 - num_icons) * 10;
     for (i = 0; i < num_icons; i++) {
         icon_x = x + i * 10;
-        Draw_Picture(icon_x, y, (&move_sailing_picture)[icons[i]]);
+        Draw_Picture(icon_x, y, move_icon_pictures[icons[i]]);
     }
 }
 
@@ -439,9 +483,9 @@ int far Group_At_Astral_Gate(void)
     int at_gate, unit, city;
     at_gate = 0;
     unit = cur_group_units[0].unit;
-    city = Find_City_At(unit_list[unit].x, unit_list[unit].y, 0);
+    city = Find_City_At(unit_list[unit].x, unit_list[unit].y, PLANE_ARCANUS);
     if (city == -1)
-        city = Find_City_At(unit_list[unit].x, unit_list[unit].y, 1);
+        city = Find_City_At(unit_list[unit].x, unit_list[unit].y, PLANE_MYRROR);
     if (city != -1 && city_list[city].city_spells[CITY_SPELL_ASTRAL_GATE] == 1)  /* Astral Gate cast by wizard 0 */
         at_gate = 1;
     return at_gate;
@@ -532,7 +576,7 @@ int far Find_City_At(int x, int y, int plane)
     return city;
 }
 
-/* Returns 1 if any wizard has Planar Seal (global enchantment 20) in effect, else 0. */
+/* Returns 1 if any wizard has Planar Seal in effect, else 0. */
 int far Planar_Seal_In_Effect(void)
 {
     int sealed, i;

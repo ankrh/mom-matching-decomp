@@ -21,8 +21,8 @@ int list_box_top;
 int list_box_left;
 int list_box_scrolling; /* 1: with a scroll bar and up and down arrows, 0: without */
 int list_box_num_items;
-int confirm_no_button;
-int confirm_yes_button;
+int confirm_left_button;
+int confirm_right_button;
 int confirm_box_bottom_picture;
 int confirm_box_picture;
 int notice_picture2_x;
@@ -32,12 +32,12 @@ int notice_picture1_x;
 int notice_alt_side; /* 0: side picture from notice_side_pictures, else from notice_alt_side_pictures */
 int notice_picture2;
 int notice_picture1;
-int notice_style; /* 0 to 3, the RESOURCE pictures' set; in Show_Notice, 2 shows the notice_realm picture */
+int notice_style; /* NOTICE_ constants */
 char unused_CAE4[2];
 int notice_alt_side_pictures[4];
 int notice_side_pictures[4];
 int notice_box_pictures[4];
-int notice_color_cycle; /* 0 none, 1 cycles colours 0xF4.. (11), 2 cycles colours 0xF7.. (8) */
+int notice_color_cycle; /* NOTICE_CYCLE_ constants */
 int notice_color_cycle_step;
 int warning_alt_bottom_picture;
 int warning_alt_box_picture;
@@ -68,29 +68,28 @@ int warning_alt_style; /* 1: warning_alt_box_picture, warning_alt_bottom_picture
                           warning_alt_shadow_colors colours, 0: warning_box_picture, warning_bottom_picture,
                           warning_shadow_colors */
 int saved_map_y; /* used by MAPDRAW.C, in WIZARDS.EXE only */
-char message_shadow_colors[5] = {17, 17, 17, 17, 17};
-char message_text_colors[5] = {6, 9, 11, 13, 15};
-char list_box_title_colors[5] = {20, -78, -77, -76, -76};
-char list_box_title_shadow_colors[5] = {102, -5, -5, -5, -5};
-char warning_shadow_colors[5] = {-28, -28, -28, -28, -28};
-char warning_alt_shadow_colors[5] = "-----";
+char message_shadow_colors[5] = {0x11, 0x11, 0x11, 0x11, 0x11};
+char message_text_colors[5] = {0x06, 0x09, 0x0B, 0x0D, 0x0F};
+char list_box_title_colors[5] = {0x14, 0xB2, 0xB3, 0xB4, 0xB4};
+char list_box_title_shadow_colors[5] = {0x66, 0xFB, 0xFB, 0xFB, 0xFB};
+char warning_shadow_colors[5] = {0xE4, 0xE4, 0xE4, 0xE4, 0xE4};
+char warning_alt_shadow_colors[5] = {0x2D, 0x2D, 0x2D, 0x2D, 0x2D};
 int confirm_box_x_offset = 0;
 int confirm_box_y_offset = 0;
-int notice_draw_mode = 0; /* 0: waits for input, 1: draws once and returns, 2: copies the shown page first,
-                             then waits */
+int notice_draw_mode = NOTICE_WAITS;
 /* by notice_style */
 char notice_shadow_colors[4][5] = {
-    {-16, -16, -16, -16, -16},
-    {-16, -16, -16, -16, -16},
-    {-16, -16, -16, -16, -16},
-    {20, 20, 20, 20, 20}
+    {0xF0, 0xF0, 0xF0, 0xF0, 0xF0},
+    {0xF0, 0xF0, 0xF0, 0xF0, 0xF0},
+    {0xF0, 0xF0, 0xF0, 0xF0, 0xF0},
+    {0x14, 0x14, 0x14, 0x14, 0x14}
 };
 /* by notice_style */
 char notice_text_colors[4][5] = {
-    {25, -78, -77, -76, -76},
-    {25, -78, -77, -76, -76},
-    {25, -78, -77, -76, -76},
-    {25, -78, -77, -76, -76}
+    {0x19, 0xB2, 0xB3, 0xB4, 0xB4},
+    {0x19, 0xB2, 0xB3, 0xB4, 0xB4},
+    {0x19, 0xB2, 0xB3, 0xB4, 0xB4},
+    {0x19, 0xB2, 0xB3, 0xB4, 0xB4}
 };
 int notice_realm_picture_x[5] = {-2, 0, -22, 8, 2}; /* by notice_realm, pixels from the box's left */
 int notice_realm_picture_y[5] = {2, -20, -4, -12, -3}; /* by notice_realm, pixels from the box's top */
@@ -118,8 +117,8 @@ int far Show_Confirm_Box(char *question)
     Save_Screen_Space_To_EMM();
     confirm_box_picture = Load_LBX_Entry_Into_Space("RESOURCE", 0, screen_space);
     confirm_box_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 1, screen_space);
-    confirm_yes_button = Append_LBX_Entry_To_Space("RESOURCE", 3, screen_space);
-    confirm_no_button = Append_LBX_Entry_To_Space("RESOURCE", 4, screen_space);
+    confirm_right_button = Append_LBX_Entry_To_Space("RESOURCE", 3, screen_space);
+    confirm_left_button = Append_LBX_Entry_To_Space("RESOURCE", 4, screen_space);
     Copy_Shown_Page_To_Back_Page();
     message_box_text = question;
     Set_Font(4, 4, 15);
@@ -128,8 +127,8 @@ int far Show_Confirm_Box(char *question)
     message_box_x = confirm_box_x_offset + 68;
     message_box_y = (200 - box_height) / 2 + confirm_box_y_offset;
     Clear_Controls();
-    yes_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_yes_button, "Y", -1);
-    no_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_no_button, "N", -1);
+    yes_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_right_button, "Y", -1);
+    no_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_left_button, "N", -1);
     unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 185, message_box_y + 63, "", -1);
     unused_anywhere = Add_Click_Area(0, 0, 319, 199, "\x1B", -1);
     Set_Redraw_Routine(Draw_Confirm_Box, 1);
@@ -176,12 +175,12 @@ void far Draw_Confirm_Box(void)
     Draw_Picture(message_box_x, message_box_y + text_height + 10, confirm_box_bottom_picture);
     Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
-    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 166, message_box_text, 0);
-    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, 0);
-    Set_Text_Background_Color(18);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 166, message_box_text, ALIGN_LEFT);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, ALIGN_LEFT);
+    Set_Text_Background_Color(0x12);
     Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
-    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 166, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 166, message_box_text, ALIGN_LEFT);
 }
 
 /* Shows the message in the warning box of the alternate style until a key or click. */
@@ -249,11 +248,11 @@ void far Draw_Warning_Box(void)
     Reset_Window();
     Set_Font_Colors(4, warning_alt_style == 0 ? warning_shadow_colors : warning_alt_shadow_colors);
     Set_Font(4, 15, 15);
-    Draw_Wrapped_Text(message_box_x + 11, message_box_y + 11, 166, message_box_text, 2);
-    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 11, 166, message_box_text, 2);
+    Draw_Wrapped_Text(message_box_x + 11, message_box_y + 11, 166, message_box_text, ALIGN_CENTER);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 11, 166, message_box_text, ALIGN_CENTER);
     Set_Text_Background_Color(0xB8);
     Set_Font(4, 4, 4);
-    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 166, message_box_text, 2);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 166, message_box_text, ALIGN_CENTER);
     if (warning_alt_style == 0)
         Draw_Picture(message_box_x, message_box_y + text_height + 10, warning_bottom_picture);
     else
@@ -566,36 +565,36 @@ void far Load_Notice_Pictures(int style, unsigned keep_picture)
 
     Save_Screen_Space_To_EMM();
     /* sets the space's used blocks (header word 10), where the loads begin */
-    Far_Poke_Word(screen_space, 10, screen_space + 0x5DC < keep_picture ? 1 : 0x5DC);
+    Far_Poke_Word(screen_space, SPACE_HDR_USED, screen_space + 0x5DC < keep_picture ? 1 : 0x5DC);
     switch (style) {
-    case 0:
-        notice_box_pictures[0] = Append_LBX_Entry_To_Space("RESOURCE", 46, screen_space);
-        notice_side_pictures[0] = Append_LBX_Entry_To_Space("RESOURCE", 47, screen_space);
-        notice_alt_side_pictures[0] = Append_LBX_Entry_To_Space("RESOURCE", 48, screen_space);
+    case NOTICE_BLUE:
+        notice_box_pictures[NOTICE_BLUE] = Append_LBX_Entry_To_Space("RESOURCE", 46, screen_space);
+        notice_side_pictures[NOTICE_BLUE] = Append_LBX_Entry_To_Space("RESOURCE", 47, screen_space);
+        notice_alt_side_pictures[NOTICE_BLUE] = Append_LBX_Entry_To_Space("RESOURCE", 48, screen_space);
         break;
-    case 1:
-        notice_box_pictures[1] = Append_LBX_Entry_To_Space("RESOURCE", 43, screen_space);
-        notice_side_pictures[1] = Append_LBX_Entry_To_Space("RESOURCE", 44, screen_space);
-        notice_alt_side_pictures[1] = Append_LBX_Entry_To_Space("RESOURCE", 45, screen_space);
+    case NOTICE_RED:
+        notice_box_pictures[NOTICE_RED] = Append_LBX_Entry_To_Space("RESOURCE", 43, screen_space);
+        notice_side_pictures[NOTICE_RED] = Append_LBX_Entry_To_Space("RESOURCE", 44, screen_space);
+        notice_alt_side_pictures[NOTICE_RED] = Append_LBX_Entry_To_Space("RESOURCE", 45, screen_space);
         break;
-    case 2:
-        notice_box_pictures[2] = Append_LBX_Entry_To_Space("RESOURCE", 40, screen_space);
-        notice_side_pictures[2] = Append_LBX_Entry_To_Space("RESOURCE", 41, screen_space);
-        notice_alt_side_pictures[2] = Append_LBX_Entry_To_Space("RESOURCE", 42, screen_space);
+    case NOTICE_GREEN:
+        notice_box_pictures[NOTICE_GREEN] = Append_LBX_Entry_To_Space("RESOURCE", 40, screen_space);
+        notice_side_pictures[NOTICE_GREEN] = Append_LBX_Entry_To_Space("RESOURCE", 41, screen_space);
+        notice_alt_side_pictures[NOTICE_GREEN] = Append_LBX_Entry_To_Space("RESOURCE", 42, screen_space);
         break;
-    case 3:
-        notice_box_pictures[3] = Append_LBX_Entry_To_Space("RESOURCE", 56, screen_space);
-        notice_side_pictures[3] = Append_LBX_Entry_To_Space("RESOURCE", 57, screen_space);
-        notice_alt_side_pictures[3] = Append_LBX_Entry_To_Space("RESOURCE", 58, screen_space);
+    case NOTICE_BROWN:
+        notice_box_pictures[NOTICE_BROWN] = Append_LBX_Entry_To_Space("RESOURCE", 56, screen_space);
+        notice_side_pictures[NOTICE_BROWN] = Append_LBX_Entry_To_Space("RESOURCE", 57, screen_space);
+        notice_alt_side_pictures[NOTICE_BROWN] = Append_LBX_Entry_To_Space("RESOURCE", 58, screen_space);
         break;
     }
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < NUM_BOOK_REALMS; i++)
         notice_realm_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", i + 51, screen_space);
 }
 /*
  * Shows the message in a notice box of the given style (Draw_Notice_Box) centred on center_x at top, with
- * up to two pictures by its side, until a key or click; color_cycle (1 or 2) cycles part of the
- * palette, darken 1 darkens the screen behind. Style 2 shows the player's main realm's picture.
+ * up to two pictures by its side, until a key or click; color_cycle (a NOTICE_CYCLE_ constant) cycles part of the
+ * palette, darken 1 darkens the screen behind. NOTICE_GREEN shows the player's main realm's picture.
  */
 void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, int picture1, int picture1_x,
                    int picture1_y, int picture2, int picture2_x, int picture2_y, int color_cycle, int darken)
@@ -607,13 +606,14 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
     /* the realm the player has most spell books of (a tie goes to the first of Life, Chaos, Death, Nature,
        Sorcery), as an index into notice_realm_pictures: Chaos, Death, Life, Nature, Sorcery */
     notice_realm = REALM_LIFE;
-    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[REALM_CHAOS])
+    if (wizard_records[PLAYER_HUMAN].spell_books[notice_realm] < wizard_records[PLAYER_HUMAN].spell_books[REALM_CHAOS])
         notice_realm = REALM_CHAOS;
-    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[REALM_DEATH])
+    if (wizard_records[PLAYER_HUMAN].spell_books[notice_realm] < wizard_records[PLAYER_HUMAN].spell_books[REALM_DEATH])
         notice_realm = REALM_DEATH;
-    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[REALM_NATURE])
+    if (wizard_records[PLAYER_HUMAN].spell_books[notice_realm] < wizard_records[PLAYER_HUMAN].spell_books[REALM_NATURE])
         notice_realm = REALM_NATURE;
-    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[REALM_SORCERY])
+    if (wizard_records[PLAYER_HUMAN].spell_books[notice_realm] <
+        wizard_records[PLAYER_HUMAN].spell_books[REALM_SORCERY])
         notice_realm = REALM_SORCERY;
     switch (notice_realm) {
     case REALM_CHAOS:
@@ -635,11 +635,11 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
     notice_color_cycle = color_cycle;
     notice_color_cycle_step = 0;
     Save_Text_Background_Colors();
-    if (notice_draw_mode == 2)
+    if (notice_draw_mode == NOTICE_DRAWS_OVER_PAGE)
         Copy_Shown_Page_To_Back_Page();
     if (darken == 1) {
         Set_Draw_To_Back_Page();
-        Draw_Rectangle_Effect(0, 0, 319, 199, 3);
+        Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
     }
     Save_Back_Page_To_Page_2();
     message_box_text = msg;
@@ -653,7 +653,7 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
     notice_picture2_y = picture2_y;
     notice_color_cycle_step = 0;
     Set_Font(4, 0);
-    text_width = Get_Wrapped_Text_Width(175, msg, 0);
+    text_width = Get_Wrapped_Text_Width(175, msg, ALIGN_LEFT);
     message_box_x = center_x - (text_width + 96) / 2;
     message_box_y = top;
     Set_Redraw_Routine(Draw_Notice_Box, 1);
@@ -665,7 +665,7 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
     Build_Shade_Remap_Table();
     Apply_Palette();
     unused_done = 0;
-    if (notice_draw_mode == 1) {
+    if (notice_draw_mode == NOTICE_DRAWS) {
         Set_Draw_To_Back_Page();
         Draw_Notice_Box();
     } else
@@ -688,25 +688,25 @@ void far Draw_Notice_Box(void)
     int text_width;
 
     /* Style 2 has the notice_realm picture at its left, and its text moves right to clear it. */
-    if (notice_style == 2)
+    if (notice_style == NOTICE_GREEN)
         realm_space = 50;
     else
         realm_space = 0;
-    if (notice_color_cycle == 1) {
+    if (notice_color_cycle == NOTICE_CYCLE_11_COLORS) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
-    if (notice_color_cycle == 2) {
+    if (notice_color_cycle == NOTICE_CYCLE_8_COLORS) {
         Apply_Rotated_Palette(0xF7, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
     Restore_Back_Page_From_Page_2();
     Set_Font(4, 0);
-    text_width = Get_Wrapped_Text_Width(175, message_box_text, 0);
+    text_width = Get_Wrapped_Text_Width(175, message_box_text, ALIGN_LEFT);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, text_width + message_box_x + realm_space + 12, 199);
     Draw_Clipped_Picture(message_box_x, message_box_y, notice_box_pictures[notice_style]);
-    if (notice_style == 2)
+    if (notice_style == NOTICE_GREEN)
         Draw_Picture(message_box_x - 23, message_box_y - 19, notice_realm_pictures[notice_realm]);
     Reset_Window();
     VGA_Fill_Rectangle(message_box_x + text_width + realm_space + 12, message_box_y,
@@ -726,26 +726,31 @@ void far Draw_Notice_Box(void)
         Draw_Bitmap(message_box_x + text_width + notice_picture2_x + realm_space + 16,
             message_box_y + notice_picture2_y, work_picture_buf);
     }
-    if (notice_style == 3) {
+    if (notice_style == NOTICE_BROWN) {
         Set_Font_Colors(4, message_shadow_colors);
         Set_Font(4, 15, 15);
-        Draw_Wrapped_Text(message_box_x + realm_space + 11, message_box_y + 9, text_width + 1, message_box_text, 0);
-        Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 9, text_width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + realm_space + 11, message_box_y + 9, text_width + 1,
+            message_box_text, ALIGN_LEFT);
+        Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 9, text_width + 1,
+            message_box_text, ALIGN_LEFT);
         Set_Font(4, 4, 15);
         Set_Text_Background_Color(0x15);
     } else {
         Set_Font_Colors(4, notice_shadow_colors[notice_style]);
         Set_Font(4, 15, 15);
-        Draw_Wrapped_Text(message_box_x + realm_space + 11, message_box_y + 9, text_width + 1, message_box_text, 0);
-        Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 9, text_width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + realm_space + 11, message_box_y + 9, text_width + 1,
+            message_box_text, ALIGN_LEFT);
+        Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 9, text_width + 1,
+            message_box_text, ALIGN_LEFT);
         Set_Font_Colors(4, notice_text_colors[notice_style]);
     }
-    Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 8, text_width + 1, message_box_text, 0);
-    if (notice_color_cycle == 1) {
+    Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 8, text_width + 1, message_box_text,
+        ALIGN_LEFT);
+    if (notice_color_cycle == NOTICE_CYCLE_11_COLORS) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
-    if (notice_color_cycle == 2) {
+    if (notice_color_cycle == NOTICE_CYCLE_8_COLORS) {
         Apply_Rotated_Palette(0xF7, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
@@ -766,13 +771,14 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
     /* the realm the player has most spell books of (a tie goes to the first of Life, Chaos, Death, Nature,
        Sorcery), as an index into notice_realm_pictures: Chaos, Death, Life, Nature, Sorcery */
     notice_realm = REALM_LIFE;
-    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[REALM_CHAOS])
+    if (wizard_records[PLAYER_HUMAN].spell_books[notice_realm] < wizard_records[PLAYER_HUMAN].spell_books[REALM_CHAOS])
         notice_realm = REALM_CHAOS;
-    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[REALM_DEATH])
+    if (wizard_records[PLAYER_HUMAN].spell_books[notice_realm] < wizard_records[PLAYER_HUMAN].spell_books[REALM_DEATH])
         notice_realm = REALM_DEATH;
-    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[REALM_NATURE])
+    if (wizard_records[PLAYER_HUMAN].spell_books[notice_realm] < wizard_records[PLAYER_HUMAN].spell_books[REALM_NATURE])
         notice_realm = REALM_NATURE;
-    if (wizard_records[0].spell_books[notice_realm] < wizard_records[0].spell_books[REALM_SORCERY])
+    if (wizard_records[PLAYER_HUMAN].spell_books[notice_realm] <
+        wizard_records[PLAYER_HUMAN].spell_books[REALM_SORCERY])
         notice_realm = REALM_SORCERY;
     switch (notice_realm) {
     case REALM_CHAOS:
@@ -794,11 +800,11 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
     notice_color_cycle = color_cycle;
     notice_color_cycle_step = 0;
     Save_Text_Background_Colors();
-    if (notice_draw_mode == 2)
+    if (notice_draw_mode == NOTICE_DRAWS_OVER_PAGE)
         Copy_Shown_Page_To_Back_Page();
     if (darken == 1) {
         Set_Draw_To_Back_Page();
-        Draw_Rectangle_Effect(0, 0, 319, 199, 3);
+        Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
     }
     Save_Back_Page_To_Page_2();
     message_box_text = msg;
@@ -812,7 +818,7 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
     notice_picture2_y = picture2_y;
     notice_color_cycle_step = 0;
     Set_Font(4, 0);
-    unused_text_width = Get_Wrapped_Text_Width(175, msg, 0);
+    unused_text_width = Get_Wrapped_Text_Width(175, msg, ALIGN_LEFT);
     /* far enough right that the realm picture, left of the box, stays on screen */
     if (notice_realm_picture_x[notice_realm] < 0)
         message_box_x = 6 - notice_realm_picture_x[notice_realm];
@@ -828,12 +834,12 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
     Unflag_Palette_Range(0xC6, 0xC6);
     Build_Shade_Remap_Table();
     unused_done = 0;
-    if (notice_draw_mode == 1) {
+    if (notice_draw_mode == NOTICE_DRAWS) {
         Set_Draw_To_Back_Page();
         /* LATENT BUG: a realm notice drawn once without waiting would come out as Show_Notice's box,
            its realm picture left out (in style 2, at Show_Notice's place) and its text and side
-           misplaced. With notice_draw_mode 1 it calls Draw_Notice_Box where Draw_Realm_Notice_Box
-           belongs; nothing sets notice_draw_mode to 1. */
+           misplaced. With NOTICE_DRAWS it calls Draw_Notice_Box where Draw_Realm_Notice_Box
+           belongs; nothing sets notice_draw_mode to it. */
         Draw_Notice_Box();
     } else
         Wait_For_Input();
@@ -855,13 +861,13 @@ void far Draw_Realm_Notice_Box(void)
     int text_width;
     int side_x;
 
-    if (notice_color_cycle == 1) {
+    if (notice_color_cycle == NOTICE_CYCLE_11_COLORS) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
     Restore_Back_Page_From_Page_2();
     Set_Font(4, 0);
-    text_width = Get_Wrapped_Text_Width(175, message_box_text, 0);
+    text_width = Get_Wrapped_Text_Width(175, message_box_text, ALIGN_LEFT);
     side_x = text_width + message_box_x + notice_realm_text_x[notice_realm];
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, side_x, 199);
@@ -885,13 +891,13 @@ void far Draw_Realm_Notice_Box(void)
     Set_Font_Colors(4, notice_shadow_colors[notice_style]);
     Set_Font(4, 15, 15);
     Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9,
-        text_width + 1, message_box_text, 0);
+        text_width + 1, message_box_text, ALIGN_LEFT);
     Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, text_width + 1,
-        message_box_text, 0);
+        message_box_text, ALIGN_LEFT);
     Set_Font_Colors(4, notice_text_colors[notice_style]);
     Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, text_width + 1,
-        message_box_text, 0);
-    if (notice_color_cycle == 1) {
+        message_box_text, ALIGN_LEFT);
+    if (notice_color_cycle == NOTICE_CYCLE_11_COLORS) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
@@ -929,7 +935,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     unsigned full_width;
     unsigned full_height;
     register int step;
-    register int bitmap;
+    int bitmap;
 
     zoom_draw_beam = draw_beam;
     zoom_end_left = end_left;
@@ -940,7 +946,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     zoom_start_top = start_top;
     zoom_start_right = start_right;
     zoom_start_bottom = start_bottom;
-    if (expanding_help == 0) {
+    if (settings.expanding_help == 0) {
         Empty_Expanding_Help_Off_Hook();
         return 0;
     }
@@ -970,7 +976,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     full_height = bottom - top + 1;
     Set_Draw_To_Back_Page();
     Read_Screen_Rectangle(bitmap + 1, left, top, right, bottom);
-    Far_Copy((void _seg *)saved_seg + (void near *)0, (void _seg *)bitmap + (void near *)0, size);
+    Far_Copy(0, saved_seg, 0, bitmap, size);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     Empty_Window_Zoom_Start_Hook();
@@ -1010,8 +1016,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
         Draw_Bitmap(step_left, step_top, bitmap);
         Draw_Controls_And_Flip();
         if (step != 4)
-            Far_Copy((void _seg *)bitmap + (void near *)0, (void _seg *)saved_seg + (void near *)0,
-                      size);
+            Far_Copy(0, bitmap, 0, saved_seg, size);
         Wait_Ticks_After_Mark(1);
     }
     Undo_Space_To_Mark(screen_space);
@@ -1046,7 +1051,7 @@ void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int star
     int y;
     long seed;
     char patterns[3][4][12];    /* 4 patterns of 12 pixels per pair; the second pair's go unused */
-    register int x;
+    int x;
 
     Set_Draw_To_Back_Page();
     seed = Get_Random_Seed();
@@ -1192,8 +1197,8 @@ void far Step_Bitmap_Growth(int x, int y, unsigned bitmap, int steps, int *draw_
     int bottom;
     int percent;
 
-    width = Far_Peek_Word(bitmap, 0);
-    height = Far_Peek_Word(bitmap, 2);
+    width = Far_Peek_Word(bitmap, BMP_WIDTH);
+    height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     left = x - width / 2;
     top = y - height;
     right = left + width - 1;
@@ -1249,29 +1254,21 @@ void far Reset_Bitmap_Growth(void)
  */
 void far Save_Screen_Space_To_EMM(void)
 {
-    register int page_frame;
+    int page_frame;
 
     page_frame = Map_VGA_File_Pages();
-    /* The bytes need the cast: they push the count as a long, where Far_Copy's prototype pushes a word. */
-    ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)page_frame + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
-    ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)(page_frame + 0x800) + (void near *)0,
-        (void _seg *)(screen_space + 0x800) + (void near *)0, 0x8000L);
+    Far_Copy(0, page_frame, 0, screen_space, 32768);
+    Far_Copy(0, page_frame + 0x800, 0, screen_space + 0x800, 32768);
 }
 
 /* Restores the 64K of screen_space that Save_Screen_Space_To_EMM saved to the VGA file's EMM pages. */
 void far Restore_Screen_Space_From_EMM(void)
 {
-    register int page_frame;
+    int page_frame;
 
     page_frame = Map_VGA_File_Pages();
-    /* The bytes need the cast: they push the count as a long, where Far_Copy's prototype pushes a word. */
-    ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)screen_space + (void near *)0, (void _seg *)page_frame + (void near *)0, 0x8000L);
-    ((void (far *)(void far *, void far *, long))Far_Copy)(
-        (void _seg *)(screen_space + 0x800) + (void near *)0,
-        (void _seg *)(page_frame + 0x800) + (void near *)0, 0x8000L);
+    Far_Copy(0, screen_space, 0, page_frame, 32768);
+    Far_Copy(0, screen_space + 0x800, 0, page_frame + 0x800, 32768);
 }
 
 

@@ -1,6 +1,13 @@
 #include "GLOBALS.H"
 /* [banner * 4 + n]: font colours 1-4 for a name in the combat status bar; banner 5 neutral */
-char banner_font_colors[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034\033\032\031";
+char banner_font_colors[24] = {
+    0x61, 0x62, 0x63, 0x64,
+    0x42, 0x43, 0x44, 0x45,
+    0x21, 0x22, 0x23, 0x24,
+    0xC9, 0xCA, 0xCB, 0xA6,
+    0xA0, 0xA1, 0xA2, 0xA3,
+    0x1C, 0x1B, 0x1A, 0x19
+};
 
 /*
  * Redraws the whole combat screen: the battlefield, the buttons, each side's combat enchantment
@@ -31,14 +38,14 @@ void far Draw_Combat_Screen(void)
         x = 8;
         first_help_region = 13;
     }
-    help_regions[9].help_entry = -1;
-    help_regions[10].help_entry = -1;
-    help_regions[11].help_entry = -1;
-    help_regions[12].help_entry = -1;
-    help_regions[13].help_entry = -1;
-    help_regions[14].help_entry = -1;
-    help_regions[15].help_entry = -1;
-    help_regions[16].help_entry = -1;
+    help_regions[9].help_entry = HELP_NONE;
+    help_regions[10].help_entry = HELP_NONE;
+    help_regions[11].help_entry = HELP_NONE;
+    help_regions[12].help_entry = HELP_NONE;
+    help_regions[13].help_entry = HELP_NONE;
+    help_regions[14].help_entry = HELP_NONE;
+    help_regions[15].help_entry = HELP_NONE;
+    help_regions[16].help_entry = HELP_NONE;
     for (i = 0; i + first_attacker_enchantment_icon < num_attacker_enchantment_icons && i < 4; i++) {
         Draw_Picture(x + i * 17, 179, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0]);
         help_regions[first_help_region + i].help_entry =
@@ -121,7 +128,7 @@ void far Draw_Combat_Screen(void)
             if (has_space == 0) {
                 name_start = 0;
             }
-            text_buf[name_start] = text_buf[name_start] - ('a' - 'A');
+            text_buf[name_start] -= 'a' - 'A';
             for (i = 1; i < 5; i++) {
                 colors[i] = banner_font_colors[combat_opponent * 4 + i - 1];
             }
@@ -140,7 +147,7 @@ void far Draw_Combat_Screen(void)
     Set_Text_Shadow_Color(0xF1);
     Draw_String_Centered(278, 167, wizard_records[human_player].name);
     Draw_Combat_Casting_Stats();
-    if (auto_unit_information == 1) {
+    if (settings.auto_unit_information == 1) {
         Draw_Auto_Unit_Information();
     }
     Cycle_Palette_Color(0xC6, 0, 0, 0, 0x37, 0, 0, 0x0B);
@@ -154,12 +161,11 @@ void far Draw_Combat_Screen(void)
             Set_Text_Shadow_Color(0xE3);
             Set_Font_Style_Shadow_Down(0, 15, 0, 0);
             Set_Font_Line_Spacing(1);
-            Draw_Wrapped_Text(84, 167, 58, "All units are immobilized. Select an action.", 0);
+            Draw_Wrapped_Text(84, 167, 58, "All units are immobilized. Select an action.", ALIGN_LEFT);
         }
     } else {
         Draw_Active_Unit_Panel();
     }
-    /* "x = x + 1" loads, adds and stores, as the bytes need; "x++" would be one increment */
     vortex_frame = vortex_frame + 1;
     if (vortex_frame > 5) {
         vortex_frame = 0;
@@ -197,7 +203,7 @@ void far Draw_Active_Unit_Panel(void)
     int y;
 
     if (active_battle_unit != -1) {
-        Draw_Figure_Picture_To_Bitmap(battle_units[active_battle_unit].figure_pictures_idx, 2,
+        Draw_Figure_Picture_To_Bitmap(battle_units[active_battle_unit].figure_pictures_idx, FACING_RIGHT,
             battle_units[active_battle_unit].owner, battle_units[active_battle_unit].enchantment_outline,
             0);
         Apply_Picture_Effect(battle_units[active_battle_unit].picture_effect);
@@ -374,7 +380,7 @@ void far Draw_Active_Unit_Stats(void)
         Draw_Picture(128, 179, active_unit_attack_icons[icon]);
     }
     if (battle_units[active_battle_unit].moves != 0) {
-        Draw_Half_Moves(126, 188, battle_units[active_battle_unit].moves, 1);
+        Draw_Half_Moves(126, 188, battle_units[active_battle_unit].moves, ALIGN_RIGHT);
     } else {
         Draw_Number_Right(126, 188, battle_units[active_battle_unit].moves);
     }
@@ -412,12 +418,12 @@ void far Build_Combat_Draw_List(void)
         }
         figures_shown = battle_units[unit].figures;
         formation_size = battle_units[unit].max_figures;
-        /* spell 111, Hydra: its unit is one figure, its figures are its heads */
+        /* Hydra: its unit is one figure, its figures are its heads */
         if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[SPELL_HYDRA].effect.w) {
             figures_shown = 1;
             formation_size = 1;
         }
-        battle_units[unit].picture_effect = 0;
+        battle_units[unit].picture_effect = PICTURE_EFFECT_NONE;
         Set_Enchantment_Outline(unit);
         Set_Battle_Unit_Animation(unit);
         spell_effect = Set_Combat_Spell_Effect(unit);
@@ -431,7 +437,7 @@ void far Build_Combat_Draw_List(void)
         /* BUG: a curse's animation, such as Confusion's or Weakness's, shows over an invisible enemy
            unit the human player cannot see, giving away where it stands. Add_Combat_Spell_Effect is
            called whenever Set_Combat_Spell_Effect returns a picture, even when
-           Set_Invisibility_Effect has set picture_effect 5 (hidden). Fixed in CP 1.60 (W688FIX). */
+           Set_Invisibility_Effect has set PICTURE_EFFECT_HIDDEN. Fixed in CP 1.60 (W688FIX). */
         if (spell_effect != -1) {
             Add_Combat_Spell_Effect(battle_units[unit].x, battle_units[unit].y, battle_units[unit].facing_x,
                       battle_units[unit].facing_y, battle_units[unit].move_step, spell_effect);

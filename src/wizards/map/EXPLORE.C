@@ -7,7 +7,6 @@ void far Center_Map_View(int *view_x, int *view_y, int x, int y, int plane)
     int left;
     int top;
 
-    /* written out, not -= and +=: those compile to other bytes than the original's */
     if (x >= MAP_WIDTH)
         x = x - MAP_WIDTH;
     if (x < 0)
@@ -96,8 +95,8 @@ void far Draw_Unexplored_Squares(int left, int top, int width, int height, int m
             else
                 wrapped_x = x;
             unused_terrain = square_terrain[plane][y][wrapped_x];    /* unused, but the original reads it */
-            explored = (unsigned char)square_explored[plane][y][wrapped_x];
-            if (explored != 0 && explored != 15)
+            explored = square_explored[plane][y][wrapped_x];
+            if (explored != 0 && explored != SQUARE_EXPLORED_FULLY)
                 Draw_Picture(screen_x, screen_y, unexplored_edge_pictures[explored]);
             if (explored == 0)
                 Fill_Clipped_Rectangle(screen_x, screen_y, screen_x + 19, screen_y + 17, 0);
@@ -113,7 +112,7 @@ void far Draw_Unexplored_Squares(int left, int top, int width, int height, int m
 void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_x, int map_y, int plane)
 {
     int x, y, owner, picture, screen_x, screen_y, frame;
-    register int city, color;
+    int city, color;
 
     Set_Window(0, 20, 239, 199);
     for (city = 0; city < city_count; city++) {
@@ -127,7 +126,6 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
         if (x < 0)
             x += MAP_WIDTH;
         y = y - map_y;
-        /* four tests, not one with ||: that compiles to other bytes than the original's */
         if (y + 1 < 0)
             continue;
         if (y - 1 >= height)
@@ -169,18 +167,18 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
 }
 
 /* Explores square (x, y) of a plane. A square's square_explored value is a mask of its explored
-   corners (1 SW, 2 NW, 4 NE, 8 SE; 0 unexplored, 15 fully explored): the square gets all four and
+   corners (EXPLORED_ constants): the square gets all four and
    its eight neighbours the corners they share with it, then the edges round it are smoothed.
    Returns 0 for a square on row 0, which is only marked explored; otherwise returns nothing, which
    no caller reads. */
 int far Explore_Square(int x, int y, int plane)
 {
     int east_x, west_x, south_y, north_y, far_east_x, far_west_x, far_south_y, far_north_y, i;
-    char (far *explored)[MAP_WIDTH];
+    unsigned char (far *explored)[MAP_WIDTH];
 
     explored = square_explored[plane];
     if (y == 0) {
-        explored[y][x] = 15;
+        explored[y][x] = SQUARE_EXPLORED_FULLY;
         return 0;
     }
     if (y == 0) {    /* never true after the return above, but the original tests it */
@@ -217,16 +215,15 @@ int far Explore_Square(int x, int y, int plane)
         east_x = x + 1;
         far_east_x = x + 2;
     }
-    /* written out, not |=: |= compiles to other bytes than the original's */
-    explored[north_y][west_x] = explored[north_y][west_x] | 8;
-    explored[north_y][x] = explored[north_y][x] | 9;
-    explored[north_y][east_x] = explored[north_y][east_x] | 1;
-    explored[y][west_x] = explored[y][west_x] | 12;
-    explored[y][x] = 15;
-    explored[y][east_x] = explored[y][east_x] | 3;
-    explored[south_y][west_x] = explored[south_y][west_x] | 4;
-    explored[south_y][x] = explored[south_y][x] | 6;
-    explored[south_y][east_x] = explored[south_y][east_x] | 2;
+    explored[north_y][west_x] = explored[north_y][west_x] | EXPLORED_SE;
+    explored[north_y][x] = explored[north_y][x] | EXPLORED_SOUTH;
+    explored[north_y][east_x] = explored[north_y][east_x] | EXPLORED_SW;
+    explored[y][west_x] = explored[y][west_x] | EXPLORED_EAST;
+    explored[y][x] = SQUARE_EXPLORED_FULLY;
+    explored[y][east_x] = explored[y][east_x] | EXPLORED_WEST;
+    explored[south_y][west_x] = explored[south_y][west_x] | EXPLORED_NE;
+    explored[south_y][x] = explored[south_y][x] | EXPLORED_NORTH;
+    explored[south_y][east_x] = explored[south_y][east_x] | EXPLORED_NW;
     Smooth_Explored_Edges(x, y, plane);
     /* the 2x2 blocks round the square.
        BUG: exploring a square on column 0, 1 or 59 can leave corners unexplored north and south of
@@ -248,11 +245,12 @@ int far Explore_Square(int x, int y, int plane)
    corners (Explore_Square), explores the corner the four share. */
 void far Explore_Block_Corner(int x, int y, int plane)
 {
-    char open_masks[6] = { 5, 7, 10, 11, 13, 14 };
+    char open_masks[6] = { EXPLORED_SW_NE, EXPLORED_ALL_BUT_SE, EXPLORED_NW_SE,
+        EXPLORED_ALL_BUT_NE, EXPLORED_ALL_BUT_NW, EXPLORED_ALL_BUT_SW };
     int east_x;
     int south_y;
-    char (far *explored)[MAP_WIDTH];
-    register int i, matched;
+    unsigned char (far *explored)[MAP_WIDTH];
+    int i, matched;
 
     explored = square_explored[plane];
     /* BUG: exploring a square on column 1 or 58 can give partly explored squares on column 0, a
@@ -297,62 +295,76 @@ void far Explore_Block_Corner(int x, int y, int plane)
     }
     if (matched != 4)
         return;
-    explored[y][x] = explored[y][x] | 8;
-    explored[y][east_x] = explored[y][east_x] | 1;
-    explored[south_y][x] = explored[south_y][x] | 4;
-    explored[south_y][east_x] = explored[south_y][east_x] | 2;
+    explored[y][x] = explored[y][x] | EXPLORED_SE;
+    explored[y][east_x] = explored[y][east_x] | EXPLORED_SW;
+    explored[south_y][x] = explored[south_y][x] | EXPLORED_NE;
+    explored[south_y][east_x] = explored[south_y][east_x] | EXPLORED_NW;
 }
+
+/* Sets one rule of Smooth_Explored_Edges. */
+#define SMOOTHING_RULE(n, own, other, add_own, add_other, side) \
+    rules[n][0] = own; rules[n][1] = other; rules[n][2] = add_own; rules[n][3] = add_other; \
+    rules[n][4] = side;
 
 /* Smooths the explored edges (Explore_Square) over the 5x5 squares round (center_x, center_y) of a
    plane: where a square's explored corners and its neighbour's match a rule, adds corners to each. */
 void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
 {
     int rule, col, left_x, next_y, rule_count, row, mask, next_mask;
-    char (far *explored)[MAP_WIDTH];
+    unsigned char (far *explored)[MAP_WIDTH];
     /* each rule: the square's mask, its neighbour's mask, the corners added to the square and to
-       the neighbour, and which neighbour (0 east, 1 south, 2 west) */
+       the neighbour, and which neighbour (a RULE_ constant) */
     int rules[38][5];
     int next_x, x, y;
 
     rule_count = 38;
-    rules[0][0] = 1; rules[0][1] = 8; rules[0][2] = 9; rules[0][3] = 9; rules[0][4] = 0;
-    rules[1][0] = 11; rules[1][1] = 13; rules[1][2] = 15; rules[1][3] = 15; rules[1][4] = 0;
-    rules[2][0] = 7; rules[2][1] = 14; rules[2][2] = 15; rules[2][3] = 15; rules[2][4] = 0;
-    rules[3][0] = 2; rules[3][1] = 12; rules[3][2] = 6; rules[3][3] = 15; rules[3][4] = 0;
-    rules[4][0] = 7; rules[4][1] = 11; rules[4][2] = 15; rules[4][3] = 15; rules[4][4] = 1;
-    rules[5][0] = 2; rules[5][1] = 9; rules[5][2] = 3; rules[5][3] = 11; rules[5][4] = 1;
-    rules[6][0] = 6; rules[6][1] = 9; rules[6][2] = 15; rules[6][3] = 15; rules[6][4] = 1;
-    rules[7][0] = 15; rules[7][1] = 13; rules[7][2] = 15; rules[7][3] = 15; rules[7][4] = 1;
-    rules[8][0] = 3; rules[8][1] = 8; rules[8][2] = 11; rules[8][3] = 9; rules[8][4] = 0;
-    rules[9][0] = 2; rules[9][1] = 8; rules[9][2] = 6; rules[9][3] = 9; rules[9][4] = 0;
-    rules[10][0] = 7; rules[10][1] = 3; rules[10][2] = 15; rules[10][3] = 3; rules[10][4] = 0;
-    rules[11][0] = 15; rules[11][1] = 14; rules[11][2] = 15; rules[11][3] = 15; rules[11][4] = 0;
-    rules[12][0] = 15; rules[12][1] = 13; rules[12][2] = 15; rules[12][3] = 15; rules[12][4] = 0;
-    rules[13][0] = 11; rules[13][1] = 11; rules[13][2] = 11; rules[13][3] = 15; rules[13][4] = 1;
-    rules[14][0] = 9; rules[14][1] = 13; rules[14][2] = 9; rules[14][3] = 15; rules[14][4] = 1;
-    rules[15][0] = 3; rules[15][1] = 15; rules[15][2] = 15; rules[15][3] = 15; rules[15][4] = 0;
-    rules[16][0] = 4; rules[16][1] = 9; rules[16][2] = 15; rules[16][3] = 15; rules[16][4] = 1;
-    rules[17][0] = 15; rules[17][1] = 7; rules[17][2] = 15; rules[17][3] = 15; rules[17][4] = 2;
-    rules[18][0] = 15; rules[18][1] = 13; rules[18][2] = 15; rules[18][3] = 15; rules[18][4] = 1;
-    rules[19][0] = 15; rules[19][1] = 11; rules[19][2] = 15; rules[19][3] = 15; rules[19][4] = 2;
-    rules[20][0] = 15; rules[20][1] = 3; rules[20][2] = 15; rules[20][3] = 15; rules[20][4] = 2;
-    rules[21][0] = 14; rules[21][1] = 15; rules[21][2] = 15; rules[21][3] = 15; rules[21][4] = 1;
-    rules[22][0] = 7; rules[22][1] = 15; rules[22][2] = 15; rules[22][3] = 15; rules[22][4] = 1;
-    rules[23][0] = 2; rules[23][1] = 1; rules[23][2] = 3; rules[23][3] = 3; rules[23][4] = 1;
-    rules[24][0] = 6; rules[24][1] = 1; rules[24][2] = 15; rules[24][3] = 3; rules[24][4] = 1;
-    rules[25][0] = 11; rules[25][1] = 3; rules[25][2] = 15; rules[25][3] = 3; rules[25][4] = 0;
-    rules[26][0] = 2; rules[26][1] = 4; rules[26][2] = 6; rules[26][3] = 6; rules[26][4] = 0;
-    rules[27][0] = 6; rules[27][1] = 8; rules[27][2] = 14; rules[27][3] = 12; rules[27][4] = 1;
-    rules[28][0] = 4; rules[28][1] = 8; rules[28][2] = 12; rules[28][3] = 12; rules[28][4] = 1;
-    rules[29][0] = 12; rules[29][1] = 14; rules[29][2] = 12; rules[29][3] = 15; rules[29][4] = 0;
-    rules[30][0] = 12; rules[30][1] = 13; rules[30][2] = 12; rules[30][3] = 15; rules[30][4] = 0;
-    rules[31][0] = 3; rules[31][1] = 4; rules[31][2] = 7; rules[31][3] = 6; rules[31][4] = 0;
-    rules[32][0] = 1; rules[32][1] = 12; rules[32][2] = 9; rules[32][3] = 15; rules[32][4] = 0;
-    rules[33][0] = 6; rules[33][1] = 15; rules[33][2] = 15; rules[33][3] = 15; rules[33][4] = 1;
-    rules[34][0] = 9; rules[34][1] = 12; rules[34][2] = 9; rules[34][3] = 15; rules[34][4] = 1;
-    rules[35][0] = 15; rules[35][1] = 12; rules[35][2] = 15; rules[35][3] = 15; rules[35][4] = 1;
-    rules[36][0] = 15; rules[36][1] = 2; rules[36][2] = 15; rules[36][3] = 6; rules[36][4] = 1;
-    rules[37][0] = 15; rules[37][1] = 5; rules[37][2] = 15; rules[37][3] = 15; rules[37][4] = 1;
+    SMOOTHING_RULE(0, EXPLORED_SW, EXPLORED_SE, EXPLORED_SOUTH, EXPLORED_SOUTH, RULE_EAST)
+    SMOOTHING_RULE(1, EXPLORED_ALL_BUT_NE, EXPLORED_ALL_BUT_NW, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, RULE_EAST)
+    SMOOTHING_RULE(2, EXPLORED_ALL_BUT_SE, EXPLORED_ALL_BUT_SW, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, RULE_EAST)
+    SMOOTHING_RULE(3, EXPLORED_NW, EXPLORED_EAST, EXPLORED_NORTH, SQUARE_EXPLORED_FULLY, RULE_EAST)
+    SMOOTHING_RULE(4, EXPLORED_ALL_BUT_SE, EXPLORED_ALL_BUT_NE, SQUARE_EXPLORED_FULLY,
+        SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(5, EXPLORED_NW, EXPLORED_SOUTH, EXPLORED_WEST, EXPLORED_ALL_BUT_NE, RULE_SOUTH)
+    SMOOTHING_RULE(6, EXPLORED_NORTH, EXPLORED_SOUTH, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(7, SQUARE_EXPLORED_FULLY, EXPLORED_ALL_BUT_NW, SQUARE_EXPLORED_FULLY,
+        SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(8, EXPLORED_WEST, EXPLORED_SE, EXPLORED_ALL_BUT_NE, EXPLORED_SOUTH, RULE_EAST)
+    SMOOTHING_RULE(9, EXPLORED_NW, EXPLORED_SE, EXPLORED_NORTH, EXPLORED_SOUTH, RULE_EAST)
+    SMOOTHING_RULE(10, EXPLORED_ALL_BUT_SE, EXPLORED_WEST, SQUARE_EXPLORED_FULLY, EXPLORED_WEST, RULE_EAST)
+    SMOOTHING_RULE(11, SQUARE_EXPLORED_FULLY, EXPLORED_ALL_BUT_SW, SQUARE_EXPLORED_FULLY,
+        SQUARE_EXPLORED_FULLY, RULE_EAST)
+    SMOOTHING_RULE(12, SQUARE_EXPLORED_FULLY, EXPLORED_ALL_BUT_NW, SQUARE_EXPLORED_FULLY,
+        SQUARE_EXPLORED_FULLY, RULE_EAST)
+    SMOOTHING_RULE(13, EXPLORED_ALL_BUT_NE, EXPLORED_ALL_BUT_NE, EXPLORED_ALL_BUT_NE, SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(14, EXPLORED_SOUTH, EXPLORED_ALL_BUT_NW, EXPLORED_SOUTH, SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(15, EXPLORED_WEST, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, RULE_EAST)
+    SMOOTHING_RULE(16, EXPLORED_NE, EXPLORED_SOUTH, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(17, SQUARE_EXPLORED_FULLY, EXPLORED_ALL_BUT_SE, SQUARE_EXPLORED_FULLY,
+        SQUARE_EXPLORED_FULLY, RULE_WEST)
+    SMOOTHING_RULE(18, SQUARE_EXPLORED_FULLY, EXPLORED_ALL_BUT_NW, SQUARE_EXPLORED_FULLY,
+        SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(19, SQUARE_EXPLORED_FULLY, EXPLORED_ALL_BUT_NE, SQUARE_EXPLORED_FULLY,
+        SQUARE_EXPLORED_FULLY, RULE_WEST)
+    SMOOTHING_RULE(20, SQUARE_EXPLORED_FULLY, EXPLORED_WEST, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, RULE_WEST)
+    SMOOTHING_RULE(21, EXPLORED_ALL_BUT_SW, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY,
+        SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(22, EXPLORED_ALL_BUT_SE, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY,
+        SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(23, EXPLORED_NW, EXPLORED_SW, EXPLORED_WEST, EXPLORED_WEST, RULE_SOUTH)
+    SMOOTHING_RULE(24, EXPLORED_NORTH, EXPLORED_SW, SQUARE_EXPLORED_FULLY, EXPLORED_WEST, RULE_SOUTH)
+    SMOOTHING_RULE(25, EXPLORED_ALL_BUT_NE, EXPLORED_WEST, SQUARE_EXPLORED_FULLY, EXPLORED_WEST, RULE_EAST)
+    SMOOTHING_RULE(26, EXPLORED_NW, EXPLORED_NE, EXPLORED_NORTH, EXPLORED_NORTH, RULE_EAST)
+    SMOOTHING_RULE(27, EXPLORED_NORTH, EXPLORED_SE, EXPLORED_ALL_BUT_SW, EXPLORED_EAST, RULE_SOUTH)
+    SMOOTHING_RULE(28, EXPLORED_NE, EXPLORED_SE, EXPLORED_EAST, EXPLORED_EAST, RULE_SOUTH)
+    SMOOTHING_RULE(29, EXPLORED_EAST, EXPLORED_ALL_BUT_SW, EXPLORED_EAST, SQUARE_EXPLORED_FULLY, RULE_EAST)
+    SMOOTHING_RULE(30, EXPLORED_EAST, EXPLORED_ALL_BUT_NW, EXPLORED_EAST, SQUARE_EXPLORED_FULLY, RULE_EAST)
+    SMOOTHING_RULE(31, EXPLORED_WEST, EXPLORED_NE, EXPLORED_ALL_BUT_SE, EXPLORED_NORTH, RULE_EAST)
+    SMOOTHING_RULE(32, EXPLORED_SW, EXPLORED_EAST, EXPLORED_SOUTH, SQUARE_EXPLORED_FULLY, RULE_EAST)
+    SMOOTHING_RULE(33, EXPLORED_NORTH, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(34, EXPLORED_SOUTH, EXPLORED_EAST, EXPLORED_SOUTH, SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(35, SQUARE_EXPLORED_FULLY, EXPLORED_EAST, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, RULE_SOUTH)
+    SMOOTHING_RULE(36, SQUARE_EXPLORED_FULLY, EXPLORED_NW, SQUARE_EXPLORED_FULLY, EXPLORED_NORTH, RULE_SOUTH)
+    SMOOTHING_RULE(37, SQUARE_EXPLORED_FULLY, EXPLORED_SW_NE, SQUARE_EXPLORED_FULLY, SQUARE_EXPLORED_FULLY, RULE_SOUTH)
     explored = square_explored[plane];
     left_x = center_x - 2;
     if (left_x < 0)
@@ -366,29 +378,29 @@ void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
             x = left_x + col;
             if (x >= MAP_WIDTH)
                 x = x - MAP_WIDTH;
-            mask = (unsigned char)explored[y][x];
+            mask = explored[y][x];
             for (rule = 0; rule < rule_count; rule++) {
                 if (rules[rule][0] == mask) {
                     next_y = y;
                     next_x = x;
                     switch (rules[rule][4]) {
-                    case 0:
+                    case RULE_EAST:
                         next_x = x + 1;
                         if (next_x >= MAP_WIDTH)
                             next_x = next_x - MAP_WIDTH;
                         break;
-                    case 1:
+                    case RULE_SOUTH:
                         next_y++;
                         if (next_y >= MAP_HEIGHT)
                             next_y = MAP_HEIGHT - 1;
                         break;
-                    case 2:
+                    case RULE_WEST:
                         next_x = x - 1;
                         if (next_x < 0)
                             next_x = MAP_WIDTH - 1;
                         break;
                     }
-                    next_mask = (unsigned char)explored[next_y][next_x];
+                    next_mask = explored[next_y][next_x];
                     if (rules[rule][1] == next_mask) {
                         explored[y][x] = mask | rules[rule][2];
                         explored[next_y][next_x] = next_mask | rules[rule][3];

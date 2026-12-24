@@ -47,7 +47,7 @@ int alchemy_gold_to_mana = 1; /* 1 gold to mana, 0 mana to gold */
 void far Run_Magic_Screen(void)
 {
     register int i;
-    register int input;
+    int input;
     int quit;               /* 0 on, -1 OK or Escape, 2 diplomacy */
     signed char *enchantments;
     int redraw;             /* 1 skips drawing the screen this time round */
@@ -62,28 +62,28 @@ void far Run_Magic_Screen(void)
     Set_Magic_Screen_Help();
     redraw = 0;
     for (i = 0; i < 4; i++) {
-        help_regions[i].help_entry = 262;
-        help_regions[i + 10].help_entry = -1;
+        help_regions[i].help_entry = HELP_ON_WIZARD_GEM;
+        help_regions[i + 10].help_entry = HELP_NONE;
     }
     num_opponent_wizards = 0;
     for (i = 1; i < num_players; i++) {
-        opponent_wizards[num_opponent_wizards] = -2;
-        help_regions[num_opponent_wizards].help_entry = 263;
-        help_regions[num_opponent_wizards + 10].help_entry = -1;
+        opponent_wizards[num_opponent_wizards] = OPPONENT_DEFEATED;
+        help_regions[num_opponent_wizards].help_entry = HELP_ON_SHATTERED_GEM;
+        help_regions[num_opponent_wizards + 10].help_entry = HELP_NONE;
         if (wizard_fortresses[i].active == 1) {
-            opponent_wizards[num_opponent_wizards] = -1;
-            help_regions[num_opponent_wizards].help_entry = 262;
+            opponent_wizards[num_opponent_wizards] = OPPONENT_NOT_MET;
+            help_regions[num_opponent_wizards].help_entry = HELP_ON_WIZARD_GEM;
         }
         if (wizard_fortresses[i].active == 1 && wizard_records[human_player].contacted[i] == 1) {
             opponent_wizards[num_opponent_wizards] = i;
-            help_regions[num_opponent_wizards].help_entry = -1;
-            help_regions[num_opponent_wizards + 10].help_entry = 271;
+            help_regions[num_opponent_wizards].help_entry = HELP_NONE;
+            help_regions[num_opponent_wizards + 10].help_entry = HELP_ON_RELATIONS;
         }
         num_opponent_wizards++;
     }
     Load_Magic_Screen();
-    skill_slider = wizard_records[0].skill_percent / 2;
-    research_slider = wizard_records[0].research_percent / 2;
+    skill_slider = wizard_records[PLAYER_HUMAN].skill_percent / 2;
+    research_slider = wizard_records[PLAYER_HUMAN].research_percent / 2;
     mana_slider = 50 - skill_slider - research_slider;
     prev_skill_slider = skill_slider;
     prev_research_slider = research_slider;
@@ -144,17 +144,17 @@ void far Run_Magic_Screen(void)
                 == human_player) {
                 Play_Click_Sound();
                 strcpy(text_buf, "Do you wish to cancel your \002");
-                Far_String_Copy(text_part_buf, 0, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
+                Far_String_Copy(text_part_buf, 0, spell_data[active_enchantment_spells[i
+                    + first_shown_enchantment]].name);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, "\001 spell.");
                 if (Show_Confirm_Box(text_buf) == 1) {
-                    enchantments = wizard_records[0].enchantments;
+                    enchantments = wizard_records[PLAYER_HUMAN].enchantments;
                     enchantments[spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w] = 0;
-                    /* Nature Awareness */
-                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w == 7)
+                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w
+                        == GLOBAL_NATURE_AWARENESS)
                         Update_Visible_Squares();
-                    /* Time Stop */
-                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w == 6)
+                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w == GLOBAL_TIME_STOP)
                         time_stop_player = 0;
                     first_shown_enchantment = 0;
                     List_Active_Enchantments();
@@ -179,10 +179,10 @@ void far Run_Magic_Screen(void)
             Load_Magic_Screen();
             List_Active_Enchantments();
             redraw = 1;
-            if (mana_income + wizard_records[0].mana > wizard_records[0].skill)
-                casting_limit = wizard_records[0].skill;
-            else if (mana_income + wizard_records[0].mana > 0)
-                casting_limit = mana_income + wizard_records[0].mana;
+            if (mana_income + wizard_records[PLAYER_HUMAN].mana > wizard_records[PLAYER_HUMAN].skill)
+                casting_limit = wizard_records[PLAYER_HUMAN].skill;
+            else if (mana_income + wizard_records[PLAYER_HUMAN].mana > 0)
+                casting_limit = mana_income + wizard_records[PLAYER_HUMAN].mana;
             else
                 casting_limit = 0;
             Clear_Help_Regions();
@@ -255,7 +255,7 @@ void far Run_Magic_Screen(void)
    Changed in CP 1.60 (IW030): the skill points shown include Archmage's bonus of half again. */
 void far Draw_Magic_Screen(void)
 {
-    register int delta;
+    int delta;
     register int i;
     int half;
     int mana_points, skill_points, research_points, other, relation;
@@ -263,25 +263,25 @@ void far Draw_Magic_Screen(void)
     char banner_colors[5];
     int column, treaty, treaty_x, treaty_y;
 
-    banner_colors[0] = 0xac;
-    banner_colors[1] = 0xd8;
-    banner_colors[2] = 0x7b;
-    banner_colors[3] = 0xc9;
-    banner_colors[4] = 0xd3;
+    banner_colors[0] = 0xAC;
+    banner_colors[1] = 0xD8;
+    banner_colors[2] = 0x7B;
+    banner_colors[3] = 0xC9;
+    banner_colors[4] = 0xD3;
     for (i = 0; i < 4; i++) {
-        help_regions[i].help_entry = 262;
-        help_regions[i + 10].help_entry = -1;
-        help_regions[i + 43].help_entry = -1;
+        help_regions[i].help_entry = HELP_ON_WIZARD_GEM;
+        help_regions[i + 10].help_entry = HELP_NONE;
+        help_regions[i + 43].help_entry = HELP_NONE;
     }
     column = 0;
     for (i = 1; i < num_players; i++) {
-        help_regions[column].help_entry = 263;
-        help_regions[column + 10].help_entry = -1;
+        help_regions[column].help_entry = HELP_ON_SHATTERED_GEM;
+        help_regions[column + 10].help_entry = HELP_NONE;
         if (wizard_fortresses[i].active == 1)
-            help_regions[column].help_entry = 262;
+            help_regions[column].help_entry = HELP_ON_WIZARD_GEM;
         if (wizard_fortresses[i].active == 1 && wizard_records[human_player].contacted[i] == 1) {
-            help_regions[column].help_entry = -1;
-            help_regions[column + 10].help_entry = 271;
+            help_regions[column].help_entry = HELP_NONE;
+            help_regions[column + 10].help_entry = HELP_ON_RELATIONS;
         }
         column++;
     }
@@ -395,13 +395,13 @@ void far Draw_Magic_Screen(void)
     if (skill_locked) Draw_Picture(121, 81, skill_staff_locked_picture);
     Draw_Clipped_Picture(126, 102, skill_staff_full_picture);
     Reset_Window();
-    wizard_records[0].mana_percent = mana_slider * 2;
-    wizard_records[0].research_percent = research_slider * 2;
-    wizard_records[0].skill_percent = skill_slider * 2;
-    Mana_Research_Skill_Income(&mana_points, &research_points, &skill_points, 0);
+    wizard_records[PLAYER_HUMAN].mana_percent = mana_slider * 2;
+    wizard_records[PLAYER_HUMAN].research_percent = research_slider * 2;
+    wizard_records[PLAYER_HUMAN].skill_percent = skill_slider * 2;
+    Mana_Research_Skill_Income(&mana_points, &research_points, &skill_points, PLAYER_HUMAN);
     Set_Font_Style_Shadow_Down(2, 3, 0, 0);
     Set_Text_Shadow_Color(0x13);
-    Set_Text_Background_Color(0xb9);
+    Set_Text_Background_Color(0xB9);
     itoa(mana_points, text_buf, 10);
     strcat(text_buf, " MP");
     Draw_String_Right(54, 160, text_buf);
@@ -416,8 +416,8 @@ void far Draw_Magic_Screen(void)
     strcat(text_buf, " SP");
     Draw_String_Right(148, 160, text_buf);
     Set_Font_Style_Shadow_Down(1, 3, 0, 0);
-    Set_Text_Shadow_Color(0xf0);
-    Set_Text_Background_Color(0xe4);
+    Set_Text_Shadow_Color(0xF0);
+    Set_Text_Background_Color(0xE4);
     Set_Font_Space_Width(1);
     Draw_String(5, 177, "Casting Skill:");
     itoa(Calculate_Wizard_Skill(human_player) + Hero_Caster_Skill_Bonus(human_player), text_buf, 10);
@@ -427,33 +427,33 @@ void far Draw_Magic_Screen(void)
     strcat(text_buf, ")");
     Draw_String_Right(90, 177, text_buf);
     Draw_String(5, 185, "Magic Reserve:");
-    if (wizard_records[0].mana > 19999) {
+    if (wizard_records[PLAYER_HUMAN].mana > 19999) {
         Set_Font_Style_Shadow_Down(0, 3, 0, 0);
-        Set_Text_Shadow_Color(0xf0);
-        Set_Text_Background_Color(0xe4);
+        Set_Text_Shadow_Color(0xF0);
+        Set_Text_Background_Color(0xE4);
         Set_Font_Space_Width(1);
     }
-    Draw_Number_Right(90, 185, wizard_records[0].mana);
+    Draw_Number_Right(90, 185, wizard_records[PLAYER_HUMAN].mana);
     Set_Font_Style_Shadow_Down(1, 3, 0, 0);
-    Set_Text_Shadow_Color(0xf0);
-    Set_Text_Background_Color(0xe4);
+    Set_Text_Shadow_Color(0xF0);
+    Set_Text_Background_Color(0xE4);
     Set_Font_Space_Width(1);
     Draw_String(5, 193, "Power Base:");
-    Draw_Number_Right(90, 193, wizard_records[0].power);
+    Draw_Number_Right(90, 193, wizard_records[PLAYER_HUMAN].power);
     Draw_String(100, 177, "Casting:");
-    Draw_Far_String(156, 177, &spell_data[wizard_records[human_player].casting_spell]);
+    Draw_Far_String(156, 177, spell_data[wizard_records[human_player].casting_spell].name);
     Draw_String(100, 185, "Researching:");
     /* BUG: when the player finds the spell being researched in a fallen wizard's ruins, the magic
        screen, until the turn ends, shows RP for it and garbage as its name, a crash by CP 1.60's
        account. Learn_Spell makes researching_spell negative and Take_Fallen_Wizard_Spells calls no
        Replace_Known_Research_Spell, so this reads spell_data[-spell], whose far offset wraps to
        0x10000 - 36 * spell, past the table's end. Fixed in CP 1.60 (W483FIX). */
-    Draw_Far_String(156, 185, &spell_data[wizard_records[human_player].researching_spell]);
+    Draw_Far_String(156, 185, spell_data[wizard_records[human_player].researching_spell].name);
     Draw_String(100, 193, "Summon To:");
     if (summoning_circle_city == -1)
         Draw_String(156, 193, "None");
     else
-        Draw_Far_String(156, 193, &city_list[summoning_circle_city]);
+        Draw_Far_String(156, 193, city_list[summoning_circle_city].name);
     Set_Text_Shadow_Color(0);
     for (i = 0; i < 4; i++)
         Draw_Picture(i * 77 + 24, 4, wizard_gem_picture);
@@ -461,12 +461,12 @@ void far Draw_Magic_Screen(void)
     for (i = 0; i < num_opponent_wizards; i++) {
         treaty_y = 2;
         Set_Font(0, 3, 0, 0);
-        Set_Text_Background_Color(0xe4);
+        Set_Text_Background_Color(0xE4);
         switch (opponent_wizards[i]) {
-        case -2:
+        case OPPONENT_DEFEATED:
             Draw_Picture(i * 77 + 23, 3, defeated_wizard_gem_picture);
             break;
-        case -1:
+        case OPPONENT_NOT_MET:
             Draw_Picture(i * 77 + 24, 4, wizard_gem_picture);
             break;
         default:
@@ -478,42 +478,42 @@ void far Draw_Magic_Screen(void)
                 if (treaty > TREATY_ALLIANCE) treaty = TREATY_WAR;
                 treaty--;
                 Draw_Picture(treaty_x, treaty_y, treaty_pictures[wizard_records[human_player].banner * 3 + treaty]);
-                help_regions[i + 43].help_entry = 756;
+                help_regions[i + 43].help_entry = HELP_ON_TREATIES;
                 treaty_y += 12;
             }
             for (other = 0; other < num_opponent_wizards; other++) {
-                if (other != i && opponent_wizards[other] > -1) {
+                if (other != i && opponent_wizards[other] > OPPONENT_NOT_MET) {
                     treaty = wizard_records[opponent_wizards[i]].treaty[opponent_wizards[other]];
                     if (treaty > TREATY_NONE) {
                         if (treaty > TREATY_ALLIANCE) treaty = TREATY_WAR;
                         treaty--;
                         Draw_Picture(treaty_x, treaty_y,
                             treaty_pictures[wizard_records[opponent_wizards[other]].banner * 3 + treaty]);
-                        help_regions[i + 43].help_entry = 756;
+                        help_regions[i + 43].help_entry = HELP_ON_TREATIES;
                         treaty_y += 12;
                     }
                 }
             }
             /* Detect Magic shows what each wizard is casting */
             if (wizard_records[human_player].enchantments[GLOBAL_DETECT_MAGIC]) {
-                font_colors[0] = 0xb6;
-                font_colors[1] = 0xb1;
+                font_colors[0] = 0xB6;
+                font_colors[1] = 0xB1;
                 Set_Font_Colors(0, font_colors);
                 Set_Font_Style_Outline(0, 15, 0, 0);
-                Set_Text_Background_Color(0xb6);
+                Set_Text_Background_Color(0xB6);
                 Set_Text_Shadow_Color(1);
                 Draw_Far_String_Centered(i * 77 + 45, 4,
-                    &spell_data[wizard_records[opponent_wizards[i]].casting_spell]);
+                    spell_data[wizard_records[opponent_wizards[i]].casting_spell].name);
             }
             break;
         }
         treaty_x += 77;
     }
-    help_regions[9].help_entry = 270;
-    if (num_active_enchantments > 0) help_regions[9].help_entry = -1;
+    help_regions[9].help_entry = HELP_ON_GLOBAL_ENCHANTMENTS;
+    if (num_active_enchantments > 0) help_regions[9].help_entry = HELP_NONE;
     if (num_active_enchantments < 10) {
         for (i = 0; i < num_active_enchantments; i++) {
-            help_regions[i + 16].help_entry = -1;
+            help_regions[i + 16].help_entry = HELP_NONE;
             font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i
                 + first_shown_enchantment]].banner];
             font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i
@@ -529,12 +529,12 @@ void far Draw_Magic_Screen(void)
             Set_Font_Colors(2, font_colors);
             Set_Font_Style_Shadow_Down(2, 15, 0, 0);
             Set_Text_Shadow_Color(0x13);
-            Set_Text_Background_Color(0xb9);
-            Draw_Far_String(171, i * 10 + 80, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
+            Set_Text_Background_Color(0xB9);
+            Draw_Far_String(171, i * 10 + 80, spell_data[active_enchantment_spells[i + first_shown_enchantment]].name);
             help_regions[i + 16].help_entry = active_enchantment_spells[i + first_shown_enchantment];
         }
     } else {
-        for (i = 0; i < 18; i++) help_regions[i + 25].help_entry = -1;
+        for (i = 0; i < 18; i++) help_regions[i + 25].help_entry = HELP_NONE;
         for (i = 0; i < num_enchantment_controls; i++) {
             if (active_enchantment_spells[i + first_shown_enchantment] > SPELL_NONE) {
                 font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i
@@ -552,15 +552,15 @@ void far Draw_Magic_Screen(void)
                 Set_Font_Colors(0, font_colors);
                 Set_Font_Style_Shadow_Down(0, 15, 0, 0);
                 Set_Text_Shadow_Color(0x13);
-                Set_Text_Background_Color(0xb9);
+                Set_Text_Background_Color(0xB9);
                 Draw_Far_String(i % 2 * 69 + 171, i / 2 * 9 + 81,
-                    &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
+                    spell_data[active_enchantment_spells[i + first_shown_enchantment]].name);
                 help_regions[i + 25].help_entry = active_enchantment_spells[i + first_shown_enchantment];
             }
         }
     }
     Set_Font(0, 13, 0, 0);
-    Set_Text_Background_Color(0xb9);
+    Set_Text_Background_Color(0xB9);
     if (show_more == 1) Draw_String(286, 163, "More...");
 }
 
@@ -569,7 +569,7 @@ void far Draw_Magic_Screen(void)
 void far Add_Magic_Screen_Controls(void)
 {
     register int i;
-    register int x;
+    int x;
     int y;
 
     Add_Slider_Control(32, 102, 0, 50, 0, 50, 5, 50, &mana_slider, "M", -1);
@@ -608,17 +608,17 @@ void far Add_Magic_Screen_Controls(void)
    num_active_enchantments. */
 void far List_Active_Enchantments(void)
 {
-    register int enchantment, spell;
+    int enchantment, spell;
     int player;
     unsigned char *enchantments;
 
     num_active_enchantments = 0;
-    for (player = 0; player < 6; player++) {
+    for (player = 0; player < NUM_PLAYERS; player++) {
         enchantments = (unsigned char *)wizard_records[player].enchantments;
-        for (enchantment = 0; enchantment < 24; enchantment++) {
-            if ((int)enchantments[enchantment] > 0) {  /* the original's bytes need the (int) */
+        for (enchantment = 0; enchantment < NUM_GLOBAL_ENCHANTMENTS; enchantment++) {
+            if ((int)enchantments[enchantment] > 0) {
                 /* the global enchantment spell whose effect is this enchantment's index */
-                for (spell = SPELL_NONE; spell < 215; spell++) {
+                for (spell = SPELL_NONE; spell < NUM_SPELLS; spell++) {
                     if (spell_data[spell].effect.w == enchantment
                         && spell_data[spell].type == SPELL_TYPE_GLOBAL_ENCHANTMENT) {
                         active_enchantment_spells[num_active_enchantments] = spell;
@@ -636,7 +636,7 @@ void far List_Active_Enchantments(void)
    MAGIC.LBX pictures (background, buttons, gems, staves, locks, treaties) and each known wizard's LILWIZ portrait. */
 void far Load_Magic_Screen(void)
 {
-    register int i;
+    int i;
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(30);
@@ -658,7 +658,7 @@ void far Load_Magic_Screen(void)
     magic_ok_button_picture = Append_LBX_Entry_To_Space("MAGIC", 14, screen_space);
     for (i = 0; i < num_opponent_wizards; i++) {
         wizard_portrait_pictures[i] = 0;
-        if (opponent_wizards[i] > -1)
+        if (opponent_wizards[i] > OPPONENT_NOT_MET)
             wizard_portrait_pictures[i] = Append_LBX_Entry_To_Space("LILWIZ",
                 wizard_records[opponent_wizards[i]].portrait * 5
                 + wizard_records[opponent_wizards[i]].banner, screen_space);
@@ -683,7 +683,7 @@ void far Load_Magic_Screen(void)
 void far Run_Alchemy_Panel(int x, int y)
 {
     register int input;
-    register int done;
+    int done;
     int escape_key;
 
     alchemy_x = x;
@@ -726,11 +726,11 @@ void far Run_Alchemy_Panel(int x, int y)
             Play_Click_Sound();
             done = 1;
             if (alchemy_gold_to_mana == 1) {
-                wizard_records[0].gold = wizard_records[0].gold - alchemy_amount;
+                wizard_records[PLAYER_HUMAN].gold = wizard_records[PLAYER_HUMAN].gold - alchemy_amount;
                 Add_Mana(human_player, alchemy_amount / alchemy_ratio);
             } else {
                 Add_Gold(human_player, alchemy_amount / alchemy_ratio);
-                wizard_records[0].mana = wizard_records[0].mana - alchemy_amount;
+                wizard_records[PLAYER_HUMAN].mana = wizard_records[PLAYER_HUMAN].mana - alchemy_amount;
             }
         }
         if (input == alchemy_direction_control) {
@@ -757,8 +757,8 @@ void far Draw_Alchemy_Panel(void)
     char font_colors[6];
     long divisor;  /* the slider's 50 steps give all the gold or mana, or 999 when that is more */
 
-    font_colors[0] = 0xc0;
-    font_colors[1] = 0xb3;
+    font_colors[0] = 0xC0;
+    font_colors[1] = 0xB3;
     Set_Draw_To_Back_Page();
     if (alchemy_gold_to_mana == 1)
         alchemy_frame = (alchemy_frame + 1) % 8;
@@ -769,13 +769,13 @@ void far Draw_Alchemy_Panel(void)
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Shadow_Down(3, 15, 0, 0);
     if (alchemy_gold_to_mana == 1) {
-        if (wizard_records[0].gold <= 1) {
+        if (wizard_records[PLAYER_HUMAN].gold <= 1) {
             Set_Font_Style_Shadow_Down(4, 2, 0, 0);
             alchemy_slider = 3;
         }
     } else {
         Draw_Picture(alchemy_x + 7, alchemy_y + 10, alchemy_mana_to_gold_picture);
-        if (wizard_records[0].mana <= 1) {
+        if (wizard_records[PLAYER_HUMAN].mana <= 1) {
             Set_Font_Style_Shadow_Down(4, 2, 0, 0);
             alchemy_slider = 3;
         }
@@ -783,18 +783,18 @@ void far Draw_Alchemy_Panel(void)
     Set_Font(1, 15, 0, 0);
     if (alchemy_gold_to_mana == 1) {
         divisor = 50;
-        if ((int)(wizard_records[0].gold * 50L / divisor) > 999)
-            divisor = (int)(wizard_records[0].gold * 50L / 999);
-        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].gold / divisor);
+        if ((int)(wizard_records[PLAYER_HUMAN].gold * 50L / divisor) > 999)
+            divisor = (int)(wizard_records[PLAYER_HUMAN].gold * 50L / 999);
+        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[PLAYER_HUMAN].gold / divisor);
         if (alchemy_amount > 999) alchemy_amount = 999;
         Draw_Number_Right(alchemy_x + 28, alchemy_y + 26, alchemy_amount);
         Draw_String_Right(alchemy_x + 40, alchemy_y + 26, "GP");
         Draw_Number_Right(alchemy_x + 130, alchemy_y + 26, alchemy_amount / alchemy_ratio);
     } else {
         divisor = 50;
-        if ((int)(wizard_records[0].mana * 50L / divisor) > 999)
-            divisor = (int)(wizard_records[0].mana * 50L / 999);
-        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].mana / divisor);
+        if ((int)(wizard_records[PLAYER_HUMAN].mana * 50L / divisor) > 999)
+            divisor = (int)(wizard_records[PLAYER_HUMAN].mana * 50L / 999);
+        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[PLAYER_HUMAN].mana / divisor);
         if (alchemy_amount > 999) alchemy_amount = 999;
         Draw_Number_Right(alchemy_x + 28, alchemy_y + 26, alchemy_amount / alchemy_ratio);
         Draw_String_Right(alchemy_x + 40, alchemy_y + 26, "GP");

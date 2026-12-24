@@ -13,7 +13,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
     int target, fights, steps, stopped, unit, num_found, city, unused_at_units, unused_at_city, unused_at_lair, lair,
         cost, keep, attack_cancelled, path_len, ward_bars, capacity, found_passengers,
         passengers, found_units[9];
-    register int j, i;
+    int j, i;
     /* the original sets these twice, and repeats stores below (and keeps unused flags); the
        compiler emits every store, so they stay */
     target = -1;
@@ -45,7 +45,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
             fights = 1;
             combat_target_type = COMBAT_TARGET_LAIR;
             combat_target_idx = lair;
-            target = 5;
+            target = PLAYER_NEUTRAL;
             keep = 0;
         } else {
             city = Find_City_On_Square(step_x[i], step_y[i], plane);
@@ -70,7 +70,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                 } else {
                     List_Owner_Units_At(step_x[i], step_y[i], plane, player, &num_found,
                                         found_units);
-                    if (num_units + num_found > 9) {
+                    if (num_units + num_found > MAX_STACK_UNITS) {
                         stopped = 1;
                         steps = i;
                         keep = 0;
@@ -91,7 +91,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                 } else {
                     List_Owner_Units_At(step_x[i], step_y[i], plane, player, &num_found,
                                         found_units);
-                    if (num_units + num_found > 9) {
+                    if (num_units + num_found > MAX_STACK_UNITS) {
                         stopped = 1;
                         steps = i;
                         keep = 0;
@@ -133,12 +133,11 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                                     Items_Give_Flight(units[j]) == 1 ||
                                     Items_Give_Water_Walking(units[j]) == 1 ||
                                     Unit_Can_Swim(units[j]) == 1 ||
-                                    Unit_Has_Wind_Walking(units[j]) == 1 ||
-                                    Unit_Is_Flying(units[j]) == 1)
+                                    Unit_Has_Wind_Walking(units[j]) == 1 || Unit_Is_Flying(units[j]) == 1)
                                     passengers--;
                             }
                             if (found_passengers + passengers - 1 <= capacity) {
-                                /* an empty loop of the original, kept for the bytes */
+                                /* an empty loop */
                                 for (j = 0; j < num_units; j++) {
                                     if (unit_types[unit_list[units[j]].unit_type].transport_capacity < 1) {
                                     }
@@ -209,7 +208,7 @@ int far Listed_Units_Moves(int *units, int num_units)
 {
     register int moves = 1000;
     int i;
-    register int unit;
+    int unit;
     for (i = 0; i < num_units; i++) {
         unit = units[i];
         if (unit_list[unit].moves < moves)
@@ -234,7 +233,7 @@ int far Listed_Units_Moves(int *units, int num_units)
    writes -1 in units over each creature of its realm. */
 int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
 {
-    int unused_owner, count, unused, barred, ward_bars, unused_list[9];
+    int unused_owner, count, unused, barred, ward_bars, unused_list[MAX_STACK_UNITS];
     barred = 0;
     unused_owner = unit_list[*units].owner;
     count = *num_units;
@@ -251,17 +250,17 @@ int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
    for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's
    fantastic units to -1 in units. Returns 1 if any ward bars a unit, else 0. The last two
    parameters go unused. */
-int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, int *unused, int *unused_list)
+int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unused, int *unused_list)
 {
     int count, barred, mutations;
-    register int i;
+    int i;
     for (i = 0; i < 5; i++)
         path_x[180 + i] = 0;
     count = *num_units;
     barred = 0;
     /* city spells 9..13 are the Nature, Sorcery, Chaos, Life and Death Wards; races 16..20 the
        fantastic units of those realms */
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == RACE_NATURE) {
                 path_x[180] = 1;
@@ -269,7 +268,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
             }
         }
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == RACE_SORCERY) {
                 path_x[181] = 1;
@@ -277,7 +276,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
             }
         }
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == RACE_CHAOS) {
@@ -300,7 +299,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
             }
         }
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_LIFE_WARD] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_LIFE_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == RACE_LIFE) {
                 path_x[183] = 1;
@@ -308,7 +307,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
             }
         }
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_DEATH_WARD] > 0) {
+    if (city_list[city].city_spells[CITY_SPELL_DEATH_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == RACE_DEATH) {
@@ -332,7 +331,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
    player's troops out of the city: "A Chaos Ward and Death Ward prevents your troops ...". */
 void far Show_Spell_Ward_Warning(void)
 {
-    register int i, num_wards;
+    int i, num_wards;
     int listed;
     num_wards = 0;
     for (i = 0; i < 5; i++)
@@ -355,7 +354,7 @@ void far Show_Spell_Ward_Warning(void)
 void far Draw_Half_Moves(int x, int y, int half_moves, int align)
 {
     char text[8], number[8];
-    register int moves = half_moves, whole;
+    int moves = half_moves, whole;
     if (moves >= 0)
         whole = moves / 2;
     else
@@ -368,8 +367,8 @@ void far Draw_Half_Moves(int x, int y, int half_moves, int align)
     if (moves % 2)
         strcat(text, ".5");
     switch (align) {
-    case 0: Draw_String(x, y, text); break;
-    case 1: Draw_String_Right(x, y, text); break;
+    case ALIGN_LEFT: Draw_String(x, y, text); break;
+    case ALIGN_RIGHT: Draw_String_Right(x, y, text); break;
     }
 }
 

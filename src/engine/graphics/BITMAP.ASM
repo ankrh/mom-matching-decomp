@@ -15,30 +15,9 @@
         INCLUDE HARDWARE.INC
         INCLUDE TYPES.INC
 
-; A bitmap's header, its first paragraph
-BMP_WIDTH       EQU     00h     ; word: width, the number of columns
-BMP_HEIGHT      EQU     02h     ; word: height, the bytes of each column
-BMP_MARK        EQU     04h     ; word: BMP_MARK_VALUE, which every routine making a bitmap writes
-BMP_FRAME       EQU     06h     ; word: the picture's frame it was decoded from (0 if made blank)
-BMP_REMAP_FLAG  EQU     08h     ; byte: nonzero if colours PIC_REMAP and up are remaps
-BMP_PIXELS      EQU     10h     ; offset of the first column's top pixel
-BMP_MARK_VALUE  EQU     0DE0Ah  ; the word at BMP_MARK
-
 ; A picture's header is TYPES.INC's Picture_Header: in conventional memory and, for a picture in
 ; EMS, at the start of its data there. The frame offsets follow it, from size Picture_Header: a
 ; dword per frame, its offset from the picture's start; a frame's columns start one byte after it.
-
-; Pixel bytes of a frame or bitmap
-PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
-PIC_RUN_BYTES   EQU     7FFFh   ; else its first two bytes, high byte first: the bytes of its runs,
-                                ; with bit 15 set if the runs hold repeat codes
-PIC_REPEAT      EQU     0E0h    ; columns with repeat codes: this byte and up is a repeat code
-PIC_REPEAT_COUNT EQU    1Fh     ; a repeat code's bits that give the repeats less one
-PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
-                                ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
-
-; Get_Bitmap_Color_Brightness: a colour's byte in the table while the bitmap does not use it
-BRIGHT_UNUSED   EQU     0FFh
 
         EXTRN   _EMM_Map_Four_Pages_Multiple:FAR                  ; map 4 EMS pages of a handle (EMS.ASM)
         EXTRN   _Next_Random_Register:FAR                  ; AX = next value of a 16-bit shift register (VGADRAW.ASM)
