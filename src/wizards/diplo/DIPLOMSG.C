@@ -237,7 +237,7 @@ int far Break_Treaty_Or_Declare_War(int target, int wizard)
 /*
  * If allied with the human, on a 1 in 10 roll the wizard picks the last wizard at war with it that the
  * human has met and is not at war with (-1 none) as the wizard it asks the human to war on (message
- * code 133); then clears its diplomacy message.
+ * DIPLOMSG_WAR_TARGET); then clears its diplomacy message.
  */
 void far Choose_War_Request_Target(register int wizard)
 {

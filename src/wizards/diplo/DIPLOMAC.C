@@ -160,7 +160,7 @@ int far Ask_Break_Alliance_With_Enemy(void)
     /* BUG: the request to break the Alliance does not name the player's ally it is
        at war with, but whichever wizard an earlier request to go to war named, or the player. The
        enemy is stored in break_alliance_target, which nothing reads, while the message's wizard
-       name (code 133) comes from war_request_target. Fixed in CP 1.60 (W062DIPL). */
+       name (DIPLOMSG_WAR_TARGET) comes from war_request_target. Fixed in CP 1.60 (W062DIPL). */
     wizard_records[0].break_alliance_target[diplomacy_wizard] = enemy;
     message_variant = -1;
     reply = Get_Proposal_Reply();
@@ -179,8 +179,8 @@ int far Ask_Break_Alliance_With_Enemy(void)
 /*
  * Rolls diplomacy_wizard's answer to the player's proposal, by its mood, the two armies on its
  * fortress's landmass and an Alliance: difficulty is how much the proposal asks, interest_kind the
- * interest it weighs and uses up (0 treaty, 2 peace, 3 exchange; Propose_Treaty passes only 0).
- * Keeps the score in unused_last_acceptance_score; returns 0..3, 3 accepted.
+ * interest it weighs and uses up (Propose_Treaty passes only INTEREST_TREATY).
+ * Keeps the score in unused_last_acceptance_score; returns an ANSWER_ constant.
  * Changed in CP 1.60 (W064DIPL, W514DIPL): a proposal weighs half the treaty interest, the player's
  * whole army against the wizard's, a roll of 1-31, 40 more for an alliance and the difficulty
  * level, instead of the whole interest, the armies on the fortress's landmass and a roll of 1-100.
@@ -201,13 +201,13 @@ int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
 
     unused = 0; /* a dead store the game has */
     switch (interest_kind) {
-    case 0:
+    case INTEREST_TREATY:
         interest = wizard_records[0].treaty_interest[diplomacy_wizard];
         break;
-    case 2:
+    case INTEREST_PEACE:
         interest = wizard_records[0].peace_interest[diplomacy_wizard];
         break;
-    case 3:
+    case INTEREST_EXCHANGE:
         interest = wizard_records[0].exchange_interest[diplomacy_wizard];
         break;
     }
@@ -231,14 +231,14 @@ int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
     score = Roll_Die(100) + mood - difficulty + strength_modifier;
     if (wizard_records[0].treaty[diplomacy_wizard] == TREATY_ALLIANCE) score += 40;
     Lower_Diplomacy_Interest(0, diplomacy_wizard);
-    if (interest_kind == 0) wizard_records[0].treaty_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
-    if (interest_kind == 2) wizard_records[0].peace_interest[diplomacy_wizard] -= Roll_Die(50) + 50;
-    if (interest_kind == 3) wizard_records[0].exchange_interest[diplomacy_wizard] -= Roll_Die(50) + 20;
+    if (interest_kind == INTEREST_TREATY) wizard_records[0].treaty_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
+    if (interest_kind == INTEREST_PEACE) wizard_records[0].peace_interest[diplomacy_wizard] -= Roll_Die(50) + 50;
+    if (interest_kind == INTEREST_EXCHANGE) wizard_records[0].exchange_interest[diplomacy_wizard] -= Roll_Die(50) + 20;
     unused_last_acceptance_score = score;
-    if (score < -75) return 0;
-    if (score < -50) return 1;
-    if (score < 0) return 2;
-    return 3;
+    if (score < -75) return ANSWER_REFUSES;
+    if (score < -50) return ANSWER_WANTS_SPELL;
+    if (score < 0) return ANSWER_WANTS_GOLD;
+    return ANSWER_ACCEPTS;
 }
 /* Returns the lowest of the player's treaty, exchange and peace interest with diplomacy_wizard
    (0 when debug_diplomacy is 3); below -100 the wizard will not talk with the player.
@@ -248,7 +248,7 @@ int far Lowest_Diplomacy_Interest(void)
     int lowest;
 
     if (debug_diplomacy == 3) {
-        lowest = NO_CONTROL; /* a dead store the game has */
+        lowest = -1000; /* a dead store the game has */
         return 0;
     }
     lowest = wizard_records[0].treaty_interest[diplomacy_wizard];
@@ -668,7 +668,7 @@ void far Offer_Tribute(void)
         }
         if (wizard_records[0].relations[diplomacy_wizard] > 100) wizard_records[0].relations[diplomacy_wizard] = 100;
         wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
-        Show_Diplomacy_Reply(MESSAGE_THANKS_FOR_TRIBUTE, 3);
+        Show_Diplomacy_Reply(MESSAGE_THANKS_FOR_TRIBUTE, ANSWER_ACCEPTS);
         return;
     }
     /* BUG: a spell tribute offers only spells costing the wizard at least a research cost left
@@ -706,10 +706,10 @@ void far Offer_Tribute(void)
             wizard_records[0].hidden_relations[diplomacy_wizard] += Roll_Die(8) + 2;
             if (wizard_records[0].hidden_relations[diplomacy_wizard] > 30) wizard_records[0].hidden_relations[diplomacy_wizard] = 30;
             wizard_records[0].tribute_spell[diplomacy_wizard] = tradable_spells[choice];
-            Show_Diplomacy_Reply(MESSAGE_THANKS_FOR_TRIBUTE, 3);
+            Show_Diplomacy_Reply(MESSAGE_THANKS_FOR_TRIBUTE, ANSWER_ACCEPTS);
         }
     } else {
-        Show_Diplomacy_Reply(MESSAGE_TIRED_OF_TALKING, 3);
+        Show_Diplomacy_Reply(MESSAGE_TIRED_OF_TALKING, ANSWER_ACCEPTS);
     }
 }
 /*
@@ -810,10 +810,10 @@ void far Exchange_Spells(void)
                 }
             }
         } else {
-            Show_Diplomacy_Reply(MESSAGE_WANTS_NO_SPELL, 3);
+            Show_Diplomacy_Reply(MESSAGE_WANTS_NO_SPELL, ANSWER_ACCEPTS);
         }
     } else {
-        Show_Diplomacy_Reply(MESSAGE_WANTS_NO_SPELL, 3);
+        Show_Diplomacy_Reply(MESSAGE_WANTS_NO_SPELL, ANSWER_ACCEPTS);
     }
     Lower_Diplomacy_Interest(0, diplomacy_wizard);
     Lower_Diplomacy_Interest(0, diplomacy_wizard);

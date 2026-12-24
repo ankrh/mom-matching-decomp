@@ -234,7 +234,7 @@ void far AI_Send_Neutral_Groups(void)
             }
         }
         if (ai_own_groups[group].group_order == ORDER_GO_TO) continue;
-        best_score = NO_CONTROL;
+        best_score = -1000;
         target = -1;
         targets = 0;
         for (city = 0; city < city_count; city++) {

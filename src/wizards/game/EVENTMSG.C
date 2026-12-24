@@ -56,7 +56,7 @@ int far Show_Random_Event(void)
 
 /*
  * Builds the random event's message in event_message_text from its EVENTMSG text, filling in
- * the codes 0x80-0x94 with city names and sizes, the wizard, item or mineral name, and numbers.
+ * its EVENTMSG_ codes with city names and sizes, the wizard, item or mineral name, and numbers.
  */
 void far Build_Event_Message(void)
 {
@@ -71,42 +71,42 @@ void far Build_Event_Message(void)
     for (in = 0; in < 200 && event_message_record[in] != 0; in++) {
         event_message_text[out] = event_message_record[in];
         switch ((unsigned char)event_message_text[out]) {
-        case 0x80: /* the event's city: its name, 0x8B its size */
+        case EVENTMSG_CITY:
             Far_String_Copy(event_message_text + out, 0, &city_list[event_city]);
             out = strlen(event_message_text);
             break;
-        case 0x8B:
+        case EVENTMSG_CITY_SIZE:
             strcpy(event_message_text + out, city_size_names[city_list[event_city].size]);
             out = strlen(event_message_text);
             break;
-        case 0x81: /* the city in event_value (Diplomatic Marriage's): its name, 0x82 its size */
+        case EVENTMSG_OTHER_CITY:
             Far_String_Copy(event_message_text + out, 0, &city_list[event_value]);
             out = strlen(event_message_text);
             break;
-        case 0x82:
+        case EVENTMSG_OTHER_CITY_SIZE:
             strcpy(event_message_text + out, city_size_names[city_list[event_value].size]);
             out = strlen(event_message_text);
             break;
-        case 0x8C:
+        case EVENTMSG_WIZARD:
             strcpy(event_message_text + out, wizard_records[event_player].name);
             out = strlen(event_message_text);
             break;
-        case 0x83:
+        case EVENTMSG_VALUE:
             event_message_text[out] = 0;
             itoa(event_value, number, 10);
             strcat(event_message_text, number);
             out = strlen(event_message_text);
             break;
-        case 0x89:
+        case EVENTMSG_MINERAL:
             event_message_text[out] = 0;
             strcat(event_message_text, mineral_names[event_value]);
             out = strlen(event_message_text);
             break;
-        case 0x8A:
+        case EVENTMSG_ITEM:
             Far_String_Copy(event_message_text + out, 0, &item_list[event_value]);
             out = strlen(event_message_text);
             break;
-        case 0x8F:
+        case EVENTMSG_UNITS_LOST:
             if (event_units_lost > 0) {
                 event_message_text[out] = 0;
                 itoa(event_units_lost, number, 10);
@@ -118,7 +118,7 @@ void far Build_Event_Message(void)
                 out = strlen(event_message_text);
             }
             break;
-        case 0x90:
+        case EVENTMSG_POPULATION_LOST:
             if (event_population_lost > 0) {
                 event_message_text[out] = 0;
                 itoa(event_population_lost, number, 10);
@@ -131,7 +131,7 @@ void far Build_Event_Message(void)
                 out = strlen(event_message_text);
             }
             break;
-        case 0x91:
+        case EVENTMSG_BUILDINGS_DESTROYED:
             if (event_buildings_destroyed > 0) {
                 event_message_text[out] = 0;
                 itoa(event_buildings_destroyed, number, 10);
@@ -143,7 +143,7 @@ void far Build_Event_Message(void)
                 out = strlen(event_message_text);
             }
             break;
-        case 0x93: /* plural "s" for the units, 0x94 for the buildings */
+        case EVENTMSG_UNITS_PLURAL:
             if (event_units_lost != 1) {
                 event_message_text[out] = 0;
                 strcat(event_message_text, "s");
@@ -152,7 +152,7 @@ void far Build_Event_Message(void)
                 out++;
             }
             break;
-        case 0x94:
+        case EVENTMSG_BUILDINGS_PLURAL:
             if (event_buildings_destroyed != 1) {
                 event_message_text[out] = 0;
                 strcat(event_message_text, "s");

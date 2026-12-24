@@ -62,7 +62,7 @@ int far Run_Diplomacy_Screen(void)
         input = Get_Input();
         switch (diplomacy_mode) {
         case DIPLOMACY_MESSAGE:
-            Show_Diplomacy_Reply(cur_message, 3);
+            Show_Diplomacy_Reply(cur_message, ANSWER_ACCEPTS);
             done = 1;
             break;
         case DIPLOMACY_MENU:
@@ -192,7 +192,7 @@ void far Run_Diplomacy_Menu(void)
         List_Exchange_Spells_And_Costs(human_player, diplomacy_wizard, 0);
         if (wizard_records[0].gold < 25 && num_tradable_spells == 0) selectable[2] = 0;
         if (Lowest_Diplomacy_Interest() < -100) {
-            Show_Diplomacy_Reply(MESSAGE_TIRED_OF_TALKING, 3);
+            Show_Diplomacy_Reply(MESSAGE_TIRED_OF_TALKING, ANSWER_ACCEPTS);
             done = 1;
             continue;
         }
@@ -244,7 +244,7 @@ void far Propose_Treaty(void)
 {
     int choice, message, unused;
     int selectable[10];
-    register int result, i;  /* result: Roll_Proposal_Acceptance's 0..3, 3 accepted */
+    register int result, i;  /* result: an ANSWER_ constant */
     choice = 0;
     for (i = 0; i < 6; i++) selectable[i] = 1;
     strcpy(message_text, propose_treaty_prompt);
@@ -275,41 +275,41 @@ void far Propose_Treaty(void)
     choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, selectable, 15, 11, 0, 0, 0, -1);
     switch (choice) {
     case 0:  /* Wizard Pact */
-        if (wizard_records[0].relations[diplomacy_wizard] > 10) result = Roll_Proposal_Acceptance(75, 0);
-        else result = 0;
-        if (result == 1 || result == 2) result = Ask_For_Incentive(result);
-        if (result == 3) Set_Treaty(0, diplomacy_wizard, TREATY_WIZARD_PACT);
+        if (wizard_records[0].relations[diplomacy_wizard] > 10) result = Roll_Proposal_Acceptance(75, INTEREST_TREATY);
+        else result = ANSWER_REFUSES;
+        if (result == ANSWER_WANTS_SPELL || result == ANSWER_WANTS_GOLD) result = Ask_For_Incentive(result);
+        if (result == ANSWER_ACCEPTS) Set_Treaty(0, diplomacy_wizard, TREATY_WIZARD_PACT);
         message = MESSAGE_AGREES_TO_WIZARD_PACT;
         break;
     case 1:  /* Alliance */
-        if (wizard_records[0].relations[diplomacy_wizard] > 50) result = Roll_Proposal_Acceptance(125, 0);
-        else result = 0;
-        if (result == 1 || result == 2) result = Ask_For_Incentive(result);
-        if (result == 3) Set_Treaty(0, diplomacy_wizard, TREATY_ALLIANCE);
+        if (wizard_records[0].relations[diplomacy_wizard] > 50) result = Roll_Proposal_Acceptance(125, INTEREST_TREATY);
+        else result = ANSWER_REFUSES;
+        if (result == ANSWER_WANTS_SPELL || result == ANSWER_WANTS_GOLD) result = Ask_For_Incentive(result);
+        if (result == ANSWER_ACCEPTS) Set_Treaty(0, diplomacy_wizard, TREATY_ALLIANCE);
         message = MESSAGE_AGREES_TO_ALLIANCE;
         break;
     case 2:  /* Peace Treaty */
         /* BUG: a wizard weighs a Peace Treaty by its treaty interest, not its peace interest: the
            peace interest a spell given as tribute raises does not help it accept, and proposing uses
            up the treaty interest a Wizard Pact or Alliance needs. Roll_Proposal_Acceptance is passed
-           interest kind 0, the treaty interest, where 2, the peace interest, is meant; nothing passes
-           2. Fixed in CP 1.60 (W377DIPL). */
-        result = Roll_Proposal_Acceptance(60, 0);
-        if (result == 1 || result == 2) result = Ask_For_Incentive(result);
-        if (result == 3) Make_Peace_Treaty(0, diplomacy_wizard);
+           INTEREST_TREATY where INTEREST_PEACE is meant; nothing passes that. Fixed in CP 1.60
+           (W377DIPL). */
+        result = Roll_Proposal_Acceptance(60, INTEREST_TREATY);
+        if (result == ANSWER_WANTS_SPELL || result == ANSWER_WANTS_GOLD) result = Ask_For_Incentive(result);
+        if (result == ANSWER_ACCEPTS) Make_Peace_Treaty(0, diplomacy_wizard);
         Lower_Diplomacy_Interest(0, diplomacy_wizard);
         Lower_Diplomacy_Interest(0, diplomacy_wizard);
         message = MESSAGE_AGREES_TO_PEACE;
         break;
     case 3:  /* Declaration of War on Another Wizard */
         war_target = Choose_Diplomacy_Target_Wizard(0);
-        result = 2;
+        result = ANSWER_WANTS_GOLD;
         message = MESSAGE_GOES_TO_WAR;
         if (war_target != 0) {
             if (wizard_records[0].treaty[diplomacy_wizard] == TREATY_ALLIANCE && wizard_records[0].treaty[war_target] == TREATY_WAR) {
                 /* an ally asked to join the player's own war */
-                if (Roll_Die(8) < 5) result = 3;
-                else result = 2;
+                if (Roll_Die(8) < 5) result = ANSWER_ACCEPTS;
+                else result = ANSWER_WANTS_GOLD;
             } else {
                 /* BUG: a wizard is no harder to talk into war on a wizard it has a Wizard Pact or
                    Alliance with than on one it has no treaty with. The term for diplomacy_wizard's
@@ -317,10 +317,10 @@ void far Propose_Treaty(void)
                    Roll_Proposal_Acceptance is passed the relations plus 150 instead. Fixed in
                    CP 1.60 (IW042). */
                 unused = wizard_records[diplomacy_wizard].treaty[war_target] * 30 + 150;  /* never used */
-                result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[war_target] + 150, 0);
+                result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[war_target] + 150, INTEREST_TREATY);
             }
-            if (result == 1 || result == 2) result = Ask_For_Incentive(result);
-            if (result == 3) Declare_War(diplomacy_wizard, war_target);
+            if (result == ANSWER_WANTS_SPELL || result == ANSWER_WANTS_GOLD) result = Ask_For_Incentive(result);
+            if (result == ANSWER_ACCEPTS) Declare_War(diplomacy_wizard, war_target);
             message = MESSAGE_GOES_TO_WAR;
         } else choice = -1;
         break;
@@ -328,10 +328,10 @@ void far Propose_Treaty(void)
         requested_target = Choose_Diplomacy_Target_Wizard(1);
         if (requested_target != 0) {
             if (wizard_records[diplomacy_wizard].relations[0] > 24) {
-                result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[requested_target] + 175, 0);
-                if (result == 1 || result == 2) result = Ask_For_Incentive(result);
-                if (result == 3) Break_Treaty(diplomacy_wizard, requested_target);
-            } else result = 2;
+                result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[requested_target] + 175, INTEREST_TREATY);
+                if (result == ANSWER_WANTS_SPELL || result == ANSWER_WANTS_GOLD) result = Ask_For_Incentive(result);
+                if (result == ANSWER_ACCEPTS) Break_Treaty(diplomacy_wizard, requested_target);
+            } else result = ANSWER_WANTS_GOLD;
             message = MESSAGE_BREAKS_ALLIANCE;
         } else choice = -1;
         break;
@@ -339,8 +339,8 @@ void far Propose_Treaty(void)
         choice = -1;
         break;
     }
-    /* result 1 here: the player turned down the wizard's asking price, which needs no reply */
-    if (choice != -1 && result != 1) Show_Diplomacy_Reply(message, result);
+    /* ANSWER_PLAYER_DECLINES here: the player turned down the wizard's asking price, which needs no reply */
+    if (choice != -1 && result != ANSWER_PLAYER_DECLINES) Show_Diplomacy_Reply(message, result);
 }
 
 /* Asks the player which wizard diplomacy_wizard should declare war on (break_alliance 0, from
@@ -371,9 +371,9 @@ int far Choose_Diplomacy_Target_Wizard(int break_alliance)
 }
 
 /*
- * Shows diplomacy_wizard's reply message (DIPLOMSG) until the player clicks. For a proposal's reply
- * (51-66) a refusal (result 0-2) shows instead a stored reply, the broken-treaty rebuke (58) or the
- * plain refusal (57); an acceptance (result 3) may instead, 1 time in 4, show reply 54, naming the
+ * Shows diplomacy_wizard's reply message (DIPLOMSG) until the player clicks. For a proposal's reply a
+ * refusal shows instead a stored reply, the broken-treaty rebuke or the plain refusal; an acceptance
+ * may instead, 1 time in 4, show MESSAGE_THANKS_FOR_SPELL, naming the
  * last spell the player gave the wizard as tribute (in reply_spell).
  * Changed in CP 1.60 (W059DIPL): the broken-treaty rebuke shows 1 time in 2 instead of 1 in 4.
  * Changed in CP 1.60 (W594DIPL): a refusal always shows the wizard's stored reply when it has one,
@@ -391,9 +391,9 @@ void far Show_Diplomacy_Reply(int message, int result)
     cur_message = reply;
     if (is_proposal_reply == 1) {
         switch (result) {
-        case 0:
-        case 1:
-        case 2:
+        case ANSWER_REFUSES:
+        case ANSWER_WANTS_SPELL:
+        case ANSWER_WANTS_GOLD:
             if (wizard_records[0].reply_message[diplomacy_wizard] != MESSAGE_NONE && Roll_Die(2) == 1) {
                 cur_message = wizard_records[0].reply_message[diplomacy_wizard];
                 wizard_records[0].reply_message[diplomacy_wizard] = MESSAGE_NONE;
@@ -402,7 +402,7 @@ void far Show_Diplomacy_Reply(int message, int result)
                 cur_message = MESSAGE_REFUSES_OVER_BROKEN_TREATY;
             } else cur_message = MESSAGE_NOT_INTERESTED;
             break;
-        case 3:
+        case ANSWER_ACCEPTS:
             if (Roll_Die(4) == 1 && wizard_records[0].tribute_spell[diplomacy_wizard] != SPELL_NONE) {
                 reply_spell = wizard_records[0].tribute_spell[diplomacy_wizard];
                 wizard_records[0].tribute_spell[diplomacy_wizard] = SPELL_NONE;
@@ -431,9 +431,10 @@ void far Show_Diplomacy_Reply(int message, int result)
 }
 
 /*
- * diplomacy_wizard, not quite won over by the player's proposal (acceptance 1 or 2, from
+ * diplomacy_wizard, not quite won over by the player's proposal (acceptance, from
  * Roll_Proposal_Acceptance), asks for a spell or gold as an incentive and takes it if the player
- * agrees. Returns 3 if the player pays, 1 for Forget It, 0 if the player has nothing to offer.
+ * agrees. Returns ANSWER_ACCEPTS if the player pays, ANSWER_PLAYER_DECLINES for Forget It,
+ * ANSWER_REFUSES if the player has nothing to offer.
  * Changed in CP 1.60 (W664FIX): the wizard asks for any spell the player can give, not only one
  * costing it at least the turn number to research.
  */
@@ -453,8 +454,8 @@ int far Ask_For_Incentive(int acceptance)
        Fixed in CP 1.60 (W660DIPL). */
     if (num_tradable_spells > 0) spell = tradable_spells[0];
     else has_spell = 0;
-    if (!gold && !has_spell) return 0;
-    if ((has_spell && acceptance == 1) || !gold) {  /* a spell for the poorer answer */
+    if (!gold && !has_spell) return ANSWER_REFUSES;
+    if ((has_spell && acceptance == ANSWER_WANTS_SPELL) || !gold) {  /* a spell for the poorer answer */
         Far_String_Copy(name, 0, &spell_data[spell]);  /* the name opens the record */
         strcpy(text, name);
         strcat(text, " spell");
@@ -485,13 +486,13 @@ int far Ask_For_Incentive(int acceptance)
     Set_Text_Background_Color(187);
     /* Agree or Forget It */
     choice = Run_List_Menu(38, height + 142, 245, "", agree_options, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
-    if (choice == -1 || choice == 1) return 1;
+    if (choice == -1 || choice == 1) return ANSWER_PLAYER_DECLINES;
     if (!asks_gold) Learn_Diplomacy_Spell(diplomacy_wizard, spell);
     else {
         wizard_records[0].gold -= gold;
         Add_Gold(diplomacy_wizard, gold);
     }
-    return 3;
+    return ANSWER_ACCEPTS;
 }
 
 /* Redraws the diplomacy screen under a reply or counter-offer: the portrait, the Relations images,
@@ -541,7 +542,7 @@ void far Threaten_Or_Break_Treaty(void)
     Set_Font(1, 4, 3);
     Set_Text_Background_Color(187);
     choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, selectable, 15, 11, 0, 0, 0, -1);
-    result = 3;
+    result = ANSWER_ACCEPTS;
     switch (choice) {
     case 0:  /* Break Wizard Pact */
     case 1:  /* Break Alliance */
@@ -606,8 +607,8 @@ void far Threaten_Or_Break_Treaty(void)
         break;
     }
     for (i = 0; i < 10; i++) Lower_Diplomacy_Interest(0, diplomacy_wizard);
-    /* choice 3 Forget It; result is always 3 here */
-    if (choice != -1 && result != 1 && choice != 3) Show_Diplomacy_Reply(message, result);
+    /* choice 3 Forget It; result is always ANSWER_ACCEPTS here */
+    if (choice != -1 && result != ANSWER_PLAYER_DECLINES && choice != 3) Show_Diplomacy_Reply(message, result);
 }
 
 /*

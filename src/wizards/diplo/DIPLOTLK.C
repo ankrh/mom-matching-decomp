@@ -131,7 +131,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
             }
             break;
         case DIPLOMACY_MESSAGE:
-            Show_Diplomacy_Reply(cur_message, 3);
+            Show_Diplomacy_Reply(cur_message, ANSWER_ACCEPTS);
             done = 1;
             break;
         case DIPLOMACY_MENU:
@@ -412,7 +412,7 @@ void far Draw_Diplomacy_Proposal_Screen(void)
 
 /*
  * Puts diplomacy message `message` from wizard `wizard` into message_text. When message_variant is
- * -1, picks a variant of it from DIPLOMSG, fills in its codes (128 and up: names of wizards, cities,
+ * -1, picks a variant of it from DIPLOMSG, fills in its codes (names of wizards, cities,
  * spells, units and treaties, gold, the year), caches it, plays its music and sets the portrait's
  * mood; else copies the cache.
  */
@@ -439,59 +439,59 @@ void far Build_Diplomacy_Message(int message, int wizard)
         for (i = 0; i < 200 && message_cache[i] != 0; i++) {
             message_text[pos] = message_cache[i];
             switch ((unsigned char)message_text[pos]) {
-            case 128:     /* the human player's name */
+            case DIPLOMSG_PLAYER:
                 message_text[pos] = 0;
                 strcat(message_text, wizard_records[0].name);
                 pos = strlen(message_text);
                 break;
-            case 129:     /* the speaking wizard's name */
+            case DIPLOMSG_SPEAKER:
                 message_text[pos] = 0;
                 strcat(message_text, wizard_records[wizard].name);
                 pos = strlen(message_text);
                 break;
-            case 130:     /* the wizard the message is about */
+            case DIPLOMSG_SUBJECT_WIZARD:
                 message_text[pos] = 0;
                 strcat(message_text, wizard_records[wizard_records[0].diplomacy_subject[wizard]].name);
                 pos = strlen(message_text);
                 break;
-            case 131:     /* the city's name */
+            case DIPLOMSG_CITY:
                 Far_String_Copy(message_text + pos, 0, &city_list[wizard_records[0].diplomacy_city[wizard]]);
                 pos = strlen(message_text);
                 break;
-            case 132:     /* the city's size: hamlet, village and so on */
+            case DIPLOMSG_CITY_SIZE:
                 strcpy(message_text + pos, city_size_names[city_list[wizard_records[0].diplomacy_city[wizard]].size]);
                 pos = strlen(message_text);
                 break;
-            case 133:     /* the wizard the speaker asks the player to war on */
+            case DIPLOMSG_WAR_TARGET:
                 message_text[pos] = 0;
                 strcat(message_text, wizard_records[wizard_records[0].war_request_target[wizard]].name);
                 pos = strlen(message_text);
                 break;
-            case 135:
+            case DIPLOMSG_PROPOSED_ENEMY:
                 message_text[pos] = 0;
                 strcat(message_text, wizard_records[wizard_records[0].proposed_enemy[wizard]].name);
                 pos = strlen(message_text);
                 break;
-            case 136:
+            case DIPLOMSG_GOLD:
                 message_text[pos] = 0;
                 itoa(wizard_records[0].proposed_gold[wizard], buf, 10);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;
-            case 137:     /* the player's spell the speaker wants in an exchange */
+            case DIPLOMSG_WANTED_SPELL:
                 message_text[pos] = 0;
                 Far_String_Copy(buf, 0, &spell_data[wizard_records[0].exchange_spell_wanted[wizard]]);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;
-            case 138:
+            case DIPLOMSG_GOLD_OFFER:
                 message_text[pos] = 0;
                 itoa(wizard_records[0].proposed_gold[wizard], buf, 10);
                 strcat(message_text, buf);
                 strcat(message_text, " gold");
                 pos = strlen(message_text);
                 break;
-            case 139:     /* the treaty last broken */
+            case DIPLOMSG_BROKEN_TREATY:
                 message_text[pos] = 0;
                 if (wizard_records[0].broken_treaty[wizard] == TREATY_ALLIANCE)
                     strcat(message_text, "Alliance");
@@ -501,23 +501,23 @@ void far Build_Diplomacy_Message(int message, int wizard)
                     strcat(message_text, "treaty");
                 pos = strlen(message_text);
                 break;
-            case 140:     /* the spell the message is about */
+            case DIPLOMSG_SUBJECT_SPELL:
                 message_text[pos] = 0;
                 Far_String_Copy(buf, 0, &spell_data[wizard_records[0].diplomacy_subject[wizard]]);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;
-            case 141:     /* the unit type the message is about */
+            case DIPLOMSG_SUBJECT_UNIT:
                 message_text[pos] = 0;
                 strcat(message_text, unit_types[wizard_records[0].diplomacy_subject[wizard]].name);
                 pos = strlen(message_text);
                 break;
-            case 142:     /* "a" or "an", for that unit type's name */
+            case DIPLOMSG_A_OR_AN:
                 message_text[pos] = 0;
                 strcat(message_text, Indefinite_Article((int)unit_types[wizard_records[0].diplomacy_subject[wizard]].name));
                 pos = strlen(message_text);
                 break;
-            case 143:     /* the treaty the speaker has with the player */
+            case DIPLOMSG_TREATY:
                 message_text[pos] = 0;
                 if (wizard_records[0].treaty[wizard] == TREATY_ALLIANCE)
                     strcat(message_text, "Alliance");
@@ -527,29 +527,29 @@ void far Build_Diplomacy_Message(int message, int wizard)
                     strcat(message_text, "treaty");
                 pos = strlen(message_text);
                 break;
-            case 144:     /* the year */
+            case DIPLOMSG_YEAR:
                 message_text[pos] = 0;
                 itoa(game_turn / 12 + 1400, buf, 10);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;
-            case 145:     /* the spell the player gave as tribute, or the speaker cedes to a threat */
+            case DIPLOMSG_REPLY_SPELL:
                 message_text[pos] = 0;
                 Far_String_Copy(buf, 0, &spell_data[reply_spell]);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;
-            case 146:     /* the wizard the player asks the speaker to war on */
+            case DIPLOMSG_ASKED_WAR_TARGET:
                 message_text[pos] = 0;
                 strcat(message_text, wizard_records[war_target].name);
                 pos = strlen(message_text);
                 break;
-            case 147:     /* the wizard of the speaker's war request, or of the player's request to break an alliance */
+            case DIPLOMSG_REQUESTED_TARGET:
                 message_text[pos] = 0;
                 strcat(message_text, wizard_records[requested_target].name);
                 pos = strlen(message_text);
                 break;
-            case 148:     /* the gold the speaker pays to buy off a threat */
+            case DIPLOMSG_REPLY_GOLD:
                 message_text[pos] = 0;
                 itoa(reply_gold, buf, 10);
                 strcat(message_text, buf);

@@ -490,6 +490,127 @@ struct Preset_Wizard {
 #define HELP_TAX_COLLECTOR    38
 #define HELP_ADVISOR          39
 #define HELP_FINAL_SCORE      40
+/* How a computer wizard answers a proposal of the player's. */
+#define ANSWER_REFUSES         0
+#define ANSWER_WANTS_SPELL     1  /* as an incentive; gold if there is none to ask for */
+#define ANSWER_WANTS_GOLD      2  /* likewise; a spell if the player has too little */
+#define ANSWER_ACCEPTS         3
+#define ANSWER_PLAYER_DECLINES 1  /* once the incentive is asked for: the player will not pay it */
+
+/* The interest a proposal weighs and uses up. */
+#define INTEREST_TREATY   0
+#define INTEREST_PEACE    2
+#define INTEREST_EXCHANGE 3
+
+/* The codes in DIPLOMSG.LBX's texts, which Build_Diplomacy_Message replaces. */
+#define DIPLOMSG_PLAYER           0x80  /* the human player's name */
+#define DIPLOMSG_SPEAKER          0x81  /* the speaking wizard's name */
+#define DIPLOMSG_SUBJECT_WIZARD   0x82  /* the wizard the message is about */
+#define DIPLOMSG_CITY             0x83  /* the city's name */
+#define DIPLOMSG_CITY_SIZE        0x84  /* the city's size: hamlet, village and so on */
+#define DIPLOMSG_WAR_TARGET       0x85  /* the wizard the speaker asks the player to war on */
+#define DIPLOMSG_PROPOSED_ENEMY   0x87  /* the wizard in proposed_enemy */
+#define DIPLOMSG_GOLD             0x88  /* the number in proposed_gold */
+#define DIPLOMSG_WANTED_SPELL     0x89  /* the player's spell the speaker wants in an exchange */
+#define DIPLOMSG_GOLD_OFFER       0x8A  /* the same with " gold" */
+#define DIPLOMSG_BROKEN_TREATY    0x8B  /* the treaty last broken */
+#define DIPLOMSG_SUBJECT_SPELL    0x8C  /* the spell the message is about */
+#define DIPLOMSG_SUBJECT_UNIT     0x8D  /* the unit type the message is about */
+#define DIPLOMSG_A_OR_AN          0x8E  /* "a" or "an", for that unit type's name */
+#define DIPLOMSG_TREATY           0x8F  /* the treaty the speaker has with the player */
+#define DIPLOMSG_YEAR             0x90  /* the year */
+#define DIPLOMSG_REPLY_SPELL      0x91  /* the spell the player gave as tribute, or the speaker cedes to a threat */
+#define DIPLOMSG_ASKED_WAR_TARGET 0x92  /* the wizard the player asks the speaker to war on */
+#define DIPLOMSG_REQUESTED_TARGET 0x93  /* the wizard of the speaker's war request, or of the player's request to break an alliance */
+#define DIPLOMSG_REPLY_GOLD       0x94  /* the gold the speaker pays to buy off a threat */
+
+/* The codes in EVENTMSG.LBX's texts, which Build_Event_Message replaces. */
+#define EVENTMSG_CITY                0x80  /* the event's city: its name */
+#define EVENTMSG_OTHER_CITY          0x81  /* the city in event_value (Diplomatic Marriage's): its name */
+#define EVENTMSG_OTHER_CITY_SIZE     0x82
+#define EVENTMSG_VALUE               0x83  /* the number in event_value */
+#define EVENTMSG_MINERAL             0x89
+#define EVENTMSG_ITEM                0x8A
+#define EVENTMSG_CITY_SIZE           0x8B
+#define EVENTMSG_WIZARD              0x8C  /* the wizard struck */
+#define EVENTMSG_UNITS_LOST          0x8F  /* a number or "no"; so the next two */
+#define EVENTMSG_POPULATION_LOST     0x90
+#define EVENTMSG_BUILDINGS_DESTROYED 0x91
+#define EVENTMSG_UNITS_PLURAL        0x93  /* "s" unless one unit was lost */
+#define EVENTMSG_BUILDINGS_PLURAL    0x94  /* the same for the buildings */
+
+/* The kinds of overland spell a computer wizard chooses among (AI_Pick_Spell_Kind). */
+#define AI_SPELL_KIND_NONE                 0
+#define AI_SPELL_KIND_SUMMONING            1
+#define AI_SPELL_KIND_UNIT                 2  /* on its own units */
+#define AI_SPELL_KIND_CITY                 3  /* on its own cities and lands */
+#define AI_SPELL_KIND_DISENCHANT           4
+#define AI_SPELL_KIND_DISJUNCTION          5
+#define AI_SPELL_KIND_SUMMONING_CIRCLE     6
+#define AI_SPELL_KIND_HOSTILE              7  /* against its target wizard */
+#define AI_SPELL_KIND_OPPOSING_ENCHANTMENT 8  /* global enchantments that hinder other realms */
+#define AI_SPELL_KIND_ENCHANTMENT          9  /* its other global enchantments */
+#define AI_SPELL_KIND_SPELL_OF_MASTERY     10
+#define NUM_AI_SPELL_KINDS                 11
+
+/* The computer wizards' grouping of spells: Spell_Data ai_group. Where a group is numbered, 1 to 4 run
+   from its weakest spells to its strongest. Groups the code never names are left out. */
+#define SPELL_GROUP_NONE                 0  /* never chosen */
+#define SPELL_GROUP_DISPEL_1             1
+#define SPELL_GROUP_COMBAT_ATTACK_1      5  /* direct damage and curses in combat */
+#define SPELL_GROUP_MOVEMENT_1           6  /* and what helps units cross the map */
+#define SPELL_GROUP_UNIT_STRENGTH_1      7
+#define SPELL_GROUP_CITY_1               8
+#define SPELL_GROUP_OVERLAND_ATTACK_1    9  /* no spell is in it */
+#define SPELL_GROUP_UNIT_PROTECTION_1    10
+#define SPELL_GROUP_COMBAT_SPECIAL_1     12  /* Disrupt; 2: Raise Dead, Mana Leak; 3: Haste; 4: Animate Dead */
+#define SPELL_GROUP_CITY_CURSE_1         14
+#define SPELL_GROUP_COMBAT_SUMMONING_1   16
+#define SPELL_GROUP_COMBAT_ENCHANTMENT_1 17
+#define SPELL_GROUP_HEALING              18
+#define SPELL_GROUP_SPELL_LOCK           19
+#define SPELL_GROUP_DISPEL_2             20  /* Dispel Magic True */
+#define SPELL_GROUP_COMBAT_ATTACK_2      24
+#define SPELL_GROUP_MOVEMENT_2           25
+#define SPELL_GROUP_UNIT_STRENGTH_2      26
+#define SPELL_GROUP_CITY_2               27  /* no spell is in it */
+#define SPELL_GROUP_OVERLAND_ATTACK_2    28  /* Ice Storm, Fire Storm, Black Wind */
+#define SPELL_GROUP_UNIT_PROTECTION_2    29
+#define SPELL_GROUP_COMBAT_SPECIAL_2     31
+#define SPELL_GROUP_CITY_CURSE_2         33
+#define SPELL_GROUP_COMBAT_SUMMONING_2   35
+#define SPELL_GROUP_COMBAT_ENCHANTMENT_2 36
+#define SPELL_GROUP_CHANGE_TERRAIN       37  /* and Transmute */
+#define SPELL_GROUP_AGAINST_WIZARD       38  /* Spell Blast, Drain Power, Subversion, Cruel Unminding */
+#define SPELL_GROUP_STASIS               39
+#define SPELL_GROUP_WARP_NODE            41
+#define SPELL_GROUP_DISPEL_3             43  /* no spell is in it */
+#define SPELL_GROUP_COMBAT_ATTACK_3      47
+#define SPELL_GROUP_MOVEMENT_3           48
+#define SPELL_GROUP_UNIT_STRENGTH_3      50  /* no spell is in it */
+#define SPELL_GROUP_CITY_3               51
+#define SPELL_GROUP_OVERLAND_ATTACK_3    52
+#define SPELL_GROUP_UNIT_PROTECTION_3    53
+#define SPELL_GROUP_COMBAT_SPECIAL_3     55
+#define SPELL_GROUP_CITY_CURSE_3         57
+#define SPELL_GROUP_COMBAT_SUMMONING_3   59
+#define SPELL_GROUP_COMBAT_ENCHANTMENT_3 60
+#define SPELL_GROUP_CITY_WARD            66  /* Spell Ward and Consecration */
+#define SPELL_GROUP_COMBAT_ATTACK_4      70
+#define SPELL_GROUP_MOVEMENT_4           71
+#define SPELL_GROUP_UNIT_STRENGTH_4      72  /* no spell is in it */
+#define SPELL_GROUP_CITY_4               73
+#define SPELL_GROUP_OVERLAND_ATTACK_4    74  /* no spell is in it */
+#define SPELL_GROUP_UNIT_PROTECTION_4    75
+#define SPELL_GROUP_COMBAT_SPECIAL_4     77
+#define SPELL_GROUP_CITY_CURSE_4         79
+#define SPELL_GROUP_COMBAT_SUMMONING_4   81  /* no spell is in it */
+#define SPELL_GROUP_COMBAT_ENCHANTMENT_4 82
+#define SPELL_GROUP_GREAT_UNSUMMONING    83
+#define SPELL_GROUP_TIME_STOP            84
+#define SPELL_GROUP_DEATH_WISH           86
+#define SPELL_GROUP_SPELL_OF_MASTERY     90
+
 /* A mouse region: the cursor shown while the pointer is in a screen rectangle (Set_Mouse_Regions). */
 struct Mouse_Region {
     int cursor;          /* shape number, from 1; 0 for none */
@@ -1372,7 +1493,7 @@ struct Ai_Group {
 #define SPELL_SPELL_OF_RETURN   214
 struct Spell_Data {
     char pad0[0x13];
-    char ai_group;                         /* the AI's grouping of spells (0..90); 0 never chosen */
+    char ai_group;                         /* a SPELL_GROUP_ constant */
     char pad14;
     char type;                             /* SPELL_TYPE_ constants */
     char section;                          /* the spell book's grouping (0..5) */
@@ -1926,7 +2047,7 @@ struct Wizard_Record {
     signed char base_relations[6];    /* per wizard: the mood (-100..100) drifts toward it */
     signed char greeting_state[6];    /* per wizard: 0 not met, 1 met (greeting due), 2 greeted */
     signed char broken_treaty[6];     /* per wizard: the TREATY_WIZARD_PACT or TREATY_ALLIANCE last broken */
-    int proposed_enemy[6];                     /* per wizard: the wizard named by a message's code 135; the game only clears it */
+    int proposed_enemy[6];                     /* per wizard: the wizard named by DIPLOMSG_PROPOSED_ENEMY; the game only clears it */
     signed char hidden_relations[6];  /* per wizard: added to the mood in every diplomacy roll */
     signed char break_alliance_target[6];
     signed char reply_message[6];
@@ -1938,7 +2059,7 @@ struct Wizard_Record {
     int incentive_gold[6];
     signed char war_request_target[6];
     char pad230[0x23C - 0x230];
-    int proposed_gold[6];                     /* per wizard: the gold a message's codes 136 and 138 name; the game never sets it */
+    int proposed_gold[6];                     /* per wizard: the gold DIPLOMSG_GOLD and DIPLOMSG_GOLD_OFFER name; the game never sets it */
     char pending_proposal[6];                    /* per wizard: nonzero queues MESSAGE_OFFERS_GOLD_FOR_WAR (Choose_Diplomacy_Messages); cleared with proposed_enemy at turn's end; the game never sets it */
     signed char threats[6];
     char border_warnings[6];          /* per wizard: 0, 1 warned, 2 warned twice; then the pact or alliance breaks */

@@ -174,7 +174,7 @@ Advisors (F1 to F9):
 
 ## Diplomacy
 
-Constants: `TREATY_`, `RELATION_`, `MESSAGE_` (DIPLOMSG.LBX entries), `PROPOSAL_`, `DIPLOMACY_` (what the diplomacy screen does).
+Constants: `TREATY_`, `RELATION_`, `MESSAGE_` (DIPLOMSG.LBX entries), `PROPOSAL_`, `DIPLOMACY_` (what the diplomacy screen does), `ANSWER_` (to a proposal), `INTEREST_`, `DIPLOMSG_` (codes in the messages' texts).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -572,7 +572,7 @@ Heroes. The game names a hero's unit type for its kind and gives it a name from 
 
 ## Spells
 
-Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order).
+Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `SPELL_GROUP_` and `AI_SPELL_KIND_` (how the computer wizards sort spells), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -947,7 +947,7 @@ Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `STRUCTU
 
 ## Random events
 
-Constants: `EVENT_`, `EVENT_STATUS_`, `EVENT_MESSAGE_`.
+Constants: `EVENT_`, `EVENT_STATUS_`, `EVENT_MESSAGE_`, `EVENTMSG_` (codes in the messages' texts).
 
 | Term | Identifier | Note |
 |---|---|---|
