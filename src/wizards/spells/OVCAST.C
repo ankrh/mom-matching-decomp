@@ -29,7 +29,7 @@ int far Cost_Against_Dispel(int cost, int wizard, int realm)
     multiplier = 1;
     /* LATENT BUG: a neutral unit's spell would count once more against a dispel for each Mastery
        or Archmage the neutral player's record held. Only -1 is taken for no wizard, so for the
-       neutral player the Mastery and Archmage bytes of wizard_records[5] are read; nothing but
+       neutral player the Mastery and Archmage bytes of wizard_records[PLAYER_NEUTRAL] are read; nothing but
        saving and loading touches them, so they stay 0. Fixed in CP 1.60 (W550FIX). */
     if (wizard != PLAYER_NONE) {
         switch (realm) {

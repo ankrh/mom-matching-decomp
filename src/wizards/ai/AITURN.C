@@ -123,10 +123,10 @@ void far AI_Evaluate_Landmasses(int player)
     int landmass, plane, surplus;
     int i;
     for (i = 0; i < NUM_LANDMASSES; i++) {
-        ai_landmass_own_strength[0][i] = 0; ai_landmass_own_strength[1][i] = 0;
-        ai_landmass_enemy_strength[0][i] = 0; ai_landmass_enemy_strength[1][i] = 0;
-        ai_landmass_own_value[0][i] = 0; ai_landmass_own_value[1][i] = 0;
-        unused_ai_landmass_enemy_value[0][i] = 0; unused_ai_landmass_enemy_value[1][i] = 0;
+        ai_landmass_own_strength[PLANE_ARCANUS][i] = 0; ai_landmass_own_strength[PLANE_MYRROR][i] = 0;
+        ai_landmass_enemy_strength[PLANE_ARCANUS][i] = 0; ai_landmass_enemy_strength[PLANE_MYRROR][i] = 0;
+        ai_landmass_own_value[PLANE_ARCANUS][i] = 0; ai_landmass_own_value[PLANE_MYRROR][i] = 0;
+        unused_ai_landmass_enemy_value[PLANE_ARCANUS][i] = 0; unused_ai_landmass_enemy_value[PLANE_MYRROR][i] = 0;
     }
     for (i = 0; i < ai_num_own_groups; i++) {
         plane = ai_own_groups[i].plane;
@@ -856,29 +856,29 @@ void far Map_AI_Tables(void)
     int i;
 
     EMM_Map_Four_Pages_Multiple(0, contxxx_emm_handle);
-    landmass_square_x[0] = Segment_To_Far_Pointer(emm_page_frame);
-    landmass_square_x[1] = Segment_To_Far_Pointer(emm_page_frame + 100);
-    landmass_square_y[0] = Segment_To_Far_Pointer(emm_page_frame + 200);
-    landmass_square_y[1] = Segment_To_Far_Pointer(emm_page_frame + 300);
-    landmass_square_next[0] = Segment_To_Far_Pointer(emm_page_frame + 400);
-    landmass_square_next[1] = Segment_To_Far_Pointer(emm_page_frame + 600);
-    landmass_square_heads[0] = Segment_To_Far_Pointer(emm_page_frame + 800);
-    landmass_square_heads[1] = Segment_To_Far_Pointer(emm_page_frame + 825);
+    landmass_square_x[PLANE_ARCANUS] = Segment_To_Far_Pointer(emm_page_frame);
+    landmass_square_x[PLANE_MYRROR] = Segment_To_Far_Pointer(emm_page_frame + 100);
+    landmass_square_y[PLANE_ARCANUS] = Segment_To_Far_Pointer(emm_page_frame + 200);
+    landmass_square_y[PLANE_MYRROR] = Segment_To_Far_Pointer(emm_page_frame + 300);
+    landmass_square_next[PLANE_ARCANUS] = Segment_To_Far_Pointer(emm_page_frame + 400);
+    landmass_square_next[PLANE_MYRROR] = Segment_To_Far_Pointer(emm_page_frame + 600);
+    landmass_square_heads[PLANE_ARCANUS] = Segment_To_Far_Pointer(emm_page_frame + 800);
+    landmass_square_heads[PLANE_MYRROR] = Segment_To_Far_Pointer(emm_page_frame + 825);
     ai_group_x = Segment_To_Far_Pointer(emm_page_frame + 850);
     ai_group_y = Segment_To_Far_Pointer(emm_page_frame + 860);
     ai_group_plane = Segment_To_Far_Pointer(emm_page_frame + 870);
     ai_group_types = Segment_To_Far_Pointer(emm_page_frame + 880);
     ai_group_sizes = Segment_To_Far_Pointer(emm_page_frame + 890);
-    ai_square_threats[0] = Segment_To_Far_Pointer(emm_page_frame + 900);
-    ai_square_threats[1] = Segment_To_Far_Pointer(emm_page_frame + 1500);
-    coastal_square_x[0] = Segment_To_Far_Pointer(emm_page_frame + 2100);
-    coastal_square_x[1] = Segment_To_Far_Pointer(emm_page_frame + 2200);
-    coastal_square_y[0] = Segment_To_Far_Pointer(emm_page_frame + 2300);
-    coastal_square_y[1] = Segment_To_Far_Pointer(emm_page_frame + 2400);
-    coastal_square_next[0] = Segment_To_Far_Pointer(emm_page_frame + 2500);
-    coastal_square_next[1] = Segment_To_Far_Pointer(emm_page_frame + 2700);
-    coastal_square_heads[0] = Segment_To_Far_Pointer(emm_page_frame + 2900);
-    coastal_square_heads[1] = Segment_To_Far_Pointer(emm_page_frame + 3000);
+    ai_square_threats[PLANE_ARCANUS] = Segment_To_Far_Pointer(emm_page_frame + 900);
+    ai_square_threats[PLANE_MYRROR] = Segment_To_Far_Pointer(emm_page_frame + 1500);
+    coastal_square_x[PLANE_ARCANUS] = Segment_To_Far_Pointer(emm_page_frame + 2100);
+    coastal_square_x[PLANE_MYRROR] = Segment_To_Far_Pointer(emm_page_frame + 2200);
+    coastal_square_y[PLANE_ARCANUS] = Segment_To_Far_Pointer(emm_page_frame + 2300);
+    coastal_square_y[PLANE_MYRROR] = Segment_To_Far_Pointer(emm_page_frame + 2400);
+    coastal_square_next[PLANE_ARCANUS] = Segment_To_Far_Pointer(emm_page_frame + 2500);
+    coastal_square_next[PLANE_MYRROR] = Segment_To_Far_Pointer(emm_page_frame + 2700);
+    coastal_square_heads[PLANE_ARCANUS] = Segment_To_Far_Pointer(emm_page_frame + 2900);
+    coastal_square_heads[PLANE_MYRROR] = Segment_To_Far_Pointer(emm_page_frame + 3000);
     for (i = 0; i < MAX_AI_GROUPS; i++) {
         ai_group_units[i] = Segment_To_Far_Pointer(emm_page_frame + i * 2 + 3200);
     }
@@ -899,12 +899,12 @@ void far Build_Landmass_Square_Lists(void)
 
     Map_AI_Tables();
     for (i = 0; i < NUM_LANDMASSES; i++) {
-        landmass_square_heads[0][i] = -1;
-        landmass_square_heads[1][i] = -1;
+        landmass_square_heads[PLANE_ARCANUS][i] = -1;
+        landmass_square_heads[PLANE_MYRROR][i] = -1;
     }
     for (i = 0; i < 1600; i++) {
-        landmass_square_next[0][i] = -1;
-        landmass_square_next[1][i] = -1;
+        landmass_square_next[PLANE_ARCANUS][i] = -1;
+        landmass_square_next[PLANE_MYRROR][i] = -1;
     }
     num_squares[0] = 0;
     num_squares[1] = 0;
@@ -957,8 +957,8 @@ void far Build_Coastal_Square_Lists(void)
        of landmasses 0-59 are cleared, though world building numbers landmasses past 59, so such a
        landmass's head keeps whatever was left in it. */
     for (i = 0; i < NUM_LANDMASSES; i++) {
-        coastal_square_heads[0][i] = -1;
-        coastal_square_heads[1][i] = -1;
+        coastal_square_heads[PLANE_ARCANUS][i] = -1;
+        coastal_square_heads[PLANE_MYRROR][i] = -1;
     }
     num_squares[0] = 0;
     num_squares[1] = 0;

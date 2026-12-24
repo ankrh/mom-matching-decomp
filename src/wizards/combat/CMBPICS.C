@@ -119,7 +119,7 @@ void far Load_Wall_Rise_Pictures(int wall_kind)
 
     wall_rise_kind = wall_kind;
     Mark_Space(screen_space);
-    for (i = 0; i < 18; i++)
+    for (i = 0; i < MAX_FIGURE_PICTURES; i++)
         figure_pictures[i] = Allocate_Next_Space_Block(screen_space, 0x37);
     switch (wall_kind) {
     case WALL_RISE_CITY_WALLS:

@@ -23,7 +23,7 @@ messages name `Allocate_Space()` and `Allocate_Next_Block()`.
 
 ## The world
 
-Constants: `PLANE_`, `MAP_` (a plane's size), `TERRAIN_`, `TERRAIN_CLASS_` (how tiles fit together), `SPECIAL_`, `LAIR_`, `NODE_`, `SURVEY_` (what the Surveyor names), `SITE_PROBLEM_` (why no city can be built), `SQUARE_` (a square's flags), `EXPLORED_` (the explored corners of a square), `NEIGHBOR_` and `SIDE_` (a square's neighbours and sides), `GUARDED_` (kinds of guarded site), `ROAD_`, `PATH_` and `BLOCK_` (the map's path blocks).
+Constants: `PLANE_`, `MAP_` (a plane's size), `TERRAIN_`, `TERRAIN_CLASS_` (how tiles fit together), `SPECIAL_`, `LAIR_`, `NODE_`, `SURVEY_` (what the Surveyor names), `SITE_PROBLEM_` (why no city can be built), `SQUARE_` (a square's flags), `EXPLORED_` (the explored corners of a square), `NEIGHBOR_` and `SIDE_` (a square's neighbours and sides), `DIRECTION_` (a step's), `GUARDED_` (kinds of guarded site), `ROAD_`, `PATH_` and `BLOCK_` (the map's path blocks).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -201,7 +201,7 @@ Constants: `TREATY_`, `MESSAGE_` (DIPLOMSG.LBX entries), `PROPOSAL_`, `DIPLOMACY
 
 ## Cities
 
-Constants: `CITY_` (sizes), `BUILDING_`, `FEATURE_` (what else stands in the city view); a building is `NOT_BUILT`, `REPLACED`, `BUILT` or `SOLD`; `PRODUCING_`, `RESOURCE_`, `BREAKDOWN_` (the parts of a resource's income), `HOUSES_`, `SHAPE_` (the city view's lots), `RAIDED_CITY_`.
+Constants: `CITY_` (sizes), `BUILDING_`, `FEATURE_` (what else stands in the city view); a building is `NOT_BUILT`, `REPLACED`, `BUILT` or `SOLD`; `PRODUCING_`, `RESOURCE_`, `BREAKDOWN_` (the parts of a resource's income), `FOOD_ROW_`, `PRODUCTION_ROW_`, `GOLD_ROW_`, `POWER_ROW_` and `RESEARCH_ROW_` (the rows of each), `HOUSES_`, `SHAPE_` (the city view's lots), `RAIDED_CITY_`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -572,7 +572,7 @@ Heroes. The game names a hero's unit type for its kind and gives it a name from 
 
 ## Spells
 
-Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `SPELL_AIM_` (what a combat spell is aimed at), `SPELL_STATUS_` (whether a wizard knows it), `SPELL_GROUP_` and `AI_SPELL_KIND_` (how the computer wizards sort spells), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order), `SECTION_` (of the spell book), `ELIGIBILITY_` (where a spell may be cast), `SPELLS_`, `SPELL_BOOK_`, `CAST_` (what came of casting), `CHAOS_EFFECT_`, `CONFUSED_`, `AI_PICK_` (the spells the computer picks among).
+Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit; `ENCHANTMENT_BIT_` its bit number), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `SPELL_AIM_` (what a combat spell is aimed at), `SPELL_STATUS_` (whether a wizard knows it), `SPELL_GROUP_` and `AI_SPELL_KIND_` (how the computer wizards sort spells), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order), `SECTION_` (of the spell book), `ELIGIBILITY_` (where a spell may be cast), `SPELLS_`, `SPELL_BOOK_`, `CAST_` (what came of casting), `CHAOS_EFFECT_`, `CONFUSED_`, `AI_PICK_` (the spells the computer picks among).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -917,7 +917,7 @@ Item powers that are not a bonus to Attack, Defense, To Hit, Movement, Resistanc
 
 ## Combat
 
-Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `COMBAT_TERRAIN_` (the place, for the rules), `BATTLEFIELD_` (the land its map is made of), `COMBAT_SQUARE_` (a square of that map), `STRUCTURE_` (what stands on the battlefield), `WALL_SECTION_`, `WALL_RISE_` (the wall a spell raises), `MOVE_KIND_`, `COMBAT_MAP_`, `CITY_GATE_`, `COMBAT_EFFECT_`, `COMBAT_REPORT_`, `DAMAGE_`, `FACING_`, `HIDDEN_`, `GRID_` (squares a unit can reach).
+Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `COMBAT_TERRAIN_` (the place, for the rules), `BATTLEFIELD_` (the land its map is made of), `COMBAT_SQUARE_` (a square of that map), `STRUCTURE_` (what stands on the battlefield), `WALL_SECTION_`, `WALL_RISE_` (the wall a spell raises), `AROUND_` (the overland squares around the battle's), `MOVE_KIND_`, `COMBAT_MAP_`, `CITY_GATE_`, `COMBAT_EFFECT_`, `COMBAT_REPORT_`, `DAMAGE_`, `FACING_`, `HIDDEN_`, `GRID_` (squares a unit can reach).
 
 | Term | Identifier | Note |
 |---|---|---|

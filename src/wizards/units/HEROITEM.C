@@ -270,10 +270,10 @@ void far Hero_Items_Allocate_And_Load(void)
     int i, hero_unit;
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
-    vault_item_fields = Near_Allocate_Next(8);
+    vault_item_fields = Near_Allocate_Next(NUM_VAULT_ITEMS * sizeof(int));
     for (i = 0; i < MAX_HIRED_HEROES; i++)
-        hero_item_slot_fields[i] = Near_Allocate_Next(6);
-    hero_portrait_fields = Near_Allocate_Next(12);
+        hero_item_slot_fields[i] = Near_Allocate_Next(NUM_HERO_ITEMS * sizeof(int));
+    hero_portrait_fields = Near_Allocate_Next(MAX_HIRED_HEROES * sizeof(int));
     hero_items_picture_buf = Allocate_First_Space_Block(screen_space, 30);
     hero_items_background_picture = Append_LBX_Entry_To_Space("ARMYLIST", 5, screen_space);
     hero_items_row_picture = Append_LBX_Entry_To_Space("ARMYLIST", 6, screen_space);

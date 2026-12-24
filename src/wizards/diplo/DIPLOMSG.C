@@ -205,7 +205,7 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
     for (i = 1; i < num_players; i++) {
         /* BUG: a computer wizard turns on another computer wizard because the human is at war with
            its ally, not because the other wizard is. The test reads the human's wars,
-           wizard_records[0].treaty[i], where target's are meant. Fixed in CP 1.60 (W090DIPL). */
+           wizard_records[PLAYER_HUMAN].treaty[i], where target's are meant. Fixed in CP 1.60 (W090DIPL). */
         if (wizard_records[PLAYER_HUMAN].treaty[i] == TREATY_WAR &&
             wizard_records[wizard].treaty[i] == TREATY_ALLIANCE &&
             wizard_records[target].peace_turns[wizard] < 1 && Roll_Die(10) == 1 &&

@@ -653,7 +653,7 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
                 Set_Font_Colors(0, colors);
         }
         if (page < research_spell_book_page) {
-            cost = Calculate_Spell_Cost(0, abs(spell_book_pages[page].spells[i]), 0);
+            cost = Calculate_Spell_Cost(PLAYER_HUMAN, abs(spell_book_pages[page].spells[i]), 0);
             if (casting_limit == 0)
                 turns = 999;
             else

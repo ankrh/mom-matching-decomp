@@ -322,26 +322,27 @@ void far Pick_City_Name(int race, char far *city_name)
     int pick;
     char other_name[20];
     register int city;
-    char *names;    /* 20 names of 14 bytes */
+    char *names;    /* the race's record: NUM_CITY_NAMES names */
 
-    names = Near_Allocate_First(0x118);
-    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, race, 1, 280);
+    names = Near_Allocate_First(NUM_CITY_NAMES * CITY_NAME_SIZE);
+    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, race, 1, NUM_CITY_NAMES * CITY_NAME_SIZE);
     tries = 0;
 retry:
     tries++;
-    pick = Roll_Die(20) - 1;
+    pick = Roll_Die(NUM_CITY_NAMES) - 1;
     for (city = 0; city < city_count; city++) {
         Far_String_Copy(other_name, 0, city_list[city].name);    /* segment 0: DS */
-        if (stricmp(other_name, names + pick * 14) == 0) {
+        if (stricmp(other_name, names + pick * CITY_NAME_SIZE) == 0) {
             if (tries < 200) {
                 goto retry;
             } else {    /* the cities already passed are not checked again */
-                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(NUM_RACES) - 1, 1, 280);
+                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(NUM_RACES) - 1, 1,
+                    NUM_CITY_NAMES * CITY_NAME_SIZE);
             }
         }
     }
     /* a far pointer of segment 0, which Far_String_Copy takes for DS */
-    Far_String_Copy(city_name, names + pick * 14, 0);
+    Far_String_Copy(city_name, names + pick * CITY_NAME_SIZE, 0);
 }
 /*
  * Finds the square of the Depletion event: a mineral (terrain special 1-7) in the city area of a

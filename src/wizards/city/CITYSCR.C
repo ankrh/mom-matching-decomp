@@ -464,7 +464,7 @@ void far Draw_City_Screen(void)
             break;
         }
     }
-    help_regions[14].help_entry = -1;
+    help_regions[14].help_entry = HELP_NONE;
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
@@ -522,12 +522,12 @@ void far Draw_City_Screen_Details(void)
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     strcpy(text_buf, race_types[city_list[cur_city].race].name);
     if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_city == cur_city) {
-        help_regions[14].help_entry = 0x300;
+        help_regions[14].help_entry = HELP_ON_PLAGUE;
         strcat(text_buf, " (Plague)");
     }
     if (random_events->population_boom_status == EVENT_STATUS_LASTING &&
         random_events->population_boom_city == cur_city) {
-        help_regions[14].help_entry = 769;
+        help_regions[14].help_entry = HELP_ON_POPULATION_BOOM;
         strcat(text_buf, " (Pop. Boom)");
     }
     Draw_String(6, 19, text_buf);
@@ -847,7 +847,7 @@ void far Allocate_City_Screen_Buffers(void)
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     producing_name = Near_Allocate_Next(40);
-    unused_buildings_sellable = Near_Allocate_Next(72);
+    unused_buildings_sellable = Near_Allocate_Next(NUM_BUILDINGS * sizeof(int));
     max_view_areas = 72;
     /* BUG: in a city showing more than 24 buildings and features (24 if it also has City Walls),
        clicking one past the 24th can first offer to turn off one of the human player's shown city
@@ -856,9 +856,9 @@ void far Allocate_City_Screen_Buffers(void)
        for max_view_areas, 72, so Add_City_View_Area_Controls writes the rest over
        city_spell_controls (and on), which Add_City_Spell_List_Controls has just filled. */
     city_view_area_controls = Near_Allocate_Next(max_view_areas * 2);
-    city_spell_controls = Near_Allocate_Next(52);
-    city_spell_list = Near_Allocate_Next(52);
-    city_spell_owners = Near_Allocate_Next(52);
+    city_spell_controls = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
+    city_spell_list = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
+    city_spell_owners = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     /* LATENT BUG: the controls of townsfolk past the 20th would overwrite whatever followed them in
        the near buffer. townsfolk_controls has room for 20, but a city grows to 25 and
        Add_Townsfolk_Controls adds one for each who is not a rebel; it is the last of these

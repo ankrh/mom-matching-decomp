@@ -198,11 +198,11 @@ void far Show_Mastery_Started_Screen(int player)
     Clear_Controls();
     key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     for (combat_x = 0; combat_x < 200 && Get_Input() != key; ) {
-        if (combat_x == 0x11)
+        if (combat_x == 17)
             Open_EMM_Animation("spellscr", 68);
-        else if (combat_x == 0x21)
+        else if (combat_x == 33)
             Open_EMM_Animation("spellscr", 69);
-        else if (combat_x == 0x31)
+        else if (combat_x == 49)
             Open_EMM_Animation("spellscr", 70);
         Mark_Time();
         Set_Draw_To_Back_Page();

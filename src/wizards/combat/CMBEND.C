@@ -617,7 +617,7 @@ void far Show_Combat_Report(void)
                 city_razed = 1;
                 /* BUG: a human with less fame than the city's size plus 1 who razes it here is left
                    with negative fame. Unlike razing at Settle_Combat_Results's prompt,
-                   wizard_records[0].fame is not kept from going below 0. Fixed in CP 1.60
+                   wizard_records[PLAYER_HUMAN].fame is not kept from going below 0. Fixed in CP 1.60
                    (W682FIX). */
                 wizard_records[PLAYER_HUMAN].fame -= city_list[combat_target_idx].size + 1;
                 scratch_count -= city_list[combat_target_idx].size + 1;

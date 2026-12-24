@@ -959,11 +959,11 @@ int far Cast_Spell_Ward(int player)
     unsigned char far *city_spells;
     register int num_items;
 
-    ward_names[0] = "Nature Ward";
-    ward_names[1] = "Sorcery Ward";
-    ward_names[2] = "Chaos Ward";
-    ward_names[3] = "Life Ward";
-    ward_names[4] = "Death Ward";
+    ward_names[REALM_NATURE] = "Nature Ward";
+    ward_names[REALM_SORCERY] = "Sorcery Ward";
+    ward_names[REALM_CHAOS] = "Chaos Ward";
+    ward_names[REALM_LIFE] = "Life Ward";
+    ward_names[REALM_DEATH] = "Death Ward";
     Reset_Screen_Space();
     Mark_Space(screen_space);
     if (player == PLAYER_HUMAN) {
@@ -991,27 +991,27 @@ int far Cast_Spell_Ward(int player)
                     }
                     num_items = 0;
                     if (city_list[city].city_spells[CITY_SPELL_NATURE_WARD] == 0) {
-                        items[num_items] = ward_names[0];
+                        items[num_items] = ward_names[REALM_NATURE];
                         item_realms[num_items] = 0;
                         num_items++;
                     }
                     if (city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] == 0) {
-                        items[num_items] = ward_names[1];
+                        items[num_items] = ward_names[REALM_SORCERY];
                         item_realms[num_items] = 1;
                         num_items++;
                     }
                     if (city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] == 0) {
-                        items[num_items] = ward_names[2];
+                        items[num_items] = ward_names[REALM_CHAOS];
                         item_realms[num_items] = 2;
                         num_items++;
                     }
                     if (city_list[city].city_spells[CITY_SPELL_LIFE_WARD] == 0) {
-                        items[num_items] = ward_names[3];
+                        items[num_items] = ward_names[REALM_LIFE];
                         item_realms[num_items] = 3;
                         num_items++;
                     }
                     if (city_list[city].city_spells[CITY_SPELL_DEATH_WARD] == 0) {
-                        items[num_items] = ward_names[4];
+                        items[num_items] = ward_names[REALM_DEATH];
                         item_realms[num_items] = 4;
                         num_items++;
                     }

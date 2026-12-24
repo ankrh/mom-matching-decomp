@@ -25,7 +25,7 @@ int far Propose_Treaty_Or_Exchange(int target, int player)
     int i, wizard = player;
 
     /* BUG: a computer wizard at war with the human may still propose a spell exchange. The test
-       reads wizard_records[0].diplomacy_reaction[0], the human's reaction to itself and always 0,
+       reads wizard_records[PLAYER_HUMAN].diplomacy_reaction[0], the human's reaction to itself and always 0,
        where [wizard] is meant, and joins its halves with && where || is meant, so only a wizard
        that has not met the human, or that the human has not met, is stopped; the treaty test and
        Empty_Wizard_Refuses_Offers never run. */
@@ -206,7 +206,7 @@ int far Consider_War_Or_Propose_Peace(int wizard)
             wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_PROPOSES_PEACE;
             /* BUG: the game stops with a divide error when a computer wizard proposes peace to a
                human whose cities hold fewer than 10,000 people. The incentive roll divides by
-               wizard_records[0].population_rating, a tenth of the human's population in thousands
+               wizard_records[PLAYER_HUMAN].population_rating, a tenth of the human's population in thousands
                and then 0, unchecked. */
             if (Roll_Die(100) <= wizard_records[wizard].population_rating * 30 /
                 wizard_records[PLAYER_HUMAN].population_rating) {

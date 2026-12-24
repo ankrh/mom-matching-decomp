@@ -292,24 +292,24 @@ void far AI_Send_Neutral_Groups(void)
    80, and the enemy-group, landmass and unused tables are no longer allocated. */
 void far AI_Allocate_Tables(void)
 {
-    ai_city_own_value = Near_Allocate_First(200);
-    ai_city_enemy_value = Near_Allocate_Next(200);
-    ai_city_own_strength = Near_Allocate_Next(200);
-    unused_ai_city_enemy_strength = Near_Allocate_Next(200);
-    ai_own_groups = Near_Allocate_Next(800);
+    ai_city_own_value = Near_Allocate_First(MAX_CITIES * sizeof(int));
+    ai_city_enemy_value = Near_Allocate_Next(MAX_CITIES * sizeof(int));
+    ai_city_own_strength = Near_Allocate_Next(MAX_CITIES * sizeof(int));
+    unused_ai_city_enemy_strength = Near_Allocate_Next(MAX_CITIES * sizeof(int));
+    ai_own_groups = Near_Allocate_Next(MAX_AI_GROUPS * sizeof(struct Ai_Group));
     enemy_groups = Near_Allocate_Next(1440);
     ai_known_spell_groups = Near_Allocate_Next(92);
     unused_ai_known_spells = Near_Allocate_Next(50);
-    ai_landmass_own_strength[0] = Near_Allocate_Next(120);
-    ai_landmass_own_strength[1] = Near_Allocate_Next(120);
-    ai_landmass_enemy_strength[0] = Near_Allocate_Next(120);
-    ai_landmass_enemy_strength[1] = Near_Allocate_Next(120);
-    ai_landmass_own_value[0] = Near_Allocate_Next(120);
-    ai_landmass_own_value[1] = Near_Allocate_Next(120);
-    unused_ai_landmass_enemy_value[0] = Near_Allocate_Next(120);
-    unused_ai_landmass_enemy_value[1] = Near_Allocate_Next(120);
-    ai_landmass_surplus[0] = ai_landmass_enemy_strength[0];
-    ai_landmass_surplus[1] = ai_landmass_enemy_strength[1];
+    ai_landmass_own_strength[PLANE_ARCANUS] = Near_Allocate_Next(NUM_LANDMASSES * sizeof(int));
+    ai_landmass_own_strength[PLANE_MYRROR] = Near_Allocate_Next(NUM_LANDMASSES * sizeof(int));
+    ai_landmass_enemy_strength[PLANE_ARCANUS] = Near_Allocate_Next(NUM_LANDMASSES * sizeof(int));
+    ai_landmass_enemy_strength[PLANE_MYRROR] = Near_Allocate_Next(NUM_LANDMASSES * sizeof(int));
+    ai_landmass_own_value[PLANE_ARCANUS] = Near_Allocate_Next(NUM_LANDMASSES * sizeof(int));
+    ai_landmass_own_value[PLANE_MYRROR] = Near_Allocate_Next(NUM_LANDMASSES * sizeof(int));
+    unused_ai_landmass_enemy_value[PLANE_ARCANUS] = Near_Allocate_Next(NUM_LANDMASSES * sizeof(int));
+    unused_ai_landmass_enemy_value[PLANE_MYRROR] = Near_Allocate_Next(NUM_LANDMASSES * sizeof(int));
+    ai_landmass_surplus[PLANE_ARCANUS] = ai_landmass_enemy_strength[PLANE_ARCANUS];
+    ai_landmass_surplus[PLANE_MYRROR] = ai_landmass_enemy_strength[PLANE_MYRROR];
 }
 
 /* Every 16..25 turns chooses computer wizard `player`'s ai_mode anew. It is the last that applies:

@@ -362,55 +362,64 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                                        unit already has that special ability.". They load record 90
                                        of MESSAGE.LBX, which is empty; the message is record 87.
                                        Fixed in CP 1.60 (W621FIX). */
-                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1,
+                                        MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == SPELL_CLOAK_OF_FEAR
                                     && (battle_units[unit].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)) {
                                     done = 0;
-                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1,
+                                        MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == SPELL_TRUE_SIGHT
                                     && (battle_units[unit].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                                     done = 0;
-                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1,
+                                        MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == SPELL_MAGIC_IMMUNITY
                                     && (battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY)) {
                                     done = 0;
-                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1,
+                                        MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == SPELL_PLANAR_TRAVEL
                                     && (battle_units[unit].abilities & ABILITY_PLANE_SHIFT)) {
                                     done = 0;
-                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1,
+                                        MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == SPELL_INVISIBILITY
                                     && (battle_units[unit].abilities & ABILITY_INVISIBILITY)) {
                                     done = 0;
-                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1,
+                                        MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == SPELL_WRAITH_FORM
                                     && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL)) {
                                     done = 0;
-                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1,
+                                        MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == SPELL_WIND_WALKING
                                     && (battle_units[unit].abilities & ABILITY_WIND_WALKING)) {
                                     done = 0;
-                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1,
+                                        MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                                 if (spell == SPELL_REGENERATION
                                     && (battle_units[unit].abilities & ABILITY_REGENERATION)) {
                                     done = 0;
-                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 90, 1,
+                                        MESSAGE_RECORD_SIZE);
                                     Show_Alt_Warning(message_buffer);
                                 }
                             }
@@ -984,8 +993,8 @@ void far Use_Summon_Demons(int unit)
     uses_left = battle_units[unit].immunities & ABILITY_SUMMON_DEMONS;
     if (uses_left == ABILITY_SUMMON_DEMONS_USE) {
         battle_units[unit].immunities = battle_units[unit].immunities ^ ABILITY_SUMMON_DEMONS_USE;
-    } else if (uses_left == 0x1000) {
-        battle_units[unit].immunities = battle_units[unit].immunities ^ 0x1000;
+    } else if (uses_left == 2 * ABILITY_SUMMON_DEMONS_USE) {
+        battle_units[unit].immunities = battle_units[unit].immunities ^ 2 * ABILITY_SUMMON_DEMONS_USE;
         battle_units[unit].immunities = battle_units[unit].immunities | ABILITY_SUMMON_DEMONS_USE;
     } else {  /* 3 uses left */
         battle_units[unit].immunities = battle_units[unit].immunities ^ ABILITY_SUMMON_DEMONS_USE;
@@ -1104,7 +1113,7 @@ void far Draw_Combat_Message(void)
     x2 = width / 2 + 168;
     y1 = 5;
     y2 = height + 8;
-    Draw_Rectangle_Effect(x1, y1, x2, y2, 0xF, 8);
+    Draw_Rectangle_Effect(x1, y1, x2, y2, RECTANGLE_REMAP, 8);
     VGA_Draw_Line(x1, y1, x1, y2, 0xE6);
     VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
     VGA_Draw_Line(x2, y1, x2, y2, 0xED);
@@ -1160,7 +1169,7 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
     x2 = width / 2 + 165;
     y1 = 5;
     y2 = 15;
-    Draw_Rectangle_Effect(x1, y1, x2, y2, 0xF, 8);
+    Draw_Rectangle_Effect(x1, y1, x2, y2, RECTANGLE_REMAP, 8);
     VGA_Draw_Line(x1, y1, x1, y2, 0xE6);
     VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
     VGA_Draw_Line(x2, y1, x2, y2, 0xED);
@@ -1174,13 +1183,13 @@ int far Get_Free_Figure_Pictures_Idx(void)
     int in_use[18];
     int i;
 
-    for (i = 0; i < 18; i++)
+    for (i = 0; i < MAX_FIGURE_PICTURES; i++)
         in_use[i] = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].figure_pictures_idx > -1 && battle_units[i].status == BATTLE_ACTIVE)
             in_use[battle_units[i].figure_pictures_idx] = 1;
     }
-    for (i = 0; i < 18; i++) {
+    for (i = 0; i < MAX_FIGURE_PICTURES; i++) {
         if (in_use[i] == 0)
             return i;
     }

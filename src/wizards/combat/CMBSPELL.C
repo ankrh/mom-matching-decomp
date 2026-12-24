@@ -469,7 +469,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             if (caster < CASTER_WIZARD - 1)
                 cost = spell_data[abs(spell)].cost;
             else
-                cost = Calculate_Spell_Cost(0, abs(spell), 1);
+                cost = Calculate_Spell_Cost(PLAYER_HUMAN, abs(spell), 1);
             /* at sea, only creatures that fly or are non corporeal can be summoned */
             /* BUG: the player can cast Cracks Call in a battle at sea, though the spell book shows it
                uncastable there. Unlike Build_Combat_Spell_Book and Draw_Combat_Spell_Book_Page, nothing

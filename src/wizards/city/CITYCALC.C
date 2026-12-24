@@ -815,7 +815,7 @@ retry:
         *out_count = 0;
         return 0;
     }
-    unit_type = Roll_Die(198) - 1;
+    unit_type = Roll_Die(NUM_UNIT_TYPES) - 1;
     if (unit_types[unit_type].abilities & ABILITY_FANTASTIC) {
         goto retry;
     }
@@ -1553,10 +1553,8 @@ void far Remove_Road(int x, int y, int plane)
     square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ENCHANTED_ROAD;
 }
 /*
- * Fills the city's food breakdown rows (15, as the city screen lists them): 0 farmers (3 each for
- * Halflings, else 2), 1 Animists Guild, 2 Granary, 3 Farmers Market, 4 Foresters Guild, 5 Wild
- * Game, 6 Gaia's Blessing, 7 Famine (a loss); also cuts its farmers to its population. Returns 0
- * for an outpost, else no value.
+ * Fills the city's food breakdown rows (FOOD_ROW_, as the city screen lists them); also cuts its
+ * farmers to its population. Returns 0 for an outpost, else no value.
  */
 int far City_Food_Breakdown(int city, int *breakdown)
 {
@@ -1592,17 +1590,17 @@ int far City_Food_Breakdown(int city, int *breakdown)
     if (food > terrain_food) {
         food = terrain_food + (food - terrain_food) / 2;
     }
-    breakdown[0] = food;
-    breakdown[1] = total - food;
+    breakdown[FOOD_ROW_FARMERS] = food;
+    breakdown[FOOD_ROW_ANIMISTS_GUILD] = total - food;
     if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
         /* BUG: when the farmers' food is within 1 of the terrain's food, the Foresters Guild row
            shows 2 though the Guild adds only 1. food is compared with terrain_food without the
            Guild's 2. Fixed in CP 1.60 (W669FIX). */
         if (food > terrain_food) {
-            breakdown[4] = 1;
+            breakdown[FOOD_ROW_FORESTERS_GUILD] = 1;
         } else {
-            breakdown[4] = 2;
+            breakdown[FOOD_ROW_FORESTERS_GUILD] = 2;
         }
         food += 2;
     }
@@ -1621,28 +1619,26 @@ int far City_Food_Breakdown(int city, int *breakdown)
         if (food > terrain_food) {
             food = terrain_food + (food - terrain_food) / 2;
         }
-        breakdown[6] = food - breakdown[0] - breakdown[1];
+        breakdown[FOOD_ROW_GAIAS_BLESSING] = food - breakdown[FOOD_ROW_FARMERS] - breakdown[FOOD_ROW_ANIMISTS_GUILD];
     }
     if (city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
         /* BUG: when the farmers make more than the terrain's food, the Famine row shows a larger
-           loss than the city suffers. breakdown[7] halves the food after it is cut above the
+           loss than the city suffers. The row halves the food after it is cut above the
            terrain's food, though City_Food halves it before the cut. Fixed in CP 1.60 (W669FIX). */
-        breakdown[7] = food / 2;
+        breakdown[FOOD_ROW_FAMINE] = food / 2;
     }
     if (city_list[city].buildings[BUILDING_GRANARY] == BUILT
         || city_list[city].buildings[BUILDING_GRANARY] == REPLACED) {
-        breakdown[2] = 2;
+        breakdown[FOOD_ROW_GRANARY] = 2;
     }
     if (city_list[city].buildings[BUILDING_FARMERS_MARKET] == BUILT
         || city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) {
-        breakdown[3] = 3;
+        breakdown[FOOD_ROW_FARMERS_MARKET] = 3;
     }
-    breakdown[5] = City_Wild_Game_Food(city);
+    breakdown[FOOD_ROW_WILD_GAME] = City_Wild_Game_Food(city);
 }
 /*
- * Fills the city's gold breakdown rows (15, as the city screen lists them): 0 taxes (doubled for
- * Dwarven), 1 Trade Goods, 2-4 Silver Ore, Gold Ore and Gems, 5 Miners Guild, 6 roads, river and
- * shore (+50% Nomad), 7 Marketplace, 8 Bank, 9 Merchants Guild, 10 Prosperity. Returns 0 for an
+ * Fills the city's gold breakdown rows (GOLD_ROW_, as the city screen lists them). Returns 0 for an
  * outpost, else no value.
  */
 int far City_Gold_Breakdown(int city, int *gold)
@@ -1675,7 +1671,7 @@ int far City_Gold_Breakdown(int city, int *gold)
     } else {
         total = (city_list[city].population - City_Rebels(city)) * wizard_records[owner].tax_rate / 2;
     }
-    gold[0] = total;
+    gold[GOLD_ROW_TAXES] = total;
     if (city_list[city].race == RACE_DWARVEN) {
         dwarven = 1;
     } else {
@@ -1685,17 +1681,17 @@ int far City_Gold_Breakdown(int city, int *gold)
     for (idx = 0; idx < num_squares; idx++) {
         sum += Square_Silver_Ore_Gold(square_x[idx], square_y[idx], plane, 0, dwarven);
     }
-    gold[2] = sum;
+    gold[GOLD_ROW_SILVER_ORE] = sum;
     sum = 0;
     for (idx = 0; idx < num_squares; idx++) {
         sum += Square_Gold_Ore_Gold(square_x[idx], square_y[idx], plane, 0, dwarven);
     }
-    gold[3] = sum;
+    gold[GOLD_ROW_GOLD_ORE] = sum;
     sum = 0;
     for (idx = 0; idx < num_squares; idx++) {
         sum += Square_Gems_Gold(square_x[idx], square_y[idx], plane, 0, dwarven);
     }
-    gold[4] = sum;
+    gold[GOLD_ROW_GEMS] = sum;
     /* a building counts if built or replaced by a better one */
     if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
@@ -1704,7 +1700,7 @@ int far City_Gold_Breakdown(int city, int *gold)
         miners_guild = 0;
     }
     if (miners_guild == 1) {
-        gold[5] = (gold[2] + gold[3] + gold[4]) / 2;
+        gold[GOLD_ROW_MINERS_GUILD] = (gold[GOLD_ROW_SILVER_ORE] + gold[GOLD_ROW_GOLD_ORE] + gold[GOLD_ROW_GEMS]) / 2;
     }
     for (idx = 0; idx < num_squares; idx++) {
         total += Square_Silver_Ore_Gold(square_x[idx], square_y[idx], plane, miners_guild, dwarven);
@@ -1712,9 +1708,9 @@ int far City_Gold_Breakdown(int city, int *gold)
         total += Square_Gems_Gold(square_x[idx], square_y[idx], plane, miners_guild, dwarven);
     }
     /* BUG: a Dwarven city's roads, Marketplace and Bank rows show less gold than City_Gold gives.
-       total took the taxes before gold[0] doubles them here. Fixed in CP 1.60 (W666FIX). */
+       total took the taxes before they are doubled here. Fixed in CP 1.60 (W666FIX). */
     if (city_list[city].race == RACE_DWARVEN) {
-        gold[0] += gold[0];
+        gold[GOLD_ROW_TAXES] += gold[GOLD_ROW_TAXES];
     }
     bonus_percent = Road_Gold_Bonus(city) + Square_Gold_Bonus(city_list[city].x, city_list[city].y,
         city_list[city].plane);
@@ -1724,41 +1720,40 @@ int far City_Gold_Breakdown(int city, int *gold)
     if (city_list[city].population * 3 < bonus_percent) {
         bonus_percent = city_list[city].population * 3;
     }
-    gold[6] = (long)total * bonus_percent / 100;
+    gold[GOLD_ROW_ROADS_AND_SHORE] = (long)total * bonus_percent / 100;
     bonus_percent = 0;
     if (city_list[city].buildings[BUILDING_MARKETPLACE] == BUILT
         || city_list[city].buildings[BUILDING_MARKETPLACE] == REPLACED) {
-        gold[7] = (long)total * 50 / 100;   /* Marketplace */
+        gold[GOLD_ROW_MARKETPLACE] = (long)total * 50 / 100;
     }
     if (city_list[city].buildings[BUILDING_BANK] == BUILT || city_list[city].buildings[BUILDING_BANK] == REPLACED) {
-        gold[8] = (long)total * 50 / 100;   /* Bank */
+        gold[GOLD_ROW_BANK] = (long)total * 50 / 100;
     }
     if (city_list[city].buildings[BUILDING_MERCHANTS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_MERCHANTS_GUILD] == REPLACED) {
         /* BUG: in a city with Silver Ore, Gold Ore or Gems, the Merchants Guild row shows less gold
-           than the guild gives. gold[9] is the taxes alone, though the guild doubles the terrain
+           than the guild gives. The row is the taxes alone, though the guild doubles the terrain
            specials' gold too. Fixed in CP 1.60 (W666FIX). */
-        gold[9] = gold[0];                  /* Merchants Guild */
+        gold[GOLD_ROW_MERCHANTS_GUILD] = gold[GOLD_ROW_TAXES];
     }
     if (city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
-        gold[10] = gold[0] + gold[2] + gold[3] + gold[4] + gold[5];
-        /* BUG: in a Dwarven city the Prosperity row shows more gold than the spell gives. gold[0]
+        gold[GOLD_ROW_PROSPERITY] = gold[GOLD_ROW_TAXES] + gold[GOLD_ROW_SILVER_ORE]
+            + gold[GOLD_ROW_GOLD_ORE] + gold[GOLD_ROW_GEMS] + gold[GOLD_ROW_MINERS_GUILD];
+        /* BUG: in a Dwarven city the Prosperity row shows more gold than the spell gives. The taxes row
            is already doubled for Dwarven, so adding it again counts their taxes twice over.
            Fixed in CP 1.60 (W666FIX). */
         if (city_list[city].race == RACE_DWARVEN) {
-            gold[10] += gold[0];
+            gold[GOLD_ROW_PROSPERITY] += gold[GOLD_ROW_TAXES];
         }
     }
     if (city_list[city].producing == BUILDING_TRADE_GOODS) {   /* Trade Goods: half the production */
         total += city_list[city].production / 2;
-        gold[1] = city_list[city].production / 2;
+        gold[GOLD_ROW_TRADE_GOODS] = city_list[city].production / 2;
     }
 }
 /*
- * Fills the city's production breakdown rows (15, as the city screen lists them): 0 workers (3 each
- * for Dwarven and Klackon, else 2), 1 farmers (half each), 2 terrain, 3 Sawmill, 4 Foresters Guild,
- * 5 Miners Guild, 6 Mechanicians Guild, 7 Gaia's Blessing, 8 Inspirations, 9 Cursed Lands (a
- * loss); also cuts its farmers to its population. Returns the terrain and Inspirations bonus to
+ * Fills the city's production breakdown rows (PRODUCTION_ROW_, as the city screen lists them); also
+ * cuts its farmers to its population. Returns the terrain and Inspirations bonus to
  * the townsfolk's production (which no caller uses), 0 for an outpost.
  * Changed in CP 1.60 (W667FIX): the production rows share out the points that each row's rounding
  * drops, so they add up to the city's production.
@@ -1798,14 +1793,14 @@ int far City_Production_Breakdown(int city, int *production)
         half_points_per_worker = 4;
     }
     total = (workers * half_points_per_worker + city_list[city].farmers + 1) / 2;
-    production[0] = workers * half_points_per_worker / 2;
-    production[1] = total - production[0];
+    production[PRODUCTION_ROW_WORKERS] = workers * half_points_per_worker / 2;
+    production[PRODUCTION_ROW_FARMERS] = total - production[PRODUCTION_ROW_WORKERS];
     gaias_blessing = 0;
     bonus_percent = 0;
     for (idx = 0; idx < num_squares; idx++) {
         bonus_percent += Square_Production_Bonus(square_x[idx], square_y[idx], plane, gaias_blessing);
     }
-    production[2] = (long)total * bonus_percent / 100;
+    production[PRODUCTION_ROW_TERRAIN] = (long)total * bonus_percent / 100;
     if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
         gaias_blessing = 1;
     } else {
@@ -1815,39 +1810,45 @@ int far City_Production_Breakdown(int city, int *production)
     for (idx = 0; idx < num_squares; idx++) {
         blessed_percent += Square_Production_Bonus(square_x[idx], square_y[idx], plane, gaias_blessing);
     }
-    production[7] = (long)total * blessed_percent / 100 - production[2];
+    production[PRODUCTION_ROW_GAIAS_BLESSING] = (long)total * blessed_percent / 100
+        - production[PRODUCTION_ROW_TERRAIN];
     /* a building counts if built or replaced by a better one */
     if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
-        production[4] = (long)total * 25 / 100;     /* Foresters Guild */
+        production[PRODUCTION_ROW_FORESTERS_GUILD] = (long)total * 25 / 100;
     }
     if (city_list[city].buildings[BUILDING_SAWMILL] == BUILT
         || city_list[city].buildings[BUILDING_SAWMILL] == REPLACED) {
-        production[3] = (long)total * 25 / 100;     /* Sawmill */
+        production[PRODUCTION_ROW_SAWMILL] = (long)total * 25 / 100;
     }
     if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
-        production[5] = (long)total * 50 / 100;     /* Miners Guild */
+        production[PRODUCTION_ROW_MINERS_GUILD] = (long)total * 50 / 100;
     }
     if (city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == REPLACED) {
-        production[6] = (long)total * 50 / 100;     /* Mechanicians Guild */
+        production[PRODUCTION_ROW_MECHANICIANS_GUILD] = (long)total * 50 / 100;
     }
     if (city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
         bonus_percent += 100;
-        production[8] = production[0] + production[1];
+        production[PRODUCTION_ROW_INSPIRATIONS] = production[PRODUCTION_ROW_WORKERS]
+            + production[PRODUCTION_ROW_FARMERS];
     }
     total = (long)total * bonus_percent / 100;
     if (city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] > 0) {
-        production[9] = (production[0] + production[1] + production[2] + production[3] + production[4]
-                         + production[5] + production[6] + production[7] + production[8]) / 2;
+        production[PRODUCTION_ROW_CURSED_LANDS] = (production[PRODUCTION_ROW_WORKERS]
+            + production[PRODUCTION_ROW_FARMERS] + production[PRODUCTION_ROW_TERRAIN]
+            + production[PRODUCTION_ROW_SAWMILL] + production[PRODUCTION_ROW_FORESTERS_GUILD]
+                         + production[PRODUCTION_ROW_MINERS_GUILD]
+                         + production[PRODUCTION_ROW_MECHANICIANS_GUILD]
+                         + production[PRODUCTION_ROW_GAIAS_BLESSING]
+                         + production[PRODUCTION_ROW_INSPIRATIONS]) / 2;
     }
     return total;
 }
 /*
- * Fills the city's research breakdown rows (15, as the city screen lists them): 0 Library (2),
- * 1 Sages Guild (3), 2 University (5), 3 Wizards Guild (8). Returns 0 for an outpost or a
- * neutral city, else no value.
+ * Fills the city's research breakdown rows (RESEARCH_ROW_, as the city screen lists them).
+ * Returns 0 for an outpost or a neutral city, else no value.
  */
 int far City_Research_Breakdown(int city, int *research)
 {
@@ -1865,30 +1866,26 @@ int far City_Research_Breakdown(int city, int *research)
     /* a building counts if built or replaced by a better one */
     if (city_list[city].buildings[BUILDING_LIBRARY] == BUILT
         || city_list[city].buildings[BUILDING_LIBRARY] == REPLACED) {
-        research[0] = 2;    /* Library */
+        research[RESEARCH_ROW_LIBRARY] = 2;
     }
     if (city_list[city].buildings[BUILDING_SAGES_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_SAGES_GUILD] == REPLACED) {
-        research[1] = 3;    /* Sages Guild */
+        research[RESEARCH_ROW_SAGES_GUILD] = 3;
     }
     if (city_list[city].buildings[BUILDING_UNIVERSITY] == BUILT
         || city_list[city].buildings[BUILDING_UNIVERSITY] == REPLACED) {
-        research[2] = 5;    /* University */
+        research[RESEARCH_ROW_UNIVERSITY] = 5;
     }
     if (city_list[city].buildings[BUILDING_WIZARDS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
-        research[3] = 8;    /* Wizards Guild */
+        research[RESEARCH_ROW_WIZARDS_GUILD] = 8;
     }
 }
 /*
- * Fills the city's power breakdown rows (15, as the city screen lists them): 0 the fortress (its
- * spell books, +5 on Myrror), 1 race (Dark Elf the population, High Elf, Beastmen and Draconian
- * half of it), 2-5 Shrine, Temple, Parthenon and Cathedral (+50% for Divine or Infernal Power),
- * 6 Alchemists Guild, 7 the Wizards Guild's upkeep (the screen draws it as a minus), 8-11 Mithril
- * Ore, Adamantium Ore, Quork and Crysx Crystals, 12 Miners Guild, 13 Dark Rituals, 14 Evil
- * Presence (a loss); the religious rows and Dark Rituals are doubled for a Life wizard under a
- * Good Moon or a Death wizard under a Bad Moon, and halved the other way round. Returns 0 under
- * Mana Short, for an outpost or a neutral city, else no value.
+ * Fills the city's power breakdown rows (POWER_ROW_, as the city screen lists them). The
+ * religious buildings' rows get +50% for Divine or Infernal Power; they and Dark Rituals are
+ * doubled for a Life wizard under a Good Moon or a Death wizard under a Bad Moon, and halved the
+ * other way round. Returns 0 under Mana Short, for an outpost or a neutral city, else no value.
  * Changed in CP 1.60 (W668FIX): the religious rows keep their half points and round as City_Power
  * does, so the rows add up to the city's power.
  */
@@ -1926,46 +1923,46 @@ int far City_Power_Breakdown(int city, int *power)
     }
     /* a building counts if built or replaced by a better one */
     if (city_list[city].buildings[BUILDING_SHRINE] == BUILT || city_list[city].buildings[BUILDING_SHRINE] == REPLACED) {
-        power[2] = 1;       /* Shrine */
+        power[POWER_ROW_SHRINE] = 1;
         religious++;
     }
     if (city_list[city].buildings[BUILDING_TEMPLE] == BUILT || city_list[city].buildings[BUILDING_TEMPLE] == REPLACED) {
-        power[3] = religious_percent * 2 / 100;     /* Temple */
+        power[POWER_ROW_TEMPLE] = religious_percent * 2 / 100;
         religious += 2;
     }
     if (city_list[city].buildings[BUILDING_PARTHENON] == BUILT
         || city_list[city].buildings[BUILDING_PARTHENON] == REPLACED) {
-        power[4] = religious_percent * 3 / 100;     /* Parthenon */
+        power[POWER_ROW_PARTHENON] = religious_percent * 3 / 100;
         religious += 3;
     }
     if (city_list[city].buildings[BUILDING_CATHEDRAL] == BUILT
         || city_list[city].buildings[BUILDING_CATHEDRAL] == REPLACED) {
-        power[5] = religious_percent * 4 / 100;     /* Cathedral */
+        power[POWER_ROW_CATHEDRAL] = religious_percent * 4 / 100;
         religious += 4;
     }
     religious = religious * religious_percent / 100;
     if (city_list[city].city_spells[CITY_SPELL_DARK_RITUALS] != 0) {
-        power[13] = religious;
+        power[POWER_ROW_DARK_RITUALS] = religious;
         religious *= 2;
     }
     /* spell books 3 and 4 are Life and Death */
     if ((wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->good_moon_status == EVENT_STATUS_LASTING)
         || (wizard_records[owner].spell_books[REALM_LIFE] != 0
         && random_events->bad_moon_status == EVENT_STATUS_LASTING)) {
-        power[2] = (power[2] + 1) / 2;
-        power[3] = (power[3] + 1) / 2;
-        power[4] = (power[4] + 1) / 2;
-        power[5] = (power[5] + 1) / 2;
-        power[13] = (power[13] + 1) / 2;
+        power[POWER_ROW_SHRINE] = (power[POWER_ROW_SHRINE] + 1) / 2;
+        power[POWER_ROW_TEMPLE] = (power[POWER_ROW_TEMPLE] + 1) / 2;
+        power[POWER_ROW_PARTHENON] = (power[POWER_ROW_PARTHENON] + 1) / 2;
+        power[POWER_ROW_CATHEDRAL] = (power[POWER_ROW_CATHEDRAL] + 1) / 2;
+        power[POWER_ROW_DARK_RITUALS] = (power[POWER_ROW_DARK_RITUALS] + 1) / 2;
     }
     if ((wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->good_moon_status == EVENT_STATUS_LASTING)
         || (wizard_records[owner].spell_books[REALM_DEATH] != 0
         && random_events->bad_moon_status == EVENT_STATUS_LASTING)) {
-        power[2] += power[2];
-        power[3] += power[3];
-        power[4] += power[4];
-        power[5] += power[5];
-        power[13] += power[13];
+        power[POWER_ROW_SHRINE] += power[POWER_ROW_SHRINE];
+        power[POWER_ROW_TEMPLE] += power[POWER_ROW_TEMPLE];
+        power[POWER_ROW_PARTHENON] += power[POWER_ROW_PARTHENON];
+        power[POWER_ROW_CATHEDRAL] += power[POWER_ROW_CATHEDRAL];
+        power[POWER_ROW_DARK_RITUALS] += power[POWER_ROW_DARK_RITUALS];
     }
     /* BUG: the Evil Presence row shows the religious buildings' power lost only in a city whose
        owner has Death spell books, the owner the spell is meant to spare, though City_Power
@@ -1973,15 +1970,16 @@ int far City_Power_Breakdown(int city, int *power)
        (City_Rebels and the human player's casting spare an owner with Death spell books). */
     if (city_list[city].city_spells[CITY_SPELL_EVIL_PRESENCE] != 0
         && wizard_records[owner].spell_books[REALM_DEATH] != 0) {
-        power[14] = power[2] + power[3] + power[4] + power[5] + power[13];
+        power[POWER_ROW_EVIL_PRESENCE] = power[POWER_ROW_SHRINE] + power[POWER_ROW_TEMPLE]
+            + power[POWER_ROW_PARTHENON] + power[POWER_ROW_CATHEDRAL] + power[POWER_ROW_DARK_RITUALS];
     }
     if (city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == REPLACED) {
-        power[6] = 3;       /* Alchemists Guild */
+        power[POWER_ROW_ALCHEMISTS_GUILD] = 3;
     }
     if (city_list[city].buildings[BUILDING_WIZARDS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
-        power[7] = 3;       /* Wizards Guild */
+        power[POWER_ROW_WIZARDS_GUILD] = 3;
     }
     plane = city_list[city].plane;
     amount = 0;
@@ -1992,13 +1990,13 @@ int far City_Power_Breakdown(int city, int *power)
         || city_list[city].race == RACE_DRACONIAN) {
         amount += city_list[city].population / 2;   /* High Elf, Beastmen, Draconian */
     }
-    power[1] = amount;
+    power[POWER_ROW_RACE] = amount;
     if (wizard_fortresses[owner].x == city_list[city].x && wizard_fortresses[owner].y == city_list[city].y
         && wizard_fortresses[owner].plane == plane) {
         spell_books = wizard_records[owner].spell_books[REALM_NATURE] + wizard_records[owner].spell_books[REALM_SORCERY]
             + wizard_records[owner].spell_books[REALM_CHAOS] + wizard_records[owner].spell_books[REALM_LIFE]
             + wizard_records[owner].spell_books[REALM_DEATH];
-        power[0] = (plane == PLANE_ARCANUS) ? spell_books : spell_books + 5;
+        power[POWER_ROW_FORTRESS] = (plane == PLANE_ARCANUS) ? spell_books : spell_books + 5;
     }
     if (city_list[city].race == RACE_DWARVEN) {
         dwarven = 1;
@@ -2007,10 +2005,10 @@ int far City_Power_Breakdown(int city, int *power)
     }
     num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, square_x, square_y);
     for (idx = 0; idx < num_squares; idx++) {
-        power[8] += Square_Mithril_Ore_Power(square_x[idx], square_y[idx], plane, 0, dwarven);
-        power[9] += Square_Adamantium_Ore_Power(square_x[idx], square_y[idx], plane, 0, dwarven);
-        power[10] += Square_Quork_Crystals_Power(square_x[idx], square_y[idx], plane, 0, dwarven);
-        power[11] += Square_Crysx_Crystals_Power(square_x[idx], square_y[idx], plane, 0, dwarven);
+        power[POWER_ROW_MITHRIL_ORE] += Square_Mithril_Ore_Power(square_x[idx], square_y[idx], plane, 0, dwarven);
+        power[POWER_ROW_ADAMANTIUM_ORE] += Square_Adamantium_Ore_Power(square_x[idx], square_y[idx], plane, 0, dwarven);
+        power[POWER_ROW_QUORK_CRYSTALS] += Square_Quork_Crystals_Power(square_x[idx], square_y[idx], plane, 0, dwarven);
+        power[POWER_ROW_CRYSX_CRYSTALS] += Square_Crysx_Crystals_Power(square_x[idx], square_y[idx], plane, 0, dwarven);
     }
     without_guild = 0;
     for (idx = 0; idx < num_squares; idx++) {
@@ -2026,6 +2024,6 @@ int far City_Power_Breakdown(int city, int *power)
     for (idx = 0; idx < num_squares; idx++) {
         amount += Square_Terrain_Special_Power(square_x[idx], square_y[idx], plane, miners_guild, dwarven);
     }
-    power[12] = amount - without_guild;
+    power[POWER_ROW_MINERS_GUILD] = amount - without_guild;
 }
 

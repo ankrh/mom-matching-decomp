@@ -1,7 +1,7 @@
 #include "GLOBALS.H"
 int defender_floating_island; /* 1 if the defender has a Floating Island in the combat */
 int attacker_floating_island; /* 1 if the attacker has a Floating Island in the combat */
-int direction_dx[5] = {0, -1, 0, 1, 0}; /* combat grid x step of direction 0 south, 1 west, 2 north, 3 east */
+int direction_dx[5] = {0, -1, 0, 1, 0}; /* combat grid x step of each DIRECTION_ */
 int direction_dy[5] = {1, 0, -1, 0, 0}; /* combat grid y step of the same directions */
 
 /*
@@ -29,8 +29,8 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
     int wall_spells;
     signed char far *src;
     signed char far *dst;
-    int road_flags[9];   /* the 3x3 squares around the battle's, [4] its own: 1 where a road runs */
-    int river_flags[9];  /* never set: no river is laid */
+    int road_flags[NUM_AROUND];   /* by AROUND_: 1 where a road runs */
+    int river_flags[NUM_AROUND];  /* never set: no river is laid */
     int i;
 
     wall_spell_animating = 0;
@@ -100,9 +100,9 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
         if (lair_sites[i].x == x && lair_sites[i].y == y && lair_sites[i].plane == plane &&
             lair_sites[i].active == 1)
             site_kind = lair_sites[i].type + COMBAT_SITE_LAIR;
-    for (i = 0; i < 9; i++)
+    for (i = 0; i < NUM_AROUND; i++)
         road_flags[i] = 0;
-    for (i = 0; i < 9; i++)
+    for (i = 0; i < NUM_AROUND; i++)
         river_flags[i] = 0;
     for (map_y = y - 1; map_y < y + 2; map_y++)
         for (map_x = x - 1; map_x < x + 2; map_x++)
@@ -670,10 +670,11 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
 
     /* each road keeps its direction for two steps, then mostly heads on toward its edge, at
        random turning aside but never back */
-    if (road_flags[4] == 1) {
+    if (road_flags[AROUND_MIDDLE] == 1) {
         centre_x = 10;
         centre_y = 10;
-        if (road_flags[5] == 1 || road_flags[2] == 1) {   /* east or north-east: to the east edge */
+        /* to the east edge */
+        if (road_flags[AROUND_EAST] == 1 || road_flags[AROUND_NORTH_EAST] == 1) {
             x = centre_x;
             y = centre_y;
             if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
@@ -681,8 +682,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 y = 12;
             }
             combat_map->roads[y][x] = 1;
-            prev_dir = 3;
-            dir = 3;
+            prev_dir = DIRECTION_EAST;
+            dir = DIRECTION_EAST;
             straight_steps = 0;
             while (x < COMBAT_MAP_WIDTH - 1) {
                 if (straight_steps < 2) {
@@ -691,24 +692,26 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 } else {
                 pick_east:
                     if (Roll_Die(4) != 1)
-                        dir = 3;
+                        dir = DIRECTION_EAST;
                     else
                         dir = Roll_Die(4) - 1;
-                    if (dir == 1)
+                    if (dir == DIRECTION_WEST)
                         goto pick_east;
                     straight_steps = 1;
                 }
                 prev_dir = dir;
                 next_x = x + direction_dx[dir];
                 next_y = y + direction_dy[dir];
-                if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && dir != 1 && next_y < COMBAT_MAP_HEIGHT) {
+                if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && dir != DIRECTION_WEST &&
+                    next_y < COMBAT_MAP_HEIGHT) {
                     x = next_x;
                     y = next_y;
                     combat_map->roads[y][x] = 1;
                 }
             }
         }
-        if (road_flags[1] == 1 || road_flags[0] == 1) {   /* north or north-west: to the north edge */
+        /* to the north edge */
+        if (road_flags[AROUND_NORTH] == 1 || road_flags[AROUND_NORTH_WEST] == 1) {
             x = centre_x;
             y = centre_y;
             if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
@@ -716,9 +719,9 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 y = 11;
             }
             combat_map->roads[y][x] = 1;
-            prev_dir = 2;
+            prev_dir = DIRECTION_NORTH;
             straight_steps = 0;
-            dir = 2;
+            dir = DIRECTION_NORTH;
             while (y > 0) {
                 if (straight_steps < 2) {
                     dir = prev_dir;
@@ -726,10 +729,10 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 } else {
                 pick_north:
                     if (Roll_Die(3) != 1)
-                        dir = 2;
+                        dir = DIRECTION_NORTH;
                     else
                         dir = Roll_Die(4) - 1;
-                    if (dir == 0)
+                    if (dir == DIRECTION_SOUTH)
                         goto pick_north;
                     if (dir != prev_dir)
                         straight_steps = 1;
@@ -744,7 +747,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 }
             }
         }
-        if (road_flags[3] == 1 || road_flags[6] == 1) {   /* west or south-west: to the west edge */
+        /* to the west edge */
+        if (road_flags[AROUND_WEST] == 1 || road_flags[AROUND_SOUTH_WEST] == 1) {
             x = centre_x;
             y = centre_y;
             if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
@@ -752,8 +756,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 y = 12;
             }
             combat_map->roads[y][x] = 1;
-            prev_dir = 1;
-            dir = 0;
+            prev_dir = DIRECTION_WEST;
+            dir = DIRECTION_SOUTH;
             straight_steps = 0;
             while (x > 0) {
                 if (straight_steps < 2) {
@@ -762,10 +766,10 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 } else {
                 pick_west:
                     if (Roll_Die(4) != 1)
-                        dir = 1;
+                        dir = DIRECTION_WEST;
                     else
                         dir = Roll_Die(4) - 1;
-                    if (dir == 3)
+                    if (dir == DIRECTION_EAST)
                         goto pick_west;
                     straight_steps = 1;
                 }
@@ -779,7 +783,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 }
             }
         }
-        if (road_flags[7] == 1 || road_flags[8] == 1) {   /* south or south-east: to the south edge */
+        /* to the south edge */
+        if (road_flags[AROUND_SOUTH] == 1 || road_flags[AROUND_SOUTH_EAST] == 1) {
             x = centre_x;
             y = centre_y;
             if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
@@ -787,8 +792,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 y = 12;
             }
             combat_map->roads[y][x] = 1;
-            prev_dir = 0;
-            dir = 0;
+            prev_dir = DIRECTION_SOUTH;
+            dir = DIRECTION_SOUTH;
             straight_steps = 0;
             while (y < COMBAT_MAP_HEIGHT - 1) {
                 if (straight_steps < 2) {
@@ -797,10 +802,10 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 } else {
                 pick_south:
                     if (Roll_Die(4) != 1)
-                        dir = 0;
+                        dir = DIRECTION_SOUTH;
                     else
                         dir = Roll_Die(4) - 1;
-                    if (dir == 2)
+                    if (dir == DIRECTION_NORTH)
                         goto pick_south;
                     straight_steps = 1;
                 }
@@ -873,7 +878,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
                 combat_map->roads[y][x] = combat_map->roads[y][x] & ~COMBAT_ROAD_FIRST_STYLE;
 }
 /* Lays a river across the combat map when river_flags, the 3x3 overland squares around
-   the battle's ([4] its own, [1] north, [5] east), marks its own: a random walk east and north if
+   the battle's (AROUND_), marks its own: a random walk east and north if
    it marks E, NE, W or SW, else east and south if NW, N, S or SE. Set_Up_Combat_Map passes an array it
    only zeroes, so no river is ever laid. */
 void far Lay_Combat_River(int *river_flags)
@@ -887,26 +892,27 @@ void far Lay_Combat_River(int *river_flags)
     int dir;
 
     alternate = 0;
-    if (river_flags[4] != 1)
+    if (river_flags[AROUND_MIDDLE] != 1)
         return;
-    if (river_flags[5] == 1 || river_flags[2] == 1 || river_flags[3] == 1 || river_flags[6] == 1) {
+    if (river_flags[AROUND_EAST] == 1 || river_flags[AROUND_NORTH_EAST] == 1 ||
+        river_flags[AROUND_WEST] == 1 || river_flags[AROUND_SOUTH_WEST] == 1) {
         x = 7;
         y = 20;
         while (x < COMBAT_MAP_WIDTH - 1 && y > 0) {
             if (Roll_Die(2) != 1) {
                 if (alternate == 0)
-                    dir = 3;
+                    dir = DIRECTION_EAST;
                 else
-                    dir = 2;
+                    dir = DIRECTION_NORTH;
             } else
                 dir = Roll_Die(4) - 1;
             alternate = 1 - alternate;
             next_x = x + direction_dx[dir];
             next_y = y + direction_dy[dir];
             allowed = 1;
-            if (dir == 1)
+            if (dir == DIRECTION_WEST)
                 allowed = 0;
-            if (dir == 0)
+            if (dir == DIRECTION_SOUTH)
                 allowed = 0;
             if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && allowed == 1 && next_y < COMBAT_MAP_HEIGHT) {
                 x = next_x;
@@ -914,7 +920,8 @@ void far Lay_Combat_River(int *river_flags)
                 combat_map->terrain[y][x] = COMBAT_SQUARE_RIVER;
             }
         }
-    } else if (river_flags[0] == 1 || river_flags[1] == 1 || river_flags[7] == 1 || river_flags[8] == 1) {
+    } else if (river_flags[AROUND_NORTH_WEST] == 1 || river_flags[AROUND_NORTH] == 1 ||
+        river_flags[AROUND_SOUTH] == 1 || river_flags[AROUND_SOUTH_EAST] == 1) {
         x = Roll_Die(8) + 4;
         /* LATENT BUG: the river would be a few squares along the bottom edge, most off the
            battlefield's diamond, not one across it. The walk starts on row 20, so its first step
@@ -924,18 +931,18 @@ void far Lay_Combat_River(int *river_flags)
         while (x < COMBAT_MAP_WIDTH - 1 && y < COMBAT_MAP_HEIGHT - 1) {
             if (Roll_Die(2) != 1) {
                 if (alternate == 0)
-                    dir = 3;
+                    dir = DIRECTION_EAST;
                 else
-                    dir = 0;
+                    dir = DIRECTION_SOUTH;
             } else
                 dir = Roll_Die(4) - 1;
             alternate = 1 - alternate;
             next_x = x + direction_dx[dir];
             next_y = y + direction_dy[dir];
             allowed = 1;
-            if (dir == 1)
+            if (dir == DIRECTION_WEST)
                 allowed = 0;
-            if (dir == 2)
+            if (dir == DIRECTION_NORTH)
                 allowed = 0;
             if (next_x >= 0 && next_x < COMBAT_MAP_WIDTH && next_y >= 0 && allowed == 1 && next_y < COMBAT_MAP_HEIGHT) {
                 x = next_x;

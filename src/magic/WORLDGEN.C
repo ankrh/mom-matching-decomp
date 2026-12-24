@@ -10,10 +10,11 @@
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
 int next_landmass; /* square_landmass number the next new landmass gets */
 char unused_M9042[10];
-int map_direction_dx[5] = { 0, -1, 0, 1, 0 }; /* square x step of direction 0 south, 1 west, 2 north, 3 east */
+int map_direction_dx[5] = { 0, -1, 0, 1, 0 }; /* square x step of each DIRECTION_ */
 int map_direction_dy[5] = { 1, 0, -1, 0, 0 }; /* square y step of the same directions */
-int opposite_direction[4] = { 2, 3, 0, 1 }; /* the direction opposite each direction */
-int scatter_direction_dx[5] = { 0, -1, 0, 1, 0 }; /* square x step of direction 0 south, 1 west, 2 north, 3 east */
+/* the direction opposite each direction */
+int opposite_direction[4] = { DIRECTION_NORTH, DIRECTION_EAST, DIRECTION_SOUTH, DIRECTION_WEST };
+int scatter_direction_dx[5] = { 0, -1, 0, 1, 0 }; /* square x step of each DIRECTION_ */
 int scatter_direction_dy[5] = { 1, 0, -1, 0, 0 }; /* square y step of the same directions */
 struct Mouse_Region building_worlds_mouse_region = { CURSOR_WAIT, 0, 0, 0, 319, 199 };
 
@@ -222,7 +223,7 @@ void far Place_Towers(void)
     int x, y, min_distance, tries;
     int i, tower;
     min_distance = 10;
-    for (tower = 0; tower < 6; tower++) {
+    for (tower = 0; tower < NUM_TOWERS; tower++) {
     retry:
         /* BUG: the towers may stand closer than 10 squares from the first try, or their distance
            may never ease however long the search. tries is never set to 0, so it starts at
@@ -235,7 +236,7 @@ void far Place_Towers(void)
         }
         x = Roll_Die(54) + 2;
         y = Roll_Die(34) + 2;
-        if (square_terrain[0][y][x] == TERRAIN_OCEAN && square_terrain[1][y][x] == TERRAIN_OCEAN
+        if (square_terrain[PLANE_ARCANUS][y][x] == TERRAIN_OCEAN && square_terrain[PLANE_MYRROR][y][x] == TERRAIN_OCEAN
             && Roll_Die(40) > 1)  /* Ocean on both */
             goto retry;
         for (i = 0; i < tower; i++)
@@ -249,8 +250,8 @@ void far Place_Towers(void)
         tower_sites[tower].owner = PLAYER_NONE;
         Set_Square_Landmass(PLANE_ARCANUS, x, y);
         Set_Square_Landmass(PLANE_MYRROR, x, y);
-        square_terrain[0][y][x] = TERRAIN_GRASSLANDS;
-        square_terrain[1][y][x] = TERRAIN_GRASSLANDS;
+        square_terrain[PLANE_ARCANUS][y][x] = TERRAIN_GRASSLANDS;
+        square_terrain[PLANE_MYRROR][y][x] = TERRAIN_GRASSLANDS;
     }
 }
 
@@ -527,7 +528,7 @@ void far Balance_Node_Realms(int plane)
         }
     }
     while (chaos_to_add > 0) {
-        node = Roll_Die(30) - 1;
+        node = Roll_Die(NUM_NODES) - 1;
         if (magic_nodes[node].plane == plane && magic_nodes[node].type == NODE_SORCERY) {
             magic_nodes[node].type = NODE_CHAOS;
             square_terrain[plane][magic_nodes[node].y][magic_nodes[node].x] = TERRAIN_CHAOS_NODE;
@@ -536,7 +537,7 @@ void far Balance_Node_Realms(int plane)
         }
     }
     while (nature_to_add > 0) {
-        node = Roll_Die(30) - 1;
+        node = Roll_Die(NUM_NODES) - 1;
         if (magic_nodes[node].plane == plane && magic_nodes[node].type == NODE_SORCERY) {
             magic_nodes[node].type = NODE_NATURE;
             square_terrain[plane][magic_nodes[node].y][magic_nodes[node].x] = TERRAIN_NATURE_NODE;
@@ -840,7 +841,7 @@ void far Place_Nodes(void)
             goto retry_arcanus;
         if (y >= MAP_HEIGHT - 3)
             goto retry_arcanus;
-        if (square_terrain[0][y][x] == TERRAIN_OCEAN && Roll_Die(40) != 1)  /* Ocean, 39 times in 40 */
+        if (square_terrain[PLANE_ARCANUS][y][x] == TERRAIN_OCEAN && Roll_Die(40) != 1)  /* Ocean, 39 times in 40 */
             goto retry_arcanus;
         for (other = 0; other < node; other++)
             if (Wrapped_Distance(x, y, magic_nodes[other].x, magic_nodes[other].y, MAP_WIDTH) < 3)
@@ -881,9 +882,9 @@ void far Place_Nodes(void)
         if (y >= MAP_HEIGHT - 3)
             goto retry_myrror;
         /* BUG: Myrror's nodes are kept off the squares that are Ocean on Arcanus, not on Myrror,
-           so they may stand in Myrror's sea. The land test reads square_terrain[0], Arcanus's
+           so they may stand in Myrror's sea. The land test reads square_terrain[PLANE_ARCANUS], Arcanus's
            square, where Myrror's was meant. */
-        if (square_terrain[0][y][x] == TERRAIN_OCEAN && Roll_Die(25) != 1)
+        if (square_terrain[PLANE_ARCANUS][y][x] == TERRAIN_OCEAN && Roll_Die(25) != 1)
             goto retry_myrror;
         for (other = 0; other < node; other++)
             if (magic_nodes[other].plane == PLANE_MYRROR &&
@@ -1072,8 +1073,8 @@ void far Generate_Lairs(void)
     num_strong_lairs = 25;
     for (i = 0; i < NUM_TOWERS; i++)
         Generate_Lair(i, PLANE_ARCANUS, tower_sites[i].x, tower_sites[i].y, 3, GUARDED_TOWER, Roll_Die(11) * 50 + 650);
-    for (i = 6; i < 12; i++) {
-        Far_Copy(&lair_sites[i], &lair_sites[i - 6], sizeof(struct Lair_Site));
+    for (i = NUM_TOWERS; i < 2 * NUM_TOWERS; i++) {
+        Far_Copy(&lair_sites[i], &lair_sites[i - NUM_TOWERS], sizeof(struct Lair_Site));
         lair_sites[i].plane = PLANE_MYRROR;
     }
     for (i = 0; i < NUM_NODES; i++) {
@@ -2627,26 +2628,27 @@ void far Pick_City_Name(int race, char far *city_name)
     int pick;
     char other_name[20];
     register int city;
-    char *names;    /* 20 names of 14 bytes */
+    char *names;    /* the race's record: NUM_CITY_NAMES names */
 
-    names = Near_Allocate_First(0x118);
-    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, race, 1, 280);
+    names = Near_Allocate_First(NUM_CITY_NAMES * CITY_NAME_SIZE);
+    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, race, 1, NUM_CITY_NAMES * CITY_NAME_SIZE);
     tries = 0;
 retry:
     tries++;
-    pick = Roll_Die(20) - 1;
+    pick = Roll_Die(NUM_CITY_NAMES) - 1;
     for (city = 0; city < city_count; city++) {
         Far_String_Copy(other_name, 0, city_list[city].name);    /* segment 0: DS */
-        if (stricmp(other_name, names + pick * 14) == 0) {
+        if (stricmp(other_name, names + pick * CITY_NAME_SIZE) == 0) {
             if (tries < 200) {
                 goto retry;
             } else {    /* the cities already passed are not checked again */
-                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(NUM_RACES) - 1, 1, 280);
+                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(NUM_RACES) - 1, 1,
+                    NUM_CITY_NAMES * CITY_NAME_SIZE);
             }
         }
     }
     /* a far pointer of segment 0, which Far_String_Copy takes for DS */
-    Far_String_Copy(city_name, names + pick * 14, 0);
+    Far_String_Copy(city_name, names + pick * CITY_NAME_SIZE, 0);
 }
 
 /* Clears the plane's square_flags, then joins each two neutral cities of the plane on the same

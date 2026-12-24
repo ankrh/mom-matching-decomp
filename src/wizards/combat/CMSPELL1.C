@@ -192,7 +192,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
     int unit;
 
     Near_Allocate_Mark();
-    enchantment_spells = Near_Allocate_Next(0x40);
+    enchantment_spells = Near_Allocate_Next(NUM_UNIT_ENCHANTMENTS * sizeof(int));
     combat_spell_spells = Near_Allocate_Next(0x1E);
     enchantment_spells[0] = SPELL_IMMOLATION;
     combat_spell_spells[0] = SPELL_VERTIGO;
@@ -298,11 +298,11 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                         if (Roll_Die(250) <= chance) {
                             unit_list[battle_units[unit].unit_idx].enchantments =
                                 unit_list[battle_units[unit].unit_idx].enchantments ^ mask;
-                            if (j == 24) {  /* Heroism */
+                            if (j == ENCHANTMENT_BIT_HEROISM) {
                                 unit_list[battle_units[unit].unit_idx].level =
                                     Calc_Unit_Level(battle_units[unit].unit_idx);
                             }
-                            if (j == 17) {  /* Flight: no longer flying */
+                            if (j == ENCHANTMENT_BIT_FLIGHT) {  /* no longer flying */
                                 battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ ABILITY_FLYING;
                             }
                             if (*notices < 5) {
@@ -351,11 +351,11 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                             Mark_Space(screen_space);
                             picture = Append_LBX_Entry_To_Space("specfx", 51, screen_space);
                             battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments ^ mask;
-                            if (j == 24) {  /* Heroism */
+                            if (j == ENCHANTMENT_BIT_HEROISM) {
                                 unit_list[battle_units[unit].unit_idx].level =
                                     Calc_Unit_Level(battle_units[unit].unit_idx);
                             }
-                            if (j == 17) {  /* Flight */
+                            if (j == ENCHANTMENT_BIT_FLIGHT) {
                                 battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ ABILITY_FLYING;
                             }
                             if (*notices < 5) {

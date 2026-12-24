@@ -1592,7 +1592,7 @@ void far Open_EMM_Animation(char *lbx_name, int entry)
 {
     strcpy(emm_animation_lbx_name, lbx_name);
     emm_animation_entry = entry;
-    Load_EMM_Animation_Data(0L, 0x3facL, 0);
+    Load_EMM_Animation_Data(0L, 0x3FACL, 0);
     EMM_Read(0, emm_animation_seg, 0L, 16, vga_file_handle);
     Far_Poke_Word(emm_animation_seg, PIC_EMM_HANDLE, vga_file_handle);  /* its high byte clears PIC_EMM_PAGE */
     Far_Poke_Word(emm_animation_seg, PIC_EMM_OFFSET, 0);
@@ -1627,7 +1627,7 @@ void far Draw_EMM_Animation(void)
     frame_size = frame_end - frame_start;
     if (frame_size > 0x10000L)
         Quit_With_LBX_Error(emm_animation_lbx_name, LBX_ERROR_FRAME_TOO_LARGE, emm_animation_entry);
-    frame_in_page_1 = 0x4000L;
+    frame_in_page_1 = EMM_PAGE_SIZE;
     EMM_Write((unsigned)&frame_in_page_1, 0, frame * 4 + 0x12, 4, vga_file_handle);
     Load_EMM_Animation_Data(frame_start, frame_size, 1);
     Draw_EMM_Animation_Frame(0, 0, emm_animation_seg, frame);
@@ -1664,15 +1664,15 @@ void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
         size = max_size;
     if (LBX_Seek(offset, lbx_handle) == 0)
         Quit_With_LBX_Error(lbx_name, LBX_ERROR_CORRUPTED, emm_animation_entry);
-    num_pages = size / 0x4000L;
-    if (size % 0x4000L)
+    num_pages = size / EMM_PAGE_SIZE;
+    if (size % EMM_PAGE_SIZE)
         num_pages++;
     page_frame = EMM_Get_Page_Frame();
     page = first_page;
     bytes_left = size;
     read_size = EMM_PAGE_SIZE;
-    while (bytes_left >= 0x4000L) {
-        bytes_left -= 0x4000L;
+    while (bytes_left >= EMM_PAGE_SIZE) {
+        bytes_left -= EMM_PAGE_SIZE;
         EMM_Map_Four_Pages(vga_file_handle, page);
         LBX_Read_Segment(page_frame, read_size, lbx_handle);
         page++;

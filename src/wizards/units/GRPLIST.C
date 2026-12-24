@@ -29,8 +29,8 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
     Set_Mouse_Regions(1, standard_mouse_regions);
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
-    group_list_units = Near_Allocate_Next(18);
-    group_list_row_controls = Near_Allocate_Next(18);
+    group_list_units = Near_Allocate_Next(MAX_STACK_UNITS * sizeof(int));
+    group_list_row_controls = Near_Allocate_Next(MAX_STACK_UNITS * sizeof(int));
     group_list_owner = unit_list[group_list_unit].owner;
     group_list_count = 0;
     for (i = 0; i < unit_count && group_list_count < MAX_STACK_UNITS; i++) {

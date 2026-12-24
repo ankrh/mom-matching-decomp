@@ -363,6 +363,7 @@ struct Preset_Wizard {
 #define MAX_UNITS_FOR_ALL 980  /* above it only combats and lairs add any */
 #define MAX_CITIES       100
 #define MAX_BATTLE_UNITS 36
+#define MAX_FIGURE_PICTURES 18 /* figure_pictures: pictures of battle units held at a time */
 #define MAX_REPORT_ITEMS 20  /* of each kind, in the turn report */
 #define MAX_EMM_HANDLES  40  /* LBX files held in EMM */
 #define MAX_STACK_UNITS  9   /* on one square */
@@ -385,6 +386,8 @@ struct Preset_Wizard {
 #define NUM_DAMAGE_KINDS 3    /* DAMAGE_ constants */
 #define NUM_VAULT_ITEMS  4    /* a wizard's vault holds */
 #define NUM_HERO_ITEMS   3    /* a hero can carry */
+#define NUM_CITY_NAMES   20   /* of each race, in CITYNAME.LBX */
+#define CITY_NAME_SIZE   14
 #define NUM_BREAKDOWN_ROWS 15 /* of a city resource, one per source */
 #define NUM_ARCANIAN_RACES 9    /* the races a new game offers without Myrran */
 #define NUM_MYRRAN_RACES   5
@@ -427,6 +430,7 @@ struct Preset_Wizard {
 
 /* A combat target or combat_grid square that is no battle unit: a city wall to attack, or a spell's
    target when it is cast on a square or on none. */
+#define HEALED_BY_HEALER 66  /* in unit_heal_divisors: the mark of a unit a Healer tended this turn */
 #define NOT_A_UNIT 99
 
 /* The way a battle unit or a missile faces on the screen. */
@@ -672,6 +676,55 @@ struct Preset_Wizard {
 #define BREAKDOWN_POWER        5
 #define BREAKDOWN_RESEARCH     6
 #define NUM_BREAKDOWNS         7
+/* The rows of each breakdown, in the order of their labels in LISTDAT.LBX. */
+#define FOOD_ROW_FARMERS               0
+#define FOOD_ROW_ANIMISTS_GUILD        1
+#define FOOD_ROW_GRANARY               2
+#define FOOD_ROW_FARMERS_MARKET        3
+#define FOOD_ROW_FORESTERS_GUILD       4
+#define FOOD_ROW_WILD_GAME             5
+#define FOOD_ROW_GAIAS_BLESSING        6
+#define FOOD_ROW_FAMINE                7  /* a loss */
+#define PRODUCTION_ROW_WORKERS         0
+#define PRODUCTION_ROW_FARMERS         1  /* half a point each */
+#define PRODUCTION_ROW_TERRAIN         2
+#define PRODUCTION_ROW_SAWMILL         3
+#define PRODUCTION_ROW_FORESTERS_GUILD 4
+#define PRODUCTION_ROW_MINERS_GUILD    5
+#define PRODUCTION_ROW_MECHANICIANS_GUILD 6
+#define PRODUCTION_ROW_GAIAS_BLESSING  7
+#define PRODUCTION_ROW_INSPIRATIONS    8
+#define PRODUCTION_ROW_CURSED_LANDS    9  /* a loss */
+#define GOLD_ROW_TAXES                 0  /* doubled for Dwarven */
+#define GOLD_ROW_TRADE_GOODS           1
+#define GOLD_ROW_SILVER_ORE            2
+#define GOLD_ROW_GOLD_ORE              3
+#define GOLD_ROW_GEMS                  4
+#define GOLD_ROW_MINERS_GUILD          5
+#define GOLD_ROW_ROADS_AND_SHORE       6  /* and a river; +50% for Nomad */
+#define GOLD_ROW_MARKETPLACE           7
+#define GOLD_ROW_BANK                  8
+#define GOLD_ROW_MERCHANTS_GUILD       9
+#define GOLD_ROW_PROSPERITY            10
+#define POWER_ROW_FORTRESS             0  /* its owner's spell books, +5 on Myrror */
+#define POWER_ROW_RACE                 1  /* of the townsfolk's magical races */
+#define POWER_ROW_SHRINE               2
+#define POWER_ROW_TEMPLE               3
+#define POWER_ROW_PARTHENON            4
+#define POWER_ROW_CATHEDRAL            5
+#define POWER_ROW_ALCHEMISTS_GUILD     6
+#define POWER_ROW_WIZARDS_GUILD        7  /* its upkeep, drawn as a minus */
+#define POWER_ROW_MITHRIL_ORE          8
+#define POWER_ROW_ADAMANTIUM_ORE       9
+#define POWER_ROW_QUORK_CRYSTALS       10
+#define POWER_ROW_CRYSX_CRYSTALS       11
+#define POWER_ROW_MINERS_GUILD         12
+#define POWER_ROW_DARK_RITUALS         13
+#define POWER_ROW_EVIL_PRESENCE        14  /* a loss */
+#define RESEARCH_ROW_LIBRARY           0
+#define RESEARCH_ROW_SAGES_GUILD       1
+#define RESEARCH_ROW_UNIVERSITY        2
+#define RESEARCH_ROW_WIZARDS_GUILD     3
 /* What a hero's item slot holds, and where an item goes. */
 #define ITEM_SLOT_SWORD          1  /* sword, mace or axe */
 #define ITEM_SLOT_BOW            2  /* those or a bow */
@@ -1060,6 +1113,7 @@ struct Preset_Wizard {
 #define HELP_ON_GOLD_INCOME          233
 #define HELP_ON_FOOD_RESERVE         234
 #define HELP_ON_MANA_INCOME          235
+#define HELP_ON_MOVES                236  /* the selected units' Moves left */
 #define HELP_ON_EMPTY_HERO_SLOT      243
 #define HELP_ON_UP_ARROW             244
 #define HELP_ON_DOWN_ARROW           245
@@ -1151,6 +1205,9 @@ struct Preset_Wizard {
 #define HELP_ON_TREATIES             756
 #define HELP_ON_NOT_CASTING          761
 #define HELP_ON_FAME                 765
+#define HELP_ON_NIGHTSHADE           766
+#define HELP_ON_PLAGUE               768  /* on the city screen */
+#define HELP_ON_POPULATION_BOOM      769  /* on the city screen */
 #define HELP_ON_FIRST_EVENT          770
 #define HELP_ON_FIRST_PERSONALITY    782
 #define HELP_ON_FIRST_OBJECTIVE      788
@@ -1501,6 +1558,22 @@ struct Preset_Wizard {
 #define NEIGHBOR_S  0x20
 #define NEIGHBOR_SW 0x40
 #define NEIGHBOR_W  0x80
+/* Directions: indexes of direction_dx, map_direction_dx and the like. */
+#define DIRECTION_SOUTH 0
+#define DIRECTION_WEST  1
+#define DIRECTION_NORTH 2
+#define DIRECTION_EAST  3
+/* The 3x3 squares around a battle's, in Lay_Combat_Roads's road_flags and Lay_Combat_River's river_flags. */
+#define AROUND_NORTH_WEST 0
+#define AROUND_NORTH      1
+#define AROUND_NORTH_EAST 2
+#define AROUND_WEST       3
+#define AROUND_MIDDLE     4  /* the battle's own square */
+#define AROUND_EAST       5
+#define AROUND_SOUTH_WEST 6
+#define AROUND_SOUTH      7
+#define AROUND_SOUTH_EAST 8
+#define NUM_AROUND        9
 /* Smooth_Explored_Edges: the neighbour a rule tests. */
 #define RULE_EAST  0
 #define RULE_SOUTH 1
@@ -3292,6 +3365,9 @@ struct Overland_Unit {
 #define ENCHANTMENT_HOLY_ARMOR       0x20000000L
 #define ENCHANTMENT_RIGHTEOUSNESS    0x40000000L
 #define ENCHANTMENT_INVULNERABILITY  0x80000000L
+/* Bit numbers of two of them. */
+#define ENCHANTMENT_BIT_FLIGHT  17
+#define ENCHANTMENT_BIT_HEROISM 24
 struct Player_Hero {
     char name[14];
     int experience;

@@ -122,8 +122,8 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
         strcat(file_name, ".LBX");
         size = Get_File_Size(file_name);
         if (size != 0) {
-            num_pages = size / 0x4000L;
-            if (size % 0x4000L)
+            num_pages = size / EMM_PAGE_SIZE;
+            if (size % EMM_PAGE_SIZE)
                 num_pages++;
             /* Unreserved EMM may not eat into the reserve. */
             if (reserved == 0 && EMM_Get_Free_Pages() < reserved_emm_left + num_pages)
@@ -137,12 +137,12 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
                     if (file_handle != 0) {
                         offset = 0;
                         chunk = EMM_PAGE_SIZE;
-                        while (size >= 0x4000L) {
-                            size -= 0x4000L;
+                        while (size >= EMM_PAGE_SIZE) {
+                            size -= EMM_PAGE_SIZE;
                             EMM_Map_Four_Pages(handle, page);
                             LBX_Read_Segment(page_frame, chunk, file_handle);
                             page++;
-                            offset += 0x4000L;
+                            offset += EMM_PAGE_SIZE;
                         }
                         if (size > 0) {
                             chunk = size;
@@ -219,8 +219,8 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
         file_handle = Open_LBX_Entry(lbx_name, entry, &offset, &size, second_header);
         if (LBX_Seek(offset, file_handle) == 0)
             Quit_With_LBX_Error(lbx_name, LBX_ERROR_CORRUPTED, entry);
-        num_pages = size / 0x4000L;
-        if (size % 0x4000L)
+        num_pages = size / EMM_PAGE_SIZE;
+        if (size % EMM_PAGE_SIZE)
             num_pages++;
         handle = Allocate_EMM_Handle(num_pages, padded_emm_name, 0);
         if (handle == 0)
@@ -229,8 +229,8 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
         page = 0;
         left = size;
         chunk = EMM_PAGE_SIZE;
-        while (left >= 0x4000L) {
-            left -= 0x4000L;
+        while (left >= EMM_PAGE_SIZE) {
+            left -= EMM_PAGE_SIZE;
             EMM_Map_Four_Pages(handle, page);
             LBX_Read_Segment(page_frame, chunk, file_handle);
             page++;
@@ -305,8 +305,8 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
             size = max_size;
         if (LBX_Seek(offset, file_handle) == 0)
             Quit_With_LBX_Error(lbx_name, LBX_ERROR_CORRUPTED, entry);
-        num_pages = size / 0x4000L;
-        if (size % 0x4000L)
+        num_pages = size / EMM_PAGE_SIZE;
+        if (size % EMM_PAGE_SIZE)
             num_pages++;
         /* LATENT BUG: part of an entry loaded this way could by chance count against the EMM reserve
            and be freed before another of the game's programs runs. Allocate_EMM_Handle is passed no
@@ -319,8 +319,8 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
         page = 0;
         left = size;
         chunk = EMM_PAGE_SIZE;
-        while (left >= 0x4000L) {
-            left -= 0x4000L;
+        while (left >= EMM_PAGE_SIZE) {
+            left -= EMM_PAGE_SIZE;
             EMM_Map_Four_Pages(handle, page);
             LBX_Read_Segment(page_frame, chunk, file_handle);
             page++;
@@ -474,8 +474,8 @@ int far Load_Reserved_EMM_Picture(int handle, char *name, int entry, unsigned se
         Far_Poke_Word(space, SPACE_HDR_USED, num_blocks + Far_Peek_Word(space, SPACE_HDR_USED));
         break;
     }
-    page = start / 0x4000L;
-    page_offset = start % 0x4000L;
+    page = start / EMM_PAGE_SIZE;
+    page_offset = start % EMM_PAGE_SIZE;
     EMM_Read(0, result, start, 16, handle);
     /* Bytes 10 to 13 of the picture's header say where its data is in EMM. */
     Far_Poke_Byte(result, PIC_EMM_HANDLE, handle);
@@ -899,8 +899,8 @@ void far Unused_Reload_LBX_To_EMM(char *name, int handle)
     size = Get_File_Size(file_name);
     if (size == 0)
         Quit_With_LBX_Error(name, LBX_ERROR_LOW_RESERVED_EMM, 0);
-    num_pages = size / 0x4000L;
-    if (size % 0x4000L)
+    num_pages = size / EMM_PAGE_SIZE;
+    if (size % EMM_PAGE_SIZE)
         num_pages++;
     /* Pseudo-registers: EMS function 4Ch called in the routine itself (ASSEMBLY.md). */
     _AH = 0x4C;
@@ -918,12 +918,12 @@ void far Unused_Reload_LBX_To_EMM(char *name, int handle)
         if (file_handle != 0) {
             offset = 0;
             chunk = EMM_PAGE_SIZE;
-            while (size >= 0x4000L) {
-                size -= 0x4000L;
+            while (size >= EMM_PAGE_SIZE) {
+                size -= EMM_PAGE_SIZE;
                 EMM_Map_Four_Pages(handle, page);
                 LBX_Read_Segment(page_frame, chunk, file_handle);
                 page++;
-                offset += 0x4000L;
+                offset += EMM_PAGE_SIZE;
             }
             if (size > 0) {
                 chunk = size;

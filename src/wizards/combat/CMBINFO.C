@@ -772,7 +772,7 @@ void far Allocate_Combat_Tables_And_Icons(void)
     }
     damage_bar_picture = Append_LBX_Entry_To_Space("COMPIX", 18, screen_space);
     Mark_Space(screen_space);
-    for (i = 0; i < 18; i++) {
+    for (i = 0; i < MAX_FIGURE_PICTURES; i++) {
         figure_pictures[i] = Allocate_Next_Space_Block(screen_space, 0x37);
     }
     Undo_Space_To_Mark(screen_space);
@@ -791,7 +791,7 @@ void far Allocate_Combat_Near_Buffers(void)
     combat_path_y = Near_Allocate_Next(0x3C);
     combat_mouse_region = Near_Allocate_Next(0xC);
     for (i = 0; i < COMBAT_MAP_HEIGHT; i++) {
-        combat_grid[i] = Near_Allocate_Next(0x15);
+        combat_grid[i] = Near_Allocate_Next(COMBAT_MAP_WIDTH);
     }
     text_buf = Near_Allocate_Next(0x14);
 }

@@ -457,7 +457,7 @@ void far Draw_Auto_Unit_Information(void)
     top = 4;
     right = 318;
     bottom = 43;
-    Draw_Rectangle_Effect(left, top, right, bottom, 0xF, 8);
+    Draw_Rectangle_Effect(left, top, right, bottom, RECTANGLE_REMAP, 8);
     VGA_Draw_Line(left, top, left, bottom, 0xE6);
     VGA_Draw_Line(left, top, right - 1, top, 0xE6);
     VGA_Draw_Line(right, top, right, bottom, 0xED);

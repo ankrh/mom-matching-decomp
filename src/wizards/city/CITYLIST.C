@@ -203,11 +203,11 @@ void far Draw_City_List_Minimap(void)
    spell buffers and minimap picture, and loads its background, OK button and scroll arrow pictures. */
 void far Load_Cities_Screen(void)
 {
-    cities_screen_cities = Near_Allocate_First(200);
+    cities_screen_cities = Near_Allocate_First(MAX_CITIES * sizeof(int));
     cities_screen_shown_cities = Near_Allocate_Next(18);
     text_buf = Near_Allocate_Next(80);
-    city_spell_list = Near_Allocate_Next(52);
-    city_spell_owners = Near_Allocate_Next(52);
+    city_spell_list = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
+    city_spell_owners = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x99);
     cities_screen_background_picture = Append_LBX_Entry_To_Space("RELOAD", 21, screen_space);
     cities_screen_ok_button_picture = Append_LBX_Entry_To_Space("RELOAD", 22, screen_space);
@@ -311,13 +311,13 @@ void far Draw_Cities_Screen(void)
         if (i == cities_screen_cur_row) {
             unused_C0BE = 0;
             top = i * 14 + 25;
-            Draw_Rectangle_Effect(30, top + 1, 81, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(86, top + 1, 130, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(135, top + 1, 150, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(155, top + 1, 170, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(175, top + 1, 190, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(195, top + 1, 270, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(275, top + 1, 289, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(30, top + 1, 81, top + 9, RECTANGLE_REMAP, 1);
+            Draw_Rectangle_Effect(86, top + 1, 130, top + 9, RECTANGLE_REMAP, 1);
+            Draw_Rectangle_Effect(135, top + 1, 150, top + 9, RECTANGLE_REMAP, 1);
+            Draw_Rectangle_Effect(155, top + 1, 170, top + 9, RECTANGLE_REMAP, 1);
+            Draw_Rectangle_Effect(175, top + 1, 190, top + 9, RECTANGLE_REMAP, 1);
+            Draw_Rectangle_Effect(195, top + 1, 270, top + 9, RECTANGLE_REMAP, 1);
+            Draw_Rectangle_Effect(275, top + 1, 289, top + 9, RECTANGLE_REMAP, 1);
         }
         Draw_Far_String(31, i * 14 + 27, city_list[city].name);  /* the name begins the record */
         Draw_String(87, i * 14 + 27, race_types[city_list[city].race].name);

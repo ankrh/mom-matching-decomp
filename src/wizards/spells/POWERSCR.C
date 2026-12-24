@@ -134,7 +134,7 @@ void far Draw_Overland_Additional_Power(void)
 /*
  * Runs the human player's overland Additional Power panel for spell at spell book slot (0..11, 6..
  * the right page; the panel goes on the other page) until OK is picked, leaving the spell's
- * strength in wizard_records[0].casting_cost and what it costs them in casting_cost_left.
+ * strength in wizard_records[PLAYER_HUMAN].casting_cost and what it costs them in casting_cost_left.
  */
 void far Run_Overland_Additional_Power(int spell, int slot)
 {
@@ -213,8 +213,8 @@ void far Load_Combat_Additional_Power(void)
 /*
  * Draws the combat spell book of caster dissolve_mask_picture with the Additional Power slider over spell slot
  * spell_screen_subject: sets spell_strength to the spell's cost plus the extra power picked (up to
- * max_additional_power) and wizard_records[0].casting_cost_left to it, less the wizard's spell cost reduction only when
- * the wizard casts (dissolve_mask_picture over 0x13, past the battle units).
+ * max_additional_power) and wizard_records[PLAYER_HUMAN].casting_cost_left to it, less the wizard's spell
+ * cost reduction only when the wizard casts (dissolve_mask_picture over 0x13, past the battle units).
  */
 void far Draw_Combat_Additional_Power(void)
 {
@@ -353,8 +353,8 @@ void far Load_Disjunction_Screen(int spell)
     Near_Allocate_Reset();
     Reset_Screen_Space();
     Near_Allocate_Mark();
-    active_enchantment_spells = Near_Allocate_Next(0x120);
-    active_enchantment_owners = Near_Allocate_Next(0x90);
+    active_enchantment_spells = Near_Allocate_Next(NUM_PLAYERS * NUM_GLOBAL_ENCHANTMENTS * sizeof(int));
+    active_enchantment_owners = Near_Allocate_Next(NUM_PLAYERS * NUM_GLOBAL_ENCHANTMENTS);
     Mark_Space(screen_space);
     spell_screen_picture = Append_LBX_Entry_To_Space("SPELLSCR", 1, screen_space);
     left = 50;

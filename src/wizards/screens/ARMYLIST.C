@@ -303,7 +303,7 @@ void far Army_List_Draw(void)
     if (army_num_groups <= 6) { /* the list cannot scroll: no help for the four arrows */
         help_regions[12].help_entry = HELP_NONE;
         help_regions[13].help_entry = HELP_NONE;
-        help_regions[14].help_entry = -1;
+        help_regions[14].help_entry = HELP_NONE;
         help_regions[15].help_entry = HELP_NONE;
     }
     unit = army_list_units[army_list_selected];
@@ -333,7 +333,7 @@ void far Army_List_Draw(void)
             x1 = army_grid_left + column * 18;
             y1 = army_grid_top + i * 22;
             if (position == army_list_selected)
-                Draw_Rectangle_Effect(x1 + 1, y1 + 2, x1 + 19, y1 + 16, 0xF, 1);
+                Draw_Rectangle_Effect(x1 + 1, y1 + 2, x1 + 19, y1 + 16, RECTANGLE_REMAP, 1);
             Draw_Unit_Picture(x1, y1, army_list_units[position], DRAW_UNIT_SELECTED);
             position++;
         }
@@ -575,8 +575,8 @@ void far Army_List_Allocate_And_Load(void)
     for (i = 0; i < 20; i++)
         army_enchantment_names[i] = Near_Allocate_Next(20);
     army_unit_controls = Near_Allocate_Next(0x6C);
-    army_hero_controls = Near_Allocate_Next(12);
-    army_hero_units = Near_Allocate_Next(12);
+    army_hero_controls = Near_Allocate_Next(MAX_HIRED_HEROES * sizeof(int));
+    army_hero_units = Near_Allocate_Next(MAX_HIRED_HEROES * sizeof(int));
     unused_army_row_controls = Near_Allocate_Next(12);
     Set_Draw_To_Back_Page();
     army_list_background_picture = Load_LBX_Entry_Into_Space("ARMYLIST", 0, screen_space);

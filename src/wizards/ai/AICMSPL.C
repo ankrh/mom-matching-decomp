@@ -184,7 +184,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     score = 0;
     switch (spell) {
     case SPELL_RESIST_ELEMENTS:
-        score += (enemy_realm_strength[0] + enemy_realm_strength[2]) / 4;
+        score += (enemy_realm_strength[REALM_NATURE] + enemy_realm_strength[REALM_CHAOS]) / 4;
         /* LATENT BUG: Resist Elements and Elemental Armor would score more against an enemy with Sorcery
            spells, not Nature and Chaos ones; Bless and Righteousness against Life and Sorcery, not Death
            and Chaos; True Sight against Nature, not Sorcery. Here and in the like tests below, the masks
@@ -273,7 +273,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         }
         break;
     case SPELL_ELEMENTAL_ARMOR:
-        score += (enemy_realm_strength[0] + enemy_realm_strength[2]) / 2;
+        score += (enemy_realm_strength[REALM_NATURE] + enemy_realm_strength[REALM_CHAOS]) / 2;
         if ((enemy_realms & 0) || (enemy_realms & 2)) {
             score += bonus * 2;
         }
@@ -657,7 +657,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score += offense_score[odds];
         break;
     case SPELL_BLESS:   /* Bless: against Death and Chaos */
-        score += (enemy_realm_strength[4] + enemy_realm_strength[2]) / 4;
+        score += (enemy_realm_strength[REALM_DEATH] + enemy_realm_strength[REALM_CHAOS]) / 4;
         if ((enemy_realms & 8) || (enemy_realms & 2)) {
             score += bonus;
         }
@@ -695,7 +695,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score += offense_score[odds];
         break;
     case SPELL_TRUE_SIGHT:  /* True Sight: against Sorcery */
-        score += enemy_realm_strength[1] / 2;
+        score += enemy_realm_strength[REALM_SORCERY] / 2;
         if (enemy_realms & 1) {
             score += bonus * 2;
         }
@@ -783,7 +783,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score += count << 2;
         break;
     case SPELL_RIGHTEOUSNESS:   /* Righteousness: against Death and Chaos */
-        score += enemy_realm_strength[4] + enemy_realm_strength[2];
+        score += enemy_realm_strength[REALM_DEATH] + enemy_realm_strength[REALM_CHAOS];
         if ((enemy_realms & 8) || (enemy_realms & 2)) {
             score += bonus * 2;
         }
@@ -1138,63 +1138,63 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
         /* Fire Breath or Lightning Breath: Chaos */
         if (battle_units[i].ranged_attack_type == RANGED_FIRE_BREATH
             || battle_units[i].ranged_attack_type == RANGED_LIGHTNING_BREATH) {
-            realm_strength[2] += battle_units[i].range * battle_units[i].figures;
+            realm_strength[REALM_CHAOS] += battle_units[i].range * battle_units[i].figures;
         }
         /* Stoning Gaze: Nature */
         if (battle_units[i].ranged_attack_type == RANGED_STONING_GAZE) {
-            realm_strength[0] += battle_units[i].range * battle_units[i].figures;
+            realm_strength[REALM_NATURE] += battle_units[i].range * battle_units[i].figures;
         }
         /* Fire Ball Spell or Doombolt Spell: Chaos */
         if ((battle_units[i].spell_abilities & ABILITY_FIREBALL_SPELL)
             || (battle_units[i].spell_abilities & ABILITY_DOOM_BOLT_SPELL)) {
             total += 10;
-            realm_strength[2] += 10;
+            realm_strength[REALM_CHAOS] += 10;
         }
         /* Immolation, the ability or the enchantment: Chaos */
         if ((battle_units[i].spell_abilities & ABILITY_IMMOLATION) || (enchantments & ENCHANTMENT_IMMOLATION)) {
             total += 20;
-            realm_strength[2] += 20;
+            realm_strength[REALM_CHAOS] += 20;
         }
         /* Life Steal: Death */
         if ((battle_units[i].attack_flags & ABILITY_LIFE_STEAL)
             || (battle_units[i].melee_attack_flags & ABILITY_LIFE_STEAL)
             || (battle_units[i].ranged_attack_flags & ABILITY_LIFE_STEAL)) {
             total += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
-            realm_strength[4] += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
+            realm_strength[REALM_DEATH] += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
         }
         /* Destruction: Chaos */
         if ((battle_units[i].attack_flags & ABILITY_DESTRUCTION)
             || (battle_units[i].melee_attack_flags & ABILITY_DESTRUCTION)
             || (battle_units[i].ranged_attack_flags & ABILITY_DESTRUCTION)) {
             total += battle_units[i].figures * 5;
-            realm_strength[2] += battle_units[i].figures * 5;
+            realm_strength[REALM_CHAOS] += battle_units[i].figures * 5;
         }
         /* Stoning Touch: Nature */
         if ((battle_units[i].attack_flags & ABILITY_STONING_TOUCH)
             || (battle_units[i].melee_attack_flags & ABILITY_STONING_TOUCH)
             || (battle_units[i].ranged_attack_flags & ABILITY_STONING_TOUCH)) {
             total += battle_units[i].figures * 5;
-            realm_strength[0] += battle_units[i].figures * 5;
+            realm_strength[REALM_NATURE] += battle_units[i].figures * 5;
         }
         /* Cause Fear Spell or Cloak of Fear: Death */
         if ((battle_units[i].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)
             || (enchantments & ENCHANTMENT_CLOAK_OF_FEAR)) {
             total += battle_units[i].figures;
-            realm_strength[4] += battle_units[i].figures;
+            realm_strength[REALM_DEATH] += battle_units[i].figures;
         }
         /* Death Touch: Death */
         if ((battle_units[i].attack_flags & ABILITY_DEATH_TOUCH)
             || (battle_units[i].melee_attack_flags & ABILITY_DEATH_TOUCH)
             || (battle_units[i].ranged_attack_flags & ABILITY_DEATH_TOUCH)) {
             total += battle_units[i].figures * 5;
-            realm_strength[4] += battle_units[i].figures * 5;
+            realm_strength[REALM_DEATH] += battle_units[i].figures * 5;
         }
         /* Dispel Evil: Life */
         if ((battle_units[i].attack_flags & ABILITY_DISPEL_EVIL)
             || (battle_units[i].melee_attack_flags & ABILITY_DISPEL_EVIL)
             || (battle_units[i].ranged_attack_flags & ABILITY_DISPEL_EVIL)) {
             total += battle_units[i].figures * 5;
-            realm_strength[3] += battle_units[i].figures * 5;
+            realm_strength[REALM_LIFE] += battle_units[i].figures * 5;
         }
     }
     if (total != 0) {

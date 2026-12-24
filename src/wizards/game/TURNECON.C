@@ -1043,7 +1043,7 @@ void far Heal_Unit(int unit, int divisor, int by_healer)
         if (unit_list[unit].damage < 0) {
             unit_list[unit].damage = 0;
         }
-        unit_heal_divisors[unit] = 66;
+        unit_heal_divisors[unit] = HEALED_BY_HEALER;
     } else if (unit_list[unit].damage < hit_points && unit_list[unit].damage > 0) {
         /* one hit point healed per divisor hit points */
         while (hit_points > divisor) {
@@ -1103,7 +1103,7 @@ void far Heal_All_Units(void)
             (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {
             /* BUG: a unit beside a Healer that comes before it in unit_list heals only a 66th of
                its hit points on its own instead of a 20th, 10th or 6th, while one the Healer comes
-               after gets both healings in full. The Healer's mark 66 in unit_heal_divisors is
+               after gets both healings in full. The Healer's mark (HEALED_BY_HEALER) is
                taken here as the unit's divisor. Fixed in CP 1.60 (W679FIX). */
             Heal_Unit(i, unit_heal_divisors[i], 0);
         }
@@ -1133,7 +1133,8 @@ void far Heal_All_Units(void)
         }
         for (k = 0; k < num_units; k++) {
             if (unit_types[unit_list[units[k]].unit_type].race != RACE_DEATH &&
-                (unit_list[units[k]].mutations & MUTATION_UNDEAD) == 0 && unit_heal_divisors[units[k]] != 66) {
+                (unit_list[units[k]].mutations & MUTATION_UNDEAD) == 0 &&
+                unit_heal_divisors[units[k]] != HEALED_BY_HEALER) {
                 Heal_Unit(units[k], 0, 1);
             }
         }

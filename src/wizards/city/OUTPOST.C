@@ -254,9 +254,9 @@ void far Allocate_Outpost_Screen_Buffers(void)
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
-    city_spell_list = Near_Allocate_Next(52);
-    city_spell_owners = Near_Allocate_Next(52);
-    city_spell_controls = Near_Allocate_Next(52);
+    city_spell_list = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
+    city_spell_owners = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
+    city_spell_controls = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     unused = Allocate_First_Space_Block(screen_space, 1); /* the original stores the unused segment */
 }
 

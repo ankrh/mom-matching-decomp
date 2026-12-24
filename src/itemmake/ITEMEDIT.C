@@ -214,7 +214,7 @@ void far main(void)
     Init_Item_Editor();
     itemdata_file = DOS_Open_File("ITEMDATA.LBX", "r");
     DOS_Seek_File(itemdata_file, 0x224L, 0);
-    DOS_Read_File(item_data, 0x38, 0xFA, itemdata_file);
+    DOS_Read_File(item_data, sizeof(struct Item_Data), NUM_PREMADE_ITEMS, itemdata_file);
     DOS_Close_File(itemdata_file);
     for (cur_item = 0; cur_item < NUM_PREMADE_ITEMS; cur_item++) {
         Load_Edited_Item();
@@ -223,7 +223,7 @@ void far main(void)
     Run_Item_Editor();
     itemdata_file = DOS_Open_File("ITEMDATA.LBX", "r+");
     DOS_Seek_File(itemdata_file, 0x224L, 0);
-    DOS_Write_File(item_data, 0x38, 0xFA, itemdata_file);
+    DOS_Write_File(item_data, sizeof(struct Item_Data), NUM_PREMADE_ITEMS, itemdata_file);
     DOS_Close_File(itemdata_file);
     Quit_With_Memory_Report();
 }
@@ -248,8 +248,8 @@ void far Init_Item_Editor(void)
     item_power_records = Near_Allocate_First(ITEM_POWER_RECORDS * sizeof(struct Item_Power_Record));
     listed_powers = Near_Allocate_Next(68 * sizeof(int));
     listed_power_selected = Near_Allocate_Next(68 * sizeof(int));
-    type_pictures = Near_Allocate_Next(10 * sizeof(int));
-    selected_type_pictures = Near_Allocate_Next(10 * sizeof(int));
+    type_pictures = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
+    selected_type_pictures = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
     embeddable_spells = Near_Allocate_Next(130);
     Load_LBX_Records_To_Buffer("ITEMPOW.LBX", 0, item_power_records, 0, ITEM_POWER_RECORDS,
         sizeof(struct Item_Power_Record));
@@ -508,7 +508,7 @@ void far List_Embeddable_Spells(void)
         for (n = 0; n < SPELLS_PER_REALM; n++) {
             unused = 0;
             spell = realm * SPELLS_PER_REALM + n + 1;
-            if (spelldat_records[spell].eligibility < 1) {
+            if (spelldat_records[spell].eligibility < ELIGIBILITY_OVERLAND_ONLY) {
                 embeddable_spells[num_embeddable_spells] = spell;
                 num_embeddable_spells++;
             }
@@ -615,7 +615,7 @@ int far Run_Item_Editor(void)
             cur_item--;
             Load_Edited_Item();
         }
-        if (input == next_item_button && cur_item < 249) {
+        if (input == next_item_button && cur_item < NUM_PREMADE_ITEMS - 1) {
             cur_item++;
             Load_Edited_Item();
         }

@@ -151,7 +151,7 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
     int hero_skill;
 
     spell_list = Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0xD));
-    research_per_realm = Near_Allocate_First(0xC);
+    research_per_realm = Near_Allocate_First(NUM_REALMS * sizeof(int));
     num_city_spell_or_death = 0;
     num_special_or_chaos = 0;
     num_summoning_or_arcane = 0;
@@ -175,7 +175,7 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
     wizard_records[PLAYER_HUMAN].skill = Calculate_Wizard_Skill(PLAYER_HUMAN);
     /* BUG: a wizard whose power times the percent of it going to mana passes 32767 (over 327 power
        with all of it to mana) may be shown too many turns to cast in the spell book.
-       wizard_records[0].mana_percent * power overflows an int, so mana_income, and with it
+       wizard_records[PLAYER_HUMAN].mana_percent * power overflows an int, so mana_income, and with it
        casting_limit, comes out too small or negative. Fixed in CP 1.60 (W450FIX). */
     mana_income = wizard_records[PLAYER_HUMAN].mana_percent * wizard_records[PLAYER_HUMAN].power / 100 -
         Total_Mana_Upkeep(PLAYER_HUMAN);
@@ -403,7 +403,7 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
             spell = page.spells[row];
             cost = abs(spell) == wizard_records[PLAYER_HUMAN].casting_spell ?
                 wizard_records[PLAYER_HUMAN].casting_cost_left :
-                Calculate_Spell_Cost(0, abs(spell), 0);
+                Calculate_Spell_Cost(PLAYER_HUMAN, abs(spell), 0);
             if (casting_limit == 0)
                 turns = 40;
             else
@@ -461,7 +461,7 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
             Draw_String_To_Bitmap(0, row * 22, name, bitmap);
             cost = abs(spell) == wizard_records[PLAYER_HUMAN].casting_spell ?
                 wizard_records[PLAYER_HUMAN].casting_cost_left :
-                Calculate_Spell_Cost(0, abs(spell), 0);
+                Calculate_Spell_Cost(PLAYER_HUMAN, abs(spell), 0);
             if (cost < 0)
                 cost = 0;
             if (cost == 0 && spell_data[abs(spell)].type == SPELL_TYPE_ITEM_CREATION)
@@ -501,7 +501,8 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                may cast them, at the human wizard's cost of them, not their own. caster < CASTER_WIZARD - 1 is tested
                where < CASTER_WIZARD was meant; but the two sides bring at most 18 units, and those summoned in
                battle cast no spells. Fixed in CP 1.60 (W720FIX). */
-            cost = caster < CASTER_WIZARD - 1 ? spell_data[abs(spell)].cost : Calculate_Spell_Cost(0, abs(spell), 1);
+            cost = caster < CASTER_WIZARD - 1 ? spell_data[abs(spell)].cost :
+                Calculate_Spell_Cost(PLAYER_HUMAN, abs(spell), 1);
             if (cost == 0) {
                 casts = 40;
             } else {

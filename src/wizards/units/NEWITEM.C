@@ -38,11 +38,11 @@ void far Load_New_Item_Screen(void)
     itempow_records = Near_Allocate_First(ITEM_POWER_RECORDS * sizeof(struct Item_Power_Record));
     listed_item_powers = Near_Allocate_Next(54 * sizeof(int));
     listed_power_chosen = Near_Allocate_Next(54 * sizeof(int));
-    item_type_pictures = Near_Allocate_Next(10 * sizeof(int));
-    item_type_buttons = Near_Allocate_Next(10 * sizeof(int));
+    item_type_pictures = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
+    item_type_buttons = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
     item_name_field_colors = Near_Allocate_Next(16);
     item_power_fields = Near_Allocate_Next(54 * sizeof(int));
-    chosen_item_type_pictures = Near_Allocate_Next(10 * sizeof(int));
+    chosen_item_type_pictures = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
     known_embeddable_spells = Near_Allocate_Next(120);
     Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, ITEM_POWER_RECORDS, sizeof(struct Item_Power_Record));
     background = Load_LBX_Entry_Into_Space("SPELLSCR", 13, screen_space);
@@ -218,16 +218,16 @@ char *far Get_Item_Type_Name(int item_idx)
     misc_names[3] = "Gauntlet";
     misc_names[4] = "Helm";
     misc_names[5] = "Orb";
-    type_names[0] = "Sword";
-    type_names[1] = "Mace";
-    type_names[2] = "Axe";
-    type_names[3] = "Bow";
-    type_names[4] = "Staff";
-    type_names[5] = "Wand";
-    type_names[6] = "Misc";
-    type_names[7] = "Shield";
-    type_names[8] = "Chain Mail";
-    type_names[9] = "Plate Mail";
+    type_names[ITEM_SWORD] = "Sword";
+    type_names[ITEM_MACE] = "Mace";
+    type_names[ITEM_AXE] = "Axe";
+    type_names[ITEM_BOW] = "Bow";
+    type_names[ITEM_STAFF] = "Staff";
+    type_names[ITEM_WAND] = "Wand";
+    type_names[ITEM_MISC] = "Misc";
+    type_names[ITEM_SHIELD] = "Shield";
+    type_names[ITEM_CHAIN_MAIL] = "Chain Mail";
+    type_names[ITEM_PLATE_MAIL] = "Plate Mail";
     picture = item_list[item_idx].picture;
     if (item_list[item_idx].type == ITEM_MISC) {
         if (picture <= 77) {

@@ -369,7 +369,7 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
     }
     /* Chaos Surge: +2 to every Chaos creature.
        BUG: a computer wizard's Chaos Surge raises no Chaos creature; only the human player's
-       counts. The loop tests wizard_records[0].enchantments[GLOBAL_CHAOS_SURGE] each time, not
+       counts. The loop tests wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_CHAOS_SURGE] each time, not
        wizard_records[player]. Fixed in CP 1.60 (W141FIX). */
     chaos_surge = 0;
     for (player = 0; player < num_players; player++) {

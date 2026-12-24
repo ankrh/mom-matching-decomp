@@ -547,12 +547,12 @@ int far Draw_Cartographer_Screen(void)
     int owner_colors[6];
     int i;
 
-    owner_colors[0] = 0xAC;
-    owner_colors[1] = banner_colors[6][1];
-    owner_colors[2] = banner_colors[6][2];
-    owner_colors[3] = 0xC9;
-    owner_colors[4] = banner_colors[6][4];
-    owner_colors[5] = neutral_banner_color;
+    owner_colors[BANNER_BLUE] = 0xAC;
+    owner_colors[BANNER_GREEN] = banner_colors[6][1];
+    owner_colors[BANNER_PURPLE] = banner_colors[6][2];
+    owner_colors[BANNER_RED] = 0xC9;
+    owner_colors[BANNER_YELLOW] = banner_colors[6][4];
+    owner_colors[BANNER_NEUTRAL] = neutral_banner_color;
     Set_Draw_To_Back_Page();
     switch (cartographer_plane) {
     case PLANE_ARCANUS:
@@ -608,12 +608,12 @@ void far Draw_Cartographer_Map(int plane)
     int owner_colors[6];
     register int i;
 
-    owner_colors[0] = 0xAC;
-    owner_colors[1] = banner_colors[6][1];
-    owner_colors[2] = banner_colors[6][2];
-    owner_colors[3] = 0xC9;
-    owner_colors[4] = banner_colors[6][4];
-    owner_colors[5] = neutral_banner_color;
+    owner_colors[BANNER_BLUE] = 0xAC;
+    owner_colors[BANNER_GREEN] = banner_colors[6][1];
+    owner_colors[BANNER_PURPLE] = banner_colors[6][2];
+    owner_colors[BANNER_RED] = 0xC9;
+    owner_colors[BANNER_YELLOW] = banner_colors[6][4];
+    owner_colors[BANNER_NEUTRAL] = neutral_banner_color;
     Set_Draw_To_Back_Page();
     background = Load_LBX_Entry_Into_Space("RELOAD", 2, screen_space);
     Draw_Picture(0, 0, background);

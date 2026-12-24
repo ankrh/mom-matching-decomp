@@ -549,28 +549,28 @@ int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
         case 1:
             strcpy(message_buffer, "You found a ");
             Far_String_Copy(spell_name, 0, spell_data[found_spells[0]].name);
-            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, spell_name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         case 2:
             strcpy(message_buffer, "You found a ");
             Far_String_Copy(spell_name, 0, spell_data[found_spells[0]].name);
-            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, spell_name);
             strcat(message_buffer, " spell and a ");
             Far_String_Copy(spell_name, 0, spell_data[found_spells[1]].name);
-            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, spell_name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         case 3:   /* never: at most two spells are taken */
             strcpy(message_buffer, "You found a ");
             Far_String_Copy(spell_name, 0, spell_data[found_spells[0]].name);
-            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, spell_name);
             strcat(message_buffer, " spell, a ");
             Far_String_Copy(spell_name, 0, spell_data[found_spells[1]].name);
-            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, spell_name);
             strcat(message_buffer, " spell and a ");
             Far_String_Copy(spell_name, 0, spell_data[found_spells[2]].name);
-            strcat(message_buffer, (char *)spell_name);
+            strcat(message_buffer, spell_name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         }

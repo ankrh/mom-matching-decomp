@@ -367,13 +367,13 @@ void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
 void far Draw_Selected_Units_Moves(void)
 {
     int moves;
-    help_regions[17].help_entry = -1;
+    help_regions[17].help_entry = HELP_NONE;
     if (num_cur_group_units <= 0)
         return;
     moves = Selected_Units_Moves();
     if (!moves)
         return;
-    help_regions[17].help_entry = 236;
+    help_regions[17].help_entry = HELP_ON_MOVES;
     /* drawn three times, the last over two shadows */
     Set_Font_Style_Shadow_Down(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);

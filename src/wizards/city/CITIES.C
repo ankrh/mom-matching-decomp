@@ -249,14 +249,14 @@ void far Allocate_City_View_Buffers(void)
 
     text_buf = Near_Allocate_First(80);
     text_part_buf = Near_Allocate_Next(80);
-    city_spell_list = Near_Allocate_Next(52);
-    city_spell_owners = Near_Allocate_Next(52);
-    city_spell_controls = Near_Allocate_Next(52);
+    city_spell_list = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
+    city_spell_owners = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
+    city_spell_controls = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     max_view_areas = 72;
     city_view_area_controls = Near_Allocate_Next(max_view_areas * 2);
     townsfolk_controls = Near_Allocate_Next(40);
-    city_view_units = Near_Allocate_Next(18);
-    city_view_unit_controls = Near_Allocate_Next(18);
+    city_view_units = Near_Allocate_Next(MAX_STACK_UNITS * sizeof(int));
+    city_view_unit_controls = Near_Allocate_Next(MAX_STACK_UNITS * sizeof(int));
 }
 
 /*
@@ -533,12 +533,12 @@ void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, in
     int i;
     int j;
 
-    spell_colors[0] = 0xDD;
-    spell_colors[1] = 0xDA;
-    spell_colors[2] = 0x7D;
-    spell_colors[3] = 0xC9;
-    spell_colors[4] = 0xD3;
-    spell_colors[5] = 0x32;
+    spell_colors[BANNER_BLUE] = 0xDD;
+    spell_colors[BANNER_GREEN] = 0xDA;
+    spell_colors[BANNER_PURPLE] = 0x7D;
+    spell_colors[BANNER_RED] = 0xC9;
+    spell_colors[BANNER_YELLOW] = 0xD3;
+    spell_colors[BANNER_NEUTRAL] = 0x32;
     unused = 0;
     x = left;
     for (i = 0; i < count; i++) {
@@ -1150,12 +1150,12 @@ void far Draw_City_Spell_List(int left, int top)
     int i;
     int j;
 
-    spell_colors[0] = 0xDE;
-    spell_colors[1] = 0x4F;
-    spell_colors[2] = 0x7F;
-    spell_colors[3] = 0xC9;
-    spell_colors[4] = 0xD3;
-    spell_colors[5] = 0x32;
+    spell_colors[BANNER_BLUE] = 0xDE;
+    spell_colors[BANNER_GREEN] = 0x4F;
+    spell_colors[BANNER_PURPLE] = 0x7F;
+    spell_colors[BANNER_RED] = 0xC9;
+    spell_colors[BANNER_YELLOW] = 0xD3;
+    spell_colors[BANNER_NEUTRAL] = 0x32;
     for (i = 0; i < num_shown_city_spells; i++) {
         if (city_spell_owners[i + first_shown_city_spell] == CITY_SPELL_NATURAL) {
             for (j = 0; j < 6; j++) {
@@ -1441,7 +1441,7 @@ int far Get_City_Spell_Help_Entry(int city_spell)
     case CITY_SPELL_ALTAR_OF_BATTLE:
         return SPELL_ALTAR_OF_BATTLE;
     case CITY_SPELL_NIGHTSHADE:
-        return 766;
+        return HELP_ON_NIGHTSHADE;
     default:
         return HELP_NONE;
     }
@@ -1514,7 +1514,7 @@ void far Run_Resource_Breakdown(int page)
         }
         break;
     case BREAKDOWN_PRODUCTION:  /* production */
-        first_label = 15;
+        first_label = NUM_BREAKDOWN_ROWS;
         for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
@@ -1527,7 +1527,7 @@ void far Run_Resource_Breakdown(int page)
         }
         break;
     case BREAKDOWN_GOLD:  /* gold */
-        first_label = 30;
+        first_label = 2 * NUM_BREAKDOWN_ROWS;
         for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
@@ -1540,7 +1540,7 @@ void far Run_Resource_Breakdown(int page)
         }
         break;
     case BREAKDOWN_POWER:  /* power */
-        first_label = 45;
+        first_label = 3 * NUM_BREAKDOWN_ROWS;
         for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
@@ -1553,7 +1553,7 @@ void far Run_Resource_Breakdown(int page)
         }
         break;
     case BREAKDOWN_RESEARCH:  /* research */
-        first_label = 60;
+        first_label = 4 * NUM_BREAKDOWN_ROWS;
         for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
@@ -1678,16 +1678,19 @@ void far Draw_Resource_Breakdown(void)
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
-                if (i == 1 && city_list[cur_city].buildings[BUILDING_ANIMISTS_GUILD] == REPLACED) {
+                if (i == FOOD_ROW_ANIMISTS_GUILD &&
+                    city_list[cur_city].buildings[BUILDING_ANIMISTS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 2 && city_list[cur_city].buildings[BUILDING_GRANARY] == REPLACED) {
+                if (i == FOOD_ROW_GRANARY && city_list[cur_city].buildings[BUILDING_GRANARY] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 3 && city_list[cur_city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) {
+                if (i == FOOD_ROW_FARMERS_MARKET &&
+                    city_list[cur_city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 4 && city_list[cur_city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
+                if (i == FOOD_ROW_FORESTERS_GUILD &&
+                    city_list[cur_city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
                 Draw_String(draw_x, row, text_buf);
@@ -1719,16 +1722,19 @@ void far Draw_Resource_Breakdown(void)
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
-                if (i == 3 && city_list[cur_city].buildings[BUILDING_SAWMILL] == REPLACED) {
+                if (i == PRODUCTION_ROW_SAWMILL && city_list[cur_city].buildings[BUILDING_SAWMILL] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 4 && city_list[cur_city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
+                if (i == PRODUCTION_ROW_FORESTERS_GUILD &&
+                    city_list[cur_city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 5 && city_list[cur_city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
+                if (i == PRODUCTION_ROW_MINERS_GUILD &&
+                    city_list[cur_city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 6 && city_list[cur_city].buildings[BUILDING_MECHANICIANS_GUILD] == REPLACED) {
+                if (i == PRODUCTION_ROW_MECHANICIANS_GUILD &&
+                    city_list[cur_city].buildings[BUILDING_MECHANICIANS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
                 Draw_String(draw_x, row, text_buf);
@@ -1794,16 +1800,17 @@ void far Draw_Resource_Breakdown(void)
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
-                if (i == 5 && city_list[cur_city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
+                if (i == GOLD_ROW_MINERS_GUILD && city_list[cur_city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 7 && city_list[cur_city].buildings[BUILDING_MARKETPLACE] == REPLACED) {
+                if (i == GOLD_ROW_MARKETPLACE && city_list[cur_city].buildings[BUILDING_MARKETPLACE] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 8 && city_list[cur_city].buildings[BUILDING_BANK] == REPLACED) {
+                if (i == GOLD_ROW_BANK && city_list[cur_city].buildings[BUILDING_BANK] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 9 && city_list[cur_city].buildings[BUILDING_MERCHANTS_GUILD] == REPLACED) {
+                if (i == GOLD_ROW_MERCHANTS_GUILD &&
+                    city_list[cur_city].buildings[BUILDING_MERCHANTS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
                 Draw_String(draw_x, row, text_buf);
@@ -1822,7 +1829,8 @@ void far Draw_Resource_Breakdown(void)
             if (breakdown_amounts[i] != 0) {
                 draw_x = x + 20;
                 /* the Wizards Guild's upkeep, as a minus */
-                if (i == 7 && (city_list[cur_city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED ||
+                if (i == POWER_ROW_WIZARDS_GUILD &&
+                    (city_list[cur_city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED ||
                                city_list[cur_city].buildings[BUILDING_WIZARDS_GUILD] == BUILT)) {
                     Draw_String(draw_x - 4, row, "-");
                 }
@@ -1840,25 +1848,26 @@ void far Draw_Resource_Breakdown(void)
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
-                if (i == 2 && city_list[cur_city].buildings[BUILDING_SHRINE] == REPLACED) {
+                if (i == POWER_ROW_SHRINE && city_list[cur_city].buildings[BUILDING_SHRINE] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 3 && city_list[cur_city].buildings[BUILDING_TEMPLE] == REPLACED) {
+                if (i == POWER_ROW_TEMPLE && city_list[cur_city].buildings[BUILDING_TEMPLE] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 4 && city_list[cur_city].buildings[BUILDING_PARTHENON] == REPLACED) {
+                if (i == POWER_ROW_PARTHENON && city_list[cur_city].buildings[BUILDING_PARTHENON] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 5 && city_list[cur_city].buildings[BUILDING_CATHEDRAL] == REPLACED) {
+                if (i == POWER_ROW_CATHEDRAL && city_list[cur_city].buildings[BUILDING_CATHEDRAL] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 6 && city_list[cur_city].buildings[BUILDING_ALCHEMISTS_GUILD] == REPLACED) {
+                if (i == POWER_ROW_ALCHEMISTS_GUILD &&
+                    city_list[cur_city].buildings[BUILDING_ALCHEMISTS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 7 && city_list[cur_city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
+                if (i == POWER_ROW_WIZARDS_GUILD && city_list[cur_city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 12 && city_list[cur_city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
+                if (i == POWER_ROW_MINERS_GUILD && city_list[cur_city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
                 Draw_String(draw_x, row, text_buf);
@@ -1890,16 +1899,17 @@ void far Draw_Resource_Breakdown(void)
             if (breakdown_amounts[i] != 0) {
                 draw_x = labels_x;
                 strcpy(text_buf, breakdown_labels[i]);
-                if (i == 0 && city_list[cur_city].buildings[BUILDING_LIBRARY] == REPLACED) {
+                if (i == RESEARCH_ROW_LIBRARY && city_list[cur_city].buildings[BUILDING_LIBRARY] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 1 && city_list[cur_city].buildings[BUILDING_SAGES_GUILD] == REPLACED) {
+                if (i == RESEARCH_ROW_SAGES_GUILD && city_list[cur_city].buildings[BUILDING_SAGES_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 2 && city_list[cur_city].buildings[BUILDING_UNIVERSITY] == REPLACED) {
+                if (i == RESEARCH_ROW_UNIVERSITY && city_list[cur_city].buildings[BUILDING_UNIVERSITY] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
-                if (i == 3 && city_list[cur_city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
+                if (i == RESEARCH_ROW_WIZARDS_GUILD &&
+                    city_list[cur_city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
                     strcat(text_buf, " (Replaced)");
                 }
                 Draw_String(draw_x, row, text_buf);

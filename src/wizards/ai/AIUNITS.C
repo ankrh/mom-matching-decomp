@@ -194,7 +194,8 @@ void far AI_Send_Garrisons(int player, int plane, int landmass)
         if (magic_nodes[i].plane == plane) {
             node_x = magic_nodes[i].x;
             node_y = magic_nodes[i].y;
-            if (ai_square_threats[plane][node_y * MAP_WIDTH + node_x] == 0x8000) {   /* the site alone, unguarded */
+            /* the site alone, unguarded */
+            if (ai_square_threats[plane][node_y * MAP_WIDTH + node_x] == AI_THREAT_SITE) {
                 node_x = magic_nodes[i].x;   /* read again: the game's code does */
                 node_y = magic_nodes[i].y;
                 if (square_landmass[plane][node_y][node_x] == landmass) {
