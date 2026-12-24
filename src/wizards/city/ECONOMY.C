@@ -15,6 +15,9 @@ void far Update_City_Economy(int city)
     city_list[city].power = City_Power(city);
     if (city_list[city].owner != 0 && city_list[city].owner != 5) {
         difficulty = game_difficulty;
+        /* BUG: a computer wizard's great city can yield less at a harder difficulty than at an
+           easier one: production 115 at 400% makes 204, not 460. Each yield is an unsigned char, so
+           a scaled value past 255 loses its multiples of 256. */
         city_list[city].food = (long)city_list[city].food * ai_difficulty_percent[difficulty][6] / 100;
         city_list[city].production = (long)city_list[city].production * ai_difficulty_percent[difficulty][2] / 100;
         city_list[city].power = (long)city_list[city].power * ai_difficulty_percent[difficulty][4] / 100;

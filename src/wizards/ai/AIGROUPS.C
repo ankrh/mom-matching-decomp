@@ -1332,6 +1332,9 @@ void far AI_Build_Square_Threats(int player)
         for (i = 0; i < num_squares; i++)
             ai_square_threats[plane][i] = 0;
     for (i = 0; i < unit_count; i++) {
+        /* BUG: a unit killed earlier in the computer players' turn, by an overland spell say, still
+           counts as a threat on its square. Its owner is -1 until Delete_Dead_Units deletes it,
+           which is not tested here, and at_peace[-1] below lies outside the table. */
         owner = unit_list[i].owner;
         if (owner == player)
             continue;

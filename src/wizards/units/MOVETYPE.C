@@ -39,9 +39,8 @@ void far Get_Selected_Move_Types(int *move_types)
    transport, Path Finding, Wind Walking. A group all non corporeal gets forester and mountaineer.
    Changed in CP 1.60 (W398FIX, W418FIX): it works out the group's move types afresh: the group
    flies when every unit flies, a Wind Walker counting for nine, but not when all are non-corporeal;
-   else it sails when it holds a ship and not every unit can cross water; a unit counts once toward
-   crossing water however many ways it can; one Forester, Mountaineer or Path Finding unit gives the
-   whole group that move type. */
+   else it sails when it holds a ship and not every unit can cross water; one Forester,
+   Mountaineer or Path Finding unit gives the whole group that move type. */
 void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
 {
     int j, unit, type, num_able;
@@ -81,8 +80,14 @@ void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
                 if (move_flags[i] == ABILITY_SWIMMING) num_swimming++;
                 if (move_flags[i] == ABILITY_FLYING) num_flying++;
                 if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM)) num_able--;
+                /* BUG: a flying unit and a Forester or Mountaineer in Wraith Form cannot cross
+                   water together, though each can alone. The || Wraith Form tests stand outside the
+                   test for flying, so such a unit is taken off num_swimming for each move type of
+                   its own. Fixed in CP 1.60 (W398FIX). */
                 if ((move_flags[i] == ABILITY_FLYING && (unit_types[type].abilities & ABILITY_NON_CORPOREAL)) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM)) num_swimming--;
             }
+            /* BUG: a non corporeal unit with Water Walking takes a unit that cannot cross water
+               over it. It is counted twice here, once for each. Fixed in CP 1.60 (W398FIX). */
             /* Water Walking or non corporeal: swims */
             if (move_flags[i] == ABILITY_SWIMMING && ((unit_list[unit].enchantments & ENCHANTMENT_WATER_WALKING) || (item_enchantments & ENCHANTMENT_WATER_WALKING))) { num_able++; num_swimming++; }
             if (move_flags[i] == ABILITY_SWIMMING && ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM))) { num_able++; num_swimming++; }

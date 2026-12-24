@@ -91,6 +91,9 @@ void far Run_Settings_Screen(void)
     while (done == 0) {
         input = Get_Input();
         Mark_Time();
+        /* BUG: leaving the settings with Esc neither cancels nor keeps the changes: they stay in
+           effect, but the next visit to this screen, which loads MAGIC.SET again, undoes them. The
+           toggles change the settings in use at once, and only OK writes the file. */
         if (input == escape_hotkey)
             done = 1;
         if (input == ok_control) {

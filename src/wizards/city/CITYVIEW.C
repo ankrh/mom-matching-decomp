@@ -1113,6 +1113,10 @@ void far Lay_Out_City_View_Grid(int city, int reserved_building)
             if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0
                 && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0) {
                 tries = 0;
+                /* BUG: in a city with all 12 small buildings that can stand at once and Earth Gate,
+                   Stream of Life and Astral Gate, the city view draws one building out of its
+                   place. The arrays hold 14 lots, and the 15th's row is written over the first
+                   lot's column, lot_2x2_x[0]. */
                 lot_2x2_x[k] = x;
                 lot_2x2_y[k] = y;
                 k++;

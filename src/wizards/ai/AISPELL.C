@@ -2069,6 +2069,10 @@ int far AI_Quit_Spell_Not_Found(int spell)
    their items and vault (AI_Distribute_Hero_Items). */
 void far AI_Cancel_Harmful_Enchantments(int player)
 {
+    /* BUG: a computer wizard can pay for an Enchantment only to cancel it the same turn, again and
+       again: a Death and Nature wizard its Evil Omens, a Life and Chaos wizard its Tranquility.
+       AI_Pick_Opposing_Enchantment and AI_Pick_Enchantment choose these spells without the tests of
+       the wizard's own realms made here. */
     /* Eternal Night */
     if (wizard_records[player].enchantments[0] != 0 && wizard_records[player].primary_realm != 4 && wizard_records[player].secondary_realm != 4)
         wizard_records[player].enchantments[0] = 0;

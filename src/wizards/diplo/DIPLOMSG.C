@@ -258,6 +258,10 @@ void far Choose_War_Request_Target(register int wizard)
     } else {
         /* empty, kept: the game's code has the jump over it */
     }
+    /* BUG: an allied computer wizard never asks the player to join its war. The wizard to war on is
+       chosen above, but the message is then cleared where message 47, the request, was surely meant
+       to be set, so the player's answer to it in Run_Wizard_Initiated_Diplomacy is never reached.
+       */
     wizard_records[0].diplomacy_message[wizard] = 0;
 }
 

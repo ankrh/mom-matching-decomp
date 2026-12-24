@@ -2228,8 +2228,6 @@ int far AI_Find_Crossing_Tower(int player, int unit, int *tower_x, int *tower_y,
  * Changed in CP 1.60 (W369FIX): a settler counts as crossing water by any means (flight, water or
  * wind walking, non-corporeality, by ability, enchantment or item), not only its own flight or
  * swimming.
- * Changed in CP 1.60 (W614FIX): settlers look for a ship to board beside any sea or shore square
- * (Square_Is_Sea), not only the shore tiles Square_Is_Ship_Pickup_Water accepts.
  */
 int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int player, int group, int slot)
 {
@@ -2273,6 +2271,9 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
                         square_x += 60;
                     if (square_x >= 60)
                         square_x -= 60;
+                    /* BUG: the computer's settlers do not board a ship from beside some shore
+                       squares, taking them for land. Square_Is_Ship_Pickup_Water knows only some of
+                       the shore tiles, and not the Ocean tile 0x259. Fixed in CP 1.60 (W614FIX). */
                     if (Square_Is_Ship_Pickup_Water(square_x, square_y, plane) != 0) {
                         found_water = 1;
                         /* BUG: the computer's settlers waiting beside the map's west or east edge

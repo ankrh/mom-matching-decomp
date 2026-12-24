@@ -348,9 +348,7 @@ void far List_Selected_Group_Units(int *count, int *units)
    along, or, when none needs carrying, every non-transport without a go to order, selected or not.
    Changed in CP 1.60 (W479FIX): a transport's group outside a city takes along all its other units,
    as if the transport's capacity had no limit, instead of only those it can carry and those that
-   cross water themselves.
-   Changed in CP 1.60 (W545FIX): a transport's group outside a city takes along its units on Go To
-   orders too. */
+   cross water themselves. */
 void far List_Group_Units_To_Move(int *num_units, int *units)
 {
     int count, num_transports, has_transport, num_need, capacity, need_idx, num_carried;
@@ -413,6 +411,9 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
                 }
             } else if (count < num_cur_group_units) {
                 for (i = 0; i < num_cur_group_units; i++) {
+                    /* BUG: a ship can sail off and leave land units standing on the sea: those
+                       under a go to order, when a Wind Walking unit aboard means that none needs
+                       carrying. Fixed in CP 1.60 (W545FIX). */
                     if (unit_list[cur_group_units[i].unit].order != 3 &&
                         unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity < 1) {
                         units[count] = cur_group_units[i].unit;
@@ -504,7 +505,10 @@ void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_
                 num_carried = 0;
                 for (i = 0; i < num_stack; i++) {
                     unit = stack_units[i];
-                    /* unlike List_Group_Units_To_Move, heroes too stop at a full load, and one unit more than capacity goes */
+                    /* BUG: ships under a go to order carry one unit more than they have room for, a
+                       Trireme 3 instead of 2. The test is num_carried <= capacity, where
+                       List_Group_Units_To_Move has <. Unlike there, heroes too stop at a full
+                       load. */
                     if (need_transport[need_idx] == unit && num_carried <= capacity) {
                         units[count] = unit;
                         count++;

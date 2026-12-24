@@ -900,6 +900,10 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     saved_seg = emm_page_frame;
     Mark_Space(screen_space);
     bitmap = Allocate_Next_Space_Block(screen_space, 0xC35);
+    /* LATENT BUG: a window's last pixels would be lost as it zooms. size is short of the bitmap's
+       16 bytes and width * height whenever width + height is over 17. Nothing sets it off: a step
+       below full size scales the bitmap down within its first bytes and leaves its end as it was.
+       */
     size = (bottom - top) * (right - left) + 32;
     width = right - left + 1;
     height = bottom - top + 1;

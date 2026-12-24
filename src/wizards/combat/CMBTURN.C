@@ -37,9 +37,7 @@ void far List_Combat_Enchantment_Icons(void)
 }
 /* 1 if the battle unit has a spell of its own to cast in combat, which gives it the Spell button:
    Healing, Fire Ball, Doombolt or Web Spell, Summon Demons uses left (immunities 0x1800) or
-   Caster 40; else 0. Caster 20 is not tested: the callers give either Caster the button by mana.
-   Changed in CP 1.60 (W689FIX): Caster 40 alone no longer makes a unit able to cast spells, so a
-   Caster whose mana has run out loses the Spell action. */
+   Caster 40; else 0. Caster 20 is not tested: the callers give either Caster the button by mana. */
 int far Battle_Unit_Can_Cast_Spells(int battle_unit_idx)
 {
     if (battle_units[battle_unit_idx].spell_abilities & ABILITY_HEALING_SPELL) return 1;
@@ -47,6 +45,8 @@ int far Battle_Unit_Can_Cast_Spells(int battle_unit_idx)
     if (battle_units[battle_unit_idx].spell_abilities & ABILITY_DOOM_BOLT_SPELL) return 1;
     if (battle_units[battle_unit_idx].spell_abilities & ABILITY_WEB_SPELL) return 1;
     if (battle_units[battle_unit_idx].immunities & 0x1800) return 1;
+    /* BUG: a Caster 40 unit keeps the Spell button when its mana has run out, unlike a Caster 20
+       unit. Its callers already test its mana. Fixed in CP 1.60 (W689FIX). */
     if (battle_units[battle_unit_idx].immunities & ABILITY_CASTER_40) return 1;
     return 0;
 }
@@ -275,6 +275,8 @@ int far Resolve_Fleeing_Units(int winner)
     /* the survivors scatter to the 3 by 3 squares around the combat, but not into a lair or the
        loser's own city; the map wraps east to west */
     first_y = combat_y - 1;
+    /* BUG: a defender that flees a combat on the map's top row can land two squares away. The first
+       of the three rows is moved from -1 to 0, but three are still tried, so row 2 is too. */
     if (first_y < 0)
         first_y = 0;
     first_x = combat_x - 1;

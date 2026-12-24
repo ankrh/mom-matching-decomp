@@ -410,6 +410,9 @@ void far Change_City_Owner(int city, int new_owner)
     /* read as signed, as the bytes need */
     city_spells = (signed char far *)city_list[city].city_spells;
     for (i = 0; i < 26; i++) {
+        /* BUG: a wizard who conquers a city they have cursed keeps their own curse on it, Famine or
+           Pestilence say, and goes on paying its upkeep. Only the old owner's city spells end here.
+           */
         if (city_spells[i] > 0 && city_spells[i] - 1 == old_owner) {
             city_spells[i] = 0;
         }

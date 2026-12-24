@@ -956,8 +956,9 @@ void far Choose_Node_Realm(int num_squares, signed char far *aura_x, signed char
     int nature;
     int i;
 
-    /* the aura's Ocean, Mountain or Desert, and Grasslands or Forest squares are counted, but the
-       original then overwrites the counts with plain rolls */
+    /* BUG: the land round a node has no say in its realm. The aura's Ocean, Mountain or Desert, and
+       Grasslands or Forest squares are counted, but plain rolls then overwrite the counts, where
+       they were surely meant to be added to them. */
     sorcery = 0;
     chaos = 0;
     nature = 0;

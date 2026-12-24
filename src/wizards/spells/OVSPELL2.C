@@ -810,6 +810,9 @@ int far Cast_Word_Of_Recall(int player)
     if (player == 0) {
         ok = Pick_Spell_Target(0, &unit, &target_y, &target_plane, &left, &top, "Word of Recall");
     } else {
+        /* LATENT BUG: a computer wizard's Word of Recall would be spent for nothing.
+           AI_Pick_Unit_Spell_Target has no case for it, so no unit is ever picked. Nothing sets it
+           off: no computer wizard's choice of overland spells includes Word of Recall. */
         ok = AI_Pick_Unit_Spell_Target(0, &unit, SPELL_WORD_OF_RECALL, player);
     }
     if (ok == 1) {

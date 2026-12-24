@@ -229,6 +229,8 @@ void far Move_Unit_Nearby_Or_Remove(int unit)
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
     top = y - 1;
+    /* BUG: a unit pushed off a full square on the map's top row can land two squares away. The
+       first of the three rows is moved from -1 to 0, but three are still tried, so row 2 is too. */
     if (top < 0)
         top = 0;
     left = x - 1;
@@ -342,9 +344,7 @@ int far Count_Down_AI_Wait(int unit)
 
 /* Order 2, build road (set by AI_Order_Build_Road): unless its turn is over, sets the unit and its
    owner's others on its square with that order building a road to dest_x, dest_y (order 3), the
-   first path square's turns divided by their total Construction (Endurance adds 1).
-   Changed in CP 1.60 (W588FIX): a computer player's road builders take the turns of the square they
-   stand on, not of the first square of their path. */
+   first path square's turns divided by their total Construction (Endurance adds 1). */
 int far Start_Road_Building(int unit)
 {
     int unused_path_length, dest_x, dest_y, x, y, plane, owner, count, construction_total, units[9];
@@ -372,6 +372,9 @@ int far Start_Road_Building(int unit)
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == 2) {
             unit_list[units[i]].order = 3;
+            /* BUG: a computer player's units take the wrong time over their road's first square:
+               from Grasslands toward Mountains, the Mountains' turns. path_x[0], path_y[0] is the
+               square after the one they stand on and build first. Fixed in CP 1.60 (W588FIX). */
             unit_list[units[i]].road_turns_left = Road_Building_Turns(path_x[0], path_y[0], plane);
             unit_list[units[i]].road_turns_left /= construction_total;
             unit_list[units[i]].road_from_x = x;

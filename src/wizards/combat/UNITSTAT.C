@@ -255,6 +255,10 @@ void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)
     unit->mana = unit->caster;
     unit->damage[0] = unit_list[unit_idx].damage;
     unit->front_figure_damage = unit_list[unit_idx].damage % unit->hit_points;
+    /* BUG: a wounded unit that loses hit points, as when its Lionheart ends, can enter combat with
+       no figures, yet not be dead, and never heals but by a Healer. Its damage may then be as great
+       as all its hit points, which leaves figures 0 or less; Heal_Unit skips such a unit. Fixed in
+       CP 1.60 (W138FIX, W216FIX). */
     unit->figures = unit->max_figures - unit_list[unit_idx].damage / unit->hit_points;
     unit->figures_hit = 0;
     unit->confusion = 0;

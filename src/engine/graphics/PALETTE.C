@@ -297,6 +297,10 @@ void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int 
  */
 void far Step_Color_Cycle(register int *first_end, register int *second_end)
 {
+    /* LATENT BUG: a color cycling toward a darker one would jump between two values past the
+       gradient's ends. Where second_end is below first_end, each turning test compares with the
+       wrong end. Nothing sets it off: every call of Cycle_Palette_Color goes from the darker color
+       to the lighter. */
     if (color_cycle_dir == 0) {
         if (*second_end > *first_end) {
             color_cycle_pos += color_cycle_step;

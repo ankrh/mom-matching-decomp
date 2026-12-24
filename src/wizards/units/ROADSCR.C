@@ -299,6 +299,10 @@ int far Plot_Road_Path(int x, int y)
             turns = turns / road_construction_total;
             if (turns < 1) turns = 1;
         }
+        /* BUG: a road plotted past 120 turns is shown, and its turns counted, only as far as those
+           turns reach, but the units ordered to build it go on to the end of the uncut path, up to
+           10 squares. The cut shortens road_path_length alone; road_dest_x and road_dest_y, set
+           above, go to Order_Road_Building. */
         if (road_turns + turns > 120) {
             road_path_length = i;
             break;

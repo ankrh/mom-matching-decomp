@@ -34,7 +34,6 @@ struct Defeat_Frame defeat_frames[27] = {{0, 90, 0, 100, 0}, {12, 73, 10, 100, 0
  * holds another city is banished (Banish_Wizard); one who cannot return, or a human who resigns, is
  * defeated: their cities go neutral, their fantastic units and heroes there and all their units
  * elsewhere are gone, and their nodes, enchantments and treaties end; then the game may end.
- * Changed in CP 1.60 (W102FIX): the defeated wizard's spell in progress is cancelled.
  * Changed in CP 1.60 (W103DIPL, W505DIPL): the other wizards' moods with the conqueror fall by 40
  * under a pact or alliance with the defeated, rise by 40 if at war with it and stay with no treaty,
  * instead of falling by 40 for all.
@@ -107,6 +106,10 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
             Remove_Unit(i, 1);
         }
     }
+    /* BUG: a defeated computer wizard goes on casting. Its spell in progress is not cleared, and
+       Advance_Spell_Casting pays for it each turn from the mana it keeps. One that was casting the
+       Spell of Return, or was too weak to (Banish_Wizard sets the spell first), counts as banished
+       and still takes its turns. Fixed in CP 1.60 (W102FIX). */
     enchantments = wizard_records[defeated].enchantments;  /* their overland enchantments */
     for (i = 0; i < 24; i++) {
         enchantments[i] = 0;

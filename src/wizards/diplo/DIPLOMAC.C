@@ -16,8 +16,8 @@ char *exchange_offer_prompt = "What will you trade for it?";
 /* With no message pending, picks what diplomacy_wizard opens a talk with: by its mood with
    the player, a warm (42) or cool (43) welcome, or, when its hidden relations, interest and
    personality alone come to -100 or less, a refusal to talk (44, diplomacy_mode 1).
-   Changed in CP 1.60 (W385DIPL): the wizard refuses to talk when its lowest interest is -100 or
-   less and welcomes warmly above -50, its moods and personality no longer counted. */
+   Changed in CP 1.60 (W385DIPL): the wizard welcomes warmly when its lowest interest is above
+   -50, its moods and personality no longer counted. */
 void far Choose_Diplomacy_Opening(void)
 {
     int lowest_interest;
@@ -25,6 +25,9 @@ void far Choose_Diplomacy_Opening(void)
 
     lowest_interest = Lowest_Diplomacy_Interest();
     mood = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + lowest_interest + personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
+    /* BUG: a wizard may welcome the player and then end the talk at once, tired of it. Its hidden
+       relations and personality count here, but Run_Diplomacy_Menu ends the talk on the lowest
+       interest alone. Fixed in CP 1.60 (W385DIPL). */
     if (mood - wizard_records[0].relations[diplomacy_wizard] <= -100) {
         /* an empty test of the treaty, kept: the game's code has its compare */
         if (wizard_records[0].treaty[diplomacy_wizard] >= 3) {
@@ -326,6 +329,9 @@ void far Set_Treaty(int wizard, int other_wizard, int treaty)
 void far Make_Peace_Treaty(int wizard, int other_wizard)
 {
     Set_Treaty(wizard, other_wizard, 0);
+    /* BUG: a wizard whose mood the player's tributes have raised to 88 or more during a war hates
+       the player once peace is made. A mood is a signed char, so the sum wraps to -128 or a little
+       over before the test for more than 100 sees it. */
     wizard_records[wizard].relations[other_wizard] = wizard_records[wizard].relations[other_wizard] + 40;
     if (wizard_records[wizard].relations[other_wizard] > 100) wizard_records[wizard].relations[other_wizard] = 100;
     wizard_records[other_wizard].relations[wizard] = wizard_records[wizard].relations[other_wizard];
@@ -732,7 +738,9 @@ void far Exchange_Spells(void)
     int i;
     int interest;
 
-    /* the wizard's mood for the exchange, rolled but never consulted: it always trades */
+    /* BUG: a computer wizard agrees to every spell exchange the player proposes, however much it
+       dislikes them. Its mood, treaty and interest are weighed here and a die rolled, but the
+       result, unused_score, is never tested. */
     bonus = 0;
     interest = wizard_records[0].exchange_interest[diplomacy_wizard];
     if (interest > 0) interest = interest / 5;
@@ -822,6 +830,10 @@ void far Remove_City_Spells_Between(int wizard_a, int wizard_b)
     for (city = 0; city < city_count; city++) {
         if (city_list[city].owner == wizard_a || city_list[city].owner == wizard_b) {
             spells = (char far *)city_list[city].city_spells;
+            /* BUG: making peace can switch off a city's Nightshade until the end of the turn. The
+               last of the 26 entries is no spell but the number of Nightshades near the city, and
+               it is cleared when it equals the other wizard's index + 1; Count_Nightshade_In_Cities
+               sets it again. */
             for (spell = 0; spell < 26; spell++) { /* one per city spell */
                 if (spells[spell] > 0) {
                     if (city_list[city].owner == wizard_a) {

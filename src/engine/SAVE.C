@@ -15,6 +15,9 @@ void far Save_Game(int slot)
     strcpy(file_name, "SAVE");
     strcat(file_name, number);
     strcat(file_name, ".GAM");
+    /* BUG: a game that cannot be saved, its SAVEn.GAM read-only say, seems to be saved.
+       DOS_Open_File then returns DOS's error code, which is written to as if it were the file's
+       handle, and nothing tests it. */
     file = DOS_Open_File(file_name, "wb");
     DOS_Write_File(hero_stats[0], sizeof(struct Hero_Stats), 35, file);
     DOS_Write_File(hero_stats[1], sizeof(struct Hero_Stats), 35, file);

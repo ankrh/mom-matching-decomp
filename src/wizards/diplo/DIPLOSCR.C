@@ -714,6 +714,10 @@ void far Load_Diplomacy_Screen(void)
     Clear_Pictures_For_Diplomacy();
     Save_World_Data_Space();
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(world_data_space, 0x2CA));
+    /* BUG: in talks with Merlin, Raven, Sharee, Freya or Kali, how the wizard takes a proposal or a
+       threat depends on armies counted at random places, not on their fortress's landmass. Their
+       two pieces of music are long enough to overwrite square_landmass, which
+       Fortress_Landmass_Unit_Costs reads before Load_World_Data_Space puts it back. */
     wizard_music_1 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, world_data_space);
     wizard_music_2 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, world_data_space);
     unused_relation_level = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
