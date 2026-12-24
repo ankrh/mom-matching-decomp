@@ -15,7 +15,7 @@ int far Check_Combat_End(void)
     attacker_units = 0;
     defender_units = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0) {
+        if (battle_units[i].status == BATTLE_ACTIVE) {
             /* a unit Confusion has turned to the enemy counts for the enemy */
             if (battle_units[i].owner == combat_attacker) {
                 if (battle_units[i].confusion == 2) {
@@ -45,8 +45,8 @@ int far Check_Combat_End(void)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == computer_side) {
                 battle_units[i].action = 150;
-                if (battle_units[i].status == 0) {
-                    battle_units[i].status = 2;
+                if (battle_units[i].status == BATTLE_ACTIVE) {
+                    battle_units[i].status = BATTLE_FLED;
                 }
             }
         }
@@ -202,7 +202,7 @@ void far Set_Enchantment_Outline(int unit)
    -1 for none. */
 void far Add_Enchantment_Outline(int realm)
 {
-    if (realm != -1) {
+    if (realm != GLOW_NONE) {
         Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF);
         Replace_Bitmap_Color_Scattered(work_picture_buf, 0xFF, realm_glow_colors[realm][glow_step]);
     }
@@ -217,7 +217,7 @@ void far Set_Sees_Invisible(void)
     attacker_sees_invisible = 0;
     defender_sees_invisible = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0) {
+        if (battle_units[i].status == BATTLE_ACTIVE) {
             if (battle_units[i].owner == combat_attacker) {
                 if ((battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY) != 0) {
                     attacker_sees_invisible = 1;
@@ -265,7 +265,7 @@ void far Set_Invisibility_Effect(int unit)
         if (seen == 0) {
             battle_units[unit].picture_effect = 5;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner != owner) {
+                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != owner) {
                     distance = Battle_Unit_Distance(unit, i);
                     if (distance < 2) {
                         seen = 1;
@@ -383,11 +383,11 @@ int far Battle_Unit_Range_Icon(int unit)
 
     icon = -1;
     ranged_attack_type = battle_units[unit].ranged_attack_type;
-    if (ranged_attack_type != -1 &&
+    if (ranged_attack_type != RANGED_NONE &&
         (ranged_attack_type / 10 == 1 || ranged_attack_type / 10 == 2 || ranged_attack_type / 10 == 3)) {
         /* Get_Range_Icon's switch: its cases 100-103 never get past the test above */
         switch (ranged_attack_type) {
-        case 100:
+        case RANGED_THROWN:
             icon = 8;
             break;
         case 30:
@@ -401,12 +401,12 @@ int far Battle_Unit_Range_Icon(int unit)
         case 38:
             icon = 1;
             break;
-        case 101:
-        case 102:
-        case 103:
+        case RANGED_FIRE_BREATH:
+        case RANGED_LIGHTNING_BREATH:
+        case RANGED_STONING_GAZE:
             icon = 7;
             break;
-        case 10:
+        case RANGED_ROCK:
         case 11:
         case 21:
         case 22:
@@ -453,10 +453,10 @@ void far Draw_Auto_Unit_Information(void)
     if (mouse_battle_unit >= 36) {
         return;
     }
-    left = 0xFA;
+    left = 250;
     top = 4;
-    right = 0x13E;
-    bottom = 0x2B;
+    right = 318;
+    bottom = 43;
     Draw_Rectangle_Effect(left, top, right, bottom, 0xF, 8);
     VGA_Draw_Line(left, top, left, bottom, 0xE6);
     VGA_Draw_Line(left, top, right - 1, top, 0xE6);

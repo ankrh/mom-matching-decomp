@@ -30,7 +30,7 @@ void far Choose_Diplomacy_Opening(void)
        interest alone. Fixed in CP 1.60 (W385DIPL). */
     if (mood - wizard_records[0].relations[diplomacy_wizard] <= -100) {
         /* an empty test of the treaty, kept: the game's code has its compare */
-        if (wizard_records[0].treaty[diplomacy_wizard] >= 3) {
+        if (wizard_records[0].treaty[diplomacy_wizard] >= TREATY_WAR) {
         } else {
         }
         cur_message = 44;
@@ -69,8 +69,8 @@ void far Update_Relations(void)
     for (i = 0; i < num_players; i++) {
         for (j = i + 1; j < num_players; j++) {
             if (Roll_Die(2) == 1) {
-                if (wizard_records[i].treaty[j] == 1) Change_Relations(Roll_Die(3), i, j, 0, 0, 0);
-                if (wizard_records[i].treaty[j] == 2) Change_Relations(Roll_Die(6), i, j, 0, 0, 0);
+                if (wizard_records[i].treaty[j] == TREATY_WIZARD_PACT) Change_Relations(Roll_Die(3), i, j, 0, 0, 0);
+                if (wizard_records[i].treaty[j] == TREATY_ALLIANCE) Change_Relations(Roll_Die(6), i, j, 0, 0, 0);
             }
         }
     }
@@ -99,7 +99,7 @@ void far Update_Relations(void)
                 if (i != 0) change = change / 2;
                 if (change < -15) change = -15;
                 for (j = 1; j < num_players; j++) {
-                    if (wizard_records[i].contacted[j] == 1 && wizard_records[i].treaty[j] != 2)
+                    if (wizard_records[i].contacted[j] == 1 && wizard_records[i].treaty[j] != TREATY_ALLIANCE)
                         Change_Relations(change, i, j, 14, 0, 0);
                 }
             }
@@ -152,7 +152,7 @@ int far Ask_Break_Alliance_With_Enemy(void)
 
     last_enemy = 0;
     for (wizard = 1; wizard < num_players; wizard++) {
-        if (wizard != diplomacy_wizard && wizard_records[diplomacy_wizard].treaty[wizard] >= 3 && wizard_records[0].treaty[wizard] == 2) last_enemy = wizard;
+        if (wizard != diplomacy_wizard && wizard_records[diplomacy_wizard].treaty[wizard] >= TREATY_WAR && wizard_records[0].treaty[wizard] == TREATY_ALLIANCE) last_enemy = wizard;
     }
     enemy = last_enemy; /* a copy the bytes need */
     if (enemy == 0) return 1;
@@ -229,7 +229,7 @@ int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
         }
     }
     score = Roll_Die(100) + mood - difficulty + strength_modifier;
-    if (wizard_records[0].treaty[diplomacy_wizard] == 2) score += 40;
+    if (wizard_records[0].treaty[diplomacy_wizard] == TREATY_ALLIANCE) score += 40;
     Lower_Diplomacy_Interest(0, diplomacy_wizard);
     if (interest_kind == 0) wizard_records[0].treaty_interest[diplomacy_wizard] -= Roll_Die(30) + 20;
     if (interest_kind == 2) wizard_records[0].peace_interest[diplomacy_wizard] -= Roll_Die(50) + 50;
@@ -293,9 +293,9 @@ void far Break_Conflicting_Alliances(void)
            start at wizard + 1. */
         for (ally = wizard + 1; ally < num_players; ally++) {
             for (other_ally = wizard + 1; other_ally < num_players; other_ally++) {
-                if (wizard_records[ally].treaty[other_ally] == 3
-                    && wizard_records[wizard].treaty[ally] == 2
-                    && wizard_records[wizard].treaty[other_ally] == 2) {
+                if (wizard_records[ally].treaty[other_ally] == TREATY_WAR
+                    && wizard_records[wizard].treaty[ally] == TREATY_ALLIANCE
+                    && wizard_records[wizard].treaty[other_ally] == TREATY_ALLIANCE) {
                     Break_Treaty(wizard, ally);
                     Break_Treaty(wizard, other_ally);
                 }
@@ -328,7 +328,7 @@ void far Set_Treaty(int wizard, int other_wizard, int treaty)
    Changed in CP 1.60 (W437DIPL): the mood rises by 40 but not above 0 instead of 100. */
 void far Make_Peace_Treaty(int wizard, int other_wizard)
 {
-    Set_Treaty(wizard, other_wizard, 0);
+    Set_Treaty(wizard, other_wizard, TREATY_NONE);
     /* BUG: a wizard whose mood the player's tributes have raised to 88 or more during a war hates
        the player once peace is made. A mood is a signed char, so the sum wraps to -128 or a little
        over before the test for more than 100 sees it. */
@@ -394,7 +394,7 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
         return 0;
     }
     if (wizard >= 6 || other_wizard >= 6) return 0;
-    if (wizard == other_wizard || change == 0 || other_wizard == 0 || wizard_records[wizard].treaty[other_wizard] == 4
+    if (wizard == other_wizard || change == 0 || other_wizard == 0 || wizard_records[wizard].treaty[other_wizard] == TREATY_FINAL_WAR
         || other_wizard > num_players || wizard > num_players) return 0;
     if (change == -10000) {
         if (wizard == 0 && message != 0) {
@@ -425,15 +425,15 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
     }
     /* a Lawful wizard takes losses twice as hard; a Maniacal one takes losses half again as hard
        and gains at three quarters */
-    if (wizard_records[other_wizard].personality == 4 && change < 0) change = change * 2;
-    if (wizard_records[other_wizard].personality == 0 && change < 0) change = change * 3 / 2;
-    if (wizard_records[other_wizard].personality == 0 && change > 0) change = change * 3 / 4;
+    if (wizard_records[other_wizard].personality == PERSONALITY_LAWFUL && change < 0) change = change * 2;
+    if (wizard_records[other_wizard].personality == PERSONALITY_MANIACAL && change < 0) change = change * 3 / 2;
+    if (wizard_records[other_wizard].personality == PERSONALITY_MANIACAL && change > 0) change = change * 3 / 4;
     base_change = change;
     if (wizard_records[wizard].charismatic == 1 && change > 0) change = change * 2;
     if (wizard_records[wizard].charismatic == 1 && change < 0) change = change / 2;
     /* at war, a loss of mood only raises the interest in peace */
-    if (wizard_records[other_wizard].treaty[wizard] == 3 && message <= 14 && change < 0) {
-        if (wizard_records[other_wizard].treaty[wizard] == 3 && wizard == 0) {
+    if (wizard_records[other_wizard].treaty[wizard] == TREATY_WAR && message <= 14 && change < 0) {
+        if (wizard_records[other_wizard].treaty[wizard] == TREATY_WAR && wizard == 0) {
             wizard_records[other_wizard].peace_interest[wizard] += change / 4;
             wizard_records[wizard].peace_interest[other_wizard] -= change / 4;
         }
@@ -471,13 +471,13 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
             wizard_records[0].diplomacy_city[other_wizard] = city;
         }
     }
-    if (wizard_records[other_wizard].treaty[wizard] >= 3 && wizard_records[other_wizard].relations[wizard] > -25)
+    if (wizard_records[other_wizard].treaty[wizard] >= TREATY_WAR && wizard_records[other_wizard].relations[wizard] > -25)
         wizard_records[other_wizard].relations[wizard] = -25;
-    if (wizard_records[other_wizard].treaty[wizard] != 2 && wizard_records[other_wizard].relations[wizard] > 65)
+    if (wizard_records[other_wizard].treaty[wizard] != TREATY_ALLIANCE && wizard_records[other_wizard].relations[wizard] > 65)
         wizard_records[other_wizard].relations[wizard] = 65;
     wizard_records[wizard].relations[other_wizard] = wizard_records[other_wizard].relations[wizard];
-    if (wizard_records[other_wizard].treaty[wizard] >= 3) wizard_records[other_wizard].hostility[wizard] = 3;
-    if (wizard_records[other_wizard].treaty[wizard] == 2) wizard_records[other_wizard].hostility[wizard] = 0;
+    if (wizard_records[other_wizard].treaty[wizard] >= TREATY_WAR) wizard_records[other_wizard].hostility[wizard] = 3;
+    if (wizard_records[other_wizard].treaty[wizard] == TREATY_ALLIANCE) wizard_records[other_wizard].hostility[wizard] = 0;
     wizard_records[other_wizard].hostility_timer = Roll_Die(10) + 15;
 }
 /* wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all
@@ -489,8 +489,8 @@ int far Declare_War(int wizard, int enemy)
 {
     if (wizard == 0 && wizard_records[wizard].greeting_state[enemy] == 0) wizard_records[wizard].greeting_state[enemy] = 1;
     if (enemy == 0 && wizard_records[enemy].greeting_state[wizard] == 0) wizard_records[enemy].greeting_state[wizard] = 1;
-    if (wizard > 5 || enemy > 5) return 0;
-    if (wizard_records[wizard].treaty[enemy] >= 3) return 0;
+    if (wizard > PLAYER_NEUTRAL || enemy > PLAYER_NEUTRAL) return 0;
+    if (wizard_records[wizard].treaty[enemy] >= TREATY_WAR) return 0;
     Break_Treaty(wizard, enemy);
     /* BUG: two wizards who go to war often enough (8 times from the lowest starting base
        relations, -90) then drift toward Harmony instead of Hate. Each war lowers base_relations, a
@@ -500,8 +500,8 @@ int far Declare_War(int wizard, int enemy)
     wizard_records[enemy].base_relations[wizard] -= 5;
     wizard_records[wizard].relations[enemy] = -75 - Roll_Die(25);
     wizard_records[enemy].relations[wizard] = wizard_records[wizard].relations[enemy];
-    wizard_records[wizard].treaty[enemy] = 3;
-    wizard_records[enemy].treaty[wizard] = 3;
+    wizard_records[wizard].treaty[enemy] = TREATY_WAR;
+    wizard_records[enemy].treaty[wizard] = TREATY_WAR;
     wizard_records[wizard].treaty_interest[enemy] = -200;
     wizard_records[enemy].treaty_interest[wizard] = -200;
     wizard_records[wizard].exchange_interest[enemy] = -200;
@@ -529,12 +529,12 @@ int far Break_Treaty(int wizard, int other_wizard)
     int penalty;
     int i;
 
-    if (other_wizard > 5 || wizard > 5) return 0;
-    if (wizard_records[other_wizard].treaty[wizard] >= 3) return 0;
+    if (other_wizard > 5 || wizard > PLAYER_NEUTRAL) return 0;
+    if (wizard_records[other_wizard].treaty[wizard] >= TREATY_WAR) return 0;
     penalty = 0;
-    if (wizard_records[wizard].treaty[other_wizard] == 1) penalty = -10;
-    if (wizard_records[wizard].treaty[other_wizard] == 2) penalty = -20;
-    if (wizard_records[wizard].personality == 4) penalty = penalty * 2;
+    if (wizard_records[wizard].treaty[other_wizard] == TREATY_WIZARD_PACT) penalty = -10;
+    if (wizard_records[wizard].treaty[other_wizard] == TREATY_ALLIANCE) penalty = -20;
+    if (wizard_records[wizard].personality == PERSONALITY_LAWFUL) penalty = penalty * 2;
     /* BUG: breaking a Wizard Pact or Alliance raises the betrayed wizard's hidden relations with
        the breaker by 10 or 20 (twice that for a Lawful breaker), and breaking an Alliance raises
        both base relations by as much, instead of lowering them. penalty is negative, and is
@@ -543,7 +543,7 @@ int far Break_Treaty(int wizard, int other_wizard)
     for (i = 0; i < num_players; i++) {
         if (i != wizard && i != other_wizard) wizard_records[i].hidden_relations[other_wizard] -= 5;
     }
-    if (wizard_records[wizard].treaty[other_wizard] == 2) {
+    if (wizard_records[wizard].treaty[other_wizard] == TREATY_ALLIANCE) {
         wizard_records[wizard].base_relations[other_wizard] -= penalty;
         if (wizard_records[wizard].base_relations[other_wizard] < -100) wizard_records[wizard].base_relations[other_wizard] = -100;
         wizard_records[other_wizard].base_relations[wizard] = wizard_records[wizard].base_relations[other_wizard];
@@ -553,8 +553,8 @@ int far Break_Treaty(int wizard, int other_wizard)
         wizard_records[other_wizard].broken_treaty[wizard] = wizard_records[wizard].treaty[other_wizard];
         wizard_records[wizard].relations[other_wizard] -= Roll_Die(20);
     }
-    wizard_records[wizard].treaty[other_wizard] = 0;
-    wizard_records[other_wizard].treaty[wizard] = 0;
+    wizard_records[wizard].treaty[other_wizard] = TREATY_NONE;
+    wizard_records[other_wizard].treaty[wizard] = TREATY_NONE;
     wizard_records[wizard].proposed_enemy[other_wizard] = 0;
     wizard_records[other_wizard].proposed_enemy[wizard] = 0;
     if (wizard_records[wizard].relations[other_wizard] < -100) wizard_records[wizard].relations[other_wizard] = -100;
@@ -745,7 +745,7 @@ void far Exchange_Spells(void)
     interest = wizard_records[0].exchange_interest[diplomacy_wizard];
     if (interest > 0) interest = interest / 5;
     if (interest > 30) interest = 30;
-    if (wizard_records[0].treaty[diplomacy_wizard] == 2) interest += 25;
+    if (wizard_records[0].treaty[diplomacy_wizard] == TREATY_ALLIANCE) interest += 25;
     mood = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] / 2 + bonus + personality_relation_bonus[wizard_records[diplomacy_wizard].personality] * 2 + interest - 125;
     unused_score = Roll_Die(100) + mood;
     List_Exchange_Spells_And_Costs(diplomacy_wizard, 0, 0);

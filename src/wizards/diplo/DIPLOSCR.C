@@ -185,7 +185,7 @@ void far Run_Diplomacy_Menu(void)
     while (done == 0) {
         choice = 0;
         for (i = 0; i < 6; i++) selectable[i] = 1;
-        if (wizard_records[0].treaty[diplomacy_wizard] >= 3) {  /* at war */
+        if (wizard_records[0].treaty[diplomacy_wizard] >= TREATY_WAR) {  /* at war */
             selectable[1] = 0;
             selectable[3] = 0;
         }
@@ -248,13 +248,13 @@ void far Propose_Treaty(void)
     choice = 0;
     for (i = 0; i < 6; i++) selectable[i] = 1;
     strcpy(message_text, propose_treaty_prompt);
-    if (wizard_records[0].treaty[diplomacy_wizard] != 0) selectable[0] = 0;
-    if (wizard_records[0].treaty[diplomacy_wizard] >= 2) selectable[1] = 0;
-    if (wizard_records[0].treaty[diplomacy_wizard] < 3) selectable[2] = 0;
-    if (wizard_records[0].treaty[diplomacy_wizard] >= 3) selectable[3] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] != TREATY_NONE) selectable[0] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] >= TREATY_ALLIANCE) selectable[1] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] < TREATY_WAR) selectable[2] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] >= TREATY_WAR) selectable[3] = 0;
     num_war_targets = 0;
     for (i = 1; i < num_players; i++) {
-        if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[0].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] < 3 && i != diplomacy_wizard) {
+        if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[0].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] < TREATY_WAR && i != diplomacy_wizard) {
             war_target_list[num_war_targets] = i;
             num_war_targets++;
         }
@@ -262,7 +262,7 @@ void far Propose_Treaty(void)
     if (num_war_targets == 0) selectable[3] = 0;
     num_allies = 0;
     for (i = 1; i < num_players; i++) {
-        if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] == 2 && i != diplomacy_wizard) {
+        if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] == TREATY_ALLIANCE && i != diplomacy_wizard) {
             ally_list[num_allies] = i;
             num_allies++;
         }
@@ -278,14 +278,14 @@ void far Propose_Treaty(void)
         if (wizard_records[0].relations[diplomacy_wizard] > 10) result = Roll_Proposal_Acceptance(75, 0);
         else result = 0;
         if (result == 1 || result == 2) result = Ask_For_Incentive(result);
-        if (result == 3) Set_Treaty(0, diplomacy_wizard, 1);
+        if (result == 3) Set_Treaty(0, diplomacy_wizard, TREATY_WIZARD_PACT);
         message = 51;
         break;
     case 1:  /* Alliance */
         if (wizard_records[0].relations[diplomacy_wizard] > 50) result = Roll_Proposal_Acceptance(125, 0);
         else result = 0;
         if (result == 1 || result == 2) result = Ask_For_Incentive(result);
-        if (result == 3) Set_Treaty(0, diplomacy_wizard, 2);
+        if (result == 3) Set_Treaty(0, diplomacy_wizard, TREATY_ALLIANCE);
         message = 52;
         break;
     case 2:  /* Peace Treaty */
@@ -306,7 +306,7 @@ void far Propose_Treaty(void)
         result = 2;
         message = 56;
         if (war_target != 0) {
-            if (wizard_records[0].treaty[diplomacy_wizard] == 2 && wizard_records[0].treaty[war_target] == 3) {
+            if (wizard_records[0].treaty[diplomacy_wizard] == TREATY_ALLIANCE && wizard_records[0].treaty[war_target] == TREATY_WAR) {
                 /* an ally asked to join the player's own war */
                 if (Roll_Die(8) < 5) result = 3;
                 else result = 2;
@@ -397,8 +397,8 @@ void far Show_Diplomacy_Reply(int message, int result)
             if (wizard_records[0].reply_message[diplomacy_wizard] != 0 && Roll_Die(2) == 1) {
                 cur_message = wizard_records[0].reply_message[diplomacy_wizard];
                 wizard_records[0].reply_message[diplomacy_wizard] = 0;
-            } else if (wizard_records[0].broken_treaty[diplomacy_wizard] != 0 && Roll_Die(4) == 1) {
-                wizard_records[0].broken_treaty[diplomacy_wizard] = 0;
+            } else if (wizard_records[0].broken_treaty[diplomacy_wizard] != TREATY_NONE && Roll_Die(4) == 1) {
+                wizard_records[0].broken_treaty[diplomacy_wizard] = TREATY_NONE;
                 cur_message = 58;
             } else cur_message = 57;
             break;
@@ -534,8 +534,8 @@ void far Threaten_Or_Break_Treaty(void)
     choice = 0;
     for (i = 0; i < 6; i++) selectable[i] = 1;
     strcpy(message_text, your_actions_prompt);
-    if (wizard_records[0].treaty[diplomacy_wizard] != 1) selectable[0] = 0;
-    if (wizard_records[0].treaty[diplomacy_wizard] != 2) selectable[1] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] != TREATY_WIZARD_PACT) selectable[0] = 0;
+    if (wizard_records[0].treaty[diplomacy_wizard] != TREATY_ALLIANCE) selectable[1] = 0;
     for (i = 0; i < 5; i++) strcpy(menu_options[i], threaten_menu_options[i]);
     *menu_options[5] = 0;
     Set_Font(1, 4, 3);
@@ -814,7 +814,7 @@ int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wiz
 
     *wizard_cost = 0;
     *fortress_wizard_cost = 0;
-    if (fortress_wizard == 5 || wizard == 5) return 0;
+    if (fortress_wizard == 5 || wizard == PLAYER_NEUTRAL) return 0;
     landmass = square_landmass[wizard_fortresses[fortress_wizard].plane][wizard_fortresses[fortress_wizard].y][wizard_fortresses[fortress_wizard].x];
     plane = wizard_fortresses[fortress_wizard].plane;
     *wizard_cost = 0;  /* zeroed again, as the original does */

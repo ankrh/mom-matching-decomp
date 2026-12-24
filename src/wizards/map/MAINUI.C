@@ -66,10 +66,10 @@ int far Pick_Background_Music_Track(void)
     int track, highest;
     int i, lowest, turn;
     track = 100;
-    if (game_turn < 0x120)
+    if (game_turn < 288)
         turn = game_turn - 1;
     else
-        turn = 0x11F;   /* the last entry of historian[] */
+        turn = 287;   /* the last entry of historian[] */
     if (turn < 0)
         turn = 0;
     highest = 0;

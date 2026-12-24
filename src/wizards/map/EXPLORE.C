@@ -140,12 +140,12 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
         screen_x = x * 20 + left - 6;
         screen_y = y * 18 + top - 6;
         /* the two branches differ only in the colours: kept apart, as in the original */
-        if (owner == 5) {    /* the neutral player */
+        if (owner == PLAYER_NEUTRAL) {
             /* BUG: while a group's move is shown on the map view (Move_Group_Along_Path), every
                city is drawn walled, City Walls or none, as in Draw_Map_Cities. A city without City
-               Walls has -1 in buildings[35], not 0, so the test holds for every city. Fixed in
+               Walls has -1 in buildings[BUILDING_CITY_WALLS], not 0, so the test holds for every city. Fixed in
                CP 1.60 (W523FIX). */
-            picture = city_list[city].buildings[35] ? walled_city_picture : unwalled_city_picture;  /* City Walls */
+            picture = city_list[city].buildings[BUILDING_CITY_WALLS] ? walled_city_picture : unwalled_city_picture;
             frame = (city_list[city].population - 1) / 4;
             if (frame > 4)
                 frame = 4;
@@ -154,7 +154,7 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
             for (color = 0; color < 5; color++)
                 Replace_Bitmap_Color(scratch_picture, color + 0xD6, color + 0x33);
         } else {
-            picture = city_list[city].buildings[35] ? walled_city_picture : unwalled_city_picture;  /* City Walls */
+            picture = city_list[city].buildings[BUILDING_CITY_WALLS] ? walled_city_picture : unwalled_city_picture;
             frame = (city_list[city].population - 1) / 4;
             if (frame > 4)
                 frame = 4;

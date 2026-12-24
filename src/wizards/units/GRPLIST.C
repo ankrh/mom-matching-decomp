@@ -107,7 +107,7 @@ void far Draw_Group_List(void)
     int icon_picture, stat_x, stat_y, stats[5], saved_unit_type;
     register int i, stat;
 
-    if (group_list_owner == 5)   /* the neutral player: past the 5 records, unused_neutral_banner, already 5 */
+    if (group_list_owner == PLAYER_NEUTRAL)   /* the neutral player: past the 5 records, unused_neutral_banner, already 5 */
         wizard_records[group_list_owner].banner = 5;
     font_colors[0] = banner_colors[6][wizard_records[group_list_owner].banner];
     font_colors[1] = banner_colors[6][wizard_records[group_list_owner].banner];
@@ -126,7 +126,7 @@ void far Draw_Group_List(void)
     Draw_Clipped_Picture(group_list_left, group_list_top, group_list_top_picture);
     Reset_Window();
     Draw_Picture(group_list_left, group_list_bottom, group_list_bottom_picture);
-    if (group_list_owner == 5) {
+    if (group_list_owner == PLAYER_NEUTRAL) {
         if (unit_types[unit_list[group_list_units[0]].unit_type].abilities & ABILITY_FANTASTIC)
             strcpy(text_buf, "Rampaging Monsters");
         else
@@ -168,7 +168,7 @@ void far Draw_Group_List(void)
         stat_x = group_list_left + 140;
         stat_y = row_y + 7;
         stats[0] = battle_unit->melee;
-        if (battle_unit->ranged_attack_type != -1 && (battle_unit->ranged_attack_type / 10 == 1 ||
+        if (battle_unit->ranged_attack_type != RANGED_NONE && (battle_unit->ranged_attack_type / 10 == 1 ||
             battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3))
             stats[1] = battle_unit->range;
         else
@@ -238,11 +238,10 @@ void far Add_Group_List_Controls(int pick_unit)
         row_x = group_list_left + group_list_rows_left;
         row_y = group_list_top + group_list_rows_top;
         for (i = 0; i < group_list_count; i++) {
-            /* "X" + 1 is "X"'s terminator, an empty hotkey sharing the caller's string */
-            group_list_row_controls[i] = Add_Click_Area(row_x, row_y, row_x + 222, row_y + 18, "X" + 1, -1);
+            group_list_row_controls[i] = Add_Click_Area(row_x, row_y, row_x + 222, row_y + 18, "", -1);
             row_y += 19;
         }
-        unused_group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 237, group_list_bottom + 4, "X" + 1, -1);
+        unused_group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 237, group_list_bottom + 4, "", -1);
     }
     group_list_escape_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
 }

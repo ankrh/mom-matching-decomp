@@ -87,9 +87,9 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                     input = Get_Proposal_Reply();
                     if (input == 0) {
                         if (cur_message == 45)
-                            Set_Treaty(0, diplomacy_wizard, 1);
+                            Set_Treaty(0, diplomacy_wizard, TREATY_WIZARD_PACT);
                         if (cur_message == 46)
-                            Set_Treaty(0, diplomacy_wizard, 2);
+                            Set_Treaty(0, diplomacy_wizard, TREATY_ALLIANCE);
                         if (cur_message == 49) {
                             Make_Peace_Treaty(0, diplomacy_wizard);
                             if (wizard_records[0].relations[diplomacy_wizard] < 80)
@@ -211,18 +211,18 @@ int far Computer_Wizard_Diplomacy(void)
             mood = wizard_records[wizard].hidden_relations[other_wizard] + wizard_records[wizard].relations[other_wizard] + personality_relation_bonus[wizard_records[other_wizard].personality];
             score = mood + Roll_Die(100);
             score = score + (Roll_Die(5) + 3) * game_difficulty;
-            if (wizard_records[wizard].treaty[other_wizard] == 1)
+            if (wizard_records[wizard].treaty[other_wizard] == TREATY_WIZARD_PACT)
                 score += 10;
-            if (wizard_records[wizard].treaty[other_wizard] == 2)
+            if (wizard_records[wizard].treaty[other_wizard] == TREATY_ALLIANCE)
                 score += 20;
             /* BUG: two allied computer wizards whose talks go best drop their alliance to a wizard
-               pact. With score plus treaty_interest over 150 and treaty 2, the first test (treaty != 2)
-               fails and the second (treaty != 1) passes, so Set_Treaty sets 1.
+               pact. With score plus treaty_interest over 150 and an alliance, the first test (treaty != TREATY_ALLIANCE)
+               fails and the second (treaty != TREATY_WIZARD_PACT) passes, so Set_Treaty sets a pact.
                Fixed in CP 1.60 (W078DIPL). */
-            if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != 2) {
-                Set_Treaty(wizard, other_wizard, 2);
-            } else if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != 1) {
-                Set_Treaty(wizard, other_wizard, 1);
+            if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != TREATY_ALLIANCE) {
+                Set_Treaty(wizard, other_wizard, TREATY_ALLIANCE);
+            } else if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != TREATY_WIZARD_PACT) {
+                Set_Treaty(wizard, other_wizard, TREATY_WIZARD_PACT);
             } else if (wizard_records[wizard].exchange_interest[other_wizard] + 80 < score) {
                 num_wizard_lacks = List_Exchange_Spells(wizard, other_wizard, 1, tradable_spells);
                 spell_wizard_lacks = tradable_spells[0];
@@ -243,7 +243,7 @@ int far Computer_Wizard_Diplomacy(void)
                and their mood plays no part. The test adds message_variant, the diplomacy screen's last
                message variant (-1 to 14), to peace_interest where score is meant.
                Fixed in CP 1.60 (W078DIPL). */
-            if (wizard_records[wizard].treaty[other_wizard] == 3 && message_variant + wizard_records[wizard].peace_interest[other_wizard] > 100)
+            if (wizard_records[wizard].treaty[other_wizard] == TREATY_WAR && message_variant + wizard_records[wizard].peace_interest[other_wizard] > 100)
                 Make_Peace_Treaty(wizard, other_wizard);
             Lower_Diplomacy_Interest(wizard, other_wizard);
             Lower_Diplomacy_Interest(wizard, other_wizard);
@@ -258,10 +258,10 @@ int far Computer_Wizard_Diplomacy(void)
     for (wizard = 1; wizard < num_players; wizard++) {
         for (other_wizard = 1; other_wizard < num_players; other_wizard++) {
             if (wizard_fortresses[wizard].active != 1) continue;
-            if (wizard_fortresses[other_wizard].active == 1 && wizard_records[wizard].treaty[other_wizard] == 2) {
+            if (wizard_fortresses[other_wizard].active == 1 && wizard_records[wizard].treaty[other_wizard] == TREATY_ALLIANCE) {
                 for (enemy = 1; enemy < num_players; enemy++) {
                     if (wizard_fortresses[enemy].active == 1 && enemy != wizard && enemy != other_wizard
-                        && wizard_records[enemy].treaty[wizard] == 3 && wizard_records[enemy].treaty[other_wizard] != 3)
+                        && wizard_records[enemy].treaty[wizard] == TREATY_WAR && wizard_records[enemy].treaty[other_wizard] != TREATY_WAR)
                         Declare_War(other_wizard, enemy);
                 }
             }
@@ -493,9 +493,9 @@ void far Build_Diplomacy_Message(int message, int wizard)
                 break;
             case 139:     /* the treaty last broken */
                 message_text[pos] = 0;
-                if (wizard_records[0].broken_treaty[wizard] == 2)
+                if (wizard_records[0].broken_treaty[wizard] == TREATY_ALLIANCE)
                     strcat(message_text, "Alliance");
-                else if (wizard_records[0].broken_treaty[wizard] == 1)
+                else if (wizard_records[0].broken_treaty[wizard] == TREATY_WIZARD_PACT)
                     strcat(message_text, "Wizard Pact");
                 else
                     strcat(message_text, "treaty");
@@ -519,9 +519,9 @@ void far Build_Diplomacy_Message(int message, int wizard)
                 break;
             case 143:     /* the treaty the speaker has with the player */
                 message_text[pos] = 0;
-                if (wizard_records[0].treaty[wizard] == 2)
+                if (wizard_records[0].treaty[wizard] == TREATY_ALLIANCE)
                     strcat(message_text, "Alliance");
-                else if (wizard_records[0].treaty[wizard] == 1)
+                else if (wizard_records[0].treaty[wizard] == TREATY_WIZARD_PACT)
                     strcat(message_text, "Wizard Pact");
                 else
                     strcat(message_text, "treaty");

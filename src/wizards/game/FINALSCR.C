@@ -38,10 +38,10 @@ void far Run_Final_Score_Screen(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
-    score_year_picture = Load_LBX_Entry_Into_Space("HALOFAM", 0x1D, screen_space);
-    score_spell_picture = Append_LBX_Entry_To_Space("HALOFAM", 0x1E, screen_space);
-    score_fame_picture = Append_LBX_Entry_To_Space("HALOFAM", 0x1F, screen_space);
-    score_spell_of_mastery_picture = Append_LBX_Entry_To_Space("HALOFAM", 0x20, screen_space);
+    score_year_picture = Load_LBX_Entry_Into_Space("HALOFAM", 29, screen_space);
+    score_spell_picture = Append_LBX_Entry_To_Space("HALOFAM", 30, screen_space);
+    score_fame_picture = Append_LBX_Entry_To_Space("HALOFAM", 31, screen_space);
+    score_spell_of_mastery_picture = Append_LBX_Entry_To_Space("HALOFAM", 32, screen_space);
     score_townsfolk_picture = Append_LBX_Entry_To_Space("HALOFAM", wizard_records[human_player].capital_race + 15, screen_space);
     Set_Redraw_Routine(Draw_Final_Score_Screen, 2);
     /* casting the Spell of Mastery banishes every rival whose fortress still stands */
@@ -87,7 +87,7 @@ void far Run_Final_Score_Screen(void)
             hall_of_fame_races[i] = wizard_records[human_player].capital_race;
             strcpy(hall_of_fame_names[i], wizard_records[human_player].name);
             settings_file = fopen("MAGIC.SET", "wb");
-            fwrite(&sound_effects, 0x1D2, 1, settings_file);  /* the settings, the Hall of Fame among them */
+            fwrite(&sound_effects, 466, 1, settings_file);  /* the settings, the Hall of Fame among them */
             fclose(settings_file);
             break;
         }

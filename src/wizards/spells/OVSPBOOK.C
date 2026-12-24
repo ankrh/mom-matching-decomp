@@ -79,16 +79,16 @@ void far Run_Overland_Spell_Book(void)
     x = 16;
     y = 12;
     for (i = 0; i < 6; i++)
-        spell_fields[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+        spell_fields[i] = Add_Click_Area(x + 16, y + i * 22 + 17, x + 137, y + i * 22 + 34, "", -1);
     for (i = 0; i < 6; i++)
-        spell_fields[i + 6] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10C, y + i * 22 + 0x22, "", -1);
-    close_button = Add_Click_Area(x + 0x9F, y + 0x9A, x + 0xB1, y + 0xB7, (char *)-1, -1);
-    next_button = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0x0F, "F", -1);
-    prev_button = Add_Click_Area(x + 0x0D, y + 2, x + 0x1A, y + 0x0E, "B", -1);
+        spell_fields[i + 6] = Add_Click_Area(x + 148, y + i * 22 + 17, x + 268, y + i * 22 + 34, "", -1);
+    close_button = Add_Click_Area(x + 159, y + 154, x + 177, y + 183, (char *)-1, -1);
+    next_button = Add_Click_Area(x + 259, y + 2, x + 272, y + 15, "F", -1);
+    prev_button = Add_Click_Area(x + 13, y + 2, x + 26, y + 14, "B", -1);
     done = 0;
     while (done == 0) {
         input = Get_Input();
-        /* each row's help is its spell's HELP.LBX record; Spell of Return (0xD6) has record 0x291 */
+        /* each row's help is its spell's HELP.LBX record; Spell of Return (214) has record 657 */
         for (i = 0; i < 6; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
@@ -102,7 +102,7 @@ void far Run_Overland_Spell_Book(void)
         for (i = 0; i < 6; i++) {
             if (spell_book_pages[cur_spell_book_page + 1].num_spells > i) {
                 /* BUG: a right-page spell in the row of a left-page Spell of Return shows Spell of Return's
-                   help, and Spell of Return on the right page shows HELP.LBX record 0xD6's. The test reads
+                   help, and Spell of Return on the right page shows HELP.LBX record 214's. The test reads
                    spell_book_pages[cur_spell_book_page].spells[i], the left page's, not cur_spell_book_page + 1's. */
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 9].help_entry = 0x291;
@@ -208,12 +208,12 @@ void far Run_Overland_Spell_Book(void)
             x = 16;
             y = 12;
             for (i = 0; i < 6; i++)
-                spell_fields[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+                spell_fields[i] = Add_Click_Area(x + 16, y + i * 22 + 17, x + 137, y + i * 22 + 34, "", -1);
             for (i = 0; i < 6; i++)
-                spell_fields[i + 6] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10C, y + i * 22 + 0x22, "", -1);
-            close_button = Add_Click_Area(x + 0x9F, y + 0x9A, x + 0xB1, y + 0xB7, "\033", -1);   /* now Esc closes it too */
-            next_button = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0x0F, "F", -1);
-            prev_button = Add_Click_Area(x + 0x0D, y + 2, x + 0x1A, y + 0x0E, "B", -1);
+                spell_fields[i + 6] = Add_Click_Area(x + 148, y + i * 22 + 17, x + 268, y + i * 22 + 34, "", -1);
+            close_button = Add_Click_Area(x + 159, y + 154, x + 177, y + 183, "\033", -1);   /* now Esc closes it too */
+            next_button = Add_Click_Area(x + 259, y + 2, x + 272, y + 15, "F", -1);
+            prev_button = Add_Click_Area(x + 13, y + 2, x + 26, y + 14, "B", -1);
             Set_Draw_To_Back_Page();
             Draw_Overland_Spell_Book_Screen();
             Show_Back_Page();
@@ -249,17 +249,17 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
     wizard_records[player].casting_spell = spell;
     castable = wizard_records[player].skill_left > wizard_records[player].mana ? wizard_records[player].mana
                                                           : wizard_records[player].skill_left;
-    if (spell_data[spell].type >= 0x11 && player == 0) {
+    if (spell_data[spell].type >= 17 && player == 0) {
         wizard_records[player].casting_cost_left = Calculate_Spell_Cost(0, spell, 0);
         Run_Overland_Additional_Power(spell, slot);
-    } else if (spell_data[spell].type == 0x0B) {       /* item creation: the new item waits in a spare item_list record */
+    } else if (spell_data[spell].type == 11) {       /* item creation: the new item waits in a spare item_list record */
         if (spell == SPELL_ENCHANT_ITEM) {
             if (player == 0) {
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 0);
                 /* BUG: a rival's Suppress Magic counters the player's Enchant Item by the cost of the last
                    random or premade item, not the new item's, and always when that is 0. casting_cost is
                    read from item_list[136], the scratch record of random and premade items, while
-                   Run_New_Item_Screen designs the item in item_list[0x89]. Fixed in CP 1.60. */
+                   Run_New_Item_Screen designs the item in item_list[137]. Fixed in CP 1.60. */
                 wizard_records[player].casting_cost = item_list[136].cost;
                 Reset_Screen_Space();
             } else {
@@ -307,7 +307,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
         }
         wizard_records[player].casting_cost = spell_data[spell].cost;
         wizard_records[player].casting_cost_left = Calculate_Spell_Cost(player, spell, 0);
-        if (player != 0 && spell_data[spell].type >= 0x11) {
+        if (player != 0 && spell_data[spell].type >= 17) {
             wizard_records[player].casting_cost_left *= 3;
             wizard_records[player].casting_cost *= 3;
         }
@@ -332,7 +332,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
     } else {
         wizard_records[player].casting_cost = 0;
     }
-    if (spell > SPELL_NONE && spell_data[spell].type < 0x0B && player == 0)
+    if (spell > SPELL_NONE && spell_data[spell].type < 11 && player == 0)
         Dissolve_To_Main_Screen();
     return cast;
 }
@@ -353,7 +353,7 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
     if (spell == SPELL_PLANE_SHIFT) {                   /* Plane Shift: any wizard's Planar Seal */
         found = 0;
         for (i = 0; i < num_players; i++) {
-            if (wizard_records[i].enchantments[20] > 0)
+            if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] > 0)
                 found = 1;
         }
         if (found == 1) {
@@ -387,7 +387,7 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
        Run_Overland_Spell_Book still calls this then, with spell -1, and the type tests below read
        spell_data[-1]: the far pointer's offset wraps, so they read whatever lies near 64K past
        spell_data's start. */
-    if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {   /* aimed at another wizard */
+    if (spell_data[spell].type == 6 || spell_data[spell].type == 17) {   /* aimed at another wizard */
         found = 0;                                      /* none met with a fortress standing */
         for (player = 1; player < num_players; player++) {
             if (wizard_records[0].contacted[player] == 1 && wizard_fortresses[player].active == 1)
@@ -405,7 +405,7 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
             cast = Show_Confirm_Box(message_buffer);
         }
     }
-    if (spell == SPELL_HOLY_WEAPON && wizard_records[0].enchantments[19] > 0) {     /* Holy Weapon under Holy Arms */
+    if (spell == SPELL_HOLY_WEAPON && wizard_records[0].enchantments[GLOBAL_HOLY_ARMS] > 0) {     /* Holy Weapon under Holy Arms */
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 17, 1, 150);
         Show_Warning(message_buffer);
         cast = 0;
@@ -452,8 +452,8 @@ int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, 
     ai_refresh_needed = 1;
     Fade_Music_And_Stop_Sound();
     Mark_Space(screen_space);
-    fizzle_picture = Append_LBX_Entry_To_Space("Specfx", 0x32, screen_space);
-    spell_music = Append_LBX_Entry_To_Space("MUSIC", 0x11, screen_space);
+    fizzle_picture = Append_LBX_Entry_To_Space("Specfx", 50, screen_space);
+    spell_music = Append_LBX_Entry_To_Space("MUSIC", 17, screen_space);
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
     if (counter_player == 0) {
@@ -503,15 +503,15 @@ int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, 
  */
 void far Load_Spell_Music(int spell, int first_entry)
 {
-    if (spell_data[spell].realm == 3)           /* Life */
+    if (spell_data[spell].realm == REALM_LIFE)
         spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 3, music_buf);
-    else if (spell_data[spell].realm == 2)      /* Chaos */
+    else if (spell_data[spell].realm == REALM_CHAOS)
         spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 1, music_buf);
-    else if (spell_data[spell].realm == 1)      /* Sorcery */
+    else if (spell_data[spell].realm == REALM_SORCERY)
         spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 5, music_buf);
-    else if (spell_data[spell].realm == 4)      /* Death */
+    else if (spell_data[spell].realm == REALM_DEATH)
         spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 2, music_buf);
-    else if (spell_data[spell].realm == 0)      /* Nature */
+    else if (spell_data[spell].realm == REALM_NATURE)
         spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 4, music_buf);
     else                                        /* Arcane */
         spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry, music_buf);
@@ -529,9 +529,9 @@ int far Load_Spell_Animation(int spell)
     Allocate_Next_Space_Block(screen_space, 0x3F2);
     big = 0;
     switch (spell) {
-    case SPELL_FIREBALL: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x17, screen_space); break;
-    case SPELL_MAGIC_VORTEX: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x19, screen_space); break;
-    case SPELL_FLAME_STRIKE: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x21, screen_space); break;
+    case SPELL_FIREBALL: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 23, screen_space); break;
+    case SPELL_MAGIC_VORTEX: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 25, screen_space); break;
+    case SPELL_FLAME_STRIKE: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 33, screen_space); break;
     case SPELL_FIRE_BOLT: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0, screen_space); break;
     case SPELL_DISRUPT: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 1, screen_space); break;
     case SPELL_WARP_WOOD: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 2, screen_space); break;
@@ -553,31 +553,31 @@ int far Load_Spell_Animation(int spell)
     case SPELL_CONFUSION: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 20, screen_space); break;
     case SPELL_MIND_STORM: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 21, screen_space); break;
     case SPELL_DISPEL_MAGIC_TRUE:
-    case SPELL_DISPEL_MAGIC: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x1A, screen_space); break;
+    case SPELL_DISPEL_MAGIC: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 26, screen_space); break;
     case SPELL_CHANGE_TERRAIN: spell_animation = Append_LBX_Entry_To_Space("specfx", 8, screen_space); break;
-    case SPELL_STASIS: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x35, screen_space); break;
+    case SPELL_STASIS: spell_animation = Append_LBX_Entry_To_Space("specfx", 53, screen_space); break;
     case SPELL_DISENCHANT_TRUE: spell_animation = Append_LBX_Entry_To_Space("specfx", 9, screen_space); break;
-    case SPELL_SPELL_BLAST: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x28, screen_space); break;
-    case SPELL_DISJUNCTION_TRUE: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x2F, screen_space); break;
-    case SPELL_SPELL_BINDING: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x2C, screen_space); break;
+    case SPELL_SPELL_BLAST: spell_animation = Append_LBX_Entry_To_Space("specfx", 40, screen_space); break;
+    case SPELL_DISJUNCTION_TRUE: spell_animation = Append_LBX_Entry_To_Space("specfx", 47, screen_space); break;
+    case SPELL_SPELL_BINDING: spell_animation = Append_LBX_Entry_To_Space("specfx", 44, screen_space); break;
     case SPELL_CORRUPTION: spell_animation = Append_LBX_Entry_To_Space("specfx", 7, screen_space); break;
     case SPELL_WARP_NODE: spell_animation = Append_LBX_Entry_To_Space("specfx", 13, screen_space); break;
     case SPELL_RAISE_VOLCANO: spell_animation = Append_LBX_Entry_To_Space("SPECFX", 11, screen_space); break;
     case SPELL_CALL_THE_VOID: spell_animation = Append_LBX_Entry_To_Space("specfx", 12, screen_space); break;
-    case SPELL_SUBVERSION: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x2B, screen_space); break;
+    case SPELL_SUBVERSION: spell_animation = Append_LBX_Entry_To_Space("specfx", 43, screen_space); break;
     case SPELL_BLACK_WIND:
     case SPELL_WORD_OF_DEATH:
     case SPELL_DEATH_SPELL: big = 1; spell_animation = Append_LBX_Entry_To_Space("specfx", 14, screen_space); break;
-    case SPELL_DRAIN_POWER: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x2A, screen_space); break;
-    case SPELL_CRUEL_UNMINDING: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x29, screen_space); break;
+    case SPELL_DRAIN_POWER: spell_animation = Append_LBX_Entry_To_Space("specfx", 42, screen_space); break;
+    case SPELL_CRUEL_UNMINDING: spell_animation = Append_LBX_Entry_To_Space("specfx", 41, screen_space); break;
     case SPELL_DISENCHANT_AREA: spell_animation = Append_LBX_Entry_To_Space("specfx", 9, screen_space); break;
-    case SPELL_DISJUNCTION: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x30, screen_space); break;
+    case SPELL_DISJUNCTION: spell_animation = Append_LBX_Entry_To_Space("specfx", 48, screen_space); break;
     case SPELL_FIRE_STORM: spell_animation = Append_LBX_Entry_To_Space("specfx", 6, screen_space); break;
     case SPELL_ICE_STORM: spell_animation = Append_LBX_Entry_To_Space("specfx", 10, screen_space); break;
-    case SPELL_CALL_LIGHTNING: spell_animation = Append_LBX_Entry_To_Space("CMBTFX", 0x18, screen_space); break;
+    case SPELL_CALL_LIGHTNING: spell_animation = Append_LBX_Entry_To_Space("CMBTFX", 24, screen_space); break;
     default:
         if ((spell_data[spell].type == 0 && spell != SPELL_FLOATING_ISLAND) || spell == SPELL_RAISE_DEAD || spell == SPELL_ANIMATE_DEAD) {
-            spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x16, screen_space);
+            spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 22, screen_space);
             big = 0;
         } else {
             spell_animation = Append_LBX_Entry_To_Space("specfx", spell_data[spell].realm, screen_space);
@@ -621,7 +621,7 @@ void far Play_Overland_Spell_Animation(int x, int y, int plane)
 
     screen_x = x;
     screen_y = y;
-    silence = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);   /* played to stop the sound */
+    silence = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);   /* played to stop the sound */
     frames = Get_Picture_Frame_Count(spell_animation);
     if (frames < 12)
         frames = 12;

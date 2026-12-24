@@ -13,7 +13,7 @@ void far Update_City_Economy(int city)
     city_list[city].maintenance = City_Building_Maintenance(city);
     city_list[city].research = City_Research(city);
     city_list[city].power = City_Power(city);
-    if (city_list[city].owner != 0 && city_list[city].owner != 5) {
+    if (city_list[city].owner != 0 && city_list[city].owner != PLAYER_NEUTRAL) {
         difficulty = game_difficulty;
         /* BUG: a computer wizard's great city can yield less at a harder difficulty than at an
            easier one: production 115 at 400% makes 204, not 460. Each yield is an unsigned char, so
@@ -43,7 +43,7 @@ void far Compute_Wizards_Power(void)
     if (random_events->mana_short_status == 2)
         return;
     for (i = 0; i < 30; i++) {
-        if (magic_nodes[i].owner > -1) {
+        if (magic_nodes[i].owner > PLAYER_NONE) {
             owner = magic_nodes[i].owner;
             if ((magic_nodes[i].flags & NODE_WARPED) > 0) {
                 wizard_records[owner].power -= 5;
@@ -51,34 +51,34 @@ void far Compute_Wizards_Power(void)
                 node_power = magic_nodes[i].power * (game_magic + 1) / 2;
                 /* node type 0 sorcery, 1 nature, 2 chaos */
                 if (random_events->red_conjunction_status == 2) {
-                    if (magic_nodes[i].type == 0)
+                    if (magic_nodes[i].type == NODE_SORCERY)
                         node_power /= 2;
-                    if (magic_nodes[i].type == 1)
+                    if (magic_nodes[i].type == NODE_NATURE)
                         node_power /= 2;
-                    if (magic_nodes[i].type == 2)
+                    if (magic_nodes[i].type == NODE_CHAOS)
                         node_power *= 2;
                 }
                 if (random_events->blue_conjunction_status == 2) {
-                    if (magic_nodes[i].type == 0)
+                    if (magic_nodes[i].type == NODE_SORCERY)
                         node_power *= 2;
-                    if (magic_nodes[i].type == 1)
+                    if (magic_nodes[i].type == NODE_NATURE)
                         node_power /= 2;
-                    if (magic_nodes[i].type == 2)
+                    if (magic_nodes[i].type == NODE_CHAOS)
                         node_power /= 2;
                 }
                 if (random_events->green_conjunction_status == 2) {
-                    if (magic_nodes[i].type == 0)
+                    if (magic_nodes[i].type == NODE_SORCERY)
                         node_power /= 2;
-                    if (magic_nodes[i].type == 1)
+                    if (magic_nodes[i].type == NODE_NATURE)
                         node_power *= 2;
-                    if (magic_nodes[i].type == 2)
+                    if (magic_nodes[i].type == NODE_CHAOS)
                         node_power /= 2;
                 }
-                if (magic_nodes[i].type == 0 && wizard_records[owner].sorcery_mastery > 0)
+                if (magic_nodes[i].type == NODE_SORCERY && wizard_records[owner].sorcery_mastery > 0)
                     node_power *= 2;
-                if (magic_nodes[i].type == 2 && wizard_records[owner].chaos_mastery > 0)
+                if (magic_nodes[i].type == NODE_CHAOS && wizard_records[owner].chaos_mastery > 0)
                     node_power *= 2;
-                if (magic_nodes[i].type == 1 && wizard_records[owner].nature_mastery > 0)
+                if (magic_nodes[i].type == NODE_NATURE && wizard_records[owner].nature_mastery > 0)
                     node_power *= 2;
                 if (wizard_records[owner].node_mastery > 0)
                     node_power *= 2;
@@ -89,7 +89,7 @@ void far Compute_Wizards_Power(void)
     for (i = 1; i < num_players; i++)
         wizard_records[i].power = (long)wizard_records[i].power * ai_difficulty_percent[game_difficulty][4] / 100;
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner > -1 && city_list[i].owner != 5)
+        if (city_list[i].owner > PLAYER_NONE && city_list[i].owner != PLAYER_NEUTRAL)
             wizard_records[city_list[i].owner].power += city_list[i].power;
     }
     for (i = 0; i < num_players; i++) {
@@ -102,8 +102,8 @@ void far Compute_Wizards_Power(void)
         }
     }
 }
-/* A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22)
-   other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit. The computer
+/* A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to UNIT_HERO_CHOSEN)
+   other than a Noble one or the Chosen; none for a fantastic or undead unit. The computer
    wizards' is halved on Impossible and cut to 3/4 on Hard.
    Changed in CP 1.60 (IW075): computer wizards' units pay the full gold upkeep at every difficulty,
    not half at the highest level and three quarters at the next. */
@@ -115,9 +115,9 @@ int far Unit_Gold_Upkeep(int unit)
     owner = unit_list[unit].owner;
     upkeep = 0;
     if (!(unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC)) {
-        if (unit_list[unit].unit_type > 0x22) {
+        if (unit_list[unit].unit_type > UNIT_HERO_CHOSEN) {
             upkeep += unit_types[unit_list[unit].unit_type].upkeep;
-        } else if (!(hero_stats[owner][unit_list[unit].unit_type].abilities & HERO_NOBLE) && unit_list[unit].unit_type != 0x22) {
+        } else if (!(hero_stats[owner][unit_list[unit].unit_type].abilities & HERO_NOBLE) && unit_list[unit].unit_type != UNIT_HERO_CHOSEN) {
             upkeep += unit_types[unit_list[unit].unit_type].upkeep;
         }
     }
@@ -149,7 +149,7 @@ int far Army_Gold_Upkeep(int player)
         upkeep = 0;
     return upkeep;
 }
-/* A wizard's food upkeep: one per normal unit (type over 0x22, not fantastic) that is not undead. */
+/* A wizard's food upkeep: one per normal unit (type over UNIT_HERO_CHOSEN, not fantastic) that is not undead. */
 int far Army_Food_Upkeep(int player)
 {
     int i;
@@ -158,7 +158,7 @@ int far Army_Food_Upkeep(int player)
     upkeep = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && !(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) &&
-            unit_list[i].unit_type > 0x22 && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
+            unit_list[i].unit_type > UNIT_HERO_CHOSEN && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
             upkeep++;
     }
     return upkeep;
@@ -176,7 +176,7 @@ void far All_Armies_Food_Upkeep(int *upkeep)
            until Delete_Dead_Units, and -1 passes owner <= num_players, so it is counted in
            upkeep[-1], the stack word below the six counts; in Collect_Gold_Income, the only caller,
            that word is set again before anything reads it. */
-        if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > 0x22 &&
+        if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > UNIT_HERO_CHOSEN &&
             unit_list[i].owner <= num_players && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
             upkeep[unit_list[i].owner]++;
     }
@@ -254,7 +254,7 @@ int far Total_Mana_Upkeep(int player)
     return upkeep;
 }
 /* A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or
-   the Chosen (0x22), cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'. */
+   the Chosen, cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'. */
 int far Unit_Mana_Upkeep(int unit)
 {
     int i;
@@ -270,7 +270,7 @@ int far Unit_Mana_Upkeep(int unit)
         else
             upkeep += unit_types[unit_list[unit].unit_type].upkeep;
     }
-    if (unit_list[unit].unit_type == 0x22)
+    if (unit_list[unit].unit_type == UNIT_HERO_CHOSEN)
         upkeep += unit_types[unit_list[unit].unit_type].upkeep;
     if (unit_list[unit].owner < num_players && wizard_records[unit_list[unit].owner].conjurer > 0)
         upkeep = (upkeep * 3 + 3) / 4;
@@ -332,7 +332,7 @@ void far Remove_Unit(int unit, int mode)
 
     unused_owner = unit_list[unit].owner;
     unit_list[unit].level = Calc_Unit_Base_Level(unit);
-    if (mode == 1 || unit_list[unit].unit_type == 0x22) {  /* the Chosen */
+    if (mode == 1 || unit_list[unit].unit_type == UNIT_HERO_CHOSEN) {
         unit_list[unit].finished = 1;
         if (unit_list[unit].hero_idx > -1) {
             for (i = 0; i < 3; i++) {
@@ -367,7 +367,7 @@ void far Remove_Unit(int unit, int mode)
             }
         }
     }
-    unit_list[unit].owner = -1;
+    unit_list[unit].owner = PLAYER_NONE;
     unit_list[unit].plane = -1;
 }
 /* Sorts count signed bytes by insertion, largest first; nothing calls it. */
@@ -403,7 +403,7 @@ void far List_Square_Units(int x, int y, int plane, int *count, int *units)
     n = 0;
     *count = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner != -1 &&
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner != PLAYER_NONE &&
             unit_list[i].plane == plane) {
             units[n] = i;
             n = n + 1;  /* not n++, which compiles differently here */
@@ -422,8 +422,8 @@ int far Unused_Sum_Building_Field(int player)
     total = 0;
     for (city = 0; city < city_count; city++) {
         if (city_list[city].owner == player) {
-            for (building = 0; building < 36; building++) {
-                if (city_list[city].buildings[building] >= 1)
+            for (building = 0; building < NUM_BUILDINGS; building++) {
+                if (city_list[city].buildings[building] >= BUILT)
                     total += city_list[city].buildings[building] * building_data[building].unused_28;
             }
         }
@@ -516,33 +516,33 @@ int far Spell_Research_Bonus(int player, int spell)
     if (wizard_records[player].conjurer > 0 && spell_data[spell].type == 0)  /* summoning */
         bonus += 25;
     switch (realm) {
-    case 2:  /* Chaos */
+    case REALM_CHAOS:
         if (wizard_records[player].chaos_mastery > 0)
             bonus += 15;
-        if (wizard_records[player].spell_books[2] > 7)
-            bonus += (wizard_records[player].spell_books[2] - 7) * 10;
+        if (wizard_records[player].spell_books[REALM_CHAOS] > 7)
+            bonus += (wizard_records[player].spell_books[REALM_CHAOS] - 7) * 10;
         break;
-    case 0:  /* Nature */
+    case REALM_NATURE:
         if (wizard_records[player].nature_mastery > 0)
             bonus += 15;
-        if (wizard_records[player].spell_books[0] > 7)
-            bonus += (wizard_records[player].spell_books[0] - 7) * 10;
+        if (wizard_records[player].spell_books[REALM_NATURE] > 7)
+            bonus += (wizard_records[player].spell_books[REALM_NATURE] - 7) * 10;
         break;
-    case 1:  /* Sorcery */
+    case REALM_SORCERY:
         if (wizard_records[player].sorcery_mastery > 0)
             bonus += 15;
-        if (wizard_records[player].spell_books[1] > 7)
-            bonus += (wizard_records[player].spell_books[1] - 7) * 10;
+        if (wizard_records[player].spell_books[REALM_SORCERY] > 7)
+            bonus += (wizard_records[player].spell_books[REALM_SORCERY] - 7) * 10;
         break;
-    case 3:  /* Life */
-        if (wizard_records[player].spell_books[3] > 7)
-            bonus += (wizard_records[player].spell_books[3] - 7) * 10;
+    case REALM_LIFE:
+        if (wizard_records[player].spell_books[REALM_LIFE] > 7)
+            bonus += (wizard_records[player].spell_books[REALM_LIFE] - 7) * 10;
         break;
-    case 4:  /* Death */
-        if (wizard_records[player].spell_books[4] > 7)
-            bonus += (wizard_records[player].spell_books[4] - 7) * 10;
+    case REALM_DEATH:
+        if (wizard_records[player].spell_books[REALM_DEATH] > 7)
+            bonus += (wizard_records[player].spell_books[REALM_DEATH] - 7) * 10;
         break;
-    case 5:  /* Arcane */
+    case REALM_ARCANE:
         if (wizard_records[player].runemaster > 0)
             bonus += 25;
         break;
@@ -569,7 +569,7 @@ int far Wizard_Fame(int player)
                 fame += (unit_list[unit].level + 1) * 9 / 2;
         }
     }
-    if (wizard_records[player].enchantments[18] > 0)
+    if (wizard_records[player].enchantments[GLOBAL_JUST_CAUSE] > 0)
         fame += 10;
     fame += wizard_records[player].fame;
     return fame;
@@ -596,8 +596,8 @@ int far City_Building_Maintenance(int city)
     int maintenance;
 
     maintenance = 0;
-    for (building = 0; building < 36; building++) {
-        if (city_list[city].buildings[building] == 1 || city_list[city].buildings[building] == 0) {
+    for (building = 0; building < NUM_BUILDINGS; building++) {
+        if (city_list[city].buildings[building] == BUILT || city_list[city].buildings[building] == REPLACED) {
             if (building_data[building].maintenance < 0)
                 maintenance += abs(building_data[building].maintenance);
         }
@@ -637,8 +637,8 @@ int far Calc_Unit_Level(int unit)
             level = 3;
         if (wizard_records[unit_list[unit].owner].warlord > 0)
             level++;
-        /* Crusade (global enchantment 17), for a normal unit (below Magic Spirit, 0x9a) that is not undead */
-        if (wizard_records[unit_list[unit].owner].enchantments[17] > 0 && unit_list[unit].unit_type < 0x9a && (unit_list[unit].mutations & MUTATION_UNDEAD) == 0)
+        /* Crusade, for a normal unit (below UNIT_MAGIC_SPIRIT) that is not undead */
+        if (wizard_records[unit_list[unit].owner].enchantments[GLOBAL_CRUSADE] > 0 && unit_list[unit].unit_type < UNIT_MAGIC_SPIRIT && (unit_list[unit].mutations & MUTATION_UNDEAD) == 0)
             level++;
     }
     if (level > 8)
@@ -687,7 +687,7 @@ void far Move_Unit_Nearby_Or_Disband(int unit)
         was_human = 0;
     Move_Unit_Nearby_Or_Remove(unit);
     /* reason 3: " deserted to make room for new units" */
-    if (unit_list[unit].owner == -1 && was_human == 1 && num_disbanded_units < 20) {
+    if (unit_list[unit].owner == PLAYER_NONE && was_human == 1 && num_disbanded_units < 20) {
         disbanded_units[num_disbanded_units].unit_type = unit_list[unit].unit_type;
         disbanded_units[num_disbanded_units].reason = 3;
         num_disbanded_units++;
@@ -725,7 +725,7 @@ void far Make_Room_In_Group(int unit)
                 weakest = units[i];
             }
         }
-        if (unit_list[weakest].owner == 5)
+        if (unit_list[weakest].owner == PLAYER_NEUTRAL)
             Remove_Unit(weakest, 1);
         else
             Move_Unit_Nearby_Or_Disband(weakest);

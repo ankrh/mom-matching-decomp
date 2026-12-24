@@ -71,8 +71,8 @@ void far Show_Combat_Info_Panel(void)
     register int height;
 
     combat_structure = combat_map->structure;
-    combat_cloud_of_shadow = combat_map->city_enchantments[6];
-    combat_heavenly_light = combat_map->city_enchantments[0x15];
+    combat_cloud_of_shadow = combat_map->city_enchantments[CITY_SPELL_CLOUD_OF_SHADOW];
+    combat_heavenly_light = combat_map->city_enchantments[CITY_SPELL_HEAVENLY_LIGHT];
     Clear_Controls();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Combat_Info_Panel, 1);
@@ -86,23 +86,23 @@ void far Show_Combat_Info_Panel(void)
     Mark_Space(world_data_space);
     Mark_Space(screen_space);
     Allocate_Next_Space_Block(screen_space, 0x3DE);
-    combat_info_bottom_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x38, world_data_space);
-    combat_info_middle_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x39, world_data_space);
-    effect_frame_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x3B, world_data_space);
+    combat_info_bottom_picture = Append_LBX_Entry_To_Space(compix_lbx, 56, world_data_space);
+    combat_info_middle_picture = Append_LBX_Entry_To_Space(compix_lbx, 57, world_data_space);
+    effect_frame_picture = Append_LBX_Entry_To_Space(compix_lbx, 59, world_data_space);
     for (i = 0; i < 14; i++) {  /* the 14 effect pictures lie in memory one after another from crusade_picture */
-        (&crusade_picture)[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 0x2A, world_data_space);
+        (&crusade_picture)[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 42, world_data_space);
     }
-    combat_info_top_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x3A, screen_space);
+    combat_info_top_picture = Append_LBX_Entry_To_Space(compix_lbx, 58, screen_space);
     Fill_Combat_Effects();
-    combat_info_left = 0x32;
-    combat_info_top = 0xA;
+    combat_info_left = 50;
+    combat_info_top = 10;
     if (num_common_effects > 0) {
         height = num_common_effects / 2 * 19 + 9;
     } else {
         height = 4;
     }
     if (num_enchantment_rows > 0) {
-        height = combat_info_top + num_enchantment_rows * 20 + height + 0x15;
+        height = combat_info_top + num_enchantment_rows * 20 + height + 21;
     } else {
         height = combat_info_top + num_enchantment_rows * 20 + height;
     }
@@ -121,7 +121,7 @@ void far Show_Combat_Info_Panel(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        screen_area = Add_Click_Area(0, 0, 0x13F, 0xC7, escape_hotkey, -1);
+        screen_area = Add_Click_Area(0, 0, 319, 199, escape_hotkey, -1);
         key = Get_Input();
         if (key == screen_area) {
             done = -1;
@@ -164,20 +164,20 @@ void far Draw_Combat_Info_Panel(void)
         middle_y = 4;
     }
     middle_y = combat_info_top + middle_y;
-    Set_Window(0, 0, 0x13F, middle_y);
+    Set_Window(0, 0, 319, middle_y);
     Draw_Clipped_Picture(combat_info_left, combat_info_top, combat_info_top_picture);
     Reset_Window();
     if (num_enchantment_rows > 0) {
-        bottom_y = num_enchantment_rows * 20 + middle_y + 0x15;
+        bottom_y = num_enchantment_rows * 20 + middle_y + 21;
     } else {
         bottom_y = num_enchantment_rows * 20 + middle_y;
     }
-    Set_Window(0, 0, 0x13F, bottom_y);
+    Set_Window(0, 0, 319, bottom_y);
     Draw_Clipped_Picture(combat_info_left, middle_y, combat_info_middle_picture);
     if (num_enchantment_rows > 0) {
         Reset_Window();
     } else {
-        Set_Window(0, bottom_y, 0x13F, 0xC7);
+        Set_Window(0, bottom_y, 319, 199);
         bottom_y -= 2;
     }
     Draw_Clipped_Picture(combat_info_left, bottom_y, combat_info_bottom_picture);
@@ -190,43 +190,43 @@ void far Draw_Combat_Info_Panel(void)
     Set_Font_Space_Width(2);
     if (num_enchantment_rows > 0) {
         if (num_common_effects > 0) {
-            row_y = num_common_effects / 2 * 19 + 0xF;
+            row_y = num_common_effects / 2 * 19 + 15;
         } else {
-            row_y = 0xB;
+            row_y = 11;
         }
-        if (combat_opponent < 5) {  /* not the neutral player */
+        if (combat_opponent < PLAYER_NEUTRAL) {  /* not the neutral player */
             strcpy(text_buf, wizard_records[combat_opponent].name);
             strcat(text_buf, spells_suffix);
-            Draw_String_Centered(combat_info_left + 0x36, combat_info_top + row_y, text_buf);
+            Draw_String_Centered(combat_info_left + 54, combat_info_top + row_y, text_buf);
         }
         strcpy(text_buf, wizard_records[human_side].name);
         strcat(text_buf, spells_suffix);
-        Draw_String_Centered(combat_info_left + 0xAA, combat_info_top + row_y, text_buf);
+        Draw_String_Centered(combat_info_left + 170, combat_info_top + row_y, text_buf);
     }
     if (num_common_effects > 0) {
-        row_y = 0xA;
+        row_y = 10;
     } else {
-        row_y = 0x1A;
+        row_y = 26;
     }
     past_common = 0;
     for (i = 0; i < num_common_effects + num_enchantment_rows * 2; i++) {
         if (i >= num_common_effects && num_common_effects > 0 && past_common == 0) {
             past_common = 1;
-            row_y = 0x1F;
+            row_y = 31;
         }
-        x = combat_info_left + i % 2 * 0x70 + 0xB;
+        x = combat_info_left + i % 2 * 112 + 11;
         y = combat_info_top + row_y + i / 2 * 19;
         Draw_Picture(x - 1, y - 1, effect_frame_picture);
         if (combat_effects[i]->picture == -1) {
             continue;
         }
         Draw_Picture(x, y, combat_effects[i]->picture);
-        Draw_String(x + 0x14, y + 5, combat_effects[i]->name);
+        Draw_String(x + 20, y + 5, combat_effects[i]->name);
         help_regions[i].help_entry = combat_effects[i]->help_entry;
         help_regions[i].x1 = x;
         help_regions[i].y1 = y;
         help_regions[i].x2 = x + 100;
-        help_regions[i].y2 = y + 0xF;
+        help_regions[i].y2 = y + 15;
     }
 }
 /* Fills combat_effects for the combat info panel: the common effects, then each wizard's own
@@ -247,31 +247,31 @@ void far Fill_Combat_Effects(void)
     num_opponent_effects = 0;
     wizard = combat_opponent;
     for (side = 0; side < 2; side++) {
-        if (wizard < 5) {  /* not the neutral player */
-            if (wizard_records[wizard].enchantments[17] > 0) {
+        if (wizard < PLAYER_NEUTRAL) {  /* not the neutral player */
+            if (wizard_records[wizard].enchantments[GLOBAL_CRUSADE] > 0) {
                 combat_effects[slot]->picture = crusade_picture;
-                combat_effects[slot]->help_entry = 0x26E;
+                combat_effects[slot]->help_entry = 622;
                 strcpy(combat_effects[slot]->name, crusade_name);
                 num_combat_effects++;
                 slot += 2;
             }
-            if (wizard_records[wizard].enchantments[19] > 0) {
+            if (wizard_records[wizard].enchantments[GLOBAL_HOLY_ARMS] > 0) {
                 combat_effects[slot]->picture = holy_arms_picture;
-                combat_effects[slot]->help_entry = 0x26F;
+                combat_effects[slot]->help_entry = 623;
                 strcpy(combat_effects[slot]->name, holy_arms_name);
                 num_combat_effects++;
                 slot += 2;
             }
-            if (wizard_records[wizard].enchantments[21] > 0) {
+            if (wizard_records[wizard].enchantments[GLOBAL_CHARM_OF_LIFE] > 0) {
                 combat_effects[slot]->picture = charm_of_life_picture;
-                combat_effects[slot]->help_entry = 0x270;
+                combat_effects[slot]->help_entry = 624;
                 strcpy(combat_effects[slot]->name, charm_of_life_name);
                 num_combat_effects++;
                 slot += 2;
             }
-            if (wizard_records[wizard].enchantments[2] > 0) {
+            if (wizard_records[wizard].enchantments[GLOBAL_ZOMBIE_MASTERY] > 0) {
                 combat_effects[slot]->picture = zombie_mastery_picture;
-                combat_effects[slot]->help_entry = 0x271;
+                combat_effects[slot]->help_entry = 625;
                 strcpy(combat_effects[slot]->name, zombie_mastery_name);
                 num_combat_effects++;
                 slot += 2;
@@ -304,19 +304,19 @@ void far Fill_Common_Combat_Effects(void)
     switch (combat_structure) {
     case 9:
         combat_effects[slot]->picture = dispels_non_sorcery_picture;
-        combat_effects[slot]->help_entry = 0x264;
+        combat_effects[slot]->help_entry = 612;
         strcpy(combat_effects[slot]->name, dispels_non_sorcery_text);
         slot++;
         break;
     case 10:
         combat_effects[slot]->picture = dispels_non_chaos_picture;
-        combat_effects[slot]->help_entry = 0x265;
+        combat_effects[slot]->help_entry = 613;
         strcpy(combat_effects[slot]->name, dispels_non_chaos_text);
         slot++;
         break;
     case 11:
         combat_effects[slot]->picture = dispels_non_nature_picture;
-        combat_effects[slot]->help_entry = 0x266;
+        combat_effects[slot]->help_entry = 614;
         strcpy(combat_effects[slot]->name, dispels_non_nature_text);
         slot++;
         break;
@@ -324,19 +324,19 @@ void far Fill_Common_Combat_Effects(void)
     switch (combat_node_aura) {
     case 0:
         combat_effects[slot]->picture = sorcery_node_aura_picture;
-        combat_effects[slot]->help_entry = 0x267;
+        combat_effects[slot]->help_entry = 615;
         strcpy(combat_effects[slot]->name, sorcery_node_aura_name);
         slot++;
         break;
     case 1:
         combat_effects[slot]->picture = nature_node_aura_picture;
-        combat_effects[slot]->help_entry = 0x269;
+        combat_effects[slot]->help_entry = 617;
         strcpy(combat_effects[slot]->name, nature_node_aura_name);
         slot++;
         break;
     case 2:
         combat_effects[slot]->picture = chaos_node_aura_picture;
-        combat_effects[slot]->help_entry = 0x268;
+        combat_effects[slot]->help_entry = 616;
         strcpy(combat_effects[slot]->name, chaos_node_aura_name);
         slot++;
         break;
@@ -344,31 +344,31 @@ void far Fill_Common_Combat_Effects(void)
     if (combat_target_type == 1) {  /* a city */
         if (combat_cloud_of_shadow > 0) {
             combat_effects[slot]->picture = cloud_of_darkness_picture;
-            combat_effects[slot]->help_entry = 0x26A;
+            combat_effects[slot]->help_entry = 618;
             strcpy(combat_effects[slot]->name, "Cloud Of Darkness");
             slot++;
         }
         if (combat_heavenly_light > 0) {
             combat_effects[slot]->picture = holy_light_picture;
-            combat_effects[slot]->help_entry = 0x26B;
+            combat_effects[slot]->help_entry = 619;
             strcpy(combat_effects[slot]->name, "Holy Light");
             slot++;
         }
     }
     /* Chaos Surge and Eternal Night act on every combat, whichever wizard cast them */
     for (i = 0; i < 6; i++) {
-        if (wizard_records[i].enchantments[10] > 0) {
+        if (wizard_records[i].enchantments[GLOBAL_CHAOS_SURGE] > 0) {
             combat_effects[slot]->picture = chaos_surge_picture;
-            combat_effects[slot]->help_entry = 0x26C;
+            combat_effects[slot]->help_entry = 620;
             strcpy(combat_effects[slot]->name, "Chaos Surge");
             slot++;
             break;
         }
     }
     for (i = 0; i < 6; i++) {
-        if (wizard_records[i].enchantments[0] > 0) {
+        if (wizard_records[i].enchantments[GLOBAL_ETERNAL_NIGHT] > 0) {
             combat_effects[slot]->picture = eternal_night_picture;
-            combat_effects[slot]->help_entry = 0x26D;
+            combat_effects[slot]->help_entry = 621;
             strcpy(combat_effects[slot]->name, "Eternal Night");
             slot++;
             break;
@@ -394,17 +394,17 @@ int far Count_Combat_Effects(void)
     count = 0;
     wizard = combat_opponent;
     for (i = 0; i < 2; i++) {  /* the opponent, then the human player */
-        if (wizard < 5) {  /* not the neutral player */
-            if (wizard_records[wizard].enchantments[17] > 0) {  /* Crusade */
+        if (wizard < PLAYER_NEUTRAL) {  /* not the neutral player */
+            if (wizard_records[wizard].enchantments[GLOBAL_CRUSADE] > 0) {
                 count++;
             }
-            if (wizard_records[wizard].enchantments[19] > 0) {  /* Holy Arms */
+            if (wizard_records[wizard].enchantments[GLOBAL_HOLY_ARMS] > 0) {
                 count++;
             }
-            if (wizard_records[wizard].enchantments[21] > 0) {  /* Charm Of Life */
+            if (wizard_records[wizard].enchantments[GLOBAL_CHARM_OF_LIFE] > 0) {
                 count++;
             }
-            if (wizard_records[wizard].enchantments[2] > 0) {  /* Zombie Mastery */
+            if (wizard_records[wizard].enchantments[GLOBAL_ZOMBIE_MASTERY] > 0) {
                 count++;
             }
         }
@@ -434,21 +434,21 @@ int far Count_Combat_Effects(void)
         break;
     }
     if (combat_target_type == 1) {  /* a city */
-        if (combat_map->city_enchantments[6] > 0) {  /* Cloud Of Shadow */
+        if (combat_map->city_enchantments[CITY_SPELL_CLOUD_OF_SHADOW] > 0) {
             count++;
         }
-        if (combat_map->city_enchantments[0x15] > 0) {  /* Heavenly Light */
+        if (combat_map->city_enchantments[CITY_SPELL_HEAVENLY_LIGHT] > 0) {
             count++;
         }
     }
     for (i = 0; i < 6; i++) {
-        if (wizard_records[i].enchantments[10] > 0) {  /* Chaos Surge */
+        if (wizard_records[i].enchantments[GLOBAL_CHAOS_SURGE] > 0) {
             count++;
             break;
         }
     }
     for (i = 0; i < 6; i++) {
-        if (wizard_records[i].enchantments[0] > 0) {  /* Eternal Night */
+        if (wizard_records[i].enchantments[GLOBAL_ETERNAL_NIGHT] > 0) {
             count++;
             break;
         }
@@ -502,7 +502,7 @@ void far Draw_Unit_Figures_Picture(int unit)
     int facing;
 
     unit_figures_picture = Allocate_Next_Space_Block(world_data_space, 0x7C);
-    if (battle_units[unit].status != 0) {
+    if (battle_units[unit].status != BATTLE_ACTIVE) {
         return;
     }
     /* LATENT BUG: the picture of a unit teleporting, merging or appearing would overwrite the first
@@ -653,7 +653,7 @@ int far Activate_Nearest_Battle_Unit(int owner)
     active_y = battle_units[active_battle_unit].y;
     num_own_units = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0 && battle_units[i].owner == owner) {
+        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == owner) {
             num_own_units++;
         }
     }
@@ -668,7 +668,7 @@ int far Activate_Nearest_Battle_Unit(int owner)
     num_seen = 0;
     while (done == 0) {
         unit = next_unit;
-        if (battle_units[unit].status == 0 && battle_units[unit].owner == owner) {
+        if (battle_units[unit].status == BATTLE_ACTIVE && battle_units[unit].owner == owner) {
             if (battle_units[unit].moves > 0) {
                 /* the battlefield does not wrap; 60 is the overland width */
                 distance = Wrapped_Distance(active_x, active_y, battle_units[unit].x, battle_units[unit].y, 60);
@@ -772,8 +772,8 @@ void far Allocate_Combat_Tables_And_Icons(void)
     combat_wait_button = Append_LBX_Entry_To_Space(compix_lbx, 2, screen_space);
     combat_done_button = Append_LBX_Entry_To_Space(compix_lbx, 3, screen_space);
     combat_auto_button = Append_LBX_Entry_To_Space(compix_lbx, 4, screen_space);
-    combat_info_button = Append_LBX_Entry_To_Space(compix_lbx, 0x14, screen_space);
-    combat_flee_button = Append_LBX_Entry_To_Space(compix_lbx, 0x15, screen_space);
+    combat_info_button = Append_LBX_Entry_To_Space(compix_lbx, 20, screen_space);
+    combat_flee_button = Append_LBX_Entry_To_Space(compix_lbx, 21, screen_space);
     combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
@@ -783,33 +783,33 @@ void far Allocate_Combat_Tables_And_Icons(void)
     combat_enchantment_icons[2] = Append_LBX_Entry_To_Space(compix_lbx, 7, screen_space);
     combat_enchantment_icons[3] = Append_LBX_Entry_To_Space(compix_lbx, 8, screen_space);
     combat_enchantment_icons[4] = Append_LBX_Entry_To_Space(compix_lbx, 9, screen_space);
-    combat_enchantment_icons[5] = Append_LBX_Entry_To_Space(compix_lbx, 0xA, screen_space);
-    combat_enchantment_icons[6] = Append_LBX_Entry_To_Space(compix_lbx, 0xB, screen_space);
-    combat_enchantment_icons[7] = Append_LBX_Entry_To_Space(compix_lbx, 0xC, screen_space);
-    combat_enchantment_icons[8] = Append_LBX_Entry_To_Space(compix_lbx, 0xD, screen_space);
-    combat_enchantment_icons[9] = Append_LBX_Entry_To_Space(compix_lbx, 0xE, screen_space);
-    combat_enchantment_icons[10] = Append_LBX_Entry_To_Space(compix_lbx, 0xF, screen_space);
-    combat_enchantment_icons[11] = Append_LBX_Entry_To_Space(compix_lbx, 0x29, screen_space);
-    combat_enchantment_icons[12] = Append_LBX_Entry_To_Space(compix_lbx, 0x3C, screen_space);
-    combat_enchantment_icons[13] = Append_LBX_Entry_To_Space(compix_lbx, 0x4F, screen_space);
-    combat_enchantment_icons[14] = Append_LBX_Entry_To_Space(compix_lbx, 0x50, screen_space);
-    combat_cancel_button = Append_LBX_Entry_To_Space(compix_lbx, 0x16, screen_space);
-    combat_spell_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x17, screen_space);
-    combat_wait_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x18, screen_space);
-    combat_done_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1C, screen_space);
-    unused_combat_auto_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1A, screen_space);
-    combat_info_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x19, screen_space);
-    combat_flee_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1B, screen_space);
+    combat_enchantment_icons[5] = Append_LBX_Entry_To_Space(compix_lbx, 10, screen_space);
+    combat_enchantment_icons[6] = Append_LBX_Entry_To_Space(compix_lbx, 11, screen_space);
+    combat_enchantment_icons[7] = Append_LBX_Entry_To_Space(compix_lbx, 12, screen_space);
+    combat_enchantment_icons[8] = Append_LBX_Entry_To_Space(compix_lbx, 13, screen_space);
+    combat_enchantment_icons[9] = Append_LBX_Entry_To_Space(compix_lbx, 14, screen_space);
+    combat_enchantment_icons[10] = Append_LBX_Entry_To_Space(compix_lbx, 15, screen_space);
+    combat_enchantment_icons[11] = Append_LBX_Entry_To_Space(compix_lbx, 41, screen_space);
+    combat_enchantment_icons[12] = Append_LBX_Entry_To_Space(compix_lbx, 60, screen_space);
+    combat_enchantment_icons[13] = Append_LBX_Entry_To_Space(compix_lbx, 79, screen_space);
+    combat_enchantment_icons[14] = Append_LBX_Entry_To_Space(compix_lbx, 80, screen_space);
+    combat_cancel_button = Append_LBX_Entry_To_Space(compix_lbx, 22, screen_space);
+    combat_spell_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 23, screen_space);
+    combat_wait_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 24, screen_space);
+    combat_done_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 28, screen_space);
+    unused_combat_auto_disabled = Append_LBX_Entry_To_Space(compix_lbx, 26, screen_space);
+    combat_info_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 25, screen_space);
+    combat_flee_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 27, screen_space);
     for (i = 0; i < 9; i++) {
-        active_unit_attack_icons[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 0x1D, screen_space);
+        active_unit_attack_icons[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 29, screen_space);
     }
     for (i = 0; i < 3; i++) {
-        movement_icons[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 0x26, screen_space);
+        movement_icons[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 38, screen_space);
     }
     for (i = 0; i < 18; i++) {
-        combat_stat_icons[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 0x3D, screen_space);
+        combat_stat_icons[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 61, screen_space);
     }
-    damage_bar_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x12, screen_space);
+    damage_bar_picture = Append_LBX_Entry_To_Space(compix_lbx, 18, screen_space);
     Mark_Space(screen_space);
     for (i = 0; i < 18; i++) {
         figure_pictures[i] = Allocate_Next_Space_Block(screen_space, 0x37);

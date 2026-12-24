@@ -26,13 +26,13 @@ void far Start_Combat_Turn(void)
     mouse_battle_unit = -1;
     computer_side_moved = 0;
     Apply_Mana_Leak();
-    if (combat_wide_enchantments[0x12])     /* the attacker's Call Lightning */
+    if (combat_wide_enchantments[COMBAT_WIDE_CALL_LIGHTNING])     /* the attacker's Call Lightning */
         Apply_Call_Lightning(combat_attacker);
-    if (combat_wide_enchantments[0x13])     /* the defender's */
+    if (combat_wide_enchantments[COMBAT_WIDE_CALL_LIGHTNING + 1])     /* the defender's */
         Apply_Call_Lightning(combat_defender);
-    if (combat_wide_enchantments[0x08])     /* the attacker's Wrack */
+    if (combat_wide_enchantments[COMBAT_WIDE_WRACK])     /* the attacker's Wrack */
         Apply_Wrack(combat_attacker);
-    if (combat_wide_enchantments[0x09])     /* the defender's */
+    if (combat_wide_enchantments[COMBAT_WIDE_WRACK + 1])     /* the defender's */
         Apply_Wrack(combat_defender);
     saved_active_unit = active_battle_unit;
     Move_Vortexes();
@@ -41,7 +41,7 @@ void far Start_Combat_Turn(void)
     Add_Collateral_Damage();
     for (i = 0; i < num_battle_units; i++) {
         battle_units[i].times_attacked = 0;
-        if (battle_units[i].status != 0)
+        if (battle_units[i].status != BATTLE_ACTIVE)
             continue;
         Calculate_Battle_Unit_Stats(&battle_units[i]);
         Apply_Combat_Effects(&battle_units[i]);
@@ -55,8 +55,8 @@ void far Start_Combat_Turn(void)
         /* BUG: a Death Immune unit that fails the roll cowers under Terror like any other, though
            Death Immunity negates all spells that cause fear. Death Immunity is not checked before
            Roll_Resist. Fixed in CP 1.60 (W440FIX). */
-        if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||
-            (combat_wide_enchantments[0x11] && battle_units[i].owner == combat_attacker)) {
+        if ((combat_wide_enchantments[COMBAT_WIDE_TERROR] && battle_units[i].owner == combat_defender) ||
+            (combat_wide_enchantments[COMBAT_WIDE_TERROR + 1] && battle_units[i].owner == combat_attacker)) {
             roll = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[SPELL_TERROR].realm);
             if (roll > 0) {
                 battle_units[i].action = 4;
@@ -64,8 +64,8 @@ void far Start_Combat_Turn(void)
             }
         }
         /* Entangle, cast by the other side: one move (two half moves) less */
-        if ((combat_wide_enchantments[0x18] && battle_units[i].owner == combat_defender) ||
-            (combat_wide_enchantments[0x19] && battle_units[i].owner == combat_attacker)) {
+        if ((combat_wide_enchantments[COMBAT_WIDE_ENTANGLE] && battle_units[i].owner == combat_defender) ||
+            (combat_wide_enchantments[COMBAT_WIDE_ENTANGLE + 1] && battle_units[i].owner == combat_attacker)) {
             if (battle_units[i].moves > 0)
                 battle_units[i].moves -= 2;
             if (battle_units[i].moves < 1)
@@ -80,7 +80,7 @@ void far Start_Combat_Turn(void)
                Fixed in CP 1.60 (W784FIX). */
             if (battle_units[i].ranged_attack_type / 10 == 2)
                 roll = battle_units[i].melee > battle_units[i].range ? battle_units[i].melee : battle_units[i].range;
-            else if (battle_units[i].ranged_attack_type > 100)
+            else if (battle_units[i].ranged_attack_type > RANGED_THROWN)
                 roll = battle_units[i].melee + battle_units[i].range;
             else
                 roll = battle_units[i].melee;
@@ -121,7 +121,7 @@ void far Start_Combat_Turn(void)
             (battle_units[i].item_enchantments & ENCHANTMENT_REGENERATION) ||
             (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_REGENERATION) ||
             (battle_units[i].abilities & ABILITY_REGENERATION)) {
-            if (battle_units[i].status == 0)
+            if (battle_units[i].status == BATTLE_ACTIVE)
                 Heal_Battle_Unit(i, 1, 0);
         }
     }
@@ -190,14 +190,14 @@ int far Move_Battle_Unit(int unit, int x, int y)
     unused_owner = battle_units[unit].owner;
     Load_Combat_Move_Costs(unit);
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0)
+        if (battle_units[i].status == BATTLE_ACTIVE)
             combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
     }
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     if (combat_map->structure != 0)
         combat_move_costs[11 * 21 + 6] = 0xFF;
-    if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
+    if (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0)
         Block_Moves_Through_City_Walls(unit);
     teleports_or_merges = 0;
     kind = Get_Teleporting_Or_Merging(unit);
@@ -236,7 +236,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
             if (sound_effects == 1)
                 Play_Music_Or_Sound(silent_sound);
             Apply_Wall_Of_Fire_Damage(unit);
-            if (battle_units[unit].status > 0)      /* the Wall of Fire killed it */
+            if (battle_units[unit].status > BATTLE_ACTIVE)      /* the Wall of Fire killed it */
                 break;
             battle_units[unit].move_step = 0;
             battle_units[unit].x = combat_path_x[step];
@@ -302,7 +302,7 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
 
     target = combat_grid[y][x];
     if (target == 99 || (target >= 0 && battle_units[target].owner != battle_units[unit].owner &&
-                         battle_units[target].status == 0)) {
+                         battle_units[target].status == BATTLE_ACTIVE)) {
         if (target == 99) {
             target_x = x;
             target_y = y;
@@ -364,14 +364,14 @@ void far Fill_Combat_Grid(void)
 
     Load_Combat_Move_Costs(active_battle_unit);
     for (x = 0; x < num_battle_units; x++) {
-        if (battle_units[x].status == 0)
+        if (battle_units[x].status == BATTLE_ACTIVE)
             combat_move_costs[battle_units[x].y * 21 + battle_units[x].x] = 0xFF;
     }
     for (x = 0; x < num_vortexes; x++)
         combat_move_costs[vortexes[x].y * 21 + vortexes[x].x] = 0xFF;
     if (combat_map->structure != 0)
         combat_move_costs[11 * 21 + 6] = 0xFF;
-    if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
+    if (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0)
         Block_Moves_Through_City_Walls(active_battle_unit);
     teleports_or_merges = 0;
     kind = Get_Teleporting_Or_Merging(active_battle_unit);
@@ -395,7 +395,7 @@ void far Fill_Combat_Grid(void)
         }
     }
     for (x = 0; x < num_battle_units; x++) {
-        if (battle_units[x].status == 0 && battle_units[x].picture_effect != 5)    /* 5: hidden by Invisibility */
+        if (battle_units[x].status == BATTLE_ACTIVE && battle_units[x].picture_effect != 5)    /* 5: hidden by Invisibility */
             combat_grid[battle_units[x].y][battle_units[x].x] = x;
     }
     reach = 0;
@@ -440,7 +440,7 @@ int far Battle_Unit_Is_Visible(int unit)
             visible = 1;
         if (!visible) {
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner != owner) {
+                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != owner) {
                     distance = Battle_Unit_Distance(unit, i);
                     if (distance < 2)
                         visible = 1;
@@ -459,7 +459,7 @@ int far Add_Collateral_Damage(void)
     if (combat_target_type != 1)
         return 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0 && battle_units[i].owner == combat_attacker &&
+        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == combat_attacker &&
             Battle_Unit_Within_City_Walls(i) == 1)
             collateral_damage++;
     }

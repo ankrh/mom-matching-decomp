@@ -23,7 +23,7 @@ messages name `Allocate_Space()` and `Allocate_Next_Block()`.
 
 ## The world
 
-Constants: `PLANE_`, `TERRAIN_`, `SPECIAL_`, `LAIR_`.
+Constants: `PLANE_`, `TERRAIN_`, `SPECIAL_`, `LAIR_`, `NODE_`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -81,7 +81,7 @@ Constants: `PLANE_`, `TERRAIN_`, `SPECIAL_`, `LAIR_`.
 
 ## Wizards
 
-Constants: `WIZARD_` (portraits), `RETORT_`, `REALM_` (see Spells), `PERSONALITY_`, `OBJECTIVE_`, `ADVISOR_`.
+Constants: `PLAYER_` (owners that are no wizard), `WIZARD_` (portraits), `RETORT_`, `REALM_` (see Spells), `PERSONALITY_`, `OBJECTIVE_`, `ADVISOR_`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -201,7 +201,7 @@ Constants: `TREATY_`, `RELATION_`.
 
 ## Cities
 
-Constants: `CITY_` (sizes), `BUILDING_`.
+Constants: `CITY_` (sizes), `BUILDING_`, `FEATURE_` (what else stands in the city view); a building is `NOT_BUILT`, `REPLACED`, `BUILT` or `SOLD`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -273,7 +273,7 @@ Buildings, in BUILDDAT.LBX's order. The game writes the guilds with an apostroph
 
 ## Units
 
-Constants: `UNIT_` (unit types), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities).
+Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -572,7 +572,7 @@ Heroes. The game names a hero's unit type for its kind and gives it a name from 
 
 ## Spells
 
-Constants: `REALM_`, `RARITY_`, `SPELL_`.
+Constants: `REALM_`, `RARITY_`, `SPELL_`, `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order).
 
 | Term | Identifier | Note |
 |---|---|---|

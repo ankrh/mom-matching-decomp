@@ -7,7 +7,7 @@ void far Clear_Visible_Squares(int plane)
     register int size = 2400;  /* 60 x 40 squares, one bit each */
     register int i;
     size = size / 8;
-    if (plane == 0) {
+    if (plane == PLANE_ARCANUS) {
         for (i = 0; i < size; i++)
             square_visible_arcanus[i] = 0;
     } else {
@@ -21,7 +21,7 @@ int far Square_Is_Visible(register int x, register int y, int plane)
 {
     int in_sight, explored, bit;
     bit = y * 60 + x;
-    if (plane == 0)
+    if (plane == PLANE_ARCANUS)
         in_sight = Far_Test_Bit(bit, square_visible_arcanus);
     else
         in_sight = Far_Test_Bit(bit, square_visible_myrror);
@@ -36,7 +36,7 @@ int far Square_Is_Visible(register int x, register int y, int plane)
 void far Set_Square_Visible(int x, int y, int plane)
 {
     register int bit = y * 60 + x;
-    if (plane == 0)
+    if (plane == PLANE_ARCANUS)
         Far_Set_Bit(bit, square_visible_arcanus);
     else
         Far_Set_Bit(bit, square_visible_myrror);
@@ -46,7 +46,7 @@ void far Set_Square_Visible(int x, int y, int plane)
 void far Unused_Clear_Square_Visible(int x, int y, int plane)
 {
     register int bit = y * 60 + x;
-    if (plane == 0)
+    if (plane == PLANE_ARCANUS)
         Far_Clear_Bit(bit, square_visible_arcanus);
     else
         Far_Clear_Bit(bit, square_visible_myrror);
@@ -61,10 +61,10 @@ void far Update_Visible_Squares(void)
 {
     int y, pass, range;
     register int i, plane;  /* i is the square's column, then the unit or city */
-    plane = 0;
+    plane = PLANE_ARCANUS;
     for (pass = 0; pass < 2; pass++) {
         Clear_Visible_Squares(plane);
-        if (wizard_records[human_player].enchantments[7] != 0) {  /* Nature Awareness */
+        if (wizard_records[human_player].enchantments[GLOBAL_NATURE_AWARENESS] != 0) {
             for (y = 0; y < 40; y++) {
                 for (i = 0; i < 60; i++) {
                     if (Square_Is_Explored(i, y, plane) == 1)
@@ -84,7 +84,7 @@ void far Update_Visible_Squares(void)
                         Items_Give_Wind_Walking(i) == 1 || Items_Give_Flight(i) == 1) {
                         if (range < 2)
                             range = 2;
-                    } else if (unit_list[i].order == 1) {  /* patrol */
+                    } else if (unit_list[i].order == ORDER_PATROL) {
                         range++;
                     }
                     Set_Squares_Visible_In_Range(unit_list[i].x, unit_list[i].y, plane, range);
@@ -94,23 +94,23 @@ void far Update_Visible_Squares(void)
                 if (city_list[i].owner == human_player &&
                     (city_list[i].plane == plane || city_list[i].plane == 2)) {
                     range = 2;
-                    if (city_list[i].buildings[35] != -1)  /* City Walls */
+                    if (city_list[i].buildings[BUILDING_CITY_WALLS] != NOT_BUILT)
                         range = 3;
-                    if (city_list[i].city_spells[14] != 0)  /* Nature's Eye */
+                    if (city_list[i].city_spells[CITY_SPELL_NATURES_EYE] != 0)
                         range = 5;
                     /* BUG: a city with an Oracle under Nature's Eye sees 4 squares, not Nature's
                        Eye's 5. The Oracle is tested after Nature's Eye and sets range to 4 over
                        its 5. Fixed in CP 1.60 (W636FIX). */
-                    if (city_list[i].buildings[18] != -1)  /* Oracle */
+                    if (city_list[i].buildings[BUILDING_ORACLE] != NOT_BUILT)
                         range = 4;
                     Set_Squares_Visible_In_Range(city_list[i].x, city_list[i].y, plane, range);
                 }
             }
             for (i = 0; i < city_count; i++) {
-                if (city_list[i].owner != human_player && city_list[i].owner != 5 &&  /* 5 neutral */
+                if (city_list[i].owner != human_player && city_list[i].owner != PLAYER_NEUTRAL &&
                     (city_list[i].plane == plane || city_list[i].plane == 2) &&
                     Square_Is_Visible(city_list[i].x, city_list[i].y, plane) == 1 &&
-                    city_list[i].owner < 5) {
+                    city_list[i].owner < PLAYER_NEUTRAL) {
                     wizard_records[human_player].contacted[city_list[i].owner] = 1;
                     wizard_records[city_list[i].owner].contacted[human_player] = 1;
                 }
@@ -118,7 +118,7 @@ void far Update_Visible_Squares(void)
             for (i = 0; i < unit_count; i++)
                 Contact_Visible_Unit_Owner(i, plane);
         }
-        plane = 1;
+        plane = PLANE_MYRROR;
     }
 }
 
@@ -155,8 +155,8 @@ int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)
    in a tower), in the human player's sight there, and not under Invisibility. */
 void far Contact_Visible_Unit_Owner(register int unit, register int plane)
 {
-    if (unit_list[unit].owner != human_player && unit_list[unit].owner != -1 &&
-        unit_list[unit].owner != 5 &&
+    if (unit_list[unit].owner != human_player && unit_list[unit].owner != PLAYER_NONE &&
+        unit_list[unit].owner != PLAYER_NEUTRAL &&
         (unit_list[unit].plane == plane || unit_list[unit].in_tower == 1) &&
         (unit_list[unit].enchantments & ENCHANTMENT_INVISIBILITY) == 0 &&
         Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, plane) == 1) {

@@ -11,7 +11,7 @@ char unused_C970[2];
 /*
  * Animates, in four frames of the "book" animation, the spell book's leaf turning from
  * cur_spell_book_page: forward a pair (direction 1), back a pair (0), or on to the research pages
- * at research_spell_book_page (0x29A). Rows 8-15 of spell_descriptions must hold the pair turned to.
+ * at research_spell_book_page (666). Rows 8-15 of spell_descriptions must hold the pair turned to.
  */
 void far Animate_Spell_Book_Page_Turn(register int direction)
 {
@@ -41,9 +41,9 @@ void far Animate_Spell_Book_Page_Turn(register int direction)
         else
             page = cur_spell_book_page - 2;
         Draw_Spell_Book_Page(page, bitmap, 1);
-        Draw_Bitmap_Clipped(0x19, -20, bitmap);
+        Draw_Bitmap_Clipped(25, -20, bitmap);
         if (page != 0 && spell_book_mode > 1)
-            Draw_Picture(0xF, 9, realm_bar_segment_pictures[9]);
+            Draw_Picture(15, 9, realm_bar_segment_pictures[9]);
         /* the right-hand page lying under it */
         if (direction == 1)
             page = cur_spell_book_page + 3;
@@ -52,9 +52,9 @@ void far Animate_Spell_Book_Page_Turn(register int direction)
         else
             page = research_spell_book_page + 1;
         Draw_Spell_Book_Page(page, bitmap, 0);
-        Draw_Bitmap_Clipped(0xAD, -20, bitmap);
+        Draw_Bitmap_Clipped(173, -20, bitmap);
         if (num_spell_book_pages - 2 > page && spell_book_mode > 1)
-            Draw_Picture(0x121, 9, realm_bar_segment_pictures[8]);
+            Draw_Picture(289, 9, realm_bar_segment_pictures[8]);
         if (direction == 0)
             Set_EMM_Animation_Frame(3 - frame);
         Draw_EMM_Animation();
@@ -70,7 +70,7 @@ void far Animate_Spell_Book_Page_Turn(register int direction)
         } else if (direction == 1) {
             page = cur_spell_book_page + 2;
             left_page = 1;
-        } else if (direction == 0x29A) {
+        } else if (direction == 666) {
             page = research_spell_book_page;
             left_page = 1;
         } else {
@@ -82,44 +82,44 @@ void far Animate_Spell_Book_Page_Turn(register int direction)
         /* bend the leaf: the right-hand page lifting, rising, then falling to the left, landing */
         if ((direction >= 1 && frame == 0) || (direction == 0 && frame == 3)) {
             Shear_Bitmap_Columns(0, 0, 4, -6, bitmap);
-            Shear_Bitmap_Columns(5, -7, 0xC, -0xC, bitmap);
-            Shear_Bitmap_Columns(0xD, -0xD, 0x1D, -0x13, bitmap);
-            Shear_Bitmap_Columns(0x1E, -0x13, 0x29, -0x13, bitmap);
-            Shear_Bitmap_Columns(0x2A, -0x13, 0x43, -0xE, bitmap);
-            Shear_Bitmap_Columns(0x44, -0xD, 0x54, -7, bitmap);
-            Shear_Bitmap_Columns(0x55, -6, 0x73, 8, bitmap);
-            Draw_Bitmap_Clipped(0xA5, -0x18, bitmap);
+            Shear_Bitmap_Columns(5, -7, 12, -12, bitmap);
+            Shear_Bitmap_Columns(13, -13, 29, -19, bitmap);
+            Shear_Bitmap_Columns(30, -19, 41, -19, bitmap);
+            Shear_Bitmap_Columns(42, -19, 67, -14, bitmap);
+            Shear_Bitmap_Columns(68, -13, 84, -7, bitmap);
+            Shear_Bitmap_Columns(85, -6, 115, 8, bitmap);
+            Draw_Bitmap_Clipped(165, -24, bitmap);
         }
         if ((direction >= 1 && frame == 1) || (direction == 0 && frame == 2)) {
             Shear_Bitmap_Columns(0, -4, 5, -9, bitmap);
-            Shear_Bitmap_Columns(6, -0xA, 0xE, -0x12, bitmap);
-            Shear_Bitmap_Columns(0xF, -0x13, 0x20, -0x1A, bitmap);
-            Shear_Bitmap_Columns(0x21, -0x1A, 0x2A, -0x1C, bitmap);
-            Shear_Bitmap_Columns(0x2B, -0x1C, 0x38, -0x19, bitmap);
-            Shear_Bitmap_Columns(0x39, -0x19, 0x45, -0x12, bitmap);
-            Shear_Bitmap_Columns(0x46, -0x12, 0x4C, -0xC, bitmap);
-            Draw_Bitmap_Clipped(0xA5, -0x1A, bitmap);
+            Shear_Bitmap_Columns(6, -10, 14, -18, bitmap);
+            Shear_Bitmap_Columns(15, -19, 32, -26, bitmap);
+            Shear_Bitmap_Columns(33, -26, 42, -28, bitmap);
+            Shear_Bitmap_Columns(43, -28, 56, -25, bitmap);
+            Shear_Bitmap_Columns(57, -25, 69, -18, bitmap);
+            Shear_Bitmap_Columns(70, -18, 76, -12, bitmap);
+            Draw_Bitmap_Clipped(165, -26, bitmap);
         }
         if ((direction >= 1 && frame == 2) || (direction == 0 && frame == 1)) {
-            Shear_Bitmap_Columns(0, -0x14, 6, -0x19, bitmap);
-            Shear_Bitmap_Columns(7, -0x19, 0x10, -0x1E, bitmap);
-            Shear_Bitmap_Columns(0x11, -0x1E, 0x18, -0x20, bitmap);
-            Shear_Bitmap_Columns(0x19, -0x20, 0x20, -0x21, bitmap);
-            Shear_Bitmap_Columns(0x21, -0x21, 0x2F, -0x1D, bitmap);
-            Shear_Bitmap_Columns(0x30, -0x1D, 0x3D, -0x15, bitmap);
-            Shear_Bitmap_Columns(0x3E, -0x14, 0x46, -0xC, bitmap);
-            Shear_Bitmap_Columns(0x47, -0xB, 0x4B, 0, bitmap);
-            Draw_Bitmap_Clipped(0x50, -0x14, bitmap);
+            Shear_Bitmap_Columns(0, -20, 6, -25, bitmap);
+            Shear_Bitmap_Columns(7, -25, 16, -30, bitmap);
+            Shear_Bitmap_Columns(17, -30, 24, -32, bitmap);
+            Shear_Bitmap_Columns(25, -32, 32, -33, bitmap);
+            Shear_Bitmap_Columns(33, -33, 47, -29, bitmap);
+            Shear_Bitmap_Columns(48, -29, 61, -21, bitmap);
+            Shear_Bitmap_Columns(62, -20, 70, -12, bitmap);
+            Shear_Bitmap_Columns(71, -11, 75, 0, bitmap);
+            Draw_Bitmap_Clipped(80, -20, bitmap);
         }
         if ((direction >= 1 && frame == 3) || (direction == 0 && frame == 0)) {
-            Shear_Bitmap_Columns(0, 0, 0x24, -0x12, bitmap);
-            Shear_Bitmap_Columns(0x25, -0x12, 0x40, -0x1A, bitmap);
-            Shear_Bitmap_Columns(0x41, -0x1A, 0x49, -0x1B, bitmap);
-            Shear_Bitmap_Columns(0x4A, -0x1B, 0x54, -0x1A, bitmap);
-            Shear_Bitmap_Columns(0x55, -0x19, 0x5C, -0x17, bitmap);
-            Shear_Bitmap_Columns(0x5D, -0x16, 0x66, -0x12, bitmap);
-            Shear_Bitmap_Columns(0x67, -0x11, 0x73, -6, bitmap);
-            Draw_Bitmap_Clipped(0x27, -0x16, bitmap);
+            Shear_Bitmap_Columns(0, 0, 36, -18, bitmap);
+            Shear_Bitmap_Columns(37, -18, 64, -26, bitmap);
+            Shear_Bitmap_Columns(65, -26, 73, -27, bitmap);
+            Shear_Bitmap_Columns(74, -27, 84, -26, bitmap);
+            Shear_Bitmap_Columns(85, -25, 92, -23, bitmap);
+            Shear_Bitmap_Columns(93, -22, 102, -18, bitmap);
+            Shear_Bitmap_Columns(103, -17, 115, -6, bitmap);
+            Draw_Bitmap_Clipped(39, -22, bitmap);
         }
         Show_Back_Page();
     }
@@ -145,18 +145,18 @@ void far Draw_Spell_Book_Screen(void)
     Restore_Back_Page_From_Page_2();
     if (spell_book_mode > 1) {
         if (cur_spell_book_page != 0)
-            Draw_Picture(0xF, 9, realm_bar_segment_pictures[9]);
+            Draw_Picture(15, 9, realm_bar_segment_pictures[9]);
         if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
-            Draw_Picture(0x121, 9, realm_bar_segment_pictures[8]);
+            Draw_Picture(289, 9, realm_bar_segment_pictures[8]);
     }
     Draw_Spell_Book_Page(cur_spell_book_page, bitmap, 1);
-    Draw_Bitmap_Clipped(0x19, -20, bitmap);
+    Draw_Bitmap_Clipped(25, -20, bitmap);
     Draw_Spell_Book_Page(cur_spell_book_page + 1, bitmap, 0);
-    Draw_Bitmap_Clipped(0xAD, -20, bitmap);
+    Draw_Bitmap_Clipped(173, -20, bitmap);
     if (spell_book_mode == 0) {
         Set_Font_Style_Outline_Heavy(5, 9, 0, 0);
         Set_Text_Shadow_Color(1);
-        Draw_String(0x2B, 0xB7, "Choose a new spell to research");
+        Draw_String(43, 183, "Choose a new spell to research");
     }
     Undo_Space_To_Mark(screen_space);
 }
@@ -168,17 +168,17 @@ void far Draw_Spell_Book_Screen(void)
 void far Draw_Wizlab_Frame(void)
 {
     Restore_Back_Page_From_Page_2();
-    Draw_Picture(0x95, 0x85, wizlab_picture);
+    Draw_Picture(149, 133, wizlab_picture);
     Reset_Picture_Frame(wizard_picture);
-    Draw_Picture(0x45, 0x4B, wizard_picture);
-    Draw_Picture(0xBE, 0xA0, familiar_picture);
-    Draw_Clipped_Picture(0x84, -3, lab_overlay_picture);
+    Draw_Picture(69, 75, wizard_picture);
+    Draw_Picture(190, 160, familiar_picture);
+    Draw_Clipped_Picture(132, -3, lab_overlay_picture);
 }
 
 /* Blanks the whole 320x200 screen to black (color 0); the redraw routine while a newly learned spell is announced. */
 void far Blank_Screen(void)
 {
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
 }
 
 /*
@@ -230,7 +230,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
     if (spell_animations == 1) {
         if (background_music == 1) {
             Fade_Music_And_Stop_Sound();
-            spell_music = Load_LBX_Entry_Into_Space("music", 0x28, music_buf);
+            spell_music = Load_LBX_Entry_Into_Space("music", 40, music_buf);
             Play_Music_Or_Sound(spell_music);
         }
         Fade_Out_4_Steps();
@@ -241,7 +241,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
         screen_transition = 2;
         Show_Back_Page();
         Clear_Controls();
-        i = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);  /* any click ends the scene */
+        i = Add_Click_Area(0, 0, 319, 199, "", -1);  /* any click ends the scene */
         Set_Redraw_Routine(Draw_Wizlab_Frame, 2);
         for (k = 0; k < 60 && Get_Input() == 0; k++) {
             Mark_Time();
@@ -320,10 +320,10 @@ int far Show_Learned_Spell(int spell, int was_researched)
         Mark_Space(screen_space);
         work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x708);
         work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x145);
-        spell_animation = Append_LBX_Entry_To_Space("SPECFX", 0x31, screen_space);
+        spell_animation = Append_LBX_Entry_To_Space("SPECFX", 49, screen_space);
         /* the spell's entry as it first appears, all in the highlight colour: name, cost, description */
         Far_String_Copy(description, 0, spell_descriptions[side * 4 + j - 1]);
-        Create_Blank_Bitmap(0x81, 0x25, work_picture_buf1);
+        Create_Blank_Bitmap(129, 37, work_picture_buf1);
         cost = Calculate_Spell_Cost(0, cur_spell, 0);
         for (k = 0; k < 16; k++)
             colors[k] = 0xC6;
@@ -331,15 +331,15 @@ int far Show_Learned_Spell(int spell, int was_researched)
         Far_String_Copy(spell_name, 0, &spell_data[cur_spell]);
         Draw_String_To_Bitmap(0, 0, spell_name, work_picture_buf1);
         Set_Font_Colors(6, colors);
-        Draw_String_To_Bitmap(0, 0xB, "SP Cost :", work_picture_buf1);
+        Draw_String_To_Bitmap(0, 11, "SP Cost :", work_picture_buf1);
         itoa(cost, cost_text, 10);
-        Draw_String_Right_To_Bitmap(0x2A, 0xB, cost_text, work_picture_buf1);
+        Draw_String_Right_To_Bitmap(42, 11, cost_text, work_picture_buf1);
         Set_Font_Line_Spacing(0);
         Set_Font_Char_Spacing(1);
-        Draw_Wrapped_Text_To_Bitmap(0, 0x11, 0x80, description, 0, work_picture_buf1);
+        Draw_Wrapped_Text_To_Bitmap(0, 17, 128, description, 0, work_picture_buf1);
         Clear_Controls();
         anim_frame = 0;
-        unused_click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, (char *)-1, -1);
+        unused_click_area = Add_Click_Area(0, 0, 319, 199, (char *)-1, -1);
         input = 0;
         Set_Redraw_Routine(Draw_Learned_Spell_Frame, 2);
         /* 45 frames, or until a click */
@@ -380,7 +380,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
             }
             if (cur_spell_book_page < research_spell_book_page) {
                 Load_Spell_Descriptions(research_spell_book_page);
-                Animate_Spell_Book_Page_Turn(0x29A);
+                Animate_Spell_Book_Page_Turn(666);
                 cur_spell_book_page = research_spell_book_page;
                 for (i = 0; i < 8; i++)
                     Far_String_Copy(spell_descriptions[i], spell_descriptions[i + 8]);
@@ -400,14 +400,14 @@ int far Show_Learned_Spell(int spell, int was_researched)
     } else {
         Reset_Space(screen_space);
         Reset_Screen_Space();
-        notice_picture = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
+        notice_picture = Append_LBX_Entry_To_Space("Spellscr", 60, screen_space);
         Set_Redraw_Routine(Blank_Screen, 2);
         Set_Draw_To_Back_Page();
         Redraw_Main_Screen();
         strcpy(message_buffer, "You have mastered the spell of ");
         Far_String_Copy(spell_name, 0, &spell_data[spell]);
         strcat(message_buffer, spell_name);
-        Show_Realm_Notice(0, 0x28, 2, message_buffer, 0, notice_picture, 0, 9, 0, 0, 0, 1, 0);
+        Show_Realm_Notice(0, 40, 2, message_buffer, 0, notice_picture, 0, 9, 0, 0, 0, 1, 0);
         Disable_Redraw_Routine();
     }
 }
@@ -419,43 +419,43 @@ int far Show_Learned_Spell(int spell, int was_researched)
  */
 void far Draw_Learned_Spell_Frame(void)
 {
-    int left_x[6] = { 0x35, 0x2D, 0x25, 0x10, 6, 6 };
-    int right_x[6] = { 0x40, 0x47, 0x4F, 0x65, 0x6F, 0x6F };
+    int left_x[6] = { 53, 45, 37, 16, 6, 6 };
+    int right_x[6] = { 64, 71, 79, 101, 111, 111 };
 
     Restore_Back_Page_From_Page_2();
     if (spell_book_mode == 1) {
         Draw_Spell_Book_Page(cur_spell_book_page, work_picture_buf2, 1);
-        Draw_Bitmap_Clipped(0x19, -20, work_picture_buf2);
+        Draw_Bitmap_Clipped(25, -20, work_picture_buf2);
     } else {
         Draw_Spell_Book_Page(cur_spell_book_page + 1, work_picture_buf2, 0);
-        Draw_Bitmap_Clipped(0xAD, -20, work_picture_buf2);
+        Draw_Bitmap_Clipped(173, -20, work_picture_buf2);
     }
     if (spell_book_mode == 0)
         Draw_Spell_Book_Page(cur_spell_book_page, work_picture_buf2, 1);
     else
         Draw_Spell_Book_Page(cur_spell_book_page + 1, work_picture_buf2, 0);
     if (anim_frame < 22) {
-        Clear_Bitmap_Rectangle(0, scratch_count * 37 + 0x30, 0x81, scratch_count * 37 + 0x52, work_picture_buf2);
+        Clear_Bitmap_Rectangle(0, scratch_count * 37 + 48, 129, scratch_count * 37 + 82, work_picture_buf2);
     } else if (anim_frame < 28) {
-        Clear_Bitmap_Rectangle(0, scratch_count * 37 + 0x30, left_x[anim_frame - 22], scratch_count * 37 + 0x52, work_picture_buf2);
-        Clear_Bitmap_Rectangle(right_x[anim_frame - 22], scratch_count * 37 + 0x30, 0x81, scratch_count * 37 + 0x52, work_picture_buf2);
-        Clear_Bitmap_Rectangle(left_x[anim_frame - 22], 0, right_x[anim_frame - 22], 0x25, work_picture_buf1);
+        Clear_Bitmap_Rectangle(0, scratch_count * 37 + 48, left_x[anim_frame - 22], scratch_count * 37 + 82, work_picture_buf2);
+        Clear_Bitmap_Rectangle(right_x[anim_frame - 22], scratch_count * 37 + 48, 129, scratch_count * 37 + 82, work_picture_buf2);
+        Clear_Bitmap_Rectangle(left_x[anim_frame - 22], 0, right_x[anim_frame - 22], 37, work_picture_buf1);
     }
     if (spell_book_mode == 0) {
-        Draw_Bitmap_Clipped(0x19, -20, work_picture_buf2);
+        Draw_Bitmap_Clipped(25, -20, work_picture_buf2);
         if (anim_frame < 27)
-            Draw_Bitmap(0x19, scratch_count * 37 + 0x1C, work_picture_buf1);
+            Draw_Bitmap(25, scratch_count * 37 + 28, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
             Set_Picture_Frame(spell_animation, anim_frame - 16);
-            Draw_Picture(0x14, scratch_count * 37 + 0x15, spell_animation);
+            Draw_Picture(20, scratch_count * 37 + 21, spell_animation);
         }
     } else {
-        Draw_Bitmap_Clipped(0xAD, -20, work_picture_buf2);
+        Draw_Bitmap_Clipped(173, -20, work_picture_buf2);
         if (anim_frame < 27)
-            Draw_Bitmap(0xAD, scratch_count * 37 + 0x1C, work_picture_buf1);
+            Draw_Bitmap(173, scratch_count * 37 + 28, work_picture_buf1);
         if (anim_frame > 15 && anim_frame < 29) {
             Set_Picture_Frame(spell_animation, anim_frame - 16);
-            Draw_Picture(0xA8, scratch_count * 37 + 0x18, spell_animation);
+            Draw_Picture(168, scratch_count * 37 + 24, spell_animation);
         }
     }
 }
@@ -523,22 +523,22 @@ void far Run_Apprentice_Screen(void)
     Draw_Picture(0, 0, spell_book_screen_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    Load_LBX_Records_To_Buffer("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", 24, (char *)help_regions, 0, 10, 10);
     Reset_Space(screen_space);
     for (i = 0; i < 16; i++)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
     Load_Spell_Descriptions(cur_spell_book_page);
     Set_Redraw_Routine(Draw_Spell_Book_Screen, 2);
     Clear_Controls();
-    left = Add_Click_Area(0xF, 7, 0x1E, 0x16, "", -1);
-    right = Add_Click_Area(0x122, 7, 0x131, 0x16, "", -1);
-    esc = Add_Click_Area(0, 0x19, 0x13F, 0xC7, "\033", -1);
+    left = Add_Click_Area(15, 7, 30, 22, "", -1);
+    right = Add_Click_Area(290, 7, 305, 22, "", -1);
+    esc = Add_Click_Area(0, 25, 319, 199, "\033", -1);
     done = 0;
     Set_Help_Regions(help_regions, 10);
     while (done == 0) {
         input = Get_Input();
         /* the help of the open pair's spells but the learnable ones: regions 2-5 the left page's,
-           6-9 the right page's; Spell of Return (0xD6) has its help at record 0x291 */
+           6-9 the right page's; Spell of Return (214) has its help at record 657 */
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
@@ -617,7 +617,7 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
     colors[0] = 0xB8;
     for (i = 1; i < 16; i++)
         colors[i] = 0xBA;
-    Create_Blank_Bitmap(0x81, 0xC8, bitmap);
+    Create_Blank_Bitmap(129, 200, bitmap);
     for (i = 0; i < spell_book_pages[page].num_spells; i++) {
         if (spell_book_pages[page].spells[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)
@@ -692,7 +692,7 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
             Set_Font_Line_Spacing(0);
             Set_Font_Char_Spacing(1);
             Far_String_Copy(text, 0, spell_descriptions[desc_page * 4 + i]);
-            Draw_Wrapped_Text_To_Bitmap(0, i * 37 + 65, 0x80, text, 0, bitmap);
+            Draw_Wrapped_Text_To_Bitmap(0, i * 37 + 65, 128, text, 0, bitmap);
         }
     }
     if (spell_book_pages[page].num_spells > 0 || page >= research_spell_book_page) {
@@ -719,9 +719,9 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
             || spell_data[abs(spell_book_pages[page].spells[0])].section != spell_data[abs(spell_book_pages[page - 1].spells[0])].section
             || page >= research_spell_book_page) {
             if (left_page == 1)
-                Draw_String_Centered_To_Bitmap(0x42, 0x1E, spell_book_pages[page].title, bitmap);
+                Draw_String_Centered_To_Bitmap(66, 30, spell_book_pages[page].title, bitmap);
             else
-                Draw_String_Centered_To_Bitmap(0x3A, 0x1E, spell_book_pages[page].title, bitmap);
+                Draw_String_Centered_To_Bitmap(58, 30, spell_book_pages[page].title, bitmap);
         }
     }
 }
@@ -761,16 +761,16 @@ int far Choose_Research_Spell(void)
     Set_Redraw_Routine(Draw_Spell_Book_Screen, 2);
     Clear_Controls();
     for (i = 0; i < 8; i++) {
-        x = i / 4 * 0x93 + 0x19;
-        y = i % 4 * 0x25 + 0x19;
-        choice_areas[i] = Add_Click_Area(x, y, x + 0x6E, y + 0x21, "", -1);
+        x = i / 4 * 147 + 25;
+        y = i % 4 * 37 + 25;
+        choice_areas[i] = Add_Click_Area(x, y, x + 110, y + 33, "", -1);
     }
     screen_transition = 3;
     Set_Draw_To_Back_Page();
     Draw_Spell_Book_Screen();
     Show_Back_Page();
     done = 0;
-    Load_LBX_Records_To_Buffer("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", 24, (char *)help_regions, 0, 10, 10);
     Set_Help_Regions(help_regions, 10);
     /* no page arrows here, so none of their help */
     help_regions[0].help_entry = -1;
@@ -827,7 +827,7 @@ void far Replace_Known_Research_Spell(int faded)
     if (wizard_records[0].spell_status[(spell - 1) / 40][(spell - 1) % 40] == 2) {
         if (fade == 1) {
             Set_Draw_To_Back_Page();
-            VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+            VGA_Fill_Rectangle(0, 0, 319, 199, 0);
             Draw_Controls_And_Flip();
             Copy_Shown_Page_To_Back_Page();
             Fade_In_4_Steps();
@@ -837,7 +837,7 @@ void far Replace_Known_Research_Spell(int faded)
         if (fade == 1) {
             Fade_Out_4_Steps();
             Set_Draw_To_Back_Page();
-            VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+            VGA_Fill_Rectangle(0, 0, 319, 199, 0);
             Draw_Controls_And_Flip();
             Copy_Shown_Page_To_Back_Page();
             Load_Palette(0, -1);

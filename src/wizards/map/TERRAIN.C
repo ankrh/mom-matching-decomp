@@ -101,7 +101,7 @@ void far Change_Square_To_Hills(int x, int y, int plane)
 void far Fit_Terrain_Around_Square(int x, int y, int plane)
 {
     terrain_type_tables = Near_Allocate_First(0xA00);
-    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_type_tables, 0, 5, 0x200);
+    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_type_tables, 0, 5, 512);
     Fit_Terrain_To_Neighbors(x, y, plane);
     Fit_Terrain_To_Neighbors(x - 1, y - 1, plane);
     Fit_Terrain_To_Neighbors(x, y - 1, plane);
@@ -317,7 +317,7 @@ void far Pick_City_Name(int race, char far *city_name)
     register char *names;    /* 20 names of 14 bytes */
 
     names = Near_Allocate_First(0x118);
-    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, race, 1, 0x118);
+    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, race, 1, 280);
     tries = 0;
 retry:
     tries++;
@@ -328,7 +328,7 @@ retry:
             if (tries < 200) {
                 goto retry;
             } else {    /* the cities already passed are not checked again */
-                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(14) - 1, 1, 0x118);
+                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, Roll_Die(14) - 1, 1, 280);
             }
         }
     }

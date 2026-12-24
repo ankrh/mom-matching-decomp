@@ -26,7 +26,7 @@ void far Show_Item_Popup(int item, int x, int y)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        close_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         input = Get_Input();
         if (input == close_area) {
             Play_Click_Sound();
@@ -120,7 +120,7 @@ void far Show_Pending_Item_Popup(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        close_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         input = Get_Input();
         if (input == close_area)
             done = -1;
@@ -154,43 +154,43 @@ void far Draw_Glowing_Item(int item, unsigned bitmap)
     Create_Blank_Bitmap(19, 19, bitmap);
     Draw_Bitmap_To_Bitmap(2, 2, bitmap, work_picture_buf);
     powers = item_list[item].powers;
-    realm = -1;
+    realm = GLOW_NONE;
     if (powers != 0) {
-        if (powers & POWER_HASTE) realm = 4;
-        else if (powers & POWER_PHANTASMAL) realm = 4;
-        else if (powers & POWER_CHAOS) realm = 0;
-        else if (powers & POWER_TRUE_SIGHT) realm = 2;
-        else if (powers & POWER_LIONHEART) realm = 2;
-        else if (powers & POWER_REGENERATION) realm = 3;
-        else if (powers & POWER_INVISIBILITY) realm = 4;
-        else if (powers & POWER_WRAITH_FORM) realm = 1;
-        else if (powers & POWER_PLANAR_TRAVEL) realm = 2;
-        else if (powers & POWER_INVULNERABILITY) realm = 2;
-        else if (powers & POWER_VAMPIRIC) realm = 0;
-        else if (powers & POWER_LIGHTNING) realm = 0;
-        else if (powers & POWER_DESTRUCTION) realm = 0;
-        else if (powers & POWER_POWER_DRAIN) realm = 1;
-        else if (powers & POWER_ELEMENTAL_ARMOR) realm = 3;
-        else if (powers & POWER_MAGIC_IMMUNITY) realm = 4;
-        else if (powers & POWER_RIGHTEOUSNESS) realm = 2;
-        else if (powers & POWER_MERGING) realm = 3;
-        else if (powers & POWER_FLIGHT) realm = 4;
-        else if (powers & POWER_PATH_FINDING) realm = 3;
-        else if (powers & POWER_GUARDIAN_WIND) realm = 4;
-        else if (powers & POWER_GIANT_STRENGTH) realm = 3;
-        else if (powers & POWER_HOLY_AVENGER) realm = 2;
-        else if (powers & POWER_DEATH) realm = 1;
-        else if (powers & POWER_FLAMING) realm = 0;
-        else if (powers & POWER_CLOAK_OF_FEAR) realm = 1;
-        else if (powers & POWER_RESIST_ELEMENTS) realm = 3;
-        else if (powers & POWER_STONING) realm = 3;
-        else if (powers & POWER_RESIST_MAGIC) realm = 4;
-        else if (powers & POWER_CLOAK_OF_FEAR) realm = 1;	/* tests Cloak of Fear again, as the original does */
-        else if (powers & POWER_BLESS) realm = 2;
-        else if (powers & POWER_ENDURANCE) realm = 2;
-        else if (powers & POWER_WATER_WALKING) realm = 3;
+        if (powers & POWER_HASTE) realm = GLOW_SORCERY;
+        else if (powers & POWER_PHANTASMAL) realm = GLOW_SORCERY;
+        else if (powers & POWER_CHAOS) realm = GLOW_CHAOS;
+        else if (powers & POWER_TRUE_SIGHT) realm = GLOW_LIFE;
+        else if (powers & POWER_LIONHEART) realm = GLOW_LIFE;
+        else if (powers & POWER_REGENERATION) realm = GLOW_NATURE;
+        else if (powers & POWER_INVISIBILITY) realm = GLOW_SORCERY;
+        else if (powers & POWER_WRAITH_FORM) realm = GLOW_DEATH;
+        else if (powers & POWER_PLANAR_TRAVEL) realm = GLOW_LIFE;
+        else if (powers & POWER_INVULNERABILITY) realm = GLOW_LIFE;
+        else if (powers & POWER_VAMPIRIC) realm = GLOW_CHAOS;
+        else if (powers & POWER_LIGHTNING) realm = GLOW_CHAOS;
+        else if (powers & POWER_DESTRUCTION) realm = GLOW_CHAOS;
+        else if (powers & POWER_POWER_DRAIN) realm = GLOW_DEATH;
+        else if (powers & POWER_ELEMENTAL_ARMOR) realm = GLOW_NATURE;
+        else if (powers & POWER_MAGIC_IMMUNITY) realm = GLOW_SORCERY;
+        else if (powers & POWER_RIGHTEOUSNESS) realm = GLOW_LIFE;
+        else if (powers & POWER_MERGING) realm = GLOW_NATURE;
+        else if (powers & POWER_FLIGHT) realm = GLOW_SORCERY;
+        else if (powers & POWER_PATH_FINDING) realm = GLOW_NATURE;
+        else if (powers & POWER_GUARDIAN_WIND) realm = GLOW_SORCERY;
+        else if (powers & POWER_GIANT_STRENGTH) realm = GLOW_NATURE;
+        else if (powers & POWER_HOLY_AVENGER) realm = GLOW_LIFE;
+        else if (powers & POWER_DEATH) realm = GLOW_DEATH;
+        else if (powers & POWER_FLAMING) realm = GLOW_CHAOS;
+        else if (powers & POWER_CLOAK_OF_FEAR) realm = GLOW_DEATH;
+        else if (powers & POWER_RESIST_ELEMENTS) realm = GLOW_NATURE;
+        else if (powers & POWER_STONING) realm = GLOW_NATURE;
+        else if (powers & POWER_RESIST_MAGIC) realm = GLOW_SORCERY;
+        else if (powers & POWER_CLOAK_OF_FEAR) realm = GLOW_DEATH;	/* tests Cloak of Fear again, as the original does */
+        else if (powers & POWER_BLESS) realm = GLOW_LIFE;
+        else if (powers & POWER_ENDURANCE) realm = GLOW_LIFE;
+        else if (powers & POWER_WATER_WALKING) realm = GLOW_NATURE;
     }
-    if (realm != -1) {
+    if (realm != GLOW_NONE) {
         Outline_Bitmap(bitmap, 255);
         Replace_Bitmap_Color_Scattered(bitmap, 255, realm_glow_colors[realm][item_glow_step]);
     }

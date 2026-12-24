@@ -117,7 +117,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             num_defenders++;
             combat_defender = unit_list[i].owner;
             Load_Battle_Unit(i, &battle_units[num_battle_units]);
-            if (battle_units[num_battle_units].owner == -1) {
+            if (battle_units[num_battle_units].owner == PLAYER_NONE) {
                 battle_units[num_battle_units].owner = 6;
             }
             num_battle_units++;
@@ -147,17 +147,17 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     defender_ranged = 0;
     attacker_hit_points = 0;
     defender_hit_points = 0;
-    if (combat_attacker < 0 || combat_attacker > 5) {
+    if (combat_attacker < 0 || combat_attacker > PLAYER_NEUTRAL) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == combat_attacker) {
-                battle_units[i].status = 6;
+                battle_units[i].status = BATTLE_GONE;
             }
         }
     }
-    if (combat_defender < 0 || combat_defender > 5) {
+    if (combat_defender < 0 || combat_defender > PLAYER_NEUTRAL) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == combat_defender) {
-                battle_units[i].status = 6;
+                battle_units[i].status = BATTLE_GONE;
             }
         }
     }
@@ -166,7 +166,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
        others keep stack garbage in weights, which Pick_By_Weight may pick, and
        Apply_Battle_Unit_Damage ignores a unit not in play. */
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0) {
+        if (battle_units[i].status == BATTLE_ACTIVE) {
             weights[i] = 30 - battle_units[i].defense;
             if (battle_units[i].owner == combat_attacker) {
                 value = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
@@ -174,7 +174,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
                 if (Battle_Unit_Has_Ranged_Attack(i)) {
                     attacker_ranged += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
-                if (battle_units[i].ranged_attack_type >= 100) {  /* Thrown, Breath or Gaze */
+                if (battle_units[i].ranged_attack_type >= RANGED_THROWN) {  /* Thrown, Breath or Gaze */
                     value = battle_units[i].range;
                 } else {
                     value = 0;
@@ -187,7 +187,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
                 if (Battle_Unit_Has_Ranged_Attack(i)) {
                     defender_ranged += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
-                if (battle_units[i].ranged_attack_type >= 100) {
+                if (battle_units[i].ranged_attack_type >= RANGED_THROWN) {
                     value = battle_units[i].range;
                 } else {
                     value = 0;
@@ -218,7 +218,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         attacker_spell_boost = 0;
         attacker_spell_healing = 0;
         if (attacker_mana >= 10) {
-            books = wizard_records[combat_attacker].spell_books[0];
+            books = wizard_records[combat_attacker].spell_books[REALM_NATURE];
             if (terrain == 2 || terrain == 4) {
                 books = 0;
             }
@@ -227,7 +227,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
                 attacker_spell_boost = books * 10;
                 attacker_spell_healing = books * 25;
             }
-            books = wizard_records[combat_attacker].spell_books[1];
+            books = wizard_records[combat_attacker].spell_books[REALM_SORCERY];
             if (terrain == 3 || terrain == 4) {
                 books = 0;
             }
@@ -235,7 +235,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
                 attacker_spell_damage = books * 75;
                 attacker_spell_healing = books * 25;
             }
-            books = wizard_records[combat_attacker].spell_books[2];
+            books = wizard_records[combat_attacker].spell_books[REALM_CHAOS];
             if (terrain == 2 || terrain == 3) {
                 books = 0;
             }
@@ -243,7 +243,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
                 attacker_spell_damage = books * 100;
                 attacker_spell_boost = books * 30;
             }
-            books = wizard_records[combat_attacker].spell_books[3];
+            books = wizard_records[combat_attacker].spell_books[REALM_LIFE];
             if (terrain == 2 || terrain == 4 || terrain == 3) {
                 books = 0;
             }
@@ -251,7 +251,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
                 attacker_spell_boost = books * 15;
                 attacker_spell_healing = books * 40;
             }
-            books = wizard_records[combat_attacker].spell_books[4];
+            books = wizard_records[combat_attacker].spell_books[REALM_DEATH];
             if (terrain == 2 || terrain == 4 || terrain == 3) {
                 books = 0;
             }
@@ -279,28 +279,28 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         defender_spell_boost = 0;
         defender_spell_healing = 0;
         if (defender_mana >= 10) {
-            books = wizard_records[combat_defender].spell_books[0];
+            books = wizard_records[combat_defender].spell_books[REALM_NATURE];
             if (books > 0) {
                 defender_spell_damage = books * 50;
                 defender_spell_boost = books * 10;
                 defender_spell_healing = books * 25;
             }
-            books = wizard_records[combat_defender].spell_books[1];
+            books = wizard_records[combat_defender].spell_books[REALM_SORCERY];
             if (books > 0) {
                 defender_spell_damage = books * 75;
                 defender_spell_healing = books * 25;
             }
-            books = wizard_records[combat_defender].spell_books[2];
+            books = wizard_records[combat_defender].spell_books[REALM_CHAOS];
             if (books > 0) {
                 defender_spell_damage = books * 100;
                 defender_spell_boost = books * 30;
             }
-            books = wizard_records[combat_defender].spell_books[3];
+            books = wizard_records[combat_defender].spell_books[REALM_LIFE];
             if (books > 0) {
                 defender_spell_boost = books * 15;
                 defender_spell_healing = books * 40;
             }
-            books = wizard_records[combat_defender].spell_books[4];
+            books = wizard_records[combat_defender].spell_books[REALM_DEATH];
             if (books > 0) {
                 defender_spell_damage = books * 75;
                 defender_spell_healing = books * 15;
@@ -316,7 +316,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     defender_start_defense = defender_defense;
     /* with the human player (0) not in the combat, a computer wizard's side counts half again */
     if (combat_attacker != 0 && combat_defender != 0) {
-        if (combat_attacker != 5) {
+        if (combat_attacker != PLAYER_NEUTRAL) {
             attacker_boost += attacker_boost / 2;
             attacker_bonus_damage += attacker_bonus_damage / 2;
             attacker_healing += attacker_healing / 2;
@@ -328,7 +328,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             attacker_spell_boost += attacker_spell_boost / 2;
             attacker_spell_healing += attacker_spell_healing / 2;
         }
-        if (combat_defender != 5) {
+        if (combat_defender != PLAYER_NEUTRAL) {
             defender_boost += defender_boost / 2;
             defender_bonus_damage += defender_bonus_damage / 2;
             defender_healing += defender_healing / 2;
@@ -470,7 +470,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     }
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != winner) {
-            battle_units[i].status = 4;  /* dead */
+            battle_units[i].status = BATTLE_DEAD;
             weights[i] = 0;
         }
     }
@@ -483,7 +483,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
             pick = last_hit > -1 ? last_hit : Pick_By_Weight(weights, num_battle_units);
             weights[pick] += 50;
             Apply_Battle_Unit_Damage(pick, damage);
-            if (battle_units[pick].status > 0) {
+            if (battle_units[pick].status > BATTLE_ACTIVE) {
                 weights[pick] = 0;
                 last_hit = -1;
             } else {
@@ -758,9 +758,9 @@ int far Melee_Attack_Rating(int melee, int thrown_range, int figures, int attack
             result = result * 5 / 4;
         }
     }
-    if (ranged_attack_type >= 103) {  /* Stoning, Doom or Death Gaze */
+    if (ranged_attack_type >= RANGED_STONING_GAZE) {  /* Stoning, Doom or Death Gaze */
         result += 300;
-        if (ranged_attack_type == 104) {  /* Doom Gaze */
+        if (ranged_attack_type == RANGED_DOOM_GAZE) {
             result += 900;
         }
     }

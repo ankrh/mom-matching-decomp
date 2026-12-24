@@ -55,7 +55,7 @@ void far Draw_Combat_Screen(void)
     }
     colors[0] = 0xF1;
     neutral_kind = 0;
-    if (combat_opponent == 5) {     /* the neutral player */
+    if (combat_opponent == PLAYER_NEUTRAL) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == combat_opponent) {
                 if (unit_types[unit_list[battle_units[i].unit_idx].unit_type].abilities & ABILITY_FANTASTIC) {
@@ -75,7 +75,7 @@ void far Draw_Combat_Screen(void)
         Set_Font_Colors(4, colors);
         Set_Font_Style_Shadow_Down(4, 15, 0, 0);
         Set_Text_Shadow_Color(0xF1);
-        if (combat_opponent != 5) {
+        if (combat_opponent != PLAYER_NEUTRAL) {
             Draw_String_Centered(40, 168, wizard_records[combat_opponent].name);
         } else if (neutral_kind == 1) {
             Draw_String_Centered(40, 168, "Monsters");
@@ -91,9 +91,9 @@ void far Draw_Combat_Screen(void)
             Set_Font_Colors(4, colors);
             Set_Font_Style_Shadow_Down(4, 15, 0, 0);
             Set_Text_Shadow_Color(0xF1);
-            if (combat_opponent != 5) {
+            if (combat_opponent != PLAYER_NEUTRAL) {
                 Draw_String_Centered(40, 168, wizard_records[combat_opponent].name);
-            } else if (neutral_kind != 0 && combat_attacker == 5) {
+            } else if (neutral_kind != 0 && combat_attacker == PLAYER_NEUTRAL) {
                 if (neutral_kind == 1) {
                     Draw_String_Centered(40, 168, "Monsters");
                 } else {
@@ -256,12 +256,12 @@ void far Draw_Combat_Buttons(void)
 {
     if (auto_combat == 1) {
         Set_Picture_Frame(combat_auto_button, 0);
-        Draw_Picture(0xAA, 0xB2, combat_auto_button);
-        Draw_Picture(0x90, 0xA8, combat_spell_button_disabled);
-        Draw_Picture(0xAA, 0xA8, combat_wait_button_disabled);
-        Draw_Picture(0xAA, 0xBC, combat_done_button_disabled);
-        Draw_Picture(0x90, 0xB2, combat_info_button_disabled);
-        Draw_Picture(0x90, 0xBC, combat_flee_button_disabled);
+        Draw_Picture(170, 178, combat_auto_button);
+        Draw_Picture(144, 168, combat_spell_button_disabled);
+        Draw_Picture(170, 168, combat_wait_button_disabled);
+        Draw_Picture(170, 188, combat_done_button_disabled);
+        Draw_Picture(144, 178, combat_info_button_disabled);
+        Draw_Picture(144, 188, combat_flee_button_disabled);
     } else {
         /* LATENT BUG: while the human player moves their Magic Vortex, the Spell button would be
            greyed or not by whatever lies before the battle unit table. Player_Move_Vortex sets
@@ -272,24 +272,24 @@ void far Draw_Combat_Buttons(void)
                  || battle_units[active_battle_unit].charges > 0))
             || wizard_can_cast == 1) {
             Set_Picture_Frame(combat_spell_button, 0);
-            Draw_Picture(0x90, 0xA8, combat_spell_button);
+            Draw_Picture(144, 168, combat_spell_button);
         } else {
-            Draw_Picture(0x90, 0xA8, combat_spell_button_disabled);
+            Draw_Picture(144, 168, combat_spell_button_disabled);
         }
         Set_Picture_Frame(combat_wait_button, 0);
-        Draw_Picture(0xAA, 0xA8, combat_wait_button);
+        Draw_Picture(170, 168, combat_wait_button);
         Set_Picture_Frame(combat_done_button, 0);
-        Draw_Picture(0xAA, 0xBC, combat_done_button);
+        Draw_Picture(170, 188, combat_done_button);
         if (num_combat_effects > 0) {
             Set_Picture_Frame(combat_info_button, 0);
-            Draw_Picture(0x90, 0xB2, combat_info_button);
+            Draw_Picture(144, 178, combat_info_button);
         } else {
-            Draw_Picture(0x90, 0xB2, combat_info_button_disabled);
+            Draw_Picture(144, 178, combat_info_button_disabled);
         }
         Set_Picture_Frame(combat_auto_button, 0);
-        Draw_Picture(0xAA, 0xB2, combat_auto_button);
+        Draw_Picture(170, 178, combat_auto_button);
         Set_Picture_Frame(combat_flee_button, 0);
-        Draw_Picture(0x90, 0xBC, combat_flee_button);
+        Draw_Picture(144, 188, combat_flee_button);
     }
 }
 
@@ -310,14 +310,14 @@ void far Draw_Combat_Casting_Stats(void)
     Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0xE3);
     Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
-    Draw_Number_Right(0xEC, 0xAC, wizard_records[human_player].combat_skill_left);
-    Draw_String(0xC8, 0xAC, "Skill:");
-    Draw_Number_Right(0xEC, 0xB5, wizard_records[human_player].mana);
-    Draw_String(0xC8, 0xB5, "Mana:");
+    Draw_Number_Right(236, 172, wizard_records[human_player].combat_skill_left);
+    Draw_String(200, 172, "Skill:");
+    Draw_Number_Right(236, 181, wizard_records[human_player].mana);
+    Draw_String(200, 181, "Mana:");
     /* in tenths: 5 is 0.5x, 15 is 1.5x */
     cost_multiplier = Combat_Cost_Multiplier(human_player);
     itoa(cost_multiplier, digits, 10);
-    Draw_String(0xC8, 0xBE, "Range:");
+    Draw_String(200, 190, "Range:");
     if (cost_multiplier < 10) {
         multiplier_text[0] = '0';
         multiplier_text[1] = '.';
@@ -335,7 +335,7 @@ void far Draw_Combat_Casting_Stats(void)
             multiplier_text[4] = 0;
         }
     }
-    Draw_String_Right(0xEC, 0xBE, multiplier_text);
+    Draw_String_Right(236, 190, multiplier_text);
 }
 
 /*
@@ -357,19 +357,19 @@ void far Draw_Active_Unit_Stats(void)
     icon = Battle_Unit_Melee_Icon(active_battle_unit);
     if (icon != -1) {
         strength = battle_units[active_battle_unit].melee;
-        Draw_Number_Right(0x7E, 0xAE, strength);
-        Draw_Picture(0x80, 0xAC, active_unit_attack_icons[icon]);
+        Draw_Number_Right(126, 174, strength);
+        Draw_Picture(128, 172, active_unit_attack_icons[icon]);
     }
     icon = Battle_Unit_Range_Icon(active_battle_unit);
     if (icon != -1) {
         strength = battle_units[active_battle_unit].range;
-        Draw_Number_Right(0x7E, 0xB5, strength);
-        Draw_Picture(0x80, 0xB3, active_unit_attack_icons[icon]);
+        Draw_Number_Right(126, 181, strength);
+        Draw_Picture(128, 179, active_unit_attack_icons[icon]);
     }
     if (battle_units[active_battle_unit].moves != 0) {
-        Draw_Half_Moves(0x7E, 0xBC, battle_units[active_battle_unit].moves, 1);
+        Draw_Half_Moves(126, 188, battle_units[active_battle_unit].moves, 1);
     } else {
-        Draw_Number_Right(0x7E, 0xBC, battle_units[active_battle_unit].moves);
+        Draw_Number_Right(126, 188, battle_units[active_battle_unit].moves);
     }
     move_kind = Get_Move_Kind(active_battle_unit);
     icon = 0;               /* walking */
@@ -379,7 +379,7 @@ void far Draw_Active_Unit_Stats(void)
     if (move_kind == 4 || move_kind == 5) {     /* sailing or swimming */
         icon = 2;
     }
-    Draw_Picture(0x80, 0xBA, movement_icons[icon]);
+    Draw_Picture(128, 186, movement_icons[icon]);
 }
 
 /*
@@ -400,7 +400,7 @@ void far Build_Combat_Draw_List(void)
     Add_Combat_Terrain_Features();
     Set_Sees_Invisible();
     for (unit = 0; unit < num_battle_units; unit++) {
-        if (battle_units[unit].status != 0) {
+        if (battle_units[unit].status != BATTLE_ACTIVE) {
             continue;
         }
         figures_shown = battle_units[unit].figures;

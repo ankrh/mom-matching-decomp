@@ -14,9 +14,9 @@ int far Toggle_Group_Unit(int index)
     register int unit;
 
     unit = cur_group_units[index].unit;
-    if (unit_list[unit].order == 4 || unit_list[unit].moves < 1)
+    if (unit_list[unit].order == ORDER_DONE || unit_list[unit].moves < 1)
         return 0;
-    if (group_newly_selected == 1 && num_cur_group_units > 1 && unit_list[unit].order != 6) {
+    if (group_newly_selected == 1 && num_cur_group_units > 1 && unit_list[unit].order != ORDER_CASTING) {
         num_selected = 0;
         for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1)
@@ -30,14 +30,14 @@ int far Toggle_Group_Unit(int index)
     group_newly_selected = 0;
     unit = cur_group_units[index].unit;
     if (cur_group_units[index].selected == 0) {
-        if (unit_list[unit].order > 0) {
+        if (unit_list[unit].order > ORDER_NONE) {
             if (unit_list[unit].moves > 0) {
                 can_select = 1;
                 if (can_select == 1) {  /* always 1, but the bytes test it */
                     cur_group_units[index].selected = 1;
-                    if (unit_list[unit].order == 3)
+                    if (unit_list[unit].order == ORDER_GO_TO)
                         path_shown = 0;
-                    unit_list[unit].order = 0;
+                    unit_list[unit].order = ORDER_NONE;
                     unit_list[unit].finished = 0;
                     unit_list[unit].road_turns_left = -1;
                     if (unit_list[unit].moves < 1) {
@@ -54,7 +54,7 @@ int far Toggle_Group_Unit(int index)
                 cur_group_units[index].selected = 1;
             else
                 cur_group_units[index].selected = 0;
-            unit_list[unit].order = 0;
+            unit_list[unit].order = ORDER_NONE;
         }
     } else {
         cur_group_units[index].selected = 0;
@@ -99,9 +99,9 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
     moves_left = Update_Group_Moves();
     if (moves_left < 1) {
         for (i = 0; i < num_units; i++) {
-            if (unit_list[units[i]].order == 0) {
+            if (unit_list[units[i]].order == ORDER_NONE) {
                 unit_list[units[i]].finished = 1;
-                unit_list[units[i]].order = 4;  /* Done */
+                unit_list[units[i]].order = ORDER_DONE;
             }
         }
         Advance_To_Next_Unit(player, view_x, view_y, plane);
@@ -143,18 +143,18 @@ int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, i
     for (i = 0; i < num_units; i++) {
         if (unit_list[units[i]].x == start_x && unit_list[units[i]].y == start_y &&
             unit_list[units[i]].road_turns_left == -1 &&
-            (unit_list[units[i]].order == 3 || unit_list[units[i]].order == 0x10) &&
+            (unit_list[units[i]].order == ORDER_GO_TO || unit_list[units[i]].order == ORDER_MOVE) &&
             unit_list[units[i]].finished == 0) {
             unit_list[units[i]].move_blocked = 1;
-            unit_list[units[i]].order = 0;
+            unit_list[units[i]].order = ORDER_NONE;
             unit_list[units[i]].dest_x = 0;
             unit_list[units[i]].dest_y = 0;
         }
     }
     /* the first unit not building a road: free its cached path once it has arrived, else cache the rest */
     for (i = 0; i < num_units; i++) {
-        if (unit_list[units[i]].owner != -1 && unit_list[units[i]].road_turns_left == -1) {
-            if (unit_list[units[i]].order == 0) {  /* each branch its own call and break: the bytes */
+        if (unit_list[units[i]].owner != PLAYER_NONE && unit_list[units[i]].road_turns_left == -1) {
+            if (unit_list[units[i]].order == ORDER_NONE) {  /* each branch its own call and break: the bytes */
                 Map_EMM_Data();
                 Free_Cached_Path();
                 break;
@@ -205,13 +205,13 @@ void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)
         if (done == 0) {
             done = 1;
             switch (unit_list[cur_unit].order) {  /* one case, not an if: the bytes */
-            case 3:
+            case ORDER_GO_TO:
                 dest_x = unit_list[cur_unit].dest_x;
                 dest_y = unit_list[cur_unit].dest_y;
                 moving_on_go_to = 1;
                 if (unit_list[cur_unit].x == dest_x && unit_list[cur_unit].y == dest_y &&
                     unit_list[cur_unit].road_turns_left == -1) {
-                    unit_list[cur_unit].order = 0;  /* arrived */
+                    unit_list[cur_unit].order = ORDER_NONE;  /* arrived */
                 } else {
                     Allocate_Main_Screen_Minimap();
                     Continue_Group_Move(player, cur_unit, dest_x, dest_y, view_x, view_y, *plane);
@@ -259,11 +259,11 @@ int far Select_Next_Unit(int player, int *plane_ptr)
         unit = i;
         if (unit_list[unit].owner == player &&
             (unit_list[unit].plane == plane || unit_list[unit].in_tower == 1) &&
-            unit_list[unit].owner != -1 && unit_list[unit].finished == 0) {
+            unit_list[unit].owner != PLAYER_NONE && unit_list[unit].finished == 0) {
             distance = Wrapped_Distance(map_focus_x, map_focus_y, unit_list[unit].x, unit_list[unit].y, 60);
             switch (unit_list[unit].order) {
-            case 8: break;   /* a break of its own, not shared with case 100: the bytes need both */
-            case 5:
+            case ORDER_PURIFY: break;   /* a break of its own, not shared with case 100: the bytes need both */
+            case ORDER_WAIT:
                 if (wait_distance > distance) { wait_distance = distance; wait_unit = unit; }
                 break;
             case 100: break;
@@ -288,19 +288,19 @@ int far Select_Next_Unit(int player, int *plane_ptr)
                         unused = -1; i = 0;
                     }
                 } else {
-                    if (plane == 2) plane = 0;
+                    if (plane == 2) plane = PLANE_ARCANUS;
                     *plane_ptr = plane;
                     cur_unit = wait_unit;
                     done = 1;
                     map_focus_x = unit_list[cur_unit].x;
                     map_focus_y = unit_list[cur_unit].y;
                     for (j = 0; j < unit_count; j++)
-                        if (unit_list[j].owner == player && unit_list[j].order == 5)
-                            unit_list[j].order = 0;
+                        if (unit_list[j].owner == player && unit_list[j].order == ORDER_WAIT)
+                            unit_list[j].order = ORDER_NONE;
                 }
             } else {
                 done = 1;
-                if (plane == 2) plane = 0;
+                if (plane == 2) plane = PLANE_ARCANUS;
                 *plane_ptr = plane;
                 cur_unit = best_unit;
                 map_focus_x = unit_list[cur_unit].x;
@@ -360,7 +360,7 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
     capacity = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         if (cur_group_units[i].selected == 1 &&
-            unit_list[cur_group_units[i].unit].order != 3 &&
+            unit_list[cur_group_units[i].unit].order != ORDER_GO_TO &&
             unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity > 0) {
             has_transport = 1;
             capacity += unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity;
@@ -371,7 +371,7 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
         num_transports = 0;
         for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1 &&
-                unit_list[cur_group_units[i].unit].order != 3 &&
+                unit_list[cur_group_units[i].unit].order != ORDER_GO_TO &&
                 unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity > 0) {
                 units[num_transports] = cur_group_units[i].unit;
                 num_transports++;
@@ -390,11 +390,11 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
                 num_carried = 0;
                 for (i = 0; i < num_cur_group_units; i++) {
                     if (need_transport[need_idx] == cur_group_units[i].unit &&
-                        (num_carried < capacity || unit_list[cur_group_units[i].unit].unit_type <= 0x22)) {
+                        (num_carried < capacity || unit_list[cur_group_units[i].unit].unit_type <= UNIT_HERO_CHOSEN)) {
                         units[count] = cur_group_units[i].unit;
                         count++;
                         need_idx++;
-                        if (unit_list[cur_group_units[i].unit].unit_type > 0x22)  /* no hero */
+                        if (unit_list[cur_group_units[i].unit].unit_type > UNIT_HERO_CHOSEN)  /* no hero */
                             num_carried++;
                     }
                 }
@@ -404,7 +404,7 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
                          Unit_Can_Swim(cur_group_units[i].unit) == 1 ||
                          Unit_Has_Wind_Walking(cur_group_units[i].unit) == 1 ||
                          Unit_Is_Flying(cur_group_units[i].unit) == 1) &&
-                        unit_list[cur_group_units[i].unit].order != 3) {
+                        unit_list[cur_group_units[i].unit].order != ORDER_GO_TO) {
                         units[count] = cur_group_units[i].unit;
                         count++;
                     }
@@ -414,7 +414,7 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
                     /* BUG: a ship can sail off and leave land units standing on the sea: those
                        under a go to order, when a Wind Walking unit aboard means that none needs
                        carrying. Fixed in CP 1.60 (W545FIX). */
-                    if (unit_list[cur_group_units[i].unit].order != 3 &&
+                    if (unit_list[cur_group_units[i].unit].order != ORDER_GO_TO &&
                         unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity < 1) {
                         units[count] = cur_group_units[i].unit;
                         count++;
@@ -426,7 +426,7 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
         count = 0;
         for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1 &&
-                unit_list[cur_group_units[i].unit].order != 3) {
+                unit_list[cur_group_units[i].unit].order != ORDER_GO_TO) {
                 units[count] = cur_group_units[i].unit;
                 count++;
             }
@@ -471,7 +471,7 @@ void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_
     capacity = 0;
     for (i = 0; i < num_stack; i++) {
         unit = stack_units[i];
-        if ((unit_list[unit].order == 3 || unit_list[unit].order == 0x10) &&
+        if ((unit_list[unit].order == ORDER_GO_TO || unit_list[unit].order == ORDER_MOVE) &&
             unit_list[unit].dest_x == dest_x && unit_list[unit].dest_y == dest_y &&
             unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
             has_transport = 1;
@@ -483,7 +483,7 @@ void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_
         num_transports = 0;
         for (i = 0; i < num_stack; i++) {
             unit = stack_units[i];
-            if ((unit_list[unit].order == 3 || unit_list[unit].order == 0x10) &&
+            if ((unit_list[unit].order == ORDER_GO_TO || unit_list[unit].order == ORDER_MOVE) &&
                 unit_list[unit].dest_x == dest_x && unit_list[unit].dest_y == dest_y &&
                 unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
                 units[num_transports] = unit;
@@ -513,7 +513,7 @@ void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_
                         units[count] = unit;
                         count++;
                         need_idx++;
-                        if (unit_list[unit].unit_type > 0x22) {  /* no hero */
+                        if (unit_list[unit].unit_type > UNIT_HERO_CHOSEN) {  /* no hero */
                             num_carried++;
                         }
                     }
@@ -539,7 +539,7 @@ void far List_Units_Ordered_To(int *num_units, int *units, int dest_x, int dest_
         count = 0;
         for (i = 0; i < num_stack; i++) {
             unit = stack_units[i];
-            if ((unit_list[unit].order == 3 || unit_list[unit].order == 0x10) &&
+            if ((unit_list[unit].order == ORDER_GO_TO || unit_list[unit].order == ORDER_MOVE) &&
                 unit_list[unit].dest_x == dest_x && unit_list[unit].dest_y == dest_y &&
                 unit_list[unit].moves > 0 && unit_list[unit].road_turns_left == road_turns_left) {
                 units[count] = unit;
@@ -733,24 +733,24 @@ void far Advance_Purify_Orders(void)
     register int i;
     register int j;
 
-    /* mark this turn's purifiers 0x6F, so that each group is counted once */
+    /* mark this turn's purifiers ORDER_PURIFIED, so that each group is counted once */
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == -1)
+        if (unit_list[i].owner == PLAYER_NONE)
             continue;
         j = 0;  /* here 1 when Time Stop holds the unit's wizard */
         if (time_stop_player > 0 && unit_list[i].owner + 1 != time_stop_player)
             j = 1;
-        if (j == 0 && unit_list[i].order == 8) {
+        if (j == 0 && unit_list[i].order == ORDER_PURIFY) {
             if (unit_types[unit_list[i].unit_type].abilities & ABILITY_PURIFY)
-                unit_list[i].order = 0x6F;
+                unit_list[i].order = ORDER_PURIFIED;
             else
-                unit_list[i].order = 0;
+                unit_list[i].order = ORDER_NONE;
         }
     }
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == -1)
+        if (unit_list[i].owner == PLAYER_NONE)
             continue;
-        if (unit_list[i].order != 0x6F)
+        if (unit_list[i].order != ORDER_PURIFIED)
             continue;
         x = unit_list[i].x;
         y = unit_list[i].y;
@@ -759,26 +759,26 @@ void far Advance_Purify_Orders(void)
         List_Owner_Units_At(x, y, plane, owner, &num_units, units);
         purify_turns = 0;
         for (j = 0; j < num_units; j++) {
-            if (unit_list[units[j]].order == 0x6F) {
+            if (unit_list[units[j]].order == ORDER_PURIFIED) {
                 purify_turns += unit_list[units[j]].dest_x;
                 unit_list[units[j]].dest_x += 1;
-                unit_list[units[j]].order = 8;
+                unit_list[units[j]].order = ORDER_PURIFY;
             }
         }
         if (purify_turns < 4)
             continue;
         Remove_Corruption(unit_list[units[0]].x, unit_list[units[0]].y, unit_list[units[0]].plane);
         for (j = 0; j < num_units; j++) {
-            if (unit_list[units[j]].order == 8) {
+            if (unit_list[units[j]].order == ORDER_PURIFY) {
                 unit_list[units[j]].dest_x = 0;
-                unit_list[units[j]].order = 0;
+                unit_list[units[j]].order = ORDER_NONE;
                 unit_list[units[j]].finished = 1;
             }
         }
     }
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner != -1 && unit_list[i].order == 0x6F)
-            unit_list[i].order = 8;
+        if (unit_list[i].owner != PLAYER_NONE && unit_list[i].order == ORDER_PURIFIED)
+            unit_list[i].order = ORDER_PURIFY;
     }
 }
 
@@ -791,8 +791,8 @@ int far Any_Unit_Without_Standing_Order(void)
 
     count = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == human_player && unit_list[i].order != 1 &&
-            unit_list[i].order != 3 && unit_list[i].order != 8)
+        if (unit_list[i].owner == human_player && unit_list[i].order != ORDER_PATROL &&
+            unit_list[i].order != ORDER_GO_TO && unit_list[i].order != ORDER_PURIFY)
             count++;
     }
     if (count > 0)  /* not "return count > 0", nor without the else: the bytes need both returns */

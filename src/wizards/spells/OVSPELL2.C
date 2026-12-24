@@ -234,7 +234,7 @@ int far Cast_Earth_Lore(int player)
     int ok;
     int wrapped_x;
     int i;
-    int sound;          /* SOUNDFX entry 0x6A, played as the spell ends, even when cancelled */
+    int sound;          /* SOUNDFX entry 106, played as the spell ends, even when cancelled */
     int x;
     int y;
 
@@ -244,10 +244,10 @@ int far Cast_Earth_Lore(int player)
         Mark_Space(screen_space);
         ok = Pick_Spell_Target(4, &target_x, &target_y, &plane, &left, &top, "Earth Lore");
     }
-    sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+    sound = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);
     if (ok == 1 && player == 0) {
         Build_Remap_Table_Range(1, 4);
-        Open_EMM_Animation("specfx", 0x2D);
+        Open_EMM_Animation("specfx", 45);
         Load_Spell_Sound(SPELL_EARTH_LORE);
         if (spell_sound != -1) {
             Play_Music_Or_Sound(spell_sound);
@@ -255,7 +255,7 @@ int far Cast_Earth_Lore(int player)
         for (i = 0; i < 22; i++) {
             Mark_Time();
             Set_Draw_To_Back_Page();
-            VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
+            VGA_Fill_Rectangle(0, 20, 240, 199, 0);
             Reset_Map_Draw();
             Redraw_Main_Screen();
             Draw_EMM_Animation();
@@ -354,13 +354,13 @@ int far Cast_Change_Terrain(int player)
                     Square_Is_Swamp(x, y, plane)) {
                     tile = square_terrain[plane][y][x] % 0x2FA;
                     if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {     /* a Chaos, Sorcery or Nature node */
-                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x22, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 34, 1, 150);
                         Show_Warning(message_buffer);
                     } else {
                         done = 1;
                     }
                 } else {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x23, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 35, 1, 150);
                     Show_Warning(message_buffer);
                 }
             }
@@ -480,28 +480,28 @@ int far Cast_Raise_Volcano(int player)
             if (ok == 1) {
                 if (Square_Is_Sailable(x, y, plane)) {
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x24, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 36, 1, 150);
                     Show_Warning(message_buffer);
                 }
                 if (Square_Is_Mountain(x, y, plane)) {
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x25, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 37, 1, 150);
                     Show_Warning(message_buffer);
                 }
                 if (Square_Is_Hills(x, y, plane)) {
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x26, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 38, 1, 150);
                     Show_Warning(message_buffer);
                 }
                 if (Square_Is_River(x, y, plane)) {
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x56, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 86, 1, 150);
                     Show_Warning(message_buffer);
                 }
                 i = square_terrain[plane][y][x] % 0x2FA;
-                if (i == 0xAA || i == 0xA8 || i == 0xA9) {     /* a Chaos, Sorcery or Nature node */
+                if (i == 170 || i == 168 || i == 169) {     /* a Chaos, Sorcery or Nature node */
                     done = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x27, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 39, 1, 150);
                     Show_Warning(message_buffer);
                 }
             }
@@ -516,7 +516,7 @@ int far Cast_Raise_Volcano(int player)
                stores the city numbers beyond the second past nearby_cities, over its other locals.
                Nothing stops num_nearby passing 2, and cities may stand 4 squares apart, as at
                the corners of the 5x5 area */
-            if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
+            if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 58) &&
                 abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
                 nearby_cities[num_nearby] = i;
                 if (city_list[i].owner == 0) {
@@ -531,9 +531,9 @@ int far Cast_Raise_Volcano(int player)
                        report buildings it did not destroy. destroyed is never zeroed, as
                        Damage_City expects, so whatever the stack held past the buildings it lists
                        is reported too */
-                    Damage_City(i, 0, 0xF, destroyed);
+                    Damage_City(i, 0, 15, destroyed);
                     if (city_list[i].owner == 0) {
-                        for (j = 0; j < 36; j++) {
+                        for (j = 0; j < NUM_BUILDINGS; j++) {
                             if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
                                 /* BUG: the report names city number x, not the city struck,
                                    as the one that lost the building. x is the city's map
@@ -606,7 +606,7 @@ int far Cast_Transmute(int player)
                     (square_terrain_specials[plane][y][x] & 0xF) == 4 || (square_terrain_specials[plane][y][x] & 0xF) == 6) {
                     done = 1;
                 } else {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x28, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 40, 1, 150);
                     Show_Warning(message_buffer);
                 }
             }
@@ -616,7 +616,7 @@ int far Cast_Transmute(int player)
     }
     if (ok == 1) {
         /* seen by the human player with Enemy Spells on and Detect Magic */
-        if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[plane][y][x] != 0)) {
+        if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 && square_explored[plane][y][x] != 0)) {
             Load_Spell_Sound(SPELL_TRANSMUTE);
             Load_Spell_Animation(SPELL_TRANSMUTE);
             Play_Overland_Spell_Animation(x, y, plane);
@@ -677,7 +677,7 @@ int far Cast_Corruption(int player)
     int tile;
     int frames;
     int human_city_near;
-    int unused_sound;          /* SOUNDFX entry 0x6A, loaded for the human player but never played */
+    int unused_sound;          /* SOUNDFX entry 106, loaded for the human player but never played */
     int saved_plane;
     int saved_view_x;
     int saved_view_y;
@@ -692,7 +692,7 @@ int far Cast_Corruption(int player)
     saved_view_x = map_view_x;
     saved_view_y = map_view_y;
     if (player == 0) {
-        unused_sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+        unused_sound = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
@@ -700,13 +700,13 @@ int far Cast_Corruption(int player)
             if (ok == 1) {
                 tile = square_terrain[plane][y][x] % 0x2FA;
                 if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {     /* a Chaos, Sorcery or Nature node */
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x29, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 41, 1, 150);
                     Show_Warning(message_buffer);
                 } else if (square_flags[plane][y][x] & SQUARE_CORRUPTION) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2A, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 42, 1, 150);
                     Show_Warning(message_buffer);
                 } else if (Square_Is_Sailable(x, y, plane)) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2B, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 43, 1, 150);
                     Show_Warning(message_buffer);
                 } else {
                     done = 1;
@@ -726,7 +726,7 @@ int far Cast_Corruption(int player)
            stores the third and fourth city's numbers past nearby_cities, over other locals of
            this routine. Nothing stops num_nearby passing 2, and cities may stand 4 squares
            apart, as at the corners of the 5x5 area */
-        if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
+        if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 58) &&
             abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
             nearby_cities[num_nearby] = i;
             if (city_list[i].owner == 0) {
@@ -740,7 +740,7 @@ int far Cast_Corruption(int player)
     }
     if (ok == 1) {
         /* seen by the human player near a city of theirs, or with Enemy Spells on and Detect Magic */
-        if (player == 0 || human_city_near == 1 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[plane][y][x] != 0)) {
+        if (player == 0 || human_city_near == 1 || (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 && square_explored[plane][y][x] != 0)) {
             Load_Spell_Sound(SPELL_CORRUPTION);
             Load_Spell_Animation(SPELL_CORRUPTION);
             for (i = 0; i < 2; i++) {
@@ -847,7 +847,7 @@ int far Cast_Enchant_Road(int player)
     int left;           /* the target's screen position, not used */
     int top;
     int ok;
-    int sound;          /* SOUNDFX entry 0x6A, played after the animation */
+    int sound;          /* SOUNDFX entry 106, played after the animation */
     int saved_plane;
     int saved_view_x;
     int saved_view_y;
@@ -859,7 +859,7 @@ int far Cast_Enchant_Road(int player)
     saved_view_y = map_view_y;
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+    sound = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);
     if (player == 0) {
         ok = Pick_Spell_Target(4, &x, &y, &plane, &left, &top, "Enchant Road");
     } else {
@@ -873,11 +873,11 @@ int far Cast_Enchant_Road(int player)
             Wait_Ticks_After_Mark(3);
             Load_Spell_Sound(SPELL_ENCHANT_ROAD);
             Build_Remap_Table_Range(1, 4);
-            Open_EMM_Animation("specfx", 0x2E);
+            Open_EMM_Animation("specfx", 46);
             for (i = 0; i < 22; i++) {
                 Mark_Time();
                 Set_Draw_To_Back_Page();
-                VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
+                VGA_Fill_Rectangle(0, 20, 240, 199, 0);
                 Reset_Map_Draw();
                 Redraw_Main_Screen();
                 Draw_EMM_Animation();
@@ -949,12 +949,12 @@ int far Cast_Spell_Ward(int player)
         while (done == 0 && ok == 1) {
             ok = Pick_Spell_Target(5, &city, &target_y, &target_plane, &left, &top, "Spell Ward");
             if (ok == 1) {
-                if ((signed char)city_list[city].city_spells[9] > 0 &&
-                    (signed char)city_list[city].city_spells[10] > 0 &&
-                    (signed char)city_list[city].city_spells[11] > 0 &&
-                    (signed char)city_list[city].city_spells[12] > 0 &&
-                    (signed char)city_list[city].city_spells[13] > 0) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2C, 1, 0x96);
+                if ((signed char)city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0 &&
+                    (signed char)city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0 &&
+                    (signed char)city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] > 0 &&
+                    (signed char)city_list[city].city_spells[CITY_SPELL_LIFE_WARD] > 0 &&
+                    (signed char)city_list[city].city_spells[CITY_SPELL_DEATH_WARD] > 0) {
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 44, 1, 150);
                     Show_Warning(message_buffer);
                 } else {
                     /* BUG: for a city with no ward at all, the list of wards can be drawn wider
@@ -966,27 +966,27 @@ int far Cast_Spell_Ward(int player)
                         item_realms[i] = -1;
                     }
                     num_items = 0;
-                    if (city_list[city].city_spells[9] == 0) {
+                    if (city_list[city].city_spells[CITY_SPELL_NATURE_WARD] == 0) {
                         items[num_items] = ward_names[0];
                         item_realms[num_items] = 0;
                         num_items++;
                     }
-                    if (city_list[city].city_spells[10] == 0) {
+                    if (city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] == 0) {
                         items[num_items] = ward_names[1];
                         item_realms[num_items] = 1;
                         num_items++;
                     }
-                    if (city_list[city].city_spells[11] == 0) {
+                    if (city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] == 0) {
                         items[num_items] = ward_names[2];
                         item_realms[num_items] = 2;
                         num_items++;
                     }
-                    if (city_list[city].city_spells[12] == 0) {
+                    if (city_list[city].city_spells[CITY_SPELL_LIFE_WARD] == 0) {
                         items[num_items] = ward_names[3];
                         item_realms[num_items] = 3;
                         num_items++;
                     }
-                    if (city_list[city].city_spells[13] == 0) {
+                    if (city_list[city].city_spells[CITY_SPELL_DEATH_WARD] == 0) {
                         items[num_items] = ward_names[4];
                         item_realms[num_items] = 4;
                         num_items++;
@@ -1005,13 +1005,13 @@ int far Cast_Spell_Ward(int player)
     }
     if (ok == 1) {
         if (player == 0 || city_list[city].owner == 0 ||
-            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[22] > 0)) {
+            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             Open_City_Spell_View(city, SPELL_SPELL_WARD, player);
         }
         city_spells = city_list[city].city_spells;
         city_spells[ward] = player + 1;
         if (player == 0 || city_list[city].owner == 0 ||
-            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[22] > 0)) {
+            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             Run_City_Spell_View(city, SPELL_SPELL_WARD, player);
         }
     }
@@ -1044,11 +1044,11 @@ void far Apply_Consecration(int city)
     int map_x;
     int x;
 
-    city_list[city].city_spells[1] = 0;     /* Chaos Rift */
-    city_list[city].city_spells[3] = 0;     /* Evil Presence */
-    city_list[city].city_spells[4] = 0;     /* Cursed Lands */
-    city_list[city].city_spells[7] = 0;     /* Famine */
-    city_list[city].city_spells[5] = 0;     /* Pestilence */
+    city_list[city].city_spells[CITY_SPELL_CHAOS_RIFT] = 0;
+    city_list[city].city_spells[CITY_SPELL_EVIL_PRESENCE] = 0;
+    city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] = 0;
+    city_list[city].city_spells[CITY_SPELL_FAMINE] = 0;
+    city_list[city].city_spells[CITY_SPELL_PESTILENCE] = 0;
     plane = city_list[city].plane;
     for (x = city_list[city].x - 2; x <= city_list[city].x + 2; x++) {
         /* BUG: Consecration on a city in columns 58-59 leaves Corruption on the top square of

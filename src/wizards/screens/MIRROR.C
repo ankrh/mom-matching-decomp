@@ -29,19 +29,19 @@ void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Mirror_Page, 1);
     Set_Mirror_Help();
-    mirror_left = 0x4B;
+    mirror_left = 75;
     mirror_top = 2;
     if (mirror_wizard != human_player) {
         Set_Draw_To_Back_Page();
         Draw_Mirror_Page();
-        Zoom_Window(mirror_left, mirror_top, mirror_left + 0xB3, mirror_top + 0xC3, x1, y1, x2, y2, 1);
+        Zoom_Window(mirror_left, mirror_top, mirror_left + 179, mirror_top + 195, x1, y1, x2, y2, 1);
     }
     Set_Input_Delay(1);
     done = 0;
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        done_key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1b", -1);
+        done_key = Add_Click_Area(0, 0, 319, 199, "\x1b", -1);
         key = Get_Input();
         if (key == done_key) {
             Play_Click_Sound();
@@ -86,24 +86,24 @@ void far Draw_Mirror_Page(void)
     register int x;
 
     strcpy(space, " ");
-    retort_helps[0] = 0x2B5;
-    retort_helps[1] = 0x2B6;
-    retort_helps[2] = 0x2C1;
-    retort_helps[3] = 0x2C2;
-    retort_helps[4] = 0x2C3;
-    retort_helps[5] = 0x2C4;
-    retort_helps[6] = 0x2BD;
-    retort_helps[7] = 0x2BB;
-    retort_helps[8] = 0x2B7;
-    retort_helps[9] = 0x2BC;
-    retort_helps[10] = 0x2B8;
-    retort_helps[11] = 0x2C5;
-    retort_helps[12] = 0x2C6;
-    retort_helps[13] = 0x2BE;
-    retort_helps[14] = 0x2BF;
-    retort_helps[15] = 0x2BA;
-    retort_helps[16] = 0x2C0;
-    retort_helps[17] = 0x2B9;
+    retort_helps[0] = 693;
+    retort_helps[1] = 694;
+    retort_helps[2] = 705;
+    retort_helps[3] = 706;
+    retort_helps[4] = 707;
+    retort_helps[5] = 708;
+    retort_helps[6] = 701;
+    retort_helps[7] = 699;
+    retort_helps[8] = 695;
+    retort_helps[9] = 700;
+    retort_helps[10] = 696;
+    retort_helps[11] = 709;
+    retort_helps[12] = 710;
+    retort_helps[13] = 702;
+    retort_helps[14] = 703;
+    retort_helps[15] = 698;
+    retort_helps[16] = 704;
+    retort_helps[17] = 697;
     if (mirror_wizard != human_player)
         Redraw_Zoom_Beam();
     Set_Draw_To_Back_Page();
@@ -115,7 +115,7 @@ void far Draw_Mirror_Page(void)
         font_colors[i] = i + 0xB1;
     Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
-    Draw_String_Centered(mirror_left + 0x72, mirror_top + 11, wizard_records[mirror_wizard].name);
+    Draw_String_Centered(mirror_left + 114, mirror_top + 11, wizard_records[mirror_wizard].name);
     help_regions[14].help_entry = -1;
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;
@@ -126,64 +126,64 @@ void far Draw_Mirror_Page(void)
         strcpy(text_buf, "Relations:");
         strcat(text_buf, space);
         strcat(text_buf, relation_treaty_names[relation]);
-        Draw_String(mirror_left + 0x3B, mirror_top + 0x19, text_buf);
-        help_regions[14].help_entry = 0x10F;
-        help_regions[14].x1 = mirror_left + 0x3B;
-        help_regions[14].y1 = mirror_top + 0x19;
-        help_regions[14].x2 = mirror_left + 0x9F;
-        help_regions[14].y2 = mirror_top + 0x20;
+        Draw_String(mirror_left + 59, mirror_top + 25, text_buf);
+        help_regions[14].help_entry = 271;
+        help_regions[14].x1 = mirror_left + 59;
+        help_regions[14].y1 = mirror_top + 25;
+        help_regions[14].x2 = mirror_left + 159;
+        help_regions[14].y2 = mirror_top + 32;
         strcpy(text_buf, "Treaties:");
         strcat(text_buf, space);
         strcat(text_buf, relation_treaty_names[wizard_records[mirror_wizard].treaty[human_player] + 11]);
-        Draw_String(mirror_left + 0x3B, mirror_top + 0x21, text_buf);
+        Draw_String(mirror_left + 59, mirror_top + 33, text_buf);
         help_regions[15].help_entry = -1;
-        if (wizard_records[mirror_wizard].treaty[human_player] == 1)
-            help_regions[15].help_entry = 0x319;
-        if (wizard_records[mirror_wizard].treaty[human_player] == 2)
-            help_regions[15].help_entry = 0x31A;
-        help_regions[15].x1 = mirror_left + 0x3B;
-        help_regions[15].y1 = mirror_top + 0x21;
-        help_regions[15].x2 = mirror_left + 0x9F;
-        help_regions[15].y2 = mirror_top + 0x28;
+        if (wizard_records[mirror_wizard].treaty[human_player] == TREATY_WIZARD_PACT)
+            help_regions[15].help_entry = 793;
+        if (wizard_records[mirror_wizard].treaty[human_player] == TREATY_ALLIANCE)
+            help_regions[15].help_entry = 794;
+        help_regions[15].x1 = mirror_left + 59;
+        help_regions[15].y1 = mirror_top + 33;
+        help_regions[15].x2 = mirror_left + 159;
+        help_regions[15].y2 = mirror_top + 40;
         strcpy(text_buf, "Personality:");
         strcat(text_buf, space);
         /* the personality names' pointers are the data's entries 24-29 of enchantment_upkeep */
         strcat(text_buf, (char *)enchantment_upkeep[wizard_records[mirror_wizard].personality + 24]);
-        Draw_String(mirror_left + 0x3B, mirror_top + 0x29, text_buf);
-        help_regions[16].help_entry = wizard_records[mirror_wizard].personality + 0x30E;
-        help_regions[16].x1 = mirror_left + 0x3B;
-        help_regions[16].y1 = mirror_top + 0x29;
-        help_regions[16].x2 = mirror_left + 0x9F;
-        help_regions[16].y2 = mirror_top + 0x30;
+        Draw_String(mirror_left + 59, mirror_top + 41, text_buf);
+        help_regions[16].help_entry = wizard_records[mirror_wizard].personality + 782;
+        help_regions[16].x1 = mirror_left + 59;
+        help_regions[16].y1 = mirror_top + 41;
+        help_regions[16].x2 = mirror_left + 159;
+        help_regions[16].y2 = mirror_top + 48;
         strcpy(text_buf, "Objective:");
         strcat(text_buf, space);
         /* the objective names' pointers are the data's entries 6-10 of personality_relation_bonus */
         strcat(text_buf, (char *)personality_relation_bonus[wizard_records[mirror_wizard].objective + 6]);
-        Draw_String(mirror_left + 0x3B, mirror_top + 0x31, text_buf);
-        help_regions[17].help_entry = wizard_records[mirror_wizard].objective + 0x314;
-        help_regions[17].x1 = mirror_left + 0x3B;
-        help_regions[17].y1 = mirror_top + 0x31;
-        help_regions[17].x2 = mirror_left + 0x9F;
-        help_regions[17].y2 = mirror_top + 0x38;
+        Draw_String(mirror_left + 59, mirror_top + 49, text_buf);
+        help_regions[17].help_entry = wizard_records[mirror_wizard].objective + 788;
+        help_regions[17].x1 = mirror_left + 59;
+        help_regions[17].y1 = mirror_top + 49;
+        help_regions[17].x2 = mirror_left + 159;
+        help_regions[17].y2 = mirror_top + 56;
     }
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
-    Draw_Number_Right(mirror_left + 0x1F, mirror_top + 0x4B, wizard_records[mirror_wizard].gold);
-    Draw_Number_Right(mirror_left + 0x9F, mirror_top + 0x4B, wizard_records[mirror_wizard].mana);
+    Draw_Number_Right(mirror_left + 31, mirror_top + 75, wizard_records[mirror_wizard].gold);
+    Draw_Number_Right(mirror_left + 159, mirror_top + 75, wizard_records[mirror_wizard].mana);
     Set_Font_Style_Shadow_Down(0, 15, 0, 0);
-    Draw_String(mirror_left + 0x22, mirror_top + 0x4B, "GP");
-    Draw_String(mirror_left + 0xA2, mirror_top + 0x4B, "MP");
+    Draw_String(mirror_left + 34, mirror_top + 75, "GP");
+    Draw_String(mirror_left + 162, mirror_top + 75, "MP");
     /* the spell books, 8 pixels apart, centred on the page */
     i = mirror_num_books * 8 / 2;
     books_left = mirror_left + (90 - i);
     for (i = 0; i < mirror_num_books; i++)
-        Draw_Picture(books_left + i * 8, mirror_top + 0x42, mirror_book_pictures[i]);
+        Draw_Picture(books_left + i * 8, mirror_top + 66, mirror_book_pictures[i]);
     help_regions[7].help_entry = -1;
     fame = Wizard_Fame(mirror_wizard);
     if (fame > 0) {
-        help_regions[7].help_entry = 0x2FD;
+        help_regions[7].help_entry = 765;
         Set_Font_Style_Shadow_Down(2, 15, 0, 0);
-        Draw_Number_Right(mirror_left + 0x4F, mirror_top + 0x60, fame);
-        Draw_String(mirror_left + 0x55, mirror_top + 0x60, "Fame");
+        Draw_Number_Right(mirror_left + 79, mirror_top + 96, fame);
+        Draw_String(mirror_left + 85, mirror_top + 96, "Fame");
     }
     help_regions[8].help_entry = -1;
     help_regions[9].help_entry = -1;
@@ -206,7 +206,7 @@ void far Draw_Mirror_Page(void)
         strcpy(text_buf, "");
         retorts_left = mirror_left + 13;
         x = retorts_left;
-        y = mirror_top + 0x6F;
+        y = mirror_top + 111;
         if (count > 5)
             y = y - 2;
         unused = 0;
@@ -221,7 +221,7 @@ void far Draw_Mirror_Page(void)
                 strcat(text_buf, space);
             }
             width = Get_String_Width(text_buf);
-            if (x + width > retorts_left + 0x9B) {
+            if (x + width > retorts_left + 155) {
                 x = retorts_left;
                 y += 7;
             }
@@ -243,18 +243,18 @@ void far Draw_Mirror_Page(void)
         Draw_String(x, y, ".");
     }
     Set_Font_Style_Shadow_Down(2, 15, 0, 0);
-    Draw_String(mirror_left + 0x4A, mirror_top + 0x83, "Heroes");
+    Draw_String(mirror_left + 74, mirror_top + 131, "Heroes");
     Set_Font_Style_Shadow_Down(1, 15, 0, 0);
     count = 0;
     for (i = 0; i < 6; i++) {
         hero_unit = wizard_records[mirror_wizard].heroes[i].unit_idx;
-        if (hero_unit > -1 && unit_list[hero_unit].owner != -1) {
+        if (hero_unit > -1 && unit_list[hero_unit].owner != PLAYER_NONE) {
             strcpy(text_buf, wizard_records[mirror_wizard].heroes[i].name);
             strcat(text_buf, space);
             strcat(text_buf, "The");
             strcat(text_buf, space);
             strcat(text_buf, unit_types[unit_list[hero_unit].unit_type].name);
-            Draw_String(mirror_left + 13, mirror_top + count * 8 + 0x8E, text_buf);
+            Draw_String(mirror_left + 13, mirror_top + count * 8 + 142, text_buf);
             count++;
         }
     }
@@ -277,9 +277,9 @@ void far Load_Mirror_Pictures(void)
     /* LILWIZ holds each portrait in the 5 banner colours */
     wizard_portrait_pictures[0] = Load_LBX_Entry_Into_Space("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
     for (i = 0; i < 18; i++)
-        spell_book_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 0x21, screen_space);
+        spell_book_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 33, screen_space);
     for (i = 0; i < 15; i++)
-        treaty_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 0x3C, screen_space);
+        treaty_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 60, screen_space);
     mirror_num_books = 0;
     for (realm = 0; realm < 5; realm++) {
         realm_pictures = realm * 3;

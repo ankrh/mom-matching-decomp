@@ -67,25 +67,25 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
                     house_set = 2;
                 else if (house_set == 2)
                     house_set = 1;
-                if (city_list[i].city_spells[8] != 0)    /* Flying Fortress */
+                if (city_list[i].city_spells[CITY_SPELL_FLYING_FORTRESS] != 0)
                     flying_fortress = 1;
                 else
                     flying_fortress = 0;
                 wall_spells = 0;
-                if (city_list[i].city_spells[0] != 0)    /* Wall of Fire */
+                if (city_list[i].city_spells[CITY_SPELL_WALL_OF_FIRE] != 0)
                     wall_spells = 1;
-                if (city_list[i].city_spells[23] != 0)   /* Wall of Darkness */
+                if (city_list[i].city_spells[CITY_SPELL_WALL_OF_DARKNESS] != 0)
                     wall_spells += 2;
                 /* BUG: City Walls sold or destroyed this turn still stand, drawn and fought behind,
-                   in a battle at the city later that turn. The test buildings[35] >= 0 takes in 2,
+                   in a battle at the city later that turn. The test buildings[BUILDING_CITY_WALLS] >= 0 takes in 2,
                    sold or destroyed this turn, as well as 1, built. Fixed in CP 1.60 (W695FIX). */
-                if (city_list[i].buildings[35] >= 0)     /* City Walls */
+                if (city_list[i].buildings[BUILDING_CITY_WALLS] >= REPLACED)
                     city_walls = 1;
                 else
                     city_walls = 0;
             }
             for (src = city_list[i].city_spells, dst = (unsigned char far *)combat_map->city_enchantments;
-                 src <= &city_list[i].city_spells[0x19]; src++, dst++)
+                 src <= &city_list[i].city_spells[CITY_SPELL_NIGHTSHADE]; src++, dst++)
                 *dst = *src;
         }
     }
@@ -136,7 +136,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
         terrain_kind = 0;
     if (site_kind == 6)    /* a Nature Node is fought in forest */
         terrain_kind = 6;
-    if (plane == 1)
+    if (plane == PLANE_MYRROR)
         city_walls_style = 1;
     saved_seed = Get_Random_Seed();
     Set_Random_Seed((long)x * y * (plane + 5) + 10039);

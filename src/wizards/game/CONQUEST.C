@@ -13,7 +13,7 @@ int dispels_non_nature_picture;
 int nature_node_aura_picture;
 int dispels_non_sorcery_picture;
 int sorcery_node_aura_picture;
-int active_unit_attack_icons[9]; /* COMPIX 0x1D-0x25, indexed like combat_stat_icons */
+int active_unit_attack_icons[9]; /* COMPIX 29-37, indexed like combat_stat_icons */
 int defeat_scaled_picture; /* the scaled and rotated copy of ending_wizard_picture */
 int defeat_frame_idx; /* index into defeat_frames */
 int ending_wizard_picture; /* victory: WIN portrait + 3; defeat: LOSE portrait + 1 */
@@ -22,13 +22,13 @@ int conquest_conqueror; /* player index; 5 for raiders */
 int conquest_defeated; /* player index */
 int conquest_sound;
 int scene_frame; /* frames drawn by the conquest, victory, defeat or Spell of Return scene */
-int conquest_defeated_animation; /* CONQUEST portrait + 0x12; Spell of Return: VORTEX 0 */
-int conquest_effect_animation; /* CONQUEST 0x10 */
-int conquest_back_picture; /* CONQUEST 0xF, drawn behind conquest_conqueror_picture */
-int conquest_front_picture; /* CONQUEST 0xE, then 0x20, drawn in front of conquest_conqueror_picture; Spell of Return: CMBTFX 0x1B */
+int conquest_defeated_animation; /* CONQUEST portrait + 18; Spell of Return: VORTEX 0 */
+int conquest_effect_animation; /* CONQUEST 16 */
+int conquest_back_picture; /* CONQUEST 15, drawn behind conquest_conqueror_picture */
+int conquest_front_picture; /* CONQUEST 14, then 32, drawn in front of conquest_conqueror_picture; Spell of Return: CMBTFX 27 */
 int conquest_conqueror_picture;
 int conquest_lab_picture;
-struct Defeat_Frame defeat_frames[27] = {{0, 90, 0, 100, 0}, {12, 73, 10, 100, 0}, {25, 57, 20, 100, 0}, {32, 45, 30, 100, 0}, {40, 29, 40, 100, 0}, {42, 15, 50, 100, 0}, {55, 3, 60, 100, 0}, {77, -4, 70, 100, 0}, {119, -10, 80, 95, 0}, {147, -8, 90, 90, 0}, {170, -5, 100, 85, 0}, {190, 7, 110, 80, 0}, {212, 19, 120, 75, 0}, {218, 40, 130, 70, 0}, {227, 59, 140, 65, 0}, {217, 79, 150, 60, 0}, {212, 97, 160, 55, 0}, {196, 106, 170, 50, 0}, {179, 113, 180, 45, 0}, {160, 109, 190, 40, 0}, {145, 105, 200, 35, 0}, {135, 100, 210, 30, 0}, {130, 94, 220, 25, 0}, {135, 87, 230, 20, 0}, {147, 87, 240, 15, 0}, {152, 89, 250, 10, 0}, {159, 98, 0x104, 5, 0}};
+struct Defeat_Frame defeat_frames[27] = {{0, 90, 0, 100, 0}, {12, 73, 10, 100, 0}, {25, 57, 20, 100, 0}, {32, 45, 30, 100, 0}, {40, 29, 40, 100, 0}, {42, 15, 50, 100, 0}, {55, 3, 60, 100, 0}, {77, -4, 70, 100, 0}, {119, -10, 80, 95, 0}, {147, -8, 90, 90, 0}, {170, -5, 100, 85, 0}, {190, 7, 110, 80, 0}, {212, 19, 120, 75, 0}, {218, 40, 130, 70, 0}, {227, 59, 140, 65, 0}, {217, 79, 150, 60, 0}, {212, 97, 160, 55, 0}, {196, 106, 170, 50, 0}, {179, 113, 180, 45, 0}, {160, 109, 190, 40, 0}, {145, 105, 200, 35, 0}, {135, 100, 210, 30, 0}, {130, 94, 220, 25, 0}, {135, 87, 230, 20, 0}, {147, 87, 240, 15, 0}, {152, 89, 250, 10, 0}, {159, 98, 260, 5, 0}};
 /*
  * defeated has lost their fortress or their last city (city, -1 none) to conqueror (5: raiders). One who
  * holds another city is banished (Banish_Wizard); one who cannot return, or a human who resigns, is
@@ -84,18 +84,18 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
                     } else if (unit_list[garrison[k]].hero_idx != -1) {
                         Remove_Unit(garrison[k], 1);
                     } else {  /* normal units stay, neutral */
-                        unit_list[garrison[k]].owner = 5;
+                        unit_list[garrison[k]].owner = PLAYER_NEUTRAL;
                     }
                 }
             }
             if (city_list[i].owner != human_player) {
-                city_list[i].owner = 5;
+                city_list[i].owner = PLAYER_NEUTRAL;
             }
         }
     }
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].owner == defeated) {
-            magic_nodes[i].owner = -1;
+            magic_nodes[i].owner = PLAYER_NONE;
             magic_nodes[i].flags = 0;
         }
     }
@@ -118,8 +118,8 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
         Show_Conquest_Scene(defeated, conqueror);
     }
     for (i = 0; i < num_players; i++) {
-        wizard_records[i].treaty[defeated] = 0;
-        wizard_records[defeated].treaty[i] = 0;
+        wizard_records[i].treaty[defeated] = TREATY_NONE;
+        wizard_records[defeated].treaty[i] = TREATY_NONE;
         wizard_records[i].contacted[defeated] = 0;
         wizard_records[defeated].contacted[i] = 0;
         if (i != defeated && i != conqueror) {
@@ -156,7 +156,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     register int i; /* also a picture, then a MUSIC entry */
 
     strcpy(space, " ");
-    if (conqueror != 5 && defeated == 5) {
+    if (conqueror != PLAYER_NEUTRAL && defeated == 5) {
         return 0;
     }
     if (conqueror == human_player) {
@@ -170,7 +170,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     Clear_Controls();
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     cities_held = 0;
     for (i = 0; i < city_count && cities_held < 2; i++) {
@@ -181,13 +181,13 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     Load_Palette(3, -1);
     Apply_Palette();
     Set_Draw_To_Back_Page();
-    i = Load_LBX_Entry_Into_Space("WIZLAB", 0x13, screen_space);
+    i = Load_LBX_Entry_Into_Space("WIZLAB", 19, screen_space);
     Draw_Picture(0, 0, i);
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
-    if (conquest_conqueror != 5) {
+    if (conquest_conqueror != PLAYER_NEUTRAL) {
         strcpy(text_buf, wizard_records[conqueror].name);
         strcat(text_buf, space);
         if (cities_held > 1) {
@@ -215,13 +215,13 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     }
     conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[defeated].portrait, screen_space);
     conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conqueror].portrait, screen_space);
-    conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 0xE, screen_space);
-    conquest_back_picture = Append_LBX_Entry_To_Space("CONQUEST", 0xF, screen_space);
-    Open_EMM_Animation("CONQUEST", 0x11);
+    conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 14, screen_space);
+    conquest_back_picture = Append_LBX_Entry_To_Space("CONQUEST", 15, screen_space);
+    Open_EMM_Animation("CONQUEST", 17);
     if (background_music == 1) {
-        i = 0x6D; /* the victory scene's music; the defeat scene's if the human is defeated */
+        i = 109; /* the victory scene's music; the defeat scene's if the human is defeated */
         if (defeated == human_player) {
-            i = 0x6E;
+            i = 110;
         }
         music = Load_LBX_Entry_Into_Space("MUSIC", i, music_buf);
         Play_Music_Or_Sound(music);
@@ -242,7 +242,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        click_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;
@@ -268,7 +268,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     Flag_Palette_Range(0, 0xDF);
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Play_Background_Music();
@@ -284,7 +284,7 @@ void far Draw_Conquest_Scene_Frame(void)
     Reset_Window();
     Restore_Back_Page_From_Page_2();
     if (scene_frame == 0) {
-        Draw_Picture(0x45, 0x4B, conquest_lab_picture);
+        Draw_Picture(69, 75, conquest_lab_picture);
     }
     if (scene_frame > 0) {
         if (scene_frame < 7) {
@@ -296,7 +296,7 @@ void far Draw_Conquest_Scene_Frame(void)
             if (scene_frame < 11) {
                 Draw_Conquest_Effect(1);
             } else if (scene_frame < 19) {
-                if (conquest_conqueror != 5 && scene_frame == 11 && sound_effects == 1) {
+                if (conquest_conqueror != PLAYER_NEUTRAL && scene_frame == 11 && sound_effects == 1) {
                     Play_Music_Or_Sound(conquest_sound);
                 }
                 Draw_Conquest_Animation();
@@ -305,13 +305,13 @@ void far Draw_Conquest_Scene_Frame(void)
             }
         }
     }
-    if (scene_frame > 6 && conquest_conqueror == 5) {
-        Draw_Picture(0x45, 0x4B, conquest_lab_picture);
+    if (scene_frame > 6 && conquest_conqueror == PLAYER_NEUTRAL) {
+        Draw_Picture(69, 75, conquest_lab_picture);
         Draw_Conqueror_Arrived();
     }
     Set_Font_Style_Outline_Heavy(5, 5, 0, 0);
     Set_Text_Shadow_Color(1);
-    Draw_String_Centered(0xA0, 6, text_buf);
+    Draw_String_Centered(160, 6, text_buf);
     scene_frame++;
 }
 
@@ -324,19 +324,19 @@ void far Draw_Conqueror_Approaching(void)
     int x_shift; /* each picture's offset from where it stops, by scene_frame */
     int y_shift;
 
-    Draw_Picture(0x45, 0x4B, conquest_lab_picture);
-    Set_Window(0, 0, 0x13F, 0xC7);
-    x_shift = 0x42 - (scene_frame - 1) * 11;
+    Draw_Picture(69, 75, conquest_lab_picture);
+    Set_Window(0, 0, 319, 199);
+    x_shift = 66 - (scene_frame - 1) * 11;
     y_shift = -(scene_frame + 5);
-    Draw_Clipped_Picture(x_shift + 0xFC, y_shift + 0x58, conquest_back_picture);
-    if (conquest_conqueror != 5) {
-        x_shift = 0x5A - (scene_frame - 1) * 15;
-        y_shift = 0x4E - (scene_frame - 1) * 13;
-        Draw_Clipped_Picture(x_shift + 0xD0, y_shift + 0x3C, conquest_conqueror_picture);
+    Draw_Clipped_Picture(x_shift + 252, y_shift + 88, conquest_back_picture);
+    if (conquest_conqueror != PLAYER_NEUTRAL) {
+        x_shift = 90 - (scene_frame - 1) * 15;
+        y_shift = 78 - (scene_frame - 1) * 13;
+        Draw_Clipped_Picture(x_shift + 208, y_shift + 60, conquest_conqueror_picture);
     }
-    x_shift = 0x1E - (scene_frame - 1) * 5;
-    y_shift = 0x3C - (scene_frame - 1) * 10;
-    Draw_Clipped_Picture(x_shift + 0x64, y_shift + 0x78, conquest_front_picture);
+    x_shift = 30 - (scene_frame - 1) * 5;
+    y_shift = 60 - (scene_frame - 1) * 10;
+    Draw_Clipped_Picture(x_shift + 100, y_shift + 120, conquest_front_picture);
 }
 
 /*
@@ -348,38 +348,38 @@ int far Start_Conquest_Effect(void)
 {
     int x_shift; /* each picture's offset from where it stops, by scene_frame */
     int y_shift;
-    int sound;   /* SOUNDFX entry: 0x22 if the defeated wizard is female: Sharee, Freya, Ariel or Kali */
+    int sound;   /* SOUNDFX entry: 34 if the defeated wizard is female: Sharee, Freya, Ariel or Kali */
 
-    if (conquest_conqueror == 5) {
+    if (conquest_conqueror == PLAYER_NEUTRAL) {
         return 0;
     }
-    Set_Window(0, 0, 0x13F, 0xC7);
-    x_shift = 0x42 - (scene_frame - 1) * 11;
+    Set_Window(0, 0, 319, 199);
+    x_shift = 66 - (scene_frame - 1) * 11;
     y_shift = -(scene_frame + 5);
-    Draw_Clipped_Picture(x_shift + 0xFC, y_shift + 0x58, conquest_back_picture);
-    x_shift = 0x5A - (scene_frame - 1) * 15;
-    y_shift = 0x4E - (scene_frame - 1) * 13;
-    Draw_Clipped_Picture(x_shift + 0xD0, y_shift + 0x3C, conquest_conqueror_picture);
-    x_shift = 0x1E - (scene_frame - 1) * 5;
-    y_shift = 0x3C - (scene_frame - 1) * 10;
-    Draw_Clipped_Picture(x_shift + 0x64, y_shift + 0x78, conquest_front_picture);
+    Draw_Clipped_Picture(x_shift + 252, y_shift + 88, conquest_back_picture);
+    x_shift = 90 - (scene_frame - 1) * 15;
+    y_shift = 78 - (scene_frame - 1) * 13;
+    Draw_Clipped_Picture(x_shift + 208, y_shift + 60, conquest_conqueror_picture);
+    x_shift = 30 - (scene_frame - 1) * 5;
+    y_shift = 60 - (scene_frame - 1) * 10;
+    Draw_Clipped_Picture(x_shift + 100, y_shift + 120, conquest_front_picture);
     /* the loads below reuse screen_space from its start, over the pictures just drawn */
     Save_Back_Page_To_Page_2();
     conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[conquest_defeated].portrait, screen_space);
-    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conquest_conqueror].portrait + 0x21, screen_space);
-    conquest_defeated_animation = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conquest_defeated].portrait + 0x12, screen_space);
-    conquest_effect_animation = Append_LBX_Entry_To_Space("CONQUEST", 0x10, screen_space);
-    conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 0x20, screen_space);
+    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conquest_conqueror].portrait + 33, screen_space);
+    conquest_defeated_animation = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conquest_defeated].portrait + 18, screen_space);
+    conquest_effect_animation = Append_LBX_Entry_To_Space("CONQUEST", 16, screen_space);
+    conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 32, screen_space);
     if (sound_effects == 1) {
         switch (wizard_records[conquest_defeated].portrait) {
         case 2:
         case 9:
         case 11:
         case 13:
-            sound = 0x22;
+            sound = 34;
             break;
         default:
-            sound = 0x23;
+            sound = 35;
             break;
         }
         conquest_sound = Append_LBX_Entry_To_Space("SOUNDFX", sound, screen_space);
@@ -396,60 +396,60 @@ int far Draw_Conquest_Effect(int forward)
     int unused_frame_count; /* unused */
     int frame;
 
-    if (conquest_conqueror == 5) {
+    if (conquest_conqueror == PLAYER_NEUTRAL) {
         return 0;
     }
     unused_frame_count = Get_Picture_Frame_Count(conquest_effect_animation);
     frame = Get_Picture_Frame(conquest_effect_animation);
     if (forward == 1) {
-        Draw_Picture(0x45, 0x4B, conquest_lab_picture);
-        Draw_Picture(0xB1, 0x3E, conquest_effect_animation);
+        Draw_Picture(69, 75, conquest_lab_picture);
+        Draw_Picture(177, 62, conquest_effect_animation);
     } else {
-        Draw_Picture(0xB1, 0x3E, conquest_effect_animation);
+        Draw_Picture(177, 62, conquest_effect_animation);
         Set_Picture_Frame(conquest_effect_animation, frame - 1);
         frame = Get_Picture_Frame(conquest_defeated_animation);
         /* draws frames 0 to frame, each over the last; written out case by case as the bytes need */
         switch (frame) {
         case 0:
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
             break;
         case 1:
             Set_Picture_Frame(conquest_defeated_animation, 0);
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
             break;
         case 2:
             Set_Picture_Frame(conquest_defeated_animation, 0);
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
             break;
         case 3:
             Set_Picture_Frame(conquest_defeated_animation, 0);
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
-            Draw_Picture(0x42, 0x10, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
+            Draw_Picture(66, 16, conquest_defeated_animation);
             break;
         }
     }
-    Draw_Clipped_Picture(0xD0, 0x3C, conquest_conqueror_picture);
-    Draw_Clipped_Picture(0x64, 0x78, conquest_front_picture);
+    Draw_Clipped_Picture(208, 60, conquest_conqueror_picture);
+    Draw_Clipped_Picture(100, 120, conquest_front_picture);
 }
 
 /*
- * Conquest scene frames 11 to 18: draws the next frame of the conquest animation (CONQUEST 0x11) over
+ * Conquest scene frames 11 to 18: draws the next frame of the conquest animation (CONQUEST 17) over
  * the defeated wizard's lab, with the conqueror and the picture in front of them (nothing for raiders).
  */
 int far Draw_Conquest_Animation(void)
 {
-    if (conquest_conqueror == 5) {
+    if (conquest_conqueror == PLAYER_NEUTRAL) {
         return 0;
     }
-    Draw_Picture(0x45, 0x4B, conquest_lab_picture);
+    Draw_Picture(69, 75, conquest_lab_picture);
     Draw_EMM_Animation();
-    Draw_Clipped_Picture(0xD0, 0x3C, conquest_conqueror_picture);
-    Draw_Clipped_Picture(0x64, 0x78, conquest_front_picture);
+    Draw_Clipped_Picture(208, 60, conquest_conqueror_picture);
+    Draw_Clipped_Picture(100, 120, conquest_front_picture);
 }
 
 /*
@@ -458,11 +458,11 @@ int far Draw_Conquest_Animation(void)
  */
 void far Draw_Conqueror_Arrived(void)
 {
-    Draw_Clipped_Picture(0xFC, 0x58, conquest_back_picture);
-    if (conquest_conqueror != 5) {
-        Draw_Clipped_Picture(0xD0, 0x3C, conquest_conqueror_picture);
+    Draw_Clipped_Picture(252, 88, conquest_back_picture);
+    if (conquest_conqueror != PLAYER_NEUTRAL) {
+        Draw_Clipped_Picture(208, 60, conquest_conqueror_picture);
     }
-    Draw_Clipped_Picture(0x64, 0x78, conquest_front_picture);
+    Draw_Clipped_Picture(100, 120, conquest_front_picture);
 }
 
 /* Returns 1 if every opponent of the human player (players 1 to num_players - 1) is defeated:
@@ -517,7 +517,7 @@ void far Show_Victory_Scene(int player)
     Clear_Controls();
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Load_Palette(5, -1);
     Apply_Palette();
@@ -526,35 +526,35 @@ void far Show_Victory_Scene(int player)
     Draw_Picture(0, 0, pic);
     switch (wizard_records[player].portrait) {
     case 1:
-        entry = 0x14;
+        entry = 20;
         break;
     case 2:
-        entry = 0x13;
+        entry = 19;
         break;
     case 5:
-        entry = 0x15;
+        entry = 21;
         break;
     case 7:
-        entry = 0x16;
+        entry = 22;
         break;
     case 9:
     case 11:
     case 13:
-        entry = 0x12;
+        entry = 18;
         break;
     default:
-        entry = 0x11;
+        entry = 17;
         break;
     }
     pic = Load_LBX_Entry_Into_Space("WIN", entry, screen_space);
-    Draw_Picture(0x16, 0x8F, pic);
+    Draw_Picture(22, 143, pic);
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
     ending_wizard_picture = Load_LBX_Entry_Into_Space("WIN", wizard_records[player].portrait + 3, screen_space);
     win_overlay_picture = Load_LBX_Entry_Into_Space("WIN", 1, world_data_space);
     Open_EMM_Animation("WIN", 2);
     if (background_music == 1) {
-        pic = 0x6D;
+        pic = 109;
         music = Load_LBX_Entry_Into_Space("MUSIC", pic, music_buf);
         Play_Music_Or_Sound(music);
     }
@@ -565,7 +565,7 @@ void far Show_Victory_Scene(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        click_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;
@@ -591,7 +591,7 @@ void far Show_Victory_Scene(int player)
     Flag_Palette_Range(0, 0xDF);
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Play_Background_Music();
@@ -616,7 +616,7 @@ void far Draw_Victory_Scene_Frame(void)
     next_frame = Get_Picture_Frame(ending_wizard_picture);
     Set_Picture_Frame(ending_wizard_picture, 0);
     for (frame = 0; frame <= next_frame; frame++) {
-        Draw_Picture(0x5D, 2, ending_wizard_picture);
+        Draw_Picture(93, 2, ending_wizard_picture);
     }
     Draw_Picture(0, 0, win_overlay_picture);
     Draw_EMM_Animation();
@@ -631,7 +631,7 @@ void far Draw_Victory_Scene_Frame(void)
     } else if (scene_frame < 60) {
         strcpy(text_buf, "and true Master of Magic.");
     }
-    Draw_String_Centered(0xA0, 0xB4, text_buf);
+    Draw_String_Centered(160, 180, text_buf);
     scene_frame++;
 }
 
@@ -651,7 +651,7 @@ void far Show_Defeat_Scene(int player)
     Clear_Controls();
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Load_Palette(6, -1);
     Apply_Palette();
@@ -661,7 +661,7 @@ void far Show_Defeat_Scene(int player)
     defeat_scaled_picture = Allocate_Next_Space_Block(screen_space, 0x190);
     Open_EMM_Animation("LOSE", 0);
     if (background_music == 1) {
-        music = Load_LBX_Entry_Into_Space("MUSIC", 0x6E, music_buf);
+        music = Load_LBX_Entry_Into_Space("MUSIC", 110, music_buf);
         Play_Music_Or_Sound(music);
     }
     Set_Redraw_Routine(Draw_Defeat_Scene_Frame, 4);
@@ -671,7 +671,7 @@ void far Show_Defeat_Scene(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1); /* no Esc here, unlike the other scenes */
+        click_area = Add_Click_Area(0, 0, 319, 199, "", -1); /* no Esc here, unlike the other scenes */
         input = Get_Input();
         if (input == click_area) {
             done = -1;
@@ -697,7 +697,7 @@ void far Show_Defeat_Scene(int player)
     Flag_Palette_Range(0, 0xDF);
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Play_Background_Music();
@@ -797,7 +797,7 @@ void far Show_Spell_Of_Return_Scene(int player)
     strcpy(text_buf, wizard_records[player].name);
     strcat(text_buf, " begins casting the Spell Of Return.");
     conquest_defeated_animation = Load_LBX_Entry_Into_Space("VORTEX", 0, screen_space);
-    conquest_front_picture = Append_LBX_Entry_To_Space("CMBTFX", 0x1B, screen_space);
+    conquest_front_picture = Append_LBX_Entry_To_Space("CMBTFX", 27, screen_space);
     Set_Redraw_Routine(Draw_Spell_Of_Return_Frame, 6);
     scene_frame = 0;
     done = 0;
@@ -806,7 +806,7 @@ void far Show_Spell_Of_Return_Scene(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        click_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;
@@ -832,8 +832,8 @@ void far Show_Spell_Of_Return_Scene(int player)
  */
 void far Draw_Spell_Of_Return_Frame(void)
 {
-    register int x = 0x33;
-    register int y = 0x1c;
+    register int x = 51;
+    register int y = 28;
 
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
@@ -842,7 +842,7 @@ void far Draw_Spell_Of_Return_Frame(void)
     Set_Text_Shadow_Color(0x10);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(0xbe);
-    Draw_Wrapped_Text(x + 7, y + 0x72, 0xa5, text_buf, 2);
+    Draw_Wrapped_Text(x + 7, y + 114, 165, text_buf, 2);
     scene_frame++;
 }
 

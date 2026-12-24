@@ -146,7 +146,7 @@ void far Apply_Black_Wind(int x, int y, int plane, int spell)
         }
         Apply_Battle_Unit_Damage(0, damage);
         unit_list[i].damage = unit_list[i].damage + damage[0];
-        if (battle_units->status <= 0) continue;  /* still alive */
+        if (battle_units->status <= BATTLE_ACTIVE) continue;  /* still alive */
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
@@ -238,18 +238,18 @@ int far Apply_Call_The_Void(int city)
     }
     List_City_Garrison(city, &garrison_count, garrison);
     if (garrison_count > 0) Strike_Group_With_Spell(garrison[0], SPELL_CALL_THE_VOID);
-    for (i = 0; i < 36; i++) destroyed[i] = 0;
+    for (i = 0; i < NUM_BUILDINGS; i++) destroyed[i] = 0;
     j = 0;  /* the people lost */
     for (i = 0; i < city_list[city].population - 1; i++) {
         if (Roll_Die(2) == 1) j++;
     }
     Damage_City(city, j, 50, destroyed);
     num_destroyed = 0;
-    for (i = 0; i < 36; i++) {
+    for (i = 0; i < NUM_BUILDINGS; i++) {
         if (destroyed[i] > 0) num_destroyed++;
     }
     if (city_list[city].owner == 0) {
-        for (j = 0; j < 36; j++) {
+        for (j = 0; j < NUM_BUILDINGS; j++) {
             if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
                 destroyed_buildings[destroyed_buildings_count].city = city;
                 destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
@@ -272,36 +272,36 @@ int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_mes
 
     /* realms: 0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death */
     passes = 1;
-    if ((signed char)city_list[city].city_spells[0x59 - 0x43] > 0 &&
-        (spell_data[spell].realm == 4 || spell_data[spell].realm == 2)) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_CONSECRATION] > 0 &&
+        (spell_data[spell].realm == REALM_DEATH || spell_data[spell].realm == REALM_CHAOS)) {
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Consecration");
         passes = 0;
     }
-    if ((signed char)city_list[city].city_spells[0x50 - 0x43] > 0 && spell_data[spell].realm == 4) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_DEATH_WARD] > 0 && spell_data[spell].realm == REALM_DEATH) {
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Death Ward");
         passes = 0;
     }
-    if ((signed char)city_list[city].city_spells[0x4F - 0x43] > 0 && spell_data[spell].realm == 3) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_LIFE_WARD] > 0 && spell_data[spell].realm == REALM_LIFE) {
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Life Ward");
         passes = 0;
     }
-    if ((signed char)city_list[city].city_spells[0x4C - 0x43] > 0 && spell_data[spell].realm == 0) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0 && spell_data[spell].realm == REALM_NATURE) {
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Nature Ward");
         passes = 0;
     }
-    if ((signed char)city_list[city].city_spells[0x4E - 0x43] > 0 && spell_data[spell].realm == 2) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] > 0 && spell_data[spell].realm == REALM_CHAOS) {
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Chaos Ward");
         passes = 0;
     }
-    if ((signed char)city_list[city].city_spells[0x4D - 0x43] > 0 && spell_data[spell].realm == 1) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0 && spell_data[spell].realm == REALM_SORCERY) {
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Sorcery Ward");
         passes = 0;
     }
     /* the city's Nightshades, counted in this byte, dispel at 250 * strength / (cost + strength) in 250 */
-    if ((signed char)city_list[city].city_spells[0x5C - 0x43] > 0) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] > 0) {
         chance = Cost_Against_Dispel(wizard_records[caster].casting_cost, caster, spell_data[spell].realm) +
-                 (signed char)city_list[city].city_spells[0x5C - 0x43] * 100;
-        chance = 25000L * (signed char)city_list[city].city_spells[0x5C - 0x43] / chance;
+                 (signed char)city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] * 100;
+        chance = 25000L * (signed char)city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] / chance;
         if (Roll_Die(250) <= chance) {
             if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Nightshade");
             passes = 0;
@@ -328,7 +328,7 @@ void far Apply_Chaos_Channels(int unit)
         gift = Roll_Die(3) - 1;
         if (gift == 0 && ((unit_types[type].movement_flags & ABILITY_FLYING) || (unit_types[type].movement_flags & ABILITY_SAILING))) gift = -1;
         if (gift == 1 && (unit_types[type].range > 3 ||
-                          (unit_types[type].ranged_attack_type != -1 && unit_types[type].ranged_attack_type != 100))) gift = -1;
+                          (unit_types[type].ranged_attack_type != RANGED_NONE && unit_types[type].ranged_attack_type != RANGED_THROWN))) gift = -1;
     }
     switch (gift) {
     case 0: unit_list[unit].mutations = unit_list[unit].mutations | MUTATION_DEMON_WINGS; break;
@@ -356,7 +356,7 @@ int far Cast_Chaos_Channels(int player)
         do {
             if (again == 1) {
                 Redraw_And_Show_Main_Screen();
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1D, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 29, 1, 150);
                 Show_Warning(message_buffer);
             }
             again = 1;
@@ -405,13 +405,13 @@ int far Cast_Warp_Node(int player)
             ok = Pick_Spell_Target(7, &node, &target_y, &target_plane, &left, &top, "Warp Node");
             if (ok == 1) {
                 if (magic_nodes[node].flags & NODE_WARPED) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1E, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 30, 1, 150);
                     Show_Warning(message_buffer);
-                } else if (magic_nodes[node].owner == -1) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1F, 1, 0x96);
+                } else if (magic_nodes[node].owner == PLAYER_NONE) {
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 31, 1, 150);
                     Show_Warning(message_buffer);
                 } else if (magic_nodes[node].owner == 0) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x20, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 32, 1, 150);
                     Show_Warning(message_buffer);
                 } else {
                     done = 1;
@@ -426,7 +426,7 @@ int far Cast_Warp_Node(int player)
         if (player == 0 || magic_nodes[node].owner == 0 ||
             (enemy_spells == 1 &&
              square_explored[magic_nodes[node].plane][magic_nodes[node].y][magic_nodes[node].x] != 0 &&
-             wizard_records[0].enchantments[22] > 0)) {
+             wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
@@ -560,7 +560,7 @@ int far Cast_Natures_Cures(int player)
         }
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-                unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)  /* race 20: Death */
+                unit_types[unit_list[i].unit_type].race != RACE_DEATH && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
                 unit_list[i].damage = 0;
         }
     }
@@ -590,7 +590,7 @@ int far Cast_Move_Fortress(int player)
             if (ok == 1) {
                 if (city_list[city].x == wizard_fortresses[0].x && wizard_fortresses[0].y == city_list[city].y &&
                     wizard_fortresses[0].plane == city_list[city].plane) {
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x21, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 33, 1, 150);
                     Show_Warning(message_buffer);
                 } else {
                     done = 1;
@@ -605,7 +605,7 @@ int far Cast_Move_Fortress(int player)
         if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 &&
              square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0 &&
-             wizard_records[0].enchantments[22] > 0)) {
+             wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             ai_refresh_needed = 1;
             Open_City_Spell_View(city, SPELL_MOVE_FORTRESS, player);
         }
@@ -623,7 +623,7 @@ int far Cast_Move_Fortress(int player)
         if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 &&
              square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0 &&
-             wizard_records[0].enchantments[22] > 0)) {
+             wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             Run_City_Spell_View(city, SPELL_MOVE_FORTRESS, player);
             Undo_Space_To_Mark(screen_space);
         }
@@ -655,7 +655,7 @@ int far Cast_Earthquake(int player)
         if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 &&
              square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0 &&
-             wizard_records[0].enchantments[22] > 0)) {
+             wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
@@ -670,7 +670,7 @@ int far Cast_Earthquake(int player)
         if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 &&
              square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0 &&
-             wizard_records[0].enchantments[22] > 0)) {
+             wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             Run_City_Spell_View(city, SPELL_EARTHQUAKE, player);
             Undo_Space_To_Mark(screen_space);
         }
@@ -721,14 +721,14 @@ int far Apply_Earthquake(int city, int *item_count, int *items)
         }
     }
     Undo_Space_To_Mark(screen_space);
-    for (i = 0; i < 36; i++) destroyed[i] = 0;
+    for (i = 0; i < NUM_BUILDINGS; i++) destroyed[i] = 0;
     Damage_City(city, 0, 15, destroyed);
     num_destroyed = 0;
-    for (i = 0; i < 36; i++) {
+    for (i = 0; i < NUM_BUILDINGS; i++) {
         if (destroyed[i] > 0) num_destroyed++;
     }
     if (city_list[city].owner == 0) {
-        for (j = 0; j < 36; j++) {
+        for (j = 0; j < NUM_BUILDINGS; j++) {
             if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
                 destroyed_buildings[destroyed_buildings_count].city = city;
                 destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
@@ -757,28 +757,28 @@ void far Apply_Natures_Wrath(int caster)
 
     ai_refresh_needed = 1;
     Fade_Music_And_Stop_Sound();
-    spell_music = Load_LBX_Entry_Into_Space("music", 0x1B, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", 27, music_buf);
     if (background_music == 1) Play_Music_Or_Sound(spell_music);
     strcpy(message_buffer, "Nature's Wrath strikes ");
     strcat(message_buffer, caster == 0 ? "you" : wizard_records[caster].name);
     Reset_Screen_Space();
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 8));
-    spell_animation = Append_LBX_Entry_To_Space("Specfx", 0x17, screen_space);
-    portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 0x12, screen_space);
+    spell_animation = Append_LBX_Entry_To_Space("Specfx", 23, screen_space);
+    portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);
     Load_Spell_Sound(SPELL_EARTHQUAKE);
     if (spell_sound != -1) Play_Music_Or_Sound(spell_sound);
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     Redraw_Main_Screen();
-    Draw_Picture(0x3A, 0x21, portrait_frame_picture);
-    Draw_Picture(0x44, 0x29, spell_animation);
+    Draw_Picture(58, 33, portrait_frame_picture);
+    Draw_Picture(68, 41, spell_animation);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0, 0, 0);
-    Draw_Wrapped_Text(0x2D, 0xA6, 0x98, message_buffer, 2);
+    Draw_Wrapped_Text(45, 166, 152, message_buffer, 2);
     Save_Back_Page_To_Page_2();
     Show_Back_Page();
     Clear_Controls();
-    k = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);  /* a click anywhere ends the message */
+    k = Add_Click_Area(0, 0, 319, 199, "", -1);  /* a click anywhere ends the message */
     for (i = 0; i < 120 && Get_Input() == 0; i++) {
         if (i < 16) {  /* the screen shakes for the first 16 frames */
             Draw_Screen_Shake_Frame(Roll_Die(4) + 1, Roll_Die(3) + 1);
@@ -786,11 +786,11 @@ void far Apply_Natures_Wrath(int caster)
             Set_Draw_To_Back_Page();
             Reset_Map_Draw();
             Redraw_Main_Screen();
-            Draw_Picture(0x3A, 0x21, portrait_frame_picture);
-            Draw_Picture(0x44, 0x29, spell_animation);
+            Draw_Picture(58, 33, portrait_frame_picture);
+            Draw_Picture(68, 41, spell_animation);
             Set_Text_Shadow_Color(0);
             Set_Font_Style_Outline(5, 0, 0, 0);
-            Draw_Wrapped_Text(0x2D, 0xA6, 0x98, message_buffer, 2);
+            Draw_Wrapped_Text(45, 166, 152, message_buffer, 2);
         }
         Show_Back_Page();
     }
@@ -816,10 +816,10 @@ void far Apply_Natures_Wrath(int caster)
                 }
                 Remove_Unit(garrison[k], 0);
             }
-            for (k = 0; k < 36; k++) destroyed[k] = 0;
+            for (k = 0; k < NUM_BUILDINGS; k++) destroyed[k] = 0;
             Damage_City(i, 0, 5, destroyed);
             if (city_list[i].owner == 0) {
-                for (j = 0; j < 36; j++) {
+                for (j = 0; j < NUM_BUILDINGS; j++) {
                     if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
                         destroyed_buildings[destroyed_buildings_count].city = i;
                         destroyed_buildings[destroyed_buildings_count].building = destroyed[j];

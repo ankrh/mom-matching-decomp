@@ -59,15 +59,15 @@ int far Battle_Unit_Resistance(struct Battle_Unit battle_unit, int realm)
         resistance += 30;
     if ((battle_unit.immunities & ABILITY_MAGIC_IMMUNITY) && realm >= 0)
         resistance += 30;
-    if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) && (realm == 2 || realm == 4))  /* against Chaos and Death */
+    if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) && (realm == REALM_CHAOS || realm == REALM_DEATH))  /* against Chaos and Death */
         resistance += 30;
-    if (realm == 2 || realm == 0) {  /* Chaos and Nature */
+    if (realm == REALM_CHAOS || realm == REALM_NATURE) {
         if (enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)
             resistance += 10;
         else if (enchantments & ENCHANTMENT_RESIST_ELEMENTS)
             resistance += 3;
     }
-    if ((enchantments & ENCHANTMENT_BLESS) && (realm == 2 || realm == 4))
+    if ((enchantments & ENCHANTMENT_BLESS) && (realm == REALM_CHAOS || realm == REALM_DEATH))
         resistance += 3;
     if ((enchantments & ENCHANTMENT_RESIST_MAGIC) && realm >= 0)
         resistance += 5;
@@ -89,7 +89,7 @@ int far Attack_Immunity_Flags(int unit, int attack_mode)
             immunities = immunities | ABILITY_ILLUSIONS_IMMUNITY;
         if (battle_units[unit].ranged_attack_type / 10 == 2)  /* a missile */
             immunities = immunities | ABILITY_MISSILES_IMMUNITY;
-        if (battle_units[unit].ranged_attack_type == 101)  /* Fire Breath */
+        if (battle_units[unit].ranged_attack_type == RANGED_FIRE_BREATH)
             immunities = immunities | ABILITY_FIRE_IMMUNITY;
         if (battle_units[unit].ranged_attack_type / 10 == 3)  /* a magical attack */
             immunities = immunities | ABILITY_MAGIC_IMMUNITY;
@@ -160,19 +160,19 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
                 defender_damage[i] += -5;
         }
     } else {
-        if (battle_units[attacker].ranged_attack_type >= 100) {  /* Thrown, Breath or Gaze */
+        if (battle_units[attacker].ranged_attack_type >= RANGED_THROWN) {  /* Thrown, Breath or Gaze */
             Roll_Attack_Damage(attacker, battle_units[attacker].figures, defender, 1, new_damage, 0, real_attack);
             for (i = 0; i < 3; i++)
                 defender_damage[i] += new_damage[i];
             /* Haste repeats Thrown and Breath, not Gaze (103 and up) */
-            if ((battle_units[attacker].combat_spells & COMBAT_SPELL_HASTE) && battle_units[attacker].ranged_attack_type < 103) {
+            if ((battle_units[attacker].combat_spells & COMBAT_SPELL_HASTE) && battle_units[attacker].ranged_attack_type < RANGED_STONING_GAZE) {
                 Roll_Attack_Damage(attacker, battle_units[attacker].figures, defender, 1, new_damage, 0, real_attack);
                 for (i = 0; i < 3; i++)
                     defender_damage[i] += new_damage[i];
             }
         }
         /* the defender's Gaze, unless it is in Black Sleep, from the figures still standing */
-        if (!(battle_units[defender].combat_spells & COMBAT_SPELL_BLACK_SLEEP) && battle_units[defender].ranged_attack_type >= 103) {
+        if (!(battle_units[defender].combat_spells & COMBAT_SPELL_BLACK_SLEEP) && battle_units[defender].ranged_attack_type >= RANGED_STONING_GAZE) {
             damage = 0;
             for (i = 0; i < 3; i++)
                 damage += defender_damage[i];
@@ -189,7 +189,7 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
         }
         if (real_attack)
             Apply_Wall_Of_Fire_Damage(attacker);
-        if (battle_units[attacker].status != 0)
+        if (battle_units[attacker].status != BATTLE_ACTIVE)
             return;
         /* First Strike, unless the defender has Negate First Strike: the attacker's melee before
            the counter attack */
@@ -339,7 +339,7 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
     /* only a flier, a counter attack or a unit with Thrown, Breath or Gaze reaches a Flying
        defender in melee */
     if ((battle_units[defender].movement_flags & ABILITY_FLYING) && attack_mode == 0 && (battle_units[attacker].movement_flags & ABILITY_FLYING) == 0 && counter_attack != 1 &&
-        battle_units[attacker].ranged_attack_type < 100)
+        battle_units[attacker].ranged_attack_type < RANGED_THROWN)
         return;
     if (!(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY)) {
         if (battle_units[attacker].spell_abilities & ABILITY_IMMOLATION)  /* a strength 4 Fireball */
@@ -375,7 +375,7 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
     for (i = 0; i < figures; i++) {
         if (!(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY)) {
             /* Dispel Evil, on Chaos and Death units, the more so on undead */
-            if ((attack_flags & ABILITY_DISPEL_EVIL) && (battle_units[defender].race == 0x12 || battle_units[defender].race == 0x14)) {
+            if ((attack_flags & ABILITY_DISPEL_EVIL) && (battle_units[defender].race == RACE_CHAOS || battle_units[defender].race == RACE_DEATH)) {
                 modifier = -4;
                 if (unit_list[battle_units[defender].unit_idx].mutations & MUTATION_UNDEAD)
                     modifier -= 5;
@@ -416,8 +416,8 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
             /* BUG: Blur does not guard a unit that has Illusions Immunity, yet works against an
                attacker that has it. The test reads battle_units[defender].immunities, not
                battle_units[attacker].immunities. Fixed in CP 1.60 (W156FIX). */
-            if ((battle_units[defender].owner == combat_attacker && combat_wide_enchantments[0x1C] > 0 && !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY)) ||
-                (battle_units[defender].owner == combat_defender && combat_wide_enchantments[0x1D] > 0 && !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY))) {
+            if ((battle_units[defender].owner == combat_attacker && combat_wide_enchantments[COMBAT_WIDE_BLUR] > 0 && !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY)) ||
+                (battle_units[defender].owner == combat_defender && combat_wide_enchantments[COMBAT_WIDE_BLUR + 1] > 0 && !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY))) {
                 /* BUG: Blur stops fewer hits than its one in ten. Each hit it stops lowers damage,
                    the loop's bound, so the last hits go unrolled. Fixed in CP 1.60 (W156FIX). */
                 for (k = 0; k < damage; k++) {
@@ -512,9 +512,9 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
        immune = 2 that Missiles Immunity set just above. Fixed in CP 1.60 (IW083). */
     if ((immunities & battle_units[unit].immunities) & ABILITY_WEAPON_IMMUNITY)
         immune = 1;
-    if ((battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY) && realm > -1 && attack_type)
+    if ((battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY) && realm > REALM_NONE && attack_type)
         immune = 2;
-    if (realm == 2 || realm == 4) {  /* Chaos and Death */
+    if (realm == REALM_CHAOS || realm == REALM_DEATH) {
         if (enchantments & ENCHANTMENT_BLESS)
             defense += 3;
         /* BUG: a hero's Righteousness item, unlike the spell, does not make it immune to Chaos and
@@ -525,7 +525,7 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
              (battle_units[unit].combat_enchantments & ENCHANTMENT_RIGHTEOUSNESS)) && attack_type)
             immune = 2;
     }
-    if ((realm == 2 || realm == 0) && attack_type) {  /* Chaos and Nature */
+    if ((realm == REALM_CHAOS || realm == REALM_NATURE) && attack_type) {
         if (enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)
             defense += 10;
         else if (enchantments & ENCHANTMENT_RESIST_ELEMENTS)
@@ -545,37 +545,37 @@ int far Attack_Realm(int attack_type, int unit)
 {
     int realm;
 
-    realm = -1;
+    realm = REALM_NONE;
     switch (attack_type) {
     case 0:
-        if (battle_units[unit].race < 15)  /* a normal race */
-            realm = -1;
-        else if (battle_units[unit].race == 15)
-            realm = 5;
+        if (battle_units[unit].race < RACE_ARCANE)  /* a normal race */
+            realm = REALM_NONE;
+        else if (battle_units[unit].race == RACE_ARCANE)
+            realm = REALM_ARCANE;
         else
-            realm = battle_units[unit].race - 16;
+            realm = battle_units[unit].race - RACE_NATURE;
         break;
     /* one body to each case, as the bytes need: grouped labels compile shorter */
-    case 10: realm = -1; break;
-    case 11: realm = -1; break;
-    case 20: realm = -1; break;
-    case 21: realm = -1; break;
-    case 22: realm = -1; break;
-    case 30: realm = 2; break;
-    case 31: realm = 2; break;
-    case 32: realm = 1; break;
-    case 33: realm = 2; break;
-    case 34: realm = 0; break;
-    case 35: realm = 0; break;
-    case 36: realm = 2; break;
-    case 37: realm = 0; break;
-    case 38: realm = 0; break;
-    case 100: realm = -1; break;
-    case 101: realm = 2; break;
-    case 102: realm = 2; break;
-    case 103: realm = 0; break;
-    case 104: realm = 2; break;
-    case 105: realm = 4; break;
+    case RANGED_ROCK: realm = REALM_NONE; break;
+    case 11: realm = REALM_NONE; break;
+    case 20: realm = REALM_NONE; break;
+    case 21: realm = REALM_NONE; break;
+    case 22: realm = REALM_NONE; break;
+    case 30: realm = REALM_CHAOS; break;
+    case 31: realm = REALM_CHAOS; break;
+    case 32: realm = REALM_SORCERY; break;
+    case 33: realm = REALM_CHAOS; break;
+    case 34: realm = REALM_NATURE; break;
+    case 35: realm = REALM_NATURE; break;
+    case 36: realm = REALM_CHAOS; break;
+    case 37: realm = REALM_NATURE; break;
+    case 38: realm = REALM_NATURE; break;
+    case RANGED_THROWN: realm = REALM_NONE; break;
+    case RANGED_FIRE_BREATH: realm = REALM_CHAOS; break;
+    case RANGED_LIGHTNING_BREATH: realm = REALM_CHAOS; break;
+    case RANGED_STONING_GAZE: realm = REALM_NATURE; break;
+    case RANGED_DOOM_GAZE: realm = REALM_CHAOS; break;
+    case RANGED_DEATH_GAZE: realm = REALM_DEATH; break;
     }
     return realm;
 }
@@ -593,20 +593,20 @@ void far Calc_Combat_Bonuses(int terrain)
     int i, owner;
     int resistance, leadership;
 
-    if (combat_map->city_enchantments[6] > 0)  /* Cloud of Shadow: the defender's Darkness */
-        combat_wide_enchantments[3] = 2;
-    if (combat_map->city_enchantments[0x15] > 0)  /* Heavenly Light: the defender's True Light */
-        combat_wide_enchantments[1] = 2;
+    if (combat_map->city_enchantments[CITY_SPELL_CLOUD_OF_SHADOW] > 0)  /* Cloud of Shadow: the defender's Darkness */
+        combat_wide_enchantments[COMBAT_WIDE_DARKNESS + 1] = 2;
+    if (combat_map->city_enchantments[CITY_SPELL_HEAVENLY_LIGHT] > 0)  /* Heavenly Light: the defender's True Light */
+        combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] = 2;
     for (i = 0; i < num_players; i++) {
         /* Eternal Night, unless Heavenly Light shines */
-        if (wizard_records[i].enchantments[0] > 0 && combat_wide_enchantments[1] != 2) {
+        if (wizard_records[i].enchantments[GLOBAL_ETERNAL_NIGHT] > 0 && combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] != 2) {
             if (i == combat_attacker)
-                combat_wide_enchantments[2] = 3;
+                combat_wide_enchantments[COMBAT_WIDE_DARKNESS] = 3;
             else if (i == combat_defender)
-                combat_wide_enchantments[3] = 3;
+                combat_wide_enchantments[COMBAT_WIDE_DARKNESS + 1] = 3;
             else {
-                combat_wide_enchantments[3] = 3;
-                combat_wide_enchantments[2] = 3;
+                combat_wide_enchantments[COMBAT_WIDE_DARKNESS + 1] = 3;
+                combat_wide_enchantments[COMBAT_WIDE_DARKNESS] = 3;
             }
         }
     }
@@ -617,7 +617,7 @@ void far Calc_Combat_Bonuses(int terrain)
     }
     for (i = 0; i < num_battle_units; i++) {
         leadership = 0;
-        if (battle_units[i].status != 0)
+        if (battle_units[i].status != BATTLE_ACTIVE)
             continue;
         if (terrain == 1 && battle_units[i].owner == combat_defender)
             battle_units[i].defense += 3;
@@ -678,14 +678,14 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
             if (hidden != 0) {
                 if (hidden == 1) {  /* Invisibility */
                     if (battle_units[attacker].owner == 0 && auto_combat == 0) {
-                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 3, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 3, 1, 150);
                         Show_Alt_Warning(message_buffer);
                     }
                     return 0;
                 }
                 if (hidden == 2) {  /* Wall of Darkness */
                     if (battle_units[attacker].owner == 0 && auto_combat == 0) {
-                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 4, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 4, 1, 150);
                         Show_Alt_Warning(message_buffer);
                     }
                     return 0;
@@ -729,13 +729,13 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
                 else
                     battle_units[attacker].mana = 0;
                 if (battle_units[attacker].mana < 3) {
-                    battle_units[attacker].ranged_attack_type = -1;
+                    battle_units[attacker].ranged_attack_type = RANGED_NONE;
                     battle_units[attacker].range = 0;
                 }
             } else {
                 battle_units[attacker].ammo -= 1;  /* not "--", which compiles otherwise */
                 if (battle_units[attacker].ammo <= 0) {
-                    battle_units[attacker].ranged_attack_type = -1;
+                    battle_units[attacker].ranged_attack_type = RANGED_NONE;
                     battle_units[attacker].range = 0;
                 }
             }
@@ -768,13 +768,13 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
                     else
                         battle_units[attacker].mana = 0;
                     if (battle_units[attacker].mana < 5) {
-                        battle_units[attacker].ranged_attack_type = -1;
+                        battle_units[attacker].ranged_attack_type = RANGED_NONE;
                         battle_units[attacker].range = 0;
                     }
                 } else {
                     battle_units[attacker].ammo -= 1;
                     if (battle_units[attacker].ammo <= 0) {
-                        battle_units[attacker].ranged_attack_type = -1;
+                        battle_units[attacker].ranged_attack_type = RANGED_NONE;
                         battle_units[attacker].range = 0;
                     }
                 }
@@ -843,7 +843,7 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
        has Thrown, Breath or Gaze, to melee a flier it cannot hit. The -200 test ignores ranged and
        asks only for ranged_attack_type -1, so rating a melee attack (ranged 0) such a unit escapes
        it. Fixed in CP 1.60 (W471FIX). */
-    if ((battle_units[target].movement_flags & ABILITY_FLYING) && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && battle_units[unit].ranged_attack_type == -1)
+    if ((battle_units[target].movement_flags & ABILITY_FLYING) && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && battle_units[unit].ranged_attack_type == RANGED_NONE)
         return -200;
 
     target_strength = battle_units[target].range > battle_units[target].melee ? battle_units[target].range : battle_units[target].melee;
@@ -937,7 +937,7 @@ int far Battle_Unit_Has_Ranged_Attack(int unit)
     int result;
 
     result = 0;
-    if (battle_units[unit].ranged_attack_type > 0 && battle_units[unit].ranged_attack_type < 100)
+    if (battle_units[unit].ranged_attack_type > 0 && battle_units[unit].ranged_attack_type < RANGED_THROWN)
         result = 1;
     return result;
 }

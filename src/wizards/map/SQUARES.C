@@ -336,7 +336,7 @@ int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_
 }
 
 /* The weapon quality (unit_list mutations) a normal unit built in a city gets: 0 without an Alchemists
-   Guild (building 0x13), else 1 Magic Weapon, 2 Mithril with Mithril Ore, 3 Adamantium with Adamantium Ore. */
+   Guild, else 1 Magic Weapon, 2 Mithril with Mithril Ore, 3 Adamantium with Adamantium Ore. */
 int far City_Weapon_Quality(int city_arg)
 {
     int special, num_squares, plane, quality;
@@ -344,7 +344,7 @@ int far City_Weapon_Quality(int city_arg)
     register int city, i;
     city = city_arg;
     quality = 0;
-    if (city_list[city].buildings[0x13] == 1 || city_list[city].buildings[0x13] == 0) {
+    if (city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == REPLACED) {
         quality = 1;
         plane = city_list[city].plane;
         num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, square_x, square_y);
@@ -619,7 +619,7 @@ int far Unused_Square_Has_Flag_40(int x, int y, int plane)
         return 0;
 }
 
-/* Stores in each city's city_spells[0x19] the Nightshade (SPECIAL_NIGHTSHADE) in its uncorrupted
+/* Stores in each city's city_spells[CITY_SPELL_NIGHTSHADE] the Nightshade (SPECIAL_NIGHTSHADE) in its uncorrupted
    squares, which help dispel curses on it; skips (leaving its count as it was) an outpost or a city
    with none of the Animists, Sages, Alchemists and Wizards Guilds, Oracle, Shrine, Temple, Parthenon
    and Cathedral. */
@@ -647,14 +647,14 @@ void far Count_Nightshade_In_Cities(void)
         nightshade = 0;
         if (population == 0)
             continue;
-        /* the Shrine (0x16) is tested twice, as written */
+        /* the Shrine is tested twice, as written */
         /* BUG: a city skipped here keeps the count it last had, so one that loses all these
            buildings goes on dispelling curses with its Nightshade as before */
-        if (city_list[city].buildings[0x16] == -1 && city_list[city].buildings[0x16] == -1 &&
-            city_list[city].buildings[0x17] == -1 && city_list[city].buildings[0x18] == -1 &&
-            city_list[city].buildings[0x19] == -1 && city_list[city].buildings[0x11] == -1 &&
-            city_list[city].buildings[0x12] == -1 && city_list[city].buildings[0x13] == -1 &&
-            city_list[city].buildings[0x15] == -1 && city_list[city].buildings[0x0A] == -1)
+        if (city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT && city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT &&
+            city_list[city].buildings[BUILDING_TEMPLE] == NOT_BUILT && city_list[city].buildings[BUILDING_PARTHENON] == NOT_BUILT &&
+            city_list[city].buildings[BUILDING_CATHEDRAL] == NOT_BUILT && city_list[city].buildings[BUILDING_SAGES_GUILD] == NOT_BUILT &&
+            city_list[city].buildings[BUILDING_ORACLE] == NOT_BUILT && city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == NOT_BUILT &&
+            city_list[city].buildings[BUILDING_WIZARDS_GUILD] == NOT_BUILT && city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == NOT_BUILT)
             continue;
         city_plane = city_list[city].plane;
         num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_plane, square_x, square_y);
@@ -662,7 +662,7 @@ void far Count_Nightshade_In_Cities(void)
             if (square_terrain_specials[city_plane][square_y[i]][square_x[i]] & SPECIAL_NIGHTSHADE)
                 nightshade++;
         }
-        city_list[city].city_spells[0x19] = nightshade;
+        city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] = nightshade;
     }
 }
 

@@ -50,10 +50,10 @@ void far Draw_Income_Panel(void)
     help_regions[8].help_entry = -1;
     help_regions[9].help_entry = -1;
     help_regions[10].help_entry = -1;
-    help_regions[15].help_entry = 0xe9;
-    help_regions[16].help_entry = 0xea;
-    help_regions[24].help_entry = 0xeb;
-    Draw_Picture(0xf0, 0x4c, income_panel_picture);
+    help_regions[15].help_entry = 233;
+    help_regions[16].help_entry = 234;
+    help_regions[24].help_entry = 235;
+    Draw_Picture(240, 76, income_panel_picture);
     Wizard_Net_Income(human_player, &gold, &food, &mana);
     colors[0] = 0xc6;  /* the palette color Cycle_Palette_Color flashes below */
     colors[1] = 0xc6;
@@ -71,8 +71,8 @@ void far Draw_Income_Panel(void)
         Set_Font_Style_Outline(0, 4, 0, 0);
         Set_Text_Background_Color(0xb8);
     }
-    Draw_Number_Right(0x111, 0x65, gold);
-    Draw_String(0x116, 0x65, "Gold");
+    Draw_Number_Right(273, 101, gold);
+    Draw_String(278, 101, "Gold");
 
     if (food < 0) {
         if (shortage_flash > -1)
@@ -84,8 +84,8 @@ void far Draw_Income_Panel(void)
         Set_Font_Style_Outline(0, 4, 0, 0);
         Set_Text_Background_Color(0xb8);
     }
-    Draw_Number_Right(0x111, 0x85, food);
-    Draw_String(0x116, 0x85, "Food");
+    Draw_Number_Right(273, 133, food);
+    Draw_String(278, 133, "Food");
 
     if (mana < 0) {
         if (shortage_flash > -1)
@@ -97,8 +97,8 @@ void far Draw_Income_Panel(void)
         Set_Font_Style_Outline(0, 4, 0, 0);
         Set_Text_Background_Color(0xb8);
     }
-    Draw_Number_Right(0x111, 0xa5, mana);
-    Draw_String(0x116, 0xa5, "Mana");
+    Draw_Number_Right(273, 165, mana);
+    Draw_String(278, 165, "Mana");
 
     Set_Font_Space_Width(1);
     event = 0;
@@ -118,7 +118,7 @@ void far Draw_Income_Panel(void)
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
         Set_Font_Style_Outline(0, 15, 0, 0);
-        Draw_String_Centered(0x118, 0x9d, "Conjunction");
+        Draw_String_Centered(280, 157, "Conjunction");
         event = 0;
     }
     if (random_events->red_conjunction_status == 2) {
@@ -127,7 +127,7 @@ void far Draw_Income_Panel(void)
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
         Set_Font_Style_Outline(0, 15, 0, 0);
-        Draw_String_Centered(0x118, 0x9e, "Conjunction");
+        Draw_String_Centered(280, 158, "Conjunction");
         event = 1;
     }
     if (random_events->green_conjunction_status == 2) {
@@ -136,7 +136,7 @@ void far Draw_Income_Panel(void)
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
         Set_Font_Style_Outline(0, 15, 0, 0);
-        Draw_String_Centered(0x118, 0x9e, "Conjunction");
+        Draw_String_Centered(280, 158, "Conjunction");
         event = 2;
     }
     if (random_events->bad_moon_status == 2) {
@@ -145,7 +145,7 @@ void far Draw_Income_Panel(void)
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
         Set_Font_Style_Outline(0, 15, 0, 0);
-        Draw_String_Centered(0x118, 0x9e, "Bad Moon");
+        Draw_String_Centered(280, 158, "Bad Moon");
         event = 3;
     }
     if (random_events->good_moon_status == 2) {
@@ -154,7 +154,7 @@ void far Draw_Income_Panel(void)
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
         Set_Font_Style_Outline(0, 15, 0, 0);
-        Draw_String_Centered(0x118, 0x9e, "Good Moon");
+        Draw_String_Centered(280, 158, "Good Moon");
         event = 4;
     }
     if (random_events->mana_short_status == 2) {
@@ -163,15 +163,15 @@ void far Draw_Income_Panel(void)
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
         Set_Font_Style_Outline(0, 15, 0, 0);
-        Draw_String_Centered(0x118, 0x9e, "Mana Short");
+        Draw_String_Centered(280, 158, "Mana Short");
         event = 5;
     }
     if (event > -1) {
-        help_regions[event + 18].help_entry = event + 0x302;
-        help_regions[event + 18].x1 = 0x104;
-        help_regions[event + 18].y1 = 0x9d;
-        help_regions[event + 18].x2 = 0x12c;
-        help_regions[event + 18].y2 = 0xa3;
+        help_regions[event + 18].help_entry = event + 770;
+        help_regions[event + 18].x1 = 260;
+        help_regions[event + 18].y1 = 157;
+        help_regions[event + 18].x2 = 300;
+        help_regions[event + 18].y2 = 163;
     }
     if (shortage_flash > -1)
         Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 3);
@@ -184,11 +184,11 @@ void far Draw_Next_Turn_Panel(void)
 {
     help_regions[11].help_entry = -1;
     if (all_units_moved == 1) {
-        help_regions[11].help_entry = 0xe5;
-        Draw_Picture(0xf0, 0xad, next_turn_panel_picture);
+        help_regions[11].help_entry = 229;
+        Draw_Picture(240, 173, next_turn_panel_picture);
         Hide_Active_Group();
         if (cur_screen == -1)
-            Draw_Picture(0xf6, 0xb2, next_turn_pressed_picture);
+            Draw_Picture(246, 178, next_turn_pressed_picture);
         else
             Step_Unit_Glow();
     }
@@ -212,17 +212,17 @@ void far Start_Shortage_Flash(void)
 void far Draw_Disabled_Order_Buttons(void)
 {
     Set_Picture_Frame(group_done_disabled_picture, 0);
-    Draw_Picture(0xf6, 0xb0, group_done_disabled_picture);
+    Draw_Picture(246, 176, group_done_disabled_picture);
     Set_Picture_Frame(group_patrol_disabled_picture, 0);
-    Draw_Picture(0x118, 0xb0, group_patrol_disabled_picture);
+    Draw_Picture(280, 176, group_patrol_disabled_picture);
     Set_Picture_Frame(group_wait_disabled_picture, 0);
-    Draw_Picture(0xf6, 0xba, group_wait_disabled_picture);
+    Draw_Picture(246, 186, group_wait_disabled_picture);
     if (special_action != -1) {
         Set_Picture_Frame(special_action_disabled_picture, 0);
-        Draw_Picture(0x118, 0xba, special_action_disabled_picture);
+        Draw_Picture(280, 186, special_action_disabled_picture);
     } else {
         Set_Picture_Frame(no_special_action_picture, 0);
-        Draw_Picture(0x118, 0xba, no_special_action_picture);
+        Draw_Picture(280, 186, no_special_action_picture);
     }
 }
 
@@ -258,7 +258,7 @@ int far Find_Go_To_Path(int unit)
     num_going = 0;
     for (i = 0; i < num_units; i++) {
         units[i] = cur_group_units[i].unit;
-        if (unit_list[units[i]].order == 3)  /* go to */
+        if (unit_list[units[i]].order == ORDER_GO_TO)
             num_going++;
     }
     if (num_going < 1)

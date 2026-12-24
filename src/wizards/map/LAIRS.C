@@ -31,7 +31,7 @@ void far Clear_Lair(int lair)
     register int twin_found;
     register int i;
     lair_sites[lair_idx].active = 0;
-    if (lair_sites[lair_idx].type == 0) {
+    if (lair_sites[lair_idx].type == LAIR_TOWER) {
         twin_found = -1;
         for (i = 0; i < 102 && twin_found == -1; i++) {
             if (lair_sites[i].active == 1 && lair_sites[i].y == lair_sites[lair_idx].y &&
@@ -78,7 +78,7 @@ int far Enter_Lair(register int lair, register int player)
     result = 1;
     if (player == human_player) {
         if (event_music == 1) {
-            music = Load_LBX_Entry_Into_Space("MUSIC", 0x69, music_buf);
+            music = Load_LBX_Entry_Into_Space("MUSIC", 105, music_buf);
             Play_Music_Or_Sound(music);
         }
         result = Ask_Enter_Lair(lair);
@@ -646,8 +646,8 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
         if (roll < 75) {
             realm = Lair_Spell_Book_Realm(lair);
             ok = 1;
-            if (realm == 3 && wizard_records[player].spell_books[4] > 0) ok = 0;    /* Life, not with Death */
-            if (realm == 4 && wizard_records[player].spell_books[3] > 0) ok = 0;    /* Death, not with Life */
+            if (realm == REALM_LIFE && wizard_records[player].spell_books[REALM_DEATH] > 0) ok = 0;    /* Life, not with Death */
+            if (realm == REALM_DEATH && wizard_records[player].spell_books[REALM_LIFE] > 0) ok = 0;    /* Death, not with Life */
             if (ok == 1) {
                 Add_Spell_Book(player, realm);
                 books_and_retorts[*given] = realm;
@@ -675,8 +675,8 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
                 } else {
                     ok = 1;
                     if (retort == 9) ok = 0;
-                    if (retort == 5 && wizard_records[player].spell_books[3] > 0) ok = 0;
-                    if (retort == 6 && wizard_records[player].spell_books[4] > 0) ok = 0;
+                    if (retort == 5 && wizard_records[player].spell_books[REALM_LIFE] > 0) ok = 0;
+                    if (retort == 6 && wizard_records[player].spell_books[REALM_DEATH] > 0) ok = 0;
                     if (ok == 1) {
                         retorts[retort] = 1;
                         books_and_retorts[*given] = retort + 100;
@@ -698,11 +698,11 @@ int far Lair_Spell_Book_Realm(int lair)
 {
     int realm;
     switch (lair_sites[lair].type) {
-    case 1: realm = 2; break;                       /* chaos node */
-    case 2: realm = 0; break;                       /* nature node */
-    case 3: realm = 1; break;                       /* sorcery node */
-    case 6: case 10: realm = 3; break;              /* ancient and fallen temple */
-    case 5: case 7: case 9: realm = 4; break;       /* dungeon, abandoned keep, ancient ruins */
+    case LAIR_CHAOS_NODE: realm = REALM_CHAOS; break;
+    case LAIR_NATURE_NODE: realm = REALM_NATURE; break;
+    case LAIR_SORCERY_NODE: realm = REALM_SORCERY; break;
+    case LAIR_ANCIENT_TEMPLE: case LAIR_FALLEN_TEMPLE: realm = REALM_LIFE; break;              /* ancient and fallen temple */
+    case LAIR_DUNGEON: case LAIR_ABANDONED_KEEP: case LAIR_RUINS: realm = REALM_DEATH; break;       /* dungeon, abandoned keep, ancient ruins */
     default: realm = Roll_Die(5) - 1; break;
     }
     return realm;

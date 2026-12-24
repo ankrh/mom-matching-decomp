@@ -363,7 +363,7 @@ int far Order_Road_Building(int count, int *units, int x, int y)
         return 0;
     for (i = 0; i < count; i++) {
         unit = units[i];
-        unit_list[unit].order = 3; /* go to; with road_turns_left set, building a road */
+        unit_list[unit].order = ORDER_GO_TO; /* go to; with road_turns_left set, building a road */
         unit_list[unit].dest_x = x;
         unit_list[unit].dest_y = y;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {

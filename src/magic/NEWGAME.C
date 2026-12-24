@@ -50,7 +50,7 @@ char unused_M8EA6[4];
 int all_picks_made; /* 1 when no picks are left, enabling OK */
 int ok_button_disabled; /* LOAD.LBX 8 or NEWGAME.LBX 43: the greyed OK button */
 int save_button_disabled; /* LOAD.LBX 7 */
-struct Mouse_Region new_game_mouse_region[] = {{1, 0, 0, 0, 0x13F, 199}};
+struct Mouse_Region new_game_mouse_region[] = {{1, 0, 0, 0, 319, 199}};
 char name_cursor_colors[8] = {0x1F, 0x1E, 0x1D, 0x1C, 0x1B, 0x1A, 0x19, 0x18};
 struct Preset_Wizard preset_wizards[15] = {
     {"Merlin", {5, 0, 5, 0, 0}, 7}, {"Raven", {0, 6, 5, 0, 0}, -1}, {"Sharee", {0, 0, 0, 5, 5}, 15},
@@ -212,19 +212,19 @@ void far Run_Load_Screen(void)
     if (settings_screen_state != 3) { /* not back from the settings screen: fade out and in */
         fade_in_pending = 1;
         Fade_Out_4_Steps();
-        VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
         Set_Draw_To_Shown_Page();
-        VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
         Set_Draw_To_Back_Page();
         Load_Palette(1, -1);
     }
-    x = 0x2B;
-    y = 0xAB;
+    x = 43;
+    y = 171;
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     escape_hotkey = Add_Hotkey("\x1b");
-    quit_control = Add_Click_Area(x, y, x + 0x27, y + 13, "\x1b", -1);
-    load_control = Add_Click_Area(x + 0x28, y, x + 0x4E, y + 13, "L", -1);
+    quit_control = Add_Click_Area(x, y, x + 39, y + 13, "\x1b", -1);
+    load_control = Add_Click_Area(x + 40, y, x + 78, y + 13, "L", -1);
     new_game_ok_control = -1000;
     num_saved_games = 0;
     for (i = 1; i < 9; i++) {
@@ -242,8 +242,8 @@ void far Run_Load_Screen(void)
     for (i = 0; i < 8; i++)
         slot_controls[i] = -1000;
     for (i = 0; i < num_saved_games; i++)
-        slot_controls[saved_game_slots[i]] = Add_Click_Area(x, saved_game_slots[i] * 15 + 0x2F, x + 0xDC, saved_game_slots[i] * 15 + 0x38, wizards_exe_name + 11, -1);
-    load_screen_settings_control = Add_Click_Area(0xAC, y, 0xE5, y + 13, wizards_exe_name + 11, -1);
+        slot_controls[saved_game_slots[i]] = Add_Click_Area(x, saved_game_slots[i] * 15 + 47, x + 220, saved_game_slots[i] * 15 + 56, wizards_exe_name + 11, -1);
+    load_screen_settings_control = Add_Click_Area(172, y, 229, y + 13, wizards_exe_name + 11, -1);
     last_selection = -1;
     done = 0;
     Set_Redraw_Routine(Draw_Load_Screen, 1);
@@ -306,46 +306,46 @@ void far Draw_Load_Screen(void)
     copyright_colors[0] = 0x22;
     copyright_colors[1] = 0x2B;
     menu_selection = Get_Pressed_Control();
-    x = 0x2B;
-    unused_y = 0xAB;
+    x = 43;
+    unused_y = 171;
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Picture(0, 0, screen_background);
-    VGA_Fill_Rectangle(0x2A, 0xAA, 0x7B, 0xB8, 0);
-    VGA_Fill_Rectangle(0xAB, 0xAA, 0x10F, 0xB8, 0);
+    VGA_Fill_Rectangle(42, 170, 123, 184, 0);
+    VGA_Fill_Rectangle(171, 170, 271, 184, 0);
     for (i = 0; i < num_saved_games; i++) {
-        Draw_Picture(x, saved_game_slots[i] * 15 + 0x2F, save_slot_box);
+        Draw_Picture(x, saved_game_slots[i] * 15 + 47, save_slot_box);
         if (saved_game_slots[i] == last_selection) {
             Set_Font_Colors(3, chosen_colors);
             /* the original passes only two of the routine's four arguments */
             Set_Font_Style_Shadow_Up(3, 15);
-            Draw_Picture(x, saved_game_slots[i] * 15 + 0x2E, selection_mark);
+            Draw_Picture(x, saved_game_slots[i] * 15 + 46, selection_mark);
         } else {
             Set_Font_Colors(3, slot_colors);
             Set_Font_Style_Shadow_Up(3, 15);
         }
-        Draw_String(x + 10, saved_game_slots[i] * 15 + 0x2F, save_game_names[saved_game_slots[i]]);
+        Draw_String(x + 10, saved_game_slots[i] * 15 + 47, save_game_names[saved_game_slots[i]]);
     }
     if (menu_selection == quit_control)
-        Draw_Picture(0x2C, 0xAC, back_button);
+        Draw_Picture(44, 172, back_button);
     else
-        Draw_Picture(0x2B, 0xAB, back_button);
+        Draw_Picture(43, 171, back_button);
     if (menu_selection == load_screen_settings_control)
-        Draw_Picture(0xAD, 0xAC, load_screen_settings_button);
+        Draw_Picture(173, 172, load_screen_settings_button);
     else
-        Draw_Picture(0xAC, 0xAB, load_screen_settings_button);
+        Draw_Picture(172, 171, load_screen_settings_button);
     if (last_selection >= 0) {
         if (menu_selection == load_control)
-            Draw_Picture(0x54, 0xAC, load_screen_load_button);
+            Draw_Picture(84, 172, load_screen_load_button);
         else
-            Draw_Picture(0x53, 0xAB, load_screen_load_button);
+            Draw_Picture(83, 171, load_screen_load_button);
     } else {
-        Draw_Picture(0x53, 0xAB, load_button_disabled);
+        Draw_Picture(83, 171, load_button_disabled);
     }
-    Draw_Picture(0xE7, 0xAB, ok_button_disabled);
-    Draw_Picture(0x7A, 0xAB, save_button_disabled);
+    Draw_Picture(231, 171, ok_button_disabled);
+    Draw_Picture(122, 171, save_button_disabled);
     Set_Font_Colors(0, copyright_colors);
-    Draw_String_Centered(0xA0, 0xC1, "Copyright  Simtex Software, 1995   V1.31");
+    Draw_String_Centered(160, 193, "Copyright  Simtex Software, 1995   V1.31");
 }
 
 /* The new-game options screen: the player sets difficulty, opponents, land size and magic, which
@@ -361,9 +361,9 @@ int far Choose_New_Game_Options(void)
     fade_in_pending = 1;
     if (fade_in_pending != 0) /* always true */
         Fade_Out_4_Steps();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Set_Draw_To_Back_Page();
     Load_Palette(0, -1);
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
@@ -374,11 +374,11 @@ int far Choose_New_Game_Options(void)
     opponents_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 5, screen_space);
     land_size_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 6, screen_space);
     magic_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 7, screen_space);
-    if (Find_File("MAGIC.SET", found_file) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2) {
+    if (Find_File("MAGIC.SET", found_file) == 0 || Get_File_Size("MAGIC.SET") != 466) {
         Reset_Settings_And_Hall_Of_Fame();
     } else {
         settings_file = fopen("MAGIC.SET", "rb");
-        fread(&sound_effects, 0x1D2, 1, settings_file);
+        fread(&sound_effects, 466, 1, settings_file);
         fclose(settings_file);
     }
     if (setup_difficulty < 0 || setup_difficulty > 4)
@@ -392,15 +392,15 @@ int far Choose_New_Game_Options(void)
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    new_game_ok_control = Add_Button(0xFC, 0xB3, wizards_exe_name + 11, new_game_ok_button, wizards_exe_name + 11, -1);
-    quit_control = Add_Button(0xAB, 0xB3, wizards_exe_name + 11, back_button, "\x1b", -1);
-    difficulty_setting_control = Add_Click_Area(0xFA, 0x26, 0x13B, 0x36, wizards_exe_name + 11, -1);
-    opponents_setting_control = Add_Click_Area(0xFA, 0x41, 0x13B, 0x51, wizards_exe_name + 11, -1);
-    land_size_setting_control = Add_Click_Area(0xFA, 0x5C, 0x13B, 0x6C, wizards_exe_name + 11, -1);
-    magic_setting_control = Add_Click_Area(0xFA, 0x77, 0x13B, 0x87, wizards_exe_name + 11, -1);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    new_game_ok_control = Add_Button(252, 179, wizards_exe_name + 11, new_game_ok_button, wizards_exe_name + 11, -1);
+    quit_control = Add_Button(171, 179, wizards_exe_name + 11, back_button, "\x1b", -1);
+    difficulty_setting_control = Add_Click_Area(250, 38, 315, 54, wizards_exe_name + 11, -1);
+    opponents_setting_control = Add_Click_Area(250, 65, 315, 81, wizards_exe_name + 11, -1);
+    land_size_setting_control = Add_Click_Area(250, 92, 315, 108, wizards_exe_name + 11, -1);
+    magic_setting_control = Add_Click_Area(250, 119, 315, 135, wizards_exe_name + 11, -1);
     done = 0;
     faded = 0;
     Set_Redraw_Routine(Draw_New_Game_Screen, 1);
@@ -415,7 +415,7 @@ int far Choose_New_Game_Options(void)
         }
         if (input == new_game_ok_control) {
             settings_file = fopen("MAGIC.SET", "wb");
-            fwrite(&sound_effects, 0x1D2, 1, settings_file);
+            fwrite(&sound_effects, 466, 1, settings_file);
             fclose(settings_file);
             Disable_Redraw_Routine();
             Clear_Help_Regions();
@@ -475,66 +475,66 @@ void far Draw_New_Game_Screen(void)
     char opponents_names[4][8] = { "One", "Two", "Three", "Four" };
 
     Draw_Picture(0, 0, screen_background);
-    VGA_Fill_Rectangle(0xFA, 0x26, 0x13B, 0x36, 0);
-    VGA_Fill_Rectangle(0xFA, 0x41, 0x13B, 0x52, 0);
-    VGA_Fill_Rectangle(0xFA, 0x5C, 0x13B, 0x6B, 0);
-    VGA_Fill_Rectangle(0xFA, 0x77, 0x13B, 0x86, 0);
-    VGA_Fill_Rectangle(0xFB, 0xB2, 0x13B, 0xC1, 0);
-    VGA_Fill_Rectangle(0xAA, 0xB2, 0xEA, 0xC1, 0);
-    Draw_Picture(0xA5, 0, new_game_panel);
+    VGA_Fill_Rectangle(250, 38, 315, 54, 0);
+    VGA_Fill_Rectangle(250, 65, 315, 82, 0);
+    VGA_Fill_Rectangle(250, 92, 315, 107, 0);
+    VGA_Fill_Rectangle(250, 119, 315, 134, 0);
+    VGA_Fill_Rectangle(251, 178, 315, 193, 0);
+    VGA_Fill_Rectangle(170, 178, 234, 193, 0);
+    Draw_Picture(165, 0, new_game_panel);
     menu_selection = Get_Pressed_Control();
     Set_Font(3, 15);
     if (menu_selection != difficulty_setting_control) {
-        Draw_Picture(0xFB, 0x27, new_game_pictures);
+        Draw_Picture(251, 39, new_game_pictures);
         Set_Font_Colors(3, shadow_colors);
-        Draw_String_Centered(0x11B, 0x2B, difficulty_names[setup_difficulty]);
+        Draw_String_Centered(283, 43, difficulty_names[setup_difficulty]);
         Set_Font_Colors(3, text_colors);
-        Draw_String_Centered(0x11A, 0x2A, difficulty_names[setup_difficulty]);
+        Draw_String_Centered(282, 42, difficulty_names[setup_difficulty]);
     } else {
-        Draw_Picture(0xFC, 0x28, new_game_pictures);
+        Draw_Picture(252, 40, new_game_pictures);
         Set_Font_Colors(3, shadow_colors);
-        Draw_String_Centered(0x11C, 0x2C, difficulty_names[setup_difficulty]);
+        Draw_String_Centered(284, 44, difficulty_names[setup_difficulty]);
         Set_Font_Colors(3, text_colors);
-        Draw_String_Centered(0x11B, 0x2B, difficulty_names[setup_difficulty]);
+        Draw_String_Centered(283, 43, difficulty_names[setup_difficulty]);
     }
     if (menu_selection != opponents_setting_control) {
-        Draw_Picture(0xFB, 0x42, opponents_setting_button);
+        Draw_Picture(251, 66, opponents_setting_button);
         Set_Font_Colors(3, shadow_colors);
-        Draw_String_Centered(0x11B, 0x47, opponents_names[setup_opponents - 1]);
+        Draw_String_Centered(283, 71, opponents_names[setup_opponents - 1]);
         Set_Font_Colors(3, text_colors);
-        Draw_String_Centered(0x11A, 0x46, opponents_names[setup_opponents - 1]);
+        Draw_String_Centered(282, 70, opponents_names[setup_opponents - 1]);
     } else {
-        Draw_Picture(0xFC, 0x43, opponents_setting_button);
+        Draw_Picture(252, 67, opponents_setting_button);
         Set_Font_Colors(3, shadow_colors);
-        Draw_String_Centered(0x11C, 0x48, opponents_names[setup_opponents - 1]);
+        Draw_String_Centered(284, 72, opponents_names[setup_opponents - 1]);
         Set_Font_Colors(3, text_colors);
-        Draw_String_Centered(0x11B, 0x47, opponents_names[setup_opponents - 1]);
+        Draw_String_Centered(283, 71, opponents_names[setup_opponents - 1]);
     }
     if (menu_selection != land_size_setting_control) {
-        Draw_Picture(0xFB, 0x5D, land_size_setting_button);
+        Draw_Picture(251, 93, land_size_setting_button);
         Set_Font_Colors(3, shadow_colors);
-        Draw_String_Centered(0x11B, 0x61, land_size_names[setup_land_size]);
+        Draw_String_Centered(283, 97, land_size_names[setup_land_size]);
         Set_Font_Colors(3, text_colors);
-        Draw_String_Centered(0x11A, 0x60, land_size_names[setup_land_size]);
+        Draw_String_Centered(282, 96, land_size_names[setup_land_size]);
     } else {
-        Draw_Picture(0xFC, 0x5E, land_size_setting_button);
+        Draw_Picture(252, 94, land_size_setting_button);
         Set_Font_Colors(3, shadow_colors);
-        Draw_String_Centered(0x11C, 0x62, land_size_names[setup_land_size]);
+        Draw_String_Centered(284, 98, land_size_names[setup_land_size]);
         Set_Font_Colors(3, text_colors);
-        Draw_String_Centered(0x11B, 0x61, land_size_names[setup_land_size]);
+        Draw_String_Centered(283, 97, land_size_names[setup_land_size]);
     }
     if (menu_selection != magic_setting_control) {
-        Draw_Picture(0xFB, 0x78, magic_setting_button);
+        Draw_Picture(251, 120, magic_setting_button);
         Set_Font_Colors(3, shadow_colors);
-        Draw_String_Centered(0x11B, 0x7C, magic_names[setup_magic]);
+        Draw_String_Centered(283, 124, magic_names[setup_magic]);
         Set_Font_Colors(3, text_colors);
-        Draw_String_Centered(0x11A, 0x7B, magic_names[setup_magic]);
+        Draw_String_Centered(282, 123, magic_names[setup_magic]);
     } else {
-        Draw_Picture(0xFC, 0x79, magic_setting_button);
+        Draw_Picture(252, 121, magic_setting_button);
         Set_Font_Colors(3, shadow_colors);
-        Draw_String_Centered(0x11C, 0x7D, magic_names[setup_magic]);
+        Draw_String_Centered(284, 125, magic_names[setup_magic]);
         Set_Font_Colors(3, text_colors);
-        Draw_String_Centered(0x11B, 0x7C, magic_names[setup_magic]);
+        Draw_String_Centered(283, 124, magic_names[setup_magic]);
     }
 }
 
@@ -583,9 +583,9 @@ int far Select_Wizard(void)
     if (right_column_buttons == 0)
         new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 8, screen_space);
     else
-        new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x27, screen_space);
+        new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 39, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     done = 0;
@@ -594,9 +594,9 @@ int far Select_Wizard(void)
     wizard_screen_mode = 8;
     new_game_controls[14] = -1000;
     for (i = 0; i < 7; i++)
-        new_game_controls[i] = Add_Click_Area(0xA8, i * 22 + 0x1A, 0xED, i * 22 + 0x2A, wizards_exe_name + 11, -1);
+        new_game_controls[i] = Add_Click_Area(168, i * 22 + 26, 237, i * 22 + 42, wizards_exe_name + 11, -1);
     for (i = 0; i < right_column_buttons; i++)
-        new_game_controls[i + 7] = Add_Click_Area(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
+        new_game_controls[i + 7] = Add_Click_Area(244, i * 22 + 26, 313, i * 22 + 42, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
     Set_Select_Wizard_Help(setup_difficulty < 1 ? 0 : 1);
@@ -652,44 +652,44 @@ void far Draw_Select_Wizard_Screen(void)
     if (Get_Hovered_Control())
         shown_wizard = Get_Hovered_Control() - 1;
     Draw_Picture(0, 0, screen_background);
-    Draw_Picture(0xA5, 0x11, new_game_panel);
+    Draw_Picture(165, 17, new_game_panel);
     Set_Font_Style_Shadow_Down(5, 5);
     if (wizard_screen_mode == 8)
-        Draw_String_Centered(0xF2, 1, "Select Wizard");
+        Draw_String_Centered(242, 1, "Select Wizard");
     else
-        Draw_String_Centered(0xF2, 1, "Select Picture");
-    VGA_Fill_Rectangle(0xA8, 0x1B, 0xED, 0x2A, 0);
-    VGA_Fill_Rectangle(0xA8, 0x30, 0xED, 0x40, 0);
-    VGA_Fill_Rectangle(0xA8, 0x46, 0xED, 0x56, 0);
-    VGA_Fill_Rectangle(0xA8, 0x5C, 0xED, 0x6C, 0);
-    VGA_Fill_Rectangle(0xA8, 0x72, 0xED, 0x82, 0);
-    VGA_Fill_Rectangle(0xA8, 0x88, 0xED, 0x98, 0);
-    VGA_Fill_Rectangle(0xA8, 0x9E, 0xED, 0xAE, 0);
-    VGA_Fill_Rectangle(0xF4, 0x1A, 0x139, 0x2A, 0);
-    VGA_Fill_Rectangle(0xF4, 0x30, 0x139, 0x40, 0);
-    VGA_Fill_Rectangle(0xF4, 0x46, 0x139, 0x56, 0);
-    VGA_Fill_Rectangle(0xF4, 0x5C, 0x139, 0x6C, 0);
-    VGA_Fill_Rectangle(0xF4, 0x72, 0x139, 0x82, 0);
-    VGA_Fill_Rectangle(0xF4, 0x88, 0x139, 0x98, 0);
-    VGA_Fill_Rectangle(0xF4, 0x9E, 0x139, 0xAE, 0);
+        Draw_String_Centered(242, 1, "Select Picture");
+    VGA_Fill_Rectangle(168, 27, 237, 42, 0);
+    VGA_Fill_Rectangle(168, 48, 237, 64, 0);
+    VGA_Fill_Rectangle(168, 70, 237, 86, 0);
+    VGA_Fill_Rectangle(168, 92, 237, 108, 0);
+    VGA_Fill_Rectangle(168, 114, 237, 130, 0);
+    VGA_Fill_Rectangle(168, 136, 237, 152, 0);
+    VGA_Fill_Rectangle(168, 158, 237, 174, 0);
+    VGA_Fill_Rectangle(244, 26, 313, 42, 0);
+    VGA_Fill_Rectangle(244, 48, 313, 64, 0);
+    VGA_Fill_Rectangle(244, 70, 313, 86, 0);
+    VGA_Fill_Rectangle(244, 92, 313, 108, 0);
+    VGA_Fill_Rectangle(244, 114, 313, 130, 0);
+    VGA_Fill_Rectangle(244, 136, 313, 152, 0);
+    VGA_Fill_Rectangle(244, 158, 313, 174, 0);
     if (wizard_screen_mode == 8 && setup_difficulty > 0)
-        VGA_Fill_Rectangle(0xF4, 0xB4, 0x139, 0xC4, 0);
+        VGA_Fill_Rectangle(244, 180, 313, 196, 0);
     if (shown_wizard < 14)
-        Draw_Picture(0x18, 0x0A, wizard_portraits[shown_wizard]);
+        Draw_Picture(24, 10, wizard_portraits[shown_wizard]);
     Set_Font(3, 15);
     for (i = 0; i < 7; i++) {
         if (new_game_controls[i] != pressed_control) {
-            Draw_Picture(0xA9, i * 0x16 + 0x1B, (&new_game_pictures)[i]);
+            Draw_Picture(169, i * 22 + 27, (&new_game_pictures)[i]);
             Set_Font_Colors(3, shadow_colors);
-            Draw_String_Centered(0xCB, i * 0x16 + 0x1F, preset_wizards[i].name);
+            Draw_String_Centered(203, i * 22 + 31, preset_wizards[i].name);
             Set_Font_Colors(3, text_colors);
-            Draw_String_Centered(0xCA, i * 0x16 + 0x1E, preset_wizards[i].name);
+            Draw_String_Centered(202, i * 22 + 30, preset_wizards[i].name);
         } else {
-            Draw_Picture(0xAA, i * 0x16 + 0x1C, (&new_game_pictures)[i]);
+            Draw_Picture(170, i * 22 + 28, (&new_game_pictures)[i]);
             Set_Font_Colors(3, shadow_colors);
-            Draw_String_Centered(0xCC, i * 0x16 + 0x20, preset_wizards[i].name);
+            Draw_String_Centered(204, i * 22 + 32, preset_wizards[i].name);
             Set_Font_Colors(3, text_colors);
-            Draw_String_Centered(0xCB, i * 0x16 + 0x1F, preset_wizards[i].name);
+            Draw_String_Centered(203, i * 22 + 31, preset_wizards[i].name);
         }
     }
     right_column_buttons = wizard_screen_mode;
@@ -697,17 +697,17 @@ void far Draw_Select_Wizard_Screen(void)
         right_column_buttons = 7;
     for (i = 0; i < right_column_buttons; i++) {
         if (new_game_controls[i + 7] != pressed_control) {
-            Draw_Picture(0xF5, i * 0x16 + 0x1B, (&new_game_pictures)[i + 7]);
+            Draw_Picture(245, i * 22 + 27, (&new_game_pictures)[i + 7]);
             Set_Font_Colors(3, shadow_colors);
-            Draw_String_Centered(0x117, i * 0x16 + 0x1F, preset_wizards[i + 7].name);
+            Draw_String_Centered(279, i * 22 + 31, preset_wizards[i + 7].name);
             Set_Font_Colors(3, text_colors);
-            Draw_String_Centered(0x116, i * 0x16 + 0x1E, preset_wizards[i + 7].name);
+            Draw_String_Centered(278, i * 22 + 30, preset_wizards[i + 7].name);
         } else {
-            Draw_Picture(0xF6, i * 0x16 + 0x1C, (&new_game_pictures)[i + 7]);
+            Draw_Picture(246, i * 22 + 28, (&new_game_pictures)[i + 7]);
             Set_Font_Colors(3, shadow_colors);
-            Draw_String_Centered(0x118, i * 0x16 + 0x20, preset_wizards[i + 7].name);
+            Draw_String_Centered(280, i * 22 + 32, preset_wizards[i + 7].name);
             Set_Font_Colors(3, text_colors);
-            Draw_String_Centered(0x117, i * 0x16 + 0x1F, preset_wizards[i + 7].name);
+            Draw_String_Centered(279, i * 22 + 31, preset_wizards[i + 7].name);
         }
     }
     if (preset_wizards[shown_wizard].retort != -1 && wizard_screen_mode == 8 && shown_wizard < 14) {
@@ -715,19 +715,19 @@ void far Draw_Select_Wizard_Screen(void)
         Set_Font_Colors(0, text_colors);
         strcpy(retort_text, magic_exe_retort_names[preset_wizards[shown_wizard].retort]);
         strcat(retort_text, ".");
-        Draw_String(0x0D, 0xB5, retort_text);
+        Draw_String(13, 181, retort_text);
         Set_Font_Colors(0, retort_colors);
-        Draw_String(0x0C, 0xB4, retort_text);
+        Draw_String(12, 180, retort_text);
     }
     if (wizard_screen_mode == 8)
         Draw_Preset_Spell_Books(shown_wizard);
     if (shown_wizard < 14) {
         Set_Font(4, 15);
         Set_Font_Colors(4, shadow_colors);
-        Draw_String_Centered(0x4E, 0x78, preset_wizards[shown_wizard].name);
-        Draw_String_Centered(0x4D, 0x78, preset_wizards[shown_wizard].name);
+        Draw_String_Centered(78, 120, preset_wizards[shown_wizard].name);
+        Draw_String_Centered(77, 120, preset_wizards[shown_wizard].name);
         Set_Font_Colors(4, text_colors);
-        Draw_String_Centered(0x4D, 0x77, preset_wizards[shown_wizard].name);
+        Draw_String_Centered(77, 119, preset_wizards[shown_wizard].name);
     }
 }
 
@@ -744,7 +744,7 @@ int far Select_Custom_Portrait(void)
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
     for (i = 0; i < 15; i++)
         (&new_game_pictures)[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 9, screen_space);
-    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x27, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 39, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     done = 0;
@@ -752,9 +752,9 @@ int far Select_Custom_Portrait(void)
     shown_wizard = 0;
     wizard_screen_mode = 7;
     for (i = 0; i < 7; i++)
-        new_game_controls[i] = Add_Click_Area(0xA8, i * 22 + 0x1A, 0xED, i * 22 + 0x2A, wizards_exe_name + 11, -1);
+        new_game_controls[i] = Add_Click_Area(168, i * 22 + 26, 237, i * 22 + 42, wizards_exe_name + 11, -1);
     for (i = 0; i < 7; i++)
-        new_game_controls[i + 7] = Add_Click_Area(0xF4, i * 22 + 0x1A, 0x139, i * 22 + 0x2A, wizards_exe_name + 11, -1);
+        new_game_controls[i + 7] = Add_Click_Area(244, i * 22 + 26, 313, i * 22 + 42, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
     Set_Select_Picture_Help();
@@ -795,7 +795,7 @@ int far Enter_Wizards_Name(void)
     char name[16];
 
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
-    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x28, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 40, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     Set_Redraw_Routine(Draw_Wizards_Name_Screen, 1);
@@ -804,7 +804,7 @@ int far Enter_Wizards_Name(void)
     Draw_Controls_And_Flip();
     Set_Font(3, 8, 8);
     strcpy(name, wizard_records[0].name);
-    edit_result = Edit_Text(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, name_cursor_colors, -1);
+    edit_result = Edit_Text(195, 36, 80, name, 10, 0, 0, 1, name_cursor_colors, -1);
     Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, wizard_records[0].name);
@@ -826,16 +826,16 @@ void far Draw_Wizards_Name_Screen(void)
     char text_colors[8] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
 
     Draw_Picture(0, 0, screen_background);
-    Draw_Picture(0xB5, 0x11, new_game_panel);
+    Draw_Picture(181, 17, new_game_panel);
     Set_Font_Style_Shadow_Down(5, 5);
-    Draw_String_Centered(0xF2, 1, "Wizard's Name");
-    Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
+    Draw_String_Centered(242, 1, "Wizard's Name");
+    Draw_Picture(24, 10, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
     Set_Font_Colors(4, shadow_colors);
-    Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
-    Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
+    Draw_String_Centered(78, 120, wizard_records[0].name);
+    Draw_String_Centered(77, 120, wizard_records[0].name);
     Set_Font_Colors(4, text_colors);
-    Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
+    Draw_String_Centered(77, 119, wizard_records[0].name);
     if (wizard_screen_mode != 7) {
         wizard_screen_mode = 0;
         Draw_Preset_Spell_Books(wizard_records[0].portrait);
@@ -857,19 +857,19 @@ int far Select_Banner(void)
     register int done;
 
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
-    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2E, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 46, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
-    building_worlds_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x35, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
+    building_worlds_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 53, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     done = 0;
     faded = 0;
-    new_game_controls[0] = Add_Click_Area(0xAF, 0x15, 0x139, 0x37, wizards_exe_name + 11, -1);
-    new_game_controls[1] = Add_Click_Area(0xAF, 0x38, 0x139, 0x5D, wizards_exe_name + 11, -1);
-    new_game_controls[2] = Add_Click_Area(0xAF, 0x5E, 0x139, 0x80, wizards_exe_name + 11, -1);
-    new_game_controls[3] = Add_Click_Area(0xAF, 0x81, 0x139, 0xA2, wizards_exe_name + 11, -1);
-    new_game_controls[4] = Add_Click_Area(0xAF, 0xA3, 0x139, 0xC7, wizards_exe_name + 11, -1);
+    new_game_controls[0] = Add_Click_Area(175, 21, 313, 55, wizards_exe_name + 11, -1);
+    new_game_controls[1] = Add_Click_Area(175, 56, 313, 93, wizards_exe_name + 11, -1);
+    new_game_controls[2] = Add_Click_Area(175, 94, 313, 128, wizards_exe_name + 11, -1);
+    new_game_controls[3] = Add_Click_Area(175, 129, 313, 162, wizards_exe_name + 11, -1);
+    new_game_controls[4] = Add_Click_Area(175, 163, 313, 199, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Banner_Screen, 1);
     Set_Select_Banner_Help();
@@ -931,36 +931,36 @@ void far Draw_Select_Banner_Screen(void)
     register int i, x;
 
     Draw_Picture(0, 0, screen_background);
-    Draw_Picture(0x9E, 0, new_game_panel);
+    Draw_Picture(158, 0, new_game_panel);
     Set_Font_Style_Shadow_Down(5, 5);
-    Draw_String_Centered(0xF2, 1, "Select Banner");
-    Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
+    Draw_String_Centered(242, 1, "Select Banner");
+    Draw_Picture(24, 10, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
     Set_Font_Colors(4, shadow_colors);
-    Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
-    Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
+    Draw_String_Centered(78, 120, wizard_records[0].name);
+    Draw_String_Centered(77, 120, wizard_records[0].name);
     Set_Font_Colors(4, text_colors);
-    Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
+    Draw_String_Centered(77, 119, wizard_records[0].name);
     /* new_game_book_pictures holds 3 pictures each of Life, Sorcery, Nature, Death, Chaos */
-    x = 0x24;
-    for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
+    x = 36;
+    for (i = 0; i < wizard_records[0].spell_books[REALM_LIFE]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i]]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_SORCERY]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 3]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_NATURE]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 6]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_DEATH]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 9]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_CHAOS]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
     Draw_Retort_List();
@@ -987,21 +987,21 @@ int far Select_Race(void)
     register int i, j;
 
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
-    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x36, screen_space);
-    new_game_pictures = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x37, screen_space);
-    warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2C, screen_space);
-    warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2D, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 54, screen_space);
+    new_game_pictures = Append_LBX_Entry_To_Space("NEWGAME.LBX", 55, screen_space);
+    warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 44, screen_space);
+    warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 45, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     done = 0;
     faded = 0;
     retorts = &wizard_records[0].alchemy;
     for (i = 0; i < 9; i++)
-        new_game_controls[i] = Add_Click_Area(0xD3, i * 10 + 0x26, 0x10E, i * 10 + 0x2D, wizards_exe_name + 11, -1);
+        new_game_controls[i] = Add_Click_Area(211, i * 10 + 38, 270, i * 10 + 45, wizards_exe_name + 11, -1);
     for (i = 0; i < 5; i++)
-        new_game_controls[i + 9] = Add_Click_Area(0xD3, i * 10 + 0x93, 0x10E, i * 10 + 0x9A, wizards_exe_name + 11, -1);
+        new_game_controls[i + 9] = Add_Click_Area(211, i * 10 + 147, 270, i * 10 + 154, wizards_exe_name + 11, -1);
     esc = Add_Hotkey("\x1b");
     Set_Redraw_Routine(Draw_Select_Race_Screen, 1);
     Set_Select_Race_Help();
@@ -1047,24 +1047,24 @@ int far Select_Race(void)
         for (j = 0; j < 9; j++) {
             if (arcanian_races[j] == starting_race) {
                 Set_Font_Colors(2, race_shadow_colors);
-                Draw_String(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian_races[j]].name);
+                Draw_String(221, j * 10 + 39, magic_exe_race_types[arcanian_races[j]].name);
                 if (i == 0 || i == 2)
                     Set_Font_Colors(2, race_colors);
                 else
                     Set_Font_Colors(2, hovered_colors);
-                Draw_String(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian_races[j]].name);
+                Draw_String(220, j * 10 + 38, magic_exe_race_types[arcanian_races[j]].name);
                 j = 9; /* ends the loop; a break would not compile the same */
             }
         }
         for (j = 9; j < 14; j++) {
             if (myrran_races[j - 9] == starting_race) {
                 Set_Font_Colors(2, race_shadow_colors);
-                Draw_String(0xDD, (j - 9) * 10 + 0x94, magic_exe_race_types[myrran_races[j - 9]].name);
+                Draw_String(221, (j - 9) * 10 + 148, magic_exe_race_types[myrran_races[j - 9]].name);
                 if (i == 0 || i == 2)
                     Set_Font_Colors(2, hovered_colors);
                 else
                     Set_Font_Colors(2, race_colors);
-                Draw_String(0xDC, (j - 9) * 10 + 0x93, magic_exe_race_types[myrran_races[j - 9]].name);
+                Draw_String(220, (j - 9) * 10 + 147, magic_exe_race_types[myrran_races[j - 9]].name);
                 j = 14; /* ends the loop, likewise */
             }
         }
@@ -1105,60 +1105,60 @@ void far Draw_Select_Race_Screen(void)
     register int i, j;
 
     Draw_Picture(0, 0, screen_background);
-    Draw_Picture(0xA4, 0x12, new_game_panel);
-    Draw_Picture(0xD0, 0x22, new_game_pictures);
+    Draw_Picture(164, 18, new_game_panel);
+    Draw_Picture(208, 34, new_game_pictures);
     Set_Font_Style_Shadow_Down(5, 5);
-    Draw_String_Centered(0xF2, 1, "Select Race");
-    Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
+    Draw_String_Centered(242, 1, "Select Race");
+    Draw_Picture(24, 10, wizard_portraits[wizard_records[0].portrait]);
     Set_Font(4, 15);
     Set_Font_Colors(4, shadow_colors);
-    Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
-    Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
+    Draw_String_Centered(78, 120, wizard_records[0].name);
+    Draw_String_Centered(77, 120, wizard_records[0].name);
     Set_Font_Colors(4, text_colors);
-    Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
+    Draw_String_Centered(77, 119, wizard_records[0].name);
     hovered_control = Get_Hovered_Control();
     retorts = &wizard_records[0].alchemy;
     /* new_game_book_pictures holds 3 pictures each of Life, Sorcery, Nature, Death, Chaos */
-    x = 0x24;
-    for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
+    x = 36;
+    for (i = 0; i < wizard_records[0].spell_books[REALM_LIFE]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i]]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_SORCERY]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 3]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_NATURE]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 6]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_DEATH]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 9]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_CHAOS]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
     Draw_Retort_List();
     Set_Font_Colors(3, heading_colors);
     Set_Font_Style_Shadow_Down(3, 15);
-    Draw_String(0xC6, 0x19, "Arcanian Races:");
+    Draw_String(198, 25, "Arcanian Races:");
     for (j = 0; j < 9; j++) {
         Set_Font_Colors(2, race_shadow_colors);
-        Draw_String(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian_races[j]].name);
+        Draw_String(221, j * 10 + 39, magic_exe_race_types[arcanian_races[j]].name);
         if (new_game_controls[j] == hovered_control)
             Set_Font_Colors(2, hovered_colors);
         else
             Set_Font_Colors(2, race_colors);
-        Draw_String(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian_races[j]].name);
+        Draw_String(220, j * 10 + 38, magic_exe_race_types[arcanian_races[j]].name);
     }
     Set_Font_Colors(3, heading_colors);
     Set_Font_Style_Shadow_Down(3, 15);
-    Draw_String(0xCA, 0x86, "Myrran Races:");
+    Draw_String(202, 134, "Myrran Races:");
     for (j = 0; j < 5; j++) {
         Set_Font_Colors(2, race_shadow_colors);
-        Draw_String(0xDD, j * 10 + 0x94, magic_exe_race_types[myrran_races[j]].name);
+        Draw_String(221, j * 10 + 148, magic_exe_race_types[myrran_races[j]].name);
         if (retorts[9] == 1) { /* Myrran */
             if (new_game_controls[j + 9] == hovered_control)
                 Set_Font_Colors(2, hovered_colors);
@@ -1167,7 +1167,7 @@ void far Draw_Select_Race_Screen(void)
         } else {
             Set_Font_Colors(2, disabled_colors);
         }
-        Draw_String(0xDC, j * 10 + 0x93, magic_exe_race_types[myrran_races[j]].name);
+        Draw_String(220, j * 10 + 147, magic_exe_race_types[myrran_races[j]].name);
     }
 }
 
@@ -1206,16 +1206,16 @@ void far Draw_Retort_List(void)
     if (num_retorts > 0)
         strcat(text, ".");
     if (num_retorts > 5)
-        y = 0xB2;
+        y = 178;
     else
-        y = 0xB4;
+        y = 180;
     Set_Font(0, 15);
     Set_Font_Colors(0, shadow_colors);
     Set_Font_Line_Spacing(1);
-    Draw_Wrapped_Text(13, y + 1, 0x8A, text, 0);
+    Draw_Wrapped_Text(13, y + 1, 138, text, 0);
     Set_Font_Colors(0, text_colors);
     Set_Font_Line_Spacing(1);
-    Draw_Wrapped_Text(12, y, 0x8A, text, 0);
+    Draw_Wrapped_Text(12, y, 138, text, 0);
 }
 
 /*
@@ -1234,9 +1234,9 @@ void far Draw_Preset_Spell_Books(int preset)
     second_realm_pictures = -1;
     first_realm_books = 0;
     second_realm_books = 0;
-    x = 0x24;
-    unused_first_realm = -1;
-    unused_second_realm = -1;
+    x = 36;
+    unused_first_realm = REALM_NONE;
+    unused_second_realm = REALM_NONE;
     spell_books = preset_wizards[preset].spell_books;
     for (i = 0; i < 5; i++) {
         if (spell_books[i] > 0) {
@@ -1253,13 +1253,13 @@ void far Draw_Preset_Spell_Books(int preset)
     }
     if (first_realm_pictures != -1) {
         for (i = 0; i < first_realm_books; i++) {
-            Draw_Picture(x, 0x87, new_game_book_pictures[first_realm_pictures + portrait_book_variants[i]]);
+            Draw_Picture(x, 135, new_game_book_pictures[first_realm_pictures + portrait_book_variants[i]]);
             x += 8;
         }
     }
     if (second_realm_pictures != -1) {
         for (i = 0; i < second_realm_books; i++) {
-            Draw_Picture(x, 0x87, new_game_book_pictures[second_realm_pictures + portrait_book_variants[i]]);
+            Draw_Picture(x, 135, new_game_book_pictures[second_realm_pictures + portrait_book_variants[i]]);
             x += 8;
         }
     }
@@ -1285,14 +1285,14 @@ int far Choose_Custom_Picks(void)
     int esc;
     register int i, j;
 
-    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0x29, screen_space);
-    new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2A, screen_space);
-    ok_button_disabled = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2B, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 41, screen_space);
+    new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 42, screen_space);
+    ok_button_disabled = Append_LBX_Entry_To_Space("NEWGAME.LBX", 43, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
-    warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2C, screen_space);
-    warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2D, screen_space);
-    selection_mark = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x34, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
+    warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 44, screen_space);
+    warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 45, screen_space);
+    selection_mark = Append_LBX_Entry_To_Space("NEWGAME.LBX", 52, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     Disable_Cancel();
@@ -1302,7 +1302,7 @@ int far Choose_Custom_Picks(void)
     shown_wizard = 0;
     picks_left = 11;
     all_picks_made = 0;
-    new_game_ok_control = Add_Click_Area(0xFB, 0xB5, 0x11A, 0xC4, wizards_exe_name + 11, -1);
+    new_game_ok_control = Add_Click_Area(251, 181, 282, 196, wizards_exe_name + 11, -1);
     life_book_slider = 0;
     death_book_slider = 0;
     chaos_book_slider = 0;
@@ -1314,22 +1314,22 @@ int far Choose_Custom_Picks(void)
     for (i = 0; i < 18; i++)
         retorts[i] = 0;
     /* Add_Slider_Control is void; the cast reads the control index it leaves in AX (the bytes need it) */
-    new_game_controls[0] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x2F, 0, 0x60, 0, 0x5F, 0x60, 0x16, &life_book_slider, wizards_exe_name + 11, -1);
-    new_game_controls[1] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x49, 0, 0x60, 0, 0x5F, 0x60, 0x16, &death_book_slider, wizards_exe_name + 11, -1);
-    new_game_controls[2] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x63, 0, 0x60, 0, 0x5F, 0x60, 0x16, &chaos_book_slider, wizards_exe_name + 11, -1);
-    new_game_controls[3] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x7D, 0, 0x60, 0, 0x5F, 0x60, 0x16, &nature_book_slider, wizards_exe_name + 11, -1);
-    new_game_controls[4] = ((t_1E2E5)Add_Slider_Control)(0xBE, 0x97, 0, 0x60, 0, 0x5F, 0x60, 0x16, &sorcery_book_slider, wizards_exe_name + 11, -1);
+    new_game_controls[0] = ((t_1E2E5)Add_Slider_Control)(190, 47, 0, 96, 0, 95, 96, 22, &life_book_slider, wizards_exe_name + 11, -1);
+    new_game_controls[1] = ((t_1E2E5)Add_Slider_Control)(190, 73, 0, 96, 0, 95, 96, 22, &death_book_slider, wizards_exe_name + 11, -1);
+    new_game_controls[2] = ((t_1E2E5)Add_Slider_Control)(190, 99, 0, 96, 0, 95, 96, 22, &chaos_book_slider, wizards_exe_name + 11, -1);
+    new_game_controls[3] = ((t_1E2E5)Add_Slider_Control)(190, 125, 0, 96, 0, 95, 96, 22, &nature_book_slider, wizards_exe_name + 11, -1);
+    new_game_controls[4] = ((t_1E2E5)Add_Slider_Control)(190, 151, 0, 96, 0, 95, 96, 22, &sorcery_book_slider, wizards_exe_name + 11, -1);
     for (i = 0; i < 6; i++) {
-        retort_controls[i] = Add_Click_Area(0xA4, i * 7 + 5, 0xCA, i * 7 + 10, wizards_exe_name + 11, -1);
-        retort_controls[i + 6] = Add_Click_Area(0xCB, i * 7 + 5, 0xFC, i * 7 + 10, wizards_exe_name + 11, -1);
-        retort_controls[i + 12] = Add_Click_Area(0xFD, i * 7 + 5, 0x13F, i * 7 + 10, wizards_exe_name + 11, -1);
+        retort_controls[i] = Add_Click_Area(164, i * 7 + 5, 202, i * 7 + 10, wizards_exe_name + 11, -1);
+        retort_controls[i + 6] = Add_Click_Area(203, i * 7 + 5, 252, i * 7 + 10, wizards_exe_name + 11, -1);
+        retort_controls[i + 12] = Add_Click_Area(253, i * 7 + 5, 319, i * 7 + 10, wizards_exe_name + 11, -1);
     }
     esc = Add_Hotkey("\x1b");
-    wizard_records[0].spell_books[0] = 0;
-    wizard_records[0].spell_books[1] = 0;
-    wizard_records[0].spell_books[2] = 0;
-    wizard_records[0].spell_books[3] = 0;
-    wizard_records[0].spell_books[4] = 0;
+    wizard_records[0].spell_books[REALM_NATURE] = 0;
+    wizard_records[0].spell_books[REALM_SORCERY] = 0;
+    wizard_records[0].spell_books[REALM_CHAOS] = 0;
+    wizard_records[0].spell_books[REALM_LIFE] = 0;
+    wizard_records[0].spell_books[REALM_DEATH] = 0;
     Set_Redraw_Routine(Draw_Custom_Picks_Screen, 1);
     Set_Custom_Picks_Help();
     while (done == 0) {
@@ -1344,8 +1344,8 @@ int far Choose_Custom_Picks(void)
             if (retorts[i] == 1)
                 num_retorts++;
         /* the Life slider with Death books, or the Death slider with Life books */
-        if ((input == new_game_controls[0] && wizard_records[0].spell_books[4] != 0)
-            || (input == new_game_controls[1] && wizard_records[0].spell_books[3] != 0))
+        if ((input == new_game_controls[0] && wizard_records[0].spell_books[REALM_DEATH] != 0)
+            || (input == new_game_controls[1] && wizard_records[0].spell_books[REALM_LIFE] != 0))
             pick_error = 4;
         if (pick_error > 0) {
             switch (pick_error) {
@@ -1378,7 +1378,7 @@ int far Choose_Custom_Picks(void)
                     if (requirements[unmet_retort * 7] > 1)
                         strcat(text, "s in any ");
                     else
-                        strcat(text, "s in any " + 1); /* " in any " */
+                        strcat(text, " in any ");
                     if (requirements[unmet_retort * 7 + 1] > 1) {
                         itoa(requirements[unmet_retort * 7 + 1], number_text, 10);
                         strcat(text, number_text);
@@ -1503,10 +1503,10 @@ void far Draw_Custom_Picks_Screen(void)
 
     retorts = &wizard_records[0].alchemy;
     pressed_control = Get_Pressed_Control();
-    x = 0x24;
+    x = 36;
     Draw_Picture(0, 0, screen_background);
-    Draw_Picture(0x18, 10, wizard_portraits[wizard_records[0].portrait]);
-    VGA_Fill_Rectangle(0xFB, 0xB5, 0x11A, 0xC4, 0);
+    Draw_Picture(24, 10, wizard_portraits[wizard_records[0].portrait]);
+    VGA_Fill_Rectangle(251, 181, 282, 196, 0);
     num_retorts = 0;
     for (i = 0; i < 18; i++)
         if (retorts[i] == 1)
@@ -1518,70 +1518,70 @@ void far Draw_Custom_Picks_Screen(void)
     if (retorts[9] == 1) /* Myrran costs 3 */
         retort_picks += 2;
     /* spell_books: Nature, Sorcery, Chaos, Life, Death */
-    picks_left = 11 - retort_picks - wizard_records[0].spell_books[3] - wizard_records[0].spell_books[4] - wizard_records[0].spell_books[2]
-        - wizard_records[0].spell_books[0] - wizard_records[0].spell_books[1];
+    picks_left = 11 - retort_picks - wizard_records[0].spell_books[REALM_LIFE] - wizard_records[0].spell_books[REALM_DEATH] - wizard_records[0].spell_books[REALM_CHAOS]
+        - wizard_records[0].spell_books[REALM_NATURE] - wizard_records[0].spell_books[REALM_SORCERY];
     picks_before = picks_left;
     /* a slider moved: give its realm's books back, then take as many as it asks and picks allow */
     for (i = 0; i < 5; i++) {
         if (new_game_controls[i] == pressed_control) {
             switch (i) {
             case 0:
-                picks_left = picks_left + wizard_records[0].spell_books[3];
+                picks_left = picks_left + wizard_records[0].spell_books[REALM_LIFE];
                 for (j = 0; j < life_book_slider / 8; j++) {
-                    if (wizard_records[0].spell_books[4] != 0)
+                    if (wizard_records[0].spell_books[REALM_DEATH] != 0)
                         break;
                     if (picks_left == 0)
                         break;
                     picks_left--;
                 }
-                wizard_records[0].spell_books[3] = j;
+                wizard_records[0].spell_books[REALM_LIFE] = j;
                 /* -1: the slider got all it asked for, so no "all your picks" error below */
                 if (life_book_slider / 8 == j && picks_left == picks_before && picks_left == 0)
                     picks_left = -1;
                 break;
             case 1:
-                picks_left = picks_left + wizard_records[0].spell_books[4];
+                picks_left = picks_left + wizard_records[0].spell_books[REALM_DEATH];
                 for (j = 0; j < death_book_slider / 8; j++) {
-                    if (wizard_records[0].spell_books[3] != 0)
+                    if (wizard_records[0].spell_books[REALM_LIFE] != 0)
                         break;
                     if (picks_left == 0)
                         break;
                     picks_left--;
                 }
-                wizard_records[0].spell_books[4] = j;
+                wizard_records[0].spell_books[REALM_DEATH] = j;
                 if (death_book_slider / 8 == j && picks_left == picks_before && picks_left == 0)
                     picks_left = -1;
                 break;
             case 2:
-                picks_left = picks_left + wizard_records[0].spell_books[2];
+                picks_left = picks_left + wizard_records[0].spell_books[REALM_CHAOS];
                 for (j = 0; j < chaos_book_slider / 8; j++) {
                     if (picks_left == 0)
                         break;
                     picks_left--;
                 }
-                wizard_records[0].spell_books[2] = j;
+                wizard_records[0].spell_books[REALM_CHAOS] = j;
                 if (chaos_book_slider / 8 == j && picks_left == picks_before && picks_left == 0)
                     picks_left = -1;
                 break;
             case 3:
-                picks_left = picks_left + wizard_records[0].spell_books[0];
+                picks_left = picks_left + wizard_records[0].spell_books[REALM_NATURE];
                 for (j = 0; j < nature_book_slider / 8; j++) {
                     if (picks_left == 0)
                         break;
                     picks_left--;
                 }
-                wizard_records[0].spell_books[0] = j;
+                wizard_records[0].spell_books[REALM_NATURE] = j;
                 if (nature_book_slider / 8 == j && picks_left == picks_before && picks_left == 0)
                     picks_left = -1;
                 break;
             case 4:
-                picks_left = picks_left + wizard_records[0].spell_books[1];
+                picks_left = picks_left + wizard_records[0].spell_books[REALM_SORCERY];
                 for (j = 0; j < sorcery_book_slider / 8; j++) {
                     if (picks_left == 0)
                         break;
                     picks_left--;
                 }
-                wizard_records[0].spell_books[1] = j;
+                wizard_records[0].spell_books[REALM_SORCERY] = j;
                 if (sorcery_book_slider / 8 == j && picks_left == picks_before && picks_left == 0)
                     picks_left = -1;
                 break;
@@ -1593,64 +1593,64 @@ void far Draw_Custom_Picks_Screen(void)
         }
     }
     last_selection = pressed_control;
-    for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
-        Draw_Picture(i * 8 + 0xC5, 0x31, new_game_book_pictures[life_book_variants[i]]);
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_LIFE]; i++) {
+        Draw_Picture(i * 8 + 197, 49, new_game_book_pictures[life_book_variants[i]]);
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i]]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
-        Draw_Picture(i * 8 + 0xC5, 0x4B, new_game_book_pictures[death_book_variants[i] + 9]);
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_DEATH]; i++) {
+        Draw_Picture(i * 8 + 197, 75, new_game_book_pictures[death_book_variants[i] + 9]);
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 9]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
-        Draw_Picture(i * 8 + 0xC5, 0x65, new_game_book_pictures[chaos_book_variants[i] + 12]);
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_CHAOS]; i++) {
+        Draw_Picture(i * 8 + 197, 101, new_game_book_pictures[chaos_book_variants[i] + 12]);
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
-        Draw_Picture(i * 8 + 0xC5, 0x7F, new_game_book_pictures[nature_book_variants[i] + 6]);
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_NATURE]; i++) {
+        Draw_Picture(i * 8 + 197, 127, new_game_book_pictures[nature_book_variants[i] + 6]);
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 6]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
-        Draw_Picture(i * 8 + 0xC5, 0x99, new_game_book_pictures[sorcery_book_variants[i] + 3]);
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_SORCERY]; i++) {
+        Draw_Picture(i * 8 + 197, 153, new_game_book_pictures[sorcery_book_variants[i] + 3]);
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 3]);
         x += 8;
     }
     if (all_picks_made != 0) {
         if (pressed_control == new_game_ok_control)
-            Draw_Picture(0xFD, 0xB7, new_game_ok_button);
+            Draw_Picture(253, 183, new_game_ok_button);
         else
-            Draw_Picture(0xFC, 0xB6, new_game_ok_button);
+            Draw_Picture(252, 182, new_game_ok_button);
     } else {
-        Draw_Picture(0xFC, 0xB6, ok_button_disabled);
+        Draw_Picture(252, 182, ok_button_disabled);
         if (pressed_control == new_game_ok_control)
             pick_error = 1;
     }
     /* four books in a realm allow its Mastery (Divine or Infernal Power for Life and Death),
        Archmage and Mana Focusing */
-    if (wizard_records[0].spell_books[0] > 3) {
+    if (wizard_records[0].spell_books[REALM_NATURE] > 3) {
         retort_allowed[13] = 1;
         retort_allowed[3] = 1;
         retort_allowed[16] = 1;
     }
-    if (wizard_records[0].spell_books[1] > 3) {
+    if (wizard_records[0].spell_books[REALM_SORCERY] > 3) {
         retort_allowed[14] = 1;
         retort_allowed[3] = 1;
         retort_allowed[16] = 1;
     }
-    if (wizard_records[0].spell_books[2] > 3) {
+    if (wizard_records[0].spell_books[REALM_CHAOS] > 3) {
         retort_allowed[12] = 1;
         retort_allowed[3] = 1;
         retort_allowed[16] = 1;
     }
-    if (wizard_records[0].spell_books[4] > 3) {
+    if (wizard_records[0].spell_books[REALM_DEATH] > 3) {
         retort_allowed[15] = 1;
         retort_allowed[3] = 1;
         retort_allowed[16] = 1;
     }
-    if (wizard_records[0].spell_books[3] > 3) {
+    if (wizard_records[0].spell_books[REALM_LIFE] > 3) {
         retort_allowed[8] = 1;
         retort_allowed[3] = 1;
         retort_allowed[16] = 1;
@@ -1672,7 +1672,7 @@ void far Draw_Custom_Picks_Screen(void)
             retort_allowed[two_pick_retorts[i]] = 0;
     if (retorts[9] != 1 && picks_left < 3) /* Myrran, at screen place 7 */
         retort_allowed[7] = 0;
-    if (wizard_records[0].spell_books[2] > 0 && wizard_records[0].spell_books[1] > 0 && wizard_records[0].spell_books[0] > 0)
+    if (wizard_records[0].spell_books[REALM_CHAOS] > 0 && wizard_records[0].spell_books[REALM_SORCERY] > 0 && wizard_records[0].spell_books[REALM_NATURE] > 0)
         retort_allowed[17] = 1;
     /* the first two columns: picked retorts marked, allowed ones bright, the rest greyed */
     Set_Font(0, 15);
@@ -1680,10 +1680,10 @@ void far Draw_Custom_Picks_Screen(void)
         for (i = 0; i < 6; i++) {
             if (retorts[retort_screen_order[i + j * 6]] == 1 && retort_allowed[i + j * 6] == 1 && picks_left >= 0) {
                 Set_Font_Colors(0, retort_shadow_colors);
-                Draw_String(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
+                Draw_String(j * 39 + 172, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 Set_Font_Colors(0, picked_colors);
-                Draw_String(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
-                Draw_Picture(j * 0x27 + 0xA5, i * 7 + 6, selection_mark);
+                Draw_String(j * 39 + 171, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
+                Draw_Picture(j * 39 + 165, i * 7 + 6, selection_mark);
             } else {
                 if (retorts[retort_screen_order[i + j * 6]] == 1) {
                     if (retort_allowed[i + j * 6] == 0) {
@@ -1694,16 +1694,16 @@ void far Draw_Custom_Picks_Screen(void)
                 }
                 if (retort_allowed[i + j * 6] == 1 && num_retorts < 6 && picks_left > 0) {
                     Set_Font_Colors(0, retort_shadow_colors);
-                    Draw_String(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
+                    Draw_String(j * 39 + 172, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                     Set_Font_Colors(0, retort_colors);
-                    Draw_String(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
+                    Draw_String(j * 39 + 171, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 } else {
                     if (retort_allowed[i + j * 6] == 1)
                         retort_allowed[i + j * 6] = 0;
                     Set_Font_Colors(0, retort_shadow_colors);
-                    Draw_String(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
+                    Draw_String(j * 39 + 172, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                     Set_Font_Colors(0, disabled_colors);
-                    Draw_String(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
+                    Draw_String(j * 39 + 171, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 }
             }
         }
@@ -1712,10 +1712,10 @@ void far Draw_Custom_Picks_Screen(void)
     for (i = 0; i < 6; i++) {
         if (retorts[retort_screen_order[12 + i]] == 1 && retort_allowed[12 + i] == 1 && picks_left >= 0) {
             Set_Font_Colors(0, retort_shadow_colors);
-            Draw_String(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
+            Draw_String(261, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
             Set_Font_Colors(0, picked_colors);
-            Draw_String(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
-            Draw_Picture(0xFE, i * 7 + 6, selection_mark);
+            Draw_String(260, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
+            Draw_Picture(254, i * 7 + 6, selection_mark);
         } else {
             if (retorts[retort_screen_order[12 + i]] == 1) {
                 if (retort_allowed[12 + i] == 0) {
@@ -1726,16 +1726,16 @@ void far Draw_Custom_Picks_Screen(void)
             }
             if (retort_allowed[12 + i] == 1 && num_retorts < 6 && picks_left > 0) {
                 Set_Font_Colors(0, retort_shadow_colors);
-                Draw_String(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
+                Draw_String(261, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 Set_Font_Colors(0, retort_colors);
-                Draw_String(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
+                Draw_String(260, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
             } else {
                 if (retort_allowed[12 + i] == 1)
                     retort_allowed[12 + i] = 0;
                 Set_Font_Colors(0, retort_shadow_colors);
-                Draw_String(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
+                Draw_String(261, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 Set_Font_Colors(0, disabled_colors);
-                Draw_String(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
+                Draw_String(260, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
             }
         }
     }
@@ -1747,15 +1747,15 @@ void far Draw_Custom_Picks_Screen(void)
         all_picks_made = 0;
     Set_Font(3, 15);
     Set_Font_Colors(3, text_colors);
-    Draw_String_Centered(0xDE, 0xBA, text);
+    Draw_String_Centered(222, 186, text);
     Set_Font_Colors(3, shadow_colors);
-    Draw_String_Centered(0xDD, 0xB9, text);
+    Draw_String_Centered(221, 185, text);
     Set_Font(4, 15);
     Set_Font_Colors(4, shadow_colors);
-    Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
-    Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
+    Draw_String_Centered(78, 120, wizard_records[0].name);
+    Draw_String_Centered(77, 120, wizard_records[0].name);
     Set_Font_Colors(4, text_colors);
-    Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
+    Draw_String_Centered(77, 119, wizard_records[0].name);
     Draw_Retort_List();
 }
 
@@ -1784,18 +1784,18 @@ int far Select_Starting_Spells(void)
     register int i, k;
 
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
-    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2F, screen_space);
-    new_game_pictures = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x30, screen_space);
-    opponents_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x31, screen_space);
-    land_size_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x32, screen_space);
-    magic_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x33, screen_space);
-    new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2A, screen_space);
-    ok_button_disabled = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2B, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 47, screen_space);
+    new_game_pictures = Append_LBX_Entry_To_Space("NEWGAME.LBX", 48, screen_space);
+    opponents_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 49, screen_space);
+    land_size_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 50, screen_space);
+    magic_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 51, screen_space);
+    new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 42, screen_space);
+    ok_button_disabled = Append_LBX_Entry_To_Space("NEWGAME.LBX", 43, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
-    warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2C, screen_space);
-    warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2D, screen_space);
-    selection_mark = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x34, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
+    warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 44, screen_space);
+    warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 45, screen_space);
+    selection_mark = Append_LBX_Entry_To_Space("NEWGAME.LBX", 52, screen_space);
     picks_left = 0;
     pick_error = 0;
     Set_Redraw_Routine(Draw_Select_Spells_Screen, 1);
@@ -1814,7 +1814,7 @@ int far Select_Starting_Spells(void)
         all_picks_made = 0;
         Clear_Controls();
         quit_control = Add_Hotkey("\x1b");
-        new_game_ok_control = Add_Click_Area(0xFB, 0xB5, 0x11A, 0xC4, wizards_exe_name + 11, -1);
+        new_game_ok_control = Add_Click_Area(251, 181, 282, 196, wizards_exe_name + 11, -1);
         for (i = 0; i < 30; i++)
             new_game_controls[i] = -1000;
         if (wizard_records[0].spell_books[spell_pick_realm] > 1) {
@@ -1822,30 +1822,30 @@ int far Select_Starting_Spells(void)
             done = 0;
             faded = 0;
             /* not realm = spell_pick_realm: the bytes need each realm set on its own */
-            if (spell_pick_realm == 2) {
+            if (spell_pick_realm == REALM_CHAOS) {
                 picked_spells = starting_spells[0].chaos_common_spells;
                 default_spells = default_starting_spells.chaos_common_spells;
-                realm = 2;
+                realm = REALM_CHAOS;
             }
-            if (spell_pick_realm == 1) {
+            if (spell_pick_realm == REALM_SORCERY) {
                 picked_spells = starting_spells[0].sorcery_common_spells;
                 default_spells = default_starting_spells.sorcery_common_spells;
-                realm = 1;
+                realm = REALM_SORCERY;
             }
-            if (spell_pick_realm == 0) {
+            if (spell_pick_realm == REALM_NATURE) {
                 picked_spells = starting_spells[0].nature_common_spells;
                 default_spells = default_starting_spells.nature_common_spells;
-                realm = 0;
+                realm = REALM_NATURE;
             }
-            if (spell_pick_realm == 3) {
+            if (spell_pick_realm == REALM_LIFE) {
                 picked_spells = starting_spells[0].life_common_spells;
                 default_spells = default_starting_spells.life_common_spells;
-                realm = 3;
+                realm = REALM_LIFE;
             }
-            if (spell_pick_realm == 4) {
+            if (spell_pick_realm == REALM_DEATH) {
                 picked_spells = starting_spells[0].death_common_spells;
                 default_spells = default_starting_spells.death_common_spells;
-                realm = 4;
+                realm = REALM_DEATH;
             }
             picks_index = wizard_records[0].spell_books[spell_pick_realm] - 1;
             /* the tables are read at before_index + 1, not picks_index, as the bytes need */
@@ -1990,20 +1990,20 @@ void far Add_Spell_Pick_Controls(void)
 {
     int picks_index, block, before_index, realm, top, control;
     /* unused: the rarity headings' text and picture tops, as Draw_Spell_Pick_Lists draws them */
-    int unused_heading_tops[3] = { 0x1A, 0x4D, 0x80 };
-    int unused_heading_picture_tops[3] = { 0x25, 0x58, 0x8B };
+    int unused_heading_tops[3] = { 26, 77, 128 };
+    int unused_heading_picture_tops[3] = { 37, 88, 139 };
     register int i, j; /* in a block, i is the column and j the row */
 
     /* not realm = spell_pick_realm: the bytes need each realm set on its own */
-    if (spell_pick_realm == 2) realm = 2;
-    if (spell_pick_realm == 1) realm = 1;
-    if (spell_pick_realm == 0) realm = 0;
-    if (spell_pick_realm == 3) realm = 3;
-    if (spell_pick_realm == 4) realm = 4;
+    if (spell_pick_realm == REALM_CHAOS) realm = REALM_CHAOS;
+    if (spell_pick_realm == REALM_SORCERY) realm = REALM_SORCERY;
+    if (spell_pick_realm == REALM_NATURE) realm = REALM_NATURE;
+    if (spell_pick_realm == REALM_LIFE) realm = REALM_LIFE;
+    if (spell_pick_realm == REALM_DEATH) realm = REALM_DEATH;
     picks_index = wizard_records[0].spell_books[spell_pick_realm] - 1;
     block = 0;
     control = 0;
-    top = 0x27;
+    top = 39;
     for (i = 0; i < 30; i++)
         help_regions[i].help_entry = -1;
     if (picks_index > 0) {
@@ -2012,7 +2012,7 @@ void far Add_Spell_Pick_Controls(void)
         if (common_spell_picks[before_index + 1] > 0 && common_spell_picks[before_index + 1] < 10) {
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[control] = Add_Click_Area(i * 0x4A + 0xAA, top + j * 7, i * 0x4E + 0xF0, top + j * 7 + 5, wizards_exe_name + 11, -1);
+                    new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240, top + j * 7 + 5, wizards_exe_name + 11, -1);
                     control++;
                 }
             }
@@ -2022,10 +2022,10 @@ void far Add_Spell_Pick_Controls(void)
             block++;
         }
         if (uncommon_spell_picks[before_index + 1] > 0) {
-            top = block * 0x33 + 0x27;
+            top = block * 51 + 39;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[control] = Add_Click_Area(i * 0x4A + 0xAA, top + j * 7, i * 0x4E + 0xF0, top + j * 7 + 5, wizards_exe_name + 11, -1);
+                    new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240, top + j * 7 + 5, wizards_exe_name + 11, -1);
                     control++;
                 }
             }
@@ -2034,10 +2034,10 @@ void far Add_Spell_Pick_Controls(void)
             block++;
         }
         if (rare_spell_picks[before_index + 1] > 0) {
-            top = block * 0x33 + 0x27;
+            top = block * 51 + 39;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[control] = Add_Click_Area(i * 0x4A + 0xAA, top + j * 7, i * 0x4E + 0xF0, top + j * 7 + 5, wizards_exe_name + 11, -1);
+                    new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240, top + j * 7 + 5, wizards_exe_name + 11, -1);
                     control++;
                 }
             }
@@ -2064,44 +2064,44 @@ void far Draw_Select_Spells_Screen(void)
 
     menu_selection = Get_Pressed_Control();
     Draw_Picture(0, 0, screen_background);
-    Draw_Picture(0xB5, 0x12, new_game_panel);
-    Draw_Picture(0xC4, 0xB4, magic_setting_button); /* NEWGAME.LBX 0x33, loaded by Select_Starting_Spells */
-    VGA_Fill_Rectangle(0xFB, 0xB5, 0x11A, 0xC4, 0);
+    Draw_Picture(181, 18, new_game_panel);
+    Draw_Picture(196, 180, magic_setting_button); /* NEWGAME.LBX 51, loaded by Select_Starting_Spells */
+    VGA_Fill_Rectangle(251, 181, 282, 196, 0);
     Set_Font(4, 15);
     Set_Font_Colors(4, shadow_colors);
-    Draw_String_Centered(0x4E, 0x78, wizard_records[0].name);
-    Draw_String_Centered(0x4D, 0x78, wizard_records[0].name);
+    Draw_String_Centered(78, 120, wizard_records[0].name);
+    Draw_String_Centered(77, 120, wizard_records[0].name);
     Set_Font_Colors(4, text_colors);
-    Draw_String_Centered(0x4D, 0x77, wizard_records[0].name);
+    Draw_String_Centered(77, 119, wizard_records[0].name);
     /* new_game_book_pictures holds 3 pictures each of Life, Sorcery, Nature, Death, Chaos */
-    x = 0x24;
-    for (i = 0; i < wizard_records[0].spell_books[3]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i]]);
+    x = 36;
+    for (i = 0; i < wizard_records[0].spell_books[REALM_LIFE]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i]]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[4]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 9]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_DEATH]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 9]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[2]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 12]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_CHAOS]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 12]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[0]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 6]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_NATURE]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 6]);
         x += 8;
     }
-    for (i = 0; i < wizard_records[0].spell_books[1]; i++) {
-        Draw_Picture(x, 0x87, new_game_book_pictures[portrait_book_variants[i] + 3]);
+    for (i = 0; i < wizard_records[0].spell_books[REALM_SORCERY]; i++) {
+        Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + 3]);
         x += 8;
     }
     if (all_picks_made != 0) {
         if (menu_selection == new_game_ok_control)
-            Draw_Picture(0xFD, 0xB7, new_game_ok_button);
+            Draw_Picture(253, 183, new_game_ok_button);
         else
-            Draw_Picture(0xFC, 0xB6, new_game_ok_button);
+            Draw_Picture(252, 182, new_game_ok_button);
     } else {
-        Draw_Picture(0xFC, 0xB6, ok_button_disabled);
+        Draw_Picture(252, 182, ok_button_disabled);
         if (menu_selection == new_game_ok_control)
             pick_error = 1;
     }
@@ -2113,9 +2113,9 @@ void far Draw_Select_Spells_Screen(void)
         all_picks_made = 0;
     Set_Font(3, 15);
     Set_Font_Colors(3, text_colors);
-    Draw_String_Centered(0xDE, 0xBA, text);
+    Draw_String_Centered(222, 186, text);
     Set_Font_Colors(3, shadow_colors);
-    Draw_String_Centered(0xDD, 0xB9, text);
+    Draw_String_Centered(221, 185, text);
     Draw_Retort_List();
     Draw_Spell_Pick_Lists();
 }
@@ -2138,8 +2138,8 @@ void far Draw_Spell_Pick_Lists(void)
     int *picked_spells; /* player 0's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
     int num_marked; /* counted but never read */
     int picked;
-    int heading_tops[3] = { 0x1A, 0x4D, 0x80 };
-    int heading_picture_tops[3] = { 0x25, 0x58, 0x8B };
+    int heading_tops[3] = { 26, 77, 128 };
+    int heading_picture_tops[3] = { 37, 88, 139 };
     char spell_colors[2] = { 0x19, 0x32 };
     char picked_colors[2] = { 0x16, (char)0xB2 };
     char spell_shadow_colors[2] = { 0x10, 0x10 };
@@ -2152,30 +2152,30 @@ void far Draw_Spell_Pick_Lists(void)
     char text[30];
     register int i;
 
-    if (spell_pick_realm == 2) {
+    if (spell_pick_realm == REALM_CHAOS) {
         picked_spells = starting_spells[0].chaos_common_spells;
         realm_color = 0xC9;
-        realm = 2;
+        realm = REALM_CHAOS;
     }
-    if (spell_pick_realm == 1) {
+    if (spell_pick_realm == REALM_SORCERY) {
         picked_spells = starting_spells[0].sorcery_common_spells;
         realm_color = 0xAC;
-        realm = 1;
+        realm = REALM_SORCERY;
     }
-    if (spell_pick_realm == 0) {
+    if (spell_pick_realm == REALM_NATURE) {
         picked_spells = starting_spells[0].nature_common_spells;
         realm_color = 0xD8;
-        realm = 0;
+        realm = REALM_NATURE;
     }
-    if (spell_pick_realm == 3) {
+    if (spell_pick_realm == REALM_LIFE) {
         picked_spells = starting_spells[0].life_common_spells;
         realm_color = 0x0D;
-        realm = 3;
+        realm = REALM_LIFE;
     }
-    if (spell_pick_realm == 4) {
+    if (spell_pick_realm == REALM_DEATH) {
         picked_spells = starting_spells[0].death_common_spells;
         realm_color = 0x72;
-        realm = 4;
+        realm = REALM_DEATH;
     }
     for (i = 0; i < 5; i++)
         realm_colors[i] = realm_color;
@@ -2184,11 +2184,11 @@ void far Draw_Spell_Pick_Lists(void)
     strcat(text, " Spells");
     Set_Font_Colors(4, realm_colors);
     Set_Font_Style_Shadow_Down(4, 15);
-    Draw_String_Centered(0xF1, 6, text);
-    Draw_Picture(0x18, 0x0A, wizard_portraits[wizard_records[0].portrait]);
+    Draw_String_Centered(241, 6, text);
+    Draw_Picture(24, 10, wizard_portraits[wizard_records[0].portrait]);
     picks_index = wizard_records[0].spell_books[spell_pick_realm] - 1;
     block = 0;
-    top = 0x27;
+    top = 39;
     picks_left = 0;
     if (picks_index > 0) {
         /* the tables are read at before_index + 1, not picks_index, as the bytes need */
@@ -2209,16 +2209,16 @@ void far Draw_Spell_Pick_Lists(void)
             strcat(text, num);
             Set_Font_Colors(3, realm_colors);
             Set_Font_Style_Shadow_Down(3, 15);
-            Draw_String(0xA7, heading_tops[block], text);
-            /* NEWGAME.LBX 0x30 to 0x32, which Select_Starting_Spells loads into new_game_pictures and the two globals after it */
-            Draw_Picture(0xA7, heading_picture_tops[block], (&new_game_pictures)[block]);
+            Draw_String(167, heading_tops[block], text);
+            /* NEWGAME.LBX 48 to 50, which Select_Starting_Spells loads into new_game_pictures and the two globals after it */
+            Draw_Picture(167, heading_picture_tops[block], (&new_game_pictures)[block]);
             num_marked = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     spell = realm * 40 + j + i * 5 + 1;
                     /* the spell's name begins its record */
                     Set_Font_Colors(0, spell_shadow_colors);
-                    Draw_Far_String(i * 0x4A + 0xB0, top + j * 7 + 1, &spell_data[spell]);
+                    Draw_Far_String(i * 74 + 176, top + j * 7 + 1, &spell_data[spell]);
                     picked = -1;
                     for (k = 0; k < common_spell_picks[before_index + 1]; k++) {
                         if (unmarked_picks[k] == spell) {
@@ -2230,12 +2230,12 @@ void far Draw_Spell_Pick_Lists(void)
                     }
                     if (picked != -1) {
                         Set_Font_Colors(0, picked_colors);
-                        Draw_Picture(i * 0x4A + 0xA9, top + j * 7 + 1, selection_mark);
+                        Draw_Picture(i * 74 + 169, top + j * 7 + 1, selection_mark);
                         picks_left--;
                     } else {
                         Set_Font_Colors(0, spell_colors);
                     }
-                    Draw_Far_String(i * 0x4A + 0xAF, top + j * 7, &spell_data[spell]);
+                    Draw_Far_String(i * 74 + 175, top + j * 7, &spell_data[spell]);
                 }
             }
             block++;
@@ -2249,21 +2249,21 @@ void far Draw_Spell_Pick_Lists(void)
         }
         if (uncommon_spell_picks[before_index + 1] > 0) {
             picks_left += uncommon_spell_picks[before_index + 1];
-            top = block * 0x33 + 0x27;
+            top = block * 51 + 39;
             strcpy(text, rarity_names[1]);
             strcat(text, ": ");
             itoa(uncommon_spell_picks[before_index + 1], num, 10);
             strcat(text, num);
             Set_Font_Colors(3, realm_colors);
             Set_Font_Style_Shadow_Down(3, 15);
-            Draw_String(0xA7, heading_tops[block], text);
-            Draw_Picture(0xA7, heading_picture_tops[block], (&new_game_pictures)[block]);
+            Draw_String(167, heading_tops[block], text);
+            Draw_Picture(167, heading_picture_tops[block], (&new_game_pictures)[block]);
             num_marked = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     spell = realm * 40 + j + i * 5 + 11;
                     Set_Font_Colors(0, spell_shadow_colors);
-                    Draw_Far_String(i * 0x4A + 0xB0, top + j * 7 + 1, &spell_data[spell]);
+                    Draw_Far_String(i * 74 + 176, top + j * 7 + 1, &spell_data[spell]);
                     picked = -1;
                     for (k = 0; k < uncommon_spell_picks[before_index + 1]; k++) {
                         if (unmarked_picks[k] == spell) {
@@ -2275,12 +2275,12 @@ void far Draw_Spell_Pick_Lists(void)
                     }
                     if (picked != -1) {
                         Set_Font_Colors(0, picked_colors);
-                        Draw_Picture(i * 0x4A + 0xA9, top + j * 7 + 1, selection_mark);
+                        Draw_Picture(i * 74 + 169, top + j * 7 + 1, selection_mark);
                         picks_left--;
                     } else {
                         Set_Font_Colors(0, spell_colors);
                     }
-                    Draw_Far_String(i * 0x4A + 0xAF, top + j * 7, &spell_data[spell]);
+                    Draw_Far_String(i * 74 + 175, top + j * 7, &spell_data[spell]);
                 }
             }
             block++;
@@ -2294,21 +2294,21 @@ void far Draw_Spell_Pick_Lists(void)
         }
         if (rare_spell_picks[before_index + 1] > 0) {
             picks_left += rare_spell_picks[before_index + 1];
-            top = block * 0x33 + 0x27;
+            top = block * 51 + 39;
             strcpy(text, rarity_names[2]);
             strcat(text, ": ");
             itoa(rare_spell_picks[before_index + 1], num, 10);
             strcat(text, num);
             Set_Font_Colors(3, realm_colors);
             Set_Font_Style_Shadow_Down(3, 15);
-            Draw_String(0xA7, heading_tops[block], text);
-            Draw_Picture(0xA7, heading_picture_tops[block], (&new_game_pictures)[block]);
+            Draw_String(167, heading_tops[block], text);
+            Draw_Picture(167, heading_picture_tops[block], (&new_game_pictures)[block]);
             num_marked = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     spell = realm * 40 + j + i * 5 + 21;
                     Set_Font_Colors(0, spell_shadow_colors);
-                    Draw_Far_String(i * 0x4A + 0xB0, top + j * 7 + 1, &spell_data[spell]);
+                    Draw_Far_String(i * 74 + 176, top + j * 7 + 1, &spell_data[spell]);
                     picked = -1;
                     for (k = 0; k < rare_spell_picks[before_index + 1]; k++) {
                         if (unmarked_picks[k] == spell) {
@@ -2320,12 +2320,12 @@ void far Draw_Spell_Pick_Lists(void)
                     }
                     if (picked != -1) {
                         Set_Font_Colors(0, picked_colors);
-                        Draw_Picture(i * 0x4A + 0xA9, top + j * 7 + 1, selection_mark);
+                        Draw_Picture(i * 74 + 169, top + j * 7 + 1, selection_mark);
                         picks_left--;
                     } else {
                         Set_Font_Colors(0, spell_colors);
                     }
-                    Draw_Far_String(i * 0x4A + 0xAF, top + j * 7, &spell_data[spell]);
+                    Draw_Far_String(i * 74 + 175, top + j * 7, &spell_data[spell]);
                 }
             }
             block++;
@@ -2333,7 +2333,7 @@ void far Draw_Spell_Pick_Lists(void)
     }
 }
 
-char wizards_exe_name[0x12] = { /* "WIZARDS.EXE", then "JENNY" at +12; +11 also serves as "" */
+char wizards_exe_name[18] = { /* "WIZARDS.EXE", then "JENNY" at +12; +11 also serves as "" */
     0x57, 0x49,
     0x5a, 0x41, 0x52, 0x44, 0x53, 0x2e, 0x45, 0x58, 0x45, 0x00, 0x4a, 0x45, 0x4e, 0x4e, 0x59, 0x00
 };
@@ -2345,11 +2345,11 @@ void far Set_Up_Preset_Wizard(int portrait)
     signed char *retorts;
     register int i, books;
     wizard_records[0].portrait = portrait;
-    wizard_records[0].spell_books[0] = preset_wizards[portrait].spell_books[2];
-    wizard_records[0].spell_books[1] = preset_wizards[portrait].spell_books[1];
-    wizard_records[0].spell_books[2] = preset_wizards[portrait].spell_books[4];
-    wizard_records[0].spell_books[3] = preset_wizards[portrait].spell_books[0];
-    wizard_records[0].spell_books[4] = preset_wizards[portrait].spell_books[3];
+    wizard_records[0].spell_books[REALM_NATURE] = preset_wizards[portrait].spell_books[2];
+    wizard_records[0].spell_books[REALM_SORCERY] = preset_wizards[portrait].spell_books[1];
+    wizard_records[0].spell_books[REALM_CHAOS] = preset_wizards[portrait].spell_books[4];
+    wizard_records[0].spell_books[REALM_LIFE] = preset_wizards[portrait].spell_books[0];
+    wizard_records[0].spell_books[REALM_DEATH] = preset_wizards[portrait].spell_books[3];
     retorts = &wizard_records[0].alchemy; /* the 18 retort flags, in RETORT_ order */
     for (i = 0; i < 18; i++) {
         if (preset_wizards[portrait].retort == i)
@@ -2371,7 +2371,7 @@ void far Set_Up_Preset_Wizard(int portrait)
        one more common spell in each realm of 2 to 9 books, and in a realm of 10 (Jafar, Freya, Tauron,
        Ariel) all 10 commons, 2 uncommons and a rare, as only 11 books give. Fixed in CP 1.60
        (M789). */
-    books = wizard_records[0].spell_books[0];
+    books = wizard_records[0].spell_books[REALM_NATURE];
     if (books > 1) {
         for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].nature_common_spells[i] = default_starting_spells.nature_common_spells[i];
@@ -2380,7 +2380,7 @@ void far Set_Up_Preset_Wizard(int portrait)
         if (rare_spell_picks[books] > 0)
             starting_spells[0].nature_uncommon_rare_spells[2] = default_starting_spells.nature_uncommon_rare_spells[2];
     }
-    books = wizard_records[0].spell_books[1];
+    books = wizard_records[0].spell_books[REALM_SORCERY];
     if (books > 1) {
         for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].sorcery_common_spells[i] = default_starting_spells.sorcery_common_spells[i];
@@ -2389,7 +2389,7 @@ void far Set_Up_Preset_Wizard(int portrait)
         if (rare_spell_picks[books] > 0)
             starting_spells[0].sorcery_uncommon_rare_spells[2] = default_starting_spells.sorcery_uncommon_rare_spells[2];
     }
-    books = wizard_records[0].spell_books[2];
+    books = wizard_records[0].spell_books[REALM_CHAOS];
     if (books > 1) {
         for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].chaos_common_spells[i] = default_starting_spells.chaos_common_spells[i];
@@ -2398,7 +2398,7 @@ void far Set_Up_Preset_Wizard(int portrait)
         if (rare_spell_picks[books] > 0)
             starting_spells[0].chaos_uncommon_rare_spells[2] = default_starting_spells.chaos_uncommon_rare_spells[2];
     }
-    books = wizard_records[0].spell_books[3];
+    books = wizard_records[0].spell_books[REALM_LIFE];
     if (books > 1) {
         for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].life_common_spells[i] = default_starting_spells.life_common_spells[i];
@@ -2407,7 +2407,7 @@ void far Set_Up_Preset_Wizard(int portrait)
         if (rare_spell_picks[books] > 0)
             starting_spells[0].life_uncommon_rare_spells[2] = default_starting_spells.life_uncommon_rare_spells[2];
     }
-    books = wizard_records[0].spell_books[4];
+    books = wizard_records[0].spell_books[REALM_DEATH];
     if (books > 1) {
         for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].death_common_spells[i] = default_starting_spells.death_common_spells[i];
@@ -2473,12 +2473,12 @@ void far Set_Select_Picture_Help(void)
 }
 
 /* Sets the Select Wizard screen's help: its 15 regions from HLPENTRY.LBX entry 32, with the last,
-   the Custom button's, set to help record 0x2A1 when custom_shown (Custom is offered above Intro). */
+   the Custom button's, set to help record 673 when custom_shown (Custom is offered above Intro). */
 void far Set_Select_Wizard_Help(int custom_shown)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 32, (char *)help_regions, 0, 15, 10);
     if (custom_shown)
-        help_regions[14].help_entry = 0x2A1;
+        help_regions[14].help_entry = 673;
     Set_Help_Regions(help_regions, 15);
 }
 

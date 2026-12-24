@@ -16,7 +16,7 @@ void far Delete_Dead_Units(void)
     unit = 0;
     while (unit < unit_count) {
         unused_unit_type = unit_list[unit].unit_type;
-        if (unit_list[unit].owner < 0 || unit_list[unit].owner > 5) {
+        if (unit_list[unit].owner < 0 || unit_list[unit].owner > PLAYER_NEUTRAL) {
             Far_Delete_Record(unit, unit_list, sizeof(struct Overland_Unit), unit_count);
             for (player = 0; player < num_players; player++) {
                 for (hero = 0; hero < 6; hero++) {
@@ -89,7 +89,7 @@ void far Run_Next_Turn(void)
                 map_plane = city_list[cur_city].plane;
                 if (production_reports[report].producing < 0) {
                     /* no message when the Grand Vizier is to choose (-4) */
-                    if (city_list[cur_city].producing != -4) {
+                    if (city_list[cur_city].producing != PRODUCING_COMPUTER_CHOOSES) {
                         strcpy(message_buffer, "The ");
                         strcat(message_buffer, city_size_names[city_list[cur_city].size]);
                         strcat(message_buffer, " of ");
@@ -109,7 +109,7 @@ void far Run_Next_Turn(void)
                         strcat(message_buffer, ".");
                         Show_Warning(message_buffer);
                     }
-                    city_list[cur_city].producing = 2;  /* Housing */
+                    city_list[cur_city].producing = BUILDING_HOUSING;
                 } else {
                     completed_building = production_reports[report].producing;
                     Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
@@ -144,10 +144,10 @@ void far Reset_Computer_Unit_Turns(void)
         if (unit_list[unit].owner != human_player) {
             unit_list[unit].finished = 0;
             /* patrol, build road and casting go on: the unit stays finished */
-            if (unit_list[unit].order == 1 || unit_list[unit].order == 2 || unit_list[unit].order == 6)
+            if (unit_list[unit].order == ORDER_PATROL || unit_list[unit].order == ORDER_BUILD_ROAD || unit_list[unit].order == ORDER_CASTING)
                 unit_list[unit].finished = 1;
-            if (unit_list[unit].order == 5 || unit_list[unit].order == 4)    /* wait, done */
-                unit_list[unit].order = 0;
+            if (unit_list[unit].order == ORDER_WAIT || unit_list[unit].order == ORDER_DONE)
+                unit_list[unit].order = ORDER_NONE;
             unit_list[unit].movement = Calculate_Unit_Movement(unit);
             unit_list[unit].moves = unit_list[unit].movement;
             if (unit_list[unit].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) {
@@ -167,10 +167,10 @@ void far Reset_Unit_Turns(void)
     for (unit = 0; unit < unit_count; unit++) {
         unit_list[unit].finished = 0;
         /* patrol, build road and casting go on: the unit stays finished */
-        if (unit_list[unit].order == 1 || unit_list[unit].order == 2 || unit_list[unit].order == 6)
+        if (unit_list[unit].order == ORDER_PATROL || unit_list[unit].order == ORDER_BUILD_ROAD || unit_list[unit].order == ORDER_CASTING)
             unit_list[unit].finished = 1;
-        if (unit_list[unit].order == 5 || unit_list[unit].order == 4)    /* wait, done */
-            unit_list[unit].order = 0;
+        if (unit_list[unit].order == ORDER_WAIT || unit_list[unit].order == ORDER_DONE)
+            unit_list[unit].order = ORDER_NONE;
         unit_list[unit].movement = Calculate_Unit_Movement(unit);
         unit_list[unit].moves = unit_list[unit].movement;
         if (unit_list[unit].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) {
@@ -189,10 +189,10 @@ void far Update_Wizard_Contacts(void)
     register int player, unit;
     for (player = 0; player < num_players; player++) {
         wizard_records[player].contacted[player] = 1;
-        if (wizard_records[player].enchantments[7] != 0) {    /* Nature Awareness */
+        if (wizard_records[player].enchantments[GLOBAL_NATURE_AWARENESS] != 0) {
             for (unit = 0; unit < unit_count; unit++) {
-                if (unit_list[unit].owner != -1 && unit_list[unit].owner != player &&
-                    unit_list[unit].owner != 5 &&    /* neutral */
+                if (unit_list[unit].owner != PLAYER_NONE && unit_list[unit].owner != player &&
+                    unit_list[unit].owner != PLAYER_NEUTRAL &&
                     !(unit_list[unit].enchantments & ENCHANTMENT_INVISIBILITY)) {
                     wizard_records[player].contacted[unit_list[unit].owner] = 1;
                     wizard_records[unit_list[unit].owner].contacted[player] = 1;

@@ -1,5 +1,5 @@
 #include "GLOBALS.H"
-/* Orders the Create Outpost units of AI group `group` to settle (order 10) and its other units to
+/* Orders the Create Outpost units of AI group `group` to settle (ORDER_SETTLE) and its other units to
    patrol (1), and marks the group as given orders (strength -1). */
 void far Unused_AI_Group_Settle(int group)
 {
@@ -12,16 +12,16 @@ void far Unused_AI_Group_Settle(int group)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) {
-                unit_list[i].order = 10;
+                unit_list[i].order = ORDER_SETTLE;
             } else {
-                unit_list[i].order = 1;
+                unit_list[i].order = ORDER_PATROL;
             }
         }
     }
     ai_own_groups[group].strength = -1;
 }
 
-/* Orders every unit of AI group `group` to purify its square (order 8) and marks the group as
+/* Orders every unit of AI group `group` to purify its square (ORDER_PURIFY) and marks the group as
    given orders. */
 void far Unused_AI_Group_Purify(int group)
 {
@@ -33,13 +33,13 @@ void far Unused_AI_Group_Purify(int group)
     plane = ai_own_groups[group].plane;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-            unit_list[i].order = 8;
+            unit_list[i].order = ORDER_PURIFY;
         }
     }
     ai_own_groups[group].strength = -1;
 }
 
-/* Orders every unit of AI group `group` to wait for 10 turns (AI order 11, counted in dest_x), as
+/* Orders every unit of AI group `group` to wait for 10 turns (ORDER_AI_WAIT, counted in dest_x), as
    the group's order too. Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
 int far Unused_AI_Group_Wait(register int group)
 {
@@ -52,16 +52,16 @@ int far Unused_AI_Group_Wait(register int group)
     if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-            unit_list[i].order = 11;
+            unit_list[i].order = ORDER_AI_WAIT;
             unit_list[i].dest_x = 10;
         }
     }
     ai_own_groups[group].strength = -1;
-    ai_own_groups[group].group_order = 11;
+    ai_own_groups[group].group_order = ORDER_AI_WAIT;
 }
 
 /* Orders the Meld With Node units of AI group `group` to meld with the node they stand on
-   (order 9) and its other units to patrol (1), and marks the group as given orders. */
+   (ORDER_MELD) and its other units to patrol (1), and marks the group as given orders. */
 void far Unused_AI_Group_Meld(int group)
 {
     int i;
@@ -73,16 +73,16 @@ void far Unused_AI_Group_Meld(int group)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             if (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE) {
-                unit_list[i].order = 9;
+                unit_list[i].order = ORDER_MELD;
             } else {
-                unit_list[i].order = 1;
+                unit_list[i].order = ORDER_PATROL;
             }
         }
     }
     ai_own_groups[group].strength = -1;
 }
 
-/* Orders every unit of AI group `group` to patrol (order 1). Unlike the others here, it does not
+/* Orders every unit of AI group `group` to patrol (ORDER_PATROL). Unlike the others here, it does not
    mark the group as given orders. */
 void far Unused_AI_Group_Patrol(int group)
 {
@@ -94,7 +94,7 @@ void far Unused_AI_Group_Patrol(int group)
     plane = ai_own_groups[group].plane;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-            unit_list[i].order = 1;
+            unit_list[i].order = ORDER_PATROL;
         }
     }
 }
@@ -111,7 +111,7 @@ void far Unused_AI_Group_Change_Planes(register int group)
     if (Group_Can_Change_Planes_At(x, y, plane) == 1) {
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-                unit_list[i].order = 0;
+                unit_list[i].order = ORDER_NONE;
                 unit_list[i].plane = 1 - unit_list[i].plane;
             }
         }
@@ -119,7 +119,7 @@ void far Unused_AI_Group_Change_Planes(register int group)
     }
 }
 
-/* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), while two
+/* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (ORDER_GO_TO), while two
    limits last, and orders those beyond them to patrol. Returns 0, ordering nothing, if
    AI_Group_May_Leave_City keeps the group in its city. */
 int far Unused_AI_Send_Settlers(int group, int dest_x, int dest_y, int limit1, int limit2)
@@ -141,7 +141,7 @@ int far Unused_AI_Send_Settlers(int group, int dest_x, int dest_y, int limit1, i
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
-            unit_list[i].order = 3;
+            unit_list[i].order = ORDER_GO_TO;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
             limit1--;
@@ -152,20 +152,20 @@ int far Unused_AI_Send_Settlers(int group, int dest_x, int dest_y, int limit1, i
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
             if (limit1 > 0 && limit2 > 0) {
-                unit_list[i].order = 3;
+                unit_list[i].order = ORDER_GO_TO;
                 unit_list[i].dest_x = dest_x;
                 unit_list[i].dest_y = dest_y;
                 limit1--;
                 limit2--;
             } else {
-                unit_list[i].order = 1;
+                unit_list[i].order = ORDER_PATROL;
             }
         }
     }
     ai_own_groups[group].strength = -1;
 }
 
-/* Sends units of AI group `group` to dest_x, dest_y (order 3) while both limits stay positive,
+/* Sends units of AI group `group` to dest_x, dest_y (ORDER_GO_TO) while both limits stay positive,
    each unit spending one of each, and orders the rest to patrol. Returns 0, ordering nothing, if
    AI_Group_May_Leave_City keeps the group in its city. */
 int far Unused_AI_Send_Some_Patrol_Rest(register int group, int dest_x, int dest_y, int limit1, int limit2)
@@ -180,13 +180,13 @@ int far Unused_AI_Send_Some_Patrol_Rest(register int group, int dest_x, int dest
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             if (limit1 > 0 && limit2 > 0) {
-                unit_list[i].order = 3;
+                unit_list[i].order = ORDER_GO_TO;
                 unit_list[i].dest_x = dest_x;
                 unit_list[i].dest_y = dest_y;
                 limit1--;
                 limit2--;
             } else {
-                unit_list[i].order = 1;
+                unit_list[i].order = ORDER_PATROL;
             }
         }
     }
@@ -194,7 +194,7 @@ int far Unused_AI_Send_Some_Patrol_Rest(register int group, int dest_x, int dest
 }
 
 /* Sends the units of AI group `group` that can cross water (flying or Unit_Can_Cross_Water, or all
-   of them when a Wind Walking unit carries the group) to dest_x, dest_y (order 3) and
+   of them when a Wind Walking unit carries the group) to dest_x, dest_y (ORDER_GO_TO) and
    orders the rest to patrol. Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the
    group in its city. */
 int far Unused_AI_Send_Water_Crossers(register int group, int dest_x, int dest_y)
@@ -209,18 +209,18 @@ int far Unused_AI_Send_Water_Crossers(register int group, int dest_x, int dest_y
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             if ((ai_own_groups[group].flags & AI_GROUP_WIND_WALKING) || Unit_Is_Flying(i) || Unit_Can_Cross_Water(i)) {
-                unit_list[i].order = 3;
+                unit_list[i].order = ORDER_GO_TO;
                 unit_list[i].dest_x = dest_x;
                 unit_list[i].dest_y = dest_y;
             } else {
-                unit_list[i].order = 1;
+                unit_list[i].order = ORDER_PATROL;
             }
         }
     }
     ai_own_groups[group].strength = -1;
 }
 
-/* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), escorted by up
+/* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (ORDER_GO_TO), escorted by up
    to a third of the group's units that are no transport. Returns 0, ordering nothing, if
    AI_Group_May_Leave_City keeps the group in its city. */
 int far Unused_AI_Send_Escorted_Settlers(int group, int dest_x, int dest_y)
@@ -241,11 +241,11 @@ int far Unused_AI_Send_Escorted_Settlers(int group, int dest_x, int dest_y)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             if (unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) {
-                unit_list[i].order = 3;
+                unit_list[i].order = ORDER_GO_TO;
                 unit_list[i].dest_x = dest_x;
                 unit_list[i].dest_y = dest_y;
             } else if (unit_types[unit_list[i].unit_type].transport_capacity == 0 && escorts < max_escorts) {
-                unit_list[i].order = 3;
+                unit_list[i].order = ORDER_GO_TO;
                 unit_list[i].dest_x = dest_x;
                 unit_list[i].dest_y = dest_y;
                 escorts++;
@@ -255,7 +255,7 @@ int far Unused_AI_Send_Escorted_Settlers(int group, int dest_x, int dest_y)
     ai_own_groups[group].strength = -1;
 }
 
-/* Sends up to `count` units of AI group `group` to dest_x, dest_y (order 3): those without Create
+/* Sends up to `count` units of AI group `group` to dest_x, dest_y (ORDER_GO_TO): those without Create
    Outpost or Meld With Node that are no engineer or transport. Returns 0, ordering nothing, if
    AI_Group_May_Leave_City keeps the group in its city. */
 int far Unused_AI_Send_Combat_Units(int group, int dest_x, int dest_y, int count)
@@ -274,7 +274,7 @@ int far Unused_AI_Send_Combat_Units(int group, int dest_x, int dest_y, int count
             unit_types[unit_list[i].unit_type].construction == 0 &&
             unit_types[unit_list[i].unit_type].transport_capacity == 0 &&
             !(unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE)) {
-            unit_list[i].order = 3;
+            unit_list[i].order = ORDER_GO_TO;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
             count--;
@@ -284,7 +284,7 @@ int far Unused_AI_Send_Combat_Units(int group, int dest_x, int dest_y, int count
 }
 
 /* Sends the units of AI group `group` of `player` (the neutral player 5, for AI_Send_Neutral_Groups)
-   but its Create Outpost ones to attack dest_x, dest_y on its plane (order 3). Returns 0,
+   but its Create Outpost ones to attack dest_x, dest_y on its plane (ORDER_GO_TO). Returns 0,
    ordering nothing, if the first unit there belongs to a wizard (not the neutral player) that
    `player` has a wizard pact, alliance or peace with, or if AI_Group_May_Leave_City keeps the group
    in its city. */
@@ -307,16 +307,16 @@ int far AI_Group_Attack(int group, int dest_x, int dest_y, int player)
             owner = unit_list[i].owner;
         }
     }
-    if (found == 1 && owner != player && owner != 5 &&
-        (wizard_records[player].peace_turns[owner] != 0 || wizard_records[player].treaty[owner] == 1 ||
-         wizard_records[player].treaty[owner] == 2)) {
+    if (found == 1 && owner != player && owner != PLAYER_NEUTRAL &&
+        (wizard_records[player].peace_turns[owner] != 0 || wizard_records[player].treaty[owner] == TREATY_WIZARD_PACT ||
+         wizard_records[player].treaty[owner] == TREATY_ALLIANCE)) {
         return 0;
     }
     if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
-            unit_list[i].order = 3;
+            unit_list[i].order = ORDER_GO_TO;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
         }
@@ -324,7 +324,7 @@ int far AI_Group_Attack(int group, int dest_x, int dest_y, int player)
     ai_own_groups[group].strength = -1;
 }
 
-/* Sends the engineers (construction > 0) of AI group `group` to dest_x, dest_y (order 3).
+/* Sends the engineers (construction > 0) of AI group `group` to dest_x, dest_y (ORDER_GO_TO).
    Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
 int far Unused_AI_Send_Engineers(register int group, int dest_x, int dest_y)
 {
@@ -338,7 +338,7 @@ int far Unused_AI_Send_Engineers(register int group, int dest_x, int dest_y)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             unit_types[unit_list[i].unit_type].construction > 0) {
-            unit_list[i].order = 3;
+            unit_list[i].order = ORDER_GO_TO;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
         }
@@ -346,7 +346,7 @@ int far Unused_AI_Send_Engineers(register int group, int dest_x, int dest_y)
     ai_own_groups[group].strength = -1;
 }
 
-/* Sends the units of AI group `group` that are no transport to dest_x, dest_y (order 3), without
+/* Sends the units of AI group `group` that are no transport to dest_x, dest_y (ORDER_GO_TO), without
    asking AI_Group_May_Leave_City about the city's garrison. */
 void far Unused_AI_Send_Non_Transports(register int group, int dest_x, int dest_y)
 {
@@ -359,7 +359,7 @@ void far Unused_AI_Send_Non_Transports(register int group, int dest_x, int dest_
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             unit_types[unit_list[i].unit_type].transport_capacity == 0) {
-            unit_list[i].order = 3;
+            unit_list[i].order = ORDER_GO_TO;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
         }
@@ -367,7 +367,7 @@ void far Unused_AI_Send_Non_Transports(register int group, int dest_x, int dest_
     ai_own_groups[group].strength = -1;
 }
 
-/* Sends units of AI group `group` but its Create Outpost ones to dest_x, dest_y (order 3), as many
+/* Sends units of AI group `group` but its Create Outpost ones to dest_x, dest_y (ORDER_GO_TO), as many
    as the 9 places of a square leave after the AI groups already there. Returns 0, ordering
    nothing, if AI_Group_May_Leave_City keeps the group in its city. */
 int far Unused_AI_Send_To_Join(register int group, int dest_x, int dest_y)
@@ -391,7 +391,7 @@ int far Unused_AI_Send_To_Join(register int group, int dest_x, int dest_y)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) && room > 0) {
-            unit_list[i].order = 3;
+            unit_list[i].order = ORDER_GO_TO;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
             room--;
@@ -400,7 +400,7 @@ int far Unused_AI_Send_To_Join(register int group, int dest_x, int dest_y)
     ai_own_groups[group].strength = -1;
 }
 
-/* Sends the Meld With Node units of AI group `group` to dest_x, dest_y (order 3) with one unit
+/* Sends the Meld With Node units of AI group `group` to dest_x, dest_y (ORDER_GO_TO) with one unit
    that is no transport as escort, unless the group stands in a city with fewer than 3 units.
    Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
 int far Unused_AI_Send_Melders(int group, int dest_x, int dest_y)
@@ -428,11 +428,11 @@ int far Unused_AI_Send_Melders(int group, int dest_x, int dest_y)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             if (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE) {
-                unit_list[i].order = 3;
+                unit_list[i].order = ORDER_GO_TO;
                 unit_list[i].dest_x = dest_x;
                 unit_list[i].dest_y = dest_y;
             } else if (unit_types[unit_list[i].unit_type].transport_capacity == 0 && escort_sent == 0) {
-                unit_list[i].order = 3;
+                unit_list[i].order = ORDER_GO_TO;
                 unit_list[i].dest_x = dest_x;
                 unit_list[i].dest_y = dest_y;
                 escort_sent = 1;
@@ -443,7 +443,7 @@ int far Unused_AI_Send_Melders(int group, int dest_x, int dest_y)
 }
 
 /* Orders the engineers (construction > 0) of AI group `group` to build a road from the group's
-   square to dest_x, dest_y (order 2). Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group
+   square to dest_x, dest_y (ORDER_BUILD_ROAD). Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group
    in its city. */
 int far Unused_AI_Group_Build_Road(register int group, int dest_x, int dest_y)
 {
@@ -457,7 +457,7 @@ int far Unused_AI_Group_Build_Road(register int group, int dest_x, int dest_y)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             unit_types[unit_list[i].unit_type].construction > 0) {
-            unit_list[i].order = 2;
+            unit_list[i].order = ORDER_BUILD_ROAD;
             unit_list[i].road_from_x = x;
             unit_list[i].road_from_y = y;
             unit_list[i].dest_x = dest_x;
@@ -468,7 +468,7 @@ int far Unused_AI_Group_Build_Road(register int group, int dest_x, int dest_y)
 }
 
 /* Sends up to `count` units of AI group `group` but its Create Outpost ones to dest_x, dest_y
-   (order 3). Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
+   (ORDER_GO_TO). Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group in its city. */
 int far Unused_AI_Send_Non_Settlers(register int group, int dest_x, int dest_y, int count)
 {
     int x, y, plane;
@@ -481,7 +481,7 @@ int far Unused_AI_Send_Non_Settlers(register int group, int dest_x, int dest_y, 
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             !(unit_types[unit_list[i].unit_type].abilities & ABILITY_CREATE_OUTPOST) && count > 0) {
-            unit_list[i].order = 3;
+            unit_list[i].order = ORDER_GO_TO;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
             count--;
@@ -491,7 +491,7 @@ int far Unused_AI_Send_Non_Settlers(register int group, int dest_x, int dest_y, 
 }
 
 /* Sends the transports (transport_capacity > 0) of AI group `group` to dest_x, dest_y
-   (order 3). */
+   (ORDER_GO_TO). */
 void far AI_Group_Send_Transports(register int group, int dest_x, int dest_y)
 {
     int x, y, plane;
@@ -503,7 +503,7 @@ void far AI_Group_Send_Transports(register int group, int dest_x, int dest_y)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
             unit_types[unit_list[i].unit_type].transport_capacity > 0) {
-            unit_list[i].order = 3;
+            unit_list[i].order = ORDER_GO_TO;
             unit_list[i].dest_x = dest_x;
             unit_list[i].dest_y = dest_y;
         }
@@ -1016,7 +1016,7 @@ int far AI_Group_May_Leave_City(int unused_group, int x, int y, int plane)
             }
         }
     }
-    if (owner != 5 && wizard_fortresses[owner].plane == plane && wizard_fortresses[owner].x == x && wizard_fortresses[owner].y == y && game_turn > 120) {
+    if (owner != PLAYER_NEUTRAL && wizard_fortresses[owner].plane == plane && wizard_fortresses[owner].x == x && wizard_fortresses[owner].y == y && game_turn > 120) {
         return 0;
     }
     if (needed > 0) {
@@ -1077,7 +1077,7 @@ int far AI_Update_Landmass_Plans(int player)
            city_area_squares, and its table is read instead. */
         if (unit_list[i].owner == player && unit_types[unit_list[i].unit_type].construction == 0 &&
             ai_square_threats[plane][unit_list[i].dest_y * 60 + unit_list[i].dest_x] == 0)
-            unit_list[i].order = 0;
+            unit_list[i].order = ORDER_NONE;
     }
     for (plane = 0; plane < 2; plane++) {
         for (landmass = 0; landmass < 60; landmass++) {
@@ -1149,8 +1149,8 @@ int far AI_Update_Landmass_Plans(int player)
     }
     /* a landmass to settle with an ally's city on it is avoided */
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner != player && city_list[i].owner != 5 &&
-            wizard_records[player].treaty[city_list[i].owner] == 2) {
+        if (city_list[i].owner != player && city_list[i].owner != PLAYER_NEUTRAL &&
+            wizard_records[player].treaty[city_list[i].owner] == TREATY_ALLIANCE) {
             plane = city_list[i].plane;
             landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
             if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3)
@@ -1321,7 +1321,7 @@ void far AI_Build_Square_Threats(int player)
 
     Map_AI_Tables();
     for (i = 0; i < 6; i++) {
-        if (wizard_records[player].treaty[i] == 1 || wizard_records[player].treaty[i] == 2 ||
+        if (wizard_records[player].treaty[i] == TREATY_WIZARD_PACT || wizard_records[player].treaty[i] == TREATY_ALLIANCE ||
             wizard_records[player].peace_turns[i] > 0 || wizard_records[player].hostility[i] < 2)
             at_peace[i] = 1;
         else
@@ -1412,7 +1412,7 @@ void far AI_Choose_Target_Landmass(int player)
            unless it is at war with it. The test is for casting_spell SPELL_FIRE_ELEMENTAL (90), a
            combat spell no wizard casts overland, where SPELL_SPELL_OF_MASTERY (213) was meant.
            Fixed in CP 1.60 (W295AI). */
-        if (wizard_records[player].treaty[i] >= 3 || wizard_records[i].casting_spell == SPELL_FIRE_ELEMENTAL)
+        if (wizard_records[player].treaty[i] >= TREATY_WAR || wizard_records[i].casting_spell == SPELL_FIRE_ELEMENTAL)
             enemy = i;
     }
     for (plane = 0; plane < 2; plane++) {
@@ -1488,9 +1488,9 @@ void far AI_Choose_Target_Landmass(int player)
                     } else if (enemy > -1) {
                         if (owner == enemy)
                             cities[square_landmass[plane][city_list[i].y][city_list[i].x]] += 10;
-                        else if (owner == 5)
+                        else if (owner == PLAYER_NEUTRAL)
                             cities[square_landmass[plane][city_list[i].y][city_list[i].x]]++;
-                    } else if (owner == 5) {
+                    } else if (owner == PLAYER_NEUTRAL) {
                         cities[square_landmass[plane][city_list[i].y][city_list[i].x]]++;
                     }
                 }
@@ -1578,7 +1578,7 @@ int far AI_Clear_Unit_Orders(register int player)
         return 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && unit_types[unit_list[i].unit_type].construction == 0)
-            unit_list[i].order = 0;
+            unit_list[i].order = ORDER_NONE;
     }
 }
 

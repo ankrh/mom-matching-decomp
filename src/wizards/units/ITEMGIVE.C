@@ -9,7 +9,7 @@ void far Give_Items_To_Player(register int player, register int num_items, int *
         if (player == 0) {
             Reset_Screen_Space();
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x43, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 67, 1, 150);
             Show_Warning(message_buffer);
             Dissolve_To_Main_Screen();
             Hero_Items_Place_New_Items(num_items, items);
@@ -41,7 +41,7 @@ void far AI_Distribute_Hero_Items(int player, int num_items, int *items)
     int hero_units[6];  /* unit_list indices */
     register int i;
 
-    if (player == 5) {
+    if (player == PLAYER_NEUTRAL) {
         for (i = 0; i < num_items; i++)
             Destroy_Item(items[i]);
         return;
@@ -103,10 +103,10 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
-                if (item_list[pool[i]].type == 0 || item_list[pool[i]].type == 1 ||
-                    item_list[pool[i]].type == 2) {
+                if (item_list[pool[i]].type == ITEM_SWORD || item_list[pool[i]].type == ITEM_MACE ||
+                    item_list[pool[i]].type == ITEM_AXE) {
                     worth = item_list[pool[i]].cost;
-                    if (item_list[pool[i]].type == 2 && unit_types[unit_type].ranged_attack_type != 100)
+                    if (item_list[pool[i]].type == ITEM_AXE && unit_types[unit_type].ranged_attack_type != RANGED_THROWN)
                         worth = 0;
                     if ((item_list[pool[i]].spell_skill > 0 || item_list[pool[i]].spell_save > 0) &&
                         hero_stats[player][unit_type].caster == 0)
@@ -122,12 +122,12 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
-                if (item_list[pool[i]].type == 0 || item_list[pool[i]].type == 1 ||
-                    item_list[pool[i]].type == 2 || item_list[pool[i]].type == 3) {
+                if (item_list[pool[i]].type == ITEM_SWORD || item_list[pool[i]].type == ITEM_MACE ||
+                    item_list[pool[i]].type == ITEM_AXE || item_list[pool[i]].type == ITEM_BOW) {
                     worth = item_list[pool[i]].cost;
-                    if (item_list[pool[i]].type == 3)
+                    if (item_list[pool[i]].type == ITEM_BOW)
                         worth += 2000;
-                    if (item_list[pool[i]].type == 2 && unit_types[unit_type].ranged_attack_type != 100)
+                    if (item_list[pool[i]].type == ITEM_AXE && unit_types[unit_type].ranged_attack_type != RANGED_THROWN)
                         worth = 0;
                     if ((item_list[pool[i]].spell_skill > 0 || item_list[pool[i]].spell_save > 0) &&
                         hero_stats[player][unit_type].caster == 0)
@@ -143,11 +143,11 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
-                if (item_list[pool[i]].type == 0 || item_list[pool[i]].type == 1 ||
-                    item_list[pool[i]].type == 2 || item_list[pool[i]].type == 4 ||
-                    item_list[pool[i]].type == 5) {
+                if (item_list[pool[i]].type == ITEM_SWORD || item_list[pool[i]].type == ITEM_MACE ||
+                    item_list[pool[i]].type == ITEM_AXE || item_list[pool[i]].type == ITEM_STAFF ||
+                    item_list[pool[i]].type == ITEM_WAND) {
                     worth = item_list[pool[i]].cost;
-                    if (item_list[pool[i]].type == 2 && unit_types[unit_type].ranged_attack_type != 100)
+                    if (item_list[pool[i]].type == ITEM_AXE && unit_types[unit_type].ranged_attack_type != RANGED_THROWN)
                         worth = 0;
                     if (worth > best_worth) {
                         best = i;
@@ -160,7 +160,7 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
-                if (item_list[pool[i]].type == 4 || item_list[pool[i]].type == 5) {
+                if (item_list[pool[i]].type == ITEM_STAFF || item_list[pool[i]].type == ITEM_WAND) {
                     worth = item_list[pool[i]].cost;
                     if (worth > best_worth) {
                         best = i;
@@ -177,8 +177,8 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
-                if (item_list[pool[i]].type == 7 || item_list[pool[i]].type == 8 ||
-                    item_list[pool[i]].type == 9) {
+                if (item_list[pool[i]].type == ITEM_SHIELD || item_list[pool[i]].type == ITEM_CHAIN_MAIL ||
+                    item_list[pool[i]].type == ITEM_PLATE_MAIL) {
                     worth = item_list[pool[i]].cost;
                     if (worth > best_worth) {
                         best = i;
@@ -191,7 +191,7 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
             best = -1;
             best_worth = 0;
             for (i = 0; i < count; i++) {
-                if (item_list[pool[i]].type == 6) {
+                if (item_list[pool[i]].type == ITEM_MISC) {
                     worth = item_list[pool[i]].cost;
                     if ((item_list[pool[i]].spell_skill > 0 || item_list[pool[i]].spell_save > 0) &&
                         hero_stats[player][unit_type].caster == 0)
@@ -234,8 +234,8 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
-                    if (item_list[pool[i]].type == 0 || item_list[pool[i]].type == 1 ||
-                        item_list[pool[i]].type == 2) {
+                    if (item_list[pool[i]].type == ITEM_SWORD || item_list[pool[i]].type == ITEM_MACE ||
+                        item_list[pool[i]].type == ITEM_AXE) {
                         worth = item_list[pool[i]].cost;
                         if (worth > best_worth) {
                             best = i;
@@ -248,8 +248,8 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
-                    if (item_list[pool[i]].type == 0 || item_list[pool[i]].type == 1 ||
-                        item_list[pool[i]].type == 2 || item_list[pool[i]].type == 3) {
+                    if (item_list[pool[i]].type == ITEM_SWORD || item_list[pool[i]].type == ITEM_MACE ||
+                        item_list[pool[i]].type == ITEM_AXE || item_list[pool[i]].type == ITEM_BOW) {
                         worth = item_list[pool[i]].cost;
                         if (worth > best_worth) {
                             best = i;
@@ -262,9 +262,9 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
-                    if (item_list[pool[i]].type == 0 || item_list[pool[i]].type == 1 ||
-                        item_list[pool[i]].type == 2 || item_list[pool[i]].type == 4 ||
-                        item_list[pool[i]].type == 5) {
+                    if (item_list[pool[i]].type == ITEM_SWORD || item_list[pool[i]].type == ITEM_MACE ||
+                        item_list[pool[i]].type == ITEM_AXE || item_list[pool[i]].type == ITEM_STAFF ||
+                        item_list[pool[i]].type == ITEM_WAND) {
                         worth = item_list[pool[i]].cost;
                         if (worth > best_worth) {
                             best = i;
@@ -277,7 +277,7 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
-                    if (item_list[pool[i]].type == 4 || item_list[pool[i]].type == 5) {
+                    if (item_list[pool[i]].type == ITEM_STAFF || item_list[pool[i]].type == ITEM_WAND) {
                         worth = item_list[pool[i]].cost;
                         if (worth > best_worth) {
                             best = i;
@@ -290,8 +290,8 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
-                    if (item_list[pool[i]].type == 7 || item_list[pool[i]].type == 8 ||
-                        item_list[pool[i]].type == 9) {
+                    if (item_list[pool[i]].type == ITEM_SHIELD || item_list[pool[i]].type == ITEM_CHAIN_MAIL ||
+                        item_list[pool[i]].type == ITEM_PLATE_MAIL) {
                         worth = item_list[pool[i]].cost;
                         if (worth > best_worth) {
                             best = i;
@@ -304,7 +304,7 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
                 best = -1;
                 best_worth = 0;
                 for (i = 0; i < count; i++) {
-                    if (item_list[pool[i]].type == 6) {
+                    if (item_list[pool[i]].type == ITEM_MISC) {
                         worth = item_list[pool[i]].cost;
                         if (worth > best_worth) {
                             best = i;

@@ -128,8 +128,8 @@ void far Run_Main_Screen(void)
     Clear_Group_Draw_Priority();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Redraw_Main_Screen, 1);
-    group_grid_left = 0xF7;
-    group_grid_top = 0x4F;
+    group_grid_left = 247;
+    group_grid_top = 79;
     cities_screen_first_row = 0;
     unused_C03E = 0;
     group_move_started = 0;
@@ -283,7 +283,7 @@ void far Run_Main_Screen(void)
         }
         if (input == info_control) {
             Play_Click_Sound();
-            cur_screen = 0xE;
+            cur_screen = 14;
             done = 1;
         }
         if (input == game_control) {
@@ -321,7 +321,7 @@ void far Run_Main_Screen(void)
                 Set_Unit_Draw_Priorities();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 done = 1;
-                cur_screen = 0xC;
+                cur_screen = 12;
             }
         }
         if (input == patrol_control) {
@@ -465,7 +465,7 @@ void far Run_Main_Screen(void)
                         Redraw_Main_Screen();
                         Clear_Controls();
                         Show_Back_Page();
-                        cur_screen = 0xA;
+                        cur_screen = 10;
                         asked = 0;
                     } else {
                         asked = 1;
@@ -478,7 +478,7 @@ void far Run_Main_Screen(void)
                 Redraw_Main_Screen();
                 Clear_Controls();
                 Show_Back_Page();
-                cur_screen = 0xA;
+                cur_screen = 10;
                 asked = 0;
                 done = -1;
             }
@@ -628,7 +628,7 @@ void far Run_Main_Screen(void)
                 } else if (square_entry < 1100) {
                     cur_city = square_entry - 1000;
                     if (city_list[cur_city].owner == human_player) {
-                        if (city_list[cur_city].size == 0) {
+                        if (city_list[cur_city].size == CITY_OUTPOST) {
                             screen_transition = 4;
                             transition_zoom_x = map_grid_col * 20;
                             transition_zoom_y = map_grid_row * 18 + 20;
@@ -677,7 +677,7 @@ void far Run_Main_Screen(void)
         }
         if (abs(input) == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 0x3A, 0x1E);
+            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
             map_view_target_x = minimap_grid_col + x;
             map_view_target_y = minimap_grid_row + y;
             map_view_x = map_view_target_x;
@@ -691,13 +691,13 @@ void far Run_Main_Screen(void)
         if (debug_auto_end_turn == 1 && input == 0) {
             if (idle_loops > 5) {
                 done = -1;
-                cur_screen = 0xA;
+                cur_screen = 10;
                 idle_loops = -1;
                 input = 0;
             } else {
                 idle_loops++;
             }
-            Draw_Debug_Labeled_Number(0x19, 0, game_turn, "turn");
+            Draw_Debug_Labeled_Number(25, 0, game_turn, "turn");
         }
         if (done == 0 && skip_draw == 0) {
             Redraw_Main_Screen();
@@ -753,14 +753,14 @@ void far Add_Main_Screen_Controls(void)
     if (num_cur_group_units > 0) {
         Add_Group_Unit_Controls();
     } else if (all_units_moved == 1) {
-        next_turn_control = Add_Click_Area(0xF8, 0xAF, 0x139, 0xC7, next_turn_hotkey, -1);
+        next_turn_control = Add_Click_Area(248, 175, 313, 199, next_turn_hotkey, -1);
     }
     /* the same test twice, not one block: the code tests again */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
-        map_grid_control = Add_Grid_Control(0, 0x14, 0x14, 0x12, 0xC, 0xA, &map_grid_col, &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
     }
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
-        minimap_control = Add_Grid_Control(0xFB, 0x15, 1, 1, 0x3A, 0x1E, &minimap_grid_col, &minimap_grid_row, -1);
+        minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
     }
     Add_Menu_Bar_Buttons();
     Add_Group_Order_Buttons();
@@ -773,20 +773,20 @@ void far Add_Main_Screen_Controls(void)
 void far Add_Group_Order_Buttons(void)
 {
     if (num_cur_group_units > 0) {
-        done_control = Add_Button(0xF6, 0xB0, no_label, group_done_button_picture, "D", -1);
-        patrol_control = Add_Button(0x118, 0xB0, no_label, group_patrol_button_picture, no_label, -1);
-        wait_control = Add_Button(0xF6, 0xBA, no_label, group_wait_button_picture, "W", -1);
+        done_control = Add_Button(246, 176, no_label, group_done_button_picture, "D", -1);
+        patrol_control = Add_Button(280, 176, no_label, group_patrol_button_picture, no_label, -1);
+        wait_control = Add_Button(246, 186, no_label, group_wait_button_picture, "W", -1);
         special_action_control = -1000;
         if (special_action != -1) {
             switch (special_action) {
             case 2:
-                special_action_control = Add_Button(0x118, 0xBA, no_label, group_purify_button_picture, no_label, -1);
+                special_action_control = Add_Button(280, 186, no_label, group_purify_button_picture, no_label, -1);
                 break;
             case 9:
-                special_action_control = Add_Button(0x118, 0xBA, no_label, group_meld_button_picture, no_label, -1);
+                special_action_control = Add_Button(280, 186, no_label, group_meld_button_picture, no_label, -1);
                 break;
             default:
-                special_action_control = Add_Button(0x118, 0xBA, no_label, group_build_button_picture, "B", -1);
+                special_action_control = Add_Button(280, 186, no_label, group_build_button_picture, "B", -1);
                 break;
             }
         }
@@ -797,7 +797,7 @@ void far Add_Group_Order_Buttons(void)
         wait_control = -1000;
         special_action_control = -1000;
         if (all_units_moved == 0) {
-            wait_control = Add_Button(0xF6, 0xBA, no_label, group_wait_button_picture, "W", -1);
+            wait_control = Add_Button(246, 186, no_label, group_wait_button_picture, "W", -1);
         }
     }
 }
@@ -809,49 +809,49 @@ void far Draw_Group_Order_Buttons(void)
 {
     if (num_cur_group_units > 0) {
         Set_Picture_Frame(group_done_button_picture, 0);
-        Draw_Picture(0xF6, 0xB0, group_done_button_picture);
-        help_regions[7].help_entry = 0xDF;
+        Draw_Picture(246, 176, group_done_button_picture);
+        help_regions[7].help_entry = 223;
         Set_Picture_Frame(group_patrol_button_picture, 0);
-        Draw_Picture(0x118, 0xB0, group_patrol_button_picture);
-        help_regions[8].help_entry = 0xE0;
+        Draw_Picture(280, 176, group_patrol_button_picture);
+        help_regions[8].help_entry = 224;
         Set_Picture_Frame(group_wait_button_picture, 0);
-        Draw_Picture(0xF6, 0xBA, group_wait_button_picture);
-        help_regions[9].help_entry = 0xE1;
+        Draw_Picture(246, 186, group_wait_button_picture);
+        help_regions[9].help_entry = 225;
         if (special_action != -1) {
             switch (special_action) {
             case 2:
                 Set_Picture_Frame(group_purify_button_picture, 0);
-                Draw_Picture(0x118, 0xBA, group_purify_button_picture);
-                help_regions[10].help_entry = 0xE3;
+                Draw_Picture(280, 186, group_purify_button_picture);
+                help_regions[10].help_entry = 227;
                 break;
             case 9:
                 Set_Picture_Frame(group_meld_button_picture, 0);
-                Draw_Picture(0x118, 0xBA, group_meld_button_picture);
-                help_regions[10].help_entry = 0xE4;
+                Draw_Picture(280, 186, group_meld_button_picture);
+                help_regions[10].help_entry = 228;
                 break;
             default:
                 Set_Picture_Frame(group_build_button_picture, 0);
-                Draw_Picture(0x118, 0xBA, group_build_button_picture);
-                help_regions[10].help_entry = 0xE2;
+                Draw_Picture(280, 186, group_build_button_picture);
+                help_regions[10].help_entry = 226;
                 break;
             }
         } else {
             Set_Picture_Frame(no_special_action_picture, 0);
-            Draw_Picture(0x118, 0xBA, no_special_action_picture);
+            Draw_Picture(280, 186, no_special_action_picture);
             help_regions[10].help_entry = -1;
         }
     } else {
         Set_Picture_Frame(group_done_disabled_picture, 0);
-        Draw_Picture(0xF6, 0xB0, group_done_disabled_picture);
+        Draw_Picture(246, 176, group_done_disabled_picture);
         help_regions[7].help_entry = -1;
         Set_Picture_Frame(group_patrol_disabled_picture, 0);
-        Draw_Picture(0x118, 0xB0, group_patrol_disabled_picture);
+        Draw_Picture(280, 176, group_patrol_disabled_picture);
         help_regions[8].help_entry = -1;
         Set_Picture_Frame(no_special_action_picture, 0);
-        Draw_Picture(0x118, 0xBA, no_special_action_picture);
+        Draw_Picture(280, 186, no_special_action_picture);
         help_regions[10].help_entry = -1;
         Set_Picture_Frame(group_wait_button_picture, 0);
-        Draw_Picture(0xF6, 0xBA, group_wait_button_picture);
+        Draw_Picture(246, 186, group_wait_button_picture);
         help_regions[9].help_entry = -1;
     }
 }
@@ -861,12 +861,12 @@ void far Draw_Group_Order_Buttons(void)
 void far Add_Menu_Bar_Buttons(void)
 {
     game_control = Add_Button(7, 4, no_label, game_button_picture, "G", -1);
-    spells_control = Add_Button(0x2F, 4, no_label, spells_button_picture, "S", -1);
-    armies_control = Add_Button(0x59, 4, no_label, armies_button_picture, "A", -1);
-    cities_control = Add_Button(0x8C, 4, no_label, cities_button_picture, no_label, -1);
-    magic_control = Add_Button(0xB8, 4, no_label, magic_button_picture, "M", -1);
-    info_control = Add_Button(0xE2, 4, no_label, info_button_picture, "I", -1);
-    plane_control = Add_Button(0x10E, 4, no_label, plane_button_picture, plane_hotkey, -1);
+    spells_control = Add_Button(47, 4, no_label, spells_button_picture, "S", -1);
+    armies_control = Add_Button(89, 4, no_label, armies_button_picture, "A", -1);
+    cities_control = Add_Button(140, 4, no_label, cities_button_picture, no_label, -1);
+    magic_control = Add_Button(184, 4, no_label, magic_button_picture, "M", -1);
+    info_control = Add_Button(226, 4, no_label, info_button_picture, "I", -1);
+    plane_control = Add_Button(270, 4, no_label, plane_button_picture, plane_hotkey, -1);
 }
 
 /* Draws the overland map's row of buttons along the top: Game, Spells, Armies, Cities, Magic, Info
@@ -876,17 +876,17 @@ void far Draw_Menu_Bar_Buttons(void)
     Set_Picture_Frame(game_button_picture, 0);
     Draw_Picture(7, 4, game_button_picture);
     Set_Picture_Frame(spells_button_picture, 0);
-    Draw_Picture(0x2F, 4, spells_button_picture);
+    Draw_Picture(47, 4, spells_button_picture);
     Set_Picture_Frame(armies_button_picture, 0);
-    Draw_Picture(0x59, 4, armies_button_picture);
+    Draw_Picture(89, 4, armies_button_picture);
     Set_Picture_Frame(cities_button_picture, 0);
-    Draw_Picture(0x8C, 4, cities_button_picture);
+    Draw_Picture(140, 4, cities_button_picture);
     Set_Picture_Frame(magic_button_picture, 0);
-    Draw_Picture(0xB8, 4, magic_button_picture);
+    Draw_Picture(184, 4, magic_button_picture);
     Set_Picture_Frame(info_button_picture, 0);
-    Draw_Picture(0xE2, 4, info_button_picture);
+    Draw_Picture(226, 4, info_button_picture);
     Set_Picture_Frame(plane_button_picture, 0);
-    Draw_Picture(0x10E, 4, plane_button_picture);
+    Draw_Picture(270, 4, plane_button_picture);
 }
 
 /* Adds a click area over each unit of the selected group, into group_unit_controls; Run_Main_Screen handles

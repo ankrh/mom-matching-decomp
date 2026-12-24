@@ -132,7 +132,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     Fill_Combat_Grid();
     enemies = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].owner != player && battle_units[i].status == 0) {
+        if (battle_units[i].owner != player && battle_units[i].status == BATTLE_ACTIVE) {
             enemies++;
         }
     }
@@ -156,7 +156,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         enemy_realms = defender_spell_realms;
         enemy_realm_strength = defender_realm_strength;
         bonus = defender_spell_threat;
-        if (combat_wide_enchantments[9] > 0 || combat_wide_enchantments[0x1B] > 0 || combat_wide_enchantments[0x13] > 0) {
+        if (combat_wide_enchantments[COMBAT_WIDE_WRACK + 1] > 0 || combat_wide_enchantments[COMBAT_WIDE_MANA_LEAK + 1] > 0 || combat_wide_enchantments[COMBAT_WIDE_CALL_LIGHTNING + 1] > 0) {
             unused_enemy_enchantment_score = 500;
         } else {
             unused_enemy_enchantment_score = 0;
@@ -165,7 +165,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         enemy_realms = attacker_spell_realms;
         enemy_realm_strength = attacker_realm_strength;
         bonus = attacker_spell_threat;
-        if (combat_wide_enchantments[8] > 0 || combat_wide_enchantments[0x1A] > 0 || combat_wide_enchantments[0x12] > 0) {
+        if (combat_wide_enchantments[COMBAT_WIDE_WRACK] > 0 || combat_wide_enchantments[COMBAT_WIDE_MANA_LEAK] > 0 || combat_wide_enchantments[COMBAT_WIDE_CALL_LIGHTNING] > 0) {
             unused_enemy_enchantment_score = 500;
         } else {
             unused_enemy_enchantment_score = 0;
@@ -210,7 +210,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         if (player == combat_defender) {
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner != player
+                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                     && (battle_units[i].movement_flags & ABILITY_FLYING) == 0
                     && (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0
                     && (battle_units[i].movement_flags & ABILITY_MERGING) == 0) {
@@ -226,7 +226,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score += curse_score[odds];
         count = 0;
         for (i = 0; i < num_battle_units && count == 0; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && (battle_units[i].movement_flags & ABILITY_FLYING) != 0) {
                 count = 1;
             }
@@ -237,7 +237,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         tmp = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && Battle_Unit_Has_Ranged_Attack(i)) {
+            if (battle_units[i].status == BATTLE_ACTIVE && Battle_Unit_Has_Ranged_Attack(i)) {
                 if (battle_units[i].owner == player) {
                     count += battle_units[i].range * battle_units[i].figures;
                 } else {
@@ -310,7 +310,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_DISPEL_MAGIC_TRUE:   /* Dispel Magic True: player's cursed units and the enemy's enchanted ones */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner == player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
                 && (battle_units[i].combat_spells & (int)0x97FF) > 0) {
                 count++;
             }
@@ -319,7 +319,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
                Invulnerability, so the computer is less ready to cast these. The "> 0" tests of
                combat_enchantments and unit_list[].enchantments, here and in those two cases, are signed,
                and Invulnerability is their top bit. Fixed in CP 1.60 (W355AI, W207AI). */
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && ((long)battle_units[i].combat_enchantments > 0
                     || (battle_units[i].combat_spells
                         & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION)) > 0
@@ -345,7 +345,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         } else {
             count = 0;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner == player
+                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
                     && battle_units[i].cost >= 200
                     && (odds < 2 || battle_units[i].front_figure_damage + 3 >= battle_units[i].hit_points)) {
                     count++;
@@ -364,7 +364,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         } else {
             score += summoning_score[odds];
         }
-        if (combat_map->city_enchantments[0] > 0 && player == combat_attacker) {  /* the city's Wall of Fire */
+        if (combat_map->city_enchantments[CITY_SPELL_WALL_OF_FIRE] > 0 && player == combat_attacker) {  /* the city's Wall of Fire */
             score = -100;
         }
         break;
@@ -382,7 +382,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_GUARDIAN_WIND:   /* Guardian Wind: by the enemy's missile ranged attacks */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].ranged_attack_type / 10 == 2 && battle_units[i].status == 0
+            if (battle_units[i].ranged_attack_type / 10 == 2 && battle_units[i].status == BATTLE_ACTIVE
                 && battle_units[i].owner != player) {
                 count += battle_units[i].range;
             }
@@ -395,7 +395,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_FLIGHT:  /* Flight: more when no enemy flies, else by the enemy flyers */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if ((battle_units[i].movement_flags & ABILITY_FLYING) != 0 && battle_units[i].status == 0
+            if ((battle_units[i].movement_flags & ABILITY_FLYING) != 0 && battle_units[i].status == BATTLE_ACTIVE
                 && battle_units[i].owner != player) {
                 count++;
             }
@@ -421,10 +421,10 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_MASS_INVISIBILITY:   /* Mass Invisibility: by the enemies without Illusions Immunity, and their Range */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && !(battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                 count++;
-                if (battle_units[i].ranged_attack_type < 100) {
+                if (battle_units[i].ranged_attack_type < RANGED_THROWN) {
                     count += battle_units[i].range;
                 }
             }
@@ -460,8 +460,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_CREATURE_BINDING:    /* Creature Binding: more with several enemy fantastic units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
-                && battle_units[i].race >= 15) {
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
+                && battle_units[i].race >= RACE_ARCANE) {
                 count++;
             }
         }
@@ -476,10 +476,10 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_INVISIBILITY:    /* Invisibility: as Mass Invisibility */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && !(battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                 count++;
-                if (battle_units[i].ranged_attack_type < 100) {
+                if (battle_units[i].ranged_attack_type < RANGED_THROWN) {
                     count += battle_units[i].range;
                 }
             }
@@ -497,7 +497,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_FLAME_BLADE:     /* Flame Blade: more against an enemy with Invulnerability */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && ((battle_units[i].combat_enchantments & ENCHANTMENT_INVULNERABILITY)
                     || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVULNERABILITY)
                     || (battle_units[i].item_enchantments & ENCHANTMENT_INVULNERABILITY))) {
@@ -525,7 +525,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_FIREBALL:    /* Fireball: more against an enemy of many figures */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && battle_units[i].figures > count) {
                 count = battle_units[i].figures;
             }
@@ -539,7 +539,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         if (player == combat_defender) {
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner != player
+                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                     && (battle_units[i].movement_flags & ABILITY_FLYING) == 0
                     && (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0
                     && (battle_units[i].movement_flags & ABILITY_MERGING) == 0) {
@@ -564,7 +564,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_ELDRITCH_WEAPON: /* Eldritch Weapon: as Flame Blade */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && ((battle_units[i].combat_enchantments & ENCHANTMENT_INVULNERABILITY)
                     || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVULNERABILITY)
                     || (battle_units[i].item_enchantments & ENCHANTMENT_INVULNERABILITY))) {
@@ -586,8 +586,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_METAL_FIRES:     /* Metal Fires: by player's normal units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner == player
-                && battle_units[i].race < 15) {
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
+                && battle_units[i].race < RACE_ARCANE) {
                 count++;
             }
         }
@@ -618,7 +618,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_WARP_REALITY:    /* Warp Reality: by player's Chaos units less the enemy's */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].race == 0x12) {
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].race == RACE_CHAOS) {
                 if (battle_units[i].owner == player) {
                     count++;
                 } else {
@@ -636,7 +636,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_HOLY_WEAPON:     /* Holy Weapon: as Flame Blade */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && ((battle_units[i].combat_enchantments & ENCHANTMENT_INVULNERABILITY)
                     || (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_INVULNERABILITY)
                     || (battle_units[i].item_enchantments & ENCHANTMENT_INVULNERABILITY))) {
@@ -671,9 +671,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_TRUE_LIGHT:  /* True Light: by player's Life units and the enemy's Death units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0
-                && ((battle_units[i].owner == player && battle_units[i].race == 0x13)
-                    || (battle_units[i].owner != player && battle_units[i].race == 0x14))) {
+            if (battle_units[i].status == BATTLE_ACTIVE
+                && ((battle_units[i].owner == player && battle_units[i].race == RACE_LIFE)
+                    || (battle_units[i].owner != player && battle_units[i].race == RACE_DEATH))) {
                 count++;
             }
         }
@@ -700,7 +700,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_PRAYER:  /* Prayer: by player's units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner == player) {
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player) {
                 count++;
             }
         }
@@ -717,7 +717,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
             /* BUG: a unit of the computer's that has lost whole figures but whose front figure is unhurt
                does not count as hurt, so Mass Healing scores 10 less for each such unit, and is not cast
                when there is no other. "figures > max_figures" is never true; "<" was meant. */
-            if (battle_units[i].status == 0 && battle_units[i].owner == player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
                 && (battle_units[i].figures > battle_units[i].max_figures || battle_units[i].front_figure_damage > 0)) {
                 count++;
             }
@@ -731,8 +731,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_RAISE_DEAD:  /* Raise Dead: with a fallen normal unit of player's to raise */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status > 0 && battle_units[i].owner == player
-                && battle_units[i].race < 15 && battle_units[i].status != 6
+            if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner == player
+                && battle_units[i].race < RACE_ARCANE && battle_units[i].status != BATTLE_GONE
                 && unit_list[battle_units[i].unit_idx].plane != 9) {
                 count++;
             }
@@ -749,9 +749,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_HOLY_WORD:   /* Holy Word: by the figures of enemy fantastic units likely to fail to resist */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && Battle_Unit_Resistance(battle_units[i], 3) - 2 < 10
-                && battle_units[i].race >= 15) {
+                && battle_units[i].race >= RACE_ARCANE) {
                 count += battle_units[i].figures;
             }
         }
@@ -767,7 +767,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_HIGH_PRAYER:     /* High Prayer: by player's units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner == player) {
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player) {
                 count++;
             }
         }
@@ -796,9 +796,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_DARKNESS:    /* Darkness: by player's Death units and the enemy's Life units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0
-                && ((battle_units[i].owner == player && battle_units[i].race == 0x14)
-                    || (battle_units[i].owner != player && battle_units[i].race == 0x13))) {
+            if (battle_units[i].status == BATTLE_ACTIVE
+                && ((battle_units[i].owner == player && battle_units[i].race == RACE_DEATH)
+                    || (battle_units[i].owner != player && battle_units[i].race == RACE_LIFE))) {
                 count++;
             }
         }
@@ -811,7 +811,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_BLACK_PRAYER:    /* Black Prayer: by the enemy's units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player) {
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player) {
                 count++;
             }
         }
@@ -829,7 +829,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_MANA_LEAK:   /* Mana Leak: against enemy casters and magical ranged attacks, less each turn */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && (battle_units[i].mana > 0 || battle_units[i].ranged_attack_type / 10 == 3)) {
                 count += battle_units[i].figures;
             }
@@ -847,7 +847,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_TERROR:  /* Terror: by the enemies likely to fail to resist, without Death Immunity */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && Battle_Unit_Resistance(battle_units[i], 4) + 1 < 10
                 && !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
                 count++;
@@ -864,7 +864,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         if (player == combat_defender) {
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner != player
+                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                     && Battle_Unit_Has_Ranged_Attack(i)) {
                     count += battle_units[i].range;
                 }
@@ -880,7 +880,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_WRACK:   /* Wrack: as Terror, by figures */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && Battle_Unit_Resistance(battle_units[i], 4) + 1 < 10
                 && !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
                 count += battle_units[i].figures;
@@ -899,7 +899,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_DEATH_SPELL:     /* Death Spell: as Wrack */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && Battle_Unit_Resistance(battle_units[i], 4) - 2 < 10
                 && !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
                 count += battle_units[i].figures;
@@ -915,8 +915,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_ANIMATE_DEAD:    /* Animate Dead: the fallen units it could raise */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status > 0 && battle_units[i].status != 6
-                && battle_units[i].race != 0x14
+            if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].status != BATTLE_GONE
+                && battle_units[i].race != RACE_DEATH
                 && unit_list[battle_units[i].unit_idx].hero_idx == -1
                 && unit_list[battle_units[i].unit_idx].plane != 9) {
                 count++;
@@ -929,11 +929,11 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_DISPEL_MAGIC:    /* Dispel Magic: as Dispel Magic True */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner == player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
                 && (battle_units[i].combat_spells & (int)0x97FF) > 0) {
                 count++;
             }
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && ((long)battle_units[i].combat_enchantments > 0
                     || (battle_units[i].combat_spells
                         & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION)) > 0
@@ -963,16 +963,16 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
                 && battle_units[i].owner != 0) {
                 tmp++;
             }
-            if (battle_units[i].status == 0 && battle_units[i].owner == player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
                 && (battle_units[i].combat_spells & (int)0x97FF) > 0) {
                 count++;
             }
-            if (battle_units[i].status == 0 && battle_units[i].owner != player
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
                 && ((long)battle_units[i].combat_enchantments > 0
                     || (battle_units[i].combat_spells
                         & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION)) > 0
                     || unit_list[battle_units[i].unit_idx].enchantments > 0)
-                && (wizard_records[battle_units[i].owner].enchantments[19] == 0     /* Holy Arms */
+                && (wizard_records[battle_units[i].owner].enchantments[GLOBAL_HOLY_ARMS] == 0
                     || battle_units[i].combat_enchantments != ENCHANTMENT_HOLY_WEAPON
                     || (battle_units[i].combat_spells
                         & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION)) > 0
@@ -1012,7 +1012,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         } else {
             count = 0;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner == player
+                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
                     && unit_list[battle_units[i].unit_idx].hero_idx > -1
                     && (odds < 2 || battle_units[i].front_figure_damage + 3 >= battle_units[i].hit_points)) {
                     count++;
@@ -1045,7 +1045,7 @@ int far Battle_Unit_Rating(int unit)
     /* arguments are evaluated right to left: the last one sets the range passed second */
     rating = Melee_Attack_Rating(battle_units[unit].melee, thrown_range, battle_units[unit].figures,
                       battle_units[unit].attack_flags | battle_units[unit].melee_attack_flags,
-                      battle_units[unit].ranged_attack_type >= 100
+                      battle_units[unit].ranged_attack_type >= RANGED_THROWN
                           ? (thrown_range = battle_units[unit].range, battle_units[unit].ranged_attack_type)
                           : (thrown_range = 0, -1));
     rating += Defense_Rating(battle_units[unit].hit_points * battle_units[unit].figures - battle_units[unit].front_figure_damage,
@@ -1116,18 +1116,18 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
         if (battle_units[i].owner != player) {
             continue;
         }
-        if (battle_units[i].status != 0) {
+        if (battle_units[i].status != BATTLE_ACTIVE) {
             continue;
         }
         enchantments = battle_units[i].combat_enchantments | battle_units[i].item_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
         total += battle_units[i].melee * battle_units[i].figures;
         total += battle_units[i].range * battle_units[i].figures;
         /* Fire Breath or Lightning Breath: Chaos */
-        if (battle_units[i].ranged_attack_type == 101 || battle_units[i].ranged_attack_type == 102) {
+        if (battle_units[i].ranged_attack_type == RANGED_FIRE_BREATH || battle_units[i].ranged_attack_type == RANGED_LIGHTNING_BREATH) {
             realm_strength[2] += battle_units[i].range * battle_units[i].figures;
         }
         /* Stoning Gaze: Nature */
-        if (battle_units[i].ranged_attack_type == 103) {
+        if (battle_units[i].ranged_attack_type == RANGED_STONING_GAZE) {
             realm_strength[0] += battle_units[i].range * battle_units[i].figures;
         }
         /* Fire Ball Spell or Doombolt Spell: Chaos */
@@ -1209,7 +1209,7 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
     if (caster < 20 && (battle_units[caster].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) {
         /* Caster: every spell of its race's realm (races 16 Nature to 20 Death) */
         for (i = 0; i < 40; i++) {
-            spell = (battle_units[caster].race - 16) * 40 + i + 1;
+            spell = (battle_units[caster].race - RACE_NATURE) * 40 + i + 1;
             if (spell_data[spell].eligibility != 1) {
                 cost = spell_data[spell].cost;
                 if (cost <= max_cost) {

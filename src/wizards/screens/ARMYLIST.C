@@ -39,12 +39,12 @@ void far Run_Army_List_Screen(void)
     int x1, y1, x2, y2, no_group_selected, esc_key;
     register int i, input;
     Army_List_Allocate_And_Load();
-    army_grid_left = 0x4D;
-    army_grid_top = 0x18;
-    army_hero_slots_left = 0xC;
+    army_grid_left = 77;
+    army_grid_top = 24;
+    army_hero_slots_left = 12;
     army_hero_slots_top = 5;
     unused_C0D0 = 5;
-    unused_C0CE = 0xA8;
+    unused_C0CE = 168;
     Army_List_Find_Groups();
     first_shown_row = 0;
     Army_List_Fill_Rows();
@@ -71,8 +71,8 @@ void far Run_Army_List_Screen(void)
         Mark_Time();
         Clear_Controls();
         Army_List_Add_Controls();
-        items_button = Add_Button(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
-        ok_button = Add_Button(0x111, 0xB6, "", army_list_ok_button_picture, "O", -1);
+        items_button = Add_Button(273, 163, "", army_list_info_button_picture, "I", -1);
+        ok_button = Add_Button(273, 182, "", army_list_ok_button_picture, "O", -1);
         esc_key = Add_Hotkey("\033");
         if (first_shown_row == 0) { /* -1000: no such control */
             up_key = -1000;
@@ -80,8 +80,8 @@ void far Run_Army_List_Screen(void)
             up_left = -1000;
         } else {
             up_key = Add_Hotkey("U");
-            up_right = Add_Button(0xFA, 0x1A, "", army_list_up_arrow_picture, "", -1);
-            up_left = Add_Button(0x3C, 0x1A, "", army_list_up_arrow_picture, "", -1);
+            up_right = Add_Button(250, 26, "", army_list_up_arrow_picture, "", -1);
+            up_left = Add_Button(60, 26, "", army_list_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups) {
             down_key = -1000;
@@ -89,8 +89,8 @@ void far Run_Army_List_Screen(void)
             down_left = -1000;
         } else {
             down_key = Add_Hotkey("D");
-            down_right = Add_Button(0xFA, 0x8B, "", army_list_down_arrow_picture, "", -1);
-            down_left = Add_Button(0x3C, 0x8B, "", army_list_down_arrow_picture, "", -1);
+            down_right = Add_Button(250, 139, "", army_list_down_arrow_picture, "", -1);
+            down_left = Add_Button(60, 139, "", army_list_down_arrow_picture, "", -1);
         }
         input = Get_Input();
         hovered = Get_Hovered_Control();
@@ -244,59 +244,59 @@ void far Army_List_Draw(void)
     for (i = 0; i < 5; i++)
         shadow_colors[i] = 0xED;
     Set_Font_Colors(4, shadow_colors);
-    Draw_String_Centered(0xA2, 9, text_buf);
-    Draw_String_Centered(0xA1, 9, text_buf);
-    Draw_String_Centered(0xA2, 8, text_buf);
+    Draw_String_Centered(162, 9, text_buf);
+    Draw_String_Centered(161, 9, text_buf);
+    Draw_String_Centered(162, 8, text_buf);
     for (i = 0; i < 5; i++)
         shadow_colors[i] = 0xEE;
     Set_Font_Colors(4, shadow_colors);
-    Draw_String_Centered(0xA1, 7, text_buf);
-    Draw_String_Centered(0xA0, 8, text_buf);
+    Draw_String_Centered(161, 7, text_buf);
+    Draw_String_Centered(160, 8, text_buf);
     for (i = 0; i < 5; i++)
         shadow_colors[i] = 0xEF;
     Set_Font_Colors(4, shadow_colors);
-    Draw_String_Centered(0xA1, 8, text_buf);
+    Draw_String_Centered(161, 8, text_buf);
     colors[0] = 0xEC;
     colors[1] = 0xB1;
     colors[2] = 0xB2;
     colors[3] = 0xB1;
     colors[4] = 0xB0;
     Set_Font_Colors(4, colors);
-    Draw_String_Centered(0xA0, 7, text_buf);
+    Draw_String_Centered(160, 7, text_buf);
     Set_Text_Shadow_Color(0xE7);
     colors[0] = 0xEC;
     colors[1] = 0x81;
     colors[2] = 0x81;
     Set_Font_Colors(1, colors);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
-    Draw_Number_Centered(0x2D, 0xAD, army_gold_upkeep);
-    Draw_Number_Centered(0x2D, 0xB7, army_mana_upkeep);
-    Draw_Number_Centered(0x2D, 0xC0, army_food_upkeep);
-    Draw_String_Centered(0x1E, 0xA2, "UPKEEP");
+    Draw_Number_Centered(45, 173, army_gold_upkeep);
+    Draw_Number_Centered(45, 183, army_mana_upkeep);
+    Draw_Number_Centered(45, 192, army_food_upkeep);
+    Draw_String_Centered(30, 162, "UPKEEP");
     /* each arrow pair: the right one drawn, the same frame set again (the original's redundant
        call), the left one drawn */
     if (first_shown_row == 0 && army_num_groups > 6) {
         Set_Picture_Frame(army_list_up_arrow_picture, 1);
-        Draw_Picture(0xFA, 0x1A, army_list_up_arrow_picture);
+        Draw_Picture(250, 26, army_list_up_arrow_picture);
         Set_Picture_Frame(army_list_up_arrow_picture, 1);
     } else {
         Set_Picture_Frame(army_list_up_arrow_picture, 0);
-        Draw_Picture(0xFA, 0x1A, army_list_up_arrow_picture);
+        Draw_Picture(250, 26, army_list_up_arrow_picture);
         Set_Picture_Frame(army_list_up_arrow_picture, 0);
     }
-    Draw_Picture(0x3C, 0x1A, army_list_up_arrow_picture);
+    Draw_Picture(60, 26, army_list_up_arrow_picture);
     if (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) {
         Set_Picture_Frame(army_list_down_arrow_picture, 1);
-        Draw_Picture(0xFA, 0x8B, army_list_down_arrow_picture);
+        Draw_Picture(250, 139, army_list_down_arrow_picture);
         Set_Picture_Frame(army_list_down_arrow_picture, 1);
     } else {
         Set_Picture_Frame(army_list_down_arrow_picture, 0);
-        Draw_Picture(0xFA, 0x8B, army_list_down_arrow_picture);
+        Draw_Picture(250, 139, army_list_down_arrow_picture);
         Set_Picture_Frame(army_list_down_arrow_picture, 0);
     }
-    Draw_Picture(0x3C, 0x8B, army_list_down_arrow_picture);
-    Draw_Picture(0x111, 0xA3, army_list_info_button_picture);
-    Draw_Picture(0x111, 0xB6, army_list_ok_button_picture);
+    Draw_Picture(60, 139, army_list_down_arrow_picture);
+    Draw_Picture(273, 163, army_list_info_button_picture);
+    Draw_Picture(273, 182, army_list_ok_button_picture);
     if (army_num_groups <= 6) { /* the list cannot scroll: no help for the four arrows */
         help_regions[12].help_entry = -1;
         help_regions[13].help_entry = -1;
@@ -307,7 +307,7 @@ void far Army_List_Draw(void)
     Set_Text_Shadow_Color(0xF0);
     for (i = 0; i < 6; i++) {
         hero_unit = wizard_records[human_player].heroes[i].unit_idx;
-        if (hero_unit > -1 && unit_list[hero_unit].owner != -1) {
+        if (hero_unit > -1 && unit_list[hero_unit].owner != PLAYER_NONE) {
             Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
             Draw_Picture(x1, y1, hero_portrait_pictures[i]);
             colors[0] = 0xEC;
@@ -317,10 +317,10 @@ void far Army_List_Draw(void)
             Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
             Set_Font_Line_Spacing(0);
             Set_Font_Space_Width(1);
-            Draw_String_Centered(x1 + 0xF, y1 + 0x25, wizard_records[human_player].heroes[i].name);
+            Draw_String_Centered(x1 + 15, y1 + 37, wizard_records[human_player].heroes[i].name);
             help_regions[i + 6].help_entry = -1;
         } else {
-            help_regions[i + 6].help_entry = 0xF3;
+            help_regions[i + 6].help_entry = 243;
         }
     }
     Set_Text_Shadow_Color(0xE7);
@@ -330,7 +330,7 @@ void far Army_List_Draw(void)
             x1 = army_grid_left + column * 18;
             y1 = army_grid_top + i * 22;
             if (position == army_list_selected)
-                Draw_Rectangle_Effect(x1 + 1, y1 + 2, x1 + 0x13, y1 + 0x10, 0xF, 1);
+                Draw_Rectangle_Effect(x1 + 1, y1 + 2, x1 + 19, y1 + 16, 0xF, 1);
             Draw_Unit_Picture(x1, y1, army_list_units[position], 1);
             position++;
         }
@@ -345,7 +345,7 @@ void far Army_List_Draw(void)
             /* the race's adjective first; races 15-20 (Arcane and the realms) take the names
                that lie just before city_spell_names, race - 21 back */
             race = unit_types[unit_type].race;
-            if (race >= 15)
+            if (race >= RACE_ARCANE)
                 strcpy(text_buf, city_spell_names[race - 21]);
             else
                 strcpy(text_buf, race_types[race].name);
@@ -361,7 +361,7 @@ void far Army_List_Draw(void)
         Set_Font_Colors(1, colors);
         Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
         String_To_Upper(text_buf);
-        Draw_String_Centered(0xBC, 0xA1, text_buf);
+        Draw_String_Centered(188, 161, text_buf);
         Get_Unit_Enchantment_Names(unit, army_enchantment_names, &num_enchantments);
         if (num_enchantments > 0) {
             Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
@@ -370,9 +370,9 @@ void far Army_List_Draw(void)
                 n = 4;
             for (i = 0; i < n; i++) {
                 if (n < 4)
-                    Draw_String(0x90, i * 7 + 0xAC, army_enchantment_names[i]);
+                    Draw_String(144, i * 7 + 172, army_enchantment_names[i]);
                 else
-                    Draw_String(0x90, i * 6 + 0xAC, army_enchantment_names[i]);
+                    Draw_String(144, i * 6 + 172, army_enchantment_names[i]);
             }
         }
         Set_Text_Shadow_Color(0);
@@ -410,7 +410,7 @@ void far Army_List_Add_Controls(void)
     num_army_hero_controls = 6;
     for (i = 0; i < 6; i++) {
         unit = wizard_records[human_player].heroes[i].unit_idx;
-        if (unit > -1 && unit_list[unit].owner != -1) {
+        if (unit > -1 && unit_list[unit].owner != PLAYER_NONE) {
             Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
             army_hero_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             army_hero_units[i] = wizard_records[human_player].heroes[i].unit_idx;
@@ -453,7 +453,7 @@ void far Army_List_Draw_Minimap(void)
     x = unit_list[army_list_units[army_list_selected]].x;
     y = unit_list[army_list_units[army_list_selected]].y;
     plane = unit_list[army_list_units[army_list_selected]].plane;
-    Draw_Minimap_Marking_Square(0x56, 0xA4, 0x31, 0x21, plane, x, y);
+    Draw_Minimap_Marking_Square(86, 164, 49, 33, plane, x, y);
 }
 
 /* Returns a unit's (unit_list index) position in the Army List's grid; if it is not shown,
@@ -586,7 +586,7 @@ void far Army_List_Allocate_And_Load(void)
     army_list_ok_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 4, screen_space);
     for (i = 0; i < 6; i++) {
         hero_unit = wizard_records[human_player].heroes[i].unit_idx;
-        if (hero_unit > -1 && unit_list[hero_unit].owner != -1)
+        if (hero_unit > -1 && unit_list[hero_unit].owner != PLAYER_NONE)
             hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[hero_unit].unit_type].building_1_or_portrait, screen_space);
     }
     minimap_picture = Allocate_Next_Space_Block(screen_space, 0x99);

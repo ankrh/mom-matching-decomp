@@ -15,8 +15,8 @@ int raise_background_picture;
  */
 void far Load_Mastery_Loss_Screen(int portrait)
 {
-    background_picture = Load_LBX_Entry_Into_Space("spellose", 0x1C, screen_space);
-    familiar_picture = Append_LBX_Entry_To_Space("spellose", wizard_records[0].primary_realm + 0x1E, screen_space);
+    background_picture = Load_LBX_Entry_Into_Space("spellose", 28, screen_space);
+    familiar_picture = Append_LBX_Entry_To_Space("spellose", wizard_records[0].primary_realm + 30, screen_space);
     Load_Picture_Base_Palette(background_picture);
     Apply_Palette();
     Set_Draw_To_Back_Page();
@@ -24,9 +24,9 @@ void far Load_Mastery_Loss_Screen(int portrait)
     Save_Back_Page_To_Page_2();
     strcpy(message_buffer, wizard_records[spell_of_mastery_winner].name);
     strcat(message_buffer, " has cast the");
-    mastery_loss_effect_animation = Load_LBX_Entry_Into_Space("spellose", 0x1D, screen_space);
+    mastery_loss_effect_animation = Load_LBX_Entry_Into_Space("spellose", 29, screen_space);
     losing_wizard_animation = Append_LBX_Entry_To_Space("spellose", portrait, screen_space);
-    wizard_picture = Append_LBX_Entry_To_Space("spellose", portrait + 0xE, screen_space);
+    wizard_picture = Append_LBX_Entry_To_Space("spellose", portrait + 14, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 900);
 }
 
@@ -53,28 +53,28 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
     Reset_Picture_Frame(wizard_picture);
     Draw_Picture_To_Bitmap(wizard_picture, work_picture_buf1);
     Get_Bitmap_Solid_Bounds(work_picture_buf1, &x, &y, &w, &h);
-    effect_x = x + w / 2 + 0x23;
+    effect_x = x + w / 2 + 35;
     Reset_Picture_Frame(wizard_picture);
     Set_Font_Colors(5, font_colors);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0xF, 0, 0);
-    Draw_String_Centered(0xA0, 5, message_buffer, 2);
-    Draw_String_Centered(0xA0, 0x19, "Spell of Mastery");
-    if (animation_frame < 0xC) {
-        Draw_Picture(0x3D, 0x44, wizard_picture);
+    Draw_String_Centered(160, 5, message_buffer, 2);
+    Draw_String_Centered(160, 25, "Spell of Mastery");
+    if (animation_frame < 12) {
+        Draw_Picture(61, 68, wizard_picture);
         Set_Picture_Frame(mastery_loss_effect_animation, animation_frame / 2);
-        Draw_Picture(effect_x, 0x22, mastery_loss_effect_animation);
-    } else if (animation_frame < 0x18) {
+        Draw_Picture(effect_x, 34, mastery_loss_effect_animation);
+    } else if (animation_frame < 24) {
         Set_Picture_Frame(mastery_loss_effect_animation, 5);
-        Draw_Picture(effect_x, 0x22, mastery_loss_effect_animation);
-        wizard_x = 0x3D;  /* unused, but the original stores it */
+        Draw_Picture(effect_x, 34, mastery_loss_effect_animation);
+        wizard_x = 61;  /* unused, but the original stores it */
         lift = -y;
-        if ((animation_frame - 0xC) / 2 < 2) {
+        if ((animation_frame - 12) / 2 < 2) {
             Shear_Bitmap_Columns(x, 0, x + w / 4, lift / 6, work_picture_buf1);
             Shear_Bitmap_Columns(x + w / 4 + 1, lift / 6, x + w / 2, lift / 3, work_picture_buf1);
             Shear_Bitmap_Columns(x + w / 2 + 1, lift / 3, x + w * 3 / 4, lift / 6, work_picture_buf1);
             Shear_Bitmap_Columns(x + w * 3 / 4 + 1, lift / 6, x + w, 0, work_picture_buf1);
-        } else if ((animation_frame - 0xC) / 2 < 4) {
+        } else if ((animation_frame - 12) / 2 < 4) {
             Shear_Bitmap_Columns(x, 0, x + w / 4, lift / 4, work_picture_buf1);
             Shear_Bitmap_Columns(x + w / 4 + 1, lift / 4, x + w / 2, lift / 2, work_picture_buf1);
             Shear_Bitmap_Columns(x + w / 2 + 1, lift / 2, x + w * 3 / 4, lift / 4, work_picture_buf1);
@@ -90,18 +90,18 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
             Shear_Bitmap_Columns(x + w / 2 + 1, lift, x + w * 3 / 4, lift / 2, work_picture_buf1);
             Shear_Bitmap_Columns(x + w * 3 / 4 + 1, lift / 2, x + w, 0, work_picture_buf1);
         }
-        Scale_Bitmap(work_picture_buf1, 100 - (animation_frame - 0xC) * 6, 100);
-        wizard_x = (animation_frame - 0xC) * 0x2CA / 200 + 0x3D;
-        Draw_Bitmap(wizard_x, 0x44, work_picture_buf1);
+        Scale_Bitmap(work_picture_buf1, 100 - (animation_frame - 12) * 6, 100);
+        wizard_x = (animation_frame - 12) * 714 / 200 + 61;
+        Draw_Bitmap(wizard_x, 68, work_picture_buf1);
         Reset_Picture_Frame(losing_wizard_animation);
         Draw_Picture_To_Bitmap(losing_wizard_animation, work_picture_buf1);
-        Dissolve_Bitmap(work_picture_buf1, (animation_frame - 0xC) * 8);
-        Draw_Bitmap(effect_x, 0x22, work_picture_buf1);
-    } else if (animation_frame < 0x24) {
-        Set_Picture_Frame(losing_wizard_animation, (animation_frame - 0x18) / 2);
-        Draw_Picture(effect_x, 0x22, losing_wizard_animation);
+        Dissolve_Bitmap(work_picture_buf1, (animation_frame - 12) * 8);
+        Draw_Bitmap(effect_x, 34, work_picture_buf1);
+    } else if (animation_frame < 36) {
+        Set_Picture_Frame(losing_wizard_animation, (animation_frame - 24) / 2);
+        Draw_Picture(effect_x, 34, losing_wizard_animation);
     }
-    Draw_Picture(0xBE, 0xA0, familiar_picture);
+    Draw_Picture(190, 160, familiar_picture);
 }
 
 /*
@@ -112,13 +112,13 @@ void far Lose_To_Spell_Of_Mastery(void)
 {
     Clear_Controls();
     Fade_Music_And_Stop_Sound();
-    spell_music = Load_LBX_Entry_Into_Space("music", 0x6F, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", 111, music_buf);
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Fade_Out_4_Steps();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Load_Mastery_Loss_Screen(wizard_records[0].portrait);
@@ -128,7 +128,7 @@ void far Lose_To_Spell_Of_Mastery(void)
     Set_Draw_To_Back_Page();
     Draw_Spell_Of_Mastery_Loss_Frame();
     Show_Back_Page();
-    for (animation_frame = 0; animation_frame < 0x2B; animation_frame++) {
+    for (animation_frame = 0; animation_frame < 43; animation_frame++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Spell_Of_Mastery_Loss_Frame();
@@ -160,8 +160,8 @@ void far Draw_Mastery_Started_Frame(void)
         Draw_EMM_Animation();
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 5, 0, 0);
-    Draw_String_Centered(0xA0, 0xA0, message_buffer, 2);
-    Draw_String_Centered(0xA0, 0xB4, "Spell of Mastery");
+    Draw_String_Centered(160, 160, message_buffer, 2);
+    Draw_String_Centered(160, 180, "Spell of Mastery");
     combat_x++;
 }
 
@@ -177,13 +177,13 @@ void far Show_Mastery_Started_Screen(int player)
     Fade_Music_And_Stop_Sound();
     strcpy(message_buffer, wizard_records[player].name);
     strcat(message_buffer, " has started casting the");
-    spell_music = Load_LBX_Entry_Into_Space("music", 0xC, music_buf);
-    Open_EMM_Animation("spellscr", 0x43);
-    hovered_spell_screen_control = 0x43;
+    spell_music = Load_LBX_Entry_Into_Space("music", 12, music_buf);
+    Open_EMM_Animation("spellscr", 67);
+    hovered_spell_screen_control = 67;
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Fade_Out_4_Steps();
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Copy_Shown_Page_To_Back_Page();
     Draw_Controls_And_Flip();
     Load_Palette(4, -1);
@@ -195,14 +195,14 @@ void far Show_Mastery_Started_Screen(int player)
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
-    key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+    key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     for (combat_x = 0; combat_x < 200 && Get_Input() != key; ) {
         if (combat_x == 0x11)
-            Open_EMM_Animation("spellscr", 0x44);
+            Open_EMM_Animation("spellscr", 68);
         else if (combat_x == 0x21)
-            Open_EMM_Animation("spellscr", 0x45);
+            Open_EMM_Animation("spellscr", 69);
         else if (combat_x == 0x31)
-            Open_EMM_Animation("spellscr", 0x46);
+            Open_EMM_Animation("spellscr", 70);
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Mastery_Started_Frame();
@@ -231,13 +231,13 @@ void far Show_Mastery_Started_Screen(int player)
 void far Load_Spell_Of_Mastery_Screen(void)
 {
     Set_Draw_To_Back_Page();
-    wizlab_background = Load_LBX_Entry_Into_Space("wizlab", 0x13, screen_space);
+    wizlab_background = Load_LBX_Entry_Into_Space("wizlab", 19, screen_space);
     Draw_Picture(0, 0, wizlab_background);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 0x1D, screen_space);
-    casting_wizard_picture = Load_LBX_Entry_Into_Space("splmastr", wizard_records[spell_of_mastery_wizard].portrait + 0xE, world_data_space);
-    mastery_transition_animation = Append_LBX_Entry_To_Space("splmastr", 0x1C, world_data_space);
+    lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 29, screen_space);
+    casting_wizard_picture = Load_LBX_Entry_Into_Space("splmastr", wizard_records[spell_of_mastery_wizard].portrait + 14, world_data_space);
+    mastery_transition_animation = Append_LBX_Entry_To_Space("splmastr", 28, world_data_space);
 }
 
 /*
@@ -248,7 +248,7 @@ void far Load_Spell_Of_Mastery_Screen(void)
 void far Draw_Spell_Of_Mastery_Frame(void)
 {
     Restore_Back_Page_From_Page_2();
-    Draw_Picture(0x5A, 0, lab_overlay_picture);
+    Draw_Picture(90, 0, lab_overlay_picture);
     if (animation_frame > 6) {
         if ((animation_frame - 6) % 60 < 10)
             Set_Picture_Frame(casting_wizard_picture, ((animation_frame - 6) % 60) / 2);
@@ -256,7 +256,7 @@ void far Draw_Spell_Of_Mastery_Frame(void)
             Set_Picture_Frame(casting_wizard_picture, (60 - (animation_frame - 6) % 60) / 2);
         else
             Set_Picture_Frame(casting_wizard_picture, 4);
-        Draw_Picture(0x45, 0x4B, casting_wizard_picture);
+        Draw_Picture(69, 75, casting_wizard_picture);
         /* BUG: when the human player casts the Spell of Mastery with any opponent banished, the
          * last 6 frames, over the closing picture, still show a stray portrait, that of the wizard
          * record after the players', with its flash. This test counts banished wizards, which
@@ -265,11 +265,11 @@ void far Draw_Spell_Of_Mastery_Frame(void)
         if (animation_frame < (num_players - 1) * 60 + 6) {
             Draw_EMM_Animation();
             if ((animation_frame - 6) % 60 < 9)
-                Draw_Picture(0x5F, 0x37, mastery_transition_animation);
+                Draw_Picture(95, 55, mastery_transition_animation);
         }
     } else {
         Reset_Picture_Frame(casting_wizard_picture);
-        Draw_Picture(0x45, 0x4B, casting_wizard_picture);
+        Draw_Picture(69, 75, casting_wizard_picture);
     }
 }
 
@@ -293,12 +293,12 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     animation_frame = 0;
     spell_of_mastery_wizard = caster;
     Fade_Music_And_Stop_Sound();
-    spell_music = Load_LBX_Entry_Into_Space("music", 0xC, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", 12, music_buf);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Fade_Out_4_Steps();
     Load_Spell_Of_Mastery_Screen();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Set_Draw_To_Back_Page();
@@ -308,7 +308,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
-    key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+    key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     /* 60 frames for each opponent not banished (casting the Spell of Return), 12 more */
     frames = (num_players - 1) * 60 + 12;
     for (opponent = 1; opponent < num_players; opponent++)
@@ -327,15 +327,15 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
         if (animation_frame == frames - 6) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
-            lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 0x1F, screen_space);
+            lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 31, screen_space);
         }
         /* BUG: when the human player casts the Spell of Mastery with every opponent banished, the
          * closing picture over the lab shows for one frame only, and the one shown while
          * opponents pass takes its place for the last five. frames is then 12, so the closing
-         * picture (entry 0x1F) loads at frames - 6 = 6, and entry 0x1E, loaded here at 7,
+         * picture (entry 31) loads at frames - 6 = 6, and entry 30, loaded here at 7,
          * replaces it. */
         if (animation_frame == 7)
-            lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 0x1E, screen_space);
+            lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 30, screen_space);
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Spell_Of_Mastery_Frame();
@@ -347,7 +347,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     Fade_Out_4_Steps();
     Load_Palette(0, -1);
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Fade_In_4_Steps();
@@ -367,17 +367,17 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
 void far Load_Raise_Undead_Pictures(register int unit_type)
 {
     Mark_Space(screen_space);
-    raise_background_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1B, screen_space);
-    raise_rise_overlay_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1D, screen_space);
-    raise_far_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1E, screen_space);
-    raise_near_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1F, screen_space);
+    raise_background_picture = Append_LBX_Entry_To_Space("cmbtfx", 27, screen_space);
+    raise_rise_overlay_picture = Append_LBX_Entry_To_Space("cmbtfx", 29, screen_space);
+    raise_far_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 30, screen_space);
+    raise_near_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 31, screen_space);
     /* spell_data[201]'s unit is the first fantastic unit, Monster entry 0 */
     if (unit_type > 10)
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster", unit_type - spell_data[SPELL_MAGIC_SPIRIT].effect.w, screen_space);
     else if (unit_type == 10)
-        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 0x2E, screen_space);
+        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 46, screen_space);
     else
-        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 0x2F, screen_space);
+        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 47, screen_space);
 }
 
 /*
@@ -387,28 +387,28 @@ void far Load_Raise_Undead_Pictures(register int unit_type)
  */
 void far Draw_Raise_Undead_Frame(void)
 {
-    register int x = 0x46;
-    register int y = 0xE;
-    int rise_frames = 0x28;
+    register int x = 70;
+    register int y = 14;
+    int rise_frames = 40;
 
     Restore_Back_Page_From_Page_2();
     Draw_Picture(x, y, raise_background_picture);
-    Set_Window(0, 0, 0x13F, y + 0x6D);
+    Set_Window(0, 0, 319, y + 109);
     if (animation_frame < rise_frames) {
-        Draw_Clipped_Picture(x, y + 0x11 - animation_frame * 0x11 / rise_frames, raise_far_layer_picture);
-        Draw_Clipped_Picture(x, y + 0x28 - animation_frame * 0x28 / rise_frames, raise_near_layer_picture);
+        Draw_Clipped_Picture(x, y + 17 - animation_frame * 17 / rise_frames, raise_far_layer_picture);
+        Draw_Clipped_Picture(x, y + 40 - animation_frame * 40 / rise_frames, raise_near_layer_picture);
         Draw_Picture(x, y, raise_rise_overlay_picture);
-        Draw_Clipped_Picture(x + 0x4E, y + 0x6E - animation_frame * 0x50 / rise_frames, raised_unit_picture);
+        Draw_Clipped_Picture(x + 78, y + 110 - animation_frame * 80 / rise_frames, raised_unit_picture);
     } else {
         Draw_Picture(x, y, raise_far_layer_picture);
         Draw_Picture(x, y, raise_near_layer_picture);
-        Draw_Picture(x + 0x4E, y + 0x1E, raised_unit_picture);
+        Draw_Picture(x + 78, y + 30, raised_unit_picture);
     }
     Reset_Window();
     Set_Text_Shadow_Color(0x10);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(0xBE);
-    Draw_Wrapped_Text(x + 7, y + 0x72, 0xA5, message_buffer, 2);
+    Draw_Wrapped_Text(x + 7, y + 114, 165, message_buffer, 2);
 }
 
 /*
@@ -425,7 +425,7 @@ void far Show_Raise_Undead_Screen(int unit_type)
     animation_frame = 0;  /* the loop sets it again; the original stores it twice */
     Set_Redraw_Routine(Draw_Raise_Undead_Frame, 2);
     Clear_Controls();
-    key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+    key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     done = 0;
     for (animation_frame = 0; animation_frame < 100 && !done; animation_frame++) {
         Mark_Time();

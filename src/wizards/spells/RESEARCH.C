@@ -137,7 +137,7 @@ int far Random_Treasure_Spell(int player, int rarity)
     found = 0;
     /* BUG: only a wizard with Alchemy or Warlord can find an Arcane spell as a lair's treasure.
        i == 6 never holds (i == 5, Arcane, was surely meant), so Arcane counts only if
-       spell_books[5], the bytes past the array (alchemy and warlord), is positive. Fixed in
+       spell_books[REALM_ARCANE], the bytes past the array (alchemy and warlord), is positive. Fixed in
        CP 1.60 (W507FIX, W329FIX). */
     for (i = 0; i < 6; i++) {
         if (i == 6 || wizard_records[player].spell_books[i] > 0) {
@@ -155,7 +155,7 @@ int far Random_Treasure_Spell(int player, int rarity)
                 i++;
         }
         realm--;
-        if (realm == 5)
+        if (realm == REALM_ARCANE)
             num_rarities = 3;
         else if (wizard_records[player].spell_books[realm] == 1)
             num_rarities = 2;
@@ -166,7 +166,7 @@ int far Random_Treasure_Spell(int player, int rarity)
         for (step = 0; step < 4 && found == 0; step++) {
             roll = Roll_Die(10) - 1;
             for (i = 0; i < 10 && found == 0; i++) {
-                if (realm == 5)
+                if (realm == REALM_ARCANE)
                     spell = Roll_Die(11) - 1;   /* any Arcane spell but Summon Champion and Spell of Mastery */
                 else
                     spell = (roll + i) % 10 + (rarity + step - 1) % num_rarities * 10;
@@ -199,11 +199,11 @@ int far Wizard_Research_Cost(int wizard, int spell)
     register int realm = spell_data[spell].realm;
     int index = (spell - 1) % 40;
 
-    if (realm != 5 && wizard_records[wizard].spell_books[realm] == 0)
+    if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 0)
         return -1;
-    if (realm != 5 && wizard_records[wizard].spell_books[realm] == 1 && index > 19)
+    if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 1 && index > 19)
         return -1;
-    if (realm != 5 && wizard_records[wizard].spell_books[realm] == 2 && index > 29)
+    if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 2 && index > 29)
         return -1;
     if (wizard_records[wizard].spell_status[realm][index] == 2)
         return 0;
@@ -231,7 +231,7 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
     for (i = SPELL_EARTH_TO_MUD; i < SPELL_SPELL_OF_RETURN; i++) {
         realm = spell_data[i].realm;
         index = (i - 1) % 40;
-        if (realm != 5 && (wizard_records[wizard].spell_books[realm] == 0 || wizard_records[other_wizard].spell_books[realm] == 0)) {
+        if (realm != REALM_ARCANE && (wizard_records[wizard].spell_books[realm] == 0 || wizard_records[other_wizard].spell_books[realm] == 0)) {
             i += 39;   /* skip the rest of the realm */
             continue;
         }
@@ -303,7 +303,7 @@ void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
             Change_Relations(-12 / divisor, caster, i, 12, 0, spell);
         }
         /* Evil Omens, toward wizards with Life or Nature books */
-        if (spell == SPELL_EVIL_OMENS && (wizard_records[i].spell_books[3] > 0 || wizard_records[i].spell_books[0] > 0)) {
+        if (spell == SPELL_EVIL_OMENS && (wizard_records[i].spell_books[REALM_LIFE] > 0 || wizard_records[i].spell_books[REALM_NATURE] > 0)) {
             Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
         if (spell == SPELL_ZOMBIE_MASTERY) {
@@ -326,14 +326,14 @@ void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
             Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
         /* Nature's Wrath, toward wizards with Chaos or Death books */
-        if (spell == SPELL_NATURES_WRATH && (wizard_records[i].spell_books[2] > 0 || wizard_records[i].spell_books[4] > 0)) {
+        if (spell == SPELL_NATURES_WRATH && (wizard_records[i].spell_books[REALM_CHAOS] > 0 || wizard_records[i].spell_books[REALM_DEATH] > 0)) {
             Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
         if (spell == SPELL_HERB_MASTERY) {
             Change_Relations(0 / divisor, caster, i, 12, 0, spell);
         }
         /* Chaos Surge, toward wizards with no Chaos books */
-        if (spell == SPELL_CHAOS_SURGE && wizard_records[i].spell_books[2] == 0) {
+        if (spell == SPELL_CHAOS_SURGE && wizard_records[i].spell_books[REALM_CHAOS] == 0) {
             Change_Relations(-10 / divisor, caster, i, 12, 0, spell);
         }
         if (spell == SPELL_DOOM_MASTERY) {
@@ -349,11 +349,11 @@ void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
             Change_Relations(-25 / divisor, caster, i, 12, 0, spell);
         }
         /* Tranquility, toward wizards with Chaos books */
-        if (spell == SPELL_TRANQUILITY && wizard_records[i].spell_books[2] > 0) {
+        if (spell == SPELL_TRANQUILITY && wizard_records[i].spell_books[REALM_CHAOS] > 0) {
             Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
         /* Life Force, toward wizards with Death books */
-        if (spell == SPELL_LIFE_FORCE && wizard_records[i].spell_books[4] > 0) {
+        if (spell == SPELL_LIFE_FORCE && wizard_records[i].spell_books[REALM_DEATH] > 0) {
             Change_Relations(-20 / divisor, caster, i, 12, 0, spell);
         }
         if (spell == SPELL_CRUSADE) {
@@ -471,7 +471,7 @@ void far Add_Spell_Book(int wizard, int realm)
     Update_Research_Spells(wizard);
 }
 
-/* The wizard learns the two item-making spells, Enchant Item (0xCF) and Create Artifact (0xD3),
+/* The wizard learns the two item-making spells, Enchant Item (207) and Create Artifact (211),
    without notice. Nothing calls it. */
 void far Unused_Learn_Item_Making_Spells(int wizard)
 {
@@ -494,7 +494,7 @@ int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
     unsigned char spells[60];
     int num_found;
 
-    if (wizard == 5 || fallen_wizard == 5) {
+    if (wizard == PLAYER_NEUTRAL || fallen_wizard == PLAYER_NEUTRAL) {
         return 0;
     }
     num_spells = List_Exchange_Spells(wizard, fallen_wizard, 0, spells);
@@ -552,8 +552,8 @@ int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
             strcat(message_buffer, " spell in the ruins.");
             break;
         }
-        picture = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
-        Show_Realm_Notice(0, 0x28, 2, message_buffer, 0, picture, 0, 9, 0, 0, 0, 1, 0);
+        picture = Append_LBX_Entry_To_Space("Spellscr", 60, screen_space);
+        Show_Realm_Notice(0, 40, 2, message_buffer, 0, picture, 0, 9, 0, 0, 0, 1, 0);
     }
     /* falls off the end with no return value; both callers ignore it */
 }

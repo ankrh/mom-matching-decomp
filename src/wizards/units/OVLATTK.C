@@ -43,21 +43,21 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         unit_list[units[i]].y = attack_from_y;
     }
     /* the neutral player attacks neither its own units or cities nor a lair */
-    if (attacker == 5) {
+    if (attacker == PLAYER_NEUTRAL) {
         switch (combat_target_type) {
         case 0:
-            if (unit_list[defender].owner == 5) {
+            if (unit_list[defender].owner == PLAYER_NEUTRAL) {
                 for (i = 0; i < count; i++)
-                    unit_list[units[i]].order = 0;
+                    unit_list[units[i]].order = ORDER_NONE;
                 combat_target_idx = -1;
                 combat_target_type = -1;
                 return 0;
             }
             break;
         case 1:
-            if (city_list[combat_target_idx].owner == 5) {
+            if (city_list[combat_target_idx].owner == PLAYER_NEUTRAL) {
                 for (i = 0; i < count; i++)
-                    unit_list[units[i]].order = 0;
+                    unit_list[units[i]].order = ORDER_NONE;
                 combat_target_idx = -1;
                 combat_target_type = -1;
                 return 0;
@@ -65,7 +65,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
             break;
         case 5:
             for (i = 0; i < count; i++)
-                unit_list[units[i]].order = 0;
+                unit_list[units[i]].order = ORDER_NONE;
             combat_target_idx = -1;
             combat_target_type = -1;
             return 0;
@@ -100,8 +100,8 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         break;
     }
     /* a wizard pact (1) or alliance (2): the human player may break it, a computer wizard backs off */
-    if (attacker < 5 && defender < 5 && (combat_target_type == 1 || combat_target_type == 0) &&
-        (wizard_records[defender].treaty[attacker] == 2 || wizard_records[defender].treaty[attacker] == 1)) {
+    if (attacker < PLAYER_NEUTRAL && defender < PLAYER_NEUTRAL && (combat_target_type == 1 || combat_target_type == 0) &&
+        (wizard_records[defender].treaty[attacker] == TREATY_ALLIANCE || wizard_records[defender].treaty[attacker] == TREATY_WIZARD_PACT)) {
         if (attacker == human_player) {
             strcpy(message_buffer, "You have a treaty with ");
             strcat(message_buffer, wizard_records[defender].name);
@@ -116,7 +116,7 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
             }
         } else {
             for (i = 0; i < count; i++)
-                unit_list[units[i]].order = 0;
+                unit_list[units[i]].order = ORDER_NONE;
             combat_target_idx = -1;
             combat_target_type = -1;
             return 0;
@@ -158,21 +158,21 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         found_items_at_square = 0;
         /* a city taken: kept unless razed; neutral monsters (a fantastic lead unit) take no city */
         if (combat_target_type == 1 && city_list[combat_target_idx].owner != attacker) {
-            if (city_list[combat_target_idx].size != 0) {
+            if (city_list[combat_target_idx].size != CITY_OUTPOST) {
                 if (attacker < 6 && defender < 6)
                     Change_Relations(-40, attacker, defender, 9, combat_target_idx, 0);
                 /* the empty "then"s here are the original's: the tests inverted compile differently */
-                if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
+                if (attacker == PLAYER_NEUTRAL && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
                 } else {
                     if (attacker < 6 && defender < 6)
                         Declare_War(attacker, defender);
                     if (city_razed == 0) {
                         Change_City_Owner(combat_target_idx, attacker);
                         if (attacker != human_player)
-                            city_list[combat_target_idx].producing = -4;
+                            city_list[combat_target_idx].producing = PRODUCING_COMPUTER_CHOOSES;
                     }
                 }
-            } else if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
+            } else if (attacker == PLAYER_NEUTRAL && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
             } else
                 empty_city = 1;
         }
@@ -183,12 +183,12 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
            attack angers it, the more if the city holds its fortress */
         if (combat_target_type == 1) {
             if (city_list[combat_target_idx].owner != defender) {
-                if (city_list[combat_target_idx].size != 0) {
+                if (city_list[combat_target_idx].size != CITY_OUTPOST) {
                     if (city_razed == 0)
                         Change_City_Owner(combat_target_idx, defender);
                 } else
                     empty_city = 1;
-            } else if (attacker < 6 && defender < 6 && city_list[combat_target_idx].size != 0) {
+            } else if (attacker < 6 && defender < 6 && city_list[combat_target_idx].size != CITY_OUTPOST) {
                 if (Find_Fortress_City(defender) == combat_target_idx)
                     Change_Relations(-60, attacker, defender, 9, combat_target_idx, 0);
                 else
@@ -234,7 +234,7 @@ void far Create_Lair_Guards(int lair)
     num_guards = lair_sites[lair].guard1_count & 15;
     num_created = 0;
     for (i = 0; i < num_guards && num_created < 9; i++) {
-        if (Add_Unit(lair_sites[lair].guard1_unit_type, 5, lair_sites[lair].x, lair_sites[lair].y,
+        if (Add_Unit(lair_sites[lair].guard1_unit_type, PLAYER_NEUTRAL, lair_sites[lair].x, lair_sites[lair].y,
                 lair_sites[lair].plane, 2000) == 1) {
             if (lair_sites[lair].guard1_unit_type < 154)  /* not "|=": that compiles differently */
                 unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | MUTATION_UNDEAD;
@@ -243,7 +243,7 @@ void far Create_Lair_Guards(int lair)
     }
     num_guards = lair_sites[lair].guard2_count & 15;
     for (i = 0; i < num_guards && num_created < 9; i++) {
-        if (Add_Unit(lair_sites[lair].guard2_unit_type, 5, lair_sites[lair].x, lair_sites[lair].y,
+        if (Add_Unit(lair_sites[lair].guard2_unit_type, PLAYER_NEUTRAL, lair_sites[lair].x, lair_sites[lair].y,
                 lair_sites[lair].plane, 2000) == 1) {
             if (lair_sites[lair].guard2_unit_type < 154)
                 unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | MUTATION_UNDEAD;
@@ -298,9 +298,9 @@ void far Unused_Human_Group_Attack_Unit(int target_unit, int unit, int plane)
 void far Provoke_Hostility(int attacker, int defender)
 {
     wizard_records[defender].hostility[attacker] = 2;
-    if (wizard_records[defender].treaty[attacker] >= 3)
+    if (wizard_records[defender].treaty[attacker] >= TREATY_WAR)
         wizard_records[defender].hostility[attacker] = 3;
-    if (wizard_records[defender].treaty[attacker] == 2)
+    if (wizard_records[defender].treaty[attacker] == TREATY_ALLIANCE)
         wizard_records[defender].hostility[attacker] = 0;
     wizard_records[defender].hostility_timer = Roll_Die(10) + 15;
 }

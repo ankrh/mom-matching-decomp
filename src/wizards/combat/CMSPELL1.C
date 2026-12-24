@@ -59,7 +59,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
         enemy = combat_attacker;
     }
 
-    if (enemy != 5) {   /* the neutral player casts none */
+    if (enemy != PLAYER_NEUTRAL) {   /* the neutral player casts none */
         for (i = 0; i < 30; i += 2) {
             if (combat_wide_enchantments[i + k] > 0) {
                 spell = wide_spells[i / 2];
@@ -75,13 +75,13 @@ void far Apply_Disenchant_Area(int caster, int strength)
                     }
                     combat_wide_enchantments[i + k] = 0;
                     Mark_Space(screen_space);
-                    picture = Append_LBX_Entry_To_Space(specfx_caps_lbx, 0x34, screen_space);
+                    picture = Append_LBX_Entry_To_Space(specfx_caps_lbx, 52, screen_space);
                     if (notices < 5) {
                         if (notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[spell]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
-                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x2D, 1, 150);
+                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 45, 1, 150);
                         }
                         Show_Realm_Notice(160, notices * 25 + 40, 3, message_buffer, 0, picture, 0, 8, 0, 0, 0, 1,
                                   0);
@@ -133,7 +133,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
             if (Roll_Die(250) <= chance) {
                 city_spells[k] = 0;
                 Mark_Space(screen_space);
-                picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x34, screen_space);
+                picture = Append_LBX_Entry_To_Space(specfx_lbx, 52, screen_space);
                 if (spell == SPELL_WALL_OF_FIRE) {
                     combat_map->wall_of_fire = 0;
                 }
@@ -145,7 +145,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
                         Far_String_Copy(message_buffer, 0, &spell_data[spell]);
                         strcat(message_buffer, has_been_dispelled_text);
                     } else {
-                        Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x2E, 1, 150);
+                        Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 46, 1, 150);
                     }
                     Show_Realm_Notice(160, notices * 25 + 40, 3, message_buffer, 0, picture, 0, 8, 0, 0, 0, 1, 0);
                     notices++;
@@ -161,7 +161,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
        against every vortex on the square whatever its owner, after the loop above has rolled against
        the other wizards' vortexes and spared the caster's. Fixed in CP 1.60 (W740FIX). */
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0) {
+        if (battle_units[i].status == BATTLE_ACTIVE) {
             Apply_Dispel_Magic(battle_units[i].x, battle_units[i].y, caster, strength, &notices);
         }
     }
@@ -300,12 +300,12 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                             }
                             if (*notices < 5) {
                                 Mark_Space(screen_space);
-                                picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                                picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
                                 if (*notices < 4) {
                                     Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
                                 } else {
-                                    Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                                    Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
                                 }
                                 Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0,
                                           picture, 0, 8, 0, 0, 0, 1, 0);
@@ -320,22 +320,22 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if (enemy == combat_attacker) {
-                        if (combat_wide_enchantments[0x16] > 0 && mask == ENCHANTMENT_INVISIBILITY) continue;
+                        if (combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY] > 0 && mask == ENCHANTMENT_INVISIBILITY) continue;
                     } else {
-                        if (combat_wide_enchantments[0x17] > 0 && mask == ENCHANTMENT_INVISIBILITY) continue;
+                        if (combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY + 1] > 0 && mask == ENCHANTMENT_INVISIBILITY) continue;
                     }
                     /* BUG: while the caster has Holy Arms, Dispel Magic never dispels an enemy unit's Holy
                        Weapon, and while only the enemy has it, the Holy Weapon its Holy Arms gives may be
                        dispelled. The test reads the caster's wizard_records[side], not the unit owner's.
                        Fixed in CP 1.60 (IW105). */
-                    if (mask == ENCHANTMENT_HOLY_WEAPON && wizard_records[side].enchantments[19] > 0) continue;
+                    if (mask == ENCHANTMENT_HOLY_WEAPON && wizard_records[side].enchantments[GLOBAL_HOLY_ARMS] > 0) continue;
                     if ((long)(battle_units[unit].combat_enchantments & mask) > 0) {
                         chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[unit].owner,
                                            spell_data[enchantment_spells[j]].realm) + strength;
                         chance = 250L * strength / chance;
                         if (Roll_Die(250) <= chance) {
                             Mark_Space(screen_space);
-                            picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                            picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
                             battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments ^ mask;
                             if (j == 24) {  /* Heroism */
                                 unit_list[battle_units[unit].unit_idx].level = Calc_Unit_Level(battle_units[unit].unit_idx);
@@ -348,7 +348,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                                     Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
                                 } else {
-                                    Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                                    Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
                                 }
                                 Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0,
                                           picture, 0, 8, 0, 0, 0, 1, 0);
@@ -365,14 +365,14 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
-                    picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                    picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
                     battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ COMBAT_SPELL_HASTE;
                     if (*notices < 5) {
                         if (*notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[SPELL_HASTE]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
-                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
                         }
                         Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0, picture, 0,
                                   8, 0, 0, 0, 1, 0);
@@ -392,14 +392,14 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                     } else {
                         battle_units[unit].owner = combat_attacker;
                     }
-                    picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                    picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
                     battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ COMBAT_SPELL_CONFUSION;
                     if (*notices < 5) {
                         if (*notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[SPELL_CONFUSION]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
-                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
                         }
                         Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0, picture, 0,
                                   8, 0, 0, 0, 1, 0);
@@ -423,14 +423,14 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                             battle_units[unit].web_hit_points = 0;
                         }
                         Mark_Space(screen_space);
-                        picture = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
+                        picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
                         battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ bit;
                         if (*notices < 5) {
                             if (*notices < 4) {
                                 Far_String_Copy(message_buffer, 0, &spell_data[combat_spell_spells[j]]);
                                 strcat(message_buffer, has_been_dispelled_text);
                             } else {
-                                Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                                Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
                             }
                             chance = *notices * 10 + 160;   /* chance holds the x, as the original does */
                             Show_Realm_Notice(chance, *notices * 25 + 20, 3, message_buffer, 0, picture, 0, 8, 0, 0,
@@ -514,8 +514,8 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
             }
             if (spell == SPELL_MASS_HEALING && (num_frames + 4) / 2 == frame) {
                 for (i = 0; i < num_battle_units; i++) {
-                    if (battle_units[i].owner == side && battle_units[i].status == 0 &&
-                        battle_units[i].race != 20) {   /* not Death creatures */
+                    if (battle_units[i].owner == side && battle_units[i].status == BATTLE_ACTIVE &&
+                        battle_units[i].race != RACE_DEATH) {   /* not Death creatures */
                         Heal_Battle_Unit(i, 5, 0);
                     }
                 }
@@ -531,7 +531,7 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
         }
         for (i = 0; i < num_battle_units; i++) {
             if (((battle_units[i].owner != side && spell != SPELL_MASS_HEALING) ||
-                 (battle_units[i].owner == side && spell == SPELL_MASS_HEALING)) && battle_units[i].status == 0) {
+                 (battle_units[i].owner == side && spell == SPELL_MASS_HEALING)) && battle_units[i].status == BATTLE_ACTIVE) {
                 delay[i] = Roll_Die(5) - 1;
             } else {
                 delay[i] = -1;
@@ -551,8 +551,8 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
                 }
                 if (spell == SPELL_MASS_HEALING) {
                     for (i = 0; i < num_battle_units; i++) {
-                        if (battle_units[i].owner == side && battle_units[i].status == 0 &&
-                            battle_units[i].race != 20) {   /* not Death creatures */
+                        if (battle_units[i].owner == side && battle_units[i].status == BATTLE_ACTIVE &&
+                            battle_units[i].race != RACE_DEATH) {   /* not Death creatures */
                             Heal_Battle_Unit(i, 5, 0);
                         }
                     }
@@ -598,7 +598,7 @@ void far Apply_Flame_Strike(int side)
 
     for (i = 0; i < num_battle_units; i++) {
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if (battle_units[i].owner != side && battle_units[i].status == 0 &&
+        if (battle_units[i].owner != side && battle_units[i].status == BATTLE_ACTIVE &&
             !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
             !(enchantments & ENCHANTMENT_RIGHTEOUSNESS)) {
             Roll_Spell_Damage(SPELL_FLAME_STRIKE, i, damage, 0);
@@ -625,10 +625,10 @@ void far Apply_Holy_Word(int side)
     damage[2] = 0;
     for (i = 0; i < num_battle_units; i++) {
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if (battle_units[i].owner != side && battle_units[i].status == 0 &&
+        if (battle_units[i].owner != side && battle_units[i].status == BATTLE_ACTIVE &&
             !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
             !(enchantments & ENCHANTMENT_SPELL_LOCK) &&
-            battle_units[i].race >= 15) {       /* fantastic */
+            battle_units[i].race >= RACE_ARCANE) {       /* fantastic */
             modifier = -2;
             if (unit_list[battle_units[i].unit_idx].mutations & MUTATION_UNDEAD) {
                 modifier += -5;     /* not -= 5, which compiles to other bytes */
@@ -662,7 +662,7 @@ void far Apply_Death_Spell(int side)
     damage[2] = 0;
     for (i = 0; i < num_battle_units; i++) {
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if (battle_units[i].owner != side && battle_units[i].status == 0 &&
+        if (battle_units[i].owner != side && battle_units[i].status == BATTLE_ACTIVE &&
             !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
             !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
             num_figures = battle_units[i].figures;
@@ -691,7 +691,7 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
     int blue;
     int i;
 
-    if (spell_data[spell].type != 10 && spell_data[spell].type != 0x15 && spell_data[spell].type != 0x13 &&
+    if (spell_data[spell].type != 10 && spell_data[spell].type != 21 && spell_data[spell].type != 19 &&
         spell != SPELL_RAISE_DEAD && spell != SPELL_ANIMATE_DEAD) {
         if (animate == 0) {
             return 0;
@@ -721,35 +721,35 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
             return 0;
         }
         switch (spell_data[spell].realm) {
-        case 0:     /* Nature */
+        case REALM_NATURE:
             red = 0;
-            green = 0x3F;
+            green = 63;
             blue = 0;
             break;
-        case 2:     /* Chaos */
-            red = 0x3F;
+        case REALM_CHAOS:
+            red = 63;
             green = 0;
             blue = 0;
             break;
-        case 1:     /* Sorcery */
+        case REALM_SORCERY:
             red = 0;
             green = 0;
-            blue = 0x3F;
+            blue = 63;
             break;
-        case 3:     /* Life */
-            red = 0x3F;
-            green = 0x3F;
-            blue = 0x3F;
+        case REALM_LIFE:
+            red = 63;
+            green = 63;
+            blue = 63;
             break;
-        case 4:     /* Death */
+        case REALM_DEATH:
             red = 0;
             green = 0;
             blue = 0;
             break;
-        case 5:     /* Arcane */
-            red = 0x3F;
-            green = 0x3F;
-            blue = 0x3F;
+        case REALM_ARCANE:
+            red = 63;
+            green = 63;
+            blue = 63;
             break;
         }
         Set_Draw_To_Back_Page();
@@ -805,10 +805,10 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
         /* fallen but not destroyed (6), normal, not a combat summon (plane 9) */
         /* BUG: Raise Dead also offers units that have not fallen, one recalled from the battle or one
            sitting it out (carried by a ship, or a transport in a city combat), and brings it into
-           the battle at half strength. status > 0 takes status 1 (recalled) and 3 (sitting out)
+           the battle at half strength. status > 0 takes BATTLE_RECALLED and BATTLE_SITTING_OUT
            besides the fallen 4 and 5. Fixed in CP 1.60 (W731FIX, W127FIX). */
-        if (battle_units[i].status > 0 && battle_units[i].owner == side && battle_units[i].race < 15 &&
-            battle_units[i].status != 6 && unit_list[battle_units[i].unit_idx].plane != 9) {
+        if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner == side && battle_units[i].race < RACE_ARCANE &&
+            battle_units[i].status != BATTLE_GONE && unit_list[battle_units[i].unit_idx].plane != 9) {
             fallen[num_fallen] = i;
             /* BUG: Raise Dead copies each unit's name over whatever game data the stack's leftover
                words point at, and its list box may be widened by, or with seven or more scroll on to,
@@ -870,7 +870,7 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
         battle_units[unit].moving = 0;
         battle_units[unit].action = 0;
         battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
-        battle_units[unit].status = 0;
+        battle_units[unit].status = BATTLE_ACTIVE;
         Calculate_Battle_Unit_Stats(&battle_units[unit]);
         Apply_Combat_Effects(&battle_units[unit]);
         Animate_Unit_Appearing(unit, x, y, SPELL_RAISE_DEAD, caster);
@@ -921,7 +921,7 @@ void far Apply_Animate_Dead(int side, int caster)
            the battle or one sitting it out (carried by a ship, or a transport in a city combat), and
            brings it into the battle as the caster's undead unit. status > 0 takes status 1
            (recalled) and 3 (sitting out) besides the fallen 4 and 5. Fixed in CP 1.60 (W127FIX). */
-        if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 20 &&
+        if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].status != BATTLE_GONE && battle_units[i].race != RACE_DEATH &&
             (!(battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) || battle_units[i].owner == side) &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9) {
             fallen[num_fallen] = i;
@@ -972,7 +972,7 @@ void far Apply_Animate_Dead(int side, int caster)
     battle_units[unit].x = x;
     battle_units[unit].y = y;
     battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
-    battle_units[unit].status = 0;
+    battle_units[unit].status = BATTLE_ACTIVE;
     Calculate_Battle_Unit_Stats(&battle_units[unit]);
     Apply_Combat_Effects(&battle_units[unit]);
     Animate_Unit_Appearing(unit, x, y, SPELL_ANIMATE_DEAD, caster);

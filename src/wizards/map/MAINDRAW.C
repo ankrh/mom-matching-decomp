@@ -19,11 +19,11 @@ void far Draw_Gold_And_Mana(void)
     else
         Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Background_Color(8);
-    Draw_Number_Right(0x109, 0x44, wizard_records[human_player].gold);
-    Draw_Number_Right(0x12f, 0x44, wizard_records[human_player].mana);
+    Draw_Number_Right(265, 68, wizard_records[human_player].gold);
+    Draw_Number_Right(303, 68, wizard_records[human_player].mana);
     Set_Font_Style_Shadow_Down(0, 0, 0, 0);
-    Draw_String(0x10c, 0x44, "GP");
-    Draw_String(0x132, 0x44, "MP");
+    Draw_String(268, 68, "GP");
+    Draw_String(306, 68, "MP");
     Set_Text_Shadow_Color(0);
 }
 
@@ -65,74 +65,74 @@ void far Add_Unit_Spell_Glow(int unit)
     int realm;	/* -1 none, else as realm_glow_colors */
 
     enchantments = unit_list[unit].enchantments;
-    realm = -1;
+    realm = GLOW_NONE;
     if (Unit_Has_Invisibility(unit) == 1)
         enchantments = 0;
     if (enchantments != 0) {
         if (enchantments & ENCHANTMENT_REGENERATION)
-            realm = 3;
+            realm = GLOW_NATURE;
         else if (enchantments & ENCHANTMENT_RESIST_MAGIC)
-            realm = 4;
+            realm = GLOW_SORCERY;
         else if (enchantments & ENCHANTMENT_RIGHTEOUSNESS)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_PLANAR_TRAVEL)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_BLACK_CHANNELS)
-            realm = 1;
+            realm = GLOW_DEATH;
         else if (enchantments & ENCHANTMENT_LIONHEART)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_IRON_SKIN)
-            realm = 3;
+            realm = GLOW_NATURE;
         else if (enchantments & ENCHANTMENT_MAGIC_IMMUNITY)
-            realm = 4;
+            realm = GLOW_SORCERY;
         else if (enchantments & ENCHANTMENT_WIND_WALKING)
-            realm = 4;
+            realm = GLOW_SORCERY;
         else if (enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)
-            realm = 3;
+            realm = GLOW_NATURE;
         else if (enchantments & ENCHANTMENT_TRUE_SIGHT)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_INVULNERABILITY)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_PATH_FINDING)
-            realm = 3;
+            realm = GLOW_NATURE;
         else if (enchantments & ENCHANTMENT_FLIGHT)
-            realm = 4;
+            realm = GLOW_SORCERY;
         else if (enchantments & ENCHANTMENT_ELDRITCH_WEAPON)
-            realm = 0;
+            realm = GLOW_CHAOS;
         else if (enchantments & ENCHANTMENT_WRAITH_FORM)
-            realm = 1;
+            realm = GLOW_DEATH;
         else if (enchantments & ENCHANTMENT_GIANT_STRENGTH)
-            realm = 3;
+            realm = GLOW_NATURE;
         else if (enchantments & ENCHANTMENT_IMMOLATION)
-            realm = 0;
+            realm = GLOW_CHAOS;
         else if (enchantments & ENCHANTMENT_GUARDIAN_WIND)
-            realm = 4;
+            realm = GLOW_SORCERY;
         else if (enchantments & ENCHANTMENT_SPELL_LOCK)
-            realm = 4;
+            realm = GLOW_SORCERY;
         else if (enchantments & ENCHANTMENT_HEROISM)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_BERSERK)
-            realm = 1;
+            realm = GLOW_DEATH;
         else if (enchantments & ENCHANTMENT_HOLY_ARMOR)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_WATER_WALKING)
-            realm = 3;
+            realm = GLOW_NATURE;
         else if (enchantments & ENCHANTMENT_ENDURANCE)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_CLOAK_OF_FEAR)
-            realm = 1;
+            realm = GLOW_DEATH;
         else if (enchantments & ENCHANTMENT_STONE_SKIN)
-            realm = 3;
+            realm = GLOW_NATURE;
         else if (enchantments & ENCHANTMENT_FLAME_BLADE)
-            realm = 0;
+            realm = GLOW_CHAOS;
         else if (enchantments & ENCHANTMENT_BLESS)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_HOLY_WEAPON)
-            realm = 2;
+            realm = GLOW_LIFE;
         else if (enchantments & ENCHANTMENT_RESIST_ELEMENTS)
-            realm = 3;
+            realm = GLOW_NATURE;
     }
-    if (realm != -1) {
+    if (realm != GLOW_NONE) {
         Outline_Bitmap_Skip_Remaps(unit_picture_buf, 0xFF);
         Replace_Bitmap_Color_Scattered(unit_picture_buf, 0xFF, realm_glow_colors[realm][glow_step]);
         return;	/* needless, but the original's bytes have its jump */
@@ -164,8 +164,8 @@ void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
     case 1:
     default:
         owner = unit_list[unit].owner;
-        if (owner > -1) {
-            if (owner == 5) {	/* the neutral player */
+        if (owner > PLAYER_NONE) {
+            if (owner == PLAYER_NEUTRAL) {	
                 banner = 5;
                 wizard_records[owner].banner = 5;	/* past the 5 records: unused_neutral_banner, already 5 */
             } else {
@@ -194,7 +194,7 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
         Set_Picture_Frame(unit_types[unit_type].picture, 1);
         Draw_Picture_To_Bitmap(unit_types[unit_type].picture, unit_picture_buf);
         owner = unit_list[unit].owner;
-        if (owner == 5)
+        if (owner == PLAYER_NEUTRAL)
             banner = 5;
         else
             banner = wizard_records[owner].banner;
@@ -205,7 +205,7 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
     default:
         Set_Picture_Frame(unit_types[unit_type].picture, 1);
         owner = unit_list[unit].owner;
-        if (owner == 5)
+        if (owner == PLAYER_NEUTRAL)
             banner = 5;
         else
             banner = wizard_records[owner].banner;
@@ -219,7 +219,7 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
             Silhouette_Bitmap(unit_picture_buf, 0xe9);
             Outline_Bitmap(unit_picture_buf, 1);
         }
-        if (mode != 3 && unit_list[unit].order == 1 && Unit_Has_Invisibility(unit) == 0 && owner == human_player)
+        if (mode != 3 && unit_list[unit].order == ORDER_PATROL && Unit_Has_Invisibility(unit) == 0 && owner == human_player)
             Greyscale_Bitmap(unit_picture_buf, 1);	/* patrolling */
         Add_Unit_Spell_Glow(unit);
     } else {
@@ -233,16 +233,16 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
         Set_Text_Shadow_Color(4);
         Set_Font_Style_Shadow_Down(0, 0xf, 0, 0);
         switch (unit_list[unit].order) {
-        case 2:	/* build road */
+        case ORDER_BUILD_ROAD:
             Draw_String(x + 2, y + 2, "B");
             break;
-        case 8:	/* purify */
+        case ORDER_PURIFY:
             Draw_String(x + 2, y + 2, "P");
             break;
-        case 3:	/* go to */
+        case ORDER_GO_TO:
             Draw_String(x + 2, y + 2, unit_list[unit].road_turns_left != -1 ? "B" : "G");
             return;
-        case 6:	/* casting */
+        case ORDER_CASTING:
         case 7:
             Draw_String(x + 4, y + 5, "C");
             break;
@@ -268,7 +268,7 @@ void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
             bar_color = 0xD3;
         else
             bar_color = 0xCA;
-        VGA_Draw_Line(x + 5, y + 0x13, x + bar_len + 5, y + 0x13, bar_color);
+        VGA_Draw_Line(x + 5, y + 19, x + bar_len + 5, y + 19, bar_color);
     }
     if (unit_list[unit].level > 0) {
         /* one pip a level, in the colour of its group of three */
@@ -284,14 +284,14 @@ void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
         }
         for (pip = 0, level = first_level; level < unit_list[unit].level; pip++, level++) {
             pip_x = x + pip * 4 + 2;
-            pip_y = y + 0x15;
+            pip_y = y + 21;
             Draw_Picture(pip_x, pip_y, picture);
         }
     }
     weapon = unit_list[unit].mutations & 3;	/* 1 Magic, 2 Mithril, 3 Adamantium */
     if (weapon > 0) {
-        weapon_x = x + 0x0D;
-        weapon_y = y + 0x13;
+        weapon_x = x + 13;
+        weapon_y = y + 19;
         switch (weapon) {
         case 1:
             picture = magic_weapon_picture;
@@ -319,23 +319,23 @@ void far Draw_Selected_Units_Moves(void)
     moves = Selected_Units_Moves();
     if (!moves)
         return;
-    unused_help_region17_entry = 0xec;
+    unused_help_region17_entry = 236;
     /* drawn three times, the last over two shadows */
     Set_Font_Style_Shadow_Down(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0);
-    Draw_String(0xf6, 0xa7, "Moves:");
-    Draw_Half_Moves(0x113, 0xa7, moves, 0);
+    Draw_String(246, 167, "Moves:");
+    Draw_Half_Moves(275, 167, moves, 0);
     Set_Font(1, 1, 0, 0);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0);
-    Draw_String(0xf6, 0xa8, "Moves:");
-    Draw_Half_Moves(0x113, 0xa8, moves, 0);
+    Draw_String(246, 168, "Moves:");
+    Draw_Half_Moves(275, 168, moves, 0);
     Set_Font(1, 0, 0, 0);
     Set_Text_Background_Color(0);
-    Draw_String(0xf6, 0xa7, "Moves:");
-    Draw_Half_Moves(0x113, 0xa7, moves, 0);
-    Draw_Move_Type_Icons(0x11e, 0xa7, -1);
+    Draw_String(246, 167, "Moves:");
+    Draw_Half_Moves(275, 167, moves, 0);
+    Draw_Move_Type_Icons(286, 167, -1);
 }
 
 /* Draws the icons of a unit's move types, or the selected units' if unit is -1, right-aligned in
@@ -432,7 +432,7 @@ int far Group_At_Astral_Gate(void)
     city = Find_City_At(unit_list[unit].x, unit_list[unit].y, 0);
     if (city == -1)
         city = Find_City_At(unit_list[unit].x, unit_list[unit].y, 1);
-    if (city != -1 && city_list[city].city_spells[0x57 - 0x43] == 1)  /* Astral Gate cast by wizard 0 */
+    if (city != -1 && city_list[city].city_spells[CITY_SPELL_ASTRAL_GATE] == 1)  /* Astral Gate cast by wizard 0 */
         at_gate = 1;
     return at_gate;
 }
@@ -528,7 +528,7 @@ int far Planar_Seal_In_Effect(void)
     int sealed, i;
     sealed = 0;
     for (i = 0; i < num_players && !sealed; i++) {
-        if (wizard_records[i].enchantments[20] > 0)
+        if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] > 0)
             sealed = 1;
     }
     return sealed;

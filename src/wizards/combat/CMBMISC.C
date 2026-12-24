@@ -11,7 +11,7 @@ int far Last_Ranged_Battle_Unit_Range(int player)
 
     range = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0 && battle_units[i].owner == player && Battle_Unit_Has_Ranged_Attack(i)) {
+        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player && Battle_Unit_Has_Ranged_Attack(i)) {
             /* BUG: the computer in combat weighs a side's ranged attacks by the Range of its last
                ranged unit alone, however many it has. range is set to each ranged unit's Range in
                turn where += was meant, and AI_Set_Battle_Unit_Orders and AI_Take_Combat_Turn add it
@@ -54,15 +54,15 @@ void far Block_Moves_Through_City_Walls(int unit)
     }
     if ((battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
         && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0 && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL) == 0
-        && (combat_map->city_walls == 1 || combat_map->city_enchantments[8] != 0)) {
+        && (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] != 0)) {
         /* the walls stand on columns 5-8 of rows 10-13; (8, 12) is the gate */
         if (Battle_Unit_Within_City_Walls(unit)) {
             for (col = 0; col < 4; col++) {
                 for (row = 0; row < 4; row++) {
-                    if (col == 3 && row == 2 && combat_map->city_enchantments[8] == 0) {
+                    if (col == 3 && row == 2 && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] == 0) {
                         continue;
                     }
-                    if (combat_map->wall_sections[row][col] == 1 || combat_map->city_enchantments[8] > 0) {
+                    if (combat_map->wall_sections[row][col] == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0) {
                         if (col == 0) {
                             combat_move_costs[(row + 10) * 21 + 4] = 0xFF;
                             if (row == 0) {
@@ -93,10 +93,10 @@ void far Block_Moves_Through_City_Walls(int unit)
         } else {
             for (col = 0; col < 4; col++) {
                 for (row = 0; row < 4; row++) {
-                    if (col == 3 && row == 2 && combat_map->city_enchantments[8] == 0) {
+                    if (col == 3 && row == 2 && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] == 0) {
                         continue;
                     }
-                    if (combat_map->wall_sections[row][col] == 1 || combat_map->city_enchantments[8] > 0) {
+                    if (combat_map->wall_sections[row][col] == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0) {
                         combat_move_costs[(row + 10) * 21 + col + 5] = 0xFF;
                     }
                 }
@@ -107,7 +107,7 @@ void far Block_Moves_Through_City_Walls(int unit)
        under Flying Fortress from outside. The walls above let such a unit through, and the test
        abilities & 0 is never true, so this block, which would make the walls' squares impassable
        to it, never runs. Fixed in CP 1.60 (W501FIX). */
-    if ((battle_units[unit].abilities & 0) && combat_map->city_enchantments[8] != 0
+    if ((battle_units[unit].abilities & 0) && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] != 0
         && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
         && !Battle_Unit_Within_City_Walls(unit)) {
         for (col = 0; col < 4; col++) {
@@ -167,11 +167,11 @@ int far Get_Combat_Terrain(int x, int y, int plane, int strategic)
     }
     if (combat_target_type == 1) {
         /* the casts: city_spells is unsigned, the test a signed byte's */
-        if ((signed char)city_list[combat_target_idx].city_spells[0x15] > 0) {  /* Heavenly Light */
-            combat_wide_enchantments[1] = 2;
+        if ((signed char)city_list[combat_target_idx].city_spells[CITY_SPELL_HEAVENLY_LIGHT] > 0) {
+            combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] = 2;
         }
-        if ((signed char)city_list[combat_target_idx].city_spells[6] > 0) {  /* Cloud of Shadow */
-            combat_wide_enchantments[3] = 2;
+        if ((signed char)city_list[combat_target_idx].city_spells[CITY_SPELL_CLOUD_OF_SHADOW] > 0) {
+            combat_wide_enchantments[COMBAT_WIDE_DARKNESS + 1] = 2;
         }
         if (strategic == 1) {
             terrain = 1;
@@ -211,7 +211,7 @@ int far Keep_Units_Aboard_Ships(int player)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player && battle_units[i].transport_capacity == 0
                 && (battle_units[i].movement_flags & ABILITY_FLYING) == 0 && (battle_units[i].movement_flags & ABILITY_SWIMMING) == 0) {
-                battle_units[i].status = 3;
+                battle_units[i].status = BATTLE_SITTING_OUT;
                 count++;
             }
         }
@@ -244,7 +244,7 @@ int far Rate_Combat_Odds(int player)
     own_attack = 0;
     enemy_attack = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status != 0) {
+        if (battle_units[i].status != BATTLE_ACTIVE) {
             continue;
         }
         if (combat_turn >= 2 && battle_units[i].target_idx == -1 && battle_units[i].owner != 0) {
@@ -288,7 +288,7 @@ int far Load_Battle_Unit_Move_Sound(int unit)
 
     sound = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds / 16;
     if (sound == 0) {
-        sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, world_data_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", 106, world_data_space);
     } else if (sound == 13) {
         sound = Append_LBX_Entry_To_Space("newsound", 0, world_data_space);
     } else {
@@ -304,7 +304,7 @@ int far Load_Battle_Unit_Attack_Sound(int unit)
 
     sound = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds & 0xF;
     if (sound == 8) {
-        sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, world_data_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", 106, world_data_space);
     } else {
         sound = Append_LBX_Entry_To_Space("cmbtsnd", sound, world_data_space);
     }
@@ -328,7 +328,7 @@ void far Load_Combat_Spell_Sound(int spell)
     }
 }
 /* Burns a battle unit with Wall of Fire as it moves or attacks from outside the city walls' block into it
-   (its facing square within columns 5-8, rows 10-13), unless it flies, teleports or merges: spell 0x60's damage. */
+   (its facing square within columns 5-8, rows 10-13), unless it flies, teleports or merges: spell 96's damage. */
 void far Apply_Wall_Of_Fire_Damage(int unit)
 {
     int damage[3];
@@ -405,7 +405,7 @@ int far Square_Has_Standing_City_Wall(int x, int y)
     return result;
 }
 /* Returns 1 if a battle unit is a combat summon, gone when killed: the unit of Fire Elemental,
-   Earth Elemental, Phantom Beast, Phantom Warriors or Air Elemental, or a Demon (0xA9); else 0. */
+   Earth Elemental, Phantom Beast, Phantom Warriors or Air Elemental, or a Demon; else 0. */
 int far Battle_Unit_Is_Combat_Summon(int unit)
 {
     int unit_type;
@@ -426,7 +426,7 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
     if (spell_data[SPELL_AIR_ELEMENTAL].effect.w == unit_type) {
         return 1;
     }
-    if (unit_type == 0xA9) {
+    if (unit_type == UNIT_DEMON) {
         return 1;
     }
     return 0;
@@ -478,7 +478,7 @@ int far Calculate_Battle_Unit_Movement(int unit)
     if (unit_types[unit_list[battle_units[unit].unit_idx].unit_type].transport_capacity > 0) {
         wind_mastery = 0;
         for (i = 0; i < num_players; i++) {
-            if (wizard_records[i].enchantments[4] > 0) {
+            if (wizard_records[i].enchantments[GLOBAL_WIND_MASTERY] > 0) {
                 if (battle_units[unit].owner == i) {
                     wind_mastery++;
                 } else {
@@ -592,8 +592,8 @@ void far Conquer_Undefended_City(int count, int *units)
                 wizard_records[defender].gold = 0;
             }
         }
-        for (i = 3; i < 0x24; i++) {
-            if (city_list[combat_target_idx].buildings[i] > -1) {
+        for (i = 3; i < NUM_BUILDINGS; i++) {
+            if (city_list[combat_target_idx].buildings[i] > NOT_BUILT) {
                 gold_looted += building_data[i].cost / 10;
             }
         }
@@ -604,10 +604,10 @@ void far Conquer_Undefended_City(int count, int *units)
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0x3F));
     /* neutral monsters (fantastic units) leave the map, after Turn_City_Into_Ruins may make the city
        ruins they guard; active_battle_unit carries the city's fate to Draw_Combat_Report_Text */
-    if (unit_list[units[0]].owner == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
+    if (unit_list[units[0]].owner == PLAYER_NEUTRAL && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
         for (i = 0; i < count; i++) {
-            battle_units[i].owner = 5;
-            battle_units[i].status = 0;
+            battle_units[i].owner = PLAYER_NEUTRAL;
+            battle_units[i].status = BATTLE_ACTIVE;
             battle_units[i].unit_idx = units[i];
         }
         num_battle_units = count;
@@ -648,7 +648,7 @@ int far Computer_Should_Flee_Combat(int player)
     odds = Rate_Combat_Odds(player);
     if (odds == 0) {
         for (i = 0; i < num_battle_units; i++) {
-            if ((battle_units[i].status == 0 || battle_units[i].status == 3) && battle_units[i].owner == player) {
+            if ((battle_units[i].status == BATTLE_ACTIVE || battle_units[i].status == BATTLE_SITTING_OUT) && battle_units[i].owner == player) {
                 num_units++;
                 if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                     num_heroes++;
@@ -685,36 +685,36 @@ int far Computer_Should_Raze_City(int wizard, int city)
     int chance;
 
     chance = 0;
-    if (city_list[city].owner == 5) {
+    if (city_list[city].owner == PLAYER_NEUTRAL) {
         return 0;
     }
     switch (wizard_records[wizard].personality) {
-    case 0:  /* Maniacal */
+    case PERSONALITY_MANIACAL:
         chance += 25;
         break;
-    case 1:  /* Ruthless */
+    case PERSONALITY_RUTHLESS:
         chance += 10;
         break;
-    case 2:  /* Aggressive: no change; the empty statement is needed for the bytes */
+    case PERSONALITY_AGGRESSIVE:  /* Aggressive: no change; the empty statement is needed for the bytes */
         if (0) {
             chance += 0;
         }
-    case 3:  /* Chaotic */
+    case PERSONALITY_CHAOTIC:
         break;
-    case 4:  /* Lawful: only if its hidden relation to the old owner is not 0 */
+    case PERSONALITY_LAWFUL:  /* Lawful: only if its hidden relation to the old owner is not 0 */
         if (wizard_records[wizard].hidden_relations[city_list[city].owner]) {
             chance += 25;
         } else {
             chance -= 200;
         }
         break;
-    case 5:  /* Peaceful */
+    case PERSONALITY_PEACEFUL:
         chance -= 200;
         break;
     }
     num_active_units = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0) {
+        if (battle_units[i].status == BATTLE_ACTIVE) {
             num_active_units++;
         }
     }
@@ -744,7 +744,7 @@ int far Computer_Should_Raze_City(int wizard, int city)
     } else {
         chance += own_units * 50 / enemy_units - 50;
     }
-    if (wizard_records[wizard].personality == 3 && chance < 10) {  /* Chaotic: at least 10% */
+    if (wizard_records[wizard].personality == PERSONALITY_CHAOTIC && chance < 10) {  /* Chaotic: at least 10% */
         chance = 10;
     }
     if (Roll_Die(100) <= chance) {
@@ -775,21 +775,21 @@ int far Ask_Raze_City(char *question)
     Save_Screen_Space_To_EMM();
     confirm_box_picture = Load_LBX_Entry_Into_Space("RESOURCE", 0, screen_space);
     confirm_box_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 1, screen_space);
-    confirm_yes_button = Append_LBX_Entry_To_Space("compix", 0x51, screen_space);
-    confirm_no_button = Append_LBX_Entry_To_Space("compix", 0x52, screen_space);
+    confirm_yes_button = Append_LBX_Entry_To_Space("compix", 81, screen_space);
+    confirm_no_button = Append_LBX_Entry_To_Space("compix", 82, screen_space);
     Copy_Shown_Page_To_Back_Page();
     message_box_text = question;
     Set_Font(4, 4, 15);
-    text_height = Get_Wrapped_Text_Height(0xA6, question);
-    box_height = text_height + 0x22;
-    message_box_x = confirm_box_x_offset + 0x44;
+    text_height = Get_Wrapped_Text_Height(166, question);
+    box_height = text_height + 34;
+    message_box_x = confirm_box_x_offset + 68;
     message_box_y = (200 - box_height) / 2 + confirm_box_y_offset;
     Clear_Controls();
     /* the right button (compix 0x51, key N) is No, the left (compix 0x52, key R) is Raze */
-    no_button = Add_Button(message_box_x + 0x65, message_box_y + text_height + 15, "", confirm_yes_button, "N", -1);
-    raze_button = Add_Button(message_box_x + 0x12, message_box_y + text_height + 15, "", confirm_no_button, "R", -1);
-    unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
-    unused_anywhere = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+    no_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_yes_button, "N", -1);
+    raze_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_no_button, "R", -1);
+    unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 185, message_box_y + 63, "", -1);
+    unused_anywhere = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     Set_Redraw_Routine(Draw_Combat_Confirm_Box, 1);
     done = 0;
     while (done == 0) {
@@ -825,19 +825,19 @@ void far Draw_Combat_Confirm_Box(void)
     int text_height;
 
     Set_Font(4, 4, 15);
-    text_height = Get_Wrapped_Text_Height(0xA6, message_box_text);
+    text_height = Get_Wrapped_Text_Height(166, message_box_text);
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 0x13F, message_box_y + text_height + 12);
+    Set_Window(0, 0, 319, message_box_y + text_height + 12);
     Draw_Clipped_Picture(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();
     Draw_Picture(message_box_x, message_box_y + text_height + 10, confirm_box_bottom_picture);
     Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
-    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
-    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 166, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, 0);
     Set_Text_Background_Color(0x12);
     Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
-    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 166, message_box_text, 0);
 }
 

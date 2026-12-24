@@ -1,5 +1,5 @@
 #include "GLOBALS.H"
-char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city, 6 with an Animists' Guild); 0x42 once a Healer healed it */
+char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city, 6 with an Animists' Guild); 66 once a Healer healed it */
 char unused_CA6A[10];
 char unit_limit_message_lbx[8] = "message";
 char must_disband_units_text[] = ". You must disband some units if you wish to build or summon any more.";
@@ -49,16 +49,16 @@ void far Advance_City_Production(int city)
     if (city_list[city].population <= 0) {
         return;
     }
-    if (city_list[city].producing < 100) {
-        if (city_list[city].producing < 3) {
+    if (city_list[city].producing < PRODUCING_UNIT) {
+        if (city_list[city].producing < BUILDING_BARRACKS) {
             /* Trade Goods and Housing (or nothing) never finish; a computer wizard chooses again */
             if (city_list[city].owner != 0) {
-                city_list[city].producing = -4;
+                city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
             }
         } else {
             /* the neutral player (5) builds buildings at half speed */
             city_list[city].production_accumulated = city_list[city].production_accumulated +
-                (city_list[city].owner == 5 ? city_list[city].production / 2 : city_list[city].production);
+                (city_list[city].owner == PLAYER_NEUTRAL ? city_list[city].production / 2 : city_list[city].production);
             if (city_list[city].production_accumulated >= cost) {
                 /* BUG: a building sold or destroyed and finished again in the same turn becomes a
                    ghost: it shows in the city, but most of its effects and its maintenance do not
@@ -66,16 +66,16 @@ void far Advance_City_Production(int city)
                    Clear_Sold_Buildings runs after Advance_Cities, so += 1 makes it 3, which the tests
                    for a built building (1 or 0) miss and Clear_Sold_Buildings does not clear.
                    Fixed in CP 1.60 (W210FIX). */
-                if (city_list[city].buildings[city_list[city].producing] < 0) {
-                    city_list[city].buildings[city_list[city].producing] = 1;
+                if (city_list[city].buildings[city_list[city].producing] < REPLACED) {
+                    city_list[city].buildings[city_list[city].producing] = BUILT;
                     if (building_data[city_list[city].producing].replaces != -1) {
-                        city_list[city].buildings[building_data[city_list[city].producing].replaces] = 0;
+                        city_list[city].buildings[building_data[city_list[city].producing].replaces] = REPLACED;
                     }
                 } else {
                     /* += 1, not ++: ++ compiles to other bytes */
                     city_list[city].buildings[city_list[city].producing] += 1;
                 }
-                if (city_list[city].producing == 18 && city_list[city].owner == 0) {  /* Oracle */
+                if (city_list[city].producing == BUILDING_ORACLE && city_list[city].owner == 0) {
                     Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 6);
                 }
                 city_list[city].num_buildings++;
@@ -87,12 +87,12 @@ void far Advance_City_Production(int city)
                         num_production_reports++;
                     }
                     if (grand_vizier == 1) {
-                        city_list[city].producing = -4;
+                        city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
                     } else {
-                        city_list[city].producing = 2;  /* Housing */
+                        city_list[city].producing = BUILDING_HOUSING;
                     }
                 } else {
-                    city_list[city].producing = -4;
+                    city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
                 }
             }
         }
@@ -105,31 +105,31 @@ void far Advance_City_Production(int city)
                    wizard's city) or 980 (anyone's) loses the unit and its production, without the
                    warning below. Add_Unit refuses the unit and returns 0, which is not tested, and
                    Make_Room_In_Group then works on the last unit already there. */
-                Add_Unit(city_list[city].producing - 100, city_list[city].owner,
+                Add_Unit(city_list[city].producing - PRODUCING_UNIT, city_list[city].owner,
                          city_list[city].x, city_list[city].y, city_list[city].plane, city);
                 Make_Room_In_Group(unit_count - 1);
                 List_City_Garrison(city, &garrison_count, garrison);
                 if (city_list[city].owner != 0 || grand_vizier == 1) {
-                    city_list[city].producing = -4;
+                    city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
                 }
             } else if (city_list[city].owner == 0) {
-                Load_LBX_Records_To_Buffer(unit_limit_message_lbx, 0, message_buffer, 0x42, 1, 0x96);
+                Load_LBX_Records_To_Buffer(unit_limit_message_lbx, 0, message_buffer, 66, 1, 150);
                 Far_String_Copy(city_name, 0, &city_list[city]);
                 strcat(message_buffer, city_name);
                 strcat(message_buffer, must_disband_units_text);
                 Show_Warning(message_buffer);
                 if (city_list[city].owner == 0 && grand_vizier == 0) {
-                    city_list[city].producing = 1;  /* Trade Goods */
+                    city_list[city].producing = BUILDING_TRADE_GOODS;
                 } else {
-                    city_list[city].producing = -4;
+                    city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
                 }
             } else {
-                city_list[city].producing = -4;
+                city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
             }
             city_list[city].production_accumulated = 0;
         }
     }
-    if (city_list[city].owner == 0 && grand_vizier == 1 && city_list[city].producing == -4) {
+    if (city_list[city].owner == 0 && grand_vizier == 1 && city_list[city].producing == PRODUCING_COMPUTER_CHOOSES) {
         Grand_Vizier_Choose_Production(city);
     }
 }
@@ -157,7 +157,7 @@ void far Collect_Gold_Income(void)
         }
     }
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner > -1) {
+        if (city_list[i].owner > PLAYER_NONE) {
             gold[city_list[i].owner] = gold[city_list[i].owner] + city_list[i].gold -
                 city_list[i].maintenance;
             surplus = city_list[i].food - city_list[i].population;
@@ -184,7 +184,7 @@ void far Collect_Gold_Income(void)
     }
 }
 
-/* Gives each wizard not banished (casting Spell of Return, 0xD6) its turn's power income:
+/* Gives each wizard not banished (casting Spell of Return) its turn's power income:
    research toward its spell, mana (up to 32000) and casting skill points, half again for Archmage. */
 void far Collect_Mana_Research_Skill(void)
 {
@@ -229,7 +229,7 @@ void far Pay_Upkeep(void)
         food_surplus[i] = 0;
     }
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner > -1 && city_list[i].food > city_list[i].population) {
+        if (city_list[i].owner > PLAYER_NONE && city_list[i].food > city_list[i].population) {
             food_surplus[city_list[i].owner] += city_list[i].food - city_list[i].population;
         }
     }
@@ -276,7 +276,7 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
         if (unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) {
             continue;
         }
-        if (unit_list[i].unit_type <= 0x22) {  /* a hero */
+        if (unit_list[i].unit_type <= UNIT_HERO_CHOSEN) {  /* a hero */
             continue;
         }
         if (unit_types[unit_list[i].unit_type].transport_capacity != 0) {
@@ -290,7 +290,7 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
                    saved, whether it eats food or not, and the End of Turn Summary lists the disbanded
                    unit's type as drowned in its place. The test and the log read unit i, not
                    passengers[j]. Fixed in CP 1.60 (W363FIX). */
-                if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > 0x22) {
+                if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > UNIT_HERO_CHOSEN) {
                     food_upkeep--;
                 }
                 if (num_disbanded_units < 20 && player == 0) {
@@ -627,7 +627,7 @@ void far Advance_Cities(void)
             }
             if (city_list[city].population_tens >= 10) {
                 city_list[city].population = 1;
-                city_list[city].size = 1;
+                city_list[city].size = CITY_HAMLET;
                 city_list[city].farmers = City_Minimum_Farmers(city);
                 Update_City_Economy(city);
                 if (city_list[city].owner == 0 && num_grown_outposts < 20) {
@@ -649,13 +649,13 @@ void far Advance_Cities(void)
                     city_list[city].farmers = city_list[city].population;
                 }
                 city_list[city].size = (city_list[city].population + 3) / 4;
-                if (city_list[city].size > 5) {
-                    city_list[city].size = 5;
+                if (city_list[city].size > CITY_CAPITAL) {
+                    city_list[city].size = CITY_CAPITAL;
                 }
                 /* BUG: a neutral village of 8 that grows (only on Impossible) becomes a town of 8.
                    The size was set from the population of 9 before this cap. Fixed in
                    CP 1.60 (W522FIX). */
-                if (city_list[city].owner == 5 && city_list[city].population > 8) {
+                if (city_list[city].owner == PLAYER_NEUTRAL && city_list[city].population > 8) {
                     city_list[city].population = 8;
                 }
                 if (city_list[city].owner == 0 && num_grown_cities < 20) {
@@ -679,7 +679,7 @@ void far Advance_Cities(void)
                     city_list[city].population_tens = 5;
                 }
             }
-            if ((signed char)city_list[city].city_spells[0x05] > 0 &&  /* Pestilence */
+            if ((signed char)city_list[city].city_spells[CITY_SPELL_PESTILENCE] > 0 &&
                 city_list[city].population > Roll_Die(10)) {
                 /* BUG: a city that Pestilence shrinks below its size (a village of 5 to 4) keeps
                    the larger size and name. Unlike a death from hunger, the size is not set anew. */
@@ -691,19 +691,19 @@ void far Advance_Cities(void)
             }
             Advance_City_Production(city);
         }
-        if ((signed char)city_list[city].city_spells[0x16] > 0) {  /* Consecration */
+        if ((signed char)city_list[city].city_spells[CITY_SPELL_CONSECRATION] > 0) {
             Apply_Consecration(city);
         }
-        if ((signed char)city_list[city].city_spells[0x10] > 0) {  /* Stream of Life */
+        if ((signed char)city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] > 0) {
             Stream_Of_Life_Heal_Garrison(city);
         }
-        if ((signed char)city_list[city].city_spells[0x01] > 0) {  /* Chaos Rift */
+        if ((signed char)city_list[city].city_spells[CITY_SPELL_CHAOS_RIFT] > 0) {
             Chaos_Rift_Strike_City(city);
         }
-        if ((signed char)city_list[city].city_spells[0x11] > 0) {  /* Gaia's Blessing */
+        if ((signed char)city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
             Gaias_Blessing_Restore_Land(city);
         }
-        if ((signed char)city_list[city].city_spells[0x19] > 0) {  /* Nightshade */
+        if ((signed char)city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] > 0) {
             Nightshade_Dispel_City_Spells(city);
         }
     }
@@ -764,7 +764,7 @@ void far Advance_Spell_Casting(void)
                 wizard_records[i].casting_cost_left -= spent;
                 wizard_records[i].mana -= spent;
             } else {
-                /* a rival's Spell of Return (0xD6) takes its whole skill, whatever mana it has */
+                /* a rival's Spell of Return takes its whole skill, whatever mana it has */
                 wizard_records[i].casting_cost_left -= wizard_records[i].skill;
                 if (wizard_records[i].casting_cost_left < 0) {
                     wizard_records[i].casting_cost_left = 0;
@@ -1043,7 +1043,7 @@ void far Heal_Unit(int unit, int divisor, int by_healer)
         if (unit_list[unit].damage < 0) {
             unit_list[unit].damage = 0;
         }
-        unit_heal_divisors[unit] = 0x42;
+        unit_heal_divisors[unit] = 66;
     } else if (unit_list[unit].damage < hit_points && unit_list[unit].damage > 0) {
         /* one hit point healed per divisor hit points */
         while (hit_points > divisor) {
@@ -1087,7 +1087,7 @@ void far Heal_All_Units(void)
         for (k = 0; k < num_units; k++) {
             unit_heal_divisors[units[k]] = 10;
         }
-        if (city_list[i].buildings[10] > 0) {  /* Animists Guild */
+        if (city_list[i].buildings[BUILDING_ANIMISTS_GUILD] > REPLACED) {
             for (k = 0; k < num_units; k++) {
                 unit_heal_divisors[units[k]] = 6;
             }
@@ -1097,10 +1097,10 @@ void far Heal_All_Units(void)
         if (time_stop_player != 0 && unit_list[i].owner != time_stop_player - 1) {
             continue;
         }
-        if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {  /* not Death */
+        if (unit_types[unit_list[i].unit_type].race != RACE_DEATH && (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {  /* not Death */
             /* BUG: a unit beside a Healer that comes before it in unit_list heals only a 66th of
                its hit points on its own instead of a 20th, 10th or 6th, while one the Healer comes
-               after gets both healings in full. The Healer's mark 0x42 in unit_heal_divisors is
+               after gets both healings in full. The Healer's mark 66 in unit_heal_divisors is
                taken here as the unit's divisor. Fixed in CP 1.60 (W679FIX). */
             Heal_Unit(i, unit_heal_divisors[i], 0);
         }
@@ -1112,7 +1112,7 @@ void far Heal_All_Units(void)
             /* more than a square holds: the neutral units go, and the others' too if the human's are there */
             human_present = 0;
             for (k = 0; k < num_units; k++) {
-                if (unit_list[units[k]].owner == 5) {
+                if (unit_list[units[k]].owner == PLAYER_NEUTRAL) {
                     Remove_Unit(units[k], 2);
                 }
                 if (unit_list[units[k]].owner == 0) {
@@ -1129,8 +1129,8 @@ void far Heal_All_Units(void)
             List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &num_units, units);
         }
         for (k = 0; k < num_units; k++) {
-            if (unit_types[unit_list[units[k]].unit_type].race != 20 &&
-                (unit_list[units[k]].mutations & MUTATION_UNDEAD) == 0 && unit_heal_divisors[units[k]] != 0x42) {
+            if (unit_types[unit_list[units[k]].unit_type].race != RACE_DEATH &&
+                (unit_list[units[k]].mutations & MUTATION_UNDEAD) == 0 && unit_heal_divisors[units[k]] != 66) {
                 Heal_Unit(units[k], 0, 1);
             }
         }
@@ -1153,67 +1153,67 @@ void far Apply_Enchantment_Turn_Effects(void)
         if (wizard_records[player].casting_spell == SPELL_SPELL_OF_MASTERY) {
             Enchantment_Spell_Relations(player, SPELL_SPELL_OF_MASTERY, 2);
         }
-        if (wizard_records[player].enchantments[0] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_ETERNAL_NIGHT] > 0) {
             Enchantment_Spell_Relations(player, SPELL_ETERNAL_NIGHT, 10);
         }
-        if (wizard_records[player].enchantments[1] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_EVIL_OMENS] > 0) {
             Enchantment_Spell_Relations(player, SPELL_EVIL_OMENS, 10);
         }
-        if (wizard_records[player].enchantments[2] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_ZOMBIE_MASTERY] > 0) {
             Enchantment_Spell_Relations(player, SPELL_ZOMBIE_MASTERY, 10);
         }
-        if (wizard_records[player].enchantments[3] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_AURA_OF_MAJESTY] > 0) {
             Enchantment_Spell_Relations(player, SPELL_AURA_OF_MAJESTY, 10);
         }
-        if (wizard_records[player].enchantments[4] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_WIND_MASTERY] > 0) {
             Enchantment_Spell_Relations(player, SPELL_WIND_MASTERY, 10);
         }
-        if (wizard_records[player].enchantments[5] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_SUPPRESS_MAGIC] > 0) {
             Enchantment_Spell_Relations(player, SPELL_SUPPRESS_MAGIC, 10);
         }
-        if (wizard_records[player].enchantments[6] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_TIME_STOP] > 0) {
             Enchantment_Spell_Relations(player, SPELL_TIME_STOP, 10);
         }
-        if (wizard_records[player].enchantments[7] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_NATURE_AWARENESS] > 0) {
             Enchantment_Spell_Relations(player, SPELL_NATURE_AWARENESS, 10);
         }
-        if (wizard_records[player].enchantments[8] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_NATURES_WRATH] > 0) {
             Enchantment_Spell_Relations(player, SPELL_NATURES_WRATH, 10);
         }
-        if (wizard_records[player].enchantments[9] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_HERB_MASTERY] > 0) {
             Enchantment_Spell_Relations(player, SPELL_HERB_MASTERY, 10);
         }
-        if (wizard_records[player].enchantments[10] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_CHAOS_SURGE] > 0) {
             Enchantment_Spell_Relations(player, SPELL_CHAOS_SURGE, 10);
         }
-        if (wizard_records[player].enchantments[11] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_DOOM_MASTERY] > 0) {
             Enchantment_Spell_Relations(player, SPELL_DOOM_MASTERY, 10);
         }
-        if (wizard_records[player].enchantments[12] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_GREAT_WASTING] > 0) {
             Great_Wasting_Corrupt_Land(player);
             Enchantment_Spell_Relations(player, SPELL_GREAT_WASTING, 10);
         }
-        if (wizard_records[player].enchantments[13] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_METEOR_STORM] > 0) {
             Meteor_Storm_Strike(player);
             Enchantment_Spell_Relations(player, SPELL_METEOR_STORM, 10);
         }
-        if (wizard_records[player].enchantments[14] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_ARMAGEDDON] > 0) {
             Armageddon_Raise_Volcanoes(player);
             Enchantment_Spell_Relations(player, SPELL_ARMAGEDDON, 10);
         }
-        if (wizard_records[player].enchantments[15] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_TRANQUILITY] > 0) {
             Enchantment_Spell_Relations(player, SPELL_TRANQUILITY, 10);
         }
-        if (wizard_records[player].enchantments[16] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_LIFE_FORCE] > 0) {
             Enchantment_Spell_Relations(player, SPELL_LIFE_FORCE, 10);
         }
-        if (wizard_records[player].enchantments[17] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_CRUSADE] > 0) {
             Enchantment_Spell_Relations(player, SPELL_CRUSADE, 10);
         }
-        if (wizard_records[player].enchantments[18] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_JUST_CAUSE] > 0) {
             Enchantment_Spell_Relations(player, SPELL_JUST_CAUSE, 10);
         }
-        if (wizard_records[player].enchantments[19] > 0) {
+        if (wizard_records[player].enchantments[GLOBAL_HOLY_ARMS] > 0) {
             Enchantment_Spell_Relations(player, SPELL_HOLY_ARMS, 10);
         }
     }
@@ -1240,7 +1240,7 @@ void far End_Of_Turn_Unit_Effects(void)
 
     for (i = 0; i < unit_count; i++) {
         /* Herb Mastery (global enchantment 9) heals all but Death and undead units fully */
-        if (wizard_records[unit_list[i].owner].enchantments[9] > 0 && unit_types[unit_list[i].unit_type].race != 20 &&
+        if (wizard_records[unit_list[i].owner].enchantments[GLOBAL_HERB_MASTERY] > 0 && unit_types[unit_list[i].unit_type].race != RACE_DEATH &&
             (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {
             unit_list[i].damage = 0;
         }
@@ -1371,7 +1371,7 @@ int far Disband_Cheap_Units(void)
     if (game_turn % 25 == 0) {
         Compute_Average_Unit_Costs();
         for (i = 0; i < city_count; i++) {
-            if (city_list[i].owner != 5 /* neutral */ && city_list[i].owner != 0 /* human */) {
+            if (city_list[i].owner != PLAYER_NEUTRAL /* neutral */ && city_list[i].owner != 0 /* human */) {
                 List_City_Garrison(i, &num_units, units);
                 for (k = 0; k < num_units; k++) {
                     in_garrison[units[k]] = 1;
@@ -1388,7 +1388,7 @@ int far Disband_Cheap_Units(void)
         }
     } else {
         for (i = 0; i < city_count; i++) {
-            if (city_list[i].owner != 5 && city_list[i].owner != 0) {
+            if (city_list[i].owner != PLAYER_NEUTRAL && city_list[i].owner != 0) {
                 List_City_Garrison(i, &num_units, units);
                 for (k = 0; k < num_units; k++) {
                     in_garrison[units[k]] = 1;
@@ -1397,14 +1397,14 @@ int far Disband_Cheap_Units(void)
         }
     }
     /* not Create Outpost or Meld With Node units, Construction units, ships or heroes (unit types
-       up to 0x23, the Trireme); scratch_count counts those disbanded */
+       up to UNIT_TRIREME); scratch_count counts those disbanded */
     scratch_count = 0;
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
         type = unit_list[i].unit_type;
-        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
+        if (owner > 0 && owner < PLAYER_NEUTRAL && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
             !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) && unit_types[type].construction == 0 &&
-            unit_types[type].transport_capacity == 0 && type > 0x23 &&
+            unit_types[type].transport_capacity == 0 && type > UNIT_TRIREME &&
             unit_types[type].cost < wizard_records[owner].average_unit_cost / 2 && in_garrison[i] == 0) {
             Remove_Unit(i, 0);
             scratch_count++;
@@ -1433,7 +1433,7 @@ void far Compute_Average_Unit_Costs(void)
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
         type = unit_list[i].unit_type;
-        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
+        if (owner > 0 && owner < PLAYER_NEUTRAL && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
             !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) && unit_types[type].construction == 0 &&
             unit_types[type].transport_capacity == 0) {
             cost_sum[owner] += unit_types[type].cost;

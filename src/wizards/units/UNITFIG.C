@@ -277,7 +277,7 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
             Select_Summoning_Circle_Group();
         }
     }
-    if (unit_list[unit].owner == -1)
+    if (unit_list[unit].owner == PLAYER_NONE)
         return 1;
     return 0;
 }
@@ -348,7 +348,7 @@ void far Unused_Disband_Stranded_Unit(int unit)
             passengers = 0;
             for (i = 0; i < group_count; i++) {
                 /* heroes (unit types 0-34) and ships are not passengers */
-                if (unit_list[group[i]].unit_type <= 34 || unit_types[unit_list[group[i]].unit_type].transport_capacity > 0)
+                if (unit_list[group[i]].unit_type <= UNIT_HERO_CHOSEN || unit_types[unit_list[group[i]].unit_type].transport_capacity > 0)
                     continue;
                 if (passengers > capacity && (Unit_Can_Cross_Water(group[i]) == 1 || Items_Give_Water_Walking(group[i]) == 1
                     || Unit_Is_Flying(group[i]) == 1 || Items_Give_Flight(group[i]) == 1))
@@ -379,7 +379,7 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
 
     n = 0;
     *passenger_count = 0;
-    if (unit_list[unit].owner == -1)
+    if (unit_list[unit].owner == PLAYER_NONE)
         return 0;
     carries_group = 0;
     if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1) {

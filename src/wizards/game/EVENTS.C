@@ -137,7 +137,7 @@ int far Roll_Random_Event(void)
             else {
                 List_City_Garrison(city, &garrison_count, garrison);
                 for (i = 0; i < garrison_count && event == 8; i++) {
-                    if (unit_types[unit_list[garrison[i]].unit_type].race >= 15) fantastic_units++;
+                    if (unit_types[unit_list[garrison[i]].unit_type].race >= RACE_ARCANE) fantastic_units++;
                     else normal_units++;
                     if (unit_list[garrison[i]].hero_idx > -1) event = -1;
                 }
@@ -320,11 +320,11 @@ void far Apply_Random_Events(void)
         city = random_events->marriage_city;
         List_First_9_Units_At(city_list[city].x, city_list[city].y, city_list[city].plane, &unit_count, units);
         for (i = 0; i < unit_count; i++) {
-            if (unit_list[units[i]].owner != -1)
+            if (unit_list[units[i]].owner != PLAYER_NONE)
                 unit_list[units[i]].owner = player;
         }
         city_list[city].owner = player;
-        city_list[city].producing = 1;
+        city_list[city].producing = BUILDING_TRADE_GOODS;
         city_list[city].production_accumulated = 0;
         city_list[city].sold_building = 0;
         if (player == human_player)
@@ -408,9 +408,9 @@ void far Apply_Random_Events(void)
         else event_message_variant = 4;
         List_City_Garrison(event_city, &unit_count, units);
         for (i = 0; i < unit_count; i++) {   /* fantastic units leave; the rest go over to the rebels */
-            if (unit_types[unit_list[units[i]].unit_type].race >= 15)
+            if (unit_types[unit_list[units[i]].unit_type].race >= RACE_ARCANE)
                 Disband_Unit(units[i]);
-            else unit_list[units[i]].owner = 5;
+            else unit_list[units[i]].owner = PLAYER_NEUTRAL;
         }
         Change_City_Owner(event_city, 5);
         Show_Random_Event();

@@ -81,7 +81,7 @@ int far Cast_Combat_Spell(int caster)
             do {
                 Save_Combat_Spell_Book_Screen();
                 spell = Run_Combat_Spell_Book(caster, &slot);
-                if (spell <= 0 || spell_data[spell].type < 0x11) {
+                if (spell <= 0 || spell_data[spell].type < 17) {
                     screen_transition = 3;
                     Save_Combat_Spell_Book_Screen();
                 }
@@ -101,7 +101,7 @@ int far Cast_Combat_Spell(int caster)
            own item's spell. heroes is indexed by player, the side the hero fights for, not by its
            own wizard, here and in the charge tests below (and in Run_Combat_Spell_Book).
            Fixed in CP 1.60 (W721FIX). */
-        if (caster < 20 && battle_units[caster].charges > 0 && battle_units[caster].action == 0x6b)
+        if (caster < 20 && battle_units[caster].charges > 0 && battle_units[caster].action == 107)
             spell = item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell;
         else
             spell = AI_Choose_Combat_Spell(caster);
@@ -181,7 +181,7 @@ int far Cast_Combat_Spell(int caster)
                 n = 0x15;
                 counter_player = combat_defender;
             } else {
-                n = 0x14;
+                n = 20;
                 counter_player = combat_attacker;
             }
             if (combat_wide_enchantments[n] > 0) {
@@ -239,7 +239,7 @@ int far Cast_Combat_Spell(int caster)
                 n = -1;
 
             if (n > -1 && spell > -1 && spell_data[spell].realm != n) {
-                if (Roll_Spell_Fizzle(0x32, strength, player, spell_data[spell].realm)) {
+                if (Roll_Spell_Fizzle(50, strength, player, spell_data[spell].realm)) {
                     Set_Draw_To_Back_Page();
                     Draw_Combat_Screen();
                     Show_Back_Page();
@@ -249,7 +249,7 @@ int far Cast_Combat_Spell(int caster)
                         /* BUG: a wizard's spell with additional power that a node fizzles costs its full
                            strength, without the wizard's cost reduction. The wizard pays strength, not cost,
                            which the cast and Counter Magic's fizzle charge; only for additional power
-                           (type 0x11 and up) does strength differ from cost. Fixed in CP 1.60 (W720FIX). */
+                           (type 17 and up) does strength differ from cost. Fixed in CP 1.60 (W720FIX). */
                         n = Combat_Cost_Multiplier(caster - 20);
                         wizard_records[caster - 20].combat_skill_left -= strength;
                         wizard_records[caster - 20].mana -= strength * n / 10;
@@ -278,8 +278,8 @@ int far Cast_Combat_Spell(int caster)
 
     if (spell > 0) {
         /* combat enchantments (types 10 and 21), city enchantments, type 19 and Animate Dead take no aim */
-        if (spell_data[spell].type != 10 && spell_data[spell].type != 0x15 &&
-            spell_data[spell].type != 0x13 && spell_data[spell].type != 2 && spell != SPELL_ANIMATE_DEAD) {
+        if (spell_data[spell].type != 10 && spell_data[spell].type != 21 &&
+            spell_data[spell].type != 19 && spell_data[spell].type != 2 && spell != SPELL_ANIMATE_DEAD) {
             if (player == 0 && auto_combat == 0) {
                 target = Select_Combat_Spell_Target(spell, &n, &target_y);
             } else {
@@ -331,7 +331,7 @@ int far Cast_Combat_Spell(int caster)
            without checking that ranged_attack_type is magical. Fixed in CP 1.60 (W705FIX). */
         if (mana < 3 && battle_units[caster].ammo == 0) {
             battle_units[caster].range = 0;
-            battle_units[caster].ranged_attack_type = -1;
+            battle_units[caster].ranged_attack_type = RANGED_NONE;
         }
     }
     return result;
@@ -363,12 +363,12 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
     x = 16;
     y = 12;
     for (i = 0; i < 6; i++)
-        spell_fields[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+        spell_fields[i] = Add_Click_Area(x + 16, y + i * 22 + 17, x + 137, y + i * 22 + 34, "", -1);
     for (i = 0; i < 6; i++)
-        spell_fields[i + 6] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
-    close_button = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, (char *)-1, -1);
-    next_button = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
-    prev_button = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
+        spell_fields[i + 6] = Add_Click_Area(x + 148, y + i * 22 + 17, x + 268, y + i * 22 + 34, "", -1);
+    close_button = Add_Click_Area(x + 159, y + 154, x + 177, y + 183, (char *)-1, -1);
+    next_button = Add_Click_Area(x + 259, y + 2, x + 272, y + 15, "F", -1);
+    prev_button = Add_Click_Area(x + 13, y + 2, x + 26, y + 14, "B", -1);
     done = 0;
     while (done == 0) {
         input = Get_Input();
@@ -469,12 +469,12 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             x = 16;
             y = 12;
             for (i = 0; i < 6; i++)
-                spell_fields[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+                spell_fields[i] = Add_Click_Area(x + 16, y + i * 22 + 17, x + 137, y + i * 22 + 34, "", -1);
             for (i = 0; i < 6; i++)
-                spell_fields[i + 6] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
-            close_button = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, "\x1b", -1);
-            next_button = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
-            prev_button = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
+                spell_fields[i + 6] = Add_Click_Area(x + 148, y + i * 22 + 17, x + 268, y + i * 22 + 34, "", -1);
+            close_button = Add_Click_Area(x + 159, y + 154, x + 177, y + 183, "\x1b", -1);
+            next_button = Add_Click_Area(x + 259, y + 2, x + 272, y + 15, "F", -1);
+            prev_button = Add_Click_Area(x + 13, y + 2, x + 26, y + 14, "B", -1);
             Set_Draw_To_Back_Page();
             Draw_Combat_Spell_Book_Screen();
             Show_Back_Page();
@@ -497,7 +497,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
    only when all 10 are.
    Changed in CP 1.60 (W473FEAT): a unit can be summoned in combat while there are fewer than 2000
    units instead of 1000.
-   Changed in CP 1.60 (W677FIX): Dispel Evil (0x86) is refused as Star Fires is when no enemy Death
+   Changed in CP 1.60 (W677FIX): Dispel Evil (134) is refused as Star Fires is when no enemy Death
    or Chaos unit is in the combat.
    Changed in CP 1.60 (W704FIX): Word of Recall is refused at the player's Summoning Circle, as
    Recall Hero is, and after the Magic Vortex warning no other check follows. */
@@ -506,17 +506,17 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     int i, found, cannot_cast, num_own_units;
 
     cannot_cast = 0;
-    if (spell == 0x29a)                 /* 666, a stand-in value; the spell book never gives it */
+    if (spell == 666)                 /* 666, a stand-in value; the spell book never gives it */
         return 1;
     if (spell <= 0)                     /* cancelled */
         return 0;
     if (spell == SPELL_MAGIC_VORTEX && num_vortexes == 10) {          /* Magic Vortex: all 10 vortexes in play */
-        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4c, 1, 0x96);
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 76, 1, 150);
         Show_Alt_Warning(message_buffer);
         cannot_cast = 1;
     }
     if (spell == SPELL_WORD_OF_RECALL && wizard_records[0].casting_spell == SPELL_SPELL_OF_RETURN) {
-        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 85, 1, 150);
         Show_Alt_Warning(message_buffer);
         cannot_cast = 1;
     }
@@ -526,11 +526,11 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     if (spell == SPELL_RECALL_HERO) {
         found = 0;
         if (wizard_records[0].casting_spell == SPELL_SPELL_OF_RETURN) {  /* banished: casting Spell of Return */
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 85, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         } else if (combat_x == wizard_records[0].summoning_circle_x && combat_y == wizard_records[0].summoning_circle_y && combat_plane == wizard_records[0].summoning_circle_plane) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4d, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 77, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         } else {
@@ -538,7 +538,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
                 if (battle_units[i].owner == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1)
                     found = 1;
             if (found == 0) {                           /* no hero of the player's */
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4e, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 78, 1, 150);
                 Show_Alt_Warning(message_buffer);
                 cannot_cast = 1;
             }
@@ -547,10 +547,10 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     if (spell == SPELL_STAR_FIRES) {                    /* Star Fires: needs an enemy Death or Chaos unit */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
-            if (battle_units[i].owner != 0 && (battle_units[i].race == 0x14 || battle_units[i].race == 0x12))
+            if (battle_units[i].owner != 0 && (battle_units[i].race == RACE_DEATH || battle_units[i].race == RACE_CHAOS))
                 found = 1;
         if (found == 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4f, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 79, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         }
@@ -559,21 +559,21 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
         found = 0;
         num_own_units = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner == 0)
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == 0)
                 num_own_units++;
             /* fallen but not destroyed (6), and not a Death creature, an enemy with Magic Immunity,
                a hero or a combat summon (plane 9) */
-            if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 0x14 &&
+            if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].status != BATTLE_GONE && battle_units[i].race != RACE_DEATH &&
                 ((battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) == 0 || battle_units[i].owner == 0) &&
                 unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9)
                 found = 1;
         }
         if (found == 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x50, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 80, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         } else if (num_own_units == 9) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 84, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         }
@@ -582,72 +582,72 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
         found = 0;
         num_own_units = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 0 && battle_units[i].owner == 0)
+            if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == 0)
                 num_own_units++;
-            if (battle_units[i].status > 0 && battle_units[i].owner == 0 && battle_units[i].race < 0xf &&
-                battle_units[i].status != 6 && unit_list[battle_units[i].unit_idx].plane != 9)
+            if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner == 0 && battle_units[i].race < RACE_ARCANE &&
+                battle_units[i].status != BATTLE_GONE && unit_list[battle_units[i].unit_idx].plane != 9)
                 found = 1;
         }
         if (found == 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x51, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 81, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         } else if (num_own_units == 9) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 84, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         }
     }
     /* a combat enchantment (not Holy Word, Death Spell, Flame Strike or Call Chaos) already on the player's side */
     /* BUG: the player cannot cast Mass Healing while True Light is on the player's side. Mass Healing
-       (0x95), an instant spell like these four, is not excepted, and its effect value names True
+       (149), an instant spell like these four, is not excepted, and its effect value names True
        Light's entry. Fixed in CP 1.60 (W370FIX). */
-    if ((spell_data[spell].type == 10 || spell_data[spell].type == 0x15) &&
+    if ((spell_data[spell].type == 10 || spell_data[spell].type == 21) &&
         spell != SPELL_HOLY_WORD && spell != SPELL_DEATH_SPELL && spell != SPELL_FLAME_STRIKE && spell != SPELL_CALL_CHAOS) {
         if (combat_attacker == 0)       /* found here is the player's side: 0 attacker, 1 defender */
             found = 0;
         else
             found = 1;
         if (combat_wide_enchantments[spell_data[spell].effect.w + found] > 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x52, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 82, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         }
     }
-    if (spell_data[spell].type == 0xf) {                /* for own non-fantastic units only */
+    if (spell_data[spell].type == 15) {                /* for own non-fantastic units only */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
-            if (battle_units[i].owner == 0 && battle_units[i].race < 0xf)
+            if (battle_units[i].owner == 0 && battle_units[i].race < RACE_ARCANE)
                 found = 1;
         if (found == 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 83, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         }
     }
-    if (spell_data[spell].type == 0x10) {               /* for enemy non-fantastic units only */
+    if (spell_data[spell].type == 16) {               /* for enemy non-fantastic units only */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
-            if (battle_units[i].owner != 0 && battle_units[i].race < 0xf)
+            if (battle_units[i].owner != 0 && battle_units[i].race < RACE_ARCANE)
                 found = 1;
         if (found == 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 83, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         }
     }
     if (spell_data[spell].type == 0) {                  /* summoning */
         if (unit_count == 1000) {                       /* the unit list is full */
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 50, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
         } else {
             num_own_units = 0;
             for (i = 0; i < num_battle_units; i++)
-                if (battle_units[i].owner == 0 && battle_units[i].status == 0)
+                if (battle_units[i].owner == 0 && battle_units[i].status == BATTLE_ACTIVE)
                     num_own_units++;
             if (num_own_units == 9) {
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 84, 1, 150);
                 Show_Alt_Warning(message_buffer);
                 cannot_cast = 1;
             }
@@ -693,7 +693,7 @@ int far Combat_Cost_Multiplier(int player)
 {
     int dy, dx, dist;
 
-    if (player == 5)
+    if (player == PLAYER_NEUTRAL)
         return 1;
     if (wizard_fortresses[player].plane != combat_plane) {
         dist = 30;
@@ -739,7 +739,7 @@ int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
         for (y = 0; y < 22; y++) {
             score = 0;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].owner != player && battle_units[i].status == 0 &&
+                if (battle_units[i].owner != player && battle_units[i].status == BATTLE_ACTIVE &&
                     (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
                     (battle_units[i].movement_flags & ABILITY_MERGING) == 0 &&
                     (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0 &&
@@ -752,7 +752,7 @@ int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
                     } else if (dy <= 2)
                         score = score + 3 - dy;
                 }
-                if (battle_units[i].owner == player && battle_units[i].status == 0 &&
+                if (battle_units[i].owner == player && battle_units[i].status == BATTLE_ACTIVE &&
                     (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
                     (battle_units[i].movement_flags & ABILITY_MERGING) == 0 &&
                     (battle_units[i].movement_flags & ABILITY_TELEPORTING) == 0 &&
@@ -823,7 +823,7 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
     result = -1;
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
-        if (battle_units[i].owner != player && battle_units[i].status == 0 &&
+        if (battle_units[i].owner != player && battle_units[i].status == BATTLE_ACTIVE &&
             (battle_units[i].movement_flags & ABILITY_FLYING) == 0 &&
             (battle_units[i].movement_flags & ABILITY_MERGING) == 0 &&
             (battle_units[i].abilities & ABILITY_NON_CORPOREAL) == 0) {
@@ -882,7 +882,7 @@ int far Unused_Pick_Unit_To_Heal(int player)
     result = -1;
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
-        if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].cost >= 200) {
+        if (battle_units[i].owner == player && battle_units[i].status == BATTLE_ACTIVE && battle_units[i].cost >= 200) {
             score = Battle_Unit_Rating(i);
             full_hits = battle_units[i].max_figures * battle_units[i].hit_points;
             hits_left = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
@@ -913,7 +913,7 @@ int far Pick_Recall_Hero_Target(int player)
         return result;
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
-        if (battle_units[i].owner == player && battle_units[i].status == 0 &&
+        if (battle_units[i].owner == player && battle_units[i].status == BATTLE_ACTIVE &&
             unit_list[battle_units[i].unit_idx].hero_idx > -1) {
             score = Battle_Unit_Rating(i);
             full_hits = battle_units[i].max_figures * battle_units[i].hit_points;

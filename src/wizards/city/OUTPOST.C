@@ -26,7 +26,7 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
             if (owner == human_player) {
                 Fade_Music_And_Stop_Sound();
                 if (event_music == 1) {
-                    music = Load_LBX_Entry_Into_Space("MUSIC", 0x6b, music_buf);
+                    music = Load_LBX_Entry_Into_Space("MUSIC", 107, music_buf);
                     Play_Music_Or_Sound(music);
                 }
                 Run_Outpost_Screen(1, -1, -1);
@@ -37,7 +37,7 @@ int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers
                 Pick_City_Name(city_list[city].race, &city_list[city]);
             }
             for (wizard = 0; wizard < num_players; wizard++) {
-                if (wizard_records[wizard].enchantments[23] > 0) {  /* Awareness */
+                if (wizard_records[wizard].enchantments[GLOBAL_AWARENESS] > 0) {
                     if (wizard == human_player)
                         Explore_Scouting_Range(x, y, plane, 1);
                     else
@@ -106,8 +106,8 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
                 group_unit_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             }
         }
-        Add_City_Spell_List_Controls(x + 0x72, y + 0x36);
-        close_control = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
+        Add_City_Spell_List_Controls(x + 114, y + 54);
+        close_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         input = Get_Input();
         if (input == close_control) {
             Play_Click_Sound();
@@ -207,13 +207,13 @@ void far Draw_Outpost_Screen(void)
     x = 30;
     y = 50;
     Reset_Window();
-    help_regions[0].help_entry = race_types[city_list[cur_city].race].house_type + 0x1f8;
+    help_regions[0].help_entry = race_types[city_list[cur_city].race].house_type + 504;
     Set_Draw_To_Back_Page();
     Draw_Picture(x, y, outpost_background_picture);
     Draw_Outpost_View(cur_city, x + 185, y + 30);
     Reset_Window();
     if (num_outpost_units > 0) help_regions[1].help_entry = -1;
-    else help_regions[1].help_entry = 0x1f6;
+    else help_regions[1].help_entry = 502;
     for (i = 0; i < num_outpost_units; i++) {
         Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
         Draw_Unit_Picture(x1, y1, outpost_units[i], 1);

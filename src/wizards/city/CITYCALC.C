@@ -16,7 +16,7 @@ void far Build_Road(int x, int y, int plane)
     /* written out in full: |= and &= compile differently */
     square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_ROAD;
     square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ENCHANTED_ROAD;
-    if (plane == 1) {
+    if (plane == PLANE_MYRROR) {
         Enchant_Road_Square(x, y, plane);
     }
 }
@@ -99,7 +99,7 @@ int far City_Terrain_Food(int city)
     for (k = 0; k < num_squares; k++) {
         quarters += Square_Food_In_Quarters(xs[k], ys[k], plane);
     }
-    if ((signed char)city_list[city].city_spells[0x11] > 0) {   /* Gaia's Blessing */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
         quarters = quarters * 3 / 2;
     }
     return quarters / 4;
@@ -187,21 +187,21 @@ int far City_Food(int city)
     if (city_list[city].farmers > city_list[city].population) {
         city_list[city].farmers = city_list[city].population;
     }
-    food = (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0)
+    food = (city_list[city].race == RACE_HALFLING || city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == REPLACED)
         ? city_list[city].farmers * 3 : city_list[city].farmers * 2;   /* Halfling, Animists Guild */
-    if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+    if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
         food += 2;
     }
-    if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
         food /= 2;
     }
     if (food > terrain_food) {
         food = terrain_food + (food - terrain_food) / 2;
     }
-    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+    if (city_list[city].buildings[BUILDING_GRANARY] == BUILT || city_list[city].buildings[BUILDING_GRANARY] == REPLACED) {
         food += 2;
     }
-    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+    if (city_list[city].buildings[BUILDING_FARMERS_MARKET] == BUILT || city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) {
         food += 3;
     }
     food += City_Wild_Game_Food(city);
@@ -214,13 +214,13 @@ int far City_Maximum_Population(int city)
     int max_population;
 
     max_population = City_Terrain_Food(city);
-    if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
         max_population /= 2;
     }
-    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+    if (city_list[city].buildings[BUILDING_GRANARY] == BUILT || city_list[city].buildings[BUILDING_GRANARY] == REPLACED) {
         max_population += 2;
     }
-    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+    if (city_list[city].buildings[BUILDING_FARMERS_MARKET] == BUILT || city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) {
         max_population += 3;
     }
     max_population += City_Wild_Game_Food(city);
@@ -252,13 +252,13 @@ int far City_Production(int city)
         city_list[city].farmers = city_list[city].population;
     }
     workers = city_list[city].population - city_list[city].farmers - City_Rebels(city);
-    if (city_list[city].race == 4 || city_list[city].race == 9) {   /* Dwarven, Klackon */
+    if (city_list[city].race == RACE_DWARVEN || city_list[city].race == RACE_KLACKON) {
         half_points_per_worker = 6;
     } else {
         half_points_per_worker = 4;
     }
     production = (workers * half_points_per_worker + city_list[city].farmers + 1) / 2;
-    if ((signed char)city_list[city].city_spells[0x11] > 0) {   /* Gaia's Blessing */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
         gaias_blessing = 1;
     } else {
         gaias_blessing = 0;
@@ -267,23 +267,23 @@ int far City_Production(int city)
     for (k = 0; k < num_squares; k++) {
         percent += Square_Production_Bonus(xs[k], ys[k], plane, gaias_blessing);
     }
-    if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+    if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
         percent += 25;
     }
-    if (city_list[city].buildings[0x0F] == 1 || city_list[city].buildings[0x0F] == 0) {   /* Sawmill */
+    if (city_list[city].buildings[BUILDING_SAWMILL] == BUILT || city_list[city].buildings[BUILDING_SAWMILL] == REPLACED) {
         percent += 25;
     }
-    if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {   /* Miners Guild */
+    if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
         percent += 50;
     }
-    if (city_list[city].buildings[0x21] == 1 || city_list[city].buildings[0x21] == 0) {   /* Mechanicians Guild */
+    if (city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == REPLACED) {
         percent += 50;
     }
-    if ((signed char)city_list[city].city_spells[0x12] > 0) {   /* Inspirations */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
         percent += 100;
     }
     production = (long)production * percent / 100;
-    if ((signed char)city_list[city].city_spells[0x04] > 0) {   /* Cursed Lands */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] > 0) {
         production = (production + 1) / 2;
     }
     return production;
@@ -310,35 +310,35 @@ int far City_Gold(int city)
     plane = city_list[city].plane;
     num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
     percent = Road_Gold_Bonus(city) + Square_Gold_Bonus(city_list[city].x, city_list[city].y, city_list[city].plane);
-    if (city_list[city].race == 11) {   /* Nomad */
+    if (city_list[city].race == RACE_NOMAD) {
         percent += 50;
     }
     if (city_list[city].population * 3 < percent) {
         percent = city_list[city].population * 3;
     }
-    if (city_list[city].buildings[0x1C] == 1 || city_list[city].buildings[0x1C] == 0) {   /* Merchants Guild */
+    if (city_list[city].buildings[BUILDING_MERCHANTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MERCHANTS_GUILD] == REPLACED) {
         percent += 100;
     }
-    if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {
+    if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
         miners_guild = 1;
     } else {
         miners_guild = 0;
     }
-    if (city_list[city].buildings[0x1B] == 1 || city_list[city].buildings[0x1B] == 0) {   /* Bank */
+    if (city_list[city].buildings[BUILDING_BANK] == BUILT || city_list[city].buildings[BUILDING_BANK] == REPLACED) {
         percent += 50;
     }
-    if (city_list[city].buildings[0x1A] == 1 || city_list[city].buildings[0x1A] == 0) {   /* Marketplace */
+    if (city_list[city].buildings[BUILDING_MARKETPLACE] == BUILT || city_list[city].buildings[BUILDING_MARKETPLACE] == REPLACED) {
         percent += 50;
     }
-    if ((signed char)city_list[city].city_spells[0x13] > 0) {   /* Prosperity */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
         percent += 100;
     }
-    if (owner == 5) {
+    if (owner == PLAYER_NEUTRAL) {
         gold = city_list[city].population - City_Rebels(city);
     } else {
         gold = (city_list[city].population - City_Rebels(city)) * wizard_records[owner].tax_rate / 2;
     }
-    if (city_list[city].race == 4) {   /* Dwarven */
+    if (city_list[city].race == RACE_DWARVEN) {
         gold += gold;
         dwarven = 1;
     } else {
@@ -348,7 +348,7 @@ int far City_Gold(int city)
         gold += Square_Terrain_Special_Gold(xs[k], ys[k], plane, miners_guild, dwarven);
     }
     gold = gold * (percent + 100L) / 100;
-    if (city_list[city].producing == 1) {   /* Trade Goods */
+    if (city_list[city].producing == BUILDING_TRADE_GOODS) {
         gold += city_list[city].production / 2;
     }
     if (gold > 255) {
@@ -364,20 +364,20 @@ int far City_Research(int city)
     int research;
 
     owner = city_list[city].owner;
-    if (city_list[city].population == 0 || owner == 5) {
+    if (city_list[city].population == 0 || owner == PLAYER_NEUTRAL) {
         return 0;
     }
     research = 0;
-    if (city_list[city].buildings[0x10] == 1 || city_list[city].buildings[0x10] == 0) {   /* Library */
+    if (city_list[city].buildings[BUILDING_LIBRARY] == BUILT || city_list[city].buildings[BUILDING_LIBRARY] == REPLACED) {
         research += 2;
     }
-    if (city_list[city].buildings[0x11] == 1 || city_list[city].buildings[0x11] == 0) {   /* Sages Guild */
+    if (city_list[city].buildings[BUILDING_SAGES_GUILD] == BUILT || city_list[city].buildings[BUILDING_SAGES_GUILD] == REPLACED) {
         research += 3;
     }
-    if (city_list[city].buildings[0x14] == 1 || city_list[city].buildings[0x14] == 0) {   /* University */
+    if (city_list[city].buildings[BUILDING_UNIVERSITY] == BUILT || city_list[city].buildings[BUILDING_UNIVERSITY] == REPLACED) {
         research += 5;
     }
-    if (city_list[city].buildings[0x15] == 1 || city_list[city].buildings[0x15] == 0) {   /* Wizards Guild */
+    if (city_list[city].buildings[BUILDING_WIZARDS_GUILD] == BUILT || city_list[city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
         research += 8;
     }
     return research;
@@ -403,7 +403,7 @@ int far City_Power(int city)
     if (random_events->mana_short_status == 2) {
         return 0;
     }
-    if (city_list[city].population == 0 || owner == 5) {
+    if (city_list[city].population == 0 || owner == PLAYER_NEUTRAL) {
         return 0;
     }
     religious = 0;
@@ -411,57 +411,57 @@ int far City_Power(int city)
     if (wizard_records[owner].divine_power != 0 || wizard_records[owner].infernal_power != 0) {
         percent = 150;
     }
-    if (city_list[city].city_spells[0x02] != 0) {   /* Dark Rituals */
+    if (city_list[city].city_spells[CITY_SPELL_DARK_RITUALS] != 0) {
         percent *= 2;
     }
-    if (city_list[city].buildings[0x16] == 1 || city_list[city].buildings[0x16] == 0) {   /* Shrine */
+    if (city_list[city].buildings[BUILDING_SHRINE] == BUILT || city_list[city].buildings[BUILDING_SHRINE] == REPLACED) {
         religious++;
     }
-    if (city_list[city].buildings[0x17] == 1 || city_list[city].buildings[0x17] == 0) {   /* Temple */
+    if (city_list[city].buildings[BUILDING_TEMPLE] == BUILT || city_list[city].buildings[BUILDING_TEMPLE] == REPLACED) {
         religious += 2;
     }
-    if (city_list[city].buildings[0x18] == 1 || city_list[city].buildings[0x18] == 0) {   /* Parthenon */
+    if (city_list[city].buildings[BUILDING_PARTHENON] == BUILT || city_list[city].buildings[BUILDING_PARTHENON] == REPLACED) {
         religious += 3;
     }
-    if (city_list[city].buildings[0x19] == 1 || city_list[city].buildings[0x19] == 0) {   /* Cathedral */
+    if (city_list[city].buildings[BUILDING_CATHEDRAL] == BUILT || city_list[city].buildings[BUILDING_CATHEDRAL] == REPLACED) {
         religious += 4;
     }
     /* BUG: Evil Presence takes none of the city's power from its Shrine, Temple, Parthenon and
        Cathedral, though the spell is meant to unless the owner has Death spell books, as
        City_Rebels takes their calming away and City_Power_Breakdown shows a loss. City_Power never
-       looks at city_spells[0x03]; percent was meant to be 0 under it for an owner without
-       spell_books[4]. */
+       looks at city_spells[CITY_SPELL_EVIL_PRESENCE]; percent was meant to be 0 under it for an owner without
+       spell_books[REALM_DEATH]. */
     religious = religious * percent / 100;
     power = religious;
-    if (city_list[city].buildings[0x13] == 1 || city_list[city].buildings[0x13] == 0) {   /* Alchemists Guild */
+    if (city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == REPLACED) {
         power += 3;
     }
-    if (city_list[city].buildings[0x15] == 1 || city_list[city].buildings[0x15] == 0) {   /* Wizards Guild */
+    if (city_list[city].buildings[BUILDING_WIZARDS_GUILD] == BUILT || city_list[city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
         power -= 3;
     }
     plane = city_list[city].plane;
-    if (city_list[city].race == 2) {   /* Dark Elf */
+    if (city_list[city].race == RACE_DARK_ELF) {
         power += city_list[city].population;
     }
-    if (city_list[city].race == 7 || city_list[city].race == 1 || city_list[city].race == 3) {   /* High Elf, Beastmen, Draconian */
+    if (city_list[city].race == RACE_HIGH_ELF || city_list[city].race == RACE_BEASTMEN || city_list[city].race == RACE_DRACONIAN) {
         power += city_list[city].population / 2;
     }
     if (wizard_fortresses[owner].x == city_list[city].x && wizard_fortresses[owner].y == city_list[city].y
         && wizard_fortresses[owner].plane == plane) {
-        num_spell_books = wizard_records[owner].spell_books[0] + wizard_records[owner].spell_books[1] + wizard_records[owner].spell_books[2]
-            + wizard_records[owner].spell_books[3] + wizard_records[owner].spell_books[4];
-        if (plane == 0) {
+        num_spell_books = wizard_records[owner].spell_books[REALM_NATURE] + wizard_records[owner].spell_books[REALM_SORCERY] + wizard_records[owner].spell_books[REALM_CHAOS]
+            + wizard_records[owner].spell_books[REALM_LIFE] + wizard_records[owner].spell_books[REALM_DEATH];
+        if (plane == PLANE_ARCANUS) {
             power += num_spell_books;
         } else {
             power += num_spell_books + 5;
         }
     }
-    if (city_list[city].race == 4) {   /* Dwarven */
+    if (city_list[city].race == RACE_DWARVEN) {
         dwarven = 1;
     } else {
         dwarven = 0;
     }
-    if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {   /* Miners Guild */
+    if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
         miners_guild = 1;
     } else {
         miners_guild = 0;
@@ -470,20 +470,19 @@ int far City_Power(int city)
     for (k = 0; k < num_squares; k++) {
         power += Square_Terrain_Special_Power(xs[k], ys[k], plane, miners_guild, dwarven);
     }
-    /* spell_books[3] Life, [4] Death */
-    if (wizard_records[owner].spell_books[4] != 0 && random_events->good_moon_status == 2) {
+    if (wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->good_moon_status == 2) {
         power -= religious / 2;
     }
-    if (wizard_records[owner].spell_books[3] != 0 && random_events->bad_moon_status == 2) {
+    if (wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->bad_moon_status == 2) {
         power -= religious / 2;
     }
     if (power < 0) {
         power = 0;
     }
-    if (wizard_records[owner].spell_books[3] != 0 && random_events->good_moon_status == 2) {
+    if (wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->good_moon_status == 2) {
         power += religious;
     }
-    if (wizard_records[owner].spell_books[4] != 0 && random_events->bad_moon_status == 2) {
+    if (wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->bad_moon_status == 2) {
         power += religious;
     }
     return power;
@@ -518,35 +517,35 @@ int far City_Population_Growth(int city)
         return growth;
     }
     growth = (max_population - city_list[city].population + 1) / 2 + race_types[city_list[city].race].population_growth;
-    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+    if (city_list[city].buildings[BUILDING_GRANARY] == BUILT || city_list[city].buildings[BUILDING_GRANARY] == REPLACED) {
         growth += 2;
     }
-    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+    if (city_list[city].buildings[BUILDING_FARMERS_MARKET] == BUILT || city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) {
         growth += 3;
     }
     if (city_list[city].population >= 25) {
         return 0;
     }
-    if ((signed char)city_list[city].city_spells[0x10] > 0) {   /* Stream of Life */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] > 0) {
         growth *= 2;
     }
     if (random_events->population_boom_status != 0 && random_events->population_boom_city == city) {
         growth *= 2;
     }
     percent = 0;
-    if ((signed char)city_list[city].city_spells[0x02] > 0) {   /* Dark Rituals */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_DARK_RITUALS] > 0) {
         percent -= 25;
     }
-    if (city_list[city].producing == 2) {   /* Housing: the workers' share, more with Sawmill and Builders Hall */
+    if (city_list[city].producing == BUILDING_HOUSING) {   /* Housing: the workers' share, more with Sawmill and Builders Hall */
         if (city_list[city].population == 1) {
             percent += 50;
         } else {
             percent += (city_list[city].population - City_Rebels(city) - city_list[city].farmers) * 100 / city_list[city].population;
         }
-        if (city_list[city].buildings[0x0F] == 1 || city_list[city].buildings[0x0F] == 0) {   /* Sawmill */
+        if (city_list[city].buildings[BUILDING_SAWMILL] == BUILT || city_list[city].buildings[BUILDING_SAWMILL] == REPLACED) {
             percent += 10;
         }
-        if (city_list[city].buildings[0x20] == 1 || city_list[city].buildings[0x20] == 0) {   /* Builders Hall */
+        if (city_list[city].buildings[BUILDING_BUILDERS_HALL] == BUILT || city_list[city].buildings[BUILDING_BUILDERS_HALL] == REPLACED) {
             percent += 15;
         }
         if (city_list[city].population >= 25) {
@@ -554,7 +553,7 @@ int far City_Population_Growth(int city)
         }
     }
     growth = (long)growth * (percent + 100) / 100;
-    if (city_list[city].owner == 5) {
+    if (city_list[city].owner == PLAYER_NEUTRAL) {
         /* a neutral city grows at half speed, and not beyond 2 per difficulty level */
         growth /= 2;
         if (city_list[city].population >= (game_difficulty + 1) * 2) {
@@ -586,32 +585,32 @@ int far City_Production_Cost(int city)
 
     Map_EMM_Data();
     producing = city_list[city].producing;
-    if (city_list[city].race == 4) {   /* Dwarven */
+    if (city_list[city].race == RACE_DWARVEN) {
         dwarven = 1;
     } else {
         dwarven = 0;
     }
-    if (producing < 100) {
+    if (producing < PRODUCING_UNIT) {
         cost = building_data[producing].cost;
     } else {
-        cost = unit_types[producing - 100].cost;
+        cost = unit_types[producing - PRODUCING_UNIT].cost;
         plane = city_list[city].plane;
         num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
         percent = 100;
         reducible = 1;
-        if (unit_types[producing - 100].abilities & ABILITY_PURIFY) {
+        if (unit_types[producing - PRODUCING_UNIT].abilities & ABILITY_PURIFY) {
             reducible = 0;
         }
-        if (unit_types[producing - 100].transport_capacity != 0) {
+        if (unit_types[producing - PRODUCING_UNIT].transport_capacity != 0) {
             reducible = 0;
         }
-        if (unit_types[producing - 100].spell_abilities & ABILITY_FIREBALL_SPELL) {
+        if (unit_types[producing - PRODUCING_UNIT].spell_abilities & ABILITY_FIREBALL_SPELL) {
             reducible = 0;
         }
-        if (unit_types[producing - 100].spell_abilities & ABILITY_DOOM_BOLT_SPELL) {
+        if (unit_types[producing - PRODUCING_UNIT].spell_abilities & ABILITY_DOOM_BOLT_SPELL) {
             reducible = 0;
         }
-        if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {   /* Miners Guild */
+        if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
             miners_guild = 1;
         } else {
             miners_guild = 0;
@@ -675,7 +674,7 @@ int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, 
         if (unit_list[idx].plane != plane) {
             continue;
         }
-        if (unit_list[idx].owner == 5) {
+        if (unit_list[idx].owner == PLAYER_NEUTRAL) {
             continue;
         }
         /* LATENT BUG: beside an edge of the map, units across it would be missed and a square off
@@ -746,7 +745,7 @@ int far Pick_Mercenary_Offer(int player, int unused_x, int unused_y, int unused_
     arcanus = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player) {
-            if (unit_list[i].plane == 0) {
+            if (unit_list[i].plane == PLANE_ARCANUS) {
                 arcanus = 1;
             } else {
                 myrror = 1;
@@ -755,7 +754,7 @@ int far Pick_Mercenary_Offer(int player, int unused_x, int unused_y, int unused_
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
-            if (city_list[i].plane == 0) {
+            if (city_list[i].plane == PLANE_ARCANUS) {
                 arcanus = 1;
             } else {
                 myrror = 1;
@@ -794,18 +793,18 @@ retry:   /* a goto, not a loop: a loop gives the variables other registers */
     if (unit_types[unit_type].movement_flags == 2) {   /* sails */
         goto retry;
     }
-    if (unit_type < 35) {   /* heroes */
+    if (unit_type < NUM_HERO_TYPES) {   /* heroes */
         goto retry;
     }
-    if (unit_type == 131) {
+    if (unit_type == UNIT_NOMAD_MAGICIANS) {
         goto retry;
     }
-    if (unit_types[unit_type].race == 3 && unit_types[unit_type].construction > 0) {   /* Draconian Engineers */
+    if (unit_types[unit_type].race == RACE_DRACONIAN && unit_types[unit_type].construction > 0) {   /* Draconian Engineers */
         goto retry;
     }
     /* Beastmen, Dark Elves, Draconians, Dwarves and Trolls are Myrror's races */
-    if (unit_types[unit_type].race == 1 || unit_types[unit_type].race == 2 || unit_types[unit_type].race == 3
-        || unit_types[unit_type].race == 4 || unit_types[unit_type].race == 13) {
+    if (unit_types[unit_type].race == RACE_BEASTMEN || unit_types[unit_type].race == RACE_DARK_ELF || unit_types[unit_type].race == RACE_DRACONIAN
+        || unit_types[unit_type].race == RACE_DWARVEN || unit_types[unit_type].race == RACE_TROLL) {
         if (myrror == 0) {
             goto retry;
         }
@@ -884,17 +883,17 @@ int far City_Minimum_Farmers(int city)
     Map_EMM_Data();
     population = city_list[city].population;
     food_needed = population - City_Wild_Game_Food(city);
-    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+    if (city_list[city].buildings[BUILDING_GRANARY] == BUILT || city_list[city].buildings[BUILDING_GRANARY] == REPLACED) {
         food_needed -= 2;
     }
-    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+    if (city_list[city].buildings[BUILDING_FARMERS_MARKET] == BUILT || city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) {
         food_needed -= 3;
     }
     if (food_needed <= 0) {
         return 0;
     }
     terrain_food = City_Terrain_Food(city);
-    if (city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0 || city_list[city].race == 6) {   /* Animists Guild, Halfling */
+    if (city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == REPLACED || city_list[city].race == RACE_HALFLING) {
         food_per_farmer = 3;
     } else {
         food_per_farmer = 2;
@@ -904,10 +903,10 @@ int far City_Minimum_Farmers(int city)
     while (food < food_needed && farmers < population) {
         farmers++;
         food = farmers * food_per_farmer;
-        if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+        if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
             food += 2;
         }
-        if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
+        if ((signed char)city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
             food /= 2;
         }
         if (food > terrain_food) {
@@ -937,10 +936,10 @@ void far Update_Outpost_Growth(void)
         if (city_list[city].population == 0) {   /* an outpost */
             grow_chance = City_Terrain_Food(city);
             grow_chance += race_types[city_list[city].race].outpost_growth;
-            if (city_list[city].city_spells[0x11] != 0) {   /* Gaia's Blessing */
+            if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] != 0) {
                 grow_chance += 20;
             }
-            if (city_list[city].city_spells[0x10] != 0) {   /* Stream of Life */
+            if (city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] != 0) {
                 grow_chance += 10;
             }
             plane = city_list[city].plane;
@@ -960,16 +959,16 @@ void far Update_Outpost_Growth(void)
                 }
             }
             shrink_chance = 5;
-            if (city_list[city].city_spells[0x03] != 0) {   /* Evil Presence */
+            if (city_list[city].city_spells[CITY_SPELL_EVIL_PRESENCE] != 0) {
                 shrink_chance += 5;
             }
-            if (city_list[city].city_spells[0x05] != 0) {   /* Pestilence */
+            if (city_list[city].city_spells[CITY_SPELL_PESTILENCE] != 0) {
                 shrink_chance += 10;
             }
-            if (city_list[city].city_spells[0x07] != 0) {   /* Famine */
+            if (city_list[city].city_spells[CITY_SPELL_FAMINE] != 0) {
                 shrink_chance += 10;
             }
-            if (city_list[city].city_spells[0x01] != 0) {   /* Chaos Rift */
+            if (city_list[city].city_spells[CITY_SPELL_CHAOS_RIFT] != 0) {
                 shrink_chance += 10;
             }
             /* BUG: on Hard and above, the human player's and the neutral outposts grow faster too,
@@ -1060,16 +1059,16 @@ void far Update_Astrologer_And_Historian(void)
             scores[player] = (long)scores[player] * 160 / max_score;
         }
     }
-    if (game_turn < 0x120) {
+    if (game_turn < 288) {
         for (player = 0; player < num_players; player++) {
             wizard_records[player].historian[game_turn] = scores[player];
         }
     } else {
         for (player = 0; player < num_players; player++) {
-            for (k = 0; k < 0x11F; k++) {
+            for (k = 0; k < 287; k++) {
                 wizard_records[player].historian[k] = wizard_records[player].historian[k + 1];
             }
-            wizard_records[player].historian[0x11F] = scores[player];
+            wizard_records[player].historian[287] = scores[player];
         }
     }
 }
@@ -1160,25 +1159,25 @@ int far City_Rebels(int city)
     plane = city_list[city].plane;
     unrest = tax_rate_unrest[wizard_records[owner].tax_rate]
         + racial_unrest[wizard_records[owner].capital_race][city_list[city].race] * 10;
-    if (city_list[city].city_spells[0x07] != 0) {   /* Famine */
+    if (city_list[city].city_spells[CITY_SPELL_FAMINE] != 0) {
         unrest += 25;
     }
     rebels = (long)city_list[city].population * unrest / 100;
     calmed = 0;
-    if (city_list[city].city_spells[0x03] == 0 || wizard_records[owner].spell_books[4] != 0) {
+    if (city_list[city].city_spells[CITY_SPELL_EVIL_PRESENCE] == 0 || wizard_records[owner].spell_books[REALM_DEATH] != 0) {
         /* Shrine, Temple, Parthenon and Cathedral, half again with Infernal or Divine Power;
            none under Evil Presence unless the owner has Death spell books */
         religious = 0;
-        if (city_list[city].buildings[0x16] == 1 || city_list[city].buildings[0x16] == 0) {
+        if (city_list[city].buildings[BUILDING_SHRINE] == BUILT || city_list[city].buildings[BUILDING_SHRINE] == REPLACED) {
             religious++;
         }
-        if (city_list[city].buildings[0x17] == 1 || city_list[city].buildings[0x17] == 0) {
+        if (city_list[city].buildings[BUILDING_TEMPLE] == BUILT || city_list[city].buildings[BUILDING_TEMPLE] == REPLACED) {
             religious++;
         }
-        if (city_list[city].buildings[0x18] == 1 || city_list[city].buildings[0x18] == 0) {
+        if (city_list[city].buildings[BUILDING_PARTHENON] == BUILT || city_list[city].buildings[BUILDING_PARTHENON] == REPLACED) {
             religious++;
         }
-        if (city_list[city].buildings[0x19] == 1 || city_list[city].buildings[0x19] == 0) {
+        if (city_list[city].buildings[BUILDING_CATHEDRAL] == BUILT || city_list[city].buildings[BUILDING_CATHEDRAL] == REPLACED) {
             religious++;
         }
         if (wizard_records[owner].infernal_power != 0 || wizard_records[owner].divine_power != 0) {
@@ -1186,47 +1185,47 @@ int far City_Rebels(int city)
         }
         calmed += religious;
     }
-    if (city_list[city].buildings[0x12] == 1) {     /* Oracle */
+    if (city_list[city].buildings[BUILDING_ORACLE] == BUILT) {
         calmed += 2;
     }
-    if (city_list[city].buildings[0x0A] == 1) {     /* Animists Guild */
+    if (city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == BUILT) {
         calmed++;
     }
     /* BUG: under Great Wasting or Armageddon, every city but the caster's also loses the calming
-       of its religious buildings, Oracle and Animists Guild. Another wizard's enchantments[12]
+       of its religious buildings, Oracle and Animists Guild. Another wizard's enchantments[GLOBAL_GREAT_WASTING]
        or [14] sets calmed to -1 or -2 instead of taking 1 or 2 off it. Fixed in CP 1.60 (IW128,
        W770REV). */
     for (k = 0; k < num_players; k++) {
-        if (k != owner && wizard_records[k].enchantments[12] != 0) {
+        if (k != owner && wizard_records[k].enchantments[GLOBAL_GREAT_WASTING] != 0) {
             calmed = -1;
         }
     }
     for (k = 0; k < num_players; k++) {
-        if (k != owner && wizard_records[k].enchantments[14] != 0) {
+        if (k != owner && wizard_records[k].enchantments[GLOBAL_ARMAGEDDON] != 0) {
             calmed = -2;
         }
     }
-    if (city_list[city].city_spells[0x02] != 0) {   /* Dark Rituals */
+    if (city_list[city].city_spells[CITY_SPELL_DARK_RITUALS] != 0) {
         calmed--;
     }
-    if (city_list[city].city_spells[0x05] != 0) {   /* Pestilence */
+    if (city_list[city].city_spells[CITY_SPELL_PESTILENCE] != 0) {
         calmed -= 2;
     }
-    if (city_list[city].city_spells[0x04] != 0) {   /* Cursed Lands */
+    if (city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] != 0) {
         calmed--;
     }
-    if (wizard_records[owner].enchantments[18] != 0) {   /* Just Cause */
+    if (wizard_records[owner].enchantments[GLOBAL_JUST_CAUSE] != 0) {
         calmed++;
     }
-    if (city_list[city].city_spells[0x11] != 0) {   /* Gaia's Blessing */
+    if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] != 0) {
         calmed += 2;
     }
     if (calmed < rebels) {
-        /* each two of the owner's normal units and heroes (unit types below 0x9A) in the city calm one */
+        /* each two of the owner's normal units and heroes (unit types below UNIT_MAGIC_SPIRIT) in the city calm one */
         garrison = 0;
         for (k = 0; k < unit_count; k++) {
             if (unit_list[k].owner == owner && unit_list[k].x == x && unit_list[k].y == y
-                && unit_list[k].plane == plane && unit_list[k].unit_type < 0x9A) {
+                && unit_list[k].plane == plane && unit_list[k].unit_type < UNIT_MAGIC_SPIRIT) {
                 garrison++;
             }
         }
@@ -1236,7 +1235,7 @@ int far City_Rebels(int city)
     if (rebels < 0) {
         rebels = 0;
     }
-    if (city_list[city].city_spells[0x10] != 0) {   /* Stream of Life */
+    if (city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] != 0) {
         rebels = 0;
     }
     if (city_list[city].population < rebels) {
@@ -1361,38 +1360,38 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
     *max_population = *max_population / 4;
     if (city_found == 1) {
         *max_population = City_Maximum_Population(city);
-        if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+        if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
             *production_bonus += 25;
         }
-        if (city_list[city].buildings[0x0F] == 1 || city_list[city].buildings[0x0F] == 0) {   /* Sawmill */
+        if (city_list[city].buildings[BUILDING_SAWMILL] == BUILT || city_list[city].buildings[BUILDING_SAWMILL] == REPLACED) {
             *production_bonus += 25;
         }
-        if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {   /* Miners Guild */
+        if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
             *production_bonus += 50;
         }
-        if (city_list[city].buildings[0x21] == 1 || city_list[city].buildings[0x21] == 0) {   /* Mechanicians Guild */
+        if (city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == REPLACED) {
             *production_bonus += 50;
         }
-        if ((signed char)city_list[city].city_spells[0x12] > 0) {   /* Inspirations */
+        if ((signed char)city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
             *production_bonus += 100;
         }
-        if (city_list[city].race == 11) {   /* Nomad */
+        if (city_list[city].race == RACE_NOMAD) {
             *gold_bonus += 50;
         }
         *gold_bonus += Road_Gold_Bonus(city);
         if (city_list[city].population * 3 < *gold_bonus) {
             *gold_bonus = city_list[city].population * 3;
         }
-        if (city_list[city].buildings[0x1C] == 1 || city_list[city].buildings[0x1C] == 0) {   /* Merchants Guild */
+        if (city_list[city].buildings[BUILDING_MERCHANTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MERCHANTS_GUILD] == REPLACED) {
             *gold_bonus += 100;
         }
-        if (city_list[city].buildings[0x1B] == 1 || city_list[city].buildings[0x1B] == 0) {   /* Bank */
+        if (city_list[city].buildings[BUILDING_BANK] == BUILT || city_list[city].buildings[BUILDING_BANK] == REPLACED) {
             *gold_bonus += 50;
         }
-        if (city_list[city].buildings[0x1A] == 1 || city_list[city].buildings[0x1A] == 0) {   /* Marketplace */
+        if (city_list[city].buildings[BUILDING_MARKETPLACE] == BUILT || city_list[city].buildings[BUILDING_MARKETPLACE] == REPLACED) {
             *gold_bonus += 50;
         }
-        if ((signed char)city_list[city].city_spells[0x13] > 0) {   /* Prosperity */
+        if ((signed char)city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
             *gold_bonus += 100;
         }
     }
@@ -1525,22 +1524,22 @@ int far City_Food_Breakdown(int city, int *breakdown)
     if (city_list[city].farmers > city_list[city].population) {
         city_list[city].farmers = city_list[city].population;
     }
-    food = (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0)
+    food = (city_list[city].race == RACE_HALFLING || city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == REPLACED)
         ? city_list[city].farmers * 3 : city_list[city].farmers * 2;   /* Halfling, Animists Guild */
-    if (city_list[city].city_spells[0x11] != 0) {   /* the terrain's food without Gaia's Blessing */
+    if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] != 0) {   /* the terrain's food without Gaia's Blessing */
         terrain_food = terrain_food * 2 / 3;
     }
     if (food > terrain_food) {
         food = terrain_food + (food - terrain_food) / 2;
     }
     total = food;
-    food = (city_list[city].race == 6) ? city_list[city].farmers * 3 : city_list[city].farmers * 2;
+    food = (city_list[city].race == RACE_HALFLING) ? city_list[city].farmers * 3 : city_list[city].farmers * 2;
     if (food > terrain_food) {
         food = terrain_food + (food - terrain_food) / 2;
     }
     breakdown[0] = food;
     breakdown[1] = total - food;
-    if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+    if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
         /* BUG: when the farmers' food is within 1 of the terrain's food, the Foresters Guild row
            shows 2 though the Guild adds only 1. food is compared with terrain_food without the
            Guild's 2. Fixed in CP 1.60 (W669FIX). */
@@ -1551,13 +1550,13 @@ int far City_Food_Breakdown(int city, int *breakdown)
         }
         food += 2;
     }
-    if (city_list[city].city_spells[0x11] != 0) {   /* Gaia's Blessing */
+    if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] != 0) {
         terrain_food = City_Terrain_Food(city);
         /* BUG: in a Halfling city or one with an Animists Guild, the Gaia's Blessing row shows far
            more food than the spell gives. With them the farmers' food is added (+=) to the
            farmers' food already in food; without them it replaces it (=). Fixed in CP 1.60
            (W670FIX). */
-        if (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0) {
+        if (city_list[city].race == RACE_HALFLING || city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == REPLACED) {
             food += city_list[city].farmers * 3;
         } else {
             food = city_list[city].farmers * 2;
@@ -1567,16 +1566,16 @@ int far City_Food_Breakdown(int city, int *breakdown)
         }
         breakdown[6] = food - breakdown[0] - breakdown[1];
     }
-    if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_FAMINE] > 0) {
         /* BUG: when the farmers make more than the terrain's food, the Famine row shows a larger
            loss than the city suffers. breakdown[7] halves the food after it is cut above the
            terrain's food, though City_Food halves it before the cut. Fixed in CP 1.60 (W669FIX). */
         breakdown[7] = food / 2;
     }
-    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+    if (city_list[city].buildings[BUILDING_GRANARY] == BUILT || city_list[city].buildings[BUILDING_GRANARY] == REPLACED) {
         breakdown[2] = 2;
     }
-    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+    if (city_list[city].buildings[BUILDING_FARMERS_MARKET] == BUILT || city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) {
         breakdown[3] = 3;
     }
     breakdown[5] = City_Wild_Game_Food(city);
@@ -1612,13 +1611,13 @@ int far City_Gold_Breakdown(int city, int *gold)
     plane = city_list[city].plane;
     num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, square_x, square_y);
     /* a neutral city pays 1 gold per townsfolk that is not a rebel, else the owner's tax rate */
-    if (owner == 5) {
+    if (owner == PLAYER_NEUTRAL) {
         total = city_list[city].population - City_Rebels(city);
     } else {
         total = (city_list[city].population - City_Rebels(city)) * wizard_records[owner].tax_rate / 2;
     }
     gold[0] = total;
-    if (city_list[city].race == 4) {    /* Dwarven */
+    if (city_list[city].race == RACE_DWARVEN) {
         dwarven = 1;
     } else {
         dwarven = 0;
@@ -1639,7 +1638,7 @@ int far City_Gold_Breakdown(int city, int *gold)
     }
     gold[4] = sum;
     /* a building counts if built (1) or replaced by a better one (0) */
-    if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {
+    if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
         miners_guild = 1;
     } else {
         miners_guild = 0;
@@ -1654,11 +1653,11 @@ int far City_Gold_Breakdown(int city, int *gold)
     }
     /* BUG: a Dwarven city's roads, Marketplace and Bank rows show less gold than City_Gold gives.
        total took the taxes before gold[0] doubles them here. Fixed in CP 1.60 (W666FIX). */
-    if (city_list[city].race == 4) {
+    if (city_list[city].race == RACE_DWARVEN) {
         gold[0] += gold[0];
     }
     bonus_percent = Road_Gold_Bonus(city) + Square_Gold_Bonus(city_list[city].x, city_list[city].y, city_list[city].plane);
-    if (city_list[city].race == 11) {   /* Nomad */
+    if (city_list[city].race == RACE_NOMAD) {
         bonus_percent += 50;
     }
     if (city_list[city].population * 3 < bonus_percent) {
@@ -1666,28 +1665,28 @@ int far City_Gold_Breakdown(int city, int *gold)
     }
     gold[6] = (long)total * bonus_percent / 100;
     bonus_percent = 0;
-    if (city_list[city].buildings[0x1A] == 1 || city_list[city].buildings[0x1A] == 0) {
+    if (city_list[city].buildings[BUILDING_MARKETPLACE] == BUILT || city_list[city].buildings[BUILDING_MARKETPLACE] == REPLACED) {
         gold[7] = (long)total * 50 / 100;   /* Marketplace */
     }
-    if (city_list[city].buildings[0x1B] == 1 || city_list[city].buildings[0x1B] == 0) {
+    if (city_list[city].buildings[BUILDING_BANK] == BUILT || city_list[city].buildings[BUILDING_BANK] == REPLACED) {
         gold[8] = (long)total * 50 / 100;   /* Bank */
     }
-    if (city_list[city].buildings[0x1C] == 1 || city_list[city].buildings[0x1C] == 0) {
+    if (city_list[city].buildings[BUILDING_MERCHANTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MERCHANTS_GUILD] == REPLACED) {
         /* BUG: in a city with Silver Ore, Gold Ore or Gems, the Merchants Guild row shows less gold
            than the guild gives. gold[9] is the taxes alone, though the guild doubles the terrain
            specials' gold too. Fixed in CP 1.60 (W666FIX). */
         gold[9] = gold[0];                  /* Merchants Guild */
     }
-    if ((signed char)city_list[city].city_spells[0x13] > 0) {   /* Prosperity */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_PROSPERITY] > 0) {
         gold[10] = gold[0] + gold[2] + gold[3] + gold[4] + gold[5];
         /* BUG: in a Dwarven city the Prosperity row shows more gold than the spell gives. gold[0]
            is already doubled for Dwarven, so adding it again counts their taxes twice over.
            Fixed in CP 1.60 (W666FIX). */
-        if (city_list[city].race == 4) {
+        if (city_list[city].race == RACE_DWARVEN) {
             gold[10] += gold[0];
         }
     }
-    if (city_list[city].producing == 1) {   /* Trade Goods: half the production */
+    if (city_list[city].producing == BUILDING_TRADE_GOODS) {   /* Trade Goods: half the production */
         total += city_list[city].production / 2;
         gold[1] = city_list[city].production / 2;
     }
@@ -1730,7 +1729,7 @@ int far City_Production_Breakdown(int city, int *production)
         city_list[city].farmers = city_list[city].population;
     }
     workers = city_list[city].population - city_list[city].farmers - City_Rebels(city);
-    if (city_list[city].race == 4 || city_list[city].race == 9) {   /* Dwarven, Klackon */
+    if (city_list[city].race == RACE_DWARVEN || city_list[city].race == RACE_KLACKON) {
         half_points_per_worker = 6;
     } else {
         half_points_per_worker = 4;
@@ -1744,7 +1743,7 @@ int far City_Production_Breakdown(int city, int *production)
         bonus_percent += Square_Production_Bonus(square_x[idx], square_y[idx], plane, gaias_blessing);
     }
     production[2] = (long)total * bonus_percent / 100;
-    if ((signed char)city_list[city].city_spells[0x11] > 0) {   /* Gaia's Blessing */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
         gaias_blessing = 1;
     } else {
         gaias_blessing = 0;
@@ -1755,24 +1754,24 @@ int far City_Production_Breakdown(int city, int *production)
     }
     production[7] = (long)total * blessed_percent / 100 - production[2];
     /* a building counts if built (1) or replaced by a better one (0) */
-    if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {
+    if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_FORESTERS_GUILD] == REPLACED) {
         production[4] = (long)total * 25 / 100;     /* Foresters Guild */
     }
-    if (city_list[city].buildings[0x0F] == 1 || city_list[city].buildings[0x0F] == 0) {
+    if (city_list[city].buildings[BUILDING_SAWMILL] == BUILT || city_list[city].buildings[BUILDING_SAWMILL] == REPLACED) {
         production[3] = (long)total * 25 / 100;     /* Sawmill */
     }
-    if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {
+    if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
         production[5] = (long)total * 50 / 100;     /* Miners Guild */
     }
-    if (city_list[city].buildings[0x21] == 1 || city_list[city].buildings[0x21] == 0) {
+    if (city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MECHANICIANS_GUILD] == REPLACED) {
         production[6] = (long)total * 50 / 100;     /* Mechanicians Guild */
     }
-    if ((signed char)city_list[city].city_spells[0x12] > 0) {   /* Inspirations */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_INSPIRATIONS] > 0) {
         bonus_percent += 100;
         production[8] = production[0] + production[1];
     }
     total = (long)total * bonus_percent / 100;
-    if ((signed char)city_list[city].city_spells[0x04] > 0) {   /* Cursed Lands */
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] > 0) {
         production[9] = (production[0] + production[1] + production[2] + production[3] + production[4]
                          + production[5] + production[6] + production[7] + production[8]) / 2;
     }
@@ -1793,20 +1792,20 @@ int far City_Research_Breakdown(int city, int *research)
         research[row] = 0;
     }
     owner = city_list[city].owner;
-    if (city_list[city].population == 0 || owner == 5) {
+    if (city_list[city].population == 0 || owner == PLAYER_NEUTRAL) {
         return 0;
     }
     /* a building counts if built (1) or replaced by a better one (0) */
-    if (city_list[city].buildings[0x10] == 1 || city_list[city].buildings[0x10] == 0) {
+    if (city_list[city].buildings[BUILDING_LIBRARY] == BUILT || city_list[city].buildings[BUILDING_LIBRARY] == REPLACED) {
         research[0] = 2;    /* Library */
     }
-    if (city_list[city].buildings[0x11] == 1 || city_list[city].buildings[0x11] == 0) {
+    if (city_list[city].buildings[BUILDING_SAGES_GUILD] == BUILT || city_list[city].buildings[BUILDING_SAGES_GUILD] == REPLACED) {
         research[1] = 3;    /* Sages Guild */
     }
-    if (city_list[city].buildings[0x14] == 1 || city_list[city].buildings[0x14] == 0) {
+    if (city_list[city].buildings[BUILDING_UNIVERSITY] == BUILT || city_list[city].buildings[BUILDING_UNIVERSITY] == REPLACED) {
         research[2] = 5;    /* University */
     }
-    if (city_list[city].buildings[0x15] == 1 || city_list[city].buildings[0x15] == 0) {
+    if (city_list[city].buildings[BUILDING_WIZARDS_GUILD] == BUILT || city_list[city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
         research[3] = 8;    /* Wizards Guild */
     }
 }
@@ -1846,7 +1845,7 @@ int far City_Power_Breakdown(int city, int *power)
     if (random_events->mana_short_status == 2) {
         return 0;
     }
-    if (city_list[city].population == 0 || owner == 5) {
+    if (city_list[city].population == 0 || owner == PLAYER_NEUTRAL) {
         return 0;
     }
     religious = 0;
@@ -1855,38 +1854,38 @@ int far City_Power_Breakdown(int city, int *power)
         religious_percent = 150;
     }
     /* a building counts if built (1) or replaced by a better one (0) */
-    if (city_list[city].buildings[0x16] == 1 || city_list[city].buildings[0x16] == 0) {
+    if (city_list[city].buildings[BUILDING_SHRINE] == BUILT || city_list[city].buildings[BUILDING_SHRINE] == REPLACED) {
         power[2] = 1;       /* Shrine */
         religious++;
     }
-    if (city_list[city].buildings[0x17] == 1 || city_list[city].buildings[0x17] == 0) {
+    if (city_list[city].buildings[BUILDING_TEMPLE] == BUILT || city_list[city].buildings[BUILDING_TEMPLE] == REPLACED) {
         power[3] = religious_percent * 2 / 100;     /* Temple */
         religious += 2;
     }
-    if (city_list[city].buildings[0x18] == 1 || city_list[city].buildings[0x18] == 0) {
+    if (city_list[city].buildings[BUILDING_PARTHENON] == BUILT || city_list[city].buildings[BUILDING_PARTHENON] == REPLACED) {
         power[4] = religious_percent * 3 / 100;     /* Parthenon */
         religious += 3;
     }
-    if (city_list[city].buildings[0x19] == 1 || city_list[city].buildings[0x19] == 0) {
+    if (city_list[city].buildings[BUILDING_CATHEDRAL] == BUILT || city_list[city].buildings[BUILDING_CATHEDRAL] == REPLACED) {
         power[5] = religious_percent * 4 / 100;     /* Cathedral */
         religious += 4;
     }
     religious = religious * religious_percent / 100;
-    if (city_list[city].city_spells[2] != 0) {  /* Dark Rituals */
+    if (city_list[city].city_spells[CITY_SPELL_DARK_RITUALS] != 0) {
         power[13] = religious;
         religious *= 2;
     }
     /* spell books 3 and 4 are Life and Death */
-    if ((wizard_records[owner].spell_books[4] != 0 && random_events->good_moon_status == 2)
-        || (wizard_records[owner].spell_books[3] != 0 && random_events->bad_moon_status == 2)) {
+    if ((wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->good_moon_status == 2)
+        || (wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->bad_moon_status == 2)) {
         power[2] = (power[2] + 1) / 2;
         power[3] = (power[3] + 1) / 2;
         power[4] = (power[4] + 1) / 2;
         power[5] = (power[5] + 1) / 2;
         power[13] = (power[13] + 1) / 2;
     }
-    if ((wizard_records[owner].spell_books[3] != 0 && random_events->good_moon_status == 2)
-        || (wizard_records[owner].spell_books[4] != 0 && random_events->bad_moon_status == 2)) {
+    if ((wizard_records[owner].spell_books[REALM_LIFE] != 0 && random_events->good_moon_status == 2)
+        || (wizard_records[owner].spell_books[REALM_DEATH] != 0 && random_events->bad_moon_status == 2)) {
         power[2] += power[2];
         power[3] += power[3];
         power[4] += power[4];
@@ -1895,34 +1894,34 @@ int far City_Power_Breakdown(int city, int *power)
     }
     /* BUG: the Evil Presence row shows the religious buildings' power lost only in a city whose
        owner has Death spell books, the owner the spell is meant to spare, though City_Power
-       takes nothing for it either way. The test of spell_books[4] is the wrong way round
+       takes nothing for it either way. The test of spell_books[REALM_DEATH] is the wrong way round
        (City_Rebels and the human player's casting spare an owner with Death spell books). */
-    if (city_list[city].city_spells[3] != 0 && wizard_records[owner].spell_books[4] != 0) {
+    if (city_list[city].city_spells[CITY_SPELL_EVIL_PRESENCE] != 0 && wizard_records[owner].spell_books[REALM_DEATH] != 0) {
         power[14] = power[2] + power[3] + power[4] + power[5] + power[13];
     }
-    if (city_list[city].buildings[0x13] == 1 || city_list[city].buildings[0x13] == 0) {
+    if (city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == REPLACED) {
         power[6] = 3;       /* Alchemists Guild */
     }
-    if (city_list[city].buildings[0x15] == 1 || city_list[city].buildings[0x15] == 0) {
+    if (city_list[city].buildings[BUILDING_WIZARDS_GUILD] == BUILT || city_list[city].buildings[BUILDING_WIZARDS_GUILD] == REPLACED) {
         power[7] = 3;       /* Wizards Guild */
     }
     plane = city_list[city].plane;
     amount = 0;
-    if (city_list[city].race == 2) {    /* Dark Elf */
+    if (city_list[city].race == RACE_DARK_ELF) {
         amount += city_list[city].population;
     }
-    if (city_list[city].race == 7 || city_list[city].race == 1 || city_list[city].race == 3) {
+    if (city_list[city].race == RACE_HIGH_ELF || city_list[city].race == RACE_BEASTMEN || city_list[city].race == RACE_DRACONIAN) {
         amount += city_list[city].population / 2;   /* High Elf, Beastmen, Draconian */
     }
     power[1] = amount;
     if (wizard_fortresses[owner].x == city_list[city].x && wizard_fortresses[owner].y == city_list[city].y
         && wizard_fortresses[owner].plane == plane) {
-        spell_books = wizard_records[owner].spell_books[0] + wizard_records[owner].spell_books[1]
-            + wizard_records[owner].spell_books[2] + wizard_records[owner].spell_books[3]
-            + wizard_records[owner].spell_books[4];
-        power[0] = (plane == 0) ? spell_books : spell_books + 5;
+        spell_books = wizard_records[owner].spell_books[REALM_NATURE] + wizard_records[owner].spell_books[REALM_SORCERY]
+            + wizard_records[owner].spell_books[REALM_CHAOS] + wizard_records[owner].spell_books[REALM_LIFE]
+            + wizard_records[owner].spell_books[REALM_DEATH];
+        power[0] = (plane == PLANE_ARCANUS) ? spell_books : spell_books + 5;
     }
-    if (city_list[city].race == 4) {    /* Dwarven */
+    if (city_list[city].race == RACE_DWARVEN) {
         dwarven = 1;
     } else {
         dwarven = 0;
@@ -1938,7 +1937,7 @@ int far City_Power_Breakdown(int city, int *power)
     for (idx = 0; idx < num_squares; idx++) {
         without_guild += Square_Terrain_Special_Power(square_x[idx], square_y[idx], plane, 0, dwarven);
     }
-    if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {
+    if (city_list[city].buildings[BUILDING_MINERS_GUILD] == BUILT || city_list[city].buildings[BUILDING_MINERS_GUILD] == REPLACED) {
         miners_guild = 1;
     } else {
         miners_guild = 0;

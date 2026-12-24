@@ -145,7 +145,7 @@ void far Draw_Combat_Map(void)
                 } else {
                     tile = combat_map->tiles[square_y][square_x];
                     if (tile >= 0x38) {
-                        if (combat_map->plane == 0) {
+                        if (combat_map->plane == PLANE_ARCANUS) {
                             Set_Picture_Frame(arcanus_river_pictures[tile - 0x38], water_frame);
                             Draw_Clipped_Picture(x, y, arcanus_river_pictures[tile - 0x38]);
                         } else {
@@ -153,7 +153,7 @@ void far Draw_Combat_Map(void)
                             Draw_Clipped_Picture(x, y, myrror_river_pictures[tile - 0x38]);
                         }
                     } else if (tile >= 0x30 && tile < 0x34) {
-                        if (combat_map->plane == 0) {
+                        if (combat_map->plane == PLANE_ARCANUS) {
                             Set_Picture_Frame(arcanus_ocean_pictures[tile - 0x30], water_frame);
                             Draw_Clipped_Picture(x, y, arcanus_ocean_pictures[tile - 0x30]);
                         } else {
@@ -233,11 +233,11 @@ void far Draw_Combat_Map(void)
                     /* BUG: an outpost under Flying Fortress is drawn without its cloud, though the
                        spell still keeps walking units out of its squares. Set_Up_Combat_Map copies
                        city_enchantments for an outpost too, and Block_Moves_Through_City_Walls
-                       acts on city_enchantments[8], but this test leaves out structure 1. Fixed in
+                       acts on city_enchantments[CITY_SPELL_FLYING_FORTRESS], but this test leaves out structure 1. Fixed in
                        CP 1.60 (W541FIX). */
                     if ((combat_map->structure == 2 || combat_map->structure == 3) && square_x == 8 && square_y == 13) {
                         /* city enchantment 8, Flying Fortress: the city stands on a cloud */
-                        if (combat_map->city_enchantments[8] != 0) {
+                        if (combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] != 0) {
                             Draw_Clipped_Picture(x - 48, y - 48, flying_fortress_pictures[0]);
                         } else {
                             Draw_Clipped_Picture(x - 48, y - 48, combat_city_ground_picture);
@@ -1332,7 +1332,7 @@ void far Draw_Battle_Unit_Figure_Bitmaps(void)
 
     saved_work_picture_buf = work_picture_buf;
     for (unit = 0; unit < num_battle_units; unit++) {
-        if (battle_units[unit].status != 0) {
+        if (battle_units[unit].status != BATTLE_ACTIVE) {
             continue;
         }
         figure_pictures_idx = battle_units[unit].figure_pictures_idx;

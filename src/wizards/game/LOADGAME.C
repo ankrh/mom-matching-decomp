@@ -14,9 +14,9 @@ void far Init_Loaded_Game(void)
     register int i;
     Recompute_Loaded_Game_Values();
     for (i = 0; i < city_count; i++)
-        city_list[i].buildings[0] = 0;
+        city_list[i].buildings[BUILDING_NONE] = REPLACED;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].plane == 2) unit_list[i].plane = 0;
+        if (unit_list[i].plane == 2) unit_list[i].plane = PLANE_ARCANUS;
         if (Unsealed_Tower_At_Square(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1)
             unit_list[i].in_tower = 1;
         else unit_list[i].in_tower = 0;
@@ -56,7 +56,7 @@ void far Recompute_Loaded_Game_Values(void)
     all_units_moved = 0;
     group_newly_selected = 1;
     Start_Group_Blink();
-    map_plane = 0;
+    map_plane = PLANE_ARCANUS;
     for (city = 0; city < city_count; city++)
         Update_City_Economy(city);
     Compute_Wizards_Power();

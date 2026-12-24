@@ -165,7 +165,7 @@ void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int
     register int draw_x;
 
     /* Myrror's tiles follow Arcanus's 0x2FA in terrain_picture_table. */
-    if (plane == 0)
+    if (plane == PLANE_ARCANUS)
         tile_base = 0;
     else
         tile_base = 0x2FA;
@@ -289,13 +289,13 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
 
     /* The city screen's map (cur_screen 0) or the overland map window. LATENT BUG: a city just
        right of or below the city screen's 5 x 5 map would show past the map's edge. The city
-       screen's window is the overland one moved by (0xD7, -0x10), running off the screen, not
-       the map's own (0xD7, 4)-(0x13A, 0x5D); none of it shows, as Draw_City_Screen draws the
+       screen's window is the overland one moved by (215, -16), running off the screen, not
+       the map's own (215, 4)-(314, 93); none of it shows, as Draw_City_Screen draws the
        city screen's background after the map, over what spills out. Fixed in CP 1.60 (W681FIX). */
     if (cur_screen == 0)
-        Set_Window(0xD7, 4, 0x1C6, 0xB7);
+        Set_Window(215, 4, 454, 183);
     else
-        Set_Window(0, 0x14, 0xEF, 0xC7);
+        Set_Window(0, 20, 239, 199);
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane != plane)
             continue;
@@ -319,10 +319,10 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
             /* The two branches repeat the picture's choice, as the original does. BUG: every city
                is drawn with walled_city_picture (MAPBACK 20), City Walls or none, and
                unwalled_city_picture (MAPBACK 21) is never shown. A city without City Walls has -1
-               in buildings[35], not 0, so the test holds for every city. Fixed in CP 1.60
+               in buildings[BUILDING_CITY_WALLS], not 0, so the test holds for every city. Fixed in CP 1.60
                (W523FIX). */
-            if (owner == 5) {     /* the neutral player */
-                if (city_list[i].buildings[35])    /* City Walls */
+            if (owner == PLAYER_NEUTRAL) {
+                if (city_list[i].buildings[BUILDING_CITY_WALLS])
                     picture = walled_city_picture;
                 else
                     picture = unwalled_city_picture;
@@ -334,7 +334,7 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xD6, j + 0x33);
             } else {
-                if (city_list[i].buildings[35])    /* City Walls */
+                if (city_list[i].buildings[BUILDING_CITY_WALLS])
                     picture = walled_city_picture;
                 else
                     picture = unwalled_city_picture;
@@ -378,7 +378,7 @@ void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int 
             owner = tower_sites[i].owner;
             draw_x = x * 20 + screen_x;
             draw_y = y * 18 + screen_y;
-            if (owner == -1) {
+            if (owner == PLAYER_NONE) {
                 Draw_Picture_To_Bitmap(tower_picture, scratch_picture);
             } else {
                 Draw_Picture_To_Bitmap(owned_tower_picture, scratch_picture);
@@ -406,12 +406,12 @@ void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int m
     int draw_x;
     int draw_y;
 
-    for (i = 0; i < 0x66; i++) {
+    for (i = 0; i < 102; i++) {
         if (lair_sites[i].plane != plane)
             continue;
         if (lair_sites[i].active != 1)
             continue;
-        if (lair_sites[i].type <= 3)
+        if (lair_sites[i].type <= LAIR_SORCERY_NODE)
             continue;
         x = lair_sites[i].x;
         y = lair_sites[i].y;
@@ -454,7 +454,7 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
         if (magic_nodes[node].plane != plane)
             continue;
         owner = magic_nodes[node].owner;
-        if (owner == -1)
+        if (owner == PLAYER_NONE)
             continue;
         if (show_node_owners != 1)
             continue;
@@ -787,7 +787,7 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
     register int pixel_y;
 
     /* Myrror's tiles follow Arcanus's 0x2FA in terrain_minimap_colors. */
-    if (plane == 0)
+    if (plane == PLANE_ARCANUS)
         tile_base = 0;
     else
         tile_base = 0x2FA;
@@ -823,7 +823,7 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
         pixel_y = pixel_y - map_y;
         if (pixel_y >= 0 && pixel_y < height && pixel_x >= 0 && pixel_x < width) {
             owner = city_list[city].owner;
-            if (owner == 5)     /* the neutral player */
+            if (owner == PLAYER_NEUTRAL)
                 pixels[pixel_x * height + pixel_y] = neutral_minimap_color;
             else
                 pixels[pixel_x * height + pixel_y] = banner_minimap_colors[wizard_records[owner].banner];

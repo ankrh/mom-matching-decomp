@@ -33,7 +33,7 @@ void far Load_Palette(int palette, int first, int last)
     palette_table_40_seg = color_sets_seg + 0x10;
     cursor_shapes_seg = palette_table_40_seg + 0x10;
     remap_specs_seg = cursor_shapes_seg + 0x100;
-    if (first == -1) { start = 0; count = 0x100; }
+    if (first == -1) { start = 0; count = 256; }
     else { start = first; count = last - first + 1; }
     /* Assembly: DS switched, with string moves (ASSEMBLY.md). */
     asm push si

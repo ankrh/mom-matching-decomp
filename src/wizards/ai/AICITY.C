@@ -16,17 +16,17 @@ void far AI_Manage_City_Production(int player)
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == p) {
             choose_anew = 0;
-            if (city_list[i].producing == -4)  /* the computer chooses */
+            if (city_list[i].producing == PRODUCING_COMPUTER_CHOOSES)  /* the computer chooses */
                 choose_anew = 1;
             /* Housing or Trade Goods, one turn in six */
-            if ((city_list[i].producing == 2 || city_list[i].producing == 1) && Roll_Die(6) == 1)
+            if ((city_list[i].producing == BUILDING_HOUSING || city_list[i].producing == BUILDING_TRADE_GOODS) && Roll_Die(6) == 1)
                 choose_anew = 1;
             if (choose_anew == 1) {
                 if (p == 5)
                     AI_Choose_Neutral_Production(i);
                 else
                     AI_Choose_City_Production(p, i);
-            } else if (city_list[i].producing != 2 && city_list[i].producing != 1 && p != 5)
+            } else if (city_list[i].producing != BUILDING_HOUSING && city_list[i].producing != BUILDING_TRADE_GOODS && p != 5)
                 AI_Consider_Buy_Production(p, i);  /* Housing and Trade Goods cannot be bought */
         }
     }
@@ -84,7 +84,7 @@ int far AI_Choose_City_Production(int player, int city)
                30 percent or less (none once the wizard has 4 cities) if it is. The loop tests
                `city_list[city].producing`, not city `i`'s, so `num_trade_goods` is `num_cities`
                or 0. Fixed in CP 1.60 (IW149). */
-            if (city_list[city].producing == 1)  /* Trade Goods */
+            if (city_list[city].producing == BUILDING_TRADE_GOODS)
                 num_trade_goods++;
             num_cities++;
         }
@@ -117,8 +117,8 @@ int far AI_Choose_City_Production(int player, int city)
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player && i != city) {
             producing = city_list[i].producing;
-            if (producing >= 100) {
-                producing = producing - 100;
+            if (producing >= PRODUCING_UNIT) {
+                producing = producing - PRODUCING_UNIT;
                 if (unit_types[producing].abilities & ABILITY_CREATE_OUTPOST)
                     need_settlers = 0;
                 if (unit_types[producing].construction > 0)
@@ -137,29 +137,29 @@ int far AI_Choose_City_Production(int player, int city)
             build_units = 1;
         else
             build_units = 0;
-        if (garrison > 0 && city_list[city].buildings[3] == -1) {  /* Barracks */
-            city_list[city].producing = 3;
+        if (garrison > 0 && city_list[city].buildings[BUILDING_BARRACKS] == NOT_BUILT) {
+            city_list[city].producing = BUILDING_BARRACKS;
             return 0;
         }
-        if (garrison > 1 && city_list[city].buildings[32] == -1) {  /* Builders Hall */
-            city_list[city].producing = 32;
+        if (garrison > 1 && city_list[city].buildings[BUILDING_BUILDERS_HALL] == NOT_BUILT) {
+            city_list[city].producing = BUILDING_BUILDERS_HALL;
             return 0;
         }
-        if (garrison > 2 && city_list[city].buildings[22] == -1) {  /* Shrine */
-            city_list[city].producing = 22;
+        if (garrison > 2 && city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT) {
+            city_list[city].producing = BUILDING_SHRINE;
             return 0;
         }
-        if (garrison > 3 && city_list[city].buildings[8] == -1) {  /* Smithy */
-            city_list[city].producing = 8;
+        if (garrison > 3 && city_list[city].buildings[BUILDING_SMITHY] == NOT_BUILT) {
+            city_list[city].producing = BUILDING_SMITHY;
             return 0;
         }
-        if (garrison > 4 && city_list[city].buildings[29] == -1) {  /* Granary */
-            city_list[city].producing = 29;
+        if (garrison > 4 && city_list[city].buildings[BUILDING_GRANARY] == NOT_BUILT) {
+            city_list[city].producing = BUILDING_GRANARY;
             return 0;
         }
     }
     if (Roll_Die(100) <= trade_goods_chance) {
-        city_list[city].producing = 1;  /* Trade Goods */
+        city_list[city].producing = BUILDING_TRADE_GOODS;
         return 0;
     }
     for (i = 0; i < num_choices; i++) {
@@ -258,8 +258,8 @@ void far AI_Choose_Neutral_Production(int city)
         if (choices[i] == 12) weights[i] = 0;  /* Ship Wrights Guild */
         if (choices[i] == 14) weights[i] = 0;  /* Maritime Guild */
     }
-    if (city_list[city].buildings[3] == -1)  /* Barracks */
-        city_list[city].producing = 3;
+    if (city_list[city].buildings[BUILDING_BARRACKS] == NOT_BUILT)
+        city_list[city].producing = BUILDING_BARRACKS;
     else {
         pick = Pick_By_Weight(weights, num_choices);
         city_list[city].producing = choices[pick];
@@ -276,8 +276,8 @@ void far AI_Consider_Buy_Production(int player, int city)
     register int c = city;  /* a register copy, not a register parameter: that allocates otherwise */
     register int threshold;
 
-    if (city_list[c].producing >= 100) {
-        if (unit_types[city_list[c].producing - 100].abilities & ABILITY_CREATE_OUTPOST)
+    if (city_list[c].producing >= PRODUCING_UNIT) {
+        if (unit_types[city_list[c].producing - PRODUCING_UNIT].abilities & ABILITY_CREATE_OUTPOST)
             threshold = Roll_Die(4) * Get_Buy_Price(c);
         else
             threshold = (Roll_Die(5) + 3) * Get_Buy_Price(c);
@@ -340,8 +340,8 @@ int far Grand_Vizier_Choose_Production(int city)
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player && i != city) {
             producing = city_list[i].producing;
-            if (producing >= 100) {
-                producing = producing - 100;
+            if (producing >= PRODUCING_UNIT) {
+                producing = producing - PRODUCING_UNIT;
                 if (unit_types[producing].abilities & ABILITY_CREATE_OUTPOST)
                     need_settlers = 0;
                 if (unit_types[producing].construction > 0)
@@ -356,24 +356,24 @@ int far Grand_Vizier_Choose_Production(int city)
         build_units = 0;
     if (game_turn < 20 && garrison > 1)
         build_units = 0;
-    if (garrison > 0 && city_list[city].buildings[3] == -1) {  /* Barracks */
-        city_list[city].producing = 3;
+    if (garrison > 0 && city_list[city].buildings[BUILDING_BARRACKS] == NOT_BUILT) {
+        city_list[city].producing = BUILDING_BARRACKS;
         return 0;
     }
-    if (garrison > 1 && city_list[city].buildings[32] == -1) {  /* Builders Hall */
-        city_list[city].producing = 32;
+    if (garrison > 1 && city_list[city].buildings[BUILDING_BUILDERS_HALL] == NOT_BUILT) {
+        city_list[city].producing = BUILDING_BUILDERS_HALL;
         return 0;
     }
-    if (garrison > 2 && city_list[city].buildings[22] == -1) {  /* Shrine */
-        city_list[city].producing = 22;
+    if (garrison > 2 && city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT) {
+        city_list[city].producing = BUILDING_SHRINE;
         return 0;
     }
-    if (garrison > 3 && city_list[city].buildings[8] == -1) {  /* Smithy */
-        city_list[city].producing = 8;
+    if (garrison > 3 && city_list[city].buildings[BUILDING_SMITHY] == NOT_BUILT) {
+        city_list[city].producing = BUILDING_SMITHY;
         return 0;
     }
-    if (garrison > 4 && city_list[city].buildings[29] == -1) {  /* Granary */
-        city_list[city].producing = 29;
+    if (garrison > 4 && city_list[city].buildings[BUILDING_GRANARY] == NOT_BUILT) {
+        city_list[city].producing = BUILDING_GRANARY;
         return 0;
     }
     for (i = 0; i < num_choices; i++) {

@@ -209,8 +209,8 @@ void far Run_City_Screen(void)
     city_map_x = 0;
     city_map_y = 0;
     Center_City_Map(&city_map_x, &city_map_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
-    city_unit_grid_left = 0xD7;
-    city_unit_grid_top = 0x66;
+    city_unit_grid_left = 215;
+    city_unit_grid_top = 102;
     no_units = 0;
     if (num_cur_group_units == 0)
         no_units = 1;
@@ -228,13 +228,13 @@ void far Run_City_Screen(void)
     rebels = City_Rebels(cur_city);
     if (city_list[cur_city].farmers > city_list[cur_city].population - rebels)
         city_list[cur_city].farmers = city_list[cur_city].population - rebels;
-    if (city_list[cur_city].producing == 0)
-        city_list[cur_city].producing = 2;
+    if (city_list[cur_city].producing == BUILDING_NONE)
+        city_list[cur_city].producing = BUILDING_HOUSING;
     Update_City_Economy(cur_city);
     production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
     production_turns_left = City_Production_Turns(production_left, cur_city);
-    if (city_list[cur_city].producing >= 100) {
-        k = city_list[cur_city].producing - 100;
+    if (city_list[cur_city].producing >= PRODUCING_UNIT) {
+        k = city_list[cur_city].producing - PRODUCING_UNIT;
         strcpy(producing_name, unit_types[k].name);
     } else {
         Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
@@ -266,8 +266,8 @@ void far Run_City_Screen(void)
                 Set_City_Screen_Help();
                 Set_Redraw_Routine(Draw_City_Screen, 1);
                 Set_City_Buy_Disabled();
-                if (city_list[cur_city].producing >= 100) {
-                    k = city_list[cur_city].producing - 100;
+                if (city_list[cur_city].producing >= PRODUCING_UNIT) {
+                    k = city_list[cur_city].producing - PRODUCING_UNIT;
                     strcpy(producing_name, unit_types[k].name);
                 } else {
                     Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
@@ -293,7 +293,7 @@ void far Run_City_Screen(void)
             for (i = 0; i < 20; i++)
                 Draw_Debug_Number(i, debug_row, city_list[cur_city].buildings[i]);
             debug_row++;
-            for (i = 20; i < 36; i++)
+            for (i = 20; i < NUM_BUILDINGS; i++)
                 Draw_Debug_Number(i - 20, debug_row, city_list[cur_city].buildings[i]);
             debug_row++;
             Draw_Debug_Number(0, debug_row, city_list[cur_city].x);
@@ -302,7 +302,7 @@ void far Run_City_Screen(void)
             debug_row++;
             Draw_Debug_Labeled_Number(0, debug_row, cur_city, "city");
             debug_row++;
-            Draw_Debug_Labeled_Number(0, debug_row, city_list[cur_city].buildings[0x23], "walls");
+            Draw_Debug_Labeled_Number(0, debug_row, city_list[cur_city].buildings[BUILDING_CITY_WALLS], "walls");
             for (k = 0; k < 5; k++)
                 for (i = 0; i < 5; i++)
                     Draw_Debug_Number(i, k, map_view_squares[k][i]);
@@ -337,8 +337,8 @@ void far Run_City_Screen(void)
             production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
             production_turns_left = City_Production_Turns(production_left, cur_city);
             Set_City_Buy_Disabled();
-            if (city_list[cur_city].producing >= 100) {
-                k = city_list[cur_city].producing - 100;
+            if (city_list[cur_city].producing >= PRODUCING_UNIT) {
+                k = city_list[cur_city].producing - PRODUCING_UNIT;
                 strcpy(producing_name, unit_types[k].name);
             } else {
                 Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
@@ -425,7 +425,7 @@ void far Run_City_Screen(void)
             if (city_view_area_controls[i] == input) {
                 Play_Click_Sound();
                 building = city_view_areas[i].building;
-                if (building <= 0x24) {    /* a building, not a feature (100 and up) */
+                if (building <= NUM_BUILDINGS) {    /* a building, not a feature (100 and up) */
                     if (city_list[cur_city].sold_building == 1) {
                         Show_Warning("You can only sell back one building each turn.");
                     } else if (Can_Sell_Building(building, cur_city, &k) == 1) {
@@ -437,8 +437,8 @@ void far Run_City_Screen(void)
                             Far_String_Copy(text_part_buf, 0, &building_data[building]);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, "\001 will cease production of your \002");
-                            if (city_list[cur_city].producing >= 100) {
-                                strcat(text_buf, unit_types[city_list[cur_city].producing - 100].name);
+                            if (city_list[cur_city].producing >= PRODUCING_UNIT) {
+                                strcat(text_buf, unit_types[city_list[cur_city].producing - PRODUCING_UNIT].name);
                             } else {
                                 Far_String_Copy(text_part_buf, 0, &building_data[city_list[cur_city].producing]);
                                 strcat(text_buf, text_part_buf);
@@ -459,14 +459,14 @@ void far Run_City_Screen(void)
                         if (Show_Confirm_Box(text_buf) == 1) {
                             Sell_Building(building, cur_city, gold);
                             if (k == 1)
-                                city_list[cur_city].producing = 2;
+                                city_list[cur_city].producing = BUILDING_HOUSING;
                             Set_Buildings_Sellable(cur_city);
                             Update_City_Economy(cur_city);
                             production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                             production_turns_left = City_Production_Turns(production_left, cur_city);
                             Set_City_Buy_Disabled();
-                            if (city_list[cur_city].producing >= 100) {
-                                k = city_list[cur_city].producing - 100;
+                            if (city_list[cur_city].producing >= PRODUCING_UNIT) {
+                                k = city_list[cur_city].producing - PRODUCING_UNIT;
                                 strcpy(producing_name, unit_types[k].name);
                             } else {
                                 Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
@@ -517,8 +517,8 @@ void far Run_City_Screen(void)
                 Set_Redraw_Routine(Draw_City_Screen, 1);
                 Allocate_City_Screen_Buffers();
                 Set_Buildings_Sellable(cur_city);
-                if (city_list[cur_city].producing >= 100) {
-                    k = city_list[cur_city].producing - 100;
+                if (city_list[cur_city].producing >= PRODUCING_UNIT) {
+                    k = city_list[cur_city].producing - PRODUCING_UNIT;
                     strcpy(producing_name, unit_types[k].name);
                 } else {
                     Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
@@ -585,23 +585,23 @@ void far Draw_City_Screen(void)
 {
     register int i;
 
-    help_regions[1].help_entry = city_list[cur_city].race + 0x117;
+    help_regions[1].help_entry = city_list[cur_city].race + 279;
     help_regions[2].help_entry = -1;
     if (city_list[cur_city].food > 0)
-        help_regions[2].help_entry = 0x127;
+        help_regions[2].help_entry = 295;
     help_regions[3].help_entry = -1;
     if (city_list[cur_city].production > 0)
-        help_regions[3].help_entry = 0x128;
+        help_regions[3].help_entry = 296;
     help_regions[4].help_entry = -1;
     if (city_list[cur_city].gold > 0 || city_list[cur_city].maintenance > 0)
-        help_regions[4].help_entry = 0x129;
+        help_regions[4].help_entry = 297;
     help_regions[5].help_entry = -1;
     if (city_list[cur_city].power > 0)
-        help_regions[5].help_entry = 0x12B;
+        help_regions[5].help_entry = 299;
     help_regions[6].help_entry = -1;
     if (city_list[cur_city].research > 0)
-        help_regions[6].help_entry = 0x12C;
-    help_regions[7].help_entry = 0x12D;
+        help_regions[6].help_entry = 300;
+    help_regions[7].help_entry = 301;
     for (i = 0; i < 6; i++)
         help_regions[i + 16].help_entry = -1;
     if (num_shown_city_spells > 0) {
@@ -609,13 +609,13 @@ void far Draw_City_Screen(void)
         for (i = 0; i < num_shown_city_spells; i++)
             help_regions[i + 16].help_entry = Get_City_Spell_Help_Entry(city_spell_list[first_shown_city_spell + i]);
     }
-    help_regions[9].help_entry = 0x12F;
+    help_regions[9].help_entry = 303;
     for (i = 0; i < num_city_view_area_controls; i++) {
         if (city_view_area_controls[i] == hovered_city_control) {
-            if (city_view_areas[i].building >= 100)
-                help_regions[9].help_entry = city_view_areas[i].building + 0x289;
+            if (city_view_areas[i].building >= FEATURE_SUMMONING_CIRCLE)
+                help_regions[9].help_entry = city_view_areas[i].building + 649;
             else
-                help_regions[9].help_entry = city_view_areas[i].building + 0x2C9;
+                help_regions[9].help_entry = city_view_areas[i].building + 713;
             break;
         }
     }
@@ -623,8 +623,8 @@ void far Draw_City_Screen(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    Set_Minimap_Size(0x3A, 0x1E);
-    Scroll_And_Draw_Map_View(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
+    Set_Minimap_Size(58, 30);
+    Scroll_And_Draw_Map_View(215, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     Draw_City_Map_Overlays();
     Reset_Window();
     Draw_Picture(0, 0, city_screen_background_picture);
@@ -635,18 +635,18 @@ void far Draw_City_Screen(void)
     if (city_screen_new_building != -1) {
     } else {
     }
-    Draw_City_View(cur_city, 4, 0x65, city_screen_new_building, city_screen_new_building);
+    Draw_City_View(cur_city, 4, 101, city_screen_new_building, city_screen_new_building);
     Draw_Hovered_Building_Label(hovered_city_control, 1, city_list[cur_city].owner);
-    if (city_list[cur_city].producing == 1 || city_list[cur_city].producing == 2) {
-        Draw_Picture(0x104, 0x95, production_note_backdrop_picture);
+    if (city_list[cur_city].producing == BUILDING_TRADE_GOODS || city_list[cur_city].producing == BUILDING_HOUSING) {
+        Draw_Picture(260, 149, production_note_backdrop_picture);
         Set_Font_Style_Shadow_Up(0, 0, 0, 0);
         Set_Text_Shadow_Color(4);
         Set_Text_Background_Color(0x1A);
         Set_Font_Line_Spacing(0);
-        if (city_list[cur_city].producing == 1)
-            Draw_Wrapped_Text(0x106, 0x9F, 0x32, "Converts production to gold.", 2);
+        if (city_list[cur_city].producing == BUILDING_TRADE_GOODS)
+            Draw_Wrapped_Text(262, 159, 50, "Converts production to gold.", 2);
         else
-            Draw_Wrapped_Text(0x106, 0x9F, 0x32, "Increases population growth rate.", 2);
+            Draw_Wrapped_Text(262, 159, 50, "Increases population growth rate.", 2);
     } else {
         Draw_Production_Progress(cur_city);
     }
@@ -668,7 +668,7 @@ void far Draw_City_Screen_Details(void)
     Set_Font_Style_Shadow_Down(5, 5, 0, 0);
     Set_Text_Background_Color(0x1A);
     Set_Text_Shadow_Color(0);
-    Draw_String_Centered(0x69, 3, text_buf);
+    Draw_String_Centered(105, 3, text_buf);
     font_colors[0] = 0xBE;
     font_colors[1] = 0xB3;
     Set_Font_Colors(0, font_colors);
@@ -680,10 +680,10 @@ void far Draw_City_Screen_Details(void)
         strcat(text_buf, " (Plague)");
     }
     if (random_events->population_boom_status == 2 && random_events->population_boom_city == cur_city) {
-        unused_help_region14_entry = 0x301;
+        unused_help_region14_entry = 769;
         strcat(text_buf, " (Pop. Boom)");
     }
-    Draw_String(6, 0x13, text_buf);
+    Draw_String(6, 19, text_buf);
     n = city_list[cur_city].population * 1000 + city_list[cur_city].population_tens * 10;
     strcpy(text_buf, "Population: ");
     if (n > 999) {
@@ -709,44 +709,44 @@ void far Draw_City_Screen_Details(void)
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ")");
     Set_Font_Space_Width(1);
-    Draw_String_Right(0xD0, 0x13, text_buf);
-    Draw_Townsfolk(cur_city, 4, 0x1B);
-    Draw_City_Resources(cur_city, 6, 0x34);
-    Draw_City_Spell_List(0x8B, 0x33);
+    Draw_String_Right(208, 19, text_buf);
+    Draw_Townsfolk(cur_city, 4, 27);
+    Draw_City_Resources(cur_city, 6, 52);
+    Draw_City_Spell_List(139, 51);
     Draw_City_Units(city_unit_grid_left, city_unit_grid_top);
     font_colors[0] = 0xBE;
     font_colors[1] = 0xB3;
     Set_Font_Colors(0, font_colors);
     Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
-    if (production_turns_left > 0 && city_list[cur_city].producing != 2 && city_list[cur_city].producing != 1) {
-        Draw_Number_Right(0x11E, 0x8C, production_turns_left);
+    if (production_turns_left > 0 && city_list[cur_city].producing != BUILDING_HOUSING && city_list[cur_city].producing != BUILDING_TRADE_GOODS) {
+        Draw_Number_Right(286, 140, production_turns_left);
         if (production_turns_left > 1)
             strcpy(text_buf, "Turns");
         else
             strcpy(text_buf, "Turn");
-        Draw_String(0x123, 0x8C, text_buf);
+        Draw_String(291, 140, text_buf);
     }
     producing = city_list[cur_city].producing;
-    if (producing >= 100) {
-        k = producing - 100;
+    if (producing >= PRODUCING_UNIT) {
+        k = producing - PRODUCING_UNIT;
         if (unit_types[k].transport_capacity > 0) {
-            Draw_Picture(0xDB, 0x9D, unit_water_backdrop);
+            Draw_Picture(219, 157, unit_water_backdrop);
         } else {
             Set_Picture_Frame(unit_land_backdrop, 0);
-            Draw_Picture(0xDA, 0x90, unit_land_backdrop);
+            Draw_Picture(218, 144, unit_land_backdrop);
         }
-        Draw_Unit_Figures(0xE0, 0x88, k, 0);
+        Draw_Unit_Figures(224, 136, k, 0);
     } else {
-        x = 0xD7;
-        y = 0x93;
+        x = 215;
+        y = 147;
         /* a scratch bitmap: freed at once, used before anything else is allocated */
         Mark_Space(screen_space);
         bitmap = Allocate_Next_Space_Block(screen_space, 500);
         Undo_Space_To_Mark(screen_space);
         Draw_Building_To_Bitmap(cur_city, producing, &left, &top, &width, &height, bitmap);
-        x = x + ((0x2C - width) / 2 - left);
-        y = y + ((0x1F - height) / 2 - top);
+        x = x + ((44 - width) / 2 - left);
+        y = y + ((31 - height) / 2 - top);
         Set_Bitmap_Remap_Flag(bitmap);
         Draw_Bitmap(x, y, bitmap);
     }
@@ -754,25 +754,25 @@ void far Draw_City_Screen_Details(void)
     Set_Font_Line_Spacing(0);
     Set_Text_Background_Color(0x1A);
     Set_Font_Space_Width(1);
-    k = Get_Wrapped_Text_Width(0x2C, producing_name, 0);
+    k = Get_Wrapped_Text_Width(44, producing_name, 0);
     if (k > 42 || k <= 0) {
         Set_Font_Style_Shadow_Up(0, 0, 0, 0);
         Set_Font_Line_Spacing(0);
         Set_Font_Space_Width(1);
     }
-    if (Get_Wrapped_Text_Height(0x2C, producing_name) > 6) {
+    if (Get_Wrapped_Text_Height(44, producing_name) > 6) {
         Set_Font_Style_Shadow_Up(0, 0, 0, 0);
         Set_Font_Line_Spacing(0);
         Set_Font_Space_Width(1);
     }
     Set_Text_Background_Color(0x1A);
     Set_Text_Shadow_Color(4);
-    k = Get_Wrapped_Text_Height(0x2C, producing_name);
+    k = Get_Wrapped_Text_Height(44, producing_name);
     if (k <= 0) {
-        Draw_String(0xD8, 0xB3, producing_name);
+        Draw_String(216, 179, producing_name);
     } else {
-        k = 0xB3 - (k - 6);
-        Draw_Wrapped_Text(0xD8, k, 0x2C, producing_name, 2);
+        k = 179 - (k - 6);
+        Draw_Wrapped_Text(216, k, 44, producing_name, 2);
     }
     Set_Text_Shadow_Color(0);
 }
@@ -799,11 +799,11 @@ void far Add_City_Screen_Controls(void)
         Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
         group_unit_controls[i] = Add_Click_Area(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
     }
-    Add_City_Spell_List_Controls(0x8B, 0x33);
+    Add_City_Spell_List_Controls(139, 51);
     Add_City_View_Area_Controls();
     Add_City_Buttons();
-    Add_Townsfolk_Controls(cur_city, 4, 0x1B);
-    Add_City_Resource_Controls(cur_city, 6, 0x34);
+    Add_Townsfolk_Controls(cur_city, 4, 27);
+    Add_City_Resource_Controls(cur_city, 6, 52);
 }
 
 /* Makes each area of the city view (its buildings and features) clickable:
@@ -883,7 +883,7 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
     Far_String_Copy(text_part_buf, 0, &building_data[completed_building]);
     strcat(text_buf, Indefinite_Article((int)text_part_buf));
     strcat(text_buf, " ");
-    if (completed_building == 35) {    /* City Walls: "a City Wall" */
+    if (completed_building == BUILDING_CITY_WALLS) {    /* City Walls: "a City Wall" */
         len = strlen(text_part_buf);
         ((char *)text_part_buf)[len - 1] = 0;
     }
@@ -895,7 +895,7 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
     }
     x = 0;
     y = 8;
-    if (completed_building == 35)
+    if (completed_building == BUILDING_CITY_WALLS)
         Draw_Picture_To_Bitmap(city_walls_build_picture, bitmap);
     else
         Draw_Picture_To_Bitmap(building_pictures[building], bitmap);
@@ -903,7 +903,7 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
     x = x + ((41 - width) / 2 - left);    /* centred in the backdrop's 41x43 frame */
     y = y + ((43 - height) / 2 - top);
     Copy_Shown_Page_To_Back_Page();
-    if (completed_building == 35)
+    if (completed_building == BUILDING_CITY_WALLS)
         Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, city_walls_build_picture, x, y, 0, 0);
     else
         Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, building_pictures[building], x, y, 0, 0);
@@ -963,9 +963,9 @@ void far Set_Buildings_Sellable(int city)
     register int i;
     int needed_by;
 
-    for (i = 1; i < 0x24; i++) {
+    for (i = 1; i < NUM_BUILDINGS; i++) {
         unused_buildings_sellable[i] = 1;
-        if (city_list[city].buildings[i] >= 1 && Can_Sell_Building(i, city, &needed_by) == 0)
+        if (city_list[city].buildings[i] >= BUILT && Can_Sell_Building(i, city, &needed_by) == 0)
             unused_buildings_sellable[i] = 0;
     }
 }
@@ -1024,8 +1024,8 @@ void far Load_Producing_Unit_Figure(void)
     int unit_type;
 
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
-    if (city_list[cur_city].producing >= 100) {
-        unit_type = city_list[cur_city].producing - 100;
+    if (city_list[cur_city].producing >= PRODUCING_UNIT) {
+        unit_type = city_list[cur_city].producing - PRODUCING_UNIT;
         Load_Unit_Figure_Picture(unit_type, 1);
     }
 }
@@ -1041,15 +1041,15 @@ void far Draw_Building_To_Bitmap(int city, register int building, int *left, int
     int start_frame, num_frames, best_left, best_top, best_width, best_height, frame_left, frame_top, frame_height, frame_width, frame;
 
     switch (building) {
-    case 1:
+    case BUILDING_TRADE_GOODS:
         start_frame = Get_Picture_Frame(building_pictures[36]);
         num_frames = Get_Picture_Frame_Count(building_pictures[36]);
         break;
-    case 2:
+    case BUILDING_HOUSING:
         start_frame = Get_Picture_Frame(building_pictures[race_types[city_list[city].race].house_type + 37]);
         num_frames = Get_Picture_Frame_Count(building_pictures[race_types[city_list[city].race].house_type + 37]);
         break;
-    case 35:
+    case BUILDING_CITY_WALLS:
         start_frame = Get_Picture_Frame(city_walls_build_picture);
         num_frames = Get_Picture_Frame_Count(city_walls_build_picture);
         break;
@@ -1064,15 +1064,15 @@ void far Draw_Building_To_Bitmap(int city, register int building, int *left, int
     best_width = 0;
     for (frame = 0; frame < num_frames; frame++) {
         switch (building) {
-        case 1:
+        case BUILDING_TRADE_GOODS:
             Set_Picture_Frame(building_pictures[36], frame);
             Draw_Picture_To_Bitmap(building_pictures[36], bitmap);
             break;
-        case 2:
+        case BUILDING_HOUSING:
             Set_Picture_Frame(building_pictures[race_types[city_list[city].race].house_type + 37], frame);
             Draw_Picture_To_Bitmap(building_pictures[race_types[city_list[city].race].house_type + 37], bitmap);
             break;
-        case 35:
+        case BUILDING_CITY_WALLS:
             Set_Picture_Frame(city_walls_build_picture, frame);
             Draw_Picture_To_Bitmap(city_walls_build_picture, bitmap);
             break;
@@ -1099,15 +1099,15 @@ void far Draw_Building_To_Bitmap(int city, register int building, int *left, int
     *width = best_width;
     /* leave the starting frame drawn in bitmap */
     switch (building) {
-    case 1:
+    case BUILDING_TRADE_GOODS:
         Set_Picture_Frame(building_pictures[36], start_frame);
         Draw_Picture_To_Bitmap(building_pictures[36], bitmap);
         break;
-    case 2:
+    case BUILDING_HOUSING:
         Set_Picture_Frame(building_pictures[race_types[city_list[city].race].house_type + 37], start_frame);
         Draw_Picture_To_Bitmap(building_pictures[race_types[city_list[city].race].house_type + 37], bitmap);
         break;
-    case 35:
+    case BUILDING_CITY_WALLS:
         Set_Picture_Frame(city_walls_build_picture, start_frame);
         Draw_Picture_To_Bitmap(city_walls_build_picture, bitmap);
         break;
@@ -1126,7 +1126,7 @@ void far Set_City_Buy_Disabled(void)
     city_buy_disabled = 0;
     if (production_turns_left < 2)
         city_buy_disabled = 1;
-    if (city_list[cur_city].producing == 2 || city_list[cur_city].producing == 1)
+    if (city_list[cur_city].producing == BUILDING_HOUSING || city_list[cur_city].producing == BUILDING_TRADE_GOODS)
         city_buy_disabled = 1;
     else if (Get_Buy_Price(cur_city) > wizard_records[human_player].gold)
         city_buy_disabled = 1;
@@ -1145,7 +1145,7 @@ void far Draw_City_Map_Overlays(void)
     y = 4;
     for (row = 0; row < 5; row++) {
         map_x = city_map_x;
-        x = 0xD7;
+        x = 215;
         for (col = 0; col < 5; col++) {
             corner = 0;    /* the flag, not an else, gives the original's code */
             if ((row == 0 || row == 4) && (col == 0 || col == 4)) {
@@ -1165,7 +1165,7 @@ void far Draw_City_Map_Overlays(void)
         y += 18;
         map_y++;
     }
-    Draw_Unexplored_Squares(0xD7, 4, 5, 5, city_map_x, city_map_y, map_plane);
-    Draw_Map_Units(0xD7, 4, 5, 5, city_map_x, city_map_y);
+    Draw_Unexplored_Squares(215, 4, 5, 5, city_map_x, city_map_y, map_plane);
+    Draw_Map_Units(215, 4, 5, 5, city_map_x, city_map_y);
 }
 

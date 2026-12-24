@@ -164,7 +164,7 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
     strcpy(list->names[num], hero_level_names[unit_list[unit].level]);
     list->enchantments[num] = -1L;
     list->pictures[num] = ability_icon_pictures[102 + unit_list[unit].level];
-    list->help_entries[num] = 0x215 + unit_list[unit].level;
+    list->help_entries[num] = 533 + unit_list[unit].level;
     num++;
     if (unit_list[unit].level == 2 || unit_list[unit].level == 5 || unit_list[unit].level == 8) {
         strcpy(list->names[num], "+");
@@ -174,7 +174,7 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
         strcat(list->names[num], " To Hit");
         list->enchantments[num] = -1L;
         list->pictures[num] = ability_icon_pictures[125];
-        list->help_entries[num] = 0x21f;
+        list->help_entries[num] = 543;
         num++;
     }
     /* "}" after a name marks the hero ability's super form (as super_ability_mark does in the unit
@@ -333,7 +333,7 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
         strcat(list->names[num], " mp");
         list->enchantments[num] = -1L;
         list->pictures[num] = ability_icon_pictures[55];
-        list->help_entries[num] = 0x22b;
+        list->help_entries[num] = 555;
         num++;
     }
     *count = num;

@@ -115,11 +115,11 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                             }
                         }
                         if (stopped == 1 && capacity > 0) {
-                            /* units that must be carried: not heroes (unit types up to 0x22),
+                            /* units that must be carried: not heroes (unit types up to UNIT_HERO_CHOSEN),
                                fliers, swimmers or water walkers */
                             found_passengers = num_found;
                             for (j = 0; j < num_found; j++) {
-                                if (unit_list[found_units[j]].unit_type <= 0x22 ||
+                                if (unit_list[found_units[j]].unit_type <= UNIT_HERO_CHOSEN ||
                                     Items_Give_Flight(found_units[j]) == 1 ||
                                     Items_Give_Water_Walking(found_units[j]) == 1 ||
                                     Unit_Can_Swim(found_units[j]) == 1 ||
@@ -129,7 +129,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                             }
                             passengers = num_units;
                             for (j = 0; j < num_units; j++) {
-                                if (unit_list[units[j]].unit_type <= 0x22 ||
+                                if (unit_list[units[j]].unit_type <= UNIT_HERO_CHOSEN ||
                                     Items_Give_Flight(units[j]) == 1 ||
                                     Items_Give_Water_Walking(units[j]) == 1 ||
                                     Unit_Can_Swim(units[j]) == 1 ||
@@ -157,12 +157,12 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
         attack_cancelled = 0;
         for (j = 0; j < num_units; j++) {
             unit = units[j];
-            if (unit_list[unit].order == 3 && player == human_player) {     /* go to */
+            if (unit_list[unit].order == ORDER_GO_TO && player == human_player) {
                 if (fights == 1) {
                     fights = 0;
                     attack_cancelled = 1;
                 }
-                unit_list[unit].order = 0;
+                unit_list[unit].order = ORDER_NONE;
                 unit_list[unit].dest_x = 0;
                 unit_list[unit].dest_y = 0;
             }
@@ -246,7 +246,7 @@ int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
     return barred;
 }
 
-/* Marks, in path_x[0xB4..0xB8] (which Show_Spell_Ward_Warning lists), each of city's Nature, Sorcery, Chaos,
+/* Marks, in path_x[180..184] (which Show_Spell_Ward_Warning lists), each of city's Nature, Sorcery, Chaos,
    Life and Death Wards that bars one of the *num_units units: a fantastic unit of its realm, and
    for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's
    fantastic units to -1 in units. Returns 1 if any ward bars a unit, else 0. The last two
@@ -256,31 +256,31 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
     int count, barred, mutations;
     register int i;
     for (i = 0; i < 5; i++)
-        path_x[0xB4 + i] = 0;
+        path_x[180 + i] = 0;
     count = *num_units;
     barred = 0;
     /* city spells 9..13 are the Nature, Sorcery, Chaos, Life and Death Wards; races 16..20 the
        fantastic units of those realms */
-    if ((signed char)city_list[city].city_spells[9] > 0) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0) {
         for (i = 0; i < count; i++) {
-            if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == 16) {
-                path_x[0xB4] = 1;
+            if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == RACE_NATURE) {
+                path_x[180] = 1;
                 barred = 1;
             }
         }
     }
-    if ((signed char)city_list[city].city_spells[10] > 0) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0) {
         for (i = 0; i < count; i++) {
-            if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == 17) {
-                path_x[0xB5] = 1;
+            if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == RACE_SORCERY) {
+                path_x[181] = 1;
                 barred = 1;
             }
         }
     }
-    if ((signed char)city_list[city].city_spells[11] > 0) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
-                if (unit_types[unit_list[units[i]].unit_type].race == 18) {
+                if (unit_types[unit_list[units[i]].unit_type].race == RACE_CHAOS) {
                     /* BUG: a Chaos fantastic unit that a Chaos Ward bars (and a Death one a Death
                        Ward, below) is left behind with its Moves unspent while the rest of its
                        group moves on up to the city. This writes -1 over it in Move_Group_Toward's
@@ -288,37 +288,37 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
                        charges, a unit -1 in its place, writing over the memory just before
                        unit_list. */
                     units[i] = -1;
-                    path_x[0xB6] = 1;
+                    path_x[182] = 1;
                     barred = 1;
                 } else {
                     mutations = unit_list[units[i]].mutations;
                     if (mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS | MUTATION_FIRE_BREATH)) {
-                        path_x[0xB6] = 1;
+                        path_x[182] = 1;
                         barred = 1;
                     }
                 }
             }
         }
     }
-    if ((signed char)city_list[city].city_spells[12] > 0) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_LIFE_WARD] > 0) {
         for (i = 0; i < count; i++) {
-            if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == 19) {
-                path_x[0xB7] = 1;
+            if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == RACE_LIFE) {
+                path_x[183] = 1;
                 barred = 1;
             }
         }
     }
-    if ((signed char)city_list[city].city_spells[13] > 0) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_DEATH_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
-                if (unit_types[unit_list[units[i]].unit_type].race == 20) {
+                if (unit_types[unit_list[units[i]].unit_type].race == RACE_DEATH) {
                     units[i] = -1;
-                    path_x[0xB8] = 1;
+                    path_x[184] = 1;
                     barred = 1;
                 } else {
                     mutations = unit_list[units[i]].mutations;
                     if (mutations & MUTATION_UNDEAD) {
-                        path_x[0xB8] = 1;
+                        path_x[184] = 1;
                         barred = 1;
                     }
                 }
@@ -328,7 +328,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
     return barred;
 }
 
-/* Warns that the Spell Wards Find_Barring_Spell_Wards marked in path_x[0xB4..0xB8] keep the
+/* Warns that the Spell Wards Find_Barring_Spell_Wards marked in path_x[180..184] keep the
    player's troops out of the city: "A Chaos Ward and Death Ward prevents your troops ...". */
 void far Show_Spell_Ward_Warning(void)
 {
@@ -336,12 +336,12 @@ void far Show_Spell_Ward_Warning(void)
     int listed;
     num_wards = 0;
     for (i = 0; i < 5; i++)
-        if (path_x[0xB4 + i])
+        if (path_x[180 + i])
             num_wards++;
     strcpy(message_buffer, "A ");
     listed = 0;
     for (i = 0; i < 5; i++) {
-        if (path_x[0xB4 + i]) {
+        if (path_x[180 + i]) {
             Add_List_Separator(&listed, num_wards, message_buffer);
             strcat(message_buffer, city_spell_names[9 + i]);
         }

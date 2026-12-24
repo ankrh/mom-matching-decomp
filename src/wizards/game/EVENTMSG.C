@@ -34,10 +34,10 @@ int far Show_Random_Event(void)
         else
             music_track = 114; /* bad news */
         /* the human player is wizard 0; a Good Moon is bad news to a Death wizard */
-        if (event_type == 13 && wizard_records[0].spell_books[4] > 0)
+        if (event_type == 13 && wizard_records[0].spell_books[REALM_DEATH] > 0)
             music_track = 114;
         /* and a Bad Moon to a Life wizard */
-        if (event_type == 14 && wizard_records[0].spell_books[3] > 0)
+        if (event_type == 14 && wizard_records[0].spell_books[REALM_LIFE] > 0)
             music_track = 114;
         music = Load_LBX_Entry_Into_Space("MUSIC", music_track, music_buf);
         Play_Music_Or_Sound(music);

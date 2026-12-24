@@ -23,7 +23,7 @@ int ok_button;
 int load_game_button;
 int quit_game_button;
 int load_screen_background; /* LOAD.LBX 0, or 11 on the settings screen */
-struct Mouse_Region load_screen_mouse_region = {1, 0, 0, 0, 0x13F, 199};
+struct Mouse_Region load_screen_mouse_region = {1, 0, 0, 0, 319, 199};
 int settings_screen_state = -1; /* -1 none, 2 settings opened from the game's load/save screen, 3 back from settings */
 /* Runs the settings screen: loads MAGIC.SET (or the defaults), lets the player toggle each option, and
    writes MAGIC.SET back on OK; Esc leaves without writing, though the toggles stay in effect. Opened
@@ -38,7 +38,7 @@ void far Run_Settings_Screen(void)
     int movement_animations_control;
     int option_controls[18]; /* one per settings_options entry, in its order */
     /* the top of each option row; rows 7 and 10 are not used */
-    int row_tops[13] = { 0x35, 0x40, 0x4B, 0x66, 0x71, 0x7C, 0x87, 0x99, 0x92, 0x9D, 0xA7, 0xA3, 0xAE };
+    int row_tops[13] = { 53, 64, 75, 102, 113, 124, 135, 153, 146, 157, 167, 163, 174 };
     char found_name[30];
     int i;
     int row;
@@ -55,24 +55,24 @@ void far Run_Settings_Screen(void)
         Reset_Settings_And_Hall_Of_Fame();
     } else {
         settings_file = fopen("MAGIC.SET", "rb");
-        fread(&sound_effects, 0x1D2, 1, settings_file);
+        fread(&sound_effects, 466, 1, settings_file);
         fclose(settings_file);
     }
     settings_options = &sound_effects;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
     Clear_Controls();
     escape_hotkey = Add_Hotkey("\033");
-    ok_control = Add_Click_Area(0x109, 0xAF, 0x132, 0xBD, "O", -1);
+    ok_control = Add_Click_Area(265, 175, 306, 189, "O", -1);
     /* Sound and Music, then Messages through Raze City */
     for (i = 0; i < 8; i++) {
         row = i;
         if (row == 7)
             row = 8;
-        option_controls[i] = Add_Click_Area(0x1F, row_tops[row], 0xAF, row_tops[row] + 9, "", -1);
+        option_controls[i] = Add_Click_Area(31, row_tops[row], 175, row_tops[row] + 9, "", -1);
     }
     /* Random Events and End of Turn Wait */
-    option_controls[8] = Add_Click_Area(0x1F, row_tops[11], 0xAF, row_tops[11] + 9, "", -1);
-    option_controls[9] = Add_Click_Area(0x1F, row_tops[12], 0xAF, row_tops[12] + 9, "", -1);
+    option_controls[8] = Add_Click_Area(31, row_tops[11], 175, row_tops[11] + 9, "", -1);
+    option_controls[9] = Add_Click_Area(31, row_tops[12], 175, row_tops[12] + 9, "", -1);
     /* Strategic Combat Only and Auto Unit Information, then Display */
     for (i = 0; i < 8; i++) {
         row = i;
@@ -80,9 +80,9 @@ void far Run_Settings_Screen(void)
             row++;
         if (i > 1)
             row++;
-        option_controls[i + 10] = Add_Click_Area(0xC0, row_tops[row], 0x136, row_tops[row] + 9, "", -1);
+        option_controls[i + 10] = Add_Click_Area(192, row_tops[row], 310, row_tops[row] + 9, "", -1);
     }
-    movement_animations_control = Add_Click_Area(0xC0, 0x4A, 0x136, 0x53, "", -1);
+    movement_animations_control = Add_Click_Area(192, 74, 310, 83, "", -1);
     done = 0;
     page_copied = 0;
     load_screen_fade_in = 0;
@@ -98,7 +98,7 @@ void far Run_Settings_Screen(void)
             done = 1;
         if (input == ok_control) {
             settings_file = fopen("MAGIC.SET", "wb");
-            fwrite(&sound_effects, 0x1D2, 1, settings_file);
+            fwrite(&sound_effects, 466, 1, settings_file);
             fclose(settings_file);
             done = 1;
         }
@@ -149,85 +149,85 @@ void far Draw_Settings_Screen(void)
 
     pressed_control = Get_Pressed_Control();
     Draw_Picture(0, 0, load_screen_background);
-    VGA_Fill_Rectangle(0x109, 0xAF, 0x132, 0xBD, 0);
+    VGA_Fill_Rectangle(265, 175, 306, 189, 0);
     Set_Font_Style_Shadow_Down(2, 2, 0x2D);
     marks_drawn = 0;
     /* Sound and Music */
     for (i = 0; i < 3; i++) {
         if (settings_options[i] == 0)
-            Draw_Picture(0x1F, i * 11 + 0x34, option_off_marks[marks_drawn % 3]);
+            Draw_Picture(31, i * 11 + 52, option_off_marks[marks_drawn % 3]);
         else
-            Draw_Picture(0x1F, i * 11 + 0x34, option_on_marks[marks_drawn % 3]);
+            Draw_Picture(31, i * 11 + 52, option_on_marks[marks_drawn % 3]);
         marks_drawn++;
     }
     /* Messages: City Spell Events through Raze City, then Random Events and End of Turn Wait */
     for (i = 0; i < 5; i++) {
         if (settings_options[i + 3] == 0)
-            Draw_Picture(0x1F, i * 11 + 0x65, option_off_marks[marks_drawn % 3]);
+            Draw_Picture(31, i * 11 + 101, option_off_marks[marks_drawn % 3]);
         else
-            Draw_Picture(0x1F, i * 11 + 0x65, option_on_marks[marks_drawn % 3]);
+            Draw_Picture(31, i * 11 + 101, option_on_marks[marks_drawn % 3]);
         marks_drawn++;
     }
     if (settings_options[8] == 0)
-        Draw_Picture(0x1F, 0xA3, option_off_marks[marks_drawn % 3]);
+        Draw_Picture(31, 163, option_off_marks[marks_drawn % 3]);
     else
-        Draw_Picture(0x1F, 0xA3, option_on_marks[marks_drawn % 3]);
+        Draw_Picture(31, 163, option_on_marks[marks_drawn % 3]);
     marks_drawn++;
     if (settings_options[9] == 0)
-        Draw_Picture(0x1F, 0xAE, option_off_marks[marks_drawn % 3]);
+        Draw_Picture(31, 174, option_off_marks[marks_drawn % 3]);
     else
-        Draw_Picture(0x1F, 0xAE, option_on_marks[marks_drawn % 3]);
+        Draw_Picture(31, 174, option_on_marks[marks_drawn % 3]);
     marks_drawn++;
     /* Combat: Strategic Combat Only and Auto Unit Information */
     for (i = 0; i < 2; i++) {
         if (settings_options[i + 10] == 0)
-            Draw_Picture(0xC0, i * 11 + 0x34, option_off_marks[marks_drawn % 3]);
+            Draw_Picture(192, i * 11 + 52, option_off_marks[marks_drawn % 3]);
         else
-            Draw_Picture(0xC0, i * 11 + 0x34, option_on_marks[marks_drawn % 3]);
+            Draw_Picture(192, i * 11 + 52, option_on_marks[marks_drawn % 3]);
         marks_drawn++;
     }
     /* Display */
     for (i = 0; i < 6; i++) {
         if (settings_options[i + 12] == 0)
-            Draw_Picture(0xC0, i * 11 + 0x65, option_off_marks[marks_drawn % 3]);
+            Draw_Picture(192, i * 11 + 101, option_off_marks[marks_drawn % 3]);
         else
-            Draw_Picture(0xC0, i * 11 + 0x65, option_on_marks[marks_drawn % 3]);
+            Draw_Picture(192, i * 11 + 101, option_on_marks[marks_drawn % 3]);
         marks_drawn++;
     }
     /* Movement Animations, the third Combat option, lies outside settings_options' run */
     if (movement_animations == 0)
-        Draw_Picture(0xC0, 0x4A, option_off_marks[0]);
+        Draw_Picture(192, 74, option_off_marks[0]);
     else
-        Draw_Picture(0xC0, 0x4A, option_on_marks[0]);
+        Draw_Picture(192, 74, option_on_marks[0]);
     if (pressed_control == ok_control)
-        Draw_Picture(0x10B, 0xB1, ok_button);
+        Draw_Picture(267, 177, ok_button);
     else
-        Draw_Picture(0x10A, 0xB0, ok_button);
-    Draw_String(0x2F, 0x36, "Sound Effects");
-    Draw_String(0x2F, 0x41, "Background Music");
-    Draw_String(0x2F, 0x4C, "Event Music");
-    Draw_String(0x2F, 0x67, "City Spell Events");
-    Draw_String(0x2F, 0x72, "Overland Spell Events");
-    Draw_String(0x2F, 0x7D, "Summoning Events");
-    Draw_String(0x2F, 0x88, "End of Turn Summary");
-    Draw_String(0x2F, 0x93, "Raze City");
-    Draw_String(0x2F, 0xA5, "Random Events");
-    Draw_String(0x2F, 0xB0, "End of Turn Wait");
-    Draw_String(0xD0, 0x36, "Strategic Combat Only");
-    Draw_String(0xD0, 0x41, "Auto Unit Information");
-    Draw_String(0xD0, 0x4C, "Movement Animations");
-    Draw_String(0xD0, 0x67, "Enemy Moves");
-    Draw_String(0xD0, 0x72, "Enemy Spells");
-    Draw_String(0xD0, 0x7D, "Spell Book Ordering");
-    Draw_String(0xD0, 0x88, "Spell Animations");
-    Draw_String(0xD0, 0x93, "Show Node Owners");
-    Draw_String(0xD0, 0x9E, "Expanding Help");
+        Draw_Picture(266, 176, ok_button);
+    Draw_String(47, 54, "Sound Effects");
+    Draw_String(47, 65, "Background Music");
+    Draw_String(47, 76, "Event Music");
+    Draw_String(47, 103, "City Spell Events");
+    Draw_String(47, 114, "Overland Spell Events");
+    Draw_String(47, 125, "Summoning Events");
+    Draw_String(47, 136, "End of Turn Summary");
+    Draw_String(47, 147, "Raze City");
+    Draw_String(47, 165, "Random Events");
+    Draw_String(47, 176, "End of Turn Wait");
+    Draw_String(208, 54, "Strategic Combat Only");
+    Draw_String(208, 65, "Auto Unit Information");
+    Draw_String(208, 76, "Movement Animations");
+    Draw_String(208, 103, "Enemy Moves");
+    Draw_String(208, 114, "Enemy Spells");
+    Draw_String(208, 125, "Spell Book Ordering");
+    Draw_String(208, 136, "Spell Animations");
+    Draw_String(208, 147, "Show Node Owners");
+    Draw_String(208, 158, "Expanding Help");
     Set_Font_Colors(3, heading_colors);
     Set_Font_Style_Shadow_Down(3, 0xF, 0x2D);
-    Draw_String(0x1F, 0x2A, "Sound and Music");
-    Draw_String(0x1F, 0x5C, "Messages");
-    Draw_String(0xC0, 0x2A, "Combat");
-    Draw_String(0xC0, 0x5C, "Display");
+    Draw_String(31, 42, "Sound and Music");
+    Draw_String(31, 92, "Messages");
+    Draw_String(192, 42, "Combat");
+    Draw_String(192, 92, "Display");
 }
 
 /* Loads the settings and Hall of Fame from MAGIC.SET, writing the defaults if it is missing or the
@@ -243,10 +243,10 @@ void far Load_Settings_File(void)
     if (Find_File("MAGIC.SET", found_name) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2L) {
         Reset_Settings_And_Hall_Of_Fame();
         settings_file = fopen("MAGIC.SET", "wb");
-        fwrite(&sound_effects, 0x1D2, 1, settings_file);
+        fwrite(&sound_effects, 466, 1, settings_file);
     } else {
         settings_file = fopen("MAGIC.SET", "rb");
-        fread(&sound_effects, 0x1D2, 1, settings_file);
+        fread(&sound_effects, 466, 1, settings_file);
     }
     fclose(settings_file);
     if (movement_animations > 1)
@@ -264,7 +264,7 @@ void far Load_Settings_File(void)
             strcpy(hall_of_fame_names[i], "");
         }
         settings_file = fopen("MAGIC.SET", "wb");
-        fwrite(&sound_effects, 0x1D2, 1, settings_file);
+        fwrite(&sound_effects, 466, 1, settings_file);
         fclose(settings_file);
     }
 }

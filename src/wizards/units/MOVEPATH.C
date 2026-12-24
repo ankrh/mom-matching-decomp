@@ -138,7 +138,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             } else if (num_steps == 0) {
                 step = 0;
                 unit_list[units[i]].road_turns_left = -1;
-                unit_list[units[i]].order = 0;
+                unit_list[units[i]].order = ORDER_NONE;
                 Build_Road(unit_list[units[i]].x, unit_list[units[i]].y, plane);
                 Update_Landmass_Road_Connections(unit_list[units[i]].x, unit_list[units[i]].y, plane);
             } else {
@@ -218,15 +218,15 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             unit_list[unit].road_turns_left = -1;
         if (unit_list[unit].finished != 0)
             continue;
-        if (unit_list[unit].order == 1) /* patrol */
+        if (unit_list[unit].order == ORDER_PATROL)
             continue;
         unit_list[unit].moves -= total_cost;
         if (unit_list[unit].moves < 1) {
             unit_list[unit].finished = 1;
             unit_list[unit].moves = 0;
         }
-        if (unit_list[unit].order == 3 && combat == 1 && unit_list[unit].owner == human_player) {
-            unit_list[unit].order = 0;
+        if (unit_list[unit].order == ORDER_GO_TO && combat == 1 && unit_list[unit].owner == human_player) {
+            unit_list[unit].order = ORDER_NONE;
             unit_list[unit].dest_x = 0;
             unit_list[unit].dest_y = 0;
             keep_going = 0;
@@ -236,16 +236,16 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
            that keeps the order from becoming 3 also skips finished = 1, so units with moves left
            stay unfinished, and Continue_Unit_Move moves them on without those that have none.
            Fixed in CP 1.60 (W424AI). */
-        if (keep_going == 1 && unit_list[unit].order != 0x10) { /* not on a move order */
-            unit_list[unit].order = 3; /* go to */
+        if (keep_going == 1 && unit_list[unit].order != ORDER_MOVE) { /* not on a move order */
+            unit_list[unit].order = ORDER_GO_TO;
             unit_list[unit].dest_x = dest_x;
             unit_list[unit].dest_y = dest_y;
             unit_list[unit].finished = 1;
         }
-        if (unit_list[unit].order == 3 && unit_list[unit].x == unit_list[unit].dest_x
+        if (unit_list[unit].order == ORDER_GO_TO && unit_list[unit].x == unit_list[unit].dest_x
             && unit_list[unit].y == unit_list[unit].dest_y) {
             if (unit_list[unit].road_turns_left == -1) {
-                unit_list[unit].order = 0;
+                unit_list[unit].order = ORDER_NONE;
                 unit_list[unit].dest_x = 0;
                 unit_list[unit].dest_y = 0;
                 if (unit_list[unit].moves > 0)
@@ -253,7 +253,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             }
             keep_going = 0;
         }
-        if (unit_list[unit].order == 3)
+        if (unit_list[unit].order == ORDER_GO_TO)
             unit_list[unit].finished = 1;
     }
     Patrol_Transported_Units(num_units, units);
@@ -513,9 +513,9 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player)
             continue;
-        if (unit_list[i].owner == -1)
+        if (unit_list[i].owner == PLAYER_NONE)
             continue;
-        if (unit_list[i].owner == 5) /* the neutral player */
+        if (unit_list[i].owner == PLAYER_NEUTRAL)
             continue;
         if (unit_list[i].plane != plane && unit_list[i].in_tower != 1)
             continue;
@@ -531,7 +531,7 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player)
             continue;
-        if (city_list[i].owner == 5)
+        if (city_list[i].owner == PLAYER_NEUTRAL)
             continue;
         if (city_list[i].plane != plane && city_list[i].plane != 2)
             continue;
@@ -585,13 +585,13 @@ void far Block_Path_Map_Squares(char (far *move_cost)[60], int unused_num_to_car
            Cut_Group_Path's List_Enemy_Units_At finds it. Fixed in CP 1.60 (W407FIX). */
         if (unit_list[i].plane != plane)
             continue;
-        if (unit_list[i].owner == -1)
+        if (unit_list[i].owner == PLAYER_NONE)
             continue;
         ux = unit_list[i].x;
         uy = unit_list[i].y;
-        if (unit_list[i].owner == 5) { /* the neutral player */
+        if (unit_list[i].owner == PLAYER_NEUTRAL) {
             /* the empty branches, not a negated test or a continue, give the original's bytes */
-            if (player == 5) {
+            if (player == PLAYER_NEUTRAL) {
                 if (unit_list[i].x == from_x && unit_list[i].y == from_y)
                     ;
                 else
@@ -613,7 +613,7 @@ void far Block_Path_Map_Squares(char (far *move_cost)[60], int unused_num_to_car
                     List_Owner_Units_At(ux, uy, plane, player, &num_group, group);
                     num_carried = num_group;
                     for (j = 0; j < num_group; j++) {
-                        if (unit_list[group[j]].unit_type <= 0x22 /* a hero */
+                        if (unit_list[group[j]].unit_type <= UNIT_HERO_CHOSEN /* a hero */
                             || Items_Give_Flight(group[j]) == 1
                             || Items_Give_Water_Walking(group[j]) == 1 || Unit_Can_Swim(group[j]) == 1
                             || Unit_Has_Wind_Walking(group[j]) == 1 || Unit_Is_Flying(group[j]) == 1)
@@ -637,7 +637,7 @@ void far Block_Path_Map_Squares(char (far *move_cost)[60], int unused_num_to_car
                     if (transport_room > 0) {
                         num_carried = num_group;
                         for (j = 0; j < num_group; j++) {
-                            if (unit_list[group[j]].unit_type <= 0x22 /* a hero */
+                            if (unit_list[group[j]].unit_type <= UNIT_HERO_CHOSEN /* a hero */
                                 || Items_Give_Flight(group[j]) == 1
                                 || Items_Give_Water_Walking(group[j]) == 1 || Unit_Can_Swim(group[j]) == 1
                                 || Unit_Has_Wind_Walking(group[j]) == 1 || Unit_Is_Flying(group[j]) == 1)
@@ -743,14 +743,14 @@ int far Patrol_Transported_Units(int num_units, int *units)
     if (has_transport == 1) {
         for (i = 0; i < num_stack; i++) {
             if (unit_types[unit_list[stack[i]].unit_type].transport_capacity < 1) {
-                unit_list[stack[i]].order = 1; /* patrol */
+                unit_list[stack[i]].order = ORDER_PATROL;
                 unit_list[stack[i]].finished = 1;
             }
         }
     } else {
         /* a loop that does nothing, as the original's code does */
         for (i = 0; i < num_stack; i++) {
-            if (unit_list[stack[i]].order == 1)
+            if (unit_list[stack[i]].order == ORDER_PATROL)
                 ;
         }
     }

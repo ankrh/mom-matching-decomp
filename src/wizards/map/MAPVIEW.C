@@ -156,7 +156,7 @@ void far Draw_Group_Blink(int view_x, int view_y, int plane)
 
     if (group_blink_frame == -2)
         return;
-    if (unit_list[cur_group_units[0].unit].owner == -1)
+    if (unit_list[cur_group_units[0].unit].owner == PLAYER_NONE)
         return;
     unit = cur_group_units[0].unit;
     if (unit_list[unit].plane != plane && unit_list[unit].in_tower != 1)
@@ -243,7 +243,7 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
             map_view_squares[row][i] = -1;
 
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == -1)
+        if (unit_list[i].owner == PLAYER_NONE)
             continue;
         if (Square_Is_Visible(unit_list[i].x, unit_list[i].y, plane) != 1)
             continue;
@@ -397,7 +397,7 @@ void far Set_Unit_Draw_Priorities(void)
             priority = 1;
         if (unit_types[unit_list[i].unit_type].transport_capacity > 0)
             priority += 50;
-        if (unit_list[i].owner == -1)
+        if (unit_list[i].owner == PLAYER_NONE)
             priority = -1;
         if (unit_list[i].owner != human_player && Unit_Has_Invisibility(i) == 1)
             priority = -1;

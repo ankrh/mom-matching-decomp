@@ -1,6 +1,6 @@
 #include "GLOBALS.H"
 /* Disbands the cheapest unit of each neutral city whose garrison is larger than its population,
-   plus 2 for a Granary (building 0x1D) and 2 for a Farmers Market (0x1E), built or replaced:
+   plus 2 for a Granary  and 2 for a Farmers Market , built or replaced:
    one unit per city a turn. */
 void far AI_Trim_Neutral_Garrisons(void)
 {
@@ -15,7 +15,7 @@ void far AI_Trim_Neutral_Garrisons(void)
     register int unit;
 
     for (city = 0; city < city_count; city++) {
-        if (city_list[city].owner != 5) continue;
+        if (city_list[city].owner != PLAYER_NEUTRAL) continue;
         x = city_list[city].x;
         y = city_list[city].y;
         plane = city_list[city].plane;
@@ -32,8 +32,8 @@ void far AI_Trim_Neutral_Garrisons(void)
             }
         }
         max_garrison = city_list[city].population;
-        if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) max_garrison += 2;
-        if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) max_garrison += 2;
+        if (city_list[city].buildings[BUILDING_GRANARY] == BUILT || city_list[city].buildings[BUILDING_GRANARY] == REPLACED) max_garrison += 2;
+        if (city_list[city].buildings[BUILDING_FARMERS_MARKET] == BUILT || city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) max_garrison += 2;
         if (garrison > max_garrison && cheapest != -1) {
             Remove_Unit(cheapest, 0);
         }
@@ -55,7 +55,7 @@ int far AI_Spawn_Rampaging_Monsters(void)
     register int i;
     num_lairs = 0;
     for (i = 0; i < 102; i++)
-        if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 && unit_types[lair_sites[i].guard1_unit_type].race != 19) num_lairs++;
+        if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 && unit_types[lair_sites[i].guard1_unit_type].race != RACE_LIFE) num_lairs++;
     if (num_lairs == 0) return 0;
     rampaging_monsters_counter += Roll_Die(game_difficulty + 1);
     if (50 - game_difficulty * 5 > rampaging_monsters_counter) return 0;
@@ -66,9 +66,9 @@ int far AI_Spawn_Rampaging_Monsters(void)
     do {
         while (lair == -1 && attempts < 1000) {
             candidate = Roll_Die(102) - 1;
-            if (lair_sites[candidate].active == 1 && lair_sites[candidate].guard1_unit_type != 0 && unit_types[lair_sites[candidate].guard1_unit_type].race != 19) {
+            if (lair_sites[candidate].active == 1 && lair_sites[candidate].guard1_unit_type != 0 && unit_types[lair_sites[candidate].guard1_unit_type].race != RACE_LIFE) {
                 for (i = 0; i < city_count && lair == -1; i++) {
-                    if (city_list[i].owner != 5 && city_list[i].plane == lair_sites[candidate].plane &&
+                    if (city_list[i].owner != PLAYER_NEUTRAL && city_list[i].plane == lair_sites[candidate].plane &&
                         square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == square_landmass[lair_sites[candidate].plane][lair_sites[candidate].y][lair_sites[candidate].x]) lair = candidate;
                 }
             }
@@ -96,14 +96,14 @@ int far AI_Spawn_Rampaging_Monsters(void)
     race = -1;
     if (lair_sites[lair].guard1_count > 0) {
         race = unit_types[lair_sites[lair].guard1_unit_type].race;
-        if (race < 15) race = 20;
+        if (race < RACE_ARCANE) race = RACE_DEATH;
     }
     if (race == -1) return 0;
     if (!Find_Empty_Adjacent_Land_Square(x, y, plane, &dest_x, &dest_y)) return 0;
     strength = (Roll_Die(game_difficulty + 1) + Roll_Die(game_difficulty + 1)) * game_turn / 5;
     if (near_computer_fortress == 1) strength /= 2;
     num_monsters = Pick_Random_Monsters(strength, race, monster_types);
-    for (i = 0; i < num_monsters; i++) Add_Unit(monster_types[i], 5, dest_x, dest_y, plane, -1);
+    for (i = 0; i < num_monsters; i++) Add_Unit(monster_types[i], PLAYER_NEUTRAL, dest_x, dest_y, plane, -1);
 }
 
 /*
@@ -122,7 +122,7 @@ int far AI_Spawn_Raiders(void)
     register int j;
     have_neutral_city = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == 5) have_neutral_city = 1;
+        if (city_list[i].owner == PLAYER_NEUTRAL) have_neutral_city = 1;
     if (!have_neutral_city) return 0;
     raiders_counter += Roll_Die(game_difficulty + 1);
     if (raiders_counter < 30) return 0;
@@ -132,7 +132,7 @@ int far AI_Spawn_Raiders(void)
     attempts = 0;  /* set twice, as the original's bytes show */
     for (attempts = 0; attempts < 1000 && done == 0; attempts++) {
         city = Roll_Die(city_count) - 1;
-        if (city_list[city].owner != 5) continue;
+        if (city_list[city].owner != PLAYER_NEUTRAL) continue;
         x = city_list[city].x;
         y = city_list[city].y;
         plane = city_list[city].plane;
@@ -147,14 +147,14 @@ int far AI_Spawn_Raiders(void)
             if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == landmass) near_computer_fortress = 1;
         near_wizard_city = 0;
         for (j = 0; j < city_count && near_wizard_city == 0; j++)
-            if (city_list[j].owner != 5 && square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == landmass) near_wizard_city = 1;
+            if (city_list[j].owner != PLAYER_NEUTRAL && square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == landmass) near_wizard_city = 1;
         if (near_wizard_city != 1) continue;
         if (Find_Empty_Adjacent_Land_Square(x, y, plane, &dest_x, &dest_y) != 1) continue;
         List_First_9_Units_At(x, y, plane, &num_units, units);
         if (num_units <= 0) continue;
         num_raiders = num_units * game_difficulty / 6;
         if (near_computer_fortress == 1) num_raiders = num_raiders * 2 / 3;
-        if (plane == 1 && game_turn < 200) num_raiders /= 2;
+        if (plane == PLANE_MYRROR && game_turn < 200) num_raiders /= 2;
         if (num_raiders < 1) num_raiders = 1;
         /* Add_Unit's home city -2 .. -4 start the unit at level 1 .. 3 */
         if (game_turn > 250) start_level = -4;
@@ -166,8 +166,8 @@ int far AI_Spawn_Raiders(void)
             unit_type = unit_list[units[Roll_Die(num_units) - 1]].unit_type;
             /* no hero, ship, Catapult, Barbarian Spearmen or Swordsmen (unit types 0-40), and no
                settlers (Create Outpost) */
-            if (unit_type > 40 && unit_types[unit_type].transport_capacity == 0 && !(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
-                Add_Unit(unit_type, 5, dest_x, dest_y, plane, start_level);
+            if (unit_type > UNIT_BARBARIAN_SWORDSMEN && unit_types[unit_type].transport_capacity == 0 && !(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
+                Add_Unit(unit_type, PLAYER_NEUTRAL, dest_x, dest_y, plane, start_level);
                 num_sent++;
             }
         }
@@ -202,10 +202,10 @@ void far AI_Send_Neutral_Groups(void)
         landmass = square_landmass[plane][y][x];
         near_city = -1;
         for (j = 0; j < city_count && near_city == -1; j++) {
-            if (city_list[j].owner != 5 && city_list[j].plane == plane &&
+            if (city_list[j].owner != PLAYER_NEUTRAL && city_list[j].plane == plane &&
                 abs(x - city_list[j].x) < 2 && abs(y - city_list[j].y) < 2) near_city = j;
         }
-        if (near_city > -1 && ai_own_groups[group].group_order == 3) {
+        if (near_city > -1 && ai_own_groups[group].group_order == ORDER_GO_TO) {
             List_Square_Units(x, y, plane, &defenders, units);
             dest_x = unit_list[units[0]].dest_x;
             dest_y = unit_list[units[0]].dest_y;
@@ -229,16 +229,16 @@ void far AI_Send_Neutral_Groups(void)
                 if (game_difficulty > 3 && city_list[target].owner == 0) score += 5;
                 if (best_score > score) {
                     AI_Group_Attack(group, city_list[near_city].x, city_list[near_city].y, 5);
-                    ai_own_groups[group].group_order = 3;
+                    ai_own_groups[group].group_order = ORDER_GO_TO;
                 }
             }
         }
-        if (ai_own_groups[group].group_order == 3) continue;
+        if (ai_own_groups[group].group_order == ORDER_GO_TO) continue;
         best_score = -1000;
         target = -1;
         targets = 0;
         for (city = 0; city < city_count; city++) {
-            if (city_list[city].owner == 5) continue;
+            if (city_list[city].owner == PLAYER_NEUTRAL) continue;
             if (targets >= 30) continue;
             if (city_list[city].plane != plane) continue;
             if ((ai_own_groups[group].flags & AI_GROUP_CROSSES_WATER) ||
@@ -385,24 +385,24 @@ int far AI_Set_Hostility(int player)
            casting_spell being SPELL_FIRE_ELEMENTAL (90), a combat spell no wizard casts overland,
            where the other's being SPELL_SPELL_OF_MASTERY (213) was meant, as in the tests below
            and in AI_Choose_Target_Landmass. Fixed in CP 1.60 (W252AI, W661DIPL). */
-        if (wizard_records[player].treaty[other] == 3 || wizard_records[player].casting_spell == SPELL_FIRE_ELEMENTAL) {  /* War, Fire Elemental */
+        if (wizard_records[player].treaty[other] == TREATY_WAR || wizard_records[player].casting_spell == SPELL_FIRE_ELEMENTAL) {  /* War, Fire Elemental */
             wizard_records[player].hostility[other] = 3;
             /* Maniacal 40%, Ruthless 20%, Chaotic, Lawful and Peaceful 10%; Aggressive never */
-            if (wizard_records[player].personality == 0) {
+            if (wizard_records[player].personality == PERSONALITY_MANIACAL) {
                 if (Roll_Die(10) <= 4) wizard_records[player].hostility[other] = 4;
-            } else if (wizard_records[player].personality == 1) {
+            } else if (wizard_records[player].personality == PERSONALITY_RUTHLESS) {
                 if (Roll_Die(10) <= 2) wizard_records[player].hostility[other] = 4;
-            } else if (wizard_records[player].personality >= 3) {
+            } else if (wizard_records[player].personality >= PERSONALITY_CHAOTIC) {
                 if (Roll_Die(10) == 1) wizard_records[player].hostility[other] = 4;
             }
             continue;
         }
-        if ((wizard_records[player].treaty[other] == 2 || wizard_records[player].treaty[other] == 1 || wizard_records[player].peace_turns[other] != 0)
+        if ((wizard_records[player].treaty[other] == TREATY_ALLIANCE || wizard_records[player].treaty[other] == TREATY_WIZARD_PACT || wizard_records[player].peace_turns[other] != 0)
             && wizard_records[other].casting_spell != SPELL_SPELL_OF_MASTERY) continue;
         chance = wizard_records[player].relations[other] < 0 ? -wizard_records[player].relations[other] / 2 + 50
                                         : (100 - wizard_records[player].relations[other]) / 4;
         /* a Lawful wizard (bonus -40) bearing a grudge adds 40 instead */
-        if (wizard_records[player].personality == 4 && wizard_records[player].hidden_relations[other] < 0)
+        if (wizard_records[player].personality == PERSONALITY_LAWFUL && wizard_records[player].hidden_relations[other] < 0)
             chance -= personality_relation_bonus[15];
         else
             chance += personality_relation_bonus[wizard_records[player].personality + 11];
@@ -429,7 +429,7 @@ void far Find_Neutral_Groups(int unused_player)
 
     ai_num_own_groups = 0;
     for (unit = 0; unit < unit_count && ai_num_own_groups < 80; unit++) {
-        if (unit_list[unit].owner != 5) continue;
+        if (unit_list[unit].owner != PLAYER_NEUTRAL) continue;
         x = unit_list[unit].x;
         y = unit_list[unit].y;
         plane = unit_list[unit].plane;

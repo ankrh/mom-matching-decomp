@@ -56,7 +56,7 @@ struct Item_Data {
     char name[30];
     int picture;                          /* ITEMS.LBX entry; also picks a Misc item's kind */
     signed char slot;                     /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
-    signed char type;                     /* 0 sword ... 6 misc, 7 shield, 8 chain mail, 9 plate mail */
+    signed char type;                     /* ITEM_ constants */
     int cost;                             /* <= 0: record unused */
     signed char attack, to_hit, defense;
     signed char movement;                 /* in whole moves; doubled when copied to an Item_Record */
@@ -93,7 +93,7 @@ struct Unit_Type {
     char *name;
     signed char melee;
     signed char range;
-    signed char ranged_attack_type;        /* -1 none, 10 rock, 20s missiles, 30s magical, 100-105 Thrown, Fire Breath, Lightning, Stoning, Doom, Death Gaze */
+    signed char ranged_attack_type;        /* RANGED_ constants */
     char pad5;
     signed char to_hit;
     signed char defense;
@@ -101,7 +101,7 @@ struct Unit_Type {
     char movement;                         /* in half moves */
     int cost;
     signed char upkeep;
-    char race;                             /* 0-13 the races, 14 none, 15 Arcane, 16 Nature, 17 Sorcery, 18 Chaos, 19 Life, 20 Death */
+    char race;                             /* RACE_ constants */
     unsigned char building_1_or_portrait;  /* first building needed (0 none); a hero's PORTRAIT.LBX entry */
     unsigned char building_2_or_slots;     /* second building needed (0 none); a hero's item slots, 0-3 (Set_Hero_Item_Slots) */
     int picture;                           /* its UNITS1/UNITS2.LBX entry, loaded at start */
@@ -154,7 +154,7 @@ struct Hero_Ability {
 /* A Thrown, Breath or Gaze ability, listed when a battle unit's ranged_attack_type matches. */
 struct Ranged_Attack_Ability {
     char *name;
-    signed char ranged_attack_type;  /* 100-105: Thrown, Fire Breath, Lightning, Stoning, Doom, Death Gaze */
+    signed char ranged_attack_type;  /* RANGED_THROWN and up */
     unsigned char picture;           /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
     int help_entry;                  /* HELP.LBX entry */
 };
@@ -210,7 +210,7 @@ struct Ai_Group {
     char transport_room;  /* transport capacity left after its units that cannot cross water; 8 if one passes Unit_Has_Wind_Walking */
     char num_units;
     char landmass;        /* square_landmass land region of its square */
-    char group_order;     /* an Overland_Unit order: 2 build road, 3 go to, 11 AI wait */
+    char group_order;     /* ORDER_BUILD_ROAD, ORDER_GO_TO or ORDER_AI_WAIT */
 };
 /* Bits of an Ai_Group's flags (AI_Survey_Cities_And_Groups). */
 #define AI_GROUP_TRANSPORT      0x01  /* a unit has transport capacity */
@@ -221,6 +221,473 @@ struct Ai_Group {
 #define AI_GROUP_HERO_OR_SHIP   0x20  /* a unit type below 40: a hero, a ship, the Catapult or Barbarian Spearmen */
 #define AI_GROUP_MELD_WITH_NODE 0x40  /* a unit can Meld With Node */
 #define AI_GROUP_CREATE_OUTPOST 0x80  /* a unit can Create Outpost; for the neutral player, also a fantastic unit */
+/* Realms of magic: the index of spell_books and spell_status, and a spell's realm. */
+#define REALM_NONE    (-1)
+#define REALM_NATURE  0
+#define REALM_SORCERY 1
+#define REALM_CHAOS   2
+#define REALM_LIFE    3
+#define REALM_DEATH   4
+#define REALM_ARCANE  5
+/* The rows of realm_glow_colors and itemmake_realm_glow_colors, the realms in the order of their
+   names. */
+#define GLOW_NONE    (-1)
+#define GLOW_CHAOS   0
+#define GLOW_DEATH   1
+#define GLOW_LIFE    2
+#define GLOW_NATURE  3
+#define GLOW_SORCERY 4
+/* Races of cities and units; a fantastic unit's race is its realm. */
+#define RACE_BARBARIAN 0
+#define RACE_BEASTMEN  1
+#define RACE_DARK_ELF  2
+#define RACE_DRACONIAN 3
+#define RACE_DWARVEN   4
+#define RACE_GNOLL     5
+#define RACE_HALFLING  6
+#define RACE_HIGH_ELF  7
+#define RACE_HIGH_MEN  8
+#define RACE_KLACKON   9
+#define RACE_LIZARDMAN 10
+#define RACE_NOMAD     11
+#define RACE_ORC       12
+#define RACE_TROLL     13
+#define RACE_NONE      14  /* the ships and the Catapult */
+#define RACE_ARCANE    15
+#define RACE_NATURE    16
+#define RACE_SORCERY   17
+#define RACE_CHAOS     18
+#define RACE_LIFE      19
+#define RACE_DEATH     20
+/* Owners that are no wizard; a wizard's number is its index in wizard_records, 0 the human
+   player. */
+#define PLAYER_NONE    (-1)  /* nobody; for a unit, one that is gone */
+#define PLAYER_NEUTRAL 5  /* the neutral cities, raiders and rampaging monsters */
+/* Planes. */
+#define PLANE_ARCANUS 0
+#define PLANE_MYRROR  1
+/* A computer wizard's personality. */
+#define PERSONALITY_MANIACAL   0
+#define PERSONALITY_RUTHLESS   1
+#define PERSONALITY_AGGRESSIVE 2
+#define PERSONALITY_CHAOTIC    3
+#define PERSONALITY_LAWFUL     4
+#define PERSONALITY_PEACEFUL   5
+/* A computer wizard's objective. */
+#define OBJECTIVE_PRAGMATIST    0
+#define OBJECTIVE_MILITARIST    1
+#define OBJECTIVE_THEURGIST     2
+#define OBJECTIVE_PERFECTIONIST 3
+#define OBJECTIVE_EXPANSIONIST  4
+/* Treaties, by how one wizard stands to another. */
+#define TREATY_NONE        0
+#define TREATY_WIZARD_PACT 1
+#define TREATY_ALLIANCE    2
+#define TREATY_WAR         3
+#define TREATY_FINAL_WAR   4  /* war without end */
+/* Buildings: the index of a city's buildings and of building_data, its record in BUILDDAT.LBX. */
+#define BUILDING_NONE               0
+#define BUILDING_TRADE_GOODS        1
+#define BUILDING_HOUSING            2
+#define BUILDING_BARRACKS           3
+#define BUILDING_ARMORY             4
+#define BUILDING_FIGHTERS_GUILD     5
+#define BUILDING_ARMORERS_GUILD     6
+#define BUILDING_WAR_COLLEGE        7
+#define BUILDING_SMITHY             8
+#define BUILDING_STABLES            9
+#define BUILDING_ANIMISTS_GUILD     10
+#define BUILDING_FANTASTIC_STABLE   11
+#define BUILDING_SHIP_WRIGHTS_GUILD 12
+#define BUILDING_SHIP_YARD          13
+#define BUILDING_MARITIME_GUILD     14
+#define BUILDING_SAWMILL            15
+#define BUILDING_LIBRARY            16
+#define BUILDING_SAGES_GUILD        17
+#define BUILDING_ORACLE             18
+#define BUILDING_ALCHEMISTS_GUILD   19
+#define BUILDING_UNIVERSITY         20
+#define BUILDING_WIZARDS_GUILD      21
+#define BUILDING_SHRINE             22
+#define BUILDING_TEMPLE             23
+#define BUILDING_PARTHENON          24
+#define BUILDING_CATHEDRAL          25
+#define BUILDING_MARKETPLACE        26
+#define BUILDING_BANK               27
+#define BUILDING_MERCHANTS_GUILD    28
+#define BUILDING_GRANARY            29
+#define BUILDING_FARMERS_MARKET     30
+#define BUILDING_FORESTERS_GUILD    31
+#define BUILDING_BUILDERS_HALL      32
+#define BUILDING_MECHANICIANS_GUILD 33
+#define BUILDING_MINERS_GUILD       34
+#define BUILDING_CITY_WALLS         35
+#define NUM_BUILDINGS               36
+/* What stands in the city view beside the buildings, numbered after them. */
+#define FEATURE_SUMMONING_CIRCLE 100
+#define FEATURE_EARTH_GATE       101
+#define FEATURE_STREAM_OF_LIFE   102
+#define FEATURE_ASTRAL_GATE      103
+#define FEATURE_FORTRESS         104
+#define FEATURE_DARK_RITUALS     105
+#define FEATURE_ALTAR_OF_BATTLE  106
+/* The state of each of a city's buildings. */
+#define NOT_BUILT (-1)
+#define REPLACED  0  /* by a building that does more, such as a Shrine by a Temple */
+#define BUILT     1
+#define SOLD      2  /* sold or destroyed this turn */
+/* What a city is producing, where it is not a building. */
+#define PRODUCING_COMPUTER_CHOOSES (-4)  /* the computer is to choose */
+#define PRODUCING_UNIT             100  /* plus the unit type */
+/* City spells: the index of a city's city_spells and a battle's city_enchantments. */
+#define CITY_SPELL_WALL_OF_FIRE     0
+#define CITY_SPELL_CHAOS_RIFT       1
+#define CITY_SPELL_DARK_RITUALS     2
+#define CITY_SPELL_EVIL_PRESENCE    3
+#define CITY_SPELL_CURSED_LANDS     4
+#define CITY_SPELL_PESTILENCE       5
+#define CITY_SPELL_CLOUD_OF_SHADOW  6
+#define CITY_SPELL_FAMINE           7
+#define CITY_SPELL_FLYING_FORTRESS  8
+#define CITY_SPELL_NATURE_WARD      9
+#define CITY_SPELL_SORCERY_WARD     10
+#define CITY_SPELL_CHAOS_WARD       11
+#define CITY_SPELL_LIFE_WARD        12
+#define CITY_SPELL_DEATH_WARD       13
+#define CITY_SPELL_NATURES_EYE      14
+#define CITY_SPELL_EARTH_GATE       15
+#define CITY_SPELL_STREAM_OF_LIFE   16
+#define CITY_SPELL_GAIAS_BLESSING   17
+#define CITY_SPELL_INSPIRATIONS     18
+#define CITY_SPELL_PROSPERITY       19
+#define CITY_SPELL_ASTRAL_GATE      20
+#define CITY_SPELL_HEAVENLY_LIGHT   21
+#define CITY_SPELL_CONSECRATION     22
+#define CITY_SPELL_WALL_OF_DARKNESS 23
+#define CITY_SPELL_ALTAR_OF_BATTLE  24
+#define CITY_SPELL_NIGHTSHADE       25  /* no spell: the Nightshade in its area */
+/* Global enchantments: the index of a wizard's enchantments. */
+#define GLOBAL_ETERNAL_NIGHT    0
+#define GLOBAL_EVIL_OMENS       1
+#define GLOBAL_ZOMBIE_MASTERY   2
+#define GLOBAL_AURA_OF_MAJESTY  3
+#define GLOBAL_WIND_MASTERY     4
+#define GLOBAL_SUPPRESS_MAGIC   5
+#define GLOBAL_TIME_STOP        6
+#define GLOBAL_NATURE_AWARENESS 7
+#define GLOBAL_NATURES_WRATH    8
+#define GLOBAL_HERB_MASTERY     9
+#define GLOBAL_CHAOS_SURGE      10
+#define GLOBAL_DOOM_MASTERY     11
+#define GLOBAL_GREAT_WASTING    12
+#define GLOBAL_METEOR_STORM     13
+#define GLOBAL_ARMAGEDDON       14
+#define GLOBAL_TRANQUILITY      15
+#define GLOBAL_LIFE_FORCE       16
+#define GLOBAL_CRUSADE          17
+#define GLOBAL_JUST_CAUSE       18
+#define GLOBAL_HOLY_ARMS        19
+#define GLOBAL_PLANAR_SEAL      20
+#define GLOBAL_CHARM_OF_LIFE    21
+#define GLOBAL_DETECT_MAGIC     22
+#define GLOBAL_AWARENESS        23
+/* Combat enchantments: the index of combat_wide_enchantments of the attacker's; the defender's is the
+   next. */
+#define COMBAT_WIDE_TRUE_LIGHT        0
+#define COMBAT_WIDE_DARKNESS          2
+#define COMBAT_WIDE_WARP_REALITY      4
+#define COMBAT_WIDE_BLACK_PRAYER      6
+#define COMBAT_WIDE_WRACK             8
+#define COMBAT_WIDE_METAL_FIRES       10
+#define COMBAT_WIDE_PRAYER            12
+#define COMBAT_WIDE_HIGH_PRAYER       14
+#define COMBAT_WIDE_TERROR            16
+#define COMBAT_WIDE_CALL_LIGHTNING    18
+#define COMBAT_WIDE_COUNTER_MAGIC     20
+#define COMBAT_WIDE_MASS_INVISIBILITY 22
+#define COMBAT_WIDE_ENTANGLE          24
+#define COMBAT_WIDE_MANA_LEAK         26
+#define COMBAT_WIDE_BLUR              28
+/* City sizes. */
+#define CITY_OUTPOST 0
+#define CITY_HAMLET  1
+#define CITY_VILLAGE 2
+#define CITY_TOWN    3
+#define CITY_CITY    4
+#define CITY_CAPITAL 5
+/* An overland unit's orders. */
+#define ORDER_NONE       0
+#define ORDER_PATROL     1
+#define ORDER_BUILD_ROAD 2
+#define ORDER_GO_TO      3
+#define ORDER_DONE       4
+#define ORDER_WAIT       5
+#define ORDER_CASTING    6  /* 7 too */
+#define ORDER_PURIFY     8
+#define ORDER_MELD       9
+#define ORDER_SETTLE     10
+#define ORDER_AI_WAIT    11
+#define ORDER_MOVE       16
+#define ORDER_PURIFIED   111  /* its square is purified; the order ends this turn */
+/* A battle unit's status. */
+#define BATTLE_ACTIVE      0
+#define BATTLE_RECALLED    1  /* to its wizard's summoning circle */
+#define BATTLE_FLED        2
+#define BATTLE_SITTING_OUT 3  /* takes no part, such as a ship in a city combat */
+#define BATTLE_DEAD        4
+#define BATTLE_UNDEAD      5  /* killed by damage that raises undead */
+#define BATTLE_GONE        6  /* destroyed beyond raising */
+/* Ranged attack types; the 20s are missiles and the 30s magical attacks. */
+#define RANGED_NONE             (-1)
+#define RANGED_ROCK             10
+#define RANGED_THROWN           100
+#define RANGED_FIRE_BREATH      101
+#define RANGED_LIGHTNING_BREATH 102
+#define RANGED_STONING_GAZE     103
+#define RANGED_DOOM_GAZE        104
+#define RANGED_DEATH_GAZE       105
+/* Item types. */
+#define ITEM_SWORD      0
+#define ITEM_MACE       1
+#define ITEM_AXE        2
+#define ITEM_BOW        3
+#define ITEM_STAFF      4
+#define ITEM_WAND       5
+#define ITEM_MISC       6
+#define ITEM_SHIELD     7
+#define ITEM_CHAIN_MAIL 8
+#define ITEM_PLATE_MAIL 9
+/* Types of lair_sites. */
+#define LAIR_TOWER           0
+#define LAIR_CHAOS_NODE      1
+#define LAIR_NATURE_NODE     2
+#define LAIR_SORCERY_NODE    3
+#define LAIR_MYSTERIOUS_CAVE 4
+#define LAIR_DUNGEON         5
+#define LAIR_ANCIENT_TEMPLE  6
+#define LAIR_ABANDONED_KEEP  7
+#define LAIR_MONSTER_LAIR    8
+#define LAIR_RUINS           9
+#define LAIR_FALLEN_TEMPLE   10
+/* Types of magic_nodes. */
+#define NODE_SORCERY 0
+#define NODE_NATURE  1
+#define NODE_CHAOS   2
+/* Types of control_table. */
+#define CONTROL_BUTTON         0
+#define CONTROL_TOGGLE         1
+#define CONTROL_LATCHING       2
+#define CONTROL_RADIO          3
+#define CONTROL_TEXT_ENTRY     4
+#define CONTROL_PICTURE_AREA   5
+#define CONTROL_SLIDER         6
+#define CONTROL_CLICK_AREA     7
+#define CONTROL_KEY_STRING     8
+#define CONTROL_SET_VALUE_AREA 9
+#define CONTROL_LIST_ENTRY     10
+#define CONTROL_TEXT_FIELD     11
+#define CONTROL_GRID           12
+/* Unit types: the index of unit_types. The heroes come first, the fantastic units last. */
+#define UNIT_HERO_DWARF              0
+#define UNIT_HERO_BARBARIAN          1
+#define UNIT_HERO_SAGE               2
+#define UNIT_HERO_DERVISH            3
+#define UNIT_HERO_BEASTMASTER        4
+#define UNIT_HERO_BARD               5
+#define UNIT_HERO_ORC_WARRIOR        6
+#define UNIT_HERO_HEALER             7
+#define UNIT_HERO_HUNTRESS           8
+#define UNIT_HERO_THIEF              9
+#define UNIT_HERO_DRUID              10
+#define UNIT_HERO_WAR_MONK           11
+#define UNIT_HERO_WARRIOR_MAGE       12
+#define UNIT_HERO_MAGICIAN           13
+#define UNIT_HERO_ASSASSIN           14
+#define UNIT_HERO_WIND_MAGE          15
+#define UNIT_HERO_RANGER             16
+#define UNIT_HERO_DRACONIAN          17
+#define UNIT_HERO_WITCH              18
+#define UNIT_HERO_GOLDEN_ONE         19
+#define UNIT_HERO_NINJA              20
+#define UNIT_HERO_ROGUE              21
+#define UNIT_HERO_AMAZON             22
+#define UNIT_HERO_WARLOCK            23
+#define UNIT_HERO_UNKNOWN            24
+#define UNIT_HERO_ILLUSIONIST        25
+#define UNIT_HERO_SWORDSMAN          26
+#define UNIT_HERO_PRIESTESS          27
+#define UNIT_HERO_PALADIN            28
+#define UNIT_HERO_BLACK_KNIGHT       29
+#define UNIT_HERO_ELVEN_ARCHER       30
+#define UNIT_HERO_KNIGHT             31
+#define UNIT_HERO_NECROMANCER        32
+#define UNIT_HERO_CHAOS_WARRIOR      33
+#define UNIT_HERO_CHOSEN             34
+#define UNIT_TRIREME                 35
+#define UNIT_GALLEY                  36
+#define UNIT_CATAPULT                37
+#define UNIT_WARSHIP                 38
+#define UNIT_BARBARIAN_SPEARMEN      39
+#define UNIT_BARBARIAN_SWORDSMEN     40
+#define UNIT_BARBARIAN_BOWMEN        41
+#define UNIT_BARBARIAN_CAVALRY       42
+#define UNIT_BARBARIAN_SHAMAN        43
+#define UNIT_BARBARIAN_SETTLERS      44
+#define UNIT_BARBARIAN_BERSERKERS    45
+#define UNIT_BEASTMEN_SPEARMEN       46
+#define UNIT_BEASTMEN_SWORDSMEN      47
+#define UNIT_BEASTMEN_HALBERDIERS    48
+#define UNIT_BEASTMEN_BOWMEN         49
+#define UNIT_BEASTMEN_PRIESTS        50
+#define UNIT_BEASTMEN_MAGICIANS      51
+#define UNIT_BEASTMEN_ENGINEERS      52
+#define UNIT_BEASTMEN_SETTLERS       53
+#define UNIT_BEASTMEN_CENTAURS       54
+#define UNIT_BEASTMEN_MANTICORES     55
+#define UNIT_BEASTMEN_MINOTAURS      56
+#define UNIT_DARK_ELF_SPEARMEN       57
+#define UNIT_DARK_ELF_SWORDSMEN      58
+#define UNIT_DARK_ELF_HALBERDIERS    59
+#define UNIT_DARK_ELF_CAVALRY        60
+#define UNIT_DARK_ELF_PRIESTS        61
+#define UNIT_DARK_ELF_SETTLERS       62
+#define UNIT_DARK_ELF_NIGHTBLADES    63
+#define UNIT_DARK_ELF_WARLOCKS       64
+#define UNIT_DARK_ELF_NIGHTMARES     65
+#define UNIT_DRACONIAN_SPEARMEN      66
+#define UNIT_DRACONIAN_SWORDSMEN     67
+#define UNIT_DRACONIAN_HALBERDIERS   68
+#define UNIT_DRACONIAN_BOWMEN        69
+#define UNIT_DRACONIAN_SHAMAN        70
+#define UNIT_DRACONIAN_MAGICIANS     71
+#define UNIT_DRACONIAN_ENGINEERS     72
+#define UNIT_DRACONIAN_SETTLERS      73
+#define UNIT_DRACONIAN_DOOM_DRAKES   74
+#define UNIT_DRACONIAN_AIR_SHIP      75
+#define UNIT_DWARVEN_SWORDSMEN       76
+#define UNIT_DWARVEN_HALBERDIERS     77
+#define UNIT_DWARVEN_ENGINEERS       78
+#define UNIT_DWARVEN_HAMMERHANDS     79
+#define UNIT_DWARVEN_STEAM_CANNON    80
+#define UNIT_DWARVEN_GOLEM           81
+#define UNIT_DWARVEN_SETTLERS        82
+#define UNIT_GNOLL_SPEARMEN          83
+#define UNIT_GNOLL_SWORDSMEN         84
+#define UNIT_GNOLL_HALBERDIERS       85
+#define UNIT_GNOLL_BOWMEN            86
+#define UNIT_GNOLL_SETTLERS          87
+#define UNIT_GNOLL_WOLF_RIDERS       88
+#define UNIT_HALFLING_SPEARMEN       89
+#define UNIT_HALFLING_SWORDSMEN      90
+#define UNIT_HALFLING_BOWMEN         91
+#define UNIT_HALFLING_SHAMAN         92
+#define UNIT_HALFLING_SETTLERS       93
+#define UNIT_HALFLING_SLINGERS       94
+#define UNIT_HIGH_ELF_SPEARMEN       95
+#define UNIT_HIGH_ELF_SWORDSMEN      96
+#define UNIT_HIGH_ELF_HALBERDIERS    97
+#define UNIT_HIGH_ELF_CAVALRY        98
+#define UNIT_HIGH_ELF_MAGICIANS      99
+#define UNIT_HIGH_ELF_SETTLERS       100
+#define UNIT_HIGH_ELF_LONGBOWMEN     101
+#define UNIT_HIGH_ELF_ELVEN_LORDS    102
+#define UNIT_HIGH_ELF_PEGASAI        103
+#define UNIT_HIGH_MEN_SPEARMEN       104
+#define UNIT_HIGH_MEN_SWORDSMEN      105
+#define UNIT_HIGH_MEN_BOWMEN         106
+#define UNIT_HIGH_MEN_CAVALRY        107
+#define UNIT_HIGH_MEN_PRIESTS        108
+#define UNIT_HIGH_MEN_MAGICIANS      109
+#define UNIT_HIGH_MEN_ENGINEERS      110
+#define UNIT_HIGH_MEN_SETTLERS       111
+#define UNIT_HIGH_MEN_PIKEMEN        112
+#define UNIT_HIGH_MEN_PALADINS       113
+#define UNIT_KLACKON_SPEARMEN        114
+#define UNIT_KLACKON_SWORDSMEN       115
+#define UNIT_KLACKON_HALBERDIERS     116
+#define UNIT_KLACKON_ENGINEERS       117
+#define UNIT_KLACKON_SETTLERS        118
+#define UNIT_KLACKON_STAG_BEETLE     119
+#define UNIT_LIZARDMAN_SPEARMEN      120
+#define UNIT_LIZARDMAN_SWORDSMEN     121
+#define UNIT_LIZARDMAN_HALBERDIERS   122
+#define UNIT_LIZARDMAN_JAVELINEERS   123
+#define UNIT_LIZARDMAN_SHAMAN        124
+#define UNIT_LIZARDMAN_SETTLERS      125
+#define UNIT_LIZARDMAN_DRAGON_TURTLE 126
+#define UNIT_NOMAD_SPEARMEN          127
+#define UNIT_NOMAD_SWORDSMEN         128
+#define UNIT_NOMAD_BOWMEN            129
+#define UNIT_NOMAD_PRIESTS           130
+#define UNIT_NOMAD_MAGICIANS         131
+#define UNIT_NOMAD_SETTLERS          132
+#define UNIT_NOMAD_HORSEBOWMEN       133
+#define UNIT_NOMAD_PIKEMEN           134
+#define UNIT_NOMAD_RANGERS           135
+#define UNIT_NOMAD_GRIFFINS          136
+#define UNIT_ORC_SPEARMEN            137
+#define UNIT_ORC_SWORDSMEN           138
+#define UNIT_ORC_HALBERDIERS         139
+#define UNIT_ORC_BOWMEN              140
+#define UNIT_ORC_CAVALRY             141
+#define UNIT_ORC_SHAMAN              142
+#define UNIT_ORC_MAGICIANS           143
+#define UNIT_ORC_ENGINEERS           144
+#define UNIT_ORC_SETTLERS            145
+#define UNIT_ORC_WYVERN_RIDERS       146
+#define UNIT_TROLL_SPEARMEN          147
+#define UNIT_TROLL_SWORDSMEN         148
+#define UNIT_TROLL_HALBERDIERS       149
+#define UNIT_TROLL_SHAMAN            150
+#define UNIT_TROLL_SETTLERS          151
+#define UNIT_TROLL_WAR_TROLLS        152
+#define UNIT_TROLL_WAR_MAMMOTHS      153
+#define UNIT_MAGIC_SPIRIT            154
+#define UNIT_HELL_HOUNDS             155
+#define UNIT_GARGOYLES               156
+#define UNIT_FIRE_GIANT              157
+#define UNIT_FIRE_ELEMENTAL          158
+#define UNIT_CHAOS_SPAWN             159
+#define UNIT_CHIMERA                 160
+#define UNIT_DOOM_BAT                161
+#define UNIT_EFREET                  162
+#define UNIT_HYDRA                   163
+#define UNIT_GREAT_DRAKE             164
+#define UNIT_SKELETONS               165
+#define UNIT_GHOULS                  166
+#define UNIT_NIGHT_STALKER           167
+#define UNIT_WEREWOLVES              168
+#define UNIT_DEMON                   169
+#define UNIT_WRAITHS                 170
+#define UNIT_SHADOW_DEMONS           171
+#define UNIT_DEATH_KNIGHTS           172
+#define UNIT_DEMON_LORD              173
+#define UNIT_ZOMBIES                 174
+#define UNIT_UNICORNS                175
+#define UNIT_GUARDIAN_SPIRIT         176
+#define UNIT_ANGEL                   177
+#define UNIT_ARCH_ANGEL              178
+#define UNIT_WAR_BEARS               179
+#define UNIT_SPRITES                 180
+#define UNIT_COCKATRICES             181
+#define UNIT_BASILISK                182
+#define UNIT_GIANT_SPIDERS           183
+#define UNIT_STONE_GIANT             184
+#define UNIT_COLOSSUS                185
+#define UNIT_GORGONS                 186
+#define UNIT_EARTH_ELEMENTAL         187
+#define UNIT_BEHEMOTH                188
+#define UNIT_GREAT_WYRM              189
+#define UNIT_FLOATING_ISLAND         190
+#define UNIT_PHANTOM_BEAST           191
+#define UNIT_PHANTOM_WARRIORS        192
+#define UNIT_STORM_GIANT             193
+#define UNIT_AIR_ELEMENTAL           194
+#define UNIT_DJINN                   195
+#define UNIT_SKY_DRAKE               196
+#define UNIT_NAGAS                   197
+#define NUM_HERO_TYPES               35
+#define NUM_UNIT_TYPES               198
 /* Spell numbers: a spell's index in spell_data, its record in SPELLDAT.LBX. */
 #define SPELL_NONE              0
 #define SPELL_EARTH_TO_MUD      1
@@ -443,7 +910,7 @@ struct Spell_Data {
     char pad14;
     char type;                             /* how it acts: 0 summoning, 11 item creation, ... */
     char section;                          /* the spell book's grouping (0..5) */
-    char realm;                            /* 0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death, 5 Arcane */
+    char realm;                            /* REALM_ constants */
     char eligibility;                      /* where it may be cast: 1 not in combat, 5 neither list */
     char pad19;
     int cost;                              /* mana */
@@ -465,7 +932,7 @@ struct Item_Record {
     char pad0[0x1E];
     int picture;           /* image index; also picks a Misc item's kind */
     signed char slot;      /* 1 sword, 2 bow, 4 stave, 5 armor, 6 misc */
-    signed char type;      /* 0 sword ... 6 misc, 7 shield, 8 chain mail, 9 plate mail */
+    signed char type;      /* ITEM_ constants */
     int cost;              /* <= 0: record unused */
     signed char attack;
     signed char to_hit;
@@ -733,8 +1200,8 @@ struct Race_Type {
 struct City_Data {
     char name[0x0E];                         /* a "CITYNAME" name, which Pick_City_Name gives it */
     char race;
-    char x, y, plane, owner;                 /* the last is a wizard index, 5 neutral */
-    char size;                               /* 0 outpost .. 5 capital */
+    char x, y, plane, owner;                 /* the last is a wizard index or PLAYER_NEUTRAL */
+    char size;                               /* CITY_OUTPOST .. CITY_CAPITAL */
     signed char population;                  /* in thousands; 0 for an outpost */
     signed char farmers;
     char sold_building;                      /* 1 once a building is sold this turn */
@@ -742,9 +1209,9 @@ struct City_Data {
     int population_tens;                     /* tens of people beyond the thousands; 100 adds a thousand */
     char known_to_wizards;                   /* one bit per wizard that knows of the city */
     char pad1B;
-    int producing;                           /* building index, unit type + 100, or -4 for the computer to choose */
+    int producing;                           /* BUILDING_ constant, PRODUCING_UNIT + unit type, or PRODUCING_COMPUTER_CHOOSES */
     char num_buildings;
-    signed char buildings[0x43 - 0x1F];      /* per building: -1 none, 0 replaced, 1 built, 2 sold this turn */
+    signed char buildings[0x43 - 0x1F];      /* per building: NOT_BUILT, REPLACED, BUILT or SOLD */
     unsigned char city_spells[0x5D - 0x43];  /* per city spell: 0 none, else its caster's wizard index + 1 */
     unsigned char production;                /* per turn */
     int production_accumulated;              /* toward the building or unit under way */
@@ -763,11 +1230,9 @@ struct Path_Map {
 struct Lair_Site {
     char x;
     char y;
-    char plane;                  /* 0 Arcanus, 1 Myrror */
+    char plane;                  /* PLANE_ constants */
     char active;                 /* 1 standing, 0 cleared */
-    signed char type;                   /* 0 tower, 1-3 chaos/nature/sorcery node, 4 mysterious cave,
-                                           5 dungeon, 6 ancient temple, 7 abandoned keep,
-                                           8 monster lair, 9 ruins, 10 fallen temple */
+    signed char type;                   /* LAIR_ constants */
     unsigned char guard1_unit_type;
     unsigned char guard1_count;  /* low 4 bits left, high 4 bits at the start */
     unsigned char guard2_unit_type;
@@ -789,24 +1254,24 @@ struct Lair_Site {
 #define LAIR_PRISONER 0x01  /* a hero held prisoner, who asks to join */
 struct Tower_Site {
     signed char x, y;
-    signed char owner;  /* wizard who cleared it, -1 none */
+    signed char owner;  /* wizard who cleared it, or PLAYER_NONE */
     char pad3;
 };
 struct Fortress_Site {
     char x;
     char y;
-    char plane;   /* 0 Arcanus, 1 Myrror */
+    char plane;   /* PLANE_ constants */
     char active;  /* 1 standing, 0 fallen or none */
 };
 struct Magic_Node {
     signed char x;
     signed char y;
     signed char plane;
-    signed char owner;                /* -1 none */
+    signed char owner;                /* PLAYER_NONE for none */
     signed char power;                /* number of aura squares: 5-10 Arcanus, 10-20 Myrror */
     signed char aura_x[0x19 - 0x05];  /* map column of each aura square, the first the node's own */
     signed char aura_y[0x2D - 0x19];  /* map row of each aura square */
-    signed char type;                 /* 0 sorcery, 1 nature, 2 chaos */
+    signed char type;                 /* NODE_ constants */
     signed char flags;
     char pad2F;
 };
@@ -821,9 +1286,8 @@ struct Overland_Unit {
     signed char hero_idx;  /* index into its wizard's six heroes, -1 for none */
     char finished;         /* 1 when the unit's turn is over */
     char moves;            /* in halves of a move, left this turn */
-    char dest_x, dest_y;   /* AI orders 8 and 11 reuse the first as a turn count */
-    char order;          /* 0 none, 1 patrol, 2 build road, 3 go to, 4 done, 5 wait, 6/7 casting,
-                           8 purify, 9 meld, 10 settle, 11 AI wait, 16 move, 0x6F purified */
+    char dest_x, dest_y;   /* ORDER_PURIFY and ORDER_AI_WAIT of the AI reuse the first as a turn count */
+    char order;          /* ORDER_ constants */
     char level;
     char padD;
     int experience;
@@ -931,8 +1395,8 @@ struct Wizard_Record {
     char capital_race;
     signed char banner;
     char pad17;
-    int personality;                  /* 0 Maniacal, 1 Ruthless, 2 Aggressive, 3 Chaotic, 4 Lawful, 5 Peaceful */
-    int objective;                    /* 0 Pragmatist, 1 Militarist, 2 Theurgist, 3 Perfectionist, 4 Expansionist */
+    int personality;                  /* PERSONALITY_ constants */
+    int objective;                    /* OBJECTIVE_ constants */
     char pad1C[0x22 - 0x1C];
     int spell_of_mastery_research;    /* research points; lowered by half of each spell learned */
     int fame;
@@ -983,14 +1447,14 @@ struct Wizard_Record {
     int peace_interest[6];            /* per wizard, -200..200 */
     int exchange_interest[6];         /* per wizard */
     signed char relations[6];         /* per wizard, -100 (Hate) to 100 (Harmony) */
-    signed char treaty[6];            /* per wizard: 0 none, 1 wizard pact, 2 alliance, 3 war, 4 final war */
+    signed char treaty[6];            /* per wizard: TREATY_ constants */
     int diplomacy_reaction[6];        /* per wizard: the change of mood behind the pending message */
     char diplomacy_message[6];        /* per wizard: DIPLOMSG entry the wizard opens with, 0 none */
     int diplomacy_subject[6];         /* per wizard: wizard, spell or unit type the message names */
     char diplomacy_city[6];           /* per wizard: city the message names */
     signed char base_relations[6];    /* per wizard: the mood (-100..100) drifts toward it */
     signed char greeting_state[6];    /* per wizard: 0 not met, 1 met (greeting due), 2 greeted */
-    signed char broken_treaty[6];     /* per wizard: the pact (1) or alliance (2) last broken */
+    signed char broken_treaty[6];     /* per wizard: the TREATY_WIZARD_PACT or TREATY_ALLIANCE last broken */
     int proposed_enemy[6];                     /* per wizard: the wizard named by a message's code 135; the game only clears it */
     signed char hidden_relations[6];  /* per wizard: added to the mood in every diplomacy roll */
     signed char break_alliance_target[6];
@@ -1032,7 +1496,7 @@ struct Wizard_Record {
     int target_wizard_idx;            /* index into the list of hostile wizards, -1 none */
     int unused_4BC;
     char pad4BE[0x4C4 - 0x4BE];
-    int primary_realm;                /* realm with the most spell books, 0 Nature .. 4 Death */
+    int primary_realm;                /* realm with the most spell books */
     int secondary_realm;              /* realm with the next most */
 };
 struct Random_Events {
@@ -1115,7 +1579,7 @@ struct Building_Type {
 };
 /* A clickable area of a building in the city view, edges included. */
 struct City_View_Area {
-    int building;  /* building_data index, or 100 and up for a feature named by city_size_names[value - 94] */
+    int building;  /* a BUILDING_ constant, or a FEATURE_ one, named by city_size_names[value - 94] */
     int x1;
     int y1;
     int x2;
@@ -1179,9 +1643,7 @@ struct Control {
     int y1;
     int x2;
     int y2;
-    int type;   /* 0 button, 1 toggle button, 2 latching button, 3 radio button, 4 text entry,
-                   5 picture area, 6 slider, 7 click area, 8 key string, 9 set value area,
-                   10 list entry, 11 text field, 12 grid */
+    int type;   /* CONTROL_ constants */
     int help_entry;      /* record of HELP.LBX entry 2 to show; -1 for none */
     int font;
     int color_set;

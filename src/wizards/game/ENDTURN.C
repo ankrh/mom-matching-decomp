@@ -44,9 +44,9 @@ void far Process_End_Of_Turn(void)
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].owner == 0) {
                     choose = 0;
-                    if (city_list[i].producing == -4)
+                    if (city_list[i].producing == PRODUCING_COMPUTER_CHOOSES)
                         choose = 1;
-                    if (city_list[i].producing == 2 || city_list[i].producing == 1) {
+                    if (city_list[i].producing == BUILDING_HOUSING || city_list[i].producing == BUILDING_TRADE_GOODS) {
                         if (Roll_Die(4) == 1)
                             choose = 1;
                     }
@@ -79,8 +79,8 @@ void far Process_End_Of_Turn(void)
         wizard_records[time_stop_player - 1].mana -= 200;
         if (wizard_records[time_stop_player - 1].mana < 0) {
             wizard_records[time_stop_player - 1].mana = 0;
-            /* wizard_records[time_stop_player - 1].enchantments[6], Time Stop: BCC folds the -1 record into one displacement only in this form. */
-            wizard_records[time_stop_player].enchantments[6 - (int)sizeof(struct Wizard_Record)] = 0;
+            /* wizard_records[time_stop_player - 1].enchantments[GLOBAL_TIME_STOP], Time Stop: BCC folds the -1 record into one displacement only in this form. */
+            wizard_records[time_stop_player].enchantments[GLOBAL_TIME_STOP - (int)sizeof(struct Wizard_Record)] = 0;
             if (time_stop_player == 1)
                 global_spells_dissipated = 1;
             time_stop_player = 0;

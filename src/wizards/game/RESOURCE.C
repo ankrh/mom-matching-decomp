@@ -336,7 +336,7 @@ void far Set_Unit_Type_Upkeep(void)
     register int unit_type;
     /* spell 201, Magic Spirit, summons the first fantastic unit type */
     for (unit_type = 0; unit_type < spell_data[SPELL_MAGIC_SPIRIT].effect.w; unit_type++) {
-        if (unit_type < 35)
+        if (unit_type < NUM_HERO_TYPES)
             unit_types[unit_type].upkeep = unit_types[unit_type].cost / 100;
         else
             unit_types[unit_type].upkeep = unit_types[unit_type].cost / 50;
@@ -592,7 +592,7 @@ void far Load_Unit_Pictures(void)
     int unit_type;
     for (unit_type = 0; unit_type < 120; unit_type++)
         unit_types[unit_type].picture = Append_LBX_Entry_To_Space("UNITS1", unit_type, picture_space);
-    for (unit_type = 120; unit_type < 198; unit_type++)
+    for (unit_type = 120; unit_type < NUM_UNIT_TYPES; unit_type++)
         unit_types[unit_type].picture = Append_LBX_Entry_To_Space("UNITS2", unit_type - 120, picture_space);
 }
 
@@ -667,44 +667,44 @@ void far Load_City_View_Pictures(void)
     int i, j;
 
     arcanus_city_backdrop_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0, picture_space);
-    small_flying_fortress_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x57, picture_space);
-    small_gaias_blessing_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5A, picture_space);
-    unused_small_city_spell_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x59, picture_space);
-    small_cursed_lands_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x56, picture_space);
+    small_flying_fortress_picture = Append_LBX_Entry_To_Space("CITYSCAP", 87, picture_space);
+    small_gaias_blessing_picture = Append_LBX_Entry_To_Space("CITYSCAP", 90, picture_space);
+    unused_small_city_spell_picture = Append_LBX_Entry_To_Space("CITYSCAP", 89, picture_space);
+    small_cursed_lands_picture = Append_LBX_Entry_To_Space("CITYSCAP", 86, picture_space);
     arcanus_city_river_picture = Append_LBX_Entry_To_Space("CITYSCAP", 3, picture_space);
     arcanus_city_ocean_picture = Append_LBX_Entry_To_Space("CITYSCAP", 4, picture_space);
     arcanus_city_hills_picture = Append_LBX_Entry_To_Space("CITYSCAP", 1, picture_space);
     arcanus_city_mountain_picture = Append_LBX_Entry_To_Space("CITYSCAP", 2, picture_space);
-    arcanus_cloud_of_shadow_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5B, picture_space);
-    arcanus_heavenly_light_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5D, picture_space);
-    arcanus_chaos_rift_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5C, picture_space);
-    small_famine_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x58, picture_space);
+    arcanus_cloud_of_shadow_picture = Append_LBX_Entry_To_Space("CITYSCAP", 91, picture_space);
+    arcanus_heavenly_light_picture = Append_LBX_Entry_To_Space("CITYSCAP", 93, picture_space);
+    arcanus_chaos_rift_picture = Append_LBX_Entry_To_Space("CITYSCAP", 92, picture_space);
+    small_famine_picture = Append_LBX_Entry_To_Space("CITYSCAP", 88, picture_space);
     arcanus_city_plains_picture = Append_LBX_Entry_To_Space("CITYSCAP", 7, picture_space);
     myrror_city_backdrop_picture = Append_LBX_Entry_To_Space("CITYSCAP", 8, picture_space);
     myrror_city_hills_picture = Append_LBX_Entry_To_Space("CITYSCAP", 9, picture_space);
-    myrror_city_mountain_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0xA, picture_space);
-    myrror_city_plains_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0xB, picture_space);
-    myrror_heavenly_light_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x71, picture_space);
-    myrror_cloud_of_shadow_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x6F, picture_space);
-    myrror_chaos_rift_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x70, picture_space);
-    myrror_city_river_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x73, picture_space);
-    myrror_city_ocean_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x74, picture_space);
-    death_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5E, picture_space);
-    chaos_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5F, picture_space);
-    nature_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x62, picture_space);
-    life_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x60, picture_space);
-    sorcery_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x61, picture_space);
-    natures_eye_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x63, picture_space);
-    inspirations_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x64, picture_space);
-    prosperity_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x65, picture_space);
-    consecration_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x66, picture_space);
-    wall_of_fire_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x4D, picture_space);
-    wall_of_darkness_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x4F, picture_space);
+    myrror_city_mountain_picture = Append_LBX_Entry_To_Space("CITYSCAP", 10, picture_space);
+    myrror_city_plains_picture = Append_LBX_Entry_To_Space("CITYSCAP", 11, picture_space);
+    myrror_heavenly_light_picture = Append_LBX_Entry_To_Space("CITYSCAP", 113, picture_space);
+    myrror_cloud_of_shadow_picture = Append_LBX_Entry_To_Space("CITYSCAP", 111, picture_space);
+    myrror_chaos_rift_picture = Append_LBX_Entry_To_Space("CITYSCAP", 112, picture_space);
+    myrror_city_river_picture = Append_LBX_Entry_To_Space("CITYSCAP", 115, picture_space);
+    myrror_city_ocean_picture = Append_LBX_Entry_To_Space("CITYSCAP", 116, picture_space);
+    death_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 94, picture_space);
+    chaos_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 95, picture_space);
+    nature_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 98, picture_space);
+    life_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 96, picture_space);
+    sorcery_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 97, picture_space);
+    natures_eye_picture = Append_LBX_Entry_To_Space("CITYSCAP", 99, picture_space);
+    inspirations_picture = Append_LBX_Entry_To_Space("CITYSCAP", 100, picture_space);
+    prosperity_picture = Append_LBX_Entry_To_Space("CITYSCAP", 101, picture_space);
+    consecration_picture = Append_LBX_Entry_To_Space("CITYSCAP", 102, picture_space);
+    wall_of_fire_picture = Append_LBX_Entry_To_Space("CITYSCAP", 77, picture_space);
+    wall_of_darkness_picture = Append_LBX_Entry_To_Space("CITYSCAP", 79, picture_space);
     for (i = 3; i <= 30; i++)
-        building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x2A, picture_space);
-    building_pictures[31] = Append_LBX_Entry_To_Space("CITYSCAP", 0x4E, picture_space);
+        building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 42, picture_space);
+    building_pictures[31] = Append_LBX_Entry_To_Space("CITYSCAP", 78, picture_space);
     for (i = 32; i <= 34; i++)
-        building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x29, picture_space);
+        building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 41, picture_space);
     city_ground_picture = Append_LBX_Entry_To_Space("CITYSCAP", 5, picture_space);
     /* LATENT BUG: loading the city view's pictures would overwrite whatever was kept just after
        its house pictures. city_house_pictures, city_tree_pictures and city_rock_pictures are
@@ -713,33 +713,33 @@ void far Load_City_View_Pictures(void)
        those, so the city view draws right. */
     for (i = 0; i < 3; i++)
         for (j = 0; j < 5; j++)
-            city_house_pictures[i][j + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i * 5 + j + 0x19, picture_space);
+            city_house_pictures[i][j + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i * 5 + j + 25, picture_space);
     for (i = 0; i < 3; i++)
-        city_tree_pictures[i + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x13, picture_space);
+        city_tree_pictures[i + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i + 19, picture_space);
     for (i = 0; i < 3; i++)
-        city_rock_pictures[i + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x16, picture_space);
+        city_rock_pictures[i + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i + 22, picture_space);
     city_rock_pictures[0] = Append_LBX_Entry_To_Space("CITYSCAP", 6, picture_space);
-    earth_gate_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x53, picture_space);
-    stream_of_life_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x54, picture_space);
-    astral_gate_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x55, picture_space);
-    altar_of_battle_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0xC, picture_space);
-    dark_rituals_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x51, picture_space);
-    evil_presence_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x52, picture_space);
-    city_walls_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x4C, picture_space);
-    fortress_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x28, picture_space);
-    building_pictures[36] = Append_LBX_Entry_To_Space("CITYSCAP", 0x29, picture_space);
-    building_pictures[37] = Append_LBX_Entry_To_Space("CITYSCAP", 0x2A, picture_space);
-    building_pictures[38] = Append_LBX_Entry_To_Space("CITYSCAP", 0x2B, picture_space);
-    building_pictures[39] = Append_LBX_Entry_To_Space("CITYSCAP", 0x2C, picture_space);
-    unit_water_backdrop = Append_LBX_Entry_To_Space("UNITVIEW", 0x22, picture_space);
-    unit_land_backdrop = Append_LBX_Entry_To_Space("CITYSCAP", 0x67, picture_space);
-    building_pictures[35] = Append_LBX_Entry_To_Space("CITYSCAP", 0x68, picture_space);
+    earth_gate_picture = Append_LBX_Entry_To_Space("CITYSCAP", 83, picture_space);
+    stream_of_life_picture = Append_LBX_Entry_To_Space("CITYSCAP", 84, picture_space);
+    astral_gate_picture = Append_LBX_Entry_To_Space("CITYSCAP", 85, picture_space);
+    altar_of_battle_picture = Append_LBX_Entry_To_Space("CITYSCAP", 12, picture_space);
+    dark_rituals_picture = Append_LBX_Entry_To_Space("CITYSCAP", 81, picture_space);
+    evil_presence_picture = Append_LBX_Entry_To_Space("CITYSCAP", 82, picture_space);
+    city_walls_picture = Append_LBX_Entry_To_Space("CITYSCAP", 76, picture_space);
+    fortress_picture = Append_LBX_Entry_To_Space("CITYSCAP", 40, picture_space);
+    building_pictures[36] = Append_LBX_Entry_To_Space("CITYSCAP", 41, picture_space);
+    building_pictures[37] = Append_LBX_Entry_To_Space("CITYSCAP", 42, picture_space);
+    building_pictures[38] = Append_LBX_Entry_To_Space("CITYSCAP", 43, picture_space);
+    building_pictures[39] = Append_LBX_Entry_To_Space("CITYSCAP", 44, picture_space);
+    unit_water_backdrop = Append_LBX_Entry_To_Space("UNITVIEW", 34, picture_space);
+    unit_land_backdrop = Append_LBX_Entry_To_Space("CITYSCAP", 103, picture_space);
+    building_pictures[35] = Append_LBX_Entry_To_Space("CITYSCAP", 104, picture_space);
     for (i = 0; i < 4; i++)
-        sold_building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x69, picture_space);
-    cityscap_109_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x6D, picture_space);
-    unused_cityscap_110_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x6E, picture_space);
-    city_walls_build_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x72, picture_space);
-    gold_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 0x49, picture_space);
+        sold_building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 105, picture_space);
+    cityscap_109_picture = Append_LBX_Entry_To_Space("CITYSCAP", 109, picture_space);
+    unused_cityscap_110_picture = Append_LBX_Entry_To_Space("CITYSCAP", 110, picture_space);
+    city_walls_build_picture = Append_LBX_Entry_To_Space("CITYSCAP", 114, picture_space);
+    gold_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 73, picture_space);
 }
 
 /* Empty: Clear_Pictures_For_Diplomacy's only loading step after Clear_Picture_Space, left with no body. */

@@ -41,7 +41,7 @@ void far AI_Give_Unit_Orders(int player)
     register int landmass;
 
     unused_ai_at_war_with_human = 0;
-    if ((wizard_records[player].hostility[0] >= 3 || wizard_records[player].treaty[0] >= 3) && wizard_records[player].peace_turns[0] == 0)
+    if ((wizard_records[player].hostility[0] >= 3 || wizard_records[player].treaty[0] >= TREATY_WAR) && wizard_records[player].peace_turns[0] == 0)
         unused_ai_at_war_with_human = 1;
     Map_AI_Tables();
     ai_num_pickup_points = 0;
@@ -152,7 +152,7 @@ void far AI_Send_Garrisons(int player, int plane, int landmass)
             city_x = city_list[i].x;
             city_y = city_list[i].y;
             strong_race = 0;   /* Dwarven, Troll, Draconian */
-            if (city_list[i].race == 4 || city_list[i].race == 13 || city_list[i].race == 3)
+            if (city_list[i].race == RACE_DWARVEN || city_list[i].race == RACE_TROLL || city_list[i].race == RACE_DRACONIAN)
                 strong_race = 1;
             if (square_landmass[plane][city_y][city_x] == landmass) {
                 found = 0;
@@ -310,10 +310,10 @@ int far AI_Move_Units_At_Sea(int player, int plane)
     if (dest_x != 0 || dest_y != 0) {
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].owner == player && unit_list[i].plane == plane &&
-                square_landmass[plane][unit_list[i].y][unit_list[i].x] == 0 && unit_list[i].order == 0 &&
+                square_landmass[plane][unit_list[i].y][unit_list[i].x] == 0 && unit_list[i].order == ORDER_NONE &&
                 (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE) == 0 && unit_types[unit_list[i].unit_type].transport_capacity == 0) {
                 if (Unit_Is_Flying(i) || Unit_Can_Cross_Water(i) || Unit_Is_Non_Corporeal(i)) {
-                    unit_list[i].order = 3;
+                    unit_list[i].order = ORDER_GO_TO;
                     unit_list[i].dest_x = dest_x;
                     unit_list[i].dest_y = dest_y;
                 }
@@ -372,7 +372,7 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
     for (i = 0; i < 15; i++)
         point_room[i] = 9;
     for (mover = 0; mover < unit_count; mover++) {
-        if (unit_list[mover].order == 3 && unit_list[mover].owner == player && unit_list[mover].plane == plane) {
+        if (unit_list[mover].order == ORDER_GO_TO && unit_list[mover].owner == player && unit_list[mover].plane == plane) {
             for (i = 0; i < ai_num_pickup_points; i++) {
                 /* BUG: the computer sends more or fewer empty transports to a pickup point than it
                    has units for. The room it has left is cut by the transport capacity of
@@ -407,7 +407,7 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
                     if (unit_types[type].abilities & ABILITY_CREATE_OUTPOST)
                         has_settlers = 1;
                 }
-                if (unit_list[unit].order == 3)
+                if (unit_list[unit].order == ORDER_GO_TO)
                     under_way = 1;
             }
         }
@@ -483,7 +483,7 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
                                     square_landmass[plane][city_list[i].y][city_list[i].x] == landmass) {
                                     if (city_list[i].owner == player)
                                         own_city = 1;
-                                    else if (wizard_records[player].treaty[city_list[i].owner] == 2)
+                                    else if (wizard_records[player].treaty[city_list[i].owner] == TREATY_ALLIANCE)
                                         allied_city = 1;
                                 }
                             }
@@ -862,7 +862,7 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
                 if (unit_types[type].transport_capacity > 0) {
                     unit_list[other].dest_x = unit_list[other].x;
                     unit_list[other].dest_y = unit_list[other].y;
-                    unit_list[other].order = 3;
+                    unit_list[other].order = ORDER_GO_TO;
                     transport_room += unit_types[type].transport_capacity;
                 } else if (Unit_Is_Flying(other) == 0 && Unit_Can_Cross_Water(other) == 0) {
                     transport_room--;
@@ -926,7 +926,7 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
     ai_num_targets = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_fortresses[i].plane == plane) {
-            if (wizard_records[player].treaty[i] == 3)
+            if (wizard_records[player].treaty[i] == TREATY_WAR)
                 war_factor = 10;
             else
                 war_factor = 1;
@@ -949,7 +949,7 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
             owner = city_list[i].owner;
             city_x = city_list[i].x;
             city_y = city_list[i].y;
-            if (owner != 5 && wizard_records[player].treaty[owner] == 3)
+            if (owner != PLAYER_NEUTRAL && wizard_records[player].treaty[owner] == TREATY_WAR)
                 war_factor = 10;
             else
                 war_factor = 1;
@@ -961,7 +961,7 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
                 strength = (ai_square_threats[plane][city_y * 60 + city_x] & 0x3fff) * 5 / 4;
             else
                 strength = ai_square_threats[plane][city_y * 60 + city_x] & 0x3fff;
-            if (owner == 5) {
+            if (owner == PLAYER_NEUTRAL) {
                 if (square_landmass[plane][city_y][city_x] == landmass)
                     AI_Add_Target(city_x, city_y, strength, ((city_list[i].population + city_list[i].num_buildings) * 10 + 100) * war_factor);
             } else if (owner != player && wizard_records[player].hostility[owner] >= 3) {
@@ -999,11 +999,11 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].plane == plane) {
             owner = magic_nodes[i].owner;
-            if (owner != player && (wizard_records[player].hostility[owner] >= 2 || owner == -1)) {
+            if (owner != player && (wizard_records[player].hostility[owner] >= 2 || owner == PLAYER_NONE)) {
                 node_x = magic_nodes[i].x;
                 node_y = magic_nodes[i].y;
                 if (square_landmass[plane][node_y][node_x] == landmass) {
-                    if (owner != -1)
+                    if (owner != PLAYER_NONE)
                         AI_Add_Target(node_x, node_y, ai_square_threats[plane][node_y * 60 + node_x] & 0x3fff,
                                   magic_nodes[i].power * 10 + 50);
                     else if (ai_square_threats[plane][node_y * 60 + node_x] & 0x3fff)
@@ -1013,7 +1013,7 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
             }
         }
     }
-    for (i = 0; i < 0x66; i++) {
+    for (i = 0; i < 102; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1) {
             lair_x = lair_sites[i].x;
             lair_y = lair_sites[i].y;
@@ -1028,10 +1028,10 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
             tower_y = tower_sites[i].y;
             if (square_landmass[plane][tower_y][tower_x] == landmass && AI_Tower_Worth_Crossing(player, tower_x, tower_y, plane)) {
                 if (owner != player) {
-                    if (wizard_records[player].hostility[owner] >= 2 || owner == -1) {
-                        if (owner > -1 && wizard_records[player].hostility[owner] >= 3)
+                    if (wizard_records[player].hostility[owner] >= 2 || owner == PLAYER_NONE) {
+                        if (owner > PLAYER_NONE && wizard_records[player].hostility[owner] >= 3)
                             AI_Add_Target(tower_x, tower_y, ai_square_threats[plane][tower_y * 60 + tower_x] & 0x3fff, 10);
-                        else if (owner == -1)
+                        else if (owner == PLAYER_NONE)
                             AI_Add_Target(tower_x, tower_y, ai_square_threats[plane][tower_y * 60 + tower_x] & 0x3fff, 150);
                     }
                 } else if (square_landmass[plane][tower_y][tower_x] == landmass) {
@@ -1125,7 +1125,7 @@ int far AI_Pick_Group_Target(int x, int y, int *target_x, int *target_y, int gro
  * Gathers the player's units on `landmass` (0: at sea) of `plane` into AI groups by square (types:
  * 1 in the open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders
  * leaving an empty slot, and counts those at or bound for the landmass's target; an attacking
- * group (order 16) goes on to the nearest enemy units, or with none left is released.
+ * group (ORDER_MOVE) goes on to the nearest enemy units, or with none left is released.
  * Changed in CP 1.60 (W357AI): a group under an attack order is no longer sent on to the nearest
  * enemy units or released when the landmass is listed again.
  */
@@ -1173,7 +1173,7 @@ void far AI_List_Landmass_Groups(int player, int landmass, int plane)
                         ai_group_plane[ai_num_groups] = unit_plane;
                         ai_group_sizes[ai_num_groups] = 1;
                         /* going to, purifying or building a road */
-                        if (unit_list[i].order == 3 || unit_list[i].order == 8 || unit_list[i].order == 2) {
+                        if (unit_list[i].order == ORDER_GO_TO || unit_list[i].order == ORDER_PURIFY || unit_list[i].order == ORDER_BUILD_ROAD) {
                             ai_group_units[ai_num_groups][0] = -1;
                             if (unit_list[i].dest_x == ai_landmass_target_x[landmass] && unit_list[i].dest_y == ai_landmass_target_y[landmass])
                                 ai_units_to_target++;
@@ -1190,7 +1190,7 @@ void far AI_List_Landmass_Groups(int player, int landmass, int plane)
                         }
                         ai_num_groups++;
                     } else {
-                        if (unit_list[i].order == 3 || unit_list[i].order == 8 || unit_list[i].order == 2) {
+                        if (unit_list[i].order == ORDER_GO_TO || unit_list[i].order == ORDER_PURIFY || unit_list[i].order == ORDER_BUILD_ROAD) {
                             ai_group_units[found][ai_group_sizes[found]] = -1;
                             if (unit_list[i].dest_x == ai_landmass_target_x[landmass] && unit_list[i].dest_y == ai_landmass_target_y[landmass])
                                 ai_units_to_target++;
@@ -1206,13 +1206,13 @@ void far AI_List_Landmass_Groups(int player, int landmass, int plane)
     for (i = 0; i < ai_num_groups; i++) {
         if (ai_group_types[i] == 1) {
             unit = ai_group_units[i][0];
-            if (unit != -1 && unit_list[unit].order == 0x10) {
+            if (unit != -1 && unit_list[unit].order == ORDER_MOVE) {
                 if (AI_Nearest_Enemy_Group_Square(i, landmass, &enemy_x, &enemy_y, plane) == 1) {
                     for (j = 0; j < ai_group_sizes[i]; j++)
                         AI_Order_Go_To(ai_group_units[i][j], enemy_x, enemy_y, i, j);
                 } else {
                     for (j = 0; j < ai_group_sizes[i]; j++)
-                        unit_list[ai_group_units[i][j]].order = 0;
+                        unit_list[ai_group_units[i][j]].order = ORDER_NONE;
                     ai_group_types[i] = 0;
                 }
             } else if (ai_group_sizes[i] + 1 < 3) {   /* a lone unit */
@@ -1279,7 +1279,7 @@ void far AI_Halt_Near_Weak_Cities(int plane, int player)
     int n;
 
     for (i = 0; i < ai_num_own_groups; i++) {
-        if (ai_own_groups[i].group_order != 3)
+        if (ai_own_groups[i].group_order != ORDER_GO_TO)
             continue;
         x = ai_own_groups[i].x;
         y = ai_own_groups[i].y;
@@ -1318,9 +1318,9 @@ void far AI_Halt_Near_Weak_Cities(int plane, int player)
             for (n = 0; n < unit_count; n++) {
                 if (unit_list[n].x == x && unit_list[n].y == y
                     && unit_list[n].plane == group_plane)
-                    unit_list[n].order = 0;
+                    unit_list[n].order = ORDER_NONE;
             }
-            ai_own_groups[i].group_order = 0;
+            ai_own_groups[i].group_order = ORDER_NONE;
         }
     }
 }
@@ -1363,7 +1363,7 @@ void far AI_Disband_Unaffordable_Units(int player)
         best_rating = 10000;
         best_unit = -1;
         for (i = 0; i < unit_count; i++) {
-            if (unit_list[i].unit_type >= 0x9A) continue;   /* 0x9A Magic Spirit, the first fantastic unit */
+            if (unit_list[i].unit_type >= UNIT_MAGIC_SPIRIT) continue;   /* the first fantastic unit */
             if (unit_list[i].owner != player) continue;
             plane = unit_list[i].plane;
             landmass = square_landmass[plane][unit_list[i].y][unit_list[i].x];
@@ -1382,14 +1382,14 @@ void far AI_Disband_Unaffordable_Units(int player)
             if (upkeep == 0) upkeep = 1;
             gold_short -= upkeep;
             Remove_Unit(best_unit, 0);
-            unit_list[best_unit].plane = 0;
+            unit_list[best_unit].plane = PLANE_ARCANUS;
         }
     }
     for (pass = 0; mana_short > 0 && pass < 200; pass++) {
         best_rating = 10000;
         best_unit = -1;
         for (i = 0; i < unit_count; i++) {
-            if (unit_list[i].unit_type < 0x9A) continue;
+            if (unit_list[i].unit_type < UNIT_MAGIC_SPIRIT) continue;
             if (unit_list[i].owner != player) continue;
             plane = unit_list[i].plane;
             landmass = square_landmass[plane][unit_list[i].y][unit_list[i].x];
@@ -1410,7 +1410,7 @@ void far AI_Disband_Unaffordable_Units(int player)
             if (upkeep <= 0) upkeep = 1;
             mana_short -= upkeep;
             Remove_Unit(best_unit, 0);
-            unit_list[best_unit].plane = 0;
+            unit_list[best_unit].plane = PLANE_ARCANUS;
         }
     }
 }
@@ -1435,7 +1435,7 @@ int far AI_Move_Groups_Off_Home_Plane(int player)
     int city;
 
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].enchantments[20] != 0)   /* Planar Seal */
+        if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] != 0)
             return 0;
     }
     other_plane = 1 - wizard_fortresses[player].plane;
@@ -1459,7 +1459,7 @@ int far AI_Move_Groups_Off_Home_Plane(int player)
         for (city = 0; city < city_count; city++) {
             if (city_list[city].owner != player)
                 continue;
-            if (city_list[city].city_spells[0x57 - 0x43] == 0)   /* Astral Gate */
+            if (city_list[city].city_spells[CITY_SPELL_ASTRAL_GATE] == 0)
                 continue;
             if (city_list[city].x == x && city_list[city].y == y) {
                 for (i = 0; i < unit_count; i++) {
@@ -1807,15 +1807,15 @@ int far AI_Send_Settlers(int player, int landmass)
     register int unit;
 
     settle_chance = 1;   /* in 5 */
-    if (wizard_records[player].objective == 4)          /* Expansionist */
+    if (wizard_records[player].objective == OBJECTIVE_EXPANSIONIST)
         settle_chance = 4;
-    else if (wizard_records[player].objective == 1)     /* Militarist */
+    else if (wizard_records[player].objective == OBJECTIVE_MILITARIST)
         settle_chance = 2;
-    else if (wizard_records[player].objective == 0)     /* Pragmatist */
+    else if (wizard_records[player].objective == OBJECTIVE_PRAGMATIST)
         settle_chance = 2;
-    else if (wizard_records[player].objective == 3)     /* Perfectionist */
+    else if (wizard_records[player].objective == OBJECTIVE_PERFECTIONIST)
         settle_chance = 1;
-    else if (wizard_records[player].objective == 2)     /* Theurgist */
+    else if (wizard_records[player].objective == OBJECTIVE_THEURGIST)
         settle_chance = 3;
     empty_site_group = 0;
     for (group = 0; group < ai_num_groups; group++) {
@@ -2051,25 +2051,25 @@ int far AI_Order_Go_To(int unit, int x, int y, int group, int slot)
     plane = unit_list[unit].plane;
     threat = ai_square_threats[plane][y * 60 + x];
     if (!(threat & AI_THREAT_SITE) && (threat & 0x3fff))
-        unit_list[unit].order = 16;
+        unit_list[unit].order = ORDER_MOVE;
     else
-        unit_list[unit].order = 3;
+        unit_list[unit].order = ORDER_GO_TO;
     unit_list[unit].dest_x = x;
     unit_list[unit].dest_y = y;
     ai_group_units[group][slot] = -1;
 }
 
-/* Orders the unit to settle (order 10) and takes it out of its AI group slot.
+/* Orders the unit to settle (ORDER_SETTLE) and takes it out of its AI group slot.
    Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Settle(int unit, int group, int slot)
 {
     if (unit < 0 || unit >= 1000)
         return 0;
-    unit_list[unit].order = 10;
+    unit_list[unit].order = ORDER_SETTLE;
     ai_group_units[group][slot] = -1;
 }
 
-/* Orders the unit to build a road from where it stands to x, y (order 2) and takes it out of its
+/* Orders the unit to build a road from where it stands to x, y (ORDER_BUILD_ROAD) and takes it out of its
    AI group slot.
    Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Build_Road(int unit, int x, int y, int group, int slot)
@@ -2078,43 +2078,43 @@ int far AI_Order_Build_Road(int unit, int x, int y, int group, int slot)
         return 0;
     unit_list[unit].road_from_x = unit_list[unit].x;
     unit_list[unit].road_from_y = unit_list[unit].y;
-    unit_list[unit].order = 2;
+    unit_list[unit].order = ORDER_BUILD_ROAD;
     unit_list[unit].dest_x = x;
     unit_list[unit].dest_y = y;
     ai_group_units[group][slot] = -1;
 }
 
-/* Orders the unit to wait for 10 turns (AI order 11, counted in dest_x) and takes it out of its
+/* Orders the unit to wait for 10 turns (ORDER_AI_WAIT, counted in dest_x) and takes it out of its
    AI group slot.
    Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Wait(int unit, int group, int slot)
 {
     if (unit < 0 || unit >= 1000)
         return 0;
-    unit_list[unit].order = 11;
+    unit_list[unit].order = ORDER_AI_WAIT;
     unit_list[unit].dest_x = 10;
     ai_group_units[group][slot] = -1;
 }
 
-/* Orders the unit to meld with the node it stands on (order 9) and takes it out of its AI group
+/* Orders the unit to meld with the node it stands on (ORDER_MELD) and takes it out of its AI group
    slot.
    Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Meld(int unit, int group, int slot)
 {
     if (unit < 0 || unit >= 1000)
         return 0;
-    unit_list[unit].order = 9;
+    unit_list[unit].order = ORDER_MELD;
     ai_group_units[group][slot] = -1;
 }
 
-/* Orders the unit to purify its square for up to 20 turns (order 8, counted in dest_x) and takes
+/* Orders the unit to purify its square for up to 20 turns (ORDER_PURIFY, counted in dest_x) and takes
    it out of its AI group slot.
    Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Purify(int unit, int group, int slot)
 {
     if (unit < 0 || unit >= 1000)
         return 0;
-    unit_list[unit].order = 8;
+    unit_list[unit].order = ORDER_PURIFY;
     unit_list[unit].dest_x = 20;
     ai_group_units[group][slot] = -1;
 }
@@ -2176,7 +2176,7 @@ int far AI_Find_Crossing_Tower(int player, int unit, int *tower_x, int *tower_y,
     register int i;
 
     for (i = 0; i < num_players; i++)
-        if (wizard_records[i].enchantments[20] != 0)   /* Planar Seal */
+        if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] != 0)
             return 0;
     other_plane = 1 - wizard_fortresses[player].plane;
     if (plane == other_plane)
@@ -2360,7 +2360,7 @@ int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)
         for (i = 0; i < city_count && found == 0; i++) {
             if (square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == landmass) {
                 owner = city_list[i].owner;
-                if (owner == 5 || wizard_records[player].hostility[owner] >= 2)
+                if (owner == PLAYER_NEUTRAL || wizard_records[player].hostility[owner] >= 2)
                     found = 1;
             }
         }
@@ -2411,7 +2411,7 @@ void far AI_Replan_Landmass(int player, int landmass, register int plane)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && unit_types[unit_list[i].unit_type].construction == 0 &&
             square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass)
-            unit_list[i].order = 0;
+            unit_list[i].order = ORDER_NONE;
     }
     ai_landmass_plans[plane].status[player * 180 + landmass] = 0;
     own_strength = 0;
@@ -2461,9 +2461,9 @@ void far AI_Replan_Landmass(int player, int landmass, register int plane)
     }
     /* an allied city keeps the player from settling there */
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner != player && city_list[i].owner != 5 &&
+        if (city_list[i].owner != player && city_list[i].owner != PLAYER_NEUTRAL &&
             square_landmass[plane][city_list[i].y][city_list[i].x] == landmass &&
-            wizard_records[player].treaty[city_list[i].owner] == 2 &&
+            wizard_records[player].treaty[city_list[i].owner] == TREATY_ALLIANCE &&
             ai_landmass_plans[plane].status[player * 180 + landmass] == 3)
             ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
     }

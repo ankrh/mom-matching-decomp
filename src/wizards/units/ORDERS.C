@@ -17,14 +17,14 @@ int far Carry_Out_Unit_Orders(int owner)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == owner) {
             switch (unit_list[i].order) {
-            case 9: Carry_Out_Meld_Order(i); break;
-            case 8: break;
-            case 10: Carry_Out_Create_Outpost_Order(i); break;
-            /* orders 2 and 3 jump to order 16's call: the cases' code is in this order in the bytes */
-            case 2: Start_Road_Building(i); goto action;
-            case 3: goto action;
-            case 11: Count_Down_AI_Wait(i); break;
-            case 16: action: Continue_Unit_Move(i); break;
+            case ORDER_MELD: Carry_Out_Meld_Order(i); break;
+            case ORDER_PURIFY: break;
+            case ORDER_SETTLE: Carry_Out_Create_Outpost_Order(i); break;
+            /* ORDER_BUILD_ROAD and ORDER_GO_TO jump to ORDER_MOVE's call: the cases' code is in this order in the bytes */
+            case ORDER_BUILD_ROAD: Start_Road_Building(i); goto action;
+            case ORDER_GO_TO: goto action;
+            case ORDER_AI_WAIT: Count_Down_AI_Wait(i); break;
+            case ORDER_MOVE: action: Continue_Unit_Move(i); break;
             }
         }
     }
@@ -56,7 +56,7 @@ int far Carry_Out_Meld_Order(int unit)
     List_Owner_Units_At(x, y, plane, owner, &count, units);
     Meld_Spirit_Of_Group(count, units);
     for (i = 0; i < count; i++)
-        unit_list[units[i]].order = 0;
+        unit_list[units[i]].order = ORDER_NONE;
 }
 
 /* Order 10, Create Outpost: unless the unit's turn is over, has its owner's units on its square
@@ -81,7 +81,7 @@ int far Carry_Out_Create_Outpost_Order(int unit)
     List_Owner_Units_At(x, y, plane, owner, &count, units);
     Group_Create_Outpost(count, units);
     for (i = 0; i < count; i++)
-        unit_list[units[i]].order = 0;
+        unit_list[units[i]].order = ORDER_NONE;
 }
 
 /* The Build button: has the selected units found an outpost with their first Settlers
@@ -337,7 +337,7 @@ int far Count_Down_AI_Wait(int unit)
     List_Owner_Units_At(x, y, plane, owner, &count, units);
     unit_list[unit].dest_x -= 1;  /* not --, which compiles shorter */
     if (unit_list[unit].dest_x < 1 || count > 1) {
-        unit_list[unit].order = 0;
+        unit_list[unit].order = ORDER_NONE;
         unit_list[unit].dest_x = 0;
     }
 }
@@ -362,7 +362,7 @@ int far Start_Road_Building(int unit)
     unused_path_length = Find_Road_Building_Path(x, y, dest_x, dest_y, plane, path_x, path_y);  /* never read */
     construction_total = 0;
     for (i = 0; i < count; i++) {
-        if (unit_list[units[i]].order == 2) {
+        if (unit_list[units[i]].order == ORDER_BUILD_ROAD) {
             /* not +=, which compiles differently */
             construction_total = construction_total + unit_types[unit_list[units[i]].unit_type].construction;
             if (Unit_Has_Endurance(units[i]) == 1)
@@ -370,8 +370,8 @@ int far Start_Road_Building(int unit)
         }
     }
     for (i = 0; i < count; i++) {
-        if (unit_list[units[i]].order == 2) {
-            unit_list[units[i]].order = 3;
+        if (unit_list[units[i]].order == ORDER_BUILD_ROAD) {
+            unit_list[units[i]].order = ORDER_GO_TO;
             /* BUG: a computer player's units take the wrong time over their road's first square:
                from Grasslands toward Mountains, the Mountains' turns. path_x[0], path_y[0] is the
                square after the one they stand on and build first. Fixed in CP 1.60 (W588FIX). */

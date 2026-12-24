@@ -30,23 +30,23 @@ void far AI_Take_Overland_Turn(void)
     register int i;
     /* a unit off the map loses its owner */
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].plane < 0 || unit_list[i].plane > 1) {
-            unit_list[i].plane = 0;
-            unit_list[i].owner = -1;
+        if (unit_list[i].plane < PLANE_ARCANUS || unit_list[i].plane > PLANE_MYRROR) {
+            unit_list[i].plane = PLANE_ARCANUS;
+            unit_list[i].owner = PLAYER_NONE;
         }
         if (unit_list[i].x < 0 || unit_list[i].x >= 60) {
             unit_list[i].x = 0;
-            unit_list[i].owner = -1;
+            unit_list[i].owner = PLAYER_NONE;
         }
         if (unit_list[i].y < 0 || unit_list[i].y >= 40) {
             unit_list[i].y = 0;
-            unit_list[i].owner = -1;
+            unit_list[i].owner = PLAYER_NONE;
         }
     }
     Map_EMM_Data();
     AI_Allocate_Tables();
     /* time_stop_player is the Time Stop caster + 1; a wizard with neither fortress nor
-       Spell of Return (0xD6) under way is out of the game */
+       Spell of Return under way is out of the game */
     for (player = 1; player < num_players; player++) {
         if (time_stop_player != 0 && time_stop_player - 1 != player) continue;
         if (wizard_fortresses[player].active != 1 && wizard_records[player].casting_spell != SPELL_SPELL_OF_RETURN) continue;
@@ -220,11 +220,11 @@ int far AI_Set_Power_Distribution(int player)
         wizard_records[player].mana_percent = 30;
         for (roll = 0; roll < 5; roll++) {
             share = Roll_Die(3) - 1;
-            if (wizard_records[player].objective == 2 && Roll_Die(3) == 1)  /* Theurgist */
+            if (wizard_records[player].objective == OBJECTIVE_THEURGIST && Roll_Die(3) == 1)
                 share = 2;
-            if (wizard_records[player].objective == 1 && Roll_Die(3) == 1)  /* Militarist */
+            if (wizard_records[player].objective == OBJECTIVE_MILITARIST && Roll_Die(3) == 1)
                 share = 1;
-            if (wizard_records[player].objective == 3 && Roll_Die(3) == 1)  /* Perfectionist */
+            if (wizard_records[player].objective == OBJECTIVE_PERFECTIONIST && Roll_Die(3) == 1)
                 share = 0;
             if (Calculate_Wizard_Skill(player) > 100 && Roll_Die(3) == 1)
                 share = 2;
@@ -342,21 +342,21 @@ void far AI_Survey_Cities_And_Groups(int player)
                as the other Myrran races' are. The race tests have 14, which no city has, where
                Troll (13) was meant. */
             ai_city_own_value[city] = city_list[city].population;
-            if (city_list[city].race == 1 || city_list[city].race == 2 || city_list[city].race == 3 ||
-                city_list[city].race == 4 || city_list[city].race == 14)
+            if (city_list[city].race == RACE_BEASTMEN || city_list[city].race == RACE_DARK_ELF || city_list[city].race == RACE_DRACONIAN ||
+                city_list[city].race == RACE_DWARVEN || city_list[city].race == RACE_NONE)
                 ai_city_own_value[city] *= 2;
             ai_city_own_value[city] += city_list[city].num_buildings * 2;
             if (wizard_fortresses[player].x == city_list[city].x && wizard_fortresses[player].y == city_list[city].y &&
                 wizard_fortresses[player].plane == city_list[city].plane)
                 ai_city_own_value[city] += game_turn * 2;
-        } else if ((wizard_records[player].hostility[owner] >= 2 && wizard_records[player].peace_turns[owner] == 0) || owner == 5) {
+        } else if ((wizard_records[player].hostility[owner] >= 2 && wizard_records[player].peace_turns[owner] == 0) || owner == PLAYER_NEUTRAL) {
             ai_city_enemy_value[city] = city_list[city].population;
-            if (city_list[city].race == 1 || city_list[city].race == 2 || city_list[city].race == 3 ||
-                city_list[city].race == 4 || city_list[city].race == 14)
+            if (city_list[city].race == RACE_BEASTMEN || city_list[city].race == RACE_DARK_ELF || city_list[city].race == RACE_DRACONIAN ||
+                city_list[city].race == RACE_DWARVEN || city_list[city].race == RACE_NONE)
                 ai_city_enemy_value[city] *= 2;
             ai_city_enemy_value[city] += city_list[city].num_buildings * 2;
             if (wizard_fortresses[owner].x == city_list[city].x && wizard_fortresses[owner].y == city_list[city].y &&
-                wizard_fortresses[owner].plane == city_list[city].plane && owner != 5)
+                wizard_fortresses[owner].plane == city_list[city].plane && owner != PLAYER_NEUTRAL)
                 ai_city_enemy_value[city] += 200;
             /* BUG: the computer favours the human player's cities as targets no more than other
                enemies' cities. `unit`, not yet set here, indexes city_list where `city` was likely
@@ -374,7 +374,7 @@ void far AI_Survey_Cities_And_Groups(int player)
         wind_walking = Unit_Has_Wind_Walking(unit);
         crosses_water = Unit_Can_Cross_Water(unit);
         /* unit types 0-39: the heroes, the ships, the Catapult and Barbarian Spearmen */
-        if (unit_list[unit].unit_type < 40) hero_or_ship = 1; else hero_or_ship = 0;
+        if (unit_list[unit].unit_type < UNIT_BARBARIAN_SWORDSMEN) hero_or_ship = 1; else hero_or_ship = 0;
         if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_MELD_WITH_NODE) melds = 1; else melds = 0;
         if (unit_list[unit].owner == player) {
             if (ai_num_own_groups < 80) {
@@ -402,7 +402,7 @@ void far AI_Survey_Cities_And_Groups(int player)
                             ai_own_groups[j].flags = ai_own_groups[j].flags | AI_GROUP_CREATE_OUTPOST;
                             rating = 0;
                         }
-                        if (player == 5 && (unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC)) {
+                        if (player == PLAYER_NEUTRAL && (unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC)) {
                             ai_own_groups[j].flags = ai_own_groups[j].flags | AI_GROUP_CREATE_OUTPOST;
                             rating = 0;
                         }
@@ -427,10 +427,10 @@ void far AI_Survey_Cities_And_Groups(int player)
                             ai_own_groups[j].flags = ai_own_groups[j].flags | AI_GROUP_CONSTRUCTION;
                         }
                         ai_own_groups[j].strength += rating;
-                        if (unit_list[unit].order == 2)
-                            ai_own_groups[j].group_order = 2;
-                        else if (ai_own_groups[j].group_order != 2 && unit_list[unit].order == 3)
-                            ai_own_groups[j].group_order = 3;
+                        if (unit_list[unit].order == ORDER_BUILD_ROAD)
+                            ai_own_groups[j].group_order = ORDER_BUILD_ROAD;
+                        else if (ai_own_groups[j].group_order != ORDER_BUILD_ROAD && unit_list[unit].order == ORDER_GO_TO)
+                            ai_own_groups[j].group_order = ORDER_GO_TO;
                         found = 1;
                     }
                 }
@@ -473,13 +473,13 @@ void far AI_Survey_Cities_And_Groups(int player)
                         ai_own_groups[ai_num_own_groups].flags = ai_own_groups[ai_num_own_groups].flags | AI_GROUP_MELD_WITH_NODE;
                     ai_own_groups[ai_num_own_groups].strength = rating;
                     ai_own_groups[ai_num_own_groups].group_order = unit_list[unit].order;
-                    if (unit_list[unit].order == 2)
-                        ai_own_groups[ai_num_own_groups].group_order = 2;
-                    else if (ai_own_groups[ai_num_own_groups].group_order != 2 && unit_list[unit].order == 3)
-                        ai_own_groups[ai_num_own_groups].group_order = 3;
+                    if (unit_list[unit].order == ORDER_BUILD_ROAD)
+                        ai_own_groups[ai_num_own_groups].group_order = ORDER_BUILD_ROAD;
+                    else if (ai_own_groups[ai_num_own_groups].group_order != ORDER_BUILD_ROAD && unit_list[unit].order == ORDER_GO_TO)
+                        ai_own_groups[ai_num_own_groups].group_order = ORDER_GO_TO;
                     /* the neutrals keep a new group only if its unit can Create Outpost and it stands
                        outside a city */
-                    if (player == 5) {
+                    if (player == PLAYER_NEUTRAL) {
                         found = 0;
                         if ((ai_own_groups[ai_num_own_groups].flags & AI_GROUP_CREATE_OUTPOST) == 0)
                             found = 1;
@@ -754,14 +754,14 @@ void far AI_Set_Neutral_City_Farmers(void)
     register int num_units;
 
     for (city = 0; city < city_count; city++) {
-        if (city_list[city].owner == 5) {
+        if (city_list[city].owner == PLAYER_NEUTRAL) {
             min_farmers = City_Minimum_Farmers(city);
             num_units = Count_Units_At(city_list[city].x, city_list[city].y, city_list[city].plane);
             /* BUG: a neutral city is given only about half the farmers its people need, a third if
                Halfling or with an Animists Guild. City_Minimum_Farmers already counts farmers, not
                food, yet it is added to the units there and divided by the 3 or 2 food a farmer
                grows. */
-            if (city_list[city].race == 6 || city_list[city].buildings[10] == 1) {  /* Halfling, Animists Guild */
+            if (city_list[city].race == RACE_HALFLING || city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == BUILT) {
                 city_list[city].farmers = (min_farmers + num_units) / 3;
                 if ((min_farmers + num_units) % 3)
                     city_list[city].farmers = city_list[city].farmers + 1;

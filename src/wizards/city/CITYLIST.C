@@ -61,7 +61,7 @@ void far Run_Cities_Screen(void)
         Clear_Controls();
         Add_City_Row_Controls();
         Set_Font(0, 0, 6, 0xF);
-        ok_button = Add_Button(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
+        ok_button = Add_Button(239, 182, "", cities_screen_ok_button_picture, "O", -1);
         escape_key = Add_Hotkey("\033");
         if (first_shown_row == 0) {
             help_regions[0].help_entry = -1;
@@ -70,11 +70,11 @@ void far Run_Cities_Screen(void)
             up_left_button = -1000;
             up_right_button = -1000;
         } else {
-            help_regions[0].help_entry = 0xF4;
-            help_regions[2].help_entry = 0xF4;
+            help_regions[0].help_entry = 244;
+            help_regions[2].help_entry = 244;
             up_key = Add_Hotkey("U");
-            up_left_button = Add_Button(0xB, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
-            up_right_button = Add_Button(0x12B, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
+            up_left_button = Add_Button(11, 26, "", cities_screen_up_arrow_picture, "", -1);
+            up_right_button = Add_Button(299, 26, "", cities_screen_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities) {
             help_regions[1].help_entry = -1;
@@ -83,11 +83,11 @@ void far Run_Cities_Screen(void)
             down_left_button = -1000;
             down_right_button = -1000;
         } else {
-            help_regions[1].help_entry = 0xF5;
-            help_regions[3].help_entry = 0xF5;
+            help_regions[1].help_entry = 245;
+            help_regions[3].help_entry = 245;
             down_key = Add_Hotkey("D");
-            down_left_button = Add_Button(0xB, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
-            down_right_button = Add_Button(0x12B, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
+            down_left_button = Add_Button(11, 139, "", cities_screen_down_arrow_picture, "", -1);
+            down_right_button = Add_Button(299, 139, "", cities_screen_down_arrow_picture, "", -1);
         }
         input = Get_Input();
         hovered = Get_Hovered_Control();
@@ -122,7 +122,7 @@ void far Run_Cities_Screen(void)
             if (cities_screen_row_controls[i] == input) {
                 Play_Click_Sound();
                 cur_city = cities_screen_shown_cities[i];
-                if (city_list[cur_city].size == 0) {
+                if (city_list[cur_city].size == CITY_OUTPOST) {
                     map_plane = city_list[cur_city].plane;
                     Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x,
                               city_list[cur_city].y, city_list[cur_city].plane);
@@ -142,7 +142,7 @@ void far Run_Cities_Screen(void)
                 Play_Click_Sound();
                 cities_screen_first_row = first_shown_row;
                 cur_city = cities_screen_shown_cities[i];
-                if (city_list[cur_city].size == 0) {
+                if (city_list[cur_city].size == CITY_OUTPOST) {
                     Run_Outpost_Screen(0, -1, -1);
                     Set_Redraw_Routine(Draw_Cities_Screen, 1);
                     Load_Cities_Screen();
@@ -209,8 +209,8 @@ void far Load_Cities_Screen(void)
     city_spell_list = Near_Allocate_Next(52);
     city_spell_owners = Near_Allocate_Next(52);
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x99);
-    cities_screen_background_picture = Append_LBX_Entry_To_Space("RELOAD", 0x15, screen_space);
-    cities_screen_ok_button_picture = Append_LBX_Entry_To_Space("RELOAD", 0x16, screen_space);
+    cities_screen_background_picture = Append_LBX_Entry_To_Space("RELOAD", 21, screen_space);
+    cities_screen_ok_button_picture = Append_LBX_Entry_To_Space("RELOAD", 22, screen_space);
     cities_screen_up_arrow_picture = Append_LBX_Entry_To_Space("ARMYLIST", 1, screen_space);
     cities_screen_down_arrow_picture = Append_LBX_Entry_To_Space("ARMYLIST", 2, screen_space);
 }
@@ -235,25 +235,25 @@ void far Draw_Cities_Screen(void)
     Draw_Picture(0, 0, cities_screen_background_picture);
     if (first_shown_row == 0 && cities_screen_num_cities > 9) {
         Set_Picture_Frame(cities_screen_up_arrow_picture, 1);
-        Draw_Picture(0xB, 0x1A, cities_screen_up_arrow_picture);
+        Draw_Picture(11, 26, cities_screen_up_arrow_picture);
         Set_Picture_Frame(cities_screen_up_arrow_picture, 1);
-        Draw_Picture(0x12B, 0x1A, cities_screen_up_arrow_picture);
+        Draw_Picture(299, 26, cities_screen_up_arrow_picture);
     } else if (cities_screen_num_cities > 9) {
         Set_Picture_Frame(cities_screen_up_arrow_picture, 0);
-        Draw_Picture(0xB, 0x1A, cities_screen_up_arrow_picture);
+        Draw_Picture(11, 26, cities_screen_up_arrow_picture);
         Set_Picture_Frame(cities_screen_up_arrow_picture, 0);
-        Draw_Picture(0x12B, 0x1A, cities_screen_up_arrow_picture);
+        Draw_Picture(299, 26, cities_screen_up_arrow_picture);
     }
     if (cities_screen_num_cities > 9 && (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities)) {
         Set_Picture_Frame(cities_screen_down_arrow_picture, 1);
-        Draw_Picture(0xB, 0x8B, cities_screen_down_arrow_picture);
+        Draw_Picture(11, 139, cities_screen_down_arrow_picture);
         Set_Picture_Frame(cities_screen_down_arrow_picture, 1);
-        Draw_Picture(0x12B, 0x8B, cities_screen_down_arrow_picture);
+        Draw_Picture(299, 139, cities_screen_down_arrow_picture);
     } else if (cities_screen_num_cities > 9) {
         Set_Picture_Frame(cities_screen_down_arrow_picture, 0);
-        Draw_Picture(0xB, 0x8B, cities_screen_down_arrow_picture);
+        Draw_Picture(11, 139, cities_screen_down_arrow_picture);
         Set_Picture_Frame(cities_screen_down_arrow_picture, 0);
-        Draw_Picture(0x12B, 0x8B, cities_screen_down_arrow_picture);
+        Draw_Picture(299, 139, cities_screen_down_arrow_picture);
     }
     strcpy(text_buf, "The Cities Of ");
     strcat(text_buf, wizard_records[human_player].name);
@@ -261,44 +261,44 @@ void far Draw_Cities_Screen(void)
     for (i = 0; i < 5; i++)
         colors[i] = 0xED;
     Set_Font_Colors(4, colors);
-    Draw_String_Centered(0xA2, 5, text_buf);
-    Draw_String_Centered(0xA1, 5, text_buf);
-    Draw_String_Centered(0xA2, 4, text_buf);
+    Draw_String_Centered(162, 5, text_buf);
+    Draw_String_Centered(161, 5, text_buf);
+    Draw_String_Centered(162, 4, text_buf);
     for (i = 0; i < 5; i++)
         colors[i] = 0xEE;
     Set_Font_Colors(4, colors);
-    Draw_String_Centered(0xA1, 3, text_buf);
-    Draw_String_Centered(0xA0, 4, text_buf);
+    Draw_String_Centered(161, 3, text_buf);
+    Draw_String_Centered(160, 4, text_buf);
     for (i = 0; i < 5; i++)
         colors[i] = 0xEF;
     Set_Font_Colors(4, colors);
-    Draw_String_Centered(0xA1, 4, text_buf);
+    Draw_String_Centered(161, 4, text_buf);
     title_colors[0] = 0xEC;
     title_colors[1] = 0xB1;
     title_colors[2] = 0xB2;
     title_colors[3] = 0xB1;
     title_colors[4] = 0xB0;
     Set_Font_Colors(4, title_colors);
-    Draw_String_Centered(0xA0, 3, text_buf);
+    Draw_String_Centered(160, 3, text_buf);
     Set_Text_Shadow_Color(0xE7);
     colors[0] = 0xEC;
     colors[1] = 0x81;
     colors[2] = 0x81;
     Set_Font_Colors(1, colors);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
-    Draw_String(0x20, 0x11, "Name");
-    Draw_String(0x58, 0x11, "Race");
-    Draw_String(0x88, 0x11, "Pop");
-    Draw_String(0x9A, 0x11, "Gold");
-    Draw_String(0xB0, 0x11, "Prd");
-    Draw_String(0xC5, 0x11, "Producing");
-    Draw_String(0x110, 0x11, "Time");
+    Draw_String(32, 17, "Name");
+    Draw_String(88, 17, "Race");
+    Draw_String(136, 17, "Pop");
+    Draw_String(154, 17, "Gold");
+    Draw_String(176, 17, "Prd");
+    Draw_String(197, 17, "Producing");
+    Draw_String(272, 17, "Time");
     itoa(wizard_records[human_player].gold, text_buf, 10);
     strcat(text_buf, "GP");
-    Draw_String_Centered(0xF2, 0xAC, text_buf);
+    Draw_String_Centered(242, 172, text_buf);
     itoa(wizard_records[human_player].mana, text_buf, 10);
     strcat(text_buf, "MP");
-    Draw_String_Centered(0x114, 0xAC, text_buf);
+    Draw_String_Centered(276, 172, text_buf);
     Set_Font_Space_Width(1);
     for (i = 0; i < num_shown_rows; i++) {
         city = cities_screen_shown_cities[i];
@@ -309,31 +309,31 @@ void far Draw_Cities_Screen(void)
             Set_Text_Shadow_Color(0xE7);
         if (i == cities_screen_cur_row) {
             unused_C0BE = 0;
-            top = i * 14 + 0x19;
-            Draw_Rectangle_Effect(0x1E, top + 1, 0x51, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0x56, top + 1, 0x82, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0x87, top + 1, 0x96, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0x9B, top + 1, 0xAA, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0xAF, top + 1, 0xBE, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0xC3, top + 1, 0x10E, top + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0x113, top + 1, 0x121, top + 9, 0xF, 1);
+            top = i * 14 + 25;
+            Draw_Rectangle_Effect(30, top + 1, 81, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(86, top + 1, 130, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(135, top + 1, 150, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(155, top + 1, 170, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(175, top + 1, 190, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(195, top + 1, 270, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(275, top + 1, 289, top + 9, 0xF, 1);
         }
-        Draw_Far_String(0x1F, i * 14 + 0x1B, &city_list[city]);  /* the name begins the record */
-        Draw_String(0x57, i * 14 + 0x1B, race_types[city_list[city].race].name);
-        Draw_Number_Right(0x94, i * 14 + 0x1B, city_list[city].population);
-        Draw_Number_Right(0xA8, i * 14 + 0x1B, city_list[city].gold - city_list[city].maintenance);
-        Draw_Number_Right(0xBC, i * 14 + 0x1B, city_list[city].production);
+        Draw_Far_String(31, i * 14 + 27, &city_list[city]);  /* the name begins the record */
+        Draw_String(87, i * 14 + 27, race_types[city_list[city].race].name);
+        Draw_Number_Right(148, i * 14 + 27, city_list[city].population);
+        Draw_Number_Right(168, i * 14 + 27, city_list[city].gold - city_list[city].maintenance);
+        Draw_Number_Right(188, i * 14 + 27, city_list[city].production);
         producing = city_list[city].producing;
-        if (producing >= 100) {
-            n = producing - 100;  /* kept in a variable, as the bytes need */
+        if (producing >= PRODUCING_UNIT) {
+            n = producing - PRODUCING_UNIT;  /* kept in a variable, as the bytes need */
             strcpy(text_buf, unit_types[n].name);
         } else {
             Far_String_Copy(text_buf, 0, &building_data[producing]);
         }
-        Draw_String(0xC4, i * 14 + 0x1B, text_buf);
+        Draw_String(196, i * 14 + 27, text_buf);
         production_left = City_Production_Left(producing, city);
         turns = City_Production_Turns(production_left, city);
-        Draw_Number_Right(0x11F, i * 14 + 0x1B, turns);
+        Draw_Number_Right(287, i * 14 + 27, turns);
     }
     if (cities_screen_num_cities > 0) {
         city = cities_screen_shown_cities[cities_screen_cur_row];
@@ -345,12 +345,12 @@ void far Draw_Cities_Screen(void)
         Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
         Far_String_Copy(text_buf, 0, &city_list[city]);
         String_To_Upper(text_buf);
-        Draw_String(0x63, 0x9E, text_buf);
+        Draw_String(99, 158, text_buf);
         List_City_Spells(city, city_spell_list, city_spell_owners, &num_city_spells);
         n = num_city_spells;  /* at most 8 fit */
         if (n > 8)
             n = 8;
-        Draw_City_Spell_Columns(0x64, 0xA8, city_spell_list, city_spell_owners, n);
+        Draw_City_Spell_Columns(100, 168, city_spell_list, city_spell_owners, n);
         Draw_City_List_Minimap();
     }
 }
@@ -366,8 +366,8 @@ void far List_Player_Cities(void)
         if (city_list[city].owner == human_player) {
             cities_screen_cities[cities_screen_num_cities] = city;
             cities_screen_num_cities++;
-            if (city_list[city].producing == 0)
-                city_list[city].producing = 2;
+            if (city_list[city].producing == BUILDING_NONE)
+                city_list[city].producing = BUILDING_HOUSING;
         }
     }
 }

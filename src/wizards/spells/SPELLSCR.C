@@ -236,9 +236,9 @@ void far Draw_City_Spell_View(void)
         if (city_view_area_controls[area] == hovered_spell_screen_control) {
             Set_Font_Style_Outline(1, 0, 0, 0);
             Set_Text_Background_Color(8);
-            if (city_view_areas[area].building >= 100) {
+            if (city_view_areas[area].building >= FEATURE_SUMMONING_CIRCLE) {
                 Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, city_size_names[city_view_areas[area].building - 94]);
-            } else if (city_list[spell_screen_subject].buildings[city_view_areas[area].building] == 2) {
+            } else if (city_list[spell_screen_subject].buildings[city_view_areas[area].building] == SOLD) {
                 Set_Font_Style_Outline(1, 2, 0, 0);
                 Set_Text_Background_Color(166);
                 Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, destroyed_text);

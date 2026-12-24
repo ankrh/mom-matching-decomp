@@ -74,7 +74,7 @@ void far Apply_Wrack(int player)
     for (i = 0; i < num_battle_units; i++) {
         enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner == player) continue;
-        if (battle_units[i].status != 0) continue;
+        if (battle_units[i].status != BATTLE_ACTIVE) continue;
         if (enchantments & ENCHANTMENT_WRAITH_FORM) continue;
         if (!(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
             for (j = 0; j < battle_units[i].figures; j++) {
@@ -153,7 +153,7 @@ void far Apply_Call_Lightning(int player)
         unit = Roll_Die(num_battle_units) - 1;
         enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
         if (battle_units[unit].owner == player) continue;
-        if (battle_units[unit].status != 0) continue;
+        if (battle_units[unit].status != BATTLE_ACTIVE) continue;
         if (!(enchantments & ENCHANTMENT_WRAITH_FORM) && Roll_Die(2) == 1) {
             Mark_Time();
             Roll_Spell_Damage(SPELL_WALL_OF_STONE, unit, damage, 0);    /* the bolt's strength from spell 3's record, Wall of Stone's */
@@ -268,7 +268,7 @@ void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, ch
     int hero_slot;
     int length;
 
-    if (counter_player != 5) {
+    if (counter_player != PLAYER_NEUTRAL) {
         if (counter_player == 0) {
             strcpy(message_buffer, "Your ");
         } else {
@@ -559,7 +559,7 @@ void far Move_By_Teleporting(int unit, int x, int y)
         Play_Music_Or_Sound(sound);
     }
     Draw_Unit_Figures_Picture(unit);
-    battle_units[unit].status = 4;      /* not drawn by Draw_Combat_Screen meanwhile */
+    battle_units[unit].status = BATTLE_DEAD;      /* not drawn by Draw_Combat_Screen meanwhile */
     Undo_Space_To_Mark(world_data_space);
     /* fade runs 150 to 0: 100-0 percent kept on the old square, 0-100 on the new */
     for (fade = 150; fade > 0; fade -= step) {
@@ -583,7 +583,7 @@ void far Move_By_Teleporting(int unit, int x, int y)
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
-    battle_units[unit].status = 0;
+    battle_units[unit].status = BATTLE_ACTIVE;
     battle_units[unit].x = x;
     battle_units[unit].y = y;
     battle_units[unit].facing_x = battle_units[unit].facing_x - (old_x - x);
@@ -624,7 +624,7 @@ void far Move_By_Merging(int unit, int x, int y)
     }
     Draw_Unit_Figures_Picture(unit);
     Undo_Space_To_Mark(world_data_space);
-    battle_units[unit].status = 4;      /* not drawn by Draw_Combat_Screen meanwhile */
+    battle_units[unit].status = BATTLE_DEAD;      /* not drawn by Draw_Combat_Screen meanwhile */
     /* sinking: 80-20 percent kept, 5-20 pixels down, clipped at the square's foot */
     for (i = 4; i > 0; i--) {
         Mark_Time();
@@ -633,7 +633,7 @@ void far Move_By_Merging(int unit, int x, int y)
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
-        Set_Window(0, 0, 0x13F, from_y + 30);
+        Set_Window(0, 0, 319, from_y + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap_Clipped(from_x, from_y + (5 - i) * 5, work_picture_buf);
         Reset_Window();
@@ -651,14 +651,14 @@ void far Move_By_Merging(int unit, int x, int y)
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
-        Set_Window(0, 0, 0x13F, to_y + 30);
+        Set_Window(0, 0, 319, to_y + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap_Clipped(to_x, to_y + 20 - i * 5, work_picture_buf);
         Reset_Window();
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
-    battle_units[unit].status = 0;
+    battle_units[unit].status = BATTLE_ACTIVE;
     battle_units[unit].x = x;
     battle_units[unit].y = y;
     battle_units[unit].facing_x = battle_units[unit].facing_x - (old_x - x);
@@ -695,7 +695,7 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
-        spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", 0x6B, world_data_space);
+        spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", 107, world_data_space);
     } else {
         spell_sound = -1;
     }
@@ -706,7 +706,7 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
     }
     battle_units[unit].facing_y = 12;
     Draw_Unit_Figures_Picture(unit);
-    battle_units[unit].status = 4;      /* not drawn by Draw_Combat_Screen meanwhile */
+    battle_units[unit].status = BATTLE_DEAD;      /* not drawn by Draw_Combat_Screen meanwhile */
     if (spell_sound != -1) {
         Play_Music_Or_Sound(spell_sound);
     }
@@ -714,7 +714,7 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
         tile_spell_frame = frame;
         Mark_Time();
         if (frame == 14) {
-            battle_units[unit].status = 0;
+            battle_units[unit].status = BATTLE_ACTIVE;
         }
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
@@ -724,7 +724,7 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
         /* rising in frames 7-13: 14-98 percent kept, 18-0 pixels down, clipped at the square's foot */
         if (frame > 6 && frame < 14) {
             Dissolve_Bitmap(work_picture_buf, (frame - 6) * 14);
-            Set_Window(0, 0, 0x13F, screen_y + 30);
+            Set_Window(0, 0, 319, screen_y + 30);
             Set_Bitmap_Remap_Flag(work_picture_buf);
             Draw_Bitmap_Clipped(screen_x, screen_y + 21 - (frame - 6) * 3, work_picture_buf);
             Reset_Window();
@@ -769,7 +769,7 @@ void far Animate_Lightning_Bolt(int x, int y, int caster)
             Play_Music_Or_Sound(spell_sound);
         }
         Set_Picture_Frame(spell_animation, Roll_Die(4) - 1);    /* a random one of the 4 bolts */
-        Draw_Clipped_Picture(screen_x, screen_y - 0xC7, spell_animation);
+        Draw_Clipped_Picture(screen_x, screen_y - 199, spell_animation);
         Show_Back_Page();
     }
     for (i = 0; i < 5; i++) {
@@ -830,8 +830,8 @@ void far Set_Vortex_Move_Cursor(int vortex)
     combat_mouse_region->hotspot = 2;
     combat_mouse_region->x1 = 0;
     combat_mouse_region->y1 = 0;
-    combat_mouse_region->x2 = 0x13F;
-    combat_mouse_region->y2 = 0xC7;
+    combat_mouse_region->x2 = 319;
+    combat_mouse_region->y2 = 199;
     Set_Mouse_Regions(1, combat_mouse_region);
 }
 
@@ -853,7 +853,7 @@ void far Player_Move_Vortex(int vortex)
 
     if (vortexes[vortex].owner == 0 && auto_combat == 0) {
         Clear_Controls();
-        map_control = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA8, &pointer_x, &pointer_y, -1);
+        map_control = Add_Grid_Control(0, 0, 1, 1, 319, 168, &pointer_x, &pointer_y, -1);
         done = 0;
         active_battle_unit = -1;
         while (!done) {
@@ -1018,7 +1018,7 @@ int far Cast_Call_Chaos(int caster, int animate)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].owner != player && battle_units[i].status == 0) {
+        if (battle_units[i].owner != player && battle_units[i].status == BATTLE_ACTIVE) {
             delays[i] = Roll_Die(5) - 1;
             unit_x[i] = battle_units[i].x;
             unit_y[i] = battle_units[i].y;
@@ -1035,11 +1035,11 @@ int far Cast_Call_Chaos(int caster, int animate)
     Save_Screen_Space_To_EMM();
     /* by Apply_Call_Chaos's effect: none, Healing (Life's), Chaos Channels and Warp Creature (Chaos's),
        Fire Bolt (Flame Strike's), Warp Lightning, Doom Bolt (Chaos's), Disintegrate */
-    effect_animations[0] = Load_LBX_Entry_Into_Space("monster", 0x2F, screen_space);
+    effect_animations[0] = Load_LBX_Entry_Into_Space("monster", 47, screen_space);
     effect_animations[1] = Append_LBX_Entry_To_Space("specfx", 3, screen_space);
     effect_animations[2] = Append_LBX_Entry_To_Space("specfx", 2, screen_space);
     effect_animations[3] = effect_animations[2];
-    effect_animations[4] = Append_LBX_Entry_To_Space("cmbtfx", 0x21, screen_space);
+    effect_animations[4] = Append_LBX_Entry_To_Space("cmbtfx", 33, screen_space);
     effect_animations[5] = Append_LBX_Entry_To_Space("cmbtfx", 3, screen_space);
     effect_animations[6] = effect_animations[2];
     effect_animations[7] = Append_LBX_Entry_To_Space("cmbtfx", 4, screen_space);
@@ -1069,11 +1069,11 @@ int far Cast_Call_Chaos(int caster, int animate)
             Draw_Spell_Cast_Message(caster, SPELL_CALL_CHAOS);
             Save_Back_Page_To_Page_2();
             Save_Screen_Space_To_EMM();
-            effect_animations[0] = Load_LBX_Entry_Into_Space("monster", 0x2F, screen_space);
+            effect_animations[0] = Load_LBX_Entry_Into_Space("monster", 47, screen_space);
             effect_animations[1] = Append_LBX_Entry_To_Space("specfx", 3, screen_space);
             effect_animations[2] = Append_LBX_Entry_To_Space("specfx", 2, screen_space);
             effect_animations[3] = effect_animations[2];
-            effect_animations[4] = Append_LBX_Entry_To_Space("cmbtfx", 0x21, screen_space);
+            effect_animations[4] = Append_LBX_Entry_To_Space("cmbtfx", 33, screen_space);
             effect_animations[5] = Append_LBX_Entry_To_Space("cmbtfx", 3, screen_space);
             effect_animations[6] = effect_animations[2];
             effect_animations[7] = Append_LBX_Entry_To_Space("cmbtfx", 4, screen_space);
@@ -1118,12 +1118,12 @@ void far Apply_Call_Chaos(int player, int *effects)
 
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == player) continue;
-        if (battle_units[i].status != 0) continue;
+        if (battle_units[i].status != BATTLE_ACTIVE) continue;
         switch (effects[i]) {
         case 0:
             break;
         case 1:     /* Healing, not of a Death creature */
-            if (battle_units[i].race != 0x14) {
+            if (battle_units[i].race != RACE_DEATH) {
                 Heal_Battle_Unit(i, 5, 0);
             }
             break;

@@ -229,7 +229,7 @@ void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer,
         Far_Fill(path_map, 0x2760, 2);     /* sic: 0x2760 bytes, past move_cost over prev_square and nearly all of path_map's 0x2780-byte block */
         flags = (char far *)square_flags[plane];
         move_costs = (char far *)path_map;
-        num_squares = 0x960;
+        num_squares = 2400;
         enchanted_road = SQUARE_ROAD | SQUARE_ENCHANTED_ROAD;
         for (i = 0; i < num_squares; i++) {
             if ((flags[i] & enchanted_road) == enchanted_road)

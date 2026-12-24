@@ -28,7 +28,7 @@ int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane
     if (player == human_player) {
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
-            if (unit_list[unit].order == 3) going_unit = unit;  /* go to */
+            if (unit_list[unit].order == ORDER_GO_TO) going_unit = unit;
             else { going_unit = -1; break; }
         }
     }
@@ -90,15 +90,15 @@ void far Build_Group_At_Square(int player, int plane, int x, int y)
     for (i = 0; i < unit_count; i++) {
         unit = i;
         if (unit_list[unit].owner == player && unit_list[unit].x == x
-            && unit_list[unit].y == y && unit_list[unit].owner != -1
+            && unit_list[unit].y == y && unit_list[unit].owner != PLAYER_NONE
             && (unit_list[unit].plane == plane || unit_list[unit].in_tower == 1)) {
             cur_group_units[count].unit = unit;
             if (unit_list[unit].moves > 0 && unit_list[unit].finished == 0) {
                 cur_group_units[count].selected = 1;
-                if (unit_list[unit].order == 5)
-                    unit_list[unit].order = 0;
+                if (unit_list[unit].order == ORDER_WAIT)
+                    unit_list[unit].order = ORDER_NONE;
             }
-            if (unit_list[unit].order == 8)
+            if (unit_list[unit].order == ORDER_PURIFY)
                 cur_group_units[count].selected = 0;
             count++;
         }
@@ -206,8 +206,8 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
     restart_group_move = 1;
     group_move_started = 0;
     switch (order) {
-    case 1:
-    case 2:
+    case ORDER_PATROL:
+    case ORDER_BUILD_ROAD:
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (cur_group_units[i].selected != 0 && unit_list[unit].moves > 0
@@ -221,15 +221,15 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
             }
         }
         break;
-    case 4:
+    case ORDER_DONE:
         for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1
-                && unit_list[cur_group_units[i].unit].order != 3
-                && unit_list[cur_group_units[i].unit].order != 8) {
+                && unit_list[cur_group_units[i].unit].order != ORDER_GO_TO
+                && unit_list[cur_group_units[i].unit].order != ORDER_PURIFY) {
                 unit = cur_group_units[i].unit;
                 cur_group_units[i].selected = 0;
                 unit_list[unit].finished = 1;
-                unit_list[unit].order = 4;
+                unit_list[unit].order = ORDER_DONE;
                 unit_list[unit].road_turns_left = -1;
                 unit_list[unit].moves = 0;
                 unit_list[unit].dest_x = 0;
@@ -237,46 +237,46 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
             }
         }
         break;
-    case 5:
+    case ORDER_WAIT:
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (cur_group_units[i].selected != 0 && unit_list[unit].moves > 0
                 && unit_list[unit].finished == 0) {
-                unit_list[unit].order = 5;
+                unit_list[unit].order = ORDER_WAIT;
                 cur_group_units[i].selected = 0;
                 unit_list[unit].dest_x = 0;
                 unit_list[unit].dest_y = 0;
             }
         }
         break;
-    case 0:
+    case ORDER_NONE:
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
-            unit_list[unit].order = 0;
+            unit_list[unit].order = ORDER_NONE;
             unit_list[unit].road_turns_left = -1;
             if (unit_list[unit].moves > 0) {
                 cur_group_units[i].selected = 1;
                 unit_list[unit].finished = 0;
             } else {
-                unit_list[unit].order = 4;
+                unit_list[unit].order = ORDER_DONE;
                 unit_list[unit].finished = 1;
             }
             unit_list[unit].dest_x = 0;
             unit_list[unit].dest_y = 0;
         }
         break;
-    case 3:
+    case ORDER_GO_TO:
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
-            if (unit_list[unit].order == 4 || unit_list[unit].order == 3 || unit_list[unit].order == 0) {
-                unit_list[unit].order = 3;
+            if (unit_list[unit].order == ORDER_DONE || unit_list[unit].order == ORDER_GO_TO || unit_list[unit].order == ORDER_NONE) {
+                unit_list[unit].order = ORDER_GO_TO;
                 unit_list[unit].dest_x = dest_x;
                 unit_list[unit].dest_y = dest_y;
                 unit_list[unit].road_turns_left = -1;
             }
         }
         break;
-    case 8:
+    case ORDER_PURIFY:
         for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1) {
                 unit = cur_group_units[i].unit;
@@ -284,7 +284,7 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
                 if (unit_types[type].abilities & ABILITY_PURIFY) {
                     cur_group_units[i].selected = 0;
                     unit_list[unit].finished = 1;
-                    unit_list[unit].order = 8;
+                    unit_list[unit].order = ORDER_PURIFY;
                     unit_list[unit].moves = 0;
                     unit_list[unit].dest_x = 0;
                     unit_list[unit].dest_y = 0;
@@ -330,8 +330,8 @@ int far Move_Group_Through_Earth_Gate(int x, int y, int plane)
     from_city = Find_City_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (from_city != -1 && city_list[from_city].plane == city_list[to_city].plane
         && city_list[from_city].owner == city_list[to_city].owner
-        && city_list[from_city].city_spells[0x52 - 0x43] == 1    /* Earth Gate cast by wizard 0 */
-        && city_list[to_city].city_spells[0x52 - 0x43] == 1) {
+        && city_list[from_city].city_spells[CITY_SPELL_EARTH_GATE] == 1    /* Earth Gate cast by wizard 0 */
+        && city_list[to_city].city_spells[CITY_SPELL_EARTH_GATE] == 1) {
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (unit_list[unit].finished == 0 && cur_group_units[i].selected == 1

@@ -16,13 +16,13 @@ int far Load_Combat_Terrain_Pictures(int terrain_kind, int plane)
     if (terrain_kind == 0)
         return 0;
     if (terrain_kind == 1 || terrain_kind == 2 || terrain_kind == 6)
-        strcpy(lbx_name, plane == 0 ? "CMBGRASS" : "CMBGRASC");
+        strcpy(lbx_name, plane == PLANE_ARCANUS ? "CMBGRASS" : "CMBGRASC");
     else if (terrain_kind == 3)
-        strcpy(lbx_name, plane == 0 ? "CMBDESRT" : "CMBDESRC");
+        strcpy(lbx_name, plane == PLANE_ARCANUS ? "CMBDESRT" : "CMBDESRC");
     else if (terrain_kind == 4)
-        strcpy(lbx_name, plane == 0 ? "CMBMOUNT" : "CMBMOUNC");
+        strcpy(lbx_name, plane == PLANE_ARCANUS ? "CMBMOUNT" : "CMBMOUNC");
     else if (terrain_kind == 5)
-        strcpy(lbx_name, plane == 0 ? "CMBTUNDR" : "CMBTUNDC");
+        strcpy(lbx_name, plane == PLANE_ARCANUS ? "CMBTUNDR" : "CMBTUNDC");
     unused_handle = Allocate_First_Space_Block(emm_page_frame, 1);
     for (i = 0; i < 48; i++)
         combat_tile_pictures[i] = Append_LBX_Entry_To_Space(lbx_name, i, emm_page_frame);

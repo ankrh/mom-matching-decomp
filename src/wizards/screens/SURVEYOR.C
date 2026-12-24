@@ -423,33 +423,33 @@ int far Surveyor_Lair_At(int x, int y, int plane)
     register int special;
 
     special = 0;
-    for (i = 0; i < 0x66 && special == 0; i++) {
+    for (i = 0; i < 102 && special == 0; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1 &&
-            (lair_sites[i].type == 0 || lair_sites[i].type > 3) &&
+            (lair_sites[i].type == LAIR_TOWER || lair_sites[i].type > LAIR_SORCERY_NODE) &&
             lair_sites[i].x == x && lair_sites[i].y == y) {
             switch (lair_sites[i].type) {
-            case 0:
+            case LAIR_TOWER:
                 strcpy(surveyor_site_name, "Tower");
                 break;
-            case 4:
+            case LAIR_MYSTERIOUS_CAVE:
                 strcpy(surveyor_site_name, "Cave");
                 break;
-            case 5:
+            case LAIR_DUNGEON:
                 strcpy(surveyor_site_name, "Dungeon");
                 break;
-            case 6:
+            case LAIR_ANCIENT_TEMPLE:
                 strcpy(surveyor_site_name, "Temple");
                 break;
-            case 7:
+            case LAIR_ABANDONED_KEEP:
                 strcpy(surveyor_site_name, "Keep");
                 break;
-            case 8:
+            case LAIR_MONSTER_LAIR:
                 strcpy(surveyor_site_name, "Lair");
                 break;
-            case 9:
+            case LAIR_RUINS:
                 strcpy(surveyor_site_name, "Ruins");
                 break;
-            case 10:
+            case LAIR_FALLEN_TEMPLE:
                 strcpy(surveyor_site_name, "Temple");
                 break;
             }
@@ -480,19 +480,19 @@ int far Surveyor_Node_At(int x, int y, int plane)
     for (i = 0; i < 30 && special == 0; i++) {
         if (magic_nodes[i].plane == plane && magic_nodes[i].x == x && magic_nodes[i].y == y) {
             switch (magic_nodes[i].type) {
-            case 0:
+            case NODE_SORCERY:
                 strcpy(surveyor_site_name, "Sorcery Node");
                 break;
-            case 1:
+            case NODE_NATURE:
                 strcpy(surveyor_site_name, "Nature Node");
                 break;
-            case 2:
+            case NODE_CHAOS:
                 strcpy(surveyor_site_name, "Chaos Node");
                 break;
             }
             strcpy(surveyor_guard1_text, "");
             strcpy(surveyor_guard2_name, "");
-            if (magic_nodes[i].owner != -1) {
+            if (magic_nodes[i].owner != PLAYER_NONE) {
                 if (magic_nodes[i].flags & NODE_WARPED)
                     strcpy(surveyor_guard1_text, "Warped");
                 else if (magic_nodes[i].flags & NODE_GUARDIAN_SPIRIT)
@@ -501,7 +501,7 @@ int far Surveyor_Node_At(int x, int y, int plane)
                     strcpy(surveyor_guard1_text, "Magic Spirit");
             } else {
                 found = 0;
-                for (j = 0; j < 0x66 && found == 0; j++) {
+                for (j = 0; j < 102 && found == 0; j++) {
                     if (lair_sites[j].plane == plane && lair_sites[j].active == 1 &&
                         lair_sites[j].x == x && lair_sites[j].y == y) {
                         found = 1;

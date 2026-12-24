@@ -16,7 +16,7 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
     if (hero_slot == -1) {
         if (player == 0) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2F, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 47, 1, 150);
             Show_Warning(message_buffer);
         }
         return 0;
@@ -25,7 +25,7 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
     if (hero == -1 || (unit_count >= 950 && player != 0) || unit_count >= 980) {
         if (player == 0) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x30, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 48, 1, 150);
             Show_Warning(message_buffer);
         }
         return 0;
@@ -56,7 +56,7 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
         /* BUG: a computer wizard's Summon Champion is shown to the human as "Hero Summoned", not
            "Champion Summoned". kind is not tested here, so Run_Summoning_Screen gets -2 or -3,
            never -20 or -30. */
-        if (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[player] == 1) {
+        if (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 && wizard_records[0].contacted[player] == 1) {
             if (hero_stats[player][hero].abilities & HERO_FEMALE)
                 Run_Summoning_Screen(-3, 3, player);
             else
@@ -87,7 +87,7 @@ int far Cast_Incarnation(register int player)
     if (hero_slot == -1) {
         if (player == 0) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x31, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 49, 1, 150);
             Show_Warning(message_buffer);
         }
         return 0;
@@ -101,7 +101,7 @@ int far Cast_Incarnation(register int player)
     if (unit_count >= 980 || (unit_count >= 950 && player != 0)) {
         if (player == 0) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 50, 1, 150);
             Show_Warning(message_buffer);
         }
         return 0;
@@ -109,7 +109,7 @@ int far Cast_Incarnation(register int player)
     if (hero == -1) {
         if (player == 0) {
             Redraw_And_Show_Main_Screen();
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x33, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 51, 1, 150);
             Show_Warning(message_buffer);
         }
         return 0;
@@ -187,12 +187,12 @@ void far Chaos_Rift_Strike_City(int city)
             }
         }
     }
-    for (k = 0; k < 36; k++) {
+    for (k = 0; k < NUM_BUILDINGS; k++) {
         destroyed[k] = 0;
     }
     Damage_City(city, 0, 5, destroyed);
     if (city_list[city].owner == 0) {
-        for (k = 0; k < 36; k++) {
+        for (k = 0; k < NUM_BUILDINGS; k++) {
             if (destroyed[k] > 0 && destroyed_buildings_count < 20) {
                 destroyed_buildings[destroyed_buildings_count].city = city;
                 destroyed_buildings[destroyed_buildings_count].building = destroyed[k];
@@ -231,11 +231,11 @@ void far Meteor_Storm_Strike(int player)
             continue;
         if (city_list[i].owner == player)
             continue;
-        for (j = 0; j < 36; j++)
+        for (j = 0; j < NUM_BUILDINGS; j++)
             destroyed[j] = 0;
         Damage_City(i, 0, 1, destroyed);
         if (city_list[i].owner == 0) {
-            for (j = 0; j < 36; j++) {
+            for (j = 0; j < NUM_BUILDINGS; j++) {
                 if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
                     destroyed_buildings[destroyed_buildings_count].city = i;
                     destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
@@ -255,7 +255,7 @@ void far Meteor_Storm_Strike(int player)
         found_items_plane = unit_list[i].plane;
         Strike_Unit_With_Spell(i, SPELL_CALL_CHAOS, &num_items, items, 0);     /* with Call Chaos's damage */
         Give_Items_To_Player(owner, num_items, items);
-        if (owner == 0 && unit_list[i].owner == -1 && num_killed_units < 20) {     /* the human's, slain */
+        if (owner == 0 && unit_list[i].owner == PLAYER_NONE && num_killed_units < 20) {     /* the human's, slain */
             killed_units[num_killed_units].unit_type = unit_list[i].unit_type;
             killed_units[num_killed_units].city = -1;
             killed_units[num_killed_units].spell = SPELL_METEOR_STORM;
@@ -273,7 +273,7 @@ void far Stream_Of_Life_Heal_Garrison(int city)
 
     List_City_Garrison(city, &count, garrison);
     for (i = 0; i < count; i++) {
-        if (unit_types[unit_list[garrison[i]].unit_type].race != 20
+        if (unit_types[unit_list[garrison[i]].unit_type].race != RACE_DEATH
             && (unit_list[garrison[i]].mutations & MUTATION_UNDEAD) == 0)
             unit_list[garrison[i]].damage = 0;
     }
@@ -344,7 +344,7 @@ int far Cast_Resurrection(register int player)
            unit limit. Unlike the routine's other messages, this one is shown without testing
            player == 0. */
         Redraw_And_Show_Main_Screen();
-        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 50, 1, 150);
         Show_Warning(message_buffer);
         return 0;
     }
@@ -358,11 +358,11 @@ int far Cast_Resurrection(register int player)
     hero_slot = First_Empty_Hero_Slot(player);
     if (player == 0) {
         if (count == 0) {
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x34, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 52, 1, 150);
             Show_Warning(message_buffer);
             return 0;
         } else if (hero_slot == -1) {   /* else-if chain kept: early returns compile differently */
-            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x35, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 53, 1, 150);
             Show_Warning(message_buffer);
             return 0;
         } else {
@@ -491,7 +491,7 @@ int far Cast_Plane_Shift(register int player)
     int frame;          /* the dissolving copy of spell_animation */
     int blocked;        /* Check_Plane_Shift's result, 0 if the shift may go ahead */
     int other_plane;
-    int sound;          /* SOUNDFX.LBX entry 0x6A */
+    int sound;          /* SOUNDFX.LBX entry 106 */
     int old_view_x;
     int old_view_y;
     int old_map_plane;
@@ -503,9 +503,9 @@ int far Cast_Plane_Shift(register int player)
     old_map_plane = map_plane;
     count = 0;
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].enchantments[20] > 0) {      /* Planar Seal */
+        if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] > 0) {
             if (player == 0) {
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x36, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 54, 1, 150);
                 Show_Warning(message_buffer);
             }
             return 0;
@@ -526,7 +526,7 @@ int far Cast_Plane_Shift(register int player)
         if (player == 0 || (blocked == 0 && Square_Is_Visible(x, y, plane) != 0)) {
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 106, screen_space);
             Load_Spell_Sound(SPELL_PLANE_SHIFT);
             spell_animation = Allocate_Next_Space_Block(screen_space, 30);
             frame = Allocate_Next_Space_Block(screen_space, 30);
@@ -611,15 +611,15 @@ int far Cast_Plane_Shift(register int player)
             if (player == 0) {      /* always true here */
                 switch (blocked) {
                 case 1:
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x37, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 55, 1, 150);
                     Show_Warning(message_buffer);
                     break;
                 case 2:
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x38, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 56, 1, 150);
                     Show_Warning(message_buffer);
                     break;
                 case 3:
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x39, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 57, 1, 150);
                     Show_Warning(message_buffer);
                     break;
                 }
@@ -812,18 +812,18 @@ void far Cast_Floating_Island(int player_arg)
             ok = 1;
             if (Square_Is_Sailable(x, y, plane) == 0) {
                 ok = 0;
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3A, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 58, 1, 150);
                 Show_Warning(message_buffer);
             }
             List_Square_Units(x, y, plane, &count, units);
             if (count > 0) {
                 if (unit_list[units[0]].owner != player) {
                     ok = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3B, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 59, 1, 150);
                     Show_Warning(message_buffer);
                 } else if (count == 9) {
                     ok = 0;
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3C, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 60, 1, 150);
                     Show_Warning(message_buffer);
                 }
             }
@@ -850,7 +850,7 @@ void far Cast_Floating_Island(int player_arg)
 
 /*
  * Nightshade's effect each turn: tries to dispel each city spell on the city cast by a wizard other
- * than its owner, at strength 100 per Nightshade (counted in city_spells[0x5C - 0x43]).
+ * than its owner, at strength 100 per Nightshade (counted in city_spells[CITY_SPELL_NIGHTSHADE]).
  */
 void far Nightshade_Dispel_City_Spells(register int city)
 {
@@ -863,7 +863,7 @@ void far Nightshade_Dispel_City_Spells(register int city)
     city_spells = city_list[city].city_spells;
     /* BUG: a city's Nightshade can dispel itself: Meteor Storm then strikes the city that turn
        past no Nightshade, and a city that has lost its Shrine, Temple, guilds and the like loses
-       its Nightshade for good. The loop takes in slot 0x5C - 0x43, the Nightshade count itself,
+       its Nightshade for good. The loop takes in CITY_SPELL_NIGHTSHADE, the Nightshade count itself,
        as if wizard count - 1 had cast a spell there, so a count other than the owner's number + 1
        may be dispelled to 0; Count_Nightshade_In_Cities counts it anew only after Meteor Storm
        strikes, and skips such a city. */
@@ -872,8 +872,8 @@ void far Nightshade_Dispel_City_Spells(register int city)
             spell = City_Spell_To_Spell(i);
             caster = city_spells[i] - 1;
             chance = Cost_Against_Dispel(spell_data[spell].cost, caster, spell_data[spell].realm)
-                + (signed char)city_list[city].city_spells[0x5C - 0x43] * 100;
-            chance = (long)(signed char)city_list[city].city_spells[0x5C - 0x43] * 25000L / chance;
+                + (signed char)city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] * 100;
+            chance = (long)(signed char)city_list[city].city_spells[CITY_SPELL_NIGHTSHADE] * 25000L / chance;
             if (Roll_Die(250) <= chance)
                 city_spells[i] = 0;
         }
@@ -905,18 +905,18 @@ int far Cast_Lycanthropy(register int player)
             picked = Pick_Spell_Target(0, &unit, &y, &plane, &screen_x, &screen_y, "Lycanthropy");
             if (picked != 1)
                 continue;
-            if (unit_list[unit].unit_type < 35) {                          /* a hero */
+            if (unit_list[unit].unit_type < NUM_HERO_TYPES) {                          /* a hero */
                 Redraw_And_Show_Main_Screen();
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3E, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 62, 1, 150);
                 Show_Warning(message_buffer);
             } else if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) {
                 Redraw_And_Show_Main_Screen();
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3F, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 63, 1, 150);
                 Show_Warning(message_buffer);
             } else if (unit_list[unit].mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS
                                                     | MUTATION_FIRE_BREATH | MUTATION_UNDEAD)) {
                 Redraw_And_Show_Main_Screen();
-                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x40, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 64, 1, 150);
                 Show_Warning(message_buffer);
             } else
                 ok = 1;
@@ -967,8 +967,8 @@ int far Cast_Wall_Of_Stone(register int player)
         while (ok == 0 && picked == 1) {
             picked = Pick_Spell_Target(5, &city, &y, &plane, &screen_x, &screen_y, "Wall of Stone");
             if (picked == 1) {
-                if (city_list[city].buildings[35] > 0) {       /* City Walls */
-                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x41, 1, 0x96);
+                if (city_list[city].buildings[BUILDING_CITY_WALLS] > REPLACED) {
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 65, 1, 150);
                     Show_Warning(message_buffer);
                 } else
                     ok = 1;
@@ -980,13 +980,13 @@ int far Cast_Wall_Of_Stone(register int player)
         if (player == 0 || city_list[city].owner == 0
             || (enemy_spells == 1
                 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0
-                && wizard_records[0].enchantments[22] > 0))     /* Detect Magic */
+                && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
             Open_City_Spell_View(city, SPELL_WALL_OF_STONE, player);
-        city_list[city].buildings[35] = 1;
+        city_list[city].buildings[BUILDING_CITY_WALLS] = BUILT;
         if (player == 0 || city_list[city].owner == 0
             || (enemy_spells == 1
                 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0
-                && wizard_records[0].enchantments[22] > 0))
+                && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
             Run_City_Spell_View(city, SPELL_WALL_OF_STONE, player);
     }
     Undo_Space_To_Mark(screen_space);

@@ -61,7 +61,7 @@ void far Save_Game(int slot)
         save_slot_used[slot] = 1;
         /* MAGIC.SET is the data from sound_effects through hall_of_fame_races. */
         settings_file = fopen("MAGIC.SET", "wb");
-        fwrite(&sound_effects, 0x1d2, 1, settings_file);
+        fwrite(&sound_effects, 466, 1, settings_file);
         fclose(settings_file);
     }
 }

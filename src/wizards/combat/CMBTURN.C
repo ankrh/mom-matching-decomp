@@ -107,7 +107,7 @@ void far End_Combat_Turn(void)
     }
 }
 
-/* After a combat that winner won, settles the units that fled it (battle unit status 2): the winner's
+/* After a combat that winner won, settles the units that fled it (BATTLE_FLED): the winner's
    go to (attack_from_x, attack_from_y); the loser's each may be lost, and survive at home if the loser
    attacked, else scatter to the squares around the combat; then puts the losses into message_buffer.
    Returns 0, also if none fled; after a fleeing defender it returns nothing (no return there).
@@ -130,8 +130,8 @@ int far Resolve_Fleeing_Units(int winner)
     num_defender_fleeing = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (unit_list[battle_units[i].unit_idx].plane == 9)  /* a combat summon: gone with the combat */
-            battle_units[i].status = 4;
-        if (battle_units[i].status == 2) {
+            battle_units[i].status = BATTLE_DEAD;
+        if (battle_units[i].status == BATTLE_FLED) {
             if (battle_units[i].owner == combat_attacker)
                 num_attacker_fleeing++;
             else if (battle_units[i].owner == combat_defender)
@@ -141,53 +141,53 @@ int far Resolve_Fleeing_Units(int winner)
     if (num_attacker_fleeing == 0 && num_defender_fleeing == 0)
         return 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 3)
-            battle_units[i].status = 2;
+        if (battle_units[i].status == BATTLE_SITTING_OUT)
+            battle_units[i].status = BATTLE_FLED;
     }
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 2 && battle_units[i].owner == winner) {
+        if (battle_units[i].status == BATTLE_FLED && battle_units[i].owner == winner) {
             unit = battle_units[i].unit_idx;
             unit_list[unit].x = attack_from_x;
             unit_list[unit].y = attack_from_y;
-            battle_units[i].status = 0;
+            battle_units[i].status = BATTLE_ACTIVE;
         }
     }
     if (loser == combat_attacker) {
-        /* the fleeing attacker's units stay on their own square; those lost keep status 2 */
+        /* the fleeing attacker's units stay on their own square; those lost keep BATTLE_FLED */
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 2) {
+            if (battle_units[i].status == BATTLE_FLED) {
                 if (unit_list[battle_units[i].unit_idx].road_turns_left > -1) {
-                    unit_list[battle_units[i].unit_idx].order = 0;
+                    unit_list[battle_units[i].unit_idx].order = ORDER_NONE;
                     unit_list[battle_units[i].unit_idx].road_turns_left = -1;
                 }
                 /* a human player on the lowest difficulties loses none; else half the units, a quarter of the heroes */
                 if (game_difficulty > 1 || loser != human_player) {
                     if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                         if (Roll_Die(2) == 1)
-                            battle_units[i].status = 0;
+                            battle_units[i].status = BATTLE_ACTIVE;
                     } else {
                         if (Roll_Die(4) != 1)
-                            battle_units[i].status = 0;
+                            battle_units[i].status = BATTLE_ACTIVE;
                     }
                 } else
-                    battle_units[i].status = 0;
+                    battle_units[i].status = BATTLE_ACTIVE;
                 if ((battle_units[i].combat_spells & COMBAT_SPELL_BLACK_SLEEP)
                     || (battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION)
                     || ((battle_units[i].combat_spells & COMBAT_SPELL_WEB) && battle_units[i].web_hit_points > 0))
-                    battle_units[i].status = 2;
+                    battle_units[i].status = BATTLE_FLED;
             }
         }
         if (Square_Is_Sailable(combat_x, combat_y, combat_plane) == 1) {
             /* over water only those that cross it, or ride the surviving ships, get away */
             capacity = 0;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner == loser && battle_units[i].transport_capacity > 0)
+                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser && battle_units[i].transport_capacity > 0)
                     capacity = capacity + battle_units[i].transport_capacity;
             }
             if (capacity == 0) {
                 wind_walking = 0;
                 for (i = 0; i < num_battle_units; i++) {
-                    if (battle_units[i].status == 0 && battle_units[i].owner == loser) {
+                    if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser) {
                         unit = battle_units[i].unit_idx;
                         if (Unit_Has_Wind_Walking(unit) == 1)
                             wind_walking = 1;
@@ -195,20 +195,20 @@ int far Resolve_Fleeing_Units(int winner)
                 }
                 if (wind_walking != 1) {  /* else a unit with Wind Walking carries them all */
                     for (i = 0; i < num_battle_units; i++) {
-                        if (battle_units[i].status == 0 && battle_units[i].owner == loser) {
+                        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser) {
                             unit = battle_units[i].unit_idx;
                             if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || Items_Give_Flight(unit) == 1
                                 || Items_Give_Water_Walking(unit) == 1)
-                                battle_units[i].status = 0;
+                                battle_units[i].status = BATTLE_ACTIVE;
                             else
-                                battle_units[i].status = 2;
+                                battle_units[i].status = BATTLE_FLED;
                         }
                     }
                 }
             } else {
                 wind_walking = 0;
                 for (i = 0; i < num_battle_units; i++) {
-                    if (battle_units[i].status == 0 && battle_units[i].owner == loser) {
+                    if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser) {
                         unit = battle_units[i].unit_idx;
                         if (Unit_Has_Wind_Walking(unit) == 1)
                             wind_walking = 1;
@@ -217,8 +217,8 @@ int far Resolve_Fleeing_Units(int winner)
                 if (wind_walking != 1) {  /* else a unit with Wind Walking carries them all */
                     x = 0;  /* here: how many need a ship's place */
                     for (i = 0; i < num_battle_units; i++) {
-                        if (battle_units[i].status == 0 && battle_units[i].owner == loser && battle_units[i].transport_capacity < 1) {
-                            if (unit_list[battle_units[i].unit_idx].unit_type <= 0x22  /* a hero */
+                        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser && battle_units[i].transport_capacity < 1) {
+                            if (unit_list[battle_units[i].unit_idx].unit_type <= UNIT_HERO_CHOSEN  /* a hero */
                                 || Items_Give_Flight(battle_units[i].unit_idx) == 1
                                 || Items_Give_Water_Walking(battle_units[i].unit_idx) == 1
                                 || Unit_Can_Swim(battle_units[i].unit_idx) == 1
@@ -227,14 +227,14 @@ int far Resolve_Fleeing_Units(int winner)
                                 continue;
                             x++;
                             if (x > capacity)
-                                battle_units[i].status = 2;
+                                battle_units[i].status = BATTLE_FLED;
                         }
                     }
                 }
             }
         }
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 2 && battle_units[i].owner == loser) {
+            if (battle_units[i].status == BATTLE_FLED && battle_units[i].owner == loser) {
                 lost_unit_types[num_lost] = unit_list[battle_units[i].unit_idx].unit_type;
                 num_lost++;
             }
@@ -242,31 +242,31 @@ int far Resolve_Fleeing_Units(int winner)
         Build_Flee_Losses_Message(num_lost, lost_unit_types);
         return 0;
     }
-    /* the fleeing defender's units: those lost die (status 4) */
+    /* the fleeing defender's units: those lost die (BATTLE_DEAD) */
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 2) {
+        if (battle_units[i].status == BATTLE_FLED) {
             if (loser != human_player) {
-                unit_list[battle_units[i].unit_idx].order = 0;
+                unit_list[battle_units[i].unit_idx].order = ORDER_NONE;
                 unit_list[battle_units[i].unit_idx].road_turns_left = -1;
             }
             if (unit_list[battle_units[i].unit_idx].road_turns_left > -1) {
-                unit_list[battle_units[i].unit_idx].order = 0;
+                unit_list[battle_units[i].unit_idx].order = ORDER_NONE;
                 unit_list[battle_units[i].unit_idx].road_turns_left = -1;
             }
             if (game_difficulty > 1 || loser != human_player) {
                 if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                     if (Roll_Die(2) == 1)
-                        battle_units[i].status = 4;
+                        battle_units[i].status = BATTLE_DEAD;
                 } else {
                     if (Roll_Die(4) == 1)
-                        battle_units[i].status = 4;
+                        battle_units[i].status = BATTLE_DEAD;
                 }
             }
             if ((battle_units[i].combat_spells & COMBAT_SPELL_BLACK_SLEEP)
                 || (battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION)
                 || ((battle_units[i].combat_spells & COMBAT_SPELL_WEB) && battle_units[i].web_hit_points > 0))
-                battle_units[i].status = 4;
-            if (battle_units[i].status == 4) {
+                battle_units[i].status = BATTLE_DEAD;
+            if (battle_units[i].status == BATTLE_DEAD) {
                 lost_unit_types[num_lost] = unit_list[battle_units[i].unit_idx].unit_type;
                 num_lost++;
             }
@@ -299,8 +299,8 @@ int far Resolve_Fleeing_Units(int winner)
     }
     /* those that found no room die */
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 2 && battle_units[i].owner == loser) {
-            battle_units[i].status = 4;
+        if (battle_units[i].status == BATTLE_FLED && battle_units[i].owner == loser) {
+            battle_units[i].status = BATTLE_DEAD;
             lost_unit_types[num_lost] = unit_list[battle_units[i].unit_idx].unit_type;
             num_lost++;
         }
@@ -320,7 +320,7 @@ int far Find_Owned_City_At(int x, int y, int plane, int owner)
     }
     return found;
 }
-/* Moves player_idx's fleeing battle units (status 2) out of combat onto square (x, y) of plane, as
+/* Moves player_idx's fleeing battle units (BATTLE_FLED) out of combat onto square (x, y) of plane, as
    many as the group there has room for, setting their status to 0. On water without Wind Walking
    only those that can cross water go, and the rest as far as their ships carry them. 0, moving
    none, if another player's units or a full group stand there, it is a tower, or it is land and a
@@ -351,7 +351,7 @@ int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
         /* a unit with Wind Walking, fleeing or already there, carries them all */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++) {
-            if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
+            if (battle_units[i].status == BATTLE_FLED && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
                 if (unit != -1 && Unit_Has_Wind_Walking(unit) == 1) {
                     move_all = 1;
@@ -372,7 +372,7 @@ int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
         if (move_all == 0) {
             capacity = 0;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
+                if (battle_units[i].status == BATTLE_FLED && battle_units[i].owner == player_idx) {
                     unit = battle_units[i].unit_idx;
                     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
                         capacity = capacity + unit_types[unit_list[unit].unit_type].transport_capacity;
@@ -381,20 +381,20 @@ int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
             found = 0;
             num_carried = 0;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
+                if (battle_units[i].status == BATTLE_FLED && battle_units[i].owner == player_idx) {
                     unit = battle_units[i].unit_idx;
                     if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || Items_Give_Flight(unit) == 1
                         || Items_Give_Water_Walking(unit) == 1) {
                         if (Move_Unit_If_Room(x, y, plane, unit, num_units) == 1) {
                             num_units++;
-                            battle_units[i].status = 0;
+                            battle_units[i].status = BATTLE_ACTIVE;
                         }
                     } else {
                         num_carried++;
                         if (num_carried <= capacity) {
                             if (Move_Unit_If_Room(x, y, plane, unit, num_units) == 1) {
                                 num_units++;
-                                battle_units[i].status = 0;
+                                battle_units[i].status = BATTLE_ACTIVE;
                             }
                         }
                     }
@@ -403,7 +403,7 @@ int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
         }
     } else {
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
+            if (battle_units[i].status == BATTLE_FLED && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
                 if (Unit_Is_Sailing(unit) == 1)
                     return 0;
@@ -413,11 +413,11 @@ int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
     }
     if (move_all == 1) {
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
+            if (battle_units[i].status == BATTLE_FLED && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
                 if (Move_Unit_If_Room(x, y, plane, unit, num_units) == 1) {
                     num_units++;
-                    battle_units[i].status = 0;
+                    battle_units[i].status = BATTLE_ACTIVE;
                 }
             }
         }
@@ -463,7 +463,7 @@ void far Set_Combat_Move_Cursor(void)
     pointer_x = Get_Pointer_X() + 4;
     pointer_y = Get_Pointer_Y() + 4;
     mouse_tile_shown = 0;
-    if (pointer_y < 0xA8) {  /* above the combat panel */
+    if (pointer_y < 168) {  /* above the combat panel */
         x = Screen_To_Combat_Square_X(pointer_x, pointer_y);
         y = Screen_To_Combat_Square_Y(pointer_x, pointer_y);
         switch (combat_grid[y][x]) {
@@ -526,8 +526,8 @@ void far Set_Combat_Move_Cursor(void)
     combat_mouse_region->hotspot = 0;
     combat_mouse_region->x1 = 0;
     combat_mouse_region->y1 = 0;
-    combat_mouse_region->x2 = 0x13F;
-    combat_mouse_region->y2 = 0xC7;
+    combat_mouse_region->x2 = 319;
+    combat_mouse_region->y2 = 199;
     Set_Mouse_Regions(1, combat_mouse_region);
 }
 /* The mouse cursor for the human's battle unit attacker_idx aiming at target_idx: 4 (ranged
@@ -564,24 +564,24 @@ int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
     return cursor;
 }
 /* Adds the combat screen's controls for the combat enchantments shown, up to 4 a side from
-   first_attacker/defender_enchantment_icon on: the human player's at x 0xF7, the other's at 8. */
+   first_attacker/defender_enchantment_icon on: the human player's at x 247, the other's at 8. */
 void far Add_Combat_Enchantment_Controls(void)
 {
     int i, x;
 
     if (combat_attacker == human_player)
-        x = 0xF7;
+        x = 247;
     else
         x = 8;
     for (i = 0; i + first_attacker_enchantment_icon < num_attacker_enchantment_icons && i < 4; i++)
-        attacker_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 0xB3, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0], "",
+        attacker_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 179, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0], "",
                               attacker_enchantment_icons[i + first_attacker_enchantment_icon][1]);
     if (combat_defender == human_player)
-        x = 0xF7;
+        x = 247;
     else
         x = 8;
     for (i = 0; i + first_defender_enchantment_icon < num_defender_enchantment_icons && i < 4; i++)
-        defender_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 0xB3, defender_enchantment_icons[i + first_defender_enchantment_icon][0], "",
+        defender_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 179, defender_enchantment_icons[i + first_defender_enchantment_icon][0], "",
                               defender_enchantment_icons[i + first_defender_enchantment_icon][1]);
 }
 /* How the battle unit moves on the combat map, by its movement flags: 2 flying, 5 swimming
@@ -622,7 +622,7 @@ void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
            play Animate_Unit_Appearing, which sets status 0, for battle unit num_battle_units - 1, not
            for slot i. */
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status > 0 && unit_list[battle_units[i].unit_idx].plane == 9) {  /* a combat summon */
+            if (battle_units[i].status > BATTLE_ACTIVE && unit_list[battle_units[i].unit_idx].plane == 9) {  /* a combat summon */
                 Load_Summoned_Battle_Unit(i, owner, unit_idx, x, y);
                 break;
             }
@@ -667,7 +667,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
        defender_floating_island are set to 1 below but never back to 0, and Run_Combat builds the
        combat map (Set_Up_Combat_Map) from them before this routine runs. Fixed in CP 1.60 (W456FIX). */
     for (i = 0; i < 36; i++) {
-        battle_units[i].status = 6;
+        battle_units[i].status = BATTLE_GONE;
         battle_units[i].figure_pictures_idx = -1;
     }
     num_battle_units = 0;
@@ -675,12 +675,12 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         Load_Battle_Unit(attacker_units[i], &battle_units[num_battle_units]);
         if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[SPELL_FLOATING_ISLAND].effect.w) {
             attacker_floating_island = 1;
-            battle_units[num_battle_units].status = 3;
+            battle_units[num_battle_units].status = BATTLE_SITTING_OUT;
         }
         battle_units[num_battle_units].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[attacker_units[i]].unit_type, i);
         battle_units[num_battle_units].owner = combat_attacker;
         if (battle_units[num_battle_units].owner != human_player) {
-            unit_list[battle_units[num_battle_units].unit_idx].order = 0;
+            unit_list[battle_units[num_battle_units].unit_idx].order = ORDER_NONE;
             unit_list[battle_units[num_battle_units].unit_idx].road_turns_left = -1;
         }
         num_battle_units++;
@@ -696,11 +696,11 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         if (unit_list[i].x == combat_x && unit_list[i].y == combat_y && unit_list[i].plane == combat_plane
             && unit_list[i].owner == combat_defender) {
             if (unit_list[i].owner != human_player)
-                unit_list[i].order = 0;
+                unit_list[i].order = ORDER_NONE;
             Load_Battle_Unit(i, &battle_units[num_battle_units]);
             if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[SPELL_FLOATING_ISLAND].effect.w) {
                 defender_floating_island = 1;
-                battle_units[num_battle_units].status = 3;
+                battle_units[num_battle_units].status = BATTLE_SITTING_OUT;
             }
             battle_units[num_battle_units].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[i].unit_type, num_battle_units);
             battle_units[num_battle_units].owner = combat_defender;
@@ -741,7 +741,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         battle_units[i].animated_moving = 0;
         if (combat_target_type == 1 && unit_types[unit_list[battle_units[i].unit_idx].unit_type].transport_capacity > 0
             && (battle_units[i].movement_flags & ABILITY_SAILING) && (battle_units[i].movement_flags & ABILITY_FLYING) == 0)
-            battle_units[i].status = 3;  /* a sailing transport sits out a city combat */
+            battle_units[i].status = BATTLE_SITTING_OUT;  /* a sailing transport sits out a city combat */
     }
     Deploy_Battle_Units(combat_attacker);
     Deploy_Battle_Units(combat_defender);
@@ -870,7 +870,7 @@ void far Build_Flee_Losses_Message(int count, int *unit_types_lost)
             if (kinds[i][1] == 1) {
                 /* one lost: drop the plural 's', but not from the Huntress's or the Priestess's name
                    (the continue, not one joined condition, gives the original's jumps) */
-                if (kinds[i][0] == 8 || kinds[i][0] == 0x1B)
+                if (kinds[i][0] == 8 || kinds[i][0] == 27)
                     continue;
                 last = strlen(message_buffer) - 1;
                 if (message_buffer[last] == 's')

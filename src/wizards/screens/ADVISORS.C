@@ -622,7 +622,7 @@ void far Draw_Cartographer_Map(int plane)
     for (i = 0; i < 6; i++)
         legend_pictures[i] = Append_LBX_Entry_To_Space("RELOAD", i + 3, screen_space);
     Build_Cartographer_Map(plane, cartographer_map_picture);
-    Draw_Bitmap(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 0x10);
+    Draw_Bitmap(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 16);
     Set_Font(1, 1, 0, 0);
     Set_Text_Background_Color(0xee);
     Set_Text_Shadow_Color(0xfe);
@@ -644,7 +644,7 @@ void far Draw_Cartographer_Map(int plane)
     Set_Font_Style_Outline(5, 15, 0, 0);
     Set_Text_Background_Color(0x19);
     Set_Text_Shadow_Color(0xef);
-    if (plane == 0)
+    if (plane == PLANE_ARCANUS)
         strcpy(text_buf, "Arcanus");
     else
         strcpy(text_buf, "Myrror");
@@ -681,11 +681,11 @@ void far Draw_Cartographer_Map(int plane)
             y = cartographer_map_y + unit_list[i].y * 4 + 1;
             /* the player's own units, and other wizards' units that are not invisible; no
                neutral ones (the continue, not a joined test, gives the bytes) */
-            if (unit_list[i].owner != -1) {
+            if (unit_list[i].owner != PLAYER_NONE) {
                 if (unit_list[i].owner == human_player)
                     VGA_Draw_Pixel(x, y, owner_colors[wizard_records[unit_list[i].owner].banner]);
                 else {
-                    if (unit_list[i].owner == 5)
+                    if (unit_list[i].owner == PLAYER_NEUTRAL)
                         continue;
                     if (Unit_Has_Invisibility(i) != 1)
                         VGA_Draw_Pixel(x, y, owner_colors[wizard_records[unit_list[i].owner].banner]);
@@ -700,7 +700,7 @@ void far Draw_Cartographer_Map(int plane)
             x = cartographer_map_x + city_list[i].x * 4;
             y = cartographer_map_y + city_list[i].y * 4;
             VGA_Fill_Rectangle(x + 1, y + 1, x + 3, y + 3, 1);
-            if (city_list[i].owner != 5)
+            if (city_list[i].owner != PLAYER_NEUTRAL)
                 VGA_Fill_Rectangle(x, y, x + 2, y + 2, owner_colors[wizard_records[city_list[i].owner].banner]);
             else {
                 VGA_Fill_Rectangle(x, y, x + 2, y + 2, 0x10);

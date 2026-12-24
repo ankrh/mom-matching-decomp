@@ -19,13 +19,13 @@ void far Play_Intro_Animation(void)
 
     copyright_colors[0] = 0x4F;
     copyright_colors[1] = 0xA3;
-    music = Load_LBX_Entry_Into_Space("music.lbx", 0x70, screen_space);
+    music = Load_LBX_Entry_Into_Space("music.lbx", 112, screen_space);
     Mark_Space(screen_space);
-    sound = Append_LBX_Entry_To_Space("soundfx.lbx", 0x73, screen_space);
+    sound = Append_LBX_Entry_To_Space("soundfx.lbx", 115, screen_space);
     if (background_music == 1) Play_Music_Or_Sound(music);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
-    screen_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
+    screen_area = Add_Click_Area(0, 0, 319, 199, "", -1);
     escape_hotkey = Add_Hotkey("\x1b");
     for (scene = 0; scene < 13; scene++) {
         Open_EMM_Animation("INTRO.LBX", scene);
@@ -42,11 +42,11 @@ void far Play_Intro_Animation(void)
             input = Get_Input();
             if (input == screen_area || input == escape_hotkey) skip = 1;
             Set_Draw_To_Back_Page();
-            if (frame == 0) VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+            if (frame == 0) VGA_Fill_Rectangle(0, 0, 319, 199, 0);
             Draw_EMM_Animation();
             if (scene == 2 && frame > 6) {
                 Set_Font_Colors(0, copyright_colors);
-                Draw_String_Centered(0xA0, 0xC0, "Copyright  Simtex Software, 1995   V1.31");
+                Draw_String_Centered(160, 192, "Copyright  Simtex Software, 1995   V1.31");
             }
             /* each new batch of sounds replaces the last in screen_space, after the music */
             if (scene == 4 && frame == 0 && sound_effects == 1) Play_Music_Or_Sound(sound);
@@ -54,7 +54,7 @@ void far Play_Intro_Animation(void)
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound = Append_LBX_Entry_To_Space("soundfx.lbx", 4, screen_space);
-                later_sound = Append_LBX_Entry_To_Space("soundfx.lbx", 0x74, screen_space);
+                later_sound = Append_LBX_Entry_To_Space("soundfx.lbx", 116, screen_space);
                 if (sound_effects == 1) Play_Music_Or_Sound(sound);
             }
             if (scene == 6 && frame == 0 && sound_effects == 1) Play_Music_Or_Sound(later_sound);
@@ -62,14 +62,14 @@ void far Play_Intro_Animation(void)
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound = Append_LBX_Entry_To_Space("soundfx.lbx", 1, screen_space);
-                repeat_sound = Append_LBX_Entry_To_Space("soundfx.lbx", 0x1B, screen_space);
+                repeat_sound = Append_LBX_Entry_To_Space("soundfx.lbx", 27, screen_space);
                 if (sound_effects == 1) Play_Music_Or_Sound(sound);
             }
             if (scene == 9 && frame == 0) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
-                sound = Append_LBX_Entry_To_Space("soundfx.lbx", 0x76, screen_space);
-                repeat_sound = Append_LBX_Entry_To_Space("soundfx.lbx", 0x1B, screen_space);
+                sound = Append_LBX_Entry_To_Space("soundfx.lbx", 118, screen_space);
+                repeat_sound = Append_LBX_Entry_To_Space("soundfx.lbx", 27, screen_space);
                 if (sound_effects == 1) Play_Music_Or_Sound(sound);
             }
             if (scene == 11 && frame == 2) {

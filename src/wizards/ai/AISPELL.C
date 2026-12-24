@@ -80,28 +80,28 @@ int far AI_Pick_Research_Spell(int player)
         if (known_groups[ai_group] == 1) {
             weights[i] <<= 2;
         } else {
-            if (known_groups[ai_group] == 0 && (ai_group == 0x10 || ai_group == 0x23 || ai_group == 0x3B || ai_group == 0x51))
+            if (known_groups[ai_group] == 0 && (ai_group == 16 || ai_group == 35 || ai_group == 59 || ai_group == 81))
                 weights[i] /= 10;
             if (known_groups[ai_group] == 0
-                && (ai_group == 0x05 || ai_group == 0x18 || ai_group == 0x2F || ai_group == 0x46
-                    || ai_group == 0x11 || ai_group == 0x24 || ai_group == 0x3C || ai_group == 0x52
-                    || ai_group == 0x0C || ai_group == 0x1F || ai_group == 0x37 || ai_group == 0x4D
-                    || ai_group == 0x10 || ai_group == 0x23 || ai_group == 0x3B || ai_group == 0x51))
+                && (ai_group == 5 || ai_group == 24 || ai_group == 47 || ai_group == 70
+                    || ai_group == 17 || ai_group == 36 || ai_group == 60 || ai_group == 82
+                    || ai_group == 12 || ai_group == 31 || ai_group == 55 || ai_group == 77
+                    || ai_group == 16 || ai_group == 35 || ai_group == 59 || ai_group == 81))
                 weights[i] /= 5;
         }
-        if (wizard_records[player].objective == 1  /* Militarist */
-            && (ai_group == 0x10 || ai_group == 0x23 || ai_group == 0x3B || ai_group == 0x51))
+        if (wizard_records[player].objective == OBJECTIVE_MILITARIST
+            && (ai_group == 16 || ai_group == 35 || ai_group == 59 || ai_group == 81))
             weights[i] /= 2;
-        if (known_groups[ai_group] == 0 && ai_group == 0x10)
+        if (known_groups[ai_group] == 0 && ai_group == 16)
             weights[i] /= 10;
-        if (known_groups[ai_group] == 0 && ai_group == 0x23)
+        if (known_groups[ai_group] == 0 && ai_group == 35)
             weights[i] /= 7;
-        if (known_groups[ai_group] == 0 && ai_group == 0x3B)
+        if (known_groups[ai_group] == 0 && ai_group == 59)
             weights[i] /= 5;
-        if (known_groups[ai_group] == 0 && ai_group == 0x51)
+        if (known_groups[ai_group] == 0 && ai_group == 81)
             weights[i] /= 3;
         /* Consecration while the human player's main realm is Death or Chaos; Spell Ward always */
-        if (((wizard_records[0].primary_realm == 4 || wizard_records[0].primary_realm == 2) && candidates[i] == SPELL_CONSECRATION)
+        if (((wizard_records[0].primary_realm == REALM_DEATH || wizard_records[0].primary_realm == REALM_CHAOS) && candidates[i] == SPELL_CONSECRATION)
             || candidates[i] == SPELL_SPELL_WARD)
             weights[i] /= 2;
         if (candidates[i] == SPELL_DISENCHANT_AREA)
@@ -282,18 +282,18 @@ int far AI_Pick_Spell_Kind(int player)
     if (spell_status[SPELL_DISENCHANT_AREA] == 2 || spell_status[SPELL_DISENCHANT_TRUE] == 2) {
         for (i = 0; i < city_count; i++) {
             if (city_list[i].owner == player) {
-                if (city_list[i].city_spells[1])  /* Chaos Rift */
+                if (city_list[i].city_spells[CITY_SPELL_CHAOS_RIFT])
                     kind_weights[4] += 40;
-                if (city_list[i].city_spells[3])  /* Evil Presence */
+                if (city_list[i].city_spells[CITY_SPELL_EVIL_PRESENCE])
                     kind_weights[4] += 40;
-                if (city_list[i].city_spells[4])  /* Cursed Lands */
+                if (city_list[i].city_spells[CITY_SPELL_CURSED_LANDS])
                     kind_weights[4] += 40;
-                if (city_list[i].city_spells[5])  /* Pestilence */
+                if (city_list[i].city_spells[CITY_SPELL_PESTILENCE])
                     kind_weights[4] += 40;
-                if (city_list[i].city_spells[7])  /* Famine */
+                if (city_list[i].city_spells[CITY_SPELL_FAMINE])
                     kind_weights[4] += 40;
             }
-            if (city_list[i].owner == 0 && city_list[i].city_spells[8])  /* Flying Fortress */
+            if (city_list[i].owner == 0 && city_list[i].city_spells[CITY_SPELL_FLYING_FORTRESS])
                 kind_weights[4] += 300;
         }
         for (i = 0; i < 30; i++)
@@ -314,60 +314,60 @@ int far AI_Pick_Spell_Kind(int player)
                Chaos Surge, Tranquility or Life Force as worth a Disjunction, even when it hurts them.
                These are weighed by the realms of i, the wizard who cast them, not of player, as
                Eternal Night is. */
-            if (wizard_records[player].primary_realm != 4 && wizard_records[i].enchantments[0])  /* Eternal Night */
+            if (wizard_records[player].primary_realm != REALM_DEATH && wizard_records[i].enchantments[GLOBAL_ETERNAL_NIGHT])
                 kind_weights[5] += 100;
-            if (wizard_records[i].enchantments[1] && (wizard_records[i].primary_realm == 3 || wizard_records[i].primary_realm == 0))  /* Evil Omens */
+            if (wizard_records[i].enchantments[GLOBAL_EVIL_OMENS] && (wizard_records[i].primary_realm == REALM_LIFE || wizard_records[i].primary_realm == REALM_NATURE))
                 kind_weights[5] += 300;
-            if (wizard_records[i].enchantments[1] && (wizard_records[i].secondary_realm == 3 || wizard_records[i].secondary_realm == 0))
+            if (wizard_records[i].enchantments[GLOBAL_EVIL_OMENS] && (wizard_records[i].secondary_realm == REALM_LIFE || wizard_records[i].secondary_realm == REALM_NATURE))
                 kind_weights[5] += 150;
-            if (wizard_records[i].enchantments[2])  /* Zombie Mastery */
+            if (wizard_records[i].enchantments[GLOBAL_ZOMBIE_MASTERY])
                 kind_weights[5] += 100;
-            if (wizard_records[i].enchantments[3])  /* Aura of Majesty */
+            if (wizard_records[i].enchantments[GLOBAL_AURA_OF_MAJESTY])
                 kind_weights[5] += 25;
-            if (wizard_records[i].enchantments[4])  /* Wind Mastery */
+            if (wizard_records[i].enchantments[GLOBAL_WIND_MASTERY])
                 kind_weights[5] += 25;
-            if (wizard_records[i].enchantments[5])  /* Suppress Magic */
+            if (wizard_records[i].enchantments[GLOBAL_SUPPRESS_MAGIC])
                 kind_weights[5] += 2000;
             /* BUG: another wizard's Aura of Majesty counts twice toward a Disjunction, and Time Stop
-               and Nature Awareness not at all. enchantments[3] is tested again where Time Stop (6) or
+               and Nature Awareness not at all. enchantments[GLOBAL_AURA_OF_MAJESTY] is tested again where Time Stop (6) or
                Nature Awareness (7) was surely meant. */
-            if (wizard_records[i].enchantments[3])
+            if (wizard_records[i].enchantments[GLOBAL_AURA_OF_MAJESTY])
                 kind_weights[5] += 25;
-            if (wizard_records[i].enchantments[8] && (wizard_records[i].primary_realm == 4 || wizard_records[i].primary_realm == 2))  /* Nature's Wrath */
+            if (wizard_records[i].enchantments[GLOBAL_NATURES_WRATH] && (wizard_records[i].primary_realm == REALM_DEATH || wizard_records[i].primary_realm == REALM_CHAOS))
                 kind_weights[5] += 400;
-            if (wizard_records[i].enchantments[8] && (wizard_records[i].secondary_realm == 4 || wizard_records[i].secondary_realm == 2))
+            if (wizard_records[i].enchantments[GLOBAL_NATURES_WRATH] && (wizard_records[i].secondary_realm == REALM_DEATH || wizard_records[i].secondary_realm == REALM_CHAOS))
                 kind_weights[5] += 200;
-            if (wizard_records[i].enchantments[9])  /* Herb Mastery */
+            if (wizard_records[i].enchantments[GLOBAL_HERB_MASTERY])
                 kind_weights[5] += 50;
-            if (wizard_records[i].enchantments[10] && wizard_records[i].primary_realm != 2 && wizard_records[i].secondary_realm != 2)  /* Chaos Surge */
+            if (wizard_records[i].enchantments[GLOBAL_CHAOS_SURGE] && wizard_records[i].primary_realm != REALM_CHAOS && wizard_records[i].secondary_realm != REALM_CHAOS)
                 kind_weights[5] += 100;
-            if (wizard_records[i].enchantments[11])  /* Doom Mastery */
+            if (wizard_records[i].enchantments[GLOBAL_DOOM_MASTERY])
                 kind_weights[5] += 200;
-            if (wizard_records[i].enchantments[12])  /* Great Wasting */
+            if (wizard_records[i].enchantments[GLOBAL_GREAT_WASTING])
                 kind_weights[5] += 50;
-            if (wizard_records[i].enchantments[13])  /* Meteor Storm */
+            if (wizard_records[i].enchantments[GLOBAL_METEOR_STORM])
                 kind_weights[5] += 100;
-            if (wizard_records[i].enchantments[14])  /* Armageddon */
+            if (wizard_records[i].enchantments[GLOBAL_ARMAGEDDON])
                 kind_weights[5] += 200;
-            if (wizard_records[i].enchantments[15] && wizard_records[i].primary_realm == 2)  /* Tranquility */
+            if (wizard_records[i].enchantments[GLOBAL_TRANQUILITY] && wizard_records[i].primary_realm == REALM_CHAOS)
                 kind_weights[5] += 500;
-            if (wizard_records[i].enchantments[15] && wizard_records[i].secondary_realm == 2)
+            if (wizard_records[i].enchantments[GLOBAL_TRANQUILITY] && wizard_records[i].secondary_realm == REALM_CHAOS)
                 kind_weights[5] += 250;
-            if (wizard_records[i].enchantments[16] && wizard_records[i].primary_realm == 4)  /* Life Force */
+            if (wizard_records[i].enchantments[GLOBAL_LIFE_FORCE] && wizard_records[i].primary_realm == REALM_DEATH)
                 kind_weights[5] += 500;
-            if (wizard_records[i].enchantments[16] && wizard_records[i].secondary_realm == 4)
+            if (wizard_records[i].enchantments[GLOBAL_LIFE_FORCE] && wizard_records[i].secondary_realm == REALM_DEATH)
                 kind_weights[5] += 250;
-            if (wizard_records[i].enchantments[17])  /* Crusade */
+            if (wizard_records[i].enchantments[GLOBAL_CRUSADE])
                 kind_weights[5] += 100;
-            if (wizard_records[i].enchantments[18])  /* Just Cause */
+            if (wizard_records[i].enchantments[GLOBAL_JUST_CAUSE])
                 kind_weights[5] += 10;
-            if (wizard_records[i].enchantments[19])  /* Holy Arms */
+            if (wizard_records[i].enchantments[GLOBAL_HOLY_ARMS])
                 kind_weights[5] += 100;
-            if (wizard_records[i].enchantments[20] && (i == 0 || Roll_Die(5) == 1))  /* Planar Seal */
+            if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] && (i == 0 || Roll_Die(5) == 1))
                 kind_weights[5] += 200;
-            if (wizard_records[i].enchantments[20])
+            if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL])
                 kind_weights[5] += 25;
-            if (wizard_records[i].enchantments[21])  /* Charm of Life */
+            if (wizard_records[i].enchantments[GLOBAL_CHARM_OF_LIFE])
                 kind_weights[5] += 200;
         }
     }
@@ -382,7 +382,7 @@ int far AI_Pick_Spell_Kind(int player)
                                  - wizard_records[player].hidden_relations[ai_hostile_wizards[i]] * 2;
             if (hostile_weights[i] < 0)
                 hostile_weights[i] = 0;
-            if (wizard_records[player].treaty[ai_hostile_wizards[i]] >= 3)  /* war */
+            if (wizard_records[player].treaty[ai_hostile_wizards[i]] >= TREATY_WAR)
                 hostile_weights[i] += 50;
             if (ai_hostile_wizards[i] == 0)
                 hostile_weights[i] *= game_difficulty + 1;
@@ -391,28 +391,28 @@ int far AI_Pick_Spell_Kind(int player)
     } else
         wizard_records[player].target_wizard_idx = -1;
     if (wizard_records[player].target_wizard_idx != -1) {
-        /* BUG: a computer wizard whose Historian score at entry 0x53 is 1 weighs casting a spell
-           against its target wizard as though it knew one. wizard_records[player].historian[0x53]
+        /* BUG: a computer wizard whose Historian score at entry 83 is 1 weighs casting a spell
+           against its target wizard as though it knew one. wizard_records[player].historian[83]
            stands among the AI groups where an ai_known_spell_groups entry was surely meant.
            Fixed in CP 1.60 (W229AI). */
-        if (ai_known_spell_groups[0x0E] == 1 || ai_known_spell_groups[0x21] == 1 || ai_known_spell_groups[0x39] == 1 || ai_known_spell_groups[0x4F] == 1
-            || ai_known_spell_groups[0x29] == 1 || ai_known_spell_groups[0x27] == 1 || ai_known_spell_groups[0x09] == 1 || ai_known_spell_groups[0x1C] == 1
-            || ai_known_spell_groups[0x34] == 1 || ai_known_spell_groups[0x4A] == 1 || ai_known_spell_groups[0x54] == 1
-            || wizard_records[player].historian[0x53] == 1 || ai_known_spell_groups[0x56] == 1 || ai_known_spell_groups[0x26] == 1)
+        if (ai_known_spell_groups[14] == 1 || ai_known_spell_groups[33] == 1 || ai_known_spell_groups[57] == 1 || ai_known_spell_groups[79] == 1
+            || ai_known_spell_groups[41] == 1 || ai_known_spell_groups[39] == 1 || ai_known_spell_groups[9] == 1 || ai_known_spell_groups[28] == 1
+            || ai_known_spell_groups[52] == 1 || ai_known_spell_groups[74] == 1 || ai_known_spell_groups[84] == 1
+            || wizard_records[player].historian[83] == 1 || ai_known_spell_groups[86] == 1 || ai_known_spell_groups[38] == 1)
             kind_weights[7] = (hostile_weights[wizard_records[player].target_wizard_idx]
                                + personality_relation_bonus[wizard_records[player].personality + 11]) / 4;
     }
     if (kind_weights[7] < 0)
         kind_weights[7] = 0;
-    if (ai_known_spell_groups[0x08] == 1 || ai_known_spell_groups[0x1B] == 1) {
+    if (ai_known_spell_groups[8] == 1 || ai_known_spell_groups[27] == 1) {
         if (wizard_records[0].contacted[player] == 1)
             kind_weights[3] = 50;
         else
             kind_weights[3] = 5;
     }
-    if (ai_known_spell_groups[0x33] == 1 || ai_known_spell_groups[0x49] == 1 || ai_known_spell_groups[0x25] == 1 || ai_known_spell_groups[0x42] == 1)
+    if (ai_known_spell_groups[51] == 1 || ai_known_spell_groups[73] == 1 || ai_known_spell_groups[37] == 1 || ai_known_spell_groups[66] == 1)
         kind_weights[3] = 150;
-    if (ai_known_spell_groups[0x06] == 1 || ai_known_spell_groups[0x19] == 1 || ai_known_spell_groups[0x30] == 1 || ai_known_spell_groups[0x47] == 1) {
+    if (ai_known_spell_groups[6] == 1 || ai_known_spell_groups[25] == 1 || ai_known_spell_groups[48] == 1 || ai_known_spell_groups[71] == 1) {
         if (game_turn < 50)
             kind_weights[2] = 0;
         else if (game_turn < 200)
@@ -420,9 +420,9 @@ int far AI_Pick_Spell_Kind(int player)
         else
             kind_weights[2] = 200;
     }
-    if (ai_known_spell_groups[0x07] == 1 || ai_known_spell_groups[0x1A] == 1 || ai_known_spell_groups[0x32] == 1 || ai_known_spell_groups[0x48] == 1
-        || ai_known_spell_groups[0x0A] == 1 || ai_known_spell_groups[0x1D] == 1 || ai_known_spell_groups[0x35] == 1 || ai_known_spell_groups[0x4B] == 1
-        || ai_known_spell_groups[0x12] == 1) {
+    if (ai_known_spell_groups[7] == 1 || ai_known_spell_groups[26] == 1 || ai_known_spell_groups[50] == 1 || ai_known_spell_groups[72] == 1
+        || ai_known_spell_groups[10] == 1 || ai_known_spell_groups[29] == 1 || ai_known_spell_groups[53] == 1 || ai_known_spell_groups[75] == 1
+        || ai_known_spell_groups[18] == 1) {
         if (game_turn > 20 && game_turn < 200)
             kind_weights[2] += (250 - game_turn) / 2;
         else
@@ -430,63 +430,63 @@ int far AI_Pick_Spell_Kind(int player)
     }
     /* enchantments the wizard knows and has not cast, and Spell Binding, Great Unsummoning and Death
        Wish: 8 those that AI_Pick_Opposing_Enchantment casts, mostly against the human player's realms, 9 the rest */
-    if (spell_status[SPELL_HERB_MASTERY] == 2 && wizard_records[player].enchantments[9] == 0)
+    if (spell_status[SPELL_HERB_MASTERY] == 2 && wizard_records[player].enchantments[GLOBAL_HERB_MASTERY] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_NATURES_WRATH] == 2 && wizard_records[player].enchantments[8] == 0
-        && (wizard_records[0].primary_realm == 4 || wizard_records[0].secondary_realm == 4 || wizard_records[0].primary_realm == 2 || wizard_records[0].secondary_realm == 2))
+    if (spell_status[SPELL_NATURES_WRATH] == 2 && wizard_records[player].enchantments[GLOBAL_NATURES_WRATH] == 0
+        && (wizard_records[0].primary_realm == REALM_DEATH || wizard_records[0].secondary_realm == REALM_DEATH || wizard_records[0].primary_realm == REALM_CHAOS || wizard_records[0].secondary_realm == REALM_CHAOS))
         kind_weights[8] += 100;
-    if (spell_status[SPELL_WIND_MASTERY] == 2 && wizard_records[player].enchantments[4] == 0)
+    if (spell_status[SPELL_WIND_MASTERY] == 2 && wizard_records[player].enchantments[GLOBAL_WIND_MASTERY] == 0)
         kind_weights[9] += 75;
-    if (spell_status[SPELL_AWARENESS] == 2 && wizard_records[player].enchantments[23] == 0)
+    if (spell_status[SPELL_AWARENESS] == 2 && wizard_records[player].enchantments[GLOBAL_AWARENESS] == 0)
         kind_weights[9] += 500;
-    if (spell_status[SPELL_AURA_OF_MAJESTY] == 2 && wizard_records[player].enchantments[3] == 0)
+    if (spell_status[SPELL_AURA_OF_MAJESTY] == 2 && wizard_records[player].enchantments[GLOBAL_AURA_OF_MAJESTY] == 0)
         kind_weights[9] += 100;
     /* BUG: knowing Suppress Magic makes a computer wizard cast Nature's Wrath, Life Force,
        Tranquility or Evil Omens, or nothing, more often, not Suppress Magic. Its weight goes to
        kind 8, and AI_Pick_Opposing_Enchantment never picks it (AI_Pick_Enchantment, kind 9, does).
        Fixed in CP 1.60 (W229AI). */
-    if (spell_status[SPELL_SUPPRESS_MAGIC] == 2 && wizard_records[player].enchantments[5] == 0)
+    if (spell_status[SPELL_SUPPRESS_MAGIC] == 2 && wizard_records[player].enchantments[GLOBAL_SUPPRESS_MAGIC] == 0)
         kind_weights[8] += 100;
     if (spell_status[SPELL_SPELL_BINDING] == 2)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_GREAT_WASTING] == 2 && wizard_records[player].enchantments[12] == 0)
+    if (spell_status[SPELL_GREAT_WASTING] == 2 && wizard_records[player].enchantments[GLOBAL_GREAT_WASTING] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_CHAOS_SURGE] == 2 && wizard_records[player].enchantments[10] == 0)
+    if (spell_status[SPELL_CHAOS_SURGE] == 2 && wizard_records[player].enchantments[GLOBAL_CHAOS_SURGE] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_DOOM_MASTERY] == 2 && wizard_records[player].enchantments[11] == 0)
+    if (spell_status[SPELL_DOOM_MASTERY] == 2 && wizard_records[player].enchantments[GLOBAL_DOOM_MASTERY] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_METEOR_STORM] == 2 && wizard_records[player].enchantments[13] == 0)
+    if (spell_status[SPELL_METEOR_STORM] == 2 && wizard_records[player].enchantments[GLOBAL_METEOR_STORM] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_ARMAGEDDON] == 2 && wizard_records[player].enchantments[14] == 0)
+    if (spell_status[SPELL_ARMAGEDDON] == 2 && wizard_records[player].enchantments[GLOBAL_ARMAGEDDON] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_JUST_CAUSE] == 2 && wizard_records[player].enchantments[18] == 0)
+    if (spell_status[SPELL_JUST_CAUSE] == 2 && wizard_records[player].enchantments[GLOBAL_JUST_CAUSE] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_HOLY_ARMS] == 2 && wizard_records[player].enchantments[19] == 0)
+    if (spell_status[SPELL_HOLY_ARMS] == 2 && wizard_records[player].enchantments[GLOBAL_HOLY_ARMS] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_CHARM_OF_LIFE] == 2 && wizard_records[player].enchantments[21] == 0)
+    if (spell_status[SPELL_CHARM_OF_LIFE] == 2 && wizard_records[player].enchantments[GLOBAL_CHARM_OF_LIFE] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_CRUSADE] == 2 && wizard_records[player].enchantments[17] == 0)
+    if (spell_status[SPELL_CRUSADE] == 2 && wizard_records[player].enchantments[GLOBAL_CRUSADE] == 0)
         kind_weights[9] += 100;
     if (spell_status[SPELL_GREAT_UNSUMMONING] == 2)
         kind_weights[9] += 100;
     if (spell_status[SPELL_DEATH_WISH] == 2)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_LIFE_FORCE] == 2 && wizard_records[player].enchantments[16] == 0
-        && (wizard_records[0].primary_realm == 4 || wizard_records[0].secondary_realm == 4))
+    if (spell_status[SPELL_LIFE_FORCE] == 2 && wizard_records[player].enchantments[GLOBAL_LIFE_FORCE] == 0
+        && (wizard_records[0].primary_realm == REALM_DEATH || wizard_records[0].secondary_realm == REALM_DEATH))
         kind_weights[8] += 100;
-    if (spell_status[SPELL_TRANQUILITY] == 2 && wizard_records[player].enchantments[15] == 0
-        && (wizard_records[0].primary_realm == 2 || wizard_records[0].secondary_realm == 2))
+    if (spell_status[SPELL_TRANQUILITY] == 2 && wizard_records[player].enchantments[GLOBAL_TRANQUILITY] == 0
+        && (wizard_records[0].primary_realm == REALM_CHAOS || wizard_records[0].secondary_realm == REALM_CHAOS))
         kind_weights[8] += 100;
-    if (spell_status[SPELL_ETERNAL_NIGHT] == 2 && wizard_records[player].enchantments[0] == 0)
+    if (spell_status[SPELL_ETERNAL_NIGHT] == 2 && wizard_records[player].enchantments[GLOBAL_ETERNAL_NIGHT] == 0)
         kind_weights[9] += 100;
-    if (spell_status[SPELL_EVIL_OMENS] == 2 && wizard_records[player].enchantments[1] == 0
-        && (wizard_records[0].primary_realm == 3 || wizard_records[0].secondary_realm == 3 || wizard_records[0].primary_realm == 0 || wizard_records[0].secondary_realm == 0))
+    if (spell_status[SPELL_EVIL_OMENS] == 2 && wizard_records[player].enchantments[GLOBAL_EVIL_OMENS] == 0
+        && (wizard_records[0].primary_realm == REALM_LIFE || wizard_records[0].secondary_realm == REALM_LIFE || wizard_records[0].primary_realm == REALM_NATURE || wizard_records[0].secondary_realm == REALM_NATURE))
         kind_weights[8] += 100;
-    if (spell_status[SPELL_ZOMBIE_MASTERY] == 2 && wizard_records[player].enchantments[2] == 0)
+    if (spell_status[SPELL_ZOMBIE_MASTERY] == 2 && wizard_records[player].enchantments[GLOBAL_ZOMBIE_MASTERY] == 0)
         kind_weights[9] += 100;
     if (kind_weights[9] > 400)
         kind_weights[9] = 300;
-    if (spell_status[SPELL_PLANAR_SEAL] == 2 && wizard_records[player].enchantments[20] == 0 && More_Myrror_Cities_Than_Human(player) == 1)
+    if (spell_status[SPELL_PLANAR_SEAL] == 2 && wizard_records[player].enchantments[GLOBAL_PLANAR_SEAL] == 0 && More_Myrror_Cities_Than_Human(player) == 1)
         kind_weights[9] += 50;
     if (wizard_records[player].mana < 200) {
         kind_weights[9] = 0;
@@ -522,12 +522,12 @@ void far AI_List_Known_Spells(int player)
             if (wizard_records[player].spell_status[realm][slot] == 2) {
                 spell = realm * 40 + slot + 1;
                 ai_group = spell_data[spell].ai_group;
-                if (ai_group != 0x05 && ai_group != 0x18 && ai_group != 0x2F && ai_group != 0x46
-                    && ai_group != 0x0C && ai_group != 0x1F && ai_group != 0x37 && ai_group != 0x4D
-                    && ai_group != 0x10 && ai_group != 0x23 && ai_group != 0x3B && ai_group != 0x51
-                    && ai_group != 0x11 && ai_group != 0x24 && ai_group != 0x3C && ai_group != 0x52
-                    && ai_group != 0x01 && ai_group != 0x14 && ai_group != 0x2B && ai_group != 0x13
-                    && ai_group != 0x00) {
+                if (ai_group != 5 && ai_group != 24 && ai_group != 47 && ai_group != 70
+                    && ai_group != 12 && ai_group != 31 && ai_group != 55 && ai_group != 77
+                    && ai_group != 16 && ai_group != 35 && ai_group != 59 && ai_group != 81
+                    && ai_group != 17 && ai_group != 36 && ai_group != 60 && ai_group != 82
+                    && ai_group != 1 && ai_group != 20 && ai_group != 43 && ai_group != 19
+                    && ai_group != 0) {
                     /* LATENT BUG: a computer wizard that knows more than 50 of these spells would
                        spoil its landmass strengths. unused_ai_known_spells has room for 50, and the
                        rest run on into ai_landmass_own_strength; nothing shows it, as nothing reads
@@ -690,11 +690,11 @@ int far AI_Pick_Summoning_Spell(int player)
             ai_spell_weights[39] = 30;
     }
     /* BUG: the computer wizards weigh Incarnation only while they own Barbarian Spearmen. The
-       units are searched for unit type 0x27, Barbarian Spearmen, which has nothing to do with
-       Incarnation (it summons Torin the Chosen, 0x22). Fixed in CP 1.60 (IW144). */
+       units are searched for Barbarian Spearmen, which has nothing to do with
+       Incarnation (it summons Torin the Chosen). Fixed in CP 1.60 (IW144). */
     owns_spearmen = 0;
     for (i = 0; i < unit_count; i++)
-        if (unit_list[i].owner == player && unit_list[i].unit_type == 0x27)
+        if (unit_list[i].owner == player && unit_list[i].unit_type == UNIT_BARBARIAN_SPEARMEN)
             owns_spearmen = 1;
     if (Count_Wizard_Heroes(player) < 6) {
         if (spell_status[SPELL_INCARNATION] == 2 && owns_spearmen == 1)
@@ -864,8 +864,8 @@ int far AI_Pick_Unit_Spell(int player)
     /* Plane Shift, unless a wizard has Planar Seal (enchantment 20). */
     /* BUG: with four opponents the computer may cast Plane Shift under the fourth one's Planar
        Seal, which makes it useless. Only wizards 0 to 3 are tested; wizard 4's seal goes unseen. */
-    if (spell_status[SPELL_PLANE_SHIFT] == 2 && wizard_records[0].enchantments[20] == 0 && wizard_records[1].enchantments[20] == 0
-        && wizard_records[2].enchantments[20] == 0 && wizard_records[3].enchantments[20] == 0)
+    if (spell_status[SPELL_PLANE_SHIFT] == 2 && wizard_records[0].enchantments[GLOBAL_PLANAR_SEAL] == 0 && wizard_records[1].enchantments[GLOBAL_PLANAR_SEAL] == 0
+        && wizard_records[2].enchantments[GLOBAL_PLANAR_SEAL] == 0 && wizard_records[3].enchantments[GLOBAL_PLANAR_SEAL] == 0)
         ai_spell_weights[30] = 20;
     if (spell_status[SPELL_PLANAR_TRAVEL] == 2)
         ai_spell_weights[31] = 5;
@@ -877,9 +877,9 @@ int far AI_Pick_Unit_Spell(int player)
         ai_spell_weights[34] = 10;
     if (spell_status[SPELL_INVISIBILITY] == 2)
         ai_spell_weights[35] = 40;
-    if (spell_status[SPELL_CHAOS_CHANNELS] == 2 && wizard_records[player].enchantments[11] == 0)  /* not under its own Doom Mastery */
+    if (spell_status[SPELL_CHAOS_CHANNELS] == 2 && wizard_records[player].enchantments[GLOBAL_DOOM_MASTERY] == 0)  /* not under its own Doom Mastery */
         ai_spell_weights[36] = 25;
-    if (spell_status[SPELL_LYCANTHROPY] == 2 && wizard_records[player].enchantments[2] == 0)  /* not under its own Zombie Mastery */
+    if (spell_status[SPELL_LYCANTHROPY] == 2 && wizard_records[player].enchantments[GLOBAL_ZOMBIE_MASTERY] == 0)  /* not under its own Zombie Mastery */
         ai_spell_weights[37] = 25;
     if (spell_status[SPELL_BLACK_CHANNELS] == 2)
         ai_spell_weights[38] = 25;
@@ -1051,45 +1051,45 @@ int far AI_Pick_Enchantment(int player)
     spell_status = wizard_records[player].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
         ai_spell_weights[i] = 0;
-    if (spell_status[SPELL_HERB_MASTERY] == 2 && wizard_records[player].enchantments[9] == 0)
+    if (spell_status[SPELL_HERB_MASTERY] == 2 && wizard_records[player].enchantments[GLOBAL_HERB_MASTERY] == 0)
         ai_spell_weights[1] = spell_data[SPELL_HERB_MASTERY].cost / 10;
-    if (spell_status[SPELL_WIND_MASTERY] == 2 && wizard_records[player].enchantments[4] == 0)
+    if (spell_status[SPELL_WIND_MASTERY] == 2 && wizard_records[player].enchantments[GLOBAL_WIND_MASTERY] == 0)
         ai_spell_weights[2] = spell_data[SPELL_WIND_MASTERY].cost / 10;
-    if (spell_status[SPELL_AURA_OF_MAJESTY] == 2 && wizard_records[player].enchantments[3] == 0)
+    if (spell_status[SPELL_AURA_OF_MAJESTY] == 2 && wizard_records[player].enchantments[GLOBAL_AURA_OF_MAJESTY] == 0)
         ai_spell_weights[3] = spell_data[SPELL_AURA_OF_MAJESTY].cost / 10;
     if (spell_status[SPELL_GREAT_UNSUMMONING] == 2)
         ai_spell_weights[4] = spell_data[SPELL_GREAT_UNSUMMONING].cost / 10;
-    if (spell_status[SPELL_SUPPRESS_MAGIC] == 2 && wizard_records[player].enchantments[5] == 0)
+    if (spell_status[SPELL_SUPPRESS_MAGIC] == 2 && wizard_records[player].enchantments[GLOBAL_SUPPRESS_MAGIC] == 0)
         ai_spell_weights[5] = spell_data[SPELL_SUPPRESS_MAGIC].cost / 10;
     if (spell_status[SPELL_SPELL_BINDING] == 2)
         ai_spell_weights[6] = spell_data[SPELL_SPELL_BINDING].cost / 10;
-    if (spell_status[SPELL_GREAT_WASTING] == 2 && wizard_records[player].enchantments[12] == 0)
+    if (spell_status[SPELL_GREAT_WASTING] == 2 && wizard_records[player].enchantments[GLOBAL_GREAT_WASTING] == 0)
         ai_spell_weights[7] = spell_data[SPELL_GREAT_WASTING].cost / 10;
-    if (spell_status[SPELL_CHAOS_SURGE] == 2 && wizard_records[player].enchantments[10] == 0)
+    if (spell_status[SPELL_CHAOS_SURGE] == 2 && wizard_records[player].enchantments[GLOBAL_CHAOS_SURGE] == 0)
         ai_spell_weights[8] = spell_data[SPELL_CHAOS_SURGE].cost / 10;
-    if (spell_status[SPELL_DOOM_MASTERY] == 2 && wizard_records[player].enchantments[11] == 0)
+    if (spell_status[SPELL_DOOM_MASTERY] == 2 && wizard_records[player].enchantments[GLOBAL_DOOM_MASTERY] == 0)
         ai_spell_weights[9] = spell_data[SPELL_DOOM_MASTERY].cost / 10;
-    if (spell_status[SPELL_METEOR_STORM] == 2 && wizard_records[player].enchantments[13] == 0)
+    if (spell_status[SPELL_METEOR_STORM] == 2 && wizard_records[player].enchantments[GLOBAL_METEOR_STORM] == 0)
         ai_spell_weights[10] = spell_data[SPELL_METEOR_STORM].cost / 10;
-    if (spell_status[SPELL_ARMAGEDDON] == 2 && wizard_records[player].enchantments[14] == 0)
+    if (spell_status[SPELL_ARMAGEDDON] == 2 && wizard_records[player].enchantments[GLOBAL_ARMAGEDDON] == 0)
         ai_spell_weights[11] = spell_data[SPELL_ARMAGEDDON].cost / 10;
-    if (spell_status[SPELL_JUST_CAUSE] == 2 && wizard_records[player].enchantments[18] == 0)
+    if (spell_status[SPELL_JUST_CAUSE] == 2 && wizard_records[player].enchantments[GLOBAL_JUST_CAUSE] == 0)
         ai_spell_weights[12] = spell_data[SPELL_JUST_CAUSE].cost / 10;
-    if (spell_status[SPELL_PLANAR_SEAL] == 2 && wizard_records[player].enchantments[20] == 0 && More_Myrror_Cities_Than_Human(player))
+    if (spell_status[SPELL_PLANAR_SEAL] == 2 && wizard_records[player].enchantments[GLOBAL_PLANAR_SEAL] == 0 && More_Myrror_Cities_Than_Human(player))
         ai_spell_weights[13] = spell_data[SPELL_PLANAR_SEAL].cost / 20;
-    if (spell_status[SPELL_HOLY_ARMS] == 2 && wizard_records[player].enchantments[19] == 0)
+    if (spell_status[SPELL_HOLY_ARMS] == 2 && wizard_records[player].enchantments[GLOBAL_HOLY_ARMS] == 0)
         ai_spell_weights[14] = spell_data[SPELL_HOLY_ARMS].cost / 10;
-    if (spell_status[SPELL_CHARM_OF_LIFE] == 2 && wizard_records[player].enchantments[21] == 0)
+    if (spell_status[SPELL_CHARM_OF_LIFE] == 2 && wizard_records[player].enchantments[GLOBAL_CHARM_OF_LIFE] == 0)
         ai_spell_weights[15] = spell_data[SPELL_CHARM_OF_LIFE].cost / 10;
-    if (spell_status[SPELL_CRUSADE] == 2 && wizard_records[player].enchantments[17] == 0)
+    if (spell_status[SPELL_CRUSADE] == 2 && wizard_records[player].enchantments[GLOBAL_CRUSADE] == 0)
         ai_spell_weights[16] = spell_data[SPELL_CRUSADE].cost / 10;
-    if (spell_status[SPELL_ETERNAL_NIGHT] == 2 && wizard_records[player].enchantments[0] == 0)
+    if (spell_status[SPELL_ETERNAL_NIGHT] == 2 && wizard_records[player].enchantments[GLOBAL_ETERNAL_NIGHT] == 0)
         ai_spell_weights[17] = spell_data[SPELL_ETERNAL_NIGHT].cost / 10;
     if (spell_status[SPELL_DEATH_WISH] == 2)
         ai_spell_weights[18] = spell_data[SPELL_DEATH_WISH].cost / 10;
-    if (spell_status[SPELL_ZOMBIE_MASTERY] == 2 && wizard_records[player].enchantments[2] == 0)
+    if (spell_status[SPELL_ZOMBIE_MASTERY] == 2 && wizard_records[player].enchantments[GLOBAL_ZOMBIE_MASTERY] == 0)
         ai_spell_weights[19] = spell_data[SPELL_ZOMBIE_MASTERY].cost / 10;
-    if (spell_status[SPELL_AWARENESS] == 2 && wizard_records[player].enchantments[23] == 0)
+    if (spell_status[SPELL_AWARENESS] == 2 && wizard_records[player].enchantments[GLOBAL_AWARENESS] == 0)
         ai_spell_weights[20] = spell_data[SPELL_AWARENESS].cost / 10;
     if (AI_Life_Spells_Opposed() == 1)
         for (i = 12; i <= 16; i++)
@@ -1174,7 +1174,7 @@ int far AI_Pick_Hostile_Spell(int player)
         ai_spell_weights[6] = spell_data[SPELL_CORRUPTION].cost / 5;
     if (spell_status[SPELL_FIRE_STORM] == 2)
         ai_spell_weights[7] = spell_data[SPELL_FIRE_STORM].cost / 10;
-    if (spell_status[SPELL_RAISE_VOLCANO] == 2 && wizard_records[player].enchantments[14] == 0)  /* not under its own Armageddon */
+    if (spell_status[SPELL_RAISE_VOLCANO] == 2 && wizard_records[player].enchantments[GLOBAL_ARMAGEDDON] == 0)  /* not under its own Armageddon */
         ai_spell_weights[8] = spell_data[SPELL_RAISE_VOLCANO].cost / 10;
     if (spell_status[SPELL_CHAOS_RIFT] == 2)
         ai_spell_weights[10] = spell_data[SPELL_CHAOS_RIFT].cost / 3;
@@ -1388,7 +1388,7 @@ int far AI_Life_Spells_Opposed(void)
     int player;
 
     for (player = 0; player < num_players; player++)
-        if (wizard_records[player].enchantments[1] != 0)
+        if (wizard_records[player].enchantments[GLOBAL_EVIL_OMENS] != 0)
             return 1;
     return 0;
 }
@@ -1398,9 +1398,9 @@ int far AI_Chaos_Spells_Opposed(void)
     int player;
 
     for (player = 0; player < num_players; player++) {
-        if (wizard_records[player].enchantments[15] != 0)
+        if (wizard_records[player].enchantments[GLOBAL_TRANQUILITY] != 0)
             return 1;
-        if (wizard_records[player].enchantments[8] != 0)
+        if (wizard_records[player].enchantments[GLOBAL_NATURES_WRATH] != 0)
             return 1;
     }
     return 0;
@@ -1412,9 +1412,9 @@ int far AI_Death_Spells_Opposed(void)
     int player;
 
     for (player = 0; player < num_players; player++) {
-        if (wizard_records[player].enchantments[16] != 0)
+        if (wizard_records[player].enchantments[GLOBAL_LIFE_FORCE] != 0)
             return 1;
-        if (wizard_records[player].enchantments[8] != 0)
+        if (wizard_records[player].enchantments[GLOBAL_NATURES_WRATH] != 0)
             return 1;
     }
     return 0;
@@ -1427,7 +1427,7 @@ int far AI_Nature_Spells_Opposed(void)
     int player;
 
     for (player = 0; player < num_players; player++)
-        if (wizard_records[player].enchantments[1] != 0)
+        if (wizard_records[player].enchantments[GLOBAL_EVIL_OMENS] != 0)
             return 1;
     return 0;
 }
@@ -1471,7 +1471,7 @@ int far AI_Find_Wall_Of_Stone_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].buildings[35] == -1  /* City Walls */
+        if (city_list[i].owner == player && city_list[i].buildings[BUILDING_CITY_WALLS] == NOT_BUILT
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1633,9 +1633,9 @@ int far AI_Find_Flying_Fortress_City(int player, int *city)
             && city_list[i].plane == wizard_fortresses[player].plane)
             fortress_city = i;
     /* BUG: the computer never gives itself a Flying Fortress: it aims the spell only at a fortress
-       city that already has it. The test of city_spells[8] is the wrong way round. Fixed in CP
+       city that already has it. The test of city_spells[CITY_SPELL_FLYING_FORTRESS] is the wrong way round. Fixed in CP
        1.60 (W235AI). */
-    if (city_list[fortress_city].city_spells[8] == 0)  /* Flying Fortress */
+    if (city_list[fortress_city].city_spells[CITY_SPELL_FLYING_FORTRESS] == 0)
         result = -1;
     else
         result = fortress_city;
@@ -1655,7 +1655,7 @@ int far AI_Find_Earth_Gate_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].city_spells[15] == 0  /* Earth Gate */
+        if (city_list[i].owner == player && city_list[i].city_spells[CITY_SPELL_EARTH_GATE] == 0
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1676,7 +1676,7 @@ int far AI_Find_Gaias_Blessing_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].city_spells[17] == 0  /* Gaia's Blessing */
+        if (city_list[i].owner == player && city_list[i].city_spells[CITY_SPELL_GAIAS_BLESSING] == 0
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1697,7 +1697,7 @@ int far AI_Find_Wall_Of_Fire_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].city_spells[0] == 0  /* Wall of Fire */
+        if (city_list[i].owner == player && city_list[i].city_spells[CITY_SPELL_WALL_OF_FIRE] == 0
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1718,7 +1718,7 @@ int far AI_Find_Wall_Of_Darkness_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].city_spells[23] == 0  /* Wall of Darkness */
+        if (city_list[i].owner == player && city_list[i].city_spells[CITY_SPELL_WALL_OF_DARKNESS] == 0
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1740,7 +1740,7 @@ int far AI_Find_Heavenly_Light_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].city_spells[21] == 0  /* Heavenly Light */
+        if (city_list[i].owner == player && city_list[i].city_spells[CITY_SPELL_HEAVENLY_LIGHT] == 0
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1762,7 +1762,7 @@ int far AI_Find_Altar_Of_Battle_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].city_spells[24] == 0  /* Altar of Battle */
+        if (city_list[i].owner == player && city_list[i].city_spells[CITY_SPELL_ALTAR_OF_BATTLE] == 0
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1784,7 +1784,7 @@ int far AI_Find_Stream_Of_Life_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].city_spells[16] == 0  /* Stream of Life */
+        if (city_list[i].owner == player && city_list[i].city_spells[CITY_SPELL_STREAM_OF_LIFE] == 0
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1806,7 +1806,7 @@ int far AI_Find_Inspirations_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].city_spells[18] == 0  /* Inspirations */
+        if (city_list[i].owner == player && city_list[i].city_spells[CITY_SPELL_INSPIRATIONS] == 0
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1828,7 +1828,7 @@ int far AI_Find_Prosperity_City(int player, int *city)
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == player && city_list[i].city_spells[19] == 0  /* Prosperity */
+        if (city_list[i].owner == player && city_list[i].city_spells[CITY_SPELL_PROSPERITY] == 0
             && ai_city_own_value[i] > best_value) {
             best_city = i;
             best_value = ai_city_own_value[i];
@@ -1851,7 +1851,7 @@ int far AI_Pick_Astral_Gate_City(int owner, int *city)
     best = -1;
     max = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x57 - 0x43] == 0  /* Astral Gate */
+        if (city_list[i].owner == owner && city_list[i].city_spells[CITY_SPELL_ASTRAL_GATE] == 0
             && ai_city_own_value[i] > max) {
             best = i;
             max = ai_city_own_value[i];
@@ -1873,8 +1873,8 @@ int far AI_Pick_Dark_Rituals_City(int owner, int *city)
     best = -1;
     max = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x45 - 0x43] == 0  /* Dark Rituals */
-            && (city_list[i].buildings[0x36 - 0x1F] == 1 || city_list[i].buildings[0x36 - 0x1F] == 0)  /* Temple */
+        if (city_list[i].owner == owner && city_list[i].city_spells[CITY_SPELL_DARK_RITUALS] == 0
+            && (city_list[i].buildings[BUILDING_TEMPLE] == BUILT || city_list[i].buildings[BUILDING_TEMPLE] == REPLACED)
             && ai_city_own_value[i] > max) {
             best = i;
             max = ai_city_own_value[i];
@@ -1896,7 +1896,7 @@ int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)
     best = -1;
     max = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x49 - 0x43] == 0  /* Cloud of Shadow */
+        if (city_list[i].owner == owner && city_list[i].city_spells[CITY_SPELL_CLOUD_OF_SHADOW] == 0
             && ai_city_own_value[i] > max) {
             best = i;
             max = ai_city_own_value[i];
@@ -1931,43 +1931,43 @@ int far AI_Pick_Spell_Ward_City(int owner, int *city, int *realm)
             continue;
         if (ai_city_own_value[i] <= max_value)
             continue;
-        if (human_primary == 0 && city_list[i].city_spells[0x4C - 0x43] == 0) {         /* Nature Ward */
+        if (human_primary == REALM_NATURE && city_list[i].city_spells[CITY_SPELL_NATURE_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 0;
-        } else if (human_primary == 2 && city_list[i].city_spells[0x4E - 0x43] == 0) {  /* Chaos Ward */
+        } else if (human_primary == REALM_CHAOS && city_list[i].city_spells[CITY_SPELL_CHAOS_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 2;
-        } else if (human_primary == 1 && city_list[i].city_spells[0x4D - 0x43] == 0) {  /* Sorcery Ward */
+        } else if (human_primary == REALM_SORCERY && city_list[i].city_spells[CITY_SPELL_SORCERY_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 1;
-        } else if (human_primary == 4 && city_list[i].city_spells[0x50 - 0x43] == 0) {  /* Death Ward */
+        } else if (human_primary == REALM_DEATH && city_list[i].city_spells[CITY_SPELL_DEATH_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 4;
-        } else if (human_primary == 3 && city_list[i].city_spells[0x4F - 0x43] == 0) {  /* Life Ward */
+        } else if (human_primary == REALM_LIFE && city_list[i].city_spells[CITY_SPELL_LIFE_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 3;
-        } else if (human_secondary == 0 && city_list[i].city_spells[0x4C - 0x43] == 0) {
+        } else if (human_secondary == REALM_NATURE && city_list[i].city_spells[CITY_SPELL_NATURE_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 0;
-        } else if (human_secondary == 2 && city_list[i].city_spells[0x4E - 0x43] == 0) {
+        } else if (human_secondary == REALM_CHAOS && city_list[i].city_spells[CITY_SPELL_CHAOS_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 2;
-        } else if (human_secondary == 1 && city_list[i].city_spells[0x4D - 0x43] == 0) {
+        } else if (human_secondary == REALM_SORCERY && city_list[i].city_spells[CITY_SPELL_SORCERY_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 1;
-        } else if (human_secondary == 4 && city_list[i].city_spells[0x50 - 0x43] == 0) {
+        } else if (human_secondary == REALM_DEATH && city_list[i].city_spells[CITY_SPELL_DEATH_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 4;
-        } else if (human_secondary == 3 && city_list[i].city_spells[0x4F - 0x43] == 0) {
+        } else if (human_secondary == REALM_LIFE && city_list[i].city_spells[CITY_SPELL_LIFE_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
             ward = 3;
@@ -2004,10 +2004,10 @@ int far AI_Pick_Consecration_City(int owner, int *city)
     max_value = 0;
     human_primary = wizard_records[0].primary_realm;
     human_secondary = wizard_records[0].secondary_realm;
-    if (human_primary == 4 || human_secondary == 4 || human_primary == 2 || human_secondary == 2 || Roll_Die(10) == 1)
+    if (human_primary == REALM_DEATH || human_secondary == REALM_DEATH || human_primary == REALM_CHAOS || human_secondary == REALM_CHAOS || Roll_Die(10) == 1)
         for (i = 0; i < city_count; i++)
             if (city_list[i].owner == owner && ai_city_own_value[i] > max_value
-                && city_list[i].city_spells[0x59 - 0x43] == 0) {  /* Consecration */
+                && city_list[i].city_spells[CITY_SPELL_CONSECRATION] == 0) {
                 best_city = i;
                 max_value = ai_city_own_value[i];
             }
@@ -2030,12 +2030,12 @@ void far Unused_Debug_List_Known_Spells(int player)
     spell_status = wizard_records[player].spell_status[0] - 1;
     row = 0;
     /* LATENT BUG: Create Artifact, Summon Champion, Spell of Mastery and Spell of Return would never
-       be listed. The loop stops before SPELL_CREATE_ARTIFACT (0xD3); nothing calls
+       be listed. The loop stops before SPELL_CREATE_ARTIFACT ; nothing calls
        Unused_Debug_List_Known_Spells. */
     for (spell = SPELL_NONE; spell < SPELL_CREATE_ARTIFACT; spell++) {
         if (spell_status[spell] == 2) {
             Far_String_Copy(near_buffer, 0, &spell_data[spell]);
-            Draw_Debug_String(0x14, row, near_buffer);
+            Draw_Debug_String(20, row, near_buffer);
             row++;
         }
     }
@@ -2074,48 +2074,48 @@ void far AI_Cancel_Harmful_Enchantments(int player)
        AI_Pick_Opposing_Enchantment and AI_Pick_Enchantment choose these spells without the tests of
        the wizard's own realms made here. */
     /* Eternal Night */
-    if (wizard_records[player].enchantments[0] != 0 && wizard_records[player].primary_realm != 4 && wizard_records[player].secondary_realm != 4)
-        wizard_records[player].enchantments[0] = 0;
+    if (wizard_records[player].enchantments[GLOBAL_ETERNAL_NIGHT] != 0 && wizard_records[player].primary_realm != REALM_DEATH && wizard_records[player].secondary_realm != REALM_DEATH)
+        wizard_records[player].enchantments[GLOBAL_ETERNAL_NIGHT] = 0;
     /* Evil Omens */
-    if (wizard_records[player].enchantments[1] != 0 &&
-        (wizard_records[player].primary_realm == 3 || wizard_records[player].secondary_realm == 3 ||
-         wizard_records[player].primary_realm == 0 || wizard_records[player].secondary_realm == 0))
-        wizard_records[player].enchantments[1] = 0;
+    if (wizard_records[player].enchantments[GLOBAL_EVIL_OMENS] != 0 &&
+        (wizard_records[player].primary_realm == REALM_LIFE || wizard_records[player].secondary_realm == REALM_LIFE ||
+         wizard_records[player].primary_realm == REALM_NATURE || wizard_records[player].secondary_realm == REALM_NATURE))
+        wizard_records[player].enchantments[GLOBAL_EVIL_OMENS] = 0;
     /* Chaos Surge */
-    if (wizard_records[player].enchantments[10] != 0 && wizard_records[player].primary_realm != 2 && wizard_records[player].secondary_realm != 2)
-        wizard_records[player].enchantments[10] = 0;
+    if (wizard_records[player].enchantments[GLOBAL_CHAOS_SURGE] != 0 && wizard_records[player].primary_realm != REALM_CHAOS && wizard_records[player].secondary_realm != REALM_CHAOS)
+        wizard_records[player].enchantments[GLOBAL_CHAOS_SURGE] = 0;
     /* Tranquility */
-    if (wizard_records[player].enchantments[15] != 0 && (wizard_records[player].primary_realm == 2 || wizard_records[player].secondary_realm == 2))
-        wizard_records[player].enchantments[15] = 0;
+    if (wizard_records[player].enchantments[GLOBAL_TRANQUILITY] != 0 && (wizard_records[player].primary_realm == REALM_CHAOS || wizard_records[player].secondary_realm == REALM_CHAOS))
+        wizard_records[player].enchantments[GLOBAL_TRANQUILITY] = 0;
     /* Life Force */
-    if (wizard_records[player].enchantments[16] != 0 && (wizard_records[player].primary_realm == 4 || wizard_records[player].secondary_realm == 4))
-        wizard_records[player].enchantments[16] = 0;
+    if (wizard_records[player].enchantments[GLOBAL_LIFE_FORCE] != 0 && (wizard_records[player].primary_realm == REALM_DEATH || wizard_records[player].secondary_realm == REALM_DEATH))
+        wizard_records[player].enchantments[GLOBAL_LIFE_FORCE] = 0;
     if (wizard_records[player].mana == 0) {
         /* one statement each, not a loop: the code clears the 24 one by one */
-        wizard_records[player].enchantments[0] = 0;
-        wizard_records[player].enchantments[1] = 0;
-        wizard_records[player].enchantments[2] = 0;
-        wizard_records[player].enchantments[3] = 0;
-        wizard_records[player].enchantments[4] = 0;
-        wizard_records[player].enchantments[5] = 0;
-        wizard_records[player].enchantments[6] = 0;
-        wizard_records[player].enchantments[7] = 0;
-        wizard_records[player].enchantments[8] = 0;
-        wizard_records[player].enchantments[9] = 0;
-        wizard_records[player].enchantments[10] = 0;
-        wizard_records[player].enchantments[11] = 0;
-        wizard_records[player].enchantments[12] = 0;
-        wizard_records[player].enchantments[13] = 0;
-        wizard_records[player].enchantments[14] = 0;
-        wizard_records[player].enchantments[15] = 0;
-        wizard_records[player].enchantments[16] = 0;
-        wizard_records[player].enchantments[17] = 0;
-        wizard_records[player].enchantments[18] = 0;
-        wizard_records[player].enchantments[19] = 0;
-        wizard_records[player].enchantments[20] = 0;
-        wizard_records[player].enchantments[21] = 0;
-        wizard_records[player].enchantments[22] = 0;
-        wizard_records[player].enchantments[23] = 0;
+        wizard_records[player].enchantments[GLOBAL_ETERNAL_NIGHT] = 0;
+        wizard_records[player].enchantments[GLOBAL_EVIL_OMENS] = 0;
+        wizard_records[player].enchantments[GLOBAL_ZOMBIE_MASTERY] = 0;
+        wizard_records[player].enchantments[GLOBAL_AURA_OF_MAJESTY] = 0;
+        wizard_records[player].enchantments[GLOBAL_WIND_MASTERY] = 0;
+        wizard_records[player].enchantments[GLOBAL_SUPPRESS_MAGIC] = 0;
+        wizard_records[player].enchantments[GLOBAL_TIME_STOP] = 0;
+        wizard_records[player].enchantments[GLOBAL_NATURE_AWARENESS] = 0;
+        wizard_records[player].enchantments[GLOBAL_NATURES_WRATH] = 0;
+        wizard_records[player].enchantments[GLOBAL_HERB_MASTERY] = 0;
+        wizard_records[player].enchantments[GLOBAL_CHAOS_SURGE] = 0;
+        wizard_records[player].enchantments[GLOBAL_DOOM_MASTERY] = 0;
+        wizard_records[player].enchantments[GLOBAL_GREAT_WASTING] = 0;
+        wizard_records[player].enchantments[GLOBAL_METEOR_STORM] = 0;
+        wizard_records[player].enchantments[GLOBAL_ARMAGEDDON] = 0;
+        wizard_records[player].enchantments[GLOBAL_TRANQUILITY] = 0;
+        wizard_records[player].enchantments[GLOBAL_LIFE_FORCE] = 0;
+        wizard_records[player].enchantments[GLOBAL_CRUSADE] = 0;
+        wizard_records[player].enchantments[GLOBAL_JUST_CAUSE] = 0;
+        wizard_records[player].enchantments[GLOBAL_HOLY_ARMS] = 0;
+        wizard_records[player].enchantments[GLOBAL_PLANAR_SEAL] = 0;
+        wizard_records[player].enchantments[GLOBAL_CHARM_OF_LIFE] = 0;
+        wizard_records[player].enchantments[GLOBAL_DETECT_MAGIC] = 0;
+        wizard_records[player].enchantments[GLOBAL_AWARENESS] = 0;
     }
 }
 
@@ -2167,40 +2167,40 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
         best_city = -1;
         max_value = 0;
         for (i = 0; i < city_count; i++) {
-            if (ai_city_enemy_value[i] > max_value && city_list[i].owner != 5
-                && city_list[i].city_spells[0x59 - 0x43] == 0                                  /* Consecration */
-                && ((death_curse == 0 && city_list[i].city_spells[0x4E - 0x43] == 0)           /* Chaos Ward */
-                    || (death_curse == 1 && city_list[i].city_spells[0x50 - 0x43] == 0))       /* Death Ward */
+            if (ai_city_enemy_value[i] > max_value && city_list[i].owner != PLAYER_NEUTRAL
+                && city_list[i].city_spells[CITY_SPELL_CONSECRATION] == 0
+                && ((death_curse == 0 && city_list[i].city_spells[CITY_SPELL_CHAOS_WARD] == 0)
+                    || (death_curse == 1 && city_list[i].city_spells[CITY_SPELL_DEATH_WARD] == 0))
                 /* BUG: the computer casts Evil Presence only on cities of a wizard with Death
                    spell books, the one owner it does not harm: their Shrines, Temples, Parthenons
                    and Cathedrals still calm unrest, so the curse is wasted. The test of
-                   spell_books[4] is the wrong way round: City_Rebels takes the religious
+                   spell_books[REALM_DEATH] is the wrong way round: City_Rebels takes the religious
                    buildings' calm only from an owner without Death books, and the human player's
                    casting refuses an owner with them. Fixed in CP 1.60 (W219FIX). */
-                && (spell != SPELL_EVIL_PRESENCE || wizard_records[city_list[i].owner].spell_books[4] != 0)
+                && (spell != SPELL_EVIL_PRESENCE || wizard_records[city_list[i].owner].spell_books[REALM_DEATH] != 0)
                 && Far_Test_Bit(player, &city_list[i].known_to_wizards) != 0) {
                 has_curse = 0;
                 switch (spell) {
                 case SPELL_EARTHQUAKE: break;
                 case SPELL_CHAOS_RIFT:
-                    if (city_list[i].city_spells[0x44 - 0x43] != 0)
+                    if (city_list[i].city_spells[CITY_SPELL_CHAOS_RIFT] != 0)
                         has_curse = 1;
                     break;
                 case SPELL_CALL_THE_VOID: break;
                 case SPELL_EVIL_PRESENCE:
-                    if (city_list[i].city_spells[0x46 - 0x43] != 0)
+                    if (city_list[i].city_spells[CITY_SPELL_EVIL_PRESENCE] != 0)
                         has_curse = 1;
                     break;
                 case SPELL_CURSED_LANDS:
-                    if (city_list[i].city_spells[0x47 - 0x43] != 0)
+                    if (city_list[i].city_spells[CITY_SPELL_CURSED_LANDS] != 0)
                         has_curse = 1;
                     break;
                 case SPELL_PESTILENCE:
-                    if (city_list[i].city_spells[0x48 - 0x43] != 0)
+                    if (city_list[i].city_spells[CITY_SPELL_PESTILENCE] != 0)
                         has_curse = 1;
                     break;
                 case SPELL_FAMINE:
-                    if (city_list[i].city_spells[0x4A - 0x43] != 0)
+                    if (city_list[i].city_spells[CITY_SPELL_FAMINE] != 0)
                         has_curse = 1;
                     break;
                 }
@@ -2284,7 +2284,7 @@ int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int pla
    the group at its fortress), stores in *unit the unit with the highest upkeep that lacks
    enchantment_bit and passes the filters, and returns 1; returns 0 if there is none. Transports and
    units that can Create Outpost or Meld With Node are never taken. no_fantastic leaves out fantastic
-   units, fantastic_only all others, above_type_28 unit types up to 0x28 (the heroes, the ships, the
+   units, fantastic_only all others, above_type_28 unit types up to UNIT_BARBARIAN_SWORDSMEN (the heroes, the ships, the
    Catapult and the first two Barbarian units); movement_spell (Water Walking, Flight, Planar Travel)
    admits Floating Island and rates units whose type flies or swims at 0. */
 int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic, int fantastic_only,
@@ -2331,9 +2331,9 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
             continue;
         if (unit_list[i].plane != ai_own_groups[group].plane)
             continue;
-        if (no_fantastic != 0 && unit_list[i].unit_type >= 0x9A)  /* 0x9A Magic Spirit, the first fantastic unit */
+        if (no_fantastic != 0 && unit_list[i].unit_type >= UNIT_MAGIC_SPIRIT)  /* the first fantastic unit */
             continue;
-        if (fantastic_only != 0 && unit_list[i].unit_type < 0x9A)
+        if (fantastic_only != 0 && unit_list[i].unit_type < UNIT_MAGIC_SPIRIT)
             continue;
         if (unit_types[unit_list[i].unit_type].transport_capacity != 0)
             continue;
@@ -2341,11 +2341,11 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
             continue;
         if (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE)
             continue;
-        if (above_type_28 != 0 && unit_list[i].unit_type <= 0x28)
+        if (above_type_28 != 0 && unit_list[i].unit_type <= UNIT_BARBARIAN_SWORDSMEN)
             continue;
         if (unit_list[i].enchantments & enchantment_bit)
             continue;
-        if (movement_spell != 1 && unit_list[i].unit_type == 0xBE)  /* Floating Island */
+        if (movement_spell != 1 && unit_list[i].unit_type == UNIT_FLOATING_ISLAND)
             continue;
         value = unit_types[unit_list[i].unit_type].upkeep;
         unused_plane = unit_list[i].plane;  /* never used */
@@ -2435,61 +2435,61 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
             if (i == player)
                 continue;
             other = i;
-            if (wizard_records[other].enchantments[0] != 0) {   /* Eternal Night */
-                if (wizard_records[player].primary_realm == 4 || wizard_records[player].secondary_realm == 4)
+            if (wizard_records[other].enchantments[GLOBAL_ETERNAL_NIGHT] != 0) {
+                if (wizard_records[player].primary_realm == REALM_DEATH || wizard_records[player].secondary_realm == REALM_DEATH)
                     weights[other][0] = 30;
                 else
                     weights[other][0] = 100;
             }
-            if (wizard_records[other].enchantments[1] != 0)     /* Evil Omens */
+            if (wizard_records[other].enchantments[GLOBAL_EVIL_OMENS] != 0)
                 weights[other][1] = 10;
-            if (wizard_records[other].enchantments[2] != 0)     /* Zombie Mastery */
+            if (wizard_records[other].enchantments[GLOBAL_ZOMBIE_MASTERY] != 0)
                 weights[other][2] = 50;
-            if (wizard_records[other].enchantments[3] != 0)     /* Aura of Majesty */
+            if (wizard_records[other].enchantments[GLOBAL_AURA_OF_MAJESTY] != 0)
                 weights[other][3] = 20;
-            if (wizard_records[other].enchantments[4] != 0)     /* Wind Mastery */
+            if (wizard_records[other].enchantments[GLOBAL_WIND_MASTERY] != 0)
                 weights[other][4] = 15;
-            if (wizard_records[other].enchantments[5] != 0)     /* Suppress Magic */
+            if (wizard_records[other].enchantments[GLOBAL_SUPPRESS_MAGIC] != 0)
                 weights[other][5] = 100;
-            if (wizard_records[other].enchantments[6] != 0)     /* Time Stop */
+            if (wizard_records[other].enchantments[GLOBAL_TIME_STOP] != 0)
                 weights[other][6] = 10;
-            if (wizard_records[other].enchantments[7] != 0)     /* Nature Awareness */
+            if (wizard_records[other].enchantments[GLOBAL_NATURE_AWARENESS] != 0)
                 weights[other][7] = 10;
-            if (wizard_records[other].enchantments[8] != 0)     /* Nature's Wrath */
+            if (wizard_records[other].enchantments[GLOBAL_NATURES_WRATH] != 0)
                 weights[other][8] = 20;
-            if (wizard_records[other].enchantments[9] != 0)     /* Herb Mastery */
+            if (wizard_records[other].enchantments[GLOBAL_HERB_MASTERY] != 0)
                 weights[other][9] = 20;
-            if (wizard_records[other].enchantments[10] != 0) {  /* Chaos Surge */
-                if (wizard_records[player].primary_realm == 2 || wizard_records[player].secondary_realm == 2)
+            if (wizard_records[other].enchantments[GLOBAL_CHAOS_SURGE] != 0) {
+                if (wizard_records[player].primary_realm == REALM_CHAOS || wizard_records[player].secondary_realm == REALM_CHAOS)
                     weights[other][10] = 30;
                 else
                     weights[other][10] = 100;
             }
-            if (wizard_records[other].enchantments[11] != 0)    /* Doom Mastery */
+            if (wizard_records[other].enchantments[GLOBAL_DOOM_MASTERY] != 0)
                 weights[other][11] = 50;
-            if (wizard_records[other].enchantments[12] != 0)    /* Great Wasting */
+            if (wizard_records[other].enchantments[GLOBAL_GREAT_WASTING] != 0)
                 weights[other][12] = 20;
-            if (wizard_records[other].enchantments[13] != 0)    /* Meteor Storm */
+            if (wizard_records[other].enchantments[GLOBAL_METEOR_STORM] != 0)
                 weights[other][13] = 30;
-            if (wizard_records[other].enchantments[14] != 0)    /* Armageddon */
+            if (wizard_records[other].enchantments[GLOBAL_ARMAGEDDON] != 0)
                 weights[other][14] = 40;
-            if (wizard_records[other].enchantments[15] != 0)    /* Tranquility */
+            if (wizard_records[other].enchantments[GLOBAL_TRANQUILITY] != 0)
                 weights[other][15] = 30;
-            if (wizard_records[other].enchantments[16] != 0)    /* Life Force */
+            if (wizard_records[other].enchantments[GLOBAL_LIFE_FORCE] != 0)
                 weights[other][16] = 30;
-            if (wizard_records[other].enchantments[17] != 0)    /* Crusade */
+            if (wizard_records[other].enchantments[GLOBAL_CRUSADE] != 0)
                 weights[other][17] = 20;
-            if (wizard_records[other].enchantments[18] != 0)    /* Just Cause */
+            if (wizard_records[other].enchantments[GLOBAL_JUST_CAUSE] != 0)
                 weights[other][18] = 15;
-            if (wizard_records[other].enchantments[19] != 0)    /* Holy Arms */
+            if (wizard_records[other].enchantments[GLOBAL_HOLY_ARMS] != 0)
                 weights[other][19] = 30;
-            if (wizard_records[other].enchantments[20] != 0)    /* Planar Seal */
+            if (wizard_records[other].enchantments[GLOBAL_PLANAR_SEAL] != 0)
                 weights[other][20] = 10;
-            if (wizard_records[other].enchantments[21] != 0)    /* Charm of Life */
+            if (wizard_records[other].enchantments[GLOBAL_CHARM_OF_LIFE] != 0)
                 weights[other][21] = 60;
-            if (wizard_records[other].enchantments[22] != 0)    /* Detect Magic */
+            if (wizard_records[other].enchantments[GLOBAL_DETECT_MAGIC] != 0)
                 weights[other][22] = 1;
-            if (wizard_records[other].enchantments[23] != 0)    /* Awareness */
+            if (wizard_records[other].enchantments[GLOBAL_AWARENESS] != 0)
                 weights[other][23] = 1;
         }
         best_enchantment = -1;
@@ -2512,83 +2512,83 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
             if (i == player)
                 continue;
             other = i;
-            if (wizard_records[other].enchantments[0] != 0) {   /* Eternal Night */
-                if (wizard_records[player].primary_realm == 3 || wizard_records[player].secondary_realm == 3)
+            if (wizard_records[other].enchantments[GLOBAL_ETERNAL_NIGHT] != 0) {
+                if (wizard_records[player].primary_realm == REALM_LIFE || wizard_records[player].secondary_realm == REALM_LIFE)
                     weights[other][0] = 200;
                 else
                     weights[other][0] = 50;
             }
-            if (wizard_records[other].enchantments[1] != 0) {   /* Evil Omens */
-                if (wizard_records[player].primary_realm == 3 || wizard_records[player].secondary_realm == 3
-                    || wizard_records[player].primary_realm == 0 || wizard_records[player].secondary_realm == 0)
+            if (wizard_records[other].enchantments[GLOBAL_EVIL_OMENS] != 0) {
+                if (wizard_records[player].primary_realm == REALM_LIFE || wizard_records[player].secondary_realm == REALM_LIFE
+                    || wizard_records[player].primary_realm == REALM_NATURE || wizard_records[player].secondary_realm == REALM_NATURE)
                     weights[other][1] = 200;
                 else
                     weights[other][1] = 0;
             }
-            if (wizard_records[other].enchantments[2] != 0)     /* Zombie Mastery */
+            if (wizard_records[other].enchantments[GLOBAL_ZOMBIE_MASTERY] != 0)
                 weights[other][2] = 50;
-            if (wizard_records[other].enchantments[3] != 0)     /* Aura of Majesty */
+            if (wizard_records[other].enchantments[GLOBAL_AURA_OF_MAJESTY] != 0)
                 weights[other][3] = 20;
-            if (wizard_records[other].enchantments[4] != 0)     /* Wind Mastery */
+            if (wizard_records[other].enchantments[GLOBAL_WIND_MASTERY] != 0)
                 weights[other][4] = 15;
-            if (wizard_records[other].enchantments[5] != 0)     /* Suppress Magic */
+            if (wizard_records[other].enchantments[GLOBAL_SUPPRESS_MAGIC] != 0)
                 weights[other][5] = 250;
-            if (wizard_records[other].enchantments[6] != 0)     /* Time Stop */
+            if (wizard_records[other].enchantments[GLOBAL_TIME_STOP] != 0)
                 weights[other][6] = 10;
-            if (wizard_records[other].enchantments[7] != 0)     /* Nature Awareness */
+            if (wizard_records[other].enchantments[GLOBAL_NATURE_AWARENESS] != 0)
                 weights[other][7] = 10;
-            if (wizard_records[other].enchantments[8] != 0) {   /* Nature's Wrath */
-                if (wizard_records[player].primary_realm == 4 || wizard_records[player].secondary_realm == 4
-                    || wizard_records[player].primary_realm == 2 || wizard_records[player].secondary_realm == 2)
+            if (wizard_records[other].enchantments[GLOBAL_NATURES_WRATH] != 0) {
+                if (wizard_records[player].primary_realm == REALM_DEATH || wizard_records[player].secondary_realm == REALM_DEATH
+                    || wizard_records[player].primary_realm == REALM_CHAOS || wizard_records[player].secondary_realm == REALM_CHAOS)
                     weights[other][8] = 200;
                 else
                     weights[other][8] = 0;
             }
-            if (wizard_records[other].enchantments[9] != 0) {   /* Herb Mastery */
-                if (wizard_records[player].primary_realm == 4)
+            if (wizard_records[other].enchantments[GLOBAL_HERB_MASTERY] != 0) {
+                if (wizard_records[player].primary_realm == REALM_DEATH)
                     weights[other][9] = 0;
                 else
                     weights[other][9] = 50;
             }
-            if (wizard_records[other].enchantments[10] != 0) {  /* Chaos Surge */
-                if (wizard_records[player].primary_realm == 2 || wizard_records[player].secondary_realm == 2)
+            if (wizard_records[other].enchantments[GLOBAL_CHAOS_SURGE] != 0) {
+                if (wizard_records[player].primary_realm == REALM_CHAOS || wizard_records[player].secondary_realm == REALM_CHAOS)
                     weights[other][10] = 0;
                 else
                     weights[other][10] = 100;
             }
-            if (wizard_records[other].enchantments[11] != 0)    /* Doom Mastery */
+            if (wizard_records[other].enchantments[GLOBAL_DOOM_MASTERY] != 0)
                 weights[other][11] = 50;
-            if (wizard_records[other].enchantments[12] != 0)    /* Great Wasting */
+            if (wizard_records[other].enchantments[GLOBAL_GREAT_WASTING] != 0)
                 weights[other][12] = 20;
-            if (wizard_records[other].enchantments[13] != 0)    /* Meteor Storm */
+            if (wizard_records[other].enchantments[GLOBAL_METEOR_STORM] != 0)
                 weights[other][13] = 30;
-            if (wizard_records[other].enchantments[14] != 0)    /* Armageddon */
+            if (wizard_records[other].enchantments[GLOBAL_ARMAGEDDON] != 0)
                 weights[other][14] = 40;
-            if (wizard_records[other].enchantments[15] != 0) {  /* Tranquility */
-                if (wizard_records[player].primary_realm == 2 || wizard_records[player].secondary_realm == 2)
+            if (wizard_records[other].enchantments[GLOBAL_TRANQUILITY] != 0) {
+                if (wizard_records[player].primary_realm == REALM_CHAOS || wizard_records[player].secondary_realm == REALM_CHAOS)
                     weights[other][15] = 200;
                 else
                     weights[other][15] = 0;
             }
-            if (wizard_records[other].enchantments[16] != 0) {  /* Life Force */
-                if (wizard_records[player].primary_realm == 2 || wizard_records[player].secondary_realm == 2)
+            if (wizard_records[other].enchantments[GLOBAL_LIFE_FORCE] != 0) {
+                if (wizard_records[player].primary_realm == REALM_CHAOS || wizard_records[player].secondary_realm == REALM_CHAOS)
                     weights[other][16] = 200;
                 else
                     weights[other][16] = 0;
             }
-            if (wizard_records[other].enchantments[17] != 0)    /* Crusade */
+            if (wizard_records[other].enchantments[GLOBAL_CRUSADE] != 0)
                 weights[other][17] = 20;
-            if (wizard_records[other].enchantments[18] != 0)    /* Just Cause */
+            if (wizard_records[other].enchantments[GLOBAL_JUST_CAUSE] != 0)
                 weights[other][18] = 15;
-            if (wizard_records[other].enchantments[19] != 0)    /* Holy Arms */
+            if (wizard_records[other].enchantments[GLOBAL_HOLY_ARMS] != 0)
                 weights[other][19] = 30;
-            if (wizard_records[other].enchantments[20] != 0)    /* Planar Seal */
+            if (wizard_records[other].enchantments[GLOBAL_PLANAR_SEAL] != 0)
                 weights[other][20] = 10;
-            if (wizard_records[other].enchantments[21] != 0)    /* Charm of Life */
+            if (wizard_records[other].enchantments[GLOBAL_CHARM_OF_LIFE] != 0)
                 weights[other][21] = 60;
-            if (wizard_records[other].enchantments[22] != 0)    /* Detect Magic */
+            if (wizard_records[other].enchantments[GLOBAL_DETECT_MAGIC] != 0)
                 weights[other][22] = 1;
-            if (wizard_records[other].enchantments[23] != 0)    /* Awareness */
+            if (wizard_records[other].enchantments[GLOBAL_AWARENESS] != 0)
                 weights[other][23] = 1;
         }
         best_enchantment = -1;
@@ -2671,9 +2671,9 @@ int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_p
                 if (city_list[j].plane != plane)
                     continue;
                 range = 2;
-                if (city_list[j].buildings[35] == 1)  /* City Walls */
+                if (city_list[j].buildings[BUILDING_CITY_WALLS] == BUILT)
                     range = 3;
-                if (city_list[j].buildings[18] == 1)  /* Oracle */
+                if (city_list[j].buildings[BUILDING_ORACLE] == BUILT)
                     range = 5;
                 /* BUG: the computer aims Ice Storm, Fire Storm, Black Wind and Stasis at enemy groups
                    far from its cities and units and passes over ones near them. The distance is
@@ -2860,7 +2860,7 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
     register int i;
 
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == 0 && city_list[i].city_spells[0x4B - 0x43] != 0 && Roll_Die(2) == 1) {  /* Flying Fortress */
+        if (city_list[i].owner == 0 && city_list[i].city_spells[CITY_SPELL_FLYING_FORTRESS] != 0 && Roll_Die(2) == 1) {
             *out_x = city_list[i].x;
             *out_y = city_list[i].y;
             *out_plane = city_list[i].plane;
@@ -2883,8 +2883,8 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
     max = 0;
     for (i = 0; i < city_count; i++)
         if (city_list[i].owner == owner
-            && (city_list[i].city_spells[0x47 - 0x43] != 0 || city_list[i].city_spells[0x4A - 0x43] != 0     /* Cursed Lands, Famine */
-                || city_list[i].city_spells[0x44 - 0x43] != 0 || city_list[i].city_spells[0x46 - 0x43] != 0)  /* Chaos Rift, Evil Presence */
+            && (city_list[i].city_spells[CITY_SPELL_CURSED_LANDS] != 0 || city_list[i].city_spells[CITY_SPELL_FAMINE] != 0
+                || city_list[i].city_spells[CITY_SPELL_CHAOS_RIFT] != 0 || city_list[i].city_spells[CITY_SPELL_EVIL_PRESENCE] != 0)
             && ai_city_own_value[i] > max) {
             best_city = i;
             max = ai_city_own_value[i];
@@ -2954,7 +2954,7 @@ int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_pl
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == owner)
             continue;
-        if (city_list[i].owner == 5)  /* neutral */
+        if (city_list[i].owner == PLAYER_NEUTRAL)
             continue;
         if (ai_city_enemy_value[i] <= max_value)
             continue;
@@ -3024,7 +3024,7 @@ int far Unused_AI_Pick_Enemy_Flat_Square(int owner, int *out_x, int *out_y, int 
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == owner)
             continue;
-        if (city_list[i].owner == 5)  /* neutral */
+        if (city_list[i].owner == PLAYER_NEUTRAL)
             continue;
         if (Far_Test_Bit(owner, &city_list[i].known_to_wizards) == 0)
             continue;
@@ -3086,7 +3086,7 @@ int far AI_Pick_Plane_Shift_Square(register int i, int *out_x, int *out_y, int *
         for (city = 0; city < city_count; city++)
             if (ai_own_groups[i].x == city_list[city].x && ai_own_groups[i].y == city_list[city].y)
                 strength = 0;
-        if (ai_own_groups[i].plane != 0)
+        if (ai_own_groups[i].plane != PLANE_ARCANUS)
             continue;
         if (strength <= best_strength)
             continue;
@@ -3179,12 +3179,12 @@ int far More_Myrror_Cities_Than_Human(int owner)
        the human's cities are counted on top of it. */
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == 0) {
-            if (city_list[i].plane == 0)
+            if (city_list[i].plane == PLANE_ARCANUS)
                 human_arcanus++;
             else
                 human_myrror++;
         } else if (city_list[i].owner == owner) {
-            if (city_list[i].plane == 0)
+            if (city_list[i].plane == PLANE_ARCANUS)
                 own_arcanus++;
             else
                 own_myrror++;
@@ -3267,7 +3267,7 @@ int far AI_Pick_Summoning_Circle_City(int owner, int *city)
         summoning_circle_countdown[owner] = Roll_Die(30) + 20;
         best = -100;
         best_landmass = -1;
-        best_plane = 0;
+        best_plane = PLANE_ARCANUS;
         for (i = 0; i < city_count; i++) {
             if (city_list[i].owner != owner)
                 continue;

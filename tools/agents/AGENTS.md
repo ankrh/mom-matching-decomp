@@ -122,6 +122,10 @@ A global or record field that nothing in the three executables reads, and a loca
 parameter that its routine never reads, has a name beginning `unused_`: `unused_` and what it
 holds, or for one still named by its offset, `unused_<letter><DS offset>` for a global and
 `unused_<offset>` for a field (user, 2026-12-23).
+A number that stands for one of the game's things (a building, race, realm, enchantment, unit
+type, order, treaty, owner and the like) is written as its constant in `TYPES.H`, with the prefix
+`GLOSSARY.md` gives. Other numbers are decimal; hexadecimal is for bit masks, palette colors,
+terrain tiles, character and key codes, ports, addresses and memory sizes (user, 2026-12-24).
 
 Once every routine of the three executables matches (user, 2026-12-20), passes over the whole
 source make it readable, each change still matching: first one undoes the forms written only to

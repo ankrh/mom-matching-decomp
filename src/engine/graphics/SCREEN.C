@@ -16,7 +16,7 @@ int palette_data_seg;
 int palette_buffer_seg;
 int clip_left = 0;
 int clip_top = 0;
-int clip_right = 0x13F;
+int clip_right = 319;
 int clip_bottom = 199;
 /* At start-up, sets up EMM, the unchained 256-colour screen, the fonts from font_file, the sound drivers (as
    Init_Sound_Drivers takes them) and the mouse or keyboard input (Init_Input's input_mode), then seeds the random numbers and
@@ -85,7 +85,7 @@ void far Load_Font_File(char *font_file)
     Allocate_Text_Line_Tables();
     for (i = 0; i < 0x300; i++)
         Far_Poke_Byte(palette_seg, i, 0);
-    for (i = 0; i < 0x100; i++)
+    for (i = 0; i < 256; i++)
         Far_Poke_Byte(palette_flags_seg, i, 1);
 }
 

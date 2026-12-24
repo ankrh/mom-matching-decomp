@@ -32,15 +32,15 @@ int far Cost_Against_Dispel(int cost, int wizard, int realm)
        saving and loading touches them, so they stay 0. Fixed in CP 1.60 (W550FIX). */
     if (wizard != -1) {
         switch (realm) {
-        case 2:
+        case REALM_CHAOS:
             if (wizard_records[wizard].chaos_mastery > 0)
                 multiplier++;
             break;
-        case 0:
+        case REALM_NATURE:
             if (wizard_records[wizard].nature_mastery > 0)
                 multiplier++;
             break;
-        case 1:
+        case REALM_SORCERY:
             if (wizard_records[wizard].sorcery_mastery > 0)
                 multiplier++;
             break;
@@ -68,8 +68,8 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
     register int i;
 
     notices = 0;
-    unit_picture = Append_LBX_Entry_To_Space("SpEcFx", 0x33, screen_space);
-    city_picture = Append_LBX_Entry_To_Space("SpEcFx", 0x34, screen_space);
+    unit_picture = Append_LBX_Entry_To_Space("SpEcFx", 51, screen_space);
+    city_picture = Append_LBX_Entry_To_Space("SpEcFx", 52, screen_space);
     /* set one by one: an initialized local array would be copied from the data segment */
     enchantment_spells[0] = SPELL_IMMOLATION;
     enchantment_spells[1] = SPELL_GUARDIAN_WIND;
@@ -129,7 +129,7 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                                 Far_String_Copy(message_buffer, 0, spell_data + spell);
                                 strcat(message_buffer, " has been dispelled.");
                             } else
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x12, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 18, 1, 150);
                             Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, city_picture, 0, 8, 0, 0, 0, 1, 0);
                             notices++;
                         }
@@ -170,7 +170,7 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                                         Far_String_Copy(message_buffer, 0, spell_data + enchantment_spells[slot]);
                                         strcat(message_buffer, " has been dispelled.");
                                     } else
-                                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x13, 1, 0x96);
+                                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 19, 1, 150);
                                     Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, unit_picture, 4, 8, 0, 0, 0, 1, 0);
                                     notices++;
                                 }
@@ -187,7 +187,7 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                        MUTATION_STASIS_FIRST_TURN, not & it, so such a unit gets MUTATION_STASIS set as well. */
                     unit_list[i].mutations = unit_list[i].mutations == MUTATION_STASIS_FIRST_TURN ? unit_list[i].mutations ^ MUTATION_STASIS_FIRST_TURN : unit_list[i].mutations ^ MUTATION_STASIS;
                     if (caster == 0) {
-                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x14, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 20, 1, 150);
                         Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, unit_picture, 4, 8, 0, 0, 0, 1, 0);
                     }
                 }
@@ -256,7 +256,7 @@ int far Cast_Overland_Spell(int player)
 
     /* each counter's chance in 250 is 125000 / (cost + 500): 250 * 500 / (500 + cost) */
     for (i = 0; i < num_players && ok == 1; i++) {
-        if (wizard_records[i].enchantments[5] > 0 && i != player) {  /* Suppress Magic */
+        if (wizard_records[i].enchantments[GLOBAL_SUPPRESS_MAGIC] > 0 && i != player) {
             tmp = Cost_Against_Dispel(wizard_records[player].casting_cost, player, spell_data[spell].realm) + 500;
             tmp = 125000L / tmp;
             if (Roll_Die(250) <= tmp) {
@@ -265,9 +265,9 @@ int far Cast_Overland_Spell(int player)
             }
         }
     }
-    if (spell_data[spell].realm == 2 && ok == 1) {  /* Chaos */
+    if (spell_data[spell].realm == REALM_CHAOS && ok == 1) {
         for (i = 0; i < num_players && ok == 1; i++) {
-            if (wizard_records[i].enchantments[15] > 0 && i != player) {  /* Tranquility */
+            if (wizard_records[i].enchantments[GLOBAL_TRANQUILITY] > 0 && i != player) {
                 tmp = Cost_Against_Dispel(wizard_records[player].casting_cost, player, spell_data[spell].realm) + 500;
                 tmp = 125000L / tmp;
                 if (Roll_Die(250) <= tmp) {
@@ -277,9 +277,9 @@ int far Cast_Overland_Spell(int player)
             }
         }
     }
-    if (spell_data[spell].realm == 4 && ok == 1) {  /* Death */
+    if (spell_data[spell].realm == REALM_DEATH && ok == 1) {
         for (i = 0; i < num_players && ok == 1; i++) {
-            if (wizard_records[i].enchantments[16] > 0 && i != player) {  /* Life Force */
+            if (wizard_records[i].enchantments[GLOBAL_LIFE_FORCE] > 0 && i != player) {
                 tmp = Cost_Against_Dispel(wizard_records[player].casting_cost, player, spell_data[spell].realm) + 500;
                 tmp = 125000L / tmp;
                 if (Roll_Die(250) <= tmp) {
@@ -307,7 +307,7 @@ int far Cast_Overland_Spell(int player)
                     }
                     valid = (spell - 1) % 40;  /* the spell's rarity, 0 Common .. 3 Very Rare */
                     valid = valid / 10;
-                    if (spell != SPELL_FLOATING_ISLAND && (player == 0 || (enemy_spells == 1 && wizard_records[0].contacted[player] == 1 && wizard_records[0].enchantments[22] > 0))) {  /* Detect Magic */
+                    if (spell != SPELL_FLOATING_ISLAND && (player == 0 || (enemy_spells == 1 && wizard_records[0].contacted[player] == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))) {
                         Run_Summoning_Screen(spell_data[spell].effect.w, valid, player);
                         ai_refresh_needed = 1;
                     }
@@ -326,7 +326,7 @@ int far Cast_Overland_Spell(int player)
                     ok = 1;
                 } else {
                     if (player == 0) {
-                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x15, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 21, 1, 150);
                         Show_Warning(message_buffer);
                     }
                     ok = 0;
@@ -382,14 +382,14 @@ int far Cast_Overland_Spell(int player)
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x16, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 22, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             if (spell == SPELL_RESIST_ELEMENTS && (unit_list[target].enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x17, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 23, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             /* BUG: Resist Magic cannot be cast on a unit with Wraith Form, but can be on one
@@ -400,11 +400,11 @@ int far Cast_Overland_Spell(int player)
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x18, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 24, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            /* Chaos Channels (0x5D) is a special spell (type 5), which never comes here */
-                            if ((spell_data[spell].type == 0xf || spell == SPELL_CHAOS_CHANNELS) && !Unit_Not_Fantastic_Or_Undead(target)) {
+                            /* Chaos Channels (93) is a special spell (type 5), which never comes here */
+                            if ((spell_data[spell].type == 15 || spell == SPELL_CHAOS_CHANNELS) && !Unit_Not_Fantastic_Or_Undead(target)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -419,63 +419,63 @@ int far Cast_Overland_Spell(int player)
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             if (spell == SPELL_CLOAK_OF_FEAR && (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             if (spell == SPELL_TRUE_SIGHT && (unit_types[unit_list[target].unit_type].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             if (spell == SPELL_MAGIC_IMMUNITY && (unit_types[unit_list[target].unit_type].immunities & ABILITY_MAGIC_IMMUNITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             if (spell == SPELL_PLANAR_TRAVEL && (unit_types[unit_list[target].unit_type].abilities & ABILITY_PLANE_SHIFT)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             if (spell == SPELL_INVISIBILITY && (unit_types[unit_list[target].unit_type].abilities & ABILITY_INVISIBILITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             if (spell == SPELL_WRAITH_FORM && (unit_types[unit_list[target].unit_type].abilities & ABILITY_NON_CORPOREAL)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             if (spell == SPELL_WIND_WALKING && (unit_types[unit_list[target].unit_type].abilities & ABILITY_WIND_WALKING)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             if (spell == SPELL_REGENERATION && (unit_types[unit_list[target].unit_type].abilities & ABILITY_REGENERATION)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                             /* Black Channels: normal units and undead only */
@@ -520,7 +520,7 @@ int far Cast_Overland_Spell(int player)
                                     city_list[target].plane == wizard_records[0].summoning_circle_plane) {
                                     valid = 0;
                                     Redraw_And_Show_Main_Screen();
-                                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x19, 1, 0x96);
+                                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 25, 1, 150);
                                     Show_Warning(message_buffer);
                                 }
                             } else {
@@ -540,7 +540,7 @@ int far Cast_Overland_Spell(int player)
                     ok = AI_Pick_City_Spell_Target(5, &target, spell, player);
                 if (ok == 1) {
                     if (player == 0 || city_list[target].owner == 0 ||
-                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[22] > 0)) {
+                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
                         ai_refresh_needed = 1;
                         Open_City_Spell_View(target, spell, player);
                     }
@@ -554,7 +554,7 @@ int far Cast_Overland_Spell(int player)
                         spells[tmp] = player + 1;
                     }
                     if (player == 0 || city_list[target].owner == 0 ||
-                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[22] > 0))
+                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
                         Run_City_Spell_View(target, spell, player);
                     if (player == 0 && spell == SPELL_NATURES_EYE)
                         Explore_Scouting_Range(city_list[target].x, city_list[target].y, city_list[target].plane, 5);
@@ -565,10 +565,10 @@ int far Cast_Overland_Spell(int player)
             case 11:  /* Enchant Item, Create Artifact: adds the item designed in its scratch record */
                 if (player == 0) {
                     Run_Summoning_Screen(-1, 3, player);
-                    item = Add_New_Item(0x89);
+                    item = Add_New_Item(137);
                     Hero_Items_Place_New_Items(1, &item);
                 } else {
-                    item = Add_New_Item(0x88 - player);
+                    item = Add_New_Item(136 - player);
                     Give_Items_To_Player(player, 1, &item);
                 }
                 cur_screen = 5;
@@ -588,10 +588,10 @@ int far Cast_Overland_Spell(int player)
                                 strcat(message_buffer, spell_name);
                                 strcat(message_buffer, " cast on it");
                                 Show_Warning(message_buffer);
-                            } else if (spell == SPELL_EVIL_PRESENCE && city_list[target].owner < num_players && wizard_records[city_list[target].owner].spell_books[4] > 0) {
+                            } else if (spell == SPELL_EVIL_PRESENCE && city_list[target].owner < num_players && wizard_records[city_list[target].owner].spell_books[REALM_DEATH] > 0) {
                                 /* Evil Presence: not on a city of a wizard with Death books */
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1a, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 26, 1, 150);
                                 Show_Warning(message_buffer);
                             } else
                                 valid = 1;
@@ -603,7 +603,7 @@ int far Cast_Overland_Spell(int player)
                     ok = Spell_Passes_City_Defenses(spell, target, player, show_message);
                 if (ok == 1) {
                     if (player == 0 || city_list[target].owner == 0 ||
-                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[22] > 0)) {
+                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
                         ai_refresh_needed = 1;
                         Reset_Screen_Space();
                         Mark_Space(screen_space);
@@ -613,7 +613,7 @@ int far Cast_Overland_Spell(int player)
                     tmp = spell_data[spell].effect.w;
                     spells[tmp] = player + 1;
                     if (player == 0 || city_list[target].owner == 0 ||
-                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[22] > 0))
+                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
                         Run_City_Spell_View(target, spell, player);
                 }
                 /* BUG: a city curse that is cancelled or finds no city may still lower some wizard's
@@ -715,7 +715,7 @@ int far Cast_Overland_Spell(int player)
                         target = Run_Target_Wizard_Screen(spell);
                     } else {
                         ok = 0;
-                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1b, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 27, 1, 150);
                         Far_String_Copy(spell_name, 0, spell_data + spell);
                         strcat(message_buffer, spell_name);
                         strcat(message_buffer, " spell has failed.");
@@ -764,7 +764,7 @@ int far Cast_Overland_Spell(int player)
                             valid = Square_Has_Dispel_Target(target, target_y, target_plane);
                             if (valid == 0) {
                                 Redraw_And_Show_Main_Screen();
-                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1c, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 28, 1, 150);
                                 Show_Warning(message_buffer);
                             }
                         }
@@ -780,7 +780,7 @@ int far Cast_Overland_Spell(int player)
                         for (i = 0; i < city_count && valid == 0; i++) {
                             if (city_list[i].x == target && city_list[i].y == target_y && city_list[i].plane == target_plane) {
                                 if (city_list[i].owner == 0 ||
-                                    (enemy_spells == 1 && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] && wizard_records[0].enchantments[22] > 0)) {
+                                    (enemy_spells == 1 && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
                                     ai_refresh_needed = 1;
                                     valid = 1;
                                     Reset_Screen_Space();
@@ -793,7 +793,7 @@ int far Cast_Overland_Spell(int player)
                         if (unit_list[i].x == target && unit_list[i].y == target_y && unit_list[i].plane == target_plane) {
                             if (unit_list[i].owner == 0 ||
                                 (Square_Is_Visible(unit_list[i].x, unit_list[i].y, unit_list[i].plane) && enemy_spells == 1 &&
-                                 wizard_records[0].enchantments[22] > 0)) {
+                                 wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
                                 valid = 1;
                                 ai_refresh_needed = 1;
                                 Reset_Screen_Space();
@@ -849,10 +849,10 @@ int far Cast_Overland_Spell(int player)
         /* valid now: the last other wizard with Nature's Wrath, -1 none */
         valid = -1;
         for (i = 0; i < num_players; i++) {
-            if (wizard_records[i].enchantments[8] > 0 && i != player)
+            if (wizard_records[i].enchantments[GLOBAL_NATURES_WRATH] > 0 && i != player)
                 valid = i;
         }
-        if (valid >= 0 && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4)) {
+        if (valid >= 0 && (spell_data[spell].realm == REALM_CHAOS || spell_data[spell].realm == REALM_DEATH)) {
             ai_refresh_needed = 1;
             Apply_Natures_Wrath(player);
         }

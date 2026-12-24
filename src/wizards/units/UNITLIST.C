@@ -5,7 +5,7 @@ int far Find_Fortress_City(register int player)
 {
     int city;
     register int i;
-    if (player == 5) return -1;
+    if (player == PLAYER_NEUTRAL) return -1;
     city = -1;
     for (i = 0; i < city_count && city == -1; i++) {
         if (wizard_fortresses[player].active == 1 &&
@@ -23,7 +23,7 @@ int far Find_Summoning_Circle_City(register int player)
 {
     int city;
     register int i;
-    if (player == 5) return -1;
+    if (player == PLAYER_NEUTRAL) return -1;
     city = -1;
     for (i = 0; i < city_count && city == -1; i++) {
         if (city_list[i].plane == wizard_records[player].summoning_circle_plane &&
@@ -84,7 +84,7 @@ void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *c
             unit_list[i].x == x &&
             unit_list[i].y == y &&
             unit_list[i].owner != owner &&
-            unit_list[i].owner != -1) {
+            unit_list[i].owner != PLAYER_NONE) {
             units[n] = i;
             n++;
         }
@@ -103,7 +103,7 @@ void far List_First_9_Units_At(int x, int y, int plane, register int *count, int
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == x &&
             unit_list[i].y == y &&
-            unit_list[i].owner != -1) {
+            unit_list[i].owner != PLAYER_NONE) {
             units[n] = i;
             n++;
         }
@@ -122,7 +122,7 @@ void far List_Units_On_Plane_At(int x, int y, int plane, register int *count, in
         if (unit_list[i].plane == plane &&
             unit_list[i].x == x &&
             unit_list[i].y == y &&
-            unit_list[i].owner != -1) {
+            unit_list[i].owner != PLAYER_NONE) {
             units[n] = i;
             n++;
         }
@@ -142,7 +142,7 @@ void far Unused_List_Units_At(int x, int y, int plane, register int *count, int 
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == x &&
             unit_list[i].y == y &&
-            unit_list[i].owner != -1) {
+            unit_list[i].owner != PLAYER_NONE) {
             units[n] = i;
             n++;
         }
@@ -285,7 +285,7 @@ void far Apply_Nature_Awareness(void)
             wizard_records[j].contacted[i] = 1;
             wizard_records[i].contacted[j] = 1;
         }
-    wizard_records[human_player].enchantments[7] = 1;  /* Nature Awareness */
+    wizard_records[human_player].enchantments[GLOBAL_NATURE_AWARENESS] = 1;
     Update_Visible_Squares();
     Reset_Map_Draw();
 }

@@ -50,8 +50,8 @@ void far Draw_Merchant_Offer(void)
     Set_Text_Background_Color(0xA3);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Shadow_Color(0xFD);
-    Draw_Wrapped_Text(x + 0x39, y + 9, 0xB6, message_buffer, 0);
-    Draw_Bitmap(x + 0x0E, y + 0x41, item_picture_work_buf);
+    Draw_Wrapped_Text(x + 57, y + 9, 182, message_buffer, 0);
+    Draw_Bitmap(x + 14, y + 65, item_picture_work_buf);
 }
 
 /* Shows the merchant's offer of merchant_item at its cost in gold (halved if Charismatic): Buy pays
@@ -69,8 +69,8 @@ void far Show_Merchant_Offer(void)
     hire_price = item_list[merchant_item].cost;
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
     Set_Font(4, 4, 0, 0);
-    buy_button = Add_Button(x + 0xfc, y + 0x79, "Buy", merchant_button, "", -1);
-    reject_button = Add_Button(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
+    buy_button = Add_Button(x + 252, y + 121, "Buy", merchant_button, "", -1);
+    reject_button = Add_Button(x + 252, y + 140, "Reject", merchant_button, (char *)-1, -1);
     Set_Redraw_Routine(Draw_Merchant_Offer, 2);
     done = 0;
     Set_Input_Delay(2);
@@ -111,7 +111,7 @@ void far Load_Hire_Screen(register int unit_type)
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 30);
     unused_hire_picture = Append_LBX_Entry_To_Space("HIRE", 4, screen_space);
     hero_name = Near_Allocate_Next(13);
-    if (unit_type > 34)
+    if (unit_type > UNIT_HERO_CHOSEN)
         Load_Unit_Figure_Picture(unit_type, 1);
     else
         Load_LBX_Records_To_Buffer("NAMES", 0, hero_name, unit_type, 1, 13);
@@ -122,10 +122,10 @@ void far Load_Hire_Screen(register int unit_type)
 void far Draw_Hero_Offer(void)
 {
     char price[10];
-    register int x = 0x19, y = 0x11;
+    register int x = 25, y = 17;
     Restore_Back_Page_From_Page_2();
     Draw_Unit_View(x, y, 1, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
-    Draw_Picture(x - 0x19, 0, hire_background);
+    Draw_Picture(x - 25, 0, hire_background);
     Set_Text_Background_Color(0xA3);
     Set_Font(4, 4, 4, 4);
     if (hero_offer_type == 0) {
@@ -140,20 +140,20 @@ void far Draw_Hero_Offer(void)
     } else {
         strcpy(message_buffer, "A prisoner asks to join your army");
     }
-    Draw_String_Centered(x + 0x67, y - 0x0B, message_buffer);
+    Draw_String_Centered(x + 103, y - 11, message_buffer);
     if (merchant_item == 1) { /* the offer is accepted */
         Set_Font(4, 4, 4, 4);
-        Draw_Picture(x + 0x1D, y + 0x37, name_dialog_picture);
-        Draw_String_Centered(x + 0x68, y + 0x3D, "Name Your Hero");
+        Draw_Picture(x + 29, y + 55, name_dialog_picture);
+        Draw_String_Centered(x + 104, y + 61, "Name Your Hero");
         Reset_Picture_Frame(blank_button_picture);
-        Draw_Picture(x + 0xDD, y + 0x8F, blank_button_picture);
+        Draw_Picture(x + 221, y + 143, blank_button_picture);
         Reset_Picture_Frame(blank_button_picture);
-        Draw_Picture(x + 0xDD, y + 0xA2, blank_button_picture);
+        Draw_Picture(x + 221, y + 162, blank_button_picture);
         if (hero_offer_type == 0)
-            Draw_String_Centered(x + 0xF6, y + 0x90, "Hire");
+            Draw_String_Centered(x + 246, y + 144, "Hire");
         else
-            Draw_String_Centered(x + 0xF6, y + 0x90, "Accept");
-        Draw_String_Centered(x + 0xF6, y + 0xA3, "Reject");
+            Draw_String_Centered(x + 246, y + 144, "Accept");
+        Draw_String_Centered(x + 246, y + 163, "Reject");
     }
 }
 
@@ -181,8 +181,8 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     Set_Redraw_Routine(Draw_Hero_Offer, 2);
     Set_Pressed_Text_Offset(1, 1);
     screen_transition = 0;
-    x = 0x19;
-    y = 0x11;
+    x = 25;
+    y = 17;
     strcpy(wizard_records[0].heroes[hero_slot].name, hero_name); /* Add_Hero loads the name again */
     ok = Add_Hero(0, hero, hero_slot, 0);
     if (ok == 0) { /* never: Add_Hero returns 1 */
@@ -211,19 +211,19 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     Clear_Controls();
     Set_Font(4, 4, 0, 0);
     if (hero_offer_type == 0)
-        accept_button = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "H", -1);
+        accept_button = Add_Button(x + 221, y + 143, "Hire", blank_button_picture, "H", -1);
     else
-        accept_button = Add_Button(x + 0xdd, y + 0x8f, "Accept", blank_button_picture, "A", -1);
-    reject_button = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
-    Add_Ability_Controls(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
+        accept_button = Add_Button(x + 221, y + 143, "Accept", blank_button_picture, "A", -1);
+    reject_button = Add_Button(x + 221, y + 162, "Reject", blank_button_picture, (char *)-1, -1);
+    Add_Ability_Controls(x + 8, y + 108, unit_abilities, num_abilities, first_shown_ability);
     Set_Font(0, 0, 2, 0);
     Set_Draw_To_Back_Page();
     Draw_Hero_Offer();
     Draw_Controls();
     Apply_Palette();
     Dissolve_To_Back_Page();
-    Load_LBX_Records_To_Buffer("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
-    Set_Help_Regions(help_regions, 0x17);
+    Load_LBX_Records_To_Buffer("hlpentry", 23, (char *)help_regions, 0, 23, 10);
+    Set_Help_Regions(help_regions, 23);
     done = 0;
     Set_Input_Delay(2);
     while (!done) {
@@ -255,7 +255,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
             done = 1;
         }
         Clear_Controls_After(reject_button);
-        Add_Ability_Controls(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
+        Add_Ability_Controls(x + 8, y + 108, unit_abilities, num_abilities, first_shown_ability);
         if (!done) {
             Set_Draw_To_Back_Page();
             Draw_Hero_Offer();
@@ -269,7 +269,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
            Edit_Text takes no key string, as Add_Text_Entry does, so the "" passed lands in its
            help_entry and the -1 meant for it is ignored. Edit_Text reads keys and clicks itself and
            ends at any click, never looking up a control's help, so the wrong entry is never used. */
-        Edit_Text(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[hero_slot].name, 0xd, 0, 0, 0, cursor_colors,
+        Edit_Text(x + 45, y + 75, 120, wizard_records[0].heroes[hero_slot].name, 13, 0, 0, 0, cursor_colors,
                   "", -1);
         Far_String_Copy(&player_heroes[hero], wizard_records[0].heroes[hero_slot].name, 0);
     }
@@ -303,7 +303,7 @@ void far Draw_Mercenary_Offer(void)
     itoa(hire_price, number, 10);
     strcat(message_buffer, number);
     strcat(message_buffer, " gold");
-    Draw_String_Centered(x + 0x67, y - 11, message_buffer);
+    Draw_String_Centered(x + 103, y - 11, message_buffer);
 }
 
 /* Offers the human count mercenaries of unit_type at level for price gold, showing one made for the
@@ -312,8 +312,8 @@ int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)
 {
     int input, reject_button, hire_button, x, y, hired;
     register int done, unit = unit_type;
-    x = 0x19;
-    y = 0x11;
+    x = 25;
+    y = 17;
     Stop_Shortage_Flash();
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
@@ -336,8 +336,8 @@ int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)
     Set_Redraw_Routine(Draw_Mercenary_Offer, 2);
     Clear_Controls();
     Set_Font(4, 4, 0, 0);
-    hire_button = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "", -1);
-    reject_button = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
+    hire_button = Add_Button(x + 221, y + 143, "Hire", blank_button_picture, "", -1);
+    reject_button = Add_Button(x + 221, y + 162, "Reject", blank_button_picture, (char *)-1, -1);
     Set_Font(0, 0, 2, 0);
     screen_transition = 3;
     Set_Draw_To_Back_Page();
@@ -347,8 +347,8 @@ int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)
     screen_transition = 0;
     done = 0;
     Set_Input_Delay(2);
-    Load_LBX_Records_To_Buffer("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
-    Set_Help_Regions(help_regions, 0x17);
+    Load_LBX_Records_To_Buffer("hlpentry", 23, (char *)help_regions, 0, 23, 10);
+    Set_Help_Regions(help_regions, 23);
     while (!done) {
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         input = Get_Input();

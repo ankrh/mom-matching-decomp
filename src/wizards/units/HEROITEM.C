@@ -209,7 +209,7 @@ void far Hero_Items_Draw(void)
                     Draw_Bitmap(x1 + j * 29 + 40, y1 + 15, hero_items_picture_buf);
                 } else {
                     Draw_Picture(x1 + j * 29 + 41, y1 + 17, item_slot_pictures[hero->item_slots[j]]);
-                    help_regions[5 + i * 3 + j].help_entry = hero->item_slots[j] + 0x246;
+                    help_regions[5 + i * 3 + j].help_entry = hero->item_slots[j] + 582;
                 }
             }
             if (held_item_source > -1) {
@@ -277,7 +277,7 @@ void far Hero_Items_Allocate_And_Load(void)
     hero_items_ok_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 8, screen_space);
     for (i = 0; i < 6; i++) {
         hero_unit = wizard_records[human_player].heroes[i].unit_idx;
-        if (hero_unit > -1 && unit_list[hero_unit].owner != -1)
+        if (hero_unit > -1 && unit_list[hero_unit].owner != PLAYER_NONE)
             hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[hero_unit].unit_type].building_1_or_portrait, screen_space);
     }
 }
