@@ -244,7 +244,8 @@ void far Draw_Cities_Screen(void)
         Set_Picture_Frame(cities_screen_up_arrow_picture, 0);
         Draw_Picture(299, 26, cities_screen_up_arrow_picture);
     }
-    if (cities_screen_num_cities > 9 && (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities)) {
+    if (cities_screen_num_cities > 9 && (first_shown_row + 9 == cities_screen_num_cities ||
+        num_shown_rows == cities_screen_num_cities)) {
         Set_Picture_Frame(cities_screen_down_arrow_picture, 1);
         Draw_Picture(11, 139, cities_screen_down_arrow_picture);
         Set_Picture_Frame(cities_screen_down_arrow_picture, 1);

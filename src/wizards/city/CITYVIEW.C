@@ -14,7 +14,13 @@ int city_wall_spell_frame = 0; /* 0 .. 3 */
 int new_building_percent = 100; /* percent of new_building shown, rising by 10 each draw */
 int road_columns[4] = {4, 9, 13, 18};
 int road_rows[4] = {0, 5, 9, 14};
-int city_view_area_boxes[5][3][4] = /* per building_data shape (4 the fortress): three boxes x1, y1, x2, y2 from the lot's spot */ {{{0, -12, 18, 0}, {5, -20, 24, -13}, {19, -13, 24, -7}}, {{0, -14, 29, 0}, {4, -17, 31, -4}, {7, -21, 35, -6}}, {{0, -15, 19, 0}, {6, -20, 23, -6}, {10, -25, 30, -11}}, {{0, -14, 29, 0}, {6, -19, 34, -5}, {11, -25, 39, -11}}, {{6, -41, 30, -3}, {11, -47, 30, -42}, {25, -41, 30, -9}}};
+int city_view_area_boxes[5][3][4] =
+    /* per building_data shape (4 the fortress): three boxes x1, y1, x2, y2 from the lot's spot */ {{{0,
+    -12, 18, 0}, {5, -20, 24, -13}, {19, -13, 24, -7}},
+    {{0, -14, 29, 0}, {4, -17, 31, -4}, {7, -21, 35, -6}},
+    {{0, -15, 19, 0}, {6, -20, 23, -6}, {10, -25, 30, -11}},
+    {{0, -14, 29, 0}, {6, -19, 34, -5}, {11, -25, 39, -11}},
+    {{6, -41, 30, -3}, {11, -47, 30, -42}, {25, -41, 30, -9}}};
 
 /* Starts new_building dissolving into the city view: each draw shows 10 percent more of it. */
 void far Start_Building_Dissolve(void)
@@ -52,11 +58,13 @@ void far Draw_City_View(int city, int x, int y, int reserved_building, int disso
     }
     /* only a building (3 .. 34) or a feature (100 and up) */
     if (reserved_building < BUILDING_BARRACKS) reserved_building = BUILDING_NONE;
-    if (reserved_building > BUILDING_MINERS_GUILD && reserved_building < FEATURE_SUMMONING_CIRCLE) reserved_building = BUILDING_NONE;
+    if (reserved_building > BUILDING_MINERS_GUILD && reserved_building < FEATURE_SUMMONING_CIRCLE)
+        reserved_building = BUILDING_NONE;
     seed = Get_Random_Seed();
     Mark_Space(screen_space);
     city_view_buf = Allocate_Next_Space_Block(screen_space, 0x4E2);
-    city_view_areas = (struct City_View_Area far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0xB0));
+    city_view_areas =
+        (struct City_View_Area far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0xB0));
     city_view_grid = (int (far *)[23])Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0x2C));
     map_x = city_list[city].x;
     map_y = city_list[city].y;
@@ -66,10 +74,12 @@ void far Draw_City_View(int city, int x, int y, int reserved_building, int disso
     city_has_summoning_circle = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_fortresses[i].active == 1) {
-            if (wizard_fortresses[i].x == map_x && wizard_fortresses[i].y == map_y && wizard_fortresses[i].plane == plane) {
+            if (wizard_fortresses[i].x == map_x && wizard_fortresses[i].y == map_y
+                && wizard_fortresses[i].plane == plane) {
                 city_has_fortress = 1;
             }
-            if (city_list[city].x == wizard_records[i].summoning_circle_x && city_list[city].y == wizard_records[i].summoning_circle_y
+            if (city_list[city].x == wizard_records[i].summoning_circle_x
+                && city_list[city].y == wizard_records[i].summoning_circle_y
                 && city_list[city].plane == wizard_records[i].summoning_circle_plane) {
                 city_has_summoning_circle = 1;
             }
@@ -409,7 +419,8 @@ void far Draw_City_Ground_And_Roads(int x, int y)
 
     Set_Picture_Frame(city_ground_picture, city_ground_frame);
     Draw_Picture_To_Bitmap(city_ground_picture, city_view_buf);
-    /* cityscap_109_picture (CITYSCAP entry 109) goes to work_picture_buf, which nothing reads before it is drawn over. */
+    /* cityscap_109_picture (CITYSCAP entry 109) goes to work_picture_buf, which nothing reads before it is
+       drawn over. */
     Reset_Picture_Frame(cityscap_109_picture, 0);
     Draw_Picture_To_Bitmap(cityscap_109_picture, work_picture_buf);
     Erase_Unused_City_Roads(city_view_buf);
@@ -1008,11 +1019,20 @@ void far Lay_Out_City_View_Grid(int city, int reserved_building)
     }
     /* Summoning Circle, Earth Gate, Stream of Life, Astral Gate, Dark Rituals, Altar of Battle */
     if (city_has_summoning_circle != 0 || reserved_building == FEATURE_SUMMONING_CIRCLE) num_lots_3x2++;
-    if (city_list[city].city_spells[CITY_SPELL_EARTH_GATE] != 0 || reserved_building == FEATURE_EARTH_GATE) num_lots_2x2++;
-    if (city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] != 0 || reserved_building == FEATURE_STREAM_OF_LIFE) num_lots_2x2++;
-    if (city_list[city].city_spells[CITY_SPELL_ASTRAL_GATE] != 0 || reserved_building == FEATURE_ASTRAL_GATE) num_lots_2x2++;
-    if (city_list[city].city_spells[CITY_SPELL_DARK_RITUALS] != 0 || reserved_building == FEATURE_DARK_RITUALS) num_lots_3x2++;
-    if (city_list[city].city_spells[CITY_SPELL_ALTAR_OF_BATTLE] != 0 || reserved_building == FEATURE_ALTAR_OF_BATTLE) num_lots_3x2++;
+    if (city_list[city].city_spells[CITY_SPELL_EARTH_GATE] != 0 || reserved_building == FEATURE_EARTH_GATE)
+        num_lots_2x2++;
+    if (city_list[city].city_spells[CITY_SPELL_STREAM_OF_LIFE] != 0
+        || reserved_building == FEATURE_STREAM_OF_LIFE)
+        num_lots_2x2++;
+    if (city_list[city].city_spells[CITY_SPELL_ASTRAL_GATE] != 0
+        || reserved_building == FEATURE_ASTRAL_GATE)
+        num_lots_2x2++;
+    if (city_list[city].city_spells[CITY_SPELL_DARK_RITUALS] != 0
+        || reserved_building == FEATURE_DARK_RITUALS)
+        num_lots_3x2++;
+    if (city_list[city].city_spells[CITY_SPELL_ALTAR_OF_BATTLE] != 0
+        || reserved_building == FEATURE_ALTAR_OF_BATTLE)
+        num_lots_3x2++;
     for (k = 12; k <= 14; k++) {
         if (city_list[city].buildings[k] >= BUILT || k == reserved_building) {
             for (i = 6; i < 9; i++)
@@ -1031,8 +1051,10 @@ void far Lay_Out_City_View_Grid(int city, int reserved_building)
         y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 20 && y >= 0 && y < 12) {
             if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0 && city_view_grid[y][x + 2] == 0
-                && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0 && city_view_grid[y + 1][x + 2] == 0
-                && city_view_grid[y + 2][x] == 0 && city_view_grid[y + 2][x + 1] == 0 && city_view_grid[y + 2][x + 2] == 0) {
+                && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0
+                && city_view_grid[y + 1][x + 2] == 0
+                && city_view_grid[y + 2][x] == 0 && city_view_grid[y + 2][x + 1] == 0
+                && city_view_grid[y + 2][x + 2] == 0) {
                 tries = 0;
                 lot_3x3_x[k] = x;
                 lot_3x3_y[k] = y;
@@ -1058,7 +1080,8 @@ void far Lay_Out_City_View_Grid(int city, int reserved_building)
         y = Roll_Die(spread + 1) + 6 - spread / 2;
         if (x >= 0 && x < 20 && y >= 0 && y < 13) {
             if (city_view_grid[y][x] == 0 && city_view_grid[y][x + 1] == 0 && city_view_grid[y][x + 2] == 0
-                && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0 && city_view_grid[y + 1][x + 2] == 0) {
+                && city_view_grid[y + 1][x] == 0 && city_view_grid[y + 1][x + 1] == 0
+                && city_view_grid[y + 1][x + 2] == 0) {
                 tries = 0;
                 lot_3x2_x[k] = x;
                 lot_3x2_y[k] = y;
@@ -1312,10 +1335,14 @@ void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int pl
             Set_Picture_Frame(myrror_city_river_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) Draw_Picture(x, y, myrror_city_river_picture);
         }
-    } else if (Wrapped_Square_Is_Ocean_Or_Shore(map_x - 1, map_y - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(map_x - 1, map_y, plane) == 1
-        || Wrapped_Square_Is_Ocean_Or_Shore(map_x - 1, map_y + 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(map_x, map_y - 1, plane) == 1
-        || Wrapped_Square_Is_Ocean_Or_Shore(map_x, map_y, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(map_x, map_y + 1, plane) == 1
-        || Wrapped_Square_Is_Ocean_Or_Shore(map_x + 1, map_y - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(map_x + 1, map_y, plane) == 1
+    } else if (Wrapped_Square_Is_Ocean_Or_Shore(map_x - 1, map_y - 1, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x - 1, map_y, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x - 1, map_y + 1, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x, map_y - 1, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x, map_y, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x, map_y + 1, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x + 1, map_y - 1, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(map_x + 1, map_y, plane) == 1
         || Wrapped_Square_Is_Ocean_Or_Shore(map_x + 1, map_y + 1, plane) == 1) {
         if (plane == PLANE_ARCANUS) {
             Reset_Picture_Frame(arcanus_city_ocean_picture);
@@ -1340,7 +1367,8 @@ void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int pl
            miss ones that are. Unlike Square_Is_River, Square_Is_Mountain and Square_Is_Hills do
            not wrap x, so for map_x - 1 of -1 or map_x + 1 of 60 they read the square at the map's
            other edge a row too high or too low. */
-        } else if (Square_Is_Mountain(map_x - 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y - 1, plane) == 1
+        } else if (Square_Is_Mountain(map_x - 1, map_y - 1, plane) == 1
+            || Square_Is_Mountain(map_x, map_y - 1, plane) == 1
             || Square_Is_Mountain(map_x + 1, map_y - 1, plane) == 1 || Square_Is_Mountain(map_x, map_y, plane) == 1) {
             if (city_list[city].plane == PLANE_ARCANUS) {
                 Reset_Picture_Frame(arcanus_city_mountain_picture);

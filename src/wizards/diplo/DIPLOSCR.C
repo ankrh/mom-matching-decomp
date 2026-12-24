@@ -9,11 +9,15 @@ char *unused_diplomacy_buffer;
 int debug_diplomacy = 0;
 int num_war_targets = 0;
 /* Changed in CP 1.60 (W604DIPL): the Threaten/Break Treaty entry reads Hostile Actions. */
-char *diplomacy_menu_options[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute", "[ Exchange Spells", "[ Good Bye", "", ""};
-char *treaty_menu_options[7] = {"[ Wizard Pact", "[ Alliance", "[ Peace Treaty", "[ Declaration of War on Another Wizard", "[ Break Alliance With Another Wizard", "[ Forget It", ""};
+char *diplomacy_menu_options[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute",
+    "[ Exchange Spells", "[ Good Bye", "", ""};
+char *treaty_menu_options[7] = {"[ Wizard Pact", "[ Alliance", "[ Peace Treaty",
+    "[ Declaration of War on Another Wizard", "[ Break Alliance With Another Wizard", "[ Forget It", ""};
 /* Changed in CP 1.60 (W604DIPL): its first two entries read Break Treaty and Declare War. */
-char *threaten_menu_options[6] = {"[ Break Wizard Pact", "[ Break Alliance", "[ Threaten To Attack", "[ Forget It", "", 0};
-char agree_options[48] = {91, 32, 65, 103, 114, 101, 101, 32, 32, 32, 32, 0, 91, 32, 70, 111, 114, 103, 101, 116, 32, 73, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+char *threaten_menu_options[6] = {"[ Break Wizard Pact", "[ Break Alliance", "[ Threaten To Attack",
+    "[ Forget It", "", 0};
+char agree_options[48] = {91, 32, 65, 103, 114, 101, 101, 32, 32, 32, 32, 0, 91, 32, 70, 111, 114, 103, 101,
+    116, 32, 73, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 char *serve_prompt = "How may I serve you:";
 char *propose_treaty_prompt = "You propose a treaty: ";
 char *your_actions_prompt = "Your actions: ";
@@ -50,7 +54,8 @@ int far Run_Diplomacy_Screen(void)
        pending proposal sets, so done is never set; none is pending when the player opens
        the screen, as Choose_Diplomacy_Messages queues them only at the end of a turn and
        Deliver_Diplomacy_Messages shows and clears them at once. */
-    if ((cur_message >= MESSAGE_PROPOSES_WIZARD_PACT && cur_message <= MESSAGE_PROPOSES_PEACE) || cur_message == MESSAGE_OFFERS_GOLD_FOR_WAR || cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD) {
+    if ((cur_message >= MESSAGE_PROPOSES_WIZARD_PACT && cur_message <= MESSAGE_PROPOSES_PEACE) ||
+        cur_message == MESSAGE_OFFERS_GOLD_FOR_WAR || cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD) {
         proposal_message = cur_message;
         cur_message = MESSAGE_GREETS_WARMLY;
         diplomacy_mode = DIPLOMACY_PROPOSAL;
@@ -254,7 +259,8 @@ void far Propose_Treaty(void)
     if (wizard_records[0].treaty[diplomacy_wizard] >= TREATY_WAR) selectable[3] = 0;
     num_war_targets = 0;
     for (i = 1; i < num_players; i++) {
-        if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[0].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] < TREATY_WAR && i != diplomacy_wizard) {
+        if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[0].contacted[i] == 1 &&
+            wizard_records[diplomacy_wizard].treaty[i] < TREATY_WAR && i != diplomacy_wizard) {
             war_target_list[num_war_targets] = i;
             num_war_targets++;
         }
@@ -262,7 +268,8 @@ void far Propose_Treaty(void)
     if (num_war_targets == 0) selectable[3] = 0;
     num_allies = 0;
     for (i = 1; i < num_players; i++) {
-        if (wizard_records[diplomacy_wizard].contacted[i] == 1 && wizard_records[diplomacy_wizard].treaty[i] == TREATY_ALLIANCE && i != diplomacy_wizard) {
+        if (wizard_records[diplomacy_wizard].contacted[i] == 1 &&
+            wizard_records[diplomacy_wizard].treaty[i] == TREATY_ALLIANCE && i != diplomacy_wizard) {
             ally_list[num_allies] = i;
             num_allies++;
         }
@@ -306,7 +313,8 @@ void far Propose_Treaty(void)
         result = ANSWER_WANTS_GOLD;
         message = MESSAGE_GOES_TO_WAR;
         if (war_target != 0) {
-            if (wizard_records[0].treaty[diplomacy_wizard] == TREATY_ALLIANCE && wizard_records[0].treaty[war_target] == TREATY_WAR) {
+            if (wizard_records[0].treaty[diplomacy_wizard] == TREATY_ALLIANCE &&
+                wizard_records[0].treaty[war_target] == TREATY_WAR) {
                 /* an ally asked to join the player's own war */
                 if (Roll_Die(8) < 5) result = ANSWER_ACCEPTS;
                 else result = ANSWER_WANTS_GOLD;
@@ -317,7 +325,8 @@ void far Propose_Treaty(void)
                    Roll_Proposal_Acceptance is passed the relations plus 150 instead. Fixed in
                    CP 1.60 (IW042). */
                 unused = wizard_records[diplomacy_wizard].treaty[war_target] * 30 + 150;  /* never used */
-                result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[war_target] + 150, INTEREST_TREATY);
+                result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[war_target] +
+                    150, INTEREST_TREATY);
             }
             if (result == ANSWER_WANTS_SPELL || result == ANSWER_WANTS_GOLD) result = Ask_For_Incentive(result);
             if (result == ANSWER_ACCEPTS) Declare_War(diplomacy_wizard, war_target);
@@ -328,7 +337,9 @@ void far Propose_Treaty(void)
         requested_target = Choose_Diplomacy_Target_Wizard(1);
         if (requested_target != 0) {
             if (wizard_records[diplomacy_wizard].relations[0] > 24) {
-                result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[requested_target] + 175, INTEREST_TREATY);
+                result =
+                    Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[requested_target] +
+                    175, INTEREST_TREATY);
                 if (result == ANSWER_WANTS_SPELL || result == ANSWER_WANTS_GOLD) result = Ask_For_Incentive(result);
                 if (result == ANSWER_ACCEPTS) Break_Treaty(diplomacy_wizard, requested_target);
             } else result = ANSWER_WANTS_GOLD;
@@ -564,7 +575,9 @@ void far Threaten_Or_Break_Treaty(void)
             if (wizard_cost > 0) strength_modifier = (int)(player_cost * 100 / wizard_cost) - 50;
             else strength_modifier = 100;
         }
-        roll = personality_relation_bonus[wizard_records[diplomacy_wizard].personality] + wizard_records[0].hidden_relations[diplomacy_wizard] + strength_modifier + Roll_Die(100) + Roll_Die(100);
+        roll = personality_relation_bonus[wizard_records[diplomacy_wizard].personality] +
+            wizard_records[0].hidden_relations[diplomacy_wizard] + strength_modifier + Roll_Die(100) +
+            Roll_Die(100);
         wizard_records[0].diplomacy_reaction[diplomacy_wizard] -= Roll_Die(5);
         /* += 1, not ++: the bytes need it */
         wizard_records[0].threats[diplomacy_wizard] += 1;
@@ -719,8 +732,10 @@ void far Load_Diplomacy_Screen(void)
        threat depends on armies counted at random places, not on their fortress's landmass. Their
        two pieces of music are long enough to overwrite square_landmass, which
        Fortress_Landmass_Unit_Costs reads before Load_World_Data_Space puts it back. */
-    wizard_music_1 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + MUSIC_WIZARD_PLEASED, world_data_space);
-    wizard_music_2 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + MUSIC_WIZARD_ANGRY, world_data_space);
+    wizard_music_1 = Append_LBX_Entry_To_Space("MUSIC",
+        wizard_records[diplomacy_wizard].portrait * 2 + MUSIC_WIZARD_PLEASED, world_data_space);
+    wizard_music_2 = Append_LBX_Entry_To_Space("MUSIC",
+        wizard_records[diplomacy_wizard].portrait * 2 + MUSIC_WIZARD_ANGRY, world_data_space);
     unused_relation_level = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
     left_relation_images = Near_Allocate_First(22);
     right_relation_images = Near_Allocate_Next(22);
@@ -761,7 +776,8 @@ void far Load_Diplomacy_Pictures(void)
     ally_list = Near_Allocate_Next(20);
     left_relation_images = Near_Allocate_Next(22);
     right_relation_images = Near_Allocate_Next(22);
-    mood_portrait_picture = Load_LBX_Entry_Into_Space("MOODWIZ", wizard_records[diplomacy_wizard].portrait, screen_space);
+    mood_portrait_picture = Load_LBX_Entry_Into_Space("MOODWIZ", wizard_records[diplomacy_wizard].portrait,
+        screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);
     portrait_appear_image = Append_LBX_Entry_To_Space("DIPLOMAC", appear_entry, screen_space);
     for (i = 0; i < 11; i++) left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
@@ -805,7 +821,8 @@ void far Unused_Diplomacy_Stub(void)
 }
 
 /* Sums the production cost of wizard's and fortress_wizard's units on the landmass of
-   fortress_wizard's fortress into *wizard_cost and *fortress_wizard_cost; returns 0 if either is the neutral player (5).
+   fortress_wizard's fortress into *wizard_cost and *fortress_wizard_cost; returns 0 if either is the
+   neutral player (5).
    Changed in CP 1.60 (W449DIPL, W453DIPL): its bytes hold part of Propose_Treaty's new code. */
 int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wizard_cost, long * fortress_wizard_cost)
 {
@@ -816,7 +833,8 @@ int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wiz
     *wizard_cost = 0;
     *fortress_wizard_cost = 0;
     if (fortress_wizard == 5 || wizard == PLAYER_NEUTRAL) return 0;
-    landmass = square_landmass[wizard_fortresses[fortress_wizard].plane][wizard_fortresses[fortress_wizard].y][wizard_fortresses[fortress_wizard].x];
+    landmass = square_landmass[wizard_fortresses[fortress_wizard].plane]
+        [wizard_fortresses[fortress_wizard].y][wizard_fortresses[fortress_wizard].x];
     plane = wizard_fortresses[fortress_wizard].plane;
     *wizard_cost = 0;  /* zeroed again, as the original does */
     *fortress_wizard_cost = 0;

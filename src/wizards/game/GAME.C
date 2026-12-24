@@ -1,6 +1,9 @@
 #include <dos.h>
 #include "GLOBALS.H"
-unsigned char banner_colors[7][5] = {"ijklm", "IJKLM", "yz{|}", {201, 165, 203, 166, 45}, {160, 161, 162, 178, 180}, "01234", "b\330{+\263"};  /* [banner][shade]: rows 0-5 replace picture colours 0xD6-0xDA (row 5 neutral); row 6 one colour per banner, banner 5's being neutral_banner_color */
+/* [banner][shade]: rows 0-5 replace picture colours 0xD6-0xDA (row 5 neutral); row 6 one colour per banner,
+   banner 5's being neutral_banner_color */
+unsigned char banner_colors[7][5] = {"ijklm", "IJKLM", "yz{|}", {201, 165, 203, 166, 45},
+    {160, 161, 162, 178, 180}, "01234", "b\330{+\263"};
 unsigned char neutral_banner_color = 50;  /* colour of the neutral player (banner 5) on the map */
 int unused_00CE[16] = {201, 165, 203, 121, 122, 123, 13, 14, 15, 73, 74, 75, 105, 106, 107, 0};
 struct Ai_Landmass_Plan ai_landmass_plans[2];
@@ -32,10 +35,13 @@ int ai_num_pickup_points;
 int ai_pickup_plane[15];  /* -1 once enough units are headed there */
 int ai_pickup_y[15];
 int ai_pickup_x[15];
-int *ai_landmass_surplus[2];  /* [plane][landmass], shares ai_landmass_enemy_strength's buffer: own strength less own value / 10 and enemy strength, less 25 if positive */
-int *unused_ai_landmass_enemy_value[2];  /* [plane][landmass]: value of hostile and neutral cities and of nodes not the wizard's */
+int *ai_landmass_surplus[2];  /* [plane][landmass], shares ai_landmass_enemy_strength's buffer: own strength
+                                 less own value / 10 and enemy strength, less 25 if positive */
+int *unused_ai_landmass_enemy_value[2];  /* [plane][landmass]: value of hostile and neutral cities and of
+                                            nodes not the wizard's */
 int *ai_landmass_own_value[2];  /* [plane][landmass]: value of the wizard's own cities and nodes */
-unsigned *ai_landmass_enemy_strength[2];  /* [plane][landmass]: strength of other players' units and lair guards, unit ratings / 10 */
+unsigned *ai_landmass_enemy_strength[2];  /* [plane][landmass]: strength of other players' units and lair
+                                             guards, unit ratings / 10 */
 unsigned *ai_landmass_own_strength[2];  /* [plane][landmass]: strength of the wizard's own groups, unit ratings / 10 */
 struct Enemy_Group *enemy_groups;
 struct Ai_Group *ai_own_groups;
@@ -43,7 +49,8 @@ int ai_num_enemy_groups;
 int ai_num_own_groups;
 int ai_hostile_wizards[6];
 int ai_num_hostile_wizards;
-char *unused_ai_known_spells;  /* spell indices of the wizard's known spells, but for some AI groups; count in ai_num_known_spells */
+char *unused_ai_known_spells;  /* spell indices of the wizard's known spells, but for some AI groups; count
+                                  in ai_num_known_spells */
 int ai_num_known_spells;
 char *ai_known_spell_groups;  /* by spell_data ai_group: 1 if the wizard knows a spell of that group */
 int *unused_ai_city_enemy_strength;  /* by city: value of other players' units in it, half for those within 2 squares */
@@ -57,16 +64,19 @@ int spell_sound;  /* -1 when none is loaded (sound effects off) */
 int spell_music;
 struct Item_Record far *item_list;
 char far *premade_items_used;
-struct Mouse_Region standard_mouse_regions[5] = {{CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_NONE, 0, 0, 0, 319, 199}, {CURSOR_WAIT, 0, 0, 0, 319, 199},
+struct Mouse_Region standard_mouse_regions[5] =
+    {{CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_NONE, 0, 0, 0, 319, 199}, {CURSOR_WAIT, 0, 0, 0, 319, 199},
     {CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_MOVE, 4, 0, 0, 319, 158}};
 char unused_012A[6] = {1, 2, 4, 8, 16, 32};
 char *retort_names[18] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery", "Sorcery Mastery",
     "Infernal Power", "Divine Power", "Sage Master", "Channeler", "Myrran", "Archmage", "Mana Focusing",
     "Node Mastery", "Famous", "Runemaster", "Conjurer", "Charismatic", "Artificer"};
 int random_events_on = 1;  /* never cleared; 0 would end every random event */
+/* 0-5 the city sizes, 6-12 the city features of city_view_areas buildings 100-106 */
 char *city_size_names[13] = {"Outpost", "Hamlet", "Village", "Town", "City", "Capital", "Summoning Circle",
-    "Earth Gate", "Stream Of Life", "Astral Gate", "Fortress", "Dark Rituals", "Altar of Battle"};  /* 0-5 the city sizes, 6-12 the city features of city_view_areas buildings 100-106 */
-char unused_0170[44] = {-116, 0, 0, 0, -126, 0, 5, 0, 120, 0, 10, 0, 110, 0, 15, 0, 100, 0, 20, 0, 90, 0, 25, 0, 80, 0, 30, 0, 70, 0, 35, 0, 60, 0, 40, 0, 50, 0, 45, 0, 40, 0, 50, 0};
+    "Earth Gate", "Stream Of Life", "Astral Gate", "Fortress", "Dark Rituals", "Altar of Battle"};
+char unused_0170[44] = {-116, 0, 0, 0, -126, 0, 5, 0, 120, 0, 10, 0, 110, 0, 15, 0, 100, 0, 20, 0, 90, 0,
+    25, 0, 80, 0, 30, 0, 70, 0, 35, 0, 60, 0, 40, 0, 50, 0, 45, 0, 40, 0, 50, 0};
 /* Changed in CP 1.60 (IW003): a Trireme or Galley carries 8 units. Changed in CP 1.60 (W317FIX): a
    Floating Island has Death Immunity and its name no longer shows its race. */
 struct Unit_Type unit_types[198] = {
@@ -564,9 +574,15 @@ char *city_spell_names[26] = {"Wall of Fire", "Chaos Rift", "Dark Rituals", "Evi
     "Life Ward", "Death Ward", "Nature's Eye", "Earth Gate", "Stream of Life", "Gaia's Blessing",
     "Inspirations", "Prosperity", "Astral Gate", "Heavenly Light", "Consecration", "Wall of Darkness",
     "Altar of Battle", "Nightshade"};
-int unit_enchantment_upkeep[32] = {2, 2, 0, 1, 1, 3, 10, 1, 1, 1, 5, 1, 5, 1, 1, 10, 10, 3, 1, 5, 2, 1, 2, 1, 2, 1, 4, 1, 5, 2, 2, 5};  /* mana per turn, by bit of a unit's enchantments */
-int city_spell_upkeep[26] = {2, 10, 0, 4, 2, 5, 3, 5, 25, 5, 5, 5, 5, 5, 1, 5, 8, 3, 2, 2, 5, 2, 8, 5, 5, 0};  /* mana per turn, by city_spells entry */
-int enchantment_upkeep[24] = {15, 10, 40, 5, 5, 50, 200, 7, 10, 10, 40, 15, 20, 10, 40, 10, 10, 10, 3, 10, 5, 10, 3, 3};  /* mana per turn, by GLOBAL_ constants */
+/* mana per turn, by bit of a unit's enchantments */
+int unit_enchantment_upkeep[32] = {2, 2, 0, 1, 1, 3, 10, 1, 1, 1, 5, 1, 5, 1, 1, 10, 10, 3, 1, 5, 2, 1, 2,
+    1, 2, 1, 4, 1, 5, 2, 2, 5};
+/* mana per turn, by city_spells entry */
+int city_spell_upkeep[26] = {2, 10, 0, 4, 2, 5, 3, 5, 25, 5, 5, 5, 5, 5, 1, 5, 8, 3, 2, 2, 5, 2, 8, 5, 5,
+    0};
+/* mana per turn, by GLOBAL_ constants */
+int enchantment_upkeep[24] = {15, 10, 40, 5, 5, 50, 200, 7, 10, 10, 40, 15, 20, 10, 40, 10, 10, 10, 3, 10,
+    5, 10, 3, 3};
 char *personality_names[6] = {"Maniacal", "Ruthless", "Aggressive", "Chaotic", "Lawful", "Peaceful"};
 /* Changed in CP 1.60 (W035DIPL): a Chaotic wizard's personality modifier starts at 20 instead of
    30. Changed in CP 1.60 (W036AI): the values by personality added to the chance of turning hostile
@@ -574,18 +590,40 @@ char *personality_names[6] = {"Maniacal", "Ruthless", "Aggressive", "Chaotic", "
    instead of 40, 20, 10, 10, -40 and -20. */
 int personality_relation_bonus[6] = {0, 10, 20, 30, 40, 50};  /* by personality, added to relations scores */
 char *objective_names[5] = {"Pragmatist", "Militarist", "Theurgist", "Perfectionist", "Expansionist"};
-int personality_hostility_bonus[6] = {40, 20, 10, 10, -40, -20};  /* by personality, added to the chance of turning hostile */
+/* by personality, added to the chance of turning hostile */
+int personality_hostility_bonus[6] = {40, 20, 10, 10, -40, -20};
 /* Changed in CP 1.60 (IW005): the rows are Easy, Normal, Hard, Extreme and Impossible, the
    computer's power bonus being 125%, 150% and 200% on Easy to Hard, its research 110% on Hard and
    130% on Extreme and its upkeep 40% on Extreme. */
-int ai_difficulty_percent[5][8] ={{100, 100, 100, 100, 100, 100, 100, 100}, {100, 100, 125, 125, 125, 100, 125, 90}, {150, 150, 150, 150, 150, 100, 150, 75}, {200, 200, 200, 200, 200, 110, 200, 60}, {400, 400, 400, 400, 400, 150, 400, 30}};  /* [game_difficulty][kind]: computer players' percent of 0 population growth, 1 growth chance, 2 production, 3 gold, 4 power, 5 research, 6 food, 7 upkeep and maintenance */
+/* [game_difficulty][kind]: computer players' percent of 0 population growth, 1 growth chance, 2 production,
+   3 gold, 4 power, 5 research, 6 food, 7 upkeep and maintenance */
+int ai_difficulty_percent[5][8] = {
+    {100, 100, 100, 100, 100, 100, 100, 100},
+    {100, 100, 125, 125, 125, 100, 125, 90},
+    {150, 150, 150, 150, 150, 100, 150, 75},
+    {200, 200, 200, 200, 200, 110, 200, 60},
+    {400, 400, 400, 400, 400, 150, 400, 30}
+};
 /* Changed in CP 1.60 (IW006): a Perfectionist's bonus is 0 for housing and 15 for money, a
    Theurgist's 15 for religion and research, a Militarist's 15 for military, and an Expansionist's 5
    for military and 10 for food. */
-char ai_building_objective_bonus[10][5] = {{0, 0, 0, 5, 0}, {0, 0, 0, 5, 0}, {0, 0, 10, 0, 0}, {0, 0, 10, 0, 0}, {0, 10, 0, 0, 2}, {0, 0, 0, 5, 0}, {0, 0, 0, 5, 0}, {0, 5, 0, 0, 5}, {0, 5, 0, 0, 3}, {0, 0, 0, 0, 10}};  /* [building category][objective]: added to a computer player's build weight */
+/* [building category][objective]: added to a computer player's build weight */
+char ai_building_objective_bonus[10][5] = {
+    {0, 0, 0, 5, 0},
+    {0, 0, 0, 5, 0},
+    {0, 0, 10, 0, 0},
+    {0, 0, 10, 0, 0},
+    {0, 10, 0, 0, 2},
+    {0, 0, 0, 5, 0},
+    {0, 0, 0, 5, 0},
+    {0, 5, 0, 0, 5},
+    {0, 5, 0, 0, 3},
+    {0, 0, 0, 0, 10}
+};
 /* Changed in CP 1.60 (IW006): housing and trade goods weigh 1 instead of 10, money 20, religion 22,
    research 12, military 15, production 18, food 18 and ships 7. */
-int ai_building_category_weight[10] = {10, 15, 30, 10, 10, 15, 15, 10, 10, 10};  /* by building category: a computer player's build weight */
+/* by building category: a computer player's build weight */
+int ai_building_category_weight[10] = {10, 15, 30, 10, 10, 15, 15, 10, 10, 10};
 unsigned _ovrbuffer = 0x1000;
 /* WIZARDS.EXE's start: reads CONFIG.MOM and MAGIC.SET, starts the sound drivers, resumes the game
    MAGIC.EXE left in SAVE9.GAM, gives the overlays the free EMS and runs the game's screens until it quits. */
@@ -648,7 +686,8 @@ void far main(void)
     case 0x10: digi_drv = 0; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
     case 0x12: digi_drv = 3; break;
     case 0x18: digi_drv = 4; break;
-    case 0x20: digi_drv = 5; music_irq = digi_irq; music_dma = digi_dma; break;  /* the music driver gets this card's IRQ and DMA */
+    /* the music driver gets this card's IRQ and DMA */
+    case 0x20: digi_drv = 5; music_irq = digi_irq; music_dma = digi_dma; break;
     case 0x19: digi_drv = 6; digi_io = -1; break;
     case 0x21: digi_drv = 7; digi_io = -1; break;
     case 0x22: digi_drv = 8; break;

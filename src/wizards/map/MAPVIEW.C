@@ -15,7 +15,8 @@ char unused_C124[2];
    Changed in CP 1.60 (W616FIX): it redraws the map squares and the units' draw order even when the
    view does not move, except while a group moves along its path, and it no longer keeps the human
    player's view in map_view_x, map_view_y. */
-void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int *view_x, int *view_y, int plane, int target_x, int target_y, int player)
+void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int *view_x, int *view_y,
+    int plane, int target_x, int target_y, int player)
 {
     int east;
     int wraps;

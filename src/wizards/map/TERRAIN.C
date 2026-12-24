@@ -1,8 +1,12 @@
 #include "GLOBALS.H"
-int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbour mask; 0 desert/tundra, 1 mountain/hills */
-int grasslands_terrains[3] = {0x4B, TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS_2};    /* read at 1-2 by a Roll_Die(2) roll */
-int forest_terrains[3] = {TERRAIN_GRASSLANDS_3, TERRAIN_FOREST, TERRAIN_FOREST_2};    /* read at 1-3 by a Roll_Die(3) roll; [3] is the next array's TERRAIN_FOREST_3 */
-int desert_terrains[4] = {TERRAIN_FOREST_3, TERRAIN_DESERT_2, TERRAIN_DESERT_3, TERRAIN_DESERT_3};    /* read at 1-3 by a Roll_Die(3) roll */
+int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbour mask; 0
+                                       desert/tundra, 1 mountain/hills */
+/* read at 1-2 by a Roll_Die(2) roll */
+int grasslands_terrains[3] = {0x4B, TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS_2};
+/* read at 1-3 by a Roll_Die(3) roll; [3] is the next array's TERRAIN_FOREST_3 */
+int forest_terrains[3] = {TERRAIN_GRASSLANDS_3, TERRAIN_FOREST, TERRAIN_FOREST_2};
+/* read at 1-3 by a Roll_Die(3) roll */
+int desert_terrains[4] = {TERRAIN_FOREST_3, TERRAIN_DESERT_2, TERRAIN_DESERT_3, TERRAIN_DESERT_3};
 
 /*
  * Turns a square into a Volcano (Raise Volcano, Armageddon) owned by `player`, whose number + 1
@@ -17,7 +21,8 @@ void far Change_Square_To_Volcano(int x, int y, int plane, int player)
     square_terrain[plane][y][x] = TERRAIN_VOLCANO;
     square_flags[plane][y][x] = square_flags[plane][y][x] | (player + 1);
     Fit_Terrain_Around_Square(x, y, plane);
-    square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0x2F;    /* as written: overwritten at once */
+    /* as written: overwritten at once */
+    square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0x2F;
     square_terrain_specials[plane][y][x] = 0;
     Add_Random_Terrain_Special(x, y, plane);
 }
@@ -141,7 +146,8 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
         if (Terrain_Class(x - 1, y + 1, plane) != TERRAIN_CLASS_DESERT) mask += 0x40;
         if (Terrain_Class(x - 1, y, plane) != TERRAIN_CLASS_DESERT) mask += 0x80;
         if (mask > 0) {
-            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + TERRAIN_FIRST_DESERT_EDGE - TERRAIN_FIRST_SHORE;
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + TERRAIN_FIRST_DESERT_EDGE
+                - TERRAIN_FIRST_SHORE;
         } else {
             square_terrain[plane][y][x] = TERRAIN_DESERT;
         }
@@ -157,7 +163,8 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
         if (Terrain_Class(x - 1, y + 1, plane) != TERRAIN_CLASS_TUNDRA) mask += 0x40;
         if (Terrain_Class(x - 1, y, plane) != TERRAIN_CLASS_TUNDRA) mask += 0x80;
         if (mask > 0) {
-            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + TERRAIN_FIRST_TUNDRA_EDGE - TERRAIN_FIRST_SHORE;
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + TERRAIN_FIRST_TUNDRA_EDGE
+                - TERRAIN_FIRST_SHORE;
         } else {
             square_terrain[plane][y][x] = TERRAIN_TUNDRA_2;
         }
@@ -191,7 +198,8 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
         if (Terrain_Class(x - 1, y, plane) == TERRAIN_CLASS_HILLS) mask += 0x80;
         if (mask > 0) {
             if (terrain_type_tables[1][mask] >= TERRAIN_FIRST_MOUNTAIN_EDGE) {
-                square_terrain[plane][y][x] = terrain_type_tables[1][mask] + TERRAIN_FIRST_HILLS_EDGE - TERRAIN_FIRST_MOUNTAIN_EDGE;
+                square_terrain[plane][y][x] = terrain_type_tables[1][mask] + TERRAIN_FIRST_HILLS_EDGE
+                    - TERRAIN_FIRST_MOUNTAIN_EDGE;
             } else {    /* apart from the else below, as written: merged, the code differs */
                 square_terrain[plane][y][x] = TERRAIN_HILLS;
             }
@@ -424,7 +432,8 @@ int far Find_New_Mine_Square(int player, register int *x, register int *y, int *
                     continue;
                 }
                 *plane = city_list[city].plane;
-                if ((Terrain_Class(*x, *y, *plane) == TERRAIN_CLASS_HILLS || Terrain_Class(*x, *y, *plane) == TERRAIN_CLASS_MOUNTAIN)
+                if ((Terrain_Class(*x, *y, *plane) == TERRAIN_CLASS_HILLS
+                    || Terrain_Class(*x, *y, *plane) == TERRAIN_CLASS_MOUNTAIN)
                     && (square_terrain_specials[*plane][*y][*x] & SPECIAL_MINERAL_MASK) == 0) {
                     city_found = city;
                     if (Roll_Die(4) == 1) {

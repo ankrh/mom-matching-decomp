@@ -2,8 +2,9 @@
  * Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start.
  * Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1.
  * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura, of either plane.
- * Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it.
- * Pick_City_Name selects a random city name, retrying names already in use.
+ * Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8
+ * neighbours has one, else the first found, merging every other landmass found into it. Pick_City_Name
+ * selects a random city name, retrying names already in use.
  */
 #include "GLOBALS.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
@@ -22,7 +23,8 @@ struct Mouse_Region building_worlds_mouse_region = { CURSOR_WAIT, 0, 0, 0, 319, 
 void far Build_The_Worlds(void)
 {
     int pass, tries;
-    magic_exe_building_data = (struct Building_Type far *)Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT", 0, 0, 36, 52));
+    magic_exe_building_data =
+        (struct Building_Type far *)Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT", 0, 0, 36, 52));
     Set_Mouse_Regions(1, &building_worlds_mouse_region);
     Copy_Shown_Page_To_Back_Page();
     Set_Draw_To_Back_Page();
@@ -98,13 +100,18 @@ void far Build_The_Worlds(void)
     Set_Lair_Starting_Guard_Counts();
 }
 
-char *unused_lair_type_names[11] = { "tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ancient ruins", "fallen temple" }; /* by Lair_Site type */
-int river_tiles[16][4] = { /* 4 river tiles for each mask of river or water neighbours: 1 north, 2 east, 4 south, 8 west */
+/* by Lair_Site type */
+char *unused_lair_type_names[11] = { "tower", "chaos node", "nature node", "sorcery node",
+    "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ancient ruins",
+    "fallen temple" };
+int river_tiles[16][4] = { /* 4 river tiles for each mask of river or water neighbours: 1 north, 2 east, 4
+                              south, 8 west */
     { TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS },
     { 0xBB, 0xBB, 0xBB, 0xBB }, { 0xBC, 0xBC, 0xBC, 0xBC }, { 0xBD, 0xC1, 0xE9, 0xBD },
     { 0xB9, 0xB9, 0xB9, 0xB9 }, { 0xED, 0xEE, 0xEF, 0xED }, { 0xBF, 0xC3, 0xEB, 0xBF }, { 0xFB, 0xFC, 0xFD, 0xFE },
     { 0xBA, 0xBA, 0xBA, 0xBA }, { 0xC0, 0xC4, 0xEC, 0xC0 }, { 0xF0, 0xF1, 0xF2, 0xF0 }, { 0xF3, 0xF4, 0xF5, 0xF6 },
-    { 0xBE, 0xC2, 0xEA, 0xBE }, { 0xFF, 0x100, 0x101, 0x102 }, { 0xF7, 0xF8, 0xF9, 0xFA }, { 0x1D4, 0x1D5, 0x1D6, 0x1D7 }
+    { 0xBE, 0xC2, 0xEA, 0xBE }, { 0xFF, 0x100, 0x101, 0x102 }, { 0xF7, 0xF8, 0xF9, 0xFA },
+    { 0x1D4, 0x1D5, 0x1D6, 0x1D7 }
 };
 
 /* Copies each lair's two guard counts (low 4 bits, the guards left) into their high 4 bits, the
@@ -255,7 +262,8 @@ void far Place_Towers(void)
 void far Place_Fortresses_And_Capitals(void)
 {
     int k, unit_type;
-    int wizard, num_on_plane[2], plane, x, y, tries, blocked, player, min_fortress_distance, min_site_distance, food_tries;
+    int wizard, num_on_plane[2], plane, x, y, tries, blocked, player, min_fortress_distance,
+        min_site_distance, food_tries;
     /* num_on_plane is counted but never used */
     min_fortress_distance = 16;
     min_site_distance = 8;
@@ -286,7 +294,8 @@ again:
             blocked = 1;
         for (k = 0; k < wizard; k++)
             if (wizard_fortresses[k].plane == plane &&
-                Wrapped_Distance(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, MAP_WIDTH) < min_fortress_distance)
+                Wrapped_Distance(x, y, wizard_fortresses[k].x, wizard_fortresses[k].y, MAP_WIDTH)
+                < min_fortress_distance)
                 blocked = 1;
         for (k = 0; k < 30; k++)
             if (magic_nodes[k].plane == plane &&
@@ -777,13 +786,20 @@ void far Raise_Land(int plane)
                 last_direction = direction;
                 next_x = x + map_direction_dx[direction];
                 next_y = y + map_direction_dy[direction];
-                /* off columns 2-57 or rows 4-35: choose again; one test with || compiles
-                   differently */
-                if (next_x < 2) goto off_edge;
-                if (next_y < 4) goto off_edge;
-                if (next_x >= MAP_WIDTH - 2) goto off_edge;
+                /* off columns 2-57 or rows 4-35: choose again */
+                if (next_x < 2) {
+                    last_direction = -1;
+                    goto again;
+                }
+                if (next_y < 4) {
+                    last_direction = -1;
+                    goto again;
+                }
+                if (next_x >= MAP_WIDTH - 2) {
+                    last_direction = -1;
+                    goto again;
+                }
                 if (next_y >= 36) {
-                off_edge:
                     last_direction = -1;
                     goto again;
                 }
@@ -839,7 +855,8 @@ void far Place_Nodes(void)
         Place_Node_Aura(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, x, y);
         if (Node_Aura_Overlaps(node) == 1)
             goto retry_arcanus;
-        Choose_Node_Realm(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, magic_nodes[node].plane, &magic_nodes[node].type);
+        Choose_Node_Realm(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y,
+            magic_nodes[node].plane, &magic_nodes[node].type);
     }
     for (node = 16; node < 30; node++) {
     retry_myrror:
@@ -882,7 +899,8 @@ void far Place_Nodes(void)
         Place_Node_Aura(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, x, y);
         if (Node_Aura_Overlaps(node) == 1)
             goto retry_myrror;
-        Choose_Node_Realm(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y, magic_nodes[node].plane, &magic_nodes[node].type);
+        Choose_Node_Realm(magic_nodes[node].power, magic_nodes[node].aura_x, magic_nodes[node].aura_y,
+            magic_nodes[node].plane, &magic_nodes[node].type);
     }
 }
 
@@ -958,7 +976,8 @@ int far Node_Aura_Overlaps(int node_idx)
 
 /* Chooses a node's realm at random (Sorcery about 3 in 5, Nature and Chaos about 1 in 5 each), stores it in
    *node_type (0 Sorcery, 1 Nature, 2 Chaos) and gives the node's own square its node tile and landmass. */
-void far Choose_Node_Realm(int num_squares, signed char far *aura_x, signed char far *aura_y, int plane, signed char far *node_type)
+void far Choose_Node_Realm(int num_squares, signed char far *aura_x, signed char far *aura_y, int plane,
+    signed char far *node_type)
 {
     int sorcery;
     int chaos;
@@ -1159,15 +1178,13 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
     } else if (kind == 2) {
         guard_realm = RACE_NATURE;
     } else if (kind == 0) {
-        /* the gotos, not shared case labels, give the original's code: its repeated cases jump to
-           the first */
         switch (Roll_Die(6) - 1) {
         case 0:
-        death_tower:
             guard_realm = RACE_DEATH;
             break;
         case 1:
-            goto death_tower;
+            guard_realm = RACE_DEATH;
+            break;
         case 2:
             guard_realm = RACE_CHAOS;
             break;
@@ -1181,16 +1198,18 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
             guard_realm = RACE_SORCERY;
             break;
         }
-    } else if (lair_sites[lair_idx].type == LAIR_ANCIENT_TEMPLE || lair_sites[lair_idx].type == LAIR_RUINS || lair_sites[lair_idx].type == LAIR_FALLEN_TEMPLE) {
+    } else if (lair_sites[lair_idx].type == LAIR_ANCIENT_TEMPLE || lair_sites[lair_idx].type == LAIR_RUINS
+        || lair_sites[lair_idx].type == LAIR_FALLEN_TEMPLE) {
         switch (Roll_Die(4) - 1) {
         case 0:
-        death_temple:
             guard_realm = RACE_DEATH;
             break;
         case 1:
-            goto death_temple;
+            guard_realm = RACE_DEATH;
+            break;
         case 2:
-            goto death_temple;
+            guard_realm = RACE_DEATH;
+            break;
         case 3:
             guard_realm = RACE_LIFE;
             break;
@@ -1255,7 +1274,8 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
         } while (best_type == -1 && tries < 200);
         if (tries < 200) {
             lair_sites[lair_idx].guard2_unit_type = best_type;
-            lair_sites[lair_idx].guard2_count = budget / magic_exe_unit_types[lair_sites[lair_idx].guard2_unit_type].cost;
+            lair_sites[lair_idx].guard2_count = budget
+                / magic_exe_unit_types[lair_sites[lair_idx].guard2_unit_type].cost;
             if (lair_sites[lair_idx].guard1_count + lair_sites[lair_idx].guard2_count > 9)
                 lair_sites[lair_idx].guard2_count = 9 - lair_sites[lair_idx].guard1_count;
         }
@@ -1419,14 +1439,21 @@ void far Fit_Desert_Tiles(void)
                     mask = 0;
                     if (Is_Desert_Square(col - 1, row - 1, plane) == 0 && col - 1 >= 0 && row - 1 >= 0) mask++;
                     if (Is_Desert_Square(col, row - 1, plane) == 0 && row - 1 >= 0) mask += 2;
-                    if (Is_Desert_Square(col + 1, row - 1, plane) == 0 && col + 1 < MAP_WIDTH && row - 1 >= 0) mask += 4;
+                    if (Is_Desert_Square(col + 1, row - 1, plane) == 0 && col + 1 < MAP_WIDTH
+                        && row - 1 >= 0)
+                        mask += 4;
                     if (Is_Desert_Square(col + 1, row, plane) == 0 && col + 1 < MAP_WIDTH) mask += 8;
-                    if (Is_Desert_Square(col + 1, row + 1, plane) == 0 && col + 1 < MAP_WIDTH && row + 1 < MAP_HEIGHT) mask += 16;
+                    if (Is_Desert_Square(col + 1, row + 1, plane) == 0 && col + 1 < MAP_WIDTH
+                        && row + 1 < MAP_HEIGHT)
+                        mask += 16;
                     if (Is_Desert_Square(col, row + 1, plane) == 0 && row + 1 < MAP_HEIGHT) mask += 32;
-                    if (Is_Desert_Square(col - 1, row + 1, plane) == 0 && col - 1 >= 0 && row + 1 < MAP_HEIGHT) mask += 64;
+                    if (Is_Desert_Square(col - 1, row + 1, plane) == 0 && col - 1 >= 0
+                        && row + 1 < MAP_HEIGHT)
+                        mask += 64;
                     if (Is_Desert_Square(col - 1, row, plane) == 0 && col - 1 >= 0) mask += 128;
                     if (mask > 0) {
-                        square_terrain[plane][row][col] = terrain_types[mask] + TERRAIN_FIRST_DESERT_EDGE - TERRAIN_FIRST_SHORE;
+                        square_terrain[plane][row][col] = terrain_types[mask] + TERRAIN_FIRST_DESERT_EDGE
+                            - TERRAIN_FIRST_SHORE;
                     } else {
                         square_terrain[plane][row][col] = TERRAIN_DESERT;
                     }
@@ -1592,7 +1619,9 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
                     if (square_terrain[plane][row][wrapped_col] != TERRAIN_TUNDRA
                         && (square_terrain[plane][row][wrapped_col] < TERRAIN_FIRST_TUNDRA_EDGE
                             || square_terrain[plane][row][wrapped_col] > NUM_TERRAINS)) mask += 128;
-                    if (mask > 0) square_terrain[plane][row][col] = terrain_types[0][mask] + TERRAIN_FIRST_TUNDRA_EDGE - TERRAIN_FIRST_SHORE;
+                    if (mask > 0)
+                        square_terrain[plane][row][col] = terrain_types[0][mask] + TERRAIN_FIRST_TUNDRA_EDGE
+                            - TERRAIN_FIRST_SHORE;
                 }
             }
         }
@@ -1634,7 +1663,9 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
                          || (square_terrain[plane][row][col - 1] >= TERRAIN_FIRST_HILLS_EDGE
                              && square_terrain[plane][row][col - 1] <= TERRAIN_LAST_HILLS_EDGE))
                         && col - 1 >= 0) mask += 128;
-                    if (mask > 0) square_terrain[plane][row][col] = terrain_types[1][mask] + TERRAIN_FIRST_HILLS_EDGE - TERRAIN_FIRST_MOUNTAIN_EDGE;
+                    if (mask > 0)
+                        square_terrain[plane][row][col] = terrain_types[1][mask] + TERRAIN_FIRST_HILLS_EDGE
+                            - TERRAIN_FIRST_MOUNTAIN_EDGE;
                 }
             }
         }
@@ -1787,7 +1818,8 @@ int far Try_Lay_River(int plane)
             unused_last = step;
             tries++;
             if (tries > 30) return 0;
-        } while (square_terrain_specials[plane][next_y][next_x] != 0 || Is_Mountain_Square(next_x, next_y, plane) == 1 ||
+        } while (square_terrain_specials[plane][next_y][next_x] != 0
+            || Is_Mountain_Square(next_x, next_y, plane) == 1 ||
                  Is_Hills_Square(next_x, next_y, plane) == 1 || Node_At_Square(next_x, next_y, plane) == 1 ||
                  Is_Desert_Square(next_x, next_y, plane) == 1);
         if (Is_River_Square(next_x, next_y, plane) == 1) done = 1;
@@ -2271,65 +2303,66 @@ int far Place_Neutral_Cities(int plane)
     register int n;
 
     tries = 0;
-    /* the gotos are the original's: merged case labels compile without their jumps. On Arcanus the
-       roll gives 0-8, so cases 9-12 never come up */
+    /* on Arcanus the roll gives 0-8, so cases 9-12 never come up */
     for (n = 1; n < 200; n++) {
         if (plane == PLANE_ARCANUS) {
             switch (Roll_Die(9) - 1) {
             case 0:
-            landmass_barbarian:
-                landmass_races[n] = 0;      /* Barbarian */
+                landmass_races[n] = RACE_BARBARIAN;
                 break;
             case 1:
-                landmass_races[n] = 5;      /* Gnoll */
+                landmass_races[n] = RACE_GNOLL;
                 break;
             case 2:
-                landmass_races[n] = 6;      /* Halfling */
+                landmass_races[n] = RACE_HALFLING;
                 break;
             case 3:
-                goto landmass_high_men;
+                landmass_races[n] = RACE_HIGH_MEN;
+                break;
             case 4:
-                goto landmass_high_men;
+                landmass_races[n] = RACE_HIGH_MEN;
+                break;
             case 5:
-                landmass_races[n] = 9;      /* Klackon */
+                landmass_races[n] = RACE_KLACKON;
                 break;
             case 6:
-                landmass_races[n] = 10;     /* Lizardman */
+                landmass_races[n] = RACE_LIZARDMAN;
                 break;
             case 7:
-                goto landmass_nomad;
+                landmass_races[n] = RACE_NOMAD;
+                break;
             case 8:
-                landmass_races[n] = 12;     /* Orc */
+                landmass_races[n] = RACE_ORC;
                 break;
             case 9:
-                goto landmass_barbarian;
+                landmass_races[n] = RACE_BARBARIAN;
+                break;
             case 10:
-                goto landmass_high_men;
+                landmass_races[n] = RACE_HIGH_MEN;
+                break;
             case 11:
-            landmass_nomad:
-                landmass_races[n] = 11;     /* Nomad */
+                landmass_races[n] = RACE_NOMAD;
                 break;
             case 12:
-            landmass_high_men:
-                landmass_races[n] = 8;      /* High Men */
+                landmass_races[n] = RACE_HIGH_MEN;
                 break;
             }
         } else {
             switch (Roll_Die(5) - 1) {
             case 0:
-                landmass_races[n] = 1;      /* Beastmen */
+                landmass_races[n] = RACE_BEASTMEN;
                 break;
             case 1:
-                landmass_races[n] = 2;      /* Dark Elf */
+                landmass_races[n] = RACE_DARK_ELF;
                 break;
             case 2:
-                landmass_races[n] = 3;      /* Draconian */
+                landmass_races[n] = RACE_DRACONIAN;
                 break;
             case 3:
-                landmass_races[n] = 4;      /* Dwarven */
+                landmass_races[n] = RACE_DWARVEN;
                 break;
             case 4:
-                landmass_races[n] = 13;     /* Troll */
+                landmass_races[n] = RACE_TROLL;
                 break;
             }
         }
@@ -2374,7 +2407,6 @@ int far Place_Neutral_Cities(int plane)
         if (plane == PLANE_ARCANUS) {
             switch (Roll_Die(9) - 1) {
             case 0:
-            city_barbarian:
                 city_list[city_count].race = RACE_BARBARIAN;
                 break;
             case 1:
@@ -2390,7 +2422,8 @@ int far Place_Neutral_Cities(int plane)
                     city_list[city_count].race = RACE_HIGH_MEN;
                 break;
             case 4:
-                goto city_high_men;
+                city_list[city_count].race = RACE_HIGH_MEN;
+                break;
             case 5:
                 city_list[city_count].race = RACE_KLACKON;
                 break;
@@ -2398,20 +2431,21 @@ int far Place_Neutral_Cities(int plane)
                 city_list[city_count].race = RACE_LIZARDMAN;
                 break;
             case 7:
-                goto city_nomad;
+                city_list[city_count].race = RACE_NOMAD;
+                break;
             case 8:
                 city_list[city_count].race = RACE_ORC;
                 break;
             case 9:
-                goto city_barbarian;
+                city_list[city_count].race = RACE_BARBARIAN;
+                break;
             case 10:
-                goto city_high_men;
+                city_list[city_count].race = RACE_HIGH_MEN;
+                break;
             case 11:
-            city_nomad:
                 city_list[city_count].race = RACE_NOMAD;
                 break;
             case 12:
-            city_high_men:
                 city_list[city_count].race = RACE_HIGH_MEN;
                 break;
             }
@@ -2503,15 +2537,18 @@ int far Place_Neutral_Cities(int plane)
         case 2:
             city_list[city_count].buildings[BUILDING_BARRACKS] = BUILT;
         }
-        for (forbidden = 0; forbidden < magic_exe_race_types[city_list[city_count].race].num_forbidden_buildings; forbidden++)
-            city_list[city_count].buildings[magic_exe_race_types[city_list[city_count].race].forbidden_buildings[forbidden]] = NOT_BUILT;
+        for (forbidden = 0; forbidden
+            < magic_exe_race_types[city_list[city_count].race].num_forbidden_buildings; forbidden++)
+            city_list[city_count].buildings[magic_exe_race_types[city_list[city_count].race]
+                .forbidden_buildings[forbidden]] = NOT_BUILT;
         /* drop buildings whose prerequisites the city lacks, then mark those they replace */
         for (i = 1; i <= 35; i++) {
             if (city_list[city_count].buildings[i] == BUILT) {
                 if (magic_exe_building_data[i].building_1_or_terrain > 100) {
                     if (city_list[city_count].buildings[magic_exe_building_data[i].building_1_or_terrain] == NOT_BUILT)
                         city_list[city_count].buildings[i] = NOT_BUILT;
-                } else if (city_list[city_count].buildings[magic_exe_building_data[i].building_1_or_terrain] == NOT_BUILT ||
+                } else if (city_list[city_count].buildings[magic_exe_building_data[i].building_1_or_terrain]
+                    == NOT_BUILT ||
                            city_list[city_count].buildings[magic_exe_building_data[i].building_2] == NOT_BUILT) {
                     city_list[city_count].buildings[i] = NOT_BUILT;
                 }
@@ -2527,34 +2564,49 @@ int far Place_Neutral_Cities(int plane)
         melee_unit_type = 0;
         for (i = 40; i < 154; i++) {
             if (magic_exe_unit_types[i].race == (int)city_list[city_count].race &&
-                (magic_exe_unit_types[i].building_1_or_portrait == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == BUILT ||
+                (magic_exe_unit_types[i].building_1_or_portrait == 0
+                || city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == BUILT
+                ||
                  city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == REPLACED) &&
-                (magic_exe_unit_types[i].building_2_or_slots == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == BUILT ||
+                (magic_exe_unit_types[i].building_2_or_slots == 0
+                || city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == BUILT ||
                  city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == REPLACED) &&
-                (magic_exe_unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
-                (magic_exe_unit_types[i].ranged_attack_type == RANGED_NONE || magic_exe_unit_types[i].ranged_attack_type >= RANGED_THROWN))
+                (magic_exe_unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0
+                && magic_exe_unit_types[i].construction == 0
+                && magic_exe_unit_types[i].transport_capacity == 0 &&
+                (magic_exe_unit_types[i].ranged_attack_type == RANGED_NONE
+                || magic_exe_unit_types[i].ranged_attack_type >= RANGED_THROWN))
                 melee_unit_type = i;
         }
         ranged_unit_type = 0;
         for (i = 40; i < 154; i++) {
             if (magic_exe_unit_types[i].race == (int)city_list[city_count].race &&
-                (magic_exe_unit_types[i].building_1_or_portrait == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == BUILT ||
+                (magic_exe_unit_types[i].building_1_or_portrait == 0
+                || city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == BUILT
+                ||
                  city_list[city_count].buildings[magic_exe_unit_types[i].building_1_or_portrait] == REPLACED) &&
-                (magic_exe_unit_types[i].building_2_or_slots == 0 || city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == BUILT ||
+                (magic_exe_unit_types[i].building_2_or_slots == 0
+                || city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == BUILT ||
                  city_list[city_count].buildings[magic_exe_unit_types[i].building_2_or_slots] == REPLACED) &&
-                (magic_exe_unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
-                magic_exe_unit_types[i].ranged_attack_type > 0 && magic_exe_unit_types[i].ranged_attack_type < RANGED_THROWN)
+                (magic_exe_unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0
+                && magic_exe_unit_types[i].construction == 0
+                && magic_exe_unit_types[i].transport_capacity == 0 &&
+                magic_exe_unit_types[i].ranged_attack_type > 0
+                && magic_exe_unit_types[i].ranged_attack_type < RANGED_THROWN)
                 ranged_unit_type = i;
         }
         /* a quarter of the population (at most 9) of each, the melee unit type in place of a missing ranged one */
         for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
-            Create_Unit(melee_unit_type, PLAYER_NEUTRAL, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
+            Create_Unit(melee_unit_type, PLAYER_NEUTRAL, city_list[city_count].x, city_list[city_count].y,
+                city_list[city_count].plane, city_count);
         if (ranged_unit_type == 0) {
             for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
-                Create_Unit(melee_unit_type, PLAYER_NEUTRAL, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
+                Create_Unit(melee_unit_type, PLAYER_NEUTRAL, city_list[city_count].x,
+                    city_list[city_count].y, city_list[city_count].plane, city_count);
         } else {
             for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
-                Create_Unit(ranged_unit_type, PLAYER_NEUTRAL, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
+                Create_Unit(ranged_unit_type, PLAYER_NEUTRAL, city_list[city_count].x,
+                    city_list[city_count].y, city_list[city_count].plane, city_count);
         }
         Pick_City_Name(city_list[city_count].race, &city_list[city_count]);
         city_count++;
@@ -2667,7 +2719,8 @@ void far Build_Neutral_City_Roads(int plane)
     }
 
     for (city = 0; city < city_count; city++) {
-        square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] = square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] | SQUARE_ROAD;
+        square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] =
+            square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] | SQUARE_ROAD;
         /* BUG: on Myrror the cities' squares get a plain road, not an enchanted one, and the last path
            square looked at gets the enchantment instead (or, if none was, x 60 and y 40, past the end of
            Myrror's square_flags). x and y still hold that path square, not the city's square. Fixed in
@@ -2683,8 +2736,10 @@ void far Build_Neutral_City_Roads(int plane)
 void far Build_Plane_Block_Exits(int plane)
 {
     Map_EMM_Data();     /* square_movement_costs lies in expanded memory */
-    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][1], (unsigned char far *)(walking_block_exits + plane * 96));
-    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][5], (unsigned char far *)(sailing_block_exits + plane * 96));
+    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][1],
+        (unsigned char far *)(walking_block_exits + plane * 96));
+    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][5],
+        (unsigned char far *)(sailing_block_exits + plane * 96));
 }
 
 /* Clears the plane's terrain specials and square_flags, then at every 4th (Arcanus) or 3rd (Myrror)
@@ -2811,19 +2866,15 @@ int far Random_Hills_Terrain_Special(int plane)
         roll = Roll_Die(18);
     else
         roll = Roll_Die(10) + 10;
-    /* the gotos are the original's: merged case labels compile without their jumps */
     switch (roll) {
     case 1: case 2: case 3: case 4: case 5:
-    iron_ore:
         special = SPECIAL_IRON_ORE; break;
-    case 6: case 7: case 8: goto silver_ore;
-    case 9: case 10: goto coal;
-    case 11: goto iron_ore;
+    case 6: case 7: case 8: special = SPECIAL_SILVER_ORE; break;
+    case 9: case 10: special = SPECIAL_COAL; break;
+    case 11: special = SPECIAL_IRON_ORE; break;
     case 12:
-    coal:
         special = SPECIAL_COAL; break;
     case 13:
-    silver_ore:
         special = SPECIAL_SILVER_ORE; break;
     case 14: case 15: case 16: case 17:
         special = SPECIAL_GOLD_ORE; break;
@@ -2845,23 +2896,18 @@ int far Random_Mountain_Terrain_Special(int plane)
         roll = Roll_Die(18);
     else
         roll = Roll_Die(10) + 10;
-    /* the gotos are the original's: merged case labels compile without their jumps */
     switch (roll) {
     case 1: case 2: case 3:
-    iron_ore:
         special = SPECIAL_IRON_ORE; break;
-    case 4: case 5: goto silver_ore;
-    case 6: case 7: case 8: case 9: goto coal;
-    case 10: goto gold_ore;
-    case 11: goto iron_ore;
+    case 4: case 5: special = SPECIAL_SILVER_ORE; break;
+    case 6: case 7: case 8: case 9: special = SPECIAL_COAL; break;
+    case 10: special = SPECIAL_GOLD_ORE; break;
+    case 11: special = SPECIAL_IRON_ORE; break;
     case 12:
-    silver_ore:
         special = SPECIAL_SILVER_ORE; break;
     case 13:
-    coal:
         special = SPECIAL_COAL; break;
     case 14: case 15:
-    gold_ore:
         special = SPECIAL_GOLD_ORE; break;
     case 16: case 17: case 18:
         special = SPECIAL_MITHRIL_ORE; break;

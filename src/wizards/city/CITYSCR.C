@@ -31,7 +31,8 @@ unsigned char city_spells_dissipated[20];    /* city_list indices */
 char global_spells_dissipated;    /* 1 if the player's global spells dissipated this turn */
 int screen_transition;    /* the next page flip, a TRANSITION_ constant */
 struct Path_Cache_Entry far *path_cache;
-unsigned far *ai_square_threats[2];    /* per plane, y * 60 + x: others' unit and lair guard strength / 10 (bits 0-13), 0x4000 owner at peace, 0x8000 city, lair or node */
+unsigned far *ai_square_threats[2];    /* per plane, y * 60 + x: others' unit and lair guard strength / 10
+                                          (bits 0-13), 0x4000 owner at peace, 0x8000 city, lair or node */
 char far *city_area_squares;
 char far *shared_city_area_squares;
 struct Path_Map far *path_map;
@@ -64,7 +65,7 @@ char far *coastal_square_x[2];
 int ai_num_groups;
 int far *ai_group_units[80];    /* per group: its units' unit_list indices, -1 for one already under orders */
 signed char far *ai_group_sizes;    /* per group: entries in ai_group_units */
-signed char far *ai_group_types;    /* per group: 0 left alone, 1 on a free square, 3 on a square with an ai_square_threats value, 4 at its own fortress */
+signed char far *ai_group_types;    /* per group: GROUP_TYPE_ constants */
 signed char far *ai_group_plane;
 signed char far *ai_group_y;
 signed char far *ai_group_x;
@@ -76,13 +77,17 @@ int contxxx_emm_handle;
 struct Overland_Unit far *unit_list;
 struct Player_Hero far *player_heroes;
 struct Wizard_Record wizard_records[5];
-char unused_neutral_record_head[22];    /* wizard_records[5] (the neutrals'), portrait through capital_race; only saved and loaded */
+char unused_neutral_record_head[22];    /* wizard_records[5] (the neutrals'), portrait through capital_race;
+                                           only saved and loaded */
 char unused_neutral_banner;    /* banner of player 5, the neutrals, whose wizard record follows wizard_records; 5 */
 char unused_neutral_after_banner[49];    /* wizard_records[5] at pad17 to 0x48; only saved and loaded */
-int rampaging_monsters_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 50 - 5 * game_difficulty monsters leave a lair */
+int rampaging_monsters_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 50 - 5 * game_difficulty
+                                      monsters leave a lair */
 char unused_neutral_after_rampaging[6];    /* wizard_records[5] at 0x4A to 0x50; only saved and loaded */
 int raiders_counter;    /* grows by 1 to game_difficulty + 1 a turn; at 30 raiders leave a neutral city */
-char unused_neutral_after_raiders[530];    /* wizard_records[5] at 0x52 to 0x264, where ai_target_landmass_arcanus_buf begins; only saved and loaded */
+char unused_neutral_after_raiders[530];    /* wizard_records[5] at 0x52 to 0x264, where
+                                              ai_target_landmass_arcanus_buf begins; only saved and loaded
+                                              */
 int ai_target_landmass_arcanus_buf[6];
 int ai_target_landmass_myrror_buf[6];
 int ai_landmass_plan_countdown_buf[8];
@@ -624,7 +629,8 @@ void far Draw_City_Screen(void)
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     Set_Minimap_Size(58, 30);
-    Scroll_And_Draw_Map_View(215, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
+    Scroll_And_Draw_Map_View(215, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x,
+        map_view_target_y, human_player);
     Draw_City_Map_Overlays();
     Reset_Window();
     Draw_Picture(0, 0, city_screen_background_picture);
@@ -679,7 +685,8 @@ void far Draw_City_Screen_Details(void)
         unused_help_region14_entry = 0x300;
         strcat(text_buf, " (Plague)");
     }
-    if (random_events->population_boom_status == EVENT_STATUS_LASTING && random_events->population_boom_city == cur_city) {
+    if (random_events->population_boom_status == EVENT_STATUS_LASTING &&
+        random_events->population_boom_city == cur_city) {
         unused_help_region14_entry = 769;
         strcat(text_buf, " (Pop. Boom)");
     }
@@ -719,7 +726,8 @@ void far Draw_City_Screen_Details(void)
     Set_Font_Colors(0, font_colors);
     Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
-    if (production_turns_left > 0 && city_list[cur_city].producing != BUILDING_HOUSING && city_list[cur_city].producing != BUILDING_TRADE_GOODS) {
+    if (production_turns_left > 0 && city_list[cur_city].producing != BUILDING_HOUSING &&
+        city_list[cur_city].producing != BUILDING_TRADE_GOODS) {
         Draw_Number_Right(286, 140, production_turns_left);
         if (production_turns_left > 1)
             strcpy(text_buf, "Turns");
@@ -904,9 +912,11 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
     y = y + ((43 - height) / 2 - top);
     Copy_Shown_Page_To_Back_Page();
     if (completed_building == BUILDING_CITY_WALLS)
-        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, city_walls_build_picture, x, y, 0, 0);
+        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8,
+            city_walls_build_picture, x, y, 0, 0);
     else
-        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, building_pictures[building], x, y, 0, 0);
+        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8,
+            building_pictures[building], x, y, 0, 0);
     Play_Background_Music();
     Start_Building_Dissolve();
     city_screen_new_building = building;
@@ -1036,9 +1046,11 @@ void far Load_Producing_Unit_Figure(void)
  * solid box of its largest frame, to centre it by in the city screen's production box and the
  * build screen's panel.
  */
-void far Draw_Building_To_Bitmap(int city, register int building, int *left, int *top, int *width, int *height, register unsigned bitmap)
+void far Draw_Building_To_Bitmap(int city, register int building, int *left, int *top, int *width,
+    int *height, register unsigned bitmap)
 {
-    int start_frame, num_frames, best_left, best_top, best_width, best_height, frame_left, frame_top, frame_height, frame_width, frame;
+    int start_frame, num_frames, best_left, best_top, best_width, best_height, frame_left, frame_top,
+        frame_height, frame_width, frame;
 
     switch (building) {
     case BUILDING_TRADE_GOODS:

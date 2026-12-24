@@ -7,7 +7,8 @@ void far Queue_New_Contact_Greetings(void)
     int wizard;
 
     for (wizard = 1; wizard < num_players; wizard++) {
-        if (wizard_records[human_player].greeting_state[wizard] == 0 && wizard_records[human_player].contacted[wizard] == 1) {
+        if (wizard_records[human_player].greeting_state[wizard] == 0 &&
+            wizard_records[human_player].contacted[wizard] == 1) {
             wizard_records[human_player].greeting_state[wizard] = 1;
             wizard_records[human_player].treaty[wizard] = TREATY_NONE;
             wizard_records[wizard].treaty[human_player] = TREATY_NONE;
@@ -57,13 +58,17 @@ int far Choose_Diplomacy_Messages(void)
             wizard_records[0].diplomacy_message[wizard] = wizard_records[wizard].personality + MESSAGE_GREETING;
         } else if (wizard_records[0].pending_proposal[wizard] != 0) {
             wizard_records[0].diplomacy_message[wizard] = MESSAGE_OFFERS_GOLD_FOR_WAR;
-        } else if (wizard_records[0].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR || wizard_records[0].diplomacy_message[wizard] == MESSAGE_ENDS_TREATY ||
-                   wizard_records[0].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_FROM_BOREDOM || wizard_records[0].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_TIRED_OF_PEACE) {
+        } else if (wizard_records[0].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR ||
+            wizard_records[0].diplomacy_message[wizard] == MESSAGE_ENDS_TREATY ||
+                   wizard_records[0].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_FROM_BOREDOM ||
+                   wizard_records[0].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_TIRED_OF_PEACE) {
             /* a declaration of war or a broken treaty already pending is kept */
         } else {
             diplomacy_wizard = wizard;
             lowest_interest = Lowest_Diplomacy_Interest();
-            mood = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + lowest_interest + personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
+            mood = wizard_records[0].hidden_relations[diplomacy_wizard] +
+                wizard_records[0].relations[diplomacy_wizard] + lowest_interest +
+                personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
             /* BUG: a friendly wizard all but never proposes a treaty, peace or spell exchange to the
                human, and one too hostile to talk still does. The test lets the wizard act only at
                mood + relations below -100, counting relations twice and the wrong way round, where
@@ -80,7 +85,8 @@ int far Choose_Diplomacy_Messages(void)
                     } else {
                         wizard_records[0].diplomacy_message[wizard] = MESSAGE_NONE;
                     }
-                } else if (wizard_records[0].treaty[wizard] == TREATY_WAR && Roll_Die(100) + 30 < wizard_records[0].peace_interest[wizard]) {
+                } else if (wizard_records[0].treaty[wizard] == TREATY_WAR &&
+                    Roll_Die(100) + 30 < wizard_records[0].peace_interest[wizard]) {
                     Consider_War_Or_Propose_Peace(wizard);
                 } else {
                     if (wizard_records[0].threats[wizard] == 0) chance += 3;
@@ -139,15 +145,21 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
     if (target == human_player && game_turn < 100) return 0;
     if (wizard_records[target].treaty[wizard] >= TREATY_WAR) return 0;
     /* the war test again, as the game's code has it */
-    if (!(wizard_records[target].treaty[wizard] < TREATY_WAR && wizard_records[target].contacted[wizard] == 1 && wizard_fortresses[target].active != 0)) return 0;
+    if (!(wizard_records[target].treaty[wizard] < TREATY_WAR &&
+        wizard_records[target].contacted[wizard] == 1 && wizard_fortresses[target].active != 0))
+        return 0;
     /* only the human (wizard 0) has peace treaty turns to wait out */
-    if (wizard_records[wizard].personality == PERSONALITY_CHAOTIC && Roll_Die(300) <= game_difficulty && (target != 0 || wizard_records[target].peace_turns[wizard] < 1)) {
+    if (wizard_records[wizard].personality == PERSONALITY_CHAOTIC && Roll_Die(300) <= game_difficulty &&
+        (target != 0 || wizard_records[target].peace_turns[wizard] < 1)) {
         wizard_records[target].diplomacy_message[wizard] = MESSAGE_DECLARES_WAR_FROM_BOREDOM;
         wizard_records[target].diplomacy_reaction[wizard] = 2000;
         Declare_War(wizard, target);
     } else {
         /* a Militarist or Expansionist that is not Lawful compares armies */
-        if (Roll_Die(20) == 1 && (wizard_records[wizard].objective == OBJECTIVE_MILITARIST || wizard_records[wizard].objective == OBJECTIVE_EXPANSIONIST) && wizard_records[wizard].personality != PERSONALITY_LAWFUL && (target != 0 || wizard_records[target].peace_turns[wizard] < 1)) {
+        if (Roll_Die(20) == 1 && (wizard_records[wizard].objective == OBJECTIVE_MILITARIST ||
+            wizard_records[wizard].objective == OBJECTIVE_EXPANSIONIST) &&
+            wizard_records[wizard].personality != PERSONALITY_LAWFUL &&
+            (target != 0 || wizard_records[target].peace_turns[wizard] < 1)) {
             /* LATENT BUG: wizard's army would be weighed with a leftover value added to its units'
                cost. target_cost is zeroed twice and wizard_cost not at all; nothing sets it off, as
                Fortress_Landmass_Unit_Costs zeroes both before anything else. Fixed in CP 1.60
@@ -162,7 +174,9 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
                 if (wizard_cost > 0) modifier = (int)(100L * target_cost / wizard_cost) - 50;
                 else modifier = 100;
             }
-            score = wizard_records[target].relations[wizard] + modifier + personality_relation_bonus[wizard_records[wizard].personality] + wizard_records[target].hidden_relations[wizard];
+            score = wizard_records[target].relations[wizard] + modifier +
+                personality_relation_bonus[wizard_records[wizard].personality] +
+                wizard_records[target].hidden_relations[wizard];
             if (score <= -150) Break_Treaty_Or_Declare_War(target, wizard);
         }
         if (Roll_Die(20) == 1 && (target != 0 || wizard_records[target].peace_turns[wizard] < 1)) {
@@ -179,7 +193,9 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
                 if (wizard_cost > 0) modifier = (int)(100L * target_cost / wizard_cost) - 50;
                 else modifier = 100;
             }
-            score = wizard_records[target].relations[wizard] + modifier + personality_relation_bonus[wizard_records[wizard].personality] + wizard_records[target].hidden_relations[wizard];
+            score = wizard_records[target].relations[wizard] + modifier +
+                personality_relation_bonus[wizard_records[wizard].personality] +
+                wizard_records[target].hidden_relations[wizard];
             if (score <= -150) Break_Treaty_Or_Declare_War(target, wizard);
         }
     }
@@ -187,7 +203,11 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
         /* BUG: a computer wizard turns on another computer wizard because the human is at war with
            its ally, not because the other wizard is. The test reads the human's wars,
            wizard_records[0].treaty[i], where target's are meant. Fixed in CP 1.60 (W090DIPL). */
-        if (wizard_records[0].treaty[i] == TREATY_WAR && wizard_records[wizard].treaty[i] == TREATY_ALLIANCE && wizard_records[target].peace_turns[wizard] < 1 && Roll_Die(10) == 1 && wizard_records[wizard].treaty[target] != TREATY_ALLIANCE) Break_Treaty_Or_Declare_War(target, wizard);
+        if (wizard_records[0].treaty[i] == TREATY_WAR &&
+            wizard_records[wizard].treaty[i] == TREATY_ALLIANCE &&
+            wizard_records[target].peace_turns[wizard] < 1 && Roll_Die(10) == 1 &&
+            wizard_records[wizard].treaty[target] != TREATY_ALLIANCE)
+            Break_Treaty_Or_Declare_War(target, wizard);
     }
     if (game_difficulty < DIFFICULTY_NORMAL) return 0;
     /* no more wars on the human than the difficulty level; it counts the human's wars for a computer target too */
@@ -210,7 +230,8 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
  */
 int far Break_Treaty_Or_Declare_War(int target, int wizard)
 {
-    if (wizard_records[target].treaty[wizard] == TREATY_ALLIANCE || wizard_records[target].treaty[wizard] == TREATY_WIZARD_PACT) {
+    if (wizard_records[target].treaty[wizard] == TREATY_ALLIANCE ||
+        wizard_records[target].treaty[wizard] == TREATY_WIZARD_PACT) {
         if (game_difficulty < DIFFICULTY_NORMAL) return 0;
         if ((wizard_records[target].treaty[wizard] == TREATY_ALLIANCE &&
              (Roll_Die(4) == 1 || (Roll_Die(2) == 1 && wizard_records[wizard].objective == OBJECTIVE_EXPANSIONIST))) ||
@@ -308,7 +329,8 @@ int far React_To_Units_Near_Cities(int wizard, int intruder)
         for (city = 0; city < city_count && !found; city++) {
             if (city_list[city].owner != wizard) continue;
             if (unit_list[unit].plane == city_list[city].plane || unit_list[unit].in_tower == 1) {
-                distance = Wrapped_Distance(unit_list[unit].x, unit_list[unit].y, city_list[city].x, city_list[city].y, MAP_WIDTH);
+                distance = Wrapped_Distance(unit_list[unit].x, unit_list[unit].y, city_list[city].x,
+                    city_list[city].y, MAP_WIDTH);
                 if (distance < 3) {
                     near_city = city;
                     found = 1;
@@ -317,7 +339,8 @@ int far React_To_Units_Near_Cities(int wizard, int intruder)
         }
     }
     if (near_city != -1) {
-        if (wizard_records[intruder].treaty[wizard] == TREATY_ALLIANCE || wizard_records[intruder].treaty[wizard] == TREATY_WIZARD_PACT) {
+        if (wizard_records[intruder].treaty[wizard] == TREATY_ALLIANCE ||
+            wizard_records[intruder].treaty[wizard] == TREATY_WIZARD_PACT) {
             if (wizard_records[intruder].border_warnings[wizard] == 0) {
                 loss = Roll_Die(5);
                 Change_Relations(-loss, intruder, wizard, MESSAGE_TROOPS_NEAR_CITY, near_city, 0);
@@ -361,8 +384,8 @@ void far Count_Down_Peace_Turns(void)
     }
 }
 
-/* Each turn, raises every wizard's treaty, spell exchange and peace interest toward each other wizard by 10 while below 100.
-   Changed in CP 1.60 (W094DIPL): the treaty and exchange interests rise by 5 each turn instead of
+/* Each turn, raises every wizard's treaty, spell exchange and peace interest toward each other wizard by 10
+   while below 100. Changed in CP 1.60 (W094DIPL): the treaty and exchange interests rise by 5 each turn instead of
    10. */
 void far Raise_Diplomacy_Interests(void)
 {

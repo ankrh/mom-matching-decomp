@@ -56,7 +56,8 @@ int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
         /* BUG: a computer wizard's Summon Champion is shown to the human as "Hero Summoned", not
            "Champion Summoned". kind is not tested here, so Run_Summoning_Screen gets -2 or -3,
            never -20 or -30. */
-        if (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 && wizard_records[0].contacted[player] == 1) {
+        if (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0
+            && wizard_records[0].contacted[player] == 1) {
             if (hero_stats[player][hero].abilities & HERO_FEMALE)
                 Run_Summoning_Screen(-3, 3, player);
             else
@@ -293,7 +294,8 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
        Add_Unit's limit no unit is made, but its result goes unchecked and the routine returns 1
        all the same. Hire offers stop at 947 units and the summonings at 950 and 980, but
        Roll_Lair_Treasure checks no unit limit for a prisoner. */
-    Add_Unit(unit_type, player, wizard_fortresses[player].x, wizard_fortresses[player].y, wizard_fortresses[player].plane, -1);
+    Add_Unit(unit_type, player, wizard_fortresses[player].x, wizard_fortresses[player].y,
+        wizard_fortresses[player].plane, -1);
     unit_list[unit_count - 1].finished = 0;
     unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
     unit_list[unit_count - 1].hero_idx = hero_slot;
@@ -308,13 +310,15 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
             unit_list[unit_count - 1].experience = player_heroes[unit_type].experience;
             unit_list[unit_count - 1].level = Calc_Unit_Level(unit_count - 1);
         } else {
-            Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[player].heroes[hero_slot].name, player * 35 + unit_type, 1, 13);
+            Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[player].heroes[hero_slot].name,
+                player * 35 + unit_type, 1, 13);
             /* a dead hero's level is stored as -(level + 1) */
             unit_list[unit_count - 1].level = abs(hero_stats[player][unit_type].level) - 1;
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
     } else {
-        Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[player].heroes[hero_slot].name, player * 35 + unit_type, 1, 13);
+        Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[player].heroes[hero_slot].name,
+            player * 35 + unit_type, 1, 13);
         if (hero_stats[player][unit_type].level > 6)
             hero_stats[player][unit_type].level = 6;
         unit_list[unit_count - 1].level = hero_stats[player][unit_type].level;
@@ -381,7 +385,8 @@ int far Cast_Resurrection(register int player)
             Make_Room_In_Group(unit_count - 1);
             Load_Spell_Animation(SPELL_RESURRECTION);
             Load_Spell_Sound(SPELL_RESURRECTION);
-            Play_Overland_Spell_Animation(wizard_records[player].summoning_circle_x, wizard_records[player].summoning_circle_y, wizard_records[player].summoning_circle_plane);
+            Play_Overland_Spell_Animation(wizard_records[player].summoning_circle_x,
+                wizard_records[player].summoning_circle_y, wizard_records[player].summoning_circle_plane);
             unit_list[unit_count - 1].finished = 0;
             unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
             if (player == 0) {
@@ -695,7 +700,8 @@ void far Great_Wasting_Corrupt_Land(int player)
             if (Square_Has_Corruption(x, y, plane))
                 ok = 0;
             if (ok == 1)
-                square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_CORRUPTION;  /* not |=: that compiles differently */
+                /* not |=: that compiles differently */
+                square_flags[plane][y][x] = square_flags[plane][y][x] | SQUARE_CORRUPTION;
         }
     }
 }
@@ -845,7 +851,8 @@ void far Cast_Floating_Island(int player_arg)
             Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
-        Add_Unit(spell_data[SPELL_FLOATING_ISLAND].effect.w, player, x, y, plane, -1);     /* Floating Island's unit type */
+        /* Floating Island's unit type */
+        Add_Unit(spell_data[SPELL_FLOATING_ISLAND].effect.w, player, x, y, plane, -1);
     }
 }
 
@@ -1014,7 +1021,8 @@ int far Cast_Spell_Of_Return(int player_arg)
     Mark_Space(screen_space);
     if (player == 0) {
         do
-            picked = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &city, &y, &plane, &screen_x, &screen_y, "Spell of Return");
+            picked = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &city, &y, &plane, &screen_x, &screen_y,
+                "Spell of Return");
         while (picked == 0);
     } else
         /* BUG: a banished computer wizard with no units in its cities spends its Spell of Return

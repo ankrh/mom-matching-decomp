@@ -46,7 +46,9 @@ void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
     int j, unit, type, num_able;
     long item_enchantments;
     int num_flying, num_swimming;
-    int move_flags[6] = {1, ABILITY_FORESTER, ABILITY_MOUNTAINEER, ABILITY_SWIMMING, ABILITY_SAILING, ABILITY_FLYING};  /* [0] unused */
+    /* [0] unused */
+    int move_flags[6] = {1, ABILITY_FORESTER, ABILITY_MOUNTAINEER, ABILITY_SWIMMING, ABILITY_SAILING,
+        ABILITY_FLYING};
     register int i;
 
     num_flying = 0;
@@ -67,34 +69,67 @@ void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
             if (((char)unit_types[type].movement_flags & move_flags[i]) == ABILITY_FORESTER) move_types[i] = 1;
             if (((char)unit_types[type].movement_flags & move_flags[i]) == ABILITY_MOUNTAINEER) move_types[i] = 1;
             if (((char)unit_types[type].movement_flags & move_flags[i]) == ABILITY_SAILING) move_types[i] = 1;
-            if (((char)unit_types[type].movement_flags & move_flags[i]) == ABILITY_FLYING && unit_types[type].transport_capacity > 0) move_types[i] = 1;
+            if (((char)unit_types[type].movement_flags & move_flags[i]) == ABILITY_FLYING &&
+                unit_types[type].transport_capacity > 0)
+                move_types[i] = 1;
             /* Path Finding, by enchantment or item */
-            if (move_flags[i] == ABILITY_FORESTER && ((unit_list[unit].enchantments & ENCHANTMENT_PATH_FINDING) || (item_enchantments & ENCHANTMENT_PATH_FINDING))) move_types[i] = 1;
-            if (move_flags[i] == ABILITY_MOUNTAINEER && ((unit_list[unit].enchantments & ENCHANTMENT_PATH_FINDING) || (item_enchantments & ENCHANTMENT_PATH_FINDING))) move_types[i] = 1;
+            if (move_flags[i] == ABILITY_FORESTER &&
+                ((unit_list[unit].enchantments & ENCHANTMENT_PATH_FINDING) ||
+                (item_enchantments & ENCHANTMENT_PATH_FINDING)))
+                move_types[i] = 1;
+            if (move_flags[i] == ABILITY_MOUNTAINEER &&
+                ((unit_list[unit].enchantments & ENCHANTMENT_PATH_FINDING) ||
+                (item_enchantments & ENCHANTMENT_PATH_FINDING)))
+                move_types[i] = 1;
             /* Wind Walking; a transport with Flight or Wind Walking */
-            if (move_flags[i] == ABILITY_FLYING && ((unit_list[unit].enchantments & ENCHANTMENT_WIND_WALKING) || (unit_types[type].abilities & ABILITY_WIND_WALKING))) move_types[i] = 1;
-            if (move_flags[i] == ABILITY_FLYING && (unit_list[unit].enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) && unit_types[type].transport_capacity > 0) move_types[i] = 1;
+            if (move_flags[i] == ABILITY_FLYING &&
+                ((unit_list[unit].enchantments & ENCHANTMENT_WIND_WALKING) ||
+                (unit_types[type].abilities & ABILITY_WIND_WALKING)))
+                move_types[i] = 1;
+            if (move_flags[i] == ABILITY_FLYING && (unit_list[unit].enchantments & (ENCHANTMENT_FLIGHT |
+                ENCHANTMENT_WIND_WALKING)) && unit_types[type].transport_capacity > 0)
+                move_types[i] = 1;
             /* the unit's own move type, unless it is non corporeal (by ability or Wraith Form) */
             if (((char)unit_types[type].movement_flags & move_flags[i]) == move_flags[i]) {
                 num_able++;
                 if (move_flags[i] == ABILITY_SWIMMING) num_swimming++;
                 if (move_flags[i] == ABILITY_FLYING) num_flying++;
-                if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM)) num_able--;
+                if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) ||
+                    (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) ||
+                    (item_enchantments & ENCHANTMENT_WRAITH_FORM))
+                    num_able--;
                 /* BUG: a flying unit and a Forester or Mountaineer in Wraith Form cannot cross
                    water together, though each can alone. The || Wraith Form tests stand outside the
                    test for flying, so such a unit is taken off num_swimming for each move type of
                    its own. Fixed in CP 1.60 (W398FIX). */
-                if ((move_flags[i] == ABILITY_FLYING && (unit_types[type].abilities & ABILITY_NON_CORPOREAL)) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM)) num_swimming--;
+                if ((move_flags[i] == ABILITY_FLYING &&
+                    (unit_types[type].abilities & ABILITY_NON_CORPOREAL)) ||
+                    (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) ||
+                    (item_enchantments & ENCHANTMENT_WRAITH_FORM))
+                    num_swimming--;
             }
             /* BUG: a non corporeal unit with Water Walking takes a unit that cannot cross water
                over it. It is counted twice here, once for each. Fixed in CP 1.60 (W398FIX). */
             /* Water Walking or non corporeal: swims */
-            if (move_flags[i] == ABILITY_SWIMMING && ((unit_list[unit].enchantments & ENCHANTMENT_WATER_WALKING) || (item_enchantments & ENCHANTMENT_WATER_WALKING))) { num_able++; num_swimming++; }
-            if (move_flags[i] == ABILITY_SWIMMING && ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM))) { num_able++; num_swimming++; }
+            if (move_flags[i] == ABILITY_SWIMMING &&
+                ((unit_list[unit].enchantments & ENCHANTMENT_WATER_WALKING) ||
+                (item_enchantments & ENCHANTMENT_WATER_WALKING))) { num_able++; num_swimming++; }
+            if (move_flags[i] == ABILITY_SWIMMING &&
+                ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) ||
+                (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) ||
+                (item_enchantments & ENCHANTMENT_WRAITH_FORM))) { num_able++; num_swimming++; }
             /* Flight or Wind Walking, or Chaos Channels' Demon Wings: flies, and is not counted as swimming too */
-            if (move_flags[i] == ABILITY_FLYING && ((unit_list[unit].enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) || (item_enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) || ((char)unit_list[unit].mutations & MUTATION_DEMON_WINGS) == MUTATION_DEMON_WINGS)) {
+            if (move_flags[i] == ABILITY_FLYING && ((unit_list[unit].enchantments & (ENCHANTMENT_FLIGHT |
+                ENCHANTMENT_WIND_WALKING)) ||
+                (item_enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) ||
+                ((char)unit_list[unit].mutations & MUTATION_DEMON_WINGS) == MUTATION_DEMON_WINGS)) {
                 num_able++; num_flying++;
-                if ((unit_list[unit].enchantments & ENCHANTMENT_WATER_WALKING) || (item_enchantments & ENCHANTMENT_WATER_WALKING) || (unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) || (item_enchantments & ENCHANTMENT_WRAITH_FORM)) num_swimming--;
+                if ((unit_list[unit].enchantments & ENCHANTMENT_WATER_WALKING) ||
+                    (item_enchantments & ENCHANTMENT_WATER_WALKING) ||
+                    (unit_types[type].abilities & ABILITY_NON_CORPOREAL) ||
+                    (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM) ||
+                    (item_enchantments & ENCHANTMENT_WRAITH_FORM))
+                    num_swimming--;
             }
         }
         if (num_able >= num_units) move_types[i] = 1;
@@ -113,7 +148,9 @@ void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
     for (j = 0; j < num_units; j++) {
         unit = units[j];
         type = unit_list[unit].unit_type;
-        if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM)) num_able++;
+        if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) ||
+            (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM))
+            num_able++;
     }
     if (num_able == num_units) { move_types[1] = 1; move_types[2] = 1; }
 }
@@ -128,7 +165,9 @@ int far Unit_Is_Flying(int unit)
     result = 0;
     type = unit_list[unit].unit_type;
     if (((char)unit_types[type].movement_flags & ABILITY_FLYING) == ABILITY_FLYING) result = 1;
-    if ((unit_list[unit].enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) != 0 || ((char)unit_list[unit].mutations & MUTATION_DEMON_WINGS) == MUTATION_DEMON_WINGS) result = 1;
+    if ((unit_list[unit].enchantments & (ENCHANTMENT_FLIGHT | ENCHANTMENT_WIND_WALKING)) != 0 ||
+        ((char)unit_list[unit].mutations & MUTATION_DEMON_WINGS) == MUTATION_DEMON_WINGS)
+        result = 1;
     return result;
 }
 
@@ -140,7 +179,9 @@ int far Unit_Has_Wind_Walking(register int unit)
 
     result = 0;
     type = unit_list[unit].unit_type;
-    if ((unit_list[unit].enchantments & ENCHANTMENT_WIND_WALKING) || (unit_types[type].abilities & ABILITY_WIND_WALKING)) result = 1;
+    if ((unit_list[unit].enchantments & ENCHANTMENT_WIND_WALKING) ||
+        (unit_types[type].abilities & ABILITY_WIND_WALKING))
+        result = 1;
     return result;
 }
 
@@ -184,8 +225,8 @@ int far Unit_Can_Swim(register int unit)
     return result;
 }
 
-/* Always 0: the hero-item check paired with Unit_Has_Wind_Walking, as Items_Give_Water_Walking is with Unit_Can_Cross_Water and
-   Items_Give_Flight with Unit_Is_Flying; no item power gives Wind Walking. */
+/* Always 0: the hero-item check paired with Unit_Has_Wind_Walking, as Items_Give_Water_Walking is with
+   Unit_Can_Cross_Water and Items_Give_Flight with Unit_Is_Flying; no item power gives Wind Walking. */
 int far Items_Give_Wind_Walking(int unused_unit)
 {
     return 0;
@@ -225,7 +266,9 @@ int far Unit_Has_Invisibility(register int unit)
         unused_flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & ENCHANTMENT_INVISIBILITY) return 1;
     }
-    if ((unit_list[unit].enchantments & ENCHANTMENT_INVISIBILITY) || (unit_types[unit_list[unit].unit_type].abilities & ABILITY_INVISIBILITY)) return 1;
+    if ((unit_list[unit].enchantments & ENCHANTMENT_INVISIBILITY) ||
+        (unit_types[unit_list[unit].unit_type].abilities & ABILITY_INVISIBILITY))
+        return 1;
     return 0;
 }
 
@@ -256,7 +299,9 @@ int far Unit_Is_Non_Corporeal(register int unit)
     long unused_flags;  /* stored and never read, as the bytes show */
 
     type = unit_list[unit].unit_type;
-    if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) || (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM)) return 1;
+    if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) ||
+        (unit_list[unit].enchantments & ENCHANTMENT_WRAITH_FORM))
+        return 1;
     if (unit_list[unit].hero_idx != -1) {
         unused_flags = Apply_Hero_Items(unit, battle_unit);
         if (battle_unit->item_enchantments & ENCHANTMENT_WRAITH_FORM) return 1;

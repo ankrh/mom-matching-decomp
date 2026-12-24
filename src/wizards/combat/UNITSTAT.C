@@ -61,7 +61,8 @@ long far Apply_Hero_Items(int unit_idx, struct Battle_Unit far *unit)
                 unit->range = unit->range + 3;
                 unit->range_bonus = unit->range_bonus + 3;
             }
-            if (((long)item_list[item].powers & POWER_GIANT_STRENGTH) > 0 && item_list[item].type == ITEM_AXE && unit->ranged_attack_type == RANGED_THROWN) {
+            if (((long)item_list[item].powers & POWER_GIANT_STRENGTH) > 0
+                && item_list[item].type == ITEM_AXE && unit->ranged_attack_type == RANGED_THROWN) {
                 unit->range = unit->range + 1;
                 unit->range_bonus = unit->range_bonus + 1;
             }
@@ -78,25 +79,34 @@ void far Apply_Item_Enchantments(int item, struct Battle_Unit far *unit)
     long enchantments;
 
     enchantments = 0;
-    if (((long)item_list[item].powers & POWER_CLOAK_OF_FEAR) > 0) enchantments = enchantments | ENCHANTMENT_CLOAK_OF_FEAR;
+    if (((long)item_list[item].powers & POWER_CLOAK_OF_FEAR) > 0)
+        enchantments = enchantments | ENCHANTMENT_CLOAK_OF_FEAR;
     if (((long)item_list[item].powers & POWER_WRAITH_FORM) > 0) enchantments = enchantments | ENCHANTMENT_WRAITH_FORM;
     if (((long)item_list[item].powers & POWER_REGENERATION) > 0) enchantments = enchantments | ENCHANTMENT_REGENERATION;
     if (((long)item_list[item].powers & POWER_PATH_FINDING) > 0) enchantments = enchantments | ENCHANTMENT_PATH_FINDING;
-    if (((long)item_list[item].powers & POWER_WATER_WALKING) > 0) enchantments = enchantments | ENCHANTMENT_WATER_WALKING;
-    if (((long)item_list[item].powers & POWER_RESIST_ELEMENTS) > 0) enchantments = enchantments | ENCHANTMENT_RESIST_ELEMENTS;
-    if (((long)item_list[item].powers & POWER_ELEMENTAL_ARMOR) > 0) enchantments = enchantments | ENCHANTMENT_ELEMENTAL_ARMOR;
+    if (((long)item_list[item].powers & POWER_WATER_WALKING) > 0)
+        enchantments = enchantments | ENCHANTMENT_WATER_WALKING;
+    if (((long)item_list[item].powers & POWER_RESIST_ELEMENTS) > 0)
+        enchantments = enchantments | ENCHANTMENT_RESIST_ELEMENTS;
+    if (((long)item_list[item].powers & POWER_ELEMENTAL_ARMOR) > 0)
+        enchantments = enchantments | ENCHANTMENT_ELEMENTAL_ARMOR;
     if (((long)item_list[item].powers & POWER_ENDURANCE) > 0) enchantments = enchantments | ENCHANTMENT_ENDURANCE;
     if (((long)item_list[item].powers & POWER_INVISIBILITY) > 0) enchantments = enchantments | ENCHANTMENT_INVISIBILITY;
     if (((long)item_list[item].powers & POWER_FLIGHT) > 0) enchantments = enchantments | ENCHANTMENT_FLIGHT;
     if (((long)item_list[item].powers & POWER_RESIST_MAGIC) > 0) enchantments = enchantments | ENCHANTMENT_RESIST_MAGIC;
-    if (((long)item_list[item].powers & POWER_GUARDIAN_WIND) > 0) enchantments = enchantments | ENCHANTMENT_GUARDIAN_WIND;
-    if (((long)item_list[item].powers & POWER_MAGIC_IMMUNITY) > 0) enchantments = enchantments | ENCHANTMENT_MAGIC_IMMUNITY;
+    if (((long)item_list[item].powers & POWER_GUARDIAN_WIND) > 0)
+        enchantments = enchantments | ENCHANTMENT_GUARDIAN_WIND;
+    if (((long)item_list[item].powers & POWER_MAGIC_IMMUNITY) > 0)
+        enchantments = enchantments | ENCHANTMENT_MAGIC_IMMUNITY;
     if (((long)item_list[item].powers & POWER_TRUE_SIGHT) > 0) enchantments = enchantments | ENCHANTMENT_TRUE_SIGHT;
     if (((long)item_list[item].powers & POWER_BLESS) > 0) enchantments = enchantments | ENCHANTMENT_BLESS;
     if (((long)item_list[item].powers & POWER_LIONHEART) > 0) enchantments = enchantments | ENCHANTMENT_LIONHEART;
-    if (((long)item_list[item].powers & POWER_PLANAR_TRAVEL) > 0) enchantments = enchantments | ENCHANTMENT_PLANAR_TRAVEL;
-    if (((long)item_list[item].powers & POWER_RIGHTEOUSNESS) > 0) enchantments = enchantments | ENCHANTMENT_RIGHTEOUSNESS;
-    if (((long)item_list[item].powers & POWER_INVULNERABILITY) > 0) enchantments = enchantments | ENCHANTMENT_INVULNERABILITY;
+    if (((long)item_list[item].powers & POWER_PLANAR_TRAVEL) > 0)
+        enchantments = enchantments | ENCHANTMENT_PLANAR_TRAVEL;
+    if (((long)item_list[item].powers & POWER_RIGHTEOUSNESS) > 0)
+        enchantments = enchantments | ENCHANTMENT_RIGHTEOUSNESS;
+    if (((long)item_list[item].powers & POWER_INVULNERABILITY) > 0)
+        enchantments = enchantments | ENCHANTMENT_INVULNERABILITY;
     if (((long)item_list[item].powers & POWER_HOLY_AVENGER) > 0) enchantments = enchantments | ENCHANTMENT_BLESS;
     unit->item_enchantments = unit->item_enchantments | enchantments;
 }
@@ -139,8 +149,12 @@ int far Unit_Hit_Points(int unit_idx)
     if (unit_list[unit_idx].enchantments & ENCHANTMENT_LIONHEART) hit_points += 3;
     if (unit_list[unit_idx].hero_idx > -1) {
         if (level > 0) hit_points++;
-        if (hero_stats[unit_list[unit_idx].owner][unit_list[unit_idx].unit_type].abilities & HERO_CONSTITUTION) hit_points += level + 1;
-        if (hero_stats[unit_list[unit_idx].owner][unit_list[unit_idx].unit_type].abilities & HERO_SUPER_CONSTITUTION) hit_points += (level + 1) * 3 / 2;
+        if (hero_stats[unit_list[unit_idx].owner]
+            [unit_list[unit_idx].unit_type].abilities & HERO_CONSTITUTION)
+            hit_points += level + 1;
+        if (hero_stats[unit_list[unit_idx].owner]
+            [unit_list[unit_idx].unit_type].abilities & HERO_SUPER_CONSTITUTION)
+            hit_points += (level + 1) * 3 / 2;
         if (level > 1) hit_points++;
         if (level > 3) hit_points++;
     }
@@ -174,7 +188,9 @@ int far Battle_Unit_Hit_Points(struct Battle_Unit far *unit)
     /* BUG: in combat a normal unit of a wizard with Crusade has the hit points of a level above
        the one Crusade gives it. unit_list[unit_idx].level is Calc_Unit_Level's, which already
        adds Crusade's level; this adds it again. Fixed in CP 1.60 (W432FIX). */
-    if (wizard_records[unit->owner].enchantments[GLOBAL_CRUSADE] > 0 && !(unit_types[unit_list[unit_idx].unit_type].abilities & ABILITY_FANTASTIC)) level++;
+    if (wizard_records[unit->owner].enchantments[GLOBAL_CRUSADE] > 0
+        && !(unit_types[unit_list[unit_idx].unit_type].abilities & ABILITY_FANTASTIC))
+        level++;
     hit_points = unit_types[unit_list[unit_idx].unit_type].hit_points;
     if (enchantments & ENCHANTMENT_BLACK_CHANNELS) {
         hit_points++;
@@ -186,8 +202,12 @@ int far Battle_Unit_Hit_Points(struct Battle_Unit far *unit)
     }
     if (unit_list[unit_idx].hero_idx > -1) {
         if (level > 0) hit_points++;
-        if (hero_stats[unit_list[unit_idx].owner][unit_list[unit_idx].unit_type].abilities & HERO_CONSTITUTION) hit_points += level + 1;
-        if (hero_stats[unit_list[unit_idx].owner][unit_list[unit_idx].unit_type].abilities & HERO_SUPER_CONSTITUTION) hit_points += (level + 1) * 3 / 2;
+        if (hero_stats[unit_list[unit_idx].owner]
+            [unit_list[unit_idx].unit_type].abilities & HERO_CONSTITUTION)
+            hit_points += level + 1;
+        if (hero_stats[unit_list[unit_idx].owner]
+            [unit_list[unit_idx].unit_type].abilities & HERO_SUPER_CONSTITUTION)
+            hit_points += (level + 1) * 3 / 2;
         if (level > 1) hit_points++;
         if (level > 3) hit_points++;
     }
@@ -276,7 +296,8 @@ void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)
     unit->animated_moving = 0;
     if (unit_list[unit_idx].hero_idx > -1) {
         if (wizard_records[unit_list[unit_idx].owner].heroes[unit_list[unit_idx].hero_idx].items[0] > -1) {
-            item_charges = item_list[wizard_records[unit_list[unit_idx].owner].heroes[unit_list[unit_idx].hero_idx].items[0]].charges;
+            item_charges = item_list[wizard_records[unit_list[unit_idx].owner]
+                .heroes[unit_list[unit_idx].hero_idx].items[0]].charges;
         } else {
             item_charges = 0;
         }
@@ -370,7 +391,9 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
        BUG: a Holy Weapon cast in combat gives neither +1 To Hit nor magic weapons. Casting it
        sets it in combat_enchantments, which this test leaves out, and Apply_Combat_Effects
        passes it to Apply_Unit_Enchantments, which has no Holy Weapon case. */
-    if ((wizard_records[unit_list[unit_idx].owner].enchantments[GLOBAL_HOLY_ARMS] > 0 && !(unit->abilities & ABILITY_FANTASTIC) && (mutations & MUTATION_UNDEAD) == 0) || (enchantments & ENCHANTMENT_HOLY_WEAPON)) {
+    if ((wizard_records[unit_list[unit_idx].owner].enchantments[GLOBAL_HOLY_ARMS] > 0
+        && !(unit->abilities & ABILITY_FANTASTIC) && (mutations & MUTATION_UNDEAD) == 0)
+        || (enchantments & ENCHANTMENT_HOLY_WEAPON)) {
         unit->combat_enchantments = unit->combat_enchantments | ENCHANTMENT_HOLY_WEAPON;
         unit->melee_to_hit = unit->melee_to_hit + 1;
         if (unit->ranged_attack_type == RANGED_THROWN || unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS
@@ -378,7 +401,8 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
         if (unit->weapon_quality == 0) unit->weapon_quality = 1;
     }
     /* a fantastic creature's attacks are magical */
-    if (((unit->abilities & ABILITY_FANTASTIC) || unit->race > RACE_TROLL) && unit->weapon_quality == 0) unit->weapon_quality = 1;
+    if (((unit->abilities & ABILITY_FANTASTIC) || unit->race > RACE_TROLL) && unit->weapon_quality == 0)
+        unit->weapon_quality = 1;
     /* Non Corporeal walks on water */
     if (unit->abilities & ABILITY_NON_CORPOREAL) unit->movement_flags = unit->movement_flags | ABILITY_SWIMMING;
     Apply_Unit_Enchantments(unit, enchantments, mutations);
@@ -427,7 +451,8 @@ void far Apply_Unit_Enchantments(struct Battle_Unit far *unit, long enchantments
         unit->resistance_bonus = unit->resistance_bonus + 1;
         unit->race = RACE_DEATH;
         unit->abilities = unit->abilities | ABILITY_FANTASTIC;
-        unit->immunities = unit->immunities | (ABILITY_POISON_IMMUNITY | ABILITY_COLD_IMMUNITY | ABILITY_ILLUSIONS_IMMUNITY);
+        unit->immunities = unit->immunities | (ABILITY_POISON_IMMUNITY | ABILITY_COLD_IMMUNITY
+            | ABILITY_ILLUSIONS_IMMUNITY);
     }
     if (enchantments & ENCHANTMENT_IRON_SKIN) {
         unit->defense = unit->defense + 5;
@@ -463,7 +488,9 @@ void far Apply_Unit_Enchantments(struct Battle_Unit far *unit, long enchantments
     if (enchantments & ENCHANTMENT_ELDRITCH_WEAPON) {
         unit->melee_attack_flags = unit->melee_attack_flags | ABILITY_ELDRITCH_WEAPON;
         if (unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
-            || unit->ranged_attack_type == RANGED_THROWN) unit->ranged_attack_flags = unit->ranged_attack_flags | ABILITY_ELDRITCH_WEAPON;
+            || unit->ranged_attack_type
+            == RANGED_THROWN) unit->ranged_attack_flags = unit->ranged_attack_flags
+            | ABILITY_ELDRITCH_WEAPON;
         if (unit->weapon_quality == 0) unit->weapon_quality = 1;
     }
     /* Chaos Channels: Demon Skin, Demon Wings or Fire Breath, each making a Chaos creature */
@@ -516,7 +543,9 @@ void far Apply_Level_Bonuses(int unit_idx, struct Battle_Unit far *unit)
     int level;
 
     level = unit_list[unit_idx].level;
-    if (((unit_list[unit_idx].enchantments & ENCHANTMENT_HEROISM) || (unit->combat_enchantments & ENCHANTMENT_HEROISM)) && level < 3) level = 3;
+    if (((unit_list[unit_idx].enchantments & ENCHANTMENT_HEROISM)
+        || (unit->combat_enchantments & ENCHANTMENT_HEROISM)) && level < 3)
+        level = 3;
     if (unit_list[unit_idx].hero_idx > -1) {
         if (level > 0) {
             unit->resistance++;
@@ -607,11 +636,14 @@ void far Apply_Hero_Abilities(int unit_idx, struct Battle_Unit far *unit)
     unit_type = unit_list[unit_idx].unit_type;
     if ((hero_stats[owner][unit_type].abilities & HERO_NOBLE) || wizard_records[owner].famous > 0) unit->upkeep = 0;
     if (hero_stats[owner][unit_type].abilities & HERO_AGILITY) unit->defense += unit_list[unit_idx].level + 1;
-    if (hero_stats[owner][unit_type].abilities & HERO_SUPER_AGILITY) unit->defense += (unit_list[unit_idx].level + 1) * 3 / 2;
+    if (hero_stats[owner][unit_type].abilities & HERO_SUPER_AGILITY)
+        unit->defense += (unit_list[unit_idx].level + 1) * 3 / 2;
     if (hero_stats[owner][unit_type].abilities & HERO_BLADEMASTER) unit->to_hit += (unit_list[unit_idx].level + 1) / 2;
-    if (hero_stats[owner][unit_type].abilities & HERO_SUPER_BLADEMASTER) unit->to_hit += (unit_list[unit_idx].level + 1) * 3 / 4;
+    if (hero_stats[owner][unit_type].abilities & HERO_SUPER_BLADEMASTER)
+        unit->to_hit += (unit_list[unit_idx].level + 1) * 3 / 4;
     if (hero_stats[owner][unit_type].abilities & HERO_MIGHT) unit->melee += unit_list[unit_idx].level + 1;
-    if (hero_stats[owner][unit_type].abilities & HERO_SUPER_MIGHT) unit->melee += (unit_list[unit_idx].level + 1) * 3 / 2;
+    if (hero_stats[owner][unit_type].abilities & HERO_SUPER_MIGHT)
+        unit->melee += (unit_list[unit_idx].level + 1) * 3 / 2;
     if ((hero_stats[owner][unit_type].abilities & HERO_ARCANE_POWER)
         && unit->ranged_attack_type / 10 == RANGED_KIND_MAGIC) unit->range += unit_list[unit_idx].level + 1;
     if ((hero_stats[owner][unit_type].abilities & HERO_SUPER_ARCANE_POWER)
@@ -680,12 +712,14 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     if (unit_list[unit_idx].hero_idx > -1) {
         for (slot = 0; slot < 3; slot++) {
             item = wizard_records[unit_list[unit_idx].owner].heroes[unit_list[unit_idx].hero_idx].items[slot];
-            if (item > -1 && (item_list[item].powers & POWER_HASTE)) unit->combat_spells = unit->combat_spells | COMBAT_SPELL_HASTE;
+            if (item > -1 && (item_list[item].powers & POWER_HASTE))
+                unit->combat_spells = unit->combat_spells | COMBAT_SPELL_HASTE;
         }
     }
     mutations = unit_list[unit->unit_idx].mutations;
     /* High Prayer, else Prayer */
-    if ((combat_wide_enchantments[COMBAT_WIDE_HIGH_PRAYER] == 1 && unit->owner == combat_attacker) || (combat_wide_enchantments[COMBAT_WIDE_HIGH_PRAYER + 1] == 1 && unit->owner == combat_defender)) {
+    if ((combat_wide_enchantments[COMBAT_WIDE_HIGH_PRAYER] == 1 && unit->owner == combat_attacker)
+        || (combat_wide_enchantments[COMBAT_WIDE_HIGH_PRAYER + 1] == 1 && unit->owner == combat_defender)) {
         unit->to_hit = unit->to_hit + 1;
         unit->to_block = unit->to_block + 1;
         unit->resistance = unit->resistance + 1;
@@ -698,7 +732,8 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
         unit->resistance_bonus = unit->resistance_bonus + 2;
         unit->defense = unit->defense + 2;
         unit->defense_bonus = unit->defense_bonus + 2;
-    } else if ((combat_wide_enchantments[COMBAT_WIDE_PRAYER] == 1 && unit->owner == combat_attacker) || (combat_wide_enchantments[COMBAT_WIDE_PRAYER + 1] == 1 && unit->owner == combat_defender)) {
+    } else if ((combat_wide_enchantments[COMBAT_WIDE_PRAYER] == 1 && unit->owner == combat_attacker)
+        || (combat_wide_enchantments[COMBAT_WIDE_PRAYER + 1] == 1 && unit->owner == combat_defender)) {
         unit->to_hit = unit->to_hit + 1;
         unit->to_block = unit->to_block + 1;
         unit->resistance = unit->resistance + 1;
@@ -706,7 +741,8 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     }
     /* True Light raises Life creatures and lowers Death ones; Darkness the other way round */
     if (unit->race == RACE_LIFE) {
-        if (combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT] != 0 || combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] != 0) {
+        if (combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT] != 0
+            || combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] != 0) {
             if (unit->melee > 0) {
                 unit->melee = unit->melee + 1;
                 unit->melee_bonus = unit->melee_bonus + 1;
@@ -720,7 +756,8 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
             unit->defense = unit->defense + 1;
             unit->defense_bonus = unit->defense_bonus + 1;
         }
-        if (combat_wide_enchantments[COMBAT_WIDE_DARKNESS] != 0 || combat_wide_enchantments[COMBAT_WIDE_DARKNESS + 1] != 0) {
+        if (combat_wide_enchantments[COMBAT_WIDE_DARKNESS] != 0
+            || combat_wide_enchantments[COMBAT_WIDE_DARKNESS + 1] != 0) {
             unit->melee = unit->melee - 1;
             unit->melee_penalty = unit->melee_penalty + 1;
             unit->range = unit->range - 1;
@@ -732,7 +769,8 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
         }
     }
     if (unit->race == RACE_DEATH) {
-        if (combat_wide_enchantments[COMBAT_WIDE_DARKNESS] != 0 || combat_wide_enchantments[COMBAT_WIDE_DARKNESS + 1] != 0) {
+        if (combat_wide_enchantments[COMBAT_WIDE_DARKNESS] != 0
+            || combat_wide_enchantments[COMBAT_WIDE_DARKNESS + 1] != 0) {
             if (unit->melee > 0) {
                 unit->melee = unit->melee + 1;
                 unit->melee_bonus = unit->melee_bonus + 1;
@@ -746,7 +784,8 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
             unit->defense = unit->defense + 1;
             unit->defense_bonus = unit->defense_bonus + 1;
         }
-        if (combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT] != 0 || combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] != 0) {
+        if (combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT] != 0
+            || combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] != 0) {
             unit->melee = unit->melee - 1;
             unit->melee_penalty = unit->melee_penalty + 1;
             unit->range = unit->range - 1;
@@ -759,7 +798,8 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     }
     /* Metal Fires, for a normal unit without Flame Blade */
     enchantments = unit_list[unit->unit_idx].enchantments | unit->combat_enchantments;
-    if (((combat_wide_enchantments[COMBAT_WIDE_METAL_FIRES] != 0 && unit->owner == combat_attacker) || (combat_wide_enchantments[COMBAT_WIDE_METAL_FIRES + 1] != 0 && unit->owner != combat_attacker))
+    if (((combat_wide_enchantments[COMBAT_WIDE_METAL_FIRES] != 0 && unit->owner == combat_attacker)
+        || (combat_wide_enchantments[COMBAT_WIDE_METAL_FIRES + 1] != 0 && unit->owner != combat_attacker))
         && !(unit->abilities & ABILITY_FANTASTIC) && !(enchantments & ENCHANTMENT_FLAME_BLADE)) {
         if (unit->melee > 0) {
             unit->melee = unit->melee + 1;
@@ -772,13 +812,19 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
         if (unit->weapon_quality == 0) unit->weapon_quality = 1;
     }
     /* Mass Invisibility */
-    if ((combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY] != 0 && unit->owner == combat_attacker) || (combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY + 1] != 0 && unit->owner != combat_attacker)) {
+    if ((combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY] != 0 && unit->owner == combat_attacker)
+        || (combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY + 1] != 0
+        && unit->owner != combat_attacker)) {
         unit->combat_enchantments = unit->combat_enchantments | ENCHANTMENT_INVISIBILITY;
     }
     /* Warp Reality spares Chaos creatures */
-    if ((combat_wide_enchantments[COMBAT_WIDE_WARP_REALITY] != 0 || combat_wide_enchantments[COMBAT_WIDE_WARP_REALITY + 1] != 0) && unit->race != RACE_CHAOS) unit->to_hit = unit->to_hit - 2;
+    if ((combat_wide_enchantments[COMBAT_WIDE_WARP_REALITY] != 0
+        || combat_wide_enchantments[COMBAT_WIDE_WARP_REALITY + 1] != 0) && unit->race != RACE_CHAOS)
+        unit->to_hit = unit->to_hit - 2;
     /* Black Prayer, cast by the other side */
-    if ((combat_wide_enchantments[COMBAT_WIDE_BLACK_PRAYER] != 0 && unit->owner != combat_attacker) || (combat_wide_enchantments[COMBAT_WIDE_BLACK_PRAYER + 1] != 0 && unit->owner == combat_attacker)) {
+    if ((combat_wide_enchantments[COMBAT_WIDE_BLACK_PRAYER] != 0 && unit->owner != combat_attacker)
+        || (combat_wide_enchantments[COMBAT_WIDE_BLACK_PRAYER + 1] != 0
+        && unit->owner == combat_attacker)) {
         unit->melee = unit->melee - 1;
         unit->range = unit->range - 1;
         unit->resistance = unit->resistance - 2;
@@ -863,7 +909,8 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     if (unit->range < 0) unit->range = 0;
     if (unit->defense < 0) unit->defense = 0;
     /* Web grounds a flyer */
-    if ((unit->combat_spells & COMBAT_SPELL_WEB) && (unit->movement_flags & ABILITY_FLYING)) unit->movement_flags = unit->movement_flags ^ ABILITY_FLYING;
+    if ((unit->combat_spells & COMBAT_SPELL_WEB) && (unit->movement_flags & ABILITY_FLYING))
+        unit->movement_flags = unit->movement_flags ^ ABILITY_FLYING;
     unit->hit_points = Battle_Unit_Hit_Points(unit);
 }
 /* Returns 1 if unit_list[unit_idx], with its hero items (loaded into battle_unit by Load_Battle_Unit),

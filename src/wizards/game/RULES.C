@@ -43,9 +43,11 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
     unit_list[unit_count].road_turns_left = -1;
     if (home_city >= 0 && home_city < 2000) {
         /* buildings: 1 built, 0 replaced by a better one */
-        if (city_list[home_city].buildings[BUILDING_FIGHTERS_GUILD] == BUILT || city_list[home_city].buildings[BUILDING_FIGHTERS_GUILD] == REPLACED)
+        if (city_list[home_city].buildings[BUILDING_FIGHTERS_GUILD] == BUILT
+            || city_list[home_city].buildings[BUILDING_FIGHTERS_GUILD] == REPLACED)
             unit_list[unit_count].experience = level_experience[1];
-        if (city_list[home_city].buildings[BUILDING_WAR_COLLEGE] == BUILT || city_list[home_city].buildings[BUILDING_WAR_COLLEGE] == REPLACED)
+        if (city_list[home_city].buildings[BUILDING_WAR_COLLEGE] == BUILT
+            || city_list[home_city].buildings[BUILDING_WAR_COLLEGE] == REPLACED)
             unit_list[unit_count].experience = level_experience[2];
         if ((signed char)city_list[home_city].city_spells[CITY_SPELL_ALTAR_OF_BATTLE] > 0)
             unit_list[unit_count].experience = level_experience[3];
@@ -81,7 +83,9 @@ int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_cit
         }
         if (wizard_records[owner].alchemy > 0 && unit_list[unit_count].mutations == 0)
             unit_list[unit_count].mutations = 1;  /* Magic Weapon */
-        if (wizard_records[owner].enchantments[GLOBAL_DOOM_MASTERY] > 0 && !(unit_types[unit_type].abilities & ABILITY_FANTASTIC))  /* Doom Mastery, normal units */
+        /* Doom Mastery, normal units */
+        if (wizard_records[owner].enchantments[GLOBAL_DOOM_MASTERY] > 0
+            && !(unit_types[unit_type].abilities & ABILITY_FANTASTIC))
             Apply_Chaos_Channels(unit_count);
         unit_list[unit_count].level = Calc_Unit_Level(unit_count);
     } else if (home_city < -1) {
@@ -218,8 +222,10 @@ retry:  /* a goto, not a loop: a for (;;) with break gives other code */
             else if (kind == 1) hero = Roll_Die(24) - 1;      /* Dwarf .. Warlock */
             else hero = Roll_Die(10) + 23;                    /* Unknown .. Chaos Warrior */
             if (hero_stats[player][hero].level >= 0
-                && ((hero != 27 && hero != 28) || wizard_records[player].spell_books[REALM_LIFE] > 0)    /* Priestess, Paladin: Life */
-                && ((hero != 29 && hero != 32) || wizard_records[player].spell_books[REALM_DEATH] > 0)    /* Black Knight, Necromancer: Death */
+                /* Priestess, Paladin: Life */
+                && ((hero != 27 && hero != 28) || wizard_records[player].spell_books[REALM_LIFE] > 0)
+                /* Black Knight, Necromancer: Death */
+                && ((hero != 29 && hero != 32) || wizard_records[player].spell_books[REALM_DEATH] > 0)
                 && (unit_types[hero].cost - 100) / 10 <= fame)
                 found = 1;
         } while (found == 0 && tries < max_tries);
@@ -293,7 +299,9 @@ int far Unit_Not_Fantastic_Or_Undead(int unit)
     int ok;
 
     ok = 1;
-    if ((unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) || (unit_list[unit].mutations & MUTATION_UNDEAD)) ok = 0;
+    if ((unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC)
+        || (unit_list[unit].mutations & MUTATION_UNDEAD))
+        ok = 0;
     return ok;
 }
 
@@ -316,7 +324,7 @@ void far Power_Cheat(void)
         for (realm = 0; realm <= 5; realm++) {
             for (j = 0; j < 40; j++) {
                 if (wizard_records[i].spell_status[realm][j] % 2 == 1)
-                    wizard_records[i].spell_status[realm][j] = 2;
+                    wizard_records[i].spell_status[realm][j] = SPELL_STATUS_KNOWN;
             }
         }
     }
@@ -345,7 +353,8 @@ int far Unit_Type_Rating(int unit_type)
     rating += Melee_Attack_Rating(unit_types[unit_type].melee, hit_points, unit_types[unit_type].figures,
                                   unit_types[unit_type].attack_flags,
                                   unit_types[unit_type].ranged_attack_type >= RANGED_THROWN
-                                      ? (hit_points = unit_types[unit_type].range, unit_types[unit_type].ranged_attack_type)
+                                      ? (hit_points = unit_types[unit_type].range,
+                                      unit_types[unit_type].ranged_attack_type)
                                       : (hit_points = 0, -1));
     return rating;
 }
@@ -391,8 +400,16 @@ void far Set_Unit_Type_Upkeep_And_Sounds(void)
     for (unit_type = 0; unit_type < UNIT_MAGIC_SPIRIT; unit_type++) {
         switch (unit_type) {
         /* the Spearmen of each of the 14 races */
-        case UNIT_BARBARIAN_SPEARMEN: case UNIT_BEASTMEN_SPEARMEN: case UNIT_DARK_ELF_SPEARMEN: case UNIT_DRACONIAN_SPEARMEN: case UNIT_DWARVEN_SWORDSMEN: case UNIT_GNOLL_SPEARMEN: case UNIT_HALFLING_SPEARMEN:
-        case UNIT_HIGH_ELF_SPEARMEN: case UNIT_HIGH_MEN_SPEARMEN: case UNIT_KLACKON_SPEARMEN: case UNIT_LIZARDMAN_SPEARMEN: case UNIT_NOMAD_SPEARMEN: case UNIT_ORC_SPEARMEN: case UNIT_TROLL_SPEARMEN:
+        case UNIT_BARBARIAN_SPEARMEN:
+            case UNIT_BEASTMEN_SPEARMEN:
+                case UNIT_DARK_ELF_SPEARMEN:
+                    case UNIT_DRACONIAN_SPEARMEN:
+                        case UNIT_DWARVEN_SWORDSMEN: case UNIT_GNOLL_SPEARMEN: case UNIT_HALFLING_SPEARMEN:
+        case UNIT_HIGH_ELF_SPEARMEN:
+            case UNIT_HIGH_MEN_SPEARMEN:
+                case UNIT_KLACKON_SPEARMEN:
+                    case UNIT_LIZARDMAN_SPEARMEN:
+                        case UNIT_NOMAD_SPEARMEN: case UNIT_ORC_SPEARMEN: case UNIT_TROLL_SPEARMEN:
             unit_types[unit_type].upkeep = 0;
             break;
         default:

@@ -1,6 +1,6 @@
 #include "GLOBALS.H"
 /* Fills the wizard's empty research choices with random spells it may research next (marking
-   each status 3), or with Spell of Mastery once none is left; sorts them, and after the first
+   each SPELL_STATUS_RESEARCH_CHOICE), or with Spell of Mastery once none is left; sorts them, and after the first
    turn has the wizard pick a spell to research if it has none. Returns the number of choices,
    not counting a Spell of Mastery added here. */
 int far Update_Research_Spells(int wizard)
@@ -20,7 +20,7 @@ int far Update_Research_Spells(int wizard)
     has_mastery = 0;
     candidates = Near_Allocate_First(200);
     List_Research_Candidates(wizard, candidates);
-    if (wizard_records[wizard].spell_status[5][12] == 2) {   /* Spell of Mastery known */
+    if (wizard_records[wizard].spell_status[5][12] == SPELL_STATUS_KNOWN) {   /* Spell of Mastery known */
         has_mastery = 1;
     } else {
         for (i = 0; i < num_slots; i++) {
@@ -40,7 +40,7 @@ int far Update_Research_Spells(int wizard)
                 wizard_records[wizard].research_spells[i] = candidates[pick];
                 index = (candidates[pick] - 1) % 40;
                 realm = (candidates[pick] - 1) / 40;
-                wizard_records[wizard].spell_status[realm][index] = 3;
+                wizard_records[wizard].spell_status[realm][index] = SPELL_STATUS_RESEARCH_CHOICE;
                 List_Research_Candidates(wizard, candidates);
                 break;
             }
@@ -76,7 +76,7 @@ int far Update_Research_Spells(int wizard)
     return num_choices;
 }
 
-/* Lists into list, counting them in scratch_count, the learnable spells (status 1) the wizard may next
+/* Lists into list, counting them in scratch_count, the learnable spells the wizard may next
    pick to research: in each colour realm those of its lowest rarity that has any, and of the
    Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any.
    Changed in CP 1.60 (IW100): Arcane spells are offered for research only while fewer than three
@@ -98,7 +98,7 @@ void far List_Research_Candidates(int wizard, int *list)
             if (index / 10 > rarity) {
                 break;
             }
-            if (wizard_records[wizard].spell_status[realm][index] == 1) {
+            if (wizard_records[wizard].spell_status[realm][index] == SPELL_STATUS_LEARNABLE) {
                 list[scratch_count] = realm * 40 + index + 1;
                 scratch_count++;
                 found = 1;
@@ -110,7 +110,7 @@ void far List_Research_Candidates(int wizard, int *list)
         if (found == 1 && (index == 3 || index == 8)) {
             break;
         }
-        if (wizard_records[wizard].spell_status[5][index] == 1) {
+        if (wizard_records[wizard].spell_status[5][index] == SPELL_STATUS_LEARNABLE) {
             list[scratch_count] = index + SPELL_MAGIC_SPIRIT;
             scratch_count++;
             found = 1;
@@ -170,7 +170,7 @@ int far Random_Treasure_Spell(int player, int rarity)
                     spell = Roll_Die(11) - 1;   /* any Arcane spell but Summon Champion and Spell of Mastery */
                 else
                     spell = (roll + i) % 10 + (rarity + step - 1) % num_rarities * 10;
-                if (wizard_records[player].spell_status[realm][spell] != 2) {
+                if (wizard_records[player].spell_status[realm][spell] != SPELL_STATUS_KNOWN) {
                     found = 1;
                     spell = realm * 40 + spell + 1;
                 }
@@ -189,7 +189,7 @@ int far Random_Treasure_Spell(int player, int rarity)
 
 /* The research cost of the spell for the wizard: -1 if the wizard's spell books in its realm
    cannot hold it (one book only common and uncommon spells, two up to rare), 0 if already known,
-   10% less if it is among the research choices (status 3), half again more if unknown (status 0).
+   10% less if it is among the research choices, half again more if unknown.
    Changed in CP 1.60 (IW101, W166DIPL): a spell's worth in trades and as treasure is its place in
    its realm plus 10 and five times its spell value, 5 less if it is among the research choices and
    5 more if it is unknown, at least 1, instead of its research cost. */
@@ -205,11 +205,11 @@ int far Wizard_Research_Cost(int wizard, int spell)
         return -1;
     if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 2 && index > 29)
         return -1;
-    if (wizard_records[wizard].spell_status[realm][index] == 2)
+    if (wizard_records[wizard].spell_status[realm][index] == SPELL_STATUS_KNOWN)
         return 0;
-    if (wizard_records[wizard].spell_status[realm][index] == 3)
+    if (wizard_records[wizard].spell_status[realm][index] == SPELL_STATUS_RESEARCH_CHOICE)
         cost = cost - cost / 10;
-    if (wizard_records[wizard].spell_status[realm][index] == 0)
+    if (wizard_records[wizard].spell_status[realm][index] == SPELL_STATUS_UNKNOWN)
         cost = cost + cost / 2;
     return cost;
 }
@@ -231,11 +231,13 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
     for (i = SPELL_EARTH_TO_MUD; i < SPELL_SPELL_OF_RETURN; i++) {
         realm = spell_data[i].realm;
         index = (i - 1) % 40;
-        if (realm != REALM_ARCANE && (wizard_records[wizard].spell_books[realm] == 0 || wizard_records[other_wizard].spell_books[realm] == 0)) {
+        if (realm != REALM_ARCANE && (wizard_records[wizard].spell_books[realm] == 0 ||
+            wizard_records[other_wizard].spell_books[realm] == 0)) {
             i += 39;   /* skip the rest of the realm */
             continue;
         }
-        if (wizard_records[other_wizard].spell_status[realm][index] != 2 || wizard_records[wizard].spell_status[realm][index] == 2)
+        if (wizard_records[other_wizard].spell_status[realm][index] != SPELL_STATUS_KNOWN ||
+            wizard_records[wizard].spell_status[realm][index] == SPELL_STATUS_KNOWN)
             continue;
         /* BUG: late in a game, a spell exchange or a fallen wizard's ruins can corrupt the game
            when the other wizard knows more than 60 spells the wizard lacks in Arcane and the realms
@@ -270,15 +272,33 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
 void far City_Attack_Spell_Relations(int caster, register int spell, register int city)
 {
     switch (spell) {
-    case SPELL_CHAOS_RIFT: Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
-    case SPELL_EVIL_PRESENCE: Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
-    case SPELL_CURSED_LANDS: Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
-    case SPELL_PESTILENCE: Change_Relations(-8, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
-    case SPELL_FAMINE: Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
-    case SPELL_EARTHQUAKE: Change_Relations(-9, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
-    case SPELL_CALL_THE_VOID: Change_Relations(-20, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
-    case SPELL_CORRUPTION: Change_Relations(-25, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
-    case SPELL_RAISE_VOLCANO: Change_Relations(-50, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell); break;
+    case SPELL_CHAOS_RIFT:
+        Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell);
+        break;
+    case SPELL_EVIL_PRESENCE:
+        Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell);
+        break;
+    case SPELL_CURSED_LANDS:
+        Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell);
+        break;
+    case SPELL_PESTILENCE:
+        Change_Relations(-8, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell);
+        break;
+    case SPELL_FAMINE:
+        Change_Relations(-5, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell);
+        break;
+    case SPELL_EARTHQUAKE:
+        Change_Relations(-9, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell);
+        break;
+    case SPELL_CALL_THE_VOID:
+        Change_Relations(-20, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell);
+        break;
+    case SPELL_CORRUPTION:
+        Change_Relations(-25, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell);
+        break;
+    case SPELL_RAISE_VOLCANO:
+        Change_Relations(-50, caster, city_list[city].owner, MESSAGE_WARNS_OF_CITY_SPELL, city, spell);
+        break;
     }
 }
 
@@ -303,7 +323,8 @@ void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
             Change_Relations(-12 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         /* Evil Omens, toward wizards with Life or Nature books */
-        if (spell == SPELL_EVIL_OMENS && (wizard_records[i].spell_books[REALM_LIFE] > 0 || wizard_records[i].spell_books[REALM_NATURE] > 0)) {
+        if (spell == SPELL_EVIL_OMENS && (wizard_records[i].spell_books[REALM_LIFE] > 0 ||
+            wizard_records[i].spell_books[REALM_NATURE] > 0)) {
             Change_Relations(-20 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_ZOMBIE_MASTERY) {
@@ -326,7 +347,8 @@ void far Enchantment_Spell_Relations(int caster, int spell, int divisor)
             Change_Relations(0 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         /* Nature's Wrath, toward wizards with Chaos or Death books */
-        if (spell == SPELL_NATURES_WRATH && (wizard_records[i].spell_books[REALM_CHAOS] > 0 || wizard_records[i].spell_books[REALM_DEATH] > 0)) {
+        if (spell == SPELL_NATURES_WRATH && (wizard_records[i].spell_books[REALM_CHAOS] > 0 ||
+            wizard_records[i].spell_books[REALM_DEATH] > 0)) {
             Change_Relations(-20 / divisor, caster, i, MESSAGE_WARNS_OF_GLOBAL_ENCHANTMENT, 0, spell);
         }
         if (spell == SPELL_HERB_MASTERY) {
@@ -453,14 +475,14 @@ void far Add_Spell_Book(int wizard, int realm)
         for (rarity = 0; rarity < 4; rarity++) {
             num_unknown = 0;
             for (index = 0; index < 10; index++) {
-                if (wizard_records[wizard].spell_status[realm][index + rarity * 10] == 0) {
+                if (wizard_records[wizard].spell_status[realm][index + rarity * 10] == SPELL_STATUS_UNKNOWN) {
                     unknown[num_unknown] = index + rarity * 10;
                     num_unknown++;
                 }
             }
             while (num_unknown > 0 && new_spells[num_books][rarity] > 0) {
                 pick = Roll_Die(num_unknown) - 1;
-                wizard_records[wizard].spell_status[realm][unknown[pick]] = 1;
+                wizard_records[wizard].spell_status[realm][unknown[pick]] = SPELL_STATUS_LEARNABLE;
                 Near_Delete_Record(pick, (char *)unknown, 2, num_unknown);
                 num_unknown--;
                 new_spells[num_books][rarity]--;

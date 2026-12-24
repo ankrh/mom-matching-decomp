@@ -85,10 +85,12 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
         } else if (battle_units[i].status == BATTLE_SITTING_OUT) {
             battle_units[i].status = BATTLE_DEAD;
         }
-        enchantments = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].item_enchantments;
+        enchantments = battle_units[i].combat_enchantments |
+            unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].item_enchantments;
         /* a possessed or bound unit is gone for good if the side controlling it won, and goes back
            to its owner's side otherwise */
-        if ((battle_units[i].combat_spells & COMBAT_SPELL_POSSESSION) || (battle_units[i].combat_spells & COMBAT_SPELL_CREATURE_BINDING)) {
+        if ((battle_units[i].combat_spells & COMBAT_SPELL_POSSESSION) ||
+            (battle_units[i].combat_spells & COMBAT_SPELL_CREATURE_BINDING)) {
             if (battle_units[i].owner == winner) {
                 battle_units[i].status = BATTLE_GONE;
             } else if (battle_units[i].owner == combat_attacker) {
@@ -103,7 +105,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
            battlefield stays with its army instead of going to its wizard's summoning circle. The
            test takes in status 1 too, so the unit is set back to 0 before the recall below.
            Fixed in CP 1.60 (IW088). */
-        if ((battle_units[i].status <= BATTLE_DEAD || battle_units[i].status == BATTLE_FLED || battle_units[i].status == BATTLE_RECALLED) &&
+        if ((battle_units[i].status <= BATTLE_DEAD || battle_units[i].status == BATTLE_FLED ||
+            battle_units[i].status == BATTLE_RECALLED) &&
             ((enchantments & ENCHANTMENT_REGENERATION) | (battle_units[i].abilities & ABILITY_REGENERATION))) {
             if (battle_units[i].owner == winner) {
                 battle_units[i].status = BATTLE_ACTIVE;
@@ -132,7 +135,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
     scratch_count = 0;
     for (i = 0; i < num_battle_units; i++) {
         /* a unit slain as undead rises to serve the winner, up to 9 units on the square */
-        if (battle_units[i].owner != winner && battle_units[i].status == BATTLE_UNDEAD && battle_units[i].race != RACE_DEATH &&
+        if (battle_units[i].owner != winner && battle_units[i].status == BATTLE_UNDEAD &&
+            battle_units[i].race != RACE_DEATH &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && num_alive < 9) {
             battle_units[i].figures = battle_units[i].max_figures;
             battle_units[i].front_figure_damage = 0;
@@ -140,7 +144,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
             unit_list[battle_units[i].unit_idx].y = combat_y;
             unit_list[battle_units[i].unit_idx].plane = combat_plane;
             unit_list[battle_units[i].unit_idx].owner = winner;
-            unit_list[battle_units[i].unit_idx].mutations = unit_list[battle_units[i].unit_idx].mutations | MUTATION_UNDEAD;
+            unit_list[battle_units[i].unit_idx].mutations = unit_list[battle_units[i].unit_idx].mutations |
+                MUTATION_UNDEAD;
             battle_units[i].owner = winner;
             battle_units[i].status = BATTLE_ACTIVE;
             num_undead++;
@@ -148,7 +153,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
             experience += 2;
         }
         /* Zombie Mastery makes the dead of the races into the winner's Zombies */
-        if (wizard_records[winner].enchantments[GLOBAL_ZOMBIE_MASTERY] > 0 && battle_units[i].status == BATTLE_DEAD && battle_units[i].race < RACE_ARCANE &&
+        if (wizard_records[winner].enchantments[GLOBAL_ZOMBIE_MASTERY] > 0 &&
+            battle_units[i].status == BATTLE_DEAD && battle_units[i].race < RACE_ARCANE &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && num_alive < 9) {
             if (battle_units[i].owner != winner) {
                 experience += 2;
@@ -199,7 +205,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 if (gold_looted < 0) {
                     gold_looted = 0;
                 }
-                wizard_records[winner].fame = wizard_records[winner].fame + gold_looted;  /* not +=: the bytes need it */
+                /* not +=: the bytes need it */
+                wizard_records[winner].fame = wizard_records[winner].fame + gold_looted;
                 if (winner == 0) {
                     scratch_count += gold_looted;
                 }
@@ -322,11 +329,13 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
     for (i = 0; i < num_battle_units; i++) {
         /* a lair's surviving monsters go back to guarding it, a new kind into a cleared second
            guard's place; the rest leave the map with the dead */
-        if (combat_target_type == COMBAT_TARGET_LAIR && winner == PLAYER_NEUTRAL && battle_units[i].owner == PLAYER_NEUTRAL && battle_units[i].status == BATTLE_ACTIVE) {
+        if (combat_target_type == COMBAT_TARGET_LAIR && winner == PLAYER_NEUTRAL &&
+            battle_units[i].owner == PLAYER_NEUTRAL && battle_units[i].status == BATTLE_ACTIVE) {
             if ((int)unit_list[battle_units[i].unit_idx].unit_type == lair_sites[combat_target_idx].guard1_unit_type) {
                 lair_sites[combat_target_idx].guard1_count = lair_sites[combat_target_idx].guard1_count + 1;
                 battle_units[i].status = BATTLE_DEAD;
-            } else if ((int)unit_list[battle_units[i].unit_idx].unit_type == lair_sites[combat_target_idx].guard2_unit_type) {
+            } else if ((int)unit_list[battle_units[i].unit_idx].unit_type ==
+                lair_sites[combat_target_idx].guard2_unit_type) {
                 lair_sites[combat_target_idx].guard2_count = lair_sites[combat_target_idx].guard2_count + 1;
                 battle_units[i].status = BATTLE_DEAD;
             } else if (guard2_free == 1) {
@@ -365,17 +374,23 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
             }
             if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
-                    if (wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j] > -1) {
+                    if (wizard_records[unit_list[battle_units[i].unit_idx].owner]
+                        .heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j] > -1) {
                         if (battle_units[i].status == BATTLE_GONE) {
-                            Destroy_Item(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
+                            Destroy_Item(wizard_records[unit_list[battle_units[i].unit_idx].owner]
+                                .heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
                         } else if (*(int *)num_items < 18) {
-                            ((int *)items)[*(int *)num_items] = wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j];
+                            ((int *)items)[*(int *)num_items] =
+                                wizard_records[unit_list[battle_units[i].unit_idx].owner]
+                                .heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j];
                             *(int *)num_items = *(int *)num_items + 1;
                         } else {
-                            Destroy_Item(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
+                            Destroy_Item(wizard_records[unit_list[battle_units[i].unit_idx].owner]
+                                .heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
                         }
                     }
-                    wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j] = -1;
+                    wizard_records[unit_list[battle_units[i].unit_idx].owner]
+                        .heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j] = -1;
                 }
                 if (battle_units[i].owner != winner) {
                     if (battle_units[i].owner == 0) {
@@ -385,7 +400,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 }
             }
             Remove_Unit(battle_units[i].unit_idx,
-                      battle_units[i].status == BATTLE_GONE || (unit_list[battle_units[i].unit_idx].mutations & MUTATION_UNDEAD) ? 2 : 0);
+                      battle_units[i].status == BATTLE_GONE ||
+                      (unit_list[battle_units[i].unit_idx].mutations & MUTATION_UNDEAD) ? 2 : 0);
         } else {
             /* a survivor keeps its damage, less the hit points its combat enchantments gave */
             if (battle_units[i].front_figure_damage < 0) {
@@ -400,7 +416,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
                 battle_units[i].front_figure_damage = 0;
             }
             unit_list[battle_units[i].unit_idx].damage = battle_units[i].front_figure_damage +
-                (battle_units[i].max_figures - battle_units[i].figures) * (battle_units[i].hit_points - hit_point_bonus);
+                (battle_units[i].max_figures - battle_units[i].figures) *
+                (battle_units[i].hit_points - hit_point_bonus);
             unit_list[battle_units[i].unit_idx].moves = 0;
         }
     }
@@ -409,13 +426,15 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
     }
     if (combat_target_type == COMBAT_TARGET_LAIR && winner == PLAYER_NEUTRAL) {
         /* the second guards move up when the first are all gone */
-        if ((lair_sites[combat_target_idx].guard1_count & 0xF) == 0 && (lair_sites[combat_target_idx].guard2_count & 0xF) > 0) {
+        if ((lair_sites[combat_target_idx].guard1_count & 0xF) == 0 &&
+            (lair_sites[combat_target_idx].guard2_count & 0xF) > 0) {
             lair_sites[combat_target_idx].guard1_count = lair_sites[combat_target_idx].guard2_count;
             lair_sites[combat_target_idx].guard1_unit_type = lair_sites[combat_target_idx].guard2_unit_type;
             lair_sites[combat_target_idx].guard2_count = 0;
             lair_sites[combat_target_idx].guard2_unit_type = UNIT_GARGOYLES;
         }
-        if (num_undead > 0 && lair_sites[combat_target_idx].guard1_unit_type >= UNIT_MAGIC_SPIRIT && lair_sites[combat_target_idx].guard2_unit_type >= UNIT_MAGIC_SPIRIT) {
+        if (num_undead > 0 && lair_sites[combat_target_idx].guard1_unit_type >= UNIT_MAGIC_SPIRIT &&
+            lair_sites[combat_target_idx].guard2_unit_type >= UNIT_MAGIC_SPIRIT) {
             num_undead = 0;
         }
     }
@@ -463,7 +482,8 @@ void far Settle_Combat_Results(int winner, int num_items, int items, int outcome
         if (num_undead > 0) {
             itoa(num_undead, number, 10);
             strcpy(message_buffer, number);
-            strcat(message_buffer, num_undead > 1 ? " units rise from the dead to serve " : " unit rises from the dead to serve ");
+            strcat(message_buffer, num_undead > 1 ? " units rise from the dead to serve " :
+                " unit rises from the dead to serve ");
             if (winner == 0) {
                 strcat(message_buffer, "you.");
             } else if (winner != PLAYER_NEUTRAL) {
@@ -497,7 +517,8 @@ int far Find_Undead_Creator(int player)
     creator_type = 10;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == player &&
-            ((battle_units[i].attack_flags & ABILITY_LIFE_STEAL) || (battle_units[i].abilities & ABILITY_CREATE_UNDEAD))) {
+            ((battle_units[i].attack_flags & ABILITY_LIFE_STEAL) ||
+            (battle_units[i].abilities & ABILITY_CREATE_UNDEAD))) {
             value = battle_units[i].upkeep + 100;
             if (value > best_value && unit_list[battle_units[i].unit_idx].unit_type > UNIT_HERO_CHOSEN) {
                 best_value = value;
@@ -753,7 +774,8 @@ int far Draw_Combat_Report_Text(void)
             report_text_top = y;
             for (i = 0; i < num_destroyed_buildings; i++) {
                 if (destroyed_building_list[i] > 0) {
-                    unused_width = Draw_Far_String(i % 2 * 90 + 75, y + report_scroll_y, &building_data[destroyed_building_list[i]]);
+                    unused_width = Draw_Far_String(i % 2 * 90 + 75, y + report_scroll_y,
+                        &building_data[destroyed_building_list[i]]);
                 }
                 if (i % 2 == 1) {
                     y += 7;

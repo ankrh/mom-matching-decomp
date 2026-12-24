@@ -81,7 +81,7 @@ Constants: `PLANE_`, `MAP_` (a plane's size), `TERRAIN_`, `TERRAIN_CLASS_` (how 
 
 ## Wizards
 
-Constants: `PLAYER_` (owners that are no wizard), `WIZARD_` (portraits), `RETORT_`, `REALM_` (see Spells), `PERSONALITY_`, `OBJECTIVE_`, `ADVISOR_`.
+Constants: `PLAYER_` (owners that are no wizard), `WIZARD_` (portraits), `RETORT_`, `REALM_` (see Spells), `PERSONALITY_`, `OBJECTIVE_`, `ADVISOR_`; for the computer wizards `AI_MODE_`, `LANDMASS_` (plans for a landmass), `GROUP_TYPE_`.
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -273,7 +273,7 @@ Buildings, in BUILDDAT.LBX's order. The game writes the guilds with an apostroph
 
 ## Units
 
-Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `SPECIAL_ACTION_` (the main screen's special button), `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `ACTION_` (what a battle unit is to do this turn).
+Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `SPECIAL_ACTION_` (the main screen's special button), `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `ACTION_` (what a battle unit is to do this turn), `UNIT_VIEW_` (what a unit view shows).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -572,7 +572,7 @@ Heroes. The game names a hero's unit type for its kind and gives it a name from 
 
 ## Spells
 
-Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `SPELL_GROUP_` and `AI_SPELL_KIND_` (how the computer wizards sort spells), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order).
+Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `SPELL_AIM_` (what a combat spell is aimed at), `SPELL_STATUS_` (whether a wizard knows it), `SPELL_GROUP_` and `AI_SPELL_KIND_` (how the computer wizards sort spells), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -917,7 +917,7 @@ Item powers that are not a bonus to Attack, Defense, To Hit, Movement, Resistanc
 
 ## Combat
 
-Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `STRUCTURE_` (what stands on the battlefield).
+Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `COMBAT_TERRAIN_` (the place, for the rules), `BATTLEFIELD_` (the land its map is made of), `COMBAT_SQUARE_` (a square of that map), `STRUCTURE_` (what stands on the battlefield), `WALL_SECTION_`, `WALL_RISE_` (the wall a spell raises), `MOVE_KIND_`.
 
 | Term | Identifier | Note |
 |---|---|---|

@@ -2,7 +2,8 @@
 /* Lifts Corruption from a square: clears its SQUARE_CORRUPTION flag. */
 void far Remove_Corruption(int x, int y, int plane)
 {
-    square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_CORRUPTION;  /* not "&=": that compiles differently */
+    /* not "&=": that compiles differently */
+    square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_CORRUPTION;
 }
 
 /* Returns 1 if the square is a Sorcery, Nature or Chaos node, else 0. */
@@ -17,7 +18,8 @@ int far Square_Is_Node(int x, int y, int plane)
 }
 
 /* The food a square's terrain gives a city, in quarters: 6 Grasslands, 2 Forest, Hills and shore, 8 rivers (and the
-   first run of River Mouths among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities share the square.
+   first run of River Mouths among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities
+   share the square.
    Changed in CP 1.60 (W607FIX): a Swamp square gives ½ food instead of none. */
 int far Square_Food_In_Quarters(int x, int y, int plane)
 {
@@ -56,7 +58,8 @@ int far Square_Food_In_Quarters(int x, int y, int plane)
 }
 
 /* A square's bonus to a city's production, in percent: 5 Mountain and Chaos nodes, 3 Hills and Desert (but not its
-   tile TERRAIN_DESERT), 3 Forest and Nature nodes, or 6 if gaias_blessing is 1, else 0; half if two cities share the square. */
+   tile TERRAIN_DESERT), 3 Forest and Nature nodes, or 6 if gaias_blessing is 1, else 0; half if two cities
+   share the square. */
 int far Square_Production_Bonus(int x, int y, int plane, int gaias_blessing)
 {
     register int tile;
@@ -180,7 +183,8 @@ int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, i
     return gold;
 }
 
-/* The gold a square's Silver Ore gives a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none. */
+/* The gold a square's Silver Ore gives a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if
+   it has none. */
 int far Square_Silver_Ore_Gold(register int x, int y, int plane, int miners_guild, int dwarven)
 {
     int special;
@@ -348,7 +352,8 @@ int far City_Weapon_Quality(int city_arg)
     register int city, i;
     city = city_arg;
     quality = 0;
-    if (city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == BUILT || city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == REPLACED) {
+    if (city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == BUILT
+        || city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == REPLACED) {
         quality = 1;
         plane = city_list[city].plane;
         num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, square_x, square_y);
@@ -659,14 +664,20 @@ void far Count_Nightshade_In_Cities(void)
         /* the Shrine is tested twice, as written */
         /* BUG: a city skipped here keeps the count it last had, so one that loses all these
            buildings goes on dispelling curses with its Nightshade as before */
-        if (city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT && city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT &&
-            city_list[city].buildings[BUILDING_TEMPLE] == NOT_BUILT && city_list[city].buildings[BUILDING_PARTHENON] == NOT_BUILT &&
-            city_list[city].buildings[BUILDING_CATHEDRAL] == NOT_BUILT && city_list[city].buildings[BUILDING_SAGES_GUILD] == NOT_BUILT &&
-            city_list[city].buildings[BUILDING_ORACLE] == NOT_BUILT && city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == NOT_BUILT &&
-            city_list[city].buildings[BUILDING_WIZARDS_GUILD] == NOT_BUILT && city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == NOT_BUILT)
+        if (city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT
+            && city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT &&
+            city_list[city].buildings[BUILDING_TEMPLE] == NOT_BUILT
+            && city_list[city].buildings[BUILDING_PARTHENON] == NOT_BUILT &&
+            city_list[city].buildings[BUILDING_CATHEDRAL] == NOT_BUILT
+            && city_list[city].buildings[BUILDING_SAGES_GUILD] == NOT_BUILT &&
+            city_list[city].buildings[BUILDING_ORACLE] == NOT_BUILT
+            && city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == NOT_BUILT &&
+            city_list[city].buildings[BUILDING_WIZARDS_GUILD] == NOT_BUILT
+            && city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == NOT_BUILT)
             continue;
         city_plane = city_list[city].plane;
-        num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_plane, square_x, square_y);
+        num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_plane,
+            square_x, square_y);
         for (i = 0; i < num_squares; i++) {
             if (square_terrain_specials[city_plane][square_y[i]][square_x[i]] & SPECIAL_NIGHTSHADE)
                 nightshade++;

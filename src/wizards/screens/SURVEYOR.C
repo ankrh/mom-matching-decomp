@@ -112,7 +112,8 @@ void far Draw_Surveyor_Screen(void)
 {
     Reset_Window();
     Set_Draw_To_Back_Page();
-    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
+    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x,
+        map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
     Draw_Menu_Bar_Buttons();
@@ -215,7 +216,8 @@ void far Draw_Surveyor_Panel(void)
             if (special == 0)
                 special = (unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION;
             else if (square_flags[map_plane][y][x] & SQUARE_CORRUPTION)
-                special = special + ((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) + SURVEY_CORRUPTED;
+                special = special + ((unsigned char)square_flags[map_plane][y][x] & SQUARE_CORRUPTION) +
+                    SURVEY_CORRUPTED;
             if (special == 0)
                 special = square_terrain_specials[map_plane][y][x] & SPECIAL_MINERAL_MASK;     /* its mineral */
             if (special == 0)
@@ -522,7 +524,8 @@ int far Surveyor_Node_At(int x, int y, int plane)
     return special;
 }
 
-/* Returns the city_list index + 300 of the city at x, y on plane (the surveyor's special code for a city), or 0 if there is none. */
+/* Returns the city_list index + 300 of the city at x, y on plane (the surveyor's special code for a city),
+   or 0 if there is none. */
 int far Surveyor_City_At(int x, int y, int plane)
 {
     int result = 0;

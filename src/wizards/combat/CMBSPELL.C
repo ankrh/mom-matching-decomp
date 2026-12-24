@@ -59,10 +59,13 @@ int far Cast_Combat_Spell(int caster)
         ability_spell = 0;
         if (caster < 20) {
             /* a unit's own spell ability is cast instead of the spell book */
-            if (battle_units[caster].spell_abilities & ABILITY_DOOM_BOLT_SPELL) { spell = SPELL_DOOM_BOLT; ability_spell = 1; }
-            if (battle_units[caster].spell_abilities & ABILITY_FIREBALL_SPELL) { spell = SPELL_FIREBALL; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_DOOM_BOLT_SPELL) { spell = SPELL_DOOM_BOLT;
+                ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_FIREBALL_SPELL) { spell = SPELL_FIREBALL;
+                ability_spell = 1; }
             if (battle_units[caster].spell_abilities & ABILITY_WEB_SPELL) { spell = SPELL_WEB; ability_spell = 1; }
-            if (battle_units[caster].spell_abilities & ABILITY_HEALING_SPELL) { spell = SPELL_HEALING; ability_spell = 1; }
+            if (battle_units[caster].spell_abilities & ABILITY_HEALING_SPELL) { spell = SPELL_HEALING;
+                ability_spell = 1; }
             /* Summon Demons: ABILITY_SUMMON_DEMONS holds its uses left */
             if (battle_units[caster].immunities & ABILITY_SUMMON_DEMONS) {
                 if (unit_count < MAX_UNITS) {
@@ -102,7 +105,8 @@ int far Cast_Combat_Spell(int caster)
            own wizard, here and in the charge tests below (and in Run_Combat_Spell_Book).
            Fixed in CP 1.60 (W721FIX). */
         if (caster < 20 && battle_units[caster].charges > 0 && battle_units[caster].action == ACTION_ITEM_SPELL)
-            spell = item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell;
+            spell = item_list[wizard_records[player]
+                .heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell;
         else
             spell = AI_Choose_Combat_Spell(caster);
         if (spell > 0 && caster < 20) {
@@ -202,12 +206,19 @@ int far Cast_Combat_Spell(int caster)
                         wizard_records[caster - 20].mana -= cost * n / 10;
                     } else {
                         if (ability_spell == 1) {
-                            if (spell == SPELL_DOOM_BOLT) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
-                            if (spell == SPELL_FIREBALL) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
-                            if (spell == SPELL_HEALING) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
+                            if (spell == SPELL_DOOM_BOLT)
+                                battle_units[caster].spell_abilities =
+                                    battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                            if (spell == SPELL_FIREBALL)
+                                battle_units[caster].spell_abilities =
+                                    battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                            if (spell == SPELL_HEALING)
+                                battle_units[caster].spell_abilities =
+                                    battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
                         } else {
                             if (battle_units[caster].charges > 0 &&
-                                item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
+                                item_list[wizard_records[player]
+                                    .heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
                                 battle_units[caster].charges = battle_units[caster].charges - 1;
                             else
                                 mana -= cost;
@@ -255,12 +266,19 @@ int far Cast_Combat_Spell(int caster)
                         wizard_records[caster - 20].mana -= strength * n / 10;
                     } else {
                         if (ability_spell == 1) {
-                            if (spell == SPELL_DOOM_BOLT) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
-                            if (spell == SPELL_FIREBALL) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
-                            if (spell == SPELL_HEALING) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
+                            if (spell == SPELL_DOOM_BOLT)
+                                battle_units[caster].spell_abilities =
+                                    battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                            if (spell == SPELL_FIREBALL)
+                                battle_units[caster].spell_abilities =
+                                    battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                            if (spell == SPELL_HEALING)
+                                battle_units[caster].spell_abilities =
+                                    battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
                         } else {
                             if (battle_units[caster].charges > 0 &&
-                                item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
+                                item_list[wizard_records[player]
+                                    .heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
                                 battle_units[caster].charges = battle_units[caster].charges - 1;
                             else
                                 mana -= cost;
@@ -306,13 +324,22 @@ int far Cast_Combat_Spell(int caster)
             } else {
                 /* a spell ability is used up; a hero pays with an item charge, else with its mana */
                 if (ability_spell == 1) {
-                    if (spell == SPELL_DOOM_BOLT) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
-                    if (spell == SPELL_WEB) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_WEB_SPELL;
-                    if (spell == SPELL_FIREBALL) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
-                    if (spell == SPELL_HEALING) battle_units[caster].spell_abilities = battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
+                    if (spell == SPELL_DOOM_BOLT)
+                        battle_units[caster].spell_abilities =
+                            battle_units[caster].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
+                    if (spell == SPELL_WEB)
+                        battle_units[caster].spell_abilities =
+                            battle_units[caster].spell_abilities ^ ABILITY_WEB_SPELL;
+                    if (spell == SPELL_FIREBALL)
+                        battle_units[caster].spell_abilities =
+                            battle_units[caster].spell_abilities ^ ABILITY_FIREBALL_SPELL;
+                    if (spell == SPELL_HEALING)
+                        battle_units[caster].spell_abilities =
+                            battle_units[caster].spell_abilities ^ ABILITY_HEALING_SPELL;
                 } else {
                     if (battle_units[caster].charges > 0 &&
-                        item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
+                        item_list[wizard_records[player]
+                            .heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell)
                         battle_units[caster].charges = battle_units[caster].charges - 1;
                     else
                         mana -= cost;
@@ -391,7 +418,8 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             else
                 help_regions[i + 9].help_entry = -1;
         }
-        /* Animate_Casting_Book_Page_Turn makes its own bitmaps in screen_space: these are freed before it and made again after */
+        /* Animate_Casting_Book_Page_Turn makes its own bitmaps in screen_space: these are freed before it
+           and made again after */
         if (input == next_button && num_spell_book_pages - 2 > cur_spell_book_page) {
             Undo_Space_To_Mark(screen_space);
             Play_Click_Sound_2();
@@ -446,7 +474,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             /* BUG: the player can cast Cracks Call in a battle at sea, though the spell book shows it
                uncastable there. Unlike Build_Combat_Spell_Book and Draw_Combat_Spell_Book_Page, nothing
                here (or in Warn_Combat_Spell_Not_Castable) refuses SPELL_CRACKS_CALL at combat_terrain 6 */
-            if (spell_data[abs(spell)].type == SPELL_TYPE_SUMMONING && combat_terrain == 6 &&
+            if (spell_data[abs(spell)].type == SPELL_TYPE_SUMMONING && combat_terrain == COMBAT_TERRAIN_WATER &&
                 (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
                 (unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL) == 0)
                 spell = -1;
@@ -461,7 +489,8 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
                as Cast_Combat_Spell checks them, and for hero_idx -1 heroes[-1] is read, whose items[0]
                is the wizard's Divine Power and Sage Master bytes */
             if (cost > casting_limit && (caster > 19 ||
-                item_list[wizard_records[battle_units[caster].owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell != spell))
+                item_list[wizard_records[battle_units[caster].owner]
+                    .heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell != spell))
                 spell = -1;
             if (spell > -1)
                 done = 1;
@@ -531,7 +560,9 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 85, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
-        } else if (combat_x == wizard_records[0].summoning_circle_x && combat_y == wizard_records[0].summoning_circle_y && combat_plane == wizard_records[0].summoning_circle_plane) {
+        } else if (combat_x == wizard_records[0].summoning_circle_x &&
+            combat_y == wizard_records[0].summoning_circle_y &&
+            combat_plane == wizard_records[0].summoning_circle_plane) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 77, 1, 150);
             Show_Alt_Warning(message_buffer);
             cannot_cast = 1;
@@ -549,7 +580,8 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     if (spell == SPELL_STAR_FIRES) {                    /* Star Fires: needs an enemy Death or Chaos unit */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
-            if (battle_units[i].owner != 0 && (battle_units[i].race == RACE_DEATH || battle_units[i].race == RACE_CHAOS))
+            if (battle_units[i].owner != 0 && (battle_units[i].race == RACE_DEATH ||
+                battle_units[i].race == RACE_CHAOS))
                 found = 1;
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 79, 1, 150);
@@ -565,7 +597,8 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
                 num_own_units++;
             /* fallen but not destroyed (6), and not a Death creature, an enemy with Magic Immunity,
                a hero or a combat summon (plane 9) */
-            if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].status != BATTLE_GONE && battle_units[i].race != RACE_DEATH &&
+            if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].status != BATTLE_GONE &&
+                battle_units[i].race != RACE_DEATH &&
                 ((battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) == 0 || battle_units[i].owner == 0) &&
                 unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9)
                 found = 1;
@@ -580,13 +613,15 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             cannot_cast = 1;
         }
     }
-    if (spell == SPELL_RAISE_DEAD) {                    /* Raise Dead: an own fallen non-fantastic unit, room for one more */
+    /* Raise Dead: an own fallen non-fantastic unit, room for one more */
+    if (spell == SPELL_RAISE_DEAD) {
         found = 0;
         num_own_units = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == 0)
                 num_own_units++;
-            if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner == 0 && battle_units[i].race < RACE_ARCANE &&
+            if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner == 0 &&
+                battle_units[i].race < RACE_ARCANE &&
                 battle_units[i].status != BATTLE_GONE && unit_list[battle_units[i].unit_idx].plane != 9)
                 found = 1;
         }
@@ -606,7 +641,8 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
        Light's entry. Fixed in CP 1.60 (W370FIX). */
     if ((spell_data[spell].type == SPELL_TYPE_COMBAT_ENCHANTMENT
         || spell_data[spell].type == SPELL_TYPE_COUNTER_MAGIC) &&
-        spell != SPELL_HOLY_WORD && spell != SPELL_DEATH_SPELL && spell != SPELL_FLAME_STRIKE && spell != SPELL_CALL_CHAOS) {
+        spell != SPELL_HOLY_WORD && spell != SPELL_DEATH_SPELL && spell != SPELL_FLAME_STRIKE &&
+        spell != SPELL_CALL_CHAOS) {
         if (combat_attacker == 0)       /* found here is the player's side: 0 attacker, 1 defender */
             found = 0;
         else
@@ -617,7 +653,8 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             cannot_cast = 1;
         }
     }
-    if (spell_data[spell].type == SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT) {                /* for own non-fantastic units only */
+    /* for own non-fantastic units only */
+    if (spell_data[spell].type == SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT) {
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner == 0 && battle_units[i].race < RACE_ARCANE)
@@ -736,7 +773,7 @@ int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
 
     result = -1;
     best = 0;
-    if (combat_terrain == 6)
+    if (combat_terrain == COMBAT_TERRAIN_WATER)
         return -1;
     for (x = 0; x < 21; x++) {
         for (y = 0; y < 22; y++) {
@@ -791,23 +828,23 @@ int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
            to be 1, wall or no wall. wall_sections is indexed [y][x], not [y - 10][x - 5] as the field
            is laid out, so these read combat-map bytes past it, not the walls.
            Fixed in CP 1.60 (W585AI). */
-        if (combat_map->wall_sections[13][8] == 1) {
+        if (combat_map->wall_sections[13][8] == WALL_SECTION_STANDING) {
             *target_x = 8;
             *target_y = 13;
             result = 99;
-        } else if (combat_map->wall_sections[11][8] == 1) {
+        } else if (combat_map->wall_sections[11][8] == WALL_SECTION_STANDING) {
             *target_x = 8;
             *target_y = 11;
             result = 99;
-        } else if (combat_map->wall_sections[10][8] == 1) {
+        } else if (combat_map->wall_sections[10][8] == WALL_SECTION_STANDING) {
             *target_x = 8;
             *target_y = 10;
             result = 99;
-        } else if (combat_map->wall_sections[13][7] == 1) {
+        } else if (combat_map->wall_sections[13][7] == WALL_SECTION_STANDING) {
             *target_x = 7;
             *target_y = 13;
             result = 99;
-        } else if (combat_map->wall_sections[10][7] == 1) {
+        } else if (combat_map->wall_sections[10][7] == WALL_SECTION_STANDING) {
             *target_x = 7;
             *target_y = 10;
             result = 99;
@@ -839,7 +876,7 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
             if (combat_defender != player && combat_map->city_walls == 1 &&
                 battle_units[i].x >= 5 && battle_units[i].x <= 7 &&
                 battle_units[i].y >= 11 && battle_units[i].y <= 13 &&
-                combat_map->wall_sections[battle_units[i].y][battle_units[i].x] == 1)
+                combat_map->wall_sections[battle_units[i].y][battle_units[i].x] == WALL_SECTION_STANDING)
                 score += 30;
         }
         if (score > best) {
@@ -851,23 +888,23 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
     }
     if (combat_defender != player && combat_map->city_walls == 1 && result == -1) {
         /* the same squares, and the same bug, as Pick_Disrupt_Target */
-        if (combat_map->wall_sections[13][8] == 1) {
+        if (combat_map->wall_sections[13][8] == WALL_SECTION_STANDING) {
             *target_x = 8;
             *target_y = 13;
             result = 99;
-        } else if (combat_map->wall_sections[11][8] == 1) {
+        } else if (combat_map->wall_sections[11][8] == WALL_SECTION_STANDING) {
             *target_x = 8;
             *target_y = 11;
             result = 99;
-        } else if (combat_map->wall_sections[10][8] == 1) {
+        } else if (combat_map->wall_sections[10][8] == WALL_SECTION_STANDING) {
             *target_x = 8;
             *target_y = 10;
             result = 99;
-        } else if (combat_map->wall_sections[13][7] == 1) {
+        } else if (combat_map->wall_sections[13][7] == WALL_SECTION_STANDING) {
             *target_x = 7;
             *target_y = 13;
             result = 99;
-        } else if (combat_map->wall_sections[10][7] == 1) {
+        } else if (combat_map->wall_sections[10][7] == WALL_SECTION_STANDING) {
             *target_x = 7;
             *target_y = 10;
             result = 99;

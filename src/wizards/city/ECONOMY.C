@@ -117,7 +117,8 @@ int far Unit_Gold_Upkeep(int unit)
     if (!(unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC)) {
         if (unit_list[unit].unit_type > UNIT_HERO_CHOSEN) {
             upkeep += unit_types[unit_list[unit].unit_type].upkeep;
-        } else if (!(hero_stats[owner][unit_list[unit].unit_type].abilities & HERO_NOBLE) && unit_list[unit].unit_type != UNIT_HERO_CHOSEN) {
+        } else if (!(hero_stats[owner][unit_list[unit].unit_type].abilities & HERO_NOBLE) &&
+            unit_list[unit].unit_type != UNIT_HERO_CHOSEN) {
             upkeep += unit_types[unit_list[unit].unit_type].upkeep;
         }
     }
@@ -176,7 +177,8 @@ void far All_Armies_Food_Upkeep(int *upkeep)
            until Delete_Dead_Units, and -1 passes owner <= num_players, so it is counted in
            upkeep[-1], the stack word below the six counts; in Collect_Gold_Income, the only caller,
            that word is set again before anything reads it. */
-        if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > UNIT_HERO_CHOSEN &&
+        if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) &&
+            unit_list[i].unit_type > UNIT_HERO_CHOSEN &&
             unit_list[i].owner <= num_players && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
             upkeep[unit_list[i].owner]++;
     }
@@ -225,7 +227,8 @@ void far Wizard_Net_Income(int player, int *gold, int *food, int *mana)
     }
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].unit_idx > -1) {
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & HERO_NOBLE)
+            if (hero_stats[player]
+                [unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & HERO_NOBLE)
                 gold_total += 10;
         }
     }
@@ -337,7 +340,8 @@ void far Remove_Unit(int unit, int mode)
         if (unit_list[unit].hero_idx > -1) {
             for (i = 0; i < 3; i++) {
                 if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[i] > -1)
-                    Destroy_Item(wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[i]);
+                    Destroy_Item(wizard_records[unit_list[unit].owner]
+                        .heroes[unit_list[unit].hero_idx].items[i]);
                 wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[i] = -1;
             }
             wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].unit_idx = -1;
@@ -361,7 +365,9 @@ void far Remove_Unit(int unit, int mode)
                     Far_String_Copy(player_heroes + unit_list[unit].unit_type,
                         wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].name, 0);
                 }
-                hero_stats[unit_list[unit].owner][unit_list[unit].unit_type].level = -(unit_list[unit].level + 1);  /* dead */
+                /* dead */
+                hero_stats[unit_list[unit].owner][unit_list[unit].unit_type].level =
+                    -(unit_list[unit].level + 1);
             } else {
                 hero_stats[unit_list[unit].owner][unit_list[unit].unit_type].level = -20;  /* gone for good */
             }
@@ -463,9 +469,11 @@ void far Distribute_Power(int *mana, int *skill, int *research, int player)
     research_share += city_research;
     for (i = 0; i < 6; i++) {
         if (wizard_records[player].heroes[i].unit_idx > -1) {
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & HERO_SAGE)
+            if (hero_stats[player]
+                [unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & HERO_SAGE)
                 research_share += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 3;
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & HERO_SUPER_SAGE)
+            if (hero_stats[player]
+                [unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & HERO_SUPER_SAGE)
                 research_share += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 9 / 2;
         }
     }
@@ -638,7 +646,9 @@ int far Calc_Unit_Level(int unit)
         if (wizard_records[unit_list[unit].owner].warlord > 0)
             level++;
         /* Crusade, for a normal unit (below UNIT_MAGIC_SPIRIT) that is not undead */
-        if (wizard_records[unit_list[unit].owner].enchantments[GLOBAL_CRUSADE] > 0 && unit_list[unit].unit_type < UNIT_MAGIC_SPIRIT && (unit_list[unit].mutations & MUTATION_UNDEAD) == 0)
+        if (wizard_records[unit_list[unit].owner].enchantments[GLOBAL_CRUSADE] > 0 &&
+            unit_list[unit].unit_type < UNIT_MAGIC_SPIRIT &&
+            (unit_list[unit].mutations & MUTATION_UNDEAD) == 0)
             level++;
     }
     if (level > 8)

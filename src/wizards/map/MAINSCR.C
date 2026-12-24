@@ -433,7 +433,8 @@ void far Run_Main_Screen(void)
                     if (time_stop_player > 0 && human_player + 1 != time_stop_player) {
                         confirm = 1; /* another wizard's Time Stop: the turn ends without asking */
                     } else if (food < 0) {
-                        confirm = Show_Confirm_Box("Some units do not have enough food and will die unless you allocate more farmers in a city.  Do you wish to allow them to die?");
+                        confirm = Show_Confirm_Box("Some units do not have enough food and will die unless you "
+                    "allocate more farmers in a city.  Do you wish to allow them to die?");
                     }
                     if (confirm == 1) {
                         done = -1;
@@ -497,12 +498,14 @@ void far Run_Main_Screen(void)
         if (input == map_grid_control && num_cur_group_units != 0) {
             moves_left = Selected_Units_Moves();
             if (moves_left < 1) {
-                Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 3, (map_view_x + map_grid_col) % MAP_WIDTH,
+                Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 3,
+                    (map_view_x + map_grid_col) % MAP_WIDTH,
                     (map_view_y + map_grid_row) % MAP_HEIGHT);
                 unit = cur_group_units[0].unit;
                 Find_Go_To_Path(unit);
                 if (num_path_steps < 1) {
-                    Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 0, (map_view_x + map_grid_col) % MAP_WIDTH,
+                    Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 0,
+                        (map_view_x + map_grid_col) % MAP_WIDTH,
                         (map_view_y + map_grid_row) % MAP_HEIGHT);
                 }
                 Set_Standard_Cursor();
@@ -542,13 +545,15 @@ void far Run_Main_Screen(void)
                     if (Move_Group_Through_Earth_Gate(x, y, map_plane) == 0) {
                         /* Both branches are the same; the game's bytes have both. */
                         if (Selected_Units_Can_Change_Planes() == 0) {
-                            if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
+                            if (unit_list[cur_group_units[0].unit].plane == map_plane ||
+                                unit_list[cur_group_units[0].unit].in_tower == 1) {
                                 Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
                             } else {
                                 Show_Warning("The selected units cannot move on this plane.");
                             }
                         } else {
-                            if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
+                            if (unit_list[cur_group_units[0].unit].plane == map_plane ||
+                                unit_list[cur_group_units[0].unit].in_tower == 1) {
                                 Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
                             } else {
                                 Show_Warning("The selected units cannot move on this plane.");
@@ -986,7 +991,8 @@ void far Move_Group_One_Square(int direction)
        Fixed in CP 1.60 (W796FIX). */
     if (Selected_Units_Can_Change_Planes() == 0) {
         Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
-    } else if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
+    } else if (unit_list[cur_group_units[0].unit].plane == map_plane ||
+        unit_list[cur_group_units[0].unit].in_tower == 1) {
         Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
     } else {
         Show_Warning("The selected units cannot move on this plane.");

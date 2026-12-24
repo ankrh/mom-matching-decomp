@@ -4,7 +4,8 @@
    battle unit's own index, and records that set in it. */
 void far Unused_Load_Battle_Unit_Figures(int unit)
 {
-    battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, unit);
+    battle_units[unit].figure_pictures_idx =
+        Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, unit);
 }
 
 /*
@@ -57,7 +58,8 @@ void far Start_Combat_Turn(void)
            Roll_Resist. Fixed in CP 1.60 (W440FIX). */
         if ((combat_wide_enchantments[COMBAT_WIDE_TERROR] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[COMBAT_WIDE_TERROR + 1] && battle_units[i].owner == combat_attacker)) {
-            roll = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[SPELL_TERROR].realm);
+            roll = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1,
+                spell_data[SPELL_TERROR].realm);
             if (roll > 0) {
                 battle_units[i].action = ACTION_DONE;
                 battle_units[i].moves = 0;
@@ -142,19 +144,19 @@ void far Load_Combat_Move_Costs(int unit)
         kind = y;
     switch (kind) {
     case 0:
-    case 1:     /* walking */
+    case MOVE_KIND_WALKING:
         Far_Copy(combat_move_costs, combat_map->walking_costs, sizeof combat_map->walking_costs);
         break;
-    case 2:     /* flying */
+    case MOVE_KIND_FLYING:
         Far_Copy(combat_move_costs, combat_map->flying_costs, sizeof combat_map->flying_costs);
         break;
-    case 3:     /* Get_Move_Kind never gives it */
+    case MOVE_KIND_UNUSED:   /* Get_Move_Kind never gives it */
         Far_Copy(combat_move_costs, combat_map->unused_walking_costs, sizeof combat_map->unused_walking_costs);
         break;
-    case 4:     /* sailing */
+    case MOVE_KIND_SAILING:
         Far_Copy(combat_move_costs, combat_map->sailing_costs, sizeof combat_map->sailing_costs);
         break;
-    case 5:     /* swimming: by land or water */
+    case MOVE_KIND_SWIMMING: /* by land or water */
         for (y = 0; y < 22; y++) {
             for (x = 0; x < 21; x++) {
                 combat_move_costs[y * 21 + x] = combat_map->sailing_costs[y][x] > combat_map->walking_costs[y][x] ?
@@ -162,8 +164,8 @@ void far Load_Combat_Move_Costs(int unit)
             }
         }
         break;
-    case 6:     /* Teleporting */
-    case 7:     /* Merging */
+    case MOVE_KIND_TELEPORTING:
+    case MOVE_KIND_MERGING:
         Far_Copy(combat_move_costs, combat_map->flying_costs, sizeof combat_map->flying_costs);
         break;
     }
@@ -201,7 +203,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
         Block_Moves_Through_City_Walls(unit);
     teleports_or_merges = 0;
     kind = Get_Teleporting_Or_Merging(unit);
-    if (kind == 6 || kind == 7) {
+    if (kind == MOVE_KIND_TELEPORTING || kind == MOVE_KIND_MERGING) {
         combat_path_length = 0;
         teleports_or_merges = 1;
     } else {
@@ -242,7 +244,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
             battle_units[unit].x = combat_path_x[step];
             battle_units[unit].y = combat_path_y[step];
         }
-    } else if (kind == 6) {
+    } else if (kind == MOVE_KIND_TELEPORTING) {
         Move_By_Teleporting(unit, x, y);
     } else {
         Move_By_Merging(unit, x, y);
@@ -378,7 +380,7 @@ void far Fill_Combat_Grid(void)
         Block_Moves_Through_City_Walls(active_battle_unit);
     teleports_or_merges = 0;
     kind = Get_Teleporting_Or_Merging(active_battle_unit);
-    if (kind == 6 || kind == 7)
+    if (kind == MOVE_KIND_TELEPORTING || kind == MOVE_KIND_MERGING)
         teleports_or_merges = 1;
     unused_moves = battle_units[active_battle_unit].moves;
     unused_movement = Calculate_Unit_Movement(battle_units[active_battle_unit].unit_idx);
@@ -398,7 +400,8 @@ void far Fill_Combat_Grid(void)
         }
     }
     for (x = 0; x < num_battle_units; x++) {
-        if (battle_units[x].status == BATTLE_ACTIVE && battle_units[x].picture_effect != 5)    /* 5: hidden by Invisibility */
+        /* 5: hidden by Invisibility */
+        if (battle_units[x].status == BATTLE_ACTIVE && battle_units[x].picture_effect != 5)
             combat_grid[battle_units[x].y][battle_units[x].x] = x;
     }
     reach = 0;
@@ -471,14 +474,14 @@ int far Add_Collateral_Damage(void)
        caller, Start_Combat_Turn, does not read it. */
 }
 
-/* Returns the battle unit's move kind (as Load_Combat_Move_Costs uses it) when it moves by Teleporting (6)
-   or Merging (7), which skip pathing; else 0. */
+/* Returns the battle unit's move kind (as Load_Combat_Move_Costs uses it) when it moves by Teleporting
+   or Merging, which skip pathing; else 0. */
 int far Get_Teleporting_Or_Merging(int unit)
 {
     if (battle_units[unit].movement_flags & ABILITY_TELEPORTING)
-        return 6;
+        return MOVE_KIND_TELEPORTING;
     if (battle_units[unit].movement_flags & ABILITY_MERGING)
-        return 7;
+        return MOVE_KIND_MERGING;
     return 0;
 }
 

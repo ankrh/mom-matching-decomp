@@ -98,7 +98,8 @@ void far Run_Hero_Items_Screen(void)
                     x = hero_items_x + i % 2 * 136 + j * 29 + 54;
                     y = hero_items_y + i / 2 * 47 + 28;
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    unused_popup_space = Allocate_First_Space_Block(screen_space, 1);   /* restarts screen_space for the popup's pictures */
+                    /* restarts screen_space for the popup's pictures */
+                    unused_popup_space = Allocate_First_Space_Block(screen_space, 1);
                     Show_Item_Popup(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                     Set_Redraw_Routine(Hero_Items_Redraw, 1);
@@ -114,7 +115,8 @@ void far Run_Hero_Items_Screen(void)
                 Play_Click_Sound_2();
                 Clear_Help_Regions();
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                unused_popup_space = Allocate_First_Space_Block(screen_space, 1);   /* restarts screen_space for the popup's pictures */
+                /* restarts screen_space for the popup's pictures */
+                unused_popup_space = Allocate_First_Space_Block(screen_space, 1);
                 Show_Item_Popup(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
@@ -278,7 +280,8 @@ void far Hero_Items_Allocate_And_Load(void)
     for (i = 0; i < 6; i++) {
         hero_unit = wizard_records[human_player].heroes[i].unit_idx;
         if (hero_unit > -1 && unit_list[hero_unit].owner != PLAYER_NONE)
-            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[hero_unit].unit_type].building_1_or_portrait, screen_space);
+            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT",
+                unit_types[unit_list[hero_unit].unit_type].building_1_or_portrait, screen_space);
     }
 }
 
@@ -302,9 +305,12 @@ int far Same_Location_As_Item_Source(int source, int destination)
             return 1;
         else return 0;
     }
-    if (unit_list[wizard_records[0].heroes[source].unit_idx].x == unit_list[wizard_records[0].heroes[destination].unit_idx].x &&
-        unit_list[wizard_records[0].heroes[source].unit_idx].y == unit_list[wizard_records[0].heroes[destination].unit_idx].y &&
-        unit_list[wizard_records[0].heroes[source].unit_idx].plane == unit_list[wizard_records[0].heroes[destination].unit_idx].plane)
+    if (unit_list[wizard_records[0].heroes[source].unit_idx].x ==
+        unit_list[wizard_records[0].heroes[destination].unit_idx].x &&
+        unit_list[wizard_records[0].heroes[source].unit_idx].y ==
+        unit_list[wizard_records[0].heroes[destination].unit_idx].y &&
+        unit_list[wizard_records[0].heroes[source].unit_idx].plane ==
+        unit_list[wizard_records[0].heroes[destination].unit_idx].plane)
         same = 1;
     else
         same = 0;
@@ -466,7 +472,8 @@ void far Hero_Items_Add_Controls(void)
             Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
             hero_portrait_fields[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             for (j = 0; j < 3; j++)
-                hero_item_slot_fields[i][j] = Add_Click_Area(x1 + j * 29 + 40, y1 + 16, x1 + j * 29 + 61, y1 + 33, "", -1);
+                hero_item_slot_fields[i][j] = Add_Click_Area(x1 + j * 29 + 40, y1 + 16, x1 + j * 29 + 61,
+                    y1 + 33, "", -1);
         }
     }
     for (i = 0; i < 4; i++) {
@@ -477,11 +484,15 @@ void far Hero_Items_Add_Controls(void)
     hero_items_alchemy_button = NO_CONTROL;
     hero_items_ok_button = NO_CONTROL;
     if (held_item == -1) {
-        hero_items_alchemy_button = Add_Button(hero_items_x + 219, hero_items_y + 155, "", hero_alchemy_button_picture, "A", -1);
-        hero_items_ok_button = Add_Button(hero_items_x + 219, hero_items_y + 175, "", hero_items_ok_button_picture, "O", -1);
+        hero_items_alchemy_button = Add_Button(hero_items_x + 219, hero_items_y + 155, "",
+            hero_alchemy_button_picture, "A", -1);
+        hero_items_ok_button = Add_Button(hero_items_x + 219, hero_items_y + 175, "",
+            hero_items_ok_button_picture, "O", -1);
     }
-    destroy_item_field = Add_Click_Area(hero_items_x + 9, hero_items_y + 155, hero_items_x + 48, hero_items_y + 189, "", -1);
-    unused_hero_items_window_field = Add_Click_Area(hero_items_x, hero_items_y, hero_items_x + 283, hero_items_y + 195, "", -1);
+    destroy_item_field = Add_Click_Area(hero_items_x + 9, hero_items_y + 155, hero_items_x + 48,
+        hero_items_y + 189, "", -1);
+    unused_hero_items_window_field = Add_Click_Area(hero_items_x, hero_items_y, hero_items_x + 283,
+        hero_items_y + 195, "", -1);
     full_screen_field = Add_Click_Area(0, 0, 319, 199, "", -1);
 }
 

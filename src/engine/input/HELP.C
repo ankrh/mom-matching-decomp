@@ -12,8 +12,10 @@ char help_text_colors[5] = "\2707777";
  */
 void far Show_Help(int first_record)
 {
-    int top_picture, bottom_picture, text_height, page_frame, i, top_margin, bottom_margin, box_x, box_top, box_bottom, record_count;
-    int title_x, title_dy, line_height, next_record, max_picture_width, max_picture_height, picture_left, picture_dy, font_height, near_buffer_copy, this_record;
+    int top_picture, bottom_picture, text_height, page_frame, i, top_margin, bottom_margin, box_x, box_top,
+        box_bottom, record_count;
+    int title_x, title_dy, line_height, next_record, max_picture_width, max_picture_height, picture_left,
+        picture_dy, font_height, near_buffer_copy, this_record;
     int picture_height, picture_width, old_control_count, picture_top, bitmap;
     int pictures[10];
     register int y;
@@ -51,7 +53,8 @@ void far Show_Help(int first_record)
         if (next_record == -1) record++;
         else record = next_record;
         if (help_record->picture_lbx[0] != 0) {
-            pictures[record_count] = Append_LBX_Entry_To_Space(help_record->picture_lbx, help_record->picture_entry, screen_space);
+            pictures[record_count] = Append_LBX_Entry_To_Space(help_record->picture_lbx,
+                help_record->picture_entry, screen_space);
             Reset_Picture_Frame(pictures[record_count]);
             Draw_Picture_To_Bitmap(pictures[record_count], bitmap);
             /* Only the width and height are wanted here; picture_dy is set below. */

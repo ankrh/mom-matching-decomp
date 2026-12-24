@@ -9,7 +9,8 @@ int lbx_file_handle = -1;  /* -1 when no LBX is open */
 int lbx_header_mode = 0;  /* 2 makes every LBX load read the first header (at 0); never set, so always 0 */
 /* directory prefixed to NAME.LBX when it does not open as is; "" for none, and so always, since
    nothing calls Unused_Set_LBX_Fallback_Path */
-char lbx_fallback_path[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+char lbx_fallback_path[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 /* Loads an LBX entry into newly allocated memory; returns its segment. */
 int far Load_LBX_Entry(char *name, int entry)

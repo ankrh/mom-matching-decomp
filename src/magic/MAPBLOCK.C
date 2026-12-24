@@ -56,12 +56,14 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
                 path_found = 0;
                 for (window_row = 0; window_row < 7; window_row++)
                     for (window_col = 0; window_col < 5; window_col++)
-                        north_south_costs[window_row][window_col] = *(square_costs + (top_y + window_row - 1) * MAP_WIDTH + left_x + window_col);
+                        north_south_costs[window_row][window_col] =
+                            *(square_costs + (top_y + window_row - 1) * MAP_WIDTH + left_x + window_col);
                 if (block_y == 7)
                     for (window_col = 0; window_col < 5; window_col++) north_south_costs[6][window_col] = 0xFF;
                 for (start_x = 0; start_x < 5 && path_found == 0; start_x++)
                     for (goal_x = 0; goal_x < 5 && path_found == 0; goal_x++)
-                        path_found += Find_Cheapest_Grid_Path(start_x, 4, goal_x, 0, 5, 7, north_south_costs[0], path_xs, path_ys);
+                        path_found += Find_Cheapest_Grid_Path(start_x, 4, goal_x, 0, 5, 7,
+                            north_south_costs[0], path_xs, path_ys);
                 if (path_found == 0) exits = exits & ~BLOCK_EXIT_NORTH;
             }
             /* south */
@@ -85,12 +87,14 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
                 path_found = 0;
                 for (window_row = 0; window_row < 7; window_row++)
                     for (window_col = 0; window_col < 5; window_col++)
-                        north_south_costs[window_row][window_col] = *(square_costs + (top_y + window_row - 1) * MAP_WIDTH + left_x + window_col);
+                        north_south_costs[window_row][window_col] =
+                            *(square_costs + (top_y + window_row - 1) * MAP_WIDTH + left_x + window_col);
                 if (block_y == 0)
                     for (window_col = 0; window_col < 5; window_col++) north_south_costs[0][window_col] = 0xFF;
                 for (start_x = 0; start_x < 5 && path_found == 0; start_x++)
                     for (goal_x = 0; goal_x < 5 && path_found == 0; goal_x++)
-                        path_found += Find_Cheapest_Grid_Path(start_x, 2, goal_x, 6, 5, 7, north_south_costs[0], path_xs, path_ys);
+                        path_found += Find_Cheapest_Grid_Path(start_x, 2, goal_x, 6, 5, 7,
+                            north_south_costs[0], path_xs, path_ys);
                 if (path_found == 0) exits = exits & ~BLOCK_EXIT_SOUTH;
             }
             /* west, wrapping to the east edge of the map */
@@ -115,13 +119,15 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
             path_found = 0;
             for (window_row = 0; window_row < 5; window_row++)
                 for (window_col = 0; window_col < 7; window_col++)
-                    west_east_costs[window_row][window_col] = *(square_costs + (top_y + window_row) * MAP_WIDTH + left_x + window_col - 1);
+                    west_east_costs[window_row][window_col] =
+                        *(square_costs + (top_y + window_row) * MAP_WIDTH + left_x + window_col - 1);
             if (block_x == 0)
                 for (window_row = 0; window_row < 5; window_row++)
                     west_east_costs[window_row][0] = *(square_costs + (top_y + window_row) * MAP_WIDTH + left_x + 59);
             for (start_y = 0; start_y < 5 && path_found == 0; start_y++)
                 for (goal_y = 0; goal_y < 5 && path_found == 0; goal_y++)
-                    path_found += Find_Cheapest_Grid_Path(4, start_y, 0, goal_y, 7, 5, west_east_costs[0], path_xs, path_ys);
+                    path_found += Find_Cheapest_Grid_Path(4, start_y, 0, goal_y, 7, 5, west_east_costs[0],
+                        path_xs, path_ys);
             if (path_found == 0) exits = exits & ~BLOCK_EXIT_WEST;
             /* east, wrapping to the west edge of the map */
             /* LATENT BUG: a block with a way across into the block east of it would get no east exit
@@ -152,13 +158,15 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
             path_found = 0;
             for (window_row = 0; window_row < 5; window_row++)
                 for (window_col = 0; window_col < 7; window_col++)
-                    west_east_costs[window_row][window_col] = *(square_costs + (top_y + window_row) * MAP_WIDTH + left_x + window_col - 1);
+                    west_east_costs[window_row][window_col] =
+                        *(square_costs + (top_y + window_row) * MAP_WIDTH + left_x + window_col - 1);
             if (block_x == 11)
                 for (window_row = 0; window_row < 5; window_row++)
                     west_east_costs[window_row][6] = *(square_costs + (top_y + window_row) * MAP_WIDTH);
             for (start_y = 0; start_y < 5 && path_found == 0; start_y++)
                 for (goal_y = 0; goal_y < 5 && path_found == 0; goal_y++)
-                    path_found += Find_Cheapest_Grid_Path(2, start_y, 6, goal_y, 7, 5, west_east_costs[0], path_xs, path_ys);
+                    path_found += Find_Cheapest_Grid_Path(2, start_y, 6, goal_y, 7, 5, west_east_costs[0],
+                        path_xs, path_ys);
             if (path_found == 0) exits = exits & ~BLOCK_EXIT_EAST;
             *(block_exits + block_y * 12 + block_x) = exits;
         }

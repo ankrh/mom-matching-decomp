@@ -27,11 +27,13 @@ void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)
             Draw_String_Right(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 2:
-            Draw_String_Centered((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width);
+            Draw_String_Centered((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i],
+                text + text_line_starts[i], width);
             break;
         case 3:
             if (i != num_text_lines - 1) {
-                Draw_Justified_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], text_line_rights[i] - text_line_lefts[i]);
+                Draw_Justified_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i],
+                    text_line_rights[i] - text_line_lefts[i]);
             } else {
                 Draw_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i]);
             }
@@ -57,7 +59,8 @@ void far Unused_Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, i
             Draw_Clipped_String_Right(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 2:
-            Draw_Clipped_String_Centered((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width);
+            Draw_Clipped_String_Centered((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i],
+                text + text_line_starts[i], width);
             break;
         }
     }
@@ -68,7 +71,8 @@ void far Unused_Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, i
 /* Lays text out as Draw_Wrapped_Text would draw it and adds a click area (Add_Set_Value_Area) over each
    span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`,
    and each makes Get_Input return the first area's index. No routine calls it. */
-void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int *variable, char *key, int help_entry)
+void far Unused_Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int *variable,
+char *key, int help_entry)
 {
     int font_height;
     int char_spacing;
@@ -480,14 +484,17 @@ void far Draw_Wrapped_Text_To_Bitmap(int x, int y, int width, char *text, int al
                segment width, not into the bitmap. Draw_String_Right_To_Bitmap and
                Draw_String_Centered_To_Bitmap are passed width where they take the bitmap's
                segment; every caller aligns its text left. */
-            Draw_String_Right_To_Bitmap(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
+            Draw_String_Right_To_Bitmap(text_line_rights[i], text_line_tops[i], text + text_line_starts[i],
+                width, bitmap_seg);
             break;
         case 2:
-            Draw_String_Centered_To_Bitmap((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
+            Draw_String_Centered_To_Bitmap((text_line_lefts[i] + text_line_rights[i]) / 2,
+                text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
             break;
         case 3:
             if (i != num_text_lines - 1) {
-                Draw_Justified_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], text_line_rights[i] - text_line_lefts[i], bitmap_seg);
+                Draw_Justified_String_To_Bitmap(text_line_lefts[i], text_line_tops[i],
+                    text + text_line_starts[i], text_line_rights[i] - text_line_lefts[i], bitmap_seg);
             } else {
                 Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], bitmap_seg);
             }

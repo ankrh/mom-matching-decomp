@@ -102,7 +102,8 @@ void far Run_Army_List_Screen(void)
             if (no_group_selected == 1)
                 num_cur_group_units = 0;
             else
-                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane,
+                    unit_list[cur_unit].x, unit_list[cur_unit].y);
         }
         if (input == items_button) {
             Play_Click_Sound();
@@ -131,7 +132,8 @@ void far Run_Army_List_Screen(void)
                 Play_Click_Sound();
                 cur_unit = army_list_units[i];
                 map_plane = unit_list[cur_unit].plane;
-                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane,
+                    unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 map_focus_x = unit_list[cur_unit].x;
@@ -179,7 +181,8 @@ void far Run_Army_List_Screen(void)
                 Play_Click_Sound();
                 cur_unit = wizard_records[human_player].heroes[i].unit_idx;
                 map_plane = unit_list[cur_unit].plane;
-                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane,
+                    unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 done = 1;
@@ -340,7 +343,8 @@ void far Army_List_Draw(void)
         unit_type = unit_list[unit].unit_type;
         n = unit_list[unit].hero_idx;
         if (n != -1) {
-            strcpy(text_buf, wizard_records[human_player].heroes[unit_list[unit].hero_idx].name); /* not [n], for the bytes */
+            strcpy(text_buf, wizard_records[human_player]
+                .heroes[unit_list[unit].hero_idx].name); /* not [n], for the bytes */
         } else if (unit_types[unit_type].immunities & ABILITY_RACE_IN_NAME) {
             /* the race's adjective first; races 15-20 (Arcane and the realms) take the names
                that lie just before city_spell_names, race - 21 back */
@@ -587,7 +591,8 @@ void far Army_List_Allocate_And_Load(void)
     for (i = 0; i < 6; i++) {
         hero_unit = wizard_records[human_player].heroes[i].unit_idx;
         if (hero_unit > -1 && unit_list[hero_unit].owner != PLAYER_NONE)
-            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[hero_unit].unit_type].building_1_or_portrait, screen_space);
+            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT",
+                unit_types[unit_list[hero_unit].unit_type].building_1_or_portrait, screen_space);
     }
     minimap_picture = Allocate_Next_Space_Block(screen_space, 0x99);
 }

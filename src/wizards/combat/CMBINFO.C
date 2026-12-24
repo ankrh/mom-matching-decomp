@@ -343,8 +343,9 @@ void far Fill_Common_Combat_Effects(void)
     num_common_effects = slot;
 }
 
-/* Returns how many effects are in play in this combat: the ones Fill_Common_Combat_Effects and Fill_Combat_Effects list,
-   without the padding, read from combat_map since Show_Combat_Info_Panel's copies may not be set yet.
+/* Returns how many effects are in play in this combat: the ones Fill_Common_Combat_Effects and
+   Fill_Combat_Effects list, without the padding, read from combat_map since Show_Combat_Info_Panel's copies
+   may not be set yet.
    Changed in CP 1.60 (W755FEAT): it only tells whether the panel has anything to show, the new
    effects included, not how many. */
 int far Count_Combat_Effects(void)

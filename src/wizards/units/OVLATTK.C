@@ -100,8 +100,10 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         break;
     }
     /* a wizard pact (1) or alliance (2): the human player may break it, a computer wizard backs off */
-    if (attacker < PLAYER_NEUTRAL && defender < PLAYER_NEUTRAL && (combat_target_type == COMBAT_TARGET_CITY || combat_target_type == COMBAT_TARGET_UNITS) &&
-        (wizard_records[defender].treaty[attacker] == TREATY_ALLIANCE || wizard_records[defender].treaty[attacker] == TREATY_WIZARD_PACT)) {
+    if (attacker < PLAYER_NEUTRAL && defender < PLAYER_NEUTRAL &&
+        (combat_target_type == COMBAT_TARGET_CITY || combat_target_type == COMBAT_TARGET_UNITS) &&
+        (wizard_records[defender].treaty[attacker] == TREATY_ALLIANCE ||
+        wizard_records[defender].treaty[attacker] == TREATY_WIZARD_PACT)) {
         if (attacker == human_player) {
             strcpy(message_buffer, "You have a treaty with ");
             strcat(message_buffer, wizard_records[defender].name);
@@ -162,7 +164,8 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
                 if (attacker < 6 && defender < 6)
                     Change_Relations(-40, attacker, defender, MESSAGE_WARNS_OF_ATTACKED_CITY, combat_target_idx, 0);
                 /* the empty "then"s here are the original's: the tests inverted compile differently */
-                if (attacker == PLAYER_NEUTRAL && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
+                if (attacker == PLAYER_NEUTRAL &&
+                    (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
                 } else {
                     if (attacker < 6 && defender < 6)
                         Declare_War(attacker, defender);
@@ -172,7 +175,8 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
                             city_list[combat_target_idx].producing = PRODUCING_COMPUTER_CHOOSES;
                     }
                 }
-            } else if (attacker == PLAYER_NEUTRAL && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
+            } else if (attacker == PLAYER_NEUTRAL &&
+                (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
             } else
                 empty_city = 1;
         }

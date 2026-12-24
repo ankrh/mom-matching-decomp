@@ -139,7 +139,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     if (enemies == 0) {
         return -100;
     }
-    damage_score[0] = 500; defense_score[0] = -900; offense_score[0] = -900; curse_score[0] = -900; summoning_score[0] = 0;
+    damage_score[0] = 500;
+    defense_score[0] = -900; offense_score[0] = -900; curse_score[0] = -900; summoning_score[0] = 0;
     damage_score[1] = 0; defense_score[1] = 30; offense_score[1] = 10; curse_score[1] = 30; summoning_score[1] = 10;
     damage_score[2] = 10; defense_score[2] = 20; offense_score[2] = 20; curse_score[2] = 35; summoning_score[2] = 20;
     damage_score[3] = 20; defense_score[3] = 15; offense_score[3] = 20; curse_score[3] = 15; summoning_score[3] = 25;
@@ -156,7 +157,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         enemy_realms = defender_spell_realms;
         enemy_realm_strength = defender_realm_strength;
         bonus = defender_spell_threat;
-        if (combat_wide_enchantments[COMBAT_WIDE_WRACK + 1] > 0 || combat_wide_enchantments[COMBAT_WIDE_MANA_LEAK + 1] > 0 || combat_wide_enchantments[COMBAT_WIDE_CALL_LIGHTNING + 1] > 0) {
+        if (combat_wide_enchantments[COMBAT_WIDE_WRACK + 1] > 0
+            || combat_wide_enchantments[COMBAT_WIDE_MANA_LEAK + 1] > 0
+            || combat_wide_enchantments[COMBAT_WIDE_CALL_LIGHTNING + 1] > 0) {
             unused_enemy_enchantment_score = 500;
         } else {
             unused_enemy_enchantment_score = 0;
@@ -165,7 +168,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         enemy_realms = attacker_spell_realms;
         enemy_realm_strength = attacker_realm_strength;
         bonus = attacker_spell_threat;
-        if (combat_wide_enchantments[COMBAT_WIDE_WRACK] > 0 || combat_wide_enchantments[COMBAT_WIDE_MANA_LEAK] > 0 || combat_wide_enchantments[COMBAT_WIDE_CALL_LIGHTNING] > 0) {
+        if (combat_wide_enchantments[COMBAT_WIDE_WRACK] > 0
+            || combat_wide_enchantments[COMBAT_WIDE_MANA_LEAK] > 0
+            || combat_wide_enchantments[COMBAT_WIDE_CALL_LIGHTNING] > 0) {
             unused_enemy_enchantment_score = 500;
         } else {
             unused_enemy_enchantment_score = 0;
@@ -258,7 +263,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score += damage_score[odds];
         break;
     case SPELL_CRACKS_CALL:     /* Cracks Call: not on water; more against city walls */
-        if (combat_terrain != 6) {
+        if (combat_terrain != COMBAT_TERRAIN_WATER) {
             score += damage_score[odds];
             if (player == combat_attacker && combat_map->city_walls > 0) {
                 score += 20;
@@ -283,7 +288,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score += 35;
         break;
     case SPELL_EARTH_ELEMENTAL: /* Earth Elemental: not on water */
-        if (combat_terrain == 6) {
+        if (combat_terrain == COMBAT_TERRAIN_WATER) {
             score -= 100;
         } else {
             score += summoning_score[odds];
@@ -336,8 +341,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_PSIONIC_BLAST:
         score += damage_score[odds];
         break;
-    case SPELL_WORD_OF_RECALL:  /* Word of Recall: not banished, nor for wizard 0 (the human); with a unit of player's costing
-                   200 or more, when losing (odds below 2) or when the unit is near death */
+    case SPELL_WORD_OF_RECALL:
+        /* Word of Recall: not banished, nor for wizard 0 (the human); with a unit of player's costing
+           200 or more, when losing (odds below 2) or when the unit is near death */
         if (wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN) {
             score = -100;
         } else if (player == 0) {
@@ -359,12 +365,13 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         }
         break;
     case SPELL_PHANTOM_WARRIORS:    /* Phantom Warriors: not on water */
-        if (combat_terrain == 6) {
+        if (combat_terrain == COMBAT_TERRAIN_WATER) {
             score -= 100;
         } else {
             score += summoning_score[odds];
         }
-        if (combat_map->city_enchantments[CITY_SPELL_WALL_OF_FIRE] > 0 && player == combat_attacker) {  /* the city's Wall of Fire */
+        /* the city's Wall of Fire */
+        if (combat_map->city_enchantments[CITY_SPELL_WALL_OF_FIRE] > 0 && player == combat_attacker) {
             score = -100;
         }
         break;
@@ -553,7 +560,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         }
         break;
     case SPELL_FIRE_ELEMENTAL:  /* Fire Elemental: not on water */
-        if (combat_terrain == 6) {
+        if (combat_terrain == COMBAT_TERRAIN_WATER) {
             score -= 100;
         } else {
             score += summoning_score[odds];
@@ -949,8 +956,9 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         }
         break;
     case SPELL_DISENCHANT_TRUE:
-    case SPELL_DISENCHANT_AREA: /* Disenchant Area: by player's cursed units, the enemy's enchanted ones (not just Holy Arms'
-                   Holy Weapon) and the enemy's combat-wide enchantments cast in this combat */
+    case SPELL_DISENCHANT_AREA:
+        /* Disenchant Area: by player's cursed units, the enemy's enchanted ones (not just Holy Arms'
+           Holy Weapon) and the enemy's combat-wide enchantments cast in this combat */
         count = 0;
         score = 0;
         tmp = 0;
@@ -1034,7 +1042,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
 
 
 /* Returns a battle unit's combat rating, as the combat AI weighs it: its Melee_Attack_Rating (with any
-   Thrown, Breath or Gaze), the Defense_Rating of its hit points left and, with a ranged attack, its Ranged_Attack_Rating.
+   Thrown, Breath or Gaze), the Defense_Rating of its hit points left and, with a ranged attack, its
+   Ranged_Attack_Rating.
    Changed in CP 1.60 (W208AI, W765AI): the combat AI rates a unit by its attack rating times its
    defense rating, scaled down and capped at 3641, instead of their sum, with no bonus for
    situational abilities. */
@@ -1049,7 +1058,8 @@ int far Battle_Unit_Rating(int unit)
                       battle_units[unit].ranged_attack_type >= RANGED_THROWN
                           ? (thrown_range = battle_units[unit].range, battle_units[unit].ranged_attack_type)
                           : (thrown_range = 0, -1));
-    rating += Defense_Rating(battle_units[unit].hit_points * battle_units[unit].figures - battle_units[unit].front_figure_damage,
+    rating += Defense_Rating(battle_units[unit].hit_points * battle_units[unit].figures
+        - battle_units[unit].front_figure_damage,
                        battle_units[unit].defense);
     if (Battle_Unit_Has_Ranged_Attack(unit)) {
         rating += Ranged_Attack_Rating(battle_units[unit].range, battle_units[unit].figures,
@@ -1077,9 +1087,10 @@ void far Calculate_Realm_Threats(void)
     List_Castable_Combat_Spells(combat_attacker + 20, spells, cost_multiplier);
     for (i = 0; i < scratch_count; i++) {
         type = spell_data[spells[i]].type;
-        /* spell types 4, 22 damage, 12 destroy, 13 and 16 curse; 73 Creature Binding.
-           "x = x | ..." below, not "|=": the bytes need it */
-        if (type == 4 || type == 22 || type == 12 || type == 13 || type == 16
+        /* "x = x | ..." below, not "|=": the bytes need it */
+        if (type == SPELL_TYPE_DAMAGE || type == SPELL_TYPE_VARIABLE_DAMAGE
+            || type == SPELL_TYPE_DESTRUCTION || type == SPELL_TYPE_CURSE
+            || type == SPELL_TYPE_NORMAL_UNIT_CURSE
             || spells[i] == SPELL_CREATURE_BINDING) {
             attacker_spell_realms = attacker_spell_realms | (1 << spell_data[spells[i]].realm);
         }
@@ -1088,8 +1099,10 @@ void far Calculate_Realm_Threats(void)
     List_Castable_Combat_Spells(combat_defender + 20, spells, cost_multiplier);
     for (i = 0; i < scratch_count; i++) {
         type = spell_data[spells[i]].type;
-        /* the same, in another order, and 93 Chaos Channels too */
-        if (type == 4 || type == 12 || type == 22 || type == 13 || type == 16
+        /* the same, in another order, and Chaos Channels too */
+        if (type == SPELL_TYPE_DAMAGE || type == SPELL_TYPE_DESTRUCTION
+            || type == SPELL_TYPE_VARIABLE_DAMAGE || type == SPELL_TYPE_CURSE
+            || type == SPELL_TYPE_NORMAL_UNIT_CURSE
             || spells[i] == SPELL_CREATURE_BINDING || spells[i] == SPELL_CHAOS_CHANNELS) {
             defender_spell_realms = defender_spell_realms | (1 << spell_data[spells[i]].realm);
         }
@@ -1120,11 +1133,13 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
         if (battle_units[i].status != BATTLE_ACTIVE) {
             continue;
         }
-        enchantments = battle_units[i].combat_enchantments | battle_units[i].item_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
+        enchantments = battle_units[i].combat_enchantments | battle_units[i].item_enchantments
+            | unit_list[battle_units[i].unit_idx].enchantments;
         total += battle_units[i].melee * battle_units[i].figures;
         total += battle_units[i].range * battle_units[i].figures;
         /* Fire Breath or Lightning Breath: Chaos */
-        if (battle_units[i].ranged_attack_type == RANGED_FIRE_BREATH || battle_units[i].ranged_attack_type == RANGED_LIGHTNING_BREATH) {
+        if (battle_units[i].ranged_attack_type == RANGED_FIRE_BREATH
+            || battle_units[i].ranged_attack_type == RANGED_LIGHTNING_BREATH) {
             realm_strength[2] += battle_units[i].range * battle_units[i].figures;
         }
         /* Stoning Gaze: Nature */
@@ -1132,7 +1147,8 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
             realm_strength[0] += battle_units[i].range * battle_units[i].figures;
         }
         /* Fire Ball Spell or Doombolt Spell: Chaos */
-        if ((battle_units[i].spell_abilities & ABILITY_FIREBALL_SPELL) || (battle_units[i].spell_abilities & ABILITY_DOOM_BOLT_SPELL)) {
+        if ((battle_units[i].spell_abilities & ABILITY_FIREBALL_SPELL)
+            || (battle_units[i].spell_abilities & ABILITY_DOOM_BOLT_SPELL)) {
             total += 10;
             realm_strength[2] += 10;
         }
@@ -1142,32 +1158,43 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
             realm_strength[2] += 20;
         }
         /* Life Steal: Death */
-        if ((battle_units[i].attack_flags & ABILITY_LIFE_STEAL) || (battle_units[i].melee_attack_flags & ABILITY_LIFE_STEAL) || (battle_units[i].ranged_attack_flags & ABILITY_LIFE_STEAL)) {
+        if ((battle_units[i].attack_flags & ABILITY_LIFE_STEAL)
+            || (battle_units[i].melee_attack_flags & ABILITY_LIFE_STEAL)
+            || (battle_units[i].ranged_attack_flags & ABILITY_LIFE_STEAL)) {
             total += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
             realm_strength[4] += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
         }
         /* Destruction: Chaos */
-        if ((battle_units[i].attack_flags & ABILITY_DESTRUCTION) || (battle_units[i].melee_attack_flags & ABILITY_DESTRUCTION) || (battle_units[i].ranged_attack_flags & ABILITY_DESTRUCTION)) {
+        if ((battle_units[i].attack_flags & ABILITY_DESTRUCTION)
+            || (battle_units[i].melee_attack_flags & ABILITY_DESTRUCTION)
+            || (battle_units[i].ranged_attack_flags & ABILITY_DESTRUCTION)) {
             total += battle_units[i].figures * 5;
             realm_strength[2] += battle_units[i].figures * 5;
         }
         /* Stoning Touch: Nature */
-        if ((battle_units[i].attack_flags & ABILITY_STONING_TOUCH) || (battle_units[i].melee_attack_flags & ABILITY_STONING_TOUCH) || (battle_units[i].ranged_attack_flags & ABILITY_STONING_TOUCH)) {
+        if ((battle_units[i].attack_flags & ABILITY_STONING_TOUCH)
+            || (battle_units[i].melee_attack_flags & ABILITY_STONING_TOUCH)
+            || (battle_units[i].ranged_attack_flags & ABILITY_STONING_TOUCH)) {
             total += battle_units[i].figures * 5;
             realm_strength[0] += battle_units[i].figures * 5;
         }
         /* Cause Fear Spell or Cloak of Fear: Death */
-        if ((battle_units[i].spell_abilities & ABILITY_CAUSE_FEAR_SPELL) || (enchantments & ENCHANTMENT_CLOAK_OF_FEAR)) {
+        if ((battle_units[i].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)
+            || (enchantments & ENCHANTMENT_CLOAK_OF_FEAR)) {
             total += battle_units[i].figures;
             realm_strength[4] += battle_units[i].figures;
         }
         /* Death Touch: Death */
-        if ((battle_units[i].attack_flags & ABILITY_DEATH_TOUCH) || (battle_units[i].melee_attack_flags & ABILITY_DEATH_TOUCH) || (battle_units[i].ranged_attack_flags & ABILITY_DEATH_TOUCH)) {
+        if ((battle_units[i].attack_flags & ABILITY_DEATH_TOUCH)
+            || (battle_units[i].melee_attack_flags & ABILITY_DEATH_TOUCH)
+            || (battle_units[i].ranged_attack_flags & ABILITY_DEATH_TOUCH)) {
             total += battle_units[i].figures * 5;
             realm_strength[4] += battle_units[i].figures * 5;
         }
         /* Dispel Evil: Life */
-        if ((battle_units[i].attack_flags & ABILITY_DISPEL_EVIL) || (battle_units[i].melee_attack_flags & ABILITY_DISPEL_EVIL) || (battle_units[i].ranged_attack_flags & ABILITY_DISPEL_EVIL)) {
+        if ((battle_units[i].attack_flags & ABILITY_DISPEL_EVIL)
+            || (battle_units[i].melee_attack_flags & ABILITY_DISPEL_EVIL)
+            || (battle_units[i].ranged_attack_flags & ABILITY_DISPEL_EVIL)) {
             total += battle_units[i].figures * 5;
             realm_strength[3] += battle_units[i].figures * 5;
         }
@@ -1222,7 +1249,8 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
         for (realm = 0; realm < 6; realm++) {
             for (i = 0; i < 40; i++) {
                 spell = realm * 40 + i + 1;
-                if (wizard_records[player].spell_status[realm][i] == 2 && spell_data[spell].eligibility != 1) {
+                if (wizard_records[player].spell_status[realm][i] == SPELL_STATUS_KNOWN
+                    && spell_data[spell].eligibility != 1) {
                     cost = caster > 19 ? Calculate_Spell_Cost(player, spell, 1) : spell_data[spell].cost;
                     if (cost <= max_cost) {
                         spells[scratch_count++] = spell;

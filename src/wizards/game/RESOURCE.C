@@ -8,7 +8,8 @@
 int item_pictures[116];
 struct Battle_Unit far *battle_unit;
 struct Battle_Unit far *battle_units;
-signed char far *combat_wide_enchantments; /* 30 bytes: [2n] cast by the attacker, [2n + 1] by the defender; > 0 in effect */
+signed char far *combat_wide_enchantments; /* 30 bytes: [2n] cast by the attacker, [2n + 1] by the defender;
+                                              > 0 in effect */
 struct Hero_Stats far *hero_stats[6];
 int opponent_fled; /* 1 when the computer's side fled */
 int combat_stat_icons[18];
@@ -130,7 +131,8 @@ int blank_button_picture; /* blank button the label is printed on */
 int build_unit_row_picture;
 int build_building_row_picture;
 int city_view_background_picture;
-int resource_ten_pictures[5]; /* each worth 10, by resource: 0 food, 1 production, 2 gold, 3 power, 4 research; [5], past its end, is gold_deficit_ten_picture */
+int resource_ten_pictures[5]; /* each worth 10, by resource: 0 food, 1 production, 2 gold, 3 power, 4
+                                 research; [5], past its end, is gold_deficit_ten_picture */
 int gold_deficit_ten_picture;
 int food_deficit_ten_picture;
 int rebel_pictures[14]; /* by race */
@@ -197,7 +199,8 @@ int cur_city; /* city_list index */
 char unused_9646[2];
 int unit_picture_buf;
 char unused_964A[2];
-int map_view_squares[10][12]; /* [y][x] of the map view: unit_list index, 1000 + city_list index, 1100 + magic_nodes index, -1 none */
+int map_view_squares[10][12]; /* [y][x] of the map view: unit_list index, 1000 + city_list index, 1100 +
+                                 magic_nodes index, -1 none */
 int combat_panel_picture;
 int minimap_control;
 int map_grid_control; /* the 12 x 10 grid of map view squares; -1000 while the view scrolls */
@@ -225,7 +228,8 @@ int row_marker_picture;
 int item_popup_background_picture;
 int unused_itemisc_pictures[18]; /* ITEMISC.LBX 0 .. 17; loaded, never drawn */
 int merging_picture; /* ITEMISC.LBX 18, loaded as unused_itemisc_pictures[18] */
-int unused_itemisc_33_pictures[3]; /* ITEMISC.LBX 33 .. 35, loaded as unused_itemisc_pictures[19] .. [21]; never drawn */
+int unused_itemisc_33_pictures[3]; /* ITEMISC.LBX 33 .. 35, loaded as unused_itemisc_pictures[19] .. [21];
+                                      never drawn */
 int mood_portrait_picture;
 int unit_water_backdrop;
 int hero_portrait_frame_picture;
@@ -237,7 +241,8 @@ int ability_up_arrow_picture;
 int unit_view_background_picture;
 int build_view_background_picture;
 int bonus_stat_icon_pictures[15]; /* gold, for points from bonuses; by icon as stat_icon_pictures */
-int stat_icon_pictures[15]; /* by icon: 9 armor, 10 hits, 11 .. 13 movement, 14 resist, the others by weapon or ranged type */
+int stat_icon_pictures[15]; /* by icon: 9 armor, 10 hits, 11 .. 13 movement, 14 resist, the others by weapon
+                               or ranged type */
 int ability_icon_pictures[111]; /* SPECIAL.LBX; indices 111 and up reach unused_special2_pictures */
 int unused_special2_pictures[33]; /* SPECIAL2.LBX 0 .. 33 */
 int portrait_frame_picture;
@@ -280,7 +285,8 @@ int cities_button_picture;
 int game_button_picture;
 int armies_button_picture;
 int plane_button_picture;
-int move_sailing_picture;	/* movement icons move_sailing_picture..unused_move_walking_picture, indexed 0-8 as one table */
+int move_sailing_picture;	/* movement icons move_sailing_picture..unused_move_walking_picture, indexed 0-8
+                             as one table */
 int unused_move_swimming_picture;	/* also a group mixing flying and swimming units */
 int unused_move_mountaineer_picture;
 int unused_move_forester_picture;

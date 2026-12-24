@@ -107,7 +107,8 @@ void far Draw_Group_List(void)
     int icon_picture, stat_x, stat_y, stats[5], saved_unit_type;
     register int i, stat;
 
-    if (group_list_owner == PLAYER_NEUTRAL)   /* the neutral player: past the 5 records, unused_neutral_banner, already 5 */
+    /* the neutral player: past the 5 records, unused_neutral_banner, already 5 */
+    if (group_list_owner == PLAYER_NEUTRAL)
         wizard_records[group_list_owner].banner = 5;
     font_colors[0] = banner_colors[6][wizard_records[group_list_owner].banner];
     font_colors[1] = banner_colors[6][wizard_records[group_list_owner].banner];
@@ -243,7 +244,8 @@ void far Add_Group_List_Controls(int pick_unit)
             group_list_row_controls[i] = Add_Click_Area(row_x, row_y, row_x + 222, row_y + 18, "", -1);
             row_y += 19;
         }
-        unused_group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 237, group_list_bottom + 4, "", -1);
+        unused_group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 237,
+            group_list_bottom + 4, "", -1);
     }
     group_list_escape_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
 }

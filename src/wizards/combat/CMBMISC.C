@@ -11,7 +11,8 @@ int far Last_Ranged_Battle_Unit_Range(int player)
 
     range = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player && Battle_Unit_Has_Ranged_Attack(i)) {
+        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
+            && Battle_Unit_Has_Ranged_Attack(i)) {
             /* BUG: the computer in combat weighs a side's ranged attacks by the Range of its last
                ranged unit alone, however many it has. range is set to each ranged unit's Range in
                turn where += was meant, and AI_Set_Battle_Unit_Orders and AI_Take_Combat_Turn add it
@@ -32,16 +33,16 @@ void far Block_Moves_Through_City_Walls(int unit)
     int row;
 
     if (combat_map->city_walls == 1) {
-        if (combat_map->wall_sections[0][0] == 1) {
+        if (combat_map->wall_sections[0][0] == WALL_SECTION_STANDING) {
             combat_move_costs[10 * 21 + 5] = 0xFF;
         }
-        if (combat_map->wall_sections[0][3] == 1) {
+        if (combat_map->wall_sections[0][3] == WALL_SECTION_STANDING) {
             combat_move_costs[10 * 21 + 8] = 0xFF;
         }
-        if (combat_map->wall_sections[3][0] == 1) {
+        if (combat_map->wall_sections[3][0] == WALL_SECTION_STANDING) {
             combat_move_costs[13 * 21 + 5] = 0xFF;
         }
-        if (combat_map->wall_sections[3][3] == 1) {
+        if (combat_map->wall_sections[3][3] == WALL_SECTION_STANDING) {
             combat_move_costs[13 * 21 + 8] = 0xFF;
         }
     }
@@ -52,8 +53,10 @@ void far Block_Moves_Through_City_Walls(int unit)
     if (combat_map->structure != STRUCTURE_CITY) {
         combat_move_costs[11 * 21 + 6] = 0xFF;
     }
-    if ((battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
-        && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0 && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL) == 0
+    if ((battle_units[unit].movement_flags & ABILITY_FLYING) == 0
+        && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
+        && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0
+        && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL) == 0
         && (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] != 0)) {
         /* the walls stand on columns 5-8 of rows 10-13; (8, 12) is the gate */
         if (Battle_Unit_Within_City_Walls(unit)) {
@@ -62,7 +65,8 @@ void far Block_Moves_Through_City_Walls(int unit)
                     if (col == 3 && row == 2 && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] == 0) {
                         continue;
                     }
-                    if (combat_map->wall_sections[row][col] == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0) {
+                    if (combat_map->wall_sections[row][col] == WALL_SECTION_STANDING
+                        || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0) {
                         if (col == 0) {
                             combat_move_costs[(row + 10) * 21 + 4] = 0xFF;
                             if (row == 0) {
@@ -96,7 +100,8 @@ void far Block_Moves_Through_City_Walls(int unit)
                     if (col == 3 && row == 2 && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] == 0) {
                         continue;
                     }
-                    if (combat_map->wall_sections[row][col] == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0) {
+                    if (combat_map->wall_sections[row][col] == WALL_SECTION_STANDING
+                        || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0) {
                         combat_move_costs[(row + 10) * 21 + col + 5] = 0xFF;
                     }
                 }
@@ -108,7 +113,8 @@ void far Block_Moves_Through_City_Walls(int unit)
        abilities & 0 is never true, so this block, which would make the walls' squares impassable
        to it, never runs. Fixed in CP 1.60 (W501FIX). */
     if ((battle_units[unit].abilities & 0) && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] != 0
-        && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
+        && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0
+        && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
         && !Battle_Unit_Within_City_Walls(unit)) {
         for (col = 0; col < 4; col++) {
             for (row = 0; row < 4; row++) {
@@ -153,17 +159,17 @@ void far Block_Ring_Around_City_Walls(void)
         }
     }
 }
-/* Returns the combat terrain of map square (x, y) on a plane, as combat_terrain holds it: 6 water,
-   1 a city in strategic combat, 2 a Sorcery, 3 a Nature, 4 a Chaos node, else 0. For a city it also
-   gives the defender True Light under Heavenly Light and Darkness under Cloud of Shadow. */
+/* Returns the combat terrain of map square (x, y) on a plane, as combat_terrain holds it (a
+   COMBAT_TERRAIN_ constant): a city counts only in strategic combat. For a city it also gives
+   the defender True Light under Heavenly Light and Darkness under Cloud of Shadow. */
 int far Get_Combat_Terrain(int x, int y, int plane, int strategic)
 {
     int terrain;
     unsigned tile;
 
-    terrain = 0;
+    terrain = COMBAT_TERRAIN_LAND;
     if (Square_Is_Sailable(x, y, plane)) {
-        terrain = 6;
+        terrain = COMBAT_TERRAIN_WATER;
     }
     if (combat_target_type == COMBAT_TARGET_CITY) {
         /* the casts: city_spells is unsigned, the test a signed byte's */
@@ -174,23 +180,23 @@ int far Get_Combat_Terrain(int x, int y, int plane, int strategic)
             combat_wide_enchantments[COMBAT_WIDE_DARKNESS + 1] = 2;
         }
         if (strategic == 1) {
-            terrain = 1;
+            terrain = COMBAT_TERRAIN_CITY;
         }
     }
     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (tile == TERRAIN_SORCERY_NODE) {
-        terrain = 2;
+        terrain = COMBAT_TERRAIN_SORCERY_NODE;
     }
     if (tile == TERRAIN_NATURE_NODE) {
-        terrain = 3;
+        terrain = COMBAT_TERRAIN_NATURE_NODE;
     }
     if (tile == TERRAIN_CHAOS_NODE) {
-        terrain = 4;
+        terrain = COMBAT_TERRAIN_CHAOS_NODE;
     }
     return terrain;
 }
 /* On water, unless one of the player's battle units has Wind Walking or is a Floating Island, leaves
-   out of the combat (status 3) the player's units that are not ships and neither fly nor swim, as
+   out of the combat the player's units that are not ships and neither fly nor swim, as
    they stay aboard ship; returns how many it left out. */
 int far Keep_Units_Aboard_Ships(int player)
 {
@@ -210,7 +216,8 @@ int far Keep_Units_Aboard_Ships(int player)
         }
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player && battle_units[i].transport_capacity == 0
-                && (battle_units[i].movement_flags & ABILITY_FLYING) == 0 && (battle_units[i].movement_flags & ABILITY_SWIMMING) == 0) {
+                && (battle_units[i].movement_flags & ABILITY_FLYING) == 0
+                && (battle_units[i].movement_flags & ABILITY_SWIMMING) == 0) {
                 battle_units[i].status = BATTLE_SITTING_OUT;
                 count++;
             }
@@ -334,7 +341,8 @@ void far Apply_Wall_Of_Fire_Damage(int unit)
     int damage[3];
 
     if (combat_map->wall_of_fire > 0 && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0
-        && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0 && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0
+        && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
+        && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0
         && !Battle_Unit_Within_City_Walls(unit)
         && battle_units[unit].facing_x >= 5 && battle_units[unit].facing_x <= 8
         && battle_units[unit].facing_y >= 10 && battle_units[unit].facing_y <= 13) {
@@ -374,7 +382,8 @@ void far Start_Battle_Unit_Hit_Animation(int unit, int damage)
     battle_units[unit].figures_hit = figures_hit;
     battle_units[unit].hit_severity = hit_severity;
 }
-/* Clears a battle unit's figures hit and hit severity once its damage has been shown (Start_Battle_Unit_Hit_Animation sets them). */
+/* Clears a battle unit's figures hit and hit severity once its damage has been shown
+   (Start_Battle_Unit_Hit_Animation sets them). */
 void far Clear_Figures_Hit(int unit)
 {
     battle_units[unit].figures_hit = 0;
@@ -399,7 +408,7 @@ int far Square_Has_Standing_City_Wall(int x, int y)
     result = 0;
     if (combat_map->city_walls == 1 && x >= 5 && x <= 8 && y >= 10 && y <= 13
         && !((x == 6 || x == 7) && (y == 11 || y == 12))
-        && combat_map->wall_sections[y - 10][x - 5] == 1) {
+        && combat_map->wall_sections[y - 10][x - 5] == WALL_SECTION_STANDING) {
         result = 1;
     }
     return result;
@@ -450,14 +459,16 @@ int far Calculate_Battle_Unit_Movement(int unit)
     if (battle_units[unit].web_hit_points > 0) {
         return 0;
     }
-    enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+    enchantments = unit_list[battle_units[unit].unit_idx].enchantments
+        | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     item_movement = 0;
     if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
         /* BUG: a hero that Confusion or Possession turns to the other side moves in combat by the
            items of the other side's hero in its place, not by its own. items are taken from
            wizard_records[battle_units[unit].owner], the side it fights for, not from the hero's
            owner. Fixed in CP 1.60 (W724FIX). */
-        items = wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items;
+        items = wizard_records[battle_units[unit].owner]
+            .heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
                 if ((long)(item_list[items[i]].powers & POWER_ENDURANCE) > 0) {
@@ -604,7 +615,8 @@ void far Conquer_Undefended_City(int count, int *units)
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0x3F));
     /* neutral monsters (fantastic units) leave the map, after Turn_City_Into_Ruins may make the city
        ruins they guard; active_battle_unit carries the city's fate to Draw_Combat_Report_Text */
-    if (unit_list[units[0]].owner == PLAYER_NEUTRAL && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
+    if (unit_list[units[0]].owner == PLAYER_NEUTRAL
+        && (unit_types[unit_list[units[0]].unit_type].abilities & ABILITY_FANTASTIC)) {
         for (i = 0; i < count; i++) {
             battle_units[i].owner = PLAYER_NEUTRAL;
             battle_units[i].status = BATTLE_ACTIVE;
@@ -648,7 +660,8 @@ int far Computer_Should_Flee_Combat(int player)
     odds = Rate_Combat_Odds(player);
     if (odds == 0) {
         for (i = 0; i < num_battle_units; i++) {
-            if ((battle_units[i].status == BATTLE_ACTIVE || battle_units[i].status == BATTLE_SITTING_OUT) && battle_units[i].owner == player) {
+            if ((battle_units[i].status == BATTLE_ACTIVE || battle_units[i].status == BATTLE_SITTING_OUT)
+                && battle_units[i].owner == player) {
                 num_units++;
                 if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                     num_heroes++;

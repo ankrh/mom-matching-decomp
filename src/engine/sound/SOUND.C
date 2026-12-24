@@ -226,7 +226,9 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     }
     /* if the card is not found with the given settings, try again with the driver's own */
     if (music_driver > 1) {
-        if (AIL_detect_device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
+        if (AIL_detect_device(music_driver_handle, music_driver_description->io_port,
+            music_driver_description->irq, music_driver_description->dma_channel,
+            music_driver_description->drq) == 0) {
             if (music_settings_given) {
                 /* BUG: when the music card is not found at the settings INSTALL gave it, the
                    retry meant to use the driver's own settings uses stray ones, and can quit the
@@ -238,7 +240,8 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
                 music_driver_description->dma_channel = music_dma_default;
                 music_driver_description->io_port = music_io_default;
                 music_driver_description->irq = music_irq_default;
-                if (AIL_detect_device(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
+                if (AIL_detect_device(music_driver_handle, music_driver_description->io_port,
+                    music_driver_description->irq, music_driver_description->dma_channel,
                               music_driver_description->drq) == 0) {
                     AIL_shutdown(0L);
                     playback_mode = 0;
@@ -252,7 +255,9 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
         }
     }
     if (digi_driver > 0) {
-        if (AIL_detect_device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq) == 0) {
+        if (AIL_detect_device(digi_driver_handle, digi_driver_description->io_port,
+            digi_driver_description->irq, digi_driver_description->dma_channel,
+            digi_driver_description->drq) == 0) {
             if (digi_settings_given) {
                 /* BUG: when the card of digi driver 6 or 7 is not found at the settings INSTALL
                    gave it, the retry meant to use the driver's own settings probes a stray I/O
@@ -263,7 +268,8 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
                 digi_driver_description->dma_channel = digi_dma_default;
                 digi_driver_description->io_port = digi_io_default;
                 digi_driver_description->irq = digi_irq_default;
-                if (AIL_detect_device(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel,
+                if (AIL_detect_device(digi_driver_handle, digi_driver_description->io_port,
+                    digi_driver_description->irq, digi_driver_description->dma_channel,
                               digi_driver_description->drq) == 0) {
                     AIL_shutdown(0L);
                     playback_mode = 0;
@@ -277,10 +283,13 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
         }
     }
     if (digi_driver > 0) {
-        AIL_init_driver(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq);
+        AIL_init_driver(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq,
+            digi_driver_description->dma_channel, digi_driver_description->drq);
     }
     if (music_driver > 1) {
-        AIL_init_driver(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
+        AIL_init_driver(music_driver_handle, music_driver_description->io_port,
+            music_driver_description->irq, music_driver_description->dma_channel,
+            music_driver_description->drq);
     }
     /* LATENT BUG: with only a digi driver, the music would get a state table, timbre file name
        and timbre cache made for no driver: a one-paragraph table and a FAT. name read from the
@@ -353,7 +362,8 @@ int far Play_Music_Or_Sound(int entry_seg)
                 AIL_shutdown(0L);
                 Quit_With_Sound_Error(10);
             }
-            if ((music_sequence = AIL_register_sequence(music_driver_handle, music_data, 0, sequence_state_table, 0L)) == -1) {
+            if ((music_sequence = AIL_register_sequence(music_driver_handle, music_data, 0,
+                sequence_state_table, 0L)) == -1) {
                 Quit_With_Sound_Error(11);
             }
             if (music_driver != 10) {

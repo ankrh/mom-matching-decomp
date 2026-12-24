@@ -144,7 +144,8 @@ void far Run_Build_Screen(void)
                         skip_draw = 1;
                         Load_Build_Choice_Figure();
                         if (chosen < 100)
-                            Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, build_choices[build_choice_idx], 1, 200);
+                            Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description,
+                                build_choices[build_choice_idx], 1, 200);
                     }
                 } else {
                     strcpy(text_buf, "There is not enough population to support new construction.");
@@ -240,7 +241,8 @@ void far Add_Build_Screen_Controls(void)
     }
     Clear_Ability_Controls();
     if (build_choices[build_choice_idx] >= 100) {
-        Add_Ability_Controls(build_screen_x + 85, build_screen_y + 108, build_abilities, num_abilities, first_shown_ability);
+        Add_Ability_Controls(build_screen_x + 85, build_screen_y + 108, build_abilities, num_abilities,
+            first_shown_ability);
         help_regions[38].help_entry = -1;
         help_regions[39].help_entry = -1;
         help_regions[40].help_entry = -1;
@@ -254,7 +256,8 @@ void far Add_Build_Screen_Controls(void)
     }
     Set_Font(4, 4, 0, 0);
     Set_Text_Background_Color(0xcb);
-    build_cancel_control = Add_Button(build_screen_x + 99, build_screen_y + 181, "Cancel", blank_button_picture, "C", -1);
+    build_cancel_control = Add_Button(build_screen_x + 99, build_screen_y + 181, "Cancel",
+        blank_button_picture, "C", -1);
     build_ok_control = NO_CONTROL;  /* at once overwritten, as in the original */
     build_ok_control = Add_Button(build_screen_x + 172, build_screen_y + 181, "Ok", blank_button_picture, "O", -1);
 }
@@ -321,7 +324,8 @@ void far Draw_Build_Screen_Contents(void)
         help_regions[42].help_entry = -1;
         Init_Build_View_Abilities(0);
     }
-    Draw_Unit_View(build_screen_x + build_row_width, build_screen_y, 0, choice, build_abilities, num_abilities, build_item_picture_buf);
+    Draw_Unit_View(build_screen_x + build_row_width, build_screen_y, UNIT_VIEW_BUILD, choice,
+        build_abilities, num_abilities, build_item_picture_buf);
     unit_row = 0;
     building_row = 0;
     for (i = 0; i < num_build_choices; i++) {
@@ -537,7 +541,8 @@ int far City_Has_Building_Terrain(register int city, int terrain)
             }
         }
     } else {
-        num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_list[city].plane, xs, ys);
+        num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y,
+            city_list[city].plane, xs, ys);
         for (i = 0; i < num_squares && found == 0; i++) {
             square_x = xs[i];
             square_y = ys[i];

@@ -37,9 +37,12 @@ int cur_font;             /* 0-7 */
 int pen_y;
 int pen_x;
 int fonts_seg;             /* FONTS.LBX entry 0: the current font, then fonts 0-7 */
-int unused_fonts_entry_1_seg;             /* FONTS.LBX entry 1, set by Load_Font_File through (&fonts_seg)[1]; nothing reads it */
+int unused_fonts_entry_1_seg;             /* FONTS.LBX entry 1, set by Load_Font_File through
+                                             (&fonts_seg)[1]; nothing reads it */
 int cursor_shapes_seg;             /* 16 cursor shapes, 16 paragraphs each */
-int palette_table_40_seg;             /* 100h bytes from paragraph 40h of the loaded palette entry, between the colour sets and the cursor shapes; read only to find cursor_shapes_seg */
+int palette_table_40_seg;             /* 100h bytes from paragraph 40h of the loaded palette entry, between
+                                         the colour sets and the cursor shapes; read only to find
+                                         cursor_shapes_seg */
 int color_sets_seg;             /* 16 colour sets of 16 DAC entries each */
 int draw_page_seg = -0x6000;   /* 0xA000, VGA_SEGMENT: drawing starts on screen page 0 */
 int shown_page = 0;         /* the screen page shown, 0 or 1 */
@@ -47,9 +50,15 @@ char left_plane_masks[4] = {15, 14, 12, 8};       /* map-mask bits of planes n t
 char right_plane_masks[4] = {1, 3, 7, 15};         /* map-mask bits of planes 0 to n */
 char plane_masks[4] = {1, 2, 4, 8};          /* map-mask bit of plane n */
 char color_cycle[64] = {0};
-char random_table[256] = ")$?\005bmW/S\021Jrr<jl3'\\=\010\015?\032%_\016\035\0078H_3\023NID<\014' \004[~\0129& ]UL}\027vF<\024\016\012\013\035\\/3 \033QoAy7~\023J3w\037~J]-P\025sEAgQlE183<\"#v#\022\036b\014 [1K\032\003:s\036J,\001\177F\032Vj\0003kJMT@hW?\025W\177.]\017g\004pXJb\177j\020aNR\037\036\035\027ssg\036q\005PKx\002Xi:-TLJ\023\0374u\037\015uVT U%Z\1776P3#uMPT\021.HT\020vgZ\036+fAx,y\002\010E\016`Q\001Ub\016?|\006\026\010<4\003 \030q\023[eUO2\006?j\026yGk\005\026t\017Z\0270hiUxKKQXiw";
+char random_table[256] =
+    ")$?\005bmW/S\021Jrr<jl3'\\=\010\015?\032%_\016\035\0078H_3\023NID<\014' \004[~\0129& ]UL}\027vF<"
+    "\024\016\012\013\035\\/3 \033QoAy7~\023J3w\037~J]-P\025sEAgQlE183<\"#v#\022\036b\014 [1K\032\003"
+    ":s\036J,\001\177F\032Vj\0003kJMT@hW?\025W\177.]\017g\004pXJb\177j\020aNR\037\036\035\027ssg\036q"
+    "\005PKx\002Xi:-TLJ\023\0374u\037\015uVT U%Z\1776P3#uMPT\021.HT\020vgZ\036+fAx,y\002\010E\016`Q"
+    "\001Ub\016?|\006\026\010<4\003 \030q\023[eUO2\006?j\026yGk\005\026t\017Z\0270hiUxKKQXiw";
 int text_shadow_color = 0;         /* colour of the style's shadow and outline copies */
-int text_background_transparent = 0;         /* nonzero: Draw_Unstyled_String draws with Draw_Char_Transparent (colour index 0 transparent) */
+int text_background_transparent = 0;         /* nonzero: Draw_Unstyled_String draws with
+                                                Draw_Char_Transparent (colour index 0 transparent) */
 
 /*
  * Makes font current with its three colour sets (Set_Font) and gives it style 1, a shadow one

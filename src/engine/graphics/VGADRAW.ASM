@@ -42,7 +42,8 @@ _DATA   ENDS
 VGADRAW_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:VGADRAW_TEXT, DS:DGROUP
         PUBLIC  _VGA_Fill_Rectangle, _VGA_Draw_Pixel, _VGA_Draw_Line, _VGA_Draw_Pattern_Line, _Build_Color_Cycle
-        PUBLIC  _Fill_Diagonal_Color_Cycle, _Next_Random_Register, _Remap_Rect_Colors, _Greyscale_Rectangle, _Fill_Vertical_Color_Bands
+        PUBLIC  _Fill_Diagonal_Color_Cycle, _Next_Random_Register, _Remap_Rect_Colors, _Greyscale_Rectangle
+        PUBLIC  _Fill_Vertical_Color_Bands
         PUBLIC  _Fill_Two_Color_Noise
 
 ; Variables in the code segment, which Remap_Rect_Colors and Greyscale_Rectangle reach through CS while DS points

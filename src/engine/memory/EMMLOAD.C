@@ -12,7 +12,8 @@ int emm_ready;   /* 1 once Init_EMM has set EMM up */
 struct Emm_Handle emm_handles[40];
 int emm_page_frame = 0;   /* segment */
 char emm_device_name[] = "EMMXXXX0";
-char emm_page_map[16] = {0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0};   /* four (logical, physical) page word pairs */
+/* four (logical, physical) page word pairs */
+char emm_page_map[16] = {0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0};
 int reserved_emm_left = 40;   /* in 16K blocks */
 int num_emm_handles = 0;
 
@@ -261,7 +262,8 @@ void far Unused_Load_2nd_Hdr_Part_To_EMM(char *name, int entry, char *emm_name, 
  * byte skip on, into EMM under its own handle, named emm_name; quits if that name is already in EMM,
  * nothing is left after skip or EMM is short.
  */
-void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_header, char *emm_name, long skip, long max_size)
+void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_header, char *emm_name,
+    long skip, long max_size)
 {
     int file_handle;
     int handle;
@@ -795,9 +797,9 @@ void far Unused_Save_Buffer_To_VGA_File(char *buf, unsigned count)
     asm mov data_seg, ax
     EMM_Write((unsigned)buf, data_seg, 0x10000L, count, vga_file_handle);
 }
-/* Restores count bytes of the near buffer buf from VGAFILEH's fifth 16K page, as Unused_Save_Buffer_To_VGA_File saved them.
-   Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold part of Allocate_Game_Data's new
-   code. */
+/* Restores count bytes of the near buffer buf from VGAFILEH's fifth 16K page, as
+   Unused_Save_Buffer_To_VGA_File saved them. Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold
+   part of Allocate_Game_Data's new code. */
 void far Unused_Load_Buffer_From_VGA_File(char *buf, unsigned count)
 {
     unsigned data_seg;

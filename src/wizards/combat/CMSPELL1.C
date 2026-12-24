@@ -64,7 +64,8 @@ void far Apply_Disenchant_Area(int caster, int strength)
                     if (i == 22) {  /* Mass Invisibility: the enemy's units lose Invisibility */
                         for (unit = 0; unit < num_battle_units; unit++) {
                             if (battle_units[unit].owner == enemy) {
-                                battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments ^ ENCHANTMENT_INVISIBILITY;
+                                battle_units[unit].combat_enchantments =
+                                    battle_units[unit].combat_enchantments ^ ENCHANTMENT_INVISIBILITY;
                             }
                         }
                     }
@@ -93,7 +94,8 @@ void far Apply_Disenchant_Area(int caster, int strength)
         if ((magic_nodes[i].flags & NODE_WARPED) > 0 && magic_nodes[i].owner == side &&
             magic_nodes[i].x == combat_x && magic_nodes[i].y == combat_y &&
             magic_nodes[i].plane == combat_plane) {
-            chance = Cost_Against_Dispel(spell_data[SPELL_WARP_NODE].cost, -1, spell_data[SPELL_WARP_NODE].realm) + strength;
+            chance = Cost_Against_Dispel(spell_data[SPELL_WARP_NODE].cost, -1,
+                spell_data[SPELL_WARP_NODE].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
                 magic_nodes[i].flags = magic_nodes[i].flags ^ NODE_WARPED;
@@ -104,7 +106,8 @@ void far Apply_Disenchant_Area(int caster, int strength)
     /* the Magic Vortexes (spell 105) of other wizards */
     for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].owner != side) {
-            chance = Cost_Against_Dispel(spell_data[SPELL_MAGIC_VORTEX].cost, vortexes[i].owner, spell_data[SPELL_MAGIC_VORTEX].realm) + strength;
+            chance = Cost_Against_Dispel(spell_data[SPELL_MAGIC_VORTEX].cost, vortexes[i].owner,
+                spell_data[SPELL_MAGIC_VORTEX].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
                 Far_Delete_Record(i, vortexes, 12, num_vortexes);
@@ -123,7 +126,8 @@ void far Apply_Disenchant_Area(int caster, int strength)
     for (k = 0; k < 26; k++) {
         if (city_spells[k] > 0 && city_spells[k] != side + 1) {
             spell = City_Spell_To_Spell(k);
-            chance = Cost_Against_Dispel(spell_data[spell].cost, city_spells[k] - 1, spell_data[spell].realm) + strength;
+            chance = Cost_Against_Dispel(spell_data[spell].cost, city_spells[k] - 1,
+                spell_data[spell].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
                 city_spells[k] = 0;
@@ -247,7 +251,8 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
     /* Magic Vortexes (spell 105) here, the caster's own too */
     for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].x == x && vortexes[i].y == y) {
-            chance = Cost_Against_Dispel(spell_data[SPELL_MAGIC_VORTEX].cost, vortexes[i].owner, spell_data[SPELL_MAGIC_VORTEX].realm) + strength;
+            chance = Cost_Against_Dispel(spell_data[SPELL_MAGIC_VORTEX].cost, vortexes[i].owner,
+                spell_data[SPELL_MAGIC_VORTEX].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
                 Far_Delete_Record(i, vortexes, 12, num_vortexes);
@@ -269,10 +274,12 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
         if (battle_units[unit].owner != side) {
             /* an enemy unit: under Spell Lock (spell 54) only the Spell Lock can go, unannounced */
             if (unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_SPELL_LOCK) {
-                chance = Cost_Against_Dispel(150, battle_units[unit].owner, spell_data[SPELL_SPELL_LOCK].realm) + strength;
+                chance = Cost_Against_Dispel(150, battle_units[unit].owner,
+                    spell_data[SPELL_SPELL_LOCK].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
-                    unit_list[battle_units[unit].unit_idx].enchantments = unit_list[battle_units[unit].unit_idx].enchantments ^ ENCHANTMENT_SPELL_LOCK;
+                    unit_list[battle_units[unit].unit_idx].enchantments =
+                        unit_list[battle_units[unit].unit_idx].enchantments ^ ENCHANTMENT_SPELL_LOCK;
                 }
             } else {
                 /* the unit's lasting enchantments, at five times their cost */
@@ -282,13 +289,16 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if ((unit_list[battle_units[unit].unit_idx].enchantments & mask) > 0) {
-                        chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost * 5, battle_units[unit].owner,
+                        chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost * 5,
+                            battle_units[unit].owner,
                                            spell_data[enchantment_spells[j]].realm) + strength;
                         chance = 250L * strength / chance;
                         if (Roll_Die(250) <= chance) {
-                            unit_list[battle_units[unit].unit_idx].enchantments = unit_list[battle_units[unit].unit_idx].enchantments ^ mask;
+                            unit_list[battle_units[unit].unit_idx].enchantments =
+                                unit_list[battle_units[unit].unit_idx].enchantments ^ mask;
                             if (j == 24) {  /* Heroism */
-                                unit_list[battle_units[unit].unit_idx].level = Calc_Unit_Level(battle_units[unit].unit_idx);
+                                unit_list[battle_units[unit].unit_idx].level =
+                                    Calc_Unit_Level(battle_units[unit].unit_idx);
                             }
                             if (j == 17) {  /* Flight: no longer flying */
                                 battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ ABILITY_FLYING;
@@ -315,15 +325,21 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if (enemy == combat_attacker) {
-                        if (combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY] > 0 && mask == ENCHANTMENT_INVISIBILITY) continue;
+                        if (combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY] > 0 &&
+                            mask == ENCHANTMENT_INVISIBILITY)
+                            continue;
                     } else {
-                        if (combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY + 1] > 0 && mask == ENCHANTMENT_INVISIBILITY) continue;
+                        if (combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY + 1] > 0 &&
+                            mask == ENCHANTMENT_INVISIBILITY)
+                            continue;
                     }
                     /* BUG: while the caster has Holy Arms, Dispel Magic never dispels an enemy unit's Holy
                        Weapon, and while only the enemy has it, the Holy Weapon its Holy Arms gives may be
                        dispelled. The test reads the caster's wizard_records[side], not the unit owner's.
                        Fixed in CP 1.60 (IW105). */
-                    if (mask == ENCHANTMENT_HOLY_WEAPON && wizard_records[side].enchantments[GLOBAL_HOLY_ARMS] > 0) continue;
+                    if (mask == ENCHANTMENT_HOLY_WEAPON &&
+                        wizard_records[side].enchantments[GLOBAL_HOLY_ARMS] > 0)
+                        continue;
                     if ((long)(battle_units[unit].combat_enchantments & mask) > 0) {
                         chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[unit].owner,
                                            spell_data[enchantment_spells[j]].realm) + strength;
@@ -333,7 +349,8 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                             picture = Append_LBX_Entry_To_Space("specfx", 51, screen_space);
                             battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments ^ mask;
                             if (j == 24) {  /* Heroism */
-                                unit_list[battle_units[unit].unit_idx].level = Calc_Unit_Level(battle_units[unit].unit_idx);
+                                unit_list[battle_units[unit].unit_idx].level =
+                                    Calc_Unit_Level(battle_units[unit].unit_idx);
                             }
                             if (j == 17) {  /* Flight */
                                 battle_units[unit].movement_flags = battle_units[unit].movement_flags ^ ABILITY_FLYING;
@@ -356,7 +373,8 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
             }
             /* Haste (spell 70) */
             if (battle_units[unit].combat_spells & COMBAT_SPELL_HASTE) {
-                chance = Cost_Against_Dispel(spell_data[SPELL_HASTE].cost, battle_units[unit].owner, spell_data[SPELL_HASTE].realm) + strength;
+                chance = Cost_Against_Dispel(spell_data[SPELL_HASTE].cost, battle_units[unit].owner,
+                    spell_data[SPELL_HASTE].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
@@ -378,7 +396,8 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
             }
             /* Confusion (spell 46) that has made the unit change sides: it changes back */
             if ((battle_units[unit].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[unit].confusion == 2) {
-                chance = Cost_Against_Dispel(spell_data[SPELL_CONFUSION].cost, battle_units[unit].owner, spell_data[SPELL_CONFUSION].realm) + strength;
+                chance = Cost_Against_Dispel(spell_data[SPELL_CONFUSION].cost, battle_units[unit].owner,
+                    spell_data[SPELL_CONFUSION].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
@@ -471,7 +490,7 @@ void far Apply_Cracks_Call(int x, int y)
     if (Square_Has_Standing_City_Wall(x, y) == 1) {
         section_x = x - 5;      /* through locals, as the original does */
         section_y = y - 10;
-        combat_map->wall_sections[section_y][section_x] = 2;
+        combat_map->wall_sections[section_y][section_x] = WALL_SECTION_BROKEN;
     }
 }
 /*
@@ -526,7 +545,8 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
         }
         for (i = 0; i < num_battle_units; i++) {
             if (((battle_units[i].owner != side && spell != SPELL_MASS_HEALING) ||
-                 (battle_units[i].owner == side && spell == SPELL_MASS_HEALING)) && battle_units[i].status == BATTLE_ACTIVE) {
+                 (battle_units[i].owner == side && spell == SPELL_MASS_HEALING)) &&
+                 battle_units[i].status == BATTLE_ACTIVE) {
                 delay[i] = Roll_Die(5) - 1;
             } else {
                 delay[i] = -1;
@@ -592,7 +612,8 @@ void far Apply_Flame_Strike(int side)
     int i;
 
     for (i = 0; i < num_battle_units; i++) {
-        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments |
+            battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == BATTLE_ACTIVE &&
             !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
             !(enchantments & ENCHANTMENT_RIGHTEOUSNESS)) {
@@ -619,7 +640,8 @@ void far Apply_Holy_Word(int side)
     damage[1] = 0;
     damage[2] = 0;
     for (i = 0; i < num_battle_units; i++) {
-        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments |
+            battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == BATTLE_ACTIVE &&
             !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
             !(enchantments & ENCHANTMENT_SPELL_LOCK) &&
@@ -656,7 +678,8 @@ void far Apply_Death_Spell(int side)
     damage[1] = 0;
     damage[2] = 0;
     for (i = 0; i < num_battle_units; i++) {
-        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments |
+            battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == BATTLE_ACTIVE &&
             !(enchantments & ENCHANTMENT_WRAITH_FORM) &&
             !(battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) {
@@ -693,7 +716,8 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
             return 0;
         }
         Load_Combat_Spell_Sound(spell);
-        if (spell == SPELL_FIREBALL || spell == SPELL_FIRE_BOLT || spell == SPELL_ICE_BOLT || spell == SPELL_DOOM_BOLT) {
+        if (spell == SPELL_FIREBALL || spell == SPELL_FIRE_BOLT || spell == SPELL_ICE_BOLT ||
+            spell == SPELL_DOOM_BOLT) {
             Animate_Bolt_Spell(x, y, spell, caster);
         } else if (spell == SPELL_LIGHTNING_BOLT) {
             Load_Spell_Animation(SPELL_CALL_LIGHTNING);
@@ -803,7 +827,8 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
            sitting it out (carried by a ship, or a transport in a city combat), and brings it into
            the battle at half strength. status > 0 takes BATTLE_RECALLED and BATTLE_SITTING_OUT
            besides the fallen 4 and 5. Fixed in CP 1.60 (W731FIX, W127FIX). */
-        if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner == side && battle_units[i].race < RACE_ARCANE &&
+        if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner == side &&
+            battle_units[i].race < RACE_ARCANE &&
             battle_units[i].status != BATTLE_GONE && unit_list[battle_units[i].unit_idx].plane != 9) {
             fallen[num_fallen] = i;
             /* BUG: Raise Dead copies each unit's name over whatever game data the stack's leftover
@@ -865,7 +890,9 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
         battle_units[unit].figures_hit = 0;
         battle_units[unit].moving = 0;
         battle_units[unit].action = ACTION_NONE;
-        battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
+        battle_units[unit].figure_pictures_idx =
+            Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type,
+            Get_Free_Figure_Pictures_Idx());
         battle_units[unit].status = BATTLE_ACTIVE;
         Calculate_Battle_Unit_Stats(&battle_units[unit]);
         Apply_Combat_Effects(&battle_units[unit]);
@@ -917,7 +944,8 @@ void far Apply_Animate_Dead(int side, int caster)
            the battle or one sitting it out (carried by a ship, or a transport in a city combat), and
            brings it into the battle as the caster's undead unit. status > 0 takes status 1
            (recalled) and 3 (sitting out) besides the fallen 4 and 5. Fixed in CP 1.60 (W127FIX). */
-        if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].status != BATTLE_GONE && battle_units[i].race != RACE_DEATH &&
+        if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].status != BATTLE_GONE &&
+            battle_units[i].race != RACE_DEATH &&
             (!(battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) || battle_units[i].owner == side) &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9) {
             fallen[num_fallen] = i;
@@ -964,10 +992,13 @@ void far Apply_Animate_Dead(int side, int caster)
     battle_units[unit].action = ACTION_NONE;
     unit_list[battle_units[unit].unit_idx].enchantments = 0;
     /* not |=, which compiles to other bytes */
-    unit_list[battle_units[unit].unit_idx].mutations = unit_list[battle_units[unit].unit_idx].mutations | MUTATION_UNDEAD;
+    unit_list[battle_units[unit].unit_idx].mutations = unit_list[battle_units[unit].unit_idx].mutations |
+        MUTATION_UNDEAD;
     battle_units[unit].x = x;
     battle_units[unit].y = y;
-    battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
+    battle_units[unit].figure_pictures_idx =
+        Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type,
+        Get_Free_Figure_Pictures_Idx());
     battle_units[unit].status = BATTLE_ACTIVE;
     Calculate_Battle_Unit_Stats(&battle_units[unit]);
     Apply_Combat_Effects(&battle_units[unit]);

@@ -24,11 +24,13 @@ void far List_Combat_Enchantment_Icons(void)
         if (in_effect == 1) {
             kind = i / 2;
             if (i % 2 == 0) {
-                attacker_enchantment_icons[num_attacker_enchantment_icons][0] = combat_enchantment_icons[combat_enchantment_icon_table[kind][0]];
+                attacker_enchantment_icons[num_attacker_enchantment_icons][0] =
+                    combat_enchantment_icons[combat_enchantment_icon_table[kind][0]];
                 attacker_enchantment_icons[num_attacker_enchantment_icons][1] = combat_enchantment_icon_table[kind][1];
                 num_attacker_enchantment_icons++;
             } else {
-                defender_enchantment_icons[num_defender_enchantment_icons][0] = combat_enchantment_icons[combat_enchantment_icon_table[kind][0]];
+                defender_enchantment_icons[num_defender_enchantment_icons][0] =
+                    combat_enchantment_icons[combat_enchantment_icon_table[kind][0]];
                 defender_enchantment_icons[num_defender_enchantment_icons][1] = combat_enchantment_icon_table[kind][1];
                 num_defender_enchantment_icons++;
             }
@@ -181,7 +183,8 @@ int far Resolve_Fleeing_Units(int winner)
             /* over water only those that cross it, or ride the surviving ships, get away */
             capacity = 0;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser && battle_units[i].transport_capacity > 0)
+                if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser
+                    && battle_units[i].transport_capacity > 0)
                     capacity = capacity + battle_units[i].transport_capacity;
             }
             if (capacity == 0) {
@@ -197,7 +200,8 @@ int far Resolve_Fleeing_Units(int winner)
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser) {
                             unit = battle_units[i].unit_idx;
-                            if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || Items_Give_Flight(unit) == 1
+                            if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1
+                                || Items_Give_Flight(unit) == 1
                                 || Items_Give_Water_Walking(unit) == 1)
                                 battle_units[i].status = BATTLE_ACTIVE;
                             else
@@ -217,7 +221,8 @@ int far Resolve_Fleeing_Units(int winner)
                 if (wind_walking != 1) {  /* else a unit with Wind Walking carries them all */
                     x = 0;  /* here: how many need a ship's place */
                     for (i = 0; i < num_battle_units; i++) {
-                        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser && battle_units[i].transport_capacity < 1) {
+                        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser
+                            && battle_units[i].transport_capacity < 1) {
                             if (unit_list[battle_units[i].unit_idx].unit_type <= UNIT_HERO_CHOSEN  /* a hero */
                                 || Items_Give_Flight(battle_units[i].unit_idx) == 1
                                 || Items_Give_Water_Walking(battle_units[i].unit_idx) == 1
@@ -507,7 +512,8 @@ void far Set_Combat_Move_Cursor(void)
                 dist_x = abs(battle_units[target].x - battle_units[active_battle_unit].x);
                 dist_y = abs(battle_units[target].y - battle_units[active_battle_unit].y);
                 combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
-                if (battle_units[active_battle_unit].moves > 0 && Attacker_Can_Reach_Target(active_battle_unit, target) == 1) {
+                if (battle_units[active_battle_unit].moves > 0
+                    && Attacker_Can_Reach_Target(active_battle_unit, target) == 1) {
                     if (dist_x <= 1 && dist_y <= 1) {
                         if (City_Walls_Allow_Melee(active_battle_unit, target) == 1)
                             combat_mouse_region->cursor = CURSOR_MELEE_ATTACK;
@@ -532,8 +538,8 @@ void far Set_Combat_Move_Cursor(void)
     Set_Mouse_Regions(1, combat_mouse_region);
 }
 /* The mouse cursor for the human's battle unit attacker_idx aiming at target_idx: the
-   ranged attack's if it has a rock, missile or magical ranged attack and can see the target, else CURSOR_NOT_ALLOWED. An
-   invisible target is seen with True Sight or when attacker_sees_invisible is set. */
+   ranged attack's if it has a rock, missile or magical ranged attack and can see the target, else
+   CURSOR_NOT_ALLOWED. An invisible target is seen with True Sight or when attacker_sees_invisible is set. */
 int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
 {
     int cursor;
@@ -546,11 +552,13 @@ int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
         cursor = CURSOR_RANGED_ATTACK;
         target_enchantments = battle_units[target_idx].combat_enchantments | battle_units[target_idx].item_enchantments
             | unit_list[battle_units[target_idx].unit_idx].enchantments;
-        attacker_enchantments = battle_units[attacker_idx].combat_enchantments | battle_units[attacker_idx].item_enchantments
+        attacker_enchantments = battle_units[attacker_idx].combat_enchantments
+            | battle_units[attacker_idx].item_enchantments
             | unit_list[battle_units[attacker_idx].unit_idx].enchantments;
         if (attacker_enchantments & ENCHANTMENT_TRUE_SIGHT)
             cursor = CURSOR_RANGED_ATTACK;
-        else if ((target_enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[target_idx].abilities & ABILITY_INVISIBILITY)) {
+        else if ((target_enchantments & ENCHANTMENT_INVISIBILITY)
+            || (battle_units[target_idx].abilities & ABILITY_INVISIBILITY)) {
             /* BUG: when the human player defends, the cursor over an invisible enemy unit shows a ranged
                attack only if the attacking side has a unit with Illusions Immunity, not if the human
                player's side has one. attacker_sees_invisible, the attacking side's, is tested whichever
@@ -575,35 +583,36 @@ void far Add_Combat_Enchantment_Controls(void)
     else
         x = 8;
     for (i = 0; i + first_attacker_enchantment_icon < num_attacker_enchantment_icons && i < 4; i++)
-        attacker_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 179, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0], "",
+        attacker_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 179,
+            attacker_enchantment_icons[i + first_attacker_enchantment_icon][0], "",
                               attacker_enchantment_icons[i + first_attacker_enchantment_icon][1]);
     if (combat_defender == human_player)
         x = 247;
     else
         x = 8;
     for (i = 0; i + first_defender_enchantment_icon < num_defender_enchantment_icons && i < 4; i++)
-        defender_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 179, defender_enchantment_icons[i + first_defender_enchantment_icon][0], "",
+        defender_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 179,
+            defender_enchantment_icons[i + first_defender_enchantment_icon][0], "",
                               defender_enchantment_icons[i + first_defender_enchantment_icon][1]);
 }
-/* How the battle unit moves on the combat map, by its movement flags: 2 flying, 5 swimming
-   (by land or water), 4 sailing, else 1 walking; a sailing unit with Forester or Mountaineer walks.
+/* How the battle unit moves on the combat map, by its movement flags (a MOVE_KIND_ constant);
+   a sailing unit with Forester or Mountaineer walks.
    Changed in CP 1.60 (W570FIX): a non-corporeal unit that does not fly moves as a flying unit does,
    and one with both Forester and Mountaineer (Pathfinding) by costs of at most one move a square,
    as a flyer if it also swims. */
 int far Get_Move_Kind(int battle_unit_idx)
 {
     if (battle_units[battle_unit_idx].movement_flags & ABILITY_FLYING)
-        return 2;
+        return MOVE_KIND_FLYING;
     else if (battle_units[battle_unit_idx].movement_flags & ABILITY_SWIMMING)
-        return 5;
+        return MOVE_KIND_SWIMMING;
     else if (battle_units[battle_unit_idx].movement_flags & ABILITY_FORESTER)
-        goto walking;  /* the gotos give the original's jumps; an empty branch or || does not */
+        return MOVE_KIND_WALKING;
     else if (battle_units[battle_unit_idx].movement_flags & ABILITY_MOUNTAINEER)
-        goto walking;
+        return MOVE_KIND_WALKING;
     else if (battle_units[battle_unit_idx].movement_flags & ABILITY_SAILING)
-        return 4;
-walking:
-    return 1;
+        return MOVE_KIND_SAILING;
+    return MOVE_KIND_WALKING;
 }
 
 /* Brings a unit summoned in combat (unit_list[unit_idx], owner's) onto the combat map at (x, y) as a
@@ -623,7 +632,8 @@ void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
            play Animate_Unit_Appearing, which sets status 0, for battle unit num_battle_units - 1, not
            for slot i. */
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status > BATTLE_ACTIVE && unit_list[battle_units[i].unit_idx].plane == 9) {  /* a combat summon */
+            /* a combat summon */
+            if (battle_units[i].status > BATTLE_ACTIVE && unit_list[battle_units[i].unit_idx].plane == 9) {
                 Load_Summoned_Battle_Unit(i, owner, unit_idx, x, y);
                 break;
             }
@@ -642,7 +652,8 @@ void far Load_Summoned_Battle_Unit(int battle_unit_idx, int owner, int unit_idx,
        Apply_Combat_Effects on the new battle unit. Fixed in CP 1.60 (W701FIX). */
     Load_Battle_Unit(unit_idx, &battle_units[battle_unit_idx]);
     figure_pictures_idx = Get_Free_Figure_Pictures_Idx();
-    battle_units[battle_unit_idx].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[unit_idx].unit_type, figure_pictures_idx);
+    battle_units[battle_unit_idx].figure_pictures_idx =
+        Load_Figure_Picture_Set(unit_list[unit_idx].unit_type, figure_pictures_idx);
     battle_units[battle_unit_idx].owner = owner;
     battle_units[battle_unit_idx].x = x;
     battle_units[battle_unit_idx].y = y;
@@ -674,11 +685,13 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
     num_battle_units = 0;
     for (i = 0; i < num_attackers; i++) {
         Load_Battle_Unit(attacker_units[i], &battle_units[num_battle_units]);
-        if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[SPELL_FLOATING_ISLAND].effect.w) {
+        if (unit_list[battle_units[num_battle_units].unit_idx].unit_type
+            == spell_data[SPELL_FLOATING_ISLAND].effect.w) {
             attacker_floating_island = 1;
             battle_units[num_battle_units].status = BATTLE_SITTING_OUT;
         }
-        battle_units[num_battle_units].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[attacker_units[i]].unit_type, i);
+        battle_units[num_battle_units].figure_pictures_idx =
+            Load_Figure_Picture_Set(unit_list[attacker_units[i]].unit_type, i);
         battle_units[num_battle_units].owner = combat_attacker;
         if (battle_units[num_battle_units].owner != human_player) {
             unit_list[battle_units[num_battle_units].unit_idx].order = ORDER_NONE;
@@ -699,11 +712,13 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
             if (unit_list[i].owner != human_player)
                 unit_list[i].order = ORDER_NONE;
             Load_Battle_Unit(i, &battle_units[num_battle_units]);
-            if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[SPELL_FLOATING_ISLAND].effect.w) {
+            if (unit_list[battle_units[num_battle_units].unit_idx].unit_type
+                == spell_data[SPELL_FLOATING_ISLAND].effect.w) {
                 defender_floating_island = 1;
                 battle_units[num_battle_units].status = BATTLE_SITTING_OUT;
             }
-            battle_units[num_battle_units].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[i].unit_type, num_battle_units);
+            battle_units[num_battle_units].figure_pictures_idx =
+                Load_Figure_Picture_Set(unit_list[i].unit_type, num_battle_units);
             battle_units[num_battle_units].owner = combat_defender;
             num_defenders++;
             num_battle_units++;
@@ -740,8 +755,10 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         battle_units[i].melee_animation = 0;
         battle_units[i].picture_effect = 0;
         battle_units[i].animated_moving = 0;
-        if (combat_target_type == COMBAT_TARGET_CITY && unit_types[unit_list[battle_units[i].unit_idx].unit_type].transport_capacity > 0
-            && (battle_units[i].movement_flags & ABILITY_SAILING) && (battle_units[i].movement_flags & ABILITY_FLYING) == 0)
+        if (combat_target_type == COMBAT_TARGET_CITY
+            && unit_types[unit_list[battle_units[i].unit_idx].unit_type].transport_capacity > 0
+            && (battle_units[i].movement_flags & ABILITY_SAILING)
+            && (battle_units[i].movement_flags & ABILITY_FLYING) == 0)
             battle_units[i].status = BATTLE_SITTING_OUT;  /* a sailing transport sits out a city combat */
     }
     Deploy_Battle_Units(combat_attacker);
@@ -781,11 +798,13 @@ int far Battle_Unit_Is_Flying(int battle_unit_idx, int unused)
     unsigned long enchantments;
     int flying = 0;
 
-    enchantments = battle_units[battle_unit_idx].combat_enchantments | unit_list[battle_units[battle_unit_idx].unit_idx].enchantments
+    enchantments = battle_units[battle_unit_idx].combat_enchantments
+        | unit_list[battle_units[battle_unit_idx].unit_idx].enchantments
         | battle_units[battle_unit_idx].item_enchantments;
     if (enchantments & ENCHANTMENT_WIND_WALKING) flying = 1;
     if (enchantments & ENCHANTMENT_FLIGHT) flying = 1;
-    if (unit_types[unit_list[battle_units[battle_unit_idx].unit_idx].unit_type].movement_flags & ABILITY_FLYING) flying = 1;
+    if (unit_types[unit_list[battle_units[battle_unit_idx].unit_idx].unit_type].movement_flags & ABILITY_FLYING)
+        flying = 1;
     if (battle_units[battle_unit_idx].movement_flags & ABILITY_FLYING) flying = 1;
     if (battle_units[battle_unit_idx].combat_spells & COMBAT_SPELL_WEB) flying = 0;
     if (battle_units[battle_unit_idx].combat_spells & COMBAT_SPELL_BLACK_SLEEP) flying = 0;

@@ -60,7 +60,8 @@ void far Sort_Group_Set_Cur_Unit(void)
             unit = cur_group_units[i].unit;
             next_unit = cur_group_units[i + 1].unit;
             strength = unit_types[unit_list[unit].unit_type].melee + unit_types[unit_list[unit].unit_type].range;
-            next_strength = unit_types[unit_list[next_unit].unit_type].melee + unit_types[unit_list[next_unit].unit_type].range;
+            next_strength = unit_types[unit_list[next_unit].unit_type].melee
+                + unit_types[unit_list[next_unit].unit_type].range;
             if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) strength = 50;
             if (unit_types[unit_list[next_unit].unit_type].transport_capacity > 0) next_strength = 50;
             if (strength < next_strength)
@@ -194,7 +195,8 @@ int far Empty_Selected_Units_Hook(int count, int * unused_units)
 }
 
 /* Gives the group's selected units an order: 0 none (all units), 1 Patrol, 2 build road, 3 go to square
-   dest_x, dest_y (all units ordered 0, 3 or 4), 4 Done, 5 Wait, 8 Purify; then redraws the map at *view_x, *view_y, *plane. */
+   dest_x, dest_y (all units ordered 0, 3 or 4), 4 Done, 5 Wait, 8 Purify; then redraws the map at *view_x,
+   *view_y, *plane. */
 void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * plane, int order, int dest_x, int dest_y)
 {
     register int i;
@@ -268,7 +270,8 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
     case ORDER_GO_TO:
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
-            if (unit_list[unit].order == ORDER_DONE || unit_list[unit].order == ORDER_GO_TO || unit_list[unit].order == ORDER_NONE) {
+            if (unit_list[unit].order == ORDER_DONE || unit_list[unit].order == ORDER_GO_TO
+                || unit_list[unit].order == ORDER_NONE) {
                 unit_list[unit].order = ORDER_GO_TO;
                 unit_list[unit].dest_x = dest_x;
                 unit_list[unit].dest_y = dest_y;
@@ -371,6 +374,6 @@ void far Show_Overland_Unit_View(register int unit, int left, int top, int right
 {
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Load_Battle_Unit(unit, battle_unit);
-    Run_Overland_Unit_View(31, 6, left, top, right, bottom, 1, unit);
+    Run_Overland_Unit_View(31, 6, left, top, right, bottom, UNIT_VIEW_OVERLAND, unit);
 }
 

@@ -15,7 +15,8 @@ struct Terrain_Move_Cost { char f_0, walking_cost, forester_cost, mountaineer_co
 #define SPECIAL_WILD_GAME  0x40
 #define SPECIAL_NIGHTSHADE 0x80
 /* Bit of a tile's first byte in terrain_picture_table (its low seven bits hold its first EMS page). */
-#define TERRAIN_PICTURE_ANIMATED 0x80  /* an animated tile: its 4 frames follow one another, terrain_frame picking one */
+#define TERRAIN_PICTURE_ANIMATED 0x80  /* an animated tile: its 4 frames follow one another, terrain_frame
+                                          picking one */
 /* Bits of an ai_square_threats entry (its low 14 bits hold others' strength there / 10). */
 #define AI_THREAT_AT_PEACE 0x4000  /* a unit there is of a wizard the player is not hostile to */
 #define AI_THREAT_SITE     0x8000  /* a city, lair or node stands on the square */
@@ -46,7 +47,8 @@ struct Item_Power_Record {                /* an ITEMPOW.LBX record */
     char name[18];
     int item_types;                   /* bit n set: allowed on item type n (Sword .. Plate Mail) */
     int cost;                   /* mana; doubled for a Misc item's bonus */
-    signed char group;           /* powers sharing it exclude each other, 9 excepted; a bonus's names it ("of Strength") */
+    signed char group;           /* powers sharing it exclude each other, 9 excepted; a bonus's names it
+                                    ("of Strength") */
     char realm;                   /* whose spell books it needs: the index of a wizard's spell_books */
     signed char spell_books;           /* spell books the power needs */
     char pad19;
@@ -521,7 +523,8 @@ struct Preset_Wizard {
 #define DIPLOMSG_YEAR             0x90  /* the year */
 #define DIPLOMSG_REPLY_SPELL      0x91  /* the spell the player gave as tribute, or the speaker cedes to a threat */
 #define DIPLOMSG_ASKED_WAR_TARGET 0x92  /* the wizard the player asks the speaker to war on */
-#define DIPLOMSG_REQUESTED_TARGET 0x93  /* the wizard of the speaker's war request, or of the player's request to break an alliance */
+#define DIPLOMSG_REQUESTED_TARGET 0x93  /* the wizard of the speaker's war request, or of the player's
+                                           request to break an alliance */
 #define DIPLOMSG_REPLY_GOLD       0x94  /* the gold the speaker pays to buy off a threat */
 
 /* The codes in EVENTMSG.LBX's texts, which Build_Event_Message replaces. */
@@ -632,7 +635,8 @@ struct Unit_Type {
     signed char upkeep;
     char race;                             /* RACE_ constants */
     unsigned char building_1_or_portrait;  /* first building needed (0 none); a hero's PORTRAIT.LBX entry */
-    unsigned char building_2_or_slots;     /* second building needed (0 none); a hero's item slots, 0-3 (Set_Hero_Item_Slots) */
+    unsigned char building_2_or_slots;     /* second building needed (0 none); a hero's item slots, 0-3
+                                              (Set_Hero_Item_Slots) */
     int picture;                           /* its UNITS1/UNITS2.LBX entry, loaded at start */
     signed char hit_points;
     char scouting;
@@ -642,7 +646,9 @@ struct Unit_Type {
     unsigned char ability_strength;
     unsigned char movement_flags;
     char pad19;
-    int immunities;                        /* Lucky and each immunity (immunity_table), Summon Demons 0x1800, Caster 0x6000; 0x8000 prefixes the race_types adjective */
+    int immunities;                        /* Lucky and each immunity (immunity_table), Summon Demons
+                                              0x1800, Caster 0x6000; 0x8000 prefixes the race_types
+                                              adjective */
     signed char spell_abilities;
     char pad1D;
     int abilities;
@@ -694,11 +700,14 @@ struct Chaos_Channel_Ability {
     unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
     int help_entry;         /* HELP.LBX entry */
 };
-/* A unit enchantment, curse or item enchantment the unit view lists: its spell's name, flag bit, picture, help entry. */
+/* A unit enchantment, curse or item enchantment the unit view lists: its spell's name, flag bit, picture,
+   help entry. */
 struct Unit_Spell {
     char *name;
-    long flag;              /* the spell's bit in unit_list enchantments, or the battle unit's combat_spells or item_enchantments */
-    unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures; 69 more in the item enchantments' table */
+    long flag;              /* the spell's bit in unit_list enchantments, or the battle unit's combat_spells
+                               or item_enchantments */
+    unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures; 69 more in the
+                               item enchantments' table */
     char pad7;
     int help_entry;         /* HELP.LBX entry */
 };
@@ -708,7 +717,8 @@ struct Ability_List {
     char names[40][30];
     long enchantments[40];  /* the unit enchantment's bit (dispellable); -1 other, -99 item or slot */
     int pictures[40];
-    int help_entries[40];   /* HELP.LBX entry; a hero's item: its item_list index; negated for an empty hero item slot */
+    int help_entries[40];   /* HELP.LBX entry; a hero's item: its item_list index; negated for an empty hero
+                               item slot */
 };
 /* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
    in memory) and page, offset in that page, palette record's offset, then two bytes saying how
@@ -723,7 +733,8 @@ struct Picture_Header {
     char emm_page;       /* EMS logical page where the data starts */
     int emm_offset;      /* the data's offset in that page */
     int palette_offset;  /* offset of the palette record from the header; 0 if none */
-    char full_frames;           /* nonzero if each frame is whole; 0 if each draws only its changes over the frame before */
+    char full_frames;           /* nonzero if each frame is whole; 0 if each draws only its changes over the
+                                   frame before */
     char remap_colors;           /* nonzero if the frames use remap colours (E8h and up) */
 };
 struct Enemy_Group {
@@ -736,7 +747,8 @@ struct Ai_Group {
     char x, y, plane;
     unsigned char flags;
     int strength;         /* sum of its units' ratings (Unit_Rating); -1 once given orders */
-    char transport_room;  /* transport capacity left after its units that cannot cross water; 8 if one passes Unit_Has_Wind_Walking */
+    char transport_room;  /* transport capacity left after its units that cannot cross water; 8 if one
+                             passes Unit_Has_Wind_Walking */
     char num_units;
     char landmass;        /* square_landmass land region of its square */
     char group_order;     /* ORDER_BUILD_ROAD, ORDER_GO_TO or ORDER_AI_WAIT */
@@ -1257,6 +1269,83 @@ struct Ai_Group {
 #define SPELL_TYPE_COUNTER_MAGIC           21
 #define SPELL_TYPE_VARIABLE_DAMAGE         22
 #define SPELL_TYPE_VARIABLE_DESTRUCTION    23
+/* Whether a wizard knows a spell: Wizard_Record spell_status. */
+#define SPELL_STATUS_UNKNOWN         0  /* and not in its spell books */
+#define SPELL_STATUS_LEARNABLE       1
+#define SPELL_STATUS_KNOWN           2
+#define SPELL_STATUS_RESEARCH_CHOICE 3  /* learnable, and among those offered for research */
+/* What a combat spell may be aimed at: spell_target_mode. Those below SPELL_AIM_ENEMY aim at a square. */
+#define SPELL_AIM_EMPTY_SQUARE 1
+#define SPELL_AIM_SQUARE       2  /* empty or with any unit */
+#define SPELL_AIM_CITY_WALL    3  /* a standing section */
+#define SPELL_AIM_RIGHT_HALF   4  /* an empty square there, the human player attacking */
+#define SPELL_AIM_LEFT_HALF    5  /* the same, defending */
+#define SPELL_AIM_ENEMY        10
+#define SPELL_AIM_NORMAL_ENEMY 11  /* not a fantastic unit */
+#define SPELL_AIM_OWN          20
+#define SPELL_AIM_NORMAL_OWN   21
+#define SPELL_AIM_HERO         23
+#define SPELL_AIM_ANY_UNIT     30  /* or a Magic Vortex */
+/* Where a combat is fought, for the rules: combat_terrain. */
+#define COMBAT_TERRAIN_LAND         0
+#define COMBAT_TERRAIN_CITY         1  /* in strategic combat only */
+#define COMBAT_TERRAIN_SORCERY_NODE 2
+#define COMBAT_TERRAIN_NATURE_NODE  3
+#define COMBAT_TERRAIN_CHAOS_NODE   4
+#define COMBAT_TERRAIN_WATER        6
+/* The land a combat map is made of and drawn with: terrain_kind. */
+#define BATTLEFIELD_WATER      0
+#define BATTLEFIELD_GRASSLANDS 1  /* also Swamp and River */
+#define BATTLEFIELD_HILLS      2
+#define BATTLEFIELD_DESERT     3
+#define BATTLEFIELD_MOUNTAIN   4
+#define BATTLEFIELD_TUNDRA     5
+#define BATTLEFIELD_FOREST     6
+/* A combat map square's terrain. */
+#define COMBAT_SQUARE_OPEN     0
+#define COMBAT_SQUARE_ROUGH    1
+#define COMBAT_SQUARE_GROUND_2 2  /* open ground of another look */
+#define COMBAT_SQUARE_RIVER    3
+#define COMBAT_SQUARE_OCEAN    4
+/* A section of the City Walls: Combat_Map wall_sections. */
+#define WALL_SECTION_NONE     0
+#define WALL_SECTION_STANDING 1
+#define WALL_SECTION_BROKEN   2
+/* The wall a combat spell raises: wall_rise_kind. */
+#define WALL_RISE_CITY_WALLS 0  /* Wall of Stone */
+#define WALL_RISE_FIRE       1
+#define WALL_RISE_DARKNESS   2
+/* How a battle unit moves (Get_Move_Kind, Get_Teleporting_Or_Merging). */
+#define MOVE_KIND_WALKING     1
+#define MOVE_KIND_FLYING      2
+#define MOVE_KIND_UNUSED      3
+#define MOVE_KIND_SAILING     4
+#define MOVE_KIND_SWIMMING    5  /* by land or water */
+#define MOVE_KIND_TELEPORTING 6
+#define MOVE_KIND_MERGING     7
+/* What a unit view shows: unit_view_mode. */
+#define UNIT_VIEW_BUILD    0  /* a city's build choice */
+#define UNIT_VIEW_OVERLAND 1  /* with Ok and Dismiss */
+#define UNIT_VIEW_COMBAT   2  /* without buttons */
+/* What a computer wizard means to do on a landmass: Ai_Landmass_Plan status. */
+#define LANDMASS_HELD       1  /* its own cities */
+#define LANDMASS_CONTESTED  2  /* its own cities and others' */
+#define LANDMASS_TO_SETTLE  3  /* no city of its own */
+#define LANDMASS_AVOID      4
+#define LANDMASS_STAGING    5  /* where its attack gathers */
+#define LANDMASS_NO_TARGETS 6
+/* What a computer wizard's group of units is doing: ai_group_types. */
+#define GROUP_TYPE_IDLE         0  /* left alone */
+#define GROUP_TYPE_IN_THE_FIELD 1
+#define GROUP_TYPE_GARRISON     3  /* on a square that needs guarding */
+#define GROUP_TYPE_FORTRESS     4  /* at its own fortress */
+/* What a computer wizard favors: Wizard_Record ai_mode, set by AI_Set_Mode. */
+#define AI_MODE_NONE           0
+#define AI_MODE_RESEARCH       1  /* it knows few spells */
+#define AI_MODE_SKILL          2  /* its casting skill is low */
+#define AI_MODE_LOW_UPKEEP     3  /* its upkeep is below the human player's */
+#define AI_MODE_WAR            4
+#define AI_MODE_HOSTILE_SPELLS 5  /* it may use Spell Blast, Drain Power or Cruel Unminding */
 /* A battle unit's action: what it is to do this turn. The computer's units take those from
    ACTION_MELEE to ACTION_WEB. */
 #define ACTION_NONE             0
@@ -1664,7 +1753,8 @@ struct Battle_Unit {
 #define ABILITY_DEATH_IMMUNITY      0x0040
 #define ABILITY_POISON_IMMUNITY     0x0080
 #define ABILITY_WEAPON_IMMUNITY     0x0100  /* normal weapons' attacks face a defense of at least 10 */
-#define ABILITY_FLYING_ANIMATION    0x0200  /* its figures show their animation as they move, and all the time while it flies */
+#define ABILITY_FLYING_ANIMATION    0x0200  /* its figures show their animation as they move, and all the
+                                               time while it flies */
 #define ABILITY_LUCKY               0x0400  /* +1 To Hit, To Block and resistance */
 #define ABILITY_CASTER_20           0x2000  /* Caster: 20 mana for spells in combat */
 #define ABILITY_CASTER_40           0x4000  /* Caster: 40 mana for spells in combat */
@@ -1695,11 +1785,13 @@ struct Battle_Unit {
 #define ABILITY_STONING_TOUCH       0x0080
 #define ABILITY_DEATH_TOUCH         0x0200
 #define ABILITY_POWER_DRAIN         0x0400
-#define ABILITY_DISPEL_EVIL         0x0800  /* each figure of a Chaos or Death creature it hits resists or is destroyed */
+#define ABILITY_DISPEL_EVIL         0x0800  /* each figure of a Chaos or Death creature it hits resists or
+                                               is destroyed */
 #define ATTACK_EACH_FIGURE          0x1000  /* a spell: one hit on each figure, as Fireball */
 #define ATTACK_NO_CARRY_OVER        0x2000  /* a hit kills one figure at most */
 #define ABILITY_ELDRITCH_WEAPON     0x4000  /* the target's To Block is one less */
-#define ATTACK_WEAKENING_HITS       0x8000  /* a spell: one hit per point of strength, each a point weaker, as Warp Lightning */
+#define ATTACK_WEAKENING_HITS       0x8000  /* a spell: one hit per point of strength, each a point weaker,
+                                               as Warp Lightning */
 /* Battle_Unit combat_spells bits */
 #define COMBAT_SPELL_VERTIGO           0x0001
 #define COMBAT_SPELL_CONFUSION         0x0002
@@ -1722,11 +1814,12 @@ struct Battle_Unit {
 #define COMBAT_TILE_RIVER 56
 struct Combat_Map {
     int tiles[22][21];                    /* [y][x] tile picture: COMBAT_TILE_ constants */
-    unsigned char terrain[22][21];        /* [y][x] 0 open, 1 and 2 rough ground, 3 river, 4 ocean */
+    unsigned char terrain[22][21];        /* [y][x] COMBAT_SQUARE_ constants */
     unsigned char roads[22][21];          /* [y][x] COMBAT_ROAD_ bits: a road's pieces, or Floating Island */
     unsigned char walking_costs[22][21];  /* [y][x] walking cost, 0xFF impassable */
     unsigned char flying_costs[22][21];   /* [y][x] flying cost, 0xFF off the map */
-    unsigned char unused_walking_costs[22][21];          /* [y][x] the walking costs again, for a move kind (3) no unit has */
+    unsigned char unused_walking_costs[22][21];          /* [y][x] the walking costs again, for a move kind
+                                                            (3) no unit has */
     unsigned char sailing_costs[22][21];  /* [y][x] sailing cost, 0xFF impassable */
     int num_decorations;
     int decoration_x[100];                /* screen x */
@@ -1743,7 +1836,7 @@ struct Combat_Map {
     int house_y[16];                      /* square y */
     int house_pictures[16];
     int city_walls;                       /* 1 if City Walls or Wall of Stone stand */
-    int wall_sections[4][4];              /* [y - 10][x - 5] 0 none, 1 standing, 2 broken */
+    int wall_sections[4][4];              /* [y - 10][x - 5] WALL_SECTION_ constants */
     int wall_of_fire;
     int wall_of_darkness;
     int plane;
@@ -1801,7 +1894,8 @@ struct City_Data {
     int population_tens;                     /* tens of people beyond the thousands; 100 adds a thousand */
     char known_to_wizards;                   /* one bit per wizard that knows of the city */
     char pad1B;
-    int producing;                           /* BUILDING_ constant, PRODUCING_UNIT + unit type, or PRODUCING_COMPUTER_CHOOSES */
+    int producing;                           /* BUILDING_ constant, PRODUCING_UNIT + unit type, or
+                                                PRODUCING_COMPUTER_CHOOSES */
     char num_buildings;
     signed char buildings[0x43 - 0x1F];      /* per building: NOT_BUILT, REPLACED, BUILT or SOLD */
     unsigned char city_spells[0x5D - 0x43];  /* per city spell: 0 none, else its caster's wizard index + 1 */
@@ -1817,7 +1911,8 @@ struct City_Data {
 struct Path_Map {
     char move_cost[MAP_HEIGHT][MAP_WIDTH];  /* cost of entering each square; -1: cannot be entered */
     char pad960[0x12C0 - 0x960];
-    int prev_square[MAP_WIDTH * MAP_HEIGHT];   /* y * 60 + x of the square before each on its cheapest path; its own when none */
+    int prev_square[MAP_WIDTH * MAP_HEIGHT];   /* y * 60 + x of the square before each on its cheapest path;
+                                                  its own when none */
 };
 struct Lair_Site {
     char x;
@@ -1883,7 +1978,8 @@ struct Overland_Unit {
     char level;
     char padD;
     int experience;
-    char move_blocked;             /* 1 when it could not leave its square on a go to or move order; cleared each computer turn */
+    char move_blocked;             /* 1 when it could not leave its square on a go to or move order; cleared
+                                      each computer turn */
     char damage;           /* hit points lost, over all its figures */
     char draw_priority;    /* unit shown on its square: melee + range, +50 transports, -1 hidden */
     char pad13;
@@ -2047,7 +2143,8 @@ struct Wizard_Record {
     signed char base_relations[6];    /* per wizard: the mood (-100..100) drifts toward it */
     signed char greeting_state[6];    /* per wizard: 0 not met, 1 met (greeting due), 2 greeted */
     signed char broken_treaty[6];     /* per wizard: the TREATY_WIZARD_PACT or TREATY_ALLIANCE last broken */
-    int proposed_enemy[6];                     /* per wizard: the wizard named by DIPLOMSG_PROPOSED_ENEMY; the game only clears it */
+    int proposed_enemy[6];                     /* per wizard: the wizard named by DIPLOMSG_PROPOSED_ENEMY;
+                                                  the game only clears it */
     signed char hidden_relations[6];  /* per wizard: added to the mood in every diplomacy roll */
     signed char break_alliance_target[6];
     signed char reply_message[6];
@@ -2059,16 +2156,20 @@ struct Wizard_Record {
     int incentive_gold[6];
     signed char war_request_target[6];
     char pad230[0x23C - 0x230];
-    int proposed_gold[6];                     /* per wizard: the gold DIPLOMSG_GOLD and DIPLOMSG_GOLD_OFFER name; the game never sets it */
-    char pending_proposal[6];                    /* per wizard: nonzero queues MESSAGE_OFFERS_GOLD_FOR_WAR (Choose_Diplomacy_Messages); cleared with proposed_enemy at turn's end; the game never sets it */
+    int proposed_gold[6];                     /* per wizard: the gold DIPLOMSG_GOLD and DIPLOMSG_GOLD_OFFER
+                                                 name; the game never sets it */
+    char pending_proposal[6];                    /* per wizard: nonzero queues MESSAGE_OFFERS_GOLD_FOR_WAR
+                                                    (Choose_Diplomacy_Messages); cleared with proposed_enemy
+                                                    at turn's end; the game never sets it */
     signed char threats[6];
     char border_warnings[6];          /* per wizard: 0, 1 warned, 2 warned twice; then the pact or alliance breaks */
     unsigned research_left;           /* research points left on the spell being researched */
     int mana;
     long skill_points;
     int researching_spell;            /* spell number; negative once learned until a new one is chosen */
-    char spell_status[6][40];         /* by realm and spell: 0 unknown, 1 or 3 learnable, 2 known */
-    char banished_wizards[0x356 - 0x354];       /* a bit (Near_Set_Bit) for each wizard the human banished or defeated */
+    char spell_status[6][40];         /* by realm and spell: SPELL_STATUS_ constants */
+    char banished_wizards[0x356 - 0x354];       /* a bit (Near_Set_Bit) for each wizard the human banished
+                                                   or defeated */
     int gold;
     char pad358[0x35A - 0x358];
     int astrologer_magic_power;
@@ -2077,7 +2178,7 @@ struct Wizard_Record {
     int population_rating;            /* population of the wizard's cities / 10 */
     char historian[0x120];            /* one score per turn, 0..160, drawn as the Historian graph */
     signed char enchantments[24];
-    int ai_mode;                      /* 0..5, chosen again every 16..25 turns (AI_Set_Mode) */
+    int ai_mode;                      /* AI_MODE_ constants, chosen again every 16..25 turns (AI_Set_Mode) */
     char pad49C[0x49E - 0x49C];
     int hostility[6];                 /* per wizard: 0 none, 2 hostile, 3 war, 4 more so */
     int hostility_timer;              /* turns */
@@ -2167,7 +2268,8 @@ struct Building_Type {
     int cost;                   /* production; sells for a third */
     char pad2E[0x30 - 0x2E];
     int shape;                  /* lot in the city view: 0 2x2, 1 3 wide by 2, 2 2 wide by 3, 3 3x3 */
-    int category;               /* 0-9: the computer players' build weight (ai_building_category_weight) and objective bonus (ai_building_objective_bonus) */
+    int category;               /* 0-9: the computer players' build weight (ai_building_category_weight) and
+                                   objective bonus (ai_building_objective_bonus) */
 };
 /* A clickable area of a building in the city view, edges included. */
 struct City_View_Area {
@@ -2219,7 +2321,8 @@ struct Combat_Draw_Entry {
     int frame;         /* for a unit figure, 1 while it walks, instead */
     int anchor_y;      /* pixels up from the point to the image's top */
     int anchor_x;      /* pixels left from the point to the image's left edge */
-    int kind;          /* 0 still, 1 unit figure, 2 cycling (combat_spell_frame), 3 missile (missile_frame), 4 recoloured decoration */
+    int kind;          /* 0 still, 1 unit figure, 2 cycling (combat_spell_frame), 3 missile (missile_frame),
+                          4 recoloured decoration */
     int owner;
     int facing;        /* 0-7, from the start to the target tile */
     int enchantment_outline;
@@ -2319,17 +2422,19 @@ struct Emm_Handle {
 struct Magic_Exe_Race_Type {
     char *name;
     int num_forbidden_buildings;
-    int forbidden_buildings[10];  /* building indices; [7] .. [9] hold race_types' outpost_growth, population_growth, house_type */
+    int forbidden_buildings[10];  /* building indices; [7] .. [9] hold race_types' outpost_growth,
+                                     population_growth, house_type */
 };
 struct Item_Power {
     char *name;
     char *description;        /* e.g. ", life draining" */
     unsigned long power_bit;  /* the power's bit in an item's powers */
 };
-struct Ai_Landmass_Plan {                 /* one per plane; each player's 180 bytes at player * 180: target x, y and AI state of 60 landmasses */
+struct Ai_Landmass_Plan {                 /* one per plane; each player's 180 bytes at player * 180: target
+                                             x, y and AI state of 60 landmasses */
     signed char target_x[NUM_LANDMASSES];
     signed char target_y[NUM_LANDMASSES];
-    signed char status[780];      /* 1 own cities, held; 2 own cities, contested; 3 none, to settle; 4 avoid; 5 staging target; 6 no targets */
+    signed char status[780];      /* LANDMASS_ constants */
 };
 struct Path_Cache_Entry {
     int start_x;                       /* -1: record free */

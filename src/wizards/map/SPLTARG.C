@@ -21,9 +21,11 @@ int casting_cycle_down; /* counts down 3..0 each draw */
 int casting_cycle_up; /* counts up 0..3 each draw */
 int spell_target_cancel_control;
 int spell_target_cursor_frame = 0; /* 0..4, added to the first target cursor */
-/* Runs the map view's spell target screen, where the human player picks a target of the kind (as spell_target_kind) for spell_name;
-   returns 1 with the target (*target_y, *target_plane -1 unless a square) and its cell's screen position, or 0 if cancelled. */
-int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plane, int *target_left, int *target_top, char *spell_name)
+/* Runs the map view's spell target screen, where the human player picks a target of the kind (as
+   spell_target_kind) for spell_name; returns 1 with the target (*target_y, *target_plane -1 unless a
+   square) and its cell's screen position, or 0 if cancelled. */
+int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plane, int *target_left,
+    int *target_top, char *spell_name)
 {
     int done;
     int input;
@@ -90,7 +92,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
         if (input == map_grid_control) {
             valid = 0;
             if (spell_target_kind == TARGET_NODE) {
-                occupant = Find_Node_At((map_view_x + map_grid_col) % MAP_WIDTH, (map_view_y + map_grid_row) % MAP_HEIGHT, map_plane);
+                occupant = Find_Node_At((map_view_x + map_grid_col) % MAP_WIDTH,
+                    (map_view_y + map_grid_row) % MAP_HEIGHT, map_plane);
                 if (occupant != -1)
                     occupant += 1100;
             } else {
@@ -105,9 +108,12 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                     /* a square target never gets here; the tests for it below are dead */
                     if (occupant < MAP_VIEW_CITY) {
                         if (unit_list[occupant].owner == human_player) {
-                            if (spell_target_kind == TARGET_FRIENDLY_UNIT || spell_target_kind == TARGET_FRIENDLY_GROUP || spell_target_kind == TARGET_SQUARE)
+                            if (spell_target_kind == TARGET_FRIENDLY_UNIT ||
+                                spell_target_kind == TARGET_FRIENDLY_GROUP ||
+                                spell_target_kind == TARGET_SQUARE)
                                 valid = 1;
-                        } else if (spell_target_kind == TARGET_ENEMY_GROUP || spell_target_kind == TARGET_ENEMY_UNIT || spell_target_kind == TARGET_SQUARE) {
+                        } else if (spell_target_kind == TARGET_ENEMY_GROUP ||
+                            spell_target_kind == TARGET_ENEMY_UNIT || spell_target_kind == TARGET_SQUARE) {
                             valid = 1;
                         }
                     } else if (occupant < 1100) {
@@ -371,7 +377,8 @@ void far Draw_Spell_Target_Screen(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
+    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x,
+        map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
     Draw_Disabled_Order_Buttons();
@@ -514,7 +521,8 @@ int far Set_Spell_Target_Square(int col, int row)
     if (spell_target >= MAP_WIDTH) spell_target = spell_target - MAP_WIDTH;
     spell_target_y = map_view_y + row;
     spell_target_plane = map_plane;
-    if (square_explored[spell_target_plane][spell_target_y][spell_target] == 0 && spell_target_spell != SPELL_EARTH_LORE) {
+    if (square_explored[spell_target_plane][spell_target_y][spell_target] == 0 &&
+        spell_target_spell != SPELL_EARTH_LORE) {
         spell_target = -1;
         spell_target_y = -1;
         spell_target_plane = -1;

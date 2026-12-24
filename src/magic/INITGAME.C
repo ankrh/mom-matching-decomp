@@ -2,11 +2,27 @@
 char unused_M354A[2] = {1, 0};
 /* Changed in CP 1.60 (M002AI): the chances of each personality are spread more evenly within each
    realm. */
-int personality_weights[6][6] = {{0, 1, 1, 1, 5, 2}, {1, 2, 3, 1, 2, 1}, {1, 2, 2, 5, 0, 0}, {0, 1, 2, 0, 2, 5}, {3, 3, 2, 1, 1, 0}, {0, 0, 0, 0, 0, 0}}; /* [primary realm][personality]: draw weights for a computer wizard */
+/* [primary realm][personality]: draw weights for a computer wizard */
+int personality_weights[6][6] = {
+    {0, 1, 1, 1, 5, 2},
+    {1, 2, 3, 1, 2, 1},
+    {1, 2, 2, 5, 0, 0},
+    {0, 1, 2, 0, 2, 5},
+    {3, 3, 2, 1, 1, 0},
+    {0, 0, 0, 0, 0, 0}
+};
 /* Changed in CP 1.60 (M002AI): a Pragmatist, never drawn in 1.31, is drawn by weights 1 (Nature), 4
    (Sorcery), 2 (Life) and 1 (Death), and in Chaos a Militarist weighs 2 instead of 3 and a
    Theurgist 3 instead of 2. */
-int objective_weights[6][5] = {{0, 2, 2, 4, 2}, {0, 1, 4, 2, 3}, {0, 3, 2, 2, 3}, {0, 2, 3, 4, 1}, {0, 4, 1, 1, 4}, {0, 0, 0, 0, 0}}; /* [primary realm][objective]: draw weights for a computer wizard */
+/* [primary realm][objective]: draw weights for a computer wizard */
+int objective_weights[6][5] = {
+    {0, 2, 2, 4, 2},
+    {0, 1, 4, 2, 3},
+    {0, 3, 2, 2, 3},
+    {0, 2, 3, 4, 1},
+    {0, 4, 1, 1, 4},
+    {0, 0, 0, 0, 0}
+};
 struct Hero_Template hero_templates[35] = {
     {/* UNIT_HERO_DWARF */ 0, 0, HERO_CONSTITUTION, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE},
     {/* UNIT_HERO_BARBARIAN */ 0, 0, HERO_MIGHT, 0, SPELL_NONE, SPELL_NONE, SPELL_NONE, SPELL_NONE},
@@ -70,7 +86,8 @@ struct Hero_Template hero_templates[35] = {
      SPELL_HEALING, SPELL_HOLY_ARMOR, SPELL_LIONHEART}
 };
 /* Makes the computer wizards, gives them the default starting spells, sets every wizard's known
-   and learnable spells by its spell books, and clears unused_neutral_banished_wizards and unused_neutral_rampaging_counter. */
+   and learnable spells by its spell books, and clears unused_neutral_banished_wizards and
+   unused_neutral_rampaging_counter. */
 void far Init_Wizards_And_Spells(void)
 {
     register int player, spell;
@@ -132,11 +149,13 @@ void far Init_Wizard_Relations(void)
         for (j = i + 1; j < num_players; j++) {
             relation = 0;
             death_books = wizard_records[i].spell_books[REALM_DEATH];
-            if (wizard_records[j].spell_books[REALM_DEATH] > death_books) death_books = wizard_records[j].spell_books[REALM_DEATH];
+            if (wizard_records[j].spell_books[REALM_DEATH] > death_books)
+                death_books = wizard_records[j].spell_books[REALM_DEATH];
             life_books = wizard_records[i].spell_books[REALM_LIFE];
             life_books += wizard_records[j].spell_books[REALM_LIFE];
             chaos_books = wizard_records[i].spell_books[REALM_CHAOS];
-            if (wizard_records[j].spell_books[REALM_CHAOS] > chaos_books) chaos_books = wizard_records[j].spell_books[REALM_CHAOS];
+            if (wizard_records[j].spell_books[REALM_CHAOS] > chaos_books)
+                chaos_books = wizard_records[j].spell_books[REALM_CHAOS];
             relation = 0; /* a second time: the bytes keep both stores */
             if (life_books > 0 && death_books > 0) {
                 relation -= (life_books + death_books) * 5;
@@ -262,11 +281,11 @@ void far Set_Realms_And_Personalities(void)
             }
         }
         switch (primary) {  /* a common summon of the realm is known */
-        case 0: wizard_records[player].spell_status[0][8] = 2; break;  /* Sprites */
-        case 3: wizard_records[player].spell_status[3][8] = 2; break;  /* Guardian Spirit */
-        case 4: wizard_records[player].spell_status[4][5] = 2; break;  /* Ghouls */
-        case 2: wizard_records[player].spell_status[2][3] = 2; break;  /* Hell Hounds */
-        case 1: wizard_records[player].spell_status[1][8] = 2; break;  /* Nagas */
+        case 0: wizard_records[player].spell_status[0][8] = SPELL_STATUS_KNOWN; break;  /* Sprites */
+        case 3: wizard_records[player].spell_status[3][8] = SPELL_STATUS_KNOWN; break;  /* Guardian Spirit */
+        case 4: wizard_records[player].spell_status[4][5] = SPELL_STATUS_KNOWN; break;  /* Ghouls */
+        case 2: wizard_records[player].spell_status[2][3] = SPELL_STATUS_KNOWN; break;  /* Hell Hounds */
+        case 1: wizard_records[player].spell_status[1][8] = SPELL_STATUS_KNOWN; break;  /* Nagas */
         }
         if (game_difficulty >= DIFFICULTY_HARD) {  /* from Hard on, an uncommon summon is learnable */
             /* BUG: a computer wizard of any primary realm but Nature is not given its uncommon
@@ -277,19 +296,24 @@ void far Set_Realms_And_Personalities(void)
                was. Fixed in CP 1.60 (IM197). */
             switch (primary) {
             case 0:  /* Basilisk */
-                if (wizard_records[player].spell_status[0][19] == 0) wizard_records[player].spell_status[0][19] = 1;
+                if (wizard_records[player].spell_status[0][19] == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[0][19] = SPELL_STATUS_LEARNABLE;
                 break;
             case 3:  /* Unicorns */
-                if (wizard_records[player].spell_status[0][15] == 0) wizard_records[player].spell_status[3][15] = 1;
+                if (wizard_records[player].spell_status[0][15] == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[3][15] = SPELL_STATUS_LEARNABLE;
                 break;
             case 4:  /* Shadow Demons */
-                if (wizard_records[player].spell_status[0][19] == 0) wizard_records[player].spell_status[4][19] = 1;
+                if (wizard_records[player].spell_status[0][19] == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[4][19] = SPELL_STATUS_LEARNABLE;
                 break;
             case 2:  /* Chimeras */
-                if (wizard_records[player].spell_status[0][19] == 0) wizard_records[player].spell_status[2][19] = 1;
+                if (wizard_records[player].spell_status[0][19] == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[2][19] = SPELL_STATUS_LEARNABLE;
                 break;
             case 1:  /* Phantom Beast */
-                if (wizard_records[player].spell_status[0][19] == 0) wizard_records[player].spell_status[1][19] = 1;
+                if (wizard_records[player].spell_status[0][19] == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[1][19] = SPELL_STATUS_LEARNABLE;
                 break;
             }
         }
@@ -395,7 +419,8 @@ void far Init_Wizard_Starting_Values(void)
             wizard_records[i].fame = 10;
         else
             wizard_records[i].fame = 0;
-        starting_skill = wizard_records[i].spell_books[REALM_NATURE] + wizard_records[i].spell_books[REALM_SORCERY] + wizard_records[i].spell_books[REALM_CHAOS] +
+        starting_skill = wizard_records[i].spell_books[REALM_NATURE] +
+            wizard_records[i].spell_books[REALM_SORCERY] + wizard_records[i].spell_books[REALM_CHAOS] +
             wizard_records[i].spell_books[REALM_LIFE] + wizard_records[i].spell_books[REALM_DEATH];
         if (wizard_records[i].archmage != 0) starting_skill += 5;
         starting_skill += starting_skill;
@@ -415,7 +440,8 @@ void far Init_Wizard_Starting_Values(void)
         wizard_records[i].skill_percent = 33;
         wizard_records[i].mana_percent = 33;
         wizard_records[i].research_percent = 34;
-        wizard_records[i].spell_status[5][12] = 3;  /* Spell of Mastery: learnable, marked as a research choice */
+        /* Spell of Mastery: learnable, marked as a research choice */
+        wizard_records[i].spell_status[5][12] = SPELL_STATUS_RESEARCH_CHOICE;
         wizard_records[i].casting_spell = SPELL_NONE;
         wizard_records[i].casting_cost_left = 0;
         wizard_records[i].enchantments[GLOBAL_ETERNAL_NIGHT] = 0;
@@ -495,11 +521,16 @@ restart:
         strcpy(wizard_records[player].name, preset_wizards[wizard_records[player].portrait].name);
     for (player = 1; player < num_players; player++) {
         /* the preset's books go Life, Sorcery, Nature, Death, Chaos */
-        wizard_records[player].spell_books[REALM_LIFE] = preset_wizards[wizard_records[player].portrait].spell_books[REALM_NATURE];
-        wizard_records[player].spell_books[REALM_DEATH] = preset_wizards[wizard_records[player].portrait].spell_books[REALM_LIFE];
-        wizard_records[player].spell_books[REALM_CHAOS] = preset_wizards[wizard_records[player].portrait].spell_books[REALM_DEATH];
-        wizard_records[player].spell_books[REALM_NATURE] = preset_wizards[wizard_records[player].portrait].spell_books[REALM_CHAOS];
-        wizard_records[player].spell_books[REALM_SORCERY] = preset_wizards[wizard_records[player].portrait].spell_books[REALM_SORCERY];
+        wizard_records[player].spell_books[REALM_LIFE] =
+            preset_wizards[wizard_records[player].portrait].spell_books[REALM_NATURE];
+        wizard_records[player].spell_books[REALM_DEATH] =
+            preset_wizards[wizard_records[player].portrait].spell_books[REALM_LIFE];
+        wizard_records[player].spell_books[REALM_CHAOS] =
+            preset_wizards[wizard_records[player].portrait].spell_books[REALM_DEATH];
+        wizard_records[player].spell_books[REALM_NATURE] =
+            preset_wizards[wizard_records[player].portrait].spell_books[REALM_CHAOS];
+        wizard_records[player].spell_books[REALM_SORCERY] =
+            preset_wizards[wizard_records[player].portrait].spell_books[REALM_SORCERY];
         if (Roll_Die(5) == 1 && game_difficulty > DIFFICULTY_NORMAL) Concentrate_Spell_Books(player);
         retorts = &wizard_records[player].alchemy;
         for (j = 0; j < 18; j++) retorts[j] = 0;
@@ -520,19 +551,24 @@ restart:
             roll = Roll_Die(6);
             switch (roll) {
             case 1:
-                if (wizard_records[player].spell_books[REALM_LIFE] > 1) wizard_records[player].spell_books[REALM_LIFE]--;
+                if (wizard_records[player].spell_books[REALM_LIFE] > 1)
+                    wizard_records[player].spell_books[REALM_LIFE]--;
                 break;
             case 2:
-                if (wizard_records[player].spell_books[REALM_DEATH] > 1) wizard_records[player].spell_books[REALM_DEATH]--;
+                if (wizard_records[player].spell_books[REALM_DEATH] > 1)
+                    wizard_records[player].spell_books[REALM_DEATH]--;
                 break;
             case 3:
-                if (wizard_records[player].spell_books[REALM_CHAOS] > 1) wizard_records[player].spell_books[REALM_CHAOS]--;
+                if (wizard_records[player].spell_books[REALM_CHAOS] > 1)
+                    wizard_records[player].spell_books[REALM_CHAOS]--;
                 break;
             case 4:
-                if (wizard_records[player].spell_books[REALM_NATURE] > 1) wizard_records[player].spell_books[REALM_NATURE]--;
+                if (wizard_records[player].spell_books[REALM_NATURE] > 1)
+                    wizard_records[player].spell_books[REALM_NATURE]--;
                 break;
             case 5:
-                if (wizard_records[player].spell_books[REALM_SORCERY] > 1) wizard_records[player].spell_books[REALM_SORCERY]--;
+                if (wizard_records[player].spell_books[REALM_SORCERY] > 1)
+                    wizard_records[player].spell_books[REALM_SORCERY]--;
                 break;
             case 6:
                 retorts = &wizard_records[player].alchemy;
@@ -549,7 +585,9 @@ restart:
         retorts = &wizard_records[player].alchemy;
         /* picks: a book is one, a retort 1 to 3 (Myrran 3; Warlord, Infernal Power, Divine Power,
            Channeler and Famous 2) */
-        picks = wizard_records[player].spell_books[REALM_LIFE] + wizard_records[player].spell_books[REALM_DEATH] + wizard_records[player].spell_books[REALM_NATURE] +
+        picks = wizard_records[player].spell_books[REALM_LIFE] +
+            wizard_records[player].spell_books[REALM_DEATH] +
+            wizard_records[player].spell_books[REALM_NATURE] +
                 wizard_records[player].spell_books[REALM_CHAOS] + wizard_records[player].spell_books[REALM_SORCERY];
         books = picks;
         for (j = 0; j < 18; j++) {
@@ -571,26 +609,36 @@ restart:
             if (roll == 6) amount = 1;
             switch (roll) {
             case 1:  /* Life books, never beside Death */
-                if (wizard_records[player].spell_books[REALM_LIFE] < 11 && wizard_records[player].spell_books[REALM_DEATH] == 0)
+                if (wizard_records[player].spell_books[REALM_LIFE] < 11 &&
+                    wizard_records[player].spell_books[REALM_DEATH] == 0)
                     wizard_records[player].spell_books[REALM_LIFE] += amount;
-                if (wizard_records[player].spell_books[REALM_LIFE] > 11) wizard_records[player].spell_books[REALM_LIFE] = 11;
+                if (wizard_records[player].spell_books[REALM_LIFE] > 11)
+                    wizard_records[player].spell_books[REALM_LIFE] = 11;
                 break;
             case 2:  /* Death books, never beside Life */
-                if (wizard_records[player].spell_books[REALM_DEATH] < 11 && wizard_records[player].spell_books[REALM_LIFE] == 0)
+                if (wizard_records[player].spell_books[REALM_DEATH] < 11 &&
+                    wizard_records[player].spell_books[REALM_LIFE] == 0)
                     wizard_records[player].spell_books[REALM_DEATH] += amount;
-                if (wizard_records[player].spell_books[REALM_DEATH] > 11) wizard_records[player].spell_books[REALM_DEATH] = 11;
+                if (wizard_records[player].spell_books[REALM_DEATH] > 11)
+                    wizard_records[player].spell_books[REALM_DEATH] = 11;
                 break;
             case 3:
-                if (wizard_records[player].spell_books[REALM_NATURE] < 11) wizard_records[player].spell_books[REALM_NATURE] += amount;
-                if (wizard_records[player].spell_books[REALM_NATURE] > 11) wizard_records[player].spell_books[REALM_NATURE] = 11;
+                if (wizard_records[player].spell_books[REALM_NATURE] < 11)
+                    wizard_records[player].spell_books[REALM_NATURE] += amount;
+                if (wizard_records[player].spell_books[REALM_NATURE] > 11)
+                    wizard_records[player].spell_books[REALM_NATURE] = 11;
                 break;
             case 4:
-                if (wizard_records[player].spell_books[REALM_SORCERY] < 11) wizard_records[player].spell_books[REALM_SORCERY] += amount;
-                if (wizard_records[player].spell_books[REALM_SORCERY] > 11) wizard_records[player].spell_books[REALM_SORCERY] = 11;
+                if (wizard_records[player].spell_books[REALM_SORCERY] < 11)
+                    wizard_records[player].spell_books[REALM_SORCERY] += amount;
+                if (wizard_records[player].spell_books[REALM_SORCERY] > 11)
+                    wizard_records[player].spell_books[REALM_SORCERY] = 11;
                 break;
             case 5:
-                if (wizard_records[player].spell_books[REALM_CHAOS] < 11) wizard_records[player].spell_books[REALM_CHAOS] += amount;
-                if (wizard_records[player].spell_books[REALM_CHAOS] > 11) wizard_records[player].spell_books[REALM_CHAOS] = 11;
+                if (wizard_records[player].spell_books[REALM_CHAOS] < 11)
+                    wizard_records[player].spell_books[REALM_CHAOS] += amount;
+                if (wizard_records[player].spell_books[REALM_CHAOS] > 11)
+                    wizard_records[player].spell_books[REALM_CHAOS] = 11;
                 break;
             case 6:
             case 7:
@@ -599,7 +647,8 @@ restart:
                 if (amount >= 2 && amount <= 6) {
                     /* a realm's retort (Chaos, Nature or Sorcery Mastery, Infernal or Divine
                        Power), its realm drawn by the wizard's books of it */
-                    for (realm = 0; realm <= 4; realm++) realm_weights[realm] = wizard_records[player].spell_books[realm];
+                    for (realm = 0; realm <= 4; realm++)
+                        realm_weights[realm] = wizard_records[player].spell_books[realm];
                     if (wizard_records[player].chaos_mastery > 0) realm_weights[2] = 0;
                     if (wizard_records[player].nature_mastery > 0) realm_weights[0] = 0;
                     if (wizard_records[player].sorcery_mastery > 0) realm_weights[1] = 0;
@@ -625,7 +674,9 @@ restart:
                 }
                 break;
             }
-            picks = wizard_records[player].spell_books[REALM_LIFE] + wizard_records[player].spell_books[REALM_DEATH] + wizard_records[player].spell_books[REALM_NATURE] +
+            picks = wizard_records[player].spell_books[REALM_LIFE] +
+                wizard_records[player].spell_books[REALM_DEATH] +
+                wizard_records[player].spell_books[REALM_NATURE] +
                     wizard_records[player].spell_books[REALM_CHAOS] + wizard_records[player].spell_books[REALM_SORCERY];
             books = picks;
             for (j = 0; j < 18; j++) {
@@ -690,62 +741,77 @@ void far Init_Wizard_Spells(void)
     for (player = 0; player < num_players; player++) {
         for (realm = 0; realm < 6; realm++)
             for (spell = 0; spell < 40; spell++)
-                wizard_records[player].spell_status[realm][spell] = 0;
+                wizard_records[player].spell_status[realm][spell] = SPELL_STATUS_UNKNOWN;
         for (realm = 0; realm < 6; realm++) {
             if (realm == REALM_ARCANE) {  /* Arcane: Magic Spirit to Summon Champion learnable, Spell of Return known */
-                wizard_records[player].spell_status[realm][0] = 1;
-                wizard_records[player].spell_status[realm][1] = 1;
-                wizard_records[player].spell_status[realm][2] = 1;
-                wizard_records[player].spell_status[realm][3] = 1;
-                wizard_records[player].spell_status[realm][4] = 1;
-                wizard_records[player].spell_status[realm][5] = 1;
-                wizard_records[player].spell_status[realm][6] = 1;
-                wizard_records[player].spell_status[realm][7] = 1;
-                wizard_records[player].spell_status[realm][8] = 1;
-                wizard_records[player].spell_status[realm][9] = 1;
-                wizard_records[player].spell_status[realm][10] = 1;
-                wizard_records[player].spell_status[realm][11] = 1;
-                wizard_records[player].spell_status[realm][13] = 2;
+                wizard_records[player].spell_status[realm][0] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][1] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][2] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][3] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][4] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][5] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][6] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][7] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][8] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][9] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][10] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][11] = SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][13] = SPELL_STATUS_KNOWN;
             } else if (wizard_records[player].spell_books[realm] != 0) {
                 if (wizard_records[player].spell_books[realm] == 11) {
                     /* all learnable; the commons and the 2 uncommon and 1 rare starting picks known */
                     for (i = 0; i < 40; i++)
-                        wizard_records[player].spell_status[realm][i] = 1;
+                        wizard_records[player].spell_status[realm][i] = SPELL_STATUS_LEARNABLE;
                     switch (realm) {
                     case REALM_NATURE:
                         for (common = 0; common < 10; common++)
-                            wizard_records[player].spell_status[realm][common] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].nature_uncommon_rare_spells[0] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].nature_uncommon_rare_spells[1] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].nature_uncommon_rare_spells[2] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm][common] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].nature_uncommon_rare_spells[0] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].nature_uncommon_rare_spells[1] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].nature_uncommon_rare_spells[2] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     case REALM_DEATH:
                         for (common = 0; common < 10; common++)
-                            wizard_records[player].spell_status[realm][common] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].death_uncommon_rare_spells[0] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].death_uncommon_rare_spells[1] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].death_uncommon_rare_spells[2] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm][common] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].death_uncommon_rare_spells[0] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].death_uncommon_rare_spells[1] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].death_uncommon_rare_spells[2] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     case REALM_CHAOS:
                         for (common = 0; common < 10; common++)
-                            wizard_records[player].spell_status[realm][common] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].chaos_uncommon_rare_spells[0] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].chaos_uncommon_rare_spells[1] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].chaos_uncommon_rare_spells[2] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm][common] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].chaos_uncommon_rare_spells[0] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].chaos_uncommon_rare_spells[1] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].chaos_uncommon_rare_spells[2] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     case REALM_LIFE:
                         for (common = 0; common < 10; common++)
-                            wizard_records[player].spell_status[realm][common] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].life_uncommon_rare_spells[0] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].life_uncommon_rare_spells[1] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].life_uncommon_rare_spells[2] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm][common] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].life_uncommon_rare_spells[0] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].life_uncommon_rare_spells[1] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].life_uncommon_rare_spells[2] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     case REALM_SORCERY:
                         for (common = 0; common < 10; common++)
-                            wizard_records[player].spell_status[realm][common] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].sorcery_uncommon_rare_spells[0] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].sorcery_uncommon_rare_spells[1] - 1) % 40] = 2;
-                        wizard_records[player].spell_status[realm][(starting_spells[player].sorcery_uncommon_rare_spells[2] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm][common] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].sorcery_uncommon_rare_spells[0] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].sorcery_uncommon_rare_spells[1] - 1) % 40] = SPELL_STATUS_KNOWN;
+                        wizard_records[player].spell_status[realm]
+                          [(starting_spells[player].sorcery_uncommon_rare_spells[2] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     }
                 } else {
@@ -766,39 +832,44 @@ void far Init_Wizard_Spells(void)
                     switch (realm) {  /* a starting common known for each book after the first */
                     case REALM_NATURE:
                         for (i = 0; i < wizard_records[player].spell_books[realm] - 1; i++)
-                            wizard_records[player].spell_status[realm][(starting_spells[player].nature_common_spells[i] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm]
+                              [(starting_spells[player].nature_common_spells[i] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     case REALM_LIFE:
                         for (i = 0; i < wizard_records[player].spell_books[realm] - 1; i++)
-                            wizard_records[player].spell_status[realm][(starting_spells[player].life_common_spells[i] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm]
+                              [(starting_spells[player].life_common_spells[i] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     case REALM_DEATH:
                         for (i = 0; i < wizard_records[player].spell_books[realm] - 1; i++)
-                            wizard_records[player].spell_status[realm][(starting_spells[player].death_common_spells[i] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm]
+                              [(starting_spells[player].death_common_spells[i] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     case REALM_CHAOS:
                         for (i = 0; i < wizard_records[player].spell_books[realm] - 1; i++)
-                            wizard_records[player].spell_status[realm][(starting_spells[player].chaos_common_spells[i] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm]
+                              [(starting_spells[player].chaos_common_spells[i] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     case REALM_SORCERY:
                         for (i = 0; i < wizard_records[player].spell_books[realm] - 1; i++)
-                            wizard_records[player].spell_status[realm][(starting_spells[player].sorcery_common_spells[i] - 1) % 40] = 2;
+                            wizard_records[player].spell_status[realm]
+                              [(starting_spells[player].sorcery_common_spells[i] - 1) % 40] = SPELL_STATUS_KNOWN;
                         break;
                     }
                     /* commons, known or learnable, up to count */
                     for (num_commons = wizard_records[player].spell_books[realm] - 1; num_commons < count; ) {
                         i = Roll_Die(10) - 1;
-                        if (wizard_records[player].spell_status[realm][i] == 0)
-                            wizard_records[player].spell_status[realm][i] = 1;
+                        if (wizard_records[player].spell_status[realm][i] == SPELL_STATUS_UNKNOWN)
+                            wizard_records[player].spell_status[realm][i] = SPELL_STATUS_LEARNABLE;
                         num_commons = 0;
                         for (i = 0; i < 10; i++)
-                            if (wizard_records[player].spell_status[realm][i] != 0)
+                            if (wizard_records[player].spell_status[realm][i] != SPELL_STATUS_UNKNOWN)
                                 num_commons++;
                     }
                     /* count different uncommons, rares and very rares learnable, or all of them */
                     if (wizard_records[player].spell_books[realm] > 7) {
                         for (i = 0; i < 10; i++)
-                            wizard_records[player].spell_status[realm][i + 10] = 1;
+                            wizard_records[player].spell_status[realm][i + 10] = SPELL_STATUS_LEARNABLE;
                     } else {
                         for (i = 0; i < 10; i++)
                             picked[i] = 0;
@@ -822,11 +893,11 @@ void far Init_Wizard_Spells(void)
                         }
                         for (i = 0; i < 10; i++)
                             if (picked[i] == 1)
-                                wizard_records[player].spell_status[realm][i + 10] = 1;
+                                wizard_records[player].spell_status[realm][i + 10] = SPELL_STATUS_LEARNABLE;
                     }
                     if (wizard_records[player].spell_books[realm] > 9) {
                         for (i = 0; i < 10; i++)
-                            wizard_records[player].spell_status[realm][i + 20] = 1;
+                            wizard_records[player].spell_status[realm][i + 20] = SPELL_STATUS_LEARNABLE;
                     } else {
                         for (i = 0; i < 10; i++)
                             picked[i] = 0;
@@ -849,11 +920,11 @@ void far Init_Wizard_Spells(void)
                         }
                         for (i = 0; i < 10; i++)
                             if (picked[i] == 1)
-                                wizard_records[player].spell_status[realm][i + 20] = 1;
+                                wizard_records[player].spell_status[realm][i + 20] = SPELL_STATUS_LEARNABLE;
                     }
                     if (wizard_records[player].spell_books[realm] > 9) {
                         for (i = 0; i < 10; i++)
-                            wizard_records[player].spell_status[realm][i + 30] = 1;
+                            wizard_records[player].spell_status[realm][i + 30] = SPELL_STATUS_LEARNABLE;
                     } else {
                         for (i = 0; i < 10; i++)
                             picked[i] = 0;
@@ -876,15 +947,15 @@ void far Init_Wizard_Spells(void)
                         }
                         for (i = 0; i < 10; i++)
                             if (picked[i] == 1)
-                                wizard_records[player].spell_status[realm][i + 30] = 1;
+                                wizard_records[player].spell_status[realm][i + 30] = SPELL_STATUS_LEARNABLE;
                     }
                 }
             }
         }
-        wizard_records[player].spell_status[5][0] = 2;  /* Magic Spirit known */
+        wizard_records[player].spell_status[5][0] = SPELL_STATUS_KNOWN;  /* Magic Spirit known */
         if (wizard_records[player].artificer != 0) {  /* Enchant Item and Create Artifact known */
-            wizard_records[player].spell_status[5][6] = 2;
-            wizard_records[player].spell_status[5][10] = 2;
+            wizard_records[player].spell_status[5][6] = SPELL_STATUS_KNOWN;
+            wizard_records[player].spell_status[5][10] = SPELL_STATUS_KNOWN;
         }
     }
 }
@@ -1057,7 +1128,8 @@ void far Init_Hero_Stats(void)
                     }
                     break;
                 case 11:  /* not for a hero with Magic Immunity */
-                    if (!(abilities & HERO_CHARMED) && !(magic_exe_unit_types[hero_type].immunities & ABILITY_MAGIC_IMMUNITY)) {
+                    if (!(abilities & HERO_CHARMED) &&
+                        !(magic_exe_unit_types[hero_type].immunities & ABILITY_MAGIC_IMMUNITY)) {
                         abilities = abilities | HERO_CHARMED;
                         fighter_picks--;
                         mage_picks--;
@@ -1169,7 +1241,8 @@ void far Concentrate_Spell_Books(int player)
             wizard_records[player].spell_books[REALM_DEATH] = 0;
         }
     }
-    if (wizard_records[player].spell_books[REALM_DEATH] != 0 && wizard_records[player].spell_books[REALM_SORCERY] != 0) {
+    if (wizard_records[player].spell_books[REALM_DEATH] != 0 &&
+        wizard_records[player].spell_books[REALM_SORCERY] != 0) {
         if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[REALM_DEATH] += wizard_records[player].spell_books[REALM_SORCERY];
             wizard_records[player].spell_books[REALM_SORCERY] = 0;
@@ -1205,7 +1278,8 @@ void far Concentrate_Spell_Books(int player)
             wizard_records[player].spell_books[REALM_LIFE] = 0;
         }
     }
-    if (wizard_records[player].spell_books[REALM_SORCERY] != 0 && wizard_records[player].spell_books[REALM_CHAOS] != 0) {
+    if (wizard_records[player].spell_books[REALM_SORCERY] != 0 &&
+        wizard_records[player].spell_books[REALM_CHAOS] != 0) {
         if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[REALM_SORCERY] += wizard_records[player].spell_books[REALM_CHAOS];
             wizard_records[player].spell_books[REALM_CHAOS] = 0;
@@ -1218,7 +1292,8 @@ void far Concentrate_Spell_Books(int player)
        Oberic, who has only those two, and one whose Death or Life books went into Chaos or
        Nature with the other still held. The pairs end here with Sorcery against Nature; none
        tests spell_books[REALM_CHAOS] against spell_books[REALM_NATURE]. Fixed in CP 1.60 (M787FIX). */
-    if (wizard_records[player].spell_books[REALM_SORCERY] != 0 && wizard_records[player].spell_books[REALM_NATURE] != 0) {
+    if (wizard_records[player].spell_books[REALM_SORCERY] != 0 &&
+        wizard_records[player].spell_books[REALM_NATURE] != 0) {
         if (Roll_Die(2) == 1) {
             wizard_records[player].spell_books[REALM_SORCERY] += wizard_records[player].spell_books[REALM_NATURE];
             wizard_records[player].spell_books[REALM_NATURE] = 0;

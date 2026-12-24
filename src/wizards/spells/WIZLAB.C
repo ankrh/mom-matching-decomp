@@ -1,7 +1,9 @@
 #include "GLOBALS.H"
-int spell_book_mode; /* 0 choosing research, 1 viewing (casting book: with page arrows), 2 browsing with page arrows; while the new spell sparkles, its side (0 left, 1 right) */
+int spell_book_mode; /* 0 choosing research, 1 viewing (casting book: with page arrows), 2 browsing with
+                        page arrows; while the new spell sparkles, its side (0 left, 1 right) */
 int cur_spell_book_page; /* left-hand page of the open pair */
-int scratch_count; /* shared by many routines: the length of a spell list being built, the human player's fame won or lost in combat, units disbanded, the new spell's row on its page */
+int scratch_count; /* shared by many routines: the length of a spell list being built, the human player's
+                      fame won or lost in combat, units disbanded, the new spell's row on its page */
 char far *spell_descriptions[16]; /* by row: 0-7 the two open pages, 8-15 the two pages being turned to */
 int wizard_picture; /* the player's wizard */
 int familiar_picture; /* by the player's primary realm */
@@ -292,8 +294,8 @@ int far Show_Learned_Spell(int spell, int was_researched)
             /* LATENT BUG: for the first spell of any realm but Nature, this would make the first spell
                of the realm before it learnable (forgotten, if known) instead. The realm is taken as
                (spell - 2) / 40, not (spell - 1) / 40. Learn_Spell, the only caller, has already marked
-               the spell known (spell_status 2), so the book always holds it and this never runs. */
-            wizard_records[0].spell_status[(spell - 2) / 40][(spell - 1) % 40] = 1;
+               the spell known, so the book always holds it and this never runs. */
+            wizard_records[0].spell_status[(spell - 2) / 40][(spell - 1) % 40] = SPELL_STATUS_LEARNABLE;
             Build_Overland_Spell_Book(2, 4);
             for (i = 0; i < num_spell_book_pages - 1 && found == 0; i++) {
                 for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
@@ -437,8 +439,10 @@ void far Draw_Learned_Spell_Frame(void)
     if (anim_frame < 22) {
         Clear_Bitmap_Rectangle(0, scratch_count * 37 + 48, 129, scratch_count * 37 + 82, work_picture_buf2);
     } else if (anim_frame < 28) {
-        Clear_Bitmap_Rectangle(0, scratch_count * 37 + 48, left_x[anim_frame - 22], scratch_count * 37 + 82, work_picture_buf2);
-        Clear_Bitmap_Rectangle(right_x[anim_frame - 22], scratch_count * 37 + 48, 129, scratch_count * 37 + 82, work_picture_buf2);
+        Clear_Bitmap_Rectangle(0, scratch_count * 37 + 48, left_x[anim_frame - 22], scratch_count * 37 + 82,
+            work_picture_buf2);
+        Clear_Bitmap_Rectangle(right_x[anim_frame - 22], scratch_count * 37 + 48, 129,
+            scratch_count * 37 + 82, work_picture_buf2);
         Clear_Bitmap_Rectangle(left_x[anim_frame - 22], 0, right_x[anim_frame - 22], 37, work_picture_buf1);
     }
     if (spell_book_mode == 0) {
@@ -540,7 +544,8 @@ void far Run_Apprentice_Screen(void)
         /* the help of the open pair's spells but the learnable ones: regions 2-5 the left page's,
            6-9 the right page's; Spell of Return (214) has its help at record 657 */
         for (i = 0; i < 4; i++) {
-            if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
+            if (spell_book_pages[cur_spell_book_page].num_spells > i
+                && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 2].help_entry = 0x291;
                 else
@@ -549,7 +554,8 @@ void far Run_Apprentice_Screen(void)
                 help_regions[i + 2].help_entry = -1;
         }
         for (i = 0; i < 4; i++) {
-            if (spell_book_pages[cur_spell_book_page + 1].num_spells > i && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
+            if (spell_book_pages[cur_spell_book_page + 1].num_spells > i
+                && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 6].help_entry = 0x291;
                 else
@@ -716,7 +722,8 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
         Set_Font_Colors(5, colors);
         /* the left page of the open pair or of the pair being turned to, the first of a section, or a research page */
         if (abs(cur_spell_book_page - page) == 2 || page == cur_spell_book_page
-            || spell_data[abs(spell_book_pages[page].spells[0])].section != spell_data[abs(spell_book_pages[page - 1].spells[0])].section
+            || spell_data[abs(spell_book_pages[page].spells[0])].section
+            != spell_data[abs(spell_book_pages[page - 1].spells[0])].section
             || page >= research_spell_book_page) {
             if (left_page == 1)
                 Draw_String_Centered_To_Bitmap(66, 30, spell_book_pages[page].title, bitmap);
@@ -779,7 +786,8 @@ int far Choose_Research_Spell(void)
         input = Get_Input();
         /* the spells' help, as in Run_Apprentice_Screen */
         for (i = 0; i < 4; i++) {
-            if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
+            if (spell_book_pages[cur_spell_book_page].num_spells > i
+                && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 2].help_entry = 0x291;
                 else
@@ -788,7 +796,8 @@ int far Choose_Research_Spell(void)
                 help_regions[i + 2].help_entry = -1;
         }
         for (i = 0; i < 4; i++) {
-            if (spell_book_pages[cur_spell_book_page + 1].num_spells > i && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
+            if (spell_book_pages[cur_spell_book_page + 1].num_spells > i
+                && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 6].help_entry = 0x291;
                 else
@@ -824,7 +833,7 @@ void far Replace_Known_Research_Spell(int faded)
     /* LATENT BUG: with no spell being researched, the player could be made to choose research with
        nothing left to choose. For researching_spell 0 this reads spell_status[0][-1], the high byte
        of researching_spell itself, which is then 0, never 2 (known). */
-    if (wizard_records[0].spell_status[(spell - 1) / 40][(spell - 1) % 40] == 2) {
+    if (wizard_records[0].spell_status[(spell - 1) / 40][(spell - 1) % 40] == SPELL_STATUS_KNOWN) {
         if (fade == 1) {
             Set_Draw_To_Back_Page();
             VGA_Fill_Rectangle(0, 0, 319, 199, 0);
@@ -833,7 +842,9 @@ void far Replace_Known_Research_Spell(int faded)
             Fade_In_4_Steps();
         }
         Choose_Research_Spell();
-        wizard_records[0].research_left = wizard_records[0].researching_spell == SPELL_SPELL_OF_MASTERY ? wizard_records[0].spell_of_mastery_research : spell_data[wizard_records[0].researching_spell].research_cost;
+        wizard_records[0].research_left = wizard_records[0].researching_spell == SPELL_SPELL_OF_MASTERY ?
+            wizard_records[0].spell_of_mastery_research :
+            spell_data[wizard_records[0].researching_spell].research_cost;
         if (fade == 1) {
             Fade_Out_4_Steps();
             Set_Draw_To_Back_Page();

@@ -126,8 +126,8 @@ void far Update_Worst_Free(void)
 }
 
 /*
- * Unused_Quit_With_Text_Screen: Leaves the game as Quit_With_Message does, showing the text screen in file name first. The
- * file is 82-byte records, each a column word and 80 bytes of text: a first byte below 16 sets
+ * Unused_Quit_With_Text_Screen: Leaves the game as Quit_With_Message does, showing the text screen in file
+ * name first. The file is 82-byte records, each a column word and 80 bytes of text: a first byte below 16 sets
  * the foreground colour to it and the background to the second byte; 16 goes back to the top
  * row; 17 is a blank row; any other is text for the next row. Does not return.
  */
@@ -172,7 +172,8 @@ void far Unused_Quit_With_Text_Screen(char *name)
     fclose(file);
     /* 20 line breaks put the DOS cursor below the screen; Exit_With_Message writes its CR LF
        CR LF '$' past the end of this literal, into the data after it. */
-    Exit_With_Message("\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012");
+    Exit_With_Message("\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012"
+        "\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012");
 }
 
 /*

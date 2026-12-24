@@ -299,9 +299,11 @@ int far Draw_Hovered_Building_Label(int control, int left, int owner)
                 strcpy(buf, wizard_records[owner].name);
                 Append_Possessive(buf);
                 Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y - 4, buf);
-                Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 3, city_size_names[city_view_areas[i].building - 94]);
+                Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 3,
+                    city_size_names[city_view_areas[i].building - 94]);
             } else {
-                Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, city_size_names[city_view_areas[i].building - 94]);
+                Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y,
+                    city_size_names[city_view_areas[i].building - 94]);
             }
         } else if (city_list[cur_city].buildings[city_view_areas[i].building] == SOLD) {
             if (city_view_areas[i].label_x <= inner_left || city_view_areas[i].label_x > inner_right) {
@@ -313,7 +315,8 @@ int far Draw_Hovered_Building_Label(int control, int left, int owner)
             Set_Text_Background_Color(0xA6);
             Set_Text_Shadow_Color(0);
             Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, "Destroyed");
-            Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
+            Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 6,
+                &building_data[city_view_areas[i].building]);
         } else {
             if (city_view_areas[i].label_x <= inner_left || city_view_areas[i].label_x > inner_right) {
                 Set_Font_Style_Outline(0, 0, 0, 0);
@@ -323,7 +326,8 @@ int far Draw_Hovered_Building_Label(int control, int left, int owner)
             }
             Set_Text_Background_Color(8);
             Set_Text_Shadow_Color(0);
-            Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y, &building_data[city_view_areas[i].building]);
+            Draw_Far_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y,
+                &building_data[city_view_areas[i].building]);
         }
     }
 }
@@ -666,10 +670,12 @@ int far Building_Unneeded_By_Producing(int city, int building)
     producing = city_list[city].producing;
     if (producing >= PRODUCING_UNIT) {
         producing -= 100;
-        if (unit_types[producing].building_1_or_portrait == building || unit_types[producing].building_2_or_slots == building) {
+        if (unit_types[producing].building_1_or_portrait == building ||
+            unit_types[producing].building_2_or_slots == building) {
             return 0;
         }
-    } else if (building_data[producing].building_1_or_terrain == building || building_data[producing].building_2 == building) {
+    } else if (building_data[producing].building_1_or_terrain == building ||
+        building_data[producing].building_2 == building) {
         return 0;
     }
     return 1;
@@ -685,19 +691,24 @@ void far Check_Producing_Buildings(int city)
     /* each test keeps the empty then-branch: negated, it compiles differently */
     if (producing >= PRODUCING_UNIT) {
         producing -= 100;
-        if ((city_list[city].buildings[unit_types[producing].building_1_or_portrait] == BUILT || city_list[city].buildings[unit_types[producing].building_1_or_portrait] == REPLACED) &&
-            (city_list[city].buildings[unit_types[producing].building_2_or_slots] == BUILT || city_list[city].buildings[unit_types[producing].building_2_or_slots] == REPLACED)) {
+        if ((city_list[city].buildings[unit_types[producing].building_1_or_portrait] == BUILT ||
+            city_list[city].buildings[unit_types[producing].building_1_or_portrait] == REPLACED) &&
+            (city_list[city].buildings[unit_types[producing].building_2_or_slots] == BUILT ||
+            city_list[city].buildings[unit_types[producing].building_2_or_slots] == REPLACED)) {
         } else {
             Stop_Producing(city);
         }
     } else if (building_data[producing].building_1_or_terrain > 100) {
-        if (city_list[city].buildings[building_data[producing].building_2] == BUILT || city_list[city].buildings[building_data[producing].building_2] == REPLACED) {
+        if (city_list[city].buildings[building_data[producing].building_2] == BUILT ||
+            city_list[city].buildings[building_data[producing].building_2] == REPLACED) {
         } else {
             Stop_Producing(city);
         }
     } else {
-        if ((city_list[city].buildings[building_data[producing].building_1_or_terrain] == BUILT || city_list[city].buildings[building_data[producing].building_1_or_terrain] == REPLACED) &&
-            (city_list[city].buildings[building_data[producing].building_2] == BUILT || city_list[city].buildings[building_data[producing].building_2] == REPLACED)) {
+        if ((city_list[city].buildings[building_data[producing].building_1_or_terrain] == BUILT ||
+            city_list[city].buildings[building_data[producing].building_1_or_terrain] == REPLACED) &&
+            (city_list[city].buildings[building_data[producing].building_2] == BUILT ||
+            city_list[city].buildings[building_data[producing].building_2] == REPLACED)) {
         } else {
             Stop_Producing(city);
         }
@@ -821,16 +832,19 @@ void far Add_City_Resource_Controls(int city, int x, int y)
                 amount = city_list[city].population;
             }
             icon_x = x;
-            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i], resource_one_pictures[i]);
+            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i],
+                resource_one_pictures[i]);
             if (amount > 0) {
                 icon_x = icon_x + 6;
             }
             city_resource_controls[0] = Add_Click_Area(x, y + i * 8, icon_x, y + i * 8 + 7, "", -1);
             k = icon_x;
             if (city_list[city].food >= city_list[city].population) {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference, resource_ten_pictures[i], resource_one_pictures[i]);
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference,
+                    resource_ten_pictures[i], resource_one_pictures[i]);
             } else {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference, food_deficit_ten_picture, food_deficit_one_picture);
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference,
+                    food_deficit_ten_picture, food_deficit_one_picture);
             }
             city_resource_controls[1] = Add_Click_Area(k, y + i * 8, 132, y + i * 8 + 7, "", -1);
             break;
@@ -841,7 +855,8 @@ void far Add_City_Resource_Controls(int city, int x, int y)
             } else {
                 amount = city_list[city].gold;
             }
-            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i], resource_one_pictures[i]);
+            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i],
+                resource_one_pictures[i]);
             if (amount > 0) {
                 icon_x = icon_x + 5;
             }
@@ -849,15 +864,18 @@ void far Add_City_Resource_Controls(int city, int x, int y)
             amount = abs(city_list[city].gold - city_list[city].maintenance);
             k = icon_x;
             if (city_list[city].gold >= city_list[city].maintenance) {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i], resource_one_pictures[i]);
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i],
+                    resource_one_pictures[i]);
             } else {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, gold_deficit_ten_picture, gold_deficit_one_picture);
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, gold_deficit_ten_picture,
+                    gold_deficit_one_picture);
             }
             city_resource_controls[4] = Add_Click_Area(k, y + i * 8, 132, y + i * 8 + 7, "", -1);
             break;
         default:  /* production, power, research */
             icon_x = x;
-            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], row_totals[i], resource_ten_pictures[i], resource_one_pictures[i]);
+            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], row_totals[i], resource_ten_pictures[i],
+                resource_one_pictures[i]);
             switch (i) {
             case 1:
                 k = 2;
@@ -911,14 +929,17 @@ void far Draw_City_Resources(int city, int x, int y)
                 amount = city_list[city].population;
             }
             icon_x = x;
-            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i], resource_one_pictures[i]);
+            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i],
+                resource_one_pictures[i]);
             if (amount > 0) {
                 icon_x = icon_x + 6;
             }
             if (city_list[city].food >= city_list[city].population) {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference, resource_ten_pictures[i], resource_one_pictures[i]);
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference,
+                    resource_ten_pictures[i], resource_one_pictures[i]);
             } else {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference, food_deficit_ten_picture, food_deficit_one_picture);
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], food_difference,
+                    food_deficit_ten_picture, food_deficit_one_picture);
             }
             break;
         case 2:  /* gold: what maintenance takes, then the surplus or shortage */
@@ -928,20 +949,24 @@ void far Draw_City_Resources(int city, int x, int y)
             } else {
                 amount = city_list[city].gold;
             }
-            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i], resource_one_pictures[i]);
+            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i],
+                resource_one_pictures[i]);
             if (amount > 0) {
                 icon_x = icon_x + 5;
             }
             amount = abs(city_list[city].gold - city_list[city].maintenance);
             if (city_list[city].gold >= city_list[city].maintenance) {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i], resource_one_pictures[i]);
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, resource_ten_pictures[i],
+                    resource_one_pictures[i]);
             } else {
-                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, gold_deficit_ten_picture, gold_deficit_one_picture);
+                Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], amount, gold_deficit_ten_picture,
+                    gold_deficit_one_picture);
             }
             break;
         default:  /* production, power, research */
             icon_x = x;
-            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], row_totals[i], resource_ten_pictures[i], resource_one_pictures[i]);
+            Draw_Resource_Icons(&icon_x, y + i * 8, row_totals[i], row_totals[i], resource_ten_pictures[i],
+                resource_one_pictures[i]);
             break;
         }
     }
@@ -1382,17 +1407,15 @@ int far Get_City_Spell_Help_Entry(int city_spell)
         return 189;
     case 8:
         return 77;
-    /* 9 to 13 share one entry; each case jumps to it, as the bytes show, rather than falling through */
     case 9:
-        goto common;
+        return 72;
     case 10:
-        goto common;
+        return 72;
     case 11:
-        goto common;
+        return 72;
     case 12:
-        goto common;
+        return 72;
     case 13:
-    common:
         return 72;
     case 14:
         return 12;
@@ -1637,9 +1660,11 @@ void far Draw_Resource_Breakdown(void)
                 draw_x = x + 20;
                 n = abs(breakdown_amounts[i]);
                 if (breakdown_amounts[i] < 0) {
-                    icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, food_deficit_one_picture, food_deficit_ten_picture);
+                    icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, food_deficit_one_picture,
+                        food_deficit_ten_picture);
                 } else {
-                    icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[0], resource_ten_pictures[0]);
+                    icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[0],
+                        resource_ten_pictures[0]);
                 }
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
@@ -1680,7 +1705,8 @@ void far Draw_Resource_Breakdown(void)
             if (breakdown_amounts[i] != 0) {
                 draw_x = x + 20;
                 n = abs(breakdown_amounts[i]);
-                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[1], resource_ten_pictures[1]);
+                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[1],
+                    resource_ten_pictures[1]);
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
                 }
@@ -1724,7 +1750,8 @@ void far Draw_Resource_Breakdown(void)
         for (i = 0; i < n && breakdown_first_row + i < num_breakdown_rows; i++) {
             draw_x = x + 20;
             maintenance = abs(building_data[breakdown_amounts[breakdown_first_row + i]].maintenance);
-            icons_right = Draw_Breakdown_Icons(draw_x, row - 1, maintenance, resource_one_pictures[2], resource_ten_pictures[2]);
+            icons_right = Draw_Breakdown_Icons(draw_x, row - 1, maintenance, resource_one_pictures[2],
+                resource_ten_pictures[2]);
             if (icons_right > labels_x) {
                 labels_x = icons_right;
             }
@@ -1753,7 +1780,8 @@ void far Draw_Resource_Breakdown(void)
             if (breakdown_amounts[i] != 0) {
                 draw_x = x + 20;
                 n = abs(breakdown_amounts[i]);
-                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[2], resource_ten_pictures[2]);
+                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[2],
+                    resource_ten_pictures[2]);
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
                 }
@@ -1798,7 +1826,8 @@ void far Draw_Resource_Breakdown(void)
                     Draw_String(draw_x - 4, row, "-");
                 }
                 n = abs(breakdown_amounts[i]);
-                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[3], resource_ten_pictures[3]);
+                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[3],
+                    resource_ten_pictures[3]);
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
                 }
@@ -1847,7 +1876,8 @@ void far Draw_Resource_Breakdown(void)
             if (breakdown_amounts[i] != 0) {
                 draw_x = x + 20;
                 n = abs(breakdown_amounts[i]);
-                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[4], resource_ten_pictures[4]);
+                icons_right = Draw_Breakdown_Icons(draw_x, row - 1, n, resource_one_pictures[4],
+                    resource_ten_pictures[4]);
                 if (icons_right > labels_x) {
                     labels_x = icons_right;
                 }

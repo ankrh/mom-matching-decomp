@@ -25,10 +25,39 @@ int scene_frame; /* frames drawn by the conquest, victory, defeat or Spell of Re
 int conquest_defeated_animation; /* CONQUEST portrait + 18; Spell of Return: VORTEX 0 */
 int conquest_effect_animation; /* CONQUEST 16 */
 int conquest_back_picture; /* CONQUEST 15, drawn behind conquest_conqueror_picture */
-int conquest_front_picture; /* CONQUEST 14, then 32, drawn in front of conquest_conqueror_picture; Spell of Return: CMBTFX 27 */
+int conquest_front_picture; /* CONQUEST 14, then 32, drawn in front of conquest_conqueror_picture; Spell of
+                               Return: CMBTFX 27 */
 int conquest_conqueror_picture;
 int conquest_lab_picture;
-struct Defeat_Frame defeat_frames[27] = {{0, 90, 0, 100, 0}, {12, 73, 10, 100, 0}, {25, 57, 20, 100, 0}, {32, 45, 30, 100, 0}, {40, 29, 40, 100, 0}, {42, 15, 50, 100, 0}, {55, 3, 60, 100, 0}, {77, -4, 70, 100, 0}, {119, -10, 80, 95, 0}, {147, -8, 90, 90, 0}, {170, -5, 100, 85, 0}, {190, 7, 110, 80, 0}, {212, 19, 120, 75, 0}, {218, 40, 130, 70, 0}, {227, 59, 140, 65, 0}, {217, 79, 150, 60, 0}, {212, 97, 160, 55, 0}, {196, 106, 170, 50, 0}, {179, 113, 180, 45, 0}, {160, 109, 190, 40, 0}, {145, 105, 200, 35, 0}, {135, 100, 210, 30, 0}, {130, 94, 220, 25, 0}, {135, 87, 230, 20, 0}, {147, 87, 240, 15, 0}, {152, 89, 250, 10, 0}, {159, 98, 260, 5, 0}};
+struct Defeat_Frame defeat_frames[27] = {
+    {0, 90, 0, 100, 0},
+    {12, 73, 10, 100, 0},
+    {25, 57, 20, 100, 0},
+    {32, 45, 30, 100, 0},
+    {40, 29, 40, 100, 0},
+    {42, 15, 50, 100, 0},
+    {55, 3, 60, 100, 0},
+    {77, -4, 70, 100, 0},
+    {119, -10, 80, 95, 0},
+    {147, -8, 90, 90, 0},
+    {170, -5, 100, 85, 0},
+    {190, 7, 110, 80, 0},
+    {212, 19, 120, 75, 0},
+    {218, 40, 130, 70, 0},
+    {227, 59, 140, 65, 0},
+    {217, 79, 150, 60, 0},
+    {212, 97, 160, 55, 0},
+    {196, 106, 170, 50, 0},
+    {179, 113, 180, 45, 0},
+    {160, 109, 190, 40, 0},
+    {145, 105, 200, 35, 0},
+    {135, 100, 210, 30, 0},
+    {130, 94, 220, 25, 0},
+    {135, 87, 230, 20, 0},
+    {147, 87, 240, 15, 0},
+    {152, 89, 250, 10, 0},
+    {159, 98, 260, 5, 0}
+};
 /*
  * defeated has lost their fortress or their last city (city, -1 none) to conqueror (5: raiders). One who
  * holds another city is banished (Banish_Wizard); one who cannot return, or a human who resigns, is
@@ -59,7 +88,8 @@ void far Defeat_Wizard(int defeated, int conqueror, int city)
     if (cities_held > 1) {
         banishment = Banish_Wizard(defeated, conqueror);
     }
-    if (cities_held >= 2 && banishment < 1) {  /* banished: the test stays apart from the call above, as the bytes need */
+    /* banished: the test stays apart from the call above, as the bytes need */
+    if (cities_held >= 2 && banishment < 1) {
         return;
     }
     if (city != -1) {
@@ -214,7 +244,8 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
         strcat(text_buf, ".");
     }
     conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[defeated].portrait, screen_space);
-    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conqueror].portrait, screen_space);
+    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conqueror].portrait,
+        screen_space);
     conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 14, screen_space);
     conquest_back_picture = Append_LBX_Entry_To_Space("CONQUEST", 15, screen_space);
     Open_EMM_Animation("CONQUEST", 17);
@@ -365,9 +396,12 @@ int far Start_Conquest_Effect(void)
     Draw_Clipped_Picture(x_shift + 100, y_shift + 120, conquest_front_picture);
     /* the loads below reuse screen_space from its start, over the pictures just drawn */
     Save_Back_Page_To_Page_2();
-    conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[conquest_defeated].portrait, screen_space);
-    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conquest_conqueror].portrait + 33, screen_space);
-    conquest_defeated_animation = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conquest_defeated].portrait + 18, screen_space);
+    conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[conquest_defeated].portrait,
+        screen_space);
+    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST",
+        wizard_records[conquest_conqueror].portrait + 33, screen_space);
+    conquest_defeated_animation = Append_LBX_Entry_To_Space("CONQUEST",
+        wizard_records[conquest_defeated].portrait + 18, screen_space);
     conquest_effect_animation = Append_LBX_Entry_To_Space("CONQUEST", 16, screen_space);
     conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 32, screen_space);
     if (sound_effects == 1) {
@@ -718,7 +752,8 @@ void far Draw_Defeat_Scene_Frame(void)
         x = defeat_frames[defeat_frame_idx].x;
         y = defeat_frames[defeat_frame_idx].y;
         Draw_Picture_To_Bitmap(ending_wizard_picture, defeat_scaled_picture);
-        Scale_Bitmap(defeat_scaled_picture, defeat_frames[defeat_frame_idx].scale, defeat_frames[defeat_frame_idx].scale);
+        Scale_Bitmap(defeat_scaled_picture, defeat_frames[defeat_frame_idx].scale,
+            defeat_frames[defeat_frame_idx].scale);
         Draw_Rotated_Bitmap(x, y, defeat_frames[defeat_frame_idx].angle, defeat_scaled_picture);
     }
     scene_frame++;
@@ -750,7 +785,8 @@ int far Banish_Wizard(int defeated, int conqueror)
     wizard_records[defeated].casting_cost = Calculate_Spell_Cost(defeated, SPELL_SPELL_OF_RETURN, 0);
     turns = wizard_records[defeated].casting_cost_left / wizard_records[defeated].skill;
     if (defeated != human_player
-        && (Calculate_Wizard_Skill(defeated) + Hero_Caster_Skill_Bonus(defeated) < 40 || wizard_records[defeated].mana < 1)) {
+        && (Calculate_Wizard_Skill(defeated) + Hero_Caster_Skill_Bonus(defeated) < 40
+        || wizard_records[defeated].mana < 1)) {
         return 99;
     }
     wizard_fortresses[defeated].active = 0;

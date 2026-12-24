@@ -2,10 +2,10 @@
 ; Picture drawing without clipping: one frame of a picture, whole, onto the off-screen page of
 ; the unchained 256-colour screen, column by column, one VGA plane per column. Draw_Picture
 ; (PICTURE.C) calls these to draw an animation's next frame: Draw_Unclipped_Frame and Draw_Unclipped_Remap_Frame for a
-; picture in conventional memory, Draw_Unclipped_EMM_Frame (with Draw_Unclipped_EMM_Remap_Frame and Advance_Unclipped_EMM_Pages) for one in expanded
-; memory, read through the EMS page frame. Draw_Unclipped_Remap_Frame and Draw_Unclipped_EMM_Remap_Frame also draw colours E8h-FFh as
-; remaps of the pixels beneath (shadows, tints). CLIPFRM.ASM and EMMFRM.ASM hold the clipping
-; versions of the same loops.
+; picture in conventional memory, Draw_Unclipped_EMM_Frame (with Draw_Unclipped_EMM_Remap_Frame and
+; Advance_Unclipped_EMM_Pages) for one in expanded memory, read through the EMS page frame.
+; Draw_Unclipped_Remap_Frame and Draw_Unclipped_EMM_Remap_Frame also draw colours E8h-FFh as remaps of the
+; pixels beneath (shadows, tints). CLIPFRM.ASM and EMMFRM.ASM hold the clipping versions of the same loops.
 ;
 ; A frame is a run of columns, left to right. A column is either the one byte PIC_EMPTY_COLUMN
 ; (nothing to draw), or a big-endian word, bit 15 set if the column uses repeat codes and bits
@@ -42,7 +42,8 @@ _DATA   ENDS
 
 FRAME_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:FRAME_TEXT, DS:DGROUP
-        PUBLIC  _Draw_Unclipped_Frame, _Draw_Unclipped_Remap_Frame, _Draw_Unclipped_EMM_Frame, _Advance_Unclipped_EMM_Pages, _Draw_Unclipped_EMM_Remap_Frame
+        PUBLIC  _Draw_Unclipped_Frame, _Draw_Unclipped_Remap_Frame, _Draw_Unclipped_EMM_Frame
+        PUBLIC  _Advance_Unclipped_EMM_Pages, _Draw_Unclipped_EMM_Remap_Frame
 
 ; void far Draw_Unclipped_Frame(int x, int y, int pic_width, unsigned frame_off, unsigned frame_seg)
 ;

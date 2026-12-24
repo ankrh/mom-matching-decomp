@@ -19,14 +19,16 @@ void far AI_Manage_City_Production(int player)
             if (city_list[i].producing == PRODUCING_COMPUTER_CHOOSES)  /* the computer chooses */
                 choose_anew = 1;
             /* Housing or Trade Goods, one turn in six */
-            if ((city_list[i].producing == BUILDING_HOUSING || city_list[i].producing == BUILDING_TRADE_GOODS) && Roll_Die(6) == 1)
+            if ((city_list[i].producing == BUILDING_HOUSING
+                || city_list[i].producing == BUILDING_TRADE_GOODS) && Roll_Die(6) == 1)
                 choose_anew = 1;
             if (choose_anew == 1) {
                 if (p == 5)
                     AI_Choose_Neutral_Production(i);
                 else
                     AI_Choose_City_Production(p, i);
-            } else if (city_list[i].producing != BUILDING_HOUSING && city_list[i].producing != BUILDING_TRADE_GOODS && p != 5)
+            } else if (city_list[i].producing != BUILDING_HOUSING
+                && city_list[i].producing != BUILDING_TRADE_GOODS && p != 5)
                 AI_Consider_Buy_Production(p, i);  /* Housing and Trade Goods cannot be bought */
         }
     }
@@ -187,7 +189,8 @@ int far AI_Choose_City_Production(int player, int city)
                 if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
+                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10)
+                        * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -195,7 +198,8 @@ int far AI_Choose_City_Production(int player, int city)
                 if (need_engineers == 1) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
+                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10)
+                        * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -247,7 +251,9 @@ void far AI_Choose_Neutral_Production(int city)
     /* no settlers (Create Outpost), ships or engineers */
     for (i = 0; i < num_choices; i++) {
         if (choices[i] >= 100) {
-            if ((unit_types[choices[i] - 100].abilities & ABILITY_CREATE_OUTPOST) || unit_types[choices[i] - 100].transport_capacity != 0 || unit_types[choices[i] - 100].construction != 0)
+            if ((unit_types[choices[i] - 100].abilities & ABILITY_CREATE_OUTPOST)
+                || unit_types[choices[i] - 100].transport_capacity != 0
+                || unit_types[choices[i] - 100].construction != 0)
                 weights[i] = 0;
             else if (build_units == 0)
                 weights[i] = 0;
@@ -401,7 +407,8 @@ int far Grand_Vizier_Choose_Production(int city)
                 if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
+                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10)
+                        * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
@@ -409,7 +416,8 @@ int far Grand_Vizier_Choose_Production(int city)
                 if (need_engineers == 1) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
+                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10)
+                        * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }

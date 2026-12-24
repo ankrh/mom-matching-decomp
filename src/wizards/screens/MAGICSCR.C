@@ -6,7 +6,8 @@
 int treaty_pictures[15]; /* MAGIC.LBX 60..74: banner * 3 + treaty - 1 */
 int alchemy_ratio; /* gold or mana per point converted: 2, 1 with Alchemy */
 int summoning_circle_city; /* city_list index, -1 if none */
-int opponent_wizards[4]; /* -2 no wizard, -1 not contacted, else the wizard's index; Run_Target_Wizard_Screen keeps its portraits' controls here */
+int opponent_wizards[4]; /* -2 no wizard, -1 not contacted, else the wizard's index;
+                            Run_Target_Wizard_Screen keeps its portraits' controls here */
 int num_opponent_wizards;
 int alchemy_screen_control;
 int unused_alchemy_panel_control;
@@ -139,7 +140,8 @@ void far Run_Magic_Screen(void)
             quit = -1;
         }
         for (i = 0; i < num_enchantment_controls; i++) {
-            if (enchantment_controls[i] == input && active_enchantment_owners[i + first_shown_enchantment] == human_player) {
+            if (enchantment_controls[i] == input && active_enchantment_owners[i + first_shown_enchantment]
+                == human_player) {
                 Play_Click_Sound();
                 strcpy(text_buf, "Do you wish to cancel your \002");
                 Far_String_Copy(text_part_buf, 0, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
@@ -149,9 +151,11 @@ void far Run_Magic_Screen(void)
                     enchantments = wizard_records[0].enchantments;
                     enchantments[spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w] = 0;
                     /* Nature Awareness */
-                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w == 7) Update_Visible_Squares();
+                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w == 7)
+                        Update_Visible_Squares();
                     /* Time Stop */
-                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w == 6) time_stop_player = 0;
+                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].effect.w == 6)
+                        time_stop_player = 0;
                     first_shown_enchantment = 0;
                     List_Active_Enchantments();
                     show_more = 0;
@@ -483,7 +487,8 @@ void far Draw_Magic_Screen(void)
                     if (treaty > TREATY_NONE) {
                         if (treaty > TREATY_ALLIANCE) treaty = TREATY_WAR;
                         treaty--;
-                        Draw_Picture(treaty_x, treaty_y, treaty_pictures[wizard_records[opponent_wizards[other]].banner * 3 + treaty]);
+                        Draw_Picture(treaty_x, treaty_y,
+                            treaty_pictures[wizard_records[opponent_wizards[other]].banner * 3 + treaty]);
                         help_regions[i + 43].help_entry = 756;
                         treaty_y += 12;
                     }
@@ -509,12 +514,18 @@ void far Draw_Magic_Screen(void)
     if (num_active_enchantments < 10) {
         for (i = 0; i < num_active_enchantments; i++) {
             help_regions[i + 16].help_entry = -1;
-            font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            font_colors[2] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            font_colors[3] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            font_colors[4] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i
+                + first_shown_enchantment]].banner];
+            font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i
+                + first_shown_enchantment]].banner];
+            font_colors[2] = banner_colors[wizard_records[active_enchantment_owners[i
+                + first_shown_enchantment]].banner];
+            font_colors[3] = banner_colors[wizard_records[active_enchantment_owners[i
+                + first_shown_enchantment]].banner];
+            font_colors[4] = banner_colors[wizard_records[active_enchantment_owners[i
+                + first_shown_enchantment]].banner];
+            font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i
+                + first_shown_enchantment]].banner];
             Set_Font_Colors(2, font_colors);
             Set_Font_Style_Shadow_Down(2, 15, 0, 0);
             Set_Text_Shadow_Color(0x13);
@@ -526,12 +537,18 @@ void far Draw_Magic_Screen(void)
         for (i = 0; i < 18; i++) help_regions[i + 25].help_entry = -1;
         for (i = 0; i < num_enchantment_controls; i++) {
             if (active_enchantment_spells[i + first_shown_enchantment] > SPELL_NONE) {
-                font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                font_colors[2] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                font_colors[3] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                font_colors[4] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i
+                    + first_shown_enchantment]].banner];
+                font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i
+                    + first_shown_enchantment]].banner];
+                font_colors[2] = banner_colors[wizard_records[active_enchantment_owners[i
+                    + first_shown_enchantment]].banner];
+                font_colors[3] = banner_colors[wizard_records[active_enchantment_owners[i
+                    + first_shown_enchantment]].banner];
+                font_colors[4] = banner_colors[wizard_records[active_enchantment_owners[i
+                    + first_shown_enchantment]].banner];
+                font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i
+                    + first_shown_enchantment]].banner];
                 Set_Font_Colors(0, font_colors);
                 Set_Font_Style_Shadow_Down(0, 15, 0, 0);
                 Set_Text_Shadow_Color(0x13);
@@ -643,7 +660,8 @@ void far Load_Magic_Screen(void)
         wizard_portrait_pictures[i] = 0;
         if (opponent_wizards[i] > -1)
             wizard_portrait_pictures[i] = Append_LBX_Entry_To_Space("LILWIZ",
-                wizard_records[opponent_wizards[i]].portrait * 5 + wizard_records[opponent_wizards[i]].banner, screen_space);
+                wizard_records[opponent_wizards[i]].portrait * 5
+                + wizard_records[opponent_wizards[i]].banner, screen_space);
     }
     wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 6, screen_space);
     defeated_wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 51, screen_space);
@@ -800,9 +818,11 @@ void far Add_Alchemy_Panel_Controls(void)
     alchemy_cancel_control = Add_Button(alchemy_x + 13, alchemy_y + 39, "", alchemy_cancel_button_picture, "C", -1);
     alchemy_ok_control = Add_Button(alchemy_x + 96, alchemy_y + 39, "", alchemy_ok_button_picture, "O", -1);
     if (alchemy_gold_to_mana == 1)
-        alchemy_direction_control = Add_Button(alchemy_x + 66, alchemy_y + 39, "", alchemy_to_mana_button_picture, " ", -1);
+        alchemy_direction_control = Add_Button(alchemy_x + 66, alchemy_y + 39, "",
+            alchemy_to_mana_button_picture, " ", -1);
     else
-        alchemy_direction_control = Add_Button(alchemy_x + 66, alchemy_y + 39, "", alchemy_to_gold_button_picture, " ", -1);
+        alchemy_direction_control = Add_Button(alchemy_x + 66, alchemy_y + 39, "",
+            alchemy_to_gold_button_picture, " ", -1);
     unused_alchemy_panel_control = Add_Click_Area(alchemy_x, alchemy_y, alchemy_x + 157, alchemy_y + 65, "", -1);
     alchemy_screen_control = Add_Click_Area(0, 0, 319, 199, "", -1);
 }

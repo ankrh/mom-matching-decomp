@@ -346,7 +346,9 @@ int far City_Site_Problem(int x, int y, int plane)
     for (i = 0; i < 30; i++)
         if (magic_nodes[i].plane == plane && magic_nodes[i].y == y && magic_nodes[i].x == x) return 4;
     for (i = 0; i < 102; i++)
-        if (lair_sites[i].plane == plane && lair_sites[i].active == 1 && lair_sites[i].y == y && lair_sites[i].x == x) return 2;
+        if (lair_sites[i].plane == plane && lair_sites[i].active == 1 && lair_sites[i].y == y &&
+            lair_sites[i].x == x)
+            return 2;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == plane) {
             distance = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, MAP_WIDTH);

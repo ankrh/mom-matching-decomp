@@ -13,7 +13,9 @@ int far Unused_Return_2(void)
    given move types (as Get_Group_Move_Types sets them); returns its number of steps, 0 if dest cannot be entered.
    Nothing in the three executables calls it.
    Changed in CP 1.60 (W816OPT): its bytes hold part of Find_Group_Path's new code. */
-int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying)
+int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane,
+    signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester,
+    int mountaineer, int swimming, int sailing, int flying)
 {
     int num_steps, i;
     Map_EMM_Data();
@@ -25,11 +27,15 @@ int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, in
     return num_steps;
 }
 
-/* Finds the cheapest path for a player's group of the given move types (as Get_Group_Move_Types sets them) from start to
-   dest on plane, a computer wizard's from path_cache when there; returns its number of steps, 0 if there is none.
+/* Finds the cheapest path for a player's group of the given move types (as Get_Group_Move_Types sets them)
+   from start to dest on plane, a computer wizard's from path_cache when there; returns its number of steps,
+   0 if there is none.
    Changed in CP 1.60 (W816OPT): it uses CP's new path search, and computer wizards' paths are no
    longer cached. */
-int far Find_Group_Path(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x, signed char * step_y, signed char * step_move_cost, int in_search_box, int moves, int num_to_carry, int group_size, int player)
+int far Find_Group_Path(int move_type_0, int forester, int mountaineer, int swimming, int sailing,
+    int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x,
+    signed char * step_y, signed char * step_move_cost, int in_search_box, int moves, int num_to_carry,
+    int group_size, int player)
 {
     int x, y, square, left, top, right, bottom;
     int i, num_steps;
@@ -69,7 +75,8 @@ retry:
                 if (path_map->move_cost[y][x] != -1 && (unsigned char)path_map->move_cost[y][x] > 2)
                     path_map->move_cost[y][x] = 2;
     }
-    Block_Path_Map_Squares(path_map->move_cost, num_to_carry, group_size, plane, player, dest_x, dest_y, start_x, start_y);
+    Block_Path_Map_Squares(path_map->move_cost, num_to_carry, group_size, plane, player, dest_x, dest_y,
+        start_x, start_y);
     if (path_map->move_cost[dest_y][dest_x] == -1) return 0;
     if (in_search_box == 1) {
         Get_Path_Search_Box(start_x, start_y, dest_x, dest_y, &left, &top, &right, &bottom);
@@ -133,9 +140,11 @@ retry:
     return num_steps;
 }
 
-/* Gives the box of squares a path from (start_x, start_y) to (dest_x, dest_y) is first searched in: the span widened by a quarter
-   each way, or, over 30 columns apart, the short way round the wrapping world by 5; left > right when it wraps. */
-void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top, int *right, int *bottom)
+/* Gives the box of squares a path from (start_x, start_y) to (dest_x, dest_y) is first searched in: the
+   span widened by a quarter each way, or, over 30 columns apart, the short way round the wrapping world by
+   5; left > right when it wraps. */
+void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top,
+    int *right, int *bottom)
 {
     int x_margin;
     int y_margin;
@@ -179,10 +188,11 @@ void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, i
     if (*right >= MAP_WIDTH) *right -= MAP_WIDTH;
 }
 
-/* Lists the steps, with their movement costs, of the cheapest path Find_Cheapest_Paths found to (dest_x, dest_y), or for a
-   flying group the straight line from (start_x, start_y) at 2 (one move) a step; returns the number of steps.
-   Nothing in the three executables calls it. */
-int far Unused_Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, int dest_y, signed char *step_x, signed char *step_y, signed char *step_move_cost)
+/* Lists the steps, with their movement costs, of the cheapest path Find_Cheapest_Paths found to (dest_x,
+   dest_y), or for a flying group the straight line from (start_x, start_y) at 2 (one move) a step; returns
+   the number of steps. Nothing in the three executables calls it. */
+int far Unused_Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, int dest_y,
+    signed char *step_x, signed char *step_y, signed char *step_move_cost)
 {
     int square, num_line_steps, x, y;
     int i, num_steps;
@@ -210,11 +220,12 @@ int far Unused_Trace_Cheapest_Path(int flying, int start_x, int start_y, int des
     return num_steps;
 }
 
-/* Fills path_map's move costs for a group of the given move types (as Get_Group_Move_Types sets them) on plane: flying 2
-   a square, 0 on an enchanted road; sailing the sailing costs; forester and mountaineer 1 a square walking enters, 0 where
-   walking costs nothing (1 any square if also swimming); else the cheapest of the square_movement_costs layers of its
-   types (layer 0 for move_type_0, walking for none). */
-void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int plane)
+/* Fills path_map's move costs for a group of the given move types (as Get_Group_Move_Types sets them) on
+   plane: flying 2 a square, 0 on an enchanted road; sailing the sailing costs; forester and mountaineer 1 a
+   square walking enters, 0 where walking costs nothing (1 any square if also swimming); else the cheapest
+   of the square_movement_costs layers of its types (layer 0 for move_type_0, walking for none). */
+void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer, int swimming, int sailing,
+    int flying, int plane)
 {
     int x;
     int y;
@@ -226,7 +237,9 @@ void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer,
 
     Map_EMM_Data();
     if (flying == 1) {
-        Far_Fill(path_map, 0x2760, 2);     /* sic: 0x2760 bytes, past move_cost over prev_square and nearly all of path_map's 0x2780-byte block */
+        /* sic: 0x2760 bytes, past move_cost over prev_square and nearly all of path_map's 0x2780-byte block
+           */
+        Far_Fill(path_map, 0x2760, 2);
         flags = (char far *)square_flags[plane];
         move_costs = (char far *)path_map;
         num_squares = MAP_WIDTH * MAP_HEIGHT;
@@ -284,9 +297,11 @@ void far Free_Cached_Path(void)
         path_cache[path_cache_idx].start_x = -1;
 }
 
-/* For a computer wizard (player not 0), stores the rest of a moved group's path, the steps of step_x/step_y/step_move_cost after
-   (start_x, start_y) up to (dest_x, dest_y), in path_cache record path_cache_idx, or the first free one; returns 0 when it stores nothing. */
-int far Cache_Group_Path(int player, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x, signed char * step_y, signed char * step_move_cost)
+/* For a computer wizard (player not 0), stores the rest of a moved group's path, the steps of
+   step_x/step_y/step_move_cost after (start_x, start_y) up to (dest_x, dest_y), in path_cache record
+   path_cache_idx, or the first free one; returns 0 when it stores nothing. */
+int far Cache_Group_Path(int player, int start_x, int start_y, int dest_x, int dest_y, int plane,
+    signed char * step_x, signed char * step_y, signed char * step_move_cost)
 {
     int dest_step, found, i, start_step;
     if (player == 0)
@@ -325,7 +340,8 @@ int far Cache_Group_Path(int player, int start_x, int start_y, int dest_x, int d
     path_cache[path_cache_idx].num_steps = dest_step - start_step;
     Far_Copy(path_cache[path_cache_idx].step_x, &step_x[start_step + 1], path_cache[path_cache_idx].num_steps);
     Far_Copy(path_cache[path_cache_idx].step_y, &step_y[start_step + 1], path_cache[path_cache_idx].num_steps);
-    Far_Copy(path_cache[path_cache_idx].step_move_cost, &step_move_cost[start_step + 1], path_cache[path_cache_idx].num_steps);
+    Far_Copy(path_cache[path_cache_idx].step_move_cost, &step_move_cost[start_step + 1],
+        path_cache[path_cache_idx].num_steps);
     /* no return value here: the original falls off the end, and its one caller ignores the result */
 }
 

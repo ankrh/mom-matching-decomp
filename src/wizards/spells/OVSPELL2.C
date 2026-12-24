@@ -177,7 +177,8 @@ int far Cast_Black_Wind(int player)
     if (ok == 1) {
         for (i = 0; i < city_count; i++) {
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
-                ok = Spell_Passes_City_Defenses(SPELL_BLACK_WIND, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
+                ok = Spell_Passes_City_Defenses(SPELL_BLACK_WIND, i, player,
+                    (city_list[i].owner == 0 || player == 0) ? 1 : 0);
             }
         }
     }
@@ -305,7 +306,8 @@ int far Cast_Spell_Binding(int player)
        enchantments (0..23), not a spell, as the computer's Disjunction knows
        (Enchantment_To_Spell); here cost, realm and slot are those of spell 0..23, none or one of
        the first Nature spells. Fixed in CP 1.60 (W171FIX). */
-    chance = Cost_Against_Dispel(spell_data[enchantment].cost, wizard, spell_data[enchantment].realm) + wizard_records[player].casting_cost;
+    chance = Cost_Against_Dispel(spell_data[enchantment].cost, wizard, spell_data[enchantment].realm) +
+        wizard_records[player].casting_cost;
     chance = (long)wizard_records[player].casting_cost * 250 / chance;
     if (Roll_Die(250) <= chance) {
         enchantments = wizard_records[wizard].enchantments;
@@ -349,7 +351,8 @@ int far Cast_Change_Terrain(int player)
         while (done == 0 && ok == 1) {
             ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &screen_x, &screen_y, "Change Terrain");
             if (ok == 1) {
-                if (Square_Is_Grasslands(x, y, plane) || Square_Is_Forest(x, y, plane) || Square_Is_Desert(x, y, plane) ||
+                if (Square_Is_Grasslands(x, y, plane) || Square_Is_Forest(x, y, plane) ||
+                    Square_Is_Desert(x, y, plane) ||
                     Square_Is_Volcano(x, y, plane) || Square_Is_Hills(x, y, plane) || Square_Is_Mountain(x, y, plane) ||
                     Square_Is_Swamp(x, y, plane)) {
                     tile = square_terrain[plane][y][x] % NUM_TERRAINS;
@@ -526,7 +529,8 @@ int far Cast_Raise_Volcano(int player)
                 num_nearby++;
             }
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
-                ok = Spell_Passes_City_Defenses(SPELL_RAISE_VOLCANO, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
+                ok = Spell_Passes_City_Defenses(SPELL_RAISE_VOLCANO, i, player,
+                    (city_list[i].owner == 0 || player == 0) ? 1 : 0);
                 if (ok == 1) {
                     /* BUG: Raise Volcano on a city of the human player's can list in the turn's
                        report buildings it did not destroy. destroyed is never zeroed, as
@@ -602,9 +606,12 @@ int far Cast_Transmute(int player)
             ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &left, &top, "Transmute");
             if (ok == 1) {
                
-                if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_COAL || (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_IRON_ORE ||
-                    (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_SILVER_ORE || (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_GEMS ||
-                    (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_GOLD_ORE || (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_MITHRIL_ORE) {
+                if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_COAL ||
+                    (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_IRON_ORE ||
+                    (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_SILVER_ORE ||
+                    (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_GEMS ||
+                    (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_GOLD_ORE ||
+                    (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_MITHRIL_ORE) {
                     done = 1;
                 } else {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 40, 1, 150);
@@ -617,7 +624,8 @@ int far Cast_Transmute(int player)
     }
     if (ok == 1) {
         /* seen by the human player with Enemy Spells on and Detect Magic */
-        if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 && square_explored[plane][y][x] != 0)) {
+        if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 &&
+            square_explored[plane][y][x] != 0)) {
             Load_Spell_Sound(SPELL_TRANSMUTE);
             Load_Spell_Animation(SPELL_TRANSMUTE);
             Play_Overland_Spell_Animation(x, y, plane);
@@ -737,12 +745,14 @@ int far Cast_Corruption(int player)
             num_nearby++;
         }
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
-            ok = Spell_Passes_City_Defenses(SPELL_CORRUPTION, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
+            ok = Spell_Passes_City_Defenses(SPELL_CORRUPTION, i, player,
+                (city_list[i].owner == 0 || player == 0) ? 1 : 0);
         }
     }
     if (ok == 1) {
         /* seen by the human player near a city of theirs, or with Enemy Spells on and Detect Magic */
-        if (player == 0 || human_city_near == 1 || (enemy_spells == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 && square_explored[plane][y][x] != 0)) {
+        if (player == 0 || human_city_near == 1 || (enemy_spells == 1 &&
+            wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0 && square_explored[plane][y][x] != 0)) {
             Load_Spell_Sound(SPELL_CORRUPTION);
             Load_Spell_Animation(SPELL_CORRUPTION);
             for (i = 0; i < 2; i++) {
@@ -1007,13 +1017,15 @@ int far Cast_Spell_Ward(int player)
     }
     if (ok == 1) {
         if (player == 0 || city_list[city].owner == 0 ||
-            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
+            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y]
+            [city_list[city].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             Open_City_Spell_View(city, SPELL_SPELL_WARD, player);
         }
         city_spells = city_list[city].city_spells;
         city_spells[ward] = player + 1;
         if (player == 0 || city_list[city].owner == 0 ||
-            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
+            (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y]
+            [city_list[city].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
             Run_City_Spell_View(city, SPELL_SPELL_WARD, player);
         }
     }

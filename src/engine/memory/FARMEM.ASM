@@ -27,7 +27,8 @@ _DATA   ENDS
 
 FARMEM_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:FARMEM_TEXT, DS:DGROUP
-        PUBLIC  _Unused_DOS_Allocate_Space, _Unused_DOS_Alloc_Space_No_Header, _Unused_DOS_Free_Space, _Check_Space_Signature, _Far_Peek_Byte
+        PUBLIC  _Unused_DOS_Allocate_Space, _Unused_DOS_Alloc_Space_No_Header, _Unused_DOS_Free_Space
+        PUBLIC  _Check_Space_Signature, _Far_Peek_Byte
         PUBLIC  _Far_Peek_Word, _Far_Peek_Dword, _Far_Poke_Byte, _Far_Poke_Word, _Unused_Far_Poke_Dword
 
 ; unsigned far Unused_DOS_Allocate_Space(unsigned space_blocks)

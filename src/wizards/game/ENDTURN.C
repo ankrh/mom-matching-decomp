@@ -40,7 +40,8 @@ void far Process_End_Of_Turn(void)
         Advance_Cities();
         Apply_Enchantment_Turn_Effects();
         if (grand_vizier == 1) {
-            /* Grand Vizier: the human player's cities left for the computer to choose, and one in four of those on Housing or Trade Goods */
+            /* Grand Vizier: the human player's cities left for the computer to choose, and one in four of
+               those on Housing or Trade Goods */
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].owner == 0) {
                     choose = 0;
@@ -79,7 +80,8 @@ void far Process_End_Of_Turn(void)
         wizard_records[time_stop_player - 1].mana -= 200;
         if (wizard_records[time_stop_player - 1].mana < 0) {
             wizard_records[time_stop_player - 1].mana = 0;
-            /* wizard_records[time_stop_player - 1].enchantments[GLOBAL_TIME_STOP], Time Stop: BCC folds the -1 record into one displacement only in this form. */
+            /* wizard_records[time_stop_player - 1].enchantments[GLOBAL_TIME_STOP], Time Stop: BCC folds the
+               -1 record into one displacement only in this form. */
             wizard_records[time_stop_player].enchantments[GLOBAL_TIME_STOP - (int)sizeof(struct Wizard_Record)] = 0;
             if (time_stop_player == 1)
                 global_spells_dissipated = 1;

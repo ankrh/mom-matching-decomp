@@ -410,8 +410,9 @@ _Map_Next_EMM_Frame_Page ENDP
 
 ; void far Draw_EMM_Animation_Remap_Frame(int x, int y, unsigned unused_pic)
 ;
-; Draws the frame Draw_EMM_Animation_Frame has mapped (SI: its offset in the page frame) at (x, y) as Draw_EMM_Animation_Frame
-; does, except that a colour of PIC_REMAP or more is a shade, which recolours the pixel under it.
+; Draws the frame Draw_EMM_Animation_Frame has mapped (SI: its offset in the page frame) at (x, y) as
+; Draw_EMM_Animation_Frame does, except that a colour of PIC_REMAP or more is a shade, which recolours the
+; pixel under it.
 ;
 ; A shade picks one of the 24 colour-remap tables of 256 bytes at segment remap_tables_seg (16
 ; paragraphs each), and the screen pixel under it becomes its entry there; to read the screen

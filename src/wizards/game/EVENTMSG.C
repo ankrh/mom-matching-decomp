@@ -2,7 +2,8 @@
 char *event_message_record;
 char *event_message_text;
 /* by mineral, each to follow the message's "a": "an iron", "a coal" */
-char *mineral_names[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium", " quork", " crysx"};
+char *mineral_names[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium",
+    " quork", " crysx"};
 /*
  * Shows the random event event_type to the human player, with its EVENTS picture, message and
  * Event Music, unless it strikes a wizard they have not met; returns 0 then, else nothing.
@@ -14,7 +15,8 @@ int far Show_Random_Event(void)
     int music_track;
 
     /* event_player 99: the event strikes every wizard */
-    if (event_player != EVENT_PLAYER_ALL && event_player != human_player && wizard_records[human_player].contacted[event_player] != 1)
+    if (event_player != EVENT_PLAYER_ALL && event_player != human_player &&
+        wizard_records[human_player].contacted[event_player] != 1)
         return 0;
     Fade_Music_And_Stop_Sound();
     Reset_Screen_Space();
@@ -185,7 +187,8 @@ int far Pick_Event_Wizard(int good_event)
     for (i = 0; i < 6; i++)
         weights[i] = 0;
     for (i = 0; i < num_players; i++)
-        weights[i] = wizard_records[i].astrologer_magic_power + wizard_records[i].astrologer_spell_research + wizard_records[i].astrologer_army_strength;
+        weights[i] = wizard_records[i].astrologer_magic_power +
+            wizard_records[i].astrologer_spell_research + wizard_records[i].astrologer_army_strength;
     if (good_event == 1) {
         for (i = 0; i < num_players; i++) {
             weights[i] = 600 - weights[i];

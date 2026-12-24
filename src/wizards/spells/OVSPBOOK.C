@@ -15,8 +15,8 @@ void far Save_Overland_Spell_Book_Screen(void)
     Load_LBX_Records_To_Buffer("hlpentry", HELP_SPELL_BOOK, (char *)help_regions, 0, 15, 10);
 }
 
-/* Redraws the overland spell book screen: the background Save_Overland_Spell_Book_Screen saved in page 2, under the open
-   spell book at 16,10; the spell book's redraw routine. */
+/* Redraws the overland spell book screen: the background Save_Overland_Spell_Book_Screen saved in page 2,
+   under the open spell book at 16,10; the spell book's redraw routine. */
 void far Draw_Overland_Spell_Book_Screen(void)
 {
     Restore_Back_Page_From_Page_2();
@@ -185,7 +185,8 @@ void far Run_Overland_Spell_Book(void)
                     strcat(message_buffer, " spell?");
                     answer = Show_Confirm_Box(message_buffer);
                     if (answer == 1) {
-                        wizard_records[0].casting_cost_left = wizard_records[0].casting_cost_left - wizard_records[0].casting_cost;
+                        wizard_records[0].casting_cost_left = wizard_records[0].casting_cost_left
+                            - wizard_records[0].casting_cost;
                         wizard_records[0].casting_cost = 0;
                         wizard_records[0].casting_spell = SPELL_NONE;
                     } else {
@@ -252,7 +253,8 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
     if (spell_data[spell].type >= SPELL_TYPE_VARIABLE && player == 0) {
         wizard_records[player].casting_cost_left = Calculate_Spell_Cost(0, spell, 0);
         Run_Overland_Additional_Power(spell, slot);
-    } else if (spell_data[spell].type == SPELL_TYPE_ITEM_CREATION) {       /* item creation: the new item waits in a spare item_list record */
+    } else if (spell_data[spell].type == SPELL_TYPE_ITEM_CREATION) {
+        /* item creation: the new item waits in a spare item_list record */
         if (spell == SPELL_ENCHANT_ITEM) {
             if (player == 0) {
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 0);
@@ -279,10 +281,12 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
             if (player == 0) {
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 1);
                 wizard_records[player].casting_cost = item_list[136].cost;     /* BUG: a rival's Suppress Magic counters
-                                                                                  the player's Create Artifact by the cost
-                                                                                  of the last random or premade item in
-                                                                                  item_list[136], as for Enchant Item
-                                                                                  above. Fixed in CP 1.60. */
+                                                                                  the player's Create
+                                                                                  Artifact by the cost of
+                                                                                  the last random or premade
+                                                                                  item in item_list[136], as
+                                                                                  for Enchant Item above.
+                                                                                  Fixed in CP 1.60. */
                 Reset_Screen_Space();
             } else {
                 item = Create_Random_Item(2, wizard_records[player].spell_books, 30000);
@@ -399,14 +403,16 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
             cast = Show_Confirm_Box(message_buffer);
         }
     }
-    if (spell_data[spell].type == SPELL_TYPE_GLOBAL_ENCHANTMENT) {                  /* an Enchantment: does the player have it already? */
+    /* an Enchantment: does the player have it already? */
+    if (spell_data[spell].type == SPELL_TYPE_GLOBAL_ENCHANTMENT) {
         enchantments = (unsigned char far *)wizard_records[0].enchantments;
         if (enchantments[spell_data[spell].effect.w] > 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 16, 1, 150);
             cast = Show_Confirm_Box(message_buffer);
         }
     }
-    if (spell == SPELL_HOLY_WEAPON && wizard_records[0].enchantments[GLOBAL_HOLY_ARMS] > 0) {     /* Holy Weapon under Holy Arms */
+    /* Holy Weapon under Holy Arms */
+    if (spell == SPELL_HOLY_WEAPON && wizard_records[0].enchantments[GLOBAL_HOLY_ARMS] > 0) {
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 17, 1, 150);
         Show_Warning(message_buffer);
         cast = 0;

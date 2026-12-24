@@ -118,7 +118,8 @@ void far Select_Group_Of_Unit(int unit)
        caller (Cast_Summon_Hero_Or_Champion, Cast_Incarnation, Cast_Resurrection, Cast_Overland_Spell)
        sets only map_focus_x, map_focus_y and map_plane and passes no unit, so unit is a stray word
        of the caller's stack. Fixed in CP 1.60 (W564FIX). */
-    Select_Group_At_Square(human_player, &map_view_x, &map_view_y, unit_list[unit].plane, unit_list[unit].x, unit_list[unit].y);
+    Select_Group_At_Square(human_player, &map_view_x, &map_view_y, unit_list[unit].plane, unit_list[unit].x,
+        unit_list[unit].y);
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
     all_units_moved = 0;
@@ -131,7 +132,9 @@ void far Select_Group_Of_Unit(int unit)
 void far Select_Summoning_Circle_Group(void)
 {
     Empty_Player_Group_Hook(human_player);
-    Select_Group_At_Square(human_player, &map_view_x, &map_view_y, wizard_records[human_player].summoning_circle_plane, wizard_records[human_player].summoning_circle_x, wizard_records[human_player].summoning_circle_y);
+    Select_Group_At_Square(human_player, &map_view_x, &map_view_y,
+        wizard_records[human_player].summoning_circle_plane,
+        wizard_records[human_player].summoning_circle_x, wizard_records[human_player].summoning_circle_y);
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
     all_units_moved = 0;

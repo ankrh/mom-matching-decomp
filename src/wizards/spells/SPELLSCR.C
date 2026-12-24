@@ -12,7 +12,8 @@ int casting_wizard_mood_picture;
 char unused_CA46[6];
 int leave_screen; /* 1 ends the screen's input or animation loop */
 int showing_prompt; /* 1 while the screen asks the player to pick (its prompt caption), 0 once it shows the result */
-int spell_screen_subject; /* by screen: the casting or targeted wizard, the city, the spell book slot, or 1 if Disjunction or Spell Binding took */
+int spell_screen_subject; /* by screen: the casting or targeted wizard, the city, the spell book slot, or 1
+                             if Disjunction or Spell Binding took */
 int spell_screen_detail; /* the city view's hidden feature (100-106, 0 none), or 1 once Disjunction's highlight shows */
 
 /*
@@ -21,7 +22,8 @@ int spell_screen_detail; /* the city view's hidden feature (100-106, 0 none), or
  */
 void far Load_Summoning_Screen(int unit_type, int player)
 {
-    int palette;    /* the summoned unit's realm (race 15-20), Arcane for an item or hero; then its SPELLSCR.LBX palette */
+    /* the summoned unit's realm (race 15-20), Arcane for an item or hero; then its SPELLSCR.LBX palette */
+    int palette;
     int picture;
 
     if (unit_type < 0) {
@@ -44,7 +46,8 @@ void far Load_Summoning_Screen(int unit_type, int player)
     summon_front_picture = Append_LBX_Entry_To_Space("Spellscr", 11, screen_space);
     if (unit_type > 0) {
         /* MONSTER.LBX's pictures begin with Magic Spirit's, the unit spell 201 summons */
-        summoned_picture = Append_LBX_Entry_To_Space("Monster", unit_type - spell_data[SPELL_MAGIC_SPIRIT].effect.w, screen_space);
+        summoned_picture = Append_LBX_Entry_To_Space("Monster",
+            unit_type - spell_data[SPELL_MAGIC_SPIRIT].effect.w, screen_space);
     } else {
         if (unit_type == -1) {
             summoned_picture = Append_LBX_Entry_To_Space("Monster", 46, screen_space);
@@ -89,7 +92,8 @@ void far Draw_Summoning_Screen(void)
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(190);
     if (hovered_spell_screen_control > 0) {
-        strcpy(message_buffer, unit_types[spell_data[wizard_records[spell_screen_subject].casting_spell].effect.w].name);
+        strcpy(message_buffer,
+            unit_types[spell_data[wizard_records[spell_screen_subject].casting_spell].effect.w].name);
         strcat(message_buffer, " Summoned");
     } else if (hovered_spell_screen_control == -1) {
         strcpy(message_buffer, "Item Enchanted");
@@ -189,8 +193,8 @@ void far Load_City_Spell_View(int spell, int player)
 }
 
 /*
- * Redraws the view of a city a spell is cast on: city spell_screen_subject's city view (the feature spell_screen_detail, if
- * any, given its lot but not drawn) and the name of the building or feature pointed at (control
+ * Redraws the view of a city a spell is cast on: city spell_screen_subject's city view (the feature
+ * spell_screen_detail, if any, given its lot but not drawn) and the name of the building or feature pointed at (control
  * hovered_spell_screen_control), "Destroyed" above a building that is gone.
  */
 void far Draw_City_Spell_View(void)
@@ -208,14 +212,17 @@ void far Draw_City_Spell_View(void)
             Set_Font_Style_Outline(1, 0, 0, 0);
             Set_Text_Background_Color(8);
             if (city_view_areas[area].building >= FEATURE_SUMMONING_CIRCLE) {
-                Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, city_size_names[city_view_areas[area].building - 94]);
+                Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y,
+                    city_size_names[city_view_areas[area].building - 94]);
             } else if (city_list[spell_screen_subject].buildings[city_view_areas[area].building] == SOLD) {
                 Set_Font_Style_Outline(1, 2, 0, 0);
                 Set_Text_Background_Color(166);
                 Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, "Destroyed");
-                Draw_Far_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y + 6, &building_data[city_view_areas[area].building]);
+                Draw_Far_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y + 6,
+                    &building_data[city_view_areas[area].building]);
             } else {
-                Draw_Far_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, &building_data[city_view_areas[area].building]);
+                Draw_Far_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y,
+                    &building_data[city_view_areas[area].building]);
             }
         }
     }
@@ -589,7 +596,8 @@ void far Load_Target_Wizard_Screen(int spell)
     wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 6, screen_space);
     defeated_wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 51, screen_space);
     for (player = 1; player < num_players; player++) {
-        wizard_portrait_pictures[player] = Append_LBX_Entry_To_Space("Lilwiz", wizard_records[player].portrait * 5 + wizard_records[player].banner, screen_space);
+        wizard_portrait_pictures[player] = Append_LBX_Entry_To_Space("Lilwiz",
+            wizard_records[player].portrait * 5 + wizard_records[player].banner, screen_space);
     }
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
@@ -759,7 +767,8 @@ int far Run_Target_Wizard_Screen(int spell)
             cancelled = 1;
         }
         for (slot = 0; slot < 4; slot++) {
-            if (opponent_wizards[slot] == input && wizard_records[0].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
+            if (opponent_wizards[slot] == input && wizard_records[0].contacted[slot + 1] == 1 &&
+                wizard_fortresses[slot + 1].active == 1) {
                 Play_Click_Sound();
                 target = slot + 1;
                 if (spell == SPELL_SPELL_BLAST) {
@@ -775,7 +784,8 @@ int far Run_Target_Wizard_Screen(int spell)
                 }
             }
             /* a right click */
-            if (-opponent_wizards[slot] == input && wizard_records[0].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
+            if (-opponent_wizards[slot] == input && wizard_records[0].contacted[slot + 1] == 1 &&
+                wizard_fortresses[slot + 1].active == 1) {
                 Play_Click_Sound();
                 target = slot + 1;
                 Run_Mirror_Screen(target, x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27,

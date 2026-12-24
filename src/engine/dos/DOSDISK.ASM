@@ -14,13 +14,15 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _saved_critical_error_off, _saved_critical_error_seg
-_saved_critical_error_off dw      0                       ; Unused_Check_Floppy_Disk: DOS's critical-error vector, offset
+_saved_critical_error_off dw      0                       ; Unused_Check_Floppy_Disk: DOS's critical-error
+                                                          ; vector, offset
 _saved_critical_error_seg dw      0                       ; ... and segment
 _DATA   ENDS
 
 DOSDISK_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:DOSDISK_TEXT, DS:DGROUP
-        PUBLIC  _Unused_Check_Floppy_Disk, _Unused_Get_Current_Drive, _Unused_Delete_File, _Get_File_Size, _Unused_Get_File_Time_Stamp
+        PUBLIC  _Unused_Check_Floppy_Disk, _Unused_Get_Current_Drive, _Unused_Delete_File, _Get_File_Size
+        PUBLIC  _Unused_Get_File_Time_Stamp
         PUBLIC  _Unused_Drive_Exists, _Unused_Get_Current_Directory
 
 ; Critical-error handler that Unused_Check_Floppy_Disk installs on INT_CRITICAL_ERROR while it asks DOS about a
@@ -39,8 +41,8 @@ ignore_critical_error LABEL BYTE
 ; Returns AX = -1 (DOS_BAD_DRIVE) if DOS could not read the drive, 0 if it could. Changes BX,
 ; CX, DX and the flags; saves ES, DS, SI and DI.
 ;
-; It does not restore the old critical-error vector: it reloads it from _saved_critical_error_off and _saved_critical_error_seg
-; while DS still holds CS, so it reads the words at those offsets in its own code segment, not
+; It does not restore the old critical-error vector: it reloads it from _saved_critical_error_off and
+; _saved_critical_error_seg while DS still holds CS, so it reads the words at those offsets in its own code segment, not
 ; the copy in DGROUP, and leaves them as the INT_CRITICAL_ERROR vector.
 _Unused_Check_Floppy_Disk PROC FAR
         ARG     drive:WORD
@@ -179,7 +181,8 @@ _Unused_Delete_File ENDP
 ; Returns DX:AX = the size, or 0 if no plain file matches (a hidden, system or directory entry
 ; is not found). Changes BX, CX and the flags; saves ES, DS, SI and DI. Uses DOS's current
 ; disk transfer area, so it ends any search of Find_File's in progress. The mouse handler's
-; cursor redraw is held off around the DOS calls (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
+; cursor redraw is held off around the DOS calls (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to
+; what it was.
 _Get_File_Size PROC FAR
         ARG     path:WORD
         LOCAL   found_size:DWORD = LOCAL_SIZE

@@ -1011,12 +1011,14 @@ int far AI_Group_May_Leave_City(int unused_group, int x, int y, int plane)
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             owner = unit_list[i].owner;
             unit_type = unit_list[i].unit_type;
-            if (!(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) && unit_types[unit_type].construction == 0 && unit_types[unit_type].transport_capacity == 0) {
+            if (!(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST) &&
+                unit_types[unit_type].construction == 0 && unit_types[unit_type].transport_capacity == 0) {
                 needed--;
             }
         }
     }
-    if (owner != PLAYER_NEUTRAL && wizard_fortresses[owner].plane == plane && wizard_fortresses[owner].x == x && wizard_fortresses[owner].y == y && game_turn > 120) {
+    if (owner != PLAYER_NEUTRAL && wizard_fortresses[owner].plane == plane &&
+        wizard_fortresses[owner].x == x && wizard_fortresses[owner].y == y && game_turn > 120) {
         return 0;
     }
     if (needed > 0) {
@@ -1050,16 +1052,19 @@ int far AI_Update_Landmass_Plans(int player)
     int y;
     int threatened;
     int square_index;
-    unsigned own_total[2][NUM_LANDMASSES];    /* by plane and landmass: first the sum of the player's cities' x, then the player's unit cost */
-    unsigned enemy_total[2][NUM_LANDMASSES];  /* first the sum of the player's cities' y, then the other wizards' and neutrals' unit cost */
+    /* by plane and landmass: first the sum of the player's cities' x, then the player's unit cost */
+    unsigned own_total[2][NUM_LANDMASSES];
+    /* first the sum of the player's cities' y, then the other wizards' and neutrals' unit cost */
+    unsigned enemy_total[2][NUM_LANDMASSES];
     register int plane;
 
     Map_AI_Tables();
     threatened = 0;
     for (plane = 0; plane < 2; plane++) {
         for (landmass = 0; landmass < NUM_LANDMASSES && threatened == 0; landmass++) {
-            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3 &&
-                ai_square_threats[plane][ai_landmass_plans[plane].target_y[player * 180 + landmass] * MAP_WIDTH + ai_landmass_plans[plane].target_x[player * 180 + landmass]] != 0)
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == LANDMASS_TO_SETTLE &&
+                ai_square_threats[plane][ai_landmass_plans[plane].target_y[player * 180 +
+                landmass] * MAP_WIDTH + ai_landmass_plans[plane].target_x[player * 180 + landmass]] != 0)
                 threatened = 1;
         }
     }
@@ -1094,7 +1099,8 @@ int far AI_Update_Landmass_Plans(int player)
             if (landmass < NUM_LANDMASSES) {
                 own_total[plane][landmass] += city_list[i].x;
                 enemy_total[plane][landmass] += city_list[i].y;
-                ai_landmass_plans[plane].status[player * 180 + landmass] = ai_landmass_plans[plane].status[player * 180 + landmass] + 1;
+                ai_landmass_plans[plane].status[player * 180 + landmass] =
+                    ai_landmass_plans[plane].status[player * 180 + landmass] + 1;
             }
         }
     }
@@ -1135,15 +1141,15 @@ int far AI_Update_Landmass_Plans(int player)
                or neutral units is marked as having no targets instead of rated held or contested.
                status was cleared above and now counts the player's cities, so this test for 6 (no
                targets) meets that count. Fixed in CP 1.60 (W301AI). */
-            if (ai_landmass_plans[plane].status[player * 180 + i] == 6 && enemy_total[plane][i] == 0)
+            if (ai_landmass_plans[plane].status[player * 180 + i] == LANDMASS_NO_TARGETS && enemy_total[plane][i] == 0)
                 continue;
             if (ai_landmass_plans[plane].status[player * 180 + i] > 0) {
                 if (own_total[plane][i] > enemy_total[plane][i] * 10)
-                    ai_landmass_plans[plane].status[player * 180 + i] = 1;
+                    ai_landmass_plans[plane].status[player * 180 + i] = LANDMASS_HELD;
                 else
-                    ai_landmass_plans[plane].status[player * 180 + i] = 2;
+                    ai_landmass_plans[plane].status[player * 180 + i] = LANDMASS_CONTESTED;
             } else {
-                ai_landmass_plans[plane].status[player * 180 + i] = 3;
+                ai_landmass_plans[plane].status[player * 180 + i] = LANDMASS_TO_SETTLE;
             }
         }
     }
@@ -1153,23 +1159,25 @@ int far AI_Update_Landmass_Plans(int player)
             wizard_records[player].treaty[city_list[i].owner] == TREATY_ALLIANCE) {
             plane = city_list[i].plane;
             landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
-            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3)
-                ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == LANDMASS_TO_SETTLE)
+                ai_landmass_plans[plane].status[player * 180 + landmass] = LANDMASS_AVOID;
         }
     }
-    ai_landmass_plans[0].status[player * 180] = 4;  /* landmass 0: none (water) */
-    ai_landmass_plans[1].status[player * 180] = 4;
+    ai_landmass_plans[0].status[player * 180] = LANDMASS_AVOID;  /* landmass 0: none (water) */
+    ai_landmass_plans[1].status[player * 180] = LANDMASS_AVOID;
     /* the new landmass to settle, with no other units on it: its unthreatened square nearest
        (center_x, center_y), give or take a random margin */
     for (plane = 0; plane < 2; plane++) {
         best_distance = NO_DISTANCE;
         for (landmass = 1; landmass < NUM_LANDMASSES; landmass++) {
-            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3 && enemy_total[plane][landmass] == 0) {
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == LANDMASS_TO_SETTLE &&
+                enemy_total[plane][landmass] == 0) {
                 /* BUG: when a threat to a landmass it means to settle makes a computer wizard
                    rebuild its plans early, it is left with no new landmass to settle. threatened
                    is still 1 from that test, and this loop runs only while it is 0, so no square
                    is looked at. Fixed in CP 1.60 (W462FIX). */
-                for (square = landmass_square_heads[plane][landmass]; square != -1 && threatened == 0; square = landmass_square_next[plane][square]) {
+                for (square = landmass_square_heads[plane][landmass]; square != -1 && threatened == 0;
+                    square = landmass_square_next[plane][square]) {
                     sx = landmass_square_x[plane][square];
                     sy = landmass_square_y[plane][square];
                     square_index = sy * MAP_WIDTH + sx;
@@ -1200,15 +1208,18 @@ int far AI_Update_Landmass_Plans(int player)
        unthreatened square nearest the old target, or is avoided */
     for (plane = 0; plane < 2; plane++) {
         for (landmass = 1; landmass < NUM_LANDMASSES; landmass++) {
-            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 2 || ai_landmass_plans[plane].status[player * 180 + landmass] == 1 ||
-                ai_landmass_plans[plane].status[player * 180 + landmass] == 4) {
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == LANDMASS_CONTESTED ||
+                ai_landmass_plans[plane].status[player * 180 + landmass] == LANDMASS_HELD ||
+                ai_landmass_plans[plane].status[player * 180 + landmass] == LANDMASS_AVOID) {
                 x = ai_landmass_plans[plane].target_x[player * 180 + landmass];
                 y = ai_landmass_plans[plane].target_y[player * 180 + landmass];
                 if (ai_square_threats[plane][y * MAP_WIDTH + x] == 0 && square_landmass[plane][y][x] == landmass)
                     continue;
                 best_distance = NO_DISTANCE;
-                for (square = landmass_square_heads[plane][landmass]; square != -1; square = landmass_square_next[plane][square]) {
-                    distance = Wrapped_Distance(landmass_square_x[plane][square], landmass_square_y[plane][square], x, y, MAP_WIDTH);
+                for (square = landmass_square_heads[plane][landmass]; square != -1;
+                    square = landmass_square_next[plane][square]) {
+                    distance = Wrapped_Distance(landmass_square_x[plane][square],
+                        landmass_square_y[plane][square], x, y, MAP_WIDTH);
                     if (distance < best_distance) {
                         sx = landmass_square_x[plane][square];
                         sy = landmass_square_y[plane][square];
@@ -1227,7 +1238,7 @@ int far AI_Update_Landmass_Plans(int player)
                 } else {
                     ai_landmass_plans[plane].target_x[player * 180 + landmass] = 0;
                     ai_landmass_plans[plane].target_y[player * 180 + landmass] = 0;
-                    ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
+                    ai_landmass_plans[plane].status[player * 180 + landmass] = LANDMASS_AVOID;
                 }
             }
         }
@@ -1236,11 +1247,12 @@ int far AI_Update_Landmass_Plans(int player)
        old target, or is avoided */
     for (plane = 0; plane < 2; plane++) {
         for (landmass = 1; landmass < NUM_LANDMASSES; landmass++) {
-            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 3) {
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == LANDMASS_TO_SETTLE) {
                 x = ai_landmass_plans[plane].target_x[player * 180 + landmass];
                 y = ai_landmass_plans[plane].target_y[player * 180 + landmass];
                 best_distance = NO_DISTANCE;
-                for (square = coastal_square_heads[plane][landmass]; square != -1; square = coastal_square_next[plane][square]) {
+                for (square = coastal_square_heads[plane][landmass]; square != -1;
+                    square = coastal_square_next[plane][square]) {
                     sx = coastal_square_x[plane][square];
                     sy = coastal_square_y[plane][square];
                     if (ai_square_threats[plane][sy * MAP_WIDTH + sx] == 0) {
@@ -1259,7 +1271,7 @@ int far AI_Update_Landmass_Plans(int player)
                 } else {
                     ai_landmass_plans[plane].target_x[player * 180 + landmass] = 0;
                     ai_landmass_plans[plane].target_y[player * 180 + landmass] = 0;
-                    ai_landmass_plans[plane].status[player * 180 + landmass] = 4;
+                    ai_landmass_plans[plane].status[player * 180 + landmass] = LANDMASS_AVOID;
                 }
             }
         }
@@ -1270,11 +1282,12 @@ int far AI_Update_Landmass_Plans(int player)
         if ((&ai_target_landmass_arcanus)[plane][player] == 0)
             continue;
         for (landmass = 1; landmass < NUM_LANDMASSES; landmass++) {
-            if (ai_landmass_plans[plane].status[player * 180 + landmass] == 1) {
+            if (ai_landmass_plans[plane].status[player * 180 + landmass] == LANDMASS_HELD) {
                 center_x = 0;
                 center_y = 0;
                 square_index = 0;  /* here the count of coastal squares */
-                for (square = coastal_square_heads[plane][(&ai_target_landmass_arcanus)[plane][player]]; square != -1; square = coastal_square_next[plane][square]) {
+                for (square = coastal_square_heads[plane][(&ai_target_landmass_arcanus)[plane][player]];
+                    square != -1; square = coastal_square_next[plane][square]) {
                     center_x += coastal_square_x[plane][square];
                     center_y += coastal_square_y[plane][square];
                     square_index++;
@@ -1282,8 +1295,10 @@ int far AI_Update_Landmass_Plans(int player)
                 center_x /= square_index;
                 center_y /= square_index;
                 best_distance = NO_DISTANCE;
-                for (square = coastal_square_heads[plane][landmass]; square != -1; square = coastal_square_next[plane][square]) {
-                    distance = Wrapped_Distance(coastal_square_x[plane][square], coastal_square_y[plane][square], center_x, center_y, MAP_WIDTH);
+                for (square = coastal_square_heads[plane][landmass]; square != -1;
+                    square = coastal_square_next[plane][square]) {
+                    distance = Wrapped_Distance(coastal_square_x[plane][square],
+                        coastal_square_y[plane][square], center_x, center_y, MAP_WIDTH);
                     if (distance < best_distance) {
                         sx = coastal_square_x[plane][square];
                         sy = coastal_square_y[plane][square];
@@ -1321,7 +1336,8 @@ void far AI_Build_Square_Threats(int player)
 
     Map_AI_Tables();
     for (i = 0; i < 6; i++) {
-        if (wizard_records[player].treaty[i] == TREATY_WIZARD_PACT || wizard_records[player].treaty[i] == TREATY_ALLIANCE ||
+        if (wizard_records[player].treaty[i] == TREATY_WIZARD_PACT ||
+            wizard_records[player].treaty[i] == TREATY_ALLIANCE ||
             wizard_records[player].peace_turns[i] > 0 || wizard_records[player].hostility[i] < 2)
             at_peace[i] = 1;
         else
@@ -1350,8 +1366,10 @@ void far AI_Build_Square_Threats(int player)
         if (lair_sites[i].active == 1 && lair_sites[i].guard1_count > 0) {
             plane = lair_sites[i].plane;
             square = lair_sites[i].y * MAP_WIDTH + lair_sites[i].x;
-            ai_square_threats[plane][square] += Unit_Type_Rating(lair_sites[i].guard1_unit_type) / 10 * (lair_sites[i].guard1_count & 15);
-            ai_square_threats[plane][square] += Unit_Type_Rating(lair_sites[i].guard2_unit_type) / 10 * (lair_sites[i].guard2_count & 15);
+            ai_square_threats[plane][square] += Unit_Type_Rating(lair_sites[i].guard1_unit_type) / 10 *
+                (lair_sites[i].guard1_count & 15);
+            ai_square_threats[plane][square] += Unit_Type_Rating(lair_sites[i].guard2_unit_type) / 10 *
+                (lair_sites[i].guard2_count & 15);
         }
     }
     for (i = 0; i < city_count; i++) {
@@ -1399,9 +1417,13 @@ void far AI_Choose_Target_Landmass(int player)
     int distance;        /* first the count of the player's cities on the plane */
     int target_landmass;
     int rechoose;
-    int enemy;           /* the first wizard the player is at war with or that casts Fire Elemental (90), perhaps the player itself; -1 none */
+    /* the first wizard the player is at war with or that casts Fire Elemental (90), perhaps the player
+       itself; -1 none */
+    int enemy;
     int owner;
-    int cities[NUM_LANDMASSES];      /* by owner the cities on target_landmass; then by landmass, 10 for each of enemy's cities, 1 for each neutral one */
+    /* by owner the cities on target_landmass; then by landmass, 10 for each of enemy's cities, 1 for each
+       neutral one */
+    int cities[NUM_LANDMASSES];
     int weights[NUM_LANDMASSES];     /* by landmass */
     register int i;
 
@@ -1422,16 +1444,16 @@ void far AI_Choose_Target_Landmass(int player)
             rechoose = 1;
         } else {
             switch (ai_landmass_plans[plane].status[player * 180 + target_landmass]) {
-            case 2:
-            case 3:
+            case LANDMASS_CONTESTED:
+            case LANDMASS_TO_SETTLE:
                 rechoose = 0;
                 break;
-            case 6:
+            case LANDMASS_NO_TARGETS:
                 rechoose = 1;
                 break;
-            case 1:
-            case 4:
-            case 5:
+            case LANDMASS_HELD:
+            case LANDMASS_AVOID:
+            case LANDMASS_STAGING:
                 /* kept while it holds a city of the enemy, else of the neutrals or a hostile wizard */
                 for (i = 0; i < 6; i++)
                     cities[i] = 0;
@@ -1545,11 +1567,12 @@ void far AI_Choose_Target_Landmass(int player)
                     /* BUG: with no city to attack, a computer wizard never chooses the landmass under
                        its fortress's square on the plane without its fortress. The fortress's
                        plane is not tested. Fixed in CP 1.60. */
-                    if (ai_landmass_plans[plane].status[player * 180 + i] != 1 &&
-                        ai_landmass_plans[plane].status[player * 180 + i] != 6 &&
+                    if (ai_landmass_plans[plane].status[player * 180 + i] != LANDMASS_HELD &&
+                        ai_landmass_plans[plane].status[player * 180 + i] != LANDMASS_NO_TARGETS &&
                         (wizard_fortresses[player].active == 0 ||
                          square_landmass[plane][wizard_fortresses[player].y][wizard_fortresses[player].x] != i)) {
-                        for (square = landmass_square_heads[plane][i]; square != -1; square = landmass_square_next[plane][square])
+                        for (square = landmass_square_heads[plane][i]; square != -1;
+                            square = landmass_square_next[plane][square])
                             weights[i]++;
                         if (weights[i] < 10)
                             weights[i] = 0;

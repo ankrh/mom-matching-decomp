@@ -6,7 +6,8 @@
 ; positions and clicks in a buffer and plays them back.
 ;
 ; The driver does not draw the cursor (none is shown in a mode it knows nothing of); the handler
-; Mouse_Event_Handler draws it, a 16x16 shape from cursor_shapes_seg, on the shown page shown_page, while cursor_drawing_on allows.
+; Mouse_Event_Handler draws it, a 16x16 shape from cursor_shapes_seg, on the shown page shown_page, while
+; cursor_drawing_on allows.
 
         INCLUDE HARDWARE.INC
         INCLUDE TYPES.INC
@@ -30,10 +31,12 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _cursor_drawing_on, _mouse_installed, _mouse_assumed, _pointer_x, _pointer_y
         PUBLIC  _mouse_region_count, _click_waiting, _last_click_x, _last_click_y, _last_click_buttons
         PUBLIC  _click_point_waiting, _mouse_handler_busy, _background_saved_once, _kept_pointer_x, _kept_pointer_y
-        PUBLIC  _region_hotspot, _kept_cursor_drawing_on, _cur_mouse_regions, _cursor_background, _back_page_cursor_background
+        PUBLIC  _region_hotspot, _kept_cursor_drawing_on, _cur_mouse_regions, _cursor_background
+        PUBLIC  _back_page_cursor_background
         PUBLIC  _record_offset, _playback_offset, _recorder_running, _recorder_buffer_seg, _recorder_max_entries
 _cursor_shape dw      0               ; cursor shape: its number in cursor_shapes_seg from 1, 0 for none
-_prev_cursor_shape dw      0               ; the shape before the last Set_Cursor_For_Point: nonzero if a background is saved
+_prev_cursor_shape dw      0               ; the shape before the last Set_Cursor_For_Point: nonzero if a
+                                           ; background is saved
 _cursor_drawing_on dw      0               ; nonzero: the mouse handler moves the cursor
 _mouse_installed dw      0               ; nonzero: a mouse driver is installed and set up (Init_Mouse)
 _mouse_assumed dw      0               ; nonzero: Unused_Mouse_Present reports a mouse although there is none
@@ -50,12 +53,15 @@ _mouse_handler_busy dw      0               ; nonzero: the mouse handler is runn
 _background_saved_once dw      0               ; nonzero: a background was saved once with no cursor shape
 _kept_pointer_x dw      9Eh             ; pointer x kept while the driver is shut down (Shutdown_Mouse)
 _kept_pointer_y dw      64h             ; pointer y kept likewise
-_kept_cursor_drawing_on dw      0               ; cursor_drawing_on kept while Hold_Cursor_Drawing holds the handler's drawing off
+_kept_cursor_drawing_on dw      0               ; cursor_drawing_on kept while Hold_Cursor_Drawing holds the
+                                                ; handler's drawing off
 _cur_mouse_regions dw      0               ; near pointer to the cursor regions (Mouse_Region, 12 bytes each)
-_cursor_background dw      CURSOR_BACKGROUND_WORDS dup (0) ; background under the cursor on the shown page: offset of its
+_cursor_background dw      CURSOR_BACKGROUND_WORDS dup (0) ; background under the cursor on the shown page:
+                                                           ; offset of its
                                 ; top-left byte, words per row, rows; then for each plane 0-3, for
                                 ; each word column, its rows' words
-_back_page_cursor_background dw      CURSOR_BACKGROUND_WORDS dup (0) ; the same for the back page (Save_Back_Page_Under_Cursor)
+                                ; the same for the back page (Save_Back_Page_Under_Cursor)
+_back_page_cursor_background dw      CURSOR_BACKGROUND_WORDS dup (0)
 _record_offset dw      0               ; recorder: byte offset of the next entry to record (2 x entries)
 _playback_offset dw      0               ; recorder: byte offset of the next entry to play back
 _recorder_running dw      0               ; nonzero: recording or playing back
@@ -67,12 +73,15 @@ MOUSE_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:MOUSE_TEXT, DS:DGROUP
         PUBLIC  _Set_Mouse_Regions, _Set_Cursor_For_Point, _Get_Cursor_Shape, _Get_Cursor_Hotspot, _Mouse_Buttons
         PUBLIC  _Wait_Mouse_Buttons_Up, _Init_Mouse, _Assume_Mouse, _Shutdown_Mouse, _Mouse_Moves_Only
-        PUBLIC  _Mouse_Moves_And_Clicks, _Mouse_Event_Handler, _Hold_Cursor_Drawing, _Resume_Cursor_Drawing, _Unused_Mouse_Present
+        PUBLIC  _Mouse_Moves_And_Clicks, _Mouse_Event_Handler, _Hold_Cursor_Drawing, _Resume_Cursor_Drawing
+        PUBLIC  _Unused_Mouse_Present
         PUBLIC  _Key_Waiting, _Read_Game_Key, _Get_Pointer_X, _Get_Pointer_Y, _Set_Pointer_Position
         PUBLIC  _Set_Mouse_Driver_Position, _Get_Last_Click_X, _Get_Last_Click_Y, _Get_Last_Click_Buttons, _Take_Click
         PUBLIC  _Take_Click_Point, _Set_Click_Point, _Set_Click, _Set_Click_If_Button_Down, _Save_Under_Cursor
-        PUBLIC  _Save_Back_Page_Under_Cursor, _Save_Under_Cursor_Always, _Copy_Back_Page_Under_Cursor, _Restore_Under_Cursor, _Restore_Back_Page_Under_Cursor
-        PUBLIC  _Unused_Restore_Cursor_Bg_Page_2, _Draw_Cursor_Shown_Page, _Draw_Cursor_Back_Page, _Draw_Cursor_Shape_Shown_Page, _Draw_Cursor_Shape_Back_Page
+        PUBLIC  _Save_Back_Page_Under_Cursor, _Save_Under_Cursor_Always, _Copy_Back_Page_Under_Cursor
+        PUBLIC  _Restore_Under_Cursor, _Restore_Back_Page_Under_Cursor
+        PUBLIC  _Unused_Restore_Cursor_Bg_Page_2, _Draw_Cursor_Shown_Page, _Draw_Cursor_Back_Page
+        PUBLIC  _Draw_Cursor_Shape_Shown_Page, _Draw_Cursor_Shape_Back_Page
         PUBLIC  _Clear_Recorder_Buffer, _Rewind_Playback, _Start_Recorder, _Stop_Recorder, _Find_Recording_End
         PUBLIC  _Unused_Record_Pointer_Entry, _Unused_Play_Back_Mouse_Entry
 
@@ -561,8 +570,8 @@ _Mouse_Moves_And_Clicks ENDP
 ; AX = the events (MOUSE_EV_*), BX = the buttons down, CX = x in half pixels (0-638) and DX = y.
 ;
 ; Stores the pointer's position (pointer_x, pointer_y). Unless it is already running (mouse_handler_busy), it
-; records the buttons as a click if any is down (Set_Click_If_Button_Down) and, while cursor_drawing_on allows, moves the
-; cursor on the shown page: picks the shape for the new point if there are several regions
+; records the buttons as a click if any is down (Set_Click_If_Button_Down) and, while cursor_drawing_on
+; allows, moves the cursor on the shown page: picks the shape for the new point if there are several regions
 ; (Set_Cursor_For_Point), puts back the background under the old cursor (Restore_Under_Cursor), saves the background
 ; under the new one (Save_Under_Cursor) and draws it (Draw_Cursor_Shown_Page). Around the drawing it saves the VGA
 ; registers that these change, sets the bit mask so that CPU writes go through whole, and
@@ -2681,8 +2690,8 @@ dcsb_done:
         ret
 _Draw_Cursor_Shape_Back_Page ENDP
 
-; The recorder. Its buffer, at segment recorder_buffer_seg, holds recorder_max_entries entries (n): the x words of all at
-; offset 0, their y bytes at 2n and their button bytes at 3n; an x of RECORDER_END ends the recording.
+; The recorder. Its buffer, at segment recorder_buffer_seg, holds recorder_max_entries entries (n): the x
+; words of all at offset 0, their y bytes at 2n and their button bytes at 3n; an x of RECORDER_END ends the recording.
 ; record_offset and playback_offset count in bytes of the x words (2 per entry). These routines expect
 ; DS = DGROUP. Nothing in the three executables records or plays back: the C routines that start
 ; them, and the two below that record and play an entry, are never called.

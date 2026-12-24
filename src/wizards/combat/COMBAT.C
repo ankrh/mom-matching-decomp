@@ -2,7 +2,8 @@
 int units_immobilized;
 int wizard_city_combat;
 char combat_city_name[14];
-int collateral_damage; /* +1 per turn per attacker unit inside the city, +5 per vortex there; doubled, the % chance each townsfolk dies */
+int collateral_damage; /* +1 per turn per attacker unit inside the city, +5 per vortex there; doubled, the %
+                          chance each townsfolk dies */
 int silent_sound; /* SOUNDFX entry 106, played to stop the sound playing */
 int combat_music;
 int defender_sees_invisible;
@@ -34,7 +35,7 @@ int attacker_enchantment_icons[15][2]; /* {picture, help entry} */
 int combat_enchantment_icons[15];
 int combat_turn;
 int no_unit_can_move;
-int combat_terrain; /* 6 ocean, 2-4 terrain 0xA8-0xAA, else 0 */
+int combat_terrain; /* COMBAT_TERRAIN_ constants */
 struct Mouse_Region *combat_mouse_region;
 signed char *combat_grid[22]; /* [y][x]: battle unit on the square, -1 reachable, -2 not, 99 wall to attack */
 int figure_pictures[19];
@@ -50,7 +51,23 @@ int combat_attacker;
 int num_battle_units;
 int mouse_battle_unit;
 /* [pair of combat_wide_enchantments entries]: {combat_enchantment_icons index, help entry} */
-int combat_enchantment_icon_table[15][2] = {{0, 600}, {1, 601}, {2, 602}, {3, 603}, {4, 604}, {5, 605}, {6, 606}, {7, 607}, {8, 608}, {9, 609}, {10, 610}, {11, 611}, {12, 632}, {13, 767}, {14, 797}};
+int combat_enchantment_icon_table[15][2] = {
+    {0, 600},
+    {1, 601},
+    {2, 602},
+    {3, 603},
+    {4, 604},
+    {5, 605},
+    {6, 606},
+    {7, 607},
+    {8, 608},
+    {9, 609},
+    {10, 610},
+    {11, 611},
+    {12, 632},
+    {13, 767},
+    {14, 797}
+};
 
 /*
  * Fights a combat the human player is in on the combat map at x, y, plane: attacker's num_attackers
@@ -138,7 +155,9 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
     Save_World_Data_Space();
     silent_sound = Load_LBX_Entry_Into_Space("SOUNDFX", SOUND_SILENCE, world_data_space);
     if (combat_opponent != PLAYER_NEUTRAL) {
-        combat_music = Append_LBX_Entry_To_Space("MUSIC", wizard_records[combat_opponent].portrait * 2 + Roll_Die(2) + (MUSIC_WIZARD_COMBAT - 1), world_data_space);
+        combat_music = Append_LBX_Entry_To_Space("MUSIC",
+            wizard_records[combat_opponent].portrait * 2 + Roll_Die(2) + (MUSIC_WIZARD_COMBAT - 1),
+            world_data_space);
     } else {
         i = Roll_Die(2) + (MUSIC_COMBAT - 1);
         combat_music = Append_LBX_Entry_To_Space("MUSIC", i, world_data_space);
@@ -219,7 +238,8 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
             }
         } else {
             if ((battle_units[active_battle_unit].moves > 0 && (battle_units[active_battle_unit].mana >= 3
-                    || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) || wizard_can_cast == 1) {
+                    || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1
+                    || battle_units[active_battle_unit].charges > 0)) || wizard_can_cast == 1) {
                 spell_control = Add_Button(144, 168, "", combat_spell_button, "S", -1);
             } else {
                 spell_control = NO_CONTROL;
@@ -261,7 +281,8 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 battle_units[active_battle_unit].moves = 0;
                 battle_units[active_battle_unit].action = ACTION_DONE;
                 /* a unit Confusion turned to this side for the turn goes back when it is done */
-                if ((battle_units[active_battle_unit].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[active_battle_unit].confusion == 2) {
+                if ((battle_units[active_battle_unit].combat_spells & COMBAT_SPELL_CONFUSION)
+                    && battle_units[active_battle_unit].confusion == 2) {
                     if (battle_units[active_battle_unit].owner == combat_attacker) {
                         battle_units[active_battle_unit].owner = combat_defender;
                     } else {
@@ -328,7 +349,8 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == human_side) {
                             battle_units[i].action = ACTION_FLEE;
-                            if (battle_units[i].status == BATTLE_ACTIVE || battle_units[i].status == BATTLE_SITTING_OUT) {
+                            if (battle_units[i].status == BATTLE_ACTIVE
+                                || battle_units[i].status == BATTLE_SITTING_OUT) {
                                 battle_units[i].status = BATTLE_FLED;
                             }
                         }
@@ -374,9 +396,11 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                             battle_units[clicked_unit].moves = Calculate_Battle_Unit_Movement(clicked_unit);
                             saved_enchantments = unit_list[battle_units[clicked_unit].unit_idx].enchantments;
                             unit_list[battle_units[clicked_unit].unit_idx].enchantments =
-                                battle_units[clicked_unit].combat_enchantments | unit_list[battle_units[clicked_unit].unit_idx].enchantments;
+                                battle_units[clicked_unit].combat_enchantments
+                                | unit_list[battle_units[clicked_unit].unit_idx].enchantments;
                             Far_Copy(battle_unit, &battle_units[clicked_unit], 0x6E);
-                            Run_Combat_Unit_View(61, 6, 89, 174, 117, 194, 2, battle_units[clicked_unit].unit_idx);
+                            Run_Combat_Unit_View(61, 6, 89, 174, 117, 194, UNIT_VIEW_COMBAT,
+                                battle_units[clicked_unit].unit_idx);
                             battle_units[clicked_unit].moves = saved_moves;
                             unit_list[battle_units[clicked_unit].unit_idx].enchantments = saved_enchantments;
                             Allocate_Combat_Near_Buffers();
@@ -400,9 +424,11 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                         battle_units[clicked_unit].moves = Calculate_Battle_Unit_Movement(clicked_unit);
                         saved_enchantments = unit_list[battle_units[clicked_unit].unit_idx].enchantments;
                         unit_list[battle_units[clicked_unit].unit_idx].enchantments =
-                            battle_units[clicked_unit].combat_enchantments | unit_list[battle_units[clicked_unit].unit_idx].enchantments;
+                            battle_units[clicked_unit].combat_enchantments
+                            | unit_list[battle_units[clicked_unit].unit_idx].enchantments;
                         Far_Copy(battle_unit, &battle_units[clicked_unit], 0x6E);
-                        Run_Combat_Unit_View(61, 6, 89, 174, 117, 194, 2, battle_units[clicked_unit].unit_idx);
+                        Run_Combat_Unit_View(61, 6, 89, 174, 117, 194, UNIT_VIEW_COMBAT,
+                            battle_units[clicked_unit].unit_idx);
                         battle_units[clicked_unit].moves = saved_moves;
                         unit_list[battle_units[clicked_unit].unit_idx].enchantments = saved_enchantments;
                         Allocate_Combat_Near_Buffers();
@@ -421,7 +447,8 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 redraw = 1;
                 Clear_Help_Regions();
                 if (battle_units[active_battle_unit].moves > 0 && (battle_units[active_battle_unit].mana >= 3
-                        || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) {
+                        || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1
+                        || battle_units[active_battle_unit].charges > 0)) {
                     Cast_Spell_As_Wizard_Or_Unit(active_battle_unit);
                 } else if (wizard_can_cast == 1) {
                     cast_result = Cast_Combat_Spell(human_player + 20, combat_x,
@@ -498,9 +525,11 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 battle_units[active_battle_unit].moves = Calculate_Battle_Unit_Movement(active_battle_unit);
                 saved_enchantments = unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments =
-                    battle_units[active_battle_unit].combat_enchantments | unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
+                    battle_units[active_battle_unit].combat_enchantments
+                    | unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
                 Far_Copy(battle_unit, &battle_units[active_battle_unit], 0x6E);
-                Run_Combat_Unit_View(61, 6, 89, 174, 117, 194, 2, battle_units[active_battle_unit].unit_idx);
+                Run_Combat_Unit_View(61, 6, 89, 174, 117, 194, UNIT_VIEW_COMBAT,
+                    battle_units[active_battle_unit].unit_idx);
                 battle_units[active_battle_unit].moves = saved_moves;
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments = saved_enchantments;
                 Allocate_Combat_Near_Buffers();

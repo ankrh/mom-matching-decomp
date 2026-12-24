@@ -1,10 +1,11 @@
 ; Segment at file offset 0x16F90, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Bitmaps: decoding a picture's frames into a bitmap in memory (Prepare_Frame_Bitmap, Decode_Frame_To_Bitmap, and
-; Decode_EMM_Frame_To_Bitmap with Map_Next_EMM_Frame_Pages for a picture in EMS), drawing a bitmap onto the off-screen page of
-; the unchained 256-colour screen (Draw_Bitmap_Part, Draw_Remap_Bitmap_Part), and work on bitmaps in memory: copy
-; and mask one onto another, mirror, recolour, clear (Far_Zero_Bytes), shrink and enlarge (Shrink_Bitmap,
-; Enlarge_Bitmap), dissolve (Dissolve_Bitmap), and grey out or tint by brightness (Greyscale_Bitmap, Tint_Bitmap and its
-; unused copy Unused_Tint_Bitmap_Copy); and Random_Number, a random number generator.
+; Decode_EMM_Frame_To_Bitmap with Map_Next_EMM_Frame_Pages for a picture in EMS), drawing a bitmap onto the
+; off-screen page of the unchained 256-colour screen (Draw_Bitmap_Part, Draw_Remap_Bitmap_Part), and work on
+; bitmaps in memory: copy and mask one onto another, mirror, recolour, clear (Far_Zero_Bytes), shrink and
+; enlarge (Shrink_Bitmap, Enlarge_Bitmap), dissolve (Dissolve_Bitmap), and grey out or tint by brightness
+; (Greyscale_Bitmap, Tint_Bitmap and its unused copy Unused_Tint_Bitmap_Copy); and Random_Number, a random
+; number generator.
 ;
 ; A bitmap is a header paragraph, then its pixels column by column from offset BMP_PIXELS, each
 ; column height bytes top to bottom. Colour 0 is transparent. Frames (the format FRAME.ASM
@@ -56,8 +57,10 @@ _DATA   ENDS
 
 BITMAP_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:BITMAP_TEXT, DS:DGROUP
-        PUBLIC  _Prepare_Frame_Bitmap, _Decode_Frame_To_Bitmap, _Decode_EMM_Frame_To_Bitmap, _Map_Next_EMM_Frame_Pages, _Draw_Bitmap_Part
-        PUBLIC  _Draw_Remap_Bitmap_Part, _Copy_Bitmap_Part, _Flip_Bitmap_Horizontally, _Replace_Bitmap_Color, _Get_Bitmap_Color_Brightness
+        PUBLIC  _Prepare_Frame_Bitmap, _Decode_Frame_To_Bitmap, _Decode_EMM_Frame_To_Bitmap
+        PUBLIC  _Map_Next_EMM_Frame_Pages, _Draw_Bitmap_Part
+        PUBLIC  _Draw_Remap_Bitmap_Part, _Copy_Bitmap_Part, _Flip_Bitmap_Horizontally
+        PUBLIC  _Replace_Bitmap_Color, _Get_Bitmap_Color_Brightness
         PUBLIC  _Mask_Bitmap_Columns, _Far_Zero_Bytes, _Shrink_Bitmap, _Enlarge_Bitmap, _Dissolve_Bitmap
         PUBLIC  _Greyscale_Bitmap, _Tint_Bitmap, _Unused_Tint_Bitmap_Copy, _Random_Number
 
@@ -522,7 +525,8 @@ _Map_Next_EMM_Frame_Pages PROC NEAR
         pop     bx
         ret
 cs_rows LABEL WORD
-        db      0, 0                            ; Draw_Bitmap_Part, Copy_Bitmap_Part, Mask_Bitmap_Columns: rows per column
+        db      0, 0                            ; Draw_Bitmap_Part, Copy_Bitmap_Part, Mask_Bitmap_Columns:
+                                                ; rows per column
 cs_columns LABEL WORD
         db      0, 0                            ; columns left (Copy_Bitmap_Part to Dissolve_Bitmap)
 cs_skip LABEL WORD

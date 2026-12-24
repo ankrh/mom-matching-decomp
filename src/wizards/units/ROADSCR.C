@@ -32,8 +32,9 @@ int far Run_Road_Building_Screen(void)
     unit = cur_group_units[0].unit;
     road_start_x = unit_list[unit].x;
     road_start_y = unit_list[unit].y;
-    /* LATENT BUG: opening Road Building for a group at sea would hang the game. This return leaves cur_screen at SCREEN_ROAD_BUILDING, so Run_Game_Screens calls Run_Road_Building_Screen again without end; nothing sets
-       it off, as Check_Build_Road_Action offers Build Road only off sailable squares. */
+    /* LATENT BUG: opening Road Building for a group at sea would hang the game. This return leaves
+       cur_screen at SCREEN_ROAD_BUILDING, so Run_Game_Screens calls Run_Road_Building_Screen again without
+       end; nothing sets it off, as Check_Build_Road_Action offers Build Road only off sailable squares. */
     if (Square_Is_Sailable(road_start_x, road_start_y, unit_list[unit].plane) == 1)
         return 0;
     unused_road_builder_unit = unit;
@@ -91,7 +92,8 @@ int far Run_Road_Building_Screen(void)
                 List_Group_Road_Builders(&builder_count, builders);
                 if (builder_count > 0) {
                     Order_Road_Building(builder_count, builders, road_dest_x, road_dest_y);
-                    Continue_Group_Move(human_player, builders[0], road_dest_x, road_dest_y, &map_view_x, &map_view_y, map_plane);
+                    Continue_Group_Move(human_player, builders[0], road_dest_x, road_dest_y, &map_view_x,
+                        &map_view_y, map_plane);
                     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 }
             }
@@ -161,7 +163,8 @@ void far Draw_Road_Building_Screen(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
+    Scroll_And_Draw_Map_View(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x,
+        map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(251, 21, 58, 30);
     Draw_Menu_Bar_Buttons();
@@ -310,7 +313,8 @@ int far Plot_Road_Path(int x, int y)
     }
 }
 
-/* Returns the lowest Movement (in half moves) among the group's selected units whose turn is not finished, or 0 if none. */
+/* Returns the lowest Movement (in half moves) among the group's selected units whose turn is not finished,
+   or 0 if none. */
 int far Lowest_Group_Movement(void)
 {
     register int unit;
@@ -347,7 +351,8 @@ void far List_Group_Road_Builders(int *count, int *units)
 }
 
 /* Orders the count units in units[] (unit_list indices) to build a road to (x, y): each goes there and,
-   having Construction, starts with its own square's turns divided by road_construction_total. Does nothing from water. */
+   having Construction, starts with its own square's turns divided by road_construction_total. Does nothing
+   from water. */
 int far Order_Road_Building(int count, int *units, int x, int y)
 {
     int i;

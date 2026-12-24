@@ -1,5 +1,6 @@
 #include "GLOBALS.H"
-char banner_font_colors[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034\033\032\031";  /* [banner * 4 + n]: font colours 1-4 for a name in the combat status bar; banner 5 neutral */
+/* [banner * 4 + n]: font colours 1-4 for a name in the combat status bar; banner 5 neutral */
+char banner_font_colors[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034\033\032\031";
 
 /*
  * Redraws the whole combat screen: the battlefield, the buttons, each side's combat enchantment
@@ -40,7 +41,8 @@ void far Draw_Combat_Screen(void)
     help_regions[16].help_entry = -1;
     for (i = 0; i + first_attacker_enchantment_icon < num_attacker_enchantment_icons && i < 4; i++) {
         Draw_Picture(x + i * 17, 179, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0]);
-        help_regions[first_help_region + i].help_entry = attacker_enchantment_icons[i + first_attacker_enchantment_icon][1];
+        help_regions[first_help_region + i].help_entry =
+            attacker_enchantment_icons[i + first_attacker_enchantment_icon][1];
     }
     if (combat_defender == human_player) {
         x = 247;
@@ -51,7 +53,8 @@ void far Draw_Combat_Screen(void)
     }
     for (i = 0; i + first_defender_enchantment_icon < num_defender_enchantment_icons && i < 4; i++) {
         Draw_Picture(x + i * 17, 179, defender_enchantment_icons[i + first_defender_enchantment_icon][0]);
-        help_regions[first_help_region + i].help_entry = defender_enchantment_icons[i + first_defender_enchantment_icon][1];
+        help_regions[first_help_region + i].help_entry =
+            defender_enchantment_icons[i + first_defender_enchantment_icon][1];
     }
     colors[0] = 0xF1;
     neutral_kind = 0;
@@ -103,7 +106,8 @@ void far Draw_Combat_Screen(void)
                 Draw_String_Centered(40, 168, combat_city_name);
             }
             break;
-        case COMBAT_TARGET_LAIR:         /* a lair: the last word of its name, capitalized ("mysterious cave" is "Cave") */
+        /* a lair: the last word of its name, capitalized ("mysterious cave" is "Cave") */
+        case COMBAT_TARGET_LAIR:
             strcpy(text_buf, lair_site_names[lair_sites[combat_target_idx].type]);
             name_start = 0;
             has_space = 0;
@@ -193,9 +197,12 @@ void far Draw_Active_Unit_Panel(void)
     int y;
 
     if (active_battle_unit != -1) {
-        Draw_Figure_Picture_To_Bitmap(battle_units[active_battle_unit].figure_pictures_idx, 2, battle_units[active_battle_unit].owner, battle_units[active_battle_unit].enchantment_outline, 0);
+        Draw_Figure_Picture_To_Bitmap(battle_units[active_battle_unit].figure_pictures_idx, 2,
+            battle_units[active_battle_unit].owner, battle_units[active_battle_unit].enchantment_outline,
+            0);
         Apply_Picture_Effect(battle_units[active_battle_unit].picture_effect);
-        if (unit_types[unit_list[battle_units[active_battle_unit].unit_idx].unit_type].abilities & ABILITY_INVISIBILITY) {
+        if (unit_types[unit_list[battle_units[active_battle_unit].unit_idx].unit_type].abilities
+            & ABILITY_INVISIBILITY) {
             Outline_Bitmap(work_picture_buf, 1);
         }
         unit_idx = battle_units[active_battle_unit].unit_idx;
@@ -373,10 +380,10 @@ void far Draw_Active_Unit_Stats(void)
     }
     move_kind = Get_Move_Kind(active_battle_unit);
     icon = 0;               /* walking */
-    if (move_kind == 2) {   /* flying */
+    if (move_kind == MOVE_KIND_FLYING) {
         icon = 1;
     }
-    if (move_kind == 4 || move_kind == 5) {     /* sailing or swimming */
+    if (move_kind == MOVE_KIND_SAILING || move_kind == MOVE_KIND_SWIMMING) {
         icon = 2;
     }
     Draw_Picture(128, 186, movement_icons[icon]);
@@ -448,7 +455,8 @@ void far Draw_Damage_Bar(int battle_unit, int x, int y)
 
     max_hits = battle_units[battle_unit].hit_points * battle_units[battle_unit].max_figures;
     /* the figures lost, plus the damage the front figure has taken */
-    damage = (battle_units[battle_unit].max_figures - battle_units[battle_unit].figures) * battle_units[battle_unit].hit_points;
+    damage = (battle_units[battle_unit].max_figures - battle_units[battle_unit].figures)
+        * battle_units[battle_unit].hit_points;
     if (battle_units[battle_unit].front_figure_damage > 0) {
         damage += battle_units[battle_unit].front_figure_damage;
     }

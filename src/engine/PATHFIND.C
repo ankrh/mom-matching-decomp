@@ -223,7 +223,8 @@ int far Unused_Find_Map_Path(int start_x, int start_y, int goal_x, int goal_y, u
                                              path_xs + path_length, path_ys + path_length, square_costs);
         if (leg_length == 0) return 0;
         for (j = 0; j < leg_length; j++) {
-            path_costs[path_length + j] = *(square_costs + path_ys[path_length + j] * MAP_WIDTH + path_xs[path_length + j]);
+            path_costs[path_length + j] = *(square_costs + path_ys[path_length + j] * MAP_WIDTH +
+                path_xs[path_length + j]);
             moves -= path_costs[path_length + j];
         }
         if (route_length - 2 <= i) {

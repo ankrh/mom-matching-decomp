@@ -141,7 +141,8 @@ cs_column LABEL BYTE                            ; VGA_Write_Clipped_Glyph: a col
 ; direction flag clear. Changes AX, BX, CX and DX; saves ES, DS, SI and DI.
 _Set_Font PROC FAR
         ARG     font:WORD, color_set_0:WORD, color_set_1:WORD, color_set_2:WORD
-        LOCAL   unused_slot_1:WORD, unused_slot_2:WORD, valid_set_0:WORD, valid_set_1:WORD, valid_set_2:WORD = LOCAL_SIZE
+        LOCAL   unused_slot_1:WORD, unused_slot_2:WORD, \
+                valid_set_0:WORD, valid_set_1:WORD, valid_set_2:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
         sub     sp, LOCAL_SIZE

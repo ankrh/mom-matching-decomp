@@ -41,7 +41,8 @@ int far Check_Combat_End(void)
     if (combat_turn > 50) {
         return combat_defender;
     }
-    if (computer_side != 5 && wizard_city_combat == 0 && combat_turn > 1 && Computer_Should_Flee_Combat(computer_side) == 1) {
+    if (computer_side != 5 && wizard_city_combat == 0 && combat_turn > 1 &&
+        Computer_Should_Flee_Combat(computer_side) == 1) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == computer_side) {
                 battle_units[i].action = ACTION_FLEE;
@@ -285,7 +286,8 @@ int far Set_Combat_Spell_Effect(int unit)
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_BLACK_SLEEP) != 0) {
         battle_units[unit].picture_effect = 1;
     }
-    if ((battle_units[unit].combat_spells & COMBAT_SPELL_WARP_MELEE) != 0 || (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_DEFENSE) != 0 ||
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_WARP_MELEE) != 0 ||
+        (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_DEFENSE) != 0 ||
         (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_RESISTANCE) != 0) {
         battle_units[unit].picture_effect = 3;
     }
@@ -499,10 +501,10 @@ void far Draw_Auto_Unit_Information(void)
     /* the walking, flying or sailing/swimming icon */
     move_kind = Get_Move_Kind(mouse_battle_unit);
     idx = 11;
-    if (move_kind == 2) {
+    if (move_kind == MOVE_KIND_FLYING) {
         idx = 12;
     }
-    if (move_kind == 4 || move_kind == 5) {
+    if (move_kind == MOVE_KIND_SAILING || move_kind == MOVE_KIND_SWIMMING) {
         idx = 13;
     }
     Draw_Picture(left + 11, top + 22, combat_stat_icons[idx]);

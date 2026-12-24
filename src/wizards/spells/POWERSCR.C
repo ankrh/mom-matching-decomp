@@ -9,16 +9,19 @@ int *unused_wizard3_enchantments;
 int *unused_wizard4_enchantments;
 char unused_CA0E[2];
 int max_additional_power;
-int spell_strength; /* cost plus extra power; also the global spell screen's stage (0-119) and the points a target wizard loses */
+int spell_strength; /* cost plus extra power; also the global spell screen's stage (0-119) and the points a
+                       target wizard loses */
 int animation_frame;
 int cur_spell;
 int additional_power_slider; /* 3 + percent of the most extra power (4 times the spell's cost) */
 int enchantment_list_scroll[5]; /* per wizard 1..4: first of their enchantments shown in their row */
 int mastery_transition_animation;
 int background_picture;
-int dissolve_mask_picture; /* SPECFX.LBX 54 or 55; also the combat Additional Power panel's caster (battle unit, over 19 the wizard) */
+int dissolve_mask_picture; /* SPECFX.LBX 54 or 55; also the combat Additional Power panel's caster (battle
+                              unit, over 19 the wizard) */
 int cancel_button;
-int hovered_spell_screen_control; /* Get_Hovered_Control's result; the summoning screen keeps the summoned unit type in it */
+int hovered_spell_screen_control; /* Get_Hovered_Control's result; the summoning screen keeps the summoned
+                                     unit type in it */
 int selection_highlight;
 int spell_screen_picture;
 
@@ -121,7 +124,8 @@ void far Draw_Overland_Additional_Power(void)
     Draw_String_Right(x + 144, y + 8, power_text);
     spell_strength += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = spell_strength;
-    wizard_records[0].casting_cost_left = spell_strength - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
+    wizard_records[0].casting_cost_left = spell_strength
+        - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
     Draw_Picture_To_Bitmap(spell_screen_picture3, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 199);
     Draw_Bitmap_Clipped(x + animation_frame + 8, y + 23, work_picture_buf2);
@@ -162,7 +166,8 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     spell_strength = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
     spell_strength += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = spell_strength;
-    wizard_records[0].casting_cost_left = spell_strength - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
+    wizard_records[0].casting_cost_left = spell_strength
+        - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
     while (leave_screen == 0) {
         Mark_Time();
         input = Get_Input();
@@ -210,8 +215,8 @@ void far Load_Combat_Additional_Power(void)
 
 /*
  * Draws the combat spell book of caster dissolve_mask_picture with the Additional Power slider over spell slot
- * spell_screen_subject: sets spell_strength to the spell's cost plus the extra power picked (up to max_additional_power)
- * and wizard_records[0].casting_cost_left to it, less the wizard's spell cost reduction only when
+ * spell_screen_subject: sets spell_strength to the spell's cost plus the extra power picked (up to
+ * max_additional_power) and wizard_records[0].casting_cost_left to it, less the wizard's spell cost reduction only when
  * the wizard casts (dissolve_mask_picture over 0x13, past the battle units).
  */
 void far Draw_Combat_Additional_Power(void)
@@ -247,7 +252,8 @@ void far Draw_Combat_Additional_Power(void)
     Draw_String_Right(x + 144, y + 8, power_text);
     spell_strength += spell_data[cur_spell].cost;
     if (dissolve_mask_picture > 0x13) {
-        wizard_records[0].casting_cost_left = spell_strength - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
+        wizard_records[0].casting_cost_left = spell_strength
+            - (long)spell_strength * Spell_Cost_Reduction(0, cur_spell) / 100;
     } else {
         wizard_records[0].casting_cost_left = spell_strength;
     }
@@ -284,7 +290,8 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
             max_additional_power = wizard_records[0].combat_skill_left * (x + 100L) / 100;
         }
         while (max_additional_power + spell_data[spell].cost
-               - (int)((max_additional_power + (long)spell_data[spell].cost) * x / 100) > wizard_records[0].combat_skill_left) {
+               - (int)((max_additional_power + (long)spell_data[spell].cost) * x / 100)
+                   > wizard_records[0].combat_skill_left) {
             max_additional_power--;
         }
         x = Combat_Cost_Multiplier(0);
@@ -372,7 +379,8 @@ void far Load_Disjunction_Screen(int spell)
     selection_highlight = Append_LBX_Entry_To_Space("SPELLSCR", 7, screen_space);
     Load_Spell_Animation(spell);
     for (wizard = 1; wizard < num_players; wizard++) {
-        wizard_portrait_pictures[wizard] = Append_LBX_Entry_To_Space("Lilwiz", wizard_records[wizard].portrait * 5 + wizard_records[wizard].banner, screen_space);
+        wizard_portrait_pictures[wizard] = Append_LBX_Entry_To_Space("Lilwiz",
+            wizard_records[wizard].portrait * 5 + wizard_records[wizard].banner, screen_space);
     }
     wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 6, screen_space);
     defeated_wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 51, screen_space);
@@ -393,8 +401,11 @@ void far Load_Disjunction_Screen(int spell)
     /* the list runs by wizard, so each rival's enchantments start after those before them */
     wizard1_enchantments = active_enchantment_spells + num_wizard_enchantments[0];
     unused_wizard2_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1]);
-    unused_wizard3_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]);
-    unused_wizard4_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2] + num_wizard_enchantments[3]);
+    unused_wizard3_enchantments = active_enchantment_spells
+        + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]);
+    unused_wizard4_enchantments = active_enchantment_spells
+        + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]
+        + num_wizard_enchantments[3]);
     for (i = 0; i < num_players - 1; i++) {
         enchantment_list_scroll[i] = 0;
     }
@@ -424,7 +435,8 @@ void far Draw_Disjunction_Screen(void)
     Restore_Back_Page_From_Page_2();
     /* hovered_spell_screen_control: the enchantment line pointed at, 3 * (wizard - 1) + line + 1; 0 for none */
     if (hovered_spell_screen_control > 0 && hovered_spell_screen_control <= (num_players - 1) * 3) {
-        Draw_Picture(left + 73, top + (hovered_spell_screen_control - 1) * 13 + (hovered_spell_screen_control - 1) / 3 * 7 + 16, selection_highlight);
+        Draw_Picture(left + 73, top + (hovered_spell_screen_control - 1) * 13
+            + (hovered_spell_screen_control - 1) / 3 * 7 + 16, selection_highlight);
     }
     for (wizard = 1; wizard < num_players; wizard++) {
         row_x = left + 8;
@@ -447,7 +459,8 @@ void far Draw_Disjunction_Screen(void)
                 Set_Font(2, 1, 0, 0);
                 Set_Text_Background_Color(0xBA);
                 /* wizard1_enchantments..unused_wizard4_enchantments, indexed as one array */
-                Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[wizard - 1][line + enchantment_list_scroll[wizard - 1]]]);
+                Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[wizard - 1][line
+                    + enchantment_list_scroll[wizard - 1]]]);
                 Draw_String(row_x, row_y + line * 13, name);
             }
         }
@@ -458,12 +471,15 @@ void far Draw_Disjunction_Screen(void)
         strcpy(message_buffer, "Select a spell to ");
         strcat(message_buffer, cur_spell != SPELL_SPELL_BINDING ? "disjunct." : "bind.");
     } else if (spell_screen_subject == 1) {
-        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? "Spell succesfully dispelled." : "Spell succesfully bound.");
+        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? "Spell succesfully dispelled."
+            : "Spell succesfully bound.");
         if (spell_screen_detail == 1) {
-            Draw_Picture(left + 73, top + (hovered_spell_screen_control - 1) * 13 + (hovered_spell_screen_control - 1) / 3 * 7 + 16, selection_highlight);
+            Draw_Picture(left + 73, top + (hovered_spell_screen_control - 1) * 13
+                + (hovered_spell_screen_control - 1) / 3 * 7 + 16, selection_highlight);
         }
     } else {
-        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? "Disjunction unsuccesful" : "Spell Binding unsuccesful");
+        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? "Disjunction unsuccesful"
+            : "Spell Binding unsuccesful");
     }
     Draw_String_Centered(left + 105, top + 3, message_buffer);
 }
@@ -525,7 +541,8 @@ int far Run_Disjunction_Screen(int spell, int player)
             input = Get_Input();
             /* the line pointed at, if it holds an enchantment */
             hovered_spell_screen_control = Get_Hovered_Control();
-            if ((hovered_spell_screen_control - 1) % 3 >= num_wizard_enchantments[(hovered_spell_screen_control - 1) / 3 + 1]) {
+            if ((hovered_spell_screen_control - 1) % 3
+                >= num_wizard_enchantments[(hovered_spell_screen_control - 1) / 3 + 1]) {
                 hovered_spell_screen_control = 0;
             }
             for (i = 0; i < (num_players - 1) * 3; i++) {
@@ -542,7 +559,8 @@ int far Run_Disjunction_Screen(int spell, int player)
                     Play_Click_Sound_2();
                     enchantment_list_scroll[i]--;
                 }
-                if (scroll_down_buttons[i] == input && enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
+                if (scroll_down_buttons[i] == input && enchantment_list_scroll[i]
+                    + 3 < num_wizard_enchantments[i + 1]) {
                     Play_Click_Sound_2();
                     enchantment_list_scroll[i]++;
                 }

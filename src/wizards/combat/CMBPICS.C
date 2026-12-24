@@ -13,15 +13,16 @@ int far Load_Combat_Terrain_Pictures(int terrain_kind, int plane)
     int i;
 
     Reset_Combat_Tile_EMM_Space();
-    if (terrain_kind == 0)
+    if (terrain_kind == BATTLEFIELD_WATER)
         return 0;
-    if (terrain_kind == 1 || terrain_kind == 2 || terrain_kind == 6)
+    if (terrain_kind == BATTLEFIELD_GRASSLANDS || terrain_kind == BATTLEFIELD_HILLS ||
+        terrain_kind == BATTLEFIELD_FOREST)
         strcpy(lbx_name, plane == PLANE_ARCANUS ? "CMBGRASS" : "CMBGRASC");
-    else if (terrain_kind == 3)
+    else if (terrain_kind == BATTLEFIELD_DESERT)
         strcpy(lbx_name, plane == PLANE_ARCANUS ? "CMBDESRT" : "CMBDESRC");
-    else if (terrain_kind == 4)
+    else if (terrain_kind == BATTLEFIELD_MOUNTAIN)
         strcpy(lbx_name, plane == PLANE_ARCANUS ? "CMBMOUNT" : "CMBMOUNC");
-    else if (terrain_kind == 5)
+    else if (terrain_kind == BATTLEFIELD_TUNDRA)
         strcpy(lbx_name, plane == PLANE_ARCANUS ? "CMBTUNDR" : "CMBTUNDC");
     unused_handle = Allocate_First_Space_Block(emm_page_frame, 1);
     for (i = 0; i < 48; i++)
@@ -109,7 +110,7 @@ void far Draw_Combat_Background(void)
 
 /*
  * Loads into wall_rise_pictures the WALLRISE frames of the wall a combat spell raises, wall_kind
- * (0 Wall of Stone, in the city walls' style, 1 Wall of Fire, 2 Wall of Darkness), past figure_pictures'
+ * (a WALL_RISE_ constant; Wall of Stone in the city walls' style), past figure_pictures'
  * 18 work bitmaps as Allocate_Combat_Tables_And_Icons places them, in space it then undoes to its mark.
  */
 void far Load_Wall_Rise_Pictures(int wall_kind)
@@ -121,11 +122,11 @@ void far Load_Wall_Rise_Pictures(int wall_kind)
     for (i = 0; i < 18; i++)
         figure_pictures[i] = Allocate_Next_Space_Block(screen_space, 0x37);
     switch (wall_kind) {
-    case 0:
+    case WALL_RISE_CITY_WALLS:
         for (i = 0; i < 12; i++)
             wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", city_walls_style * 12 + i, screen_space);
         break;
-    case 1:
+    case WALL_RISE_FIRE:
         /* LATENT BUG: the rising Wall of Fire's last section, on square (8, 10), would share its picture
            with a hit of no severity. wall_rise_pictures holds 13, so the 14th frame goes into
            hit_pictures[0], from which Add_Combat_Wall_Of_Fire reads it back for section 13; nothing else
@@ -133,7 +134,7 @@ void far Load_Wall_Rise_Pictures(int wall_kind)
         for (i = 0; i < 14; i++)
             wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", 36 + i, screen_space);
         break;
-    case 2:
+    case WALL_RISE_DARKNESS:
         /* LATENT BUG: as for Wall of Fire, the rising Wall of Darkness's last section would share its
            picture with a hit of no severity: the 14th frame goes into hit_pictures[0], from which
            Add_Combat_Wall_Of_Darkness reads it back. */
@@ -149,7 +150,9 @@ void far Load_Wall_Rise_Pictures(int wall_kind)
 void far Allocate_Combat_Buffers(void)
 {
     combat_map = (struct Combat_Map far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0x15C));
-    combat_draw_entries = (struct Combat_Draw_Entry far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0x1E2));
+    combat_draw_entries =
+        (struct Combat_Draw_Entry far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space,
+        0x1E2));
     combat_missiles = (struct Combat_Missile far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 0xA));
     vortexes = (struct Combat_Vortex far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
     combat_move_costs = Near_Allocate_First(0x1F8);
@@ -161,7 +164,8 @@ void far Allocate_Combat_Buffers(void)
 
 /* Starts a ranged attack's missiles: one from each of the shooter's num_figures figures on square
    (from_x, from_y) to a figure on square (to_x, to_y), facing one of 8 ways, drawn from missile_pictures[picture]. */
-void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, int from_x, int from_y, int to_x, int to_y,
+void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, int from_x, int from_y,
+    int to_x, int to_y,
                    int picture)
 {
     int i;

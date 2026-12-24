@@ -43,18 +43,24 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
     result = -1;
     switch (spell_data[spell].type) {
     case SPELL_TYPE_DAMAGE:
-    case SPELL_TYPE_VARIABLE_DAMAGE:    /* damage: the visible enemy unit it hurts most, the more so the less health it has left */
+    /* damage: the visible enemy unit it hurts most, the more so the less health it has left */
+    case SPELL_TYPE_VARIABLE_DAMAGE:
         for (i = 0; i < num_battle_units; i++) {
             damage[0] = 0;
             damage[1] = 0;
             damage[2] = 0;
             if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
             /* Star Fires: only Chaos and Death creatures */
-            if (spell == SPELL_STAR_FIRES && battle_units[i].race != RACE_DEATH && battle_units[i].race != RACE_CHAOS) continue;
+            if (spell == SPELL_STAR_FIRES && battle_units[i].race != RACE_DEATH
+                && battle_units[i].race != RACE_CHAOS)
+                continue;
             if (spell == SPELL_PSIONIC_BLAST && (battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY)) continue;
             /* Life Drain: not on Death creatures or Death Immunity */
-            if (spell == SPELL_LIFE_DRAIN && (battle_units[i].race == RACE_DEATH || (battle_units[i].immunities & ABILITY_DEATH_IMMUNITY))) continue;
-            enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            if (spell == SPELL_LIFE_DRAIN && (battle_units[i].race == RACE_DEATH
+                || (battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)))
+                continue;
+            enchantments = unit_list[battle_units[i].unit_idx].enchantments
+                | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             /* Righteousness against a Chaos or Death spell */
             if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) != 0
                 && (spell_data[spell].realm == REALM_CHAOS || spell_data[spell].realm == REALM_DEATH)) continue;
@@ -71,7 +77,8 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
             score = damage[0] + damage[1] + damage[2];
             if (score > 0) {
-                score += 100 - battle_units[i].figures * battle_units[i].hit_points + battle_units[i].front_figure_damage;
+                score += 100 - battle_units[i].figures * battle_units[i].hit_points
+                    + battle_units[i].front_figure_damage;
             }
             if (score > best) {
                 best = score;
@@ -88,9 +95,13 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
             if ((battle_units[i].immunities & ABILITY_STONING_IMMUNITY) && spell == SPELL_PETRIFY) continue;
             /* Dispel Evil: only Chaos and Death creatures */
-            if (spell == SPELL_DISPEL_EVIL && battle_units[i].race != RACE_DEATH && battle_units[i].race != RACE_CHAOS) continue;
-            if (spell == SPELL_BANISH && battle_units[i].race < RACE_ARCANE) continue;     /* Banish: only fantastic units */
-            enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            if (spell == SPELL_DISPEL_EVIL && battle_units[i].race != RACE_DEATH
+                && battle_units[i].race != RACE_CHAOS)
+                continue;
+            /* Banish: only fantastic units */
+            if (spell == SPELL_BANISH && battle_units[i].race < RACE_ARCANE) continue;
+            enchantments = unit_list[battle_units[i].unit_idx].enchantments
+                | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) != 0
                 && (spell_data[spell].realm == REALM_CHAOS || spell_data[spell].realm == REALM_DEATH)) continue;
             if (Battle_Unit_Is_Visible(i)) {
@@ -99,7 +110,8 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
                 n += modifier;
                 if (n >= 10) continue;
                 /* Disintegrate kills outright below resistance 10, so its chance is not weighed */
-                score = spell == SPELL_DISINTEGRATE ? Battle_Unit_Rating(i) : (Battle_Unit_Rating(i) * (10 - n) + 9) / 10;
+                score = spell == SPELL_DISINTEGRATE ? Battle_Unit_Rating(i)
+                    : (Battle_Unit_Rating(i) * (10 - n) + 9) / 10;
                 if (score > best) {
                     best = score;
                     result = i;
@@ -107,17 +119,20 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case SPELL_TYPE_UNIT_ENCHANTMENT:     /* unit enchantment: player's unit without it with the most ten times figures plus melee */
+    /* unit enchantment: player's unit without it with the most ten times figures plus melee */
+    case SPELL_TYPE_UNIT_ENCHANTMENT:
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner != player) continue;
             if (battle_units[i].status != BATTLE_ACTIVE) continue;
-            enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            enchantments = unit_list[battle_units[i].unit_idx].enchantments
+                | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((enchantments & spell_data[spell].effect.l) != 0) continue;     /* has it already */
             if (spell == SPELL_STONE_SKIN && (enchantments & ENCHANTMENT_IRON_SKIN) != 0) continue;
             if (spell == SPELL_RESIST_ELEMENTS && (enchantments & ENCHANTMENT_ELEMENTAL_ARMOR) != 0) continue;
             /* Resist Magic: not on a unit with Wraith Form */
             if (spell == SPELL_RESIST_MAGIC && (enchantments & ENCHANTMENT_WRAITH_FORM) != 0) continue;
-            if (spell == SPELL_FLIGHT && (battle_units[i].movement_flags & ABILITY_FLYING)) continue;    /* Flight: flies already */
+            /* Flight: flies already */
+            if (spell == SPELL_FLIGHT && (battle_units[i].movement_flags & ABILITY_FLYING)) continue;
             if (spell == SPELL_BERSERK) {    /* Berserk: not a hero, and only one that can reach the enemy it targets */
                 if (battle_units[i].target_idx == -1 || battle_units[i].target_idx == i
                     || Battle_Unit_Distance(i, battle_units[i].target_idx) > battle_units[i].moves
@@ -130,14 +145,17 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT:  /* of normal units and heroes, picked as for SPELL_TYPE_UNIT_ENCHANTMENT */
+    /* of normal units and heroes, picked as for SPELL_TYPE_UNIT_ENCHANTMENT */
+    case SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT:
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner != player) continue;
             if (battle_units[i].status != BATTLE_ACTIVE) continue;
             if (battle_units[i].race >= RACE_ARCANE) continue;
-            enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            enchantments = unit_list[battle_units[i].unit_idx].enchantments
+                | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((enchantments & spell_data[spell].effect.l) != 0) continue;
-            if (spell == SPELL_HEROISM && unit_list[battle_units[i].unit_idx].level > 2) continue;  /* Heroism: below Elite */
+            /* Heroism: below Elite */
+            if (spell == SPELL_HEROISM && unit_list[battle_units[i].unit_idx].level > 2) continue;
             score = battle_units[i].figures * 10 + battle_units[i].melee;
             if (score > best) {
                 best = score;
@@ -145,18 +163,25 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case SPELL_TYPE_CURSE:    /* a resisted curse: the visible enemy unit without it worth most times its chance to fail */
+    /* a resisted curse: the visible enemy unit without it worth most times its chance to fail */
+    case SPELL_TYPE_CURSE:
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player) continue;
             if (battle_units[i].status != BATTLE_ACTIVE) continue;
             if (battle_units[i].combat_spells & spell_data[spell].effect.w) continue;
             if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
-            if (spell_data[spell].realm == REALM_SORCERY && (battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY)) continue;
-            if (spell_data[spell].realm == REALM_DEATH && (battle_units[i].immunities & ABILITY_DEATH_IMMUNITY)) continue;
-            enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            if (spell_data[spell].realm == REALM_SORCERY
+                && (battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY))
+                continue;
+            if (spell_data[spell].realm == REALM_DEATH
+                && (battle_units[i].immunities & ABILITY_DEATH_IMMUNITY))
+                continue;
+            enchantments = unit_list[battle_units[i].unit_idx].enchantments
+                | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) != 0
                 && (spell_data[spell].realm == REALM_CHAOS || spell_data[spell].realm == REALM_DEATH)) continue;
-            if (spell == SPELL_CREATURE_BINDING && battle_units[i].race < RACE_ARCANE) continue;     /* Creature Binding: only fantastic units */
+            /* Creature Binding: only fantastic units */
+            if (spell == SPELL_CREATURE_BINDING && battle_units[i].race < RACE_ARCANE) continue;
             /* Shatter: not when melee and ranged are already 1 or less */
             if (spell == SPELL_SHATTER && battle_units[i].melee <= 1 && battle_units[i].range <= 1) continue;
             if (!Battle_Unit_Is_Visible(i)) continue;
@@ -176,8 +201,11 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
             if ((battle_units[i].combat_spells & spell_data[spell].effect.l) != 0) continue;
-            if (spell_data[spell].realm == REALM_SORCERY && (battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY)) continue;
-            enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            if (spell_data[spell].realm == REALM_SORCERY
+                && (battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY))
+                continue;
+            enchantments = unit_list[battle_units[i].unit_idx].enchantments
+                | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) != 0
                 && (spell_data[spell].realm == REALM_CHAOS || spell_data[spell].realm == REALM_DEATH)) continue;
             if (battle_units[i].owner == player) continue;
@@ -204,9 +232,12 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             } else {
                 if ((battle_units[i].combat_spells & spell_data[spell].effect.l) != 0) continue;
                 if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
-                if (spell_data[spell].realm == REALM_SORCERY && (battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY)) continue;
+                if (spell_data[spell].realm == REALM_SORCERY
+                    && (battle_units[i].immunities & ABILITY_ILLUSIONS_IMMUNITY))
+                    continue;
             }
-            enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+            enchantments = unit_list[battle_units[i].unit_idx].enchantments
+                | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) != 0
                 && (spell_data[spell].realm == REALM_CHAOS || spell_data[spell].realm == REALM_DEATH)) continue;
             if (!Battle_Unit_Is_Visible(i)) continue;
@@ -281,8 +312,9 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
     case SPELL_TYPE_DISPEL_MAGIC:    /* Dispel Magic, Dispel Magic True */
         result = Pick_Dispel_Magic_Target(player);
         break;
-    case SPELL_TYPE_SUMMONING:     /* summoning: if the unit table is not full and player has fewer than 9 units in the battle,
-                   a random free square of the 3 by 3 on player's side, the last one tried after 200 tries */
+    case SPELL_TYPE_SUMMONING:
+        /* summoning: if the unit table is not full and player has fewer than 9 units in the battle,
+           a random free square of the 3 by 3 on player's side, the last one tried after 200 tries */
         if (unit_count != MAX_UNITS) {
             n = 0;
             for (i = 0; i < num_battle_units; i++) {
@@ -333,7 +365,8 @@ int far Pick_True_Light_Darkness_Target(int spell)
        AI_Score_Combat_Spell weighs the sides for a spell the caster chooses, but
        AI_Pick_Battle_Unit_Target goes by this alone. */
     for (i = 0; i < num_battle_units; i++) {
-        if ((battle_units[i].race == RACE_LIFE || battle_units[i].race == RACE_DEATH) && battle_units[i].status == BATTLE_ACTIVE) {
+        if ((battle_units[i].race == RACE_LIFE || battle_units[i].race == RACE_DEATH)
+            && battle_units[i].status == BATTLE_ACTIVE) {
             result = 99;
         }
     }
@@ -357,7 +390,8 @@ int far Pick_Healing_Target(int player)
         if (battle_units[i].owner != player) continue;
         if (battle_units[i].status != BATTLE_ACTIVE) continue;
         if (battle_units[i].race == RACE_DEATH) continue;
-        score = (battle_units[i].max_figures - battle_units[i].figures) * battle_units[i].hit_points + battle_units[i].front_figure_damage;
+        score = (battle_units[i].max_figures - battle_units[i].figures) * battle_units[i].hit_points
+            + battle_units[i].front_figure_damage;
         if (score > 2) {
             score *= battle_units[i].melee + battle_units[i].range;
         } else {
@@ -385,7 +419,8 @@ int far Pick_Warp_Wood_Target(int player)
     best = -1;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
-        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments
+            | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (enchantments & ENCHANTMENT_RIGHTEOUSNESS) continue;
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status == BATTLE_ACTIVE) {      /* nested, not a continue: the bytes need it */
@@ -424,10 +459,12 @@ int far Pick_Warp_Creature_Target(int player)
     best = -1;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
-        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments
+            | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (enchantments & ENCHANTMENT_RIGHTEOUSNESS) continue;
         /* any of Warp Creature's three effects */
-        if ((battle_units[i].combat_spells & COMBAT_SPELL_WARP_MELEE) || (battle_units[i].combat_spells & COMBAT_SPELL_WARP_DEFENSE)
+        if ((battle_units[i].combat_spells & COMBAT_SPELL_WARP_MELEE)
+            || (battle_units[i].combat_spells & COMBAT_SPELL_WARP_DEFENSE)
             || (battle_units[i].combat_spells & COMBAT_SPELL_WARP_RESISTANCE)) continue;
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != BATTLE_ACTIVE) continue;
@@ -435,7 +472,8 @@ int far Pick_Warp_Creature_Target(int player)
         if (!Battle_Unit_Is_Visible(i)) continue;
         resistance = Battle_Unit_Resistance(battle_units[i], spell_data[SPELL_WARP_CREATURE].realm);
         if (resistance >= 10) continue;
-        score = ((battle_units[i].melee + battle_units[i].range) * battle_units[i].figures * (10 - resistance) + 9) / 10;
+        score = ((battle_units[i].melee + battle_units[i].range) * battle_units[i].figures
+            * (10 - resistance) + 9) / 10;
         if (score > best) {
             best = score;
             result = i;
@@ -445,7 +483,8 @@ int far Pick_Warp_Creature_Target(int player)
 }
 
 /* The computer's target for player's Disintegrate: the visible enemy battle unit, of resistance 10 or
-   less, with the most melee plus ranged strength, else -1. Nothing calls it: Pick_Combat_Spell_Target picks that target itself.
+   less, with the most melee plus ranged strength, else -1. Nothing calls it: Pick_Combat_Spell_Target picks
+   that target itself.
    Changed in CP 1.60 (W327AI): its bytes hold part of Pick_Combat_Spell_Target's new code. */
 int far Unused_Pick_Disintegrate_Target(int player)
 {
@@ -460,7 +499,8 @@ int far Unused_Pick_Disintegrate_Target(int player)
     best = -1;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
-        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments
+            | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (enchantments & ENCHANTMENT_RIGHTEOUSNESS) continue;
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != BATTLE_ACTIVE) continue;
@@ -519,7 +559,8 @@ int far Pick_Dispel_Magic_Target(int player)
         score = -1;
         enchantments = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
         /* player's own unit under a curse */
-        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player && (battle_units[i].combat_spells & 0x87FF)) {
+        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
+            && (battle_units[i].combat_spells & 0x87FF)) {
             score = Battle_Unit_Rating(i);
             if (battle_units[i].combat_spells & COMBAT_SPELL_VERTIGO) score += 20;
             if ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion != 2) score += 30;
@@ -539,7 +580,8 @@ int far Pick_Dispel_Magic_Target(int player)
            CP 1.60 (W328AI). */
         if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
             && (enchantments > 0
-                || (battle_units[i].combat_spells & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING | COMBAT_SPELL_POSSESSION))
+                || (battle_units[i].combat_spells & (COMBAT_SPELL_HASTE | COMBAT_SPELL_CREATURE_BINDING
+                | COMBAT_SPELL_POSSESSION))
                 || ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[i].confusion == 2))) {
             if (!Battle_Unit_Is_Visible(i)) continue;
             score = Battle_Unit_Rating(i);
@@ -552,7 +594,9 @@ int far Pick_Dispel_Magic_Target(int player)
             if (enchantments & ENCHANTMENT_GUARDIAN_WIND) score += 10;
             if (enchantments & ENCHANTMENT_CLOAK_OF_FEAR) score += 10;
             if (enchantments & ENCHANTMENT_WRAITH_FORM) score += 10;
-            if ((enchantments & ENCHANTMENT_ELEMENTAL_ARMOR) && ((player_realms & 2) || (player_realms & 0))) score += 20;
+            if ((enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)
+                && ((player_realms & 2) || (player_realms & 0)))
+                score += 20;
             if (enchantments & ENCHANTMENT_STONE_SKIN) score += 10;
             if (enchantments & ENCHANTMENT_IRON_SKIN) score += 20;
             if (enchantments & ENCHANTMENT_SPELL_LOCK) score -= 10;
@@ -603,7 +647,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
        Banish, Dispel Evil or a Chaos or Death curse that takes no Resist roll, while another unit's
        may. The combat and item enchantments are read from battle unit i, which is not yet set, not
        from unit. Fixed in CP 1.60 (W603FIX). */
-    enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+    enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[i].combat_enchantments
+        | battle_units[i].item_enchantments;
     modifier = Spell_Resistance_Modifier(spell);
     /* BUG: a hero fighting for another side (Possession, Confusion) casts with the Spell Save of the
        items of that wizard's hero in its slot, not of its own. heroes is indexed by owner, the side
@@ -612,7 +657,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
     if (caster < 19 && unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
             if (wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[i] > -1) {
-                modifier -= item_list[wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[i]].spell_save;
+                modifier -= item_list[wizard_records[owner]
+                    .heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[i]].spell_save;
             }
         }
     }
@@ -675,7 +721,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
                 }
             } else {
                 /* Dispel Evil is 5 harder for undead to resist */
-                if (spell == SPELL_DISPEL_EVIL && (unit_list[battle_units[unit].unit_idx].mutations & MUTATION_UNDEAD)) {
+                if (spell == SPELL_DISPEL_EVIL
+                    && (unit_list[battle_units[unit].unit_idx].mutations & MUTATION_UNDEAD)) {
                     modifier -= 5;
                 }
                 /* Banish: 1 harder for each 15 mana spent above its cost */
@@ -708,7 +755,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
         if (resisted > 0) {
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].effect.w;
-            if (spell == SPELL_POSSESSION || spell == SPELL_CREATURE_BINDING) {   /* Possession, Creature Binding: it changes sides */
+            /* Possession, Creature Binding: it changes sides */
+            if (spell == SPELL_POSSESSION || spell == SPELL_CREATURE_BINDING) {
                 if (battle_units[unit].owner == combat_attacker) {
                     battle_units[unit].owner = combat_defender;
                 } else {
@@ -749,8 +797,10 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         /* a curse with no Resist roll, which Magic Immunity (but not against Web), Righteousness against
            Chaos or Death, and Illusions Immunity against Sorcery ward off */
         if ((!(battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY) || spell == SPELL_WEB)
-            && ((spell_data[spell].realm != REALM_CHAOS && spell_data[spell].realm != REALM_DEATH) || !(enchantments & ENCHANTMENT_RIGHTEOUSNESS))
-            && (spell_data[spell].realm != REALM_SORCERY || !(battle_units[unit].immunities & ABILITY_ILLUSIONS_IMMUNITY))) {
+            && ((spell_data[spell].realm != REALM_CHAOS && spell_data[spell].realm != REALM_DEATH)
+            || !(enchantments & ENCHANTMENT_RIGHTEOUSNESS))
+            && (spell_data[spell].realm != REALM_SORCERY
+            || !(battle_units[unit].immunities & ABILITY_ILLUSIONS_IMMUNITY))) {
             Animate_Combat_Spell(x, y, spell, owner, animate, caster);
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].effect.w;
             if (spell == SPELL_WEB) {
@@ -788,7 +838,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         if (spell == SPELL_HASTE) {
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | COMBAT_SPELL_HASTE;
         } else {
-            battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments | spell_data[spell].effect.l;
+            battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments
+                | spell_data[spell].effect.l;
         }
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
@@ -972,7 +1023,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
                 battle_units[unit].moves = value;
             }
         }
-        if (spell == SPELL_RECALL_HERO || spell == SPELL_WORD_OF_RECALL) {   /* Recall Hero, Word of Recall: the unit leaves combat */
+        /* Recall Hero, Word of Recall: the unit leaves combat */
+        if (spell == SPELL_RECALL_HERO || spell == SPELL_WORD_OF_RECALL) {
             battle_units[unit].status = BATTLE_RECALLED;
         }
         if (spell == SPELL_MAGIC_VORTEX) {
@@ -985,7 +1037,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             Apply_Cracks_Call(x, y);
         }
         if (spell == SPELL_DISRUPT) {    /* Disrupt: breaks the wall section */
-            combat_map->wall_sections[y - 10][x - 5] = 2;
+            combat_map->wall_sections[y - 10][x - 5] = WALL_SECTION_BROKEN;
         }
         if (spell == SPELL_RAISE_DEAD) {
             Apply_Raise_Dead(owner, caster, x, y);
@@ -1018,7 +1070,8 @@ int far Pick_Holy_Word_Target(int player)
         /* LATENT BUG: Holy Word would be cast for an enemy fantastic unit that has died or left the
            battle, not for one still in it. status > 0 is tested, not status 0; but found is never
            returned (below), so the test changes nothing. Fixed in CP 1.60 (W643FIX). */
-        if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner != player && battle_units[i].race >= RACE_ARCANE
+        if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner != player
+            && battle_units[i].race >= RACE_ARCANE
             && (battle_units[i].combat_enchantments & ENCHANTMENT_SPELL_LOCK) == 0
             && (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_SPELL_LOCK) == 0) {
             found = 0x63;

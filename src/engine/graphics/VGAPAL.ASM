@@ -39,16 +39,20 @@ _DATA   ENDS
 
 VGAPAL_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:VGAPAL_TEXT, DS:DGROUP
-        PUBLIC  _Apply_Palette, _Apply_Faded_Palette, _Apply_Tinted_Palette, _Apply_Rotated_Palette, _Unused_Apply_Bounced_Palette
+        PUBLIC  _Apply_Palette, _Apply_Faded_Palette, _Apply_Tinted_Palette, _Apply_Rotated_Palette
+        PUBLIC  _Unused_Apply_Bounced_Palette
         PUBLIC  _Build_Remap_Table, _Load_Picture_Palette
 
 ; Variables in the code segment, which the routines use while DS points at the shadow palette
 cs_tint_red LABEL WORD
-        db      0, 0                            ; Apply_Tinted_Palette: the tint's share of red; Build_Remap_Table: target red
+        db      0, 0                            ; Apply_Tinted_Palette: the tint's share of red;
+                                                ; Build_Remap_Table: target red
 cs_tint_blue LABEL WORD
-        db      0, 0                            ; Apply_Tinted_Palette: the tint's share of blue; Build_Remap_Table: target blue
+        db      0, 0                            ; Apply_Tinted_Palette: the tint's share of blue;
+                                                ; Build_Remap_Table: target blue
 cs_tint_green LABEL WORD
-        db      0, 0                            ; Apply_Tinted_Palette: the tint's share of green; Build_Remap_Table: target green
+        db      0, 0                            ; Apply_Tinted_Palette: the tint's share of green;
+                                                ; Build_Remap_Table: target green
 cs_upper_dest LABEL WORD
         db      0, 0                            ; Apply_Rotated_Palette: first DAC entry of the upper part
 cs_upper_count LABEL WORD

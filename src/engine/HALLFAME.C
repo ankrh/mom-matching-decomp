@@ -3,7 +3,8 @@
  */
 #include "GLOBALS.H"
 /* by race, as wizard_records' capital_race numbers them */
-char *hall_of_fame_race_names[14] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves", "Gnolls", "Halflings", "High Elves", "High Men", "Klackons", "Lizardmen", "Nomads", "Orcs", "Trolls"};
+char *hall_of_fame_race_names[14] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves",
+    "Gnolls", "Halflings", "High Elves", "High Men", "Klackons", "Lizardmen", "Nomads", "Orcs", "Trolls"};
 /*
  * Shows the Hall of Fame screen (from the main menu, or after the final score) until a click or
  * Esc, with the mouse pointer hidden, then restores the game palette and clears the screen.

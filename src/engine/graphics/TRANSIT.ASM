@@ -21,7 +21,8 @@
         EXTRN   _Get_Pointer_X:FAR                  ; mouse: pointer x
         EXTRN   _Get_Pointer_Y:FAR                  ; mouse: pointer y
         EXTRN   _Save_Back_Page_Under_Cursor:FAR                  ; mouse: save the back page under the cursor at (x, y)
-        EXTRN   _Copy_Back_Page_Under_Cursor:FAR                  ; mouse: make the back page's saved background the shown page's
+                                ; mouse: make the back page's saved background the shown page's
+        EXTRN   _Copy_Back_Page_Under_Cursor:FAR
         EXTRN   _Restore_Back_Page_Under_Cursor:FAR                  ; mouse: put the saved background on the back page
         EXTRN   _Draw_Cursor_Back_Page:FAR                  ; mouse: draw the cursor on the back page at (x, y)
 
@@ -29,18 +30,21 @@ DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC USE16 'DATA'
         EXTRN   _shown_page:WORD                    ; screen page shown, 0 or 1
         PUBLIC  _transition_dgroup, _transition_plane_masks
-_transition_dgroup dw      0                               ; DS (DGROUP) saved by Begin_Screen_Transition for End_Screen_Transition
+_transition_dgroup dw      0                               ; DS (DGROUP) saved by Begin_Screen_Transition
+                                                           ; for End_Screen_Transition
 _transition_plane_masks db      1, 2, 4, 8                      ; map mask bit of each plane, SC_MAP_PLANE0 to 3
 _DATA   ENDS
 
 TRANSIT_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:TRANSIT_TEXT, DS:DGROUP
-        PUBLIC  _Dissolve_To_Back_Page, _Unused_Dissolve_To_Back_4_Steps, _Left_To_Right_Wipe_To_Back_Page, _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
-        PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _Unused_Middle_Out_Wipe_To_Back, _VGA_Copy_Back_Page_Line, _Begin_Screen_Transition
+        PUBLIC  _Dissolve_To_Back_Page, _Unused_Dissolve_To_Back_4_Steps, _Left_To_Right_Wipe_To_Back_Page
+        PUBLIC  _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
+        PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _Unused_Middle_Out_Wipe_To_Back
+        PUBLIC  _VGA_Copy_Back_Page_Line, _Begin_Screen_Transition
         PUBLIC  _End_Screen_Transition, _Scroll_Screen_Left_Step, _Scroll_Screen_Right_Step, _Copy_Stored_Screen_Shifted
 
-; The dissolve's plane table (Dissolve_To_Back_Page, Unused_Dissolve_To_Back_4_Steps): 256 plane numbers, 0 to 3. A spot's entries
-; 64 apart are four different planes, so the dissolve's four passes copy all four at each spot.
+; The dissolve's plane table (Dissolve_To_Back_Page, Unused_Dissolve_To_Back_4_Steps): 256 plane numbers, 0
+; to 3. A spot's entries 64 apart are four different planes, so the dissolve's four passes copy all four at each spot.
 L117DE LABEL BYTE
         db      2, 2, 2, 1, 1, 3, 0, 3
         db      3, 2, 0, 1, 3, 3, 1, 3
@@ -1232,9 +1236,9 @@ _Unused_Middle_Out_Wipe_To_Back ENDP
 ; void far VGA_Copy_Back_Page_Line(int x1, int y1, int x2, int y2, int dense)
 ;
 ; Copies the pixels of the line from (x1, y1) to (x2, y2) from the back
-; page to the shown page; the wipes of Unused_Blinds_Wipe_To_Back_Page and Unused_Squares_Wipe_To_Back_Page are made of such lines. Swaps
-; the ends (in the argument slots) so that x grows, then steps along the longer axis one pixel
-; at a time and along the other by a fraction, both in 8.8 fixed point starting at one half.
+; page to the shown page; the wipes of Unused_Blinds_Wipe_To_Back_Page and Unused_Squares_Wipe_To_Back_Page
+; are made of such lines. Swaps the ends (in the argument slots) so that x grows, then steps along the
+; longer axis one pixel at a time and along the other by a fraction, both in 8.8 fixed point starting at one half.
 ; With dense nonzero it takes twice as many half steps, so no pixel is skipped by
 ; rounding. Copies a pixel by moving its byte through its plane, one row being 5 paragraphs
 ; of segment. Does not hold off the mouse handler's cursor redraw.

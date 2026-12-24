@@ -29,8 +29,10 @@ _DATA   ENDS
 
 PAGES_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:PAGES_TEXT, DS:DGROUP
-        PUBLIC  _Set_Draw_To_Shown_Page, _Set_Draw_To_Back_Page, _Get_Draw_Page, _Flip_Screen_Pages, _Copy_Shown_Page_To_Back_Page
-        PUBLIC  _Copy_Shown_Page_In_Slices, _Copy_Shown_Page_In_One_Move, _Save_Back_Page_To_Page_2, _Restore_Back_Page_From_Page_2, _Save_Back_Page_To_Page_3
+        PUBLIC  _Set_Draw_To_Shown_Page, _Set_Draw_To_Back_Page, _Get_Draw_Page, _Flip_Screen_Pages
+        PUBLIC  _Copy_Shown_Page_To_Back_Page
+        PUBLIC  _Copy_Shown_Page_In_Slices, _Copy_Shown_Page_In_One_Move, _Save_Back_Page_To_Page_2
+        PUBLIC  _Restore_Back_Page_From_Page_2, _Save_Back_Page_To_Page_3
         PUBLIC  _Restore_Back_Page_From_Page_3, _Unused_Copy_Planar_To_Draw_Page
 
 ; void far Set_Draw_To_Shown_Page(void)
@@ -138,7 +140,8 @@ _Flip_Screen_Pages ENDP
 ; void far Copy_Shown_Page_To_Back_Page(void)
 ;
 ; Copies the shown page to the back page: while a mouse cursor is shown, a slice at a time
-; that keeps the cursor moving and out of the copy (Copy_Shown_Page_In_Slices), else in one move (Copy_Shown_Page_In_One_Move).
+; that keeps the cursor moving and out of the copy (Copy_Shown_Page_In_Slices), else in one move
+; (Copy_Shown_Page_In_One_Move).
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags; saves DS, ES, SI
 ; and DI.

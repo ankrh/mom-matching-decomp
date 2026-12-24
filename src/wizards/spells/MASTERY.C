@@ -236,7 +236,8 @@ void far Load_Spell_Of_Mastery_Screen(void)
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     lab_overlay_picture = Load_LBX_Entry_Into_Space("splmastr", 29, screen_space);
-    casting_wizard_picture = Load_LBX_Entry_Into_Space("splmastr", wizard_records[spell_of_mastery_wizard].portrait + 14, world_data_space);
+    casting_wizard_picture = Load_LBX_Entry_Into_Space("splmastr",
+        wizard_records[spell_of_mastery_wizard].portrait + 14, world_data_space);
     mastery_transition_animation = Append_LBX_Entry_To_Space("splmastr", 28, world_data_space);
 }
 
@@ -373,7 +374,8 @@ void far Load_Raise_Undead_Pictures(register int unit_type)
     raise_near_layer_picture = Append_LBX_Entry_To_Space("cmbtfx", 31, screen_space);
     /* spell_data[201]'s unit is the first fantastic unit, Monster entry 0 */
     if (unit_type > 10)
-        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", unit_type - spell_data[SPELL_MAGIC_SPIRIT].effect.w, screen_space);
+        raised_unit_picture = Append_LBX_Entry_To_Space("Monster",
+            unit_type - spell_data[SPELL_MAGIC_SPIRIT].effect.w, screen_space);
     else if (unit_type == 10)
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 46, screen_space);
     else
@@ -382,8 +384,8 @@ void far Load_Raise_Undead_Pictures(register int unit_type)
 
 /*
  * Draws frame animation_frame of fallen units raised as undead after combat: the scene's layers
- * raise_far_layer_picture and raise_near_layer_picture (under raise_rise_overlay_picture) and the raised unit's picture climb out of the ground over
- * rise_frames frames, with message_buffer below.
+ * raise_far_layer_picture and raise_near_layer_picture (under raise_rise_overlay_picture) and the raised
+ * unit's picture climb out of the ground over rise_frames frames, with message_buffer below.
  */
 void far Draw_Raise_Undead_Frame(void)
 {

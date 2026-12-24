@@ -72,7 +72,8 @@ void far Apply_Wrack(int player)
     Mark_Space(screen_space);
     big = Load_Spell_Animation(SPELL_WRACK);
     for (i = 0; i < num_battle_units; i++) {
-        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments |
+            battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != BATTLE_ACTIVE) continue;
         if (enchantments & ENCHANTMENT_WRAITH_FORM) continue;
@@ -108,7 +109,8 @@ void far Apply_Wrack(int player)
         Draw_Combat_Screen();
         for (hit = 0; hit < num_hits; hit++) {
             if (hit <= i && hit + Get_Picture_Frame_Count(spell_animation) >= i) {
-                Combat_Square_To_Screen(battle_units[hit_units[hit]].x, battle_units[hit_units[hit]].y, 4, 4, &screen_x, &screen_y);
+                Combat_Square_To_Screen(battle_units[hit_units[hit]].x, battle_units[hit_units[hit]].y, 4,
+                    4, &screen_x, &screen_y);
                 if (big == 0) {
                     screen_x -= 14;
                     screen_y -= 21;
@@ -151,12 +153,14 @@ void far Apply_Call_Lightning(int player)
     while (bolts > 0 && tries < 30) {
         tries++;
         unit = Roll_Die(num_battle_units) - 1;
-        enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+        enchantments = unit_list[battle_units[unit].unit_idx].enchantments |
+            battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
         if (battle_units[unit].owner == player) continue;
         if (battle_units[unit].status != BATTLE_ACTIVE) continue;
         if (!(enchantments & ENCHANTMENT_WRAITH_FORM) && Roll_Die(2) == 1) {
             Mark_Time();
-            Roll_Spell_Damage(SPELL_WALL_OF_STONE, unit, damage, 0);    /* the bolt's strength from spell 3's record, Wall of Stone's */
+            /* the bolt's strength from spell 3's record, Wall of Stone's */
+            Roll_Spell_Damage(SPELL_WALL_OF_STONE, unit, damage, 0);
             Animate_Lightning_Bolt(battle_units[unit].x, battle_units[unit].y, -1);
             Apply_Battle_Unit_Damage(unit, damage);
             Wait_Ticks_After_Mark(Roll_Die(10) + 3);
@@ -220,30 +224,30 @@ void far Cast_Wall_Spell(int spell, int caster)
 
     frames = 10;
     if (spell == SPELL_WALL_OF_STONE) {
-        wall_kind = 0;
+        wall_kind = WALL_RISE_CITY_WALLS;
     } else if (spell == SPELL_WALL_OF_FIRE) {
-        wall_kind = 1;
+        wall_kind = WALL_RISE_FIRE;
     } else {                        /* Wall of Darkness */
-        wall_kind = 2;
+        wall_kind = WALL_RISE_DARKNESS;
     }
-    if (wall_kind == 1) {
+    if (wall_kind == WALL_RISE_FIRE) {
         frames -= 2;
     }
     Load_Wall_Rise_Pictures(wall_kind);
     wall_spell_animating = 1;
     switch (wall_kind) {
-    case 0:
+    case WALL_RISE_CITY_WALLS:
         combat_map->city_walls = 1;
         for (i = 0; i < 4; i++) {       /* every section standing */
             for (j = 0; j < 4; j++) {
-                combat_map->wall_sections[i][j] = 1;
+                combat_map->wall_sections[i][j] = WALL_SECTION_STANDING;
             }
         }
         break;
-    case 1:
+    case WALL_RISE_FIRE:
         combat_map->wall_of_fire = 1;
         break;
-    case 2:
+    case WALL_RISE_DARKNESS:
         combat_map->wall_of_darkness = 1;
         break;
     }
@@ -967,7 +971,8 @@ void far Move_Vortex(int vortex, int x, int y)
     vortexes[vortex].prev_y = old_y;
     vortexes[vortex].move_frame = 0;
     for (i = 0; i < num_battle_units; i++) {
-        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments |
+            battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].x == x && battle_units[i].y == y &&
             !(battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) &&
             !(enchantments & ENCHANTMENT_RIGHTEOUSNESS)) {

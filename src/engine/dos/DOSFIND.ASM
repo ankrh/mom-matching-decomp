@@ -17,9 +17,9 @@ DOSFIND_TEXT SEGMENT WORD PUBLIC 'CODE'
 ; int far Find_File(char *pattern, char *found)
 ;
 ; Finds a file on disk (the game's test that a file such as CONFIG.MOM, MAGIC.SET, a SAVEn.GAM,
-; an LBX file or a SCRDMPnn.FLI exists): the first that matches pattern (wildcards allowed) or, when pattern is "", the next match of the
-; last search. Copies the name found, without its path, to found (at least 13 bytes), or stores
-; "" there when no (more) file matches. Returns -1 (0FFFFh) if a file was found, 0 if not.
+; an LBX file or a SCRDMPnn.FLI exists): the first that matches pattern (wildcards allowed) or, when pattern
+; is "", the next match of the last search. Copies the name found, without its path, to found (at least 13
+; bytes), or stores "" there when no (more) file matches. Returns -1 (0FFFFh) if a file was found, 0 if not.
 ;
 ; Searches plain files only (no hidden, system or directory entries). Uses DOS's current disk
 ; transfer area for the search state, so a search must not be interleaved with other DTA users

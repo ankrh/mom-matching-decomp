@@ -32,8 +32,12 @@ void far AI_Trim_Neutral_Garrisons(void)
             }
         }
         max_garrison = city_list[city].population;
-        if (city_list[city].buildings[BUILDING_GRANARY] == BUILT || city_list[city].buildings[BUILDING_GRANARY] == REPLACED) max_garrison += 2;
-        if (city_list[city].buildings[BUILDING_FARMERS_MARKET] == BUILT || city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED) max_garrison += 2;
+        if (city_list[city].buildings[BUILDING_GRANARY] == BUILT ||
+            city_list[city].buildings[BUILDING_GRANARY] == REPLACED)
+            max_garrison += 2;
+        if (city_list[city].buildings[BUILDING_FARMERS_MARKET] == BUILT ||
+            city_list[city].buildings[BUILDING_FARMERS_MARKET] == REPLACED)
+            max_garrison += 2;
         if (garrison > max_garrison && cheapest != -1) {
             Remove_Unit(cheapest, 0);
         }
@@ -55,7 +59,9 @@ int far AI_Spawn_Rampaging_Monsters(void)
     register int i;
     num_lairs = 0;
     for (i = 0; i < 102; i++)
-        if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 && unit_types[lair_sites[i].guard1_unit_type].race != RACE_LIFE) num_lairs++;
+        if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 &&
+            unit_types[lair_sites[i].guard1_unit_type].race != RACE_LIFE)
+            num_lairs++;
     if (num_lairs == 0) return 0;
     rampaging_monsters_counter += Roll_Die(game_difficulty + 1);
     if (50 - game_difficulty * 5 > rampaging_monsters_counter) return 0;
@@ -66,10 +72,13 @@ int far AI_Spawn_Rampaging_Monsters(void)
     do {
         while (lair == -1 && attempts < 1000) {
             candidate = Roll_Die(102) - 1;
-            if (lair_sites[candidate].active == 1 && lair_sites[candidate].guard1_unit_type != 0 && unit_types[lair_sites[candidate].guard1_unit_type].race != RACE_LIFE) {
+            if (lair_sites[candidate].active == 1 && lair_sites[candidate].guard1_unit_type != 0 &&
+                unit_types[lair_sites[candidate].guard1_unit_type].race != RACE_LIFE) {
                 for (i = 0; i < city_count && lair == -1; i++) {
                     if (city_list[i].owner != PLAYER_NEUTRAL && city_list[i].plane == lair_sites[candidate].plane &&
-                        square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == square_landmass[lair_sites[candidate].plane][lair_sites[candidate].y][lair_sites[candidate].x]) lair = candidate;
+                        square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] ==
+                        square_landmass[lair_sites[candidate].plane][lair_sites[candidate].y]
+                        [lair_sites[candidate].x]) lair = candidate;
                 }
             }
             attempts++;
@@ -92,7 +101,9 @@ int far AI_Spawn_Rampaging_Monsters(void)
        same-numbered landmass of the other plane counts as on the lair's. Fixed in CP 1.60. */
     if (square_landmass[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != landmass)
         for (i = 1; i < num_players; i++)
-            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == landmass) near_computer_fortress = 1;
+            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y]
+                [wizard_fortresses[i].x] == landmass)
+                near_computer_fortress = 1;
     race = -1;
     if (lair_sites[lair].guard1_count > 0) {
         race = unit_types[lair_sites[lair].guard1_unit_type].race;
@@ -144,10 +155,14 @@ int far AI_Spawn_Raiders(void)
            landmass of the other plane counts as on the city's. Fixed in CP 1.60. */
         near_computer_fortress = 0;
         for (i = 1; i < num_players; i++)
-            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == landmass) near_computer_fortress = 1;
+            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y]
+                [wizard_fortresses[i].x] == landmass)
+                near_computer_fortress = 1;
         near_wizard_city = 0;
         for (j = 0; j < city_count && near_wizard_city == 0; j++)
-            if (city_list[j].owner != PLAYER_NEUTRAL && square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == landmass) near_wizard_city = 1;
+            if (city_list[j].owner != PLAYER_NEUTRAL && square_landmass[city_list[j].plane][city_list[j].y]
+                [city_list[j].x] == landmass)
+                near_wizard_city = 1;
         if (near_wizard_city != 1) continue;
         if (Find_Empty_Adjacent_Land_Square(x, y, plane, &dest_x, &dest_y) != 1) continue;
         List_First_9_Units_At(x, y, plane, &num_units, units);
@@ -166,7 +181,8 @@ int far AI_Spawn_Raiders(void)
             unit_type = unit_list[units[Roll_Die(num_units) - 1]].unit_type;
             /* no hero, ship, Catapult, Barbarian Spearmen or Swordsmen (unit types 0-40), and no
                settlers (Create Outpost) */
-            if (unit_type > UNIT_BARBARIAN_SWORDSMEN && unit_types[unit_type].transport_capacity == 0 && !(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
+            if (unit_type > UNIT_BARBARIAN_SWORDSMEN && unit_types[unit_type].transport_capacity == 0 &&
+                !(unit_types[unit_type].abilities & ABILITY_CREATE_OUTPOST)) {
                 Add_Unit(unit_type, PLAYER_NEUTRAL, dest_x, dest_y, plane, start_level);
                 num_sent++;
             }
@@ -219,8 +235,10 @@ void far AI_Send_Neutral_Groups(void)
                 if (city_list[j].x == dest_x && city_list[j].y == dest_y && city_list[j].plane == plane) target = j;
             }
             if (target != near_city) {
-                List_Square_Units(city_list[near_city].x, city_list[near_city].y, city_list[near_city].plane, &defenders, units);
-                best_score = 10 - defenders - Wrapped_Distance(city_list[near_city].x, city_list[near_city].y, x, y, MAP_WIDTH);
+                List_Square_Units(city_list[near_city].x, city_list[near_city].y,
+                    city_list[near_city].plane, &defenders, units);
+                best_score = 10 - defenders - Wrapped_Distance(city_list[near_city].x,
+                    city_list[near_city].y, x, y, MAP_WIDTH);
                 if (game_difficulty > DIFFICULTY_NORMAL && city_list[near_city].owner == 0) best_score += 5;
                 if (game_difficulty > DIFFICULTY_HARD && city_list[near_city].owner == 0) best_score += 5;
                 List_Square_Units(dest_x, dest_y, plane, &defenders, units);
@@ -291,14 +309,15 @@ void far AI_Allocate_Tables(void)
     ai_landmass_surplus[1] = ai_landmass_enemy_strength[1];
 }
 
-/* Every 16..25 turns sets computer wizard `player`'s ai_mode to the last that applies: 0; 3 if its
-   upkeep is below the human's; 2 if its skill is under 20 or under 1.5 times the human's; 1 if it
-   knows under 20 spells; 4 at war (hostility 3) with anyone; 5 if it knows Spell Blast, Drain Power
+/* Every 16..25 turns chooses computer wizard `player`'s ai_mode anew. It is the last that applies:
+   AI_MODE_NONE; AI_MODE_LOW_UPKEEP if its upkeep is below the human's; AI_MODE_SKILL if its skill is
+   under 20 or under 1.5 times the human's; AI_MODE_RESEARCH if it knows under 20 spells; AI_MODE_WAR
+   at war (hostility 3) with anyone; AI_MODE_HOSTILE_SPELLS if it knows Spell Blast, Drain Power
    or Cruel Unminding and the human casts Spell of Mastery or it is hostile to the human and casts a
    spell costing Cruel Unminding's or more. Returns 0 while the timer runs; else falls off the end.
    Changed in CP 1.60 (W224AI): the mode is reset every 6 to 10 turns, not 16 to 25; research mode
    with under 15 spells known or no more than 4/5 of the human's; skill mode with casting skill
-   under 80, not 20; and never the lower-upkeep mode 3 nor mode 5. */
+   under 80, not 20; and never AI_MODE_LOW_UPKEEP nor AI_MODE_HOSTILE_SPELLS. */
 int far AI_Set_Mode(register int player)
 {
     int at_war;
@@ -341,15 +360,21 @@ int far AI_Set_Mode(register int player)
     if (num_cities < 10) unused_mode = 3;
     if (weaker == 1) unused_mode = 1;
     if (Army_Gold_Upkeep(player) * 2 > wizard_records[player].gold) unused_mode = 2;
-    mode = 0;
-    if (weaker == 1) mode = 3;
-    if (Calculate_Wizard_Skill(player) < Calculate_Wizard_Skill(0) * 3 / 2 || Calculate_Wizard_Skill(player) < 20) mode = 2;
-    if (few_spells == 1) mode = 1;
-    if (at_war == 1) mode = 4;
-    if (Wizard_Knows_Spell(player, SPELL_SPELL_BLAST) == 1 || Wizard_Knows_Spell(player, SPELL_DRAIN_POWER) == 1 || Wizard_Knows_Spell(player, SPELL_CRUEL_UNMINDING) == 1) {
-        if (wizard_records[0].casting_spell == SPELL_SPELL_OF_MASTERY) mode = 5;
+    mode = AI_MODE_NONE;
+    if (weaker == 1) mode = AI_MODE_LOW_UPKEEP;
+    if (Calculate_Wizard_Skill(player) < Calculate_Wizard_Skill(0) * 3 / 2 ||
+        Calculate_Wizard_Skill(player) < 20)
+        mode = AI_MODE_SKILL;
+    if (few_spells == 1) mode = AI_MODE_RESEARCH;
+    if (at_war == 1) mode = AI_MODE_WAR;
+    if (Wizard_Knows_Spell(player, SPELL_SPELL_BLAST) == 1 ||
+        Wizard_Knows_Spell(player, SPELL_DRAIN_POWER) == 1 ||
+        Wizard_Knows_Spell(player, SPELL_CRUEL_UNMINDING) == 1) {
+        if (wizard_records[0].casting_spell == SPELL_SPELL_OF_MASTERY) mode = AI_MODE_HOSTILE_SPELLS;
         /* the wizard's own spell, not the human's as in the test above */
-        if (wizard_records[player].hostility[0] >= 2 && spell_data[wizard_records[player].casting_spell].cost >= spell_data[SPELL_CRUEL_UNMINDING].cost) mode = 5;
+        if (wizard_records[player].hostility[0] >= 2 &&
+            spell_data[wizard_records[player].casting_spell].cost >= spell_data[SPELL_CRUEL_UNMINDING].cost)
+            mode = AI_MODE_HOSTILE_SPELLS;
     }
     wizard_records[player].ai_mode = mode;
 }
@@ -385,7 +410,9 @@ int far AI_Set_Hostility(int player)
            casting_spell being SPELL_FIRE_ELEMENTAL (90), a combat spell no wizard casts overland,
            where the other's being SPELL_SPELL_OF_MASTERY (213) was meant, as in the tests below
            and in AI_Choose_Target_Landmass. Fixed in CP 1.60 (W252AI, W661DIPL). */
-        if (wizard_records[player].treaty[other] == TREATY_WAR || wizard_records[player].casting_spell == SPELL_FIRE_ELEMENTAL) {  /* War, Fire Elemental */
+        /* War, Fire Elemental */
+        if (wizard_records[player].treaty[other] == TREATY_WAR ||
+            wizard_records[player].casting_spell == SPELL_FIRE_ELEMENTAL) {
             wizard_records[player].hostility[other] = 3;
             /* Maniacal 40%, Ruthless 20%, Chaotic, Lawful and Peaceful 10%; Aggressive never */
             if (wizard_records[player].personality == PERSONALITY_MANIACAL) {
@@ -397,12 +424,15 @@ int far AI_Set_Hostility(int player)
             }
             continue;
         }
-        if ((wizard_records[player].treaty[other] == TREATY_ALLIANCE || wizard_records[player].treaty[other] == TREATY_WIZARD_PACT || wizard_records[player].peace_turns[other] != 0)
+        if ((wizard_records[player].treaty[other] == TREATY_ALLIANCE ||
+            wizard_records[player].treaty[other] == TREATY_WIZARD_PACT ||
+            wizard_records[player].peace_turns[other] != 0)
             && wizard_records[other].casting_spell != SPELL_SPELL_OF_MASTERY) continue;
         chance = wizard_records[player].relations[other] < 0 ? -wizard_records[player].relations[other] / 2 + 50
                                         : (100 - wizard_records[player].relations[other]) / 4;
         /* a Lawful wizard (bonus -40) bearing a grudge adds 40 instead */
-        if (wizard_records[player].personality == PERSONALITY_LAWFUL && wizard_records[player].hidden_relations[other] < 0)
+        if (wizard_records[player].personality == PERSONALITY_LAWFUL &&
+            wizard_records[player].hidden_relations[other] < 0)
             chance -= personality_hostility_bonus[PERSONALITY_LAWFUL];
         else
             chance += personality_hostility_bonus[wizard_records[player].personality];
@@ -450,7 +480,8 @@ void far Find_Neutral_Groups(int unused_player)
         ai_own_groups[ai_num_own_groups].y = y;
         ai_own_groups[ai_num_own_groups].plane = plane;
         ai_own_groups[ai_num_own_groups].group_order = unit_list[unit].order;
-        if (Unit_Is_Flying(unit) || Unit_Can_Cross_Water(unit)) ai_own_groups[ai_num_own_groups].flags = AI_GROUP_CROSSES_WATER;
+        if (Unit_Is_Flying(unit) || Unit_Can_Cross_Water(unit))
+            ai_own_groups[ai_num_own_groups].flags = AI_GROUP_CROSSES_WATER;
         else ai_own_groups[ai_num_own_groups].flags = 0;
         ai_num_own_groups++;
     }

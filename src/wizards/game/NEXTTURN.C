@@ -144,7 +144,8 @@ void far Reset_Computer_Unit_Turns(void)
         if (unit_list[unit].owner != human_player) {
             unit_list[unit].finished = 0;
             /* patrol, build road and casting go on: the unit stays finished */
-            if (unit_list[unit].order == ORDER_PATROL || unit_list[unit].order == ORDER_BUILD_ROAD || unit_list[unit].order == ORDER_CASTING)
+            if (unit_list[unit].order == ORDER_PATROL || unit_list[unit].order == ORDER_BUILD_ROAD ||
+                unit_list[unit].order == ORDER_CASTING)
                 unit_list[unit].finished = 1;
             if (unit_list[unit].order == ORDER_WAIT || unit_list[unit].order == ORDER_DONE)
                 unit_list[unit].order = ORDER_NONE;
@@ -167,7 +168,8 @@ void far Reset_Unit_Turns(void)
     for (unit = 0; unit < unit_count; unit++) {
         unit_list[unit].finished = 0;
         /* patrol, build road and casting go on: the unit stays finished */
-        if (unit_list[unit].order == ORDER_PATROL || unit_list[unit].order == ORDER_BUILD_ROAD || unit_list[unit].order == ORDER_CASTING)
+        if (unit_list[unit].order == ORDER_PATROL || unit_list[unit].order == ORDER_BUILD_ROAD ||
+            unit_list[unit].order == ORDER_CASTING)
             unit_list[unit].finished = 1;
         if (unit_list[unit].order == ORDER_WAIT || unit_list[unit].order == ORDER_DONE)
             unit_list[unit].order = ORDER_NONE;

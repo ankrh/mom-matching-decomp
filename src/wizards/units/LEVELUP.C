@@ -49,9 +49,11 @@ int far Show_Hero_Level_Up(int unit)
         x = level_up_x + 13;
         y = level_up_y + 48;
         for (i = 0; i < num_abilities; i++) {
-            ability_picture_controls[i] = Add_Picture_Area(x, y, unit_abilities->pictures[i], "", unit_abilities->help_entries[i]);
+            ability_picture_controls[i] = Add_Picture_Area(x, y, unit_abilities->pictures[i], "",
+                unit_abilities->help_entries[i]);
             help_regions[i].help_entry = unit_abilities->help_entries[i];
-            ability_name_controls[i] = Add_Click_Area(x + 19, y + 5, x + 93, y + 13, "", unit_abilities->help_entries[i]);
+            ability_name_controls[i] = Add_Click_Area(x + 19, y + 5, x + 93, y + 13, "",
+                unit_abilities->help_entries[i]);
             x = level_up_x + 13;
             if (i != 0) {
                 if (i % 2 == 1) y += 17;
@@ -89,7 +91,8 @@ int far Show_Hero_Level_Up(int unit)
 }
 
 /* Draws the level-up panel of the hero Show_Hero_Level_Up levelled up: its portrait, "has made a level", the
- * Hit Points, Resistance, Attack and (at Myrmidon, Commander, Lord, Super Hero) Defense gains, and the listed abilities. */
+ * Hit Points, Resistance, Attack and (at Myrmidon, Commander, Lord, Super Hero) Defense gains, and the
+ * listed abilities. */
 void far Draw_Hero_Level_Up_Panel(void)
 {
     char font_colors[6];

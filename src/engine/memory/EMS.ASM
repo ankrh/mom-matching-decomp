@@ -25,7 +25,8 @@ _DATA   ENDS
 
 EMS_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:EMS_TEXT, DS:DGROUP
-        PUBLIC  _EMM_Detect, _EMM_Get_Handle_Count, _EMM_Get_Free_Pages, _EMM_Get_Handle_Pages, _EMM_Allocate_Named_Handle
+        PUBLIC  _EMM_Detect, _EMM_Get_Handle_Count, _EMM_Get_Free_Pages, _EMM_Get_Handle_Pages
+        PUBLIC  _EMM_Allocate_Named_Handle
         PUBLIC  _EMM_Get_Handle_Name, _EMM_Release_Handle, _EMM_Read, _EMM_Write, _EMM_Get_Page_Frame
         PUBLIC  _EMM_Map_Four_Pages, _EMM_Map_Four_Pages_Multiple
 
@@ -86,7 +87,10 @@ _EMM_Detect PROC FAR
         cmp     ah, EMS_OK
         jne     detect_failed
         cmp     al, EMS_VERSION_4
-        js      detect_failed                   ; LATENT BUG: an EMS driver of version 12.0 or later would count as too old, and the game would quit for want of EMS. js tests AL - EMS_VERSION_4 as a signed byte, negative from 0C0h up; no such driver exists
+        js      detect_failed                   ; LATENT BUG: an EMS driver of version 12.0 or later would
+                                                ; count as too old, and the game would quit for want of EMS.
+                                                ; js tests AL - EMS_VERSION_4 as a signed byte, negative
+                                                ; from 0C0h up; no such driver exists
 
         ; EMS: record the page frame's segment in emm_page_frame
         mov     ah, EMS_GET_FRAME
@@ -269,7 +273,13 @@ _EMM_Allocate_Named_Handle PROC FAR
         mov     si, handle_name
         int     INT_EMS
         cmp     ah, EMS_OK
-        jne     allocate_failed                 ; BUG: where EMS refuses the name, as it does one another handle already has (such as a reserved handle a crashed run left), the pages are lost to the game, and to every later run, until the machine restarts. The failure returns 0 without EMS_DEALLOCATE of new_handle, so the caller cannot free it, and Init_EMM's scan skips the unnamed handle
+        jne     allocate_failed                 ; BUG: where EMS refuses the name, as it does one another
+                                                ; handle already has (such as a reserved handle a crashed
+                                                ; run left), the pages are lost to the game, and to every
+                                                ; later run, until the machine restarts. The failure returns
+                                                ; 0 without EMS_DEALLOCATE of new_handle, so the caller
+                                                ; cannot free it, and Init_EMM's scan skips the unnamed
+                                                ; handle
 
         ; Done: return the handle
         mov     ax, new_handle

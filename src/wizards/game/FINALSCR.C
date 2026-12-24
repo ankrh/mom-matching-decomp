@@ -42,7 +42,8 @@ void far Run_Final_Score_Screen(void)
     score_spell_picture = Append_LBX_Entry_To_Space("HALOFAM", 30, screen_space);
     score_fame_picture = Append_LBX_Entry_To_Space("HALOFAM", 31, screen_space);
     score_spell_of_mastery_picture = Append_LBX_Entry_To_Space("HALOFAM", 32, screen_space);
-    score_townsfolk_picture = Append_LBX_Entry_To_Space("HALOFAM", wizard_records[human_player].capital_race + 15, screen_space);
+    score_townsfolk_picture = Append_LBX_Entry_To_Space("HALOFAM",
+        wizard_records[human_player].capital_race + 15, screen_space);
     Set_Redraw_Routine(Draw_Final_Score_Screen, 2);
     /* casting the Spell of Mastery banishes every rival whose fortress still stands */
     if (spell_of_mastery_winner == human_player)
@@ -51,7 +52,8 @@ void far Run_Final_Score_Screen(void)
     banished_count = 0;
     for (i = 0; i < num_players; i++)
         if (Near_Test_Bit(i, wizard_records[human_player].banished_wizards) == 1) {
-            banished_wizard_portraits[banished_count] = Append_LBX_Entry_To_Space("HALOFAM", wizard_records[i].portrait + 1, screen_space);
+            banished_wizard_portraits[banished_count] = Append_LBX_Entry_To_Space("HALOFAM",
+                wizard_records[i].portrait + 1, screen_space);
             banished_count++;
         }
     Clear_Help_Regions();
@@ -132,7 +134,7 @@ void far Draw_Final_Score_Screen(void)
     points = 0;
     for (realm = 0; realm < 6; realm++)
         for (i = 0; i < 40; i++)
-            if (wizard_records[human_player].spell_status[realm][i] == 2) points++;
+            if (wizard_records[human_player].spell_status[realm][i] == SPELL_STATUS_KNOWN) points++;
     total += points;
     Set_Font_Style_Shadow_Down(2, 4, 0, 0);
     Set_Text_Shadow_Color(250);
@@ -232,7 +234,8 @@ void far Draw_Final_Score_Screen(void)
     strcat(text_buf, ":");
     strcat(text_buf, space);
     points = 0;
-    if (wizard_fortresses[human_player].active == 1 && (spell_of_mastery_winner == -1 || spell_of_mastery_winner == human_player))
+    if (wizard_fortresses[human_player].active == 1 &&
+        (spell_of_mastery_winner == -1 || spell_of_mastery_winner == human_player))
         points = 2000 - game_turn * 2;
     if (points >= 0) strcat(text_buf, "+");
     else { }  /* the empty else is in the code: a jump over nothing */

@@ -12,9 +12,12 @@ struct Fortress_Site far *wizard_fortresses;
 struct Tower_Site far *tower_sites;
 struct Lair_Site far *lair_sites;
 struct City_Data far *city_list;
-unsigned char (far *square_terrain_specials)[MAP_HEIGHT][MAP_WIDTH];    /* low nibble: the terrain special; high bits: flags */
-char (far *square_flags)[MAP_HEIGHT][MAP_WIDTH];             /* low 3 bits: volcano owner + 1; 8 road, 0x10 enchanted road, 0x20 corruption */
-char (far *square_explored)[MAP_HEIGHT][MAP_WIDTH];             /* 0 unexplored, 15 explored, 1-14 partly explored edges */
+/* low nibble: the terrain special; high bits: flags */
+unsigned char (far *square_terrain_specials)[MAP_HEIGHT][MAP_WIDTH];
+char (far *square_flags)[MAP_HEIGHT][MAP_WIDTH];             /* low 3 bits: volcano owner + 1; 8 road, 0x10
+                                                                enchanted road, 0x20 corruption */
+char (far *square_explored)[MAP_HEIGHT][MAP_WIDTH];             /* 0 unexplored, 15 explored, 1-14 partly
+                                                                   explored edges */
 char (far *square_movement_costs)[6][MAP_HEIGHT][MAP_WIDTH];          /* [plane][movement type][y][x] */
 char unused_terrain_minimap_colors[4];    /* the space of WIZARDS.EXE's terrain_minimap_colors */
 struct Path_Map far *path_map;
@@ -60,7 +63,8 @@ int city_count;
 int unit_count;
 int game_turn;                             /* months since the start: year 1400 + turn / 12 */
 int cur_unit;                             /* unit_list index, -1 for none */
-char unused_magic_exe_config_rest[18];    /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space of WIZARDS.EXE's unused_BD80 through human_player */
+char unused_magic_exe_config_rest[18];    /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then
+                                             the space of WIZARDS.EXE's unused_BD80 through human_player */
 int config_midi_dma;
 int config_midi_irq;
 int config_midi_driver;                            /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
@@ -85,8 +89,10 @@ int unused_B93E[10];
 int ai_landmass_plan_countdown_buf[8];
 int ai_target_landmass_myrror_buf[6];
 int ai_target_landmass_arcanus_buf[6];
-char unused_neutral_record_rest[538];    /* wizard_records[5] at 0x4A to 0x264, where ai_target_landmass_arcanus_buf begins; only saved and loaded */
-int unused_neutral_rampaging_counter;    /* wizard_records[5] at 0x48: WIZARDS.EXE's rampaging_monsters_counter; cleared for a new game */
+char unused_neutral_record_rest[538];    /* wizard_records[5] at 0x4A to 0x264, where
+                                            ai_target_landmass_arcanus_buf begins; only saved and loaded */
+int unused_neutral_rampaging_counter;    /* wizard_records[5] at 0x48: WIZARDS.EXE's
+                                            rampaging_monsters_counter; cleared for a new game */
 char unused_neutral_record_start[72];    /* wizard_records[5] (the neutrals'), 0 to 0x48; only saved and loaded */
 struct Wizard_Record wizard_records[5];
 struct Player_Hero far *player_heroes;
@@ -144,12 +150,14 @@ int *unused_8FA2;
 int *unused_8FA4;
 int *unused_8FA6;
 int *unused_8FA8;
-int *ai_landmass_plan_countdown; /* per player, turns until the landmass plans are rebuilt; 0 when a target is threatened */
+int *ai_landmass_plan_countdown; /* per player, turns until the landmass plans are rebuilt; 0 when a target
+                                    is threatened */
 int *ai_new_landmass_arcanus; /* per player, square_landmass index of the free landmass to settle; 0 none */
 int *unused_ai_new_landmass_myrror; /* per player, square_landmass index of the free landmass to settle; 0 none */
 int *ai_target_landmass_arcanus; /* per player, square_landmass index of the landmass to attack; 0 none */
 int *unused_ai_target_landmass_myrror; /* per player, square_landmass index of the landmass to attack; 0 none */
-char unused_ai_planning_space[374]; /* the space of WIZARDS.EXE's ai_outpost_landmasses through ai_city_own_value; never used here */
+char unused_ai_planning_space[374]; /* the space of WIZARDS.EXE's ai_outpost_landmasses through
+                                       ai_city_own_value; never used here */
 struct Terrain_Move_Cost far *terrain_move_costs;
 int music_buf;
 char far *square_visible_myrror; /* one bit per square, y * 60 + x: in sight of the human player */
@@ -157,23 +165,34 @@ char far *square_visible_arcanus; /* one bit per square, y * 60 + x: in sight of
 char unused_combat_tile_pictures[110]; /* unused here: the space of WIZARDS.EXE's combat_tile_pictures */
 int notice_realm_pictures[32];
 int research_spell_book_page; /* the four-per-page book's first research page; its browser leaves its last page here */
-int casting_spell_book_page; /* page the overland spell book opens at when the spell being cast is on no page; the page it was left at */
+int casting_spell_book_page; /* page the overland spell book opens at when the spell being cast is on no
+                                page; the page it was left at */
 int combat_spell_book_page;
-char unused_spell_book_alchemy_space[66]; /* the space of WIZARDS.EXE's unused_944E through alchemy_ok_button_picture (spell book, magic screen and alchemy pictures); never used here */
+char unused_spell_book_alchemy_space[66]; /* the space of WIZARDS.EXE's unused_944E through
+                                             alchemy_ok_button_picture (spell book, magic screen and alchemy
+                                             pictures); never used here */
 int new_game_ok_button;
-char unused_screen_pictures_space[438]; /* the space of WIZARDS.EXE's unused_9490's last 2 bytes through unused_9646 (city, panel, army, hero item and magic screen pictures, cur_city); never used here */
+char unused_screen_pictures_space[438]; /* the space of WIZARDS.EXE's unused_9490's last 2 bytes through
+                                           unused_9646 (city, panel, army, hero item and magic screen
+                                           pictures, cur_city); never used here */
 int unit_picture_buf; /* a unit's picture copied and recoloured to its owner's banner */
-char unused_main_screen_picture_space[834]; /* the space of WIZARDS.EXE's unused_964A through unused_998A (map view, unit view and main screen pictures); never used here */
+char unused_main_screen_picture_space[834]; /* the space of WIZARDS.EXE's unused_964A through unused_998A
+                                               (map view, unit view and main screen pictures); never used
+                                               here */
 int work_picture_buf;
 int screen_space;
 int cur_screen; /* a SCREEN_ constant */
-char unused_magic_exe_transition_zoom[6]; /* unused here: the space of WIZARDS.EXE's transition_zoom_steps, transition_zoom_y and transition_zoom_x */
+char unused_magic_exe_transition_zoom[6]; /* unused here: the space of WIZARDS.EXE's transition_zoom_steps,
+                                             transition_zoom_y and transition_zoom_x */
 struct Random_Events far *random_events;
-char unused_magic_exe_cur_group_units[38]; /* unused here: the space of WIZARDS.EXE's num_cur_group_units and cur_group_units */
-char unused_num_deserted_outposts; /* the MAGIC.EXE copies of the end of turn summary's lists follow; only their counts are used */
+char unused_magic_exe_cur_group_units[38]; /* unused here: the space of WIZARDS.EXE's num_cur_group_units
+                                              and cur_group_units */
+char unused_num_deserted_outposts; /* the MAGIC.EXE copies of the end of turn summary's lists follow; only
+                                      their counts are used */
 char unused_deserted_outpost_names[280];
 char unused_num_grown_outposts;
-char unused_magic_exe_grown_outposts[102]; /* grown_outposts' 20 bytes, then the space of num_production_reports, a pad byte and production_reports */
+char unused_magic_exe_grown_outposts[102]; /* grown_outposts' 20 bytes, then the space of
+                                              num_production_reports, a pad byte and production_reports */
 char unused_destroyed_buildings_count;
 char unused_destroyed_buildings[81]; /* a pad byte, then destroyed_buildings' 80 */
 char unused_num_disbanded_units;
@@ -190,17 +209,27 @@ char unused_m_city_dissipated_count;
 char unused_city_spells_dissipated[20];
 char unused_global_spells_dissipated;
 int fade_in_pending; /* 1 from fading the screen to black until the screen's first redraw fades it back in */
-char unused_magic_exe_banner_colors[68] = "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000"; /* banner_colors' 35 bytes, neutral_banner_color, unused_00CE's 16 words */
+char unused_magic_exe_banner_colors[68] =
+    "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y"
+    /* banner_colors' 35 bytes, neutral_banner_color, unused_00CE's 16 words */
+    "\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";
 char *unused_magic_exe_city_size_names[13] = {"Outpost", "Hamlet", "Village", "Town", "City", "Capital",
     "Summoning Circle", "Earth Gate", "Stream Of Life", "Astral Gate", "Fortress", "Dark Rituals",
     "Altar of Battle"}; /* the city sizes, then the city features 6-12 */
-char unused_M0108[44] = {-116, 0, 0, 0, -126, 0, 5, 0, 120, 0, 10, 0, 110, 0, 15, 0, 100, 0, 20, 0, 90, 0, 25, 0, 80, 0, 30, 0, 70, 0, 35, 0, 60, 0, 40, 0, 50, 0, 45, 0, 40, 0, 50, 0};
+char unused_M0108[44] = {-116, 0, 0, 0, -126, 0, 5, 0, 120, 0, 10, 0, 110, 0, 15, 0, 100, 0, 20, 0, 90, 0,
+    25, 0, 80, 0, 30, 0, 70, 0, 35, 0, 60, 0, 40, 0, 50, 0, 45, 0, 40, 0, 50, 0};
 char *unused_city_spell_names[26] = {"Wall of Fire", "Chaos Rift", "Dark Rituals", "Evil Presence",
     "Cursed Lands", "Pestilence", "Cloud of Shadow", "Famine", "Flying", "Nature Ward", "Sorcery Ward",
     "Chaos Ward", "Life Ward", "Death Ward", "Nature's Eye", "Earth Gate", "Stream of Life", "Gaia's Blessing",
     "Inspirations", "Prosperity", "Astral Gate", "Heavenly Light", "Consecration", "Wall of Darkness",
     "Altar of Battle", "Nightshade"};
-char unused_unit_spell_upkeep[164] = {2, 0, 2, 0, 0, 0, 1, 0, 1, 0, 3, 0, 10, 0, 1, 0, 1, 0, 1, 0, 5, 0, 1, 0, 5, 0, 1, 0, 1, 0, 10, 0, 10, 0, 3, 0, 1, 0, 5, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 5, 0, 2, 0, 2, 0, 5, 0, 2, 0, 10, 0, 0, 0, 4, 0, 2, 0, 5, 0, 3, 0, 5, 0, 25, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5, 0, 1, 0, 5, 0, 8, 0, 3, 0, 2, 0, 2, 0, 5, 0, 2, 0, 8, 0, 5, 0, 5, 0, 0, 0, 15, 0, 10, 0, 40, 0, 5, 0, 5, 0, 50, 0, -56, 0, 7, 0, 10, 0, 10, 0, 40, 0, 15, 0, 20, 0, 10, 0, 40, 0, 10, 0, 10, 0, 10, 0, 3, 0, 10, 0, 5, 0, 10, 0, 3, 0, 3, 0}; /* words: unit_enchantment_upkeep's 32, city_spell_upkeep's 26, then enchantment_upkeep's first 24 */
+/* words: unit_enchantment_upkeep's 32, city_spell_upkeep's 26, then enchantment_upkeep's first 24 */
+char unused_unit_spell_upkeep[164] = {2, 0, 2, 0, 0, 0, 1, 0, 1, 0, 3, 0, 10, 0, 1, 0, 1, 0, 1, 0, 5, 0, 1,
+    0, 5, 0, 1, 0, 1, 0, 10, 0, 10, 0, 3, 0, 1, 0, 5, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 5,
+    0, 2, 0, 2, 0, 5, 0, 2, 0, 10, 0, 0, 0, 4, 0, 2, 0, 5, 0, 3, 0, 5, 0, 25, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5,
+    0, 1, 0, 5, 0, 8, 0, 3, 0, 2, 0, 2, 0, 5, 0, 2, 0, 8, 0, 5, 0, 5, 0, 0, 0, 15, 0, 10, 0, 40, 0, 5, 0, 5,
+    0, 50, 0, -56, 0, 7, 0, 10, 0, 10, 0, 40, 0, 15, 0, 20, 0, 10, 0, 40, 0, 10, 0, 10, 0, 10, 0, 3, 0, 10,
+    0, 5, 0, 10, 0, 3, 0, 3, 0};
 /* Changed in CP 1.60 (M001FEAT): Phantom Warriors, Air and Earth Elementals, Werewolves, Demons and
    Guardian Spirits cost more to stock lairs with, Giant Spiders, Cockatrices, Night Stalkers and
    Phantom Beasts less. */
@@ -677,7 +706,8 @@ struct Unit_Type magic_exe_unit_types[198] = {
     {"Nagas", 4, 0, RANGED_NONE, 0, 1, 3, 7, 2, 120, 2, RACE_SORCERY, BUILDING_ARMORERS_GUILD, 0, 0, 6, 1, 0,
      2, 0, 4, ABILITY_SWIMMING, 0, 0, 0, 0, ABILITY_FANTASTIC, ABILITY_FIRST_STRIKE | ABILITY_POISON, 0, 0}
 };
-int magic_exe_level_experience[9] = {0, 20, 60, 120, 200, 300, 450, 600, 1000}; /* experience at which each level begins */
+/* experience at which each level begins */
+int magic_exe_level_experience[9] = {0, 20, 60, 120, 200, 300, 450, 600, 1000};
 struct Magic_Exe_Race_Type magic_exe_race_types[14] = {
     {"Barbarian", 3, {20, 10, 25, 0, 0, 0, 0, 15, 2, 0}},
     {"Beastmen", 2, {11, 13, 0, 0, 0, 0, 0, 5, 0, 0}},
@@ -695,20 +725,40 @@ struct Magic_Exe_Race_Type magic_exe_race_types[14] = {
     {"Troll", 4, {11, 17, 34, 13, 0, 0, 0, 3, -2, 2}}
 };
 char *unused_magic_exe_realm_names[7] = {"", "Arcane", "Nature", "Sorcery", "Chaos", "Life", "Death"};
-struct Mouse_Region standard_mouse_regions[5] = {{CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_NONE, 0, 0, 0, 319, 199}, {CURSOR_WAIT, 0, 0, 0, 319, 199}, {CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_MOVE, 4, 0, 0, 319, 158}};
+struct Mouse_Region standard_mouse_regions[5] = {
+    {CURSOR_HAND, 0, 0, 0, 319, 199},
+    {CURSOR_NONE, 0, 0, 0, 319, 199},
+    {CURSOR_WAIT, 0, 0, 0, 319, 199},
+    {CURSOR_HAND, 0, 0, 0, 319, 199},
+    {CURSOR_MOVE, 4, 0, 0, 319, 158}
+};
 char unused_M1F90[6] = {1, 2, 4, 8, 16, 32};
-char *magic_exe_retort_names[18] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery", "Sorcery Mastery", "Infernal Power", "Divine Power", "Sage Master", "Channeler", "Myrran", "Archmage", "Mana Focusing", "Node Mastery", "Famous", "Runemaster", "Conjurer", "Charismatic", "Artificer"};
-char unused_random_events_on[78] = {1, 0, 40, 0, 20, 0, 10, 0, 10, 0, -40, -1, -20, -1, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 125, 0, 125, 0, 125, 0, 100, 0, 125, 0, 90, 0, -106, 0, -106, 0, -106, 0, -106, 0, -106, 0, 100, 0, -106, 0, 75, 0, -56, 0, -56, 0, -56, 0, -56, 0, -56, 0, 110, 0, -56, 0, 60, 0}; /* words: random_events_on (1), personality_relation_bonus[11..16], then ai_difficulty_percent rows 0-3 */ /* words: random_events_on (1), personality_relation_bonus[11..16], then ai_difficulty_percent rows 0-3 */
-char *unused_impossible_ai_percent[5] = {(char *)0x0190, (char *)0x0190, (char *)0x0190, (char *)0x0190, (char *)0x0190}; /* ai_difficulty_percent[4][0..4]: 400 */
+char *magic_exe_retort_names[18] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery",
+    "Sorcery Mastery", "Infernal Power", "Divine Power", "Sage Master", "Channeler", "Myrran", "Archmage",
+    "Mana Focusing", "Node Mastery", "Famous", "Runemaster", "Conjurer", "Charismatic", "Artificer"};
+/* words: random_events_on (1), personality_relation_bonus[11..16], then ai_difficulty_percent rows 0-3 */
+char unused_random_events_on[78] = {1, 0, 40, 0, 20, 0, 10, 0, 10, 0, -40, -1, -20, -1, 100, 0, 100, 0, 100,
+    0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 125, 0, 125, 0, 125, 0, 100, 0, 125, 0, 90,
+    0, -106, 0, -106, 0, -106, 0, -106, 0, -106, 0, 100, 0, -106, 0, 75, 0, -56, 0, -56, 0, -56, 0, -56, 0,
+    -56, 0, 110, 0, -56, 0, 60,
+    0}; /* words: random_events_on (1), personality_relation_bonus[11..16], then ai_difficulty_percent rows 0-3 */
+/* ai_difficulty_percent[4][0..4]: 400 */
+char *unused_impossible_ai_percent[5] = {(char *)0x0190, (char *)0x0190, (char *)0x0190, (char *)0x0190,
+    (char *)0x0190};
 char unused_impossible_ai_research[2] = {-106, 0}; /* ai_difficulty_percent[4][5]: 150 */
 char *unused_impossible_ai_food[1] = {(char *)0x0190}; /* ai_difficulty_percent[4][6]: 400 */
-char unused_impossible_ai_upkeep[4] = {30, 0, 0, 0}; /* ai_difficulty_percent[4][7] (30), then ai_building_objective_bonus[0][0..1] */
+char unused_impossible_ai_upkeep[4] = {30, 0, 0, 0}; /* ai_difficulty_percent[4][7] (30), then
+                                                        ai_building_objective_bonus[0][0..1] */
 int unused_ai_objective_bonus_0_2[1] = {0x500}; /* ai_building_objective_bonus[0][2..3] */
-char unused_ai_objective_bonus_0_4[28] = {0, 0, 0, 0, 5, 0, 0, 0, 10, 0, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 2, 0, 0, 0, 5, 0, 0, 0}; /* ai_building_objective_bonus[0][4] to [6][1] */
+/* ai_building_objective_bonus[0][4] to [6][1] */
+char unused_ai_objective_bonus_0_4[28] = {0, 0, 0, 0, 5, 0, 0, 0, 10, 0, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 2,
+    0, 0, 0, 5, 0, 0, 0};
 int unused_ai_objective_bonus_6_2[1] = {0x500}; /* ai_building_objective_bonus[6][2..3] */
 char unused_ai_objective_bonus_6_4[4] = {0, 0, 5, 0}; /* ai_building_objective_bonus[6][4] to [7][2] */
 int unused_ai_objective_bonus_7_3[2] = {0x500, 0x500}; /* ai_building_objective_bonus[7][3] to [8][1] */
-char unused_ai_objective_bonus_8_2[28] = {0, 0, 3, 0, 0, 0, 0, 10, 10, 0, 15, 0, 30, 0, 10, 0, 10, 0, 15, 0, 15, 0, 10, 0, 10, 0, 10, 0}; /* ai_building_objective_bonus[8][2] to [9][4], then ai_building_category_weight's 10 words */
+/* ai_building_objective_bonus[8][2] to [9][4], then ai_building_category_weight's 10 words */
+char unused_ai_objective_bonus_8_2[28] = {0, 0, 3, 0, 0, 0, 0, 10, 10, 0, 15, 0, 30, 0, 10, 0, 10, 0, 15, 0,
+    15, 0, 10, 0, 10, 0, 10, 0};
 struct Mouse_Region main_menu_mouse_region[1] = {{CURSOR_HAND, 0, 0, 0, 319, 199}};
 char unused_M206A[2] = {0, 0};
 int main_menu_frame = 0; /* steps 0-19 with each main menu redraw; nothing reads it */
@@ -774,7 +824,8 @@ void far main(int unused_argc, char **argv)
     case 0x10: digi_drv = 0; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
     case 0x12: digi_drv = 3; break;
     case 0x18: digi_drv = 4; break;
-    case 0x20: digi_drv = 5; music_irq = digi_irq; music_dma = digi_dma; break;  /* the music driver gets this card's IRQ and DMA */
+    /* the music driver gets this card's IRQ and DMA */
+    case 0x20: digi_drv = 5; music_irq = digi_irq; music_dma = digi_dma; break;
     case 0x19: digi_drv = 6; digi_io = -1; break;
     case 0x21: digi_drv = 7; digi_io = -1; break;
     case 0x22: digi_drv = 8; break;
@@ -1139,7 +1190,8 @@ void far Draw_Main_Menu(void)
    entry 0, 6 bytes each) into terrain_move_costs. */
 void far Load_Terrain_Move_Costs(void)
 {
-    terrain_move_costs = (struct Terrain_Move_Cost far *)Segment_To_Far_Pointer(Load_LBX_Records("TERRSTAT", 0, 0, 770, 6));
+    terrain_move_costs = (struct Terrain_Move_Cost far *)Segment_To_Far_Pointer(Load_LBX_Records("TERRSTAT",
+        0, 0, 770, 6));
 }
 
 /* Loads the 215 spell records (36 bytes each) of SPELLDAT.LBX entry 0 into spell_data. */

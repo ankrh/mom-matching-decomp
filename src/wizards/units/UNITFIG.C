@@ -215,13 +215,15 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
     strcat(message, "\001 spell?");
     units_die = 0;
     group_dies = 0;
-    if ((enchantment & ENCHANTMENT_FLIGHT) || (enchantment & ENCHANTMENT_WATER_WALKING) || (enchantment & ENCHANTMENT_WIND_WALKING)) {
+    if ((enchantment & ENCHANTMENT_FLIGHT) || (enchantment & ENCHANTMENT_WATER_WALKING)
+        || (enchantment & ENCHANTMENT_WIND_WALKING)) {
         /* at sea, and neither a ship itself nor in a group with one */
         at_sea = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             at_sea = 0;
         if (at_sea == 1) {
-            List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &group_count, group);
+            List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane,
+                unit_list[unit].owner, &group_count, group);
             for (i = 0; i < group_count; i++) {
                 if (group[i] != unit && unit_types[unit_list[group[i]].unit_type].transport_capacity > 0)
                     at_sea = 0;
@@ -233,7 +235,8 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
                 self_wind_walker = 1;
             other_wind_walker = 0;
             for (i = 0; i < group_count; i++) {
-                if (group[i] != unit && (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1))
+                if (group[i] != unit && (Unit_Has_Wind_Walking(group[i]) == 1
+                    || Items_Give_Wind_Walking(group[i]) == 1))
                     other_wind_walker = 1;
             }
             if (other_wind_walker == 0) {
@@ -241,7 +244,8 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
                 /* Unit_Is_Flying counts Flight and Unit_Can_Cross_Water counts Water Walking,
                    the spell being turned off, so each case asks only about the other way */
                 if ((enchantment & ENCHANTMENT_FLIGHT)
-                    && (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || self_wind_walker == 1))
+                    && (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1
+                    || self_wind_walker == 1))
                     units_die = 0;
                 if ((enchantment & ENCHANTMENT_WATER_WALKING)
                     && (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self_wind_walker == 1))
@@ -270,7 +274,8 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
             } else {
                 /* the group's units, this one too, that can neither fly nor cross water */
                 for (i = 0; i < group_count; i++) {
-                    if (Unit_Is_Flying(group[i]) != 1 && Items_Give_Flight(group[i]) != 1 && Unit_Can_Cross_Water(group[i]) != 1 && Items_Give_Water_Walking(group[i]) != 1)
+                    if (Unit_Is_Flying(group[i]) != 1 && Items_Give_Flight(group[i]) != 1
+                        && Unit_Can_Cross_Water(group[i]) != 1 && Items_Give_Water_Walking(group[i]) != 1)
                         Disband_Unit(group[i]);
                 }
             }
@@ -312,7 +317,8 @@ void far Unused_Disband_Stranded_Unit(int unit)
     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
         at_sea = 0;
     if (at_sea == 1) {
-        List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &group_count, group);
+        List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane,
+            unit_list[unit].owner, &group_count, group);
         capacity = 0;
         for (i = 0; i < group_count; i++) {
             if (group[i] != unit && unit_types[unit_list[group[i]].unit_type].transport_capacity > 0) {
@@ -348,9 +354,11 @@ void far Unused_Disband_Stranded_Unit(int unit)
             passengers = 0;
             for (i = 0; i < group_count; i++) {
                 /* heroes (unit types 0-34) and ships are not passengers */
-                if (unit_list[group[i]].unit_type <= UNIT_HERO_CHOSEN || unit_types[unit_list[group[i]].unit_type].transport_capacity > 0)
+                if (unit_list[group[i]].unit_type <= UNIT_HERO_CHOSEN
+                    || unit_types[unit_list[group[i]].unit_type].transport_capacity > 0)
                     continue;
-                if (passengers > capacity && (Unit_Can_Cross_Water(group[i]) == 1 || Items_Give_Water_Walking(group[i]) == 1
+                if (passengers > capacity && (Unit_Can_Cross_Water(group[i]) == 1
+                    || Items_Give_Water_Walking(group[i]) == 1
                     || Unit_Is_Flying(group[i]) == 1 || Items_Give_Flight(group[i]) == 1))
                     Disband_Unit(group[i]);
                 passengers++;
@@ -397,7 +405,8 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
                uninitialized, this lacking the List_Owner_Units_At call that
                Unused_Disband_Stranded_Unit makes. Fixed in CP 1.60 (W363FIX). */
             for (i = 0; i < group_count; i++) {
-                if (group[i] != unit && (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1))
+                if (group[i] != unit && (Unit_Has_Wind_Walking(group[i]) == 1
+                    || Items_Give_Wind_Walking(group[i]) == 1))
                     other_wind_walker = 1;
             }
             if (other_wind_walker == 0 && self_wind_walker == 1)

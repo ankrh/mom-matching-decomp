@@ -5,7 +5,9 @@
 #include "GLOBALS.H"
 struct Starting_Spells starting_spells[6];
 int unmet_retort; /* retort whose requirements were not met, for pick error 3 */
-int pick_error; /* message to show: 0 none, 1 picks not all made, 2 too many retorts or no picks left in a rarity, 3 retort requirements, 4 Life and Death, 5 no picks left, 6 retort needs more picks */
+int pick_error; /* message to show: 0 none, 1 picks not all made, 2 too many retorts or no picks left in a
+                   rarity, 3 retort requirements, 4 Life and Death, 5 no picks left, 6 retort needs more
+                   picks */
 int portrait_book_variants[11]; /* for each book under the portrait, which of its realm's 3 pictures (0-2) */
 int death_book_variants[11]; /* the same for the Death books row of the picks screen */
 int life_book_variants[11]; /* the same for the Life books row */
@@ -18,7 +20,8 @@ int nature_book_slider; /* slider position in pixels; / 8 is the books asked for
 int chaos_book_slider; /* slider position in pixels; / 8 is the books asked for */
 int death_book_slider; /* slider position in pixels; / 8 is the books asked for */
 int life_book_slider; /* slider position in pixels; / 8 is the books asked for */
-int wizard_screen_mode; /* 8 Select Wizard (with Custom), 7 Select Picture for a custom wizard, 0 a preset wizard once named */
+int wizard_screen_mode; /* 8 Select Wizard (with Custom), 7 Select Picture for a custom wizard, 0 a preset
+                           wizard once named */
 char unused_M8DE4[2];
 int new_game_book_pictures[15]; /* NEWGAME.LBX 24-38: 3 pictures each of Life, Sorcery, Nature, Death, Chaos books */
 int land_size_setting_control;
@@ -27,11 +30,14 @@ int opponents_setting_control;
 int difficulty_setting_control;
 int new_game_controls[30];
 int shown_wizard; /* preset wizard whose portrait is shown, 14 Custom (none shown) */
-int new_game_pictures; /* first of 15 pictures with the next four globals and unused_new_game_pictures_5_to_15: preset wizard buttons, the difficulty button, the race panel, rarity headings */
+int new_game_pictures; /* first of 15 pictures with the next four globals and
+                          unused_new_game_pictures_5_to_15: preset wizard buttons, the difficulty button,
+                          the race panel, rarity headings */
 int opponents_setting_button; /* NEWGAME.LBX 5; also the second of new_game_pictures's pictures */
 int land_size_setting_button; /* NEWGAME.LBX 6; also the third of new_game_pictures's pictures */
 int magic_setting_button; /* NEWGAME.LBX 7; also the fourth of new_game_pictures's pictures */
-int unused_new_game_pictures_5_to_15[11]; /* the fifth to fifteenth of new_game_pictures's pictures; NEWGAME.LBX 13-23 on Select Wizard */
+int unused_new_game_pictures_5_to_15[11]; /* the fifth to fifteenth of new_game_pictures's pictures;
+                                             NEWGAME.LBX 13-23 on Select Wizard */
 int new_game_panel; /* each new-game screen's panel picture from NEWGAME.LBX */
 int retort_controls[18]; /* one per place on the picks screen; retort_screen_order gives each place's retort */
 int back_button; /* LOAD.LBX 2 (Quit) on the load screen, NEWGAME.LBX 3 (Cancel) on the options screen */
@@ -83,15 +89,37 @@ struct Starting_Spells default_starting_spells = {
      SPELL_DARKNESS, SPELL_TERROR, SPELL_SKELETONS, SPELL_MANA_LEAK, SPELL_CLOAK_OF_FEAR},
     {SPELL_BLACK_PRAYER, SPELL_BLACK_CHANNELS, SPELL_WRAITHS}};
 /* per retort: picks needed in any realm, realms they span, then picks needed in Life, Death, Chaos, Nature, Sorcery */
-int retort_requirements[18][7] = {{0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 1, 0, 0, 4, 0, 0}, {0, 1, 0, 0, 0, 4, 0}, {0, 1, 0, 0, 0, 0, 4}, {0, 1, 0, 4, 0, 0, 0}, {0, 1, 4, 0, 0, 0, 0}, {1, 2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {0, 3, 0, 0, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, {2, 3, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}};
-int retort_screen_order[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12}; /* retort at each place on the picks screen, three columns of six */
+int retort_requirements[18][7] = {
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 1, 0, 0, 4, 0, 0},
+    {0, 1, 0, 0, 0, 4, 0},
+    {0, 1, 0, 0, 0, 0, 4},
+    {0, 1, 0, 4, 0, 0, 0},
+    {0, 1, 4, 0, 0, 0, 0},
+    {1, 2, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+    {4, 1, 0, 0, 0, 0, 0},
+    {4, 1, 0, 0, 0, 0, 0},
+    {0, 3, 0, 0, 1, 1, 1},
+    {0, 0, 0, 0, 0, 0, 0},
+    {2, 3, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0}
+};
+/* retort at each place on the picks screen, three columns of six */
+int retort_screen_order[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12};
 /* Runs the new-game screens in turn (options, Select Wizard or Select Picture, Wizard's Name, custom
    picks and spells, race, banner), then builds the worlds, saves the new game as slot 8 and starts it
    in WIZARDS.EXE, not returning; returns 0 if cancelled. */
 int far Run_New_Game_Screens(void)
 {
     int done;
-    register int screen; /* 0 options, 1 Select Wizard, 2 Select Picture, 3 Wizard's Name, 4 picks, 5 spells, 6 race, 7 banner, 99 done, -1 cancelled */
+    /* 0 options, 1 Select Wizard, 2 Select Picture, 3 Wizard's Name, 4 picks, 5 spells, 6 race, 7 banner,
+       99 done, -1 cancelled */
+    register int screen;
     register int custom_wizard;
 
     land_size = LAND_MEDIUM;
@@ -242,7 +270,8 @@ void far Run_Load_Screen(void)
     for (i = 0; i < 8; i++)
         slot_controls[i] = NO_CONTROL;
     for (i = 0; i < num_saved_games; i++)
-        slot_controls[saved_game_slots[i]] = Add_Click_Area(x, saved_game_slots[i] * 15 + 47, x + 220, saved_game_slots[i] * 15 + 56, wizards_exe_name + 11, -1);
+        slot_controls[saved_game_slots[i]] = Add_Click_Area(x, saved_game_slots[i] * 15 + 47, x + 220,
+            saved_game_slots[i] * 15 + 56, wizards_exe_name + 11, -1);
     load_screen_settings_control = Add_Click_Area(172, y, 229, y + 13, wizards_exe_name + 11, -1);
     last_selection = -1;
     done = 0;
@@ -1227,7 +1256,8 @@ void far Draw_Retort_List(void)
  */
 void far Draw_Preset_Spell_Books(int preset)
 {
-    int first_realm_pictures, second_realm_pictures, *spell_books, first_realm_books, second_realm_books, unused_first_realm, unused_second_realm;
+    int first_realm_pictures, second_realm_pictures, *spell_books, first_realm_books, second_realm_books,
+        unused_first_realm, unused_second_realm;
     register int i, x;
     /* new_game_book_pictures holds 3 pictures of each realm in the order of Preset_Wizard's spell_books */
     first_realm_pictures = -1;
@@ -1314,11 +1344,16 @@ int far Choose_Custom_Picks(void)
     for (i = 0; i < 18; i++)
         retorts[i] = 0;
     /* Add_Slider_Control is void; the cast reads the control index it leaves in AX (the bytes need it) */
-    new_game_controls[0] = ((t_1E2E5)Add_Slider_Control)(190, 47, 0, 96, 0, 95, 96, 22, &life_book_slider, wizards_exe_name + 11, -1);
-    new_game_controls[1] = ((t_1E2E5)Add_Slider_Control)(190, 73, 0, 96, 0, 95, 96, 22, &death_book_slider, wizards_exe_name + 11, -1);
-    new_game_controls[2] = ((t_1E2E5)Add_Slider_Control)(190, 99, 0, 96, 0, 95, 96, 22, &chaos_book_slider, wizards_exe_name + 11, -1);
-    new_game_controls[3] = ((t_1E2E5)Add_Slider_Control)(190, 125, 0, 96, 0, 95, 96, 22, &nature_book_slider, wizards_exe_name + 11, -1);
-    new_game_controls[4] = ((t_1E2E5)Add_Slider_Control)(190, 151, 0, 96, 0, 95, 96, 22, &sorcery_book_slider, wizards_exe_name + 11, -1);
+    new_game_controls[0] = ((t_1E2E5)Add_Slider_Control)(190, 47, 0, 96, 0, 95, 96, 22, &life_book_slider,
+        wizards_exe_name + 11, -1);
+    new_game_controls[1] = ((t_1E2E5)Add_Slider_Control)(190, 73, 0, 96, 0, 95, 96, 22, &death_book_slider,
+        wizards_exe_name + 11, -1);
+    new_game_controls[2] = ((t_1E2E5)Add_Slider_Control)(190, 99, 0, 96, 0, 95, 96, 22, &chaos_book_slider,
+        wizards_exe_name + 11, -1);
+    new_game_controls[3] = ((t_1E2E5)Add_Slider_Control)(190, 125, 0, 96, 0, 95, 96, 22,
+        &nature_book_slider, wizards_exe_name + 11, -1);
+    new_game_controls[4] = ((t_1E2E5)Add_Slider_Control)(190, 151, 0, 96, 0, 95, 96, 22,
+        &sorcery_book_slider, wizards_exe_name + 11, -1);
     for (i = 0; i < 6; i++) {
         retort_controls[i] = Add_Click_Area(164, i * 7 + 5, 202, i * 7 + 10, wizards_exe_name + 11, -1);
         retort_controls[i + 6] = Add_Click_Area(203, i * 7 + 5, 252, i * 7 + 10, wizards_exe_name + 11, -1);
@@ -1518,7 +1553,8 @@ void far Draw_Custom_Picks_Screen(void)
     if (retorts[9] == 1) /* Myrran costs 3 */
         retort_picks += 2;
     /* spell_books: Nature, Sorcery, Chaos, Life, Death */
-    picks_left = 11 - retort_picks - wizard_records[0].spell_books[REALM_LIFE] - wizard_records[0].spell_books[REALM_DEATH] - wizard_records[0].spell_books[REALM_CHAOS]
+    picks_left = 11 - retort_picks - wizard_records[0].spell_books[REALM_LIFE]
+        - wizard_records[0].spell_books[REALM_DEATH] - wizard_records[0].spell_books[REALM_CHAOS]
         - wizard_records[0].spell_books[REALM_NATURE] - wizard_records[0].spell_books[REALM_SORCERY];
     picks_before = picks_left;
     /* a slider moved: give its realm's books back, then take as many as it asks and picks allow */
@@ -1672,7 +1708,8 @@ void far Draw_Custom_Picks_Screen(void)
             retort_allowed[two_pick_retorts[i]] = 0;
     if (retorts[9] != 1 && picks_left < 3) /* Myrran, at screen place 7 */
         retort_allowed[7] = 0;
-    if (wizard_records[0].spell_books[REALM_CHAOS] > 0 && wizard_records[0].spell_books[REALM_SORCERY] > 0 && wizard_records[0].spell_books[REALM_NATURE] > 0)
+    if (wizard_records[0].spell_books[REALM_CHAOS] > 0 && wizard_records[0].spell_books[REALM_SORCERY] > 0
+        && wizard_records[0].spell_books[REALM_NATURE] > 0)
         retort_allowed[17] = 1;
     /* the first two columns: picked retorts marked, allowed ones bright, the rest greyed */
     Set_Font(0, 15);
@@ -1776,7 +1813,8 @@ int far Select_Starting_Spells(void)
     int before_index;
     int realm;
     int spell;
-    int *picked_spells; /* player 0's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
+    /* player 0's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
+    int *picked_spells;
     int found;
     int *default_spells; /* the realm's default picks in default_starting_spells, laid out the same */
     int realm_order[5] = { 3, 4, 2, 0, 1 }; /* Life, Death, Chaos, Nature, Sorcery */
@@ -1884,7 +1922,8 @@ int far Select_Starting_Spells(void)
                                 }
                                 if (found == 0) {
                                     for (k = 0; k < common_spell_picks[before_index + 1]; k++) {
-                                        if ((picked_spells[k] == SPELL_NONE && found == 0) || common_spell_picks[before_index + 1] == 1) {
+                                        if ((picked_spells[k] == SPELL_NONE && found == 0)
+                                            || common_spell_picks[before_index + 1] == 1) {
                                             picked_spells[k] = spell;
                                             found = 1;
                                         }
@@ -1911,7 +1950,8 @@ int far Select_Starting_Spells(void)
                                 }
                                 if (found == 0) {
                                     for (k = 0; k < uncommon_spell_picks[before_index + 1]; k++) {
-                                        if ((picked_spells[k + 10] == SPELL_NONE && found == 0) || uncommon_spell_picks[before_index + 1] == 1) {
+                                        if ((picked_spells[k + 10] == SPELL_NONE && found == 0)
+                                            || uncommon_spell_picks[before_index + 1] == 1) {
                                             picked_spells[k + 10] = spell;
                                             found = 1;
                                         }
@@ -1938,7 +1978,8 @@ int far Select_Starting_Spells(void)
                                 }
                                 if (found == 0) {
                                     for (k = 0; k < rare_spell_picks[before_index + 1]; k++) {
-                                        if ((picked_spells[k + 12] == SPELL_NONE && found == 0) || rare_spell_picks[before_index + 1] == 1) {
+                                        if ((picked_spells[k + 12] == SPELL_NONE && found == 0)
+                                            || rare_spell_picks[before_index + 1] == 1) {
                                             picked_spells[k + 12] = spell;
                                             found = 1;
                                         }
@@ -2012,7 +2053,8 @@ void far Add_Spell_Pick_Controls(void)
         if (common_spell_picks[before_index + 1] > 0 && common_spell_picks[before_index + 1] < 10) {
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240, top + j * 7 + 5, wizards_exe_name + 11, -1);
+                    new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240,
+                        top + j * 7 + 5, wizards_exe_name + 11, -1);
                     control++;
                 }
             }
@@ -2025,7 +2067,8 @@ void far Add_Spell_Pick_Controls(void)
             top = block * 51 + 39;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240, top + j * 7 + 5, wizards_exe_name + 11, -1);
+                    new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240,
+                        top + j * 7 + 5, wizards_exe_name + 11, -1);
                     control++;
                 }
             }
@@ -2037,7 +2080,8 @@ void far Add_Spell_Pick_Controls(void)
             top = block * 51 + 39;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240, top + j * 7 + 5, wizards_exe_name + 11, -1);
+                    new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240,
+                        top + j * 7 + 5, wizards_exe_name + 11, -1);
                     control++;
                 }
             }
@@ -2135,7 +2179,8 @@ void far Draw_Spell_Pick_Lists(void)
     int realm;
     int top;
     int spell;
-    int *picked_spells; /* player 0's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
+    /* player 0's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
+    int *picked_spells;
     int num_marked; /* counted but never read */
     int picked;
     int heading_tops[3] = { 26, 77, 128 };
@@ -2210,7 +2255,8 @@ void far Draw_Spell_Pick_Lists(void)
             Set_Font_Colors(3, realm_colors);
             Set_Font_Style_Shadow_Down(3, 15);
             Draw_String(167, heading_tops[block], text);
-            /* NEWGAME.LBX 48 to 50, which Select_Starting_Spells loads into new_game_pictures and the two globals after it */
+            /* NEWGAME.LBX 48 to 50, which Select_Starting_Spells loads into new_game_pictures and the two
+               globals after it */
             Draw_Picture(167, heading_picture_tops[block], (&new_game_pictures)[block]);
             num_marked = 0;
             for (i = 0; i < 2; i++) {
@@ -2385,9 +2431,11 @@ void far Set_Up_Preset_Wizard(int portrait)
         for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].sorcery_common_spells[i] = default_starting_spells.sorcery_common_spells[i];
         for (i = 0; i < uncommon_spell_picks[books]; i++)
-            starting_spells[0].sorcery_uncommon_rare_spells[i] = default_starting_spells.sorcery_uncommon_rare_spells[i];
+            starting_spells[0].sorcery_uncommon_rare_spells[i] =
+                default_starting_spells.sorcery_uncommon_rare_spells[i];
         if (rare_spell_picks[books] > 0)
-            starting_spells[0].sorcery_uncommon_rare_spells[2] = default_starting_spells.sorcery_uncommon_rare_spells[2];
+            starting_spells[0].sorcery_uncommon_rare_spells[2] =
+                default_starting_spells.sorcery_uncommon_rare_spells[2];
     }
     books = wizard_records[0].spell_books[REALM_CHAOS];
     if (books > 1) {

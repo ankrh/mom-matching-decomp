@@ -51,7 +51,8 @@ int far Battle_Unit_Resistance(struct Battle_Unit battle_unit, int realm)
     int resistance, unit;
     long enchantments;
 
-    enchantments = unit_list[battle_unit.unit_idx].enchantments | battle_unit.combat_enchantments | battle_unit.item_enchantments;
+    enchantments = unit_list[battle_unit.unit_idx].enchantments | battle_unit.combat_enchantments |
+        battle_unit.item_enchantments;
     resistance = battle_unit.resistance;
     unit = battle_unit.unit_idx;
     if (unit_list[unit].hero_idx > -1 &&
@@ -59,7 +60,8 @@ int far Battle_Unit_Resistance(struct Battle_Unit battle_unit, int realm)
         resistance += 30;
     if ((battle_unit.immunities & ABILITY_MAGIC_IMMUNITY) && realm >= 0)
         resistance += 30;
-    if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) && (realm == REALM_CHAOS || realm == REALM_DEATH))  /* against Chaos and Death */
+    /* against Chaos and Death */
+    if ((enchantments & ENCHANTMENT_RIGHTEOUSNESS) && (realm == REALM_CHAOS || realm == REALM_DEATH))
         resistance += 30;
     if (realm == REALM_CHAOS || realm == REALM_NATURE) {
         if (enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)
@@ -115,7 +117,8 @@ int far Attack_Immunity_Flags(int unit, int attack_mode)
  * Changed in CP 1.60 (W153FIX): a shot is made whenever the unit has a ranged attack, even at 0
  * Range.
  */
-void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_damage, int *attacker_damage, int ranged, int real_attack)
+void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_damage, int *attacker_damage,
+    int ranged, int real_attack)
 {
     int i;
     int new_damage[3];
@@ -140,7 +143,8 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
                    reads battle_units[i], and i is 3 after the loop above, not attacker. Fixed in
                    CP 1.60 (W744FIX). */
                 if (battle_units[i].ranged_attack_type / 10 == RANGED_KIND_MAGIC
-                    || (battle_units[attacker].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) {  /* a magical attack */
+                    || (battle_units[attacker].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) {
+                    /* a magical attack */
                     if (battle_units[attacker].mana > 6) {
                         battle_units[attacker].mana -= 3;
                         second_shot = 1;
@@ -150,7 +154,8 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
                     battle_units[attacker].ammo -= 1;  /* not "--", which compiles otherwise */
                 }
                 if (second_shot == 1) {
-                    Roll_Attack_Damage(attacker, battle_units[attacker].figures, defender, 2, new_damage, 0, real_attack);
+                    Roll_Attack_Damage(attacker, battle_units[attacker].figures, defender, 2, new_damage, 0,
+                        real_attack);
                     for (i = 0; i < 3; i++)
                         defender_damage[i] += new_damage[i];
                 }
@@ -167,14 +172,16 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
             for (i = 0; i < 3; i++)
                 defender_damage[i] += new_damage[i];
             /* Haste repeats Thrown and Breath, not Gaze (103 and up) */
-            if ((battle_units[attacker].combat_spells & COMBAT_SPELL_HASTE) && battle_units[attacker].ranged_attack_type < RANGED_STONING_GAZE) {
+            if ((battle_units[attacker].combat_spells & COMBAT_SPELL_HASTE) &&
+                battle_units[attacker].ranged_attack_type < RANGED_STONING_GAZE) {
                 Roll_Attack_Damage(attacker, battle_units[attacker].figures, defender, 1, new_damage, 0, real_attack);
                 for (i = 0; i < 3; i++)
                     defender_damage[i] += new_damage[i];
             }
         }
         /* the defender's Gaze, unless it is in Black Sleep, from the figures still standing */
-        if (!(battle_units[defender].combat_spells & COMBAT_SPELL_BLACK_SLEEP) && battle_units[defender].ranged_attack_type >= RANGED_STONING_GAZE) {
+        if (!(battle_units[defender].combat_spells & COMBAT_SPELL_BLACK_SLEEP) &&
+            battle_units[defender].ranged_attack_type >= RANGED_STONING_GAZE) {
             damage = 0;
             for (i = 0; i < 3; i++)
                 damage += defender_damage[i];
@@ -195,7 +202,8 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
             return;
         /* First Strike, unless the defender has Negate First Strike: the attacker's melee before
            the counter attack */
-        if ((battle_units[attacker].attack_flags & ABILITY_FIRST_STRIKE) && !(battle_units[defender].abilities & ABILITY_NEGATE_FIRST_STRIKE)) {
+        if ((battle_units[attacker].attack_flags & ABILITY_FIRST_STRIKE) &&
+            !(battle_units[defender].abilities & ABILITY_NEGATE_FIRST_STRIKE)) {
             /* BUG: an attacker with Fear holds back one of its own figures for each defending
                figure that fails to resist it, and a defender's Fear never stops the attacker's
                figures. Count_Feared_Figures(attacker, defender) counts the defender's figures that
@@ -209,7 +217,8 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
                (W746FIX). */
             for (i = 0; i < 3; i++)
                 lost_figures += attacker_damage[i] / battle_units[attacker].hit_points;
-            Roll_Attack_Damage(attacker, battle_units[attacker].figures - lost_figures, defender, 0, new_damage, 0, real_attack);
+            Roll_Attack_Damage(attacker, battle_units[attacker].figures - lost_figures, defender, 0,
+                new_damage, 0, real_attack);
             for (i = 0; i < 3; i++)
                 defender_damage[i] += new_damage[i];
         }
@@ -238,7 +247,8 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
             }
         }
         /* the attacker's melee, at once with the counter attack, by the figures the Gaze left */
-        if (!(battle_units[attacker].attack_flags & ABILITY_FIRST_STRIKE) || (battle_units[defender].abilities & ABILITY_NEGATE_FIRST_STRIKE)) {
+        if (!(battle_units[attacker].attack_flags & ABILITY_FIRST_STRIKE) ||
+            (battle_units[defender].abilities & ABILITY_NEGATE_FIRST_STRIKE)) {
             if (real_attack == 1)
                 lost_figures = Count_Feared_Figures(attacker, defender);  /* BUG: as with First Strike, an
                                                                              attacker with Fear holds back
@@ -249,12 +259,14 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
                                                                              (IW079). */
             gaze_damage += battle_units[attacker].front_figure_damage;
             lost_figures += gaze_damage / battle_units[attacker].hit_points;
-            Roll_Attack_Damage(attacker, battle_units[attacker].figures - lost_figures, defender, 0, new_damage, 0, real_attack);
+            Roll_Attack_Damage(attacker, battle_units[attacker].figures - lost_figures, defender, 0,
+                new_damage, 0, real_attack);
             for (i = 0; i < 3; i++)
                 defender_damage[i] += new_damage[i];
         }
         if (battle_units[attacker].combat_spells & COMBAT_SPELL_HASTE) {  /* a second melee */
-            Roll_Attack_Damage(attacker, battle_units[attacker].figures - lost_figures, defender, 0, new_damage, 0, real_attack);
+            Roll_Attack_Damage(attacker, battle_units[attacker].figures - lost_figures, defender, 0,
+                new_damage, 0, real_attack);
             for (i = 0; i < 3; i++)
                 defender_damage[i] += new_damage[i];
         }
@@ -279,16 +291,19 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
  * Changed in CP 1.60 (W496FIX): Death Immunity, like Magic Immunity, keeps a unit from taking
  * Create Undead's damage.
  */
-int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_mode, int *new_damage, int counter_attack, int heal_attacker)
+int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_mode, int *new_damage,
+    int counter_attack, int heal_attacker)
 {
-    int i, j, k, damage, distance_penalty, defense, attack_type, realm, strength, attack_flags, item_attack_flags, immunities, to_hit, unused;
+    int i, j, k, damage, distance_penalty, defense, attack_type, realm, strength, attack_flags,
+        item_attack_flags, immunities, to_hit, unused;
     int to_block, pending_damage, front_damage;
     int effect_damage[3];
     long enchantments;
     int modifier;
 
     front_damage = battle_units[defender].front_figure_damage;
-    enchantments = unit_list[battle_units[defender].unit_idx].enchantments | battle_units[defender].combat_enchantments | battle_units[defender].item_enchantments;
+    enchantments = unit_list[battle_units[defender].unit_idx].enchantments |
+        battle_units[defender].combat_enchantments | battle_units[defender].item_enchantments;
     unused = 0;  /* set here and per figure, never read */
     strength = 0;
     damage = 0;
@@ -334,13 +349,16 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
     for (i = 0; i < 3; i++)
         effect_damage[i] = 0;
     /* Invisibility, unless the attacker has Illusions Immunity */
-    if (((enchantments & ENCHANTMENT_INVISIBILITY) || (battle_units[defender].abilities & ABILITY_INVISIBILITY)) && !(battle_units[attacker].immunities & ABILITY_ILLUSIONS_IMMUNITY))
+    if (((enchantments & ENCHANTMENT_INVISIBILITY) ||
+        (battle_units[defender].abilities & ABILITY_INVISIBILITY)) &&
+        !(battle_units[attacker].immunities & ABILITY_ILLUSIONS_IMMUNITY))
         to_hit--;
     if (counter_attack == 1)  /* -1 To Hit for every two attacks the unit has taken this turn */
         to_hit -= battle_units[attacker].times_attacked / 2;
     /* only a flier, a counter attack or a unit with Thrown, Breath or Gaze reaches a Flying
        defender in melee */
-    if ((battle_units[defender].movement_flags & ABILITY_FLYING) && attack_mode == 0 && (battle_units[attacker].movement_flags & ABILITY_FLYING) == 0 && counter_attack != 1 &&
+    if ((battle_units[defender].movement_flags & ABILITY_FLYING) && attack_mode == 0 &&
+        (battle_units[attacker].movement_flags & ABILITY_FLYING) == 0 && counter_attack != 1 &&
         battle_units[attacker].ranged_attack_type < RANGED_THROWN)
         return;
     if (!(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY)) {
@@ -370,7 +388,8 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
     defense = Battle_Unit_Defense(defender, attack_type, immunities, attack_flags, realm);
     if (attack_flags & ABILITY_ELDRITCH_WEAPON)
         to_block--;
-    if (Battle_Unit_Within_City_Walls(defender) == 1 && Battle_Unit_Within_City_Walls(attacker) == 0 && combat_map->city_walls != 0) {
+    if (Battle_Unit_Within_City_Walls(defender) == 1 && Battle_Unit_Within_City_Walls(attacker) == 0 &&
+        combat_map->city_walls != 0) {
         if (Square_Has_Standing_City_Wall(battle_units[defender].x, battle_units[defender].y))
             defense += 3;
         else
@@ -379,7 +398,8 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
     for (i = 0; i < figures; i++) {
         if (!(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY)) {
             /* Dispel Evil, on Chaos and Death units, the more so on undead */
-            if ((attack_flags & ABILITY_DISPEL_EVIL) && (battle_units[defender].race == RACE_CHAOS || battle_units[defender].race == RACE_DEATH)) {
+            if ((attack_flags & ABILITY_DISPEL_EVIL) && (battle_units[defender].race == RACE_CHAOS ||
+                battle_units[defender].race == RACE_DEATH)) {
                 modifier = -4;
                 if (unit_list[battle_units[defender].unit_idx].mutations & MUTATION_UNDEAD)
                     modifier -= 5;
@@ -387,7 +407,8 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
                     effect_damage[2] += battle_units[defender].hit_points;
             }
             /* Stoning Touch, a point harder to resist from a Stoning item */
-            if ((attack_flags & ABILITY_STONING_TOUCH) && !(battle_units[defender].immunities & ABILITY_STONING_IMMUNITY)) {
+            if ((attack_flags & ABILITY_STONING_TOUCH) &&
+                !(battle_units[defender].immunities & ABILITY_STONING_IMMUNITY)) {
                 modifier = -abs(battle_units[attacker].ability_strength);
                 if (item_attack_flags & ABILITY_STONING_TOUCH)
                     modifier--;
@@ -420,8 +441,12 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
             /* BUG: Blur does not guard a unit that has Illusions Immunity, yet works against an
                attacker that has it. The test reads battle_units[defender].immunities, not
                battle_units[attacker].immunities. Fixed in CP 1.60 (W156FIX). */
-            if ((battle_units[defender].owner == combat_attacker && combat_wide_enchantments[COMBAT_WIDE_BLUR] > 0 && !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY)) ||
-                (battle_units[defender].owner == combat_defender && combat_wide_enchantments[COMBAT_WIDE_BLUR + 1] > 0 && !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY))) {
+            if ((battle_units[defender].owner == combat_attacker &&
+                combat_wide_enchantments[COMBAT_WIDE_BLUR] > 0 &&
+                !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY)) ||
+                (battle_units[defender].owner == combat_defender &&
+                combat_wide_enchantments[COMBAT_WIDE_BLUR + 1] > 0 &&
+                !(battle_units[defender].immunities & ABILITY_ILLUSIONS_IMMUNITY))) {
                 /* BUG: Blur stops fewer hits than its one in ten. Each hit it stops lowers damage,
                    the loop's bound, so the last hits go unrolled. Fixed in CP 1.60 (W156FIX). */
                 for (k = 0; k < damage; k++) {
@@ -436,10 +461,12 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
                 damage = 0;
         }
         /* Poison: a point of damage for each point of poison strength not resisted */
-        if ((battle_units[attacker].attack_flags & ABILITY_POISON) && !(battle_units[defender].immunities & ABILITY_POISON_IMMUNITY)) {
+        if ((battle_units[attacker].attack_flags & ABILITY_POISON) &&
+            !(battle_units[defender].immunities & ABILITY_POISON_IMMUNITY)) {
             for (j = 0; j < battle_units[attacker].poison_strength; j++) {
                 if (Roll_Resist(battle_units[defender], 0, -1) > 0) {
-                    if ((battle_units[attacker].abilities & ABILITY_CREATE_UNDEAD) && !(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY))
+                    if ((battle_units[attacker].abilities & ABILITY_CREATE_UNDEAD) &&
+                        !(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY))
                         effect_damage[1]++;
                     else
                         effect_damage[0]++;
@@ -455,14 +482,16 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
         while (battle_units[defender].hit_points <= damage + pending_damage) {
             damage -= battle_units[defender].hit_points;
             if (damage < 0) {
-                if ((battle_units[attacker].abilities & ABILITY_CREATE_UNDEAD) && !(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY))
+                if ((battle_units[attacker].abilities & ABILITY_CREATE_UNDEAD) &&
+                    !(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY))
                     new_damage[1] += battle_units[defender].hit_points + damage;
                 else
                     new_damage[0] += battle_units[defender].hit_points + damage;
                 pending_damage += damage;
                 damage = 0;
             } else {
-                if ((battle_units[attacker].abilities & ABILITY_CREATE_UNDEAD) && !(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY))
+                if ((battle_units[attacker].abilities & ABILITY_CREATE_UNDEAD) &&
+                    !(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY))
                     new_damage[1] += battle_units[defender].hit_points;
                 else
                     new_damage[0] += battle_units[defender].hit_points;
@@ -475,7 +504,8 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
                     damage = 0;
             }
         }
-        if ((battle_units[attacker].abilities & ABILITY_CREATE_UNDEAD) && !(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY))
+        if ((battle_units[attacker].abilities & ABILITY_CREATE_UNDEAD) &&
+            !(battle_units[defender].immunities & ABILITY_MAGIC_IMMUNITY))
             new_damage[1] += damage;
         else
             new_damage[0] += damage;
@@ -501,7 +531,8 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
     int defense, immune;
 
     immune = 0;  /* 1 Weapon Immunity, 2 immune */
-    enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+    enchantments = unit_list[battle_units[unit].unit_idx].enchantments |
+        battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     defense = battle_units[unit].defense;
     if ((immunities & battle_units[unit].immunities) & ABILITY_ILLUSIONS_IMMUNITY)
         immunities = immunities ^ ABILITY_ILLUSIONS_IMMUNITY;
@@ -603,7 +634,8 @@ void far Calc_Combat_Bonuses(int terrain)
         combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] = 2;
     for (i = 0; i < num_players; i++) {
         /* Eternal Night, unless Heavenly Light shines */
-        if (wizard_records[i].enchantments[GLOBAL_ETERNAL_NIGHT] > 0 && combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] != 2) {
+        if (wizard_records[i].enchantments[GLOBAL_ETERNAL_NIGHT] > 0 &&
+            combat_wide_enchantments[COMBAT_WIDE_TRUE_LIGHT + 1] != 2) {
             if (i == combat_attacker)
                 combat_wide_enchantments[COMBAT_WIDE_DARKNESS] = 3;
             else if (i == combat_defender)
@@ -623,12 +655,14 @@ void far Calc_Combat_Bonuses(int terrain)
         leadership = 0;
         if (battle_units[i].status != BATTLE_ACTIVE)
             continue;
-        if (terrain == 1 && battle_units[i].owner == combat_defender)
+        if (terrain == COMBAT_TERRAIN_CITY && battle_units[i].owner == combat_defender)
             battle_units[i].defense += 3;
         owner = battle_units[i].owner;
-        if ((battle_units[i].spell_abilities & ABILITY_HOLY_BONUS) && battle_units[i].ability_strength > holy_bonus[owner])
+        if ((battle_units[i].spell_abilities & ABILITY_HOLY_BONUS) &&
+            battle_units[i].ability_strength > holy_bonus[owner])
             holy_bonus[owner] = battle_units[i].ability_strength;
-        if ((battle_units[i].spell_abilities & ABILITY_RESISTANCE_TO_ALL) && battle_units[i].ability_strength > resistance_to_all_bonus[owner])
+        if ((battle_units[i].spell_abilities & ABILITY_RESISTANCE_TO_ALL) &&
+            battle_units[i].ability_strength > resistance_to_all_bonus[owner])
             resistance_to_all_bonus[owner] = battle_units[i].ability_strength;
         if (unit_list[battle_units[i].unit_idx].hero_idx < 0)
             continue;
@@ -699,7 +733,8 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
         } else {
             /* adjacent: a unit stronger at range than half its melee shoots, unless the target is
                immune to its missiles or magic */
-            if (battle_units[attacker].range > battle_units[attacker].melee / 2 && Battle_Unit_Has_Ranged_Attack(attacker)) {
+            if (battle_units[attacker].range > battle_units[attacker].melee / 2 &&
+                Battle_Unit_Has_Ranged_Attack(attacker)) {
                 if ((battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MISSILES
                     && (battle_units[target].immunities & ABILITY_MISSILES_IMMUNITY)) ||
                     (battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MAGIC
@@ -728,7 +763,8 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
             if (battle_units[attacker].moves < 0)
                 battle_units[attacker].moves = 0;
             /* a hero's or Caster's magical attack costs 3 mana, any other shot 1 ammo */
-            if ((unit_list[battle_units[attacker].unit_idx].hero_idx > -1 || (battle_units[attacker].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) &&
+            if ((unit_list[battle_units[attacker].unit_idx].hero_idx > -1 ||
+                (battle_units[attacker].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) &&
                 battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MAGIC) {
                 if (battle_units[attacker].mana > 3)
                     battle_units[attacker].mana -= 3;
@@ -746,7 +782,8 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
                 }
             }
         } else {
-            Animate_Melee_Attack(attacker, target, attacker_total, target_total, battle_units[target].x, battle_units[target].y);
+            Animate_Melee_Attack(attacker, target, attacker_total, target_total, battle_units[target].x,
+                battle_units[target].y);
             battle_units[attacker].moves -= (Calculate_Battle_Unit_Movement(attacker) + 1) / 2;
             if (battle_units[attacker].moves < 0)
                 battle_units[attacker].moves = 0;
@@ -757,12 +794,14 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
     /* a Wall Crusher of the attacking side breaks a standing city wall it strikes, 25% of the
        time from afar and 50% in melee, whether it aims at the wall or at a unit on it */
     wall_broken = 0;
-    if ((battle_units[attacker].abilities & ABILITY_WALL_CRUSHER) && battle_units[attacker].owner != combat_defender && Square_Has_Standing_City_Wall(x, y)) {
+    if ((battle_units[attacker].abilities & ABILITY_WALL_CRUSHER) &&
+        battle_units[attacker].owner != combat_defender && Square_Has_Standing_City_Wall(x, y)) {
         if (target == 99) {
             if (abs(battle_units[attacker].x - x) > 1 || abs(battle_units[attacker].y - y) > 1) {
                 if (Roll_Die(100) <= 25)
                     wall_broken = 1;
-                Animate_Ranged_Attack(attacker, target, target_total, x, y);  /* target_total unset, but unused for 99 */
+                /* target_total unset, but unused for 99 */
+                Animate_Ranged_Attack(attacker, target, target_total, x, y);
                 battle_units[attacker].moves -= 20;
                 /* LATENT BUG: a Caster's magical shot at a wall would cost ammo, not mana, and a
                    hero would lose its magical attack below 5 mana, not below 3. Unlike the shot at
@@ -804,7 +843,7 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
             }
         }
         if (wall_broken)
-            combat_map->wall_sections[y - 10][x - 5] = 2;
+            combat_map->wall_sections[y - 10][x - 5] = WALL_SECTION_BROKEN;
     }
     Set_Draw_To_Back_Page();
     Draw_Combat_Screen();
@@ -842,7 +881,8 @@ int far Battle_Unit_Distance(int unit, int other)
  */
 int far AI_Rate_Attack_Target(int unit, int target, int ranged)
 {
-    int strength, defense, score = -100, target_strength, distance_penalty, attack_type, realm, unused_item_attack_flags, attack_flags, immunities, to_hit;
+    int strength, defense, score = -100, target_strength, distance_penalty, attack_type, realm,
+        unused_item_attack_flags, attack_flags, immunities, to_hit;
     int wall_damage[3];
 
     /* a Flying target, out of reach of a unit that neither flies nor shoots */
@@ -850,10 +890,13 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
        has Thrown, Breath or Gaze, to melee a flier it cannot hit. The -200 test ignores ranged and
        asks only for ranged_attack_type -1, so rating a melee attack (ranged 0) such a unit escapes
        it. Fixed in CP 1.60 (W471FIX). */
-    if ((battle_units[target].movement_flags & ABILITY_FLYING) && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 && battle_units[unit].ranged_attack_type == RANGED_NONE)
+    if ((battle_units[target].movement_flags & ABILITY_FLYING) &&
+        (battle_units[unit].movement_flags & ABILITY_FLYING) == 0 &&
+        battle_units[unit].ranged_attack_type == RANGED_NONE)
         return -200;
 
-    target_strength = battle_units[target].range > battle_units[target].melee ? battle_units[target].range : battle_units[target].melee;
+    target_strength = battle_units[target].range > battle_units[target].melee ? battle_units[target].range :
+        battle_units[target].melee;
     attack_flags = battle_units[unit].attack_flags;
     /* to_hit, and the melee item_attack_flags, are worked out as for an attack but never used */
     to_hit = battle_units[unit].to_hit;
@@ -892,7 +935,9 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
 
     /* at a node (or fallen temple), a defender goes for units that can Meld With Node; else a unit
        shuns targets too weak to hurt it. unit < 40 always holds: there are at most 36 battle units */
-    if (combat_map->structure >= STRUCTURE_SORCERY_NODE && score > 0 && unit < 40 && battle_units[unit].owner == combat_defender && (battle_units[target].abilities & ABILITY_MELD_WITH_NODE))
+    if (combat_map->structure >= STRUCTURE_SORCERY_NODE && score > 0 && unit < 40 &&
+        battle_units[unit].owner == combat_defender &&
+        (battle_units[target].abilities & ABILITY_MELD_WITH_NODE))
         score += 3;
     else if (score > 0 && unit < 40 && battle_units[unit].defense / 2 > target_strength)
         score -= 10;
@@ -902,22 +947,30 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
 
     /* City Walls: in melee, an attacker that cannot fly or pass them shuns targets on a standing
        wall, save one in the gate (8, 12) which it favours, and those at (6-7, 11-12) */
-    if ((ai_wall_flags & AI_WALLS_CITY_WALLS) && ranged == 0 && battle_units[unit].owner == combat_attacker && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0
-        && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL) == 0 && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0 && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0) {
+    if ((ai_wall_flags & AI_WALLS_CITY_WALLS) && ranged == 0 &&
+        battle_units[unit].owner == combat_attacker &&
+        (battle_units[unit].movement_flags & ABILITY_FLYING) == 0
+        && (battle_units[unit].abilities & ABILITY_NON_CORPOREAL) == 0 &&
+        (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0 &&
+        (battle_units[unit].movement_flags & ABILITY_MERGING) == 0) {
         if (Square_Has_Standing_City_Wall(battle_units[target].x, battle_units[target].y) > 0) {
             if (battle_units[target].x != 8 || battle_units[target].y != 12)
                 score = -20;
             else
                 score += 5;
         }
-        if ((battle_units[target].x == 6 || battle_units[target].x == 7) && (battle_units[target].y == 11 || battle_units[target].y == 12))
+        if ((battle_units[target].x == 6 || battle_units[target].x == 7) &&
+            (battle_units[target].y == 11 || battle_units[target].y == 12))
             score = -20;
     }
 
     /* Wall of Fire: in melee, an attacker shuns a target inside it when a roll of the wall's fire
        on itself does more than 1 damage */
-    if ((ai_wall_flags & AI_WALLS_WALL_OF_FIRE) && ranged == 0 && battle_units[unit].owner == combat_attacker && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0
-        && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0 && (battle_units[unit].movement_flags & ABILITY_MERGING) == 0
+    if ((ai_wall_flags & AI_WALLS_WALL_OF_FIRE) && ranged == 0 &&
+        battle_units[unit].owner == combat_attacker &&
+        (battle_units[unit].movement_flags & ABILITY_FLYING) == 0
+        && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0 &&
+        (battle_units[unit].movement_flags & ABILITY_MERGING) == 0
         && Battle_Unit_Within_City_Walls(target) == 1 && Battle_Unit_Within_City_Walls(unit) == 0) {
         Roll_Spell_Damage(SPELL_FIREBALL, unit, wall_damage, 0);
         if (wall_damage[0] > 1)

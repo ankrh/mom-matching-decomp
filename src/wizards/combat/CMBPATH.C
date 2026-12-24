@@ -1,8 +1,10 @@
 #include "GLOBALS.H"
 int *combat_path_reverse_cells; /* path cells from destination back to start; reuses combat_move_costs's memory */
-int combat_path_neighbor_offsets[8] = {-20, 20, 22, -22, -21, 21, -1, 1}; /* cell index offsets: 4 diagonals, then 4 straight */
+/* cell index offsets: 4 diagonals, then 4 straight */
+int combat_path_neighbor_offsets[8] = {-20, 20, 22, -22, -21, 21, -1, 1};
 int combat_path_left_edge_offsets[8] = {-20, -1000, 22, -1000, -21, 21, -1000, 1}; /* for column 0; -1000 off the map */
-int combat_path_right_edge_offsets[8] = {-1000, 20, -1000, -22, -21, 21, -1, -1000}; /* for column 20; -1000 off the map */
+/* for column 20; -1000 off the map */
+int combat_path_right_edge_offsets[8] = {-1000, 20, -1000, -22, -21, 21, -1, -1000};
 
 /* Finds the cheapest combat path from (from_x, from_y) to (to_x, to_y) over combat_move_costs, a diagonal
    step costing 1 more: its squares after the start in combat_path_x and combat_path_y, their number in

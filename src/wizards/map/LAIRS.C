@@ -7,7 +7,9 @@ int found_items_plane;
 int found_items_y;
 int found_items_x;
 int found_items_at_square;    /* 1 while placing items found at a map square */
-char *lair_site_names[11] = {"tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ruins", "fallen temple"}; /* by Lair_Site type */
+/* by Lair_Site type */
+char *lair_site_names[11] = {"tower", "chaos node", "nature node", "sorcery node", "mysterious cave",
+    "dungeon", "ancient temple", "abandoned keep", "monster lair", "ruins", "fallen temple"};
 char *lair_site_articles[11] = {"a", "a", "a", "a", "a", "a", "an", "an", "a", "some", "a"}; /* by Lair_Site type */
 
 /* Returns the index of the standing lair on map square x, y of plane, or -1 if there is none. */
@@ -488,7 +490,8 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
 /* Shows text in the treasure box beside picture (with its colors cycling when color_cycle is 1), with
    Yes/No buttons when has_buttons is 1, until a pick. Returns 1 for Yes, 0 for No or a click elsewhere.
    x and y are never used; picture_x and picture_y are stored but Draw_Treasure_Box draws at a fixed place. */
-int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, int picture_x, int picture_y, int has_buttons,
+int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, int picture_x, int picture_y,
+    int has_buttons,
                   int color_cycle)
 {
     register int bottom_y;
@@ -646,8 +649,10 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
         if (roll < 75) {
             realm = Lair_Spell_Book_Realm(lair);
             ok = 1;
-            if (realm == REALM_LIFE && wizard_records[player].spell_books[REALM_DEATH] > 0) ok = 0;    /* Life, not with Death */
-            if (realm == REALM_DEATH && wizard_records[player].spell_books[REALM_LIFE] > 0) ok = 0;    /* Death, not with Life */
+            /* Life, not with Death */
+            if (realm == REALM_LIFE && wizard_records[player].spell_books[REALM_DEATH] > 0) ok = 0;
+            /* Death, not with Life */
+            if (realm == REALM_DEATH && wizard_records[player].spell_books[REALM_LIFE] > 0) ok = 0;
             if (ok == 1) {
                 Add_Spell_Book(player, realm);
                 books_and_retorts[*given] = realm;
@@ -701,8 +706,10 @@ int far Lair_Spell_Book_Realm(int lair)
     case LAIR_CHAOS_NODE: realm = REALM_CHAOS; break;
     case LAIR_NATURE_NODE: realm = REALM_NATURE; break;
     case LAIR_SORCERY_NODE: realm = REALM_SORCERY; break;
-    case LAIR_ANCIENT_TEMPLE: case LAIR_FALLEN_TEMPLE: realm = REALM_LIFE; break;              /* ancient and fallen temple */
-    case LAIR_DUNGEON: case LAIR_ABANDONED_KEEP: case LAIR_RUINS: realm = REALM_DEATH; break;       /* dungeon, abandoned keep, ancient ruins */
+    /* ancient and fallen temple */
+    case LAIR_ANCIENT_TEMPLE: case LAIR_FALLEN_TEMPLE: realm = REALM_LIFE; break;
+    /* dungeon, abandoned keep, ancient ruins */
+    case LAIR_DUNGEON: case LAIR_ABANDONED_KEEP: case LAIR_RUINS: realm = REALM_DEATH; break;
     default: realm = Roll_Die(5) - 1; break;
     }
     return realm;

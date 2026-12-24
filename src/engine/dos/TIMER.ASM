@@ -18,7 +18,8 @@ _DATA   ENDS
 
 TIMER_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:TIMER_TEXT, DS:DGROUP
-        PUBLIC  _Mark_Time, _Ticks_Since_Mark, _Wait_Ticks_After_Mark, _Unused_Pause_Ticks_Or_Input, _Wait_For_Vertical_Retrace
+        PUBLIC  _Mark_Time, _Ticks_Since_Mark, _Wait_Ticks_After_Mark, _Unused_Pause_Ticks_Or_Input
+        PUBLIC  _Wait_For_Vertical_Retrace
 
 ; void far Mark_Time(void)
 ;

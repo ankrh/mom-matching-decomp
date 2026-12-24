@@ -17,7 +17,8 @@ void far Unused_Frame_Hook_3(void)
 {
 }
 
-/* Empty stub: the overland main screen's input loop (Run_Main_Screen) calls it each frame it draws, before the page flip. */
+/* Empty stub: the overland main screen's input loop (Run_Main_Screen) calls it each frame it draws, before
+   the page flip. */
 void far Empty_Main_Screen_Frame_Hook(void)
 {
 }

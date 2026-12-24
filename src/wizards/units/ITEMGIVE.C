@@ -106,7 +106,8 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
                 if (item_list[pool[i]].type == ITEM_SWORD || item_list[pool[i]].type == ITEM_MACE ||
                     item_list[pool[i]].type == ITEM_AXE) {
                     worth = item_list[pool[i]].cost;
-                    if (item_list[pool[i]].type == ITEM_AXE && unit_types[unit_type].ranged_attack_type != RANGED_THROWN)
+                    if (item_list[pool[i]].type == ITEM_AXE &&
+                        unit_types[unit_type].ranged_attack_type != RANGED_THROWN)
                         worth = 0;
                     if ((item_list[pool[i]].spell_skill > 0 || item_list[pool[i]].spell_save > 0) &&
                         hero_stats[player][unit_type].caster == 0)
@@ -127,7 +128,8 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
                     worth = item_list[pool[i]].cost;
                     if (item_list[pool[i]].type == ITEM_BOW)
                         worth += 2000;
-                    if (item_list[pool[i]].type == ITEM_AXE && unit_types[unit_type].ranged_attack_type != RANGED_THROWN)
+                    if (item_list[pool[i]].type == ITEM_AXE &&
+                        unit_types[unit_type].ranged_attack_type != RANGED_THROWN)
                         worth = 0;
                     if ((item_list[pool[i]].spell_skill > 0 || item_list[pool[i]].spell_save > 0) &&
                         hero_stats[player][unit_type].caster == 0)
@@ -147,7 +149,8 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
                     item_list[pool[i]].type == ITEM_AXE || item_list[pool[i]].type == ITEM_STAFF ||
                     item_list[pool[i]].type == ITEM_WAND) {
                     worth = item_list[pool[i]].cost;
-                    if (item_list[pool[i]].type == ITEM_AXE && unit_types[unit_type].ranged_attack_type != RANGED_THROWN)
+                    if (item_list[pool[i]].type == ITEM_AXE &&
+                        unit_types[unit_type].ranged_attack_type != RANGED_THROWN)
                         worth = 0;
                     if (worth > best_worth) {
                         best = i;

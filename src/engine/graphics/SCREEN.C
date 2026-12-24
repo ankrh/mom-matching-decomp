@@ -19,9 +19,10 @@ int clip_top = 0;
 int clip_right = 319;
 int clip_bottom = 199;
 /* At start-up, sets up EMM, the unchained 256-colour screen, the fonts from font_file, the sound drivers (as
-   Init_Sound_Drivers takes them) and the mouse or keyboard input (Init_Input's input_mode), then seeds the random numbers and
-   leaves drawing on the back page; input_mode -1 asks for defaults. */
-void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *font_file, int music_drv, int music_io, int music_irq,
+   Init_Sound_Drivers takes them) and the mouse or keyboard input (Init_Input's input_mode), then seeds the
+   random numbers and leaves drawing on the back page; input_mode -1 asks for defaults. */
+void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *font_file, int music_drv,
+    int music_io, int music_irq,
     int music_dma, int digi_drv, int digi_io, int digi_irq, int digi_dma)
 {
     Startup_Hook();
@@ -37,15 +38,17 @@ void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *fon
         Init_Input(1);
     } else {
         Load_Font_File(font_file);
-        Init_Sound_Drivers(music_drv, sound_mode, music_io, music_irq, music_dma, digi_drv, digi_io, digi_irq, digi_dma);
+        Init_Sound_Drivers(music_drv, sound_mode, music_io, music_irq, music_dma, digi_drv, digi_io,
+            digi_irq, digi_dma);
         Init_Input(input_mode);
     }
     Seed_Random_From_Timer();
     Set_Draw_To_Back_Page();
 }
 
-/* Init_Graphics_Sound_And_Input without setting the screen mode: sets up EMM, the fonts from font_file, the music driver music_drv
-   in sound_mode and the input, then seeds the random numbers; input_mode -1 asks for defaults. Nothing calls it. */
+/* Init_Graphics_Sound_And_Input without setting the screen mode: sets up EMM, the fonts from font_file, the
+   music driver music_drv in sound_mode and the input, then seeds the random numbers; input_mode -1 asks for
+   defaults. Nothing calls it. */
 void far Unused_Init_Sound_And_Input(int input_mode, int music_drv, int sound_mode, char *font_file)
 {
     Startup_Hook();
@@ -73,9 +76,11 @@ void far Load_Font_File(char *font_file)
     int i;
     strcpy(font_file_name, font_file);
     fonts_seg = Load_LBX_Entry(font_file, 0);
-    (&fonts_seg)[1] = Load_LBX_Entry(font_file, 1);    /* entry 1 into unused_fonts_entry_1_seg, the word after fonts_seg */
+    /* entry 1 into unused_fonts_entry_1_seg, the word after fonts_seg */
+    (&fonts_seg)[1] = Load_LBX_Entry(font_file, 1);
     /* Sizes in paragraphs of 16 bytes. */
-    palette_buffer_seg = Allocate_Far_Space(0x15c);     /* a palette entry: colours, colour sets, cursors, remap specs */
+    /* a palette entry: colours, colour sets, cursors, remap specs */
+    palette_buffer_seg = Allocate_Far_Space(0x15c);
     palette_seg = Allocate_Far_Space(0x40);             /* 300h colour bytes, then 100h flags */
     palette_flags_seg = palette_seg + 0x30;
     saved_palette_seg = Allocate_Far_Space(0x30);
@@ -251,7 +256,8 @@ void far Clip_And_Draw_Line(int x1, int y1, int x2, int y2, int mode, int color,
 
 /* Draws the outline of the rectangle from (x1, y1) to (x2, y2): top and left edges in top_left_color,
    bottom and right in bottom_right_color. Unclipped. Nothing calls it. */
-void far Unused_Draw_Two_Color_Outline(register int x1, register int y1, int x2, int y2, int top_left_color, int bottom_right_color)
+void far Unused_Draw_Two_Color_Outline(register int x1, register int y1, int x2, int y2, int top_left_color,
+    int bottom_right_color)
 {
     VGA_Draw_Line(x1, y1, x2, y1, top_left_color);
     VGA_Draw_Line(x1, y1, x1, y2, top_left_color);
@@ -283,8 +289,9 @@ void far Unused_Draw_Clip_Sized_Outline(register int x, register int y, int widt
     Draw_Clipped_Line(right, y + 1, right, bottom, color);
 }
 
-/* Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as Unused_Three_Button_Dialog's frame, title and buttons have:
-   Unused_Draw_Two_Color_Outline's outline in the outer colours and, one pixel in, another in the inner colours. Unclipped. */
+/* Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as Unused_Three_Button_Dialog's
+   frame, title and buttons have: Unused_Draw_Two_Color_Outline's outline in the outer colours and, one
+   pixel in, another in the inner colours. Unclipped. */
 void far Draw_Double_Outline(register int x1, register int y1, int x2, int y2, int outer_top_left_color,
     int inner_top_left_color, int outer_bottom_right_color, int inner_bottom_right_color)
 {
@@ -305,7 +312,8 @@ void far Draw_Double_Outline(register int x1, register int y1, int x2, int y2, i
 /* Treats the rectangle from (x1, y1) to (x2, y2) by mode: 0 nothing, 1 fill in colour arg1, 3 darken (remap
    table 0), 15 remap through table arg1, 5, 7 and 13 the colour fills of the routines called (arg1-arg4 theirs),
    16 grey from colour arg1 on. Callers pass only the args their mode uses, so it has no full prototype. */
-void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1, int arg2, int arg3, int arg4)
+void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1,
+int arg2, int arg3, int arg4)
 {
     switch (mode) {
     case 0: break;

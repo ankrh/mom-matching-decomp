@@ -163,7 +163,8 @@ struct Unit_Spell item_enchantment_table[21] = {
     {"Giant Strength", POWER_GIANT_STRENGTH, 20, 0, 575},
     {"Merging", POWER_MERGING, 18, 0, 576}
 };
-char *unit_level_names[6] = {"Recruit", "Regular", "Veteran", "Elite", "Ultra Elite", "Champion"}; /* by level: Recruit to Ultra Elite, then Champion */
+/* by level: Recruit to Ultra Elite, then Champion */
+char *unit_level_names[6] = {"Recruit", "Regular", "Veteran", "Elite", "Ultra Elite", "Champion"};
 char *hero_level_names[9] = {"Hero", "Myrmidon", "Captain", "Commander", "Champion", "Lord", "Grand Lord",
     "Super Hero", "Demi-God"}; /* by level: Hero to Demi-God */
 /* Fills list with unit unit's experience level, a hero's items, abilities and enchantments for the
@@ -605,7 +606,8 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         if (battle_unit->ranged_attack_type == ranged_attack_abilities[i].ranged_attack_type) {
             strcpy(list->names[n], ranged_attack_abilities[i].name);
             value = battle_unit->range;
-            if (ranged_attack_abilities[i].ranged_attack_type == RANGED_STONING_GAZE || ranged_attack_abilities[i].ranged_attack_type == RANGED_DEATH_GAZE) {
+            if (ranged_attack_abilities[i].ranged_attack_type == RANGED_STONING_GAZE ||
+                ranged_attack_abilities[i].ranged_attack_type == RANGED_DEATH_GAZE) {
                 value = battle_unit->ability_strength;
             }
             itoa(value, buf, 10);
@@ -831,7 +833,8 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
         if (battle_unit->ranged_attack_type == ranged_attack_abilities[i].ranged_attack_type) {
             strcpy(list->names[n], ranged_attack_abilities[i].name);
             value = battle_unit->range;
-            if (ranged_attack_abilities[i].ranged_attack_type == RANGED_STONING_GAZE || ranged_attack_abilities[i].ranged_attack_type == RANGED_DEATH_GAZE) {
+            if (ranged_attack_abilities[i].ranged_attack_type == RANGED_STONING_GAZE ||
+                ranged_attack_abilities[i].ranged_attack_type == RANGED_DEATH_GAZE) {
                 value = battle_unit->ability_strength;
             }
             itoa(value, buf, 10);

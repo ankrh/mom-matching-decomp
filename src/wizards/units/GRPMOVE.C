@@ -380,7 +380,8 @@ void far List_Group_Units_To_Move(int *num_units, int *units)
             count++;
         }
         count = num_transports;
-        if (Find_City_On_Square(unit_list[cur_group_units[0].unit].x, unit_list[cur_group_units[0].unit].y, unit_list[cur_group_units[0].unit].plane) == -1) {
+        if (Find_City_On_Square(unit_list[cur_group_units[0].unit].x, unit_list[cur_group_units[0].unit].y,
+            unit_list[cur_group_units[0].unit].plane) == -1) {
             for (i = 0; i < 9; i++)
                 need_transport[i] = -1;
             num_need = List_Units_Needing_Transport(num_cur_group_units, group_units, need_transport);

@@ -50,7 +50,8 @@ cs_columns_left EQU     <word ptr cs:L16450>
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map mask at the
 ; last column's plane.
 _Draw_Clipped_Frame PROC FAR
-        ARG     pic_x:WORD, pic_y:WORD, pic_width:WORD, pic_height:WORD, skip_columns:WORD, skip_rows:WORD, frame_off:WORD, frame_seg:WORD
+        ARG     pic_x:WORD, pic_y:WORD, pic_width:WORD, pic_height:WORD, \
+                skip_columns:WORD, skip_rows:WORD, frame_off:WORD, frame_seg:WORD
         push    bp
         mov     bp, sp
         push    si
@@ -451,7 +452,8 @@ _Draw_Clipped_Frame ENDP
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK, the graphics controller's
 ; at GC_READ_MAP, and both registers at the last column's plane.
 _Draw_Clipped_Remap_Frame PROC FAR
-        ARG     pic_x:WORD, pic_y:WORD, pic_width:WORD, pic_height:WORD, skip_columns:WORD, skip_rows:WORD, frame_off:WORD, frame_seg:WORD
+        ARG     pic_x:WORD, pic_y:WORD, pic_width:WORD, pic_height:WORD, \
+                skip_columns:WORD, skip_rows:WORD, frame_off:WORD, frame_seg:WORD
         push    bp
         mov     bp, sp
         push    si

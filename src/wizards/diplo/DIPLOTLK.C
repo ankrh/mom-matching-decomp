@@ -63,7 +63,8 @@ int far Run_Wizard_Initiated_Diplomacy(void)
     message_variant = -1;
     /* a proposal: the screen opens on the wizard's greeting (42) and the proposal follows a click;
        the test of 47, already in the range, is the game's own */
-    if ((cur_message >= MESSAGE_PROPOSES_WIZARD_PACT && cur_message <= MESSAGE_BEGS_FOR_PEACE) || cur_message == MESSAGE_OFFERS_GOLD_FOR_WAR || cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD) {
+    if ((cur_message >= MESSAGE_PROPOSES_WIZARD_PACT && cur_message <= MESSAGE_BEGS_FOR_PEACE)
+        || cur_message == MESSAGE_OFFERS_GOLD_FOR_WAR || cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD) {
         proposal_message = cur_message;
         cur_message = MESSAGE_GREETS_WARMLY;
         diplomacy_mode = DIPLOMACY_PROPOSAL;
@@ -94,7 +95,8 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                             Make_Peace_Treaty(0, diplomacy_wizard);
                             if (wizard_records[0].relations[diplomacy_wizard] < 80)
                                 wizard_records[0].relations[diplomacy_wizard] += 20;
-                            wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
+                            wizard_records[diplomacy_wizard].relations[0] =
+                                wizard_records[0].relations[diplomacy_wizard];
                             Lower_Diplomacy_Interest(0, diplomacy_wizard);
                             Lower_Diplomacy_Interest(0, diplomacy_wizard);
                         }
@@ -105,7 +107,9 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                            Get_Proposal_Reply offers incentive_gold and incentive_spell only after a
                            refusal, but returns 0 for an acceptance either way, and this pays them on
                            any 0. Fixed in CP 1.60 (W077DIPL). */
-                        if (cur_message == MESSAGE_PROPOSES_WIZARD_PACT || cur_message == MESSAGE_PROPOSES_ALLIANCE || cur_message == MESSAGE_PROPOSES_PEACE) {
+                        if (cur_message == MESSAGE_PROPOSES_WIZARD_PACT
+                            || cur_message == MESSAGE_PROPOSES_ALLIANCE
+                            || cur_message == MESSAGE_PROPOSES_PEACE) {
                             Add_Gold(human_player, wizard_records[0].incentive_gold[diplomacy_wizard]);
                             if (wizard_records[0].incentive_spell[diplomacy_wizard] != SPELL_NONE)
                                 Learn_Diplomacy_Spell(0, wizard_records[0].incentive_spell[diplomacy_wizard]);
@@ -208,7 +212,9 @@ int far Computer_Wizard_Diplomacy(void)
             /* talks more often at the harder difficulties */
             if (Roll_Die(15 - game_difficulty * 2) != 1) continue;
             if (wizard_records[wizard].contacted[other_wizard] != 1) continue;
-            mood = wizard_records[wizard].hidden_relations[other_wizard] + wizard_records[wizard].relations[other_wizard] + personality_relation_bonus[wizard_records[other_wizard].personality];
+            mood = wizard_records[wizard].hidden_relations[other_wizard]
+                + wizard_records[wizard].relations[other_wizard]
+                + personality_relation_bonus[wizard_records[other_wizard].personality];
             score = mood + Roll_Die(100);
             score = score + (Roll_Die(5) + 3) * game_difficulty;
             if (wizard_records[wizard].treaty[other_wizard] == TREATY_WIZARD_PACT)
@@ -216,12 +222,14 @@ int far Computer_Wizard_Diplomacy(void)
             if (wizard_records[wizard].treaty[other_wizard] == TREATY_ALLIANCE)
                 score += 20;
             /* BUG: two allied computer wizards whose talks go best drop their alliance to a wizard
-               pact. With score plus treaty_interest over 150 and an alliance, the first test (treaty != TREATY_ALLIANCE)
-               fails and the second (treaty != TREATY_WIZARD_PACT) passes, so Set_Treaty sets a pact.
+               pact. With score plus treaty_interest over 150 and an alliance, the first test (treaty !=
+               TREATY_ALLIANCE) fails and the second (treaty != TREATY_WIZARD_PACT) passes, so Set_Treaty sets a pact.
                Fixed in CP 1.60 (W078DIPL). */
-            if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != TREATY_ALLIANCE) {
+            if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150
+                && wizard_records[wizard].treaty[other_wizard] != TREATY_ALLIANCE) {
                 Set_Treaty(wizard, other_wizard, TREATY_ALLIANCE);
-            } else if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150 && wizard_records[wizard].treaty[other_wizard] != TREATY_WIZARD_PACT) {
+            } else if (score + wizard_records[wizard].treaty_interest[other_wizard] > 150
+                && wizard_records[wizard].treaty[other_wizard] != TREATY_WIZARD_PACT) {
                 Set_Treaty(wizard, other_wizard, TREATY_WIZARD_PACT);
             } else if (wizard_records[wizard].exchange_interest[other_wizard] + 80 < score) {
                 num_wizard_lacks = List_Exchange_Spells(wizard, other_wizard, 1, tradable_spells);
@@ -243,7 +251,8 @@ int far Computer_Wizard_Diplomacy(void)
                and their mood plays no part. The test adds message_variant, the diplomacy screen's last
                message variant (-1 to 14), to peace_interest where score is meant.
                Fixed in CP 1.60 (W078DIPL). */
-            if (wizard_records[wizard].treaty[other_wizard] == TREATY_WAR && message_variant + wizard_records[wizard].peace_interest[other_wizard] > 100)
+            if (wizard_records[wizard].treaty[other_wizard] == TREATY_WAR
+                && message_variant + wizard_records[wizard].peace_interest[other_wizard] > 100)
                 Make_Peace_Treaty(wizard, other_wizard);
             Lower_Diplomacy_Interest(wizard, other_wizard);
             Lower_Diplomacy_Interest(wizard, other_wizard);
@@ -258,10 +267,12 @@ int far Computer_Wizard_Diplomacy(void)
     for (wizard = 1; wizard < num_players; wizard++) {
         for (other_wizard = 1; other_wizard < num_players; other_wizard++) {
             if (wizard_fortresses[wizard].active != 1) continue;
-            if (wizard_fortresses[other_wizard].active == 1 && wizard_records[wizard].treaty[other_wizard] == TREATY_ALLIANCE) {
+            if (wizard_fortresses[other_wizard].active == 1
+                && wizard_records[wizard].treaty[other_wizard] == TREATY_ALLIANCE) {
                 for (enemy = 1; enemy < num_players; enemy++) {
                     if (wizard_fortresses[enemy].active == 1 && enemy != wizard && enemy != other_wizard
-                        && wizard_records[enemy].treaty[wizard] == TREATY_WAR && wizard_records[enemy].treaty[other_wizard] != TREATY_WAR)
+                        && wizard_records[enemy].treaty[wizard] == TREATY_WAR
+                        && wizard_records[enemy].treaty[other_wizard] != TREATY_WAR)
                         Declare_War(other_wizard, enemy);
                 }
             }
@@ -353,13 +364,15 @@ int far Get_Proposal_Reply(void)
         Set_Text_Background_Color(187);
         reply = Run_List_Menu(38, text_height + 133, 245, "", menu_options[0], 100, &reply, 0, 15, 11, 0, 0, 0, -1);
         if ((reply == 1 || reply == -1)
-            && (wizard_records[0].incentive_spell[diplomacy_wizard] != SPELL_NONE || wizard_records[0].incentive_gold[diplomacy_wizard] != 0)) {
+            && (wizard_records[0].incentive_spell[diplomacy_wizard] != SPELL_NONE
+            || wizard_records[0].incentive_gold[diplomacy_wizard] != 0)) {
             wording = Roll_Die(2);
             if (wording == 1)
                 strcpy(message_text, "What if we were to also offer ");
             else
                 strcpy(message_text, "Perhaps you would reconsider if we also provided ");
-            Append_Incentive_Text(wizard_records[0].incentive_spell[diplomacy_wizard], wizard_records[0].incentive_gold[diplomacy_wizard]);
+            Append_Incentive_Text(wizard_records[0].incentive_spell[diplomacy_wizard],
+                wizard_records[0].incentive_gold[diplomacy_wizard]);
             if (wording == 1)
                 strcat(message_text, " as an incentive");
             strcat(message_text, "?");
@@ -514,7 +527,8 @@ void far Build_Diplomacy_Message(int message, int wizard)
                 break;
             case DIPLOMSG_A_OR_AN:
                 message_text[pos] = 0;
-                strcat(message_text, Indefinite_Article((int)unit_types[wizard_records[0].diplomacy_subject[wizard]].name));
+                strcat(message_text,
+                    Indefinite_Article((int)unit_types[wizard_records[0].diplomacy_subject[wizard]].name));
                 pos = strlen(message_text);
                 break;
             case DIPLOMSG_TREATY:

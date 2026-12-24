@@ -20,11 +20,10 @@ int far Carry_Out_Unit_Orders(int owner)
             case ORDER_MELD: Carry_Out_Meld_Order(i); break;
             case ORDER_PURIFY: break;
             case ORDER_SETTLE: Carry_Out_Create_Outpost_Order(i); break;
-            /* ORDER_BUILD_ROAD and ORDER_GO_TO jump to ORDER_MOVE's call: the cases' code is in this order in the bytes */
-            case ORDER_BUILD_ROAD: Start_Road_Building(i); goto action;
-            case ORDER_GO_TO: goto action;
+            case ORDER_BUILD_ROAD: Start_Road_Building(i); Continue_Unit_Move(i); break;
+            case ORDER_GO_TO: Continue_Unit_Move(i); break;
             case ORDER_AI_WAIT: Count_Down_AI_Wait(i); break;
-            case ORDER_MOVE: action: Continue_Unit_Move(i); break;
+            case ORDER_MOVE: Continue_Unit_Move(i); break;
             }
         }
     }

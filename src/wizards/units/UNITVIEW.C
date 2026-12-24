@@ -21,7 +21,7 @@ int ability_name_controls[8];
 int ability_picture_controls[8];
 int unit_item_picture_buf;
 int unit_view_unit;
-int unit_view_mode;     /* 0 a city's build choice, 1 overland (Ok, Dismiss), 2 combat (no buttons) */
+int unit_view_mode;     /* UNIT_VIEW_ constants */
 int unit_view_y;
 int unit_view_x;
 /* Opens the unit view of a unit in combat at screen x, y, in place (left, top, right, bottom go
@@ -34,7 +34,8 @@ void far Run_Combat_Unit_View(int x, int y, int left, int top, int right, int bo
     if (unit_list[unit].unit_type > UNIT_HERO_CHOSEN)   /* past the 35 heroes: a normal unit's figure */
         Load_Unit_Figure_Picture(unit, 0);
     else
-        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
+        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT",
+            unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     unit_view_no_zoom = 1;
     Run_Unit_View(x, y, left, top, right, bottom, mode, unit);
     Undo_Space_To_Mark(screen_space);
@@ -54,17 +55,20 @@ void far Run_Overland_Unit_View(int x, int y, int left, int top, int right, int 
     if (unit_list[unit].unit_type > UNIT_HERO_CHOSEN)   /* past the 35 heroes: a normal unit's figure */
         Load_Unit_Figure_Picture(unit, 0);
     else
-        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
+        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT",
+            unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     Run_Unit_View(x, y, left, top, right, bottom, mode, unit);
     Undo_Space_To_Mark(screen_space);
     Load_Pictures_For_Overland();
 }
 
 /* Runs the unit view of a unit at screen x, y (mode as unit_view_mode), zooming out from the rectangle
-   left, top, right, bottom unless unit_view_no_zoom: its items' popups, turning off its enchantments, Dismiss/Disband. */
+   left, top, right, bottom unless unit_view_no_zoom: its items' popups, turning off its enchantments,
+   Dismiss/Disband. */
 void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, int unit)
 {
-    int done, unit_gone, input, unused_hovered, enchantments_clickable, num_shown, skip_draw, item, escape_hotkey, debug_hotkey;
+    int done, unit_gone, input, unused_hovered, enchantments_clickable, num_shown, skip_draw, item,
+        escape_hotkey, debug_hotkey;
     register int i;
     unit_view_x = x;
     unit_view_y = y;
@@ -144,7 +148,8 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         for (i = 0; i < 3; i++) {
             if (-item_picture_controls[i] == input || -item_name_controls[i] == input) {
                 Play_Click_Sound();
-                item = wizard_records[unit_list[unit_view_unit].owner].heroes[unit_list[unit_view_unit].hero_idx].items[i];
+                item = wizard_records[unit_list[unit_view_unit].owner]
+                    .heroes[unit_list[unit_view_unit].hero_idx].items[i];
                 if (item != -1) {
                     Clear_Help_Regions();
                     Show_Item_Popup(item, unit_view_x + 16, unit_view_y + 116 + (i + 1) * 17);
@@ -158,7 +163,9 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
                     if (unit_list[unit_view_unit].unit_type > UNIT_HERO_CHOSEN)
                         Load_Unit_Figure_Picture(unit_view_unit, 0);
                     else
-                        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
+                        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT",
+                            unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait,
+                            screen_space);
                     List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
                     if (first_shown_ability >= num_abilities)
                         first_shown_ability -= 8;
@@ -193,7 +200,9 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
                     if (unit_list[unit_view_unit].unit_type > UNIT_HERO_CHOSEN)
                         Load_Unit_Figure_Picture(unit_view_unit, 0);
                     else
-                        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
+                        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT",
+                            unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait,
+                            screen_space);
                     Load_Battle_Unit(unit_view_unit, battle_unit);
                     List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
                     /* LATENT BUG: turning off the only entry a hero lists past its first page would
@@ -270,8 +279,9 @@ void far Draw_Unit_View_Screen(void)
 {
     if (unit_view_no_zoom == 0)
         Redraw_Zoom_Beam();
-    Draw_Unit_View(unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_abilities, num_abilities, unit_item_picture_buf);
-    if (unit_view_mode != 2) {
+    Draw_Unit_View(unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_abilities, num_abilities,
+        unit_item_picture_buf);
+    if (unit_view_mode != UNIT_VIEW_COMBAT) {
         Set_Picture_Frame(blank_button_picture, 0);
         Draw_Picture(unit_view_x + 222, unit_view_y + 162, blank_button_picture);
         Set_Picture_Frame(blank_button_picture, 0);
@@ -287,7 +297,7 @@ void far Draw_Unit_View_Screen(void)
 
 /*
  * Draws the unit view's panel: a unit's picture or hero portrait, name, Moves, Upkeep, stats and
- * abilities (mode 1 overland, 2 combat, as unit_view_mode), or in mode 0 a city's build choice
+ * abilities (view_mode as unit_view_mode), or in UNIT_VIEW_BUILD a city's build choice
  * (unit is a building, or 100 + a unit type) with its Cost and, for a building, Maintenance and
  * what it Allows. list and count are its abilities; item_picture_buf the bitmap a hero's items glow in.
  * Changed in CP 1.60 (IW001, W642FIX, W644FIX): the unit's bonus To Hit and To Defend are shown in
@@ -299,7 +309,8 @@ void far Draw_Unit_View_Screen(void)
  * Changed in CP 1.60 (W646FEAT): its hit points are drawn by Draw_Stat_Icons, so health over two
  * rows of icons is shown in full, with its bonus in gold.
  */
-void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_List *list, int count, unsigned item_picture_buf)
+void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_List *list, int count,
+    unsigned item_picture_buf)
 {
     int i, num_listed, icon;
     unsigned temp;  /* the city's producing, a name's width, the Moves icon, the unit type */
@@ -318,16 +329,16 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
     Set_Draw_To_Back_Page();
     if (unit_view_first_draw == 1)
         VGA_Fill_Rectangle(unit_view_x, unit_view_y, unit_view_x + 281, unit_view_y + 183, 0);
-    if (mode == 0)
+    if (mode == UNIT_VIEW_BUILD)
         Draw_Picture(unit_view_x, unit_view_y, build_view_background_picture);
     else {
         Draw_Picture(unit_view_x, unit_view_y, unit_view_background_picture);
-        if (mode != 2)
+        if (mode != UNIT_VIEW_COMBAT)
             Draw_Picture(unit_view_x + 213, unit_view_y + 133, unit_view_button_panel_picture);
     }
     /* kind 0 a building to build; else a unit, or a unit type to build (who then the type) */
     kind = mode;
-    if (mode == 0) {
+    if (mode == UNIT_VIEW_BUILD) {
         if (who >= 100) {
             who = who - 100;  /* not -=, which compiles shorter */
             type = who;
@@ -337,7 +348,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
     } else
         type = unit_list[who].unit_type;
     unit_view_is_hero = 0;
-    if (mode != 0 && unit_list[who].hero_idx != -1)
+    if (mode != UNIT_VIEW_BUILD && unit_list[who].hero_idx != -1)
         unit_view_is_hero = 1;
     colors[0] = 0xc5;
     colors[1] = 0xff;
@@ -345,7 +356,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
     Set_Font_Style_Outline(1, 0xf, 0, 0);
     Set_Text_Shadow_Color(0xfb);
     indent = 0;
-    if (mode == 0) {
+    if (mode == UNIT_VIEW_BUILD) {
         /* the choice's cost in this city, as if it were producing it */
         temp = city_list[cur_city].producing;
         city_list[cur_city].producing = unit;
@@ -373,15 +384,16 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         Set_Font_Colors(4, colors);
         Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
-        if (mode != 0 && unit_list[who].hero_idx != -1) {
+        if (mode != UNIT_VIEW_BUILD && unit_list[who].hero_idx != -1) {
             owner = unit_list[who].owner;
             Draw_Picture(unit_view_x + 9, unit_view_y + 7, hero_portrait_pic);
             Draw_Picture(unit_view_x + 8, unit_view_y + 6, hero_portrait_frame_picture);
-            Draw_String(unit_view_x + 51, unit_view_y + 6, wizard_records[owner].heroes[unit_list[who].hero_idx].name);
+            Draw_String(unit_view_x + 51, unit_view_y + 6, wizard_records[owner]
+                .heroes[unit_list[who].hero_idx].name);
             Draw_String(unit_view_x + 51, unit_view_y + 17, "The");
             Draw_String(unit_view_x + 75, unit_view_y + 17, unit_types[type].name);
         } else {
-            if (battle_unit->transport_capacity > 0 || (mode == 1 &&
+            if (battle_unit->transport_capacity > 0 || (mode == UNIT_VIEW_OVERLAND &&
                 Square_Is_Sailable(unit_list[who].x, unit_list[who].y, unit_list[who].plane) == 1))
                 Draw_Picture(indent + unit_view_x + 6, unit_view_y + 18, unit_water_backdrop);
             else {
@@ -389,7 +401,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
                 Draw_Picture(indent + unit_view_x + 5, unit_view_y + 5, unit_land_backdrop);
             }
             Draw_Unit_Figures(indent + unit_view_x + 11, unit_view_y - 3, who, mode);
-            if (mode != 0 && (battle_unit->immunities & ABILITY_RACE_IN_NAME)) {
+            if (mode != UNIT_VIEW_BUILD && (battle_unit->immunities & ABILITY_RACE_IN_NAME)) {
                 /* the race's adjective before the name; races 15-20 (Arcane and the realms) take
                    the names that lie just before city_spell_names, race - 21 back */
                 race = battle_unit->race;
@@ -404,9 +416,9 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
                 Draw_String(indent + unit_view_x + temp + 56, unit_view_y + 11, unit_types[dx].name);
             } else {
                 temp = type;
-                if (mode != 0) {}  /* an empty test the game's code has */
+                if (mode != UNIT_VIEW_BUILD) {}  /* an empty test the game's code has */
                 dy = 0;
-                if (mode == 0)
+                if (mode == UNIT_VIEW_BUILD)
                     dy = -4;
                 Draw_String(indent + unit_view_x + 51, unit_view_y + dy + 11, unit_types[temp].name);
             }
@@ -417,7 +429,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         Set_Font_Style_Outline(1, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         dy = 0;
-        if (mode == 0)
+        if (mode == UNIT_VIEW_BUILD)
             dy = -7;
         Draw_String(indent + unit_view_x + 51, unit_view_y + dy + 27, "Moves");
         Get_Movement_Icon((signed char)battle_unit->movement_flags, &temp);
@@ -426,7 +438,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
             Draw_Picture(indent + unit_view_x + dx + 84, unit_view_y + dy + 25, stat_icon_pictures[temp]);
             dx += 8;
         }
-        if (mode != 0) {
+        if (mode != UNIT_VIEW_BUILD) {
             temp = type;
             /* spell 111, Hydra: the unit it summons shows its heads, its figures */
             if (spell_data[SPELL_HYDRA].effect.w == temp) {
@@ -442,10 +454,10 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         case 0:
         case 1:
             dy = 0;
-            if (mode == 0)
+            if (mode == UNIT_VIEW_BUILD)
                 dy = -7;
             Draw_String(indent + unit_view_x + 51, unit_view_y + dy + 34, "Upkeep");
-            if (mode == 0)
+            if (mode == UNIT_VIEW_BUILD)
                 Draw_Unit_Upkeep(indent + unit_view_x + 85, unit_view_y + dy + 33, -type);
             else
                 Draw_Unit_Upkeep(indent + unit_view_x + 85, unit_view_y + dy + 33, who);
@@ -462,7 +474,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         Draw_String(indent + unit_view_x + 8, unit_view_y + 47, "Melee");
         Get_Melee_Icon(battle_unit->weapon_quality, &icon);
         icons_per_row = 15;
-        if (mode == 0)
+        if (mode == UNIT_VIEW_BUILD)
             icons_per_row = 10;
         Draw_Stat_Icons(indent + unit_view_x + 49, unit_view_y + 47, icon, battle_unit->melee, icons_per_row,
                   battle_unit->melee_bonus, battle_unit->melee_penalty);
@@ -483,9 +495,11 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         Draw_Stat_Icons(indent + unit_view_x + 49, unit_view_y + 79, 14, battle_unit->resistance, icons_per_row,
                   battle_unit->resistance_bonus, battle_unit->resistance_penalty);
         Draw_String(indent + unit_view_x + 8, unit_view_y + 90, "Hits");
-        Draw_Hit_Points_Icons(indent + unit_view_x + 49, unit_view_y + 90, 10, battle_unit->hit_points, battle_unit->front_figure_damage,
+        Draw_Hit_Points_Icons(indent + unit_view_x + 49, unit_view_y + 90, 10, battle_unit->hit_points,
+            battle_unit->front_figure_damage,
                   icons_per_row, battle_unit->hit_points_bonus);
-        Draw_Unit_Abilities(indent + unit_view_x + 8, unit_view_y + 108, list, count, first_shown_ability, item_picture_buf);
+        Draw_Unit_Abilities(indent + unit_view_x + 8, unit_view_y + 108, list, count, first_shown_ability,
+            item_picture_buf);
         break;
     case 0:
         /* the building's picture, centred in the 44 by 36 picture box */
@@ -590,7 +604,8 @@ void far Draw_Unit_Upkeep(int x, int y, int unit)
         /* BUG: a Trireme's unit view shows no food in its Upkeep, though it eats 1. The test
            unit_type > UNIT_TRIREME leaves out the Trireme, which Army_Food_Upkeep's > UNIT_HERO_CHOSEN and
            the build screen count. */
-        if (!(unit_types[unit_list[who].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[who].unit_type > UNIT_TRIREME)
+        if (!(unit_types[unit_list[who].unit_type].abilities & ABILITY_FANTASTIC) &&
+            unit_list[who].unit_type > UNIT_TRIREME)
             food = 1;
         if (unit_list[who].mutations & MUTATION_UNDEAD)
             food = 0;
@@ -882,7 +897,8 @@ void far Add_Ability_Controls(int x, int y, struct Ability_List *list, int count
         }
         if (list->enchantments[i + start] == -99L) {
             item_picture_controls[item_slot] = Add_Picture_Area(entry_x, entry_y, list->pictures[i + start], "", -1);
-            item_name_controls[item_slot] = Add_Click_Area(entry_x + 19, entry_y + 5, entry_x + 93, entry_y + 13, "", -1);
+            item_name_controls[item_slot] = Add_Click_Area(entry_x + 19, entry_y + 5, entry_x + 93,
+                entry_y + 13, "", -1);
             item_slot++;
         } else {
             ability_picture_controls[i] = Add_Picture_Area(entry_x, entry_y, list->pictures[i + start], "",
@@ -955,7 +971,8 @@ void far Clear_Ability_Controls(void)
 }
 
 /* Pages the abilities of a unit view (Run_Unit_View's, the build screen's, the hero offer's) down or up, wrapping
-   round, when input is its down or up arrow, and sets *num_shown to how many abilities the page shown holds (4 on a hero's first page). */
+   round, when input is its down or up arrow, and sets *num_shown to how many abilities the page shown holds
+   (4 on a hero's first page). */
 void far Scroll_Unit_Abilities(register int input, register int *num_shown)
 {
     if (input == ability_down_control) {
@@ -1036,7 +1053,8 @@ void far Init_Hire_View_Abilities(register int unit, int ability_count)
     if (unit_list[unit].hero_idx != -1) {
         unit_view_is_hero = 1;
         first_shown_ability = 4;
-        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
+        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT",
+            unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     }
     if (unit_view_is_hero == 1 && num_abilities > 4)
         abilities_scroll = 1;

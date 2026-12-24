@@ -46,7 +46,8 @@ int help_region_count = 0;
 int key_string_control = 0;
 
 /* Handles one key, click or press on the screen's controls, Get_Input's input with a mouse. Returns the
-   control picked (negated for a right-click; a type 9 control's value), -1 for Esc or a cancelling right-click, 0 for none. */
+   control picked (negated for a right-click; a type 9 control's value), -1 for Esc or a cancelling
+   right-click, 0 for none. */
 int far Get_Mouse_Input(void)
 {
     int i;
@@ -195,7 +196,8 @@ int far Get_Mouse_Input(void)
                         }
                     } else if (text_field_active != 0 && control_table[i].type != CONTROL_TEXT_FIELD) {
                         /* Leaves the text field for another control. */
-                        for (j = 0; text_field_buffer[j] != 0 && control_table[text_field_control].u.text_field.max_len > j; j++) {
+                        for (j = 0; text_field_buffer[j] != 0
+                            && control_table[text_field_control].u.text_field.max_len > j; j++) {
                         }
                         if (text_field_buffer[j - 1] == '_') {
                             j--;
@@ -383,7 +385,8 @@ int far Get_Mouse_Input(void)
                         strcpy(control_table[control].u.text_field.text, text_field_buffer);
                     }
                 } else if (text_field_active != 0) {
-                    for (j = 0; text_field_buffer[j] != 0 && control_table[text_field_control].u.text_field.max_len > j; j++) {
+                    for (j = 0; text_field_buffer[j] != 0
+                        && control_table[text_field_control].u.text_field.max_len > j; j++) {
                     }
                     if (text_field_buffer[j - 1] == '_') {
                         j--;
@@ -480,7 +483,8 @@ int far Get_Mouse_Input(void)
                     if (control_table[highlighted_control].type == CONTROL_SLIDER) {
                         Call_Redraw_Routine();
                     }
-                    if (control_table[highlighted_control].type != CONTROL_RADIO && control_table[highlighted_control].type != CONTROL_LIST_ENTRY
+                    if (control_table[highlighted_control].type != CONTROL_RADIO
+                        && control_table[highlighted_control].type != CONTROL_LIST_ENTRY
                         && control_table[highlighted_control].type != CONTROL_TEXT_FIELD) {
                         Hold_Cursor_Drawing();
                         Restore_Under_Cursor();
@@ -495,7 +499,8 @@ int far Get_Mouse_Input(void)
                 Set_Click_Point(pointer_x, pointer_y);
                 break;
             }
-            if (control != highlighted_control && control_table[control].type != CONTROL_TEXT_ENTRY && control_table[control].type != CONTROL_TEXT_FIELD
+            if (control != highlighted_control && control_table[control].type != CONTROL_TEXT_ENTRY
+                && control_table[control].type != CONTROL_TEXT_FIELD
                 && (highlighted_control == -1 || control_table[control].type != CONTROL_GRID
                     || control_table[highlighted_control].type != CONTROL_GRID)) {
                 /* LATENT BUG: a press would run the screen's redraw routine once more, which shows nothing, were a
@@ -521,7 +526,8 @@ int far Get_Mouse_Input(void)
                     text_field_control = control;
                 }
             } else if (text_field_active != 0) {
-                for (j = 0; text_field_buffer[j] != 0 && control_table[text_field_control].u.text_field.max_len > j; j++) {
+                for (j = 0; text_field_buffer[j] != 0
+                    && control_table[text_field_control].u.text_field.max_len > j; j++) {
                 }
                 if (text_field_buffer[j - 1] == '_') {
                     j--;
@@ -824,8 +830,10 @@ int far Get_Keyboard_Input(void)
             if (control != 0) {
                 old_x = keyboard_pointer_x;
                 old_y = keyboard_pointer_y;
-                keyboard_pointer_x = control_table[control].x1 + (control_table[control].x2 - control_table[control].x1) / 2;
-                keyboard_pointer_y = control_table[control].y1 + (control_table[control].y2 - control_table[control].y1) / 2;
+                keyboard_pointer_x = control_table[control].x1
+                    + (control_table[control].x2 - control_table[control].x1) / 2;
+                keyboard_pointer_y = control_table[control].y1
+                    + (control_table[control].y2 - control_table[control].y1) / 2;
                 if (keyboard_pointer_x < 0 || keyboard_pointer_x > 319) {
                     keyboard_pointer_x = old_x;
                 }
@@ -996,8 +1004,8 @@ int far Get_Keyboard_Input(void)
 
 /* Reads a key and finds the control it picks: the next with that hotkey after the one it last picked
    (moving the keyboard pointer to it), the next key of a key string typed with Alt (whose keys are the Alt+letter
-   codes less 0x5F), or, for a direction key, the control Move_To_Control_In_Direction moves to. Stores the control (0 for
-   none) at *control and returns the key, upper-cased if it picked a control by its hotkey. */
+   codes less 0x5F), or, for a direction key, the control Move_To_Control_In_Direction moves to. Stores the
+   control (0 for none) at *control and returns the key, upper-cased if it picked a control by its hotkey. */
 int far Read_Control_Key(int *control)
 {
     char keys[30];
@@ -1050,7 +1058,8 @@ int far Read_Control_Key(int *control)
         }
         if (i == control_count) {
             for (i = 1;
-                 (control_table[i].hotkey != key || control_table[i].type == CONTROL_KEY_STRING) && i != control_count; ) {
+                 (control_table[i].hotkey != key || control_table[i].type == CONTROL_KEY_STRING)
+                     && i != control_count; ) {
                 if (control_table[i].type == CONTROL_KEY_STRING) {
                     key -= 0x5F;
                     if (control_table[i].hotkey == key) {
@@ -1622,10 +1631,13 @@ int far Move_To_Control_In_Direction(char direction)
     if (dir_x != 0 || dir_y != 0) {
         control = Find_Control_In_Direction(dir_x, dir_y, under_pointer, x, y);
         if (control != under_pointer && control != 0) {
-            keyboard_pointer_x = control_table[control].x1 + (control_table[control].x2 - control_table[control].x1) / 2;
-            keyboard_pointer_y = control_table[control].y1 + (control_table[control].y2 - control_table[control].y1) / 2;
+            keyboard_pointer_x = control_table[control].x1
+                + (control_table[control].x2 - control_table[control].x1) / 2;
+            keyboard_pointer_y = control_table[control].y1
+                + (control_table[control].y2 - control_table[control].y1) / 2;
             Hold_Cursor_Drawing();
-            if (keyboard_pointer_x > 0 && keyboard_pointer_x < 320 && keyboard_pointer_y > 0 && keyboard_pointer_y < 200) {
+            if (keyboard_pointer_x > 0 && keyboard_pointer_x < 320 && keyboard_pointer_y > 0
+                && keyboard_pointer_y < 200) {
                 Set_Cursor_For_Point(keyboard_pointer_x, keyboard_pointer_y);
                 cursor_hotspot = Get_Cursor_Hotspot();
                 keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
@@ -2278,7 +2290,8 @@ int far Add_Latching_Button(int x, int y, char *label, int picture, int *variabl
 }
 /* Adds a radio button (type 3): highlighting it stores `value` in the int at address `variable`, and
    it is drawn pressed while that holds its value. Returns its index. */
-int far Unused_Add_Radio_Button(int x, int y, char *label, int picture, int *variable, int value, char *key, int help_entry)
+int far Unused_Add_Radio_Button(int x, int y, char *label, int picture, int *variable, int value, char *key,
+    int help_entry)
 {
     Init_Button_Control(x, y, label, picture, key, help_entry);
     control_table[control_count].type = CONTROL_RADIO;
@@ -2459,7 +2472,8 @@ void far Set_Slider_From_Pointer(int control)
         length = control_table[control].x2 - control_table[control].x1;
         pointer = Get_Pointer_X() + cursor_hotspot;
         scaled = (long)(pointer - control_table[control].x1)
-            * (long)(control_table[control].u.slider.range_max - control_table[control].u.slider.range_min) / (long)length;
+            * (long)(control_table[control].u.slider.range_max - control_table[control].u.slider.range_min)
+                / (long)length;
         if (control_table[control].x2 <= pointer) {
             value = control_table[control].u.slider.range_max;
         } else if (control_table[control].x1 >= pointer) {
@@ -2471,7 +2485,8 @@ void far Set_Slider_From_Pointer(int control)
         length = control_table[control].y2 - control_table[control].y1;
         pointer = Get_Pointer_Y() + cursor_hotspot;
         scaled = (long)(control_table[control].y2 - pointer)
-            * (long)(control_table[control].u.slider.range_max - control_table[control].u.slider.range_min) / (long)length;
+            * (long)(control_table[control].u.slider.range_max - control_table[control].u.slider.range_min)
+                / (long)length;
         if (control_table[control].y2 <= pointer) {
             value = control_table[control].u.slider.range_min;
         } else if (control_table[control].y1 >= pointer) {
@@ -3155,7 +3170,6 @@ void far Init_Input(int input_mode)
     control_table = (struct Control far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x165));
     switch (input_mode) {
     case 0:
-    keyboard:
         Assume_Mouse();
         mouse_input = 0;
         keyboard_pointer_x = 158;
@@ -3176,7 +3190,12 @@ void far Init_Input(int input_mode)
         }
         break;
     case 2:
-        goto keyboard;  /* not a shared case label: the bytes need the jump */
+        Assume_Mouse();
+        mouse_input = 0;
+        keyboard_pointer_x = 158;
+        keyboard_pointer_y = 100;
+        Set_Pointer_Position(158, 100);
+        break;
     default:
         break;
     }
@@ -3259,7 +3278,8 @@ void far Draw_Controls(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     for (i = 1; i < control_count; i++) {
-        if (highlighted_control == i && control_table[i].type != CONTROL_TEXT_ENTRY && control_table[i].type != CONTROL_GRID) {
+        if (highlighted_control == i && control_table[i].type != CONTROL_TEXT_ENTRY
+            && control_table[i].type != CONTROL_GRID) {
             Set_Control_Highlight(i, 1);
         } else {
             switch (control_table[i].type) {
@@ -3291,8 +3311,10 @@ void far Draw_Controls(void)
                     Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].u.button.picture);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
-                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
+                    Draw_String_Centered(control_table[i].x1
+                        + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2
+                              + pressed_text_y_offset - h,
                               control_table[i].u.button.label);
                 }
                 break;
@@ -3315,8 +3337,10 @@ void far Draw_Controls(void)
                     Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].u.button.picture);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
-                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
+                    Draw_String_Centered(control_table[i].x1
+                        + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2
+                              + pressed_text_y_offset - h,
                               control_table[i].u.button.label);
                 }
                 break;
@@ -3339,8 +3363,10 @@ void far Draw_Controls(void)
                     Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].u.button.picture);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
-                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
+                    Draw_String_Centered(control_table[i].x1
+                        + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2
+                              + pressed_text_y_offset - h,
                               control_table[i].u.button.label);
                 }
                 break;
@@ -3361,8 +3387,10 @@ void far Draw_Controls(void)
                 } else {
                     Draw_Rectangle_Effect(control_table[i].x1 - 1, control_table[i].y1 - w + 1, control_table[i].x2,
                               control_table[i].y1 + h + 1, control_table[i].highlight_mode,
-                              control_table[i].u.list_entry.highlight_arg1, control_table[i].u.list_entry.highlight_arg2,
-                              control_table[i].u.list_entry.highlight_arg3, control_table[i].u.list_entry.highlight_arg4);
+                              control_table[i].u.list_entry.highlight_arg1,
+                              control_table[i].u.list_entry.highlight_arg2,
+                              control_table[i].u.list_entry.highlight_arg3,
+                              control_table[i].u.list_entry.highlight_arg4);
                     Draw_String(control_table[i].x1, control_table[i].y1 + 1, control_table[i].u.list_entry.text);
                 }
                 break;
@@ -3370,7 +3398,8 @@ void far Draw_Controls(void)
                 if (highlighted_control != i) {
                     Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                     if (control_table[i].u.text_entry.background != 0) {
-                        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
+                        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1,
+                            control_table[i].x2, control_table[i].y2,
                                   control_table[i].u.text_entry.background);
                     }
                     if (control_table[i].u.text_entry.right_align == 0) {
@@ -3411,41 +3440,47 @@ void far Draw_Controls(void)
                     /* the bytes need default's goto: "case 0: default:" compiles differently */
                     switch (control_table[i].u.text_field.font_style) {
                     case 0:
-                    plain:
                         Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case 1:
-                        Set_Font_Style_Shadow_Up(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font_Style_Shadow_Up(control_table[i].font, control_table[i].color_set,
+                            control_table[i].color_set_2);
                         break;
                     case -1:
-                        Set_Font_Style_Shadow_Down(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font_Style_Shadow_Down(control_table[i].font, control_table[i].color_set,
+                            control_table[i].color_set_2);
                         break;
                     default:
-                        goto plain;
+                        Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        break;
                     }
                     if (control_table[i].u.text_field.background != 0) {
-                        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
+                        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1,
+                            control_table[i].x2, control_table[i].y2,
                                   control_table[i].u.text_field.background);
                     }
                     Draw_String(control_table[i].x1 + 10, control_table[i].y1, control_table[i].u.text_field.text);
                 } else {
                     switch (control_table[i].u.text_field.font_style) {
                     case 0:
-                    focus:
                         Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                         break;
                     case 1:
-                        Set_Font_Style_Shadow_Up(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font_Style_Shadow_Up(control_table[i].font, control_table[i].color_set,
+                            control_table[i].color_set_2);
                         break;
                     case -1:
-                        Set_Font_Style_Shadow_Down(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        Set_Font_Style_Shadow_Down(control_table[i].font, control_table[i].color_set,
+                            control_table[i].color_set_2);
                         break;
                     default:
-                        goto focus;
+                        Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+                        break;
                     }
                     Toggle_Color_Block_1();
                     if (control_table[i].u.text_field.background != 0) {
-                        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
+                        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1,
+                            control_table[i].x2, control_table[i].y2,
                                   control_table[i].u.text_field.background);
                     }
                     /* the cursor, a '_' at the end of the text, shows for two frames of four */
@@ -3464,7 +3499,8 @@ void far Draw_Controls(void)
                             }
                             text_field_buffer[j] = 0;
                         } else {
-                            for (j = 0; text_field_buffer[j] != 0 && control_table[i].u.text_field.max_len - 1 > j; j++) {
+                            for (j = 0; text_field_buffer[j] != 0
+                                && control_table[i].u.text_field.max_len - 1 > j; j++) {
                             }
                             if (control_table[i].u.text_field.max_len - 1 > j) {
                                 strcat(text_field_buffer, "_");
@@ -3472,7 +3508,8 @@ void far Draw_Controls(void)
                         }
                     }
                     if (control_table[i].u.text_field.active_picture != 0) {
-                        Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].u.text_field.active_picture);
+                        Draw_Picture(control_table[i].x1, control_table[i].y1,
+                            control_table[i].u.text_field.active_picture);
                     }
                     Draw_String(control_table[i].x1 + 10, control_table[i].y1, text_field_buffer);
                     Select_Color_Block_0();
@@ -3482,10 +3519,14 @@ void far Draw_Controls(void)
                 break;
             }
             if (show_control_outlines != 0 && control_table[i].type != CONTROL_KEY_STRING) {
-                Draw_Clipped_Line(control_table[i].x1, control_table[i].y1, control_table[i].x2, control_table[i].y1, 14);
-                Draw_Clipped_Line(control_table[i].x1, control_table[i].y1, control_table[i].x1, control_table[i].y2, 14);
-                Draw_Clipped_Line(control_table[i].x1, control_table[i].y2, control_table[i].x2, control_table[i].y2, 14);
-                Draw_Clipped_Line(control_table[i].x2, control_table[i].y1, control_table[i].x2, control_table[i].y2, 14);
+                Draw_Clipped_Line(control_table[i].x1, control_table[i].y1, control_table[i].x2,
+                    control_table[i].y1, 14);
+                Draw_Clipped_Line(control_table[i].x1, control_table[i].y1, control_table[i].x1,
+                    control_table[i].y2, 14);
+                Draw_Clipped_Line(control_table[i].x1, control_table[i].y2, control_table[i].x2,
+                    control_table[i].y2, 14);
+                Draw_Clipped_Line(control_table[i].x2, control_table[i].y1, control_table[i].x2,
+                    control_table[i].y2, 14);
             }
         }
     }
@@ -3538,7 +3579,8 @@ void far Set_Control_Highlight(int n, int highlighted)
             Draw_Picture(control_table[n].x1, control_table[n].y1, control_table[n].u.button.picture, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
-            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
+            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2
+                + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       control_table[n].u.button.label);
         }
@@ -3562,7 +3604,8 @@ void far Set_Control_Highlight(int n, int highlighted)
             Draw_Picture(control_table[n].x1, control_table[n].y1, control_table[n].u.button.picture, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
-            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
+            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2
+                + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       control_table[n].u.button.label);
         }
@@ -3586,7 +3629,8 @@ void far Set_Control_Highlight(int n, int highlighted)
             Draw_Picture(control_table[n].x1, control_table[n].y1, control_table[n].u.button.picture, 0);
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
-            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2 + pressed_text_x_offset,
+            Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2
+                + pressed_text_x_offset,
                       control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
                       control_table[n].u.button.label);
         }
@@ -3616,7 +3660,8 @@ void far Set_Control_Highlight(int n, int highlighted)
             Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].u.button.picture);
             Set_Font(control_table[i].font, control_table[i].color_set);
             h = (Get_Font_Height() - 1) / 2;
-            Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
+            Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2
+                + pressed_text_x_offset,
                       control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
                       control_table[i].u.button.label);
         }
@@ -3654,12 +3699,17 @@ void far Set_Control_Highlight(int n, int highlighted)
         /* the grid's cell under the pointer into *col and *row */
         if (highlighted == 1) {
             *control_table[n].u.grid.col = (Get_Pointer_X() - control_table[n].x1) / control_table[n].u.grid.cell_width;
-            *control_table[n].u.grid.row = (Get_Pointer_Y() - control_table[n].y1) / control_table[n].u.grid.cell_height;
-            if ((control_table[n].x2 - control_table[n].x1) / control_table[n].u.grid.cell_width < *control_table[n].u.grid.col) {
-                *control_table[n].u.grid.col = (control_table[n].x2 - control_table[n].x1) / control_table[n].u.grid.cell_width;
+            *control_table[n].u.grid.row = (Get_Pointer_Y() - control_table[n].y1)
+                / control_table[n].u.grid.cell_height;
+            if ((control_table[n].x2 - control_table[n].x1)
+                / control_table[n].u.grid.cell_width < *control_table[n].u.grid.col) {
+                *control_table[n].u.grid.col = (control_table[n].x2 - control_table[n].x1)
+                    / control_table[n].u.grid.cell_width;
             }
-            if ((control_table[n].y2 - control_table[n].y1) / control_table[n].u.grid.cell_height < *control_table[n].u.grid.row) {
-                *control_table[n].u.grid.row = (control_table[n].y2 - control_table[n].y1) / control_table[n].u.grid.cell_height;
+            if ((control_table[n].y2 - control_table[n].y1)
+                / control_table[n].u.grid.cell_height < *control_table[n].u.grid.row) {
+                *control_table[n].u.grid.row = (control_table[n].y2 - control_table[n].y1)
+                    / control_table[n].u.grid.cell_height;
             }
             if (*control_table[n].u.grid.col < 0) {
                 *control_table[n].u.grid.col = 0;
@@ -3711,7 +3761,8 @@ void far Highlight_Control(int n, int x, int y)
                     Restore_Under_Cursor();
                     /* a radio button stays selected unless n is another radio button; a list
                        entry stays selected unless n is another, selectable entry */
-                    if (control_table[highlighted_control].type != CONTROL_RADIO || control_table[n].type == CONTROL_RADIO) {
+                    if (control_table[highlighted_control].type != CONTROL_RADIO
+                        || control_table[n].type == CONTROL_RADIO) {
                         if (control_table[highlighted_control].type == CONTROL_LIST_ENTRY) {
                             if (control_table[n].type == CONTROL_LIST_ENTRY && control_table[n].enabled != 0) {
                                 Set_Control_Highlight(highlighted_control, 0);

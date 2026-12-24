@@ -5,7 +5,8 @@ int mirror_top;     /* screen pixels */
 int mirror_left;     /* screen pixels */
 int mirror_num_books;
 /* 0-10 relations, Hate to Harmony, by (relations + 100) / 20; 11-15 by treaty + 11 */
-char *relation_treaty_names[16] ={"Hate", "Troubled", "Tense", "Restless", "Unease", "Neutral", "Relaxed", "Calm", "Peaceful", "Friendly", "Harmony", "No Treaty", "Wizard Pact", "Alliance", "War", "Final War"};
+char *relation_treaty_names[16] ={"Hate", "Troubled", "Tense", "Restless", "Unease", "Neutral", "Relaxed",
+    "Calm", "Peaceful", "Friendly", "Harmony", "No Treaty", "Wizard Pact", "Alliance", "War", "Final War"};
 
 /*
  * Shows wizard's Mirror page until the player clicks anywhere or presses Esc; another wizard's
@@ -273,7 +274,8 @@ void far Load_Mirror_Pictures(void)
     text_part_buf = Near_Allocate_Next(20);
     mirror_book_pictures = Near_Allocate_Next(40);
     /* LILWIZ holds each portrait in the 5 banner colours */
-    wizard_portrait_pictures[0] = Load_LBX_Entry_Into_Space("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
+    wizard_portrait_pictures[0] = Load_LBX_Entry_Into_Space("LILWIZ",
+        wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
     for (i = 0; i < 18; i++)
         spell_book_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 33, screen_space);
     for (i = 0; i < 15; i++)

@@ -1,5 +1,6 @@
 #include "GLOBALS.H"
-char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city, 6 with an Animists' Guild); 66 once a Healer healed it */
+char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city,
+                                 6 with an Animists' Guild); 66 once a Healer healed it */
 char unused_CA6A[10];
 
 /* Recomputes the economy of every city (Update_City_Economy): when a game is loaded, when the human
@@ -288,7 +289,8 @@ void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
                    saved, whether it eats food or not, and the End of Turn Summary lists the disbanded
                    unit's type as drowned in its place. The test and the log read unit i, not
                    passengers[j]. Fixed in CP 1.60 (W363FIX). */
-                if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) && unit_list[i].unit_type > UNIT_HERO_CHOSEN) {
+                if (!(unit_types[unit_list[i].unit_type].abilities & ABILITY_FANTASTIC) &&
+                    unit_list[i].unit_type > UNIT_HERO_CHOSEN) {
                     food_upkeep--;
                 }
                 if (num_disbanded_units < 20 && player == 0) {
@@ -784,7 +786,8 @@ void far Advance_Spell_Casting(void)
                 if (wizard_records[i].casting_cost_left < spent) {
                     spent = wizard_records[i].casting_cost_left;
                 }
-                if (wizard_records[i].casting_cost_left - spent == 0) {  /* a difference, not a == b: the bytes need it */
+                /* a difference, not a == b: the bytes need it */
+                if (wizard_records[i].casting_cost_left - spent == 0) {
                     wizard_records[i].casting_cost_left -= spent;
                     wizard_records[i].mana -= spent;
                     wizard_records[i].skill_left = -spent;
@@ -964,7 +967,8 @@ void far Learn_Researched_Spells(void)
                 AI_Pick_Research_Spell(i);
             }
             wizard_records[i].research_left = wizard_records[i].researching_spell == SPELL_SPELL_OF_MASTERY ?
-                wizard_records[i].spell_of_mastery_research : spell_data[wizard_records[i].researching_spell].research_cost;
+                wizard_records[i].spell_of_mastery_research :
+                spell_data[wizard_records[i].researching_spell].research_cost;
         }
     }
 }
@@ -989,7 +993,7 @@ void far Learn_Spell(int player, int spell, int notify)
     }
     realm = (spell - 1) / 40;
     realm_spell = (spell - 1) % 40;
-    wizard_records[player].spell_status[realm][realm_spell] = 2;
+    wizard_records[player].spell_status[realm][realm_spell] = SPELL_STATUS_KNOWN;
     if (wizard_records[player].researching_spell == spell) {
         was_researched = 1;
         for (i = 0; i < 8; i++) {
@@ -1025,7 +1029,8 @@ void far Learn_Spell(int player, int spell, int notify)
         /* a computer wizard chooses its next research at once */
         AI_Pick_Research_Spell(player);
         wizard_records[player].research_left = wizard_records[player].researching_spell == SPELL_SPELL_OF_MASTERY ?
-            wizard_records[player].spell_of_mastery_research : spell_data[wizard_records[player].researching_spell].research_cost;
+            wizard_records[player].spell_of_mastery_research :
+            spell_data[wizard_records[player].researching_spell].research_cost;
     }
 }
 
@@ -1069,7 +1074,8 @@ void far Heal_All_Units(void)
     int k;
     int i;
 
-    unit_heal_divisors = (char far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, ((unsigned)unit_count >> 4) + 4));
+    unit_heal_divisors = (char far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space,
+        ((unsigned)unit_count >> 4) + 4));
     for (i = 0; i < unit_count; i++) {
         unit_heal_divisors[i] = 20;
     }
@@ -1095,7 +1101,9 @@ void far Heal_All_Units(void)
         if (time_stop_player != 0 && unit_list[i].owner != time_stop_player - 1) {
             continue;
         }
-        if (unit_types[unit_list[i].unit_type].race != RACE_DEATH && (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {  /* not Death */
+        /* not Death */
+        if (unit_types[unit_list[i].unit_type].race != RACE_DEATH &&
+            (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {
             /* BUG: a unit beside a Healer that comes before it in unit_list heals only a 66th of
                its hit points on its own instead of a 20th, 10th or 6th, while one the Healer comes
                after gets both healings in full. The Healer's mark 66 in unit_heal_divisors is
@@ -1238,7 +1246,8 @@ void far End_Of_Turn_Unit_Effects(void)
 
     for (i = 0; i < unit_count; i++) {
         /* Herb Mastery (global enchantment 9) heals all but Death and undead units fully */
-        if (wizard_records[unit_list[i].owner].enchantments[GLOBAL_HERB_MASTERY] > 0 && unit_types[unit_list[i].unit_type].race != RACE_DEATH &&
+        if (wizard_records[unit_list[i].owner].enchantments[GLOBAL_HERB_MASTERY] > 0 &&
+            unit_types[unit_list[i].unit_type].race != RACE_DEATH &&
             (unit_list[i].mutations & MUTATION_UNDEAD) == 0) {
             unit_list[i].damage = 0;
         }
@@ -1286,7 +1295,8 @@ void far End_Of_Turn_Unit_Effects(void)
             }
             hero_unit = wizard_records[i].heroes[j].unit_idx;
             best = 0;
-            List_Square_Units(unit_list[hero_unit].x, unit_list[hero_unit].y, unit_list[hero_unit].plane, &num_units, units);
+            List_Square_Units(unit_list[hero_unit].x, unit_list[hero_unit].y, unit_list[hero_unit].plane,
+                &num_units, units);
             slot_done[j] = 1;
             for (k = 0; k < num_units; k++) {
                 bonus = 0;
@@ -1328,7 +1338,8 @@ void far Volcanoes_To_Mountains(void)
     for (plane = 0; plane < 2; plane++) {
         for (x = 0; x < MAP_WIDTH; x++) {
             for (y = 0; y < MAP_HEIGHT; y++) {
-                terrain = square_terrain[plane][y][x] % NUM_TERRAINS;    /* Myrror's tiles are Arcanus's + NUM_TERRAINS */
+                /* Myrror's tiles are Arcanus's + NUM_TERRAINS */
+                terrain = square_terrain[plane][y][x] % NUM_TERRAINS;
                 if (terrain == TERRAIN_VOLCANO && Roll_Die(100) < 3) {
                     Change_Square_To_Mountain(x, y, plane);
                 }

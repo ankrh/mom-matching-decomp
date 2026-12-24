@@ -727,7 +727,8 @@ void far Unused_Set_Dialog_Style(int box_color, int unused_setting, int font, in
  * Changed in CP 1.60 (IW001, W304FEAT, W306FIX, W642FIX): in WIZARDS.EXE its bytes hold part of
  * Draw_Unit_View's new code.
  */
-int far Unused_Three_Button_Dialog(char *title, char *label1, char *label2, char *label3, int cancel_result, int result1,
+int far Unused_Three_Button_Dialog(char *title, char *label1, char *label2, char *label3, int cancel_result,
+    int result1,
                   int result2, int result3)
 {
     int done;
@@ -768,17 +769,20 @@ int far Unused_Three_Button_Dialog(char *title, char *label1, char *label2, char
         /* Each button's help entry is the address of the string "NO_HELP" rather than -1 (none);
            nothing reads a control's help entry, so it makes no difference. */
         if (*label1 != 0) {
-            Draw_Double_Outline(120, 130, 200, 145, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+            Draw_Double_Outline(120, 130, 200, 145, dialog_box_color, dialog_box_color, dialog_box_color,
+                dialog_box_color);
             Draw_String_Centered(160, 136, label1);
             button1 = Add_Click_Area(120, 130, 200, 145, "", (int)"NO_HELP");
         }
         if (*label2 != 0) {
-            Draw_Double_Outline(120, 150, 200, 165, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+            Draw_Double_Outline(120, 150, 200, 165, dialog_box_color, dialog_box_color, dialog_box_color,
+                dialog_box_color);
             Draw_String_Centered(160, 156, label2);
             button2 = Add_Click_Area(120, 150, 200, 165, "", (int)"NO_HELP");
         }
         if (*label3 != 0) {
-            Draw_Double_Outline(120, 170, 200, 185, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+            Draw_Double_Outline(120, 170, 200, 185, dialog_box_color, dialog_box_color, dialog_box_color,
+                dialog_box_color);
             Draw_String_Centered(160, 176, label3);
             button3 = Add_Click_Area(120, 170, 200, 185, "", (int)"NO_HELP");
         }

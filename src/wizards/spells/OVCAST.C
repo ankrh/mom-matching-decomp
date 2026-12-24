@@ -121,7 +121,8 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
             for (slot = 0; slot < 26; slot++) {
                 if (city_spells[slot] > 0 && city_spells[slot] != caster + 1) {
                     spell = City_Spell_To_Spell(slot);
-                    chance = Cost_Against_Dispel(spell_data[spell].cost, city_spells[slot] - 1, spell_data[spell].realm) + strength;
+                    chance = Cost_Against_Dispel(spell_data[spell].cost, city_spells[slot] - 1,
+                        spell_data[spell].realm) + strength;
                     chance = 250L * strength / chance;
                     if (Roll_Die(250) <= chance) {
                         city_spells[slot] = 0;
@@ -131,7 +132,8 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                                 strcat(message_buffer, " has been dispelled.");
                             } else
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 18, 1, 150);
-                            Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, city_picture, 0, 8, 0, 0, 0, 1, 0);
+                            Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, city_picture, 0,
+                                8, 0, 0, 0, 1, 0);
                             notices++;
                         }
                     }
@@ -162,7 +164,8 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                     for (slot = 0; slot < 31; slot++) {
                         bit = 1L << slot;
                         if ((unit_list[i].enchantments & bit) > 0) {
-                            chance = Cost_Against_Dispel(spell_data[enchantment_spells[slot]].cost * 5, unit_list[i].owner, spell_data[enchantment_spells[slot]].realm) + strength;
+                            chance = Cost_Against_Dispel(spell_data[enchantment_spells[slot]].cost * 5,
+                                unit_list[i].owner, spell_data[enchantment_spells[slot]].realm) + strength;
                             chance = 250L * strength / chance;
                             if (Roll_Die(250) <= chance) {
                                 unit_list[i].enchantments = unit_list[i].enchantments ^ bit;
@@ -172,7 +175,8 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                                         strcat(message_buffer, " has been dispelled.");
                                     } else
                                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 19, 1, 150);
-                                    Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, unit_picture, 4, 8, 0, 0, 0, 1, 0);
+                                    Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0,
+                                        unit_picture, 4, 8, 0, 0, 0, 1, 0);
                                     notices++;
                                 }
                             }
@@ -180,16 +184,19 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                     }
                 }
             } else if (unit_list[i].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) {
-                chance = Cost_Against_Dispel(spell_data[SPELL_STASIS].cost, unit_list[i].owner, spell_data[SPELL_STASIS].realm) + strength;
+                chance = Cost_Against_Dispel(spell_data[SPELL_STASIS].cost, unit_list[i].owner,
+                    spell_data[SPELL_STASIS].realm) + strength;
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     /* BUG: a unit in its first turn of Stasis that has magic weapons, Chaos Channels or
                        is undead stays in Stasis when Disenchant Area dispels it. The test is mutations ==
                        MUTATION_STASIS_FIRST_TURN, not & it, so such a unit gets MUTATION_STASIS set as well. */
-                    unit_list[i].mutations = unit_list[i].mutations == MUTATION_STASIS_FIRST_TURN ? unit_list[i].mutations ^ MUTATION_STASIS_FIRST_TURN : unit_list[i].mutations ^ MUTATION_STASIS;
+                    unit_list[i].mutations = unit_list[i].mutations == MUTATION_STASIS_FIRST_TURN ?
+                    unit_list[i].mutations ^ MUTATION_STASIS_FIRST_TURN : unit_list[i].mutations ^ MUTATION_STASIS;
                     if (caster == 0) {
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 20, 1, 150);
-                        Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, unit_picture, 4, 8, 0, 0, 0, 1, 0);
+                        Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, unit_picture, 4, 8,
+                            0, 0, 0, 1, 0);
                     }
                 }
             }
@@ -297,18 +304,24 @@ int far Cast_Overland_Spell(int player)
             ai_refresh_needed = 1;
         } else {
             switch (spell_data[spell].type) {
-            case SPELL_TYPE_SUMMONING:  /* summoning: the unit appears at the Summoning Circle, if there is room for it */
+            /* summoning: the unit appears at the Summoning Circle, if there is room for it */
+            case SPELL_TYPE_SUMMONING:
                 if (unit_count < 980 && (player == 0 || unit_count < 950)) {
                     if (spell == SPELL_FLOATING_ISLAND) {
                         ai_refresh_needed = 1;
                         Cast_Floating_Island(player);
                     } else {
-                        Add_Unit(spell_data[spell].effect.w, player, wizard_records[player].summoning_circle_x, wizard_records[player].summoning_circle_y, wizard_records[player].summoning_circle_plane, -1);
+                        Add_Unit(spell_data[spell].effect.w, player,
+                            wizard_records[player].summoning_circle_x,
+                            wizard_records[player].summoning_circle_y,
+                            wizard_records[player].summoning_circle_plane, -1);
                         Make_Room_In_Group(unit_count - 1);
                     }
                     valid = (spell - 1) % 40;  /* the spell's rarity, 0 Common .. 3 Very Rare */
                     valid = valid / 10;
-                    if (spell != SPELL_FLOATING_ISLAND && (player == 0 || (enemy_spells == 1 && wizard_records[0].contacted[player] == 1 && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))) {
+                    if (spell != SPELL_FLOATING_ISLAND && (player == 0 ||
+                        (enemy_spells == 1 && wizard_records[0].contacted[player] == 1 &&
+                        wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))) {
                         Run_Summoning_Screen(spell_data[spell].effect.w, valid, player);
                         ai_refresh_needed = 1;
                     }
@@ -338,22 +351,28 @@ int far Cast_Overland_Spell(int player)
                    but the group of the unit whose unit_list index is that group's x, which may be its
                    own. AI_Pick_Square_Spell_Target stores the square's x in target, but target is used
                    below as a unit index. Fixed in CP 1.60 (W468FIX). */
-                ok = player == 0 ? Pick_Spell_Target(TARGET_ENEMY_GROUP, &target, &target_y, &target_plane, &target_left, &target_top, spell_name)
-                                 : AI_Pick_Square_Spell_Target(TARGET_ENEMY_GROUP, &target, &target_y, &target_plane, spell, player);
+                ok = player == 0 ? Pick_Spell_Target(TARGET_ENEMY_GROUP, &target, &target_y, &target_plane,
+                    &target_left, &target_top, spell_name)
+                                 : AI_Pick_Square_Spell_Target(TARGET_ENEMY_GROUP, &target, &target_y,
+                                 &target_plane, spell, player);
                 if (ok == 1) {
                     for (i = 0; i < city_count; i++) {
-                        if (city_list[i].x == unit_list[target].x && city_list[i].y == unit_list[target].y && city_list[i].plane == unit_list[target].plane)
+                        if (city_list[i].x == unit_list[target].x &&
+                            city_list[i].y == unit_list[target].y &&
+                            city_list[i].plane == unit_list[target].plane)
                             ok = Spell_Passes_City_Defenses(spell, i, player, show_message);
                     }
                 }
                 if (ok == 1) {
                     if (player == 0 || unit_list[target].owner == 0 ||
-                        (Square_Is_Visible(unit_list[target].x, unit_list[target].y, unit_list[target].plane) && enemy_spells == 1)) {
+                        (Square_Is_Visible(unit_list[target].x, unit_list[target].y,
+                        unit_list[target].plane) && enemy_spells == 1)) {
                         ai_refresh_needed = 1;
                         Reset_Screen_Space();
                         Load_Spell_Animation(spell);
                         Load_Spell_Sound(spell);
-                        Play_Overland_Spell_Animation(unit_list[target].x, unit_list[target].y, unit_list[target].plane);
+                        Play_Overland_Spell_Animation(unit_list[target].x, unit_list[target].y,
+                            unit_list[target].plane);
                         Redraw_And_Show_Main_Screen();
                     }
                     Change_Relations(-3, player, unit_list[target].owner, MESSAGE_WARNS_OF_ATTACKED_TROOPS, 0, target);
@@ -368,7 +387,8 @@ int far Cast_Overland_Spell(int player)
                     ok = 1;
                     while (valid == 0 && ok == 1) {
                         valid = 1;
-                        ok = Pick_Spell_Target(TARGET_FRIENDLY_UNIT, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
+                        ok = Pick_Spell_Target(TARGET_FRIENDLY_UNIT, &target, &target_y, &target_plane,
+                            &target_left, &target_top, spell_name);
                         if (ok == 1) {
                             if (unit_list[target].enchantments & spell_data[spell].effect.l) {
                                 valid = 0;
@@ -386,7 +406,8 @@ int far Cast_Overland_Spell(int player)
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 22, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == SPELL_RESIST_ELEMENTS && (unit_list[target].enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)) {
+                            if (spell == SPELL_RESIST_ELEMENTS &&
+                                (unit_list[target].enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -397,7 +418,8 @@ int far Cast_Overland_Spell(int player)
                                that already has Magic Immunity. The test is of ENCHANTMENT_WRAITH_FORM where,
                                as in the two tests above, the stronger spell, ENCHANTMENT_MAGIC_IMMUNITY, is
                                meant. Fixed in CP 1.60 (W525FIX). */
-                            if (spell == SPELL_RESIST_MAGIC && (unit_list[target].enchantments & ENCHANTMENT_WRAITH_FORM)) {
+                            if (spell == SPELL_RESIST_MAGIC &&
+                                (unit_list[target].enchantments & ENCHANTMENT_WRAITH_FORM)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -417,63 +439,72 @@ int far Cast_Overland_Spell(int player)
                             }
                             /* the unit's type has the spell's effect already: Immolation, Cloak of Fear, True Sight,
                                Magic Immunity, Planar Travel, Invisibility, Wraith Form, Wind Walking, Regeneration */
-                            if (spell == SPELL_IMMOLATION && (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_IMMOLATION)) {
+                            if (spell == SPELL_IMMOLATION &&
+                                (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_IMMOLATION)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == SPELL_CLOAK_OF_FEAR && (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)) {
+                            if (spell == SPELL_CLOAK_OF_FEAR &&
+                                (unit_types[unit_list[target].unit_type].spell_abilities & ABILITY_CAUSE_FEAR_SPELL)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == SPELL_TRUE_SIGHT && (unit_types[unit_list[target].unit_type].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
+                            if (spell == SPELL_TRUE_SIGHT &&
+                                (unit_types[unit_list[target].unit_type].immunities & ABILITY_ILLUSIONS_IMMUNITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == SPELL_MAGIC_IMMUNITY && (unit_types[unit_list[target].unit_type].immunities & ABILITY_MAGIC_IMMUNITY)) {
+                            if (spell == SPELL_MAGIC_IMMUNITY &&
+                                (unit_types[unit_list[target].unit_type].immunities & ABILITY_MAGIC_IMMUNITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == SPELL_PLANAR_TRAVEL && (unit_types[unit_list[target].unit_type].abilities & ABILITY_PLANE_SHIFT)) {
+                            if (spell == SPELL_PLANAR_TRAVEL &&
+                                (unit_types[unit_list[target].unit_type].abilities & ABILITY_PLANE_SHIFT)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == SPELL_INVISIBILITY && (unit_types[unit_list[target].unit_type].abilities & ABILITY_INVISIBILITY)) {
+                            if (spell == SPELL_INVISIBILITY &&
+                                (unit_types[unit_list[target].unit_type].abilities & ABILITY_INVISIBILITY)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == SPELL_WRAITH_FORM && (unit_types[unit_list[target].unit_type].abilities & ABILITY_NON_CORPOREAL)) {
+                            if (spell == SPELL_WRAITH_FORM &&
+                                (unit_types[unit_list[target].unit_type].abilities & ABILITY_NON_CORPOREAL)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == SPELL_WIND_WALKING && (unit_types[unit_list[target].unit_type].abilities & ABILITY_WIND_WALKING)) {
+                            if (spell == SPELL_WIND_WALKING &&
+                                (unit_types[unit_list[target].unit_type].abilities & ABILITY_WIND_WALKING)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 87, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            if (spell == SPELL_REGENERATION && (unit_types[unit_list[target].unit_type].abilities & ABILITY_REGENERATION)) {
+                            if (spell == SPELL_REGENERATION &&
+                                (unit_types[unit_list[target].unit_type].abilities & ABILITY_REGENERATION)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -481,7 +512,8 @@ int far Cast_Overland_Spell(int player)
                                 Show_Warning(message_buffer);
                             }
                             /* Black Channels: normal units and undead only */
-                            if (spell == SPELL_BLACK_CHANNELS && !Unit_Not_Fantastic_Or_Undead(target) && (unit_list[target].mutations & MUTATION_UNDEAD) == 0) {
+                            if (spell == SPELL_BLACK_CHANNELS && !Unit_Not_Fantastic_Or_Undead(target) &&
+                                (unit_list[target].mutations & MUTATION_UNDEAD) == 0) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -499,7 +531,8 @@ int far Cast_Overland_Spell(int player)
                         Reset_Screen_Space();
                         Load_Spell_Sound(spell);
                         Load_Spell_Animation(spell);
-                        Play_Overland_Spell_Animation(unit_list[target].x, unit_list[target].y, unit_list[target].plane);
+                        Play_Overland_Spell_Animation(unit_list[target].x, unit_list[target].y,
+                            unit_list[target].plane);
                         Redraw_And_Show_Main_Screen();
                     }
                     unit_list[target].enchantments = unit_list[target].enchantments | spell_data[spell].effect.l;
@@ -515,10 +548,12 @@ int far Cast_Overland_Spell(int player)
                     ok = 1;
                     while (valid == 0 && ok == 1) {
                         valid = 1;
-                        ok = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
+                        ok = Pick_Spell_Target(TARGET_FRIENDLY_CITY, &target, &target_y, &target_plane,
+                            &target_left, &target_top, spell_name);
                         if (ok == 1) {
                             if (spell == SPELL_SUMMONING_CIRCLE) {  /* Summoning Circle: not where it already is */
-                                if (city_list[target].x == wizard_records[0].summoning_circle_x && city_list[target].y == wizard_records[0].summoning_circle_y &&
+                                if (city_list[target].x == wizard_records[0].summoning_circle_x &&
+                                    city_list[target].y == wizard_records[0].summoning_circle_y &&
                                     city_list[target].plane == wizard_records[0].summoning_circle_plane) {
                                     valid = 0;
                                     Redraw_And_Show_Main_Screen();
@@ -542,7 +577,8 @@ int far Cast_Overland_Spell(int player)
                     ok = AI_Pick_City_Spell_Target(5, &target, spell, player);
                 if (ok == 1) {
                     if (player == 0 || city_list[target].owner == 0 ||
-                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
+                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y]
+                        [city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
                         ai_refresh_needed = 1;
                         Open_City_Spell_View(target, spell, player);
                     }
@@ -556,7 +592,8 @@ int far Cast_Overland_Spell(int player)
                         spells[tmp] = player + 1;
                     }
                     if (player == 0 || city_list[target].owner == 0 ||
-                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
+                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y]
+                        [city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
                         Run_City_Spell_View(target, spell, player);
                     if (player == 0 && spell == SPELL_NATURES_EYE)
                         Explore_Scouting_Range(city_list[target].x, city_list[target].y, city_list[target].plane, 5);
@@ -564,7 +601,8 @@ int far Cast_Overland_Spell(int player)
                         Apply_Consecration(target);
                 }
                 break;
-            case SPELL_TYPE_ITEM_CREATION:  /* Enchant Item, Create Artifact: adds the item designed in its scratch record */
+            /* Enchant Item, Create Artifact: adds the item designed in its scratch record */
+            case SPELL_TYPE_ITEM_CREATION:
                 if (player == 0) {
                     Run_Summoning_Screen(-1, 3, player);
                     item = Add_New_Item(137);
@@ -581,7 +619,8 @@ int far Cast_Overland_Spell(int player)
                     valid = 0;
                     ok = 1;
                     while (valid == 0 && ok == 1) {
-                        ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
+                        ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &target, &target_y, &target_plane,
+                            &target_left, &target_top, spell_name);
                         if (ok == 1) {
                             spells = city_list[target].city_spells;
                             if (spells[spell_data[spell].effect.w] > 0) {
@@ -590,7 +629,9 @@ int far Cast_Overland_Spell(int player)
                                 strcat(message_buffer, spell_name);
                                 strcat(message_buffer, " cast on it");
                                 Show_Warning(message_buffer);
-                            } else if (spell == SPELL_EVIL_PRESENCE && city_list[target].owner < num_players && wizard_records[city_list[target].owner].spell_books[REALM_DEATH] > 0) {
+                            } else if (spell == SPELL_EVIL_PRESENCE &&
+                                city_list[target].owner < num_players &&
+                                wizard_records[city_list[target].owner].spell_books[REALM_DEATH] > 0) {
                                 /* Evil Presence: not on a city of a wizard with Death books */
                                 Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 26, 1, 150);
@@ -605,7 +646,8 @@ int far Cast_Overland_Spell(int player)
                     ok = Spell_Passes_City_Defenses(spell, target, player, show_message);
                 if (ok == 1) {
                     if (player == 0 || city_list[target].owner == 0 ||
-                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
+                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y]
+                        [city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
                         ai_refresh_needed = 1;
                         Reset_Screen_Space();
                         Mark_Space(screen_space);
@@ -615,7 +657,8 @@ int far Cast_Overland_Spell(int player)
                     tmp = spell_data[spell].effect.w;
                     spells[tmp] = player + 1;
                     if (player == 0 || city_list[target].owner == 0 ||
-                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y][city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
+                        (enemy_spells == 1 && square_explored[city_list[target].plane][city_list[target].y]
+                        [city_list[target].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0))
                         Run_City_Spell_View(target, spell, player);
                 }
                 /* BUG: a city curse that is cancelled or finds no city may still lower some wizard's
@@ -705,7 +748,8 @@ int far Cast_Overland_Spell(int player)
                     ok = Cast_Summon_Hero_Or_Champion(player, 2);
                 break;
             case SPELL_TYPE_AGAINST_WIZARD:
-            case SPELL_TYPE_VARIABLE_AGAINST_WIZARD:  /* on another wizard: Spell Blast, Cruel Unminding, Drain Power, Subversion */
+            /* on another wizard: Spell Blast, Cruel Unminding, Drain Power, Subversion */
+            case SPELL_TYPE_VARIABLE_AGAINST_WIZARD:
                 if (player == 0) {
                     target = 0;  /* first: 1 if any wizard met still has a fortress */
                     for (i = 1; i < num_players; i++) {
@@ -728,17 +772,20 @@ int far Cast_Overland_Spell(int player)
                     if (ok == 1) {
                         switch (spell_data[spell].effect.w) {
                         case 0:  /* Spell Blast: costs the mana the target has put into its spell, and ends it */
-                            blast_cost = spell_data[wizard_records[target].casting_spell].cost - wizard_records[target].casting_cost_left;
+                            blast_cost = spell_data[wizard_records[target].casting_spell].cost -
+                                wizard_records[target].casting_cost_left;
                             if (wizard_records[player].mana >= blast_cost) {
                                 if (target == 0)
-                                    Show_Overland_Fizzle_Message(0, player, wizard_records[0].casting_spell, "Spell Blast");
+                                    Show_Overland_Fizzle_Message(0, player, wizard_records[0].casting_spell,
+                                        "Spell Blast");
                                 wizard_records[player].mana -= blast_cost;
                                 if (wizard_records[target].casting_spell != SPELL_SPELL_OF_RETURN) {
                                     wizard_records[target].casting_spell = SPELL_NONE;
                                     wizard_records[target].casting_cost_left = 0;
                                     wizard_records[target].casting_cost = 0;
                                 } else  /* Spell of Return starts over */
-                                    wizard_records[target].casting_cost_left = Calculate_Spell_Cost(target, SPELL_SPELL_OF_RETURN, 0);
+                                    wizard_records[target].casting_cost_left =
+                                        Calculate_Spell_Cost(target, SPELL_SPELL_OF_RETURN, 0);
                             }
                             break;
                         case 1:
@@ -761,7 +808,8 @@ int far Cast_Overland_Spell(int player)
                     Reset_Screen_Space();
                     Mark_Space(screen_space);
                     while (valid == 0 && ok == 1) {
-                        ok = Pick_Spell_Target(TARGET_SQUARE, &target, &target_y, &target_plane, &target_left, &target_top, spell_name);
+                        ok = Pick_Spell_Target(TARGET_SQUARE, &target, &target_y, &target_plane,
+                            &target_left, &target_top, spell_name);
                         if (ok == 1) {
                             valid = Square_Has_Dispel_Target(target, target_y, target_plane);
                             if (valid == 0) {
@@ -780,9 +828,12 @@ int far Cast_Overland_Spell(int player)
                         valid = 1;
                     else {
                         for (i = 0; i < city_count && valid == 0; i++) {
-                            if (city_list[i].x == target && city_list[i].y == target_y && city_list[i].plane == target_plane) {
+                            if (city_list[i].x == target && city_list[i].y == target_y &&
+                                city_list[i].plane == target_plane) {
                                 if (city_list[i].owner == 0 ||
-                                    (enemy_spells == 1 && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] && wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
+                                    (enemy_spells == 1 && square_explored[city_list[i].plane]
+                                    [city_list[i].y][city_list[i].x] &&
+                                    wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
                                     ai_refresh_needed = 1;
                                     valid = 1;
                                     Reset_Screen_Space();
@@ -792,9 +843,11 @@ int far Cast_Overland_Spell(int player)
                         }
                     }
                     for (i = 0; i < unit_count && valid == 0; i++) {
-                        if (unit_list[i].x == target && unit_list[i].y == target_y && unit_list[i].plane == target_plane) {
+                        if (unit_list[i].x == target && unit_list[i].y == target_y &&
+                            unit_list[i].plane == target_plane) {
                             if (unit_list[i].owner == 0 ||
-                                (Square_Is_Visible(unit_list[i].x, unit_list[i].y, unit_list[i].plane) && enemy_spells == 1 &&
+                                (Square_Is_Visible(unit_list[i].x, unit_list[i].y, unit_list[i].plane) &&
+                                enemy_spells == 1 &&
                                  wizard_records[0].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
                                 valid = 1;
                                 ai_refresh_needed = 1;
@@ -816,7 +869,8 @@ int far Cast_Overland_Spell(int player)
                         wizard_records[player].casting_cost *= 2;
                     if (spell == SPELL_DISENCHANT_TRUE)
                         wizard_records[player].casting_cost *= 3;
-                    Apply_Overland_Disenchant_Area(target, target_y, target_plane, player, wizard_records[player].casting_cost);
+                    Apply_Overland_Disenchant_Area(target, target_y, target_plane, player,
+                        wizard_records[player].casting_cost);
                 }
                 break;
             case SPELL_TYPE_DISJUNCTION:  /* Disjunction, Disjunction True: on another wizard's enchantment */
@@ -832,7 +886,8 @@ int far Cast_Overland_Spell(int player)
                             wizard_records[player].casting_cost *= 3;
                         tmp = Enchantment_To_Spell(target_y);
                         /* item holds the chance in 250 here */
-                        item = Cost_Against_Dispel(spell_data[tmp].cost, target, spell_data[tmp].realm) + wizard_records[player].casting_cost;
+                        item = Cost_Against_Dispel(spell_data[tmp].cost, target, spell_data[tmp].realm) +
+                            wizard_records[player].casting_cost;
                         item = 250L * wizard_records[player].casting_cost / item;
                         if (Roll_Die(250) <= item) {
                             spells = (unsigned char far *)wizard_records[target].enchantments;

@@ -2,7 +2,8 @@
 struct Spell_Book_Page *spell_book_pages;
 int anim_frame;             /* frame of the spell book's and combat cursor's animations */
 int realm_bar_pictures[6];          /* by realm: copy of its cost bar segment picture */
-int casting_limit;             /* mana the caster may spend per turn: min(skill, mana + income); in combat what is left to it */
+int casting_limit;             /* mana the caster may spend per turn: min(skill, mana + income); in combat
+                                  what is left to it */
 int *research_per_realm;            /* by realm: research points per turn, with the realm's bonus */
 int mana_income;             /* mana per turn from power, less upkeep */
 int far *spell_list;        /* spell numbers for the book; negative: researchable, not known */
@@ -15,7 +16,8 @@ int num_special_or_chaos;             /* spells in Special Spells (ordering 1) o
 int num_summoning_or_arcane;             /* spells in Summoning (ordering 1) or Arcane */
 
 /* Appends to list[scratch_count++] the human wizard's spells for a spell book, by mode: 0 the known ones that may
-   be cast overland, 1 the known ones that may be cast in combat, 2 every known one and, negated, every learnable one. */
+   be cast overland, 1 the known ones that may be cast in combat, 2 every known one and, negated, every
+   learnable one. */
 void far List_Wizard_Spells(int mode, int far *list)
 {
     register int realm;
@@ -29,16 +31,18 @@ void far List_Wizard_Spells(int mode, int far *list)
             spell = realm * 40 + slot + 1;
             switch (mode) {
             case 0:
-                if (wizard_records[0].spell_status[realm][slot] == 2 && spell_data[spell].eligibility > -1 && spell_data[spell].eligibility != 5)
+                if (wizard_records[0].spell_status[realm][slot] == SPELL_STATUS_KNOWN &&
+                    spell_data[spell].eligibility > -1 && spell_data[spell].eligibility != 5)
                     listed = 1;
                 break;
             case 1:
-                if (wizard_records[0].spell_status[realm][slot] == 2 && spell_data[spell].eligibility != 1 && spell_data[spell].eligibility != 5)
+                if (wizard_records[0].spell_status[realm][slot] == SPELL_STATUS_KNOWN &&
+                    spell_data[spell].eligibility != 1 && spell_data[spell].eligibility != 5)
                     listed = 1;
                 break;
             case 2:
-                if (wizard_records[0].spell_status[realm][slot] > 0) {
-                    if (wizard_records[0].spell_status[realm][slot] == 2)
+                if (wizard_records[0].spell_status[realm][slot] > SPELL_STATUS_UNKNOWN) {
+                    if (wizard_records[0].spell_status[realm][slot] == SPELL_STATUS_KNOWN)
                         listed = 1;
                     else
                         listed = 2;
@@ -326,10 +330,11 @@ int far Build_Combat_Spell_Book(int caster)
     if (caster > 19) {
         for (i = 0; i < scratch_count; i++) {
             if (Calculate_Spell_Cost(caster - 20, abs(spell_list[i]), 1) <= casting_limit &&
-                (spell_data[abs(spell_list[i])].type != SPELL_TYPE_SUMMONING || combat_terrain != 6 ||
+                (spell_data[abs(spell_list[i])].type != SPELL_TYPE_SUMMONING ||
+                combat_terrain != COMBAT_TERRAIN_WATER ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
-                (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != 6))
+                (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != COMBAT_TERRAIN_WATER))
                 can_cast = 1;
         }
     } else if (battle_units[caster].charges > 0) {
@@ -337,10 +342,11 @@ int far Build_Combat_Spell_Book(int caster)
     } else {
         for (i = 0; i < scratch_count; i++) {
             if (spell_data[abs(spell_list[i])].cost <= casting_limit &&
-                (spell_data[abs(spell_list[i])].type != SPELL_TYPE_SUMMONING || combat_terrain != 6 ||
+                (spell_data[abs(spell_list[i])].type != SPELL_TYPE_SUMMONING ||
+                combat_terrain != COMBAT_TERRAIN_WATER ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
-                (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != 6))
+                (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != COMBAT_TERRAIN_WATER))
                 can_cast = 1;
         }
     }
@@ -369,7 +375,8 @@ int far Build_Combat_Spell_Book(int caster)
     return can_cast;
 }
 /* Draws a page of the overland spell book into bitmap: for each of its spells the name, the casting cost
-   in MP (left to pay for the spell being cast) and a bar of the turns it takes, "Instant" (or "Special") if castable now. */
+   in MP (left to pay for the spell being cast) and a bar of the turns it takes, "Instant" (or "Special") if
+   castable now. */
 void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
 {
     register int row;
@@ -391,7 +398,8 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
                 colors[j] = 0xBB;
             Set_Font_Colors(1, colors);
             spell = page.spells[row];
-            cost = abs(spell) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(spell), 0);
+            cost = abs(spell) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left :
+                Calculate_Spell_Cost(0, abs(spell), 0);
             if (casting_limit == 0)
                 turns = 40;
             else
@@ -400,7 +408,8 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
                 turns = 40;
             if (turns < 1) {
                 turns = 1;
-                mana_left = wizard_records[0].skill_left > wizard_records[0].mana ? wizard_records[0].mana : wizard_records[0].skill_left;
+                mana_left = wizard_records[0].skill_left > wizard_records[0].mana ? wizard_records[0].mana :
+                    wizard_records[0].skill_left;
                 if (mana_left >= cost) {
                     if (spell_data[abs(spell)].type == SPELL_TYPE_ITEM_CREATION) {
                         width = Get_String_Width("Special");
@@ -445,7 +454,8 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
             width = Get_String_Width(name);
             Clear_Bitmap_Rectangle(0, row * 22, width + 3, row * 22 + 5, bitmap);
             Draw_String_To_Bitmap(0, row * 22, name, bitmap);
-            cost = abs(spell) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(spell), 0);
+            cost = abs(spell) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left :
+                Calculate_Spell_Cost(0, abs(spell), 0);
             if (cost < 0)
                 cost = 0;
             if (cost == 0 && spell_data[abs(spell)].type == SPELL_TYPE_ITEM_CREATION)
@@ -504,7 +514,8 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                     else
                         casts = casting_limit / cost;
                     if (battle_units[caster].charges > 0 &&
-                        item_list[wizard_records[0].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell) {
+                        item_list[wizard_records[0]
+                            .heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell == spell) {
                         casts = battle_units[caster].charges;
                         cost = 22222;
                     }
@@ -514,11 +525,11 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                     || abs(spell) == SPELL_WALL_OF_STONE) &&
                     (combat_attacker == 0 || combat_target_type != COMBAT_TARGET_CITY))
                     casts = 0;
-                if (spell_data[abs(spell)].type == SPELL_TYPE_SUMMONING && combat_terrain == 6 &&
+                if (spell_data[abs(spell)].type == SPELL_TYPE_SUMMONING && combat_terrain == COMBAT_TERRAIN_WATER &&
                     (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
                     !(unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL))
                     casts = 0;
-                if (spell == SPELL_CRACKS_CALL && combat_terrain == 6)
+                if (spell == SPELL_CRACKS_CALL && combat_terrain == COMBAT_TERRAIN_WATER)
                     casts = 0;
             }
             if (casts > 40)
@@ -610,7 +621,8 @@ void far Draw_Overland_Spell_Book(register int x, int y)
 }
 
 /* Draws at (x, y) the open combat spell book of caster (a battle unit below 20, else player caster - 20):
-   its page-turn corners and its two current pages, drawn by Draw_Combat_Spell_Book_Page in work_picture_buf1, with their titles. */
+   its page-turn corners and its two current pages, drawn by Draw_Combat_Spell_Book_Page in
+   work_picture_buf1, with their titles. */
 void far Draw_Combat_Spell_Book(register int x, int y, int caster)
 {
     register int i;
@@ -709,7 +721,8 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
         /* BUG: in a book ordered by realm, a right-hand page starting a realm shows no title while the
            leaf turns if its first spell is of the same section as the page before's. The pages' first
            spells are compared by section whatever spell_book_ordering is. Fixed in CP 1.60 (W703FIX). */
-        if (spell_data[spell_book_pages[page - 1].spells[0]].section != spell_data[spell_book_pages[page].spells[0]].section)
+        if (spell_data[spell_book_pages[page - 1].spells[0]].section !=
+            spell_data[spell_book_pages[page].spells[0]].section)
             Draw_String_Centered(x + 208, y + 6, spell_book_pages[page].title);
         if (forward == 0)
             Set_EMM_Animation_Frame(3 - frame);
@@ -739,7 +752,8 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
            forward passes abs(page - cur_spell_book_page) == 2; the others are tested by section.
            Fixed in CP 1.60 (W703FIX). */
         if (abs(page - cur_spell_book_page) == 2 ||
-            spell_data[spell_book_pages[page - 1].spells[0]].section != spell_data[spell_book_pages[page].spells[0]].section)
+            spell_data[spell_book_pages[page - 1].spells[0]].section !=
+            spell_data[spell_book_pages[page].spells[0]].section)
             Draw_String_Centered_To_Bitmap(62, 30, spell_book_pages[page].title, turning_bitmap);
         Scale_Bitmap(turning_bitmap, width_percent[frame], 100);
         /* bend the leaf: the right-hand page lifting, rising, then falling to the left, landing */
@@ -793,7 +807,8 @@ void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)
 
 /* Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1)
    or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.
-   Outside the Apprentice and research book (4 to a page) it sets cur_spell_book_page to the slot of the spell being cast. */
+   Outside the Apprentice and research book (4 to a page) it sets cur_spell_book_page to the slot of the
+   spell being cast. */
 void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)
 {
     int entry;

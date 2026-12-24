@@ -12,9 +12,10 @@
  * byte after it.
  *
  * Of these routines only Draw_Picture_To_Bitmap works the hardware itself: it calls the EMS driver to map a
- * picture's page into the EMS page frame (segment emm_page_frame). Draw_EMM_Animation and Load_EMM_Animation_Data reach DOS and
- * EMS through other routines' calls. The rest are the game's own logic on pictures in memory;
- * their inline assembly works on bitmaps in conventional memory, with no port or interrupt.
+ * picture's page into the EMS page frame (segment emm_page_frame). Draw_EMM_Animation and
+ * Load_EMM_Animation_Data reach DOS and EMS through other routines' calls. The rest are the game's own
+ * logic on pictures in memory; their inline assembly works on bitmaps in conventional memory, with no port
+ * or interrupt.
  *
  * The routines are far and take their arguments in C order on the stack: after push bp;
  * mov bp, sp the first is at [bp+6], the next at [bp+8] and so on (a long takes two words).
@@ -1495,8 +1496,8 @@ void far Unused_Recolor_Bmp_By_Brightness(unsigned bitmap, unsigned char *colors
 }
 
 /*
- * Unused_Recolor_Bmp_Bright_Range: as Unused_Recolor_Bmp_By_Brightness, but recolours only the colours in brightness steps first_step to
- * last_step, clamped to 0 to num_steps - 1. Nothing calls it.
+ * Unused_Recolor_Bmp_Bright_Range: as Unused_Recolor_Bmp_By_Brightness, but recolours only the colours in
+ * brightness steps first_step to last_step, clamped to 0 to num_steps - 1. Nothing calls it.
  */
 void far Unused_Recolor_Bmp_Bright_Range(unsigned bitmap, unsigned char *colors, register int num_steps,
                    register int first_step, int last_step)

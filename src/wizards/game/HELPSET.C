@@ -85,11 +85,11 @@ void far Set_Build_Screen_Help(void)
 
 /*
  * Sets the unit view's help: the 23 records of HLPENTRY.LBX entry 13, or of entry 22 in combat
- * (view_mode 2, as unit_view_mode), into help_regions.
+ * (view_mode as unit_view_mode), into help_regions.
  */
 void far Set_Unit_View_Help(int view_mode)
 {
-    if (view_mode != 2) /* tested this way round for the bytes */
+    if (view_mode != UNIT_VIEW_COMBAT) /* tested this way round for the bytes */
         Load_LBX_Records_To_Buffer("hlpentry", HELP_UNIT_VIEW, (char *)help_regions, 0, 23, 10);
     else
         Load_LBX_Records_To_Buffer("hlpentry", HELP_COMBAT_UNIT_VIEW, (char *)help_regions, 0, 23, 10);

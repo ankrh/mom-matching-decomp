@@ -455,7 +455,8 @@ void far Draw_Astrologer_Screen(void)
                     values[section] = 200;
                 y = astrologer_screen_y + section_top + row * 7;
                 Draw_String(astrologer_screen_x + 14, y, wizard_records[i].name);
-                Draw_Rectangle_Effect(astrologer_screen_x + 64, y + 2, astrologer_screen_x + values[section] + 65, y + 3, 3);
+                Draw_Rectangle_Effect(astrologer_screen_x + 64, y + 2,
+                    astrologer_screen_x + values[section] + 65, y + 3, 3);
                 VGA_Fill_Rectangle(astrologer_screen_x + 64, y + 1, astrologer_screen_x + values[section] + 64, y + 2,
                                    banner_colors[wizard_records[i].banner]);
             }

@@ -57,16 +57,20 @@ char unused_city_spell_view_picture[2];   /* unused here: the space of WIZARDS.E
 int spell_list_picture;
 char unused_I1F8A[992];
 int show_frame_time;   /* nonzero: each page flip prints the timer ticks since the mark */
-char unused_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EXE's main_screen_background_picture through unused_998A, mostly Load_Main_Screen_Pictures' */
+char unused_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EXE's
+                                            main_screen_background_picture through unused_998A, mostly
+                                            Load_Main_Screen_Pictures' */
 int work_picture_buf;   /* a picture is decoded here to be recoloured and drawn */
 int screen_space;   /* the current screen's pictures and sounds are loaded here */
 char unused_itemmake_cur_screen[2];   /* unused here: the space of WIZARDS.EXE's cur_screen */
 int itemmake_transition_zoom_steps;   /* frames of the zoom transition */
 int itemmake_transition_zoom_y;   /* screen y the zoom transition starts from */
 int itemmake_transition_zoom_x;   /* screen x the zoom transition starts from */
-char unused_turn_report_space[758];   /* the space of WIZARDS.EXE's random_events through global_spells_dissipated; never used here */
+char unused_turn_report_space[758];   /* the space of WIZARDS.EXE's random_events through
+                                         global_spells_dissipated; never used here */
 int itemmake_screen_transition;   /* the next page flip, a TRANSITION_ constant */
-char unused_world_tables_space[410];   /* where WIZARDS.EXE has path_cache through player_heroes (160 bytes more); never used here */
+char unused_world_tables_space[410];   /* where WIZARDS.EXE has path_cache through player_heroes (160 bytes
+                                          more); never used here */
 struct Wizard_Record wizard_records[6];
 char unused_help_regions[500];   /* the space of WIZARDS.EXE's help_regions[50]; never used here */
 int itemmake_config_digi_io;
@@ -76,7 +80,8 @@ int itemmake_config_midi_io;
 int itemmake_config_midi_driver;   /* INSTALL's card code: 0 none, 0x12, 0x18, 0x20 ... 0x38 */
 int itemmake_config_midi_irq;
 int itemmake_config_midi_dma;
-char unused_config_rest[34];   /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space of WIZARDS.EXE's unused_BD80 through num_players */
+char unused_config_rest[34];   /* CONFIG.MOM's last 4 of its 18 bytes, read but never used, then the space
+                                  of WIZARDS.EXE's unused_BD80 through num_players */
 int itemmake_sound_effects;
 int unused_itemmake_background_music;
 int unused_itemmake_event_music;
@@ -103,14 +108,38 @@ int unused_itemmake_setup_land_size;
 int unused_itemmake_setup_magic;
 int itemmake_save_slot_used[8];
 char itemmake_save_game_names[20][20];   /* rows 0-7 the save slots' names; MAGIC.SET's hall of fame follows */
-char unused_last_hall_of_fame_race[2];   /* MAGIC.SET's last 2 bytes, WIZARDS.EXE's hall_of_fame_races[9]; only loaded and saved */
-char unused_itemmake_banner_colors[68] = "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";   /* [7][5] as in WIZARDS.EXE, then the neutral banner colour and 16 colour words; not used here */
-struct Mouse_Region standard_mouse_regions[7] = {{CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_NONE, 0, 0, 0, 319, 199}, {CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_MOVE, 4, 0, 0, 319, 158}, {513, 0x804, 0x2010, 0x2F2, 0x2FA, 0x302}, {0x310, 0x31F, 0x32F, 0x33E, 0x34B, 0x357}, {0x361, 0x368, 0x371, 0x37F, 0x38C, 0x393}};
-char unused_last_retort_names[8] = {-98, 3, -89, 3, -77, 3, 1, 0};   /* not used here: the pointers of retort_names[15..17] (Conjurer, Charismatic, Artificer) as in WIZARDS.EXE, then random_events_on (1) */
-unsigned char itemmake_realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
+char unused_last_hall_of_fame_race[2];   /* MAGIC.SET's last 2 bytes, WIZARDS.EXE's hall_of_fame_races[9];
+                                            only loaded and saved */
+char unused_itemmake_banner_colors[68] =
+    "ijklmIJKLMyz{|}\311\245\313\246-\240\241\242\262\26401234b\330{+\2632\311\000\245\000\313\000y"
+    /* [7][5] as in WIZARDS.EXE, then the neutral banner colour and 16 colour words; not used here */
+    "\000z\000{\000\015\000\016\000\017\000I\000J\000K\000i\000j\000k\000\000";
+struct Mouse_Region standard_mouse_regions[7] = {
+    {CURSOR_HAND, 0, 0, 0, 319, 199},
+    {CURSOR_NONE, 0, 0, 0, 319, 199},
+    {CURSOR_HAND, 0, 0, 0, 319, 199},
+    {CURSOR_MOVE, 4, 0, 0, 319, 158},
+    {513, 0x804, 0x2010, 0x2F2, 0x2FA, 0x302},
+    {0x310, 0x31F, 0x32F, 0x33E, 0x34B, 0x357},
+    {0x361, 0x368, 0x371, 0x37F, 0x38C, 0x393}
+};
+/* not used here: the pointers of retort_names[15..17] (Conjurer, Charismatic, Artificer) as in WIZARDS.EXE,
+   then random_events_on (1) */
+char unused_last_retort_names[8] = {-98, 3, -89, 3, -77, 3, 1, 0};
+unsigned char itemmake_realm_glow_colors[5][8][8] =
+    {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"},
+    {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !",
+    "#$#\"! !\""},
+    {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12},
+    {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15},
+    {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}},
+    {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"},
+    {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
 int itemmake_item_type_bit = 1;   /* 1 << the edited item's type (sword 0 ... plate mail 9) */
 char item_editor_text_colors[4] = {17, 9, 8, 8};   /* font colours of the name field, cost and item number */
-char item_name_cursor_colors[16] = {-79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76};   /* one colour per row of the name field's cursor */
+/* one colour per row of the name field's cursor */
+char item_name_cursor_colors[16] = {-79, -78, -77, -76, -79, -78, -77, -76, -79, -78, -77, -76, -79, -78,
+    -77, -76};
 /* ITEMMAKE.EXE's start: reads CONFIG.MOM and MAGIC.SET, starts the sound drivers, loads ITEMDATA.LBX's
    250 premade items through the item editor, runs the editor and writes the items back. */
 void far main(void)
@@ -173,7 +202,8 @@ void far main(void)
     case 0x10: digi_drv = 0; digi_io = -1; digi_irq = -1; digi_dma = -1; break;
     case 0x12: digi_drv = 3; break;
     case 0x18: digi_drv = 4; break;
-    case 0x20: digi_drv = 5; music_irq = digi_irq; music_dma = digi_dma; break;  /* the music driver gets this card's IRQ and DMA */
+    /* the music driver gets this card's IRQ and DMA */
+    case 0x20: digi_drv = 5; music_irq = digi_irq; music_dma = digi_dma; break;
     case 0x19: digi_drv = 6; digi_io = -1; break;
     case 0x21: digi_drv = 7; digi_io = -1; break;
     case 0x22: digi_drv = 8; break;
@@ -212,7 +242,8 @@ void far main(void)
     Load_LBX_To_Reserved_EMM("SPEcial2.LBX");
     Load_Item_Editor_Sounds();
     Load_Spell_List_Pictures();
-    spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX", 0, 0, 212, 36));
+    spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX",
+        0, 0, 212, 36));
     screen_space = Allocate_Far_Space(0x1068);
     work_picture_buf = Allocate_Far_Space(100);
     Load_Palette(0, -1);
@@ -407,7 +438,9 @@ char *far Make_Item_Name(int picture)
     char num_text[10];
     char *type_names[16];
     char name[30];
-    char *group_names[7] = {"Strength", "Accuracy", "Defense", "Wizardry", item_picture_ranges + 0x6E, "Speed", "Protection"};   /* the 5th is "Power", the tail of "Infernal Power" */
+    /* the 5th is "Power", the tail of "Infernal Power" */
+    char *group_names[7] = {"Strength", "Accuracy", "Defense", "Wizardry", item_picture_ranges + 0x6E,
+        "Speed", "Protection"};
     char spell_name[20];
     register int i;
     type_names[0] = "Amulet"; type_names[1] = "Ring"; type_names[2] = "Cloak";
@@ -500,7 +533,19 @@ int far Calculate_Item_Cost(void)
     return cost;
 }
 
-char item_picture_ranges[243] = { 0x00, 0x00, 0x09, 0x00, 0x09, 0x00, 0x0b, 0x00, 0x14, 0x00, 0x09, 0x00, 0x1d, 0x00, 0x09, 0x00, 0x26, 0x00, 0x09, 0x00, 0x6b, 0x00, 0x09, 0x00, 0x48, 0x00, 0x23, 0x00, 0x3e, 0x00, 0x0a, 0x00, 0x2f, 0x00, 0x08, 0x00, 0x37, 0x00, 0x07, 0x00, 0x41, 0x6c, 0x63, 0x68, 0x65, 0x6d, 0x79, 0x00, 0x57, 0x61, 0x72, 0x6c, 0x6f, 0x72, 0x64, 0x00, 0x43, 0x68, 0x61, 0x6f, 0x73, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 114, 121, 0, 78, 97, 116, 117, 114, 101, 32, 77, 97, 115, 116, 101, 114, 121, 0, 83, 111, 114, 99, 101, 114, 121, 32, 77, 97, 115, 116, 101, 114, 121, 0, 73, 110, 102, 101, 114, 110, 97, 108, 32, 80, 111, 119, 101, 114, 0, 68, 105, 118, 105, 110, 101, 32, 80, 111, 119, 101, 114, 0, 83, 97, 103, 101, 32, 77, 97, 115, 116, 101, 114, 0, 67, 104, 97, 110, 110, 101, 108, 101, 114, 0, 77, 121, 114, 114, 97, 110, 0, 65, 114, 99, 104, 109, 97, 103, 101, 0, 77, 97, 110, 97, 32, 70, 111, 99, 117, 115, 105, 110, 103, 0, 78, 111, 100, 101, 32, 77, 97, 115, 116, 101, 114, 121, 0, 70, 97, 109, 111, 117, 115, 0, 82, 117, 110, 101, 109, 97, 115, 116, 101, 114, 0, 67, 111, 110, 106, 117, 114, 101, 114, 0, 67, 104, 97, 114, 105, 115, 109, 97, 116, 105, 99, 0, 65, 114, 116, 105, 102, 105, 99, 101, 114, 0 };   /* by item type: int first picture, int count; then the retort names' strings */
+/* by item type: int first picture, int count; then the retort names' strings */
+char item_picture_ranges[243] = { 0x00, 0x00, 0x09, 0x00, 0x09, 0x00, 0x0b, 0x00, 0x14, 0x00, 0x09, 0x00,
+    0x1d, 0x00, 0x09, 0x00, 0x26, 0x00, 0x09, 0x00, 0x6b, 0x00, 0x09, 0x00, 0x48, 0x00, 0x23, 0x00, 0x3e,
+    0x00, 0x0a, 0x00, 0x2f, 0x00, 0x08, 0x00, 0x37, 0x00, 0x07, 0x00, 0x41, 0x6c, 0x63, 0x68, 0x65, 0x6d,
+    0x79, 0x00, 0x57, 0x61, 0x72, 0x6c, 0x6f, 0x72, 0x64, 0x00, 0x43, 0x68, 0x61, 0x6f, 0x73, 0x20, 0x4d,
+    0x61, 0x73, 0x74, 0x65, 114, 121, 0, 78, 97, 116, 117, 114, 101, 32, 77, 97, 115, 116, 101, 114, 121, 0,
+    83, 111, 114, 99, 101, 114, 121, 32, 77, 97, 115, 116, 101, 114, 121, 0, 73, 110, 102, 101, 114, 110,
+    97, 108, 32, 80, 111, 119, 101, 114, 0, 68, 105, 118, 105, 110, 101, 32, 80, 111, 119, 101, 114, 0, 83,
+    97, 103, 101, 32, 77, 97, 115, 116, 101, 114, 0, 67, 104, 97, 110, 110, 101, 108, 101, 114, 0, 77, 121,
+    114, 114, 97, 110, 0, 65, 114, 99, 104, 109, 97, 103, 101, 0, 77, 97, 110, 97, 32, 70, 111, 99, 117,
+    115, 105, 110, 103, 0, 78, 111, 100, 101, 32, 77, 97, 115, 116, 101, 114, 121, 0, 70, 97, 109, 111, 117,
+    115, 0, 82, 117, 110, 101, 109, 97, 115, 116, 101, 114, 0, 67, 111, 110, 106, 117, 114, 101, 114, 0, 67,
+    104, 97, 114, 105, 115, 109, 97, 116, 105, 99, 0, 65, 114, 116, 105, 102, 105, 99, 101, 114, 0 };
 
 /* Lists in embeddable_spells the spells that may be embedded in an item, taking 40 from each of
    the five realms and Arcane, and counts them in num_embeddable_spells. */
@@ -538,20 +583,25 @@ void far Add_Item_Editor_Controls(void)
     Set_Font(1, 15, 4, 4);
     Set_Text_Background_Color(17);
     /* item_picture_ranges + 0x2F: "", the end of "Alchemy"; Done's hotkey is Esc */
-    name_field = Add_Text_Entry(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors, item_picture_ranges + 47, -1);
+    name_field = Add_Text_Entry(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors,
+        item_picture_ranges + 47, -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == itemmake_item_type_bit)
-            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 47, selected_type_pictures[i], item_picture_ranges + 47, -1);
+            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 47,
+                selected_type_pictures[i], item_picture_ranges + 47, -1);
         else
-            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 47, type_pictures[i], item_picture_ranges + 47, -1);
+            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 47,
+                type_pictures[i], item_picture_ranges + 47, -1);
     }
     done_button = Add_Button(281, 180, item_picture_ranges + 47, done_button_picture, "\033", -1);
     prev_picture_button = Add_Button(4, 24, item_picture_ranges + 47, left_arrow_picture, item_picture_ranges + 47, -1);
-    next_picture_button = Add_Button(17, 24, item_picture_ranges + 47, right_arrow_picture, item_picture_ranges + 47, -1);
+    next_picture_button = Add_Button(17, 24, item_picture_ranges + 47, right_arrow_picture,
+        item_picture_ranges + 47, -1);
     prev_item_button = Add_Button(45, 24, item_picture_ranges + 47, left_arrow_picture, item_picture_ranges + 47, -1);
     next_item_button = Add_Button(117, 24, item_picture_ranges + 47, right_arrow_picture, item_picture_ranges + 47, -1);
     scroll_up_button = Add_Button(305, 40, item_picture_ranges + 47, up_arrow_picture, item_picture_ranges + 47, -1);
-    scroll_down_button = Add_Button(305, 165, item_picture_ranges + 47, down_arrow_picture, item_picture_ranges + 47, -1);
+    scroll_down_button = Add_Button(305, 165, item_picture_ranges + 47, down_arrow_picture,
+        item_picture_ranges + 47, -1);
     for (j = 0; j < 67; j++) power_fields[j] = NO_CONTROL;
     /* laid out as Draw_Item_Editor draws them; the third column's 12 areas stand for whichever
        powers it shows scrolled */
@@ -581,7 +631,8 @@ void far Add_Item_Editor_Controls(void)
  */
 int far Run_Item_Editor(void)
 {
-    int i, group, input, done, name_edited, removed, value, item_type, scroll, unused;   /* value: a counter, the type bit or the chosen spell */
+    /* value: a counter, the type bit or the chosen spell */
+    int i, group, input, done, name_edited, removed, value, item_type, scroll, unused;
     struct range_array { struct { int first, count; } r[10]; } picture_ranges;   /* by item type */
     register int j;
     picture_ranges = *(struct range_array *)item_picture_ranges;
@@ -635,7 +686,8 @@ int far Run_Item_Editor(void)
                                 num_chosen_powers--;
                                 for (j = 0; j < 4; j++) {
                                     if (chosen_powers[j] == listed_powers[value]) {
-                                        item_data[cur_item].powers = item_data[cur_item].powers & ~item_power_records[listed_powers[value]].power_bit;
+                                        item_data[cur_item].powers = item_data[cur_item].powers
+                                            & ~item_power_records[listed_powers[value]].power_bit;
                                         Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
                                         chosen_powers[3] = -2;
                                     }
@@ -653,7 +705,9 @@ int far Run_Item_Editor(void)
                            loaded. Removing a power clears only its power_bit and chosen_powers
                            entry, not item_data[cur_item].spell and .charges, which
                            Store_Edited_Item keeps. */
-                        item_data[cur_item].powers = item_data[cur_item].powers & ~item_power_records[listed_powers[i + scroll]].power_bit;
+                        item_data[cur_item].powers =
+                            item_data[cur_item].powers & ~item_power_records[listed_powers[i +
+                            scroll]].power_bit;
                         Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
                         chosen_powers[3] = -2;
                         num_chosen_powers--;
@@ -722,7 +776,8 @@ int far Run_Item_Editor(void)
                 for (j = 0; j < 4; j++) {
                     if (chosen_powers[j] < 100) {
                         if (chosen_powers[j] > -1) {
-                            item_data[cur_item].powers = item_data[cur_item].powers & ~item_power_records[chosen_powers[j]].power_bit;
+                            item_data[cur_item].powers =
+                                item_data[cur_item].powers & ~item_power_records[chosen_powers[j]].power_bit;
                             Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
                             j--;
                             chosen_powers[3] = -2;
@@ -786,7 +841,8 @@ void far Store_Edited_Item(void)
        (Create_Random_Item) gives premade items out by those. required_spell_books is indexed here by
        the power's place among the chosen ones, i, not by its realm. Fixed in CP 1.60. */
     for (i = 0; i < 4; i++) {
-        if (chosen_powers[i] > 33 && item_data[cur_item].required_spell_books[i] < item_power_records[chosen_powers[i]].spell_books)
+        if (chosen_powers[i] > 33 && item_data[cur_item].required_spell_books[i] <
+            item_power_records[chosen_powers[i]].spell_books)
             item_data[cur_item].required_spell_books[i] = item_power_records[chosen_powers[i]].spell_books;
         if (chosen_powers[i] >= 0 && item_power_records[chosen_powers[i]].cost > 200)
             item_data[cur_item].artifact = 1;
@@ -810,7 +866,8 @@ void far Store_Edited_Item(void)
             else if (chosen_powers[i] < 25) item_data[cur_item].resistance = chosen_powers[i] - 18;
             else if (chosen_powers[i] < 29) item_data[cur_item].spell_skill = (chosen_powers[i] - 24) * 5;
             else if (chosen_powers[i] < 33) item_data[cur_item].spell_save = chosen_powers[i] - 28;
-            else item_data[cur_item].powers = item_data[cur_item].powers | item_power_records[chosen_powers[i]].power_bit;
+            else item_data[cur_item].powers = item_data[cur_item].powers |
+                item_power_records[chosen_powers[i]].power_bit;
         }
     }
 }
@@ -977,7 +1034,8 @@ unsigned char far Choose_Spell_To_Embed(void)
        past num_embeddable_spells, which List_Embeddable_Spells never writes and so holds 0,
        SPELL_NONE, which Run_Item_Editor takes as cancelled. */
     for (entry = 0; entry + first_spell_entry < num_embeddable_spells && entry < 26; entry++)
-        spell_fields[entry] = Add_Click_Area(x + entry / 13 * 140 + 18, y + entry % 13 * 10 + 17, x + entry / 13 * 140 + 123, y + entry % 13 * 10 + 26, item_picture_ranges + 47, -1);
+        spell_fields[entry] = Add_Click_Area(x + entry / 13 * 140 + 18, y + entry % 13 * 10 + 17,
+            x + entry / 13 * 140 + 123, y + entry % 13 * 10 + 26, item_picture_ranges + 47, -1);
     done = 0;
     while (done == 0) {
         input = Get_Input();
@@ -1003,7 +1061,8 @@ unsigned char far Choose_Spell_To_Embed(void)
                 if (entry > 12) done = 1; else done = 0;
                 if (entry == 0) entry = 1;
                 for (j = 0; j < 4; j++)
-                    spell_fields[j] = Add_Button(x + j * 23 + 158 - done * 140, y + entry % 13 * 10 + 11, item_picture_ranges + 47, charges_button_pictures[j], item_picture_ranges + 47, -1);
+                    spell_fields[j] = Add_Button(x + j * 23 + 158 - done * 140, y + entry % 13 * 10 + 11,
+                        item_picture_ranges + 47, charges_button_pictures[j], item_picture_ranges + 47, -1);
                 while (item_data[cur_item].charges == 0) {
                     input = Get_Input();
                     for (j = 0; j < 4; j++)
@@ -1116,7 +1175,9 @@ void far Show_Back_Page(void)
     case TRANSITION_WIPE: Left_To_Right_Wipe_To_Back_Page(); break;
     case TRANSITION_FADE_IN: Draw_Controls_And_Flip(); Fade_In_4_Steps(); break;
     case TRANSITION_DISSOLVE: Apply_Palette(); Dissolve_To_Back_Page(); break;
-    case TRANSITION_ZOOM: Zoom_To_Back_Page(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
+    case TRANSITION_ZOOM:
+        Zoom_To_Back_Page(itemmake_transition_zoom_x, itemmake_transition_zoom_y,
+            itemmake_transition_zoom_steps, screen_space); break;
     }
     itemmake_screen_transition = TRANSITION_NONE;
     if (show_frame_time) Draw_Debug_Labeled_Number(26, 0, Ticks_Since_Mark(), "Time:");

@@ -13,7 +13,8 @@ int event_city;
 int event_type; /* an EVENT_ constant */
 int event_message_variant; /* an EVENT_MESSAGE_ constant */
 int unused_C2EA;
-int event_is_good[19] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0}; /* by event type: 1 good (goes to weaker wizards, happy music), 0 bad */
+/* by event type: 1 good (goes to weaker wizards, happy music), 0 bad */
+int event_is_good[19] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0};
 int turns_since_last_event = 0; /* counts up to 5; no event until it reaches 5 */
 /*
  * Rolls for a new random event at the end of a turn: a chance of the turns since the last one in
@@ -87,26 +88,63 @@ int far Roll_Random_Event(void)
         event = Roll_Die(18);
         player = Pick_Event_Wizard(event_is_good[event]);
         if (player == -1) event = EVENT_NONE;
-        if (wizard_fortresses[player].active == 0) event = EVENT_NONE;  /* reads index -1 when no wizard was picked; harmless */
+        /* reads index -1 when no wizard was picked; harmless */
+        if (wizard_fortresses[player].active == 0) event = EVENT_NONE;
         /* an event that is off (3) or still lasting (2) cannot strike again */
-        if (event == EVENT_METEOR && (random_events->meteor_status == EVENT_STATUS_OFF || random_events->meteor_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_THE_GIFT && (random_events->gift_status == EVENT_STATUS_OFF || random_events->gift_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_DISJUNCTION && (random_events->disjunction_status == EVENT_STATUS_OFF || random_events->disjunction_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_DIPLOMATIC_MARRIAGE && (random_events->marriage_status == EVENT_STATUS_OFF || random_events->marriage_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_EARTHQUAKE && (random_events->earthquake_status == EVENT_STATUS_OFF || random_events->earthquake_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_PIRATES && (random_events->pirates_status == EVENT_STATUS_OFF || random_events->pirates_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_PLAGUE && (random_events->plague_status == EVENT_STATUS_OFF || random_events->plague_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_DONATION && (random_events->donation_status == EVENT_STATUS_OFF || random_events->donation_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_REBELLION && (random_events->rebellion_status == EVENT_STATUS_OFF || random_events->rebellion_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_DEPLETION && (random_events->depletion_status == EVENT_STATUS_OFF || random_events->depletion_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_NEW_MINE && (random_events->new_mine_status == EVENT_STATUS_OFF || random_events->new_mine_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_POPULATION_BOOM && (random_events->population_boom_status == EVENT_STATUS_OFF || random_events->population_boom_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_GOOD_MOON && (random_events->good_moon_status == EVENT_STATUS_OFF || random_events->good_moon_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_BAD_MOON && (random_events->bad_moon_status == EVENT_STATUS_OFF || random_events->bad_moon_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_RED_CONJUNCTION && (random_events->red_conjunction_status == EVENT_STATUS_OFF || random_events->red_conjunction_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_GREEN_CONJUNCTION && (random_events->green_conjunction_status == EVENT_STATUS_OFF || random_events->green_conjunction_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_BLUE_CONJUNCTION && (random_events->blue_conjunction_status == EVENT_STATUS_OFF || random_events->blue_conjunction_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
-        if (event == EVENT_MANA_SHORT && (random_events->mana_short_status == EVENT_STATUS_OFF || random_events->mana_short_status == EVENT_STATUS_LASTING)) event = EVENT_NONE;
+        if (event == EVENT_METEOR && (random_events->meteor_status == EVENT_STATUS_OFF ||
+            random_events->meteor_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_THE_GIFT && (random_events->gift_status == EVENT_STATUS_OFF ||
+            random_events->gift_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_DISJUNCTION && (random_events->disjunction_status == EVENT_STATUS_OFF ||
+            random_events->disjunction_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_DIPLOMATIC_MARRIAGE && (random_events->marriage_status == EVENT_STATUS_OFF ||
+            random_events->marriage_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_EARTHQUAKE && (random_events->earthquake_status == EVENT_STATUS_OFF ||
+            random_events->earthquake_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_PIRATES && (random_events->pirates_status == EVENT_STATUS_OFF ||
+            random_events->pirates_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_PLAGUE && (random_events->plague_status == EVENT_STATUS_OFF ||
+            random_events->plague_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_DONATION && (random_events->donation_status == EVENT_STATUS_OFF ||
+            random_events->donation_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_REBELLION && (random_events->rebellion_status == EVENT_STATUS_OFF ||
+            random_events->rebellion_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_DEPLETION && (random_events->depletion_status == EVENT_STATUS_OFF ||
+            random_events->depletion_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_NEW_MINE && (random_events->new_mine_status == EVENT_STATUS_OFF ||
+            random_events->new_mine_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_POPULATION_BOOM && (random_events->population_boom_status == EVENT_STATUS_OFF ||
+            random_events->population_boom_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_GOOD_MOON && (random_events->good_moon_status == EVENT_STATUS_OFF ||
+            random_events->good_moon_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_BAD_MOON && (random_events->bad_moon_status == EVENT_STATUS_OFF ||
+            random_events->bad_moon_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_RED_CONJUNCTION && (random_events->red_conjunction_status == EVENT_STATUS_OFF ||
+            random_events->red_conjunction_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_GREEN_CONJUNCTION && (random_events->green_conjunction_status ==
+            EVENT_STATUS_OFF || random_events->green_conjunction_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_BLUE_CONJUNCTION && (random_events->blue_conjunction_status ==
+            EVENT_STATUS_OFF || random_events->blue_conjunction_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
+        if (event == EVENT_MANA_SHORT && (random_events->mana_short_status == EVENT_STATUS_OFF ||
+            random_events->mana_short_status == EVENT_STATUS_LASTING))
+            event = EVENT_NONE;
         /* only one moon, conjunction or Mana Short lasts at a time */
         amount = 0;
         if (random_events->good_moon_status == EVENT_STATUS_LASTING) amount++;
@@ -115,11 +153,14 @@ int far Roll_Random_Event(void)
         if (random_events->green_conjunction_status == EVENT_STATUS_LASTING) amount++;
         if (random_events->blue_conjunction_status == EVENT_STATUS_LASTING) amount++;
         if (random_events->mana_short_status == EVENT_STATUS_LASTING) amount++;
-        if (amount >= 1 && (event == EVENT_GOOD_MOON || event == EVENT_BAD_MOON || event == EVENT_RED_CONJUNCTION || event == EVENT_GREEN_CONJUNCTION || event == EVENT_BLUE_CONJUNCTION || event == EVENT_MANA_SHORT))
+        if (amount >= 1 && (event == EVENT_GOOD_MOON || event == EVENT_BAD_MOON ||
+            event == EVENT_RED_CONJUNCTION || event == EVENT_GREEN_CONJUNCTION ||
+            event == EVENT_BLUE_CONJUNCTION || event == EVENT_MANA_SHORT))
             event = EVENT_NONE;
         if (event == EVENT_PIRATES && wizard_records[player].gold < 100) event = EVENT_NONE;
         /* Meteor, Diplomatic Marriage, Earthquake, Plague, Rebellion and Population Boom strike a city */
-        if (event == EVENT_METEOR || event == EVENT_DIPLOMATIC_MARRIAGE || event == EVENT_EARTHQUAKE || event == EVENT_PLAGUE || event == EVENT_REBELLION || event == EVENT_POPULATION_BOOM) {
+        if (event == EVENT_METEOR || event == EVENT_DIPLOMATIC_MARRIAGE || event == EVENT_EARTHQUAKE ||
+            event == EVENT_PLAGUE || event == EVENT_REBELLION || event == EVENT_POPULATION_BOOM) {
             city = Pick_Event_City(player);
             if (city == -1) event = EVENT_NONE;
             if (event == EVENT_DIPLOMATIC_MARRIAGE) {
@@ -145,13 +186,18 @@ int far Roll_Random_Event(void)
             }
         }
         /* both finders always return -1, so Depletion and New Mine never strike (noted there) */
-        if (event == EVENT_DEPLETION && Find_Depletion_Square(player, &x, &y, &plane, &mineral) == -1) event = EVENT_NONE;
+        if (event == EVENT_DEPLETION && Find_Depletion_Square(player, &x, &y, &plane, &mineral) == -1)
+            event = EVENT_NONE;
         if (event == EVENT_NEW_MINE && Find_New_Mine_Square(player, &x, &y, &plane, &mineral) == -1) event = EVENT_NONE;
         if (event == EVENT_DISJUNCTION && Any_Enchantment_Active() == 0) event = EVENT_NONE;
         if (event == EVENT_GOOD_MOON && random_events->bad_moon_status == EVENT_STATUS_LASTING) event = EVENT_NONE;
         if (event == EVENT_BAD_MOON && random_events->good_moon_status == EVENT_STATUS_LASTING) event = EVENT_NONE;
-        if (event == EVENT_PLAGUE && random_events->population_boom_status == EVENT_STATUS_LASTING && random_events->population_boom_city == city) event = EVENT_NONE;
-        if (event == EVENT_POPULATION_BOOM && random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_city == city) event = EVENT_NONE;
+        if (event == EVENT_PLAGUE && random_events->population_boom_status == EVENT_STATUS_LASTING &&
+            random_events->population_boom_city == city)
+            event = EVENT_NONE;
+        if (event == EVENT_POPULATION_BOOM && random_events->plague_status == EVENT_STATUS_LASTING &&
+            random_events->plague_city == city)
+            event = EVENT_NONE;
     }
     if (event == EVENT_NONE) return;
     random_events->last_event_turn = game_turn;
@@ -294,7 +340,8 @@ void far Apply_Random_Events(void)
             Hero_Items_Place_New_Items(1, units);
         }
     }
-    if (random_events->disjunction_status == EVENT_STATUS_NEW || random_events->disjunction_status == EVENT_STATUS_LASTING) {
+    if (random_events->disjunction_status == EVENT_STATUS_NEW ||
+        random_events->disjunction_status == EVENT_STATUS_LASTING) {
         event_value = 0;
         unused_C2E0 = 0;
         event_type = EVENT_DISJUNCTION;
@@ -336,7 +383,8 @@ void far Apply_Random_Events(void)
         Show_Random_Event();
         random_events->marriage_status = EVENT_STATUS_NONE;
     }
-    if (random_events->earthquake_status == EVENT_STATUS_NEW || random_events->earthquake_status == EVENT_STATUS_LASTING) {
+    if (random_events->earthquake_status == EVENT_STATUS_NEW ||
+        random_events->earthquake_status == EVENT_STATUS_LASTING) {
         player = random_events->earthquake_player;
         event_type = EVENT_EARTHQUAKE;
         event_player = random_events->earthquake_player;
@@ -398,7 +446,8 @@ void far Apply_Random_Events(void)
             }
         }
     }
-    if (random_events->rebellion_status == EVENT_STATUS_NEW || random_events->rebellion_status == EVENT_STATUS_LASTING) {
+    if (random_events->rebellion_status == EVENT_STATUS_NEW ||
+        random_events->rebellion_status == EVENT_STATUS_LASTING) {
         player = random_events->rebellion_player;
         event_city = random_events->rebellion_city;
         event_player = random_events->rebellion_player;
@@ -426,7 +475,8 @@ void far Apply_Random_Events(void)
         wizard_records[player].gold += event_value;
         Show_Random_Event();
     }
-    if (random_events->depletion_status == EVENT_STATUS_NEW || random_events->depletion_status == EVENT_STATUS_LASTING) {
+    if (random_events->depletion_status == EVENT_STATUS_NEW ||
+        random_events->depletion_status == EVENT_STATUS_LASTING) {
         player = random_events->depletion_player;
         event_type = EVENT_DEPLETION;
         event_player = random_events->depletion_player;
@@ -463,7 +513,8 @@ void far Apply_Random_Events(void)
         random_events->new_mine_status = EVENT_STATUS_NONE;
         Show_Random_Event();
     }
-    if (random_events->population_boom_status == EVENT_STATUS_NEW || random_events->population_boom_status == EVENT_STATUS_LASTING) {
+    if (random_events->population_boom_status == EVENT_STATUS_NEW ||
+        random_events->population_boom_status == EVENT_STATUS_LASTING) {
         player = random_events->population_boom_player;
         event_type = EVENT_POPULATION_BOOM;
         event_player = random_events->population_boom_player;
@@ -485,68 +536,97 @@ void far Apply_Random_Events(void)
             random_events->population_boom_duration++;
         }
     }
-    if (random_events->good_moon_status == EVENT_STATUS_NEW || random_events->good_moon_status == EVENT_STATUS_LASTING) {
-        event_type = EVENT_GOOD_MOON; event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
+    if (random_events->good_moon_status == EVENT_STATUS_NEW ||
+        random_events->good_moon_status == EVENT_STATUS_LASTING) {
+        event_type = EVENT_GOOD_MOON;
+        event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
         if (random_events->good_moon_status == EVENT_STATUS_NEW) {
-            Show_Random_Event(); random_events->good_moon_status = EVENT_STATUS_LASTING; random_events->good_moon_duration = 0;
+            Show_Random_Event();
+            random_events->good_moon_status = EVENT_STATUS_LASTING; random_events->good_moon_duration = 0;
         } else {
             if (Roll_Die(20) <= random_events->good_moon_duration - 2 && random_events->good_moon_duration > 3) {
-                random_events->good_moon_status = EVENT_STATUS_NONE; event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
+                random_events->good_moon_status = EVENT_STATUS_NONE;
+                event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
             }
             random_events->good_moon_duration++;
         }
     }
     if (random_events->bad_moon_status == EVENT_STATUS_NEW || random_events->bad_moon_status == EVENT_STATUS_LASTING) {
-        event_type = EVENT_BAD_MOON; event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
+        event_type = EVENT_BAD_MOON;
+        event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
         if (random_events->bad_moon_status == EVENT_STATUS_NEW) {
-            Show_Random_Event(); random_events->bad_moon_status = EVENT_STATUS_LASTING; random_events->bad_moon_duration = 0;
+            Show_Random_Event();
+            random_events->bad_moon_status = EVENT_STATUS_LASTING; random_events->bad_moon_duration = 0;
         } else {
             if (Roll_Die(20) <= random_events->bad_moon_duration - 2 && random_events->bad_moon_duration > 3) {
-                random_events->bad_moon_status = EVENT_STATUS_NONE; event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
+                random_events->bad_moon_status = EVENT_STATUS_NONE;
+                event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
             }
             random_events->bad_moon_duration++;
         }
     }
-    if (random_events->red_conjunction_status == EVENT_STATUS_NEW || random_events->red_conjunction_status == EVENT_STATUS_LASTING) {
-        event_type = EVENT_RED_CONJUNCTION; event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
+    if (random_events->red_conjunction_status == EVENT_STATUS_NEW ||
+        random_events->red_conjunction_status == EVENT_STATUS_LASTING) {
+        event_type = EVENT_RED_CONJUNCTION;
+        event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
         if (random_events->red_conjunction_status == EVENT_STATUS_NEW) {
-            Show_Random_Event(); random_events->red_conjunction_status = EVENT_STATUS_LASTING; random_events->red_conjunction_duration = 0;
+            Show_Random_Event();
+            random_events->red_conjunction_status = EVENT_STATUS_LASTING;
+            random_events->red_conjunction_duration = 0;
         } else {
-            if (Roll_Die(20) <= random_events->red_conjunction_duration - 2 && random_events->red_conjunction_duration > 3) {
-                random_events->red_conjunction_status = EVENT_STATUS_NONE; event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
+            if (Roll_Die(20) <= random_events->red_conjunction_duration - 2 &&
+                random_events->red_conjunction_duration > 3) {
+                random_events->red_conjunction_status = EVENT_STATUS_NONE;
+                event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
             }
             random_events->red_conjunction_duration++;
         }
     }
-    if (random_events->green_conjunction_status == EVENT_STATUS_NEW || random_events->green_conjunction_status == EVENT_STATUS_LASTING) {
-        event_type = EVENT_GREEN_CONJUNCTION; event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
+    if (random_events->green_conjunction_status == EVENT_STATUS_NEW ||
+        random_events->green_conjunction_status == EVENT_STATUS_LASTING) {
+        event_type = EVENT_GREEN_CONJUNCTION;
+        event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
         if (random_events->green_conjunction_status == EVENT_STATUS_NEW) {
-            Show_Random_Event(); random_events->green_conjunction_status = EVENT_STATUS_LASTING; random_events->green_conjunction_duration = 0;
+            Show_Random_Event();
+            random_events->green_conjunction_status = EVENT_STATUS_LASTING;
+            random_events->green_conjunction_duration = 0;
         } else {
-            if (Roll_Die(20) <= random_events->green_conjunction_duration - 2 && random_events->green_conjunction_duration > 3) {
-                random_events->green_conjunction_status = EVENT_STATUS_NONE; event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
+            if (Roll_Die(20) <= random_events->green_conjunction_duration - 2 &&
+                random_events->green_conjunction_duration > 3) {
+                random_events->green_conjunction_status = EVENT_STATUS_NONE;
+                event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
             }
             random_events->green_conjunction_duration++;
         }
     }
-    if (random_events->blue_conjunction_status == EVENT_STATUS_NEW || random_events->blue_conjunction_status == EVENT_STATUS_LASTING) {
-        event_type = EVENT_BLUE_CONJUNCTION; event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
+    if (random_events->blue_conjunction_status == EVENT_STATUS_NEW ||
+        random_events->blue_conjunction_status == EVENT_STATUS_LASTING) {
+        event_type = EVENT_BLUE_CONJUNCTION;
+        event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
         if (random_events->blue_conjunction_status == EVENT_STATUS_NEW) {
-            Show_Random_Event(); random_events->blue_conjunction_status = EVENT_STATUS_LASTING; random_events->blue_conjunction_duration = 0;
+            Show_Random_Event();
+            random_events->blue_conjunction_status = EVENT_STATUS_LASTING;
+            random_events->blue_conjunction_duration = 0;
         } else {
-            if (Roll_Die(20) <= random_events->blue_conjunction_duration - 2 && random_events->blue_conjunction_duration > 3) {
-                random_events->blue_conjunction_status = EVENT_STATUS_NONE; event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
+            if (Roll_Die(20) <= random_events->blue_conjunction_duration - 2 &&
+                random_events->blue_conjunction_duration > 3) {
+                random_events->blue_conjunction_status = EVENT_STATUS_NONE;
+                event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
             }
             random_events->blue_conjunction_duration++;
         }
     }
-    if (random_events->mana_short_status == EVENT_STATUS_NEW || random_events->mana_short_status == EVENT_STATUS_LASTING) {
-        event_type = EVENT_MANA_SHORT; event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
+    if (random_events->mana_short_status == EVENT_STATUS_NEW ||
+        random_events->mana_short_status == EVENT_STATUS_LASTING) {
+        event_type = EVENT_MANA_SHORT;
+        event_player = EVENT_PLAYER_ALL; event_message_variant = EVENT_MESSAGE_EVERY_WIZARD;
         if (random_events->mana_short_status == EVENT_STATUS_NEW) {
-            Show_Random_Event(); random_events->mana_short_status = EVENT_STATUS_LASTING; random_events->mana_short_duration = 0;
+            Show_Random_Event();
+            random_events->mana_short_status = EVENT_STATUS_LASTING; random_events->mana_short_duration = 0;
         } else {
             if (Roll_Die(20) <= random_events->mana_short_duration - 2 && random_events->mana_short_duration > 3) {
-                random_events->mana_short_status = EVENT_STATUS_NONE; event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
+                random_events->mana_short_status = EVENT_STATUS_NONE;
+                event_message_variant = EVENT_MESSAGE_ENDED; Show_Random_Event();
             }
             random_events->mana_short_duration++;
         }

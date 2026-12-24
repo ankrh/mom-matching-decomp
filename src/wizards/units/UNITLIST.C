@@ -164,7 +164,8 @@ int far Check_Create_Outpost_Action(int count, int *units)
             can_settle = 1;
     }
     unit = units[0];
-    if (can_settle == 1 && City_Site_Problem(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) == SITE_PROBLEM_NONE) {
+    if (can_settle == 1 && City_Site_Problem(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) ==
+        SITE_PROBLEM_NONE) {
         special_action = SPECIAL_ACTION_OUTPOST;
         return 1;
     }
@@ -442,8 +443,9 @@ int far Check_Planar_Travel(int lead_unit, int plane)
                 } else {
                     List_Owner_Units_At(x, y, plane, unit_list[unit].owner, &count, units);
                     /* BUG: selected units are refused Planar Travel to a square that has room for
-                       them but not for the rest of their stack, which stays behind. The test adds num_cur_group_units, the whole group, though only its selected
-                       units travel (here and below). Fixed in CP 1.60 (W599FIX). */
+                       them but not for the rest of their stack, which stays behind. The test adds
+                       num_cur_group_units, the whole group, though only its selected units travel (here and
+                       below). Fixed in CP 1.60 (W599FIX). */
                     if (num_cur_group_units + count > 9)
                         result = -2;
                 }
@@ -454,7 +456,8 @@ int far Check_Planar_Travel(int lead_unit, int plane)
                     result = -2;
                 } else {
                     count = 0;
-                    List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, plane, unit_list[unit].owner, &count, units);
+                    List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, plane, unit_list[unit].owner,
+                        &count, units);
                     if (num_cur_group_units + count > 9)
                         result = -2;
                 }

@@ -1,8 +1,8 @@
 /*
  * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
  * of HARDWARE.INC. Draw_Map_Terrain and Build_Cartographer_Map read the terrain tiles' pictures out of the EMS page
- * frame (segment emm_page_frame), after EMM_Map_Four_Pages_Multiple has mapped the tile's four logical pages into it, in
- * inline assembly; the other routines are the game's own logic.
+ * frame (segment emm_page_frame), after EMM_Map_Four_Pages_Multiple has mapped the tile's four logical
+ * pages into it, in inline assembly; the other routines are the game's own logic.
  *
  * The far routines take their arguments in C order on the stack: after push bp; mov bp, sp the
  * first is at [bp+6], the next at [bp+8] and so on. Each may change AX, BX, CX, DX, ES and the
@@ -14,7 +14,8 @@ int saved_map_redraw_countdown;
 int redraw_all_squares;         /* 1 draws every square of the map window, 0 only animated tiles */
 int warped_node_picture;
 int scratch_picture;         /* segment of a 70-paragraph picture, copied and recoloured before drawing */
-int wild_game_overlay_picture;         /* drawn over wild_game_picture where square_terrain_specials has SPECIAL_WILD_GAME_OVERLAY */
+int wild_game_overlay_picture;         /* drawn over wild_game_picture where square_terrain_specials has
+                                          SPECIAL_WILD_GAME_OVERLAY */
 int nightshade_picture;
 int wild_game_picture;
 int unused_CB68;
@@ -57,7 +58,9 @@ int walled_city_picture;         /* chosen when the city's City Walls entry is n
 int unwalled_city_picture;
 char unused_CBDC[38];
 int unexplored_edge_pictures[16];     /* by square_explored value 1-14; [0] and [15] unused */
-unsigned char (far *terrain_picture_table)[2];     /* per tile: [0] first of its 4 EMS logical pages, with TERRAIN_PICTURE_ANIMATED; [1] its picture's index there */
+unsigned char (far *terrain_picture_table)[2];     /* per tile: [0] first of its 4 EMS logical pages, with
+                                                      TERRAIN_PICTURE_ANIMATED; [1] its picture's index
+                                                      there */
 int terrain_picture_idx;         /* the tile being drawn's picture index in its EMS pages */
 int terrain_ems_handle;
 char unused_CC2A[4];
@@ -73,9 +76,12 @@ int debug_landmasses = 0;     /* 1 prints each square's landmass and x over the 
 char unused_7006[4] = {0, 0, 0, 0};
 unsigned char banner_minimap_colors[6] = {171, 216, 205, 201, 210, 50};   /* by banner */
 unsigned char neutral_minimap_color = 50;
-unsigned char banner_city_colors[7][5] = {"`abcd", "HIJKL", {205, 206, 207, 208, 209}, {201, 165, 203, 166, 45}, {209, 210, 211, 212, 213}, {29, 29, 28, 28, 27}, {29, 29, 28, 28, 27}};     /* by banner: 5 shades, each colour + 1 */
+/* by banner: 5 shades, each colour + 1 */
+unsigned char banner_city_colors[7][5] = {"`abcd", "HIJKL", {205, 206, 207, 208, 209},
+    {201, 165, 203, 166, 45}, {209, 210, 211, 212, 213}, {29, 29, 28, 28, 27}, {29, 29, 28, 28, 27}};
 signed char warped_node_offsets[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};     /* -1..1 each */
-long warped_node_seed = 0xF9F9B;     /* the game's random seed before a warped node's drift rolls, which its dissolve runs on */
+long warped_node_seed = 0xF9F9B;     /* the game's random seed before a warped node's drift rolls, which its
+                                        dissolve runs on */
 
 /*
  * Forgets the map window's last position, so that the next Draw_Map_Window redraws every square.
@@ -344,7 +350,8 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
                 Set_Picture_Frame(picture, frame);
                 Draw_Picture_To_Bitmap(picture, scratch_picture);
                 for (j = 0; j < 5; j++)
-                    Replace_Bitmap_Color(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[owner].banner][j] - 1);
+                    Replace_Bitmap_Color(scratch_picture, j + 0xD6,
+                        banner_city_colors[wizard_records[owner].banner][j] - 1);
             }
             Draw_Bitmap_Clipped(draw_x, draw_y, scratch_picture);
         }
@@ -532,7 +539,8 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
  * Draws Corruption, Wild Game (not under a city; SPECIAL_WILD_GAME_OVERLAY adds a second picture)
  * and Nightshade on the explored squares of the map window.
  */
-void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
+void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width, int height, int map_x,
+    int map_y, int plane)
 {
     int wrapped_x;
     int x;

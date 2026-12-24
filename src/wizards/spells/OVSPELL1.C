@@ -94,7 +94,8 @@ void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items,
         if (unit_list[unit].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] > -1) {
-                    items[*num_items] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j];
+                    items[*num_items] = wizard_records[unit_list[unit].owner]
+                        .heroes[unit_list[unit].hero_idx].items[j];
                     *num_items = *num_items + 1;
                 }
                 /* BUG: when the Chosen is slain, a magic item (item 0) is destroyed, whoever holds
@@ -185,7 +186,9 @@ int far Cast_Call_The_Void(int player)
     ai_refresh_needed = 1;
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (player == 0) ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &city, &target_y, &target_plane, &left, &top, "Call the Void");
+    if (player == 0)
+        ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &city, &target_y, &target_plane, &left, &top,
+            "Call the Void");
     else ok = AI_Pick_City_Spell_Target(6, &city, SPELL_CALL_THE_VOID, player);
     if (ok == 1) ok = Spell_Passes_City_Defenses(SPELL_CALL_THE_VOID, city, player, 1);
     if (ok == 1) {
@@ -233,7 +236,8 @@ int far Apply_Call_The_Void(int city)
             if (j < 0 || j > MAP_HEIGHT) continue;
             if (Roll_Die(2) != 1) continue;
             if (Square_Is_Sailable(wrapped_x, j, city_list[city].plane) != 1)
-                square_flags[city_list[city].plane][j][wrapped_x] = square_flags[city_list[city].plane][j][wrapped_x] | SQUARE_CORRUPTION;
+                square_flags[city_list[city].plane][j][wrapped_x] =
+                    square_flags[city_list[city].plane][j][wrapped_x] | SQUARE_CORRUPTION;
         }
     }
     List_City_Garrison(city, &garrison_count, garrison);
@@ -285,7 +289,8 @@ int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_mes
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Life Ward");
         passes = 0;
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0 && spell_data[spell].realm == REALM_NATURE) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0 &&
+        spell_data[spell].realm == REALM_NATURE) {
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Nature Ward");
         passes = 0;
     }
@@ -293,7 +298,8 @@ int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_mes
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Chaos Ward");
         passes = 0;
     }
-    if ((signed char)city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0 && spell_data[spell].realm == REALM_SORCERY) {
+    if ((signed char)city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0 &&
+        spell_data[spell].realm == REALM_SORCERY) {
         if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Sorcery Ward");
         passes = 0;
     }
@@ -326,9 +332,12 @@ void far Apply_Chaos_Channels(int unit)
     type = unit_list[unit].unit_type;
     while (gift == -1) {
         gift = Roll_Die(3) - 1;
-        if (gift == 0 && ((unit_types[type].movement_flags & ABILITY_FLYING) || (unit_types[type].movement_flags & ABILITY_SAILING))) gift = -1;
+        if (gift == 0 && ((unit_types[type].movement_flags & ABILITY_FLYING) ||
+            (unit_types[type].movement_flags & ABILITY_SAILING)))
+            gift = -1;
         if (gift == 1 && (unit_types[type].range > 3 ||
-                          (unit_types[type].ranged_attack_type != RANGED_NONE && unit_types[type].ranged_attack_type != RANGED_THROWN))) gift = -1;
+                          (unit_types[type].ranged_attack_type != RANGED_NONE &&
+                          unit_types[type].ranged_attack_type != RANGED_THROWN))) gift = -1;
     }
     switch (gift) {
     case 0: unit_list[unit].mutations = unit_list[unit].mutations | MUTATION_DEMON_WINGS; break;
@@ -360,9 +369,11 @@ int far Cast_Chaos_Channels(int player)
                 Show_Warning(message_buffer);
             }
             again = 1;
-            ok = Pick_Spell_Target(TARGET_FRIENDLY_UNIT, &unit, &target_y, &target_plane, &left, &top, "Chaos Channels");
+            ok = Pick_Spell_Target(TARGET_FRIENDLY_UNIT, &unit, &target_y, &target_plane, &left, &top,
+                "Chaos Channels");
         } while (ok == 1 && ((unit_types[unit_list[unit].unit_type].abilities & ABILITY_FANTASTIC) ||
-                             (unit_list[unit].mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS | MUTATION_FIRE_BREATH | MUTATION_UNDEAD))));
+                             (unit_list[unit].mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS |
+                             MUTATION_FIRE_BREATH | MUTATION_UNDEAD))));
     } else {
         ok = AI_Pick_Unit_Spell_Target(0, &unit, SPELL_CHAOS_CHANNELS, player);
     }
@@ -474,7 +485,9 @@ int far Cast_Stasis(int player)
                         if (unit_list[i].x == unit_list[x].x &&
                             unit_list[i].y == unit_list[x].y &&
                             unit_list[i].plane == unit_list[x].plane) {
-                            if ((unit_list[i].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) == 0) valid = 1;
+                            if ((unit_list[i].mutations & (MUTATION_STASIS_FIRST_TURN | MUTATION_STASIS)) ==
+                                0)
+                                valid = 1;
                             checked = 1;
                         }
                     }
@@ -560,7 +573,8 @@ int far Cast_Natures_Cures(int player)
         }
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
-                unit_types[unit_list[i].unit_type].race != RACE_DEATH && (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
+                unit_types[unit_list[i].unit_type].race != RACE_DEATH &&
+                (unit_list[i].mutations & MUTATION_UNDEAD) == 0)
                 unit_list[i].damage = 0;
         }
     }
@@ -648,7 +662,9 @@ int far Cast_Earthquake(int player)
     int new_population;
     int items[18];
 
-    if (player == 0) ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &city, &target_y, &target_plane, &left, &top, "Earthquake");
+    if (player == 0)
+        ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &city, &target_y, &target_plane, &left, &top,
+            "Earthquake");
     else ok = AI_Pick_City_Spell_Target(6, &city, SPELL_EARTHQUAKE, player);
     if (ok == 1) {
         /* shown to the human when theirs, or with enemy spells shown, explored and under Detect Magic (22) */
@@ -705,13 +721,16 @@ int far Apply_Earthquake(int city, int *item_count, int *items)
     *item_count = 0;
     for (i = 0; i < garrison_count; i++) {
         Load_Battle_Unit(garrison[i], battle_units);
-        if ((battle_units->movement_flags & ABILITY_FLYING) || (battle_units->abilities & ABILITY_NON_CORPOREAL)) continue;
+        if ((battle_units->movement_flags & ABILITY_FLYING) ||
+            (battle_units->abilities & ABILITY_NON_CORPOREAL))
+            continue;
         if (Roll_Die(4) == 1) {
             unit = garrison[i];
             if (unit_list[unit].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
                     if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] > -1) {
-                        items[*item_count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j];
+                        items[*item_count] = wizard_records[unit_list[unit].owner]
+                            .heroes[unit_list[unit].hero_idx].items[j];
                         *item_count = *item_count + 1;
                     }
                     wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] = -1;
@@ -800,18 +819,23 @@ void far Apply_Natures_Wrath(int caster)
             List_City_Garrison(i, &garrison_count, garrison);
             for (k = 0; k < garrison_count; k++) {
                 Load_Battle_Unit(garrison[k], battle_units);
-                if ((battle_units->movement_flags & ABILITY_FLYING) || (battle_units->abilities & ABILITY_NON_CORPOREAL)) continue;
+                if ((battle_units->movement_flags & ABILITY_FLYING) ||
+                    (battle_units->abilities & ABILITY_NON_CORPOREAL))
+                    continue;
                 if (Roll_Die(100) > 15) continue;
                 if (unit_list[garrison[k]].hero_idx > -1) {
                     for (j = 0; j < 3; j++) {
-                        if (wizard_records[unit_list[garrison[k]].owner].heroes[unit_list[garrison[k]].hero_idx].items[j] > -1) {
-                            items[num_items] = wizard_records[unit_list[garrison[k]].owner].heroes[unit_list[garrison[k]].hero_idx].items[j];
+                        if (wizard_records[unit_list[garrison[k]].owner]
+                            .heroes[unit_list[garrison[k]].hero_idx].items[j] > -1) {
+                            items[num_items] = wizard_records[unit_list[garrison[k]].owner]
+                                .heroes[unit_list[garrison[k]].hero_idx].items[j];
                             num_items++;
                         }
                         /* BUG: when the Chosen is slain, a magic item (item 0) is destroyed, whoever
                            holds it. The emptied slots are set to 0, an item, not to -1, and
                            Remove_Unit destroys the Chosen's items. Fixed in CP 1.60 (W618FIX). */
-                        wizard_records[unit_list[garrison[k]].owner].heroes[unit_list[garrison[k]].hero_idx].items[j] = 0;
+                        wizard_records[unit_list[garrison[k]].owner]
+                            .heroes[unit_list[garrison[k]].hero_idx].items[j] = 0;
                     }
                 }
                 Remove_Unit(garrison[k], 0);

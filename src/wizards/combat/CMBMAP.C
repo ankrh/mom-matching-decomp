@@ -3,17 +3,20 @@ int tilexxx_emm_handle;
 int figurex_emm_handle;
 char unused_CF9E[2];
 int combat_enchanted_road; /* 1 if the battle's square has an enchanted road: road_pictures 14-27 */
-int wall_rise_pictures[13]; /* WALLRISE frames by wall section; the 14th of Wall of Fire's or Darkness's falls in hit_pictures[0] */
+int wall_rise_pictures[13]; /* WALLRISE frames by wall section; the 14th of Wall of Fire's or Darkness's
+                               falls in hit_pictures[0] */
 int hit_pictures[7]; /* [hit_severity] 1-5, CMBTCITY 24-28 */
 int combat_spell_pictures[8]; /* CHRIVER 16-23, by Set_Combat_Spell_Effect's first combat_spells bit (7 Web) */
 int terrain_feature_pictures[5]; /* terrain file entries 53-57 */
 int terrain_decoration_pictures[5]; /* [decoration_kinds], terrain file entries 48-52 */
 int arcanus_river_pictures[12]; /* [tile - COMBAT_TILE_RIVER] */
 int myrror_river_pictures[12]; /* [tile - COMBAT_TILE_RIVER] */
-int road_pictures[28]; /* [enchanted * 14 + (COMBAT_ROAD_FIRST_STYLE clear) * 7 + piece], pieces COMBAT_ROAD_WEST_EAST to _SOUTH_WEST */
+int road_pictures[28]; /* [enchanted * 14 + (COMBAT_ROAD_FIRST_STYLE clear) * 7 + piece], pieces
+                          COMBAT_ROAD_WEST_EAST to _SOUTH_WEST */
 int arcanus_ocean_pictures[4]; /* [tile - COMBAT_TILE_OCEAN] */
 int myrror_ocean_pictures[4]; /* [tile - COMBAT_TILE_OCEAN] */
-int flying_fortress_pictures[4]; /* [0] the cloud under a Flying Fortress city; also drawn for the COMBAT_TILE_CLOUD tiles */
+int flying_fortress_pictures[4]; /* [0] the cloud under a Flying Fortress city; also drawn for the
+                                    COMBAT_TILE_CLOUD tiles */
 int floating_island_picture;
 int mud_picture;
 int combat_sorcery_node_picture;
@@ -39,7 +42,8 @@ int vortex_picture;
 int *combat_path_y; /* square y of each step */
 int *combat_path_x; /* square x of each step */
 int combat_path_length; /* steps, 0 if no path */
-int *combat_path_from_cells; /* [y * 21 + x] cell the cheapest path comes from; after Mark_Combat_Reach 1 in reach, else 0 */
+int *combat_path_from_cells; /* [y * 21 + x] cell the cheapest path comes from; after Mark_Combat_Reach 1 in
+                                reach, else 0 */
 unsigned char *combat_path_costs; /* [y * 21 + x] cheapest path cost so far, 0xFF unreached */
 unsigned char *combat_move_costs; /* [y * 21 + x] move cost of each square for the moving unit, 0xFF blocked */
 int tile_spell_y;
@@ -55,7 +59,7 @@ int active_tile_cursor_picture;
 int mouse_tile_cursor_picture;
 int missile_pictures[15][8]; /* [combat_missiles picture][facing], CMBMAGIC 0-119 */
 int unused_combat_picture; /* CMBTCITY 119, loaded with the combat map's pictures; nothing draws it */
-int wall_rise_kind; /* 0 city walls (Wall of Stone), 1 Wall of Fire, 2 Wall of Darkness */
+int wall_rise_kind; /* WALL_RISE_ constants */
 unsigned char combat_draw_order[256]; /* combat_draw_entries indexes in sort_key order */
 int city_walls_style = 0; /* CITYWALL set of 12: 1 on Myrror, 0 on Arcanus deserts and mountains */
 int wall_frame_toggle = 0; /* 0 or 1, flipped each frame; wall_frame steps when 0 */
@@ -233,9 +237,11 @@ void far Draw_Combat_Map(void)
                     /* BUG: an outpost under Flying Fortress is drawn without its cloud, though the
                        spell still keeps walking units out of its squares. Set_Up_Combat_Map copies
                        city_enchantments for an outpost too, and Block_Moves_Through_City_Walls
-                       acts on city_enchantments[CITY_SPELL_FLYING_FORTRESS], but this test leaves out structure 1. Fixed in
-                       CP 1.60 (W541FIX). */
-                    if ((combat_map->structure == STRUCTURE_CITY || combat_map->structure == STRUCTURE_FORTRESS_CITY) && square_x == 8 && square_y == 13) {
+                       acts on city_enchantments[CITY_SPELL_FLYING_FORTRESS], but this test leaves out
+                       structure 1. Fixed in CP 1.60 (W541FIX). */
+                    if ((combat_map->structure == STRUCTURE_CITY ||
+                        combat_map->structure == STRUCTURE_FORTRESS_CITY) && square_x == 8 &&
+                        square_y == 13) {
                         /* city enchantment 8, Flying Fortress: the city stands on a cloud */
                         if (combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] != 0) {
                             Draw_Clipped_Picture(x - 48, y - 48, flying_fortress_pictures[0]);
@@ -334,7 +340,8 @@ void far Draw_Combat_Draw_List(void)
                                           combat_draw_entries[entry].hit_frame);
                         hit_dy = 11;
                         hit_dx = 3;
-                        Draw_Clipped_Picture(combat_draw_entries[entry].x - hit_dx, combat_draw_entries[entry].y - hit_dy,
+                        Draw_Clipped_Picture(combat_draw_entries[entry].x - hit_dx,
+                            combat_draw_entries[entry].y - hit_dy,
                                              hit_pictures[combat_draw_entries[entry].hit_severity]);
                     }
                 }
@@ -473,7 +480,8 @@ void far Add_Combat_Structures(void)
         for (i = 0; i < combat_map->num_houses; i++) {
             Combat_Square_To_Screen(combat_map->house_x[i], combat_map->house_y[i], 0, 0, &x, &y);
             y += 2;
-            Add_Combat_Draw_Entry(x, y, combat_map->house_pictures[i], Get_Bitmap_Width(combat_map->house_pictures[i]) / 2,
+            Add_Combat_Draw_Entry(x, y, combat_map->house_pictures[i],
+                Get_Bitmap_Width(combat_map->house_pictures[i]) / 2,
                       Get_Bitmap_Height(combat_map->house_pictures[i]) - 14, 0, 0, 0, 0, 0, 0, 0, 0);
         }
     }
@@ -509,15 +517,15 @@ void far Add_Combat_City_Walls(int near_side)
         Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
         y++;
         x++;
-        if (wall_rise_kind == 0 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_CITY_WALLS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 15, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[section][0] == 1) {
+            if (combat_map->wall_sections[section][0] == WALL_SECTION_STANDING) {
                 Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section],
                           Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][section]) / 2, 18, 0,
                           0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[section][0] == 2) {
+            if (combat_map->wall_sections[section][0] == WALL_SECTION_BROKEN) {
                 Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section],
                           Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][section]) / 2, 18, 1,
                           0, 0, 0, 0, 0, 0, 0);
@@ -531,14 +539,16 @@ void far Add_Combat_City_Walls(int near_side)
         if (section > 0) {    /* always so here; the compiled code tests it */
             y++;
         }
-        if (wall_rise_kind == 0 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_CITY_WALLS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[section][0] == 1) {
-                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[section][0] == WALL_SECTION_STANDING) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17,
+                    0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[section][0] == 2) {
-                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17, 1, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[section][0] == WALL_SECTION_BROKEN) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17,
+                    1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
@@ -546,14 +556,16 @@ void far Add_Combat_City_Walls(int near_side)
     for (section = 4; section < 7 && near_side == 0; section++) {
         Combat_Square_To_Screen(section + 2, 10, 0, 0, &x, &y);
         x++;
-        if (wall_rise_kind == 0 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_CITY_WALLS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[0][section - 3] == 1) {
-                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[0][section - 3] == WALL_SECTION_STANDING) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17,
+                    0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[0][section - 3] == 2) {
-                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17, 1, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[0][section - 3] == WALL_SECTION_BROKEN) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 17, 17,
+                    1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
@@ -561,14 +573,16 @@ void far Add_Combat_City_Walls(int near_side)
     for (section = 7; section < 10 && near_side == 1; section++) {
         Combat_Square_To_Screen(section - 1, 13, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 0 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_CITY_WALLS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[3][section - 6] == 1) {
-                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[3][section - 6] == WALL_SECTION_STANDING) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30,
+                    0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[3][section - 6] == 2) {
-                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30, 1, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[3][section - 6] == WALL_SECTION_BROKEN) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30,
+                    1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
@@ -576,14 +590,16 @@ void far Add_Combat_City_Walls(int near_side)
     for (section = 10; section < 12 && near_side == 1; section++) {
         Combat_Square_To_Screen(8, section + 1, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 0 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_CITY_WALLS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[section - 9][3] == 1) {
-                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[section - 9][3] == WALL_SECTION_STANDING) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30,
+                    0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[section - 9][3] == 2) {
-                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30, 1, 0, 0, 0, 0, 0, 0, 0);
+            if (combat_map->wall_sections[section - 9][3] == WALL_SECTION_BROKEN) {
+                Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30,
+                    1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
@@ -602,7 +618,7 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
         Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
         y++;
         x++;
-        if (wall_rise_kind == 2 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 15, 19, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section],
@@ -616,46 +632,51 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
         if (section > 0) {    /* always so here; the compiled code tests it */
             y++;
         }
-        if (wall_rise_kind == 2 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 17, 18, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 17, 18, wall_frame, 0, 0,
+                0, 0, 0, 0, 0);
         }
     }
     for (section = 4; section < 7 && near_side == 0; section++) {
         Combat_Square_To_Screen(section + 2, 10, 0, 0, &x, &y);
         x++;
-        if (wall_rise_kind == 2 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 17, 17, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 17, 17, wall_frame, 0, 0,
+                0, 0, 0, 0, 0);
         }
     }
     for (section = 7; section < 10 && near_side == 1; section++) {
         Combat_Square_To_Screen(section - 1, 13, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 2 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 29, wall_frame, 0, 0,
+                0, 0, 0, 0, 0);
         }
     }
     for (section = 10; section < 12 && near_side == 1; section++) {
         Combat_Square_To_Screen(8, section + 1, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 2 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 29, wall_frame, 0, 0,
+                0, 0, 0, 0, 0);
         }
     }
     for (section = 12; section < 13 && near_side == 1; section++) {
         Combat_Square_To_Screen(5, 13, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 2 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 30, wall_frame, 0, 0,
+                0, 0, 0, 0, 0);
         }
     }
     /* section 13's rising frame, past wall_rise_pictures' end, is hit_pictures[0], where
@@ -663,10 +684,11 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
     for (section = 13; section < 14 && near_side == 1; section++) {
         Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 2 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
+            Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section], 16, 30, wall_frame, 0, 0,
+                0, 0, 0, 0, 0);
         }
     }
 }
@@ -683,7 +705,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
         Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
         y++;
         x++;
-        if (wall_rise_kind == 1 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 15, 19, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section],
@@ -697,7 +719,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
         if (section > 0) {    /* always so here; the compiled code tests it */
             y++;
         }
-        if (wall_rise_kind == 1 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 18, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 17, 18, wall_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -706,7 +728,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
     for (section = 4; section < 7 && near_side == 0; section++) {
         Combat_Square_To_Screen(section + 2, 10, 0, 0, &x, &y);
         x++;
-        if (wall_rise_kind == 1 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 17, 17, wall_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -715,7 +737,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
     for (section = 7; section < 10 && near_side == 1; section++) {
         Combat_Square_To_Screen(section - 1, 13, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 1 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -724,7 +746,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
     for (section = 10; section < 12 && near_side == 1; section++) {
         Combat_Square_To_Screen(8, section + 1, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 1 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 16, 29, wall_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -733,7 +755,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
     for (section = 12; section < 13 && near_side == 1; section++) {
         Combat_Square_To_Screen(5, 13, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 1 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -743,7 +765,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
     for (section = 13; section < 14 && near_side == 1; section++) {
         Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
         y += 14;
-        if (wall_rise_kind == 1 && wall_spell_animating == 1) {
+        if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section], 16, 30, wall_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -769,7 +791,8 @@ void far Add_Combat_Vortexes(void)
         to_screen_y += 8;
         x = vortexes[i].move_frame * (to_screen_x - screen_x) / 8 + screen_x;
         y = vortexes[i].move_frame * (to_screen_y - screen_y) / 8 + screen_y;
-        Add_Combat_Draw_Entry(x, y, vortex_picture, 13, 25, (vortex_frame + i) % Get_Picture_Frame_Count(vortex_picture),
+        Add_Combat_Draw_Entry(x, y, vortex_picture, 13, 25,
+            (vortex_frame + i) % Get_Picture_Frame_Count(vortex_picture),
                   0, 0, 0, 0, 0, 0, 0);
     }
 }
@@ -985,12 +1008,14 @@ void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, 
         hit_severity = 0;
     }
     /* a figure's frame is its moving flag */
-    Add_Combat_Draw_Entry(x, y, figure_pictures_idx, 13, 23, moving, 1, owner, facing, enchantment_outline, hit_severity,
+    Add_Combat_Draw_Entry(x, y, figure_pictures_idx, 13, 23, moving, 1, owner, facing, enchantment_outline,
+        hit_severity,
               moving, hit_frame);
 }
 /* Adds the picture of the combat spell shown over a battle unit (a combat_spell_pictures index, as
    Set_Combat_Spell_Effect gives it) to the combat draw list, moving with the unit. */
-void far Add_Combat_Spell_Effect(int square_x, int square_y, int facing_x, int facing_y, int move_step, int spell_effect)
+void far Add_Combat_Spell_Effect(int square_x, int square_y, int facing_x, int facing_y, int move_step,
+    int spell_effect)
 {
     int screen_x;
     int facing_screen_x;
@@ -1063,7 +1088,8 @@ void far Add_Combat_Missiles(void)
         if (arc < 0) {
             arc = -arc;
         }
-        Add_Combat_Draw_Entry(x, y + arc, missile_pictures[combat_missiles[i].picture][combat_missiles[i].facing], 14, 22, 0, 3,
+        Add_Combat_Draw_Entry(x, y + arc, missile_pictures[combat_missiles[i].picture]
+            [combat_missiles[i].facing], 14, 22, 0, 3,
                   0, 0, 0, 0, 0, 0);
     }
 }
@@ -1262,7 +1288,8 @@ int far Sort_Combat_Draw_Entry(void)
         return 0;
     }
     sort_key = combat_draw_entries[num_combat_draw_entries].sort_key;
-    for (pos = 0; pos < num_combat_draw_entries && combat_draw_entries[combat_draw_order[pos]].sort_key < sort_key; pos++) {
+    for (pos = 0; pos < num_combat_draw_entries &&
+        combat_draw_entries[combat_draw_order[pos]].sort_key < sort_key; pos++) {
     }
     if (pos == num_combat_draw_entries) {
         return 0;

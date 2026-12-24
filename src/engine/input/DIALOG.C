@@ -64,7 +64,9 @@ int notice_realm; /* index into notice_realm_pictures of the realm the human wiz
 char *message_box_text;
 int message_box_y;
 int message_box_x;
-int warning_alt_style; /* 1: warning_alt_box_picture, warning_alt_bottom_picture and warning_alt_shadow_colors colours, 0: warning_box_picture, warning_bottom_picture, warning_shadow_colors */
+int warning_alt_style; /* 1: warning_alt_box_picture, warning_alt_bottom_picture and
+                          warning_alt_shadow_colors colours, 0: warning_box_picture, warning_bottom_picture,
+                          warning_shadow_colors */
 int saved_map_y; /* used by MAPDRAW.C, in WIZARDS.EXE only */
 char message_shadow_colors[5] = {17, 17, 17, 17, 17};
 char message_text_colors[5] = {6, 9, 11, 13, 15};
@@ -74,9 +76,22 @@ char warning_shadow_colors[5] = {-28, -28, -28, -28, -28};
 char warning_alt_shadow_colors[5] = "-----";
 int confirm_box_x_offset = 0;
 int confirm_box_y_offset = 0;
-int notice_draw_mode = 0; /* 0: waits for input, 1: draws once and returns, 2: copies the shown page first, then waits */
-char notice_shadow_colors[4][5] = {{-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {-16, -16, -16, -16, -16}, {20, 20, 20, 20, 20}}; /* by notice_style */
-char notice_text_colors[4][5] = {{25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}, {25, -78, -77, -76, -76}}; /* by notice_style */
+int notice_draw_mode = 0; /* 0: waits for input, 1: draws once and returns, 2: copies the shown page first,
+                             then waits */
+/* by notice_style */
+char notice_shadow_colors[4][5] = {
+    {-16, -16, -16, -16, -16},
+    {-16, -16, -16, -16, -16},
+    {-16, -16, -16, -16, -16},
+    {20, 20, 20, 20, 20}
+};
+/* by notice_style */
+char notice_text_colors[4][5] = {
+    {25, -78, -77, -76, -76},
+    {25, -78, -77, -76, -76},
+    {25, -78, -77, -76, -76},
+    {25, -78, -77, -76, -76}
+};
 int notice_realm_picture_x[5] = {-2, 0, -22, 8, 2}; /* by notice_realm, pixels from the box's left */
 int notice_realm_picture_y[5] = {2, -20, -4, -12, -3}; /* by notice_realm, pixels from the box's top */
 int notice_realm_text_x[5] = {70, 73, 62, 68, 70}; /* by notice_realm, pixels from the box's left */
@@ -331,25 +346,32 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
             list_box_row_controls[i] = NO_CONTROL;
         for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
             if (list_box_scrolling == 1)
-                list_box_row_controls[i] = Add_Click_Area(list_box_left + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture),
-                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i,
+                list_box_row_controls[i] = Add_Click_Area(list_box_left +
+                    Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture),
+                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                                      Get_Bitmap_Height(list_box_row_pictures[0]) * i,
                                       list_box_right - Get_Bitmap_Width(list_box_right_picture),
-                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * (i + 1) - 1,
+                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                                      Get_Bitmap_Height(list_box_row_pictures[0]) * (i + 1) - 1,
                                       "", -1);
             else
                 list_box_row_controls[i] = Add_Click_Area(list_box_left + Get_Bitmap_Width(list_box_left_picture),
-                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i,
+                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                                      Get_Bitmap_Height(list_box_row_pictures[0]) * i,
                                       list_box_right - Get_Bitmap_Width(list_box_right_picture),
-                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * (i + 1) - 1,
+                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                                      Get_Bitmap_Height(list_box_row_pictures[0]) * (i + 1) - 1,
                                       "", -1);
         }
         if (list_box_scrolling == 1) {
             if (list_box_first_item > 0)
-                up_button = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4, list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3,
+                up_button = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
+                    list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3,
                                "", list_box_up_button, "", -1);
             if (list_box_first_item + rows < list_box_num_items)
                 down_button = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
-                                 list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2 - Get_Bitmap_Height(list_box_down_button),
+                                 list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2 -
+                                 Get_Bitmap_Height(list_box_down_button),
                                  "", list_box_down_button, "", -1);
         }
         unused_box_area = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
@@ -391,9 +413,11 @@ void far Draw_List_Box(void)
                 Set_Picture_Frame(list_box_row_right_pictures[i], 0);
             }
             Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
+                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                      Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
             Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
+                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                      Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
         }
         if (list_box_rows - 1 == list_box_highlighted_row) {
             Set_Picture_Frame(list_box_last_row_picture, 1);
@@ -403,9 +427,13 @@ void far Draw_List_Box(void)
             Set_Picture_Frame(list_box_last_row_right_picture, 0);
         }
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_picture);
+                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                  Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
+                  list_box_last_row_picture);
         Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_right_picture);
+                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                  Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
+                  list_box_last_row_right_picture);
     } else {
         for (i = 0; i < list_box_rows - 1; i++) {
             if (i == list_box_highlighted_row) {
@@ -415,10 +443,13 @@ void far Draw_List_Box(void)
                 Set_Picture_Frame(list_box_row_pictures[i], 0);
                 Set_Picture_Frame(list_box_row_right_pictures[i], 0);
             }
-            Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture),
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
+            Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) +
+                Get_Bitmap_Width(list_box_scroll_bar_picture),
+                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                      Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
             Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
+                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                      Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
         }
         if (list_box_rows - 1 == list_box_highlighted_row) {
             Set_Picture_Frame(list_box_last_row_picture, 1);
@@ -427,23 +458,38 @@ void far Draw_List_Box(void)
             Set_Picture_Frame(list_box_last_row_picture, 0);
             Set_Picture_Frame(list_box_last_row_right_picture, 0);
         }
-        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture),
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_picture);
+        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) +
+            Get_Bitmap_Width(list_box_scroll_bar_picture),
+                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                  Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
+                  list_box_last_row_picture);
         Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1), list_box_last_row_right_picture);
+                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                  Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
+                  list_box_last_row_right_picture);
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_scroll_top_picture), list_box_scroll_bar_picture);
-        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4, list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3, list_box_up_arrow_picture);
+                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                  Get_Bitmap_Height(list_box_scroll_top_picture), list_box_scroll_bar_picture);
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
-                  list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2 - Get_Bitmap_Height(list_box_down_arrow_picture), list_box_down_arrow_picture);
-        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture), list_box_top + Get_Bitmap_Height(list_box_top_picture), list_box_scroll_top_picture);
-        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture), list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture), list_box_scroll_bottom_picture);
+            list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3, list_box_up_arrow_picture);
+        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
+                  list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2 -
+                  Get_Bitmap_Height(list_box_down_arrow_picture), list_box_down_arrow_picture);
+        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
+            list_box_top + Get_Bitmap_Height(list_box_top_picture), list_box_scroll_top_picture);
+        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
+            list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture), list_box_scroll_bottom_picture);
     }
     Set_Window(list_box_left, list_box_top, list_box_right, list_box_bottom);
-    Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture), list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) + 1, list_box_bottom_picture);
-    Draw_Clipped_Picture(list_box_left, list_box_bottom - Get_Bitmap_Height(list_box_bottom_left_picture) + 1, list_box_bottom_left_picture);
-    Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1, list_box_top, list_box_right_picture);
-    Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_bottom_right_picture) + 1, list_box_bottom - Get_Bitmap_Height(list_box_bottom_right_picture) + 1, list_box_bottom_right_picture);
+    Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
+        list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) + 1, list_box_bottom_picture);
+    Draw_Clipped_Picture(list_box_left, list_box_bottom - Get_Bitmap_Height(list_box_bottom_left_picture) +
+        1, list_box_bottom_left_picture);
+    Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1, list_box_top,
+        list_box_right_picture);
+    Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_bottom_right_picture) + 1,
+        list_box_bottom - Get_Bitmap_Height(list_box_bottom_right_picture) + 1,
+        list_box_bottom_right_picture);
     Set_Font_Colors(4, list_box_title_shadow_colors);
     Set_Text_Background_Color(0xFB);
     Draw_String_Centered((list_box_left + list_box_right) / 2 + 1, list_box_top + 5, list_box_title);
@@ -461,12 +507,15 @@ void far Draw_List_Box(void)
             Set_Text_Background_Color(0x35);
         }
         if (list_box_scrolling == 1)
-            Draw_String(list_box_left + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture) + 4,
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i + 2,
+            Draw_String(list_box_left + Get_Bitmap_Width(list_box_left_picture) +
+                Get_Bitmap_Width(list_box_scroll_bar_picture) + 4,
+                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                      Get_Bitmap_Height(list_box_row_pictures[0]) * i + 2,
                       list_box_items[i + list_box_first_item]);
         else
             Draw_String(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_row_pictures[0]) * i + 2,
+                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
+                      Get_Bitmap_Height(list_box_row_pictures[0]) * i + 2,
                       list_box_items[i + list_box_first_item]);
     }
 }
@@ -498,7 +547,8 @@ void far Center_List_Box(int rows, char **items, char *title)
         inner_width = title_width;
     inner_width += 8;
     width = inner_width +Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_right_picture);
-    height = Get_Bitmap_Height(list_box_row_pictures[0]) * rows + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_bottom_picture);
+    height = Get_Bitmap_Height(list_box_row_pictures[0]) * rows + Get_Bitmap_Height(list_box_top_picture) +
+        Get_Bitmap_Height(list_box_bottom_picture);
     list_box_left = (320 - width) / 2;
     list_box_top = (200 - height) / 2;
     list_box_right = list_box_left + width - 1;
@@ -659,18 +709,22 @@ void far Draw_Notice_Box(void)
     if (notice_style == 2)
         Draw_Picture(message_box_x - 23, message_box_y - 19, notice_realm_pictures[notice_realm]);
     Reset_Window();
-    VGA_Fill_Rectangle(message_box_x + text_width + realm_space + 12, message_box_y, message_box_x + text_width + realm_space + 62, message_box_y + 55, 0);
+    VGA_Fill_Rectangle(message_box_x + text_width + realm_space + 12, message_box_y,
+        message_box_x + text_width + realm_space + 62, message_box_y + 55, 0);
     if (notice_alt_side == 0)
         Draw_Picture(message_box_x + text_width + realm_space + 12, message_box_y, notice_side_pictures[notice_style]);
     else
-        Draw_Picture(message_box_x + text_width + realm_space + 12, message_box_y, notice_alt_side_pictures[notice_style]);
+        Draw_Picture(message_box_x + text_width + realm_space + 12, message_box_y,
+            notice_alt_side_pictures[notice_style]);
     if (notice_picture1 != 0) {
         Draw_Picture_To_Bitmap(notice_picture1, work_picture_buf);
-        Draw_Bitmap(message_box_x + text_width + notice_picture1_x + realm_space + 16, message_box_y + notice_picture1_y, work_picture_buf);
+        Draw_Bitmap(message_box_x + text_width + notice_picture1_x + realm_space + 16,
+            message_box_y + notice_picture1_y, work_picture_buf);
     }
     if (notice_picture2 != 0) {
         Draw_Picture_To_Bitmap(notice_picture2, work_picture_buf);
-        Draw_Bitmap(message_box_x + text_width + notice_picture2_x + realm_space + 16, message_box_y + notice_picture2_y, work_picture_buf);
+        Draw_Bitmap(message_box_x + text_width + notice_picture2_x + realm_space + 16,
+            message_box_y + notice_picture2_y, work_picture_buf);
     }
     if (notice_style == 3) {
         Set_Font_Colors(4, message_shadow_colors);
@@ -812,7 +866,8 @@ void far Draw_Realm_Notice_Box(void)
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, side_x, 199);
     Draw_Clipped_Picture(message_box_x, message_box_y, notice_box_pictures[notice_style]);
-    Draw_Picture(message_box_x + notice_realm_picture_x[notice_realm] - 1, message_box_y + notice_realm_picture_y[notice_realm], notice_realm_pictures[notice_realm]);
+    Draw_Picture(message_box_x + notice_realm_picture_x[notice_realm] - 1,
+        message_box_y + notice_realm_picture_y[notice_realm], notice_realm_pictures[notice_realm]);
     Reset_Window();
     VGA_Fill_Rectangle(side_x + 2, message_box_y, side_x + 47, message_box_y + 55, 0);
     if (notice_alt_side == 0)
@@ -829,10 +884,13 @@ void far Draw_Realm_Notice_Box(void)
     }
     Set_Font_Colors(4, notice_shadow_colors[notice_style]);
     Set_Font(4, 15, 15);
-    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9, text_width + 1, message_box_text, 0);
-    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, text_width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9,
+        text_width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, text_width + 1,
+        message_box_text, 0);
     Set_Font_Colors(4, notice_text_colors[notice_style]);
-    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, text_width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, text_width + 1,
+        message_box_text, 0);
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;

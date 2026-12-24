@@ -123,11 +123,16 @@ void far Draw_New_Item_Screen(void)
                 } else if (column != 2) {
                     /* a bonus: its name's first three characters right-aligned, the rest after */
                     ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = '\0';
-                    Draw_String_Right(x + 10, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name);
-                    Draw_String(x + 14, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name + 4);
+                    Draw_String_Right(x + 10, y,
+                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name);
+                    Draw_String(x + 14, y,
+                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name + 4);
                     ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name);
+                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name);
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, chosen_colors);
@@ -138,11 +143,16 @@ void far Draw_New_Item_Screen(void)
                     Draw_Number(i, y, item_list[137].charges);
                 } else if (column != 2) {
                     ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = '\0';
-                    Draw_String_Right(x + 10, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name);
-                    Draw_String(x + 14, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name + 4);
+                    Draw_String_Right(x + 10, y,
+                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name);
+                    Draw_String(x + 14, y,
+                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name + 4);
                     ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name);
+                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name);
                 }
             } else {
                 Set_Text_Shadow_Color(0x12);
@@ -150,22 +160,32 @@ void far Draw_New_Item_Screen(void)
                 Set_Font_Style_Shadow_Up(3, 15, 0, 0);
                 if (column != 2) {
                     ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = '\0';
-                    Draw_String_Right(x + 10, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name);
-                    Draw_String(x + 14, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name + 4);
+                    Draw_String_Right(x + 10, y,
+                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name);
+                    Draw_String(x + 14, y,
+                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name + 4);
                     ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name);
+                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name);
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, unchosen_colors);
                 Set_Font_Style_Shadow_Down(3, 15, 0, 0);
                 if (column != 2) {
                     ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = '\0';
-                    Draw_String_Right(x + 10, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name);
-                    Draw_String(x + 14, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name + 4);
+                    Draw_String_Right(x + 10, y,
+                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name);
+                    Draw_String(x + 14, y,
+                        ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name + 4);
                     ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry + first]].name);
+                    Draw_String(x, y, ((struct Item_Power_Record *)itempow_records)[listed_item_powers[entry
+                        + first]].name);
                 }
             }
             y += 11;
@@ -379,7 +399,7 @@ void far List_Known_Embeddable_Spells(void)
         for (realm_spell = 0; realm_spell < 40; realm_spell++) {
             unused = 0;
             spell = i * 40 + realm_spell + 1;
-            if (wizard_records[0].spell_status[i][realm_spell] == 2
+            if (wizard_records[0].spell_status[i][realm_spell] == SPELL_STATUS_KNOWN
                 && spell_data[spell].eligibility != 1 && spell_data[spell].eligibility != 5) {
                 known_embeddable_spells[scratch_count] = spell;
                 scratch_count++;
@@ -408,7 +428,8 @@ void far Add_New_Item_Controls(void)
     item_name_field = Add_Text_Entry(30, 13, 118, message_buffer, 26, 0, 0, 0, item_name_field_colors, "", -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == item_type_bit) {
-            item_type_buttons[i] = Add_Button(i % 5 * 33 + 156, i / 5 * 15 + 3, "", chosen_item_type_pictures[i], "", -1);
+            item_type_buttons[i] = Add_Button(i % 5 * 33 + 156, i / 5 * 15 + 3, "",
+                chosen_item_type_pictures[i], "", -1);
         } else {
             item_type_buttons[i] = Add_Button(i % 5 * 33 + 156, i / 5 * 15 + 3, "", item_type_pictures[i], "", -1);
         }
@@ -943,7 +964,8 @@ unsigned char far Choose_Spell_Charges(void)
                names. List_Known_Embeddable_Spells sets only entries 0-91 (92) of the 120 in
                known_embeddable_spells to SPELL_NONE, so this test reads entries 92-111 as the near
                buffer last held them. Fixed in CP 1.60. */
-            if (fields[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry] > SPELL_NONE) {
+            if (fields[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry]
+                > SPELL_NONE) {
                 spell = (unsigned char)known_embeddable_spells[i + first_shown_spell_entry];
                 chosen_spell_list_entry = i;
                 item_list[137].charges = 0;
@@ -964,7 +986,8 @@ unsigned char far Choose_Spell_Charges(void)
                 }
                 for (choice = 0; choice < 4; choice++) {
                     fields[choice] = Add_Button(left + 158 - done * 140 + choice * 23,
-                                                top + done * 10 + i * 10 + 11, "", charges_choice_pictures[choice], "", -1);
+                                                top + done * 10 + i * 10 + 11, "",
+                                                charges_choice_pictures[choice], "", -1);
                 }
                 i = scratch_count;   /* meant to end the rows' loop, as the break below does; the bytes keep it */
                 while (item_list[137].charges == 0) {

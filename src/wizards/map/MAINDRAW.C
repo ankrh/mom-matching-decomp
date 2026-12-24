@@ -8,7 +8,15 @@ int weapon_icon_frame = 0;	/* 0-3 */
 int glow_step = 0;	/* 0-7, column of realm_glow_colors */
 int glow_delay = 0;	/* 0-1; glow_step advances when it wraps to 0 */
 /* by realm: 0 Chaos, 1 Death, 2 Life, 3 Nature, 4 Sorcery; 8 steps of 8 palette colors */
-unsigned char realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
+unsigned char realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*",
+    "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"},
+    {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !",
+    "#$#\"! !\""},
+    {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12},
+    {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15},
+    {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}},
+    {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"},
+    {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
 /* Draws the human player's gold (GP) and mana (MP) on the main screen, in font style 0
  * instead of 1 when either has five digits. */
 void far Draw_Gold_And_Mana(void)
@@ -219,7 +227,8 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
             Silhouette_Bitmap(unit_picture_buf, 0xe9);
             Outline_Bitmap(unit_picture_buf, 1);
         }
-        if (mode != 3 && unit_list[unit].order == ORDER_PATROL && Unit_Has_Invisibility(unit) == 0 && owner == human_player)
+        if (mode != 3 && unit_list[unit].order == ORDER_PATROL && Unit_Has_Invisibility(unit) == 0 &&
+            owner == human_player)
             Greyscale_Bitmap(unit_picture_buf, 1);	/* patrolling */
         Add_Unit_Spell_Glow(unit);
     } else {
@@ -254,7 +263,8 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
  * three colours by how many; its level's pips; its Magic, Mithril or Adamantium Weapon icon. */
 void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
 {
-    int bar_color, unit_type, level, pip_x, pip_y, weapon_x, weapon_y, max_hit_points, hit_points, bar_len, pip, first_level, weapon;
+    int bar_color, unit_type, level, pip_x, pip_y, weapon_x, weapon_y, max_hit_points, hit_points, bar_len,
+        pip, first_level, weapon;
     int picture;
 
     unit_type = unit_list[unit].unit_type;
