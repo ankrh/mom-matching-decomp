@@ -177,7 +177,7 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
         list->help_entries[num] = 543;
         num++;
     }
-    /* "}" after a name marks the hero ability's super form (as super_ability_mark does in the unit
+    /* "}" after a name marks the hero ability's super form (as in the unit
        view); amount stays -1 at a level where the ability does not grow */
     for (i = 0; i < 23; i++) {
         amount = -1;

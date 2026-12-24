@@ -5,48 +5,50 @@ void far Remove_Corruption(int x, int y, int plane)
     square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_CORRUPTION;  /* not "&=": that compiles differently */
 }
 
-/* Returns 1 if the square is a Sorcery (0xA8), Nature (0xA9) or Chaos (0xAA) node, else 0. */
+/* Returns 1 if the square is a Sorcery, Nature or Chaos node, else 0. */
 int far Square_Is_Node(int x, int y, int plane)
 {
     int unused = 0;
     register unsigned tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0xA8 || tile == 0xAA || tile == 0xA9)
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_SORCERY_NODE || tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_NATURE_NODE)
         return 1;
     return 0;
 }
 
 /* The food a square's terrain gives a city, in quarters: 6 Grasslands, 2 Forest, Hills and shore, 8 rivers (and the
-   shore tiles 0xC5-0xE8 among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities share the square.
+   first run of River Mouths among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities share the square.
    Changed in CP 1.60 (W607FIX): a Swamp square gives ½ food instead of none. */
 int far Square_Food_In_Quarters(int x, int y, int plane)
 {
     register int food = 0;  /* in halves until doubled below */
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0) return 0;
-    if (tile >= 0x259) return 0;        /* open Ocean, Tundra */
-    else if (tile == 1) food = 3;       /* Grasslands */
-    else if (tile < 0xA2) food = 1;     /* shore */
-    else if (tile > 0x1D8) food = 1;    /* shore */
-    else if (tile > 0x1D3) food = 4;    /* river */
-    else if (tile > 0x1C3) food = 1;    /* shore */
-    else if (tile > 0x123) return 0;    /* Desert */
-    else if (tile > 0x112) food = 1;    /* Hills */
-    else if (tile > 0x102) return 0;    /* Mountain */
-    else if (tile > 0xB8) food = 4;     /* river, and shore 0xC5-0xE8 */
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_OCEAN) return 0;
+    if (tile >= TERRAIN_OCEAN_2) return 0;        /* open Ocean, Tundra */
+    else if (tile == TERRAIN_GRASSLANDS_5) food = 3;
+    else if (tile < TERRAIN_GRASSLANDS) food = 1;     /* shore */
+    else if (tile > TERRAIN_LAST_RIVER_3) food = 1;    /* shore */
+    else if (tile > TERRAIN_LAST_RIVER_MOUTH_2) food = 4;
+    else if (tile > TERRAIN_LAST_DESERT_EDGE) food = 1;    /* shore */
+    else if (tile > TERRAIN_LAST_HILLS_EDGE) return 0;    /* Desert */
+    else if (tile > TERRAIN_LAST_MOUNTAIN_EDGE) food = 1;    /* Hills */
+    else if (tile > TERRAIN_LAST_RIVER_2) return 0;    /* Mountain */
+    else if (tile > TERRAIN_FOREST_3) food = 4;     /* river, and shore 0xC5-0xE8 */
     else switch (tile) {
-    case 0xA2: case 0xAC: case 0xAD: case 0xB4: food = 3; break;  /* Grasslands */
-    case 0xA3: case 0xB7: case 0xB8: food = 1; break;             /* Forest */
-    case 0xA4: food = 0; break;                                   /* Mountain */
-    case 0xA5: case 0xAE: case 0xAF: case 0xB0: food = 0; break;  /* Desert */
-    case 0xA6: case 0xB1: case 0xB2: food = 0; break;             /* Swamp */
-    case 0xA7: case 0xB5: case 0xB6: food = 0; break;             /* Tundra */
-    case 0xA8: food = 4; break;                                   /* Sorcery node */
-    case 0xA9: food = 5; break;                                   /* Nature node */
-    case 0xAA: food = 0; break;                                   /* Chaos node */
-    case 0xB3: food = 0; break;                                   /* Volcano */
-    case 0xAB: food = 1; break;                                   /* Hills */
+    case TERRAIN_GRASSLANDS: case TERRAIN_GRASSLANDS_2: case TERRAIN_GRASSLANDS_3:
+    case TERRAIN_GRASSLANDS_4: food = 3; break;
+    case TERRAIN_FOREST: case TERRAIN_FOREST_2: case TERRAIN_FOREST_3: food = 1; break;
+    case TERRAIN_MOUNTAIN: food = 0; break;
+    case TERRAIN_DESERT: case TERRAIN_DESERT_2: case TERRAIN_DESERT_3:
+    case TERRAIN_DESERT_4: food = 0; break;
+    case TERRAIN_SWAMP: case TERRAIN_SWAMP_2: case TERRAIN_SWAMP_3: food = 0; break;
+    case TERRAIN_TUNDRA: case TERRAIN_TUNDRA_2: case TERRAIN_TUNDRA_3: food = 0; break;
+    case TERRAIN_SORCERY_NODE: food = 4; break;
+    case TERRAIN_NATURE_NODE: food = 5; break;
+    case TERRAIN_CHAOS_NODE: food = 0; break;
+    case TERRAIN_VOLCANO: food = 0; break;
+    case TERRAIN_HILLS: food = 1; break;
     }
     food = food + food;  /* not "+=" or "*= 2": they compile differently */
     if (Square_Is_Shared(x, y, plane)) food /= 2;
@@ -54,27 +56,29 @@ int far Square_Food_In_Quarters(int x, int y, int plane)
 }
 
 /* A square's bonus to a city's production, in percent: 5 Mountain and Chaos nodes, 3 Hills and Desert (but not its
-   tile 0xA5), 3 Forest and Nature nodes, or 6 if gaias_blessing is 1, else 0; half if two cities share the square. */
+   tile TERRAIN_DESERT), 3 Forest and Nature nodes, or 6 if gaias_blessing is 1, else 0; half if two cities share the square. */
 int far Square_Production_Bonus(int x, int y, int plane, int gaias_blessing)
 {
     register int tile;
     register int bonus = 0;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile > 0x1C3)
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile > TERRAIN_LAST_DESERT_EDGE)
         return 0;
-    if (tile > 0x112)           /* Hills, Desert */
+    if (tile > TERRAIN_LAST_MOUNTAIN_EDGE)           /* Hills, Desert */
         bonus = 3;
-    else if (tile > 0x102)      /* Mountain */
+    else if (tile > TERRAIN_LAST_RIVER_2)      /* Mountain */
         bonus = 5;
-    else if (tile == 0xA4 || tile == 0xAA)  /* Mountain, Chaos node */
+    else if (tile == TERRAIN_MOUNTAIN || tile == TERRAIN_CHAOS_NODE)
         bonus = 5;
-    else if (tile == 0xA3 || tile == 0xB7 || tile == 0xB8 || tile == 0xA9) {  /* Forest, Nature node */
+    else if (tile == TERRAIN_FOREST || tile == TERRAIN_FOREST_2 || tile == TERRAIN_FOREST_3
+        || tile == TERRAIN_NATURE_NODE) {  /* Forest, Nature node */
         if (gaias_blessing == 1)
             bonus = 6;
         else
             bonus = 3;
-    } else if (tile == 0xAB || tile == 0xAE || tile == 0xAF || tile == 0xB0)  /* Hills, Desert */
-        /* BUG: the Desert tile 0xA5 is left out beside its variants 0xAE-0xB0, so a square of it
+    } else if (tile == TERRAIN_HILLS || tile == TERRAIN_DESERT_2 || tile == TERRAIN_DESERT_3
+        || tile == TERRAIN_DESERT_4)  /* Hills, Desert */
+        /* BUG: TERRAIN_DESERT is left out beside its variants, so a square of it
            gives a city no production bonus */
         bonus = 3;
     else
@@ -137,7 +141,7 @@ int far Road_Gold_Bonus(register int city)
     return bonus;
 }
 
-/* Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0;
+/* Returns 1 if the square is a river, else 0;
    x wraps, and a square off the top or bottom of the map is not. */
 int far Square_Is_River(int map_x, int map_y, int plane)
 {
@@ -150,13 +154,13 @@ int far Square_Is_River(int map_x, int map_y, int plane)
     if (x >= 60) x -= 60;
     if (y < 0) return 0;
     if (y >= 40) return 0;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile > 0x1D8) return 0;
-    if (tile > 0x1D3) return 1;
-    if (tile > 0x102) return 0;
-    if (tile > 0xE8) return 1;
-    if (tile > 0xC4) return 0;
-    if (tile > 0xB8) return 1;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile > TERRAIN_LAST_RIVER_3) return 0;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH_2) return 1;
+    if (tile > TERRAIN_LAST_RIVER_2) return 0;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH) return 1;
+    if (tile > TERRAIN_LAST_RIVER) return 0;
+    if (tile > TERRAIN_FOREST_3) return 1;
     return 0;
 }
 
@@ -364,31 +368,32 @@ int far Road_Building_Turns(register int x, register int y, int plane)
 {
     int tile;
     if (square_flags[plane][y][x] & SQUARE_ROAD) return 0;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile >= 0x25A) return 6;
-    if (tile == 1) return 2;
-    if (tile < 0xA2) return -1;
-    if (tile > 0x1D8) return -1;
-    if (tile > 0x1D3) return 5;
-    if (tile > 0x1C3) return -1;
-    if (tile > 0x123) return 4;
-    if (tile > 0x112) return 6;
-    if (tile > 0x102) return 8;
-    if (tile > 0xE8) return 5;
-    if (tile > 0xC4) return -1;
-    if (tile > 0xB8) return 5;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 6;
+    if (tile == TERRAIN_GRASSLANDS_5) return 2;
+    if (tile < TERRAIN_GRASSLANDS) return -1;
+    if (tile > TERRAIN_LAST_RIVER_3) return -1;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH_2) return 5;
+    if (tile > TERRAIN_LAST_DESERT_EDGE) return -1;
+    if (tile > TERRAIN_LAST_HILLS_EDGE) return 4;
+    if (tile > TERRAIN_LAST_MOUNTAIN_EDGE) return 6;
+    if (tile > TERRAIN_LAST_RIVER_2) return 8;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH) return 5;
+    if (tile > TERRAIN_LAST_RIVER) return -1;
+    if (tile > TERRAIN_FOREST_3) return 5;
     switch (tile) {
-    case 0xA2: case 0xAC: case 0xAD: case 0xB4: return 3;
-    case 0xA3: case 0xB7: case 0xB8: return 6;
-    case 0xA4: return 8;
-    case 0xA5: case 0xAE: case 0xAF: case 0xB0: return 4;
-    case 0xA6: case 0xB1: case 0xB2: return 8;
-    case 0xA7: case 0xB5: case 0xB6: return 6;
-    case 0xA8: return 4;
-    case 0xA9: return 5;
-    case 0xAA: return 8;
-    case 0xB3: return 8;
-    case 0xAB: return 6;
+    case TERRAIN_GRASSLANDS: case TERRAIN_GRASSLANDS_2: case TERRAIN_GRASSLANDS_3:
+    case TERRAIN_GRASSLANDS_4: return 3;
+    case TERRAIN_FOREST: case TERRAIN_FOREST_2: case TERRAIN_FOREST_3: return 6;
+    case TERRAIN_MOUNTAIN: return 8;
+    case TERRAIN_DESERT: case TERRAIN_DESERT_2: case TERRAIN_DESERT_3: case TERRAIN_DESERT_4: return 4;
+    case TERRAIN_SWAMP: case TERRAIN_SWAMP_2: case TERRAIN_SWAMP_3: return 8;
+    case TERRAIN_TUNDRA: case TERRAIN_TUNDRA_2: case TERRAIN_TUNDRA_3: return 6;
+    case TERRAIN_SORCERY_NODE: return 4;
+    case TERRAIN_NATURE_NODE: return 5;
+    case TERRAIN_CHAOS_NODE: return 8;
+    case TERRAIN_VOLCANO: return 8;
+    case TERRAIN_HILLS: return 6;
     default: return -1;
     }
 }
@@ -398,59 +403,60 @@ int far Road_Building_Turns(register int x, register int y, int plane)
 int far Unused_Square_Terrain_Value(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile >= 0x25A) return 4;
-    if (tile == 1) return 0;
-    if (tile < 0xA2) return 0;
-    if (tile > 0x1D8) return 0;
-    if (tile > 0x1D3) return 2;
-    if (tile > 0x1C3) return 0;
-    if (tile > 0x123) return 2;
-    if (tile > 0x112) return 6;
-    if (tile > 0x102) return 12;
-    if (tile > 0xB8) return 2;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 4;
+    if (tile == TERRAIN_GRASSLANDS_5) return 0;
+    if (tile < TERRAIN_GRASSLANDS) return 0;
+    if (tile > TERRAIN_LAST_RIVER_3) return 0;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH_2) return 2;
+    if (tile > TERRAIN_LAST_DESERT_EDGE) return 0;
+    if (tile > TERRAIN_LAST_HILLS_EDGE) return 2;
+    if (tile > TERRAIN_LAST_MOUNTAIN_EDGE) return 6;
+    if (tile > TERRAIN_LAST_RIVER_2) return 12;
+    if (tile > TERRAIN_FOREST_3) return 2;
     switch (tile) {
-    case 0xA2: case 0xAC: return 0;
-    case 0xAD: case 0xB4: return 0;
-    case 0xA3: case 0xB7: case 0xB8: return 4;
-    case 0xA4: return 12;
-    case 0xA5: case 0xAE: case 0xAF: case 0xB0: return 2;
-    case 0xA6: case 0xB1: case 0xB2: return 4;
-    case 0xA7: case 0xB5: case 0xB6: return 4;
-    case 0xA8: return 0;
-    case 0xA9: return 4;
-    case 0xAA: return 12;
-    case 0xB3: return 12;
-    case 0xAB: return 6;
+    case TERRAIN_GRASSLANDS: case TERRAIN_GRASSLANDS_2: return 0;
+    case TERRAIN_GRASSLANDS_3: case TERRAIN_GRASSLANDS_4: return 0;
+    case TERRAIN_FOREST: case TERRAIN_FOREST_2: case TERRAIN_FOREST_3: return 4;
+    case TERRAIN_MOUNTAIN: return 12;
+    case TERRAIN_DESERT: case TERRAIN_DESERT_2: case TERRAIN_DESERT_3: case TERRAIN_DESERT_4: return 2;
+    case TERRAIN_SWAMP: case TERRAIN_SWAMP_2: case TERRAIN_SWAMP_3: return 4;
+    case TERRAIN_TUNDRA: case TERRAIN_TUNDRA_2: case TERRAIN_TUNDRA_3: return 4;
+    case TERRAIN_SORCERY_NODE: return 0;
+    case TERRAIN_NATURE_NODE: return 4;
+    case TERRAIN_CHAOS_NODE: return 12;
+    case TERRAIN_VOLCANO: return 12;
+    case TERRAIN_HILLS: return 6;
     default: return 0;
     }
 }
 
-/* Returns 1 if the square is ocean or shore other than tile 0x12, a lake with land on every side, else 0. */
+/* Returns 1 if the square is ocean or shore other than TERRAIN_LAKE, a lake with land on every side, else 0. */
 int far Square_Is_Sea(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile >= 0x25A) return 0;
-    if (tile >= 0x1D9) return 1;
-    if (tile >= 0x1D4) return 0;
-    if (tile >= 0x1C4) return 1;
-    if (tile >= 0xE9) return 0;
-    if (tile >= 0xC5) return 1;
-    if (tile >= 0xA2) return 0;
-    if (tile == 1) return 0;
-    if (tile == 0x12) return 0;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 0;
+    if (tile >= TERRAIN_FIRST_RIVER_MOUTH_3) return 1;
+    if (tile >= TERRAIN_FIRST_RIVER_3) return 0;
+    if (tile >= TERRAIN_FIRST_RIVER_MOUTH_2) return 1;
+    if (tile >= TERRAIN_FIRST_RIVER_2) return 0;
+    if (tile >= TERRAIN_FIRST_RIVER_MOUTH) return 1;
+    if (tile >= TERRAIN_GRASSLANDS) return 0;
+    if (tile == TERRAIN_GRASSLANDS_5) return 0;
+    if (tile == TERRAIN_LAKE) return 0;
     return 1;
 }
 
-/* Returns 1 if the human player has explored the square and it is Forest (0xA3, 0xB7, 0xB8) or a
-   Nature node (0xA9), else 0. */
+/* Returns 1 if the human player has explored the square and it is Forest or a
+   Nature node, else 0. */
 int far Square_Is_Forest(register int x, register int y, int plane)
 {
     int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     if (square_explored[plane][y][x] == 0) return 0;
-    if (tile == 0xA3 || tile == 0xB7 || tile == 0xB8 || tile == 0xA9) return 1;
+    if (tile == TERRAIN_FOREST || tile == TERRAIN_FOREST_2 || tile == TERRAIN_FOREST_3
+        || tile == TERRAIN_NATURE_NODE) return 1;
     return 0;
 }
 
@@ -459,15 +465,15 @@ int far Square_Is_Forest(register int x, register int y, int plane)
 int far Square_Is_Sailable(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile >= 0x25A) return 0;
-    if (tile > 0x1D8) return 1;
-    if (tile > 0x1D3) return 0;
-    if (tile > 0x1C3) return 1;
-    if (tile > 0xE8) return 0;
-    if (tile > 0xC4) return 1;
-    if (tile > 0xA1) return 0;
-    if (tile == 1) return 0;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 0;
+    if (tile > TERRAIN_LAST_RIVER_3) return 1;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH_2) return 0;
+    if (tile > TERRAIN_LAST_DESERT_EDGE) return 1;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH) return 0;
+    if (tile > TERRAIN_LAST_RIVER) return 1;
+    if (tile > TERRAIN_LAST_SHORE) return 0;
+    if (tile == TERRAIN_GRASSLANDS_5) return 0;
     return 1;
 }
 
@@ -475,27 +481,27 @@ int far Square_Is_Sailable(int x, int y, int plane)
 int far Square_Is_Ocean(int x, int y, int plane)
 {
     register unsigned tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0 || tile == 0x259)
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_OCEAN || tile == TERRAIN_OCEAN_2)
         return 1;
     return 0;
 }
 
-/* Returns 1 for the Ocean tile 0 (not its variant 0x259) and some of the shore tiles (0x02-0x31 but
+/* Returns 1 for TERRAIN_OCEAN (not TERRAIN_OCEAN_2) and some of the shore tiles (0x02-0x31 but
    0x12, 0x62-0xA1, 0xD9-0xE8, 0x1D9-0x1F7), else 0; the computer players look for such a square
    beside their units to pick them up by ship. */
 int far Square_Is_Ship_Pickup_Water(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 1) return 0;
-    if (tile == 0x12) return 0;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_GRASSLANDS_5) return 0;
+    if (tile == TERRAIN_LAKE) return 0;
     if (tile < 0x32) return 1;
     if (tile < 0x62) return 0;
-    if (tile < 0xA2) return 1;
+    if (tile < TERRAIN_GRASSLANDS) return 1;
     if (tile < 0xD9) return 0;
-    if (tile < 0xE9) return 1;
-    if (tile < 0x1D9) return 0;
+    if (tile < TERRAIN_FIRST_RIVER_2) return 1;
+    if (tile < TERRAIN_FIRST_RIVER_MOUTH_3) return 0;
     if (tile < 0x1F8) return 1;
     return 0;
 }
@@ -505,99 +511,102 @@ int far Square_Is_Ship_Pickup_Water(int x, int y, int plane)
 int far Square_Building_Terrain(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile >= 0x25A) return 0;
-    if (tile == 1) return 104;
-    if (tile < 0xA2) return 110;
-    if (tile > 0x1D8) return 110;
-    if (tile > 0x1D3) return 104;
-    if (tile > 0x1C3) return 110;
-    if (tile > 0x123) return 0;
-    if (tile > 0x102) return 200;
-    if (tile > 0xB8) return 104;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 0;
+    if (tile == TERRAIN_GRASSLANDS_5) return 104;
+    if (tile < TERRAIN_GRASSLANDS) return 110;
+    if (tile > TERRAIN_LAST_RIVER_3) return 110;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH_2) return 104;
+    if (tile > TERRAIN_LAST_DESERT_EDGE) return 110;
+    if (tile > TERRAIN_LAST_HILLS_EDGE) return 0;
+    if (tile > TERRAIN_LAST_RIVER_2) return 200;
+    if (tile > TERRAIN_FOREST_3) return 104;
     switch (tile) {
-    case 0xA2: case 0xAC: case 0xAD: case 0xB4: return 104;
-    case 0xA3: case 0xB7: case 0xB8: return 101;
-    case 0xA4: return 200;
-    case 0xA5: case 0xAE: case 0xAF: case 0xB0: return 0;
-    case 0xA6: case 0xB1: case 0xB2: return 0;
-    case 0xA7: case 0xB5: case 0xB6: return 0;
-    case 0xA8: return 104;
-    case 0xA9: return 101;
-    case 0xAA: return 200;
-    case 0xB3: return 200;
-    case 0xAB: return 200;
+    case TERRAIN_GRASSLANDS: case TERRAIN_GRASSLANDS_2: case TERRAIN_GRASSLANDS_3:
+    case TERRAIN_GRASSLANDS_4: return 104;
+    case TERRAIN_FOREST: case TERRAIN_FOREST_2: case TERRAIN_FOREST_3: return 101;
+    case TERRAIN_MOUNTAIN: return 200;
+    case TERRAIN_DESERT: case TERRAIN_DESERT_2: case TERRAIN_DESERT_3: case TERRAIN_DESERT_4: return 0;
+    case TERRAIN_SWAMP: case TERRAIN_SWAMP_2: case TERRAIN_SWAMP_3: return 0;
+    case TERRAIN_TUNDRA: case TERRAIN_TUNDRA_2: case TERRAIN_TUNDRA_3: return 0;
+    case TERRAIN_SORCERY_NODE: return 104;
+    case TERRAIN_NATURE_NODE: return 101;
+    case TERRAIN_CHAOS_NODE: return 200;
+    case TERRAIN_VOLCANO: return 200;
+    case TERRAIN_HILLS: return 200;
     }
     return 0;
 }
 
-/* Returns 1 if the square is Hills (0xAB, 0x113-0x123), else 0. */
+/* Returns 1 if the square is Hills, else 0. */
 int far Square_Is_Hills(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0xAB) return 1;
-    if (tile > 0x112 && tile < 0x124) return 1;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_HILLS) return 1;
+    if (tile > TERRAIN_LAST_MOUNTAIN_EDGE && tile < TERRAIN_FIRST_DESERT_EDGE) return 1;
     return 0;
 }
 
-/* Returns 1 if the square is Mountain (0xA4, 0x103-0x112), a Chaos node (0xAA) or a Volcano (0xB3), else 0. */
+/* Returns 1 if the square is Mountain, a Chaos node or a Volcano, else 0. */
 int far Square_Is_Mountain(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0xA4 || tile == 0xAA || tile == 0xB3) return 1;
-    if (tile > 0x102 && tile < 0x113) return 1;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_MOUNTAIN || tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_VOLCANO) return 1;
+    if (tile > TERRAIN_LAST_RIVER_2 && tile < TERRAIN_FIRST_HILLS_EDGE) return 1;
     return 0;
 }
 
-/* Returns 1 if the square is Desert (0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0. */
+/* Returns 1 if the square is Desert, else 0. */
 int far Square_Is_Desert(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile > 0x123 && tile < 0x1C4) return 1;
-    if (tile == 0xA5 || tile == 0xAE || tile == 0xAF || tile == 0xB0) return 1;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile > TERRAIN_LAST_HILLS_EDGE && tile < TERRAIN_FIRST_RIVER_MOUTH_2) return 1;
+    if (tile == TERRAIN_DESERT || tile == TERRAIN_DESERT_2 || tile == TERRAIN_DESERT_3
+        || tile == TERRAIN_DESERT_4) return 1;
     return 0;
 }
 
-/* Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0. */
+/* Returns 1 if the square is Tundra, else 0. */
 int far Square_Is_Tundra(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0xA7 || tile == 0xB5 || tile == 0xB6) return 1;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_TUNDRA || tile == TERRAIN_TUNDRA_2 || tile == TERRAIN_TUNDRA_3) return 1;
     /* BUG: "> 0x25A" misses the first tile of the Tundra run 0x25A-0x2F9, so a square of it is no
        Tundra: the Surveyor names no terrain for it, and a battle there is not fought on Tundra */
-    if (tile > 0x25A) return 1;
+    if (tile > TERRAIN_FIRST_TUNDRA_EDGE) return 1;
     return 0;
 }
 
-/* Returns 1 if the square is Swamp (0xA6, 0xB1, 0xB2), else 0. */
+/* Returns 1 if the square is Swamp, else 0. */
 int far Square_Is_Swamp(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0xA6 || tile == 0xB1 || tile == 0xB2) return 1;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_SWAMP || tile == TERRAIN_SWAMP_2 || tile == TERRAIN_SWAMP_3) return 1;
     return 0;
 }
 
-/* Returns 1 if the square is Grasslands (0xA2, 0xAC, 0xAD, 0xB4) or a Sorcery node (0xA8), else 0. */
+/* Returns 1 if the square is Grasslands or a Sorcery node, else 0. */
 int far Square_Is_Grasslands(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0xA2 || tile == 0xAC || tile == 0xAD || tile == 0xB4 || tile == 0xA8) return 1;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_GRASSLANDS || tile == TERRAIN_GRASSLANDS_2 || tile == TERRAIN_GRASSLANDS_3
+        || tile == TERRAIN_GRASSLANDS_4 || tile == TERRAIN_SORCERY_NODE) return 1;
     return 0;
 }
 
-/* Returns 1 if square (x, y) of a plane shows a volcano: a Volcano (tile 0xB3) or a Chaos Node (0xAA),
+/* Returns 1 if square (x, y) of a plane shows a volcano: a Volcano or a Chaos Node,
    which the Surveyor also calls "Volcano". */
 int far Square_Is_Volcano(int x, int y, int plane)
 {
     register unsigned tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0xAA || tile == 0xB3) return 1;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_VOLCANO) return 1;
     return 0;
 }
 
@@ -670,17 +679,17 @@ void far Count_Nightshade_In_Cities(void)
 int far Square_Is_Land(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile >= 0x25A) return 1;
-    if (tile == 1) return 1;
-    if (tile >= 0xE9 && tile <= 0x1C3) return 1;
-    if (tile >= 0x1D4 && tile <= 0x1D8) return 1;
-    if (tile >= 0xA2 && tile <= 0xC4) return 1;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 1;
+    if (tile == TERRAIN_GRASSLANDS_5) return 1;
+    if (tile >= TERRAIN_FIRST_RIVER_2 && tile <= TERRAIN_LAST_DESERT_EDGE) return 1;
+    if (tile >= TERRAIN_FIRST_RIVER_3 && tile <= TERRAIN_LAST_RIVER_3) return 1;
+    if (tile >= TERRAIN_GRASSLANDS && tile <= TERRAIN_LAST_RIVER) return 1;
     return 0;
 }
 
 /* Returns 1 if square (x, y) of a plane is ocean or shore, x wrapping round the 60-square map and
-   rows off the map giving 0; unlike Square_Is_Ocean_Or_Shore, tile 0x12 does not count. */
+   rows off the map giving 0; unlike Square_Is_Ocean_Or_Shore, TERRAIN_LAKE does not count. */
 int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
 {
     register int tile;
@@ -692,16 +701,16 @@ int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
     if (x >= 60) x -= 60;
     if (y < 0) return 0;
     if (y >= 40) return 0;
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile >= 0x25A) return 0;
-    if (tile > 0x1D8) return 1;
-    if (tile > 0x1D3) return 0;
-    if (tile > 0x1C3) return 1;
-    if (tile > 0xE8) return 0;
-    if (tile > 0xC4) return 1;
-    if (tile > 0xA1) return 0;
-    if (tile == 1) return 0;
-    if (tile == 0x12) return 0;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) return 0;
+    if (tile > TERRAIN_LAST_RIVER_3) return 1;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH_2) return 0;
+    if (tile > TERRAIN_LAST_DESERT_EDGE) return 1;
+    if (tile > TERRAIN_LAST_RIVER_MOUTH) return 0;
+    if (tile > TERRAIN_LAST_RIVER) return 1;
+    if (tile > TERRAIN_LAST_SHORE) return 0;
+    if (tile == TERRAIN_GRASSLANDS_5) return 0;
+    if (tile == TERRAIN_LAKE) return 0;
     return 1;
 }
 
@@ -711,31 +720,33 @@ int far Unused_Square_Water_Value(int x, int y, int plane)
 {
     register int value = 0;
     register int tile;
-    tile = square_terrain[plane][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
     /* LATENT BUG: with no "else" between these the last test that holds decides, so every tile over
        0xB8 gets 25 and Grasslands (tile 1) 10; nothing calls this routine */
-    if (tile >= 0x25A) value = 0;   /* Tundra */
-    if (tile == 1) value = 0;       /* Grasslands */
-    if (tile < 0xA2) value = 10;    /* ocean, shore */
-    if (tile > 0x1D8) value = 10;   /* shore */
-    if (tile > 0x1D3) value = 25;   /* river */
-    if (tile > 0x1C3) value = 10;   /* shore */
-    if (tile > 0x123) value = 0;    /* Desert */
-    if (tile > 0x112) value = 0;    /* Hills */
-    if (tile > 0x102) value = 0;    /* Mountain */
-    if (tile > 0xB8) value = 25;    /* river */
+    if (tile >= TERRAIN_FIRST_TUNDRA_EDGE) value = 0;
+    if (tile == TERRAIN_GRASSLANDS_5) value = 0;
+    if (tile < TERRAIN_GRASSLANDS) value = 10;    /* ocean, shore */
+    if (tile > TERRAIN_LAST_RIVER_3) value = 10;   /* shore */
+    if (tile > TERRAIN_LAST_RIVER_MOUTH_2) value = 25;
+    if (tile > TERRAIN_LAST_DESERT_EDGE) value = 10;   /* shore */
+    if (tile > TERRAIN_LAST_HILLS_EDGE) value = 0;    /* Desert */
+    if (tile > TERRAIN_LAST_MOUNTAIN_EDGE) value = 0;    /* Hills */
+    if (tile > TERRAIN_LAST_RIVER_2) value = 0;    /* Mountain */
+    if (tile > TERRAIN_FOREST_3) value = 25;    /* river */
     switch (tile) {
-    case 0xA2: case 0xAC: case 0xAD: case 0xB4: value = 0; break;  /* Grasslands */
-    case 0xA3: case 0xB7: case 0xB8: value = 0; break;             /* Forest */
-    case 0xA4: value = 0; break;                                   /* Mountain */
-    case 0xA5: case 0xAE: case 0xAF: case 0xB0: value = 0; break;  /* Desert */
-    case 0xA6: case 0xB1: case 0xB2: value = 0; break;             /* Swamp */
-    case 0xA7: case 0xB5: case 0xB6: value = 0; break;             /* Tundra */
-    case 0xA8: value = 0; break;                                   /* Sorcery node */
-    case 0xA9: value = 0; break;                                   /* Nature node */
-    case 0xAA: value = 0; break;                                   /* Chaos node */
-    case 0xB3: value = 0; break;                                   /* Volcano */
-    case 0xAB: value = 0; break;                                   /* Hills */
+    case TERRAIN_GRASSLANDS: case TERRAIN_GRASSLANDS_2: case TERRAIN_GRASSLANDS_3:
+    case TERRAIN_GRASSLANDS_4: value = 0; break;
+    case TERRAIN_FOREST: case TERRAIN_FOREST_2: case TERRAIN_FOREST_3: value = 0; break;
+    case TERRAIN_MOUNTAIN: value = 0; break;
+    case TERRAIN_DESERT: case TERRAIN_DESERT_2: case TERRAIN_DESERT_3:
+    case TERRAIN_DESERT_4: value = 0; break;
+    case TERRAIN_SWAMP: case TERRAIN_SWAMP_2: case TERRAIN_SWAMP_3: value = 0; break;
+    case TERRAIN_TUNDRA: case TERRAIN_TUNDRA_2: case TERRAIN_TUNDRA_3: value = 0; break;
+    case TERRAIN_SORCERY_NODE: value = 0; break;
+    case TERRAIN_NATURE_NODE: value = 0; break;
+    case TERRAIN_CHAOS_NODE: value = 0; break;
+    case TERRAIN_VOLCANO: value = 0; break;
+    case TERRAIN_HILLS: value = 0; break;
     }
     if (Square_Is_Shared(x, y, plane)) value /= 2;
     return value;

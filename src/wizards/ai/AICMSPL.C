@@ -382,7 +382,8 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     case SPELL_GUARDIAN_WIND:   /* Guardian Wind: by the enemy's missile ranged attacks */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].ranged_attack_type / 10 == 2 && battle_units[i].status == BATTLE_ACTIVE
+            if (battle_units[i].ranged_attack_type / 10 == RANGED_KIND_MISSILES
+                && battle_units[i].status == BATTLE_ACTIVE
                 && battle_units[i].owner != player) {
                 count += battle_units[i].range;
             }
@@ -830,7 +831,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner != player
-                && (battle_units[i].mana > 0 || battle_units[i].ranged_attack_type / 10 == 3)) {
+                && (battle_units[i].mana > 0 || battle_units[i].ranged_attack_type / 10 == RANGED_KIND_MAGIC)) {
                 count += battle_units[i].figures;
             }
         }

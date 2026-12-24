@@ -728,7 +728,7 @@ void far Gaias_Blessing_Restore_Land(int city)
             if (Square_Is_Desert(wrapped_x, y, plane) && Roll_Die(100) <= 10)
                 Change_Square_To_Grasslands(wrapped_x, y, plane);
             /* BUG: a Chaos Node near the city can turn into Hills. Square_Is_Volcano also counts a
-               Chaos Node (tile 0xAA). Fixed in CP 1.60 (W492FIX). */
+               Chaos Node. Fixed in CP 1.60 (W492FIX). */
             if (Square_Is_Volcano(wrapped_x, y, plane) && Roll_Die(100) <= 10)
                 Change_Square_To_Hills(wrapped_x, y, plane);
             if (Square_Has_Corruption(wrapped_x, y, plane) && Roll_Die(100) <= 20)
@@ -770,8 +770,9 @@ void far Armageddon_Raise_Volcanoes(int player)
                 ok = 0;
             if (Square_Is_River(x, y, plane))
                 ok = 0;
-            tile = square_terrain[plane][y][x] % 0x2FA;
-            if (tile == 0xAA || tile == 0xA8 || tile == 0xA9)    /* Chaos, Sorcery, Nature Node */
+            tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+            if (tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_SORCERY_NODE
+                || tile == TERRAIN_NATURE_NODE)    /* Chaos, Sorcery, Nature Node */
                 ok = 0;
             for (city = 0; city < city_count; city++) {
                 if (city_list[city].plane == plane && city_list[city].owner == player

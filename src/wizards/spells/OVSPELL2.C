@@ -352,8 +352,9 @@ int far Cast_Change_Terrain(int player)
                 if (Square_Is_Grasslands(x, y, plane) || Square_Is_Forest(x, y, plane) || Square_Is_Desert(x, y, plane) ||
                     Square_Is_Volcano(x, y, plane) || Square_Is_Hills(x, y, plane) || Square_Is_Mountain(x, y, plane) ||
                     Square_Is_Swamp(x, y, plane)) {
-                    tile = square_terrain[plane][y][x] % 0x2FA;
-                    if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {     /* a Chaos, Sorcery or Nature node */
+                    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+                    if (tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_SORCERY_NODE
+                        || tile == TERRAIN_NATURE_NODE) {     /* a Chaos, Sorcery or Nature node */
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 34, 1, 150);
                         Show_Warning(message_buffer);
                     } else {
@@ -498,7 +499,7 @@ int far Cast_Raise_Volcano(int player)
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 86, 1, 150);
                     Show_Warning(message_buffer);
                 }
-                i = square_terrain[plane][y][x] % 0x2FA;
+                i = square_terrain[plane][y][x] % NUM_TERRAINS;
                 if (i == 170 || i == 168 || i == 169) {     /* a Chaos, Sorcery or Nature node */
                     done = 0;
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 39, 1, 150);
@@ -698,8 +699,9 @@ int far Cast_Corruption(int player)
         while (done == 0 && ok == 1) {
             ok = Pick_Spell_Target(4, &x, &y, &plane, &screen_x, &screen_y, "Corruption");
             if (ok == 1) {
-                tile = square_terrain[plane][y][x] % 0x2FA;
-                if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {     /* a Chaos, Sorcery or Nature node */
+                tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+                if (tile == TERRAIN_CHAOS_NODE || tile == TERRAIN_SORCERY_NODE
+                    || tile == TERRAIN_NATURE_NODE) {     /* a Chaos, Sorcery or Nature node */
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 41, 1, 150);
                     Show_Warning(message_buffer);
                 } else if (square_flags[plane][y][x] & SQUARE_CORRUPTION) {

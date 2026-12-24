@@ -49,9 +49,9 @@ long far Apply_Hero_Items(int unit_idx, struct Battle_Unit far *unit)
             Apply_Item_Attack_Powers(&unit->melee_attack_flags, item);
         }
         /* to range: a bow for missiles, a staff or wand for magic, an axe when thrown, or misc */
-        if ((item_list[item].type == ITEM_BOW && unit->ranged_attack_type / 10 == 2) ||
-            (item_list[item].type == ITEM_STAFF && unit->ranged_attack_type / 10 == 3) ||
-            (item_list[item].type == ITEM_WAND && unit->ranged_attack_type / 10 == 3) ||
+        if ((item_list[item].type == ITEM_BOW && unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES) ||
+            (item_list[item].type == ITEM_STAFF && unit->ranged_attack_type / 10 == RANGED_KIND_MAGIC) ||
+            (item_list[item].type == ITEM_WAND && unit->ranged_attack_type / 10 == RANGED_KIND_MAGIC) ||
             (item_list[item].type == ITEM_AXE && unit->ranged_attack_type == RANGED_THROWN) ||
             item_list[item].type == ITEM_MISC) {
             unit->range += item_list[item].attack;
@@ -270,7 +270,7 @@ void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)
     unit->enchantment_outline = 0;
     unit->move_step = 0;
     unit->moving = 0;
-    unit->action = 0;
+    unit->action = ACTION_NONE;
     unit->always_animated = 0;
     unit->picture_effect = 0;
     unit->animated_moving = 0;
@@ -338,7 +338,8 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
             unit->melee_bonus = weapon + unit->melee_bonus - 1;
             unit->melee_to_hit = unit->melee_to_hit + 1;
         }
-        if (unit->ranged_attack_type / 10 == 2 || unit->ranged_attack_type / 10 == 1 || unit->ranged_attack_type == RANGED_THROWN) {
+        if (unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
+            || unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS || unit->ranged_attack_type == RANGED_THROWN) {
             unit->range = weapon + unit->range - 1;
             unit->range_bonus = weapon + unit->range_bonus - 1;
             unit->ranged_to_hit = unit->ranged_to_hit + 1;
@@ -372,7 +373,8 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
     if ((wizard_records[unit_list[unit_idx].owner].enchantments[GLOBAL_HOLY_ARMS] > 0 && !(unit->abilities & ABILITY_FANTASTIC) && (mutations & MUTATION_UNDEAD) == 0) || (enchantments & ENCHANTMENT_HOLY_WEAPON)) {
         unit->combat_enchantments = unit->combat_enchantments | ENCHANTMENT_HOLY_WEAPON;
         unit->melee_to_hit = unit->melee_to_hit + 1;
-        if (unit->ranged_attack_type == RANGED_THROWN || unit->ranged_attack_type / 10 == 1 || unit->ranged_attack_type / 10 == 2) unit->ranged_to_hit = unit->ranged_to_hit + 1;
+        if (unit->ranged_attack_type == RANGED_THROWN || unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS
+            || unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES) unit->ranged_to_hit = unit->ranged_to_hit + 1;
         if (unit->weapon_quality == 0) unit->weapon_quality = 1;
     }
     /* a fantastic creature's attacks are magical */
@@ -441,7 +443,7 @@ void far Apply_Unit_Enchantments(struct Battle_Unit far *unit, long enchantments
             unit->melee = unit->melee + 2;
             unit->melee_bonus = unit->melee_bonus + 2;
         }
-        if (unit->ranged_attack_type == RANGED_THROWN || unit->ranged_attack_type / 10 == 2) {
+        if (unit->ranged_attack_type == RANGED_THROWN || unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES) {
             unit->range = unit->range + 2;
             unit->range_bonus = unit->range_bonus + 2;
         }
@@ -460,7 +462,8 @@ void far Apply_Unit_Enchantments(struct Battle_Unit far *unit, long enchantments
     if (enchantments & ENCHANTMENT_IMMOLATION) unit->spell_abilities = unit->spell_abilities | ABILITY_IMMOLATION;
     if (enchantments & ENCHANTMENT_ELDRITCH_WEAPON) {
         unit->melee_attack_flags = unit->melee_attack_flags | ABILITY_ELDRITCH_WEAPON;
-        if (unit->ranged_attack_type / 10 == 2 || unit->ranged_attack_type == RANGED_THROWN) unit->ranged_attack_flags = unit->ranged_attack_flags | ABILITY_ELDRITCH_WEAPON;
+        if (unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
+            || unit->ranged_attack_type == RANGED_THROWN) unit->ranged_attack_flags = unit->ranged_attack_flags | ABILITY_ELDRITCH_WEAPON;
         if (unit->weapon_quality == 0) unit->weapon_quality = 1;
     }
     /* Chaos Channels: Demon Skin, Demon Wings or Fire Breath, each making a Chaos creature */
@@ -483,7 +486,8 @@ void far Apply_Unit_Enchantments(struct Battle_Unit far *unit, long enchantments
             unit->melee = unit->melee + 3;
             unit->melee_bonus = unit->melee_bonus + 3;
         }
-        if (unit->ranged_attack_type / 10 == 2 || unit->ranged_attack_type / 10 == 1 || unit->ranged_attack_type == RANGED_THROWN) {
+        if (unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
+            || unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS || unit->ranged_attack_type == RANGED_THROWN) {
             unit->range = unit->range + 3;
             unit->range_bonus = unit->range_bonus + 3;
         }
@@ -608,8 +612,10 @@ void far Apply_Hero_Abilities(int unit_idx, struct Battle_Unit far *unit)
     if (hero_stats[owner][unit_type].abilities & HERO_SUPER_BLADEMASTER) unit->to_hit += (unit_list[unit_idx].level + 1) * 3 / 4;
     if (hero_stats[owner][unit_type].abilities & HERO_MIGHT) unit->melee += unit_list[unit_idx].level + 1;
     if (hero_stats[owner][unit_type].abilities & HERO_SUPER_MIGHT) unit->melee += (unit_list[unit_idx].level + 1) * 3 / 2;
-    if ((hero_stats[owner][unit_type].abilities & HERO_ARCANE_POWER) && unit->ranged_attack_type / 10 == 3) unit->range += unit_list[unit_idx].level + 1;
-    if ((hero_stats[owner][unit_type].abilities & HERO_SUPER_ARCANE_POWER) && unit->ranged_attack_type / 10 == 3) unit->range += (unit_list[unit_idx].level + 1) * 3 / 2;
+    if ((hero_stats[owner][unit_type].abilities & HERO_ARCANE_POWER)
+        && unit->ranged_attack_type / 10 == RANGED_KIND_MAGIC) unit->range += unit_list[unit_idx].level + 1;
+    if ((hero_stats[owner][unit_type].abilities & HERO_SUPER_ARCANE_POWER)
+        && unit->ranged_attack_type / 10 == RANGED_KIND_MAGIC) unit->range += (unit_list[unit_idx].level + 1) * 3 / 2;
     if (hero_stats[owner][unit_type].caster > 0) {
         unit->caster = (hero_stats[owner][unit_type].caster + 1) * (unit_list[unit_idx].level + 1) * 5 / 2;
     } else {
@@ -658,7 +664,7 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
         unit->melee = unit->melee + leadership_bonus[unit->owner];
         unit->melee_bonus = unit->melee_bonus + leadership_bonus[unit->owner];
     }
-    if (unit->range > 0 && unit->race < RACE_ARCANE && unit->ranged_attack_type / 10 != 3) {
+    if (unit->range > 0 && unit->race < RACE_ARCANE && unit->ranged_attack_type / 10 != RANGED_KIND_MAGIC) {
         unit->range = unit->range + leadership_bonus[unit->owner] / 2;
         unit->range_bonus = unit->range_bonus + leadership_bonus[unit->owner] / 2;
     }
@@ -759,7 +765,7 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
             unit->melee = unit->melee + 1;
             unit->melee_bonus = unit->melee_bonus + 1;
         }
-        if (unit->ranged_attack_type / 10 == 2 || unit->ranged_attack_type == RANGED_THROWN) {
+        if (unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES || unit->ranged_attack_type == RANGED_THROWN) {
             unit->range = unit->range + 1;
             unit->range_bonus = unit->range_bonus + 1;
         }
@@ -803,7 +809,7 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     if (unit->combat_spells & COMBAT_SPELL_WEAKNESS) {
         unit->melee = unit->melee - 2;
         unit->melee_penalty = unit->melee_penalty + 2;
-        if (unit->ranged_attack_type / 10 == 2 || unit->ranged_attack_type / 10 == 100) {
+        if (unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES || unit->ranged_attack_type / 10 == 100) {
             unit->range = unit->range - 2;
             unit->range_penalty = unit->range_penalty + 2;
         }

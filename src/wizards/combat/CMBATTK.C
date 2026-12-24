@@ -134,33 +134,33 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
         spell_target_mode = 1;
     } else {
         switch (spell_data[spell].type) {
-        case 4:
-        case 12:
-        case 13:
-        case 14:
-        case 22:
-        case 23:
+        case SPELL_TYPE_DAMAGE:
+        case SPELL_TYPE_DESTRUCTION:
+        case SPELL_TYPE_CURSE:
+        case SPELL_TYPE_UNRESISTED_CURSE:
+        case SPELL_TYPE_VARIABLE_DAMAGE:
+        case SPELL_TYPE_VARIABLE_DESTRUCTION:
             spell_target_mode = 10;
             break;
-        case 16:
+        case SPELL_TYPE_NORMAL_UNIT_CURSE:
             spell_target_mode = 11;
             break;
-        case 18:  /* Dispel Magic, Dispel Magic True */
+        case SPELL_TYPE_DISPEL_MAGIC:  /* Dispel Magic, Dispel Magic True */
             spell_target_mode = 30;
             break;
-        case 1:
+        case SPELL_TYPE_UNIT_ENCHANTMENT:
             spell_target_mode = 20;
             break;
-        case 15:
+        case SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT:
             spell_target_mode = 21;
             break;
-        case 0:  /* a summoning: a square on the caster's own half */
+        case SPELL_TYPE_SUMMONING:  /* a summoning: a square on the caster's own half */
             if (combat_attacker == 0)
                 spell_target_mode = 4;
             else
                 spell_target_mode = 5;
             /* falls through, harmlessly: none of the spells below is a summoning */
-        case 5:
+        case SPELL_TYPE_SPECIAL:
             if (spell == SPELL_HEALING)
                 spell_target_mode = 20;
             if (spell == SPELL_RAISE_DEAD || spell == SPELL_ANIMATE_DEAD) {
@@ -259,7 +259,8 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 71, 1, 150);
                             Show_Alt_Warning(message_buffer);
                         }
-                        if (spell == SPELL_WARP_WOOD && battle_units[unit].ranged_attack_type / 10 != 2) {
+                        if (spell == SPELL_WARP_WOOD
+                            && battle_units[unit].ranged_attack_type / 10 != RANGED_KIND_MISSILES) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 72, 1, 150);
                             Show_Alt_Warning(message_buffer);
@@ -269,8 +270,9 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                            then drains as any other; the computer (CMBTARG.C) never aims it at one.
                            Life Drain is of type 22, not 13, 14 or 16, so it skips the Death Immunity
                            test below. Fixed in CP 1.60 (IW062). */
-                        if (spell_data[spell].type == 13 || spell_data[spell].type == 16
-                            || spell_data[spell].type == 14) {
+                        if (spell_data[spell].type == SPELL_TYPE_CURSE
+                            || spell_data[spell].type == SPELL_TYPE_NORMAL_UNIT_CURSE
+                            || spell_data[spell].type == SPELL_TYPE_UNRESISTED_CURSE) {
                             if (spell == SPELL_WEB) {
                                 if (battle_units[unit].web_hit_points > 0) {
                                     done = 0;
@@ -314,7 +316,8 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                             Show_Alt_Warning(message_buffer);
                         }
                         /* an enchantment the unit already has, as a spell, item or ability */
-                        if (spell_data[spell].type == 1 || spell_data[spell].type == 15) {
+                        if (spell_data[spell].type == SPELL_TYPE_UNIT_ENCHANTMENT
+                            || spell_data[spell].type == SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT) {
                             if (spell == SPELL_HASTE) {
                                 if (battle_units[unit].combat_spells & COMBAT_SPELL_HASTE) {
                                     done = 0;
@@ -479,58 +482,58 @@ void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int 
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 15, world_data_space);
         break;
-    case 11:
+    case RANGED_CANNON:
         picture = 14;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 16, world_data_space);
         break;
-    case 20:
+    case RANGED_BOW:
         picture = 1;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 17, world_data_space);
         break;
-    case 21:
+    case RANGED_SLING:
         picture = 5;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 18, world_data_space);
         break;
-    case 30:
+    case RANGED_LIGHTNING:
         picture = 0;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 19, world_data_space);
         break;
-    case 31:
+    case RANGED_FIREBALL:
         picture = 2;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 20, world_data_space);
         break;
-    case 32:
+    case RANGED_ILLUSION:
         picture = 3;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 21, world_data_space);
         break;
-    case 33:
+    case RANGED_DEATH_BOLT:
         picture = 6;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 22, world_data_space);
         break;
-    case 34:
+    case RANGED_ICE_BOLT:
         picture = 7;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 23, world_data_space);
         break;
-    case 35:
+    case RANGED_HOLY:
         picture = 9;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 24, world_data_space);
         break;
-    case 36:
+    case RANGED_DARK_ELF:
         picture = 10;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 25, world_data_space);
         break;
-    case 37:
-    case 38:
+    case RANGED_SPRITE:
+    case RANGED_NATURE:
         picture = 11;
         if (sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", 26, world_data_space);
@@ -655,7 +658,7 @@ int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)
         to_block--;
     immunities = spell_data[spell].effect.s.immunity_flags;
     attack_strength = strength > 0 ? strength : spell_data[spell].effect.s.strength;
-    defense = Battle_Unit_Defense(unit, 38, immunities, attack_flags, spell_data[spell].realm);
+    defense = Battle_Unit_Defense(unit, RANGED_NATURE, immunities, attack_flags, spell_data[spell].realm);
     if (attack_flags & ATTACK_EACH_FIGURE) {
         num_hits = battle_units[unit].figures;
         attack_flags = attack_flags | ATTACK_NO_CARRY_OVER;
@@ -935,19 +938,19 @@ void far Deploy_Battle_Units(int side)
    appears on a random empty square of a 3x3 block on its side's half, next to the middle. */
 void far Use_Summon_Demons(int unit)
 {
-    int uses_left;  /* the immunities bits ABILITY_SUMMON_DEMONS: 0x800 per use left, up to 3 */
+    int uses_left;  /* the immunities bits ABILITY_SUMMON_DEMONS: ABILITY_SUMMON_DEMONS_USE per use left, up to 3 */
     int y;
     int x;
 
     /* a = a ^ b, not a ^= b: that compiles to other bytes */
     uses_left = battle_units[unit].immunities & ABILITY_SUMMON_DEMONS;
-    if (uses_left == 0x800) {
-        battle_units[unit].immunities = battle_units[unit].immunities ^ 0x800;
+    if (uses_left == ABILITY_SUMMON_DEMONS_USE) {
+        battle_units[unit].immunities = battle_units[unit].immunities ^ ABILITY_SUMMON_DEMONS_USE;
     } else if (uses_left == 0x1000) {
         battle_units[unit].immunities = battle_units[unit].immunities ^ 0x1000;
-        battle_units[unit].immunities = battle_units[unit].immunities | 0x800;
+        battle_units[unit].immunities = battle_units[unit].immunities | ABILITY_SUMMON_DEMONS_USE;
     } else {  /* 3 uses left */
-        battle_units[unit].immunities = battle_units[unit].immunities ^ 0x800;
+        battle_units[unit].immunities = battle_units[unit].immunities ^ ABILITY_SUMMON_DEMONS_USE;
     }
     /* BUG: the human player's Demon Lord summons a Demon even when its side already has nine units
        in play, the most the summoning spells allow. Neither this nor Cast_Combat_Spell, which calls
@@ -1012,7 +1015,7 @@ void far Apply_Mana_Leak(void)
                 battle_units[i].mana -= 5;
             else
                 battle_units[i].mana = 0;
-            if (battle_units[i].ranged_attack_type / 10 == 3) {  /* a magical ranged attack */
+            if (battle_units[i].ranged_attack_type / 10 == RANGED_KIND_MAGIC) {  /* a magical ranged attack */
                 if (battle_units[i].ammo > 0)
                     battle_units[i].ammo -= 1;  /* not --: that compiles otherwise */
                 if (battle_units[i].ammo == 0 && battle_units[i].mana < 3) {

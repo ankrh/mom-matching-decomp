@@ -2273,7 +2273,7 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
                         square_x -= 60;
                     /* BUG: the computer's settlers do not board a ship from beside some shore
                        squares, taking them for land. Square_Is_Ship_Pickup_Water knows only some of
-                       the shore tiles, and not the Ocean tile 0x259. Fixed in CP 1.60 (W614FIX). */
+                       the shore tiles, and not TERRAIN_OCEAN_2. Fixed in CP 1.60 (W614FIX). */
                     if (Square_Is_Ship_Pickup_Water(square_x, square_y, plane) != 0) {
                         found_water = 1;
                         /* BUG: the computer's settlers waiting beside the map's west or east edge

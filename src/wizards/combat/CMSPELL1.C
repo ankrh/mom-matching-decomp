@@ -1,9 +1,4 @@
 #include "GLOBALS.H"
-char specfx_caps_lbx[7] = "SPECFX";
-char has_been_dispelled_text[21] = " has been dispelled.";
-char message_lbx[8] = "message";
-char specfx_lbx[7] = "specfx";
-char select_unit_to_raise_text[23] = "Select a unit to Raise";
 
 /*
  * Disenchant Area in combat: rolls against strength to dispel the enemy's combat-wide enchantments, other
@@ -75,13 +70,13 @@ void far Apply_Disenchant_Area(int caster, int strength)
                     }
                     combat_wide_enchantments[i + k] = 0;
                     Mark_Space(screen_space);
-                    picture = Append_LBX_Entry_To_Space(specfx_caps_lbx, 52, screen_space);
+                    picture = Append_LBX_Entry_To_Space("SPECFX", 52, screen_space);
                     if (notices < 5) {
                         if (notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[spell]);
-                            strcat(message_buffer, has_been_dispelled_text);
+                            strcat(message_buffer, " has been dispelled.");
                         } else {
-                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 45, 1, 150);
+                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 45, 1, 150);
                         }
                         Show_Realm_Notice(160, notices * 25 + 40, 3, message_buffer, 0, picture, 0, 8, 0, 0, 0, 1,
                                   0);
@@ -133,7 +128,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
             if (Roll_Die(250) <= chance) {
                 city_spells[k] = 0;
                 Mark_Space(screen_space);
-                picture = Append_LBX_Entry_To_Space(specfx_lbx, 52, screen_space);
+                picture = Append_LBX_Entry_To_Space("specfx", 52, screen_space);
                 if (spell == SPELL_WALL_OF_FIRE) {
                     combat_map->wall_of_fire = 0;
                 }
@@ -143,9 +138,9 @@ void far Apply_Disenchant_Area(int caster, int strength)
                 if (notices < 5) {
                     if (notices < 4) {
                         Far_String_Copy(message_buffer, 0, &spell_data[spell]);
-                        strcat(message_buffer, has_been_dispelled_text);
+                        strcat(message_buffer, " has been dispelled.");
                     } else {
-                        Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 46, 1, 150);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 46, 1, 150);
                     }
                     Show_Realm_Notice(160, notices * 25 + 40, 3, message_buffer, 0, picture, 0, 8, 0, 0, 0, 1, 0);
                     notices++;
@@ -300,12 +295,12 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                             }
                             if (*notices < 5) {
                                 Mark_Space(screen_space);
-                                picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
+                                picture = Append_LBX_Entry_To_Space("specfx", 51, screen_space);
                                 if (*notices < 4) {
                                     Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
-                                    strcat(message_buffer, has_been_dispelled_text);
+                                    strcat(message_buffer, " has been dispelled.");
                                 } else {
-                                    Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 19, 1, 150);
                                 }
                                 Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0,
                                           picture, 0, 8, 0, 0, 0, 1, 0);
@@ -335,7 +330,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                         chance = 250L * strength / chance;
                         if (Roll_Die(250) <= chance) {
                             Mark_Space(screen_space);
-                            picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
+                            picture = Append_LBX_Entry_To_Space("specfx", 51, screen_space);
                             battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments ^ mask;
                             if (j == 24) {  /* Heroism */
                                 unit_list[battle_units[unit].unit_idx].level = Calc_Unit_Level(battle_units[unit].unit_idx);
@@ -346,9 +341,9 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                             if (*notices < 5) {
                                 if (*notices < 4) {
                                     Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
-                                    strcat(message_buffer, has_been_dispelled_text);
+                                    strcat(message_buffer, " has been dispelled.");
                                 } else {
-                                    Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
+                                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 19, 1, 150);
                                 }
                                 Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0,
                                           picture, 0, 8, 0, 0, 0, 1, 0);
@@ -365,14 +360,14 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 chance = 250L * strength / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
-                    picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
+                    picture = Append_LBX_Entry_To_Space("specfx", 51, screen_space);
                     battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ COMBAT_SPELL_HASTE;
                     if (*notices < 5) {
                         if (*notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[SPELL_HASTE]);
-                            strcat(message_buffer, has_been_dispelled_text);
+                            strcat(message_buffer, " has been dispelled.");
                         } else {
-                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
+                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 19, 1, 150);
                         }
                         Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0, picture, 0,
                                   8, 0, 0, 0, 1, 0);
@@ -392,14 +387,14 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                     } else {
                         battle_units[unit].owner = combat_attacker;
                     }
-                    picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
+                    picture = Append_LBX_Entry_To_Space("specfx", 51, screen_space);
                     battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ COMBAT_SPELL_CONFUSION;
                     if (*notices < 5) {
                         if (*notices < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[SPELL_CONFUSION]);
-                            strcat(message_buffer, has_been_dispelled_text);
+                            strcat(message_buffer, " has been dispelled.");
                         } else {
-                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
+                            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 19, 1, 150);
                         }
                         Show_Realm_Notice(*notices * 10 + 160, *notices * 25 + 20, 3, message_buffer, 0, picture, 0,
                                   8, 0, 0, 0, 1, 0);
@@ -423,14 +418,14 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                             battle_units[unit].web_hit_points = 0;
                         }
                         Mark_Space(screen_space);
-                        picture = Append_LBX_Entry_To_Space(specfx_lbx, 51, screen_space);
+                        picture = Append_LBX_Entry_To_Space("specfx", 51, screen_space);
                         battle_units[unit].combat_spells = battle_units[unit].combat_spells ^ bit;
                         if (*notices < 5) {
                             if (*notices < 4) {
                                 Far_String_Copy(message_buffer, 0, &spell_data[combat_spell_spells[j]]);
-                                strcat(message_buffer, has_been_dispelled_text);
+                                strcat(message_buffer, " has been dispelled.");
                             } else {
-                                Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 19, 1, 150);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 19, 1, 150);
                             }
                             chance = *notices * 10 + 160;   /* chance holds the x, as the original does */
                             Show_Realm_Notice(chance, *notices * 25 + 20, 3, message_buffer, 0, picture, 0, 8, 0, 0,
@@ -691,7 +686,8 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
     int blue;
     int i;
 
-    if (spell_data[spell].type != 10 && spell_data[spell].type != 21 && spell_data[spell].type != 19 &&
+    if (spell_data[spell].type != SPELL_TYPE_COMBAT_ENCHANTMENT
+        && spell_data[spell].type != SPELL_TYPE_COUNTER_MAGIC && spell_data[spell].type != SPELL_TYPE_DISENCHANT &&
         spell != SPELL_RAISE_DEAD && spell != SPELL_ANIMATE_DEAD) {
         if (animate == 0) {
             return 0;
@@ -826,9 +822,9 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
         } else if (num_fallen == 1) {   /* not joined to the test above: the bytes need two */
             choice = 0;
         } else if (num_fallen < 7) {
-            choice = Show_List_Box(num_fallen, names, 0, select_unit_to_raise_text);
+            choice = Show_List_Box(num_fallen, names, 0, "Select a unit to Raise");
         } else {    /* six rows, scrolling */
-            choice = Show_List_Box(6, names, 1, select_unit_to_raise_text);
+            choice = Show_List_Box(6, names, 1, "Select a unit to Raise");
         }
     }
     Set_Draw_To_Back_Page();
@@ -868,7 +864,7 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
         battle_units[unit].enchantment_outline = 0;
         battle_units[unit].figures_hit = 0;
         battle_units[unit].moving = 0;
-        battle_units[unit].action = 0;
+        battle_units[unit].action = ACTION_NONE;
         battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
         battle_units[unit].status = BATTLE_ACTIVE;
         Calculate_Battle_Unit_Stats(&battle_units[unit]);
@@ -965,7 +961,7 @@ void far Apply_Animate_Dead(int side, int caster)
     battle_units[unit].enchantment_outline = 0;
     battle_units[unit].figures_hit = 0;
     battle_units[unit].moving = 0;
-    battle_units[unit].action = 0;
+    battle_units[unit].action = ACTION_NONE;
     unit_list[battle_units[unit].unit_idx].enchantments = 0;
     /* not |=, which compiles to other bytes */
     unit_list[battle_units[unit].unit_idx].mutations = unit_list[battle_units[unit].unit_idx].mutations | MUTATION_UNDEAD;

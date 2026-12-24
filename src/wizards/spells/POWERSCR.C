@@ -21,26 +21,6 @@ int cancel_button;
 int hovered_spell_screen_control; /* Get_Hovered_Control's result; the summoning screen keeps the summoned unit type in it */
 int selection_highlight;
 int spell_screen_picture;
-char the_text[5] = " the ";
-char blank_text[1] = {0};
-char select_hero_to_resurrect_text[27] = "Select a hero to Ressurect";
-char spellscr_lbx[9] = "SPELLSCR";
-char plus_text[2] = "+";
-char additional_power_text[18] = "Additional Power:";
-char ok_hotkey[2] = "O";
-char lilwiz_lbx[7] = "Lilwiz";
-char magic_lbx[6] = "MAGIC";
-char resource_lbx[9] = "RESOURCE";
-char select_spell_to_text[19] = "Select a spell to ";
-char disjunct_text[10] = "disjunct.";
-char bind_text[6] = "bind.";
-char spell_dispelled_text[29] = "Spell succesfully dispelled.";
-char spell_bound_text[25] = "Spell succesfully bound.";
-char disjunction_failed_text[24] = "Disjunction unsuccesful";
-/* Changed in CP 1.60 (W307FEAT): its bytes hold Ask_Enter_Lair's text ' Scouts have seen a few
-   '. */
-char spell_binding_failed_text[26] = "Spell Binding unsuccesful";
-char no_global_spells_text[31] = "There are no global spells to ";
 
 /*
  * Lets the human player pick which of their dead heroes Resurrection brings back, from a list box
@@ -61,11 +41,11 @@ int far Pick_Hero_To_Resurrect(int count, int *heroes)
     label_text = Near_Allocate_First(0x4D8);
     for (i = 0; i < count; i++) {
         Far_String_Copy(label_text[i], 0, &player_heroes[heroes[i]]);
-        strcat(label_text[i], the_text);
+        strcat(label_text[i], " the ");
         strcat(label_text[i], unit_types[heroes[i]].name);
         labels[i] = label_text[i];
     }
-    strcpy(label_text[i], blank_text);
+    strcpy(label_text[i], "");
     labels[i] = label_text[i];
     /* at most 6 rows shown, scrolling through the rest */
     if (count > 6) {
@@ -75,7 +55,7 @@ int far Pick_Hero_To_Resurrect(int count, int *heroes)
         rows = count;
         scrolls = 0;
     }
-    pick = Show_List_Box(rows, labels, scrolls, select_hero_to_resurrect_text);
+    pick = Show_List_Box(rows, labels, scrolls, "Select a hero to Ressurect");
     Clear_Controls();
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
@@ -96,10 +76,10 @@ void far Load_Overland_Additional_Power(void)
     Reset_Screen_Space();
     Mark_Space(screen_space);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x28);
-    background_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 5, screen_space);
-    spell_screen_picture2 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
-    spell_screen_picture3 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
-    spell_screen_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 42, screen_space);
+    background_picture = Append_LBX_Entry_To_Space("SPELLSCR", 5, screen_space);
+    spell_screen_picture2 = Append_LBX_Entry_To_Space("SPELLSCR", 3, screen_space);
+    spell_screen_picture3 = Append_LBX_Entry_To_Space("SPELLSCR", 4, screen_space);
+    spell_screen_picture = Append_LBX_Entry_To_Space("SPELLSCR", 42, screen_space);
     Reset_Color_Cycle();
 }
 
@@ -126,18 +106,18 @@ void far Draw_Overland_Additional_Power(void)
     Draw_Overland_Spell_Book(16, 10);
     Draw_Picture(x - 4, y + 1, background_picture);
     spell_strength = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
-    strcpy(power_text, plus_text);
+    strcpy(power_text, "+");
     itoa(spell_strength, digits, 10);
     strcat(power_text, digits);
     Set_Text_Shadow_Color(0xF6);
     Set_Font_Style_Shadow_Up(4, 4, 4, 4);
     Set_Text_Background_Color(6);
-    Draw_String(x + 4, y + 8, additional_power_text);
+    Draw_String(x + 4, y + 8, "Additional Power:");
     Draw_String_Right(x + 144, y + 8, power_text);
     Set_Text_Shadow_Color(0xFB);
     Set_Font_Style_Shadow_Down(4, 4, 4, 4);
     Set_Text_Background_Color(6);
-    Draw_String(x + 4, y + 8, additional_power_text);
+    Draw_String(x + 4, y + 8, "Additional Power:");
     Draw_String_Right(x + 144, y + 8, power_text);
     spell_strength += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = spell_strength;
@@ -175,8 +155,8 @@ void far Run_Overland_Additional_Power(int spell, int slot)
     additional_power_slider = 3;
     cur_spell = spell;
     Clear_Controls();
-    Add_Slider_Control(x + 12, y + 22, 0, 106, 3, 103, 106, 7, &additional_power_slider, blank_text, -1);
-    ok_button = Add_Button(x + 123, y + 18, blank_text, spell_screen_picture, ok_hotkey, -1);
+    Add_Slider_Control(x + 12, y + 22, 0, 106, 3, 103, 106, 7, &additional_power_slider, "", -1);
+    ok_button = Add_Button(x + 123, y + 18, "", spell_screen_picture, "O", -1);
     Set_Redraw_Routine(Draw_Overland_Additional_Power, 2);
     leave_screen = 0;
     spell_strength = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
@@ -216,10 +196,10 @@ void far Load_Combat_Additional_Power(void)
 
     Mark_Space(screen_space);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x28);
-    background_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 5, screen_space);
-    spell_screen_picture2 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
-    spell_screen_picture3 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
-    spell_screen_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 42, screen_space);
+    background_picture = Append_LBX_Entry_To_Space("SPELLSCR", 5, screen_space);
+    spell_screen_picture2 = Append_LBX_Entry_To_Space("SPELLSCR", 3, screen_space);
+    spell_screen_picture3 = Append_LBX_Entry_To_Space("SPELLSCR", 4, screen_space);
+    spell_screen_picture = Append_LBX_Entry_To_Space("SPELLSCR", 42, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
@@ -252,18 +232,18 @@ void far Draw_Combat_Additional_Power(void)
     Draw_Combat_Spell_Book(16, 10, dissolve_mask_picture);
     Draw_Picture(x - 4, y + 1, background_picture);
     spell_strength = (additional_power_slider - 3L) * max_additional_power / 100;
-    strcpy(power_text, plus_text);
+    strcpy(power_text, "+");
     itoa(spell_strength, digits, 10);
     strcat(power_text, digits);
     Set_Text_Shadow_Color(0xF6);
     Set_Font_Style_Shadow_Up(4, 4, 4, 4);
     Set_Text_Background_Color(6);
-    Draw_String(x + 4, y + 8, additional_power_text);
+    Draw_String(x + 4, y + 8, "Additional Power:");
     Draw_String_Right(x + 144, y + 8, power_text);
     Set_Text_Shadow_Color(0xFB);
     Set_Font_Style_Shadow_Down(4, 4, 4, 4);
     Set_Text_Background_Color(6);
-    Draw_String(x + 4, y + 8, additional_power_text);
+    Draw_String(x + 4, y + 8, "Additional Power:");
     Draw_String_Right(x + 144, y + 8, power_text);
     spell_strength += spell_data[cur_spell].cost;
     if (dissolve_mask_picture > 0x13) {
@@ -328,8 +308,8 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
     spell_strength = spell_data[spell].cost;
     additional_power_slider = 3;
     Clear_Controls();
-    Add_Slider_Control(x + 12, y + 22, 0, 106, 3, 103, 106, 7, &additional_power_slider, blank_text, -1);
-    ok_button = Add_Button(x + 123, y + 18, blank_text, spell_screen_picture, ok_hotkey, -1);
+    Add_Slider_Control(x + 12, y + 22, 0, 106, 3, 103, 106, 7, &additional_power_slider, "", -1);
+    ok_button = Add_Button(x + 123, y + 18, "", spell_screen_picture, "O", -1);
     Set_Redraw_Routine(Draw_Combat_Additional_Power, 2);
     leave_screen = 0;
     while (leave_screen == 0) {
@@ -370,7 +350,7 @@ void far Load_Disjunction_Screen(int spell)
     active_enchantment_spells = Near_Allocate_Next(0x120);
     active_enchantment_owners = Near_Allocate_Next(0x90);
     Mark_Space(screen_space);
-    spell_screen_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 1, screen_space);
+    spell_screen_picture = Append_LBX_Entry_To_Space("SPELLSCR", 1, screen_space);
     left = 50;
     top = (5 - num_players) * 23;
     Set_Draw_To_Back_Page();
@@ -389,17 +369,17 @@ void far Load_Disjunction_Screen(int spell)
     Set_Draw_To_Shown_Page();
     Undo_Space_To_Mark(screen_space);
     Mark_Space(screen_space);
-    selection_highlight = Append_LBX_Entry_To_Space(spellscr_lbx, 7, screen_space);
+    selection_highlight = Append_LBX_Entry_To_Space("SPELLSCR", 7, screen_space);
     Load_Spell_Animation(spell);
     for (wizard = 1; wizard < num_players; wizard++) {
-        wizard_portrait_pictures[wizard] = Append_LBX_Entry_To_Space(lilwiz_lbx, wizard_records[wizard].portrait * 5 + wizard_records[wizard].banner, screen_space);
+        wizard_portrait_pictures[wizard] = Append_LBX_Entry_To_Space("Lilwiz", wizard_records[wizard].portrait * 5 + wizard_records[wizard].banner, screen_space);
     }
-    wizard_gem_picture = Append_LBX_Entry_To_Space(magic_lbx, 6, screen_space);
-    defeated_wizard_gem_picture = Append_LBX_Entry_To_Space(magic_lbx, 51, screen_space);
+    wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 6, screen_space);
+    defeated_wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 51, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x64);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x64);
-    list_box_up_button = Append_LBX_Entry_To_Space(resource_lbx, 32, screen_space);
-    list_box_down_button = Append_LBX_Entry_To_Space(resource_lbx, 33, screen_space);
+    list_box_up_button = Append_LBX_Entry_To_Space("RESOURCE", 32, screen_space);
+    list_box_down_button = Append_LBX_Entry_To_Space("RESOURCE", 33, screen_space);
     for (i = 0; i < num_players; i++) {
         num_wizard_enchantments[i] = 0;
     }
@@ -475,15 +455,15 @@ void far Draw_Disjunction_Screen(void)
     Set_Font_Colors(4, colors);
     /* spell 76 is Spell Binding, any other Disjunction; spell_screen_subject is 1 when the spell took */
     if (showing_prompt == 1) {
-        strcpy(message_buffer, select_spell_to_text);
-        strcat(message_buffer, cur_spell != SPELL_SPELL_BINDING ? disjunct_text : bind_text);
+        strcpy(message_buffer, "Select a spell to ");
+        strcat(message_buffer, cur_spell != SPELL_SPELL_BINDING ? "disjunct." : "bind.");
     } else if (spell_screen_subject == 1) {
-        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? spell_dispelled_text : spell_bound_text);
+        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? "Spell succesfully dispelled." : "Spell succesfully bound.");
         if (spell_screen_detail == 1) {
             Draw_Picture(left + 73, top + (hovered_spell_screen_control - 1) * 13 + (hovered_spell_screen_control - 1) / 3 * 7 + 16, selection_highlight);
         }
     } else {
-        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? disjunction_failed_text : spell_binding_failed_text);
+        strcpy(message_buffer, cur_spell != SPELL_SPELL_BINDING ? "Disjunction unsuccesful" : "Spell Binding unsuccesful");
     }
     Draw_String_Centered(left + 105, top + 3, message_buffer);
 }
@@ -514,8 +494,8 @@ int far Run_Disjunction_Screen(int spell, int player)
     cur_spell = spell;
     Load_Disjunction_Screen(spell);
     if (num_active_enchantments - num_wizard_enchantments[0] <= 0) {
-        strcpy(message_buffer, no_global_spells_text);
-        strcat(message_buffer, spell != SPELL_SPELL_BINDING ? disjunct_text : bind_text);
+        strcpy(message_buffer, "There are no global spells to ");
+        strcat(message_buffer, spell != SPELL_SPELL_BINDING ? "disjunct." : "bind.");
         Show_Warning(message_buffer);
         enchantment = -1;
         wizard = -1;
@@ -526,16 +506,16 @@ int far Run_Disjunction_Screen(int spell, int player)
         for (i = 0; i < (num_players - 1) * 3; i++) {
             line_x = left + 74;
             line_y = top + i % 3 * 13 + i / 3 * 46 + 16;
-            line_areas[i] = Add_Click_Area(line_x, line_y, line_x + 120, line_y + 13, blank_text, -1);
+            line_areas[i] = Add_Click_Area(line_x, line_y, line_x + 120, line_y + 13, "", -1);
         }
         for (i = 0; i < num_players - 1; i++) {
             if (enchantment_list_scroll[i] > 0) {
-                scroll_up_buttons[i] = Add_Button(left + 61, top + i * 46 + 19, blank_text, list_box_up_button, blank_text, -1);
+                scroll_up_buttons[i] = Add_Button(left + 61, top + i * 46 + 19, "", list_box_up_button, "", -1);
             } else {
                 scroll_up_buttons[i] = -1000;
             }
             if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
-                scroll_down_buttons[i] = Add_Button(left + 61, top + i * 46 + 43, blank_text, list_box_down_button, blank_text, -1);
+                scroll_down_buttons[i] = Add_Button(left + 61, top + i * 46 + 43, "", list_box_down_button, "", -1);
             } else {
                 scroll_down_buttons[i] = -1000;
             }
@@ -572,16 +552,16 @@ int far Run_Disjunction_Screen(int spell, int player)
             for (i = 0; i < (num_players - 1) * 3; i++) {
                 line_x = left + 74;
                 line_y = top + i % 3 * 13 + i / 3 * 46 + 16;
-                line_areas[i] = Add_Click_Area(line_x, line_y, line_x + 120, line_y + 13, blank_text, -1);
+                line_areas[i] = Add_Click_Area(line_x, line_y, line_x + 120, line_y + 13, "", -1);
             }
             for (i = 0; i < num_players - 1; i++) {
                 if (enchantment_list_scroll[i] > 0) {
-                    scroll_up_buttons[i] = Add_Button(left + 61, top + i * 46 + 19, blank_text, list_box_up_button, blank_text, -1);
+                    scroll_up_buttons[i] = Add_Button(left + 61, top + i * 46 + 19, "", list_box_up_button, "", -1);
                 } else {
                     scroll_up_buttons[i] = -1000;
                 }
                 if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
-                    scroll_down_buttons[i] = Add_Button(left + 61, top + i * 46 + 43, blank_text, list_box_down_button, blank_text, -1);
+                    scroll_down_buttons[i] = Add_Button(left + 61, top + i * 46 + 43, "", list_box_down_button, "", -1);
                 } else {
                     scroll_down_buttons[i] = -1000;
                 }
@@ -595,7 +575,7 @@ int far Run_Disjunction_Screen(int spell, int player)
     }
     /* a click anywhere then closes the screen after the spell's result */
     Clear_Controls();
-    line_areas[0] = Add_Click_Area(0, 0, 319, 199, blank_text, -1);
+    line_areas[0] = Add_Click_Area(0, 0, 319, 199, "", -1);
     if (enchantment > -1) {
         if (spell != SPELL_SPELL_BINDING) {
             Apply_Disjunction(line, player, spell, wizard);

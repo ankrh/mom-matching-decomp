@@ -8,7 +8,6 @@ int lbx_header_allocated = 0;
 int lbx_file_handle = -1;  /* -1 when no LBX is open */
 int lbx_header_mode = 0;  /* 2 makes every LBX load read the first header (at 0); never set, so always 0 */
 
-char lbx_extension[] = ".LBX";
 /* Loads an LBX entry into newly allocated memory; returns its segment. */
 int far Load_LBX_Entry(char *name, int entry)
 {
@@ -107,7 +106,7 @@ int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, 
             }
             strcpy(lbx_open_name, name);
             strcpy(file_name, name);
-            strcat(file_name, lbx_extension);
+            strcat(file_name, ".LBX");
             lbx_file_handle = LBX_Open(file_name);
             if (lbx_file_handle == 0) {
                 Quit_With_LBX_Error(name, 1, entry);
@@ -236,7 +235,7 @@ int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode
             }
             strcpy(lbx_open_name, name);
             strcpy(file_name, name);
-            strcat(file_name, lbx_extension);
+            strcat(file_name, ".LBX");
             lbx_file_handle = LBX_Open(file_name);
             if (lbx_file_handle == 0) {
                 Quit_With_LBX_Error(name, 1, entry);
@@ -371,7 +370,7 @@ void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int fir
             }
             strcpy(lbx_open_name, name);
             strcpy(file_name, name);
-            strcat(file_name, lbx_extension);
+            strcat(file_name, ".LBX");
             lbx_file_handle = LBX_Open(file_name);
             if (lbx_file_handle == 0) {
                 Quit_With_LBX_Error(name, 1, entry);
@@ -456,7 +455,7 @@ int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_siz
         }
         strcpy(lbx_open_name, name);
         strcpy(file_name, name);
-        strcat(file_name, lbx_extension);
+        strcat(file_name, ".LBX");
         lbx_file_handle = LBX_Open(file_name);
         if (lbx_file_handle == 0) {
             Quit_With_LBX_Error(name, 1, entry);
@@ -538,7 +537,7 @@ void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_sh
         break;
     case 11:
         strcpy(message, name);
-        strcat(message, lbx_extension);
+        strcat(message, ".LBX");
         strcat(message, " cannot be reloaded into EMS w/o being first released.");
         break;
     case 12:

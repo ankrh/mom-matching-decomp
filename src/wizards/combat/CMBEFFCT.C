@@ -44,7 +44,7 @@ int far Check_Combat_End(void)
     if (computer_side != 5 && wizard_city_combat == 0 && combat_turn > 1 && Computer_Should_Flee_Combat(computer_side) == 1) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == computer_side) {
-                battle_units[i].action = 150;
+                battle_units[i].action = ACTION_FLEE;
                 if (battle_units[i].status == BATTLE_ACTIVE) {
                     battle_units[i].status = BATTLE_FLED;
                 }
@@ -295,7 +295,7 @@ int far Set_Combat_Spell_Effect(int unit)
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_CONFUSION) != 0) {
         return 1;
     }
-    if ((battle_units[unit].combat_spells & 0x4) != 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_WHIRLWIND) != 0) {
         return 2;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_MIND_STORM) != 0) {
@@ -307,7 +307,7 @@ int far Set_Combat_Spell_Effect(int unit)
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_WEAKNESS) != 0) {
         return 5;
     }
-    if ((battle_units[unit].combat_spells & 0x400) != 0) {
+    if ((battle_units[unit].combat_spells & COMBAT_SPELL_MIND_TWIST) != 0) {
         return 6;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_WEB) != 0 && battle_units[unit].web_hit_points > 0) {
@@ -373,7 +373,7 @@ int far Battle_Unit_Melee_Icon(int unit)
 
 /* Returns the battle unit's Range icon (a combat_stat_icons or active_unit_attack_icons index), as
    Get_Range_Icon picks it (1 magical, 6 rocks or bullets, 5 arrows), or -1 unless its
-   ranged_attack_type is 10-39.
+   ranged_attack_type is of the rocks, missile or magic kind.
    Changed in CP 1.60 (W696FEAT): Thrown and Breath attacks get their icons too, so their strength
    shows, and an unlisted ranged attack type gets none. */
 int far Battle_Unit_Range_Icon(int unit)
@@ -384,21 +384,22 @@ int far Battle_Unit_Range_Icon(int unit)
     icon = -1;
     ranged_attack_type = battle_units[unit].ranged_attack_type;
     if (ranged_attack_type != RANGED_NONE &&
-        (ranged_attack_type / 10 == 1 || ranged_attack_type / 10 == 2 || ranged_attack_type / 10 == 3)) {
-        /* Get_Range_Icon's switch: its cases 100-103 never get past the test above */
+        (ranged_attack_type / 10 == RANGED_KIND_ROCKS || ranged_attack_type / 10 == RANGED_KIND_MISSILES
+            || ranged_attack_type / 10 == RANGED_KIND_MAGIC)) {
+        /* Get_Range_Icon's switch: its Thrown, breath and gaze cases never get past the test above */
         switch (ranged_attack_type) {
         case RANGED_THROWN:
             icon = 8;
             break;
-        case 30:
-        case 31:
-        case 32:
-        case 33:
-        case 34:
-        case 35:
-        case 36:
-        case 37:
-        case 38:
+        case RANGED_LIGHTNING:
+        case RANGED_FIREBALL:
+        case RANGED_ILLUSION:
+        case RANGED_DEATH_BOLT:
+        case RANGED_ICE_BOLT:
+        case RANGED_HOLY:
+        case RANGED_DARK_ELF:
+        case RANGED_SPRITE:
+        case RANGED_NATURE:
             icon = 1;
             break;
         case RANGED_FIRE_BREATH:
@@ -407,9 +408,9 @@ int far Battle_Unit_Range_Icon(int unit)
             icon = 7;
             break;
         case RANGED_ROCK:
-        case 11:
-        case 21:
-        case 22:
+        case RANGED_CANNON:
+        case RANGED_SLING:
+        case RANGED_MISSILE_22:
             icon = 6;
             break;
         default:

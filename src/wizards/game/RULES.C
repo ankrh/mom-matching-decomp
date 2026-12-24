@@ -158,8 +158,8 @@ int far Spell_Cost_Reduction(int player, int spell)
     if (spell_data[spell].realm == REALM_NATURE && wizard_records[player].nature_mastery > 0) percent += 15;
     if (spell_data[spell].realm == REALM_SORCERY && wizard_records[player].sorcery_mastery > 0) percent += 15;
     if (spell_data[spell].realm == REALM_CHAOS && wizard_records[player].chaos_mastery > 0) percent += 15;
-    if (wizard_records[player].artificer > 0 && spell_data[spell].type == 11) percent += 50;
-    if (wizard_records[player].conjurer > 0 && spell_data[spell].type == 0) percent += 25;
+    if (wizard_records[player].artificer > 0 && spell_data[spell].type == SPELL_TYPE_ITEM_CREATION) percent += 50;
+    if (wizard_records[player].conjurer > 0 && spell_data[spell].type == SPELL_TYPE_SUMMONING) percent += 25;
     if (spell_data[spell].realm == REALM_ARCANE && wizard_records[player].runemaster > 0) percent += 25;
     return percent;
 }
@@ -284,7 +284,7 @@ int far Calculate_Unit_Movement(int unit)
 }
 
 /* Returns 1 if the unit is neither fantastic nor undead, as the unit enchantments for normal
-   units only (spell type 15) and Call Chaos's Chaos Channels need (Black Channels takes undead
+   units only and Call Chaos's Chaos Channels need (Black Channels takes undead
    too); else 0.
    Changed in CP 1.60 (IW078): a unit changed by Chaos Channels no longer counts as a normal unit,
    as an undead one does not. */
@@ -338,7 +338,7 @@ int far Unit_Type_Rating(int unit_type)
     rating = 0;
     hit_points = unit_types[unit_type].hit_points * unit_types[unit_type].figures;
     rating += Defense_Rating(hit_points, unit_types[unit_type].defense);
-    if (unit_types[unit_type].ranged_attack_type / 10 <= 3)
+    if (unit_types[unit_type].ranged_attack_type / 10 <= RANGED_KIND_MAGIC)
         rating += Ranged_Attack_Rating(unit_types[unit_type].range, unit_types[unit_type].figures,
                                        unit_types[unit_type].attack_flags) * 2;
     /* arguments are evaluated right to left: the last one sets the range passed second */
@@ -370,7 +370,7 @@ int far Unit_Rating(int unit)
     Load_Battle_Unit(unit, battle_unit);
     hit_points = battle_unit->figures * battle_unit->hit_points - battle_unit->front_figure_damage;
     rating += Defense_Rating(hit_points, battle_unit->defense);
-    if (battle_unit->ranged_attack_type / 10 <= 3 && battle_unit->ranged_attack_type != RANGED_NONE)
+    if (battle_unit->ranged_attack_type / 10 <= RANGED_KIND_MAGIC && battle_unit->ranged_attack_type != RANGED_NONE)
         rating += Ranged_Attack_Rating(battle_unit->range, battle_unit->figures,
                                        battle_unit->attack_flags | battle_unit->ranged_attack_flags) * 2;
     /* arguments are evaluated right to left: the last one sets the range passed second */

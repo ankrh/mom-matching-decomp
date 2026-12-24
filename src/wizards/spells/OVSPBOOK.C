@@ -249,10 +249,10 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
     wizard_records[player].casting_spell = spell;
     castable = wizard_records[player].skill_left > wizard_records[player].mana ? wizard_records[player].mana
                                                           : wizard_records[player].skill_left;
-    if (spell_data[spell].type >= 17 && player == 0) {
+    if (spell_data[spell].type >= SPELL_TYPE_VARIABLE && player == 0) {
         wizard_records[player].casting_cost_left = Calculate_Spell_Cost(0, spell, 0);
         Run_Overland_Additional_Power(spell, slot);
-    } else if (spell_data[spell].type == 11) {       /* item creation: the new item waits in a spare item_list record */
+    } else if (spell_data[spell].type == SPELL_TYPE_ITEM_CREATION) {       /* item creation: the new item waits in a spare item_list record */
         if (spell == SPELL_ENCHANT_ITEM) {
             if (player == 0) {
                 wizard_records[player].casting_cost_left = Run_New_Item_Screen(0, 0);
@@ -307,7 +307,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
         }
         wizard_records[player].casting_cost = spell_data[spell].cost;
         wizard_records[player].casting_cost_left = Calculate_Spell_Cost(player, spell, 0);
-        if (player != 0 && spell_data[spell].type >= 17) {
+        if (player != 0 && spell_data[spell].type >= SPELL_TYPE_VARIABLE) {
             wizard_records[player].casting_cost_left *= 3;
             wizard_records[player].casting_cost *= 3;
         }
@@ -332,7 +332,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
     } else {
         wizard_records[player].casting_cost = 0;
     }
-    if (spell > SPELL_NONE && spell_data[spell].type < 11 && player == 0)
+    if (spell > SPELL_NONE && spell_data[spell].type < SPELL_TYPE_ITEM_CREATION && player == 0)
         Dissolve_To_Main_Screen();
     return cast;
 }
@@ -387,7 +387,8 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
        Run_Overland_Spell_Book still calls this then, with spell -1, and the type tests below read
        spell_data[-1]: the far pointer's offset wraps, so they read whatever lies near 64K past
        spell_data's start. */
-    if (spell_data[spell].type == 6 || spell_data[spell].type == 17) {   /* aimed at another wizard */
+    if (spell_data[spell].type == SPELL_TYPE_AGAINST_WIZARD
+        || spell_data[spell].type == SPELL_TYPE_VARIABLE_AGAINST_WIZARD) {   /* aimed at another wizard */
         found = 0;                                      /* none met with a fortress standing */
         for (player = 1; player < num_players; player++) {
             if (wizard_records[0].contacted[player] == 1 && wizard_fortresses[player].active == 1)
@@ -398,7 +399,7 @@ void far Confirm_Overland_Spell_Choice(int spell, int *answer)
             cast = Show_Confirm_Box(message_buffer);
         }
     }
-    if (spell_data[spell].type == 9) {                  /* an Enchantment: does the player have it already? */
+    if (spell_data[spell].type == SPELL_TYPE_GLOBAL_ENCHANTMENT) {                  /* an Enchantment: does the player have it already? */
         enchantments = (unsigned char far *)wizard_records[0].enchantments;
         if (enchantments[spell_data[spell].effect.w] > 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 16, 1, 150);
@@ -576,7 +577,8 @@ int far Load_Spell_Animation(int spell)
     case SPELL_ICE_STORM: spell_animation = Append_LBX_Entry_To_Space("specfx", 10, screen_space); break;
     case SPELL_CALL_LIGHTNING: spell_animation = Append_LBX_Entry_To_Space("CMBTFX", 24, screen_space); break;
     default:
-        if ((spell_data[spell].type == 0 && spell != SPELL_FLOATING_ISLAND) || spell == SPELL_RAISE_DEAD || spell == SPELL_ANIMATE_DEAD) {
+        if ((spell_data[spell].type == SPELL_TYPE_SUMMONING && spell != SPELL_FLOATING_ISLAND)
+            || spell == SPELL_RAISE_DEAD || spell == SPELL_ANIMATE_DEAD) {
             spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 22, screen_space);
             big = 0;
         } else {

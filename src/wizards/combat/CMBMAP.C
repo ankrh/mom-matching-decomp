@@ -8,12 +8,12 @@ int hit_pictures[7]; /* [hit_severity] 1-5, CMBTCITY 24-28 */
 int combat_spell_pictures[8]; /* CHRIVER 16-23, by Set_Combat_Spell_Effect's first combat_spells bit (7 Web) */
 int terrain_feature_pictures[5]; /* terrain file entries 53-57 */
 int terrain_decoration_pictures[5]; /* [decoration_kinds], terrain file entries 48-52 */
-int arcanus_river_pictures[12]; /* [tile - 0x38] */
-int myrror_river_pictures[12]; /* [tile - 0x38] */
+int arcanus_river_pictures[12]; /* [tile - COMBAT_TILE_RIVER] */
+int myrror_river_pictures[12]; /* [tile - COMBAT_TILE_RIVER] */
 int road_pictures[28]; /* [enchanted * 14 + (COMBAT_ROAD_FIRST_STYLE clear) * 7 + piece], pieces COMBAT_ROAD_WEST_EAST to _SOUTH_WEST */
-int arcanus_ocean_pictures[4]; /* [tile - 0x30] */
-int myrror_ocean_pictures[4]; /* [tile - 0x30] */
-int flying_fortress_pictures[4]; /* [0] the cloud under a Flying Fortress city; also drawn for tiles 0x34-0x37 */
+int arcanus_ocean_pictures[4]; /* [tile - COMBAT_TILE_OCEAN] */
+int myrror_ocean_pictures[4]; /* [tile - COMBAT_TILE_OCEAN] */
+int flying_fortress_pictures[4]; /* [0] the cloud under a Flying Fortress city; also drawn for the COMBAT_TILE_CLOUD tiles */
 int floating_island_picture;
 int mud_picture;
 int combat_sorcery_node_picture;
@@ -144,25 +144,25 @@ void far Draw_Combat_Map(void)
                     Draw_Clipped_Picture(x, y, mud_picture);
                 } else {
                     tile = combat_map->tiles[square_y][square_x];
-                    if (tile >= 0x38) {
+                    if (tile >= COMBAT_TILE_RIVER) {
                         if (combat_map->plane == PLANE_ARCANUS) {
-                            Set_Picture_Frame(arcanus_river_pictures[tile - 0x38], water_frame);
-                            Draw_Clipped_Picture(x, y, arcanus_river_pictures[tile - 0x38]);
+                            Set_Picture_Frame(arcanus_river_pictures[tile - COMBAT_TILE_RIVER], water_frame);
+                            Draw_Clipped_Picture(x, y, arcanus_river_pictures[tile - COMBAT_TILE_RIVER]);
                         } else {
-                            Set_Picture_Frame(myrror_river_pictures[tile - 0x38], water_frame);
-                            Draw_Clipped_Picture(x, y, myrror_river_pictures[tile - 0x38]);
+                            Set_Picture_Frame(myrror_river_pictures[tile - COMBAT_TILE_RIVER], water_frame);
+                            Draw_Clipped_Picture(x, y, myrror_river_pictures[tile - COMBAT_TILE_RIVER]);
                         }
-                    } else if (tile >= 0x30 && tile < 0x34) {
+                    } else if (tile >= COMBAT_TILE_OCEAN && tile < COMBAT_TILE_CLOUD) {
                         if (combat_map->plane == PLANE_ARCANUS) {
-                            Set_Picture_Frame(arcanus_ocean_pictures[tile - 0x30], water_frame);
-                            Draw_Clipped_Picture(x, y, arcanus_ocean_pictures[tile - 0x30]);
+                            Set_Picture_Frame(arcanus_ocean_pictures[tile - COMBAT_TILE_OCEAN], water_frame);
+                            Draw_Clipped_Picture(x, y, arcanus_ocean_pictures[tile - COMBAT_TILE_OCEAN]);
                         } else {
-                            Set_Picture_Frame(myrror_ocean_pictures[tile - 0x30], water_frame);
-                            Draw_Clipped_Picture(x, y, myrror_ocean_pictures[tile - 0x30]);
+                            Set_Picture_Frame(myrror_ocean_pictures[tile - COMBAT_TILE_OCEAN], water_frame);
+                            Draw_Clipped_Picture(x, y, myrror_ocean_pictures[tile - COMBAT_TILE_OCEAN]);
                         }
-                    } else if (tile >= 0x34 && tile < 0x38) {
-                        Set_Picture_Frame(flying_fortress_pictures[tile - 0x34], water_frame);
-                        Draw_Clipped_Picture(x, y, flying_fortress_pictures[tile - 0x34]);
+                    } else if (tile >= COMBAT_TILE_CLOUD && tile < COMBAT_TILE_RIVER) {
+                        Set_Picture_Frame(flying_fortress_pictures[tile - COMBAT_TILE_CLOUD], water_frame);
+                        Draw_Clipped_Picture(x, y, flying_fortress_pictures[tile - COMBAT_TILE_CLOUD]);
                     }
                     /* BUG: on a sorcery or chaos node, a road, Cracks Call's or an appearing unit's
                        animation on square (6, 11) is drawn 14 pixels too far right.

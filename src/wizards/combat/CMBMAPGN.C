@@ -1126,17 +1126,17 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                    these tests sets its tile; but only Lay_Combat_River lays river (terrain 3), and
                    Set_Up_Combat_Map never gives it a river flag. Fixed in CP 1.60 (W691FEAT). */
                 if (west == 3 && east == 3)
-                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 56;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + COMBAT_TILE_RIVER;
                 if (north == 3 && south == 3)
-                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 57;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + COMBAT_TILE_RIVER + 1;
                 if (north == 3 && west == 3)
-                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 58;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + COMBAT_TILE_RIVER + 2;
                 if (east == 3 && north == 3)
-                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 59;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + COMBAT_TILE_RIVER + 3;
                 if (south == 3 && east == 3)
-                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 60;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + COMBAT_TILE_RIVER + 4;
                 if (west == 3 && south == 3)
-                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + 61;
+                    combat_map->tiles[y][x] = (Roll_Die(2) - 1) * 6 + COMBAT_TILE_RIVER + 5;
                 if (y == 0) {
                     north_west = 0;
                     north = 0;
@@ -1161,9 +1161,9 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
             if (square == 2)
                 combat_map->tiles[y][x] = Roll_Die(4) + terrain_2_base + 3;
             if (square == 4)
-                combat_map->tiles[y][x] = Roll_Die(4) + 47;
+                combat_map->tiles[y][x] = Roll_Die(4) + COMBAT_TILE_OCEAN - 1;
             if (square == 5)
-                combat_map->tiles[y][x] = Roll_Die(4) + 51;
+                combat_map->tiles[y][x] = Roll_Die(4) + COMBAT_TILE_CLOUD - 1;
             if (square == 1) {
                 if (north == 1) {
                     if (east == 1) {

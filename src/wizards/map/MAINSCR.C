@@ -32,30 +32,6 @@ int unused_main_screen_changed; /* set to 1 after each change to the main screen
 int debug_strategic_combat = 0; /* debug key K flips it with strategic_combat_only; never read */
 int debug_auto_end_turn = 0; /* debug key A: 1 ends each turn by itself after a few idle loops, with no random events */
 int starting_city_named = 0; /* 1 once the player has named the starting city */
-char x_hotkey[1] = {88};
-char no_label[1] = {0};
-char exclamation_hotkey[2] = "!";
-char at_sign_hotkey[2] = "@";
-char number_sign_hotkey[2] = "#";
-char center_hotkey[2] = "C";
-char debug_t_hotkey[2] = "T";
-char next_turn_hotkey[2] = "N";
-char plane_hotkey[2] = "P";
-char deselect_q_hotkey[2] = "Q";
-char deselect_u_hotkey[2] = "U";
-char move_up_left_hotkey[2] = {26, 0};
-char move_up_hotkey[2] = {3, 0};
-char move_up_right_hotkey[2] = {25, 0};
-char move_left_hotkey[2] = {1, 0};
-char move_right_hotkey[2] = {2, 0};
-char move_down_left_hotkey[2] = {28, 0};
-char move_down_hotkey[2] = {4, 0};
-char move_down_right_hotkey[2] = {29, 0};
-char save_game_hotkey[2] = {23, 0};
-char surveyor_hotkey[2] = {14, 0};
-char cartographer_hotkey[2] = {15, 0};
-char apprentice_hotkey[2] = {16, 0};
-char historian_hotkey[2] = {17, 0};
 
 /*
  * The overland main screen: until the player leaves for another screen or ends the turn, handles
@@ -160,30 +136,30 @@ void far Run_Main_Screen(void)
         Clear_Controls();
         Add_Main_Screen_Controls();
         /* X and # are tested below but do nothing; ! and @ are never tested */
-        x_key = Add_Hotkey(x_hotkey);
+        x_key = Add_Hotkey("X");
         unused_no_key = -1000;
-        unused_exclamation_key = Add_Hotkey(exclamation_hotkey);
-        unused_at_sign_key = Add_Hotkey(at_sign_hotkey);
-        number_sign_key = Add_Hotkey(number_sign_hotkey);
-        center_key = Add_Hotkey(center_hotkey);
-        debug_t_key = Add_Key_String(debug_t_hotkey);
-        landmasses_key = Add_Key_String(next_turn_hotkey);
-        personality_key = Add_Key_String(plane_hotkey);
-        deselect_q_key = Add_Hotkey(deselect_q_hotkey);
-        deselect_u_key = Add_Hotkey(deselect_u_hotkey);
-        move_up_left_key = Add_Hotkey(move_up_left_hotkey);
-        move_up_key = Add_Hotkey(move_up_hotkey);
-        move_up_right_key = Add_Hotkey(move_up_right_hotkey);
-        move_left_key = Add_Hotkey(move_left_hotkey);
-        move_right_key = Add_Hotkey(move_right_hotkey);
-        move_down_left_key = Add_Hotkey(move_down_left_hotkey);
-        move_down_key = Add_Hotkey(move_down_hotkey);
-        move_down_right_key = Add_Hotkey(move_down_right_hotkey);
-        save_game_key = Add_Hotkey(save_game_hotkey);
-        surveyor_key = Add_Hotkey(surveyor_hotkey); /* F1 to F9: the advisors */
-        cartographer_key = Add_Hotkey(cartographer_hotkey);
-        apprentice_key = Add_Hotkey(apprentice_hotkey);
-        historian_key = Add_Hotkey(historian_hotkey);
+        unused_exclamation_key = Add_Hotkey("!");
+        unused_at_sign_key = Add_Hotkey("@");
+        number_sign_key = Add_Hotkey("#");
+        center_key = Add_Hotkey("C");
+        debug_t_key = Add_Key_String("T");
+        landmasses_key = Add_Key_String("N");
+        personality_key = Add_Key_String("P");
+        deselect_q_key = Add_Hotkey("Q");
+        deselect_u_key = Add_Hotkey("U");
+        move_up_left_key = Add_Hotkey("\032");
+        move_up_key = Add_Hotkey("\003");
+        move_up_right_key = Add_Hotkey("\031");
+        move_left_key = Add_Hotkey("\001");
+        move_right_key = Add_Hotkey("\002");
+        move_down_left_key = Add_Hotkey("\034");
+        move_down_key = Add_Hotkey("\004");
+        move_down_right_key = Add_Hotkey("\035");
+        save_game_key = Add_Hotkey("\027");
+        surveyor_key = Add_Hotkey("\016"); /* F1 to F9: the advisors */
+        cartographer_key = Add_Hotkey("\017");
+        apprentice_key = Add_Hotkey("\020");
+        historian_key = Add_Hotkey("\021");
         astrologer_key = Add_Hotkey("\022");
         chancellor_key = Add_Hotkey("\023");
         tax_collector_key = Add_Hotkey("\024");
@@ -753,7 +729,7 @@ void far Add_Main_Screen_Controls(void)
     if (num_cur_group_units > 0) {
         Add_Group_Unit_Controls();
     } else if (all_units_moved == 1) {
-        next_turn_control = Add_Click_Area(248, 175, 313, 199, next_turn_hotkey, -1);
+        next_turn_control = Add_Click_Area(248, 175, 313, 199, "N", -1);
     }
     /* the same test twice, not one block: the code tests again */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
@@ -773,20 +749,20 @@ void far Add_Main_Screen_Controls(void)
 void far Add_Group_Order_Buttons(void)
 {
     if (num_cur_group_units > 0) {
-        done_control = Add_Button(246, 176, no_label, group_done_button_picture, "D", -1);
-        patrol_control = Add_Button(280, 176, no_label, group_patrol_button_picture, no_label, -1);
-        wait_control = Add_Button(246, 186, no_label, group_wait_button_picture, "W", -1);
+        done_control = Add_Button(246, 176, "", group_done_button_picture, "D", -1);
+        patrol_control = Add_Button(280, 176, "", group_patrol_button_picture, "", -1);
+        wait_control = Add_Button(246, 186, "", group_wait_button_picture, "W", -1);
         special_action_control = -1000;
         if (special_action != -1) {
             switch (special_action) {
             case 2:
-                special_action_control = Add_Button(280, 186, no_label, group_purify_button_picture, no_label, -1);
+                special_action_control = Add_Button(280, 186, "", group_purify_button_picture, "", -1);
                 break;
             case 9:
-                special_action_control = Add_Button(280, 186, no_label, group_meld_button_picture, no_label, -1);
+                special_action_control = Add_Button(280, 186, "", group_meld_button_picture, "", -1);
                 break;
             default:
-                special_action_control = Add_Button(280, 186, no_label, group_build_button_picture, "B", -1);
+                special_action_control = Add_Button(280, 186, "", group_build_button_picture, "B", -1);
                 break;
             }
         }
@@ -797,7 +773,7 @@ void far Add_Group_Order_Buttons(void)
         wait_control = -1000;
         special_action_control = -1000;
         if (all_units_moved == 0) {
-            wait_control = Add_Button(246, 186, no_label, group_wait_button_picture, "W", -1);
+            wait_control = Add_Button(246, 186, "", group_wait_button_picture, "W", -1);
         }
     }
 }
@@ -860,13 +836,13 @@ void far Draw_Group_Order_Buttons(void)
    and Plane. */
 void far Add_Menu_Bar_Buttons(void)
 {
-    game_control = Add_Button(7, 4, no_label, game_button_picture, "G", -1);
-    spells_control = Add_Button(47, 4, no_label, spells_button_picture, "S", -1);
-    armies_control = Add_Button(89, 4, no_label, armies_button_picture, "A", -1);
-    cities_control = Add_Button(140, 4, no_label, cities_button_picture, no_label, -1);
-    magic_control = Add_Button(184, 4, no_label, magic_button_picture, "M", -1);
-    info_control = Add_Button(226, 4, no_label, info_button_picture, "I", -1);
-    plane_control = Add_Button(270, 4, no_label, plane_button_picture, plane_hotkey, -1);
+    game_control = Add_Button(7, 4, "", game_button_picture, "G", -1);
+    spells_control = Add_Button(47, 4, "", spells_button_picture, "S", -1);
+    armies_control = Add_Button(89, 4, "", armies_button_picture, "A", -1);
+    cities_control = Add_Button(140, 4, "", cities_button_picture, "", -1);
+    magic_control = Add_Button(184, 4, "", magic_button_picture, "M", -1);
+    info_control = Add_Button(226, 4, "", info_button_picture, "I", -1);
+    plane_control = Add_Button(270, 4, "", plane_button_picture, "P", -1);
 }
 
 /* Draws the overland map's row of buttons along the top: Game, Spells, Armies, Cities, Magic, Info
@@ -901,7 +877,7 @@ void far Add_Group_Unit_Controls(void)
 
     for (i = 0; i < num_cur_group_units; i++) {
         Get_Group_Unit_Box(i, &left, &top, &right, &bottom);
-        group_unit_controls[i] = Add_Click_Area(left - 1, top - 1, right - 2, bottom - 2, no_label, -1);
+        group_unit_controls[i] = Add_Click_Area(left - 1, top - 1, right - 2, bottom - 2, "", -1);
     }
 }
 

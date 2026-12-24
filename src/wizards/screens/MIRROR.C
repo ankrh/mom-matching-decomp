@@ -147,8 +147,7 @@ void far Draw_Mirror_Page(void)
         help_regions[15].y2 = mirror_top + 40;
         strcpy(text_buf, "Personality:");
         strcat(text_buf, space);
-        /* the personality names' pointers are the data's entries 24-29 of enchantment_upkeep */
-        strcat(text_buf, (char *)enchantment_upkeep[wizard_records[mirror_wizard].personality + 24]);
+        strcat(text_buf, personality_names[wizard_records[mirror_wizard].personality]);
         Draw_String(mirror_left + 59, mirror_top + 41, text_buf);
         help_regions[16].help_entry = wizard_records[mirror_wizard].personality + 782;
         help_regions[16].x1 = mirror_left + 59;
@@ -157,8 +156,7 @@ void far Draw_Mirror_Page(void)
         help_regions[16].y2 = mirror_top + 48;
         strcpy(text_buf, "Objective:");
         strcat(text_buf, space);
-        /* the objective names' pointers are the data's entries 6-10 of personality_relation_bonus */
-        strcat(text_buf, (char *)personality_relation_bonus[wizard_records[mirror_wizard].objective + 6]);
+        strcat(text_buf, objective_names[wizard_records[mirror_wizard].objective]);
         Draw_String(mirror_left + 59, mirror_top + 49, text_buf);
         help_regions[17].help_entry = wizard_records[mirror_wizard].objective + 788;
         help_regions[17].x1 = mirror_left + 59;

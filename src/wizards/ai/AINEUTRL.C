@@ -403,9 +403,9 @@ int far AI_Set_Hostility(int player)
                                         : (100 - wizard_records[player].relations[other]) / 4;
         /* a Lawful wizard (bonus -40) bearing a grudge adds 40 instead */
         if (wizard_records[player].personality == PERSONALITY_LAWFUL && wizard_records[player].hidden_relations[other] < 0)
-            chance -= personality_relation_bonus[15];
+            chance -= personality_hostility_bonus[PERSONALITY_LAWFUL];
         else
-            chance += personality_relation_bonus[wizard_records[player].personality + 11];
+            chance += personality_hostility_bonus[wizard_records[player].personality];
         /* BUG: a wizard bearing the other a grudge (a negative hidden relation) is less likely to
            turn hostile to it, and one that favours it more likely. chance adds
            hidden_relations[other] where it should take it away. Fixed in CP 1.60 (W372FIX). */

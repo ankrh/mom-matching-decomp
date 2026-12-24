@@ -400,7 +400,7 @@ int far AI_Pick_Spell_Kind(int player)
             || ai_known_spell_groups[52] == 1 || ai_known_spell_groups[74] == 1 || ai_known_spell_groups[84] == 1
             || wizard_records[player].historian[83] == 1 || ai_known_spell_groups[86] == 1 || ai_known_spell_groups[38] == 1)
             kind_weights[7] = (hostile_weights[wizard_records[player].target_wizard_idx]
-                               + personality_relation_bonus[wizard_records[player].personality + 11]) / 4;
+                               + personality_hostility_bonus[wizard_records[player].personality]) / 4;
     }
     if (kind_weights[7] < 0)
         kind_weights[7] = 0;
@@ -3195,29 +3195,29 @@ int far More_Myrror_Cities_Than_Human(int owner)
     return 0;
 }
 /* Whether square x, y of plane takes a Floating Island: 1 for ocean and shore tiles (square_terrain
-   mod 762, as Square_Is_Ocean_Or_Shore), save tiles 18 and 197-200; else 0. */
+   mod NUM_TERRAINS, as Square_Is_Ocean_Or_Shore), save lakes and their river mouths; else 0. */
 int far Square_Takes_Floating_Island(int x, int y, int plane)
 {
     int tile;
 
-    tile = square_terrain[plane][y][x] % 762;
-    if (tile >= 602)
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile >= TERRAIN_FIRST_TUNDRA_EDGE)
         return 0;
-    if (tile > 472)
+    if (tile > TERRAIN_LAST_RIVER_3)
         return 1;
-    if (tile > 467)
+    if (tile > TERRAIN_LAST_RIVER_MOUTH_2)
         return 0;
-    if (tile > 451)
+    if (tile > TERRAIN_LAST_DESERT_EDGE)
         return 1;
-    if (tile > 232)
+    if (tile > TERRAIN_LAST_RIVER_MOUTH)
         return 0;
-    if (tile > 200)
+    if (tile > TERRAIN_LAKE_MOUTH_SOUTH)
         return 1;
-    if (tile > 161)
+    if (tile > TERRAIN_LAST_SHORE)
         return 0;
-    if (tile == 1)
+    if (tile == TERRAIN_GRASSLANDS_5)
         return 0;
-    if (tile == 18)
+    if (tile == TERRAIN_LAKE)
         return 0;
     return 1;
 }

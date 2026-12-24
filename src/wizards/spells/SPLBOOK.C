@@ -326,7 +326,7 @@ int far Build_Combat_Spell_Book(int caster)
     if (caster > 19) {
         for (i = 0; i < scratch_count; i++) {
             if (Calculate_Spell_Cost(caster - 20, abs(spell_list[i]), 1) <= casting_limit &&
-                (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
+                (spell_data[abs(spell_list[i])].type != SPELL_TYPE_SUMMONING || combat_terrain != 6 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
                 (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != 6))
@@ -337,7 +337,7 @@ int far Build_Combat_Spell_Book(int caster)
     } else {
         for (i = 0; i < scratch_count; i++) {
             if (spell_data[abs(spell_list[i])].cost <= casting_limit &&
-                (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
+                (spell_data[abs(spell_list[i])].type != SPELL_TYPE_SUMMONING || combat_terrain != 6 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
                  (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
                 (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != 6))
@@ -402,7 +402,7 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
                 turns = 1;
                 mana_left = wizard_records[0].skill_left > wizard_records[0].mana ? wizard_records[0].mana : wizard_records[0].skill_left;
                 if (mana_left >= cost) {
-                    if (spell_data[abs(spell)].type == 11) {
+                    if (spell_data[abs(spell)].type == SPELL_TYPE_ITEM_CREATION) {
                         width = Get_String_Width("Special");
                         Clear_Bitmap_Rectangle(9, row * 22 + 7, width + 12, row * 22 + 12, bitmap);
                         Draw_String_To_Bitmap(9, row * 22 + 7, "Special", bitmap);
@@ -448,7 +448,7 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
             cost = abs(spell) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(spell), 0);
             if (cost < 0)
                 cost = 0;
-            if (cost == 0 && spell_data[abs(spell)].type == 11)
+            if (cost == 0 && spell_data[abs(spell)].type == SPELL_TYPE_ITEM_CREATION)
                 strcpy(cost_text, "?");
             else
                 itoa(cost, cost_text, 10);
@@ -510,10 +510,11 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                     }
                 }
                 /* spells that cannot be cast in this combat get no bar */
-                if ((spell_data[abs(spell)].type == 2 || abs(spell) == SPELL_WALL_OF_STONE) &&
+                if ((spell_data[abs(spell)].type == SPELL_TYPE_CITY_ENCHANTMENT
+                    || abs(spell) == SPELL_WALL_OF_STONE) &&
                     (combat_attacker == 0 || combat_target_type != 1))
                     casts = 0;
-                if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
+                if (spell_data[abs(spell)].type == SPELL_TYPE_SUMMONING && combat_terrain == 6 &&
                     (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
                     !(unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL))
                     casts = 0;

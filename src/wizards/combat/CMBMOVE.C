@@ -46,7 +46,7 @@ void far Start_Combat_Turn(void)
         Calculate_Battle_Unit_Stats(&battle_units[i]);
         Apply_Combat_Effects(&battle_units[i]);
         battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
-        battle_units[i].action = 0;
+        battle_units[i].action = ACTION_NONE;
         /* Terror, cast by the other side: a unit that fails a Death Resist roll at +1 is Done this turn. */
         /* BUG: against Terror, the Resistance To All bonus of a unit's side (Prayermaster, Holy
            Bonus) counts twice. Apply_Combat_Effects has already added resistance_to_all_bonus to its
@@ -59,7 +59,7 @@ void far Start_Combat_Turn(void)
             (combat_wide_enchantments[COMBAT_WIDE_TERROR + 1] && battle_units[i].owner == combat_attacker)) {
             roll = Roll_Resist(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[SPELL_TERROR].realm);
             if (roll > 0) {
-                battle_units[i].action = 4;
+                battle_units[i].action = ACTION_DONE;
                 battle_units[i].moves = 0;
             }
         }
@@ -78,7 +78,7 @@ void far Start_Combat_Turn(void)
                attack only with its melee, though the help says melee and magic ranged attacks tear
                at a Web. The test is for ranged_attack_type / 10 == 2 (missiles), not 3 (magic).
                Fixed in CP 1.60 (W784FIX). */
-            if (battle_units[i].ranged_attack_type / 10 == 2)
+            if (battle_units[i].ranged_attack_type / 10 == RANGED_KIND_MISSILES)
                 roll = battle_units[i].melee > battle_units[i].range ? battle_units[i].melee : battle_units[i].range;
             else if (battle_units[i].ranged_attack_type > RANGED_THROWN)
                 roll = battle_units[i].melee + battle_units[i].range;
@@ -88,12 +88,12 @@ void far Start_Combat_Turn(void)
             if (battle_units[i].web_hit_points <= 0) {
                 battle_units[i].web_hit_points = 0;
             } else {
-                battle_units[i].action = 4;
+                battle_units[i].action = ACTION_DONE;
                 battle_units[i].moves = 0;
             }
         }
         if (battle_units[i].combat_spells & COMBAT_SPELL_BLACK_SLEEP) {
-            battle_units[i].action = 4;
+            battle_units[i].action = ACTION_DONE;
             battle_units[i].moves = 0;
         }
         /* BUG: a confused unit that once fights for the other side stays with it, counted as
@@ -103,7 +103,7 @@ void far Start_Combat_Turn(void)
         if (battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION) {
             roll = Roll_Die(4);
             if (roll == 1) {        /* stands still */
-                battle_units[i].action = 4;
+                battle_units[i].action = ACTION_DONE;
                 battle_units[i].moves = 0;
             }
             if (roll == 2)          /* moves at random */
@@ -319,7 +319,8 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
                     Battle_Unit_Attack(unit, target, target_x, target_y);
                 } else {
                     ranged_kind = battle_units[unit].ranged_attack_type / 10;
-                    if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)     /* rocks, missiles or magic */
+                    if (ranged_kind == RANGED_KIND_ROCKS || ranged_kind == RANGED_KIND_MISSILES
+                        || ranged_kind == RANGED_KIND_MAGIC)     /* rocks, missiles or magic */
                         Battle_Unit_Attack(unit, target, target_x, target_y);
                 }
             } else if (Attacker_Can_Reach_Target(unit, target) == 1) {
@@ -332,12 +333,14 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
                            immune to the shot. This branch means to let it only shoot over the walls,
                            but Battle_Unit_Attack picks melee or a shot by itself for a target next to it. */
                         ranged_kind = battle_units[unit].ranged_attack_type / 10;
-                        if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)
+                        if (ranged_kind == RANGED_KIND_ROCKS || ranged_kind == RANGED_KIND_MISSILES
+                            || ranged_kind == RANGED_KIND_MAGIC)
                             Battle_Unit_Attack(unit, target, target_x, target_y);
                     }
                 } else {
                     ranged_kind = battle_units[unit].ranged_attack_type / 10;
-                    if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)
+                    if (ranged_kind == RANGED_KIND_ROCKS || ranged_kind == RANGED_KIND_MISSILES
+                        || ranged_kind == RANGED_KIND_MAGIC)
                         Battle_Unit_Attack(unit, target, target_x, target_y);
                 }
             }

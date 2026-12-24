@@ -36,7 +36,7 @@ void far List_Combat_Enchantment_Icons(void)
     }
 }
 /* 1 if the battle unit has a spell of its own to cast in combat, which gives it the Spell button:
-   Healing, Fire Ball, Doombolt or Web Spell, Summon Demons uses left (immunities 0x1800) or
+   Healing, Fire Ball, Doombolt or Web Spell, Summon Demons uses left (ABILITY_SUMMON_DEMONS) or
    Caster 40; else 0. Caster 20 is not tested: the callers give either Caster the button by mana. */
 int far Battle_Unit_Can_Cast_Spells(int battle_unit_idx)
 {
@@ -44,7 +44,7 @@ int far Battle_Unit_Can_Cast_Spells(int battle_unit_idx)
     if (battle_units[battle_unit_idx].spell_abilities & ABILITY_FIREBALL_SPELL) return 1;
     if (battle_units[battle_unit_idx].spell_abilities & ABILITY_DOOM_BOLT_SPELL) return 1;
     if (battle_units[battle_unit_idx].spell_abilities & ABILITY_WEB_SPELL) return 1;
-    if (battle_units[battle_unit_idx].immunities & 0x1800) return 1;
+    if (battle_units[battle_unit_idx].immunities & ABILITY_SUMMON_DEMONS) return 1;
     /* BUG: a Caster 40 unit keeps the Spell button when its mana has run out, unlike a Caster 20
        unit. Its callers already test its mana. Fixed in CP 1.60 (W689FIX). */
     if (battle_units[battle_unit_idx].immunities & ABILITY_CASTER_40) return 1;
@@ -490,7 +490,8 @@ void far Set_Combat_Move_Cursor(void)
                     combat_mouse_region->cursor = 5;
                 else {
                     ranged_kind = battle_units[active_battle_unit].ranged_attack_type / 10;
-                    if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)
+                    if (ranged_kind == RANGED_KIND_ROCKS || ranged_kind == RANGED_KIND_MISSILES
+                        || ranged_kind == RANGED_KIND_MAGIC)
                         combat_mouse_region->cursor = 4;
                 }
             }
@@ -541,7 +542,7 @@ int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
 
     cursor = 3;
     ranged_kind = battle_units[attacker_idx].ranged_attack_type / 10;
-    if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3) {
+    if (ranged_kind == RANGED_KIND_ROCKS || ranged_kind == RANGED_KIND_MISSILES || ranged_kind == RANGED_KIND_MAGIC) {
         cursor = 4;
         target_enchantments = battle_units[target_idx].combat_enchantments | battle_units[target_idx].item_enchantments
             | unit_list[battle_units[target_idx].unit_idx].enchantments;
@@ -651,7 +652,7 @@ void far Load_Summoned_Battle_Unit(int battle_unit_idx, int owner, int unit_idx,
     battle_units[battle_unit_idx].enchantment_outline = 0;
     battle_units[battle_unit_idx].figures_hit = 0;
     battle_units[battle_unit_idx].moving = 0;
-    battle_units[battle_unit_idx].action = 0;
+    battle_units[battle_unit_idx].action = ACTION_NONE;
 }
 /* Sets up the battle units at the start of a combat: the attacker's num_attackers units (unit_list
    indices) and the defender's at the combat square, the sides, their deployment and the wizards'
@@ -732,7 +733,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         battle_units[i].enchantment_outline = 0;
         battle_units[i].figures_hit = 0;
         battle_units[i].moving = 0;
-        battle_units[i].action = 0;
+        battle_units[i].action = ACTION_NONE;
         battle_units[i].hit_severity = 0;
         battle_units[i].unused_5A = 0;
         battle_units[i].always_animated = 0;

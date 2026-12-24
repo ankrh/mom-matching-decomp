@@ -87,16 +87,17 @@ int far Attack_Immunity_Flags(int unit, int attack_mode)
     if (attack_mode > 0) {
         if ((battle_units[unit].ranged_attack_flags & ABILITY_ILLUSION) > 0)
             immunities = immunities | ABILITY_ILLUSIONS_IMMUNITY;
-        if (battle_units[unit].ranged_attack_type / 10 == 2)  /* a missile */
+        if (battle_units[unit].ranged_attack_type / 10 == RANGED_KIND_MISSILES)  /* a missile */
             immunities = immunities | ABILITY_MISSILES_IMMUNITY;
         if (battle_units[unit].ranged_attack_type == RANGED_FIRE_BREATH)
             immunities = immunities | ABILITY_FIRE_IMMUNITY;
-        if (battle_units[unit].ranged_attack_type / 10 == 3)  /* a magical attack */
+        if (battle_units[unit].ranged_attack_type / 10 == RANGED_KIND_MAGIC)  /* a magical attack */
             immunities = immunities | ABILITY_MAGIC_IMMUNITY;
         /* BUG: Weapon Immunity does not guard against a Thrown attack with normal weapons. The test
            "ranged_attack_type / 10 == 100" never holds for a signed char (Thrown, type 100, gives
            10), so no Thrown attack gets ABILITY_WEAPON_IMMUNITY. Fixed in CP 1.60 (W152FIX). */
-        if ((battle_units[unit].ranged_attack_type / 10 < 3 || battle_units[unit].ranged_attack_type / 10 == 100) && battle_units[unit].weapon_quality == 0)
+        if ((battle_units[unit].ranged_attack_type / 10 < RANGED_KIND_MAGIC
+            || battle_units[unit].ranged_attack_type / 10 == 100) && battle_units[unit].weapon_quality == 0)
             immunities = immunities | ABILITY_WEAPON_IMMUNITY;
     } else {
         if (battle_units[unit].weapon_quality == 0)  /* normal weapons */
@@ -138,7 +139,8 @@ void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_d
                    attack, not by its own, so it may cost the wrong one or not be made. The test
                    reads battle_units[i], and i is 3 after the loop above, not attacker. Fixed in
                    CP 1.60 (W744FIX). */
-                if (battle_units[i].ranged_attack_type / 10 == 3 || (battle_units[attacker].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) {  /* a magical attack */
+                if (battle_units[i].ranged_attack_type / 10 == RANGED_KIND_MAGIC
+                    || (battle_units[attacker].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) {  /* a magical attack */
                     if (battle_units[attacker].mana > 6) {
                         battle_units[attacker].mana -= 3;
                         second_shot = 1;
@@ -305,14 +307,14 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
         strength = battle_units[attacker].range;
         realm = Attack_Realm(battle_units[attacker].ranged_attack_type, attacker);
         attack_type = battle_units[attacker].ranged_attack_type;
-        if (attack_type == 102)  /* Lightning Breath */
+        if (attack_type == RANGED_LIGHTNING_BREATH)
             attack_flags = attack_flags | ABILITY_ARMOR_PIERCING;
-        if (attack_type == 104)  /* Doom Gaze */
+        if (attack_type == RANGED_DOOM_GAZE)
             attack_flags = attack_flags | ABILITY_AUTOMATIC_DAMAGE;
         if (attack_mode == 2) {
             if (Battle_Unit_Has_Ranged_Attack(attacker)) {
                 to_hit += battle_units[attacker].ranged_to_hit;
-                if (battle_units[attacker].ranged_attack_type / 10 != 3) {  /* not a magical attack */
+                if (battle_units[attacker].ranged_attack_type / 10 != RANGED_KIND_MAGIC) {  /* not a magical attack */
                     distance_penalty = Battle_Unit_Distance(attacker, defender) / 3;
                     if ((battle_units[attacker].abilities & ABILITY_LONG_RANGE) && distance_penalty > 0)
                         distance_penalty = 1;
@@ -346,13 +348,15 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
             Roll_Spell_Damage(SPELL_FIREBALL, defender, effect_damage, 4);
         /* Stoning Gaze (103); Doom Gaze (104, the Chaos Spawn's) also stones, and kills as Death
            Gaze (105) does */
-        if ((attack_type == 103 || attack_type == 104) && !(battle_units[defender].immunities & ABILITY_STONING_IMMUNITY)) {
+        if ((attack_type == RANGED_STONING_GAZE || attack_type == RANGED_DOOM_GAZE)
+            && !(battle_units[defender].immunities & ABILITY_STONING_IMMUNITY)) {
             for (i = 0; i < battle_units[defender].figures; i++) {
                 if (Roll_Resist(battle_units[defender], -abs(battle_units[attacker].ability_strength), 0) > 0)
                     effect_damage[2] += battle_units[defender].hit_points;
             }
         }
-        if ((attack_type == 104 || attack_type == 105) && !(battle_units[defender].immunities & ABILITY_DEATH_IMMUNITY)) {
+        if ((attack_type == RANGED_DOOM_GAZE || attack_type == RANGED_DEATH_GAZE)
+            && !(battle_units[defender].immunities & ABILITY_DEATH_IMMUNITY)) {
             for (i = 0; i < battle_units[defender].figures; i++) {
                 if (Roll_Resist(battle_units[defender], -abs(battle_units[attacker].ability_strength), 4) > 0)
                     effect_damage[0] += battle_units[defender].hit_points;
@@ -488,7 +492,7 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
        give none. No caller of Roll_Attack_Damage reads it. */
 }
 /* Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee; a
-   damage spell passes 0x26, a magical attack's), with the immunities that guard against it
+   damage spell passes RANGED_NATURE, a magical attack's), with the immunities that guard against it
    (Attack_Immunity_Flags's, or a spell's own), attack flags attack_flags and of realm realm:
    0 against an illusion, at least 10 with Weapon Immunity, 50 when immune. */
 int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attack_flags, int realm)
@@ -557,19 +561,19 @@ int far Attack_Realm(int attack_type, int unit)
         break;
     /* one body to each case, as the bytes need: grouped labels compile shorter */
     case RANGED_ROCK: realm = REALM_NONE; break;
-    case 11: realm = REALM_NONE; break;
-    case 20: realm = REALM_NONE; break;
-    case 21: realm = REALM_NONE; break;
-    case 22: realm = REALM_NONE; break;
-    case 30: realm = REALM_CHAOS; break;
-    case 31: realm = REALM_CHAOS; break;
-    case 32: realm = REALM_SORCERY; break;
-    case 33: realm = REALM_CHAOS; break;
-    case 34: realm = REALM_NATURE; break;
-    case 35: realm = REALM_NATURE; break;
-    case 36: realm = REALM_CHAOS; break;
-    case 37: realm = REALM_NATURE; break;
-    case 38: realm = REALM_NATURE; break;
+    case RANGED_CANNON: realm = REALM_NONE; break;
+    case RANGED_BOW: realm = REALM_NONE; break;
+    case RANGED_SLING: realm = REALM_NONE; break;
+    case RANGED_MISSILE_22: realm = REALM_NONE; break;
+    case RANGED_LIGHTNING: realm = REALM_CHAOS; break;
+    case RANGED_FIREBALL: realm = REALM_CHAOS; break;
+    case RANGED_ILLUSION: realm = REALM_SORCERY; break;
+    case RANGED_DEATH_BOLT: realm = REALM_CHAOS; break;
+    case RANGED_ICE_BOLT: realm = REALM_NATURE; break;
+    case RANGED_HOLY: realm = REALM_NATURE; break;
+    case RANGED_DARK_ELF: realm = REALM_CHAOS; break;
+    case RANGED_SPRITE: realm = REALM_NATURE; break;
+    case RANGED_NATURE: realm = REALM_NATURE; break;
     case RANGED_THROWN: realm = REALM_NONE; break;
     case RANGED_FIRE_BREATH: realm = REALM_CHAOS; break;
     case RANGED_LIGHTNING_BREATH: realm = REALM_CHAOS; break;
@@ -696,8 +700,10 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
             /* adjacent: a unit stronger at range than half its melee shoots, unless the target is
                immune to its missiles or magic */
             if (battle_units[attacker].range > battle_units[attacker].melee / 2 && Battle_Unit_Has_Ranged_Attack(attacker)) {
-                if ((battle_units[attacker].ranged_attack_type / 10 == 2 && (battle_units[target].immunities & ABILITY_MISSILES_IMMUNITY)) ||
-                    (battle_units[attacker].ranged_attack_type / 10 == 3 && (battle_units[target].immunities & ABILITY_MAGIC_IMMUNITY)))
+                if ((battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MISSILES
+                    && (battle_units[target].immunities & ABILITY_MISSILES_IMMUNITY)) ||
+                    (battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MAGIC
+                        && (battle_units[target].immunities & ABILITY_MAGIC_IMMUNITY)))
                     ranged = 0;
                 else
                     ranged = 1;
@@ -723,7 +729,7 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
                 battle_units[attacker].moves = 0;
             /* a hero's or Caster's magical attack costs 3 mana, any other shot 1 ammo */
             if ((unit_list[battle_units[attacker].unit_idx].hero_idx > -1 || (battle_units[attacker].immunities & (ABILITY_CASTER_20 | ABILITY_CASTER_40))) &&
-                battle_units[attacker].ranged_attack_type / 10 == 3) {
+                battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MAGIC) {
                 if (battle_units[attacker].mana > 3)
                     battle_units[attacker].mana -= 3;
                 else
@@ -762,7 +768,8 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
                    hero would lose its magical attack below 5 mana, not below 3. Unlike the shot at
                    a unit above, the test leaves out ABILITY_CASTER_20 and ABILITY_CASTER_40 and the
                    mana is compared with 5; no hero or Caster is a Wall Crusher. */
-                if (unit_list[battle_units[attacker].unit_idx].hero_idx > -1 && battle_units[attacker].ranged_attack_type / 10 == 3) {
+                if (unit_list[battle_units[attacker].unit_idx].hero_idx > -1
+                    && battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MAGIC) {
                     if (battle_units[attacker].mana > 3)
                         battle_units[attacker].mana -= 3;
                     else
@@ -858,7 +865,7 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
         realm = Attack_Realm(battle_units[unit].ranged_attack_type, unit);
         attack_type = battle_units[unit].ranged_attack_type;
         to_hit += battle_units[unit].ranged_to_hit;
-        if (battle_units[unit].ranged_attack_type / 10 != 3) {  /* not a magical attack */
+        if (battle_units[unit].ranged_attack_type / 10 != RANGED_KIND_MAGIC) {  /* not a magical attack */
             distance_penalty = Battle_Unit_Distance(unit, target) / 3;
             if ((battle_units[unit].abilities & ABILITY_LONG_RANGE) && distance_penalty > 0)
                 distance_penalty = 1;

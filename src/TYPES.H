@@ -82,6 +82,67 @@ struct Preset_Wizard {
     int spell_books[5];  /* by realm: Life, Sorcery, Nature, Death, Chaos */
     int retort;          /* index in magic_exe_retort_names; -1 none */
 };
+/* Terrain: square_terrain's tiles, the pictures of TERRAIN.LBX. Myrror's tiles follow Arcanus's NUM_TERRAINS
+   in the pictures and colors; square_terrain numbers both planes' alike. The numbered names are more
+   pictures of the same terrain. */
+#define TERRAIN_OCEAN            0
+#define TERRAIN_OCEAN_2          0x259
+#define TERRAIN_GRASSLANDS       0x0A2
+#define TERRAIN_GRASSLANDS_2     0x0AC
+#define TERRAIN_GRASSLANDS_3     0x0AD
+#define TERRAIN_GRASSLANDS_4     0x0B4
+#define TERRAIN_GRASSLANDS_5     1  /* no routine puts it on a square */
+#define TERRAIN_FOREST           0x0A3
+#define TERRAIN_FOREST_2         0x0B7
+#define TERRAIN_FOREST_3         0x0B8
+#define TERRAIN_MOUNTAIN         0x0A4
+#define TERRAIN_HILLS            0x0AB
+#define TERRAIN_DESERT           0x0A5
+#define TERRAIN_DESERT_2         0x0AE
+#define TERRAIN_DESERT_3         0x0AF
+#define TERRAIN_DESERT_4         0x0B0
+#define TERRAIN_LONE_DESERT      0x134  /* a Desert square with none beside it */
+#define TERRAIN_SWAMP            0x0A6
+#define TERRAIN_SWAMP_2          0x0B1
+#define TERRAIN_SWAMP_3          0x0B2
+#define TERRAIN_TUNDRA           0x0A7
+#define TERRAIN_TUNDRA_2         0x0B5
+#define TERRAIN_TUNDRA_3         0x0B6
+#define TERRAIN_VOLCANO          0x0B3
+#define TERRAIN_SORCERY_NODE     0x0A8
+#define TERRAIN_NATURE_NODE      0x0A9
+#define TERRAIN_CHAOS_NODE       0x0AA
+#define TERRAIN_LAKE             0x012  /* a one-square lake: ocean with land on every side */
+#define TERRAIN_LAKE_MOUTH_WEST  0x0C5  /* a lake with a river on that side */
+#define TERRAIN_LAKE_MOUTH_NORTH 0x0C6
+#define TERRAIN_LAKE_MOUTH_EAST  0x0C7
+#define TERRAIN_LAKE_MOUTH_SOUTH 0x0C8
+#define TERRAIN_NEW_RIVER        1000  /* marks a river being laid, before it gets its tile */
+/* Runs of terrain tiles: each by which of the eight squares around it have other terrain (an EDGE)
+   or land, and by the sides its rivers leave on. */
+#define TERRAIN_FIRST_SHORE         2
+#define TERRAIN_LAST_SHORE          0x0A1
+#define TERRAIN_FIRST_RIVER         0x0B9
+#define TERRAIN_LAST_RIVER          0x0C4
+#define TERRAIN_FIRST_RIVER_MOUTH   0x0C5
+#define TERRAIN_LAST_RIVER_MOUTH    0x0E8
+#define TERRAIN_FIRST_RIVER_2       0x0E9
+#define TERRAIN_LAST_RIVER_2        0x102
+#define TERRAIN_FIRST_MOUNTAIN_EDGE 0x103
+#define TERRAIN_LAST_MOUNTAIN_EDGE  0x112
+#define TERRAIN_FIRST_HILLS_EDGE    0x113
+#define TERRAIN_LAST_HILLS_EDGE     0x123
+#define TERRAIN_FIRST_DESERT_EDGE   0x124
+#define TERRAIN_LAST_DESERT_EDGE    0x1C3
+#define TERRAIN_FIRST_RIVER_MOUTH_2 0x1C4
+#define TERRAIN_LAST_RIVER_MOUTH_2  0x1D3
+#define TERRAIN_FIRST_RIVER_3       0x1D4
+#define TERRAIN_LAST_RIVER_3        0x1D8
+#define TERRAIN_FIRST_RIVER_MOUTH_3 0x1D9
+#define TERRAIN_LAST_RIVER_MOUTH_3  0x258
+#define TERRAIN_FIRST_TUNDRA_EDGE   0x25A
+#define TERRAIN_LAST_TUNDRA_EDGE    0x2F9
+#define NUM_TERRAINS                762  /* one plane's */
 /* A mouse region: the cursor shown while the pointer is in a screen rectangle (Set_Mouse_Regions). */
 struct Mouse_Region {
     int cursor;          /* shape number, from 1; 0 for none */
@@ -440,12 +501,28 @@ struct Ai_Group {
 /* Ranged attack types; the 20s are missiles and the 30s magical attacks. */
 #define RANGED_NONE             (-1)
 #define RANGED_ROCK             10
+#define RANGED_CANNON           11  /* no unit has it */
+#define RANGED_BOW              20
+#define RANGED_SLING            21
+#define RANGED_MISSILE_22       22  /* no unit has it */
+#define RANGED_LIGHTNING        30
+#define RANGED_FIREBALL         31
+#define RANGED_ILLUSION         32
+#define RANGED_DEATH_BOLT       33
+#define RANGED_ICE_BOLT         34
+#define RANGED_HOLY             35
+#define RANGED_DARK_ELF         36
+#define RANGED_SPRITE           37
+#define RANGED_NATURE           38
 #define RANGED_THROWN           100
 #define RANGED_FIRE_BREATH      101
 #define RANGED_LIGHTNING_BREATH 102
 #define RANGED_STONING_GAZE     103
 #define RANGED_DOOM_GAZE        104
 #define RANGED_DEATH_GAZE       105
+#define RANGED_KIND_ROCKS       1  /* the kinds: a ranged attack type / 10 */
+#define RANGED_KIND_MISSILES    2
+#define RANGED_KIND_MAGIC       3
 /* Item types. */
 #define ITEM_SWORD      0
 #define ITEM_MACE       1
@@ -688,6 +765,48 @@ struct Ai_Group {
 #define UNIT_NAGAS                   197
 #define NUM_HERO_TYPES               35
 #define NUM_UNIT_TYPES               198
+/* How a spell acts: Spell_Data type. From SPELL_TYPE_VARIABLE up the caster may add power to the spell. */
+#define SPELL_TYPE_SUMMONING               0  /* a creature, to the overland map or a combat */
+#define SPELL_TYPE_UNIT_ENCHANTMENT        1
+#define SPELL_TYPE_CITY_ENCHANTMENT        2  /* on the caster's own city */
+#define SPELL_TYPE_CITY_CURSE              3  /* on an enemy's city */
+#define SPELL_TYPE_DAMAGE                  4
+#define SPELL_TYPE_SPECIAL                 5  /* each has a routine of its own */
+#define SPELL_TYPE_AGAINST_WIZARD          6
+#define SPELL_TYPE_GLOBAL_ENCHANTMENT      9
+#define SPELL_TYPE_COMBAT_ENCHANTMENT      10  /* on a combat, as Prayer */
+#define SPELL_TYPE_ITEM_CREATION           11
+#define SPELL_TYPE_DESTRUCTION             12  /* a unit that fails to resist is destroyed */
+#define SPELL_TYPE_CURSE                   13  /* on an enemy unit that fails to resist */
+#define SPELL_TYPE_UNRESISTED_CURSE        14  /* on an enemy unit, which cannot resist */
+#define SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT 15  /* not on fantastic units */
+#define SPELL_TYPE_NORMAL_UNIT_CURSE       16  /* not on fantastic units */
+#define SPELL_TYPE_VARIABLE                17
+#define SPELL_TYPE_VARIABLE_AGAINST_WIZARD 17  /* no spell has it */
+#define SPELL_TYPE_DISPEL_MAGIC            18
+#define SPELL_TYPE_DISENCHANT              19
+#define SPELL_TYPE_DISJUNCTION             20
+#define SPELL_TYPE_COUNTER_MAGIC           21
+#define SPELL_TYPE_VARIABLE_DAMAGE         22
+#define SPELL_TYPE_VARIABLE_DESTRUCTION    23
+/* A battle unit's action: what it is to do this turn. The computer's units take those from
+   ACTION_MELEE to ACTION_WEB. */
+#define ACTION_NONE             0
+#define ACTION_DONE             4
+#define ACTION_WAIT             5
+#define ACTION_MELEE            100
+#define ACTION_SHOOT            101  /* closing in once out of shots */
+#define ACTION_STEP_AND_SHOOT   102  /* one step nearer the target first */
+#define ACTION_ADVANCE_TO_FRONT 103  /* toward the target, no further than its side has come */
+#define ACTION_DOOM_BOLT        104
+#define ACTION_FIREBALL         105
+#define ACTION_HEALING          106
+#define ACTION_ITEM_SPELL       107  /* its hero's item's spell */
+#define ACTION_CAST             108
+#define ACTION_SUMMON_DEMONS    109
+#define ACTION_WEB              110
+#define ACTION_FLEE             150
+#define ACTION_NO_CAST          333  /* in AI_Set_Battle_Unit_Target's order only: attack, but cast no spell */
 /* Spell numbers: a spell's index in spell_data, its record in SPELLDAT.LBX. */
 #define SPELL_NONE              0
 #define SPELL_EARTH_TO_MUD      1
@@ -908,7 +1027,7 @@ struct Spell_Data {
     char pad0[0x13];
     char ai_group;                         /* the AI's grouping of spells (0..90); 0 never chosen */
     char pad14;
-    char type;                             /* how it acts: 0 summoning, 11 item creation, ... */
+    char type;                             /* SPELL_TYPE_ constants */
     char section;                          /* the spell book's grouping (0..5) */
     char realm;                            /* REALM_ constants */
     char eligibility;                      /* where it may be cast: 1 not in combat, 5 neither list */
@@ -982,7 +1101,7 @@ struct Item_Record {
 struct Battle_Unit {
     signed char melee;
     signed char range;
-    signed char ranged_attack_type;
+    signed char ranged_attack_type;  /* RANGED_ constants */
     signed char ammo;
     signed char to_hit;
     signed char defense;
@@ -1038,7 +1157,7 @@ struct Battle_Unit {
     int figures_hit;
     int enchantment_outline;
     int moving;
-    int action;
+    int action;            /* ACTION_ constants */
     unsigned char confusion;
     char pad57;
     int hit_severity;
@@ -1059,6 +1178,7 @@ struct Battle_Unit {
     char pad6D;
 };
 /* Battle_Unit movement_flags bits */
+#define ABILITY_WALKING             0x01  /* on foot; nothing but the walking icon asks for it */
 #define ABILITY_SAILING             0x02  /* a ship */
 #define ABILITY_SWIMMING            0x04  /* crosses water and land */
 #define ABILITY_FLYING              0x08
@@ -1080,7 +1200,8 @@ struct Battle_Unit {
 #define ABILITY_LUCKY               0x0400  /* +1 To Hit, To Block and resistance */
 #define ABILITY_CASTER_20           0x2000  /* Caster: 20 mana for spells in combat */
 #define ABILITY_CASTER_40           0x4000  /* Caster: 40 mana for spells in combat */
-#define ABILITY_SUMMON_DEMONS       0x1800  /* Summon Demons: its uses left, 0x800 each */
+#define ABILITY_SUMMON_DEMONS       0x1800  /* Summon Demons: its uses left, ABILITY_SUMMON_DEMONS_USE each */
+#define ABILITY_SUMMON_DEMONS_USE   0x0800
 /* Battle_Unit spell_abilities bits; the rest as a unit type's */
 #define ABILITY_HEALING_SPELL       0x01
 #define ABILITY_WEB_SPELL           0x10
@@ -1092,6 +1213,7 @@ struct Battle_Unit {
 #define ABILITY_WALL_CRUSHER        0x0008  /* attacks and breaks the City Walls */
 #define ABILITY_INVISIBILITY        0x0040
 #define ABILITY_LONG_RANGE          0x0100  /* its shots lose at most 1 To Hit with distance */
+#define ABILITY_LAND_CORRUPTION     0x0200
 #define ABILITY_NON_CORPOREAL       0x0800
 #define ABILITY_NEGATE_FIRST_STRIKE 0x8000
 /* Battle_Unit attack_flags bits, and those of a damage spell's record (Spell_Data effect) */
@@ -1113,6 +1235,7 @@ struct Battle_Unit {
 /* Battle_Unit combat_spells bits */
 #define COMBAT_SPELL_VERTIGO           0x0001
 #define COMBAT_SPELL_CONFUSION         0x0002
+#define COMBAT_SPELL_WHIRLWIND         0x0004  /* no spell sets it */
 #define COMBAT_SPELL_MIND_STORM        0x0008
 #define COMBAT_SPELL_SHATTER           0x0010
 #define COMBAT_SPELL_WEAKNESS          0x0020
@@ -1125,8 +1248,12 @@ struct Battle_Unit {
 #define COMBAT_SPELL_WEB               0x1000
 #define COMBAT_SPELL_CREATURE_BINDING  0x2000
 #define COMBAT_SPELL_POSSESSION        0x4000
+/* Combat map tiles: the first of each kind; below COMBAT_TILE_OCEAN they are still ground. */
+#define COMBAT_TILE_OCEAN 48
+#define COMBAT_TILE_CLOUD 52  /* under a Flying Fortress */
+#define COMBAT_TILE_RIVER 56
 struct Combat_Map {
-    int tiles[22][21];                    /* [y][x] tile picture: < 0x30 still, 0x38.. river */
+    int tiles[22][21];                    /* [y][x] tile picture: COMBAT_TILE_ constants */
     unsigned char terrain[22][21];        /* [y][x] 0 open, 1 and 2 rough ground, 3 river, 4 ocean */
     unsigned char roads[22][21];          /* [y][x] COMBAT_ROAD_ bits: a road's pieces, or Floating Island */
     unsigned char walking_costs[22][21];  /* [y][x] walking cost, 0xFF impassable */
@@ -1358,7 +1485,7 @@ struct Hero_Stats {
     char padB;
 };
 /* Bits of a hero's abilities (Hero_Stats, Hero_Template); a SUPER_ bit is the ability's stronger
-   form, which the unit view marks with super_ability_mark. */
+   form, which the unit view marks with "}". */
 #define HERO_LEADERSHIP         0x00000001L
 #define HERO_SUPER_LEADERSHIP   0x00000002L
 #define HERO_LEGENDARY          0x00000008L

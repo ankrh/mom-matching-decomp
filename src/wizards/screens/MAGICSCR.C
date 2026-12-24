@@ -600,9 +600,10 @@ void far List_Active_Enchantments(void)
         enchantments = (unsigned char *)wizard_records[player].enchantments;
         for (enchantment = 0; enchantment < 24; enchantment++) {
             if ((int)enchantments[enchantment] > 0) {  /* the original's bytes need the (int) */
-                /* the global enchantment spell (type 9) whose effect is this enchantment's index */
+                /* the global enchantment spell whose effect is this enchantment's index */
                 for (spell = SPELL_NONE; spell < 215; spell++) {
-                    if (spell_data[spell].effect.w == enchantment && spell_data[spell].type == 9) {
+                    if (spell_data[spell].effect.w == enchantment
+                        && spell_data[spell].type == SPELL_TYPE_GLOBAL_ENCHANTMENT) {
                         active_enchantment_spells[num_active_enchantments] = spell;
                         break;
                     }

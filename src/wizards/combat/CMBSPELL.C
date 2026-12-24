@@ -63,8 +63,8 @@ int far Cast_Combat_Spell(int caster)
             if (battle_units[caster].spell_abilities & ABILITY_FIREBALL_SPELL) { spell = SPELL_FIREBALL; ability_spell = 1; }
             if (battle_units[caster].spell_abilities & ABILITY_WEB_SPELL) { spell = SPELL_WEB; ability_spell = 1; }
             if (battle_units[caster].spell_abilities & ABILITY_HEALING_SPELL) { spell = SPELL_HEALING; ability_spell = 1; }
-            /* Summon Demons: immunities 0x1800 holds its uses left, 0x800 each */
-            if (battle_units[caster].immunities & 0x1800) {
+            /* Summon Demons: ABILITY_SUMMON_DEMONS holds its uses left */
+            if (battle_units[caster].immunities & ABILITY_SUMMON_DEMONS) {
                 if (unit_count < 1000) {
                     Use_Summon_Demons(caster);
                     battle_units[caster].moves = 0;
@@ -81,12 +81,12 @@ int far Cast_Combat_Spell(int caster)
             do {
                 Save_Combat_Spell_Book_Screen();
                 spell = Run_Combat_Spell_Book(caster, &slot);
-                if (spell <= 0 || spell_data[spell].type < 17) {
+                if (spell <= 0 || spell_data[spell].type < SPELL_TYPE_VARIABLE) {
                     screen_transition = 3;
                     Save_Combat_Spell_Book_Screen();
                 }
             } while (Warn_Combat_Spell_Not_Castable(spell) != 0);
-            if (spell_data[spell].type < 0x11 || ability_spell == 1) {
+            if (spell_data[spell].type < SPELL_TYPE_VARIABLE || ability_spell == 1) {
                 Draw_Combat_Background();
                 Set_Draw_To_Back_Page();
                 Draw_Combat_Screen();
@@ -101,7 +101,7 @@ int far Cast_Combat_Spell(int caster)
            own item's spell. heroes is indexed by player, the side the hero fights for, not by its
            own wizard, here and in the charge tests below (and in Run_Combat_Spell_Book).
            Fixed in CP 1.60 (W721FIX). */
-        if (caster < 20 && battle_units[caster].charges > 0 && battle_units[caster].action == 107)
+        if (caster < 20 && battle_units[caster].charges > 0 && battle_units[caster].action == ACTION_ITEM_SPELL)
             spell = item_list[wizard_records[player].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell;
         else
             spell = AI_Choose_Combat_Spell(caster);
@@ -113,7 +113,7 @@ int far Cast_Combat_Spell(int caster)
     }
 
     if (spell != SPELL_NONE) {
-        if (spell_data[spell].type >= 0x11 && ability_spell == 0) {    /* takes additional power */
+        if (spell_data[spell].type >= SPELL_TYPE_VARIABLE && ability_spell == 0) {    /* takes additional power */
             if (player == 0 && auto_combat == 0) {
                 saved = wizard_records[0].casting_cost_left;
                 saved_casting_spell = wizard_records[0].casting_spell;
@@ -249,7 +249,7 @@ int far Cast_Combat_Spell(int caster)
                         /* BUG: a wizard's spell with additional power that a node fizzles costs its full
                            strength, without the wizard's cost reduction. The wizard pays strength, not cost,
                            which the cast and Counter Magic's fizzle charge; only for additional power
-                           (type 17 and up) does strength differ from cost. Fixed in CP 1.60 (W720FIX). */
+                           (SPELL_TYPE_VARIABLE and up) does strength differ from cost. Fixed in CP 1.60 (W720FIX). */
                         n = Combat_Cost_Multiplier(caster - 20);
                         wizard_records[caster - 20].combat_skill_left -= strength;
                         wizard_records[caster - 20].mana -= strength * n / 10;
@@ -277,9 +277,11 @@ int far Cast_Combat_Spell(int caster)
     }
 
     if (spell > 0) {
-        /* combat enchantments (types 10 and 21), city enchantments, type 19 and Animate Dead take no aim */
-        if (spell_data[spell].type != 10 && spell_data[spell].type != 21 &&
-            spell_data[spell].type != 19 && spell_data[spell].type != 2 && spell != SPELL_ANIMATE_DEAD) {
+        /* combat enchantments (Counter Magic too), city enchantments, Disenchant spells and Animate Dead take no aim */
+        if (spell_data[spell].type != SPELL_TYPE_COMBAT_ENCHANTMENT
+            && spell_data[spell].type != SPELL_TYPE_COUNTER_MAGIC &&
+            spell_data[spell].type != SPELL_TYPE_DISENCHANT
+                && spell_data[spell].type != SPELL_TYPE_CITY_ENCHANTMENT && spell != SPELL_ANIMATE_DEAD) {
             if (player == 0 && auto_combat == 0) {
                 target = Select_Combat_Spell_Target(spell, &n, &target_y);
             } else {
@@ -444,12 +446,12 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             /* BUG: the player can cast Cracks Call in a battle at sea, though the spell book shows it
                uncastable there. Unlike Build_Combat_Spell_Book and Draw_Combat_Spell_Book_Page, nothing
                here (or in Warn_Combat_Spell_Not_Castable) refuses SPELL_CRACKS_CALL at combat_terrain 6 */
-            if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
+            if (spell_data[abs(spell)].type == SPELL_TYPE_SUMMONING && combat_terrain == 6 &&
                 (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
                 (unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL) == 0)
                 spell = -1;
             /* city enchantments and Wall of Stone only for the player defending a city */
-            if ((spell_data[abs(spell)].type == 2 || abs(spell) == SPELL_WALL_OF_STONE) &&
+            if ((spell_data[abs(spell)].type == SPELL_TYPE_CITY_ENCHANTMENT || abs(spell) == SPELL_WALL_OF_STONE) &&
                 (combat_attacker == 0 || combat_target_type != 1))
                 spell = -1;
             /* a spell over the casting limit only from the hero's item, which pays with a charge */
@@ -602,7 +604,8 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     /* BUG: the player cannot cast Mass Healing while True Light is on the player's side. Mass Healing
        (149), an instant spell like these four, is not excepted, and its effect value names True
        Light's entry. Fixed in CP 1.60 (W370FIX). */
-    if ((spell_data[spell].type == 10 || spell_data[spell].type == 21) &&
+    if ((spell_data[spell].type == SPELL_TYPE_COMBAT_ENCHANTMENT
+        || spell_data[spell].type == SPELL_TYPE_COUNTER_MAGIC) &&
         spell != SPELL_HOLY_WORD && spell != SPELL_DEATH_SPELL && spell != SPELL_FLAME_STRIKE && spell != SPELL_CALL_CHAOS) {
         if (combat_attacker == 0)       /* found here is the player's side: 0 attacker, 1 defender */
             found = 0;
@@ -614,7 +617,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             cannot_cast = 1;
         }
     }
-    if (spell_data[spell].type == 15) {                /* for own non-fantastic units only */
+    if (spell_data[spell].type == SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT) {                /* for own non-fantastic units only */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner == 0 && battle_units[i].race < RACE_ARCANE)
@@ -625,7 +628,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             cannot_cast = 1;
         }
     }
-    if (spell_data[spell].type == 16) {               /* for enemy non-fantastic units only */
+    if (spell_data[spell].type == SPELL_TYPE_NORMAL_UNIT_CURSE) {               /* for enemy non-fantastic units only */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner != 0 && battle_units[i].race < RACE_ARCANE)
@@ -636,7 +639,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
             cannot_cast = 1;
         }
     }
-    if (spell_data[spell].type == 0) {                  /* summoning */
+    if (spell_data[spell].type == SPELL_TYPE_SUMMONING) {
         if (unit_count == 1000) {                       /* the unit list is full */
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 50, 1, 150);
             Show_Alt_Warning(message_buffer);

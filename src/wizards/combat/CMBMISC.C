@@ -177,14 +177,14 @@ int far Get_Combat_Terrain(int x, int y, int plane, int strategic)
             terrain = 1;
         }
     }
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 0xA8) {  /* Sorcery node */
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_SORCERY_NODE) {
         terrain = 2;
     }
-    if (tile == 0xA9) {  /* Nature node */
+    if (tile == TERRAIN_NATURE_NODE) {
         terrain = 3;
     }
-    if (tile == 0xAA) {  /* Chaos node */
+    if (tile == TERRAIN_CHAOS_NODE) {
         terrain = 4;
     }
     return terrain;

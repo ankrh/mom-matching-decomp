@@ -255,11 +255,11 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     input = 0;
                 }
             }
-            if ((battle_units[active_battle_unit].moves < 1 && battle_units[active_battle_unit].action != 4)
+            if ((battle_units[active_battle_unit].moves < 1 && battle_units[active_battle_unit].action != ACTION_DONE)
                     || battle_units[active_battle_unit].status > BATTLE_ACTIVE) {
                 battle_units[active_battle_unit].moving = 0;
                 battle_units[active_battle_unit].moves = 0;
-                battle_units[active_battle_unit].action = 4;
+                battle_units[active_battle_unit].action = ACTION_DONE;
                 /* a unit Confusion turned to this side for the turn goes back when it is done */
                 if ((battle_units[active_battle_unit].combat_spells & COMBAT_SPELL_CONFUSION) && battle_units[active_battle_unit].confusion == 2) {
                     if (battle_units[active_battle_unit].owner == combat_attacker) {
@@ -327,7 +327,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 if (Show_Confirm_Box("Do you wish to flee?") == 1) {
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == human_side) {
-                            battle_units[i].action = 150;
+                            battle_units[i].action = ACTION_FLEE;
                             if (battle_units[i].status == BATTLE_ACTIVE || battle_units[i].status == BATTLE_SITTING_OUT) {
                                 battle_units[i].status = BATTLE_FLED;
                             }
@@ -457,7 +457,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
             if (input == wait_control) {
                 units_immobilized = 0;
                 Play_Click_Sound();
-                battle_units[active_battle_unit].action = 5;
+                battle_units[active_battle_unit].action = ACTION_WAIT;
                 Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
                 unused_combat_screen_changed = 1;
@@ -479,7 +479,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
             if (input == done_control || input == space_hotkey) {
                 units_immobilized = 0;
                 Play_Click_Sound();
-                battle_units[active_battle_unit].action = 4;
+                battle_units[active_battle_unit].action = ACTION_DONE;
                 battle_units[active_battle_unit].moves = 0;
                 Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();

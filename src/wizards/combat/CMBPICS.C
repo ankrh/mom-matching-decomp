@@ -60,9 +60,9 @@ void far Draw_Combat_Background(void)
             screen_x = screen_col * 32 - (screen_row & 1) * 16;
             screen_y = screen_row * 8 - 8;
             tile = combat_map->tiles[square_y][square_x];
-            if (tile >= 0x38)
+            if (tile >= COMBAT_TILE_RIVER)
                 tile = (square_x + square_y) & 3;
-            if (tile < 0x30)
+            if (tile < COMBAT_TILE_OCEAN)
                 Draw_Clipped_Picture(screen_x, screen_y, combat_tile_pictures[tile]);
         }
     }

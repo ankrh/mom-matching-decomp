@@ -42,8 +42,8 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
     best = -1;
     result = -1;
     switch (spell_data[spell].type) {
-    case 4:
-    case 22:    /* damage: the visible enemy unit it hurts most, the more so the less health it has left */
+    case SPELL_TYPE_DAMAGE:
+    case SPELL_TYPE_VARIABLE_DAMAGE:    /* damage: the visible enemy unit it hurts most, the more so the less health it has left */
         for (i = 0; i < num_battle_units; i++) {
             damage[0] = 0;
             damage[1] = 0;
@@ -79,8 +79,9 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case 12:
-    case 23:    /* a resisted curse that destroys: the visible enemy unit worth most times its chance to fail */
+    case SPELL_TYPE_DESTRUCTION:
+    case SPELL_TYPE_VARIABLE_DESTRUCTION:
+        /* a resisted curse that destroys: the visible enemy unit worth most times its chance to fail */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player) continue;
             if (battle_units[i].status != BATTLE_ACTIVE) continue;
@@ -106,7 +107,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case 1:     /* unit enchantment: player's unit without it with the most ten times figures plus melee */
+    case SPELL_TYPE_UNIT_ENCHANTMENT:     /* unit enchantment: player's unit without it with the most ten times figures plus melee */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner != player) continue;
             if (battle_units[i].status != BATTLE_ACTIVE) continue;
@@ -129,7 +130,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case 15:    /* enchantment of normal units and heroes, picked as for 1 */
+    case SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT:  /* of normal units and heroes, picked as for SPELL_TYPE_UNIT_ENCHANTMENT */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner != player) continue;
             if (battle_units[i].status != BATTLE_ACTIVE) continue;
@@ -144,7 +145,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case 13:    /* a resisted curse: the visible enemy unit without it worth most times its chance to fail */
+    case SPELL_TYPE_CURSE:    /* a resisted curse: the visible enemy unit without it worth most times its chance to fail */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player) continue;
             if (battle_units[i].status != BATTLE_ACTIVE) continue;
@@ -170,7 +171,8 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case 16:    /* a resisted curse of normal units and heroes, picked as for 13 without the spell's modifier */
+    case SPELL_TYPE_NORMAL_UNIT_CURSE:
+        /* a resisted curse of normal units and heroes, picked as for SPELL_TYPE_CURSE without the spell's modifier */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) continue;
             if ((battle_units[i].combat_spells & spell_data[spell].effect.l) != 0) continue;
@@ -192,7 +194,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case 14:    /* an unresisted curse: the visible enemy unit without it worth most */
+    case SPELL_TYPE_UNRESISTED_CURSE:    /* an unresisted curse: the visible enemy unit without it worth most */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player) continue;
             if (battle_units[i].status != BATTLE_ACTIVE) continue;
@@ -218,8 +220,8 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case 10:
-    case 21:    /* combat enchantment: not if it is already on player's side (n) */
+    case SPELL_TYPE_COMBAT_ENCHANTMENT:
+    case SPELL_TYPE_COUNTER_MAGIC:    /* combat enchantment: not if it is already on player's side (n) */
         if (player == combat_attacker) {
             n = 0;
         } else {
@@ -242,7 +244,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             result = 99;
         }
         break;
-    case 5:     /* special spells, each with its own picker */
+    case SPELL_TYPE_SPECIAL:     /* special spells, each with its own picker */
         if (spell == SPELL_HEALING) {
             result = Pick_Healing_Target(player);
         }
@@ -276,10 +278,10 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             *target_y = 0;
         }
         break;
-    case 18:    /* Dispel Magic, Dispel Magic True */
+    case SPELL_TYPE_DISPEL_MAGIC:    /* Dispel Magic, Dispel Magic True */
         result = Pick_Dispel_Magic_Target(player);
         break;
-    case 0:     /* summoning: if the unit table is not full and player has fewer than 9 units in the battle,
+    case SPELL_TYPE_SUMMONING:     /* summoning: if the unit table is not full and player has fewer than 9 units in the battle,
                    a random free square of the 3 by 3 on player's side, the last one tried after 200 tries */
         if (unit_count != 1000) {
             n = 0;
@@ -303,7 +305,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
             }
         }
         break;
-    case 19:    /* needs no target */
+    case SPELL_TYPE_DISENCHANT:    /* needs no target */
         result = 99;
         break;
     default:
@@ -391,7 +393,7 @@ int far Pick_Warp_Wood_Target(int player)
             /* BUG: the computer may cast Warp Wood on an enemy unit that has used up its ammo, taking
                nothing from it. best starts at -1, so a unit with arrows or bullets but no ammo left,
                scoring 0, is still picked when none has ammo. */
-            if (battle_units[i].ranged_attack_type / 10 == 2) {     /* arrows or bullets */
+            if (battle_units[i].ranged_attack_type / 10 == RANGED_KIND_MISSILES) {     /* arrows or bullets */
                 score = battle_units[i].range * battle_units[i].ammo * battle_units[i].figures;
             } else {
                 score = -10;
@@ -528,7 +530,7 @@ int far Pick_Dispel_Magic_Target(int player)
             if (battle_units[i].combat_spells & COMBAT_SPELL_WARP_MELEE) score += 15;
             if (battle_units[i].combat_spells & COMBAT_SPELL_WARP_DEFENSE) score += 10;
             if (battle_units[i].combat_spells & COMBAT_SPELL_WARP_RESISTANCE) score += 10;
-            if (battle_units[i].combat_spells & 0x400) score += 10;     /* Mind Twist */
+            if (battle_units[i].combat_spells & COMBAT_SPELL_MIND_TWIST) score += 10;     /* Mind Twist */
         }
         /* an enemy unit with an enchantment, Haste, Creature Binding or Possession, or one that Confusion
            has made change sides. BUG: the computer never aims Dispel Magic at an enemy unit with
@@ -618,7 +620,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         damage[i] = 0;
     }
     switch (spell_data[spell].type) {
-    case 4:     /* a damage spell */
+    case SPELL_TYPE_DAMAGE:
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         Roll_Spell_Damage(spell, unit, damage, 0);
         Apply_Battle_Unit_Damage(unit, damage);
@@ -626,7 +628,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         Draw_Combat_Screen();
         Show_Back_Page();
         break;
-    case 22:
+    case SPELL_TYPE_VARIABLE_DAMAGE:
         /* damage spells whose strength grows with the mana spent */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         if (spell == SPELL_LIFE_DRAIN) {
@@ -659,8 +661,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
         Draw_Combat_Screen();
         Show_Back_Page();
         break;
-    case 12:
-    case 23:
+    case SPELL_TYPE_DESTRUCTION:
+    case SPELL_TYPE_VARIABLE_DESTRUCTION:
         /* a curse that destroys figures. Spell Lock wards off Banish and Dispel Evil; the empty
            branch is the original's, which a negated test does not compile to */
         if ((spell == SPELL_BANISH || spell == SPELL_DISPEL_EVIL) && (enchantments & ENCHANTMENT_SPELL_LOCK)) {
@@ -699,8 +701,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             Show_Back_Page();
         }
         break;
-    case 13:
-    case 16:
+    case SPELL_TYPE_CURSE:
+    case SPELL_TYPE_NORMAL_UNIT_CURSE:
         /* a curse the unit may resist */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
@@ -713,11 +715,11 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
                     battle_units[unit].owner = combat_attacker;
                 }
                 if (battle_units[unit].owner == 0) {
-                    battle_units[unit].action = 0;
+                    battle_units[unit].action = ACTION_NONE;
                 }
             }
             if (spell == SPELL_BLACK_SLEEP) {
-                battle_units[unit].action = 4;
+                battle_units[unit].action = ACTION_DONE;
                 battle_units[unit].moves = 0;
             }
             Set_Draw_To_Back_Page();
@@ -743,7 +745,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             Show_Back_Page();
         }
         break;
-    case 14:
+    case SPELL_TYPE_UNRESISTED_CURSE:
         /* a curse with no Resist roll, which Magic Immunity (but not against Web), Righteousness against
            Chaos or Death, and Illusions Immunity against Sorcery ward off */
         if ((!(battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY) || spell == SPELL_WEB)
@@ -753,7 +755,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].effect.w;
             if (spell == SPELL_WEB) {
                 battle_units[unit].web_hit_points = 12;
-                battle_units[unit].action = 4;
+                battle_units[unit].action = ACTION_DONE;
                 battle_units[unit].moves = 0;
             }
             Set_Draw_To_Back_Page();
@@ -779,8 +781,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             Show_Back_Page();
         }
         break;
-    case 1:
-    case 15:
+    case SPELL_TYPE_UNIT_ENCHANTMENT:
+    case SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT:
         /* a unit enchantment */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         if (spell == SPELL_HASTE) {
@@ -809,8 +811,8 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             battle_units[unit].moves = value;
         }
         break;
-    case 10:
-    case 21:
+    case SPELL_TYPE_COMBAT_ENCHANTMENT:
+    case SPELL_TYPE_COUNTER_MAGIC:
         /* a combat enchantment, the defender's in the entry after the attacker's. Flame Strike, Holy
            Word, Death Spell, Call Chaos and Mass Healing take effect in their animation */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
@@ -844,7 +846,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             }
         }
         break;
-    case 19:
+    case SPELL_TYPE_DISENCHANT:
         /* Disenchant Area or Disenchant True, doubled by Runemaster, tripled if True */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         screen_transition = 3;
@@ -877,7 +879,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             }
         }
         break;
-    case 18:
+    case SPELL_TYPE_DISPEL_MAGIC:
         /* Dispel Magic or Dispel Magic True on the square, doubled by Runemaster, tripled if True */
         Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         screen_transition = 3;
@@ -908,10 +910,10 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             battle_units[unit].moves = value;
         }
         break;
-    case 2:     /* a wall */
+    case SPELL_TYPE_CITY_ENCHANTMENT:     /* a wall */
         Cast_Wall_Spell(spell, caster);
         break;
-    case 5:     /* a special spell */
+    case SPELL_TYPE_SPECIAL:
         if (spell != SPELL_WALL_OF_STONE && spell != SPELL_RAISE_DEAD && spell != SPELL_ANIMATE_DEAD) {
             Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         }
@@ -992,7 +994,7 @@ void far Apply_Combat_Spell(register int spell, register int unit, int caster, i
             Apply_Animate_Dead(owner, caster);
         }
         break;
-    case 0:     /* a summoning: the unit joins the battle if Add_Unit returns 1 */
+    case SPELL_TYPE_SUMMONING:     /* a summoning: the unit joins the battle if Add_Unit returns 1 */
         count = Add_Unit(spell_data[spell].effect.w, owner, 0, 0, 9, 2000);
         if (count == 1) {
             Add_Summoned_Battle_Unit(owner, unit_count - 1, x, y);

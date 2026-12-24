@@ -236,7 +236,7 @@ void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)
 }
 
 /* Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane_ptr (or in a tower),
-   skipping those purifying (8) or with order 100 and taking a waiting one (5) only when no other is
+   skipping those purifying (ORDER_PURIFY) or with order 100 and taking a waiting one (ORDER_WAIT) only when no other is
    left on that plane, which wakes them all; then tries the other plane. Sets *plane_ptr to the plane
    searched and map_focus_x/y to the unit's square; returns 1 if none is left. */
 int far Select_Next_Unit(int player, int *plane_ptr)

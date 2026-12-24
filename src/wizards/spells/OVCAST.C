@@ -13,7 +13,8 @@ int far City_Spell_To_Spell(int slot)
     if (slot >= 9 && slot <= 13)
         spell = SPELL_SPELL_WARD;
     for (i = 1; i < 215 && spell == SPELL_NONE; i++) {
-        if ((spell_data[i].type == 2 || spell_data[i].type == 3) && spell_data[i].effect.w == slot)
+        if ((spell_data[i].type == SPELL_TYPE_CITY_ENCHANTMENT || spell_data[i].type == SPELL_TYPE_CITY_CURSE)
+            && spell_data[i].effect.w == slot)
             spell = i;
     }
     return spell;
@@ -296,7 +297,7 @@ int far Cast_Overland_Spell(int player)
             ai_refresh_needed = 1;
         } else {
             switch (spell_data[spell].type) {
-            case 0:  /* summoning: the unit appears at the Summoning Circle, if there is room for it */
+            case SPELL_TYPE_SUMMONING:  /* summoning: the unit appears at the Summoning Circle, if there is room for it */
                 if (unit_count < 980 && (player == 0 || unit_count < 950)) {
                     if (spell == SPELL_FLOATING_ISLAND) {
                         ai_refresh_needed = 1;
@@ -332,7 +333,7 @@ int far Cast_Overland_Spell(int player)
                     ok = 0;
                 }
                 break;
-            case 4:  /* Ice Storm, Fire Storm: strikes an enemy group */
+            case SPELL_TYPE_DAMAGE:  /* Ice Storm, Fire Storm: strikes an enemy group */
                 /* BUG: a computer wizard's Ice Storm or Fire Storm strikes not the enemy group it chose
                    but the group of the unit whose unit_list index is that group's x, which may be its
                    own. AI_Pick_Square_Spell_Target stores the square's x in target, but target is used
@@ -359,8 +360,8 @@ int far Cast_Overland_Spell(int player)
                     Strike_Group_With_Spell(target, spell);
                 }
                 break;
-            case 1:   /* unit enchantment */
-            case 15:  /* unit enchantment for normal units only */
+            case SPELL_TYPE_UNIT_ENCHANTMENT:
+            case SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT:  /* unit enchantment for normal units only */
                 if (player == 0) {
                     /* the human player picks a friendly unit until one may take the spell, or cancels */
                     valid = 0;
@@ -403,8 +404,9 @@ int far Cast_Overland_Spell(int player)
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 24, 1, 150);
                                 Show_Warning(message_buffer);
                             }
-                            /* Chaos Channels (93) is a special spell (type 5), which never comes here */
-                            if ((spell_data[spell].type == 15 || spell == SPELL_CHAOS_CHANNELS) && !Unit_Not_Fantastic_Or_Undead(target)) {
+                            /* Chaos Channels is a special spell, which never comes here */
+                            if ((spell_data[spell].type == SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT
+                                || spell == SPELL_CHAOS_CHANNELS) && !Unit_Not_Fantastic_Or_Undead(target)) {
                                 valid = 0;
                                 Reset_Screen_Space();
                                 Redraw_And_Show_Main_Screen();
@@ -507,7 +509,7 @@ int far Cast_Overland_Spell(int player)
                         unit_list[target].mutations = unit_list[target].mutations | MUTATION_UNDEAD;
                 }
                 break;
-            case 2:  /* city enchantment, on a friendly city */
+            case SPELL_TYPE_CITY_ENCHANTMENT:  /* city enchantment, on a friendly city */
                 if (player == 0) {
                     valid = 0;
                     ok = 1;
@@ -562,7 +564,7 @@ int far Cast_Overland_Spell(int player)
                         Apply_Consecration(target);
                 }
                 break;
-            case 11:  /* Enchant Item, Create Artifact: adds the item designed in its scratch record */
+            case SPELL_TYPE_ITEM_CREATION:  /* Enchant Item, Create Artifact: adds the item designed in its scratch record */
                 if (player == 0) {
                     Run_Summoning_Screen(-1, 3, player);
                     item = Add_New_Item(137);
@@ -574,7 +576,7 @@ int far Cast_Overland_Spell(int player)
                 cur_screen = 5;
                 ok = 1;
                 break;
-            case 3:  /* city curse, on an enemy city */
+            case SPELL_TYPE_CITY_CURSE:  /* city curse, on an enemy city */
                 if (player == 0) {
                     valid = 0;
                     ok = 1;
@@ -622,7 +624,7 @@ int far Cast_Overland_Spell(int player)
                    found no city) it reads a stray city_list[target].owner. */
                 City_Attack_Spell_Relations(player, spell, target);
                 break;
-            case 9:  /* global enchantment */
+            case SPELL_TYPE_GLOBAL_ENCHANTMENT:
                 ai_refresh_needed = 1;
                 Run_Global_Spell_Screen(player, spell);
                 ok = 1;
@@ -645,7 +647,7 @@ int far Cast_Overland_Spell(int player)
                     Awareness_Reveal_Cities(player);
                 Enchantment_Spell_Relations(player, spell, 1);
                 break;
-            case 5:  /* special spell: its own routine casts it */
+            case SPELL_TYPE_SPECIAL:  /* special spell: its own routine casts it */
                 ai_refresh_needed = 1;
                 if (spell == SPELL_SPELL_OF_RETURN)
                     Cast_Spell_Of_Return(player);
@@ -702,8 +704,8 @@ int far Cast_Overland_Spell(int player)
                 if (spell == SPELL_SUMMON_CHAMPION)
                     ok = Cast_Summon_Hero_Or_Champion(player, 2);
                 break;
-            case 6:
-            case 17:  /* on another wizard: Spell Blast, Cruel Unminding, Drain Power, Subversion */
+            case SPELL_TYPE_AGAINST_WIZARD:
+            case SPELL_TYPE_VARIABLE_AGAINST_WIZARD:  /* on another wizard: Spell Blast, Cruel Unminding, Drain Power, Subversion */
                 if (player == 0) {
                     target = 0;  /* first: 1 if any wizard met still has a fortress */
                     for (i = 1; i < num_players; i++) {
@@ -752,7 +754,7 @@ int far Cast_Overland_Spell(int player)
                     }
                 }
                 break;
-            case 19:  /* Disenchant Area, Disenchant True: on a map square */
+            case SPELL_TYPE_DISENCHANT:  /* Disenchant Area, Disenchant True: on a map square */
                 if (player == 0) {
                     valid = 0;
                     ok = 1;
@@ -817,7 +819,7 @@ int far Cast_Overland_Spell(int player)
                     Apply_Overland_Disenchant_Area(target, target_y, target_plane, player, wizard_records[player].casting_cost);
                 }
                 break;
-            case 20:  /* Disjunction, Disjunction True: on another wizard's enchantment */
+            case SPELL_TYPE_DISJUNCTION:  /* Disjunction, Disjunction True: on another wizard's enchantment */
                 if (player == 0)
                     ok = Run_Disjunction_Screen(spell, player);
                 else {

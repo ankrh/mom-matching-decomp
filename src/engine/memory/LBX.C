@@ -11,7 +11,6 @@ int lbx_header_mode = 0;  /* 2 makes every LBX load read the first header (at 0)
    nothing calls Unused_Set_LBX_Fallback_Path */
 char lbx_fallback_path[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-char lbx_extension[] = ".LBX";
 /* Loads an LBX entry into newly allocated memory; returns its segment. */
 int far Load_LBX_Entry(char *name, int entry)
 {
@@ -115,7 +114,7 @@ int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, 
             }
             strcpy(lbx_open_name, name);
             strcpy(file_name, name);
-            strcat(file_name, lbx_extension);
+            strcat(file_name, ".LBX");
             lbx_file_handle = LBX_Open(file_name);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
@@ -253,7 +252,7 @@ int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode
             }
             strcpy(lbx_open_name, name);
             strcpy(file_name, name);
-            strcat(file_name, lbx_extension);
+            strcat(file_name, ".LBX");
             lbx_file_handle = LBX_Open(file_name);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
@@ -398,7 +397,7 @@ void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int fir
             }
             strcpy(lbx_open_name, name);
             strcpy(file_name, name);
-            strcat(file_name, lbx_extension);
+            strcat(file_name, ".LBX");
             lbx_file_handle = LBX_Open(file_name);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
@@ -491,7 +490,7 @@ int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_siz
         }
         strcpy(lbx_open_name, name);
         strcpy(file_name, name);
-        strcat(file_name, lbx_extension);
+        strcat(file_name, ".LBX");
         lbx_file_handle = LBX_Open(file_name);
         if (lbx_file_handle == 0) {
             if (lbx_fallback_path[0] == 0) {
@@ -586,7 +585,7 @@ void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_sh
         break;
     case 11:
         strcpy(message, name);
-        strcat(message, lbx_extension);
+        strcat(message, ".LBX");
         strcat(message, " cannot be reloaded into EMS w/o being first released.");
         break;
     case 12:

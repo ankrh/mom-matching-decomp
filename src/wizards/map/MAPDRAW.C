@@ -164,11 +164,11 @@ void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int
     register int draw_y;
     register int draw_x;
 
-    /* Myrror's tiles follow Arcanus's 0x2FA in terrain_picture_table. */
+    /* Myrror's tiles follow Arcanus's NUM_TERRAINS in terrain_picture_table. */
     if (plane == PLANE_ARCANUS)
         tile_base = 0;
     else
-        tile_base = 0x2FA;
+        tile_base = NUM_TERRAINS;
     draw_y = screen_y;
     last_ems_page = -1;
     for (y = map_y; y < map_y + height; draw_y += 18, y++) {
@@ -786,11 +786,11 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
     register int pixel_x;
     register int pixel_y;
 
-    /* Myrror's tiles follow Arcanus's 0x2FA in terrain_minimap_colors. */
+    /* Myrror's tiles follow Arcanus's NUM_TERRAINS in terrain_minimap_colors. */
     if (plane == PLANE_ARCANUS)
         tile_base = 0;
     else
-        tile_base = 0x2FA;
+        tile_base = NUM_TERRAINS;
     explored = square_explored[plane];
     terrain = square_terrain[plane];
     /* The pixels, column by column, start a paragraph on, after the picture's header. */
@@ -892,7 +892,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
         }
     }
     /* pixel_offset walks buffer_seg:0x110, the map's pixels: 4 rows (bytes) a square down, 4 columns
-       of 160 bytes (0x280) a square across, 0x1E0 after the 0xA0 that the 40 squares down add. */
+       of 160 bytes a square across, 0x1E0 after the 0xA0 that the 40 squares down add. */
     last_ems_page = -1;
     pixel_offset = 0x110;
     for (x = 0; x < 60; pixel_offset += 0x1E0, x++) {
@@ -901,7 +901,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                pad byte before the switch table below. */
             if (square_explored[plane][y][x] != 0) {
                 /* BUG: Myrror's Cartographer map is shaded from Arcanus's pictures of its tiles, not
-                   Myrror's. Unlike Draw_Map_Terrain and Build_Minimap, this adds no 0x2FA to the
+                   Myrror's. Unlike Draw_Map_Terrain and Build_Minimap, this adds no NUM_TERRAINS to the
                    tile on Myrror. */
                 tile = square_terrain[plane][y][x];
                 ems_page = 0;       /* a dead store of the original's */
@@ -1238,16 +1238,16 @@ int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
 {
     register int tile;
 
-    tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 1)
+    tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (tile == TERRAIN_GRASSLANDS_5)
         return 0;
-    if (tile < 0xA2)
+    if (tile < TERRAIN_GRASSLANDS)
         return 1;
-    if (tile > 0xC4 && tile < 0xE9)
+    if (tile > TERRAIN_LAST_RIVER && tile < TERRAIN_FIRST_RIVER_2)
         return 1;
-    if (tile > 0x1C3 && tile < 0x1D4)
+    if (tile > TERRAIN_LAST_DESERT_EDGE && tile < TERRAIN_FIRST_RIVER_3)
         return 1;
-    if (tile > 0x1D8 && tile < 0x25A)
+    if (tile > TERRAIN_LAST_RIVER_3 && tile < TERRAIN_FIRST_TUNDRA_EDGE)
         return 1;
     return 0;
 }

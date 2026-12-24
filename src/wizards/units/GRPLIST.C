@@ -168,8 +168,10 @@ void far Draw_Group_List(void)
         stat_x = group_list_left + 140;
         stat_y = row_y + 7;
         stats[0] = battle_unit->melee;
-        if (battle_unit->ranged_attack_type != RANGED_NONE && (battle_unit->ranged_attack_type / 10 == 1 ||
-            battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3))
+        if (battle_unit->ranged_attack_type != RANGED_NONE
+            && (battle_unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS ||
+            battle_unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
+                || battle_unit->ranged_attack_type / 10 == RANGED_KIND_MAGIC))
             stats[1] = battle_unit->range;
         else
             stats[1] = 0;

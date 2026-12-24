@@ -9,9 +9,10 @@ int ai_wall_flags;     /* walls the computer fights by: 1 City Walls, 2 Wall of 
 
 
 /*
- * Gives each of a player's live battle units its combat order: 100 without a ranged attack, 101 with one,
- * then by the odds (Rate_Combat_Odds) and how the sides' caster mana and Range compare, some 100 units 103
- * and some 101 units 102. Returns 0 when either side has no rating left, else no value.
+ * Gives each of a player's live battle units its combat order: ACTION_MELEE without a ranged
+ * attack, ACTION_SHOOT with one, then by the odds (Rate_Combat_Odds) and how the sides' caster mana and Range compare, some ACTION_MELEE units
+ * ACTION_ADVANCE_TO_FRONT and some ACTION_SHOOT units ACTION_STEP_AND_SHOOT.
+ * Returns 0 when either side has no rating left, else no value.
  * Changed in CP 1.60 (W130AI, W772AI): when the enemy army's rating is at least twice the
  * computer's, its flying units stay put to stall, unless the enemy has flyers or the better
  * firepower.
@@ -24,7 +25,7 @@ int far AI_Set_Battle_Unit_Orders(int player)
     int enemy_firepower;
     int odds;
     int firepower_lead;
-    int melee_rating;           /* the rating of the player's units ordered 100 */
+    int melee_rating;           /* the rating of the player's units ordered ACTION_MELEE */
     int own_rating;
     int enemy_rating;
     int margin;
@@ -38,9 +39,9 @@ int far AI_Set_Battle_Unit_Orders(int player)
         if (battle_units[i].status == BATTLE_ACTIVE) {
             if (battle_units[i].owner == player) {
                 if (Battle_Unit_Has_Ranged_Attack(i))
-                    battle_units[i].action = 101;
+                    battle_units[i].action = ACTION_SHOOT;
                 else
-                    battle_units[i].action = 100;
+                    battle_units[i].action = ACTION_MELEE;
                 own_rating += Battle_Unit_Rating(i);
                 own_firepower += battle_units[i].mana / 4;
             } else {
@@ -60,7 +61,8 @@ int far AI_Set_Battle_Unit_Orders(int player)
     firepower_lead = own_firepower - enemy_firepower;
     melee_rating = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player && battle_units[i].action == 100)
+        if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
+            && battle_units[i].action == ACTION_MELEE)
             melee_rating += Battle_Unit_Rating(i);
     }
     margin = Roll_Die(3) - 4;
@@ -72,28 +74,30 @@ int far AI_Set_Battle_Unit_Orders(int player)
         switch (odds) {
         case 0:
         case 1:
-            if (battle_units[i].action == 100 && firepower_lead > margin && own_firepower > 0)
-                battle_units[i].action = 103;
+            if (battle_units[i].action == ACTION_MELEE && firepower_lead > margin && own_firepower > 0)
+                battle_units[i].action = ACTION_ADVANCE_TO_FRONT;
             break;
         case 2:
-            /* the original divides before it checks melee_rating for 0: harmless, as a unit ordered 100
+            /* the original divides before it checks melee_rating for 0: harmless, as a unit ordered ACTION_MELEE
                adds its rating, never 0 for a unit with hit points left, to melee_rating */
-            if (battle_units[i].action == 100 && enemy_rating / melee_rating > 2 && firepower_lead > margin && own_firepower > 0)
-                battle_units[i].action = 103;
-            if (battle_units[i].action == 0x65 && melee_rating != 0 && enemy_rating / melee_rating <= 2 && firepower_lead >= 0
+            if (battle_units[i].action == ACTION_MELEE && enemy_rating / melee_rating > 2
+                && firepower_lead > margin && own_firepower > 0)
+                battle_units[i].action = ACTION_ADVANCE_TO_FRONT;
+            if (battle_units[i].action == ACTION_SHOOT && melee_rating != 0
+                && enemy_rating / melee_rating <= 2 && firepower_lead >= 0
                 && (ai_wall_flags == 0 || battle_units[i].owner == combat_attacker))
-                battle_units[i].action = 0x66;
+                battle_units[i].action = ACTION_STEP_AND_SHOOT;
             break;
         case 3:
-            if (battle_units[i].action == 100) {
+            if (battle_units[i].action == ACTION_MELEE) {
                 if (firepower_lead > 0)
-                    battle_units[i].action = 103;
+                    battle_units[i].action = ACTION_ADVANCE_TO_FRONT;
             } else if (firepower_lead < 0)
-                battle_units[i].action = 102;
+                battle_units[i].action = ACTION_STEP_AND_SHOOT;
             break;
         default:
-            if (battle_units[i].action == 101 && Roll_Die(2) == 1)
-                battle_units[i].action = 102;
+            if (battle_units[i].action == ACTION_SHOOT && Roll_Die(2) == 1)
+                battle_units[i].action = ACTION_STEP_AND_SHOOT;
             break;
         }
     }
@@ -128,7 +132,7 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
     Set_Active_Battle_Unit(unit);
     active_battle_unit = unit;
     switch (battle_units[unit].action) {
-    case 100:                  /* melee: close in on the target and fight it while its moves last */
+    case ACTION_MELEE:                  /* melee: close in on the target and fight it while its moves last */
         if (battle_units[unit].melee != 0) {
             if ((ai_wall_flags & AI_WALLS_CITY_WALLS) && battle_units[unit].target_idx == -1) {
                 go_for_target = 0;
@@ -168,9 +172,9 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
                 }
             }
         }
-        battle_units[unit].action = 4;
+        battle_units[unit].action = ACTION_DONE;
         break;
-    case 102:                  /* ranged: one step nearer the target, unless next to it, then shoot until out of moves */
+    case ACTION_STEP_AND_SHOOT:                  /* ranged: one step nearer the target, unless next to it, then shoot until out of moves */
         if (battle_units[unit].target_idx >= 0) {
             if (Battle_Unit_Distance(unit, battle_units[unit].target_idx) != 1) {
                 last_moves = battle_units[unit].moves;
@@ -185,18 +189,18 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
                     AI_Set_Battle_Unit_Target(unit, 0);
             }
         }
-        battle_units[unit].action = 4;
+        battle_units[unit].action = ACTION_DONE;
         break;
-    case 103:                  /* advance toward the target, no further than the front */
+    case ACTION_ADVANCE_TO_FRONT:                  /* advance toward the target, no further than the front */
         if (battle_units[unit].target_idx >= 0) {
             AI_Move_Battle_Unit(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                       battle_units[unit].target_idx, front_x, front_y);
             if (battle_units[battle_units[unit].target_idx].status != BATTLE_ACTIVE)
                 AI_Set_Battle_Unit_Target(unit, 0);
         }
-        battle_units[unit].action = 4;
+        battle_units[unit].action = ACTION_DONE;
         break;
-    case 101:                  /* ranged: shoot the target, or close in once out of ammo or mana */
+    case ACTION_SHOOT:                  /* ranged: shoot the target, or close in once out of ammo or mana */
         if (battle_units[unit].target_idx >= 0) {
             last_moves = 220;
             while (battle_units[unit].moves < last_moves && battle_units[unit].target_idx > -1 && battle_units[unit].moves > 0
@@ -211,35 +215,35 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
                     AI_Set_Battle_Unit_Target(unit, 0);
             }
         }
-        battle_units[unit].action = 4;
+        battle_units[unit].action = ACTION_DONE;
         break;
-    case 0x68:                  /* Doombolt Spell, used up */
+    case ACTION_DOOM_BOLT:                  /* Doombolt Spell, used up */
         battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_DOOM_BOLT_SPELL;
         Apply_Combat_Spell(SPELL_DOOM_BOLT,battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
                   battle_units[battle_units[unit].target_idx].y, 0, 1);
         battle_units[unit].moves = 0;
         break;
-    case 0x69:                  /* Fire Ball Spell, used up */
+    case ACTION_FIREBALL:                  /* Fire Ball Spell, used up */
         battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_FIREBALL_SPELL;
         Apply_Combat_Spell(SPELL_FIREBALL,battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
                   battle_units[battle_units[unit].target_idx].y, 0, 1);
         battle_units[unit].moves = 0;
         break;
-    case 109:                  /* Summon Demons */
+    case ACTION_SUMMON_DEMONS:
         Use_Summon_Demons(unit);
         battle_units[unit].moves = 0;
         break;
-    case 0x6E:                  /* Web Spell, used up */
+    case ACTION_WEB:                  /* Web Spell, used up */
         battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_WEB_SPELL;
         Apply_Combat_Spell(SPELL_WEB,battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
                   battle_units[battle_units[unit].target_idx].y, 0, 1);
         battle_units[unit].moves = 0;
         break;
-    case 107:                  /* its hero's item spell */
-    case 108:                  /* a caster's spell */
+    case ACTION_ITEM_SPELL:                  /* its hero's item spell */
+    case ACTION_CAST:                  /* a caster's spell */
         cast_result = Cast_Combat_Spell(unit, combat_x, combat_y, combat_plane);
         if (cast_result == 1) {
-            /* it cast nothing: it takes a target to fight instead, as for order 101; having cast, it is out of moves */
+            /* it cast nothing: it takes a target to fight instead, as for ACTION_SHOOT; having cast, it is out of moves */
             AI_Set_Battle_Unit_Target(unit, 1);
             if (battle_units[unit].target_idx >= 0) {
                 last_moves = 220;
@@ -256,7 +260,7 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
             }
         } else
             battle_units[unit].moves = 0;
-        battle_units[unit].action = 4;
+        battle_units[unit].action = ACTION_DONE;
         break;
     }
     if (battle_units[unit].moves < 0)
@@ -291,14 +295,14 @@ void far Sort_Battle_Units_By_Moves(int *list, int count)
 /*
  * Finds the square a computer battle unit would reach this turn heading for its target, around
  * other units and vortexes, in *dest_x, *dest_y (AI_Take_Combat_Turn's front square); a unit ordered
- * 101 or 103 gives its own square and returns 0, else no value.
+ * ACTION_SHOOT or ACTION_ADVANCE_TO_FRONT gives its own square and returns 0, else no value.
  * Changed in CP 1.60 (W569FIX): its bytes hold part of AI_Move_Battle_Unit_Along_Path's new code.
  */
 int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)
 {
     int i;
 
-    if (battle_units[unit].action == 103 || battle_units[unit].action == 101) {
+    if (battle_units[unit].action == ACTION_ADVANCE_TO_FRONT || battle_units[unit].action == ACTION_SHOOT) {
         *dest_x = battle_units[unit].x;
         *dest_y = battle_units[unit].y;
         return 0;
@@ -350,7 +354,7 @@ void far AI_Take_Combat_Turn(int player)
     int own_firepower;
     int enemy_firepower;
     int attacker_vortexes;
-    int list[36];               /* the player's battle units ordered 100 or 103, by moves */
+    int list[36];               /* the player's battle units ordered ACTION_MELEE or ACTION_ADVANCE_TO_FRONT, by moves */
     int i;
 
     /* attacking monsters that have done nothing for more than 3 combat turns leave the combat */
@@ -407,14 +411,14 @@ void far AI_Take_Combat_Turn(int player)
         num_listed = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player && battle_units[i].status == BATTLE_ACTIVE
-                && (battle_units[i].action == 100 || battle_units[i].action == 103)) {
+                && (battle_units[i].action == ACTION_MELEE || battle_units[i].action == ACTION_ADVANCE_TO_FRONT)) {
                 list[num_listed] = i;
                 num_listed++;
             }
         }
         Sort_Battle_Units_By_Moves(list, num_listed);
         /* BUG: a computer side whose units all have ranged attacks holds to a stray front square. With no
-           unit ordered 100 or 103, list[0] is never set, and the front square is that of whatever battle
+           unit ordered ACTION_MELEE or ACTION_ADVANCE_TO_FRONT, list[0] is never set, and the front square is that of whatever battle
            unit, or memory past them, the stack names. Fixed in CP 1.60 (W262FIX). */
         Find_Battle_Unit_Destination(list[(num_listed - 1) / 2], &front_x, &front_y);
     } else {
@@ -456,7 +460,7 @@ void far AI_Take_Combat_Turn(int player)
 /*
  * Gives a computer battle unit its order and target_idx: AI_Pick_Battle_Unit_Target's pick, in melee when its ranged attack
  * finds none, then a nearer enemy or an earlier ally's target of the same unit type and Defense.
- * no_cast 1: its cast has just come to nothing (Cast_Combat_Spell), so no order 108 to cast again.
+ * no_cast 1: its cast has just come to nothing (Cast_Combat_Spell), so no ACTION_CAST to cast again.
  * Returns -1 for a unit out of the combat, else no value.
  * Changed in CP 1.60 (W130AI, W629FIX): a flying unit set to stall keeps that order when it picks a
  * target, where every other pick starts from no order.
@@ -469,7 +473,8 @@ void far AI_Take_Combat_Turn(int player)
 int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
 {
     int target;
-    int order;                  /* AI_Pick_Battle_Unit_Target's: 0 attack target, 333 the same but no order 108, else a special order */
+    int order;                  /* AI_Pick_Battle_Unit_Target's: ACTION_NONE attack target, ACTION_NO_CAST the same but
+                                   no ACTION_CAST, else a special order */
     int ranged;
     int unused_player;                 /* set, never read */
     int i;
@@ -477,33 +482,35 @@ int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
     if (battle_units[unit].status != BATTLE_ACTIVE)
         return -1;
     if (no_cast == 1)
-        order = 333;
+        order = ACTION_NO_CAST;
     else
-        order = 0;
+        order = ACTION_NONE;
     unused_player = battle_units[unit].owner;
     target = -1;
     ranged = Battle_Unit_Has_Ranged_Attack(unit);
     target = AI_Pick_Battle_Unit_Target(unit, &order, ranged);
     /* missiles against Missiles Immunity: rather melee, if that is at least 2/3 as strong */
-    if (target > -1 && ranged == 1 && battle_units[unit].ranged_attack_type / 10 == 2 && (battle_units[target].immunities & ABILITY_MISSILES_IMMUNITY)
+    if (target > -1 && ranged == 1 && battle_units[unit].ranged_attack_type / 10 == RANGED_KIND_MISSILES
+        && (battle_units[target].immunities & ABILITY_MISSILES_IMMUNITY)
         && battle_units[unit].melee * 3 >= battle_units[unit].range * 2)
         target = -1;
     if (ranged == 1 && target == -1
-        && (order == 0 || order == 333 || order == 101 || order == 102)) {
+        && (order == ACTION_NONE || order == ACTION_NO_CAST || order == ACTION_SHOOT
+            || order == ACTION_STEP_AND_SHOOT)) {
         ranged = 0;
         target = AI_Pick_Battle_Unit_Target(unit, &order, ranged);
-        /* never true: AI_Pick_Battle_Unit_Target gives no order 101 or 102 */
-        if (order == 101 || order == 102)
-            order = 100;
+        /* never true: AI_Pick_Battle_Unit_Target gives no ACTION_SHOOT or ACTION_STEP_AND_SHOOT */
+        if (order == ACTION_SHOOT || order == ACTION_STEP_AND_SHOOT)
+            order = ACTION_MELEE;
     }
-    if (order == 0 || order == 333) {
+    if (order == ACTION_NONE || order == ACTION_NO_CAST) {
         if (ranged == 1)
-            battle_units[unit].action = 101;
+            battle_units[unit].action = ACTION_SHOOT;
         else
-            battle_units[unit].action = 100;
+            battle_units[unit].action = ACTION_MELEE;
     } else
         battle_units[unit].action = order;
-    if ((battle_units[unit].action == 0x65 || battle_units[unit].action == 0x64)
+    if ((battle_units[unit].action == ACTION_SHOOT || battle_units[unit].action == ACTION_MELEE)
         && (battle_units[unit].owner == combat_defender || ai_wall_flags == 0)) {
         if (target > -1 && target < 36) {
             for (i = 0; i < num_battle_units; i++) {
@@ -538,8 +545,8 @@ int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
 }
 /*
  * Picks a computer battle unit's order and its target: Summon Demons, a Doombolt, Fire Ball, Healing or Web
- * Spell, its hero's item spell or a cast (*order 109, 104-108, 110), else the enemy AI_Rate_Attack_Target
- * rates best for a ranged (ranged 1) or melee attack (*order 0). *order 333 on entry: no cast (108).
+ * Spell, its hero's item spell or a cast (*order), else the enemy AI_Rate_Attack_Target
+ * rates best for a ranged (ranged 1) or melee attack (*order ACTION_NONE). *order ACTION_NO_CAST on entry: no cast.
  * Returns the target, 99 to summon, else -1.
  * Changed in CP 1.60 (IW068): a unit with Illusions Immunity may attack invisible enemies.
  * Changed in CP 1.60 (IW069): between targets rated alike a unit attacks the one with fewer hit
@@ -580,7 +587,7 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
                 value++;
         }
         if (value < 9) {
-            *order = 109;
+            *order = ACTION_SUMMON_DEMONS;
             done = 1;
             target = 99;
         }
@@ -591,7 +598,7 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
         target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             best = 30;
-            *order = 104;
+            *order = ACTION_DOOM_BOLT;
         }
     }
     /* Fire Ball Spell, rated 16 less the target's Defense against it */
@@ -599,8 +606,8 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
         spell = SPELL_FIREBALL;
         target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
-            best = 16 - Battle_Unit_Defense(target, 31, 33, 0, 2);
-            *order = 105;
+            best = 16 - Battle_Unit_Defense(target, RANGED_FIREBALL, ABILITY_FIRE_IMMUNITY | ABILITY_MAGIC_IMMUNITY, 0, REALM_CHAOS);
+            *order = ACTION_FIREBALL;
         }
     }
     /* Healing Spell */
@@ -610,10 +617,10 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
         if (target > -1) {
             done = 1;
             /* BUG: a computer unit with Healing Spell (as Priests have) spends it, heals no one and does
-               nothing else this turn. It is cleared here for order 106, which AI_Carry_Out_Battle_Unit_Order
+               nothing else this turn. It is cleared here for ACTION_HEALING, which AI_Carry_Out_Battle_Unit_Order
                does not carry out. Fixed in CP 1.60 (IW063). */
             battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ ABILITY_HEALING_SPELL;
-            *order = 106;
+            *order = ACTION_HEALING;
         }
     }
     /* Web Spell */
@@ -622,7 +629,7 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
         target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
         if (target > -1) {
             done = 1;
-            *order = 110;
+            *order = ACTION_WEB;
         }
     }
     /* a hero's spell from the item in its first slot, while it has charges */
@@ -638,13 +645,14 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
             target = Pick_Combat_Spell_Target(spell, battle_units[unit].owner, &spell_x, &spell_y);
             if (target > -1) {
                 done = 1;
-                *order = 107;
+                *order = ACTION_ITEM_SPELL;
             }
         }
     }
     /* a caster casts, the likelier the weaker its Range */
-    if (battle_units[unit].mana > 2 && !done && *order != 333 && battle_units[unit].range - 5 <= Roll_Die(15)) {
-        *order = 108;
+    if (battle_units[unit].mana > 2 && !done && *order != ACTION_NO_CAST
+        && battle_units[unit].range - 5 <= Roll_Die(15)) {
+        *order = ACTION_CAST;
         done = 1;
     }
     if (!done) {
@@ -690,12 +698,12 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
                         if (best < value)
                             best = value;
                         target = i;
-                        *order = 0;
+                        *order = ACTION_NONE;
                     }
                 } else if (best < value) {
                     best = value;
                     target = i;
-                    *order = 0;
+                    *order = ACTION_NONE;
                 }
             } else if (value >= best) {
                 /* a tie: fight the one with more hit points left */
@@ -705,12 +713,12 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
                     if (hits > target_hits) {
                         best = value;
                         target = i;
-                        *order = 0;
+                        *order = ACTION_NONE;
                     }
                 } else {
                     best = value;
                     target = i;
-                    *order = 0;
+                    *order = ACTION_NONE;
                 }
             }
         }

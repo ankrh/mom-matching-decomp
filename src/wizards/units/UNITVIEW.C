@@ -468,8 +468,10 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
                   battle_unit->melee_bonus, battle_unit->melee_penalty);
         Draw_String(indent + unit_view_x + 8, unit_view_y + 58, "Range");
         /* only rocks (10s), missiles (20s) and magical attacks (30s) show icons */
-        if (battle_unit->ranged_attack_type != RANGED_NONE && (battle_unit->ranged_attack_type / 10 == 1 ||
-            battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3)) {
+        if (battle_unit->ranged_attack_type != RANGED_NONE
+            && (battle_unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS ||
+            battle_unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
+                || battle_unit->ranged_attack_type / 10 == RANGED_KIND_MAGIC)) {
             Get_Range_Icon(battle_unit->ranged_attack_type, &icon);
             Draw_Stat_Icons(indent + unit_view_x + 49, unit_view_y + 58, icon, battle_unit->range, icons_per_row,
                       battle_unit->range_bonus, battle_unit->range_penalty);
@@ -780,7 +782,7 @@ void far Get_Movement_Icon(int movement_flags, register int *icon)
     int move_icon = 11;
     /* one test per flag bit, even those that keep the walking icon: the game's code has each */
     if (movement_flags & 0) move_icon = 11;
-    else if (movement_flags & 1) move_icon = 11;
+    else if (movement_flags & ABILITY_WALKING) move_icon = 11;
     else if (movement_flags & ABILITY_SAILING) move_icon = 13;
     else if (movement_flags & ABILITY_FLYING) move_icon = 12;
     else if (movement_flags & ABILITY_SWIMMING) move_icon = 13;
@@ -1014,9 +1016,11 @@ void far Get_Range_Icon(int ranged_attack_type, int *icon)
 {
     switch (ranged_attack_type) {
     case RANGED_THROWN: *icon = 8; break;
-    case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: *icon = 1; break;
+    case RANGED_LIGHTNING: case RANGED_FIREBALL: case RANGED_ILLUSION: case RANGED_DEATH_BOLT:
+    case RANGED_ICE_BOLT: case RANGED_HOLY: case RANGED_DARK_ELF: case RANGED_SPRITE:
+    case RANGED_NATURE: *icon = 1; break;
     case RANGED_FIRE_BREATH: case RANGED_LIGHTNING_BREATH: case RANGED_STONING_GAZE: *icon = 7; break;
-    case RANGED_ROCK: case 11: case 21: case 22: *icon = 6; break;
+    case RANGED_ROCK: case RANGED_CANNON: case RANGED_SLING: case RANGED_MISSILE_22: *icon = 6; break;
     default: *icon = 5; break;
     }
 }

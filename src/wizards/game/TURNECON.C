@@ -1,8 +1,6 @@
 #include "GLOBALS.H"
 char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city, 6 with an Animists' Guild); 66 once a Healer healed it */
 char unused_CA6A[10];
-char unit_limit_message_lbx[8] = "message";
-char must_disband_units_text[] = ". You must disband some units if you wish to build or summon any more.";
 
 /* Recomputes the economy of every city (Update_City_Economy): when a game is loaded, when the human
    chooses a tax rate, and at the start and end of each turn. */
@@ -113,10 +111,10 @@ void far Advance_City_Production(int city)
                     city_list[city].producing = PRODUCING_COMPUTER_CHOOSES;
                 }
             } else if (city_list[city].owner == 0) {
-                Load_LBX_Records_To_Buffer(unit_limit_message_lbx, 0, message_buffer, 66, 1, 150);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 66, 1, 150);
                 Far_String_Copy(city_name, 0, &city_list[city]);
                 strcat(message_buffer, city_name);
-                strcat(message_buffer, must_disband_units_text);
+                strcat(message_buffer, ". You must disband some units if you wish to build or summon any more.");
                 Show_Warning(message_buffer);
                 if (city_list[city].owner == 0 && grand_vizier == 0) {
                     city_list[city].producing = BUILDING_TRADE_GOODS;
@@ -1330,8 +1328,8 @@ void far Volcanoes_To_Mountains(void)
     for (plane = 0; plane < 2; plane++) {
         for (x = 0; x < 60; x++) {
             for (y = 0; y < 40; y++) {
-                terrain = square_terrain[plane][y][x] % 0x2FA;    /* Myrror's tiles are Arcanus's + 0x2FA */
-                if (terrain == 0xB3 /* Volcano */ && Roll_Die(100) < 3) {
+                terrain = square_terrain[plane][y][x] % NUM_TERRAINS;    /* Myrror's tiles are Arcanus's + NUM_TERRAINS */
+                if (terrain == TERRAIN_VOLCANO && Roll_Die(100) < 3) {
                     Change_Square_To_Mountain(x, y, plane);
                 }
             }

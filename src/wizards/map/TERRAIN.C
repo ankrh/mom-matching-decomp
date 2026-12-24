@@ -1,8 +1,8 @@
 #include "GLOBALS.H"
 int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbour mask; 0 desert/tundra, 1 mountain/hills */
-int grasslands_terrains[3] = {75, 162, 172};    /* read at 1-2 by a Roll_Die(2) roll */
-int forest_terrains[3] = {173, 163, 183};    /* read at 1-3 by a Roll_Die(3) roll; [3] is the next array's 184 */
-int desert_terrains[4] = {184, 174, 175, 175};    /* read at 1-3 by a Roll_Die(3) roll */
+int grasslands_terrains[3] = {0x4B, TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS_2};    /* read at 1-2 by a Roll_Die(2) roll */
+int forest_terrains[3] = {TERRAIN_GRASSLANDS_3, TERRAIN_FOREST, TERRAIN_FOREST_2};    /* read at 1-3 by a Roll_Die(3) roll; [3] is the next array's TERRAIN_FOREST_3 */
+int desert_terrains[4] = {TERRAIN_FOREST_3, TERRAIN_DESERT_2, TERRAIN_DESERT_3, TERRAIN_DESERT_3};    /* read at 1-3 by a Roll_Die(3) roll */
 
 /*
  * Turns a square into a Volcano (Raise Volcano, Armageddon) owned by `player`, whose number + 1
@@ -14,7 +14,7 @@ void far Change_Square_To_Volcano(int x, int y, int plane, int player)
        Volcano changes keeps its old terrain's movement costs. square_movement_costs is filled from
        the terrain only when the world is made (Set_Square_Movement_Costs), and neither this nor the
        other Change_Square_To_ routines update it. Fixed in CP 1.60 (W818FIX). */
-    square_terrain[plane][y][x] = 0xB3;    /* Volcano */
+    square_terrain[plane][y][x] = TERRAIN_VOLCANO;
     square_flags[plane][y][x] = square_flags[plane][y][x] | (player + 1);
     Fit_Terrain_Around_Square(x, y, plane);
     square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0x2F;    /* as written: overwritten at once */
@@ -65,7 +65,7 @@ void far Change_Square_To_Forest(int x, int y, int plane)
 {
     /* LATENT BUG: on one roll in three, Change Terrain would turn Grasslands into whatever tile
        follows forest_terrains. Roll_Die(3) gives 1 to 3, and forest_terrains[3] is past the array's
-       end; nothing shows because the word there, desert_terrains[0], 184, is a Forest tile. Fixed
+       end; nothing shows because the word there, desert_terrains[0], TERRAIN_FOREST_3, is a Forest tile. Fixed
        in CP 1.60 (W818FIX). */
     square_terrain[plane][y][x] = forest_terrains[Roll_Die(3)];
     Fit_Terrain_Around_Square(x, y, plane);
@@ -82,7 +82,7 @@ void far Unused_Change_Square_To_Desert(int x, int y, int plane)
    Change_Square_To_Grasslands does. */
 void far Change_Square_To_Mountain(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = 0xA4;    /* Mountain */
+    square_terrain[plane][y][x] = TERRAIN_MOUNTAIN;
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
@@ -90,7 +90,7 @@ void far Change_Square_To_Mountain(int x, int y, int plane)
    Change_Square_To_Grasslands does. */
 void far Change_Square_To_Hills(int x, int y, int plane)
 {
-    square_terrain[plane][y][x] = 0xAB;    /* Hills */
+    square_terrain[plane][y][x] = TERRAIN_HILLS;
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
@@ -141,9 +141,9 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
         if (Terrain_Class(x - 1, y + 1, plane) != 3) mask += 0x40;
         if (Terrain_Class(x - 1, y, plane) != 3) mask += 0x80;
         if (mask > 0) {
-            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + 0x122;
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + TERRAIN_FIRST_DESERT_EDGE - TERRAIN_FIRST_SHORE;
         } else {
-            square_terrain[plane][y][x] = 0xA5;
+            square_terrain[plane][y][x] = TERRAIN_DESERT;
         }
     }
     if (Terrain_Class(x, y, plane) == 6) {    /* Tundra: likewise */
@@ -157,9 +157,9 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
         if (Terrain_Class(x - 1, y + 1, plane) != 6) mask += 0x40;
         if (Terrain_Class(x - 1, y, plane) != 6) mask += 0x80;
         if (mask > 0) {
-            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + 0x258;
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + TERRAIN_FIRST_TUNDRA_EDGE - TERRAIN_FIRST_SHORE;
         } else {
-            square_terrain[plane][y][x] = 0xB5;
+            square_terrain[plane][y][x] = TERRAIN_TUNDRA_2;
         }
     }
     if (Terrain_Class(x, y, plane) == 5) {    /* Mountain: the mask is of the like neighbours */
@@ -175,11 +175,11 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
         if (mask > 0) {
             square_terrain[plane][y][x] = terrain_type_tables[1][mask];
         } else {
-            square_terrain[plane][y][x] = 0xA4;
+            square_terrain[plane][y][x] = TERRAIN_MOUNTAIN;
         }
     }
     Map_EMM_Data();
-    if (Terrain_Class(x, y, plane) == 4) {    /* Hills: likewise, each tile 0x10 past the Mountain one */
+    if (Terrain_Class(x, y, plane) == 4) {    /* Hills: likewise, by the Mountain tiles of the same mask */
         mask = 0;
         if (Terrain_Class(x - 1, y - 1, plane) == 4) mask += 1;
         if (Terrain_Class(x, y - 1, plane) == 4) mask += 2;
@@ -190,13 +190,13 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
         if (Terrain_Class(x - 1, y + 1, plane) == 4) mask += 0x40;
         if (Terrain_Class(x - 1, y, plane) == 4) mask += 0x80;
         if (mask > 0) {
-            if (terrain_type_tables[1][mask] >= 0x103) {
-                square_terrain[plane][y][x] = terrain_type_tables[1][mask] + 0x10;
+            if (terrain_type_tables[1][mask] >= TERRAIN_FIRST_MOUNTAIN_EDGE) {
+                square_terrain[plane][y][x] = terrain_type_tables[1][mask] + TERRAIN_FIRST_HILLS_EDGE - TERRAIN_FIRST_MOUNTAIN_EDGE;
             } else {    /* apart from the else below, as written: merged, the code differs */
-                square_terrain[plane][y][x] = 0xAB;
+                square_terrain[plane][y][x] = TERRAIN_HILLS;
             }
         } else {
-            square_terrain[plane][y][x] = 0xAB;
+            square_terrain[plane][y][x] = TERRAIN_HILLS;
         }
     }
 }
@@ -223,41 +223,41 @@ int far Terrain_Class(int x, int y, int plane)
     if (y >= 40) {
         return 0;
     }
-    terrain = square_terrain[plane][y][x] % 762;
-    if (terrain >= 0x25A) return 6;
-    if (terrain == 1) return 2;
-    if (terrain >= 0x1D9) return 1;
-    if (terrain >= 0x1D4) return 2;
-    if (terrain >= 0x1C4) return 1;
-    if (terrain >= 0x124) return 3;
-    if (terrain >= 0x113) return 4;
-    if (terrain >= 0x103) return 5;
-    if (terrain >= 0xE9) return 2;
-    if (terrain >= 0xC5) return 1;
-    if (terrain >= 0xB9) return 2;
-    if (terrain < 0xA2) return 1;
+    terrain = square_terrain[plane][y][x] % NUM_TERRAINS;
+    if (terrain >= TERRAIN_FIRST_TUNDRA_EDGE) return 6;
+    if (terrain == TERRAIN_GRASSLANDS_5) return 2;
+    if (terrain >= TERRAIN_FIRST_RIVER_MOUTH_3) return 1;
+    if (terrain >= TERRAIN_FIRST_RIVER_3) return 2;
+    if (terrain >= TERRAIN_FIRST_RIVER_MOUTH_2) return 1;
+    if (terrain >= TERRAIN_FIRST_DESERT_EDGE) return 3;
+    if (terrain >= TERRAIN_FIRST_HILLS_EDGE) return 4;
+    if (terrain >= TERRAIN_FIRST_MOUNTAIN_EDGE) return 5;
+    if (terrain >= TERRAIN_FIRST_RIVER_2) return 2;
+    if (terrain >= TERRAIN_FIRST_RIVER_MOUTH) return 1;
+    if (terrain >= TERRAIN_FIRST_RIVER) return 2;
+    if (terrain < TERRAIN_GRASSLANDS) return 1;
     switch (terrain) {
-    case 0xA2: case 0xAC: case 0xAD: case 0xB4:
+    case TERRAIN_GRASSLANDS: case TERRAIN_GRASSLANDS_2: case TERRAIN_GRASSLANDS_3: case TERRAIN_GRASSLANDS_4:
         return 2;
-    case 0xA3: case 0xB7: case 0xB8:
+    case TERRAIN_FOREST: case TERRAIN_FOREST_2: case TERRAIN_FOREST_3:
         return 2;
-    case 0xA4:
+    case TERRAIN_MOUNTAIN:
         return 5;
-    case 0xA5: case 0xAE: case 0xAF: case 0xB0:
+    case TERRAIN_DESERT: case TERRAIN_DESERT_2: case TERRAIN_DESERT_3: case TERRAIN_DESERT_4:
         return 3;
-    case 0xA6: case 0xB1: case 0xB2:
+    case TERRAIN_SWAMP: case TERRAIN_SWAMP_2: case TERRAIN_SWAMP_3:
         return 2;
-    case 0xA7: case 0xB5: case 0xB6:
+    case TERRAIN_TUNDRA: case TERRAIN_TUNDRA_2: case TERRAIN_TUNDRA_3:
         return 6;
-    case 0xA8:    /* cases of one class return apart, as written: merged, the code differs */
+    case TERRAIN_SORCERY_NODE:    /* cases of one class return apart, as written: merged, the code differs */
         return 0;
-    case 0xA9:
+    case TERRAIN_NATURE_NODE:
         return 0;
-    case 0xAA:
+    case TERRAIN_CHAOS_NODE:
         return 0;
-    case 0xB3:
+    case TERRAIN_VOLCANO:
         return 0;
-    case 0xAB:
+    case TERRAIN_HILLS:
         return 4;
     }
     return 0;

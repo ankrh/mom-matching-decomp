@@ -513,7 +513,7 @@ int far Spell_Research_Bonus(int player, int spell)
     realm = spell_data[spell].realm;
     if (wizard_records[player].sage_master > 0)
         bonus += 25;
-    if (wizard_records[player].conjurer > 0 && spell_data[spell].type == 0)  /* summoning */
+    if (wizard_records[player].conjurer > 0 && spell_data[spell].type == SPELL_TYPE_SUMMONING)
         bonus += 25;
     switch (realm) {
     case REALM_CHAOS:
