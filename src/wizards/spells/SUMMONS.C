@@ -450,6 +450,9 @@ int far Check_Plane_Shift(int x, int y, int plane)
         if (move_types[MOVE_TYPE_SWIMMING] > 0 || move_types[MOVE_TYPE_SAILING] > 0 || move_types[MOVE_TYPE_FLYING] > 0)
             result = PLANE_SHIFT_ALLOWED;
     }
+    /* BUG: Plane Shift can put a group in an enemy city that has no garrison, or on a node or lair whose
+       monsters are not beaten, where it stands without having taken the city or fought. Only units on the
+       square are looked for, not cities, nodes or lairs. */
     other_count = 0;
     List_Square_Units(x, y, other_plane, &other_count, other_units);
     if (other_count > 0) {

@@ -2504,6 +2504,11 @@ int far Place_Neutral_Cities(int plane)
         city_list[city_count].population = Roll_Die(4) + (game_difficulty + 1) / 3 + 1;
         if (game_difficulty > DIFFICULTY_NORMAL && Roll_Die(5) == 1)
             city_list[city_count].population = Roll_Die(10) + (game_difficulty + 1) / 3;
+        /* BUG: a neutral city founded with 2 or 3 thousand people is called an Outpost, has no garrison, and
+           vanishes from the map when a wizard takes it. The size is population / 4, not (population + 3) / 4 as
+           everywhere else, so it is CITY_OUTPOST here, and the garrison below is a quarter of the population of
+           each kind, none; Resolve_Group_Attack removes a captured city of that size. A city of 5 to 7, 9 to 11
+           and so on likewise starts a size too small, until it grows. */
         city_list[city_count].size = city_list[city_count].population / 4;
         city_list[city_count].num_buildings = 0;
         /* no city spells */
@@ -2572,6 +2577,10 @@ int far Place_Neutral_Cities(int plane)
         for (i = 1; i <= BUILDING_CITY_WALLS; i++) {
             if (city_list[city_count].buildings[i] == BUILT) {
                 if (building_data[i].building_1_or_terrain > BUILDING_TERRAIN_NONE) {
+                    /* LATENT BUG: a building that needs a terrain would be kept or dropped by what lies past the
+                       city's buildings, not by the other building it needs. building_1_or_terrain is then the
+                       terrain, not a building, and building_2 should be looked at. None of the buildings given
+                       above needs a terrain. */
                     if (city_list[city_count].buildings[building_data[i].building_1_or_terrain] == NOT_BUILT)
                         city_list[city_count].buildings[i] = NOT_BUILT;
                 } else if (city_list[city_count].buildings[building_data[i].building_1_or_terrain] == NOT_BUILT ||
