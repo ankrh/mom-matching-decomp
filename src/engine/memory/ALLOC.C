@@ -4,14 +4,14 @@
  */
 #include <dos.h>
 #include "GLOBALS.H"
-unsigned near_buffer_saved_used;
+unsigned near_buffer_saved_used; /* the mark Near_Allocate_Undo frees back to */
 char near_buffer[100];
 char near_number_text[20];
 char near_number_text2[30];
 char near_number_text3[4250];
 void far *last_far_alloc;
 char unused_alloc_bytes[4] = {0};
-unsigned near_buffer_used = NEAR_TEXT_SIZE;
+unsigned near_buffer_used = NEAR_TEXT_SIZE; /* bytes from its start */
 
 /* Marks how far the near buffer is used, for Near_Allocate_Undo to return to. */
 void far Near_Allocate_Mark(void)

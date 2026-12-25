@@ -5,7 +5,7 @@
 int unused_C03E;
 int unused_C040;
 int restart_group_move; /* 1: the group's next move clears group_move_started */
-int group_move_started;
+int group_move_started; /* always 0 */
 int unused_control_1;
 int unused_control_2;
 int unused_control_3;

@@ -3,8 +3,8 @@
  * specials, roads and units; and building the minimap and the Cartographer's map.
  */
 #include "GLOBALS.H"
-int saved_map_x;
-int saved_map_redraw_countdown;
+int saved_map_x; /* last_map_x, set aside by Save_Map_Draw_State */
+int saved_map_redraw_countdown; /* map_redraw_countdown, set aside likewise */
 int redraw_all_squares;         /* 1 draws every square of the map window, 0 only animated tiles */
 int warped_node_picture;
 int scratch_picture;         /* segment of a 70-paragraph picture, copied and recolored before drawing */

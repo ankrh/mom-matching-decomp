@@ -9,7 +9,7 @@ char unused_C9F8[2];
 int num_wizard_enchantments[NUM_PLAYERS]; /* by wizard: how many global enchantments they hold */
 int *wizard_enchantments[4]; /* [wizard - 1]: their part of active_enchantment_spells */
 char unused_CA0E[2];
-int max_additional_power;
+int max_additional_power; /* the most the slider may add */
 int spell_strength; /* cost plus extra power; also the global spell screen's stage (0-119) and the points a
                        target wizard loses */
 int animation_frame;

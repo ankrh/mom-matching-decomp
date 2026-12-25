@@ -2,15 +2,17 @@
  * The Chancellor's report and the End of Turn Summary, on a scroll.
  */
 #include "GLOBALS.H"
+#define EVENT_REPORT_HEIGHT 127  /* of the text the scroll shows at once */
+
 int scroll_down_arrow_pic;
 int scroll_up_arrow_pic;
 int report_scroll_pic;
-int report_scroll_down_steps;
-int report_min_bottom;
-int report_view_height;
-int report_text_top;
-int report_text_height;
-int report_scroll_y;
+int report_scroll_down_steps; /* counts scroll steps, for nothing */
+int report_min_bottom; /* y the combat report's text reaches at least */
+int report_view_height; /* of the part of the text shown */
+int report_text_top; /* screen y, unscrolled */
+int report_text_height; /* of all the text */
+int report_scroll_y; /* added to the text's y: 0 at its top, else negative */
 
 /*
  * The event report's redraw routine: copies the shown page to the back page and draws the scroll's
@@ -20,8 +22,8 @@ void far Draw_Event_Report_Arrows(void)
 {
     Copy_Shown_Page_To_Back_Page();
     if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
-    /* -report_text_height + 127: 127 - report_text_height compiles differently */
-    if (report_scroll_y > -report_text_height + 127) Draw_Picture(156, 172, scroll_down_arrow_pic);
+    /* the sum, as EVENT_REPORT_HEIGHT - report_text_height compiles differently */
+    if (report_scroll_y > -report_text_height + EVENT_REPORT_HEIGHT) Draw_Picture(156, 172, scroll_down_arrow_pic);
 }
 
 /* Loads the event report's scroll and its up and down arrows from SCROLL.LBX into the screen space. */
@@ -108,7 +110,7 @@ int far Run_Chancellor_Screen(int from_advisor)
     if (global_spells_dissipated > 0) num_sections++;
     report_view_height = num_lines * 7 + num_sections * 12;
     report_text_height = report_view_height;
-    if (report_view_height > 127) report_view_height = 127;
+    if (report_view_height > EVENT_REPORT_HEIGHT) report_view_height = EVENT_REPORT_HEIGHT;
     report_text_top = 99 - report_view_height / 2 + 2;
     Clear_Controls();
     Open_EMM_Animation("scroll", 2);
@@ -124,7 +126,7 @@ int far Run_Chancellor_Screen(int from_advisor)
     Copy_Shown_Page_To_Back_Page();
     Set_Redraw_Routine(Draw_Event_Report_Arrows, 1);
     done = 0;
-    if (report_text_height > 127) {
+    if (report_text_height > EVENT_REPORT_HEIGHT) {
         scroll_up_area = Add_Click_Area(28, 9, 288, 25, "U", -1);
         scroll_down_area = Add_Click_Area(28, 170, 288, 190, "D", -1);
     } else { scroll_up_area = NO_CONTROL; scroll_down_area = NO_CONTROL; }  /* no scrolling: matches no input */
@@ -146,17 +148,19 @@ int far Run_Chancellor_Screen(int from_advisor)
                 Set_Window(0, 22, SCREEN_WIDTH - 1, 176);
                 Draw_Turn_Event_Report(from_advisor); Reset_Window(); Draw_EMM_Animation();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
-                if (report_scroll_y > -report_text_height + 127) Draw_Picture(156, 172, scroll_down_arrow_pic);
+                if (report_scroll_y > -report_text_height + EVENT_REPORT_HEIGHT)
+                    Draw_Picture(156, 172, scroll_down_arrow_pic);
                 Show_Back_Page(); Wait_Ticks_After_Mark(2);
             }
             Copy_Shown_Page_To_Back_Page();
         }
-        if (input == scroll_down_area && report_scroll_y > -report_text_height + 127) {
+        if (input == scroll_down_area && report_scroll_y > -report_text_height + EVENT_REPORT_HEIGHT) {
             Play_Click_Sound_2(); Open_EMM_Animation("Scroll", 4);
-            for (i = 0; i < 5 && report_scroll_y > -report_text_height + 127; i++) {
+            for (i = 0; i < 5 && report_scroll_y > -report_text_height + EVENT_REPORT_HEIGHT; i++) {
                 Mark_Time();
                 report_scroll_y = report_scroll_y - 6;
-                if (report_scroll_y < -report_text_height + 127) report_scroll_y = -report_text_height + 127;
+                if (report_scroll_y < -report_text_height + EVENT_REPORT_HEIGHT)
+                    report_scroll_y = -report_text_height + EVENT_REPORT_HEIGHT;
                 else  /* counts the steps scrolled down, mod 7; nothing reads it */
                     report_scroll_down_steps = (report_scroll_down_steps + 1) % 7;
                 Set_Draw_To_Back_Page(); Reset_Map_Draw(); Redraw_Main_Screen();
@@ -167,7 +171,8 @@ int far Run_Chancellor_Screen(int from_advisor)
                 Set_Window(0, 22, SCREEN_WIDTH - 1, 176);
                 Draw_Turn_Event_Report(from_advisor); Reset_Window(); Draw_EMM_Animation();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
-                if (report_scroll_y > -report_text_height + 127) Draw_Picture(156, 172, scroll_down_arrow_pic);
+                if (report_scroll_y > -report_text_height + EVENT_REPORT_HEIGHT)
+                    Draw_Picture(156, 172, scroll_down_arrow_pic);
                 Show_Back_Page(); Wait_Ticks_After_Mark(2);
             }
             Copy_Shown_Page_To_Back_Page();

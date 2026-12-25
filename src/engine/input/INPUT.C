@@ -9,44 +9,44 @@ int click_button;
 int click_y;
 int click_x;
 char text_field_buffer[30];
-int input_delay;
+int input_delay; /* calls of Get_Input still to skip */
 int keyboard_pointer_y;
 int keyboard_pointer_x;
-int cursor_hotspot;
-int saved_control_count;
-int control_count;
+int cursor_hotspot; /* from the pointer's position to the point the cursor points at, in x and y */
+int saved_control_count; /* while Wait_For_Input sets the controls aside */
+int control_count; /* the table's next free entry; entry 0 is none */
 void (far *saved_redraw_routine)(void);
 void (far *redraw_routine)(void);   /* the screen's redraw routine, called by Call_Redraw_Routine */
 struct Control far *control_table;
-int redraw_on = 0;
+int redraw_on = 0; /* 1: redraw_routine is called for each frame */
 int last_hotkey_control = 0;
-int mouse_input = 0;
+int mouse_input = 0; /* 0: the keyboard moves the pointer, else the mouse */
 int highlighted_control = -1;
-int pressed_text_x_offset = 1;
-int pressed_text_y_offset = -1;
+int pressed_text_x_offset = 1; /* moves a pressed button's label */
+int pressed_text_y_offset = -1; /* moves a pressed button's label */
 int list_title_help_entry = HELP_NONE;
-int list_active = 0;
-int redraw_ticks = 2;
+int list_active = 0; /* 1: a list is waiting for a pick */
+int redraw_ticks = 2; /* timer ticks a frame lasts */
 struct Mouse_Region mouse_setup_region = {0, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0};
 int pressed_control = 0;
-int list_hover_selects = 1;
-int list_scrolls = 0;
+int list_hover_selects = 1; /* 1: moving over an entry selects it */
+int list_scrolls = 0; /* 1: the list is longer than the rows shown */
 int list_color_set_1 = 0;
-int list_scroll = 0;
-int cancel_disabled = 0;
-int return_on_press = 0;
+int list_scroll = 0; /* the keyboard moved past the last row (1) or the first (-1), 0 neither */
+int cancel_disabled = 0; /* 1: Esc and a right-click do not leave a screen */
+int return_on_press = 0; /* 1: a control is picked when pressed, not when released */
 char unused_not_in_use_text[12] = "NOT IN USE";
-int text_entry_cursor = 0;
-int cursor_blink_count = 0;
-int cursor_shown = 0;
-int text_field_active = 0;
-int show_control_outlines = 0;
-int show_help_outlines = 0;
+int text_entry_cursor = 0; /* a text entry's cursor: its place in the text */
+int cursor_blink_count = 0; /* frames, 0 to 3; the text cursor shows in the last two */
+int cursor_shown = 0; /* 1: the text cursor's blink is at its shown half */
+int text_field_active = 0; /* 1: a text field is being typed in */
+int show_control_outlines = 0; /* debug key: outlines the controls */
+int show_help_outlines = 0; /* debug key: outlines the help regions */
 int text_field_control = -1;
-int recorder_mode = 0;
+int recorder_mode = 0; /* 1 recording, -1 playing back, 0 neither */
 int unused_recorder_setting = 0;
-int recorder_ready = 0;
-int help_regions_on = 0;
+int recorder_ready = 0; /* 1: the recorder has a buffer */
+int help_regions_on = 0; /* 1: a right-click shows a help region's entry */
 int help_region_count = 0;
 int key_string_control = 0;
 

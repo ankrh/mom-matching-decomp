@@ -8,7 +8,7 @@ int lbx_num_entries;
 int lbx_second_header;  /* 1 if the open LBX's header was read at offset 0x200, 0 if at 0 */
 int lbx_header_seg;  /* segment of the open LBX's header, its first 512 bytes */
 char lbx_open_name[16];
-int lbx_header_allocated = 0;
+int lbx_header_allocated = 0; /* 1: the header buffer has been allocated */
 int lbx_file_handle = -1;  /* -1 when no LBX is open */
 int lbx_header_mode = 0;  /* 2 makes every LBX load read the first header (at 0); never set, so always 0 */
 /* directory prefixed to NAME.LBX when it does not open as is; "" for none, and so always, since

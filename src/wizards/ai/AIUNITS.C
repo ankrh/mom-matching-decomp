@@ -4,10 +4,10 @@
  */
 #include "GLOBALS.H"
 signed char *ai_landmass_status;   /* this player's ai_landmass_plans status on the current plane, by landmass */
-signed char *ai_landmass_target_y;
-signed char *ai_landmass_target_x;
-int ai_water_crosser_min_strength;
-int ai_strongest_min_strength;
+signed char *ai_landmass_target_y; /* as ai_landmass_status, the square its units gather at */
+signed char *ai_landmass_target_x; /* as ai_landmass_status, the square its units gather at */
+int ai_water_crosser_min_strength; /* the weakest listed */
+int ai_strongest_min_strength; /* the weakest listed */
 int ai_num_water_crossers;
 int ai_num_strongest;
 int ai_water_crosser_strengths[MAX_STACK_UNITS];          /* Unit_Rating / 10 */
@@ -18,8 +18,8 @@ int ai_water_crosser_slots[MAX_STACK_UNITS];          /* slot within the group *
 int ai_strongest_slots[MAX_STACK_UNITS];          /* slot within the group */
 int ai_water_crosser_units[9];          /* unit_list index */
 int ai_strongest_units[9];          /* unit_list index */
-int ai_units_at_target;
-int ai_units_to_target;
+int ai_units_at_target; /* the player's units on the landmass's target square */
+int ai_units_to_target; /* its units under orders to go there */
 int ai_target_group_size;             /* game_turn / 30 + 2, at most 9 */
 int unused_D490;
 char unused_D492[2];
@@ -121,7 +121,7 @@ int far AI_Send_Strongest_To_Target(int landmass_arg, int plane, int player)
         ai_landmass_plans[plane][player].status[landmass] != LANDMASS_TO_SETTLE &&
         ai_units_at_target + ai_units_to_target + ai_num_strongest < ai_target_group_size)
         return 0;
-    max_units = 9 - ai_units_to_target;
+    max_units = MAX_STACK_UNITS - ai_units_to_target;
     for (i = 0; i < max_units && i < ai_num_strongest; i++) {
         group = ai_strongest_groups[i];
         slot = ai_strongest_slots[i];
@@ -1207,9 +1207,9 @@ void far AI_List_Landmass_Groups(int player, int landmass, int plane)
     for (i = 0; i < unit_count; i++) {
         /* BUG: once the computer has 80 groups on a landmass, its further units are left out even
            where they stand with a group already listed: they get no orders with it, and those at
-           the target are not counted. The ai_num_groups < 80 test, which only a new group needs,
+           the target are not counted. The test of ai_num_groups, which only a new group needs,
            stops every unit after the 80th group. Fixed in CP 1.60 (W549AI). */
-        if (ai_num_groups < 80 && unit_list[i].owner == player) {
+        if (ai_num_groups < MAX_AI_GROUPS && unit_list[i].owner == player) {
             unit_plane = unit_list[i].plane;
             if (unit_plane == plane) {
                 x = unit_list[i].x;

@@ -16,7 +16,7 @@ int ok_control;
 int selected_saved_game;
 int selected_save_slot;
 int load_game_control;
-int load_screen_fade_in;
+int load_screen_fade_in; /* 1: the screen has yet to fade in */
 int load_game_button_disabled;
 int save_slot_highlight;
 int num_saved_game_slots;

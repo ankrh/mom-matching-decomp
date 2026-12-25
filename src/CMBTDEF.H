@@ -8,10 +8,10 @@ int defender_spell_threat;
 char unused_9288[12];
 int combat_target_idx;  /* city_list index (city) or lair_sites index (lair) */
 int combat_target_type;  /* a COMBAT_TARGET_ constant */
-int mouse_tile_shown;
+int mouse_tile_shown; /* 1: the square under the pointer is outlined */
 int mouse_tile_x;
 int mouse_tile_y;
-int active_tile_shown;
+int active_tile_shown; /* 1: the active unit's square is outlined */
 int active_tile_x;
 int active_tile_y;
 struct Combat_Map far *combat_map;

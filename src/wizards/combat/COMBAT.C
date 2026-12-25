@@ -2,15 +2,15 @@
  * A combat the human player fights on the combat map, from its opening to its last turn.
  */
 #include "GLOBALS.H"
-int units_immobilized;
-int wizard_city_combat;
+int units_immobilized; /* 1 until one of the human's units can move this turn */
+int wizard_city_combat; /* 1: over a wizard's city, which the computer never flees */
 char combat_city_name[14];
 int collateral_damage; /* +1 per turn per attacker unit inside the city, +5 per vortex there; doubled, the %
                           chance each townsfolk dies */
 int silent_sound; /* SOUNDFX entry 106, played to stop the sound playing */
 int combat_music;
-int defender_sees_invisible;
-int attacker_sees_invisible;
+int defender_sees_invisible; /* 1: a unit of its sees invisible ones */
+int attacker_sees_invisible; /* 1: a unit of its sees invisible ones */
 int combat_cancel_button;
 int combat_info_button_disabled;
 int combat_flee_button_disabled;
@@ -18,13 +18,13 @@ int unused_combat_auto_disabled;
 int combat_done_button_disabled;
 int combat_wait_button_disabled;
 int combat_spell_button_disabled;
-int computer_side_moved;
-int auto_combat;
-int computer_side;
-int human_side;
-int wizard_can_cast;
-int first_defender_enchantment_icon;
-int first_attacker_enchantment_icon;
+int computer_side_moved; /* 1: the computer has taken its half of this turn */
+int auto_combat; /* 1: the computer gives the human's orders too */
+int computer_side; /* the player number of the side the computer plays */
+int human_side; /* the human's player number */
+int wizard_can_cast; /* 1: the human wizard has not cast a spell this turn */
+int first_defender_enchantment_icon; /* index of the first one shown, as they scroll */
+int first_attacker_enchantment_icon; /* index of the first one shown, as they scroll */
 int combat_opponent; /* the side not human_player's; 5 neutral (Monsters or Raiders), 6 none */
 int defender_enchantment_controls[15];
 int attacker_enchantment_controls[15];
@@ -36,8 +36,8 @@ int num_defender_enchantment_icons;
 int defender_enchantment_icons[15][2]; /* {picture, help entry} */
 int attacker_enchantment_icons[15][2]; /* {picture, help entry} */
 int combat_enchantment_icons[NUM_COMBAT_WIDE / 2]; /* by COMBAT_WIDE_ constant / 2 */
-int combat_turn;
-int no_unit_can_move;
+int combat_turn; /* from 0; past 50 the attacker withdraws */
+int no_unit_can_move; /* 1: none of the human's units can move any more this turn */
 int combat_terrain; /* COMBAT_TERRAIN_ constants */
 struct Mouse_Region *combat_mouse_region;
 signed char *combat_grid[22]; /* [y][x]: battle unit on the square, -1 reachable, -2 not, NOT_A_UNIT a wall to attack */
@@ -48,11 +48,11 @@ int combat_auto_button;
 int combat_done_button;
 int combat_wait_button;
 int combat_spell_button;
-int active_battle_unit;
-int combat_defender;
-int combat_attacker;
+int active_battle_unit; /* the unit awaiting orders, a battle_units index */
+int combat_defender; /* player number */
+int combat_attacker; /* player number */
 int num_battle_units;
-int mouse_battle_unit;
+int mouse_battle_unit; /* the unit under the pointer, -1 none */
 /* [pair of combat_wide_enchantments entries]: {combat_enchantment_icons index, help entry} */
 int combat_enchantment_icon_table[15][2] = {
     {0, 600},

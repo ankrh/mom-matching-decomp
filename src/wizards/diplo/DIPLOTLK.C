@@ -3,8 +3,8 @@
  * diplomacy of the computer wizards among themselves.
  */
 #include "GLOBALS.H"
-int war_target;
-int reply_gold;
+int war_target; /* the wizard the human asks it to go to war with */
+int reply_gold; /* the message's amount of gold */
 int reply_spell;
 int *right_relation_images;
 int *left_relation_images;
@@ -15,14 +15,14 @@ int wizard_music_2;     /* the angry wizard's */
 int wizard_music_1;     /* the pleased wizard's */
 char unused_C3DA[2];
 int diplomacy_background;
-int drawn_portrait_mood;
+int drawn_portrait_mood; /* the mood drawn last, -1 none yet */
 int portrait_mood;     /* 0-2 portrait appearing, then 3 or 4 (MOODWIZ frame 0 or 1) */
-char *message_cache;
+char *message_cache; /* message text already loaded */
 unsigned char *message_text;
-int requested_target;
-int proposal_message;
+int requested_target; /* the wizard that a request to break an alliance or go to war is about */
+int proposal_message; /* the wizard's proposal, shown after its greeting */
 int message_variant;     /* 0-14; -1 picks a variant and reloads the message */
-int cur_message;
+int cur_message; /* MESSAGE_ constants */
 int diplomacy_mode;     /* DIPLOMACY_ constants */
 char *menu_options[7];
 int diplomacy_wizard;
