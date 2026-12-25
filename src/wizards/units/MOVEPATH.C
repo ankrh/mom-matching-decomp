@@ -130,7 +130,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         /* LATENT BUG: in a road-building group whose units had different turns left, a unit listed
            after one still building would finish the road on its square and drop its order, though
            the road goes on. num_steps, the path's length, is overwritten with 0 or 1 after each unit,
-           so after one that stays the next finds it 0; but path_mode 2 comes only from
+           so after one that stays the next finds it 0; but PATH_ROAD comes only from
            Continue_Group_Move, whose List_Units_Ordered_To groups only units with lead_unit's
            road_turns_left. */
         step = 1;
@@ -558,10 +558,9 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
  * Marks on a path map's move costs the squares a player's group of group_size units moving from
  * (from_x, from_y) to (dest_x, dest_y) cannot enter (-1): the neutral player's units, those of a
  * wizard whose relations toward it are -40 or more or that outnumber it, own groups it would make
- * larger than 9, standing
- * lairs and other wizards' cities, all but the destination. An own group's square costs 2 when
- * own transports at a sea destination have room for its units (heroes and units that fly or swim
- * need none). num_to_carry, from List_Units_Needing_Transport, is unused.
+ * larger than 9, standing lairs and other wizards' cities, all but the destination. An own group's
+ * square costs 2 when own transports at a sea destination have room for its units (heroes and units
+ * that fly or swim need none). num_to_carry, from List_Units_Needing_Transport, is unused.
  * Changed in CP 1.60 (W308AI, W365AI): a wizard's group, the human player's too, never plans its
  * path through another wizard's units short of its destination; only the neutral player's units may
  * be pathed through.

@@ -428,6 +428,10 @@ int far Check_Planar_Travel(int lead_unit, int plane)
         if (move_types[MOVE_TYPE_SWIMMING] > 0 || move_types[MOVE_TYPE_SAILING] > 0 || move_types[MOVE_TYPE_FLYING] > 0)
             result = PLANAR_TRAVEL_ALLOWED;
     }
+    /* BUG: a ship can go through its city's Astral Gate, or by Planar Travel, onto dry land on the
+       other plane. Only a square of water is tested against the group's move types, where
+       Group_Can_Change_Planes_At, for the computer players, also bars ships that do not fly from
+       land. */
     if (result == PLANAR_TRAVEL_ALLOWED) {
         x = unit_list[unit].x;
         y = unit_list[unit].y;

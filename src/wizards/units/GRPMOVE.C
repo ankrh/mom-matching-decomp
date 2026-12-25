@@ -603,7 +603,7 @@ int far Check_Purify_Action(int count, int *group_units)
 
 /* Offers Meld when one of the count units has Meld With Node and the first
    stands on a node: one not its wizard's unless it is Warped, its wizard's own only for a Guardian
-   Spirit (spell_data[129]'s unit) and while no Guardian Spirit holds it; returns 1 if so. */
+   Spirit and while no Guardian Spirit holds it; returns 1 if so. */
 int far Check_Meld_Action(int count, int *group_units)
 {
     int unit, type, owner, has_meld, node, has_guardian_spirit;
@@ -637,6 +637,9 @@ int far Check_Meld_Action(int count, int *group_units)
                     special_action = SPECIAL_ACTION_MELD;
                 return 1;
             } else {
+                /* BUG: a Guardian Spirit on its own wizard's Warped node is offered Meld, but the
+                   button does nothing. Only another owner's node is tested for NODE_WARPED above,
+                   and Meld_Spirit_Of_Group melds no unit with a Warped node. */
                 if (magic_nodes[node].flags & NODE_GUARDIAN_SPIRIT)
                     return 0;
                 else if (has_guardian_spirit == 1) {
@@ -719,7 +722,7 @@ int far Meld_Spirit_Of_Group(int count, int *group_units)
     Remove_Unit(melder, REMOVE_DISMISSED);
 }
 
-/* At a turn's end advances the Purify orders (8): a unit without Purify loses its order;
+/* At a turn's end advances the Purify orders: a unit without Purify loses its order;
    each group's purifiers add up their turns so far (dest_x) and count one more, and when the sum
    reaches 4 the square's Corruption ends and they are done. Under Time Stop only its caster's. */
 void far Advance_Purify_Orders(void)
@@ -783,7 +786,7 @@ void far Advance_Purify_Orders(void)
     }
 }
 
-/* Returns 1 if human_player has a unit without a standing order (patrol 1, go to 3 or purify 8),
+/* Returns 1 if human_player has a unit without a standing order (Patrol, Go To or Purify),
    0 if all of them have one; the turn then ends by itself only in the first case. */
 int far Any_Unit_Without_Standing_Order(void)
 {
