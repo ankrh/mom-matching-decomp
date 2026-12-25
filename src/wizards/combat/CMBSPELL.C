@@ -445,10 +445,10 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
                 Draw_Picture_To_Bitmap(spell_screen_pictures[i], realm_bar_pictures[i]);
             }
         }
-        for (i = 0; i < 12; i++) {
+        for (i = 0; i < SPELLS_PER_PAGE * 2; i++) {
             if (spell_fields[i] != input)
                 continue;
-            if (i < 6) {
+            if (i < SPELLS_PER_PAGE) {
                 if (spell_book_pages[cur_spell_book_page].num_spells > i) {
                     Play_Click_Sound();
                     picked_slot = i;
@@ -456,9 +456,9 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
                 } else
                     spell = -1;
             } else {
-                if (spell_book_pages[cur_spell_book_page + 1].num_spells > i - 6) {
+                if (spell_book_pages[cur_spell_book_page + 1].num_spells > i - SPELLS_PER_PAGE) {
                     Play_Click_Sound();
-                    spell = spell_book_pages[cur_spell_book_page + 1].spells[i - 6];
+                    spell = spell_book_pages[cur_spell_book_page + 1].spells[i - SPELLS_PER_PAGE];
                     picked_slot = i;
                 } else
                     spell = -1;

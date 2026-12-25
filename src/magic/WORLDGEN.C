@@ -823,7 +823,7 @@ void far Place_Nodes(void)
     int grid_x, grid_y, x, y;
     int node, other;
 
-    for (node = 0; node < 16; node++) {
+    for (node = 0; node < NUM_ARCANUS_NODES; node++) {
     retry_arcanus:
         grid_x = node % 5 * 12;
         grid_y = node / 5 * 10;

@@ -302,6 +302,9 @@ void far Init_Resumed_Game(void)
     Reset_Overland_View();
     if (game_difficulty == DIFFICULTY_INTRO)
         settings.random_events_enabled = 0;
+    /* Only the first 100 of the cache's MAX_CACHED_PATHS records are marked free here and in Init_Game_After_Load,
+       and only a record so marked is ever filled, so the rest hold what the EMS memory held before and are never used.
+       */
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;
     path_cache_idx = -1;

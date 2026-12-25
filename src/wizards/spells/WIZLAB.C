@@ -229,7 +229,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
     int num_choices;
     int notice_picture;
     char spell_name[20];
-    char colors[16];
+    char colors[COLOR_SET_BYTES];
     char description[SPELL_DESCRIPTION_SIZE];
     register int i, j;
 
@@ -333,7 +333,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
         Far_String_Copy(description, 0, spell_descriptions[side * 4 + j - 1]);
         Create_Blank_Bitmap(129, 37, work_picture_buf1);
         cost = Calculate_Spell_Cost(PLAYER_HUMAN, cur_spell, 0);
-        for (k = 0; k < 16; k++)
+        for (k = 0; k < COLOR_SET_BYTES; k++)
             colors[k] = 0xC6;
         Set_Font_Colors(7, colors);
         Far_String_Copy(spell_name, 0, spell_data[cur_spell].name);
@@ -621,7 +621,7 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
     int turns;
     long research;
     int desc_page; /* which page of spell_descriptions holds this page's descriptions: 0-1 open, 2-3 turned to */
-    char colors[16];
+    char colors[COLOR_SET_BYTES];
     char text[110];
     char buf[20];
 
@@ -631,16 +631,16 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
     if (desc_page > 2)
         desc_page = desc_page % 2 + 2;
     colors[0] = 0xB8;
-    for (i = 1; i < 16; i++)
+    for (i = 1; i < COLOR_SET_BYTES; i++)
         colors[i] = 0xBA;
     Create_Blank_Bitmap(129, 200, bitmap);
     for (i = 0; i < spell_book_pages[page].num_spells; i++) {
         if (spell_book_pages[page].spells[i] == wizard_records[PLAYER_HUMAN].researching_spell) {
-            for (j = 0; j < 16; j++)
+            for (j = 0; j < COLOR_SET_BYTES; j++)
                 colors[j] = 0xC6;
             Set_Font_Colors(4, colors);
         } else {
-            for (j = 0; j < 16; j++)
+            for (j = 0; j < COLOR_SET_BYTES; j++)
                 colors[j] = 0xBA;
             if (spell_book_pages[page].spells[i] < 0)
                 Set_Font_Colors(7, colors);
@@ -650,7 +650,7 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
         Far_String_Copy(buf, 0, spell_data[abs(spell_book_pages[page].spells[i])].name);
         Draw_String_To_Bitmap(0, i * 37 + 48, buf, bitmap);
         if (spell_book_pages[page].spells[i] == wizard_records[PLAYER_HUMAN].researching_spell) {
-            for (j = 0; j < 16; j++)
+            for (j = 0; j < COLOR_SET_BYTES; j++)
                 colors[j] = 0xC6;
             Set_Font_Colors(0, colors);
         } else {

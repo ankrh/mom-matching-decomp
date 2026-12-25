@@ -220,6 +220,7 @@ void far Init_Game_After_Load(void)
     Reset_Computer_Unit_Turns();
     Reset_Overland_View();
     if (game_difficulty == DIFFICULTY_INTRO) settings.random_events_enabled = 0;
+    /* only the first 100 of the cache's records, as in Init_Resumed_Game */
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;
     path_cache_idx = -1;

@@ -376,6 +376,8 @@ struct Preset_Wizard {
 #define NUM_WALL_SECTIONS 14 /* of a Wall of Fire or Darkness in combat */
 #define MAX_AREA_SQUARES 25  /* room for the 21 squares of a city's area */
 #define MAX_AI_TARGETS   25  /* the computer's, at a time */
+#define BARRING_WARDS    180 /* in path_x, by realm: 1 where that realm's Spell Ward bars a group */
+#define MAX_OPPONENTS    4   /* the wizards the player can meet */
 #define MAX_CACHED_STEPS 35  /* of a path in path_cache */
 #define MAX_CACHED_PATHS 140 /* in path_cache */
 #define MAX_VORTEXES     10
@@ -390,6 +392,16 @@ struct Preset_Wizard {
 #define NUM_CITY_NAMES   20   /* of each race, in CITYNAME.LBX */
 #define CITY_NAME_SIZE   14
 #define NUM_BREAKDOWN_ROWS 15 /* of a city resource, one per source */
+#define NUM_HERO_ABILITIES 23 /* of the tables of abilities a unit's view lists */
+#define NUM_LISTED_ABILITIES 15
+#define NUM_LISTED_IMMUNITIES 10
+#define NUM_SPELL_ABILITIES 8
+#define NUM_ATTACK_FLAGS 11
+#define NUM_CHAOS_CHANNEL_ABILITIES 3
+#define NUM_RANGED_ATTACK_ABILITIES 6
+#define NUM_LISTED_COMBAT_SPELLS 15
+#define NUM_ITEM_ENCHANTMENTS 21
+#define MAX_LISTED_ABILITIES 40  /* in a unit's view */
 #define ARMY_LIST_ROWS   6    /* of groups, shown at a time */
 #define CITY_LIST_ROWS   9    /* shown at a time */
 #define CITY_SPELL_ROWS  6    /* of a city's spells, shown at a time */
@@ -401,6 +413,7 @@ struct Preset_Wizard {
 #define NUM_PLAYERS      6   /* five wizards and the neutral player */
 #define NUM_PLANES       2
 #define NUM_NODES        30
+#define NUM_ARCANUS_NODES 16  /* the first ones; the rest are on Myrror */
 #define NUM_TOWERS       6
 #define NUM_LAIR_SITES   102
 #define UNIT_RECORDS     1009 /* in unit_list, MAX_UNITS and spare */
@@ -486,6 +499,7 @@ struct Preset_Wizard {
 
 #define SPELLS_PER_REALM 40  /* spell n of a realm is spell realm * 40 + n */
 #define SPELLS_PER_RARITY 10 /* common, uncommon, rare and very rare, in this order */
+#define NUM_RARITIES     4
 
 /* An entry of map_view_squares from this up is a city; below it, a unit. */
 #define MAP_VIEW_CITY 1000  /* plus its index in city_list */
@@ -915,6 +929,7 @@ struct Preset_Wizard {
 #define PICKS_ANY     2
 /* ability_icon_pictures: the unit view's ability icons, from SPECIAL.LBX and SPECIAL2. The tables of abilities give
    the others beside their names. */
+#define ITEM_POWER_ICON_MERGING 18  /* of item_power_pictures */
 #define ICON_TELEPORTING    0
 #define ICON_FORESTER       1
 #define ICON_MOUNTAINEER    2
@@ -1170,6 +1185,7 @@ struct Preset_Wizard {
 #define HELP_ON_UNDEAD               553
 #define HELP_ON_STASIS               554
 #define HELP_ON_CASTER               555
+#define HELP_ON_FIRST_EMPTY_ITEM_SLOT 577  /* in the unit view, by ITEM_SLOT_ constant - 1 */
 #define HELP_ON_FIRST_ITEM_SLOT      583
 #define HELP_ON_DISPELS_NON_SORCERY  612
 #define HELP_ON_DISPELS_NON_CHAOS    613
@@ -1952,11 +1968,11 @@ struct Unit_Spell {
 /* The list List_Unit_Abilities and List_Unit_Type_Abilities fill for the unit view and build
    screen: per entry its text, its unit enchantment, its picture and its help entry. */
 struct Ability_List {
-    char names[40][30];
-    long enchantments[40];  /* the unit enchantment's bit (dispellable); -1 other, -99 item or slot */
-    int pictures[40];
-    int help_entries[40];   /* HELP.LBX entry; a hero's item: its item_list index; negated for an empty hero
-                               item slot */
+    char names[MAX_LISTED_ABILITIES][30];
+    long enchantments[MAX_LISTED_ABILITIES];  /* the unit enchantment's bit (dispellable), or a LISTED_ constant */
+    int pictures[MAX_LISTED_ABILITIES];
+    int help_entries[MAX_LISTED_ABILITIES];   /* HELP.LBX entry; a hero's item: its item_list index;
+                                                 negated for an empty hero item slot */
 };
 /* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
    in memory) and page, offset in that page, palette record's offset, then two bytes saying how

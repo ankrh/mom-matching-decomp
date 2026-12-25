@@ -250,7 +250,7 @@ int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
     return barred;
 }
 
-/* Marks, in path_x[180..184] (which Show_Spell_Ward_Warning lists), each of city's Nature, Sorcery, Chaos,
+/* Marks, in path_x[BARRING_WARDS] on (which Show_Spell_Ward_Warning lists), each of city's Nature, Sorcery, Chaos,
    Life and Death Wards that bars one of the *num_units units: a fantastic unit of its realm, and
    for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's
    fantastic units to -1 in units. Returns 1 if any ward bars a unit, else 0. The last two
@@ -260,8 +260,8 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unus
     int count, barred, mutations;
     int i;
 
-    for (i = 0; i < 5; i++)
-        path_x[180 + i] = 0;
+    for (i = 0; i < NUM_BOOK_REALMS; i++)
+        path_x[BARRING_WARDS + i] = 0;
     count = *num_units;
     barred = 0;
     /* city spells 9..13 are the Nature, Sorcery, Chaos, Life and Death Wards; races 16..20 the
@@ -269,7 +269,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unus
     if (city_list[city].city_spells[CITY_SPELL_NATURE_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == RACE_NATURE) {
-                path_x[180] = 1;
+                path_x[BARRING_WARDS + REALM_NATURE] = 1;
                 barred = 1;
             }
         }
@@ -277,7 +277,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unus
     if (city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == RACE_SORCERY) {
-                path_x[181] = 1;
+                path_x[BARRING_WARDS + REALM_SORCERY] = 1;
                 barred = 1;
             }
         }
@@ -293,12 +293,12 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unus
                        charges, a unit -1 in its place, writing over the memory just before
                        unit_list. */
                     units[i] = -1;
-                    path_x[182] = 1;
+                    path_x[BARRING_WARDS + REALM_CHAOS] = 1;
                     barred = 1;
                 } else {
                     mutations = unit_list[units[i]].mutations;
                     if (mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS | MUTATION_FIRE_BREATH)) {
-                        path_x[182] = 1;
+                        path_x[BARRING_WARDS + REALM_CHAOS] = 1;
                         barred = 1;
                     }
                 }
@@ -308,7 +308,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unus
     if (city_list[city].city_spells[CITY_SPELL_LIFE_WARD] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1 && unit_types[unit_list[units[i]].unit_type].race == RACE_LIFE) {
-                path_x[183] = 1;
+                path_x[BARRING_WARDS + REALM_LIFE] = 1;
                 barred = 1;
             }
         }
@@ -318,12 +318,12 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unus
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == RACE_DEATH) {
                     units[i] = -1;
-                    path_x[184] = 1;
+                    path_x[BARRING_WARDS + REALM_DEATH] = 1;
                     barred = 1;
                 } else {
                     mutations = unit_list[units[i]].mutations;
                     if (mutations & MUTATION_UNDEAD) {
-                        path_x[184] = 1;
+                        path_x[BARRING_WARDS + REALM_DEATH] = 1;
                         barred = 1;
                     }
                 }
@@ -333,7 +333,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unus
     return barred;
 }
 
-/* Warns that the Spell Wards Find_Barring_Spell_Wards marked in path_x[180..184] keep the
+/* Warns that the Spell Wards Find_Barring_Spell_Wards marked in path_x[BARRING_WARDS] on keep the
    player's troops out of the city: "A Chaos Ward and Death Ward prevents your troops ...". */
 void far Show_Spell_Ward_Warning(void)
 {
@@ -341,15 +341,15 @@ void far Show_Spell_Ward_Warning(void)
     int listed;
 
     num_wards = 0;
-    for (i = 0; i < 5; i++)
-        if (path_x[180 + i])
+    for (i = 0; i < NUM_BOOK_REALMS; i++)
+        if (path_x[BARRING_WARDS + i])
             num_wards++;
     strcpy(message_buffer, "A ");
     listed = 0;
-    for (i = 0; i < 5; i++) {
-        if (path_x[180 + i]) {
+    for (i = 0; i < NUM_BOOK_REALMS; i++) {
+        if (path_x[BARRING_WARDS + i]) {
             Add_List_Separator(&listed, num_wards, message_buffer);
-            strcat(message_buffer, city_spell_names[9 + i]);
+            strcat(message_buffer, city_spell_names[CITY_SPELL_NATURE_WARD + i]);
         }
     }
     strcat(message_buffer, " prevents your troops from entering the city.");

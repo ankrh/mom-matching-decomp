@@ -99,9 +99,9 @@ void far List_Research_Candidates(int wizard, int *list)
         found = 0;
         for (index = 0; index < SPELLS_PER_REALM; index++) {
             if (found == 0) {
-                rarity = index / 10;
+                rarity = index / SPELLS_PER_RARITY;
             }
-            if (index / 10 > rarity) {
+            if (index / SPELLS_PER_RARITY > rarity) {
                 break;
             }
             if (wizard_records[wizard].spell_status[realm][index] == SPELL_STATUS_LEARNABLE) {
@@ -168,14 +168,14 @@ int far Random_Treasure_Spell(int player, int rarity)
         else if (wizard_records[player].spell_books[realm] == 2)
             num_rarities = 3;
         else
-            num_rarities = 4;
-        for (step = 0; step < 4 && found == 0; step++) {
-            roll = Roll_Die(10) - 1;
-            for (i = 0; i < 10 && found == 0; i++) {
+            num_rarities = NUM_RARITIES;
+        for (step = 0; step < NUM_RARITIES && found == 0; step++) {
+            roll = Roll_Die(SPELLS_PER_RARITY) - 1;
+            for (i = 0; i < SPELLS_PER_RARITY && found == 0; i++) {
                 if (realm == REALM_ARCANE)
                     spell = Roll_Die(11) - 1;   /* any Arcane spell but Summon Champion and Spell of Mastery */
                 else
-                    spell = (roll + i) % 10 + (rarity + step - 1) % num_rarities * 10;
+                    spell = (roll + i) % SPELLS_PER_RARITY + (rarity + step - 1) % num_rarities * SPELLS_PER_RARITY;
                 if (wizard_records[player].spell_status[realm][spell] != SPELL_STATUS_KNOWN) {
                     found = 1;
                     spell = realm * SPELLS_PER_REALM + spell + 1;
@@ -239,7 +239,7 @@ int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigne
         index = (i - 1) % SPELLS_PER_REALM;
         if (realm != REALM_ARCANE && (wizard_records[wizard].spell_books[realm] == 0 ||
             wizard_records[other_wizard].spell_books[realm] == 0)) {
-            i += 39;   /* skip the rest of the realm */
+            i += SPELLS_PER_REALM - 1;   /* skip the rest of the realm */
             continue;
         }
         if (wizard_records[other_wizard].spell_status[realm][index] != SPELL_STATUS_KNOWN ||
@@ -478,11 +478,12 @@ void far Add_Spell_Book(int wizard, int realm)
        creation make every spell of the realm learnable, so then nothing is added. Fixed in
        CP 1.60 (W170FIX). */
     if (num_books != 10) {
-        for (rarity = 0; rarity < 4; rarity++) {
+        for (rarity = 0; rarity < NUM_RARITIES; rarity++) {
             num_unknown = 0;
-            for (index = 0; index < 10; index++) {
-                if (wizard_records[wizard].spell_status[realm][index + rarity * 10] == SPELL_STATUS_UNKNOWN) {
-                    unknown[num_unknown] = index + rarity * 10;
+            for (index = 0; index < SPELLS_PER_RARITY; index++) {
+                if (wizard_records[wizard].spell_status[realm][index + rarity * SPELLS_PER_RARITY] ==
+                    SPELL_STATUS_UNKNOWN) {
+                    unknown[num_unknown] = index + rarity * SPELLS_PER_RARITY;
                     num_unknown++;
                 }
             }

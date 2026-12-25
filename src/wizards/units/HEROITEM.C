@@ -135,7 +135,7 @@ void far Run_Hero_Items_Screen(void)
         }
         /* left-click on a slot: take, place or swap the held item */
         for (i = 0; i < MAX_HIRED_HEROES; i++) {
-            for (j = 0; j < 3; j++) {
+            for (j = 0; j < NUM_HERO_ITEMS; j++) {
                 if (hero_item_slot_fields[i][j] == input) {
                     Play_Click_Sound();
                     Clear_Help_Regions();
@@ -485,7 +485,7 @@ void far Hero_Items_Add_Controls(void)
         if (wizard_records[PLAYER_HUMAN].heroes[i].unit_idx > -1) {
             Hero_Items_Hero_Rect(i, &x1, &y1, &x2, &y2);
             hero_portrait_fields[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
-            for (j = 0; j < 3; j++)
+            for (j = 0; j < NUM_HERO_ITEMS; j++)
                 hero_item_slot_fields[i][j] = Add_Click_Area(x1 + j * 29 + 40, y1 + 16, x1 + j * 29 + 61,
                     y1 + 33, "", -1);
         }

@@ -457,7 +457,7 @@ void far Draw_City_Screen(void)
     if (city_list[cur_city].research > 0)
         help_regions[6].help_entry = HELP_ON_CITY_RESEARCH;
     help_regions[7].help_entry = HELP_ON_CITY_ENCHANTMENTS;
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < CITY_SPELL_ROWS; i++)
         help_regions[i + 16].help_entry = HELP_NONE;
     if (num_shown_city_spells > 0) {
         help_regions[7].help_entry = HELP_NONE;

@@ -191,7 +191,7 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
     }
     /* "}" after a name marks the hero ability's super form (as in the unit
        view); amount stays -1 at a level where the ability does not grow */
-    for (i = 0; i < 23; i++) {
+    for (i = 0; i < NUM_HERO_ABILITIES; i++) {
         amount = -1;
         show_bonus = 1;
         ability = hero_stats[owner][hero_type].abilities & hero_abilities[i].flag;

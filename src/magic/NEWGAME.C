@@ -1913,7 +1913,7 @@ int far Select_Starting_Spells(void)
             for (i = 0; i < common_spell_picks[pick_row]; i++)
                 picked_spells[i] = default_spells[i];
             for (i = 0; i < uncommon_spell_picks[pick_row]; i++)
-                picked_spells[i + 10] = default_spells[i + 10];
+                picked_spells[i + SPELLS_PER_RARITY] = default_spells[i + SPELLS_PER_RARITY];
             for (i = 0; i < rare_spell_picks[pick_row]; i++)
                 picked_spells[i + 12] = default_spells[i + 12];
         }
@@ -1929,7 +1929,7 @@ int far Select_Starting_Spells(void)
             if (books_after_first > 0 && faded != 0 && input != 0) {
                 block = 0; /* the rarity's 10 controls in new_game_controls, as Add_Spell_Pick_Controls adds them */
                 pick_row = books_after_first - 1;
-                if (common_spell_picks[pick_row] > 0 && common_spell_picks[pick_row] < 10) {
+                if (common_spell_picks[pick_row] > 0 && common_spell_picks[pick_row] < SPELLS_PER_RARITY) {
                     for (i = 0; i < 2; i++) {
                         for (j = 0; j < 5; j++) {
                             spell = realm * SPELLS_PER_REALM + j + i * 5 + 1;
@@ -1964,16 +1964,16 @@ int far Select_Starting_Spells(void)
                             if (new_game_controls[j + i * 5 + block * SPELLS_PER_RARITY] == input) {
                                 found = 0;
                                 for (k = 0; k < uncommon_spell_picks[pick_row]; k++) {
-                                    if (picked_spells[k + 10] == spell && found == 0) {
-                                        picked_spells[k + 10] = SPELL_NONE;
+                                    if (picked_spells[k + SPELLS_PER_RARITY] == spell && found == 0) {
+                                        picked_spells[k + SPELLS_PER_RARITY] = SPELL_NONE;
                                         found = 1;
                                     }
                                 }
                                 if (found == 0) {
                                     for (k = 0; k < uncommon_spell_picks[pick_row]; k++) {
-                                        if ((picked_spells[k + 10] == SPELL_NONE && found == 0)
+                                        if ((picked_spells[k + SPELLS_PER_RARITY] == SPELL_NONE && found == 0)
                                             || uncommon_spell_picks[pick_row] == 1) {
-                                            picked_spells[k + 10] = spell;
+                                            picked_spells[k + SPELLS_PER_RARITY] = spell;
                                             found = 1;
                                         }
                                     }
@@ -2069,7 +2069,7 @@ void far Add_Spell_Pick_Controls(void)
         help_regions[i].help_entry = HELP_NONE;
     if (books_after_first > 0) {
         pick_row = books_after_first - 1;
-        if (common_spell_picks[pick_row] > 0 && common_spell_picks[pick_row] < 10) {
+        if (common_spell_picks[pick_row] > 0 && common_spell_picks[pick_row] < SPELLS_PER_RARITY) {
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     new_game_controls[control] = Add_Click_Area(i * 74 + 170, top + j * 7, i * 78 + 240,
@@ -2078,7 +2078,7 @@ void far Add_Spell_Pick_Controls(void)
                 }
             }
             /* help entries numbered as the spells are: realm * 40 + 1 on for the commons */
-            for (i = 0; i < 10; i++)
+            for (i = 0; i < SPELLS_PER_RARITY; i++)
                 help_regions[i + block * SPELLS_PER_RARITY].help_entry = realm * SPELLS_PER_REALM + i + 1;
             block++;
         }
@@ -2091,7 +2091,7 @@ void far Add_Spell_Pick_Controls(void)
                     control++;
                 }
             }
-            for (i = 0; i < 10; i++)
+            for (i = 0; i < SPELLS_PER_RARITY; i++)
                 help_regions[i + block * SPELLS_PER_RARITY].help_entry = realm * SPELLS_PER_REALM + i
                     + SPELLS_PER_RARITY + 1;
             block++;
@@ -2105,7 +2105,7 @@ void far Add_Spell_Pick_Controls(void)
                     control++;
                 }
             }
-            for (i = 0; i < 10; i++)
+            for (i = 0; i < SPELLS_PER_RARITY; i++)
                 help_regions[i + block * SPELLS_PER_RARITY].help_entry = realm * SPELLS_PER_REALM + i
                     + SPELLS_PER_RARITY * 2 + 1;
             block++;
@@ -2259,14 +2259,14 @@ void far Draw_Spell_Pick_Lists(void)
     if (books_after_first > 0) {
         pick_row = books_after_first - 1;
         /* the slot past the last pick allowed is cleared, dropping a pick fewer books no longer give */
-        if (common_spell_picks[pick_row] < 10)
+        if (common_spell_picks[pick_row] < SPELLS_PER_RARITY)
             picked_spells[common_spell_picks[pick_row]] = SPELL_NONE;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < SPELLS_PER_RARITY; i++) {
             unmarked_picks[i] = picked_spells[i];
             if (unmarked_picks[i] == SPELL_NONE)
                 unmarked_picks[i] = -1;
         }
-        if (common_spell_picks[pick_row] > 0 && common_spell_picks[pick_row] < 10) {
+        if (common_spell_picks[pick_row] > 0 && common_spell_picks[pick_row] < SPELLS_PER_RARITY) {
             picks_left += common_spell_picks[pick_row];
             strcpy(text, rarity_names[0]);
             strcat(text, ": ");
@@ -2308,7 +2308,7 @@ void far Draw_Spell_Pick_Lists(void)
         if (uncommon_spell_picks[pick_row] < 2)
             picked_spells[uncommon_spell_picks[pick_row] + 10] = SPELL_NONE;
         for (i = 0; i < 2; i++) {
-            unmarked_picks[i] = picked_spells[i + 10];
+            unmarked_picks[i] = picked_spells[i + SPELLS_PER_RARITY];
             if (unmarked_picks[i] == SPELL_NONE)
                 unmarked_picks[i] = -1;
         }

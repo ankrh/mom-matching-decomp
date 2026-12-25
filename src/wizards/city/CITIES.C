@@ -196,7 +196,7 @@ void far Draw_City_View_Screen(void)
             break;
         }
     }
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < CITY_SPELL_ROWS; i++) {
         help_regions[i + 5].help_entry = HELP_NONE;
     }
     if (num_shown_city_spells > 0) {

@@ -75,7 +75,7 @@ void far Draw_Hall_Of_Fame(void)
     int x;
     char space[2];
     int percent;
-    char colors[16];
+    char colors[COLOR_SET_BYTES];
     int i;
     int y;
 
@@ -108,7 +108,7 @@ void far Draw_Hall_Of_Fame(void)
     strcat(text_buf, space);
     strcat(text_buf, "Fame");
     Draw_String_Centered(160, 7, text_buf);
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < COLOR_SET_BYTES; i++)
         colors[i] = 0xB3;
     colors[0] = 0xF6;
     Set_Font_Colors(2, colors);

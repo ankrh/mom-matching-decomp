@@ -358,12 +358,12 @@ int far Build_Combat_Spell_Book(int caster)
         }
     }
     Count_Spell_Book_Groups();
-    n = (num_city_spell_or_death + 5) / 6;
-    n += (num_special_or_chaos + 5) / 6;
-    n += (num_summoning_or_arcane + 5) / 6;
-    n += (num_enchantment_or_life + 5) / 6;
-    n += (num_unit_spell_or_nature + 5) / 6;
-    n += (num_combat_spell_or_sorcery + 5) / 6;
+    n = (num_city_spell_or_death + SPELLS_PER_PAGE - 1) / SPELLS_PER_PAGE;
+    n += (num_special_or_chaos + SPELLS_PER_PAGE - 1) / SPELLS_PER_PAGE;
+    n += (num_summoning_or_arcane + SPELLS_PER_PAGE - 1) / SPELLS_PER_PAGE;
+    n += (num_enchantment_or_life + SPELLS_PER_PAGE - 1) / SPELLS_PER_PAGE;
+    n += (num_unit_spell_or_nature + SPELLS_PER_PAGE - 1) / SPELLS_PER_PAGE;
+    n += (num_combat_spell_or_sorcery + SPELLS_PER_PAGE - 1) / SPELLS_PER_PAGE;
     /* the pages reuse the combat path buffer */
     spell_book_pages = (struct Spell_Book_Page *)combat_path_from_cells;
     for (i = 0; i < n + 3; i++) {

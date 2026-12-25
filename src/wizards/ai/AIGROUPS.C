@@ -1472,7 +1472,7 @@ void far AI_Choose_Target_Landmass(int player)
             case LANDMASS_AVOID:
             case LANDMASS_STAGING:
                 /* kept while it holds a city of the enemy, else of the neutrals or a hostile wizard */
-                for (i = 0; i < 6; i++)
+                for (i = 0; i < NUM_PLAYERS; i++)
                     cities[i] = 0;
                 for (i = 0; i < city_count; i++) {
                     /* BUG: a computer wizard can keep attacking a landmass for a city on the other
@@ -1491,7 +1491,7 @@ void far AI_Choose_Target_Landmass(int player)
                         rechoose = 0;
                 } else {
                     rechoose = 1;
-                    if (cities[5] > 0) {
+                    if (cities[PLAYER_NEUTRAL] > 0) {
                         rechoose = 0;
                     } else {
                         for (i = 0; i < num_players && rechoose == 1; i++) {

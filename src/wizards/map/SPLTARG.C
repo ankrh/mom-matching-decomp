@@ -90,6 +90,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
             Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
             Set_Spell_Target_Mouse_Regions();
         }
+        /* a click on the map picks what stands there, if it is of the kind the spell needs */
         if (input == map_grid_control) {
             valid = 0;
             if (spell_target_kind == TARGET_NODE) {
@@ -175,7 +176,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                             done = 1;
                             break;
                         case TARGET_FRIENDLY_UNIT:
-                            /* a unit (here and in case 2): picked from its group's list, which may be cancelled */
+                            /* a unit (here and for TARGET_ENEMY_UNIT): picked from its group's list, which
+                               may be cancelled */
                             x = map_grid_col * 20;
                             y = map_grid_row * 18 + 20;
                             spell_target = Show_Group_List(occupant, 1, x, y);
@@ -234,6 +236,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                 done = Set_Spell_Target_Square(map_grid_col, map_grid_row);
             }
         }
+        /* a click on the minimap moves the map view */
         if (abs(input) == minimap_control) {
             Play_Click_Sound();
             Get_Minimap_Origin(&x, &y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, 58, 30);

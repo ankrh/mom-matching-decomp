@@ -99,6 +99,7 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
     int unit_type;
     int i;
 
+    /* best: the costliest item that suits the slot, by its place in the pool, -1 if none */
     count = *pool_count;
     for (slot = 0; slot < NUM_HERO_ITEMS; slot++) {
         unit_type = unit_list[wizard_records[player].heroes[hero_idx].unit_idx].unit_type;

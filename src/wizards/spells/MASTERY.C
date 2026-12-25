@@ -49,11 +49,11 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
     int h;
     int wizard_x;
     int effect_x;
-    char font_colors[16];
+    char font_colors[COLOR_SET_BYTES];
     int i;
     register int lift;
 
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < COLOR_SET_BYTES; i++)
         font_colors[i] = 5;
     Restore_Back_Page_From_Page_2();
     Reset_Picture_Frame(wizard_picture);

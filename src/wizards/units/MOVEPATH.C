@@ -10,7 +10,7 @@ int unused_attack_defender; /* the attacked unit, or the city's owner, or 5 for 
 int unused_attack_lead_unit;
 signed char path_move_costs[120]; /* per path step: halves of a move, or turns when building a road */
 signed char path_y[120];
-signed char path_x[186]; /* [180..184]: 1 where each of the five Spell Wards barred entry */
+signed char path_x[186]; /* from BARRING_WARDS on: 1 where each of the five Spell Wards barred entry */
 
 /*
  * Moves a player's group of num_units units toward (dest_x, dest_y) as far as its moves go (path_mode, a

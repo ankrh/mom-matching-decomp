@@ -3,7 +3,7 @@
  * them.
  */
 #include "GLOBALS.H"
-struct Hero_Ability hero_abilities[23] = {
+struct Hero_Ability hero_abilities[NUM_HERO_ABILITIES] = {
     {HERO_LEADERSHIP, 43, 515},
     {HERO_SUPER_LEADERSHIP, 43, 515},
     {HERO_LEGENDARY, 45, 516},
@@ -28,7 +28,7 @@ struct Hero_Ability hero_abilities[23] = {
     {HERO_CHARMED, 59, 525},
     {HERO_NOBLE, 60, 526}
 };
-struct Unit_Ability ability_table[15] = {
+struct Unit_Ability ability_table[NUM_LISTED_ABILITIES] = {
     {"Large Shield", ABILITY_LARGE_SHIELD, 14, 396},
     {"Plane Shift", ABILITY_PLANE_SHIFT, 4, 397},
     {"Wall Crusher", ABILITY_WALL_CRUSHER, 15, 398},
@@ -45,7 +45,7 @@ struct Unit_Ability ability_table[15] = {
     {"Purify", ABILITY_PURIFY, 25, 409},
     {"Negate First Strike", ABILITY_NEGATE_FIRST_STRIKE, 48, 410}
 };
-struct Unit_Ability immunity_table[10] = {
+struct Unit_Ability immunity_table[NUM_LISTED_IMMUNITIES] = {
     {"Lucky", ABILITY_LUCKY, 127, 411},
     {"Poison Immunity", ABILITY_POISON_IMMUNITY, 5, 412},
     {"Fire Immunity", ABILITY_FIRE_IMMUNITY, 6, 413},
@@ -57,7 +57,7 @@ struct Unit_Ability immunity_table[10] = {
     {"Magic Immunity", ABILITY_MAGIC_IMMUNITY, 12, 419},
     {"Death Immunity", ABILITY_DEATH_IMMUNITY, 49, 420}
 };
-struct Unit_Ability spell_ability_table[8] = {
+struct Unit_Ability spell_ability_table[NUM_SPELL_ABILITIES] = {
     {"Healing Spell", ABILITY_HEALING_SPELL, 38, 421},
     {"Fire Ball Spell", ABILITY_FIREBALL_SPELL, 39, 422},
     {"Doombolt Spell", ABILITY_DOOM_BOLT_SPELL, 41, 423},
@@ -67,7 +67,7 @@ struct Unit_Ability spell_ability_table[8] = {
     {"Resistance To All", ABILITY_RESISTANCE_TO_ALL, 33, 427},
     {"Holy Bonus", ABILITY_HOLY_BONUS, 34, 428}
 };
-struct Unit_Ability attack_flag_table[11] = {
+struct Unit_Ability attack_flag_table[NUM_ATTACK_FLAGS] = {
     {"Armor Piercing", ABILITY_ARMOR_PIERCING, 28, 429},
     {"First Strike", ABILITY_FIRST_STRIKE, 29, 430},
     {"Poison", ABILITY_POISON, 30, 431},
@@ -80,12 +80,12 @@ struct Unit_Ability attack_flag_table[11] = {
     {"Power Drain", ABILITY_POWER_DRAIN, 142, 438},
     {"Dispel Evil", ABILITY_DISPEL_EVIL, 133, 439}
 };
-struct Chaos_Channel_Ability chaos_channel_abilities[3] = {
+struct Chaos_Channel_Ability chaos_channel_abilities[NUM_CHAOS_CHANNEL_ABILITIES] = {
     {"Chaos Channel", MUTATION_DEMON_SKIN, 62, 440},
     {"Chaos Channel", MUTATION_DEMON_WINGS, 63, 441},
     {"Chaos Channel", MUTATION_FIRE_BREATH, 64, 442}
 };
-struct Ranged_Attack_Ability ranged_attack_abilities[6] = {
+struct Ranged_Attack_Ability ranged_attack_abilities[NUM_RANGED_ATTACK_ABILITIES] = {
     {"Thrown", RANGED_THROWN, 130, 443},
     {"Fire Breath", RANGED_FIRE_BREATH, 138, 444},
     {"Lightning", RANGED_LIGHTNING_BREATH, 137, 445},
@@ -93,7 +93,7 @@ struct Ranged_Attack_Ability ranged_attack_abilities[6] = {
     {"Doom Gaze", RANGED_DOOM_GAZE, 134, 447},
     {"Death Gaze", RANGED_DEATH_GAZE, 135, 448}
 };
-struct Unit_Spell unit_enchantment_table[32] = {
+struct Unit_Spell unit_enchantment_table[NUM_UNIT_ENCHANTMENTS] = {
     {"Immolation", ENCHANTMENT_IMMOLATION, 117, 449},
     {"Guardian Wind", ENCHANTMENT_GUARDIAN_WIND, 118, 450},
     {"Berserk", ENCHANTMENT_BERSERK, 128, 451},
@@ -127,7 +127,7 @@ struct Unit_Spell unit_enchantment_table[32] = {
     {"Righteousness", ENCHANTMENT_RIGHTEOUSNESS, 93, 479},
     {"Invulnerability", ENCHANTMENT_INVULNERABILITY, 94, 480}
 };
-struct Unit_Spell combat_spell_table[15] = {
+struct Unit_Spell combat_spell_table[NUM_LISTED_COMBAT_SPELLS] = {
     {"Vertigo", COMBAT_SPELL_VERTIGO, 101, 481},
     {"Confusion", COMBAT_SPELL_CONFUSION, 111, 482},
     {"Whirlwind", COMBAT_SPELL_WHIRLWIND, 112, 483},
@@ -144,7 +144,7 @@ struct Unit_Spell combat_spell_table[15] = {
     {"Creature Binding", COMBAT_SPELL_CREATURE_BINDING, 100, 494},
     {"Posession", COMBAT_SPELL_POSSESSION, 98, 495}
 };
-struct Unit_Spell item_enchantment_table[21] = {
+struct Unit_Spell item_enchantment_table[NUM_ITEM_ENCHANTMENTS] = {
     {"Magic Immunity", POWER_MAGIC_IMMUNITY, 0, 556},
     {"Regenerate", POWER_REGENERATION, 1, 557},
     {"Haste", POWER_HASTE, 2, 558},
@@ -165,7 +165,7 @@ struct Unit_Spell item_enchantment_table[21] = {
     {"Resist Magic", POWER_RESIST_MAGIC, 17, 573},
     {"Guardian Wind", POWER_GUARDIAN_WIND, 21, 574},
     {"Giant Strength", POWER_GIANT_STRENGTH, 20, 575},
-    {"Merging", POWER_MERGING, 18, 576}
+    {"Merging", POWER_MERGING, ITEM_POWER_ICON_MERGING, 576}
 };
 /* by level: Recruit to Ultra Elite, then Champion */
 char *unit_level_names[NUM_LEVELS] = {"Recruit", "Regular", "Veteran", "Elite", "Ultra Elite", "Champion"};
@@ -247,11 +247,12 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                 strcpy(list->names[n], "");
                 list->enchantments[n] = LISTED_ITEM_SLOT;
                 list->pictures[n] = unit_view_item_slot_pictures[wizard_records[owner].heroes[hero].item_slots[i] - 1];
-                list->help_entries[n] = -(wizard_records[owner].heroes[hero].item_slots[i] + 576);
+                list->help_entries[n] = -(wizard_records[owner].heroes[hero].item_slots[i] +
+                    (HELP_ON_FIRST_EMPTY_ITEM_SLOT - 1));
             }
             n++;
         }
-        for (i = 0; i < 21; i++) {
+        for (i = 0; i < NUM_ITEM_ENCHANTMENTS; i++) {
             if (battle_unit->item_enchantments & item_enchantment_table[i].flag) {
                 strcpy(list->names[n], item_enchantment_table[i].name);
                 list->enchantments[n] = LISTED_ABILITY;
@@ -260,7 +261,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
                 n++;
             }
         }
-        for (i = 0; i < 23; i++) {
+        for (i = 0; i < NUM_HERO_ABILITIES; i++) {
             hero_ability = hero_stats[owner][type].abilities & hero_abilities[i].flag;
             if (hero_ability) {
                 switch (hero_ability) {
@@ -447,6 +448,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
+    /* then the abilities and spells every unit can have */
     if (battle_unit->to_hit != 0) {
         value = battle_unit->to_hit;
         itoa(value, buf, 10);
@@ -485,7 +487,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     if (battle_unit->movement_flags & ABILITY_MERGING) {
         strcpy(list->names[n], "Merging");
         list->enchantments[n] = LISTED_ABILITY;
-        list->pictures[n] = item_power_pictures[18];
+        list->pictures[n] = item_power_pictures[ITEM_POWER_ICON_MERGING];
         list->help_entries[n] = HELP_ON_MERGING;
         n++;
     }
@@ -518,7 +520,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
-    for (i = 0; i < 15 && n < 39; i++) {
+    for (i = 0; i < NUM_LISTED_ABILITIES && n < MAX_LISTED_ABILITIES - 1; i++) {
         if (battle_unit->abilities & ability_table[i].flag) {
             strcpy(list->names[n], ability_table[i].name);
             list->enchantments[n] = LISTED_ABILITY;
@@ -565,7 +567,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         list->help_entries[n] = HELP_ON_CASTER;
         n++;
     }
-    for (i = 0; i < 10 && n < 39; i++) {
+    for (i = 0; i < NUM_LISTED_IMMUNITIES && n < MAX_LISTED_ABILITIES - 1; i++) {
         if (unit_types[type].immunities & immunity_table[i].flag) {
             strcpy(list->names[n], immunity_table[i].name);
             list->enchantments[n] = LISTED_ABILITY;
@@ -574,7 +576,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
-    for (i = 0; i < 8 && n < 39; i++) {
+    for (i = 0; i < NUM_SPELL_ABILITIES && n < MAX_LISTED_ABILITIES - 1; i++) {
         if (spell_ability_table[i].flag & battle_unit->spell_abilities) {
             strcpy(list->names[n], spell_ability_table[i].name);
             list->enchantments[n] = LISTED_ABILITY;
@@ -583,7 +585,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
-    for (i = 0; i < 11 && n < 39; i++) {
+    for (i = 0; i < NUM_ATTACK_FLAGS && n < MAX_LISTED_ABILITIES - 1; i++) {
         if (battle_unit->attack_flags & attack_flag_table[i].flag) {
             strcpy(list->names[n], attack_flag_table[i].name);
             if (attack_flag_table[i].flag == ABILITY_POISON) {
@@ -604,10 +606,10 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             n++;
         }
     }
-    /* a Thrown, Breath or Gaze attack with its strength; a gaze that the target resists (Stoning
-       103, Death 105) with ability_strength instead; Doom Gaze 104 (Chaos Spawn) also lists
-       the Death and Stoning Gazes on either side of it in the table */
-    for (i = 0; i < 6 && n < 39; i++) {
+    /* a Thrown, Breath or Gaze attack with its strength; a gaze that the target resists (Stoning, Death)
+       with ability_strength instead; Doom Gaze (Chaos Spawn) also lists the Death and Stoning Gazes on
+       either side of it in the table */
+    for (i = 0; i < NUM_RANGED_ATTACK_ABILITIES && n < MAX_LISTED_ABILITIES - 1; i++) {
         if (battle_unit->ranged_attack_type == ranged_attack_abilities[i].ranged_attack_type) {
             strcpy(list->names[n], ranged_attack_abilities[i].name);
             value = battle_unit->range;
@@ -644,7 +646,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
             }
         }
     }
-    for (i = 0; i < 15 && n < 39; i++) {
+    for (i = 0; i < NUM_LISTED_COMBAT_SPELLS && n < MAX_LISTED_ABILITIES - 1; i++) {
         if (battle_unit->combat_spells & combat_spell_table[i].flag) {
             strcpy(list->names[n], combat_spell_table[i].name);
             list->enchantments[n] = LISTED_ABILITY;
@@ -654,7 +656,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         }
     }
     mutations = unit_list[unit].mutations;
-    for (i = 0; i < 3 && n < 39; i++) {
+    for (i = 0; i < NUM_CHAOS_CHANNEL_ABILITIES && n < MAX_LISTED_ABILITIES - 1; i++) {
         if (chaos_channel_abilities[i].flag & mutations) {
             strcpy(list->names[n], chaos_channel_abilities[i].name);
             list->enchantments[n] = LISTED_ABILITY;
@@ -680,7 +682,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
         n++;
     }
     enchantments = unit_list[unit].enchantments;
-    for (i = 0; i < NUM_UNIT_ENCHANTMENTS && n < 39; i++) {
+    for (i = 0; i < NUM_UNIT_ENCHANTMENTS && n < MAX_LISTED_ABILITIES - 1; i++) {
         if (enchantments & unit_enchantment_table[i].flag) {
             strcpy(list->names[n], unit_enchantment_table[i].name);
             list->enchantments[n] = unit_enchantment_table[i].flag;
@@ -785,7 +787,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
         list->help_entries[n] = HELP_ON_MOUNTAINEER;
         n++;
     }
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < NUM_LISTED_ABILITIES; i++) {
         if (unit_types[type].abilities & ability_table[i].flag) {
             strcpy(list->names[n], ability_table[i].name);
             list->enchantments[n] = LISTED_ABILITY;
@@ -794,7 +796,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
             n++;
         }
     }
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_LISTED_IMMUNITIES; i++) {
         if (unit_types[type].immunities & immunity_table[i].flag) {
             strcpy(list->names[n], immunity_table[i].name);
             list->enchantments[n] = LISTED_ABILITY;
@@ -803,7 +805,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
             n++;
         }
     }
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < NUM_SPELL_ABILITIES; i++) {
         if (spell_ability_table[i].flag & unit_types[type].spell_abilities) {
             strcpy(list->names[n], spell_ability_table[i].name);
             list->enchantments[n] = LISTED_ABILITY;
@@ -812,7 +814,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
             n++;
         }
     }
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i < NUM_ATTACK_FLAGS; i++) {
         if (unit_types[type].attack_flags & attack_flag_table[i].flag) {
             strcpy(list->names[n], attack_flag_table[i].name);
             if (attack_flag_table[i].flag == ABILITY_POISON) {
@@ -834,7 +836,7 @@ void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *coun
         }
     }
     /* Thrown, Breath and Gaze attacks, as List_Unit_Abilities lists them */
-    for (i = 0; i < 6 && n < 39; i++) {
+    for (i = 0; i < NUM_RANGED_ATTACK_ABILITIES && n < MAX_LISTED_ABILITIES - 1; i++) {
         if (battle_unit->ranged_attack_type == ranged_attack_abilities[i].ranged_attack_type) {
             strcpy(list->names[n], ranged_attack_abilities[i].name);
             value = battle_unit->range;

@@ -975,7 +975,7 @@ void far Clear_Ability_Controls(void)
     }
     ability_up_control = NO_CONTROL;
     ability_down_control = NO_CONTROL;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < NUM_HERO_ITEMS; i++) {
         item_picture_controls[i] = NO_CONTROL;
         item_name_controls[i] = NO_CONTROL;
     }

@@ -77,7 +77,7 @@ void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
         }
     }
     mutations = unit_list[unit].mutations;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < NUM_CHAOS_CHANNEL_ABILITIES; i++) {
         if (mutations & chaos_channel_abilities[i].flag) {
             strcpy(names[n], chaos_channel_abilities[i].name);
             n++;

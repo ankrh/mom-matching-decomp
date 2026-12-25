@@ -608,7 +608,7 @@ void far Load_Target_Wizard_Screen(int spell)
     Draw_Picture(x - 5, y - 10, wizard_target_background);
     Set_Font(0, 3, 0, 0);
     Set_Text_Background_Color(0xF9);
-    for (slot = 0; slot < 4; slot++) {
+    for (slot = 0; slot < MAX_OPPONENTS; slot++) {
         slot_x = x + slot % 2 * 77 + 19;
         slot_y = y + slot / 2 * 61 + 27;
         if (wizard_records[PLAYER_HUMAN].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
@@ -651,7 +651,7 @@ void far Draw_Target_Wizard_Screen(void)
     Restore_Back_Page_From_Page_2();
     Set_Font(0, 3, 0, 0);
     Set_Text_Background_Color(0xF9);
-    for (slot = 0; slot < 4; slot++) {
+    for (slot = 0; slot < MAX_OPPONENTS; slot++) {
         slot_x = x + slot % 2 * 77 + 19;
         slot_y = y + slot / 2 * 61 + 27;
         if (wizard_records[PLAYER_HUMAN].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
@@ -739,7 +739,7 @@ int far Run_Target_Wizard_Screen(int spell)
     Load_Target_Wizard_Screen(spell);
     Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
     Clear_Controls();
-    for (slot = 0; slot < 4; slot++) {
+    for (slot = 0; slot < MAX_OPPONENTS; slot++) {
         opponent_wizards[slot] =
             Add_Click_Area(x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27, x + slot % 2 * 77 + 62,
                 y + slot / 2 * 61 + 72, "", -1);
@@ -748,14 +748,14 @@ int far Run_Target_Wizard_Screen(int spell)
         cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, "\033", -1);
         help_regions[1].help_entry = HELP_NONE;
         help_regions[2].help_entry = HELP_NONE;
-        for (slot = 0; slot < 4; slot++) {
+        for (slot = 0; slot < MAX_OPPONENTS; slot++) {
             help_regions[slot + 3].help_entry = HELP_ON_RELATIONS;
         }
     } else {
         /* a wizard's help is the spell it is casting */
         cancel_control = Add_Button(x + 78, y + 145, "", cancel_button, "\033", -1);
         help_regions[0].help_entry = HELP_NONE;
-        for (slot = 0; slot < 4; slot++) {
+        for (slot = 0; slot < MAX_OPPONENTS; slot++) {
             if (wizard_records[slot + 1].casting_spell == SPELL_NONE) {
                 help_regions[slot + 3].help_entry = HELP_ON_NOT_CASTING;
             } else {
@@ -772,7 +772,7 @@ int far Run_Target_Wizard_Screen(int spell)
             leave_screen = 1;
             cancelled = 1;
         }
-        for (slot = 0; slot < 4; slot++) {
+        for (slot = 0; slot < MAX_OPPONENTS; slot++) {
             if (opponent_wizards[slot] == input && wizard_records[PLAYER_HUMAN].contacted[slot + 1] == 1 &&
                 wizard_fortresses[slot + 1].active == 1) {
                 Play_Click_Sound();
@@ -801,7 +801,7 @@ int far Run_Target_Wizard_Screen(int spell)
                 Load_Target_Wizard_Screen(spell);
                 Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
                 Clear_Controls();
-                for (slot = 0; slot < 4; slot++) {
+                for (slot = 0; slot < MAX_OPPONENTS; slot++) {
                     opponent_wizards[slot] =
                         Add_Click_Area(x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27, x + slot % 2 * 77 + 62,
                             y + slot / 2 * 61 + 72, "", -1);
@@ -810,13 +810,13 @@ int far Run_Target_Wizard_Screen(int spell)
                     cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, "\033", -1);
                     help_regions[1].help_entry = HELP_NONE;
                     help_regions[2].help_entry = HELP_NONE;
-                    for (slot = 0; slot < 4; slot++) {
+                    for (slot = 0; slot < MAX_OPPONENTS; slot++) {
                         help_regions[slot + 3].help_entry = HELP_ON_RELATIONS;
                     }
                 } else {
                     cancel_control = Add_Button(x + 78, y + 145, "", cancel_button, "\033", -1);
                     help_regions[0].help_entry = HELP_NONE;
-                    for (slot = 0; slot < 4; slot++) {
+                    for (slot = 0; slot < MAX_OPPONENTS; slot++) {
                         if (wizard_records[slot + 1].casting_spell == SPELL_NONE) {
                             help_regions[slot + 3].help_entry = HELP_ON_NOT_CASTING;
                         } else {

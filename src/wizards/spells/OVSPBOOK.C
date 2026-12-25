@@ -130,11 +130,11 @@ void far Run_Overland_Spell_Book(void)
             Animate_Casting_Book_Page_Turn(0, 0, 0);
             cur_spell_book_page -= 2;
         }
-        for (i = 0; i < 12; i++) {
+        for (i = 0; i < SPELLS_PER_PAGE * 2; i++) {
             if (spell_fields[i] != input)
                 continue;
             /* picking the spell in progress offers to abort it; spell -1 is no spell to cast */
-            if (i < 6) {
+            if (i < SPELLS_PER_PAGE) {
                 if (spell_book_pages[cur_spell_book_page].num_spells > i) {
                     Play_Click_Sound();
                     slot = i;
@@ -158,9 +158,9 @@ void far Run_Overland_Spell_Book(void)
                     spell = -1;
                 }
             } else {
-                if (spell_book_pages[cur_spell_book_page + 1].num_spells > i - 6) {
+                if (spell_book_pages[cur_spell_book_page + 1].num_spells > i - SPELLS_PER_PAGE) {
                     Play_Click_Sound();
-                    spell = spell_book_pages[cur_spell_book_page + 1].spells[i - 6];
+                    spell = spell_book_pages[cur_spell_book_page + 1].spells[i - SPELLS_PER_PAGE];
                     slot = i;
                     if (spell == wizard_records[PLAYER_HUMAN].casting_spell) {
                         spell = -1;

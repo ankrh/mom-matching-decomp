@@ -408,21 +408,22 @@ void far Set_Unit_Type_Upkeep_And_Sounds(void)
         switch (unit_type) {
         /* the Spearmen of each of the 14 races */
         case UNIT_BARBARIAN_SPEARMEN:
-            case UNIT_BEASTMEN_SPEARMEN:
-                case UNIT_DARK_ELF_SPEARMEN:
-                    case UNIT_DRACONIAN_SPEARMEN:
-                        case UNIT_DWARVEN_SWORDSMEN: case UNIT_GNOLL_SPEARMEN: case UNIT_HALFLING_SPEARMEN:
+        case UNIT_BEASTMEN_SPEARMEN:
+        case UNIT_DARK_ELF_SPEARMEN:
+        case UNIT_DRACONIAN_SPEARMEN:
+        case UNIT_DWARVEN_SWORDSMEN: case UNIT_GNOLL_SPEARMEN: case UNIT_HALFLING_SPEARMEN:
         case UNIT_HIGH_ELF_SPEARMEN:
-            case UNIT_HIGH_MEN_SPEARMEN:
-                case UNIT_KLACKON_SPEARMEN:
-                    case UNIT_LIZARDMAN_SPEARMEN:
-                        case UNIT_NOMAD_SPEARMEN: case UNIT_ORC_SPEARMEN: case UNIT_TROLL_SPEARMEN:
+        case UNIT_HIGH_MEN_SPEARMEN:
+        case UNIT_KLACKON_SPEARMEN:
+        case UNIT_LIZARDMAN_SPEARMEN:
+        case UNIT_NOMAD_SPEARMEN: case UNIT_ORC_SPEARMEN: case UNIT_TROLL_SPEARMEN:
             unit_types[unit_type].upkeep = 0;
             break;
         default:
             unit_types[unit_type].upkeep = (unit_types[unit_type].cost - 1) / 50 + 1;
         }
     }
+    /* sounds: the high nibble is how the unit moves, the low one how it attacks */
     unit_types[UNIT_HERO_DWARF].sounds = 0x66;
     unit_types[UNIT_HERO_BARBARIAN].sounds = 0x66;
     unit_types[UNIT_HERO_SAGE].sounds = 0x67;

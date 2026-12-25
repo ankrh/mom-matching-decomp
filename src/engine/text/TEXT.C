@@ -5,7 +5,7 @@
  * tables at fonts_seg; TYPES.H lists the codes a text may hold (TEXT_COLOR_BLOCK_0 to TEXT_TAB_2).
  */
 #include "GLOBALS.H"
-char saved_color_set_backgrounds[16];        /* color 0 of each of color_sets_seg's 16 color sets */
+char saved_color_set_backgrounds[COLOR_SETS];        /* color 0 of each of color_sets_seg's 16 color sets */
 char saved_font_backgrounds[4];         /* color 0 of the current colors and color blocks 0, 1, 2 */
 int font_color_set_2;             /* color set 0-15 of color block 2 */
 int font_color_set_1;             /* color set 0-15 of color block 1 */
@@ -143,7 +143,7 @@ void far Set_Font_Colors(int font, char *colors)
     int i;
 
     set_offset = COLOR_SET_CUSTOM * COLOR_SET_BYTES;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < COLOR_SET_BYTES; i++) {
         Far_Poke_Byte(color_sets_seg, set_offset + i, colors[i]);
     }
     Set_Font(font, COLOR_SET_CUSTOM);
@@ -159,8 +159,8 @@ void far Set_Text_Background_Color(int color)
     int i;
 
     unused_set_offset = COLOR_SET_CUSTOM * COLOR_SET_BYTES;
-    for (i = 0; i < 16; i++) {
-        Far_Poke_Byte(color_sets_seg, i * 16, color);
+    for (i = 0; i < COLOR_SETS; i++) {
+        Far_Poke_Byte(color_sets_seg, i * COLOR_SET_BYTES, color);
     }
     Far_Poke_Byte(fonts_seg, 0, color);
     Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCKS, color);
@@ -176,8 +176,8 @@ void far Save_Text_Background_Colors(void)
 {
     int i;
 
-    for (i = 0; i < 16; i++) {
-        saved_color_set_backgrounds[i] = Far_Peek_Byte(color_sets_seg, i * 16);
+    for (i = 0; i < COLOR_SETS; i++) {
+        saved_color_set_backgrounds[i] = Far_Peek_Byte(color_sets_seg, i * COLOR_SET_BYTES);
     }
     saved_font_backgrounds[0] = Far_Peek_Byte(fonts_seg, 0);
     saved_font_backgrounds[1] = Far_Peek_Byte(fonts_seg, FONT_COLOR_BLOCKS);
@@ -192,8 +192,8 @@ void far Restore_Text_Background_Colors(void)
 {
     int i;
 
-    for (i = 0; i < 16; i++) {
-        Far_Poke_Byte(color_sets_seg, i * 16, saved_color_set_backgrounds[i]);
+    for (i = 0; i < COLOR_SETS; i++) {
+        Far_Poke_Byte(color_sets_seg, i * COLOR_SET_BYTES, saved_color_set_backgrounds[i]);
     }
     Far_Poke_Byte(fonts_seg, 0, saved_font_backgrounds[0]);
     Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCKS, saved_font_backgrounds[1]);

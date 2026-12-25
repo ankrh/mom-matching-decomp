@@ -6,7 +6,7 @@
 int treaty_pictures[15]; /* MAGIC.LBX 60..74: banner * 3 + treaty - 1 */
 int alchemy_ratio; /* gold or mana per point converted: 2, 1 with Alchemy */
 int summoning_circle_city; /* city_list index, -1 if none */
-int opponent_wizards[4]; /* -2 no wizard, -1 not contacted, else the wizard's index;
+int opponent_wizards[MAX_OPPONENTS]; /* -2 no wizard, -1 not contacted, else the wizard's index;
                             Run_Target_Wizard_Screen keeps its portraits' controls here */
 int num_opponent_wizards;
 int alchemy_screen_control;
@@ -62,7 +62,7 @@ void far Run_Magic_Screen(void)
     Clear_Help_Regions();
     Set_Magic_Screen_Help();
     redraw = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_OPPONENTS; i++) {
         help_regions[i].help_entry = HELP_ON_WIZARD_GEM;
         help_regions[i + 10].help_entry = HELP_NONE;
     }
@@ -270,7 +270,7 @@ void far Draw_Magic_Screen(void)
     banner_colors[3] = 0xC9;
     banner_colors[4] = 0xD3;
     /* no wizard met yet: help on the gem, none on relations and treaties */
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_OPPONENTS; i++) {
         help_regions[i].help_entry = HELP_ON_WIZARD_GEM;
         help_regions[i + 10].help_entry = HELP_NONE;
         help_regions[i + 43].help_entry = HELP_NONE;
@@ -463,7 +463,7 @@ void far Draw_Magic_Screen(void)
         Draw_Far_String(156, 193, city_list[summoning_circle_city].name);
     Set_Text_Shadow_Color(0);
     /* the other wizards' gems, their relations and their treaties, with the player and with each other */
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_OPPONENTS; i++)
         Draw_Picture(i * 77 + 24, 4, wizard_gem_picture);
     treaty_x = 68;
     for (i = 0; i < num_opponent_wizards; i++) {

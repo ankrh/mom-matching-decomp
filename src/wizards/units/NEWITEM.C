@@ -59,10 +59,10 @@ void far Load_New_Item_Screen(void)
     for (i = 0; i < 16; i++) {
         item_name_field_colors[i] = i % 4 + 0xB1;
     }
-    for (i = 0; i < 10; i++) {   /* i: item type, Sword .. Plate Mail */
+    for (i = 0; i < NUM_ITEM_TYPES; i++) {   /* i: item type, Sword .. Plate Mail */
         item_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 14, screen_space);
     }
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_ITEM_TYPES; i++) {
         chosen_item_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 25, screen_space);
     }
     spell_screen_picture2 = Append_LBX_Entry_To_Space("SPELLSCR", 35, screen_space);   /* the previous-picture arrow */
@@ -412,7 +412,7 @@ void far Add_New_Item_Controls(void)
     Set_Text_Background_Color(0x11);
     /* "" is the tail of "ITEMPOW" */
     item_name_field = Add_Text_Entry(30, 13, 118, message_buffer, 26, 0, 0, 0, item_name_field_colors, "", -1);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_ITEM_TYPES; i++) {
         if ((1 << i) == item_type_bit) {
             item_type_buttons[i] = Add_Button(i % 5 * 33 + 156, i / 5 * 15 + 3, "",
                 chosen_item_type_pictures[i], "", -1);
@@ -594,7 +594,7 @@ again:
             new_item_cost = Calc_Item_Cost(DESIGNED_ITEM);
         }
         /* a new item type: its first picture, its powers listed, the chosen powers it allows kept */
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_ITEM_TYPES; i++) {
             if (item_type_buttons[i] != input) {
                 continue;
             }
