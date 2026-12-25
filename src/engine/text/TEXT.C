@@ -485,7 +485,7 @@ int far Draw_Styled_String(int x, int y, char *text, int width)
 
     style = Far_Peek_Byte(fonts_seg, FONT_STYLE);
     if (style != FONT_PLAIN) {
-        for (i = 0; i < 0x10; i++) {
+        for (i = 0; i < COLOR_SET_BYTES; i++) {
             Far_Poke_Byte(fonts_seg, i, text_shadow_color);
         }
         text_background_transparent = 1;
@@ -655,16 +655,16 @@ void far Toggle_Color_Block_2(void)
 }
 
 /*
- * Makes color block 0-2 the current colors: copies its 16 bytes (0x14 + 16 * block) to
- * 0x00-0x0F as eight words, and records it as the block in use (0x13).
+ * Makes color block 0-2 the current colors: copies its COLOR_SET_BYTES bytes to
+ * FONT_COLORS as eight words, and records it as the block in use (FONT_COLOR_BLOCK).
  */
 void far Select_Color_Block(int block)
 {
     int block_offset;
     int i;
 
-    block_offset = block * 16 + 0x14;
-    for (i = 0; i < 0x10; i += 2) {
+    block_offset = block * COLOR_SET_BYTES + FONT_COLOR_BLOCKS;
+    for (i = 0; i < COLOR_SET_BYTES; i += 2) {
         Far_Poke_Word(fonts_seg, i, Far_Peek_Word(fonts_seg, i + block_offset));
     }
     Far_Poke_Byte(fonts_seg, FONT_COLOR_BLOCK, block);
@@ -831,7 +831,7 @@ int far Draw_Clipped_String(int x, int y, char *text)
 
     style = Far_Peek_Byte(fonts_seg, FONT_STYLE);
     if (style != FONT_PLAIN) {
-        for (i = 0; i < 0x10; i++) {
+        for (i = 0; i < COLOR_SET_BYTES; i++) {
             Far_Poke_Byte(fonts_seg, i, text_shadow_color);
         }
         if (style != FONT_SHADOW_UP) {
@@ -950,7 +950,7 @@ int far Draw_Clipped_Char(int x, int y, int ch)
     int end_row;
 
     glyph = ch - FONT_FIRST_CHAR;
-    if (glyph < 0 || glyph > 0x5E) {
+    if (glyph < 0 || glyph > FONT_END_CHAR - FONT_FIRST_CHAR) {
         return x;
     }
     /* Assembly: DS switched to the font segment fonts_seg (ASSEMBLY.md). */
@@ -1137,7 +1137,7 @@ int far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsign
 
     style = Far_Peek_Byte(fonts_seg, FONT_STYLE);
     if (style != FONT_PLAIN) {
-        for (i = 0; i < 0x10; i++) {
+        for (i = 0; i < COLOR_SET_BYTES; i++) {
             Far_Poke_Byte(fonts_seg, i, text_shadow_color);
         }
         if (style != FONT_SHADOW_UP) {

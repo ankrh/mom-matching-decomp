@@ -881,12 +881,12 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
                 Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step, col_dst_frac,
                     col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, src_extra1, col_src_frac2,
                     src_extra2, row_src_step, row_src_frac1, src_extra1, row_src_frac2, src_extra2, skip_columns,
-                    clip_left * 80, (clip_right + 1) * 80);
+                    clip_left * VGA_ROW_BYTES, (clip_right + 1) * VGA_ROW_BYTES);
             else
                 Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
                     col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, src_extra1,
                     col_src_frac2, src_extra2, row_src_step, row_src_frac1, src_extra1, row_src_frac2, src_extra2,
-                    skip_columns, clip_left * 80, (clip_right + 1) * 80);
+                    skip_columns, clip_left * VGA_ROW_BYTES, (clip_right + 1) * VGA_ROW_BYTES);
         }
     } else {
         /* Turned: three strips, from each sorted corner's column to the next. The first widens
@@ -904,7 +904,7 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
         }
         strip_rows = 1;
         col_rows_step = ((tall_rows - strip_rows) << 8) / (columns - 1);
-        col_dst_extra = -80;  /* one screen row up */
+        col_dst_extra = -VGA_ROW_BYTES;  /* one screen row up */
         if (corner_y[1] < corner_y[2])
             col_dst_frac = ((corner_y[0] - corner_y[1]) << 8) / (corner_x[1] - corner_x[0]);
         else
@@ -912,7 +912,7 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
         if (col_dst_frac < 256) {
             col_dst_step = 0;
         } else {
-            col_dst_step = col_dst_frac / 256 * -80;
+            col_dst_step = col_dst_frac / 256 * -VGA_ROW_BYTES;
             col_dst_frac = col_dst_frac % 256;
         }
         if (corner[0] == 1 || corner[0] == 3) {
@@ -1011,12 +1011,12 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
                 Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step, col_dst_frac,
                     col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1, col_src_frac2,
                     col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2, row_src_extra2,
-                    skip_columns, clip_left * 80, (clip_right + 1) * 80);
+                    skip_columns, clip_left * VGA_ROW_BYTES, (clip_right + 1) * VGA_ROW_BYTES);
             else
                 Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
                     col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1,
                     col_src_frac2, col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2,
-                    row_src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
+                    row_src_extra2, skip_columns, clip_left * VGA_ROW_BYTES, (clip_right + 1) * VGA_ROW_BYTES);
         }
         /* The second strip. */
         strip_x = corner_x[1];
@@ -1025,12 +1025,12 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
         col_rows_step = 0;
         if (corner_y[1] < corner_y[2]) {
             strip_y = corner_y[1];
-            col_dst_extra = 80;  /* one screen row down */
+            col_dst_extra = VGA_ROW_BYTES;  /* one screen row down */
             col_dst_frac = ((corner_y[3] - corner_y[1]) << 8) / (corner_x[3] - corner_x[1]);
             if (col_dst_frac < 256) {
                 col_dst_step = 0;
             } else {
-                col_dst_step = col_dst_frac / 256 * 80;
+                col_dst_step = col_dst_frac / 256 * VGA_ROW_BYTES;
                 col_dst_frac = col_dst_frac % 256;
             }
         } else {
@@ -1098,12 +1098,12 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
                 Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step, col_dst_frac,
                     col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1, col_src_frac2,
                     col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2, row_src_extra2,
-                    skip_columns, clip_left * 80, (clip_right + 1) * 80);
+                    skip_columns, clip_left * VGA_ROW_BYTES, (clip_right + 1) * VGA_ROW_BYTES);
             else
                 Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
                     col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1,
                     col_src_frac2, col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2,
-                    row_src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
+                    row_src_extra2, skip_columns, clip_left * VGA_ROW_BYTES, (clip_right + 1) * VGA_ROW_BYTES);
         }
         /* The third strip. */
         strip_x = corner_x[2];
@@ -1114,12 +1114,12 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
                       / (corner_x[3] - corner_x[1]);
         } else {
             strip_y = corner_y[2];
-            col_dst_extra = 80;
+            col_dst_extra = VGA_ROW_BYTES;
             col_dst_frac = ((corner_y[3] - corner_y[2]) << 8) / (corner_x[3] - corner_x[2]);
             if (col_dst_frac < 256) {
                 col_dst_step = 0;
             } else {
-                col_dst_step = col_dst_frac / 256 * 80;
+                col_dst_step = col_dst_frac / 256 * VGA_ROW_BYTES;
                 col_dst_frac = col_dst_frac % 256;
             }
         }
@@ -1183,12 +1183,12 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
                 Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step, col_dst_frac,
                     col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1, col_src_frac2,
                     col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2, row_src_extra2,
-                    skip_columns, clip_left * 80, (clip_right + 1) * 80);
+                    skip_columns, clip_left * VGA_ROW_BYTES, (clip_right + 1) * VGA_ROW_BYTES);
             else
                 Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
                     col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1,
                     col_src_frac2, col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2,
-                    row_src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
+                    row_src_extra2, skip_columns, clip_left * VGA_ROW_BYTES, (clip_right + 1) * VGA_ROW_BYTES);
         }
     }
 }

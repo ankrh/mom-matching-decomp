@@ -189,16 +189,16 @@ void far Unused_Blacken_Palette_Range(int first, int last)
     asm pop es
 }
 
-/* Saves the shadow palette's colors (0x300 bytes, not the flags) in saved_palette_seg. */
+/* Saves the shadow palette's colors (three bytes each, not the flags) in saved_palette_seg. */
 void far Unused_Save_Palette(void)
 {
-    Far_Copy(0, saved_palette_seg, 0, palette_seg, 0x300);
+    Far_Copy(0, saved_palette_seg, 0, palette_seg, NUM_COLORS * 3);
 }
 
 /* Restores the shadow palette's colors from the copy Unused_Save_Palette saved and flags all 256 entries. */
 void far Unused_Restore_Palette(void)
 {
-    Far_Copy(0, palette_seg, 0, saved_palette_seg, 0x300);
+    Far_Copy(0, palette_seg, 0, saved_palette_seg, NUM_COLORS * 3);
     Flag_Palette_Range(0, 0xFF);
 }
 

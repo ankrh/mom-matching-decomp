@@ -861,13 +861,13 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
     register unsigned x;
 
     map_seg = buffer_seg + 0x10;
-    Create_Blank_Bitmap(240, 160, map_seg);
+    Create_Blank_Bitmap(MAP_WIDTH * 4, MAP_HEIGHT * 4, map_seg);
     palette = Segment_To_Far_Pointer(palette_seg);
     gray_map = Segment_To_Far_Pointer(buffer_seg);
     /* The gray map: each of the 256 colors of palette_seg (DAC levels 0-63, red, green, blue) to
        one of the 32 grays 0xE0-0xFF, by (r + g + b / 2) / 5; colors 0x66 and 0x67 to color 0. */
     color = 0;
-    for (palette_offset = 0; palette_offset < 0x300; color++, palette_offset += 3) {
+    for (palette_offset = 0; palette_offset < NUM_COLORS * 3; color++, palette_offset += 3) {
         if (color == 0x66)
             gray_map[color] = 0;
         else if (color == 0x67)

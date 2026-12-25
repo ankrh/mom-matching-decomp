@@ -251,7 +251,7 @@ void far Read_Screen_Rectangle(unsigned dest, int left, int top, int right, int 
 
     width = right - left + 1;
     height = bottom - top + 1;
-    start = top * 80 + left / 4;
+    start = top * VGA_ROW_BYTES + left / 4;
     /* Assembly: DS switched, ES saved around a far access, string moves (ASSEMBLY.md). */
     asm push ds
     asm push es

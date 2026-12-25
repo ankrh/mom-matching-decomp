@@ -88,7 +88,7 @@ void far Load_Font_File(char *font_file)
     emm_animation_seg = Allocate_Far_Space(2);          /* an EMS animation's header */
     gray_remap_seg = Allocate_Far_Space(0x60);
     Allocate_Text_Line_Tables();
-    for (i = 0; i < 0x300; i++)
+    for (i = 0; i < NUM_COLORS * 3; i++)
         Far_Poke_Byte(palette_seg, i, 0);
     for (i = 0; i < NUM_COLORS; i++)
         Far_Poke_Byte(palette_flags_seg, i, 1);
