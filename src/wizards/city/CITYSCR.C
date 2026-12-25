@@ -781,10 +781,10 @@ void far Name_Starting_City(int city)
     char name[16], picked_name[16], cursor_colors[14];
 
     screen_transition = TRANSITION_NONE;
-    cursor_colors[0] = 'a'; cursor_colors[1] = 'a'; cursor_colors[2] = 'b'; cursor_colors[3] = 'b';
-    cursor_colors[4] = 'c'; cursor_colors[5] = 'c'; cursor_colors[6] = 'd'; cursor_colors[7] = 'd';
-    cursor_colors[8] = 'e'; cursor_colors[9] = 'e'; cursor_colors[10] = 'f'; cursor_colors[11] = 'f';
-    cursor_colors[12] = 'g'; cursor_colors[13] = 'g';
+    cursor_colors[0] = 0x61; cursor_colors[1] = 0x61; cursor_colors[2] = 0x62; cursor_colors[3] = 0x62;
+    cursor_colors[4] = 0x63; cursor_colors[5] = 0x63; cursor_colors[6] = 0x64; cursor_colors[7] = 0x64;
+    cursor_colors[8] = 0x65; cursor_colors[9] = 0x65; cursor_colors[10] = 0x66; cursor_colors[11] = 0x66;
+    cursor_colors[12] = 0x67; cursor_colors[13] = 0x67;
     x = 60; y = 30;
     Clear_Controls();
     Disable_Redraw_Routine();
