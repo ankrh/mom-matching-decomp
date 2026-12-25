@@ -1136,6 +1136,9 @@ void far Apply_Call_Chaos(int player, int *effects)
                 Heal_Battle_Unit(i, 5, 0);
             }
             break;
+        /* BUG: a unit that Call Chaos warps, or gives Chaos Channels, goes on fighting as it was
+           until the next combat turn begins, where the Warp Creature spell weakens its target at
+           once. The bits are set here, but its stats are not calculated again. */
         case CHAOS_EFFECT_CHAOS_CHANNELS:
             if (Unit_Not_Fantastic_Or_Undead(battle_units[i].unit_idx)) {
                 Apply_Chaos_Channels(battle_units[i].unit_idx);

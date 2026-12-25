@@ -901,6 +901,9 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
             battle_units[unit].figures = battle_units[unit].max_figures;
             battle_units[unit].front_figure_damage = battle_units[unit].hit_points / 2;
         }
+        /* BUG: a unit that died caught in a Web comes back still held by it, though the Web is no
+           longer drawn, and cannot move until it has torn through what was left of it.
+           combat_spells is cleared but web_hit_points is not. Apply_Animate_Dead does the same. */
         battle_units[unit].combat_spells = 0;
         battle_units[unit].combat_enchantments = 0;
         unit_list[battle_units[unit].unit_idx].enchantments = 0;
