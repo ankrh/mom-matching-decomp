@@ -382,6 +382,9 @@ int far Cast_Chaos_Channels(int player)
                              (unit_list[unit].mutations & (MUTATION_DEMON_SKIN | MUTATION_DEMON_WINGS |
                              MUTATION_FIRE_BREATH | MUTATION_UNDEAD))));
     } else {
+        /* BUG: a computer wizard may cast Chaos Channels on an undead unit or one already changed by it,
+           which can then get a second gift, or the same one again for nothing. AI_Pick_Unit_Spell_Target
+           does not refuse units with those mutations, as the human's pick does. */
         ok = AI_Pick_Unit_Spell_Target(TARGET_FRIENDLY_UNIT, &unit, SPELL_CHAOS_CHANNELS, player);
     }
     if (ok == 1) {

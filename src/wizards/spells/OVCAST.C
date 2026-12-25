@@ -796,6 +796,11 @@ int far Cast_Overland_Spell(int player)
                         switch (spell_data[spell].effect.w) {
                         /* Spell Blast: costs the mana the target has put into its spell, and ends it */
                         case WIZARD_EFFECT_SPELL_BLAST:
+                            /* BUG: a computer wizard's Spell Blast against a spell that can also be cast in combat
+                               costs it less than it should, and may even give it mana. The cost is worked out from
+                               the spell's cost in spell_data, a fifth of the overland cost for such spells, not from
+                               the target's casting_cost, as the human player's is. Against a wizard whose books or
+                               retorts make the spell cheaper it pays too much instead. */
                             blast_cost = spell_data[wizard_records[target].casting_spell].cost -
                                 wizard_records[target].casting_cost_left;
                             if (wizard_records[player].mana >= blast_cost) {

@@ -2448,6 +2448,8 @@ int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int pla
         case SPELL_CLOAK_OF_FEAR:
             return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_CLOAK_OF_FEAR, unit, 0, 0, 0, 0, 0);
         case SPELL_LYCANTHROPY: return AI_Pick_Unit_Enchantment_Target(player, 0L, unit, 1, 0, 1, 0, 0);
+        /* BUG: a computer wizard may cast Black Channels on a fantastic unit, which the human player's
+           casting refuses. no_fantastic is passed as 0. */
         case SPELL_BLACK_CHANNELS:
             return AI_Pick_Unit_Enchantment_Target(player, ENCHANTMENT_BLACK_CHANNELS, unit, 0, 0, 0, 0, 0);
         case SPELL_WRAITH_FORM:
@@ -2767,6 +2769,9 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
                 else
                     weights[other][GLOBAL_TRANQUILITY] = 0;
             }
+            /* BUG: a computer wizard with Death spells never ends another's Life Force by Disjunction,
+               though it makes those spells fizzle. The test is of REALM_CHAOS, as for Tranquility above,
+               not REALM_DEATH. */
             if (wizard_records[other].enchantments[GLOBAL_LIFE_FORCE] != 0) {
                 if (wizard_records[player].primary_realm == REALM_CHAOS
                     || wizard_records[player].secondary_realm == REALM_CHAOS)
@@ -3085,6 +3090,9 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
     }
     best_city = -1;
     max = 0;
+    /* BUG: a computer wizard never disenchants its city for Pestilence alone, and casts the spell at
+       something else or wastes it. AI_Pick_Spell_Kind counts Pestilence among the curses that call for
+       it, but CITY_SPELL_PESTILENCE is not tested here. */
     for (i = 0; i < city_count; i++)
         if (city_list[i].owner == owner
             && (city_list[i].city_spells[CITY_SPELL_CURSED_LANDS] != 0
