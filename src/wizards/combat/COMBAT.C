@@ -126,7 +126,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
     Clear_Controls();
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     screen_transition = TRANSITION_NONE;
     if (combat_target_type == COMBAT_TARGET_CITY) {
@@ -220,7 +220,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
         Mark_Time();
         Clear_Controls();
         if (auto_combat == 1) {
-            stop_auto_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+            stop_auto_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
             input = Get_Input();
             if (input == stop_auto_area) {
                 Play_Click_Sound();

@@ -28,7 +28,7 @@ void far Show_Item_Popup(int item, int x, int y)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == close_area) {
             Play_Click_Sound();
@@ -84,7 +84,7 @@ void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)
     Draw_Picture_To_Bitmap(row_marker_picture, icon_bitmap);
     colors[0] = 0x2E;
     colors[1] = 0xB1;
-    if (num_powers == 5) {
+    if (num_powers == MAX_POPUP_POWERS) {
         Set_Font_Colors(1, colors);
         Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
         row_height = 8;
@@ -124,7 +124,7 @@ void far Show_Pending_Item_Popup(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == close_area)
             done = -1;

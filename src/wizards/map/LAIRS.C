@@ -538,7 +538,7 @@ int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, i
         no_button = Add_Button(message_box_x + 17, bottom_y + 5, "", confirm_left_button, "N", -1);
         unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 184, bottom_y + 28, "", -1);
     }
-    anywhere = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+    anywhere = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
     Set_Redraw_Routine(Draw_Treasure_Box, 1);
     answer = 1;
     done = 0;

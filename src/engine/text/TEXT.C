@@ -796,7 +796,7 @@ void far Draw_Debug_String_Box(int x, int y, char *text)
     saved_clip_top = clip_top;
     saved_clip_right = clip_right;
     saved_clip_bottom = clip_bottom;
-    Set_Window(0, 0, 319, 199);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
     saved_font = cur_font;
     saved_color_set = font_color_set_0;
     Set_Font(0, 0);

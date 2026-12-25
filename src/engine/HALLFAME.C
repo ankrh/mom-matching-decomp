@@ -22,7 +22,7 @@ void far Run_Hall_Of_Fame_Screen(void)
     Clear_Controls();
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Set_Draw_To_Back_Page();
     picture = Load_LBX_Entry_Into_Space("HALOFAM", 0, screen_space);
@@ -38,7 +38,7 @@ void far Run_Hall_Of_Fame_Screen(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        exit_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        exit_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == exit_control)
             done = -1;
@@ -57,10 +57,10 @@ void far Run_Hall_Of_Fame_Screen(void)
     Load_Palette(0, -1);
     Reset_Color_Cycle();
     Unflag_Palette_Range(0, 255);
-    Flag_Palette_Range(0, 223);
+    Flag_Palette_Range(0, 0xDF);
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Apply_Palette();
     Set_Mouse_Regions(1, standard_mouse_regions);

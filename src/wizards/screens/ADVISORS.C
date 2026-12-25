@@ -185,7 +185,7 @@ void far Run_Historian_Screen(void)
     historian_background = Load_LBX_Entry_Into_Space("RELOAD", 0, screen_space);
     Set_Draw_To_Back_Page();
     Load_Picture_Base_Palette(historian_background);
-    Flag_Palette_Range(0, 255);
+    Flag_Palette_Range(0, 0xFF);
     Build_Shade_Remap_Table();
     Set_Redraw_Routine(Draw_Historian_Screen, 1);
     Clear_Help_Regions();
@@ -194,7 +194,7 @@ void far Run_Historian_Screen(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        leave_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        leave_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == leave_area) {
             Play_Click_Sound();
@@ -372,7 +372,7 @@ void far Run_Astrologer_Screen(void)
     Show_Back_Page();
     Set_Draw_To_Back_Page();
     Load_Picture_Base_Palette(astrologer_background);
-    Flag_Palette_Range(0, 255);
+    Flag_Palette_Range(0, 0xFF);
     Build_Shade_Remap_Table();
     Restore_Back_Page_From_Page_2();
     Set_Redraw_Routine(Draw_Astrologer_Screen, 1);
@@ -384,7 +384,7 @@ void far Run_Astrologer_Screen(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        leave_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        leave_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == leave_area) {
             Play_Click_Sound();

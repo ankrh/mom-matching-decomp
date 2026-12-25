@@ -86,7 +86,7 @@ void far Show_Combat_Info_Panel(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        screen_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        screen_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         key = Get_Input();
         if (key == screen_area) {
             done = -1;

@@ -34,7 +34,7 @@ void far Choose_Diplomacy_Opening(void)
     /* BUG: a wizard may welcome the player and then end the talk at once, tired of it. Its hidden
        relations and personality count here, but Run_Diplomacy_Menu ends the talk on the lowest
        interest alone. Fixed in CP 1.60 (W385DIPL). */
-    if (mood - wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] <= -100) {
+    if (mood - wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] <= -MAX_RELATIONS) {
         /* an empty test of the treaty, kept: the game's code has its compare */
         if (wizard_records[PLAYER_HUMAN].treaty[diplomacy_wizard] >= TREATY_WAR) {
         } else {
@@ -132,8 +132,8 @@ void far Update_Relations(void)
                     wizard_records[i].relations[j] -= drift;
                     if (wizard_records[i].relations[j] < base) wizard_records[i].relations[j] = base;
                 }
-                if (wizard_records[i].relations[j] < -100) wizard_records[i].relations[j] = -100;
-                if (wizard_records[i].relations[j] > 100) wizard_records[i].relations[j] = 100;
+                if (wizard_records[i].relations[j] < -MAX_RELATIONS) wizard_records[i].relations[j] = -MAX_RELATIONS;
+                if (wizard_records[i].relations[j] > MAX_RELATIONS) wizard_records[i].relations[j] = MAX_RELATIONS;
             }
         }
     }
@@ -182,10 +182,10 @@ int far Ask_Break_Alliance_With_Enemy(void)
         /* wizard, reused, holds a loss of 7..12, which is moot: the mood then goes to -100 (Hate) both ways */
         wizard = Roll_Die(6) + 6;
         wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] -= wizard;
-        if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] < -100)
-            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = -100;
+        if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] < -MAX_RELATIONS)
+            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = -MAX_RELATIONS;
         wizard_records[diplomacy_wizard].relations[PLAYER_HUMAN] =
-            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = -100;
+            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = -MAX_RELATIONS;
         return 0;
     } else {
         Break_Treaty(PLAYER_HUMAN, enemy);
@@ -291,8 +291,10 @@ void far Clamp_Treaty_Interest(void)
     for (i = 0; i < num_players; i++) {
         for (j = 0; j < num_players; j++) {
             if (i != j) {
-                if (wizard_records[i].treaty_interest[j] > 120) wizard_records[i].treaty_interest[j] = 120;
-                if (wizard_records[i].treaty_interest[j] < -200) wizard_records[i].treaty_interest[j] = -200;
+                if (wizard_records[i].treaty_interest[j] > MAX_TREATY_INTEREST)
+                    wizard_records[i].treaty_interest[j] = MAX_TREATY_INTEREST;
+                if (wizard_records[i].treaty_interest[j] < MIN_INTEREST)
+                    wizard_records[i].treaty_interest[j] = MIN_INTEREST;
             }
         }
     }
@@ -363,7 +365,8 @@ void far Make_Peace_Treaty(int wizard, int other_wizard)
        the player once peace is made. A mood is a signed char, so the sum wraps to -128 or a little
        over before the test for more than 100 sees it. */
     wizard_records[wizard].relations[other_wizard] += 40;
-    if (wizard_records[wizard].relations[other_wizard] > 100) wizard_records[wizard].relations[other_wizard] = 100;
+    if (wizard_records[wizard].relations[other_wizard] > MAX_RELATIONS)
+        wizard_records[wizard].relations[other_wizard] = MAX_RELATIONS;
     wizard_records[other_wizard].relations[wizard] = wizard_records[wizard].relations[other_wizard];
     if (wizard == PLAYER_HUMAN) wizard_records[wizard].peace_turns[other_wizard] = Roll_Die(6) + 7;
     if (other_wizard == PLAYER_HUMAN) wizard_records[other_wizard].peace_turns[wizard] = Roll_Die(6) + 7;
@@ -483,9 +486,10 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
            ends at 65. relations is a signed char, so relations + change is stored in a byte and wraps
            past -128 before the -100 clamp reads it. Fixed in CP 1.60 (W384FIX). */
         wizard_records[other_wizard].relations[wizard] += change;
-        if (wizard_records[other_wizard].relations[wizard] < -100)
-            wizard_records[other_wizard].relations[wizard] = -100;
-        if (wizard_records[other_wizard].relations[wizard] > 100) wizard_records[other_wizard].relations[wizard] = 100;
+        if (wizard_records[other_wizard].relations[wizard] < -MAX_RELATIONS)
+            wizard_records[other_wizard].relations[wizard] = -MAX_RELATIONS;
+        if (wizard_records[other_wizard].relations[wizard] > MAX_RELATIONS)
+            wizard_records[other_wizard].relations[wizard] = MAX_RELATIONS;
         wizard_records[other_wizard].treaty_interest[wizard] += change;
         wizard_records[other_wizard].exchange_interest[wizard] += change;
         wizard_records[wizard].treaty_interest[other_wizard] = wizard_records[other_wizard].treaty_interest[wizard];
@@ -547,12 +551,12 @@ int far Declare_War(int wizard, int enemy)
     wizard_records[enemy].relations[wizard] = wizard_records[wizard].relations[enemy];
     wizard_records[wizard].treaty[enemy] = TREATY_WAR;
     wizard_records[enemy].treaty[wizard] = TREATY_WAR;
-    wizard_records[wizard].treaty_interest[enemy] = -200;
-    wizard_records[enemy].treaty_interest[wizard] = -200;
-    wizard_records[wizard].exchange_interest[enemy] = -200;
-    wizard_records[enemy].exchange_interest[wizard] = -200;
-    wizard_records[wizard].peace_interest[enemy] = -130;
-    wizard_records[enemy].peace_interest[wizard] = -130;
+    wizard_records[wizard].treaty_interest[enemy] = MIN_INTEREST;
+    wizard_records[enemy].treaty_interest[wizard] = MIN_INTEREST;
+    wizard_records[wizard].exchange_interest[enemy] = MIN_INTEREST;
+    wizard_records[enemy].exchange_interest[wizard] = MIN_INTEREST;
+    wizard_records[wizard].peace_interest[enemy] = WAR_PEACE_INTEREST;
+    wizard_records[enemy].peace_interest[wizard] = WAR_PEACE_INTEREST;
     wizard_records[enemy].hostility[wizard] = HOSTILITY_WAR;
     wizard_records[wizard].hostility[enemy] = HOSTILITY_WAR;
     wizard_records[enemy].hostility_timer = Roll_Die(10) + 15;
@@ -591,8 +595,8 @@ int far Break_Treaty(int wizard, int other_wizard)
     }
     if (wizard_records[wizard].treaty[other_wizard] == TREATY_ALLIANCE) {
         wizard_records[wizard].base_relations[other_wizard] -= penalty;
-        if (wizard_records[wizard].base_relations[other_wizard] < -100)
-            wizard_records[wizard].base_relations[other_wizard] = -100;
+        if (wizard_records[wizard].base_relations[other_wizard] < -MAX_RELATIONS)
+            wizard_records[wizard].base_relations[other_wizard] = -MAX_RELATIONS;
         wizard_records[other_wizard].base_relations[wizard] = wizard_records[wizard].base_relations[other_wizard];
     }
     if (penalty != 0) {
@@ -604,14 +608,15 @@ int far Break_Treaty(int wizard, int other_wizard)
     wizard_records[other_wizard].treaty[wizard] = TREATY_NONE;
     wizard_records[wizard].proposed_enemy[other_wizard] = 0;
     wizard_records[other_wizard].proposed_enemy[wizard] = 0;
-    if (wizard_records[wizard].relations[other_wizard] < -100) wizard_records[wizard].relations[other_wizard] = -100;
+    if (wizard_records[wizard].relations[other_wizard] < -MAX_RELATIONS)
+        wizard_records[wizard].relations[other_wizard] = -MAX_RELATIONS;
     wizard_records[other_wizard].relations[wizard] = wizard_records[wizard].relations[other_wizard];
-    wizard_records[wizard].treaty_interest[other_wizard] = -200;
-    wizard_records[wizard].exchange_interest[other_wizard] = -200;
-    wizard_records[wizard].peace_interest[other_wizard] = -200;
-    wizard_records[other_wizard].treaty_interest[wizard] = -200;
-    wizard_records[other_wizard].exchange_interest[wizard] = -200;
-    wizard_records[other_wizard].peace_interest[wizard] = -200;
+    wizard_records[wizard].treaty_interest[other_wizard] = MIN_INTEREST;
+    wizard_records[wizard].exchange_interest[other_wizard] = MIN_INTEREST;
+    wizard_records[wizard].peace_interest[other_wizard] = MIN_INTEREST;
+    wizard_records[other_wizard].treaty_interest[wizard] = MIN_INTEREST;
+    wizard_records[other_wizard].exchange_interest[wizard] = MIN_INTEREST;
+    wizard_records[other_wizard].peace_interest[wizard] = MIN_INTEREST;
     wizard_records[wizard].hostility_timer = Roll_Die(10) + 15;
     wizard_records[other_wizard].hostility_timer = Roll_Die(10) + 15;
 }
@@ -712,12 +717,12 @@ void far Offer_Tribute(void)
         Add_Gold(diplomacy_wizard, amounts[choice]);
         if (gain > 100) gain = 100;
         if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] + gain > 100) {
-            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = 100;
+            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = MAX_RELATIONS;
         } else {
             wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] += gain;
         }
-        if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] > 100)
-            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = 100;
+        if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] > MAX_RELATIONS)
+            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = MAX_RELATIONS;
         wizard_records[diplomacy_wizard].relations[PLAYER_HUMAN] =
             wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard];
         Show_Diplomacy_Reply(MESSAGE_THANKS_FOR_TRIBUTE, ANSWER_ACCEPTS);
@@ -751,13 +756,13 @@ void far Offer_Tribute(void)
             }
             gain = (Roll_Die(8) + Roll_Die(8)) * scale / 10;
             wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] += gain;
-            if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] > 100)
-                wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = 100;
+            if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] > MAX_RELATIONS)
+                wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = MAX_RELATIONS;
             wizard_records[diplomacy_wizard].relations[PLAYER_HUMAN] =
                 wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard];
             wizard_records[PLAYER_HUMAN].peace_interest[diplomacy_wizard] += gain;
-            if (wizard_records[PLAYER_HUMAN].peace_interest[diplomacy_wizard] > 200)
-                wizard_records[PLAYER_HUMAN].peace_interest[diplomacy_wizard] = 200;
+            if (wizard_records[PLAYER_HUMAN].peace_interest[diplomacy_wizard] > MAX_PEACE_INTEREST)
+                wizard_records[PLAYER_HUMAN].peace_interest[diplomacy_wizard] = MAX_PEACE_INTEREST;
             wizard_records[PLAYER_HUMAN].hidden_relations[diplomacy_wizard] += Roll_Die(8) + 2;
             if (wizard_records[PLAYER_HUMAN].hidden_relations[diplomacy_wizard] > 30)
                 wizard_records[PLAYER_HUMAN].hidden_relations[diplomacy_wizard] = 30;

@@ -66,7 +66,7 @@ int far Show_Hero_Level_Up(int unit)
             } else x += 115;
         }
         unused_bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
-        screen_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        screen_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         control = Get_Input();
         for (i = 0; i < num_abilities; i++) {
             if (ability_picture_controls[i] == control || ability_name_controls[i] == control) {

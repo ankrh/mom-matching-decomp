@@ -27,7 +27,7 @@ void far Play_Intro_Animation(void)
     if (settings.background_music == 1) Play_Music_Or_Sound(music);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
-    screen_area = Add_Click_Area(0, 0, 319, 199, "", -1);
+    screen_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
     escape_hotkey = Add_Hotkey("\x1b");
     for (scene = 0; scene < 13; scene++) {
         Open_EMM_Animation("INTRO.LBX", scene);
@@ -44,7 +44,7 @@ void far Play_Intro_Animation(void)
             input = Get_Input();
             if (input == screen_area || input == escape_hotkey) skip = 1;
             Set_Draw_To_Back_Page();
-            if (frame == 0) VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+            if (frame == 0) VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
             Draw_EMM_Animation();
             if (scene == 2 && frame > 6) {
                 Set_Font_Colors(0, copyright_colors);
@@ -104,7 +104,7 @@ void far Fade_Out_2_Steps(void)
 
     for (fade_percent = 50; fade_percent < 101; fade_percent += 50) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
@@ -117,7 +117,7 @@ void far Fade_Out_10_Steps(void)
 
     for (fade_percent = 10; fade_percent < 101; fade_percent += 10) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
@@ -130,7 +130,7 @@ void far Fade_Out_20_Steps(void)
 
     for (fade_percent = 5; fade_percent < 101; fade_percent += 5) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
@@ -143,7 +143,7 @@ void far Fade_In_3_Steps(void)
 
     for (fade_percent = 100; fade_percent >= 0; fade_percent -= 50) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
@@ -156,7 +156,7 @@ void far Fade_In_51_Steps(void)
 
     for (fade_percent = 100; fade_percent >= 0; fade_percent -= 2) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }

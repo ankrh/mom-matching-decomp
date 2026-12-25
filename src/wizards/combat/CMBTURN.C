@@ -765,7 +765,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         battle_units[i].hit_severity = 0;
         battle_units[i].unused_5A = 0;
         battle_units[i].always_animated = 0;
-        battle_units[i].melee_animation = 0;
+        battle_units[i].melee_animation = MELEE_ANIMATION_NONE;
         battle_units[i].picture_effect = PICTURE_EFFECT_NONE;
         battle_units[i].animated_moving = 0;
         if (combat_target_type == COMBAT_TARGET_CITY

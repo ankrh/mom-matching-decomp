@@ -332,14 +332,14 @@ int far Lowest_Group_Movement(void)
     register int i;
     register int lowest;
 
-    lowest = 1000;
+    lowest = NO_MOVES_FOUND;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (cur_group_units[i].selected == 1 &&
             unit_list[unit].finished == 0 && unit_list[unit].movement < lowest)
             lowest = unit_list[unit].movement;
     }
-    if (lowest == 1000) lowest = 0;
+    if (lowest == NO_MOVES_FOUND) lowest = 0;
     return lowest;
 }
 

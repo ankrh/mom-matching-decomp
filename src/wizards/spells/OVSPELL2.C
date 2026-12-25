@@ -1115,8 +1115,8 @@ void far Apply_Subversion(int target)
         if (wizard == PLAYER_HUMAN || wizard == target) continue;
         if (wizard_records[wizard].contacted[target] != 1) continue;
         wizard_records[wizard].relations[target] -= 25;
-        if (wizard_records[wizard].relations[target] < -100) {
-            wizard_records[wizard].relations[target] = -100;
+        if (wizard_records[wizard].relations[target] < -MAX_RELATIONS) {
+            wizard_records[wizard].relations[target] = -MAX_RELATIONS;
         }
         wizard_records[target].relations[wizard] = wizard_records[wizard].relations[target];
         wizard_records[target].peace_turns[wizard] = 0;

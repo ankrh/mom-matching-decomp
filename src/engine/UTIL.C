@@ -53,9 +53,9 @@ void far Unused_Short_Pause(void)
 void far Clear_Both_Pages(void)
 {
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
 }
 
 /* Sets the random number generator's state (random_seed_high and _low) to seed, so that a run of rolls can
@@ -770,7 +770,7 @@ int far Unused_Three_Button_Dialog(char *title, char *label1, char *label2, char
             return result3;
         }
         Set_Draw_To_Back_Page();
-        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+        VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
         Draw_Double_Outline(5, 5, 315, 199, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
         Draw_Double_Outline(100, 90, 220, 110, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
         Set_Font(dialog_font, dialog_color_set);
@@ -796,7 +796,7 @@ int far Unused_Three_Button_Dialog(char *title, char *label1, char *label2, char
             Draw_String_Centered(160, 176, label3);
             button3 = Add_Click_Area(120, 170, 200, 185, "", (int)"NO_HELP");
         }
-        screen_area = Add_Click_Area(0, 0, 319, 199, "", -1);
+        screen_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
         Draw_Controls_And_Flip();
     }
 }

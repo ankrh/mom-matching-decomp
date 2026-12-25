@@ -209,7 +209,7 @@ int far Find_City_On_Square(int x, int y, int plane)
    Selected_Units_Moves does: the lowest of theirs, or the first transport ship's or Wind Walking unit's; 0 if none. */
 int far Listed_Units_Moves(int *units, int num_units)
 {
-    register int moves = 1000;
+    register int moves = NO_MOVES_FOUND;
     int i;
     int unit;
 
@@ -226,7 +226,7 @@ int far Listed_Units_Moves(int *units, int num_units)
             break;
         }
     }
-    if (moves == 1000)
+    if (moves == NO_MOVES_FOUND)
         moves = 0;
     group_moves = moves;
     return group_moves;

@@ -158,7 +158,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
         case DIPLOMACY_MENU:
         case DIPLOMACY_REFUSED:
         case DIPLOMACY_PROPOSAL:
-            click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
+            click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
             break;
         }
         if (!done) {
@@ -351,7 +351,7 @@ int far Get_Proposal_Reply(void)
     if (cur_message == MESSAGE_OFFERS_GOLD_FOR_WAR || cur_message == MESSAGE_PROPOSES_SPELL_EXCHANGE) {
         /* the message stays up until a click or key */
         Clear_Controls();
-        unused_click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
+        unused_click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
         while (!Get_Input()) {
             Mark_Time();
             Draw_Diplomacy_Proposal_Screen();

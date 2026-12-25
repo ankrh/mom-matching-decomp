@@ -40,7 +40,7 @@ char unused_M52FA[2];
 int pending_menu_choice; /* a MENU_ constant */
 int num_saved_games;
 int unused_save_slots[909]; /* 0-based slot of each SAVE1..8.GAM found */
-struct Mouse_Region main_menu_mouse_region[1] = {{CURSOR_HAND, 0, 0, 0, 319, 199}};
+struct Mouse_Region main_menu_mouse_region[1] = {{CURSOR_HAND, 0, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1}};
 int unused_M206A = 0;
 int main_menu_frame = 0; /* steps 0-19 with each main menu redraw; nothing reads it */
 unsigned _ovrbuffer = 0x1000;
@@ -160,9 +160,9 @@ void far main(int unused_argc, char **argv)
     Load_Terrain_Move_Costs();
     Load_Spell_Data();
     Init_Credits();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Set_Draw_To_Back_Page();
     Stop_Music();
     menu_music = Load_LBX_Entry("music", MUSIC_MAIN_MENU);
@@ -276,9 +276,9 @@ int far Run_Main_Menu(void)
     screen_transition = TRANSITION_DUE;
     if (screen_transition != TRANSITION_NONE) /* always true: the flag was just set */
         Fade_Out_4_Steps();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Set_Draw_To_Back_Page();
     Load_Palette(2, -1);
     Load_Settings_File();
@@ -426,7 +426,7 @@ void far Draw_Main_Menu(void)
 
     hovered = Get_Hovered_Control();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     /* an animation frame draws over the ones before it, so redraw them all up to the current one */
     frame = Get_Picture_Frame(main_menu_animation);
     Set_Picture_Frame(main_menu_animation, 0);

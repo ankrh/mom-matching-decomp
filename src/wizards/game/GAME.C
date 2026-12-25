@@ -256,7 +256,7 @@ void far Fade_Out_4_Steps(void)
 
     for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
@@ -270,7 +270,7 @@ void far Fade_In_4_Steps(void)
 
     for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }

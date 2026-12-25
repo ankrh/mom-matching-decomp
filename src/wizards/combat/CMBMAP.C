@@ -10,7 +10,7 @@ int combat_enchanted_road; /* 1 if the battle's square has an enchanted road: ro
 int wall_rise_pictures[13]; /* WALLRISE frames by wall section; the 14th of Wall of Fire's or Darkness's
                                falls in hit_pictures[0] */
 int hit_pictures[7]; /* [hit_severity] 1-5, CMBTCITY 24-28 */
-int combat_spell_pictures[8]; /* CHRIVER 16-23, by Set_Combat_Spell_Effect's first combat_spells bit (7 Web) */
+int combat_spell_pictures[NUM_SPELL_PICTURES]; /* CHRIVER 16-23, by SPELL_PICTURE_ constant */
 int terrain_feature_pictures[5]; /* terrain file entries 53-57 */
 int terrain_decoration_pictures[5]; /* [decoration_kinds], terrain file entries 48-52 */
 int arcanus_river_pictures[12]; /* [tile - COMBAT_TILE_RIVER] */
@@ -1422,8 +1422,9 @@ void far Draw_Battle_Unit_Figure_Bitmaps(void)
         } else {
             frame = 1;
         }
-        if (battle_units[unit].melee_animation != 0) {
-            frame = battle_units[unit].melee_animation == 1 ? attacker_melee_frame : defender_melee_frame;
+        if (battle_units[unit].melee_animation != MELEE_ANIMATION_NONE) {
+            frame = battle_units[unit].melee_animation == MELEE_ANIMATION_ATTACKER ? attacker_melee_frame :
+                defender_melee_frame;
         }
         square_x = battle_units[unit].x;
         square_y = battle_units[unit].y;

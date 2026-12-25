@@ -595,7 +595,7 @@ int far Run_Disjunction_Screen(int spell, int player)
     }
     /* a click anywhere then closes the screen after the spell's result */
     Clear_Controls();
-    line_areas[0] = Add_Click_Area(0, 0, 319, 199, "", -1);
+    line_areas[0] = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
     if (enchantment > -1) {
         if (spell != SPELL_SPELL_BINDING) {
             Apply_Disjunction(line, player, spell, wizard);

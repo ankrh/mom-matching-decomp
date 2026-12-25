@@ -114,7 +114,7 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
             }
         }
         Add_City_Spell_List_Controls(x + 114, y + 54);
-        close_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        close_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == close_control) {
             Play_Click_Sound();
@@ -354,22 +354,22 @@ int far City_Site_Problem(int x, int y, int plane)
     int distance;
     int i;
 
-    if (Square_Is_Sailable(x, y, plane) == 1) return 1;
+    if (Square_Is_Sailable(x, y, plane) == 1) return SITE_PROBLEM_WATER;
     for (i = 0; i < NUM_TOWERS; i++)
-        if (tower_sites[i].x == x && tower_sites[i].y == y) return 3;
+        if (tower_sites[i].x == x && tower_sites[i].y == y) return SITE_PROBLEM_TOWER;
     for (i = 0; i < NUM_NODES; i++)
-        if (magic_nodes[i].plane == plane && magic_nodes[i].y == y && magic_nodes[i].x == x) return 4;
+        if (magic_nodes[i].plane == plane && magic_nodes[i].y == y && magic_nodes[i].x == x) return SITE_PROBLEM_NODE;
     for (i = 0; i < NUM_LAIR_SITES; i++)
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1 && lair_sites[i].y == y &&
             lair_sites[i].x == x)
-            return 2;
+            return SITE_PROBLEM_LAIR;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane == plane) {
             distance = Wrapped_Distance(x, y, city_list[i].x, city_list[i].y, MAP_WIDTH);
-            if (distance <= 3) return 5;
+            if (distance <= 3) return SITE_PROBLEM_CITY_NEAR;
         }
     }
-    return 0;
+    return SITE_PROBLEM_NONE;
 }
 
 /* Casting Awareness: reveals every city to the wizard, exploring each city's square for the human

@@ -18,11 +18,11 @@ int first_shown_ability;     /* index of the first ability shown */
 int abilities_scroll;     /* 1 when the abilities need more than one page: up and down arrows shown */
 int num_abilities;
 struct Ability_List *unit_abilities;
-long shown_ability_enchantments[8]; /* each shown ability's enchantments entry; -1000 none */
+long shown_ability_enchantments[ABILITIES_PER_PAGE]; /* each shown ability's enchantments entry */
 int item_name_controls[3];
 int item_picture_controls[3];
-int ability_name_controls[8];
-int ability_picture_controls[8];
+int ability_name_controls[ABILITIES_PER_PAGE];
+int ability_picture_controls[ABILITIES_PER_PAGE];
 int unit_item_picture_buf;
 int unit_view_unit;
 int unit_view_mode;     /* UNIT_VIEW_ constants */
@@ -98,9 +98,9 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
     unit_view_is_hero = 0;
     if (unit_list[unit_view_unit].hero_idx != -1)
         unit_view_is_hero = 1;
-    if (unit_view_is_hero == 1 && num_abilities > 4)
+    if (unit_view_is_hero == 1 && num_abilities > HERO_FIRST_PAGE_ABILITIES)
         abilities_scroll = 1;
-    if (num_abilities > 8)
+    if (num_abilities > ABILITIES_PER_PAGE)
         abilities_scroll = 1;
     enchantments_clickable = 1;
     if (mode == UNIT_VIEW_COMBAT)  /* in combat its enchantments cannot be turned off */
@@ -142,7 +142,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         if (mode != UNIT_VIEW_COMBAT)
             unused_unit_view_button_panel =
                 Add_Click_Area(unit_view_x + 213, unit_view_y + 133, unit_view_x + 280, unit_view_y + 183, "", -1);
-        unit_view_screen_control = Add_Click_Area(0, 0, 319, 199, "", -1);
+        unit_view_screen_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
         escape_hotkey = Add_Hotkey("\x1b");
         debug_hotkey = Add_Hotkey("X");
         Set_Ability_Help(unit_abilities, num_abilities, 0);
@@ -174,11 +174,11 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
                             screen_space);
                     List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
                     if (first_shown_ability >= num_abilities)
-                        first_shown_ability -= 8;
+                        first_shown_ability -= ABILITIES_PER_PAGE;
                     abilities_scroll = 0;
-                    if (unit_view_is_hero == 1 && num_abilities > 4)
+                    if (unit_view_is_hero == 1 && num_abilities > HERO_FIRST_PAGE_ABILITIES)
                         abilities_scroll = 1;
-                    if (num_abilities > 8)
+                    if (num_abilities > ABILITIES_PER_PAGE)
                         abilities_scroll = 1;
                     Set_Unit_View_Help(mode);
                     Set_Ability_Help(unit_abilities, num_abilities, 0);
@@ -217,11 +217,11 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
                        it off: every hero lists a hero ability or Caster past its item slots, so
                        num_abilities never falls to 4. */
                     if (first_shown_ability >= num_abilities)
-                        first_shown_ability -= 8;
+                        first_shown_ability -= ABILITIES_PER_PAGE;
                     abilities_scroll = 0;
-                    if (unit_view_is_hero == 1 && num_abilities > 4)
+                    if (unit_view_is_hero == 1 && num_abilities > HERO_FIRST_PAGE_ABILITIES)
                         abilities_scroll = 1;
-                    if (num_abilities > 8)
+                    if (num_abilities > ABILITIES_PER_PAGE)
                         abilities_scroll = 1;
                     Set_Unit_View_Help(mode);
                     Set_Ability_Help(unit_abilities, num_abilities, 0);
@@ -968,10 +968,10 @@ void far Clear_Ability_Controls(void)
 {
     int i;
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < ABILITIES_PER_PAGE; i++) {
         ability_picture_controls[i] = NO_CONTROL;
         ability_name_controls[i] = NO_CONTROL;
-        shown_ability_enchantments[i] = -1000L;
+        shown_ability_enchantments[i] = LISTED_NONE;
     }
     ability_up_control = NO_CONTROL;
     ability_down_control = NO_CONTROL;
@@ -989,36 +989,38 @@ void far Scroll_Unit_Abilities(int input, int *num_shown)
     if (input == ability_down_control) {
         Play_Click_Sound();
         if (first_shown_ability == 0 && unit_view_is_hero == 1)
-            first_shown_ability += 4;
+            first_shown_ability += HERO_FIRST_PAGE_ABILITIES;
         else
-            first_shown_ability += 8;
+            first_shown_ability += ABILITIES_PER_PAGE;
         if (first_shown_ability >= num_abilities)
             first_shown_ability = 0;
     }
     if (input == ability_up_control) {
         Play_Click_Sound();
         if (first_shown_ability == 0 && unit_view_is_hero == 1) {
-            first_shown_ability = ((num_abilities - 4) / 8) * 8 + 4;
-            if (first_shown_ability != 4 && first_shown_ability == num_abilities)
-                first_shown_ability -= 8;
+            first_shown_ability = ((num_abilities - HERO_FIRST_PAGE_ABILITIES) / ABILITIES_PER_PAGE) *
+                ABILITIES_PER_PAGE +
+                HERO_FIRST_PAGE_ABILITIES;
+            if (first_shown_ability != HERO_FIRST_PAGE_ABILITIES && first_shown_ability == num_abilities)
+                first_shown_ability -= ABILITIES_PER_PAGE;
         } else
-            first_shown_ability -= 8;
+            first_shown_ability -= ABILITIES_PER_PAGE;
         if (first_shown_ability < 0) {
-            if (first_shown_ability == -4 && unit_view_is_hero == 1)
+            if (first_shown_ability == -HERO_FIRST_PAGE_ABILITIES && unit_view_is_hero == 1)
                 first_shown_ability = 0;
             else
                 /* BUG: a unit of 16, 24, 32 or 40 abilities, paged up from its first page, shows
                    an empty page past its last. (num_abilities / 8) * 8 is num_abilities itself
                    when it is a multiple of 8; the hero's wrap above steps back 8 for this case.
                    Fixed in CP 1.60. */
-                first_shown_ability = (num_abilities / 8) * 8;
+                first_shown_ability = (num_abilities / ABILITIES_PER_PAGE) * ABILITIES_PER_PAGE;
         }
     }
-    *num_shown = 8;
+    *num_shown = ABILITIES_PER_PAGE;
     if (first_shown_ability + *num_shown > num_abilities)
         *num_shown = num_abilities - first_shown_ability;
     if (first_shown_ability == 0 && unit_view_is_hero == 1)
-        *num_shown = 4;
+        *num_shown = HERO_FIRST_PAGE_ABILITIES;
 }
 
 /* Sets *icon to the stat_icon_pictures index of the Melee icon for a unit's weapon_quality. */
@@ -1067,9 +1069,9 @@ void far Init_Hire_View_Abilities(int unit, int ability_count)
         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT",
             unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     }
-    if (unit_view_is_hero == 1 && num_abilities > 4)
+    if (unit_view_is_hero == 1 && num_abilities > HERO_FIRST_PAGE_ABILITIES)
         abilities_scroll = 1;
-    if (num_abilities > 8)
+    if (num_abilities > ABILITIES_PER_PAGE)
         abilities_scroll = 1;
     unit_view_first_draw = 0;
 }

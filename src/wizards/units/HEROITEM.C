@@ -507,7 +507,7 @@ void far Hero_Items_Add_Controls(void)
         hero_items_y + 189, "", -1);
     unused_hero_items_window_field = Add_Click_Area(hero_items_x, hero_items_y, hero_items_x + 283,
         hero_items_y + 195, "", -1);
-    full_screen_field = Add_Click_Area(0, 0, 319, 199, "", -1);
+    full_screen_field = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
 }
 
 /* Runs the hero item screen with new items (item_list indexes, at most six: a lair's treasure, a

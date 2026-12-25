@@ -294,30 +294,30 @@ int far Set_Combat_Spell_Effect(int unit)
         battle_units[unit].picture_effect = PICTURE_EFFECT_WARPED;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_VERTIGO) != 0) {
-        return 0;
+        return SPELL_PICTURE_VERTIGO;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_CONFUSION) != 0) {
-        return 1;
+        return SPELL_PICTURE_CONFUSION;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_WHIRLWIND) != 0) {
-        return 2;
+        return SPELL_PICTURE_WHIRLWIND;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_MIND_STORM) != 0) {
-        return 3;
+        return SPELL_PICTURE_MIND_STORM;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_SHATTER) != 0) {
-        return 4;
+        return SPELL_PICTURE_SHATTER;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_WEAKNESS) != 0) {
-        return 5;
+        return SPELL_PICTURE_WEAKNESS;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_MIND_TWIST) != 0) {
-        return 6;
+        return SPELL_PICTURE_MIND_TWIST;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_WEB) != 0 && battle_units[unit].web_hit_points > 0) {
-        return 7;
+        return SPELL_PICTURE_WEB;
     }
-    return -1;
+    return SPELL_PICTURE_NONE;
 }
 
 /* Sets a battle unit's always_animated (a unit of ABILITY_FLYING_ANIMATION while it flies, a Great

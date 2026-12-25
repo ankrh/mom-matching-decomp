@@ -634,7 +634,7 @@ void far Animate_Melee_Attack(int attacker, int target, int attacker_damage, int
     Start_Battle_Unit_Hit_Animation(attacker, attacker_damage);
     if (target != NOT_A_UNIT) {
         Start_Battle_Unit_Hit_Animation(target, target_damage);
-        battle_units[target].melee_animation = 2;
+        battle_units[target].melee_animation = MELEE_ANIMATION_DEFENDER;
         battle_units[target].facing_x = battle_units[attacker].x;
         battle_units[target].facing_y = battle_units[attacker].y;
         battle_units[attacker].facing_x = battle_units[target].x;
@@ -643,7 +643,7 @@ void far Animate_Melee_Attack(int attacker, int target, int attacker_damage, int
         battle_units[attacker].facing_x = x;
         battle_units[attacker].facing_y = y;
     }
-    battle_units[attacker].melee_animation = 1;
+    battle_units[attacker].melee_animation = MELEE_ANIMATION_ATTACKER;
     if (settings.sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
@@ -660,9 +660,9 @@ void far Animate_Melee_Attack(int attacker, int target, int attacker_damage, int
     Clear_Figures_Hit(attacker);
     if (target != NOT_A_UNIT) {
         Clear_Figures_Hit(target);
-        battle_units[target].melee_animation = 0;
+        battle_units[target].melee_animation = MELEE_ANIMATION_NONE;
     }
-    battle_units[attacker].melee_animation = 0;
+    battle_units[attacker].melee_animation = MELEE_ANIMATION_NONE;
     if (settings.sound_effects == 1)
         Undo_Space_To_Mark(world_data_space);
 }

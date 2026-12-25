@@ -85,7 +85,7 @@ same3:
     /* Rebuild the font colors from the new tables, then flag the whole range for the DAC
        anyway. */
     Set_Font(0, 0);
-    if (first == -1) Flag_Palette_Range(0, 255);
+    if (first == -1) Flag_Palette_Range(0, 0xFF);
     else Flag_Palette_Range(first, last);
 }
 
@@ -199,7 +199,7 @@ void far Unused_Save_Palette(void)
 void far Unused_Restore_Palette(void)
 {
     Far_Copy(0, palette_seg, 0, saved_palette_seg, 0x300);
-    Flag_Palette_Range(0, 255);
+    Flag_Palette_Range(0, 0xFF);
 }
 
 /*

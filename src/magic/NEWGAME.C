@@ -47,7 +47,7 @@ char unused_M8EA6[4];
 int all_picks_made; /* 1 when no picks are left, enabling OK */
 int ok_button_disabled; /* LOAD.LBX 8 or NEWGAME.LBX 43: the grayed OK button */
 int save_button_disabled; /* LOAD.LBX 7 */
-struct Mouse_Region new_game_mouse_region[] = {{CURSOR_HAND, 0, 0, 0, 319, 199}};
+struct Mouse_Region new_game_mouse_region[] = {{CURSOR_HAND, 0, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1}};
 char name_cursor_colors[8] = {0x1F, 0x1E, 0x1D, 0x1C, 0x1B, 0x1A, 0x19, 0x18};
 struct Preset_Wizard preset_wizards[NUM_PORTRAITS + 1] = {
     {"Merlin", {5, 0, 5, 0, 0}, RETORT_SAGE_MASTER},
@@ -247,9 +247,9 @@ void far Run_Load_Screen(void)
     if (settings_screen_state != SETTINGS_SCREEN_CLOSED) { /* not back from the settings screen: fade out and in */
         screen_transition = TRANSITION_DUE;
         Fade_Out_4_Steps();
-        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+        VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
         Set_Draw_To_Shown_Page();
-        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+        VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
         Set_Draw_To_Back_Page();
         Load_Palette(1, -1);
     }
@@ -345,7 +345,7 @@ void far Draw_Load_Screen(void)
     x = 43;
     unused_y = 171;
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Picture(0, 0, screen_background);
     VGA_Fill_Rectangle(42, 170, 123, 184, 0);
     VGA_Fill_Rectangle(171, 170, 271, 184, 0);
@@ -397,9 +397,9 @@ int far Choose_New_Game_Options(void)
     screen_transition = TRANSITION_DUE;
     if (screen_transition != TRANSITION_NONE) /* always true */
         Fade_Out_4_Steps();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Set_Draw_To_Back_Page();
     Load_Palette(0, -1);
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
@@ -428,9 +428,9 @@ int far Choose_New_Game_Options(void)
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     new_game_ok_control = Add_Button(252, 179, "", new_game_ok_button, "", -1);
     quit_control = Add_Button(171, 179, "", back_button, "\x1b", -1);
     difficulty_setting_control = Add_Click_Area(250, 38, 315, 54, "", -1);
@@ -2497,7 +2497,7 @@ void far Fade_Out_4_Steps(void)
 
     for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
@@ -2511,7 +2511,7 @@ void far Fade_In_4_Steps(void)
 
     for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }

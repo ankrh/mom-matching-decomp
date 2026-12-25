@@ -505,7 +505,7 @@ int far Selected_Units_Moves(void)
     int i, unused_has_wind_walker, unused_wind_walker;
     int moves, unit;
 
-    moves = 1000;
+    moves = NO_MOVES_FOUND;
     unused_has_wind_walker = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
@@ -527,7 +527,7 @@ int far Selected_Units_Moves(void)
             }
         }
     }
-    if (moves == 1000)
+    if (moves == NO_MOVES_FOUND)
         moves = 0;
     group_moves = moves;
     return group_moves;
@@ -541,7 +541,7 @@ int far Update_Group_Moves(void)
     int moves, has_wind_walker, wind_walker;
     int unit, i;
 
-    moves = 1000;
+    moves = NO_MOVES_FOUND;
     has_wind_walker = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
@@ -566,7 +566,7 @@ int far Update_Group_Moves(void)
             }
         }
     }
-    if (moves == 1000)
+    if (moves == NO_MOVES_FOUND)
         moves = 0;
     group_moves = moves;
     return group_moves;

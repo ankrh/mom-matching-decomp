@@ -895,49 +895,49 @@ void far List_Item_Popup_Powers(int item, char (*names)[20], char (*descriptions
         strcat(names[num_powers], " Attack");
         num_powers++;
     }
-    if (item_list[item].to_hit > 0 && num_powers < 5) {
+    if (item_list[item].to_hit > 0 && num_powers < MAX_POPUP_POWERS) {
         strcpy(names[num_powers], "+");
         itoa(item_list[item].to_hit, buf, 10);
         strcat(names[num_powers], buf);
         strcat(names[num_powers], " To Hit");
         num_powers++;
     }
-    if (item_list[item].defense > 0 && num_powers < 5) {
+    if (item_list[item].defense > 0 && num_powers < MAX_POPUP_POWERS) {
         strcpy(names[num_powers], "+");
         itoa(item_list[item].defense, buf, 10);
         strcat(names[num_powers], buf);
         strcat(names[num_powers], " Defense");
         num_powers++;
     }
-    if (item_list[item].movement > 0 && num_powers < 5) {
+    if (item_list[item].movement > 0 && num_powers < MAX_POPUP_POWERS) {
         strcpy(names[num_powers], "+");
         itoa(item_list[item].movement / 2, buf, 10);
         strcat(names[num_powers], buf);
         strcat(names[num_powers], " Movement");
         num_powers++;
     }
-    if (item_list[item].resistance > 0 && num_powers < 5) {
+    if (item_list[item].resistance > 0 && num_powers < MAX_POPUP_POWERS) {
         strcpy(names[num_powers], "+");
         itoa(item_list[item].resistance, buf, 10);
         strcat(names[num_powers], buf);
         strcat(names[num_powers], " Resistance");
         num_powers++;
     }
-    if (item_list[item].spell_skill > 0 && num_powers < 5) {
+    if (item_list[item].spell_skill > 0 && num_powers < MAX_POPUP_POWERS) {
         strcpy(names[num_powers], "+");
         itoa(item_list[item].spell_skill, buf, 10);
         strcat(names[num_powers], buf);
         strcat(names[num_powers], " Spell Skill");
         num_powers++;
     }
-    if (item_list[item].spell_save > 0 && num_powers < 5) {
+    if (item_list[item].spell_save > 0 && num_powers < MAX_POPUP_POWERS) {
         strcpy(names[num_powers], "-");
         itoa(item_list[item].spell_save, buf, 10);
         strcat(names[num_powers], buf);
         strcat(names[num_powers], " Spell Save");
         num_powers++;
     }
-    if (item_list[item].spell > SPELL_NONE && num_powers < 5) {
+    if (item_list[item].spell > SPELL_NONE && num_powers < MAX_POPUP_POWERS) {
         Far_String_Copy(buf, 0, spell_data[item_list[item].spell].name);
         strcpy(names[num_powers], buf);
         strcat(names[num_powers], " x");
@@ -946,7 +946,7 @@ void far List_Item_Popup_Powers(int item, char (*names)[20], char (*descriptions
         strcat(names[num_powers], buf);
         num_powers++;
     }
-    for (i = 0; i < 32 && num_powers < 5; i++) {
+    for (i = 0; i < 32 && num_powers < MAX_POPUP_POWERS; i++) {
         if (item_list[item].powers & item_powers[i].power_bit) {
             strcpy(names[num_powers], item_powers[i].name);
             strcpy(descriptions[num_powers], item_powers[i].description);

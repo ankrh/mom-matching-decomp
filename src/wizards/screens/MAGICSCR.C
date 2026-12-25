@@ -834,5 +834,5 @@ void far Add_Alchemy_Panel_Controls(void)
         alchemy_direction_control = Add_Button(alchemy_x + 66, alchemy_y + 39, "",
             alchemy_to_gold_button_picture, " ", -1);
     unused_alchemy_panel_control = Add_Click_Area(alchemy_x, alchemy_y, alchemy_x + 157, alchemy_y + 65, "", -1);
-    alchemy_screen_control = Add_Click_Area(0, 0, 319, 199, "", -1);
+    alchemy_screen_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
 }

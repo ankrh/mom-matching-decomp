@@ -92,7 +92,7 @@ int far Run_Diplomacy_Screen(void)
         case DIPLOMACY_MENU:
         case DIPLOMACY_REFUSED:
         case DIPLOMACY_PROPOSAL:
-            click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
+            click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
             break;
         }
         if (done == 0) {
@@ -441,7 +441,7 @@ void far Show_Diplomacy_Reply(int message, int result)
     Build_Diplomacy_Message(cur_message, diplomacy_wizard);
     done = 0;
     Clear_Controls();
-    unused_click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
+    unused_click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
     while (done == 0) {
         Mark_Time();
         if (Get_Input()) done = 1;
@@ -599,8 +599,8 @@ void far Threaten_Or_Break_Treaty(void)
         wizard_records[PLAYER_HUMAN].threats[diplomacy_wizard] += 1;
         wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] -= Roll_Die(15);
         wizard_records[PLAYER_HUMAN].treaty_interest[diplomacy_wizard] = -120;
-        if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] < -100)
-            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = -100;
+        if (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] < -MAX_RELATIONS)
+            wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] = -MAX_RELATIONS;
         wizard_records[diplomacy_wizard].relations[PLAYER_HUMAN] =
             wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard];
         if (roll < 90) {
@@ -764,14 +764,14 @@ void far Load_Diplomacy_Screen(void)
     for (i = 0; i < 11; i++) left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
     for (i = 0; i < 11; i++) right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Picture(0, 0, diplomacy_background);
     Draw_Relations_Images();
     Clear_Controls();
     Apply_Palette();
     Draw_Controls_And_Flip();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Picture(0, 0, diplomacy_background);
     Draw_Relations_Images();
     Copy_Shown_Page_To_Back_Page();

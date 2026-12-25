@@ -12,7 +12,7 @@ void far Save_Overland_Spell_Book_Screen(void)
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     Redraw_Main_Screen();
-    Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);   /* darken the whole screen */
+    Draw_Rectangle_Effect(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, RECTANGLE_DARKEN);   /* darken the whole screen */
     Draw_Picture(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();

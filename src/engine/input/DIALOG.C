@@ -135,7 +135,7 @@ int far Show_Confirm_Box(char *question)
     yes_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_right_button, "Y", -1);
     no_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_left_button, "N", -1);
     unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 185, message_box_y + 63, "", -1);
-    unused_anywhere = Add_Click_Area(0, 0, 319, 199, "\x1B", -1);
+    unused_anywhere = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\x1B", -1);
     Set_Redraw_Routine(Draw_Confirm_Box, 1);
     done = 0;
     while (!done) {
@@ -386,7 +386,7 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
                         "", list_box_down_button, "", -1);
         }
         unused_box_area = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
-        cancel_area = Add_Click_Area(0, 0, 319, 199, "\x1B", -1);
+        cancel_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\x1B", -1);
         Show_Back_Page();
     }
     Disable_Redraw_Routine();
@@ -658,7 +658,7 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
         Copy_Shown_Page_To_Back_Page();
     if (darken == 1) {
         Set_Draw_To_Back_Page();
-        Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
+        Draw_Rectangle_Effect(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, RECTANGLE_DARKEN);
     }
     Save_Back_Page_To_Page_2();
     message_box_text = msg;
@@ -824,7 +824,7 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
         Copy_Shown_Page_To_Back_Page();
     if (darken == 1) {
         Set_Draw_To_Back_Page();
-        Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
+        Draw_Rectangle_Effect(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, RECTANGLE_DARKEN);
     }
     Save_Back_Page_To_Page_2();
     message_box_text = msg;

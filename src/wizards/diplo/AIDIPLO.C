@@ -258,9 +258,10 @@ void far Recover_Interests_Clear_Messages(void)
                 wizard_records[player].peace_interest[other] += Roll_Die(5);
             if (wizard_records[player].peace_interest[other] < 50)
                 wizard_records[player].peace_interest[other] += Roll_Die(5);
-            if (wizard_records[player].peace_interest[other] < -200)
-                wizard_records[player].peace_interest[other] = -200;
-            if (wizard_records[player].peace_interest[other] > 200) wizard_records[player].peace_interest[other] = 200;
+            if (wizard_records[player].peace_interest[other] < MIN_INTEREST)
+                wizard_records[player].peace_interest[other] = MIN_INTEREST;
+            if (wizard_records[player].peace_interest[other] > MAX_PEACE_INTEREST)
+                wizard_records[player].peace_interest[other] = MAX_PEACE_INTEREST;
         }
     }
     for (target = 0; target < num_players; target++) {

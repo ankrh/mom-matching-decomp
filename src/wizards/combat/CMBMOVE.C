@@ -234,13 +234,13 @@ int far Move_Battle_Unit(int unit, int x, int y)
             if (settings.sound_effects == 1)
                 Play_Music_Or_Sound(move_sound);
             if (settings.movement_animations == 1) {
-                for (i = 0; i < 8; i++) {
+                for (i = 0; i < WALKING_STEPS; i++) {
                     battle_units[unit].move_step = battle_units[unit].move_step + 1;
                     Draw_Combat_Screen();
                     Show_Back_Page();
                 }
             } else {
-                battle_units[unit].move_step = 7;
+                battle_units[unit].move_step = WALKING_STEPS - 1;
                 Draw_Combat_Screen();
                 Show_Back_Page();
             }

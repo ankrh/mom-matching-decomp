@@ -990,13 +990,13 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
                 if (move_sound != -1)
                     Play_Music_Or_Sound(move_sound);
                 if (settings.movement_animations == 1) {
-                    for (i = 0; i < 8; i += frame_step) {
+                    for (i = 0; i < WALKING_STEPS; i += frame_step) {
                         battle_units[unit].move_step = battle_units[unit].move_step + frame_step;
                         Draw_Combat_Screen();
                         Show_Back_Page();
                     }
                 } else {
-                    battle_units[unit].move_step = 7;
+                    battle_units[unit].move_step = WALKING_STEPS - 1;
                     Draw_Combat_Screen();
                     Show_Back_Page();
                 }

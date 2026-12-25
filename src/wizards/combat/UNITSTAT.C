@@ -286,7 +286,7 @@ void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)
     unit->hit_severity = 0;
     unit->unused_5A = 0;
     unit->unused_5A = 0;
-    unit->melee_animation = 0;
+    unit->melee_animation = MELEE_ANIMATION_NONE;
     unit->enchantment_outline = 0;
     unit->move_step = 0;
     unit->moving = 0;

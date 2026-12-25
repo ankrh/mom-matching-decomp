@@ -79,7 +79,7 @@ int far Choose_Diplomacy_Messages(void)
                mood + relations below -100, counting relations twice and the wrong way round, where
                Choose_Diplomacy_Opening refuses to talk at mood - relations <= -100.
                Fixed in CP 1.60 (W082DIPL). */
-            if (mood + wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] >= -100) {
+            if (mood + wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] >= -MAX_RELATIONS) {
                 wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_NONE;
             } else {
                 chance = wizard_records[PLAYER_HUMAN].diplomacy_reaction[wizard] * 2;

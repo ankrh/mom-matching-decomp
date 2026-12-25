@@ -133,7 +133,7 @@ void far Run_Summoning_Screen(int unit_type, int rarity, int player)
     Set_Redraw_Routine(Draw_Summoning_Screen, 2);
     screen_transition = TRANSITION_DISSOLVE;
     Clear_Controls();
-    done_control = Add_Click_Area(0, 0, 319, 199, "", -1);
+    done_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
     if (settings.spell_animations == 1) {
         num_frames = 130;
     } else {
@@ -375,7 +375,7 @@ void far Run_City_Spell_View(int city, int spell, int unused_player)
         city_view_area_controls[num_city_view_area_controls] = Add_Click_Area(x1, y1, x2, y2, "", -1);
         num_city_view_area_controls++;
     }
-    unused_screen_control = Add_Click_Area(0, 0, 319, 199, "", -1);
+    unused_screen_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
     for (i = 0; i < 250 && Get_Input() == 0; i++) {
         hovered_spell_screen_control = Get_Hovered_Control();
         Mark_Time();
@@ -536,7 +536,7 @@ void far Run_Global_Spell_Screen(int player, int spell)
     Mark_Space(screen_space);
     Load_Global_Spell_Pictures(spell, player);
     Clear_Controls();
-    done_control = Add_Click_Area(0, 0, 319, 199, "", -1);
+    done_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
     Set_Redraw_Routine(Draw_Global_Spell_Screen, 2);
     leave_screen = 0;
     for (spell_strength = 0; spell_strength < 120 && leave_screen == 0; spell_strength++) {
@@ -844,7 +844,7 @@ int far Run_Target_Wizard_Screen(int spell)
             Play_Music_Or_Sound(spell_sound);
         }
         Clear_Controls();
-        cancel_control = Add_Click_Area(0, 0, 319, 199, "", -1);
+        cancel_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
         switch (spell_data[spell].effect.w) {
         case WIZARD_EFFECT_SPELL_BLAST:
             blast_cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;

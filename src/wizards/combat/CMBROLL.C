@@ -538,7 +538,7 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
     long enchantments;
     int defense, immune;
 
-    immune = 0;  /* 1 Weapon Immunity, 2 immune */
+    immune = IMMUNE_NO;
     enchantments = unit_list[battle_units[unit].unit_idx].enchantments |
         battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     defense = battle_units[unit].defense;
@@ -549,14 +549,15 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
     if ((battle_units[unit].abilities & ABILITY_LARGE_SHIELD) > 0 && attack_type)
         defense += 2;
     if ((battle_units[unit].immunities & immunities) && attack_type)
-        immune = 2;
+        immune = IMMUNE_YES;
     /* BUG: a unit with both Missiles and Weapon Immunity defends at only 10 against a missile
-       attack with normal weapons, not 50. The immune = 1 for Weapon Immunity overwrites the
-       immune = 2 that Missiles Immunity set just above. Fixed in CP 1.60 (IW083). */
+       attack with normal weapons, not 50. For Weapon
+       Immunity immune is set to IMMUNE_NORMAL_WEAPONS, over the IMMUNE_YES that Missiles Immunity set just
+       above. Fixed in CP 1.60 (IW083). */
     if ((immunities & battle_units[unit].immunities) & ABILITY_WEAPON_IMMUNITY)
-        immune = 1;
+        immune = IMMUNE_NORMAL_WEAPONS;
     if ((battle_units[unit].immunities & ABILITY_MAGIC_IMMUNITY) && realm > REALM_NONE && attack_type)
-        immune = 2;
+        immune = IMMUNE_YES;
     if (realm == REALM_CHAOS || realm == REALM_DEATH) {
         if (enchantments & ENCHANTMENT_BLESS)
             defense += 3;
@@ -566,7 +567,7 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
            (W694FIX). */
         if (((unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_RIGHTEOUSNESS) ||
              (battle_units[unit].combat_enchantments & ENCHANTMENT_RIGHTEOUSNESS)) && attack_type)
-            immune = 2;
+            immune = IMMUNE_YES;
     }
     if ((realm == REALM_CHAOS || realm == REALM_NATURE) && attack_type) {
         if (enchantments & ENCHANTMENT_ELEMENTAL_ARMOR)
@@ -576,9 +577,9 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
     }
     if (attack_flags & ABILITY_ARMOR_PIERCING)
         defense /= 2;
-    if (immune == 1 && defense < 10)
+    if (immune == IMMUNE_NORMAL_WEAPONS && defense < 10)
         defense = 10;
-    if (immune == 2)
+    if (immune == IMMUNE_YES)
         return 50;
     return defense;
 }

@@ -184,7 +184,7 @@ void far Draw_Wizlab_Frame(void)
 /* Blanks the whole 320x200 screen to black (color 0); the redraw routine while a newly learned spell is announced. */
 void far Blank_Screen(void)
 {
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
 }
 
 /*
@@ -248,7 +248,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
         screen_transition = TRANSITION_FADE_IN;
         Show_Back_Page();
         Clear_Controls();
-        i = Add_Click_Area(0, 0, 319, 199, "", -1);  /* any click ends the scene */
+        i = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);  /* any click ends the scene */
         Set_Redraw_Routine(Draw_Wizlab_Frame, 2);
         for (k = 0; k < 60 && Get_Input() == 0; k++) {
             Mark_Time();
@@ -347,7 +347,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
         Draw_Wrapped_Text_To_Bitmap(0, 17, 128, description, ALIGN_LEFT, work_picture_buf1);
         Clear_Controls();
         anim_frame = 0;
-        unused_click_area = Add_Click_Area(0, 0, 319, 199, (char *)-1, -1);
+        unused_click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, (char *)-1, -1);
         input = 0;
         Set_Redraw_Routine(Draw_Learned_Spell_Frame, 2);
         /* 45 frames, or until a click */
@@ -848,7 +848,7 @@ void far Replace_Known_Research_Spell(int faded)
         == SPELL_STATUS_KNOWN) {
         if (fade == 1) {
             Set_Draw_To_Back_Page();
-            VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+            VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
             Draw_Controls_And_Flip();
             Copy_Shown_Page_To_Back_Page();
             Fade_In_4_Steps();
@@ -861,7 +861,7 @@ void far Replace_Known_Research_Spell(int faded)
         if (fade == 1) {
             Fade_Out_4_Steps();
             Set_Draw_To_Back_Page();
-            VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+            VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
             Draw_Controls_And_Flip();
             Copy_Shown_Page_To_Back_Page();
             Load_Palette(0, -1);

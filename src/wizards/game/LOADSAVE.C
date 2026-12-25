@@ -21,9 +21,9 @@ void far Run_Load_Save_Screen(void)
     load_screen_fade_in = 1;
     if (settings_screen_state != SETTINGS_SCREEN_CLOSED) {
         Fade_Out_4_Steps();
-        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+        VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
         Set_Draw_To_Shown_Page();
-        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+        VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
         Set_Draw_To_Back_Page();
         Load_Palette(1, -1);
     }
@@ -134,9 +134,9 @@ void far Run_Load_Save_Screen(void)
     if (cur_screen == SCREEN_MAIN) {
         screen_transition = TRANSITION_FADE_IN;
         Fade_Out_4_Steps();
-        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+        VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
         Set_Draw_To_Shown_Page();
-        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+        VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
         Set_Draw_To_Back_Page();
         Load_Palette(0, -1);
         Flag_Palette_Range(0, 0xFF);
@@ -162,7 +162,7 @@ void far Draw_Load_Save_Screen(void)
     x = 43;
     unused_y = 171;
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Picture(0, 0, load_screen_background);
     VGA_Fill_Rectangle(42, 170, 160, 184, 0);
     VGA_Fill_Rectangle(171, 170, 271, 184, 0);

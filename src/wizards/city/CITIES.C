@@ -79,7 +79,7 @@ void far Run_City_View_Screen(void)
             y = city_view_y + (i / 6) * 20 + 52;
             city_view_unit_controls[i] = Add_Click_Area(x, y, x + 19, y + 18, "", -1);
         }
-        close_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        close_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         debug_hotkey = Add_Hotkey("X");
         input = Get_Input();
         hovered_city_control = Get_Hovered_Control();
@@ -1601,7 +1601,7 @@ void far Run_Resource_Breakdown(int page)
         if (has_more == 1) {
             more_control = Add_Click_Area(217, 166, 240, 175, "M", -1);
         }
-        close_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        close_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == close_control) {
             done = 1;

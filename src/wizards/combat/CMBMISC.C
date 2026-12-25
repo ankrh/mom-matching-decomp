@@ -834,7 +834,7 @@ int far Ask_Raze_City(char *question)
     no_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_right_button, "N", -1);
     raze_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_left_button, "R", -1);
     unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 185, message_box_y + 63, "", -1);
-    unused_anywhere = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+    unused_anywhere = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
     Set_Redraw_Routine(Draw_Combat_Confirm_Box, 1);
     done = 0;
     while (done == 0) {

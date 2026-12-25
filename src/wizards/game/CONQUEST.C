@@ -192,7 +192,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     Clear_Controls();
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     cities_held = 0;
     for (i = 0; i < city_count && cities_held < 2; i++) {
@@ -265,7 +265,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;
@@ -291,7 +291,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     Flag_Palette_Range(0, 0xDF);
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, standard_mouse_regions);
     Play_Background_Music();
@@ -348,7 +348,7 @@ void far Draw_Conqueror_Approaching(void)
     int y_shift;
 
     Draw_Picture(69, 75, conquest_lab_picture);
-    Set_Window(0, 0, 319, 199);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
     x_shift = 66 - (scene_frame - 1) * 11;
     y_shift = -(scene_frame + 5);
     Draw_Clipped_Picture(x_shift + 252, y_shift + 88, conquest_back_picture);
@@ -376,7 +376,7 @@ int far Start_Conquest_Effect(void)
     if (conquest_conqueror == PLAYER_NEUTRAL) {
         return 0;
     }
-    Set_Window(0, 0, 319, 199);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
     x_shift = 66 - (scene_frame - 1) * 11;
     y_shift = -(scene_frame + 5);
     Draw_Clipped_Picture(x_shift + 252, y_shift + 88, conquest_back_picture);
@@ -543,7 +543,7 @@ void far Show_Victory_Scene(int player)
     Clear_Controls();
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Load_Palette(5, -1);
     Apply_Palette();
@@ -591,7 +591,7 @@ void far Show_Victory_Scene(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;
@@ -617,7 +617,7 @@ void far Show_Victory_Scene(int player)
     Flag_Palette_Range(0, 0xDF);
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Play_Background_Music();
@@ -677,7 +677,7 @@ void far Show_Defeat_Scene(int player)
     Clear_Controls();
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Load_Palette(6, -1);
     Apply_Palette();
@@ -697,7 +697,8 @@ void far Show_Defeat_Scene(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, 319, 199, "", -1); /* no Esc here, unlike the other scenes */
+        /* no Esc here, unlike the other scenes */
+        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;
@@ -723,7 +724,7 @@ void far Show_Defeat_Scene(int player)
     Flag_Palette_Range(0, 0xDF);
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Play_Background_Music();
@@ -834,7 +835,7 @@ void far Show_Spell_Of_Return_Scene(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;

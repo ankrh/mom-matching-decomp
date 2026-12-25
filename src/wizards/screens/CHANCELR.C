@@ -128,7 +128,7 @@ int far Run_Chancellor_Screen(int from_advisor)
         scroll_up_area = Add_Click_Area(28, 9, 288, 25, "U", -1);
         scroll_down_area = Add_Click_Area(28, 170, 288, 190, "D", -1);
     } else { scroll_up_area = NO_CONTROL; scroll_down_area = NO_CONTROL; }  /* no scrolling: matches no input */
-    close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+    close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
     while (!done) {
         input = Get_Input();
         if (input == close_area) done = 1;

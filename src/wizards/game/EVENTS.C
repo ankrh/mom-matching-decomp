@@ -331,11 +331,11 @@ void far Apply_Random_Events(void)
         if (event_message_variant == EVENT_MESSAGE_HUMAN_PLAYER) {
             Reset_Screen_Space();
             Unflag_Palette_Range(0, 255);
-            Flag_Palette_Range(0, 223);
+            Flag_Palette_Range(0, 0xDF);
             Build_Shade_Remap_Table();
             Set_Draw_To_Back_Page();
             Redraw_Main_Screen();
-            Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
+            Draw_Rectangle_Effect(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, RECTANGLE_DARKEN);
             Show_Back_Page();
             Copy_Shown_Page_To_Back_Page();
             units[0] = random_events->gift_item;

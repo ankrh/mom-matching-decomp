@@ -810,7 +810,7 @@ void far Apply_Natures_Wrath(int caster)
     Save_Back_Page_To_Page_2();
     Show_Back_Page();
     Clear_Controls();
-    k = Add_Click_Area(0, 0, 319, 199, "", -1);  /* a click anywhere ends the message */
+    k = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);  /* a click anywhere ends the message */
     for (i = 0; i < 120 && Get_Input() == 0; i++) {
         if (i < 16) {  /* the screen shakes for the first 16 frames */
             Draw_Screen_Shake_Frame(Roll_Die(4) + 1, Roll_Die(3) + 1);

@@ -26,7 +26,7 @@ int ok_button;
 int load_game_button;
 int quit_game_button;
 int load_screen_background; /* LOAD.LBX 0, or 11 on the settings screen */
-struct Mouse_Region load_screen_mouse_region = {CURSOR_HAND, 0, 0, 0, 319, 199};
+struct Mouse_Region load_screen_mouse_region = {CURSOR_HAND, 0, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1};
 int settings_screen_state = SETTINGS_SCREEN_NOT_USED; /* a SETTINGS_SCREEN_ constant */
 
 /* Runs the settings screen: loads MAGIC.SET (or the defaults), lets the player toggle each option, and

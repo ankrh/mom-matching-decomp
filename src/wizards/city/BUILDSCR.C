@@ -110,7 +110,7 @@ void far Run_Build_Screen(void)
     Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xFF);
     Build_Remap_Table_Range(0, 1);
-    Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
+    Draw_Rectangle_Effect(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, RECTANGLE_DARKEN);
     Save_Back_Page_To_Page_2();
     Set_Input_Delay(1);
     done = 0;

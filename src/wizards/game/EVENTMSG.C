@@ -53,7 +53,7 @@ int far Show_Random_Event(void)
         NOTICE_CYCLE_11_COLORS, 1);
     Fade_Music_And_Stop_Sound();
     Unflag_Palette_Range(0, 255);
-    Flag_Palette_Range(0, 223);
+    Flag_Palette_Range(0, 0xDF);
     Build_Shade_Remap_Table();
     Play_Background_Music();
     Reset_Screen_Space();

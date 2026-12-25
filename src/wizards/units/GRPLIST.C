@@ -252,5 +252,5 @@ void far Add_Group_List_Controls(int pick_unit)
         unused_group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 237,
             group_list_bottom + 4, "", -1);
     }
-    group_list_escape_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+    group_list_escape_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
 }

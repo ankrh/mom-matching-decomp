@@ -610,7 +610,7 @@ void far Show_Combat_Report(void)
     done = 0;
     lower_r_hotkey = Add_Hotkey("r");
     upper_r_hotkey = Add_Hotkey("R");
-    close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+    close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
     for (i = 0; i < 400 && done == 0; i++) {
         input = Get_Input();
         if (input == close_area) {
@@ -641,7 +641,7 @@ void far Show_Combat_Report(void)
                 report_scroll_y = (199 - (report_view_height + 22)) / 2;
             }
             Clear_Controls();
-            close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+            close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
         }
         if (done == 0) {
             Set_Draw_To_Back_Page();

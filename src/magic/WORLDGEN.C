@@ -13,7 +13,7 @@ int map_direction_dy[5] = { 1, 0, -1, 0, 0 }; /* square y step of the same direc
 int opposite_direction[4] = { DIRECTION_NORTH, DIRECTION_EAST, DIRECTION_SOUTH, DIRECTION_WEST };
 int scatter_direction_dx[5] = { 0, -1, 0, 1, 0 }; /* square x step of each DIRECTION_ */
 int scatter_direction_dy[5] = { 1, 0, -1, 0, 0 }; /* square y step of the same directions */
-struct Mouse_Region building_worlds_mouse_region = { CURSOR_WAIT, 0, 0, 0, 319, 199 };
+struct Mouse_Region building_worlds_mouse_region = { CURSOR_WAIT, 0, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1 };
 
 /* Makes the computer wizards and their spells, then builds Arcanus and Myrror for a new game behind
    the "Building The Worlds..." progress bar: land, terrain, nodes, towers, lairs, fortresses,

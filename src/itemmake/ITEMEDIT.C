@@ -77,9 +77,9 @@ int prev_item_button;
 struct Item_Record shown_item;
 #include "GLOBALS.H"
 struct Mouse_Region standard_mouse_regions[4] = {
-    {CURSOR_HAND, 0, 0, 0, 319, 199},
-    {CURSOR_NONE, 0, 0, 0, 319, 199},
-    {CURSOR_HAND, 0, 0, 0, 319, 199},
+    {CURSOR_HAND, 0, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1},
+    {CURSOR_NONE, 0, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1},
+    {CURSOR_HAND, 0, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1},
     {CURSOR_MOVE, 4, 0, 0, 319, 158}
 };
 char unused_bit_masks[6] = {1, 2, 4, 8, 16, 32};
@@ -946,7 +946,7 @@ void far Draw_Embed_Spell_List(void)
     Draw_Item_Editor();
     Reset_Picture_Frame(done_button_picture);
     Draw_Picture(281, 180, done_button_picture);
-    Draw_Rectangle_Effect(0, 0, 319, 199, RECTANGLE_DARKEN);
+    Draw_Rectangle_Effect(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, RECTANGLE_DARKEN);
     Draw_Picture(7, 6, item_pictures[item_picture]);
     Draw_Picture(x, y, spell_book_picture);
     Draw_Picture(42, 16, spell_list_prev_picture);
@@ -1175,7 +1175,7 @@ void far Fade_Out_4_Steps(void)
 
     for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
@@ -1189,7 +1189,7 @@ void far Fade_In_4_Steps(void)
 
     for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
-        Flag_Palette_Range(0, 255);
+        Flag_Palette_Range(0, 0xFF);
         Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }

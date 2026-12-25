@@ -124,7 +124,7 @@ void far Lose_To_Spell_Of_Mastery(void)
     Fade_Out_4_Steps();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Load_Mastery_Loss_Screen(wizard_records[PLAYER_HUMAN].portrait);
@@ -189,7 +189,7 @@ void far Show_Mastery_Started_Screen(int player)
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Fade_Out_4_Steps();
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Copy_Shown_Page_To_Back_Page();
     Draw_Controls_And_Flip();
     Load_Palette(4, -1);
@@ -201,7 +201,7 @@ void far Show_Mastery_Started_Screen(int player)
     if (settings.background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
-    key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+    key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
     for (combat_x = 0; combat_x < 200 && Get_Input() != key; ) {
         if (combat_x == 17)
             Open_EMM_Animation("spellscr", 68);
@@ -305,7 +305,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     Fade_Out_4_Steps();
     Load_Spell_Of_Mastery_Screen();
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Set_Draw_To_Back_Page();
@@ -315,7 +315,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     if (settings.background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
-    key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+    key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
     /* 60 frames for each opponent not banished (casting the Spell of Return), 12 more */
     frames = (num_players - 1) * 60 + 12;
     for (opponent = 1; opponent < num_players; opponent++)
@@ -354,7 +354,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     Fade_Out_4_Steps();
     Load_Palette(0, -1);
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Fade_In_4_Steps();
@@ -433,7 +433,7 @@ void far Show_Raise_Undead_Screen(int unit_type)
     animation_frame = 0;  /* the loop sets it again; the original stores it twice */
     Set_Redraw_Routine(Draw_Raise_Undead_Frame, 2);
     Clear_Controls();
-    key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+    key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
     done = 0;
     for (animation_frame = 0; animation_frame < 100 && !done; animation_frame++) {
         Mark_Time();

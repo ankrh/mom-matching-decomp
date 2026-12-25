@@ -384,6 +384,35 @@ struct Preset_Wizard {
 #define DIPLOMSG_VARIANTS 15  /* DIPLOMSG.LBX's records of each message */
 #define WALL_SPELL_FIRE     1  /* bits of Build_Combat_Map's wall_spells */
 #define WALL_SPELL_DARKNESS 2
+#define MAX_RELATIONS    100   /* Harmony; Hate is -MAX_RELATIONS */
+#define MIN_INTEREST     (-200)  /* of a wizard in a treaty, an exchange or peace */
+#define MAX_TREATY_INTEREST 120
+#define MAX_PEACE_INTEREST  200
+#define WAR_PEACE_INTEREST  (-130)  /* in peace, as a war begins */
+#define ABILITIES_PER_PAGE 8       /* of the unit view */
+#define HERO_FIRST_PAGE_ABILITIES 4  /* below a hero's items */
+#define MAX_POPUP_POWERS 5    /* of an item, in its popup */
+#define WALKING_STEPS    8    /* of animation, from one combat square to the next */
+#define NO_MOVES_FOUND   1000 /* more moves than any unit has: the least of a group before its first unit */
+/* How a battle unit's hit figures are drawn in a melee (melee_animation). */
+#define MELEE_ANIMATION_NONE     0
+#define MELEE_ANIMATION_ATTACKER 1
+#define MELEE_ANIMATION_DEFENDER 2
+/* What Battle_Unit_Defense finds the unit has against the attack. */
+#define IMMUNE_NO              0
+#define IMMUNE_NORMAL_WEAPONS  1
+#define IMMUNE_YES             2
+/* The picture drawn over a battle unit for a spell on it (combat_spell_pictures). */
+#define SPELL_PICTURE_NONE       (-1)
+#define SPELL_PICTURE_VERTIGO    0
+#define SPELL_PICTURE_CONFUSION  1
+#define SPELL_PICTURE_WHIRLWIND  2
+#define SPELL_PICTURE_MIND_STORM 3
+#define SPELL_PICTURE_SHATTER    4
+#define SPELL_PICTURE_WEAKNESS   5
+#define SPELL_PICTURE_MIND_TWIST 6
+#define SPELL_PICTURE_WEB        7
+#define NUM_SPELL_PICTURES       8
 #define MAX_CACHED_STEPS 35  /* of a path in path_cache */
 #define MAX_CACHED_PATHS 140 /* in path_cache */
 #define MAX_VORTEXES     10
@@ -1294,6 +1323,7 @@ struct Preset_Wizard {
 /* What a unit view's entry is in place of an enchantment that may be turned off. */
 #define LISTED_ABILITY   (-1L)   /* an ability, an experience level or a lasting enchantment */
 #define LISTED_ITEM_SLOT (-99L)  /* a hero's item slot */
+#define LISTED_NONE      (-1000L)  /* in shown_ability_enchantments: a place with no ability */
 #define SEQUENCE_NONE    (-2)    /* music_sequence: no music loaded */
 #define RELATIONS_MESSAGE_ONLY (-10000)  /* Change_Relations: only queues the message */
 #define RAISED_BY_ITEM    10     /* Find_Undead_Creator, in place of a unit type: a hero's Vampiric item */
@@ -3516,10 +3546,10 @@ struct Wizard_Record {
     char unused_11E[2];
     int vault_items[NUM_VAULT_ITEMS]; /* item numbers, -1 for an empty slot */
     char contacted[NUM_PLAYERS];                /* per wizard: 1 once met */
-    int treaty_interest[NUM_PLAYERS];           /* per wizard, -200..120 */
-    int peace_interest[NUM_PLAYERS];            /* per wizard, -200..200 */
+    int treaty_interest[NUM_PLAYERS];           /* per wizard, MIN_INTEREST to MAX_TREATY_INTEREST */
+    int peace_interest[NUM_PLAYERS];            /* per wizard, MIN_INTEREST to MAX_PEACE_INTEREST */
     int exchange_interest[NUM_PLAYERS];         /* per wizard */
-    signed char relations[NUM_PLAYERS];         /* per wizard, -100 (Hate) to 100 (Harmony) */
+    signed char relations[NUM_PLAYERS];         /* per wizard, Hate, -MAX_RELATIONS, to Harmony, MAX_RELATIONS */
     signed char treaty[NUM_PLAYERS];            /* per wizard: TREATY_ constants */
     int diplomacy_reaction[NUM_PLAYERS];        /* per wizard: the change of mood behind the pending message */
     char diplomacy_message[NUM_PLAYERS];        /* per wizard: the message the wizard opens with, a MESSAGE_ constant */
