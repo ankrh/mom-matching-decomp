@@ -83,6 +83,10 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
         }
         if (input == plane_control) {
             Play_Click_Sound();
+            /* BUG: looking at the other plane for a target takes the units selected on the main screen
+               there too, when they can change planes; and where they cannot cross at their square, it
+               refuses to show that plane. Change_Planes is the main screen's Plane button, which moves
+               the units with the view, as in Run_Surveyor_Screen. */
             Change_Planes(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();
@@ -94,6 +98,9 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
         if (input == map_grid_control) {
             valid = 0;
             if (spell_target_kind == TARGET_NODE) {
+                /* BUG: a click on unexplored land takes the node hidden there as Warp Node's target,
+                   though the cursor shows it is not allowed. Find_Node_At does not test whether the
+                   square is explored, as Add_Nodes_To_Map_View_Squares does for the cursor. */
                 occupant = Find_Node_At((map_view_x + map_grid_col) % MAP_WIDTH,
                     (map_view_y + map_grid_row) % MAP_HEIGHT, map_plane);
                 if (occupant != -1)

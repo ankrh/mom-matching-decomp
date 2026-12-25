@@ -428,7 +428,7 @@ int far Cast_Change_Terrain(int player)
                 Reset_Map_Draw();
                 Redraw_Main_Screen();
                 Set_Picture_Frame(spell_animation, i);
-                Draw_Clipped_Picture(screen_x - 20, screen_y - 18, spell_animation);
+                Draw_Clipped_Picture(screen_x - MAP_SQUARE_WIDTH, screen_y - MAP_SQUARE_HEIGHT, spell_animation);
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
@@ -801,7 +801,7 @@ int far Cast_Corruption(int player)
                 Reset_Map_Draw();
                 Redraw_Main_Screen();
                 Set_Picture_Frame(spell_animation, i);
-                Draw_Clipped_Picture(screen_x - 20, screen_y - 18, spell_animation);
+                Draw_Clipped_Picture(screen_x - MAP_SQUARE_WIDTH, screen_y - MAP_SQUARE_HEIGHT, spell_animation);
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }

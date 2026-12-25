@@ -104,10 +104,11 @@ void far Draw_Unexplored_Squares(int left, int top, int width, int height, int m
             if (explored != 0 && explored != SQUARE_EXPLORED_FULLY)
                 Draw_Picture(screen_x, screen_y, unexplored_edge_pictures[explored]);
             if (explored == 0)
-                Fill_Clipped_Rectangle(screen_x, screen_y, screen_x + 19, screen_y + 17, 0);
-            screen_x += 20;
+                Fill_Clipped_Rectangle(screen_x, screen_y, screen_x + (MAP_SQUARE_WIDTH - 1),
+                    screen_y + (MAP_SQUARE_HEIGHT - 1), 0);
+            screen_x += MAP_SQUARE_WIDTH;
         }
-        screen_y += 18;
+        screen_y += MAP_SQUARE_HEIGHT;
     }
 }
 

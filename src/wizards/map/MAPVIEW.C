@@ -44,7 +44,7 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
             wraps = 1;
         }
         if (east == 0) {
-            unused_map_view_pixel_x -= 20;
+            unused_map_view_pixel_x -= MAP_SQUARE_WIDTH;
             x--;
             if (x < 0) {
                 x = MAP_WIDTH - 1;
@@ -55,7 +55,7 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
                 unused_map_view_pixel_x = x * MAP_SQUARE_WIDTH;
             }
         } else {
-            unused_map_view_pixel_x += 20;
+            unused_map_view_pixel_x += MAP_SQUARE_WIDTH;
             x++;
             if (x == MAP_WIDTH) {
                 x = 0;
@@ -70,12 +70,12 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
     if (target_y != y) {
         moved = 1;
         if (target_y < y) {
-            unused_map_view_pixel_y -= 18;
+            unused_map_view_pixel_y -= MAP_SQUARE_HEIGHT;
             y--;
             if (y < target_y)
                 y = target_y;
         } else {
-            unused_map_view_pixel_y += 18;
+            unused_map_view_pixel_y += MAP_SQUARE_HEIGHT;
             y++;
             if (y > target_y)
                 y = target_y;
@@ -362,7 +362,7 @@ void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int vie
 
     width = 3;
     height = 3;
-    left = screen_x - 20;
+    left = screen_x - MAP_SQUARE_WIDTH;
     top = screen_y - MAP_SQUARE_HEIGHT;
     if (left < 0)
         left = 0;

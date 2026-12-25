@@ -43,6 +43,9 @@ int far Run_Road_Building_Screen(void)
     if (Square_Is_Sailable(road_start_x, road_start_y, unit_list[unit].plane) == 1)
         return 0;
     unused_road_builder_unit = unit;
+    /* BUG: with only some of a stack's Engineers selected, the road is promised, and its first square
+       built, in the turns that all of the stack's would take. This adds the Construction of the units
+       not selected too, but List_Group_Road_Builders sends only the selected ones. */
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {

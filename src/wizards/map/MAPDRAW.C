@@ -158,9 +158,9 @@ void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int
         tile_base = NUM_TERRAINS;
     draw_y = screen_y;
     last_ems_page = -1;
-    for (y = map_y; y < map_y + height; draw_y += 18, y++) {
+    for (y = map_y; y < map_y + height; draw_y += MAP_SQUARE_HEIGHT, y++) {
         draw_x = screen_x;
-        for (x = map_x; x < map_x + width; draw_x += 20, x++) {
+        for (x = map_x; x < map_x + width; draw_x += MAP_SQUARE_WIDTH, x++) {
             if (x >= MAP_WIDTH)
                 wrapped_x = x - MAP_WIDTH;
             else
@@ -197,7 +197,8 @@ void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int
                     EMM_Map_Four_Pages_Multiple(ems_page, terrain_ems_handle);
                 Draw_Bitmap(draw_x, draw_y, picture_seg);
             } else {
-                VGA_Fill_Rectangle(draw_x, draw_y, draw_x + 19, draw_y + 17, 0);
+                VGA_Fill_Rectangle(draw_x, draw_y, draw_x + (MAP_SQUARE_WIDTH - 1),
+                    draw_y + (MAP_SQUARE_HEIGHT - 1), 0);
             }
             if (debug_landmasses != 0) {
                 Map_AI_Tables();
@@ -252,9 +253,9 @@ void far Draw_Map_Unexplored_Edges(int screen_x, int screen_y, int width, int he
                 if (explored != 0 && explored != SQUARE_EXPLORED_FULLY)
                     Draw_Picture(draw_x, draw_y, unexplored_edge_pictures[explored]);
             }
-            draw_x += 20;
+            draw_x += MAP_SQUARE_WIDTH;
         }
-        draw_y += 18;
+        draw_y += MAP_SQUARE_HEIGHT;
     }
 }
 
@@ -480,7 +481,8 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
                 Set_Picture_Frame(warped_node_picture, 0);
                 Draw_Picture_To_Bitmap(warped_node_picture, scratch_picture);
                 Set_Picture_Frame(warped_node_picture, 0);
-                Copy_Screen_Rectangle_To_Bitmap(draw_x, draw_y, draw_x + 19, draw_y + 17, warped_node_buf);
+                Copy_Screen_Rectangle_To_Bitmap(draw_x, draw_y, draw_x + (MAP_SQUARE_WIDTH - 1),
+                    draw_y + (MAP_SQUARE_HEIGHT - 1), warped_node_buf);
                 /* terrain_frame is 0-3, so this always holds: the offsets drift and the dissolve
                    changes on every draw. */
                 if (terrain_frame >= 0) {
@@ -560,9 +562,9 @@ void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width,
                 if (specials & SPECIAL_NIGHTSHADE)
                     Draw_Picture(draw_x, draw_y, nightshade_picture);
             }
-            draw_x += 20;
+            draw_x += MAP_SQUARE_WIDTH;
         }
-        draw_y += 18;
+        draw_y += MAP_SQUARE_HEIGHT;
     }
 }
 
@@ -606,9 +608,9 @@ void far Draw_Map_Minerals(int screen_x, int screen_y, int width, int height, in
                         Draw_Picture(draw_x, draw_y, terrain_special_pictures[mineral]);
                 }
             }
-            draw_x += 20;
+            draw_x += MAP_SQUARE_WIDTH;
         }
-        draw_y += 18;
+        draw_y += MAP_SQUARE_HEIGHT;
     }
 }
 
@@ -636,8 +638,8 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
             else
                 wrapped_x = x;
             if (square_explored[plane][y][wrapped_x] != 0) {
-                /* p points at the north-west neighbor's square_flags: rows are 60 squares apart, so
-                   p[61] is the square itself and p[0]-p[122] its 3 x 3 block. BUG: a road on the
+                /* block points at the north-west neighbor's square_flags: rows are MAP_WIDTH squares apart, so
+                   block[MAP_WIDTH + 1] is the square itself, in the middle of its 3 x 3 block. BUG: a road on the
                    map's west or east edge branches toward the wrong squares, and one on its top or
                    bottom row as the bytes beyond the plane happen to hold. The block does not wrap
                    round the west and east edges: on column 0 the three western neighbors are read
@@ -645,21 +647,21 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
                    row south; on rows 0 and 39 the north or south neighbors are read from off the
                    plane. */
                 block = &square_flags[plane][y - 1][wrapped_x - 1];
-                road = block[61] & SQUARE_ROAD;
+                road = block[MAP_WIDTH + 1] & SQUARE_ROAD;
                 if (road != 0) {
-                    enchanted = block[61] & SQUARE_ENCHANTED_ROAD;
+                    enchanted = block[MAP_WIDTH + 1] & SQUARE_ENCHANTED_ROAD;
                     if (enchanted == 0) {
                         if (block[1] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_NORTH]);
                         if (block[2] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_NORTH_EAST]);
-                        if (block[62] & SQUARE_ROAD)
+                        if (block[MAP_WIDTH + 2] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_EAST]);
-                        if (block[122] & SQUARE_ROAD)
+                        if (block[2 * MAP_WIDTH + 2] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_SOUTH_EAST]);
-                        if (block[121] & SQUARE_ROAD)
+                        if (block[2 * MAP_WIDTH + 1] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_SOUTH]);
-                        if (block[120] & SQUARE_ROAD)
+                        if (block[2 * MAP_WIDTH] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_SOUTH_WEST]);
                         if (block[MAP_WIDTH] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_WEST]);
@@ -674,19 +676,19 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_NORTH_EAST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_NORTH_EAST]);
                         }
-                        if (block[62] & SQUARE_ROAD) {
+                        if (block[MAP_WIDTH + 2] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_EAST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_EAST]);
                         }
-                        if (block[122] & SQUARE_ROAD) {
+                        if (block[2 * MAP_WIDTH + 2] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_SOUTH_EAST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_SOUTH_EAST]);
                         }
-                        if (block[121] & SQUARE_ROAD) {
+                        if (block[2 * MAP_WIDTH + 1] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_SOUTH], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_SOUTH]);
                         }
-                        if (block[120] & SQUARE_ROAD) {
+                        if (block[2 * MAP_WIDTH] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_SOUTH_WEST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_SOUTH_WEST]);
                         }
@@ -701,9 +703,9 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
                     }
                 }
             }
-            draw_x += 20;
+            draw_x += MAP_SQUARE_WIDTH;
         }
-        draw_y += 18;
+        draw_y += MAP_SQUARE_HEIGHT;
     }
 }
 
@@ -743,9 +745,9 @@ void far Draw_Map_Units(int screen_x, int screen_y, int width, int height, int m
                 Draw_Unit_With_Banner(draw_x, draw_y, unit, DRAW_UNIT_ON_MAP);
             } else {
             }
-            draw_x += 20;
+            draw_x += MAP_SQUARE_WIDTH;
         }
-        draw_y += 18;
+        draw_y += MAP_SQUARE_HEIGHT;
     }
 }
 

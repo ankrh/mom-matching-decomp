@@ -653,7 +653,9 @@ void far Play_Overland_Spell_Animation(int x, int y, int plane)
         Mark_Time();
         Redraw_Main_Screen();
         if (i >= 3)
-            Draw_Clipped_Picture(screen_x - 20, screen_y - 18, spell_animation);   /* one square up and left */
+            /* one square up and left */
+            Draw_Clipped_Picture(screen_x - MAP_SQUARE_WIDTH, screen_y - MAP_SQUARE_HEIGHT,
+                spell_animation);
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }

@@ -487,7 +487,8 @@ void far Capture_Square_Without_Units(int x, int y, int plane)
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
     /* a map square is 20 by 18 pixels */
-    Copy_Screen_Rectangle_To_Bitmap(screen_x, screen_y, screen_x + 20, screen_y + 18, spell_animation);
+    Copy_Screen_Rectangle_To_Bitmap(screen_x, screen_y, screen_x + MAP_SQUARE_WIDTH,
+        screen_y + MAP_SQUARE_HEIGHT, spell_animation);
     for (i = 0; i < count; i++)
         unit_list[units[i]].plane = (unit_list[units[i]].plane + 1) % 2;
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);

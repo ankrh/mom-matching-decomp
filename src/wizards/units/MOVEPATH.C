@@ -486,11 +486,11 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
                 Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
                 Redraw_Map_Around_Square(from_screen_x, from_screen_y, plane, *view_x, *view_y);
                 Redraw_Map_Around_Square(to_screen_x, to_screen_y, plane, *view_x, *view_y);
-                Draw_Map_View_Cities(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, *view_x, *view_y, plane);
+                Draw_Map_View_Cities(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, *view_x, *view_y, plane);
                 Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
                 Draw_Unit_With_Banner(screen_x, screen_y, unit, DRAW_UNIT_ON_MAP);
                 Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
-                Draw_Unexplored_Squares(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, *view_x, *view_y, plane);
+                Draw_Unexplored_Squares(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, *view_x, *view_y, plane);
                 Show_Back_Page();
             }
         }
