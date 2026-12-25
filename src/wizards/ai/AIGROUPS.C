@@ -925,6 +925,10 @@ int far Find_Empty_Adjacent_Land_Square(int x, int y, int plane, int *out_x, int
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
+            /* BUG: the computer may send the settlers and engineers of a city in the map's first or
+               last column off the map. x + j - 1 is not wrapped round the world: there it may be -1
+               or 60, which reads the far end of the row before or after, and is returned in *out_x.
+               The world is made with no lair and no neutral city that near the edge */
             if (Square_Is_Land(x + j - 1, y + i - 1, plane) == 0) {
                 empty[i][j] = 0;
             } else {

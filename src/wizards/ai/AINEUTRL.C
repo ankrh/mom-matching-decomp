@@ -225,6 +225,9 @@ void far AI_Send_Neutral_Groups(void)
         plane = ai_own_groups[group].plane;
         landmass = square_landmass[plane][y][x];
         near_city = -1;
+        /* BUG: a neutral group on the move never turns to the city beside it across the map's west
+           or east edge. x - city_list[j].x is not wrapped round the world, as Wrapped_Distance
+           below is, so columns 0 and 59 are 59 apart here. */
         for (j = 0; j < city_count && near_city == -1; j++) {
             if (city_list[j].owner != PLAYER_NEUTRAL && city_list[j].plane == plane &&
                 abs(x - city_list[j].x) < 2 && abs(y - city_list[j].y) < 2) near_city = j;

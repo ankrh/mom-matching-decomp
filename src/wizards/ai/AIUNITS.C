@@ -2379,6 +2379,9 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
                 if (ai_own_groups[i].plane == plane && (ai_own_groups[i].flags & AI_GROUP_TRANSPORT)) {
                     square_x = ai_own_groups[i].x;
                     square_y = ai_own_groups[i].y;
+                    /* BUG: the computer's settlers do not board a ship that lies beside them across
+                       the map's west or east edge, but wait. x - square_x is not wrapped, so columns
+                       0 and 59 are 59 apart. */
                     if (abs(x - square_x) < 2 && abs(y - square_y) < 2) {
                         found_transport = 1;
                         ship_x = square_x;
