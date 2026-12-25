@@ -893,12 +893,13 @@ void far Nightshade_Dispel_City_Spells(int city)
     int i;
 
     city_spells = city_list[city].city_spells;
-    /* BUG: a city's Nightshade can dispel itself: Meteor Storm then strikes the city that turn
-       past no Nightshade, and a city that has lost its Shrine, Temple, guilds and the like loses
-       its Nightshade for good. The loop takes in CITY_SPELL_NIGHTSHADE, the Nightshade count itself,
-       as if wizard count - 1 had cast a spell there, so a count other than the owner's number + 1
-       may be dispelled to 0; Count_Nightshade_In_Cities counts it anew only after Meteor Storm
-       strikes, and skips such a city. */
+    /* BUG: a city's Nightshade dispels itself every turn, unless there are as many as the owner's
+       number + 1: Meteor Storm then strikes the city that turn past no Nightshade, and a city that
+       has lost its Shrine, Temple, guilds and the like loses its Nightshade for good. The loop takes
+       in CITY_SPELL_NIGHTSHADE, the Nightshade count itself, as if wizard count - 1 had cast a spell
+       there; no spell has that number, so it costs 0 and the roll never fails.
+       Count_Nightshade_In_Cities counts it anew only after Meteor Storm strikes, and skips such a
+       city. */
     for (i = 0; i < NUM_CITY_SPELLS; i++) {
         if (city_spells[i] > 0 && city_spells[i] != city_list[city].owner + 1) {
             spell = City_Spell_To_Spell(i);

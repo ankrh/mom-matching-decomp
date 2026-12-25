@@ -418,10 +418,9 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         }
     }
     /* melee rounds until one side's melee is spent */
-    /* BUG: a side whose defense is worn to 0 or below fights on, its melee growing instead of
-       shrinking, and is likely to win; a defense of exactly 0 stops the game with a divide error.
-       Unlike the ranged rounds, the loop does not stop when attacker_defense or defender_defense
-       falls to 0 or below, and divides by them. */
+    /* BUG: a hero of very high defense, 38 or more with 17 hit points, may beat any army alone and
+       unhurt. Its Defense_Rating is an int, which passes 32767 and turns negative; a side whose
+       defense is below 0 gains melee from the damage it takes instead of losing it. */
     while (attacker_melee > 10 && defender_melee > 10) {
         if (attacker_mana > 10) {
             attacker_bonus_damage = attacker_spell_damage * attacker_spend / 5;
@@ -472,9 +471,10 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         defender_defense -= defender_damage;
     }
     /* the winner keeps the share of its hit points that its defense kept */
-    /* BUG: when both sides' melee is spent in the same round, or neither side had any, who wins and
-       how badly its units are hurt is left to chance. winner, hit_points_left and hit_points_kept
-       are then never set and keep stack garbage. */
+    /* BUG: when both sides' melee is spent in the same round, or neither side had any (Settlers
+       attacking Settlers), both sides are destroyed. winner is then never set and keeps stack
+       garbage, which is hardly ever either side's number, so every unit counts as the loser's, and
+       the fame for a win over four or more units is added at a stray place in memory. */
     if (attacker_melee > 10) {
         winner = combat_attacker;
         defense_percent = attacker_defense * 100 / attacker_start_defense;

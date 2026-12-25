@@ -410,8 +410,8 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
     /* Non Corporeal walks on water */
     if (unit->abilities & ABILITY_NON_CORPOREAL) unit->movement_flags = unit->movement_flags | ABILITY_SWIMMING;
     /* BUG: a unit whose enchantment is dispelled in combat keeps much of what it gave until the combat
-       ends: Magic Immunity, True Sight, Guardian Wind and Invulnerability their immunities, Wraith Form
-       its Non Corporeal too, Immolation its fire, Water Walking the water and Eldritch Weapon its hits
+       ends: Magic Immunity, True Sight and Guardian Wind their immunities, Wraith Form its Non
+       Corporeal too, Immolation its fire, Water Walking the water and Eldritch Weapon its hits
        harder to block. Only the numbers above are worked out afresh; immunities, abilities,
        spell_abilities, movement_flags and the attack flags are only added to, never set back. */
     Apply_Unit_Enchantments(unit, enchantments, mutations);
