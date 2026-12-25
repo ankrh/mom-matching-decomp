@@ -4,6 +4,7 @@
 #include "GLOBALS.H"
 int dos_byte_count;
 int dos_file_handle;
+
 /* Opens the file name by mode ("r"/"rb": 0x3D00 read, "w"/"wb": 0x3C00 create, else, as "r+",
    0x3D02 read/write) and keeps its handle in dos_file_handle, which the other DOS_ file routines
    use; returns the DOS handle, or DOS's error code if it failed, which no caller tells apart. */

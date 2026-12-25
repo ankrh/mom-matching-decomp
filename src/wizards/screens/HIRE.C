@@ -13,6 +13,7 @@ int hire_background;
 int num_mercenaries;
 int mercenary_unit_type;
 int hire_price; /* in gold */
+
 /* Loads the merchant's offer screen: saves the overland view behind it, loads its HIRE panel
  * and button pictures, and allocates the buffers for the item's picture. */
 void far Load_Merchant_Screen(void)
@@ -35,6 +36,7 @@ void far Draw_Merchant_Offer(void)
     int x;
     int y;
     char text[30]; /* the item's name, then its price */
+
     x = 5;
     y = 15;
     Advance_Item_Glow();
@@ -61,6 +63,7 @@ void far Show_Merchant_Offer(void)
 {
     int reject_button, buy_button, x, y;
     register int done, input;
+
     Stop_Shortage_Flash();
     Set_Pressed_Text_Offset(1, 1);
     Load_Merchant_Screen();
@@ -124,6 +127,7 @@ void far Draw_Hero_Offer(void)
 {
     char price[10];
     register int x = 25, y = 17;
+
     Restore_Back_Page_From_Page_2();
     Draw_Unit_View(x, y, UNIT_VIEW_OVERLAND, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     Draw_Picture(x - 25, 0, hire_background);
@@ -165,6 +169,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     int input, done, i, reject_button, accept_button, y, ok, accepted;
     char cursor_colors[20];
     register int hero = unit_type, x;
+
     for (i = 0; i < 20; i++)
         cursor_colors[i] = i % 10 + 0xB0;
     accepted = 0;
@@ -197,7 +202,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
        not offered the hero. The gold is compared with hire_price before Charismatic halves it.
        Fixed in CP 1.60 (IW098). */
     if (wizard_records[PLAYER_HUMAN].gold < hire_price && offer_type == 0) {
-        if (unit_list[unit_count - 1].level < 4) {
+        if (unit_list[unit_count - 1].level < HERO_LEVEL_CHAMPION) {
             unit_list[unit_count - 1].level += 1;
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
@@ -235,7 +240,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
         if (input == reject_button) {
             done = 1;
             Play_Click_Sound_2();
-            if (unit_list[unit_count - 1].level < 4 && offer_type == 0) {
+            if (unit_list[unit_count - 1].level < HERO_LEVEL_CHAMPION && offer_type == 0) {
                 unit_list[unit_count - 1].level += 1;
                 unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
             }
@@ -289,6 +294,7 @@ void far Draw_Mercenary_Offer(void)
 {
     char number[10]; /* the count, then the price */
     register int x = 25, y = 17;
+
     Restore_Back_Page_From_Page_2();
     Draw_Unit_View(x, y, UNIT_VIEW_OVERLAND, unit_count - 1, unit_abilities, num_abilities, item_picture_work_buf);
     Draw_Picture(x - 25, 0, hire_background);
@@ -313,6 +319,7 @@ int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)
 {
     int input, reject_button, hire_button, x, y, hired;
     register int done, unit = unit_type;
+
     x = 25;
     y = 17;
     Stop_Shortage_Flash();
@@ -391,6 +398,7 @@ int far AI_Hire_Hero(int player_arg, int hero_slot, int unit_type)
 {
     int spendable, ok;
     int player = player_arg, cost;
+
     cost = unit_types[unit_type].cost;
     if (wizard_records[player].charismatic > 0) cost /= 2;
     spendable = (long)wizard_records[player].gold * 90 / 100;

@@ -7,11 +7,12 @@ int cities_screen_cur_row; /* shown row (0-8) under the mouse, drawn highlighted
 int cities_screen_first_row; /* first_shown_row kept while a city's screen is open */
 int cities_screen_num_cities;
 int num_cities_screen_row_controls;
-int cities_screen_row_controls[9]; /* one per shown row; minus the value is a right-click */
+int cities_screen_row_controls[CITY_LIST_ROWS]; /* one per shown row; minus the value is a right-click */
 int unused_C0B2;
 int unused_C0B4;
 int *cities_screen_cities; /* city_list indices of the player's cities */
 int *cities_screen_shown_cities; /* city_list indices of the shown rows' cities */
+
 /* Runs the cities screen: lists the human player's cities and scrolls them; a click
    on a row goes to that city's screen (an outpost's square on the main screen), a right-click to
    its build screen or outpost screen, and OK or Escape back to the main screen. */
@@ -80,7 +81,8 @@ void far Run_Cities_Screen(void)
             up_left_button = Add_Button(11, 26, "", cities_screen_up_arrow_picture, "", -1);
             up_right_button = Add_Button(299, 26, "", cities_screen_up_arrow_picture, "", -1);
         }
-        if (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities) {
+        if (first_shown_row + CITY_LIST_ROWS == cities_screen_num_cities ||
+            num_shown_rows == cities_screen_num_cities) {
             help_regions[1].help_entry = HELP_NONE;
             help_regions[3].help_entry = HELP_NONE;
             down_key = NO_CONTROL;
@@ -100,6 +102,7 @@ void far Run_Cities_Screen(void)
             done = 1;
             cur_screen = SCREEN_MAIN;
         }
+        /* up goes back 5 rows; down goes on 5 rows, or 1 near the end */
         if (input == up_left_button || input == up_right_button || input == up_key) {
             Play_Click_Sound();
             if (first_shown_row != 0) {
@@ -113,8 +116,8 @@ void far Run_Cities_Screen(void)
         }
         if (input == down_left_button || input == down_right_button || input == down_key) {
             Play_Click_Sound();
-            if (first_shown_row + 9 < cities_screen_num_cities) {
-                if (first_shown_row + 14 < cities_screen_num_cities)
+            if (first_shown_row + CITY_LIST_ROWS < cities_screen_num_cities) {
+                if (first_shown_row + CITY_LIST_ROWS + 5 < cities_screen_num_cities)
                     first_shown_row += 5;
                 else
                     first_shown_row++;
@@ -122,6 +125,7 @@ void far Run_Cities_Screen(void)
                 redraw = 1;
             }
         }
+        /* a click on a city goes to its screen, or on an outpost to the map */
         for (i = 0; i < num_cities_screen_row_controls; i++) {
             if (cities_screen_row_controls[i] == input) {
                 Play_Click_Sound();
@@ -141,6 +145,7 @@ void far Run_Cities_Screen(void)
                 break;
             }
         }
+        /* a right-click opens the outpost screen here, or leaves for the city's build screen */
         for (i = 0; i < num_cities_screen_row_controls; i++) {
             if (-cities_screen_row_controls[i] == input) {
                 Play_Click_Sound();
@@ -167,6 +172,7 @@ void far Run_Cities_Screen(void)
                 break;
             }
         }
+        /* the city under the pointer is highlighted and described */
         for (i = 0; i < num_cities_screen_row_controls; i++) {
             if (cities_screen_row_controls[i] == hovered) {
                 cities_screen_cur_row = i;
@@ -237,24 +243,24 @@ void far Draw_Cities_Screen(void)
     Count_Shown_City_Rows();
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, cities_screen_background_picture);
-    if (first_shown_row == 0 && cities_screen_num_cities > 9) {
+    if (first_shown_row == 0 && cities_screen_num_cities > CITY_LIST_ROWS) {
         Set_Picture_Frame(cities_screen_up_arrow_picture, 1);
         Draw_Picture(11, 26, cities_screen_up_arrow_picture);
         Set_Picture_Frame(cities_screen_up_arrow_picture, 1);
         Draw_Picture(299, 26, cities_screen_up_arrow_picture);
-    } else if (cities_screen_num_cities > 9) {
+    } else if (cities_screen_num_cities > CITY_LIST_ROWS) {
         Set_Picture_Frame(cities_screen_up_arrow_picture, 0);
         Draw_Picture(11, 26, cities_screen_up_arrow_picture);
         Set_Picture_Frame(cities_screen_up_arrow_picture, 0);
         Draw_Picture(299, 26, cities_screen_up_arrow_picture);
     }
-    if (cities_screen_num_cities > 9 && (first_shown_row + 9 == cities_screen_num_cities ||
+    if (cities_screen_num_cities > CITY_LIST_ROWS && (first_shown_row + CITY_LIST_ROWS == cities_screen_num_cities ||
         num_shown_rows == cities_screen_num_cities)) {
         Set_Picture_Frame(cities_screen_down_arrow_picture, 1);
         Draw_Picture(11, 139, cities_screen_down_arrow_picture);
         Set_Picture_Frame(cities_screen_down_arrow_picture, 1);
         Draw_Picture(299, 139, cities_screen_down_arrow_picture);
-    } else if (cities_screen_num_cities > 9) {
+    } else if (cities_screen_num_cities > CITY_LIST_ROWS) {
         Set_Picture_Frame(cities_screen_down_arrow_picture, 0);
         Draw_Picture(11, 139, cities_screen_down_arrow_picture);
         Set_Picture_Frame(cities_screen_down_arrow_picture, 0);
@@ -410,9 +416,9 @@ void far Add_City_Row_Controls(void)
    first_shown_row is never negative, so the first cap always leaves 9. */
 void far Count_Shown_City_Rows(void)
 {
-    num_shown_rows = first_shown_row + 9;
-    if (num_shown_rows > 9)
-        num_shown_rows = 9;
+    num_shown_rows = first_shown_row + CITY_LIST_ROWS;
+    if (num_shown_rows > CITY_LIST_ROWS)
+        num_shown_rows = CITY_LIST_ROWS;
     if (num_shown_rows > cities_screen_num_cities)
         num_shown_rows = cities_screen_num_cities;
 }

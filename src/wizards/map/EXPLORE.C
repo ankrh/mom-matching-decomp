@@ -4,6 +4,7 @@
  */
 #include "GLOBALS.H"
 int minimap_mark_blink_count; /* 0..7 each redraw; mark shown while below 4 */
+
 /* Centers the 12 x 10 square map view on square (x, y) of a plane: sets *view_x, *view_y to its
    top-left square (the column wrapped round the world, the row kept on the map) and refills it. */
 void far Center_Map_View(int *view_x, int *view_y, int x, int y, int plane)
@@ -377,6 +378,7 @@ void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
     y = center_y - 2;
     if (y < 1)
         y = 1;
+    /* apply every rule that fits each square and its neighbor */
     for (row = 0; row < 5; row++) {
         for (col = 0; col < 5; col++) {
             x = left_x + col;

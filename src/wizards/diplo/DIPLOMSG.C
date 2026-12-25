@@ -142,6 +142,7 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
 {
     int score, num_wars, i, j, modifier;
     long target_cost, wizard_cost;
+
     if (debug_diplomacy) {
         /* debug_diplomacy, which the game never sets, allies every computer wizard with every other */
         for (i = 1; i < num_players; i++)
@@ -302,6 +303,7 @@ void far Choose_War_Request_Target(int wizard)
 int far Deliver_Diplomacy_Messages(void)
 {
     int wizard;
+
     if (wizard_records[human_player].casting_spell == SPELL_SPELL_OF_RETURN) return 0;
     for (wizard = 1; wizard < num_players; wizard++) {
         if (wizard_records[PLAYER_HUMAN].diplomacy_message[wizard]) {
@@ -324,6 +326,7 @@ int far Deliver_Diplomacy_Messages(void)
 int far React_To_Units_Near_Cities(int wizard, int intruder)
 {
     int unit, city, distance, found, near_city, loss;
+
     if (wizard_records[intruder].treaty[wizard] == TREATY_WAR) return 0;
     near_city = -1;
     found = 0;
@@ -379,6 +382,7 @@ int far React_To_Units_Near_Cities(int wizard, int intruder)
 void far Count_Down_Peace_Turns(void)
 {
     int player, other;
+
     for (player = 0; player < num_players; player++) {
         for (other = 0; other < num_players; other++) {
             if (player != other) {
@@ -396,6 +400,7 @@ void far Count_Down_Peace_Turns(void)
 void far Raise_Diplomacy_Interests(void)
 {
     int player, other;
+
     for (player = 0; player < num_players; player++) {
         for (other = 0; other < num_players; other++) {
             if (player != other) {

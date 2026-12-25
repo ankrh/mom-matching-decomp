@@ -77,6 +77,7 @@ void far Load_New_Item_Screen(void)
 }
 
 char item_text_colors[4] = { 0x11, 0x09, 0x08, 0x08 };
+
 /*
  * Draws the new-item screen of Enchant Item and Create Artifact: the listed item powers in three
  * columns, the chosen ones lit (Spell Charges as the spell and its charges), the cost less the

@@ -26,7 +26,8 @@ struct Terrain_Move_Cost {
 /* Bit of a tile's first byte in terrain_picture_table (its low seven bits hold its first EMS page). */
 #define TERRAIN_PICTURE_ANIMATED 0x80  /* an animated tile: its 4 frames follow one another, terrain_frame
                                           picking one */
-/* Bits of an ai_square_threats entry (its low 14 bits hold others' strength there / 10). */
+/* Bits of an ai_square_threats entry. */
+#define AI_THREAT_STRENGTH 0x3FFF  /* the strength of others there / 10 */
 #define AI_THREAT_AT_PEACE 0x4000  /* a unit there is of a wizard the player is not hostile to */
 #define AI_THREAT_SITE     0x8000  /* a city, lair or node stands on the square */
 /* Bits of a 5 x 5 block's byte in a 12 x 8 block-exit map (walking_block_exits, sailing_block_exits):
@@ -389,6 +390,9 @@ struct Preset_Wizard {
 #define NUM_CITY_NAMES   20   /* of each race, in CITYNAME.LBX */
 #define CITY_NAME_SIZE   14
 #define NUM_BREAKDOWN_ROWS 15 /* of a city resource, one per source */
+#define ARMY_LIST_ROWS   6    /* of groups, shown at a time */
+#define CITY_LIST_ROWS   9    /* shown at a time */
+#define CITY_SPELL_ROWS  6    /* of a city's spells, shown at a time */
 #define NUM_ARCANIAN_RACES 9    /* the races a new game offers without Myrran */
 #define NUM_MYRRAN_RACES   5
 #define NUM_RACES        14  /* of townsfolk */

@@ -9,13 +9,15 @@ int level_up_top_pic;
 int level_up_y;
 int level_up_x;
 int level_up_unit;
+
 /* Raises the human player's hero one level and shows the level-up panel over the main screen, with
  * the level-up music, until a click or Esc. Returns 0 at once for a hero already a Demi-God. */
 int far Show_Hero_Level_Up(int unit)
 {
     int done, control, screen_control, y, unused_bottom, music;
     int i, x;
-    if (unit_list[unit].level > 7) return 0;
+
+    if (unit_list[unit].level > HERO_LEVEL_SUPER_HERO) return 0;
     Fade_Music_And_Stop_Sound();
     Reset_Screen_Space();
     Redraw_And_Show_Main_Screen();
@@ -103,6 +105,7 @@ void far Draw_Hero_Level_Up_Panel(void)
     char number[6];
     int unused_level, defense_bonus, bottom;
     int i, x;
+
     owner = unit_list[level_up_unit].owner;
     unused_level = unit_list[level_up_unit].level;
     Set_Draw_To_Back_Page();
@@ -163,6 +166,7 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
     int hero_type, i, owner, amount, show_bonus;
     char number[20];
     register int num;
+
     *count = 0;
     num = 0;
     hero_type = unit_list[unit].unit_type;
@@ -172,7 +176,9 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
     list->pictures[num] = ability_icon_pictures[ICON_FIRST_LEVEL + unit_list[unit].level];
     list->help_entries[num] = HELP_ON_FIRST_HERO_LEVEL + unit_list[unit].level;
     num++;
-    if (unit_list[unit].level == 2 || unit_list[unit].level == 5 || unit_list[unit].level == 8) {
+    /* Captain, Lord and Demi-God get +1 To Hit */
+    if (unit_list[unit].level == HERO_LEVEL_CAPTAIN || unit_list[unit].level == HERO_LEVEL_LORD
+        || unit_list[unit].level == HERO_LEVEL_DEMI_GOD) {
         strcpy(list->names[num], "+");
         amount = 1;
         itoa(amount, number, 10);

@@ -89,12 +89,14 @@ struct Hero_Template hero_templates[NUM_HERO_TYPES] = {
      HERO_SUPER_LEADERSHIP | HERO_CONSTITUTION | HERO_SUPER_MIGHT | HERO_PRAYERMASTER, 5, SPELL_TRUE_LIGHT,
      SPELL_HEALING, SPELL_HOLY_ARMOR, SPELL_LIONHEART}
 };
+
 /* Makes the computer wizards, gives them the default starting spells, sets every wizard's known
    and learnable spells by its spell books, and clears the neutral player's
    banished_wizards and rampaging_monsters_counter. */
 void far Init_Wizards_And_Spells(void)
 {
     int player, spell;
+
     Create_Computer_Wizards();
     for (player = 1; player < num_players; player++) {
         /* each realm's 10 common spells and the 3 uncommon and rare ones after them */
@@ -116,6 +118,7 @@ void far Init_Wizards_And_Spells(void)
 void far Init_New_Game(void)
 {
     int player;
+
     Draw_Building_Worlds_Progress(100);
     Clear_Item_List();
     Init_Hero_Stats();
@@ -200,6 +203,7 @@ void far Init_Wizard_Relations(void)
 void far Clear_Item_List(void)
 {
     int i;
+
     for (i = 0; i < ITEM_RECORDS; i++)
         item_list[i].cost = 0;
     for (i = 0; i < NUM_PREMADE_ITEMS; i++)
@@ -211,6 +215,7 @@ void far Clear_Item_List(void)
 void far Set_Summoning_Circle_And_Mastery(void)
 {
     int i;
+
     for (i = 0; i < num_players; i++) {
         wizard_records[i].summoning_circle_plane = wizard_fortresses[i].plane;
         wizard_records[i].summoning_circle_x = wizard_fortresses[i].x;
@@ -416,6 +421,7 @@ void far Set_Realms_And_Personalities(void)
 void far Init_Wizard_AI_State(void)
 {
     int i, j;
+
     for (i = 0; i < num_players; i++) {
         wizard_records[i].hostility_timer = 0;
         wizard_records[i].ai_mode_timer = 0;

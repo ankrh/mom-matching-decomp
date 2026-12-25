@@ -35,6 +35,7 @@ void far Draw_Combat_Screen(void)
     Reset_Window();
     num_combat_effects = Count_Combat_Effects();
     Draw_Combat_Buttons();
+    /* each side's combat enchantment icons, four at a time */
     if (combat_attacker == human_player) {
         x = 247;
         first_help_region = 9;
@@ -67,6 +68,7 @@ void far Draw_Combat_Screen(void)
         help_regions[first_help_region + i].help_entry =
             defender_enchantment_icons[i + first_defender_enchantment_icon][1];
     }
+    /* the opponent's name */
     colors[0] = 0xF1;
     neutral_kind = 0;
     if (combat_opponent == PLAYER_NEUTRAL) {
@@ -143,6 +145,7 @@ void far Draw_Combat_Screen(void)
             break;
         }
     }
+    /* the human wizard's name */
     for (i = 1; i < 5; i++) {
         colors[i] = banner_font_colors[wizard_records[human_player].banner * 4 + i - 1];
     }

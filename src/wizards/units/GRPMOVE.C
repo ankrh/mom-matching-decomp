@@ -244,6 +244,7 @@ int far Select_Next_Unit(int player, int *plane_ptr)
         other_plane_tried, unused;
     register int unit;
     int plane;
+
     wait_distance = NO_DISTANCE;
     wait_unit = -1;
     best_distance = NO_DISTANCE;

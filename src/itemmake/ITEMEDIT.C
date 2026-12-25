@@ -103,6 +103,7 @@ char item_name_cursor_colors[16] = {
     0xB1, 0xB2, 0xB3, 0xB4, 0xB1, 0xB2, 0xB3, 0xB4,
     0xB1, 0xB2, 0xB3, 0xB4, 0xB1, 0xB2, 0xB3, 0xB4
 };
+
 /* ITEMMAKE.EXE's start: reads CONFIG.MOM and MAGIC.SET, starts the sound drivers, loads ITEMDATA.LBX's
    250 premade items through the item editor, runs the editor and writes the items back. */
 void far main(void)
@@ -249,6 +250,7 @@ void far Init_Item_Editor(void)
 {
     int background_picture;
     int i;
+
     item_power_records = Near_Allocate_First(ITEM_POWER_RECORDS * sizeof(struct Item_Power_Record));
     listed_powers = Near_Allocate_Next(68 * sizeof(int));
     listed_power_selected = Near_Allocate_Next(68 * sizeof(int));
@@ -294,6 +296,7 @@ void far Draw_Item_Editor(void)
     char item_number_text[20];
     char spell_name[20];
     register int i, first;   /* first: listed_powers index of the column's first entry */
+
     Restore_Back_Page_From_Page_2();
     for (column = 0; column < 3; column++) {
         first = 0;
@@ -405,6 +408,7 @@ char *far Make_Item_Name(int picture)
         "Speed", "Protection"};
     char spell_name[20];
     register int i;
+
     type_names[0] = "Amulet"; type_names[1] = "Ring"; type_names[2] = "Cloak";
     type_names[3] = "Gauntlet"; type_names[4] = "Helm"; type_names[5] = "Orb";
     type_names[6] = "Sword"; type_names[7] = "Mace"; type_names[8] = "Axe";
@@ -474,6 +478,7 @@ int far Calculate_Item_Cost(void)
     int bit, item_type;
     int base_costs[10] = {100, 100, 100, 100, 300, 200, 50, 100, 100, 300};
     register int i, cost;
+
     bit = item_type_bit;
     item_type = 0;
     while (bit > 1) { item_type++; bit = bit >> 1; }
@@ -502,6 +507,7 @@ void far List_Embeddable_Spells(void)
     int n, unused;
     unsigned char spell;
     register int realm;
+
     num_embeddable_spells = 0;
     /* BUG: the embed spell list may end with entries that are no spells, named with stray bytes.
        The loop takes 40 spells from each realm, but Arcane has only 14 (201-214) and main loads only
@@ -526,6 +532,7 @@ void far Add_Item_Editor_Controls(void)
 {
     int i, first, x, y, width;   /* first: listed_powers index of the column's first entry */
     register int column, j;
+
     Clear_Controls();
     Set_Font_Colors(1, item_editor_text_colors);
     Set_Font(1, COLOR_SET_CUSTOM, 4, 4);
@@ -580,6 +587,7 @@ int far Run_Item_Editor(void)
 {
     /* value: a counter, the type bit or the chosen spell */
     int i, group, input, done, name_edited, removed, value, item_type, scroll, unused;
+
     /* by item type */
     struct { int first, count; } picture_ranges[10] = {
         {0, 9},
@@ -784,6 +792,7 @@ void far Store_Edited_Item(void)
 {
     int item_type, spell, charges;
     int i;
+
     spell = item_data[cur_item].spell;
     charges = item_data[cur_item].charges;
     Far_Clear(&item_data[cur_item], sizeof(struct Item_Data));
@@ -842,6 +851,7 @@ void far Load_Edited_Item(void)
 {
     int listed, j;
     int count, k;
+
     for (k = 0; k < MAX_ITEM_POWERS; k++) chosen_powers[k] = NO_ITEM_POWER;
     for (k = 0; k < 68; k++) listed_power_selected[k] = 0;
     count = 0;
@@ -878,6 +888,7 @@ int far List_Item_Powers(void)
 {
     int prev_group, last_gap;
     int num_listed, column, power;
+
     num_listed = 0;
     last_gap = 0;
     column = 0;
@@ -929,6 +940,7 @@ void far Draw_Embed_Spell_List(void)
     char font_colors[5];
     char spell_name[20];
     register int i, x;
+
     x = 28;
     y = 12;
     Draw_Item_Editor();
@@ -984,6 +996,7 @@ unsigned char far Choose_Spell_To_Embed(void)
     int spell, input, done, cancel_field, j, x, y, prev_page_field, next_page_field;
     int spell_fields[26];   /* by entry on the page; then the four Charges buttons */
     int entry;
+
     x = 28;
     y = 12;
     Load_Picture_Base_Palette(spell_book_picture);
@@ -1061,6 +1074,7 @@ unsigned char far Choose_Spell_To_Embed(void)
 void far Unused_Add_Premade_Item(int premade_item)
 {
     struct Item_Data record;
+
     premade_items_used[premade_item] = 1;
     Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, &record, premade_item, 1, sizeof(struct Item_Data));
     Far_Copy(&item_data[132], (void far *)&record, sizeof(struct Item_Data));
@@ -1073,6 +1087,7 @@ void far Unused_Add_Premade_Item(int premade_item)
 int far Add_Item(int item_idx)
 {
     int i, new_item = -1;
+
     for (i = 0; i < 133; i++) {
         if (item_data[i].cost <= 0) {
             Far_Copy(&item_data[i], &item_data[item_idx], sizeof(struct Item_Data));
@@ -1093,6 +1108,7 @@ int far Unused_Choose_Premade_Item(int unused_mode, int *spell_books, int max_co
     struct Item_Data record;
     register int premade_item = -1;
     int realm;
+
     if (max_cost == 0) cost_limit = 20000;
     else cost_limit = max_cost;
     /* LATENT BUG: with no premade item left that fits, the item maker would hang. The loop rolls
@@ -1156,6 +1172,7 @@ void far Show_Back_Page(void)
 void far Fade_Out_4_Steps(void)
 {
     int fade_percent;
+
     for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
@@ -1169,6 +1186,7 @@ void far Fade_Out_4_Steps(void)
 void far Fade_In_4_Steps(void)
 {
     int fade_percent;
+
     for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
@@ -1202,6 +1220,7 @@ void far Draw_Glowing_Item_Picture(unsigned bitmap)
 {
     unsigned long powers;
     int realm;   /* a GLOW_ constant */
+
     Draw_Picture_To_Bitmap(item_pictures[shown_item.picture], work_picture_buf);
     Create_Blank_Bitmap(19, 19, bitmap);
     Draw_Bitmap_To_Bitmap(2, 2, bitmap, work_picture_buf);
@@ -1288,6 +1307,7 @@ void far Load_Game_Settings(void)
 void far Default_Game_Settings(void)
 {
     int slot;
+
     settings.sound_effects = 0;
     settings.background_music = 0;
     settings.event_music = 0;

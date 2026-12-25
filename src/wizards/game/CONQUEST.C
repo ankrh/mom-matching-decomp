@@ -49,6 +49,7 @@ struct Defeat_Frame defeat_frames[27] = {
     {152, 89, 250, 10},
     {159, 98, 260, 5}
 };
+
 /*
  * defeated has lost their fortress or their last city (city, -1 none) to conqueror (5: raiders). One who
  * holds another city is banished (Banish_Wizard); one who cannot return, or a human who resigns, is

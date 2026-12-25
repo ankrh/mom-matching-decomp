@@ -24,6 +24,7 @@ char agree_options[4][12] = {"[ Agree    ", "[ Forget It"};
 char *serve_prompt = "How may I serve you:";
 char *propose_treaty_prompt = "You propose a treaty: ";
 char *your_actions_prompt = "Your actions: ";
+
 /*
  * Runs the diplomacy screen the player opens with diplomacy_wizard: shows the wizard's pending
  * message, or its greeting and then the diplomacy menu, then returns to the Magic screen.
@@ -33,6 +34,7 @@ int far Run_Diplomacy_Screen(void)
 {
     int click_area;
     register int done, input;
+
     Clamp_Treaty_Interest();
     cur_music_mode = -1;
     drawn_portrait_mood = -1;
@@ -163,6 +165,7 @@ int far Append_Incentive_Text(int spell, int gold)
 void far Draw_Diplomacy_Menu_Screen(void)
 {
     int height;
+
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     Draw_Diplomacy_Portrait();
@@ -189,6 +192,7 @@ void far Run_Diplomacy_Menu(void)
     int choice;
     int selectable[10];
     int i, done;
+
     done = 0;
     while (done == 0) {
         choice = 0;
@@ -253,6 +257,7 @@ void far Propose_Treaty(void)
     int choice, message, unused_treaty_bonus;
     int selectable[10];
     int result, i;  /* result: an ANSWER_ constant */
+
     choice = 0;
     for (i = 0; i < NUM_PLAYERS; i++) selectable[i] = 1;
     strcpy(message_text, propose_treaty_prompt);
@@ -365,6 +370,7 @@ int far Choose_Diplomacy_Target_Wizard(int break_alliance)
 {
     int choice, num_wizards;
     int i;
+
     num_wizards = break_alliance == 0 ? num_war_targets : num_allies;
     for (i = 0; i < num_wizards; i++) {
         strcpy(menu_options[i], "[ ");
@@ -399,6 +405,7 @@ void far Show_Diplomacy_Reply(int message, int result)
 {
     int done, unused_click_area;
     int reply, is_proposal_reply;
+
     reply = message;
     is_proposal_reply = 0;
     if (reply == MESSAGE_NOT_INTERESTED) is_proposal_reply = 1;
@@ -460,6 +467,7 @@ int far Ask_For_Incentive(int acceptance)
     register int gold, has_spell;
     int spell, choice, unused, asks_gold, height;
     char text[80], name[30];
+
     unused = 0;
     gold = ((Roll_Die(8) + Roll_Die(8)) * game_turn / 25) * 25;
     if (gold > wizard_records[PLAYER_HUMAN].gold) gold = 0;
@@ -549,6 +557,7 @@ void far Threaten_Or_Break_Treaty(void)
     int strength_modifier;
     int selectable[10];
     register int i, message;
+
     choice = 0;
     for (i = 0; i < 6; i++) selectable[i] = 1;
     strcpy(message_text, your_actions_prompt);
@@ -666,6 +675,7 @@ void far Draw_Diplomacy_Portrait(void)
 {
     int x, y;
     int appear_frame, i;
+
     x = 107;
     y = 13;
     if (portrait_mood != drawn_portrait_mood) {
@@ -734,6 +744,7 @@ void far Load_Diplomacy_Screen(void)
 {
     int unused_relation_level;
     int i;
+
     Fade_Music_And_Stop_Sound();
     Clear_Pictures_For_Diplomacy();
     Save_World_Data_Space();
@@ -775,6 +786,7 @@ void far Load_Diplomacy_Pictures(void)
 {
     int appear_entry, unused_relation_level;
     int i;
+
     appear_entry = wizard_records[diplomacy_wizard].portrait + 24;
     unused_relation_level = (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] + 100) / 20;
     message_text = Near_Allocate_First(220);
@@ -799,6 +811,7 @@ void far Load_Diplomacy_Pictures(void)
 void far Draw_Relations_Images(void)
 {
     int level;
+
     level = (wizard_records[diplomacy_wizard].relations[PLAYER_HUMAN] + 100) / 20;
     Draw_Picture(64, 58, left_relation_images[level]);
     Draw_Picture(233, 58, right_relation_images[level]);
@@ -810,6 +823,7 @@ void far Play_Diplomacy_Opening_Animation(void)
 {
     int animation_entry, animation;
     int frame;
+
     animation_entry = wizard_records[diplomacy_wizard].portrait + 38;
     animation = Load_LBX_Entry_Into_Space("DIPLOMAC", animation_entry, screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);

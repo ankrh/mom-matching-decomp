@@ -6,6 +6,7 @@
 char *surveyor_guard2_name;   /* second guard unit type's name, or "" */
 char *surveyor_guard1_text;   /* first guard unit type's name, "Unexplored", or a node's "Warped"/spirit */
 char *surveyor_site_name;   /* lair or node name, e.g. "Cave", "Chaos Node" */
+
 /* Runs the Surveyor advisor's screen: the map, scrolled by right-click or the minimap, with a panel on
    the square under the mouse, until Cancel or Esc; the plane switch lasts only while it is open. */
 void far Run_Surveyor_Screen(void)
@@ -329,6 +330,7 @@ void far Draw_Surveyor_Square(int terrain, int special)
         break;
     }
     Set_Surveyor_Detail_Font();
+    /* corrupted land yields nothing: say so instead of its bonuses */
     if (special == SQUARE_CORRUPTION || special > SURVEY_CORRUPTED) {
         strcpy(text_buf, "Corruption");
         strcpy(text_part_buf, "");
@@ -338,6 +340,7 @@ void far Draw_Surveyor_Square(int terrain, int special)
     Draw_String_Centered(280, 98, text_buf);
     Draw_String_Centered(280, 105, text_part_buf);
     Set_Surveyor_Title_Font();
+    /* a city: its size and name */
     if (special >= SURVEY_CITY) {
         special -= SURVEY_CITY;
         strcpy(text_buf, city_size_names[city_list[special].size]);

@@ -5,6 +5,7 @@
 #include "GLOBALS.H"
 int shortage_flash; /* 0: negative gold, food and mana cycle red; -1 off (end of turn, offers, spell book) */
 char unused_C094[4];
+
 /* Frees everything in screen_space but the main screen's minimap_picture, allocated first in it
    again (0x12F paragraphs); screens call it before allocating their own buffers and as they close. */
 void far Reset_Screen_Space(void)

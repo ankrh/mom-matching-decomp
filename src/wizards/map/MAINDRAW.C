@@ -60,6 +60,7 @@ unsigned char realm_glow_colors[5][8][8] = {
         {0x63, 0x64, 0x63, 0x62, 0x61, 0x60, 0x61, 0x62}
     }
 };
+
 /* Draws the human player's gold (GP) and mana (MP) on the main screen, in font style 0
  * instead of 1 when either has five digits. */
 void far Draw_Gold_And_Mana(void)
@@ -208,6 +209,7 @@ void far Step_Unit_Glow(void)
 void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
 {
     int owner, banner;
+
     switch (mode) {
     case DRAW_UNIT_UNSELECTED:
         break;
@@ -367,6 +369,7 @@ void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
 void far Draw_Selected_Units_Moves(void)
 {
     int moves;
+
     help_regions[17].help_entry = HELP_NONE;
     if (num_cur_group_units <= 0)
         return;
@@ -447,6 +450,7 @@ int far Selected_Units_Can_Change_Planes(void)
 {
     int unused, unit, at_astral_gate, can_change;
     int i, none_selected;
+
     none_selected = 1;
     for (i = 0; i < num_cur_group_units && none_selected == 1; i++)
         if (cur_group_units[i].selected != 0)
@@ -481,6 +485,7 @@ int far Selected_Units_Can_Change_Planes(void)
 int far Group_At_Astral_Gate(void)
 {
     int at_gate, unit, city;
+
     at_gate = 0;
     unit = cur_group_units[0].unit;
     city = Find_City_At(unit_list[unit].x, unit_list[unit].y, PLANE_ARCANUS);
@@ -499,6 +504,7 @@ int far Selected_Units_Moves(void)
 {
     int i, unused_has_wind_walker, unused_wind_walker;
     int moves, unit;
+
     moves = 1000;
     unused_has_wind_walker = 0;
     for (i = 0; i < num_cur_group_units; i++) {
@@ -534,6 +540,7 @@ int far Update_Group_Moves(void)
 {
     int moves, has_wind_walker, wind_walker;
     int unit, i;
+
     moves = 1000;
     has_wind_walker = 0;
     for (i = 0; i < num_cur_group_units; i++) {
@@ -569,6 +576,7 @@ int far Update_Group_Moves(void)
 int far Find_City_At(int x, int y, int plane)
 {
     int city, i;
+
     city = -1;
     for (i = 0; i < city_count && city == -1; i++) {
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane)
@@ -581,6 +589,7 @@ int far Find_City_At(int x, int y, int plane)
 int far Planar_Seal_In_Effect(void)
 {
     int sealed, i;
+
     sealed = 0;
     for (i = 0; i < num_players && !sealed; i++) {
         if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] > 0)

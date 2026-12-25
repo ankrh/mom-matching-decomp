@@ -13,6 +13,7 @@ int familiar_picture; /* by the player's primary realm */
 int lab_overlay_picture;
 int wizlab_picture;
 char unused_C970[2];
+
 /*
  * Animates, in four frames of the "book" animation, the spell book's leaf turning from
  * cur_spell_book_page: forward a pair (direction 1), back a pair (0), or on to the research pages
@@ -194,6 +195,7 @@ void far Blank_Screen(void)
 void far Load_Wizlab_Pictures(void)
 {
     char realm;
+
     realm = wizard_records[PLAYER_HUMAN].primary_realm;
     /* the portrait first only for its palette: the next load into screen_space replaces it */
     wizard_picture = Load_LBX_Entry_Into_Space("Wizlab", wizard_records[PLAYER_HUMAN].portrait, screen_space);
@@ -477,6 +479,7 @@ void far Load_Spell_Descriptions(int turn_to_page)
 {
     register int page, row;
     char description[SPELL_DESCRIPTION_SIZE];
+
     for (page = 0; page < 16; page++) /* page serves as the row index here */
         Far_String_Copy(spell_descriptions[page], "", 0);
     for (page = cur_spell_book_page; page <= cur_spell_book_page + 1; page++) {
@@ -836,6 +839,7 @@ int far Choose_Research_Spell(void)
 void far Replace_Known_Research_Spell(int faded)
 {
     int fade = faded, spell;
+
     spell = abs(wizard_records[PLAYER_HUMAN].researching_spell);
     /* LATENT BUG: with no spell being researched, the player could be made to choose research with
        nothing left to choose. For researching_spell 0 this reads spell_status[0][-1], the high byte

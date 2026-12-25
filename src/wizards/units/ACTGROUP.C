@@ -19,6 +19,7 @@ int far Select_Group_At_Square(int player, int *view_x, int *view_y, int plane, 
     int selected_units[9];
     register int i;
     int going_unit;
+
     group_newly_selected = 1;
     Build_Group_At_Square(player, plane, x, y);
     if (num_cur_group_units == 0) return 0;
@@ -85,6 +86,7 @@ void far Build_Group_At_Square(int player, int plane, int x, int y)
     register int i;
     int count;
     register int unit;
+
     count = 0;
     for (i = 0; i < MAX_STACK_UNITS; i++)
         cur_group_units[i].selected = 0;
@@ -114,6 +116,7 @@ void far Show_Square_In_Map_View(int *view_x, int *view_y, int x, int y, int pla
     int col;
     int row;
     int in_view;
+
     row = y;
     in_view = 0;
     if (*view_y <= row && *view_y + MAP_VIEW_HEIGHT > row) {
@@ -154,6 +157,7 @@ void far Show_Square_In_Map_View(int *view_x, int *view_y, int x, int y, int pla
 int far Scroll_Map_View_At_Edge(int *view_x, int *view_y, int x, int y, int width, int height)
 {
     int scrolled;
+
     scrolled = 0;
     if (*view_x == x) {
         --*view_x;

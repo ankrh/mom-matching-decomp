@@ -9,6 +9,7 @@ int far Find_Fortress_City(int player)
 {
     int city;
     int i;
+
     if (player == PLAYER_NEUTRAL) return -1;
     city = -1;
     for (i = 0; i < city_count && city == -1; i++) {
@@ -27,6 +28,7 @@ int far Find_Summoning_Circle_City(int player)
 {
     int city;
     int i;
+
     if (player == PLAYER_NEUTRAL) return -1;
     city = -1;
     for (i = 0; i < city_count && city == -1; i++) {
@@ -44,6 +46,7 @@ void far List_City_Garrison(int city, int *count, int *units)
 {
     register int i;
     int n;
+
     n = 0;
     for (i = 0; i < unit_count && n < MAX_STACK_UNITS; i++) {
         if (city_list[city].plane == unit_list[i].plane &&
@@ -62,6 +65,7 @@ void far List_Owner_Units_At(int x, int y, int plane, int owner, int *count, int
 {
     int n;
     register int i;
+
     n = 0;
     for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
@@ -79,6 +83,7 @@ void far List_Enemy_Units_At(int x, int y, int plane, int owner, int *count, int
 {
     int n;
     register int i;
+
     n = 0;
     for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
@@ -97,6 +102,7 @@ void far List_First_9_Units_At(int x, int y, int plane, int *count, int *units)
 {
     int n;
     register int i;
+
     n = 0;
     for (i = 0; i < unit_count && n < MAX_STACK_UNITS; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
@@ -114,6 +120,7 @@ void far List_Units_On_Plane_At(int x, int y, int plane, int *count, int *units)
 {
     int n;
     register int i;
+
     n = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane == plane &&
@@ -132,6 +139,7 @@ void far Unused_List_Units_At(int x, int y, int plane, int *count, int *units)
 {
     int n;
     register int i;
+
     n = 0;
     for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
@@ -149,6 +157,7 @@ int far Check_Create_Outpost_Action(int count, int *units)
 {
     int can_settle, type;
     int unit, i;
+
     can_settle = 0;
     for (i = 0; i < count && can_settle == 0; i++) {
         unit = units[i];
@@ -180,6 +189,7 @@ void far Unused_Overland_Stub(void)
 int far Find_Node_At(int x, int y, int plane)
 {
     int node, i;
+
     node = -1;
     for (i = 0; i < NUM_NODES && node == -1; i++) {
         if (magic_nodes[i].plane == plane &&
@@ -237,6 +247,7 @@ void far Update_Units_In_Towers(void)
 {
     int sealed;
     int unit, tower;
+
     sealed = Planar_Seal_In_Effect();
     for (unit = 0; unit < unit_count; unit++) {
         unit_list[unit].in_tower = 0;
@@ -268,6 +279,7 @@ void far Disband_Unit(int unit)
 void far Apply_Nature_Awareness(void)
 {
     int i, j;
+
     for (j = 0; j < MAP_HEIGHT; j++)
         for (i = 0; i < MAP_WIDTH; i++) {
             square_explored[0][j][i] = 15;
@@ -295,6 +307,7 @@ int far Explore_Scouting_Range(int x, int y, int plane, int range)
 {
     int row, column, left, top;
     int size, i;    /* size: range, then range - 1, then the block's side */
+
     size = range;
     if (size == 0) return 0;
     if (size == 1) {
@@ -327,6 +340,7 @@ int far Explore_Scouting_Range(int x, int y, int plane, int range)
 void far Change_Planes(int player, int *view_x, int *view_y, int *plane)
 {
     int old_plane, i, unit, can_change, x, y, range, travel, on_tower;
+
     path_shown = 0;
     old_plane = *plane;
     *plane = (*plane + 1) % 2;

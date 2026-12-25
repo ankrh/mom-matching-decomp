@@ -21,6 +21,7 @@ int hero_items_x;
 int destroy_item_field;
 int held_item_source;         /* hero 0-5 or an ITEM_AT_ constant, -1 none */
 int held_item;         /* item_list index, -1 none */
+
 /* Runs the hero item screen: moving items among the heroes' slots and the vault (left-click), viewing
    items and heroes (right-click), destroying the held item, Alchemy, and placing any pending new items.
    Changed in CP 1.60 (W292FEAT, W349FIX): the vault has eight slots instead of four. */
@@ -29,6 +30,7 @@ void far Run_Hero_Items_Screen(void)
     int done, input, unused_hovered, x, y, esc_hotkey, unused_popup_space;
     int x1, y1, x2, y2;
     int i, j;
+
     Hero_Items_Allocate_And_Load();
     hero_items_x = 17;
     hero_items_y = 2;
@@ -194,6 +196,7 @@ void far Hero_Items_Draw(void)
     char font_colors[6];
     int unused_unit_type;
     int i, j;
+
     Set_Mouse_Regions(1, held_item > -1 ? &standard_mouse_regions[1] : standard_mouse_regions);
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
@@ -272,6 +275,7 @@ void far Hero_Items_Draw(void)
 void far Hero_Items_Allocate_And_Load(void)
 {
     int i, hero_unit;
+
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     vault_item_fields = Near_Allocate_Next(NUM_VAULT_ITEMS * sizeof(int));
@@ -296,6 +300,7 @@ void far Hero_Items_Allocate_And_Load(void)
 int far Same_Location_As_Item_Source(int source, int destination)
 {
     int same;
+
     if (destination == ITEM_AT_VAULT) return 1;
     if (source == ITEM_AT_VAULT) {
         if (unit_list[wizard_records[PLAYER_HUMAN].heroes[destination].unit_idx].x == wizard_fortresses->x &&
@@ -339,6 +344,7 @@ void far Hero_Items_Destroy_Held_Item(void)
 {
     int item, x, y;
     int mana;
+
     Clear_Controls();
     Set_Mouse_Regions(1, standard_mouse_regions);
     item = held_item;   /* the screen is drawn without it at the pointer */
@@ -377,6 +383,7 @@ void far Hero_Items_Click_Item_Slot(int hero, int slot)
     int allowed;   /* the item fits the slot, then also the move goes ahead */
     int *items;    /* the hero's items or the vault's */
     int removable;
+
     if (hero == ITEM_AT_VAULT) items = wizard_records[human_player].vault_items;
     else items = wizard_records[human_player].heroes[hero].items;
     if (held_item == -1) {
@@ -469,6 +476,7 @@ void far Hero_Items_Add_Controls(void)
 {
     int x, y, x1, y1, x2, y2;
     int i, j;
+
     for (i = 0; i < MAX_HIRED_HEROES; i++) {
         hero_item_slot_fields[i][0] = NO_CONTROL;
         hero_item_slot_fields[i][1] = NO_CONTROL;
@@ -508,6 +516,7 @@ void far Hero_Items_Add_Controls(void)
 void far Hero_Items_Place_New_Items(int num_items, int *items)
 {
     int i;
+
     /* BUG: of the up to 18 items of heroes slain in a combat, by a spell or by an Earthquake, only
        six are offered to place; the rest are lost to the player, their item_list records never freed.
        num_items is cut to 6, the size of pending_items, and the items past it are neither queued nor
@@ -543,6 +552,7 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
     int other_item;
     int units[MAX_STACK_UNITS];
     int unit, i;
+
     unit = wizard_records[human_player].heroes[hero].unit_idx;
     if (unit == -1) return 1;
     drowns = 0;

@@ -18,6 +18,7 @@ int clip_left = 0;
 int clip_top = 0;
 int clip_right = 319;
 int clip_bottom = 199;
+
 /* At start-up, sets up EMM, the unchained 256-color screen, the fonts from font_file, the sound drivers (as
    Init_Sound_Drivers takes them) and the mouse or keyboard input (Init_Input's input_mode), then seeds the
    random numbers and leaves drawing on the back page; input_mode -1 asks for defaults. */
@@ -73,6 +74,7 @@ void far Unused_Init_Sound_And_Input(int input_mode, int music_drv, int sound_mo
 void far Load_Font_File(char *font_file)
 {
     int i;
+
     strcpy(font_file_name, font_file);
     fonts_seg = Load_LBX_Entry(font_file, 0);
     unused_fonts_entry_1_seg = Load_LBX_Entry(font_file, 1);
@@ -97,6 +99,7 @@ void far Load_Font_File(char *font_file)
 void far Set_Window(int x1, int y1, int x2, int y2)
 {
     int swap;
+
     if (x1 < 0) x1 = 0;
     if (y1 < 0) y1 = 0;
     if (x2 > SCREEN_WIDTH - 1) x2 = SCREEN_WIDTH - 1;
@@ -269,6 +272,7 @@ void far Unused_Draw_Sized_Outline(int x, int y, int width, int height, int colo
 {
     int right = x + width - 1;
     int bottom = y + height - 1;
+
     VGA_Draw_Line(x, y, right, y, color);
     VGA_Draw_Line(x, y, x, bottom, color);
     VGA_Draw_Line(x + 1, bottom, right, bottom, color);
@@ -281,6 +285,7 @@ void far Unused_Draw_Clip_Sized_Outline(int x, int y, int width, int height, int
 {
     int right = x + width - 1;
     int bottom = y + height - 1;
+
     Draw_Clipped_Line(x, y, right, y, color);
     Draw_Clipped_Line(x, y, x, bottom, color);
     Draw_Clipped_Line(x + 1, bottom, right, bottom, color);

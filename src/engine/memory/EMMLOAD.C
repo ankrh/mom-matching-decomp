@@ -24,6 +24,7 @@ int num_emm_handles = 0;
 char yo_moma_name[] = "YO MOMA";
 char new_yo_moma_name[] = "YO MOMA";
 char unused_emm_zero_bytes[2] = {0};
+
 /*
  * Sets up EMM at startup: finds or allocates the "YO MOMA" handle, takes the LBX files an earlier
  * program left in EMM into emm_handles, quits if there is too little EMM, and reserves VGAFILEH and EMMDATAH.

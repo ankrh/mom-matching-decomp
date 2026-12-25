@@ -7,6 +7,7 @@ unsigned char *event_message_text;
 /* by mineral, each to follow the message's "a": "an iron", "a coal" */
 char *mineral_names[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium",
     " quork", " crysx"};
+
 /*
  * Shows the random event event_type to the human player, with its EVENTS picture, message and
  * Event Music, unless it strikes a wizard they have not met; returns 0 then, else nothing.

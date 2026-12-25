@@ -16,6 +16,7 @@ int unused_C2EA;
 /* by event type: 1 good (goes to weaker wizards, happy music), 0 bad */
 int event_is_good[19] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0};
 int turns_since_last_event = 0; /* counts up to 5; no event until it reaches 5 */
+
 /*
  * Rolls for a new random event at the end of a turn: a chance of the turns since the last one in
  * 512, cut by difficulty, then up to 5 tries for an event that can strike the picked wizard,
@@ -291,6 +292,7 @@ void far Apply_Random_Events(void)
     int unit_count, x, y, plane, mineral, old_population, units_before, item_count;
     int units[MAX_STACK_UNITS];   /* a city's units; for The Gift, the item */
     int items[18];  /* the items of heroes an Earthquake slays */
+
     unused_C2EA = 0;
     if (random_events->meteor_status == EVENT_STATUS_NEW || random_events->meteor_status == EVENT_STATUS_LASTING) {
         if (city_list[random_events->meteor_city].owner == random_events->meteor_player) {
@@ -639,6 +641,7 @@ int far Any_Enchantment_Active(void)
     int player;
     unsigned char *enchantments; /* read unsigned: any nonzero entry counts */
     int found;
+
     found = 0;
     for (player = 0; player < NUM_PLAYERS && found == 0; player++) {
         enchantments = (unsigned char *)wizard_records[player].enchantments;

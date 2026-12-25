@@ -37,6 +37,7 @@ int far Cast_Combat_Spell(int caster)
     int spell, strength;            /* strength: the spell's base cost plus its additional power */
     int saved, saved_casting_spell, cost, slot, target, n, target_y, player, extra_power, base_cost,
         counter_player, result, ability_spell, mana;
+
     /* cost: the mana caster pays, strength less the wizard's cost reduction; mana: a battle unit's own.
        ability_spell: 1 when a unit casts its own spell ability. Reused variables:
        saved is Build_Combat_Spell_Book's result, then the wizard's casting_cost_left; extra_power is

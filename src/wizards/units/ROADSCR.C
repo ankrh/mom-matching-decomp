@@ -13,9 +13,10 @@ int road_dest_y;
 int road_dest_x;
 int road_start_y;
 int road_start_x;
+
 /* Runs the Road Building screen: sums the group's Construction (+1 for each builder with
    Endurance), lets the player plot a road on the map, on OK orders the group's builders to build it, and
-   leaves for the main screen (cur_screen 5) on OK or Cancel. Returns 0 at sea, else no value (unused). */
+   leaves for the main screen (SCREEN_MAIN) on OK or Cancel. Returns 0 at sea, else no value (unused). */
 int far Run_Road_Building_Screen(void)
 {
     int done;
@@ -28,6 +29,7 @@ int far Run_Road_Building_Screen(void)
     int builders[MAX_STACK_UNITS];
     register int unit;
     register int input;
+
     road_path_length = 0;
     road_turns = 0;
     road_path_color_phase = 0;
@@ -52,6 +54,7 @@ int far Run_Road_Building_Screen(void)
             }
         }
     }
+    /* the turns that the square they stand on alone would take */
     turns = Road_Building_Turns(road_start_x, road_start_y, map_plane);
     if (road_construction_total > 0) {
         turns /= road_construction_total;
@@ -102,6 +105,7 @@ int far Run_Road_Building_Screen(void)
             cur_screen = SCREEN_MAIN;
             done = -1;
         }
+        /* a click on the map plots the road to there */
         if (input == map_grid_control) {
             Play_Click_Sound();
             x = (map_view_x + map_grid_col) % MAP_WIDTH;
@@ -121,6 +125,7 @@ int far Run_Road_Building_Screen(void)
             Set_Standard_Cursor();
             Reset_Map_Draw();
         }
+        /* a right-click moves the map view */
         if (input == -map_grid_control) {
             map_view_target_x += map_grid_col - 6;
             map_view_target_y += map_grid_row - 5;
@@ -181,6 +186,7 @@ void far Draw_Road_Building_Screen(void)
 void far Draw_Road_Building_Panel(void)
 {
     char colors[3];
+
     Draw_Picture(242, 173, bottom_panel_backdrop_picture);
     Draw_Picture(240, 76, road_building_panel_picture);
     Draw_Picture(240, 173, ok_cancel_panel_picture);
@@ -219,6 +225,7 @@ void far Draw_Road_Path(void)
     char colors[8];
     int num_colors, first_color, center_x, center_y, skip;
     register int col, to_x;
+
     Set_Window(0, 20, 239, 199);
     if (road_turns == -1)
         first_color = 0xC8;
@@ -272,6 +279,7 @@ int far Plot_Road_Path(int x, int y)
 {
     int unused_blocked, lowest_movement, unused_movement;
     int turns, i;
+
     if (square_explored[map_plane][y][x] == 0) return 0;
     road_path_length = Get_Wrapped_Line_Path(road_start_x, road_start_y, x, y, path_x, path_y, MAP_WIDTH);
     if (road_path_length > 10) road_path_length = 10;
@@ -323,6 +331,7 @@ int far Lowest_Group_Movement(void)
     int unit;
     register int i;
     register int lowest;
+
     lowest = 1000;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
@@ -340,6 +349,7 @@ void far List_Group_Road_Builders(int *count, int *units)
 {
     int num_units;
     register int i, unit;
+
     num_units = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
@@ -363,6 +373,7 @@ int far Order_Road_Building(int count, int *units, int x, int y)
     int start_x;
     int start_y;
     int unit;
+
     start_x = unit_list[units[0]].x;
     start_y = unit_list[units[0]].y;
     unused_path_length = Get_Wrapped_Line_Path(start_x, start_y, x, y, path_x, path_y, MAP_WIDTH);

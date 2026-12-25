@@ -6,6 +6,7 @@
 int unused_path_cache_hits;
 int unused_path_cache_misses;
 int path_cache_idx = -1; /* path_cache record found or being filled; -1 none */
+
 /* Returns 2; nothing in the three executables calls it.
    Changed in CP 1.60 (W816OPT): its bytes hold part of Find_Group_Path's new code. */
 int far Unused_Return_2(void)
@@ -22,6 +23,7 @@ int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, in
     int mountaineer, int swimming, int sailing, int flying)
 {
     int num_steps, i;
+
     Map_EMM_Data();
     Set_Path_Map_Move_Costs(cavalry, forester, mountaineer, swimming, sailing, flying, plane);
     if (path_map->move_cost[dest_y][dest_x] == -1) return 0;
@@ -200,6 +202,7 @@ int far Unused_Trace_Cheapest_Path(int flying, int start_x, int start_y, int des
 {
     int square, num_line_steps, x, y;
     int i, num_steps;
+
     Map_EMM_Data();
     num_steps = 0;
     if (flying) {
@@ -319,6 +322,7 @@ int far Cache_Group_Path(int player, int start_x, int start_y, int dest_x, int d
     signed char *step_x, signed char *step_y, signed char *step_move_cost)
 {
     int dest_step, found, i, start_step;
+
     if (player == PLAYER_HUMAN)
         return 0;
     start_step = -1;

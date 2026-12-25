@@ -28,6 +28,7 @@ int unit_view_unit;
 int unit_view_mode;     /* UNIT_VIEW_ constants */
 int unit_view_y;
 int unit_view_x;
+
 /* Opens the unit view of a unit in combat at screen x, y, in place (left, top, right, bottom go
    unused), with its figure or hero portrait, then loads the combat screen's pictures again. */
 void far Run_Combat_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, int unit)
@@ -51,6 +52,7 @@ void far Run_Combat_Unit_View(int x, int y, int left, int top, int right, int bo
 void far Run_Overland_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, int unit)
 {
     int unused_block;
+
     Load_Pictures_For_Unit_View();
     unused_block = Allocate_First_Space_Block(screen_space, 1); /* the original stores the unused_block segment */
     Mark_Space(screen_space);
@@ -74,6 +76,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
     int done, unit_gone, input, unused_hovered, enchantments_clickable, num_shown, skip_draw, item,
         escape_hotkey, debug_hotkey;
     int i;
+
     unit_view_x = x;
     unit_view_y = y;
     unit_view_mode = mode;
@@ -325,6 +328,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
     char text[20];
     register int indent;
     register int mode = view_mode;
+
     unit_view_x = x;
     unit_view_y = y;
     who = unit;
@@ -596,6 +600,7 @@ void far Draw_Unit_Upkeep(int x, int y, int unit)
     int icon_x, icon_y, total, gold, mana;
     register int who = unit;
     int food;
+
     if (who > -1) {
         gold = Unit_Gold_Upkeep(who);
         mana = Unit_Mana_Upkeep(who);
@@ -798,6 +803,7 @@ int far Draw_Hit_Points_Icons(int left, int top, int icon, int hit_points, int d
 void far Get_Movement_Icon(int movement_flags, int *icon)
 {
     int move_icon = STAT_ICON_WALKING;
+
     /* one test per flag bit, even those that keep the walking icon: the game's code has each */
     if (movement_flags & 0) move_icon = STAT_ICON_WALKING;
     else if (movement_flags & ABILITY_CAVALRY) move_icon = STAT_ICON_WALKING;
@@ -921,6 +927,7 @@ void far Set_Ability_Help(struct Ability_List *list, int count, int first_region
     int num_shown;
     register int i;
     int region = first_region;
+
     if (abilities_scroll != 1) {
         help_regions[region + 7].help_entry = HELP_NONE;
         help_regions[region + 8].help_entry = HELP_NONE;
@@ -960,6 +967,7 @@ void far Add_Ability_Arrow_Buttons(register int x, register int y)
 void far Clear_Ability_Controls(void)
 {
     int i;
+
     for (i = 0; i < 8; i++) {
         ability_picture_controls[i] = NO_CONTROL;
         ability_name_controls[i] = NO_CONTROL;
@@ -1017,6 +1025,7 @@ void far Scroll_Unit_Abilities(int input, int *num_shown)
 void far Get_Melee_Icon(int weapon_quality, int *icon)
 {
     int quality = weapon_quality;  /* the copy is in the game's code */
+
     if (quality > QUALITY_NORMAL) {
         switch (quality) {
         case QUALITY_MAGIC: *icon = STAT_ICON_MAGIC_WEAPON; break;

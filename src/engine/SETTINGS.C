@@ -28,6 +28,7 @@ int quit_game_button;
 int load_screen_background; /* LOAD.LBX 0, or 11 on the settings screen */
 struct Mouse_Region load_screen_mouse_region = {CURSOR_HAND, 0, 0, 0, 319, 199};
 int settings_screen_state = SETTINGS_SCREEN_NOT_USED; /* a SETTINGS_SCREEN_ constant */
+
 /* Runs the settings screen: loads MAGIC.SET (or the defaults), lets the player toggle each option, and
    writes MAGIC.SET back on OK; Esc leaves without writing, though the toggles stay in effect. Opened
    from the game's load/save screen, it goes back to that screen. */
@@ -277,6 +278,7 @@ void far Load_Settings_File(void)
 void far Reset_Settings_And_Hall_Of_Fame(void)
 {
     int i;
+
     settings.sound_effects = 1;
     settings.background_music = 1;
     settings.event_music = 1;

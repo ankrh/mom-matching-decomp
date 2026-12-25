@@ -110,6 +110,7 @@ void far Unused_AI_Group_Change_Planes(int group)
 {
     int x, y, plane;
     int i;
+
     x = ai_own_groups[group].x;
     y = ai_own_groups[group].y;
     plane = ai_own_groups[group].plane;
@@ -522,6 +523,7 @@ int far Unused_Nearest_Human_Distance(int x, int y, int plane)
 {
     int nearest, distance, dy;
     register int i, dx;
+
     nearest = 100;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == PLAYER_HUMAN && unit_list[i].plane == plane) {
@@ -544,6 +546,7 @@ void far AI_Nearest_Coastal_Square(int x, int y, int plane_arg, int *out_x, int 
 {
     int dy, best_x, best_y, coast_x, coast_y, distance, best, entry, landmass, found;
     register int plane = plane_arg, dx;
+
     landmass = square_landmass[plane][y][x];
     best = 2000;
     for (entry = coastal_square_heads[plane][landmass]; entry != -1; entry = coastal_square_next[plane][entry]) {
@@ -582,6 +585,7 @@ int far Unused_Nearest_Landmass_Square(int x, int y, int plane, int landmass, in
 {
     int best_x, best_y, distance, best, dx, dy, col;
     int sx, sy;
+
     best = 2000;
     for (sy = y - 10; sy < y + 11; sy++) {
         if (sy > 0 && sy < MAP_HEIGHT) {
@@ -619,6 +623,7 @@ int far AI_Free_Land_Square_Near(int x, int y, int plane, int *out_x, int *out_y
 {
     int col;
     int sx, sy;
+
     for (sy = y - 1; sy < y + 2; sy++) {
         if (sy > 0 && sy < MAP_HEIGHT) {
             for (col = x - 1; col < x + 2; col++) {
@@ -710,6 +715,7 @@ int far Unused_AI_Square_Threat(int player, int x, int y, int plane)
 {
     int strength;
     int i;
+
     strength = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner != player && unit_list[i].x == x && unit_list[i].y == y
@@ -734,6 +740,7 @@ int far Unused_AI_Square_Threat(int player, int x, int y, int plane)
 int far Unused_Enemy_Group_On_Landmass(int landmass)
 {
     int i;
+
     for (i = 0; i < ai_num_enemy_groups; i++) {
         /* LATENT BUG: an enemy group would be found on a landmass, or not, regardless of where it
            stands. Nothing sets enemy_groups' landmass, so this compares with whatever that byte of
@@ -750,6 +757,7 @@ int far Unused_Enemy_Group_On_Landmass(int landmass)
 int far Unused_AI_Find_Free_Node_City(int player, int *city_out)
 {
     int city, i;
+
     /* LATENT BUG: a wizard with no city at its Summoning Circle would have the landmass of a city
        perhaps not its own tried first. city starts at `player`, the index of the wizard's
        starting city, which by then need not be the wizard's. Nothing calls
@@ -875,6 +883,7 @@ int far AI_Count_Group_Units(int group)
 {
     int x, y, plane, count;
     int unit;
+
     x = ai_own_groups[group].x;
     y = ai_own_groups[group].y;
     plane = ai_own_groups[group].plane;
@@ -892,6 +901,7 @@ int far Unused_Count_Units_Near_Square(int x, int y, int plane)
 {
     int count;
     int dx, dy, unit;
+
     count = 0;
     for (unit = 0; unit < unit_count; unit++) {
         for (dx = -1; dx < 2; dx++) {
@@ -912,6 +922,7 @@ int far Find_Empty_Adjacent_Land_Square(int x, int y, int plane, int *out_x, int
     int sx, sy;
     int empty[3][3];  /* [row i][column j] around (x, y) */
     int i, j;
+
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
             if (Square_Is_Land(x + j - 1, y + i - 1, plane) == 0) {
@@ -967,6 +978,7 @@ int far Pick_Random_Monsters(int strength, int race, int *unit_types_out)
 {
     int tries, unit_type;
     register int budget, count;
+
     budget = strength;
     if (budget < 0) budget = 0;
     count = 0;
@@ -1602,6 +1614,7 @@ void far AI_Choose_Target_Landmass(int player)
 int far AI_Clear_Unit_Orders(int player)
 {
     int i;
+
     if (player == PLAYER_HUMAN)
         return 0;
     for (i = 0; i < unit_count; i++) {

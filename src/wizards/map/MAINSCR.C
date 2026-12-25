@@ -171,6 +171,7 @@ void far Run_Main_Screen(void)
         strategic_combat_key = Add_Key_String("K");
         auto_end_turn_key = Add_Key_String("A");
         input = Get_Input();
+        /* the advisors' keys */
         if (input == surveyor_key) {
             Run_Advisor(ADVISOR_SURVEYOR);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
@@ -216,6 +217,7 @@ void far Run_Main_Screen(void)
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
+        /* the debug keys */
         if (input == auto_end_turn_key && Is_Debug_Disabled() == 0) {
             debug_auto_end_turn = 1 - debug_auto_end_turn;
         }
@@ -243,6 +245,7 @@ void far Run_Main_Screen(void)
         }
         if (input == x_key) {
         }
+        /* C centers the map on the group; Q and U let go of it */
         if (input == center_key && num_cur_group_units > 0) {
             unit = cur_group_units[0].unit;
             map_plane = unit_list[unit].plane;
@@ -260,6 +263,7 @@ void far Run_Main_Screen(void)
             Reset_Map_Draw();
             skip_draw = 1;
         }
+        /* the buttons along the top */
         if (input == info_control) {
             Play_Click_Sound();
             cur_screen = SCREEN_ADVISOR;
@@ -303,6 +307,7 @@ void far Run_Main_Screen(void)
                 cur_screen = SCREEN_SPELL_BOOK;
             }
         }
+        /* the group's order buttons; each goes on to the next unit that can move */
         if (input == patrol_control) {
             Play_Click_Sound();
             Start_Group_Blink();
@@ -393,6 +398,7 @@ void far Run_Main_Screen(void)
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Set_Standard_Cursor();
         }
+        /* a click on a unit of the group takes it out of the group or back in, a right-click shows its view */
         for (i = 0; i < num_cur_group_units; i++) {
             if (group_unit_controls[i] == input) {
                 Play_Click_Sound_2();
@@ -426,6 +432,8 @@ void far Run_Main_Screen(void)
                 break;
             }
         }
+        /* Next Turn; the turn also ends by itself during another wizard's Time Stop, and, unless the End Of Turn Wait
+           setting is on, once every unit has moved */
         if (input == next_turn_control || (time_stop_player > 0 && human_player + 1 != time_stop_player) ||
             (all_units_moved == 1 && asked == 0 && settings.end_of_turn_wait == 0 &&
             Any_Unit_Without_Standing_Order() == 1)) {
@@ -465,6 +473,7 @@ void far Run_Main_Screen(void)
             }
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
         }
+        /* the arrow keys move the group one square: directions as on the numeric keypad */
         if (input == move_up_key) {
             Move_Group_One_Square(8);
             skip_draw = 1;

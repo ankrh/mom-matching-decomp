@@ -330,8 +330,8 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
     } else {
         Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[player].heroes[hero_slot].name,
             player * NUM_HERO_TYPES + unit_type, 1, HERO_NAME_SIZE);
-        if (hero_stats[player][unit_type].level > 6)
-            hero_stats[player][unit_type].level = 6;
+        if (hero_stats[player][unit_type].level > HERO_LEVEL_GRAND_LORD)
+            hero_stats[player][unit_type].level = HERO_LEVEL_GRAND_LORD;
         unit_list[unit_count - 1].level = hero_stats[player][unit_type].level;
         unit_list[unit_count - 1].experience = level_experience[hero_stats[player][unit_type].level];
     }

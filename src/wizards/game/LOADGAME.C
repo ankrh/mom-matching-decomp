@@ -12,6 +12,7 @@
 void far Init_Loaded_Game(void)
 {
     int i;
+
     Recompute_Loaded_Game_Values();
     for (i = 0; i < city_count; i++)
         city_list[i].buildings[BUILDING_NONE] = REPLACED;

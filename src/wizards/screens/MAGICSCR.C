@@ -41,6 +41,7 @@ int mana_slider; /* half the percent of power, 0..50 */
 int research_slider; /* half the percent of power, 0..50 */
 int skill_slider; /* half the percent of power, 0..50 */
 int alchemy_gold_to_mana = 1; /* 1 gold to mana, 0 mana to gold */
+
 /* Runs the magic screen until OK or Escape (back to the main screen) or a click on a contacted wizard
    (on to diplomacy): the power locks, alchemy, cancelling an enchantment, the mirror, "More..." and the
    typed cheats RVL (Nature Awareness) and PWR. */
@@ -268,6 +269,7 @@ void far Draw_Magic_Screen(void)
     banner_colors[2] = 0x7B;
     banner_colors[3] = 0xC9;
     banner_colors[4] = 0xD3;
+    /* no wizard met yet: help on the gem, none on relations and treaties */
     for (i = 0; i < 4; i++) {
         help_regions[i].help_entry = HELP_ON_WIZARD_GEM;
         help_regions[i + 10].help_entry = HELP_NONE;
@@ -291,9 +293,12 @@ void far Draw_Magic_Screen(void)
     Draw_Picture(291, 181, magic_ok_button_picture);
     Set_Picture_Frame(magic_alchemy_button_picture, 0);
     Draw_Picture(232, 181, magic_alchemy_button_picture);
+    /* a locked staff does not move */
     if (prev_skill_slider != skill_slider && skill_locked) skill_slider = prev_skill_slider;
     if (prev_research_slider != research_slider && research_locked) research_slider = prev_research_slider;
     if (prev_mana_slider != mana_slider && mana_locked) mana_slider = prev_mana_slider;
+    /* The moved staff's change is taken by the one other staff that is not locked, or shared by both; what a staff at
+       0 cannot give, the other gives, or else the moved staff goes back. */
     if (prev_skill_slider != skill_slider) {
         delta = prev_skill_slider - skill_slider;
         if (research_locked + mana_locked == 2) skill_slider = prev_skill_slider;
@@ -379,6 +384,7 @@ void far Draw_Magic_Screen(void)
     if (prev_mana_slider < 0) prev_mana_slider = 0;
     if (prev_research_slider < 0) prev_research_slider = 0;
     if (prev_skill_slider < 0) prev_skill_slider = 0;
+    /* each staff: empty above its slider's height, full below it */
     Set_Window(0, 79, 319, 152 - mana_slider);
     Draw_Clipped_Picture(29, 83, mana_staff_empty_picture);
     Set_Window(0, 152 - mana_slider, 319, 166);
@@ -395,6 +401,7 @@ void far Draw_Magic_Screen(void)
     if (skill_locked) Draw_Picture(121, 81, skill_staff_locked_picture);
     Draw_Clipped_Picture(126, 102, skill_staff_full_picture);
     Reset_Window();
+    /* the staves are 50 pixels high, so a pixel is 2% */
     wizard_records[PLAYER_HUMAN].mana_percent = mana_slider * 2;
     wizard_records[PLAYER_HUMAN].research_percent = research_slider * 2;
     wizard_records[PLAYER_HUMAN].skill_percent = skill_slider * 2;
@@ -455,6 +462,7 @@ void far Draw_Magic_Screen(void)
     else
         Draw_Far_String(156, 193, city_list[summoning_circle_city].name);
     Set_Text_Shadow_Color(0);
+    /* the other wizards' gems, their relations and their treaties, with the player and with each other */
     for (i = 0; i < 4; i++)
         Draw_Picture(i * 77 + 24, 4, wizard_gem_picture);
     treaty_x = 68;
@@ -509,6 +517,8 @@ void far Draw_Magic_Screen(void)
         }
         treaty_x += 77;
     }
+    /* the Enchantments in force, in their casters' banner colors: one column of up to 9, or two columns of smaller
+       print */
     help_regions[9].help_entry = HELP_ON_GLOBAL_ENCHANTMENTS;
     if (num_active_enchantments > 0) help_regions[9].help_entry = HELP_NONE;
     if (num_active_enchantments < 10) {

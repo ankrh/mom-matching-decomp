@@ -119,6 +119,7 @@ int retort_screen_order[NUM_RETORTS] = {
     RETORT_CHAOS_MASTERY, RETORT_NATURE_MASTERY, RETORT_SORCERY_MASTERY,
     RETORT_INFERNAL_POWER, RETORT_MANA_FOCUSING, RETORT_NODE_MASTERY
 };
+
 /* Runs the new-game screens in turn (options, Select Wizard or Select Picture, Wizard's Name, custom
    picks and spells, race, banner), then builds the worlds, saves the new game as slot 8 and starts it
    in WIZARDS.EXE, not returning; returns 0 if cancelled. */
@@ -579,6 +580,7 @@ void far Randomize_Spell_Book_Pictures(void)
 {
     long unused_seed; /* worked out from the settings but never used */
     long i;
+
     unused_seed = (int)((settings.setup_magic * settings.setup_opponents)
         * (unsigned)(settings.setup_difficulty * settings.setup_land_size) * 123 + 1234);
     for (i = 0; i < 11; i++) {
@@ -1271,6 +1273,7 @@ void far Draw_Preset_Spell_Books(int preset)
     int first_realm_pictures, second_realm_pictures, *spell_books, first_realm_books, second_realm_books,
         unused_first_realm, unused_second_realm;
     int i, x;
+
     /* new_game_book_pictures holds 3 pictures of each realm in the order of Preset_Wizard's spell_books */
     first_realm_pictures = -1;
     second_realm_pictures = -1;
@@ -2401,6 +2404,7 @@ void far Set_Up_Preset_Wizard(int portrait)
 {
     signed char *retorts;
     int i, books;
+
     wizard_records[PLAYER_HUMAN].portrait = portrait;
     wizard_records[PLAYER_HUMAN].spell_books[REALM_NATURE] = preset_wizards[portrait].spell_books[PRESET_NATURE];
     wizard_records[PLAYER_HUMAN].spell_books[REALM_SORCERY] = preset_wizards[portrait].spell_books[PRESET_SORCERY];
@@ -2490,6 +2494,7 @@ void far Set_Up_Preset_Wizard(int portrait)
 void far Fade_Out_4_Steps(void)
 {
     int fade_percent;
+
     for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
@@ -2503,6 +2508,7 @@ void far Fade_Out_4_Steps(void)
 void far Fade_In_4_Steps(void)
 {
     int fade_percent;
+
     for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
@@ -2569,6 +2575,7 @@ void far Add_List_Separator(int *listed_count, int total, char *list_text)
 {
     register int *listed = listed_count;
     register char *text = list_text;
+
     *listed = *listed + 1;
     if (*listed == total) {
         if (*listed > 1)

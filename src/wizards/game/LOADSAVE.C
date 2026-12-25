@@ -3,6 +3,7 @@
  */
 #include "GLOBALS.H"
 int save_game_button;
+
 /*
  * Runs the in-game load/save screen (the Game button): the 8 save slots, named by the player, with
  * Load, Save, Quit (to MAGIC.EXE), Settings and OK. A game loaded here is set up by Init_Game_After_Load.
@@ -15,6 +16,7 @@ void far Run_Load_Save_Screen(void)
     char slot_number[16];
     char found_file[20];
     int i, y;
+
     loaded = 0;
     load_screen_fade_in = 1;
     if (settings_screen_state != SETTINGS_SCREEN_CLOSED) {
@@ -153,6 +155,7 @@ void far Draw_Load_Save_Screen(void)
     int x, unused_y;
     char copyright_colors[2];
     int pressed, i;
+
     copyright_colors[0] = 0x22;
     copyright_colors[1] = 0x2B;
     pressed = Get_Pressed_Control();
@@ -200,6 +203,7 @@ void far Set_Load_Save_Screen_Help(void)
 void far Init_Game_After_Load(void)
 {
     int i;
+
     human_player = PLAYER_HUMAN;
     screen_transition = TRANSITION_NONE;
     Update_City_Areas();

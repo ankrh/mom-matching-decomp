@@ -36,6 +36,7 @@ int emm_animation_entry;
 void far Copy_Bitmap(unsigned dest, unsigned source)
 {
     int size;
+
     size = Far_Peek_Word(source, BMP_WIDTH) * Far_Peek_Word(source, BMP_HEIGHT) + 16;
     Far_Copy(0, dest, 0, source, size);
 }
@@ -47,6 +48,7 @@ void far Copy_Bitmap(unsigned dest, unsigned source)
 void far Create_Blank_Bitmap(int width, int height, unsigned bitmap)
 {
     int count;
+
     Far_Poke_Word(bitmap, BMP_WIDTH, width);
     Far_Poke_Word(bitmap, BMP_HEIGHT, height);
     Far_Poke_Word(bitmap, BMP_MARK, BMP_MARK_VALUE);
@@ -237,6 +239,7 @@ void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
 void far Create_Filled_Bitmap(int width, int height, unsigned bitmap, int color)
 {
     int count;
+
     Far_Poke_Word(bitmap, BMP_WIDTH, width);
     Far_Poke_Word(bitmap, BMP_HEIGHT, height);
     Far_Poke_Word(bitmap, BMP_MARK, BMP_MARK_VALUE);
@@ -264,6 +267,7 @@ void far Create_Filled_Bitmap(int width, int height, unsigned bitmap, int color)
 void far Unused_Add_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)
 {
     int height, unused_width, start, rows, columns, skip, unused_value;
+
     unused_width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     rows = bottom - top + 1;
@@ -318,6 +322,7 @@ void far Unused_Replace_Bitmap_Rect_Color(int left, int top, int right, int bott
                    int new_color)
 {
     int height, unused_width, start, rows, columns, skip;
+
     unused_width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     rows = bottom - top + 1;
@@ -380,6 +385,7 @@ replace_next:
 void far Silhouette_Bitmap(unsigned bitmap, int color)
 {
     int height, width, count;
+
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;
@@ -419,6 +425,7 @@ replace_nonzero_next:
 void far Load_Picture_Base_Palette(unsigned picture)
 {
     struct Picture_Header header;
+
     Far_Copy(&header, 0, 0, picture, 16);
     if (header.palette_offset != 0)
         Load_Picture_Palette(picture, 0);
@@ -432,6 +439,7 @@ void far Draw_Picture(int x, int y, unsigned picture)
 {
     int remap, frame, frame_off, frame_seg;
     struct Picture_Header header;
+
     Far_Copy(&header, 0, 0, picture, 16);
     frame = header.next_frame;
     header.next_frame++;
@@ -581,6 +589,7 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
     int unused_remap, i, full_frames, last, pos, page, handle, frame_off, frame_seg;
     struct Picture_Header header;
     int frame, first;
+
     Far_Copy(&header, 0, 0, picture, 16);
     frame = header.next_frame;
     header.next_frame++;
@@ -668,6 +677,7 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
 void far Set_Picture_Frame(unsigned picture, unsigned frame)
 {
     unsigned num_frames, loop_frame, loop_length;
+
     frame = frame & 0x7FFF;
     num_frames = Far_Peek_Word(picture, PIC_NUM_FRAMES);
     loop_frame = Far_Peek_Word(picture, PIC_LOOP_FRAME);
@@ -725,6 +735,7 @@ void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)
 {
     int x2, y2, x3, y3, x4, y4, width;
     register unsigned seg, height;
+
     seg = bitmap;
     width = Far_Peek_Word(seg, BMP_WIDTH);
     height = Far_Peek_Word(seg, BMP_HEIGHT);
@@ -1191,6 +1202,7 @@ void far Unused_Draw_Bitmap_Along_Line(int x1, int y1, int x2, int y2, unsigned 
 {
     int x3, y3, x4, y4, dy, dx, width, angle, unused_remap, across, half_x, half_y;
     int height;
+
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     unused_remap = Far_Peek_Word(bitmap, BMP_REMAP_FLAG);
@@ -1267,6 +1279,7 @@ int far Draw_Bitmap_Clipped(int x, int y, unsigned bitmap)
 {
     int right, bottom, skip_rows, width, height, first_column, first_row, draw_x, draw_y, rows, columns,
         start;
+
     if (x > clip_right) return 0;
     if (y > clip_bottom) return 0;
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
@@ -1297,6 +1310,7 @@ int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)
 {
     int right, bottom, src_skip, dst_skip, width, src_x, src_y, dst_x, dst_y, columns, src_off, dst_off;
     register int height, rows;
+
     width = Far_Peek_Word(dst, BMP_WIDTH);
     height = Far_Peek_Word(dst, BMP_HEIGHT);
     if (width - 1 < x) return 0;
@@ -1329,6 +1343,7 @@ int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)
 {
     int right, bottom, mask_skip, dst_skip, width, mask_x, mask_y, dst_x, dst_y, columns, mask_off, dst_off;
     register int height, rows;
+
     width = Far_Peek_Word(dst, BMP_WIDTH);
     height = Far_Peek_Word(dst, BMP_HEIGHT);
     if (width - 1 < x) return 0;
@@ -1359,6 +1374,7 @@ int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)
 void far Clear_Bitmap_Color_Range(unsigned bitmap, int first_color, int last_color)
 {
     int count, width, height;
+
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;
@@ -1405,6 +1421,7 @@ int far Unused_Clear_Bitmap_Outside_Rect(int left, int top, int right, int botto
 {
     int width, x, rows_below;
     int height;
+
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     if (left >= width || top >= height || right < 0 || bottom < 0) {
@@ -1438,6 +1455,7 @@ int far Unused_Clear_Bitmap_Outside_Rect(int left, int top, int right, int botto
 int far Clear_Bitmap_Rectangle(int left, int top, int right, int bottom, unsigned bitmap)
 {
     int width, height, skip, start, columns, rows;
+
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     /* LATENT BUG: a rectangle wholly outside the bitmap would clear the whole bitmap instead of
@@ -1562,6 +1580,7 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, 
 void far Scale_Bitmap(unsigned bitmap, int x_percent, int y_percent)
 {
     int shrink_x, shrink_y, width, height;
+
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     if (x_percent <= 0 || y_percent <= 0 || width * x_percent / 100 < 1 || height * y_percent / 100 < 1) {
@@ -1737,6 +1756,7 @@ void far Set_Bitmap_Remap_Flag(unsigned bitmap)
 void far Outline_Bitmap(unsigned bitmap, int color)
 {
     int height, width, count;
+
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;
@@ -1855,6 +1875,7 @@ outline_row_loop:
 void far Outline_Bitmap_Skip_Remaps(unsigned bitmap, int color)
 {
     int height, width, count;
+
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;
@@ -1977,6 +1998,7 @@ edge_row_loop:
 void far Replace_Bitmap_Color_Scattered(unsigned bitmap, int color, unsigned char *colors)
 {
     int width, count, height;
+
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     count = width * height;

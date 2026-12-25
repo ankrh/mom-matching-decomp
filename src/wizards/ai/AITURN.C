@@ -5,6 +5,7 @@
 #include "GLOBALS.H"
 int unused_6F60 = 0;
 char unused_6F62[20] = {2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 10, 0, 10, 0, 50, 0, 50, 0};
+
 /* Whether computer wizard `player` hires a mercenary costing `cost` gold: not before turn 50,
    and only if the cost is at most half its gold. Returns 1 if so, else 0.
    Changed in CP 1.60 (IW129): the computer hires from turn 40, not 50, never Spearmen or Swordsmen,
@@ -32,6 +33,7 @@ void far AI_Take_Overland_Turn(void)
 {
     register int player;
     int i;
+
     /* a unit off the map loses its owner */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane < PLANE_ARCANUS || unit_list[i].plane > PLANE_MYRROR) {
@@ -126,6 +128,7 @@ void far AI_Evaluate_Landmasses(int player)
 {
     int landmass, plane, surplus;
     int i;
+
     for (i = 0; i < NUM_LANDMASSES; i++) {
         ai_landmass_own_strength[PLANE_ARCANUS][i] = 0; ai_landmass_own_strength[PLANE_MYRROR][i] = 0;
         ai_landmass_enemy_strength[PLANE_ARCANUS][i] = 0; ai_landmass_enemy_strength[PLANE_MYRROR][i] = 0;
@@ -311,6 +314,7 @@ int far Wizard_Knows_Spell(int player, int spell)
 int far Count_Known_Spells(int player)
 {
     int realm, spell, count;
+
     count = 0;
     for (realm = 0; realm < NUM_REALMS; realm++)
         for (spell = 0; spell < SPELLS_PER_REALM; spell++)
@@ -604,6 +608,7 @@ void far AI_Survey_Cities_And_Groups(int player)
 void far AI_List_Hostile_Wizards(int player)
 {
     int other;
+
     ai_num_hostile_wizards = 0;
     for (other = 0; other < num_players; other++) {
         if (wizard_records[player].hostility[other] >= HOSTILITY_HOSTILE &&
@@ -622,6 +627,7 @@ int far Unused_AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plan
 {
     int best_landmass, min_surplus;
     int plane, landmass, best_plane;
+
     best_landmass = -1;
     best_plane = -1;
     min_surplus = 10000;
@@ -642,6 +648,7 @@ int far Unused_AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plan
 int far Count_Units_At(int x, int y, int plane)
 {
     int count, unit;
+
     count = 0;
     for (unit = 0; unit < unit_count; unit++)
         if (unit_list[unit].x == x && unit_list[unit].y == y &&
@@ -747,6 +754,7 @@ void far AI_Set_Tax_Rate_And_Farmers(int player_arg)
     int city;
     int unused1, unused2, unused3;
     int tries, gold, mana, food;
+
     unused1 = 0;
     unused3 = 0;
     unused2 = 0;
@@ -812,6 +820,7 @@ void far AI_Trim_Settlers_And_Engineers(int player)
     int settlers[NUM_LANDMASSES];
     int engineers[NUM_LANDMASSES];
     int unit;
+
     /* BUG: a computer wizard's settler or engineer is disbanded when another of its own stands on
        the same-numbered landmass of the other plane. settlers and engineers count by landmass
        number alone, though each plane numbers its landmasses from 1. Fixed in CP 1.60 (W334AI). */
@@ -845,6 +854,7 @@ void far AI_Trim_Settlers_And_Engineers(int player)
 void far AI_Disband_Units_In_Stasis(void)
 {
     int unit;
+
     for (unit = 0; unit < unit_count; unit++)
         if (unit_list[unit].owner != PLAYER_HUMAN && (unit_list[unit].mutations & (MUTATION_STASIS_FIRST_TURN |
             MUTATION_STASIS)) &&

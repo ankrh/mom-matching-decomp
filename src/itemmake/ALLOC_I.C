@@ -12,6 +12,7 @@ char near_number_text3[4250];         /* rest of the near buffer */
 void far *last_far_alloc;
 char unused_alloc_bytes[4] = {0};
 unsigned near_buffer_used = NEAR_TEXT_SIZE;   /* byte offset of the next free byte of near_buffer */
+
 /* Marks how far the near buffer is used, for Near_Allocate_Undo to return to. */
 void far Near_Allocate_Mark(void)
 {
@@ -46,6 +47,7 @@ void *far Near_Allocate_First(unsigned size)
 void *far Near_Allocate_Next(unsigned size)
 {
     unsigned start;
+
     if (size > NEAR_BUFFER_SIZE - near_buffer_used)
         Near_Allocation_Error(size - NEAR_BUFFER_SIZE + near_buffer_used);
     start = near_buffer_used;
@@ -89,6 +91,7 @@ int far Allocate_Far_Space(unsigned num_blocks)
 int far Allocate_Space_No_Header(unsigned num_blocks)
 {
     int segment;
+
     last_far_alloc = farmalloc(((unsigned long)num_blocks << 4) + 16);
     if (last_far_alloc == 0)
         return 0;
@@ -102,6 +105,7 @@ int far Allocate_Space_No_Header(unsigned num_blocks)
 int far Allocate_Entry_Space(unsigned num_blocks)
 {
     int segment;
+
     last_far_alloc = farmalloc(((unsigned long)num_blocks << 4) + 16);
     if (last_far_alloc == 0)
         return 0;
@@ -115,6 +119,7 @@ int far Allocate_Entry_Space(unsigned num_blocks)
 void far Mark_Space(unsigned space)
 {
     int used;  /* the code passes the word through a local */
+
     used = Far_Peek_Word(space, SPACE_HDR_USED);
     Far_Poke_Word(space, SPACE_HDR_MARK, used);
 }
@@ -123,6 +128,7 @@ void far Mark_Space(unsigned space)
 void far Undo_Space_To_Mark(unsigned space)
 {
     int mark;  /* the code passes the word through a local */
+
     mark = Far_Peek_Word(space, SPACE_HDR_MARK);
     Far_Poke_Word(space, SPACE_HDR_USED, mark);
 }
@@ -134,6 +140,7 @@ int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)
     register unsigned blocks = num_blocks;  /* copied, then counted up: the code does both */
     unsigned block;
     unsigned space_size;
+
     blocks = blocks + 1;  /* now with the block's header */
     block = space + 1;
     space_size = Far_Peek_Word(space, SPACE_HDR_SIZE);
@@ -158,6 +165,7 @@ int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)
 void far Reset_Space(unsigned space)
 {
     unsigned unused_size, unused_first_block;
+
     unused_first_block = space + 1;
     unused_size = Far_Peek_Word(space, SPACE_HDR_SIZE);
     Far_Poke_Word(space, SPACE_HDR_USED, 1);
@@ -170,6 +178,7 @@ int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)
     register unsigned space = space_seg;  /* both copied: the code needs space in SI */
     unsigned blocks = num_blocks;  /* copied, then counted up: the code does both */
     unsigned block;
+
     blocks = blocks + 1;  /* now with the block's header */
     if (!Check_Space_Signature(space))
         Allocation_Error(MEMORY_ERROR_SPACE_CORRUPTED, blocks);
@@ -188,6 +197,7 @@ int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)
 unsigned far Space_Free_Blocks(unsigned space)
 {
     unsigned free_blocks;  /* the result goes through a local in the code */
+
     free_blocks = Far_Peek_Word(space, SPACE_HDR_SIZE) - Far_Peek_Word(space, SPACE_HDR_USED);
     return free_blocks;
 }
@@ -197,6 +207,7 @@ void far *far Segment_To_Far_Pointer(int segment)
 {
     void far *result;  /* the pointer goes through a local in the code */
     int seg = segment;  /* the copy is the original's: the code passes the segment through a local */
+
     result = MK_FP(seg, 0);
     return result;
 }
@@ -207,6 +218,7 @@ unsigned long far Unused_Make_Far_Address(unsigned segment, unsigned offset)
     unsigned long result;
     unsigned seg = segment;  /* the copies are the original's: the code passes both through locals */
     unsigned off = offset;
+
     result = ((unsigned long)seg << 16) + off;
     return result;
 }
@@ -225,6 +237,7 @@ void far Allocation_Error(int kind, int amount)
 {
     char message[120];
     char number[20];
+
     switch (kind) {
     case MEMORY_ERROR_LOW_MEMORY:
         strcpy(message, "Dynamic allocation too small for Allocate_Space()");

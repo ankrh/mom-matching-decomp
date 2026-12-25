@@ -27,6 +27,7 @@ int diplomacy_mode;     /* DIPLOMACY_ constants */
 char *menu_options[7];
 int diplomacy_wizard;
 struct Message_Header message_header;    /* the message being shown's */
+
 /*
  * At a turn's end, runs the diplomacy screen that computer wizard diplomacy_wizard opens to give the
  * human its pending message: for a proposal, asks the reply and carries it out (the treaty, peace, the
@@ -413,6 +414,7 @@ int far Get_Proposal_Reply(void)
 void far Draw_Diplomacy_Proposal_Screen(void)
 {
     int height;
+
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     Draw_Diplomacy_Portrait();

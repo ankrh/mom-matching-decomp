@@ -49,6 +49,7 @@ void far Load_Game_Resources(void)
 void far Set_Unit_Type_Upkeep(void)
 {
     int unit_type;
+
     /* Magic Spirit summons the first fantastic unit type */
     for (unit_type = 0; unit_type < spell_data[SPELL_MAGIC_SPIRIT].effect.w; unit_type++) {
         if (unit_type < NUM_HERO_TYPES)
@@ -121,6 +122,7 @@ void far Empty_Load_Step_1(void)
 void far Load_Main_Screen_Pictures(void)
 {
     int i;
+
     main_screen_background_picture = Load_LBX_Entry("MAIN", 0);
     game_button_picture = Load_LBX_Entry("MAIN", 1);
     spells_button_picture = Load_LBX_Entry("MAIN", 2);
@@ -179,6 +181,7 @@ void far Load_Main_Screen_Pictures(void)
 void far Load_City_Screen_Pictures(void)
 {
     int i;
+
     city_screen_background_picture = Append_LBX_Entry_To_Space("BACKGRND", 6, picture_space);
     city_buy_button_picture = Append_LBX_Entry_To_Space("BACKGRND", 7, picture_space);
     city_change_button_picture = Append_LBX_Entry_To_Space("BACKGRND", 8, picture_space);
@@ -303,6 +306,7 @@ void far Unused_Clear_World_Rest_Block(void)
 void far Load_Unit_Pictures(void)
 {
     int unit_type;
+
     for (unit_type = 0; unit_type < UNITS1_PICTURES; unit_type++)
         unit_types[unit_type].picture = Append_LBX_Entry_To_Space("UNITS1", unit_type, picture_space);
     for (unit_type = UNITS1_PICTURES; unit_type < NUM_UNIT_TYPES; unit_type++)
@@ -316,6 +320,7 @@ void far Load_Combat_Map_Pictures(void)
 {
     register int i;
     int j;
+
     for (i = 0; i < 15; i++)
         for (j = 0; j < 8; j++)
             missile_pictures[i][j] = Append_LBX_Entry_To_Space("CMBMAGIC", i * 8 + j, picture_space);
@@ -459,6 +464,7 @@ void far Empty_Diplomacy_Load_Step(void)
 void far Load_Unit_View_Pictures(void)
 {
     register int i;
+
     for (i = 0; i < ICON_FIRST_SPECIAL2; i++)
         ability_icon_pictures[i] = Append_LBX_Entry_To_Space("SPECIAL", i, picture_space);
     /* LATENT BUG: loading the unit view's pictures loses the diplomacy screen's portrait frame. SPECIAL2's
@@ -501,6 +507,7 @@ void far Load_Unit_View_Pictures(void)
 void far Load_Item_Pictures(void)
 {
     int i;
+
     for (i = 0; i < NUM_ITEM_PICTURES; i++)
         item_pictures[i] = Append_LBX_Entry_To_Space("ITEMS", i, picture_space);
     for (i = 0; i < 19; i++)
@@ -530,6 +537,7 @@ void far Load_Item_Pictures(void)
 void far Load_Spell_Book_Pictures(void)
 {
     int i;
+
     spell_book_picture = Append_LBX_Entry_To_Space("special2", 34, picture_space);
     spell_screen_pictures[SPELL_SCREEN_BOOK_LEFT] = Append_LBX_Entry_To_Space("special2", 35, picture_space);
     spell_screen_pictures[SPELL_SCREEN_BOOK_RIGHT] = Append_LBX_Entry_To_Space("special2", 36, picture_space);

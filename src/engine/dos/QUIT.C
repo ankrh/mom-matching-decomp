@@ -189,6 +189,7 @@ void far Unused_Quit_With_Text_Screen(char *name)
 void far Text_Mode_Print(int column, int row, int color, int background, char *text, unsigned text_seg)
 {
     int attribute;
+
     if (!text_seg) {
         /* Assembly: DS copy (ASSEMBLY.md). A text_seg of 0 means the text is in DS. */
         asm mov ax, ds

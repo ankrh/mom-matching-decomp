@@ -20,6 +20,7 @@ char *objective_names[NUM_OBJECTIVES] = {"Pragmatist", "Militarist", "Theurgist"
 #include "GLOBALS.H"
 struct Ai_Landmass_Plan ai_landmass_plans[2][5];  /* [plane][player] */
 unsigned _ovrbuffer = 0x1000;
+
 /* WIZARDS.EXE's start: reads CONFIG.MOM and MAGIC.SET, starts the sound drivers, resumes the game
    MAGIC.EXE left in SAVE9.GAM, gives the overlays the free EMS and runs the game's screens until it quits. */
 void far main(void)
@@ -252,6 +253,7 @@ void far Show_Back_Page(void)
 void far Fade_Out_4_Steps(void)
 {
     int fade_percent;
+
     for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
@@ -265,6 +267,7 @@ void far Fade_Out_4_Steps(void)
 void far Fade_In_4_Steps(void)
 {
     int fade_percent;
+
     for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
@@ -278,6 +281,7 @@ void far Fade_In_4_Steps(void)
 void far Init_Resumed_Game(void)
 {
     int i;
+
     city_razed = 0;
     human_player = PLAYER_HUMAN;
     screen_transition = TRANSITION_NONE;

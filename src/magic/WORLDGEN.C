@@ -21,6 +21,7 @@ struct Mouse_Region building_worlds_mouse_region = { CURSOR_WAIT, 0, 0, 0, 319, 
 void far Build_The_Worlds(void)
 {
     int pass, tries;
+
     building_data =
         Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT", 0, 0, NUM_BUILDINGS, sizeof(struct Building_Type)));
     Set_Mouse_Regions(1, &building_worlds_mouse_region);
@@ -116,6 +117,7 @@ int river_tiles[16][4] = { /* 4 river tiles for each mask of river or water neig
 void far Set_Lair_Starting_Guard_Counts(void)
 {
     int i;
+
     for (i = 0; i < NUM_LAIR_SITES; i++) {
         lair_sites[i].guard1_count += lair_sites[i].guard1_count << 4;
         lair_sites[i].guard2_count += lair_sites[i].guard2_count << 4;
@@ -128,6 +130,7 @@ void far Add_Land_Around_Island_Sites(int plane)
 {
     int x, y;
     int tile, i, on_tower, num_tries, dx, dy, add_land, neighbor;
+
     for (y = 1; y < MAP_HEIGHT - 1; y++) {
         for (x = 1; x < MAP_WIDTH - 1; x++) {
             tile = square_terrain[plane][y][x];
@@ -219,6 +222,7 @@ void far Place_Towers(void)
 {
     int x, y, min_distance, tries;
     int i, tower;
+
     min_distance = 10;
     for (tower = 0; tower < NUM_TOWERS; tower++) {
     retry:
@@ -261,6 +265,7 @@ void far Place_Fortresses_And_Capitals(void)
     int k, unit_type;
     int wizard, num_on_plane[2], plane, x, y, tries, blocked, player, min_fortress_distance,
         min_site_distance, food_tries;
+
     /* num_on_plane is counted but never used */
     min_fortress_distance = 16;
     min_site_distance = 8;
@@ -462,6 +467,7 @@ again:
 void far Clear_Landmasses(int plane)
 {
     int x, y;
+
     next_landmass = 1;
     for (y = 0; y < MAP_HEIGHT; y++)
         for (x = 0; x < MAP_WIDTH; x++)
@@ -474,6 +480,7 @@ void far Balance_Node_Realms(int plane)
 {
     int num_chaos, num_sorcery, num_nature, i, chaos_to_add, nature_to_add, excess;
     int node;
+
     num_chaos = 0;
     num_sorcery = 0;
     num_nature = 0;
@@ -815,6 +822,7 @@ void far Place_Nodes(void)
 {
     int grid_x, grid_y, x, y;
     int node, other;
+
     for (node = 0; node < 16; node++) {
     retry_arcanus:
         grid_x = node % 5 * 12;
@@ -1383,6 +1391,7 @@ int far Unused_Random_Unit_Type_Of_Race(int race, int max_upkeep)
 {
     int unit_type;
     register int i, upkeep_limit;
+
     upkeep_limit = max_upkeep;
     for (i = 0; i < 500; i++) {
         unit_type = Roll_Die(197);
@@ -1478,6 +1487,7 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
        bottom row is all Tundra */
     terrain_types = (int (*)[256])Near_Allocate_First(0xA00);
     Load_LBX_Records_To_Buffer("TERRTYPE", 0, terrain_types, 0, 5, 512);
+    /* Ocean beside land becomes Shore */
     for (plane = 0; plane < NUM_PLANES; plane++) {
         for (row = 0; row < MAP_HEIGHT; row++) {
             for (col = 0; col < MAP_WIDTH; col++) {
@@ -1522,6 +1532,7 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
             }
         }
     }
+    /* Mountains beside Mountains */
     for (plane = 0; plane < NUM_PLANES; plane++) {
         for (row = 0; row < MAP_HEIGHT; row++) {
             for (col = 0; col < MAP_WIDTH; col++) {
@@ -1564,6 +1575,7 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
             }
         }
     }
+    /* Tundra beside other terrain */
     for (plane = 0; plane < NUM_PLANES; plane++) {
         for (row = 0; row < MAP_HEIGHT; row++) {
             for (col = 0; col < MAP_WIDTH; col++) {
@@ -1625,6 +1637,7 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
             }
         }
     }
+    /* Hills beside Hills */
     for (plane = 0; plane < NUM_PLANES; plane++) {
         for (row = 0; row < MAP_HEIGHT; row++) {
             for (col = 0; col < MAP_WIDTH; col++) {
@@ -1971,6 +1984,7 @@ void far Set_River_And_Mouth_Tiles(int plane)
                     y--;
                     break;
                 }
+            /* shore tiles where a river can come in from one side only */
             } else if (tile < 0x1F) {
                 switch (tile) {
                 case 0x03:
@@ -2022,6 +2036,7 @@ void far Set_River_And_Mouth_Tiles(int plane)
                     if (mask == SIDE_NORTH) square_terrain[plane][y][x] = 0xE2;
                     break;
                 }
+            /* shore corners, where rivers can come in from two sides */
             } else if (tile >= 0x22 && tile <= 0x32) {
                 switch (tile) {
                 case 0x22:
@@ -2106,6 +2121,7 @@ void far Set_River_And_Mouth_Tiles(int plane)
                     break;
                 }
             } else {
+                /* shores facing north and south, then east and west */
                 if (tile >= 0x32 && tile <= 0x41) {
                     if (mask == SIDE_NORTH) {
                         square_terrain[plane][y][x] = tile + 0x1E7;
@@ -2130,6 +2146,7 @@ void far Set_River_And_Mouth_Tiles(int plane)
                         y--;
                     }
                 }
+                /* inlets with land on three sides: one river stays, the others end in Grasslands */
                 if (tile == 0x52 || tile == 0x56 || tile == 0x5A || tile == 0x5E) {
                     switch (mask) {
                     case SIDE_EAST:
@@ -2859,6 +2876,7 @@ int far Random_Hills_Terrain_Special(int plane)
 {
     int special = 0;
     int roll;
+
     if (plane == PLANE_ARCANUS)
         roll = Roll_Die(18);
     else
@@ -2889,6 +2907,7 @@ int far Random_Mountain_Terrain_Special(int plane)
 {
     int special = 0;
     int roll;
+
     if (plane == PLANE_ARCANUS)
         roll = Roll_Die(18);
     else
@@ -2922,6 +2941,7 @@ void far Explore_Starting_Area(void)
 {
     int x, y;
     int plane, dx;
+
     for (plane = 0; plane < NUM_PLANES; plane++)
         for (y = 0; y < MAP_HEIGHT; y++)
             for (x = 0; x < MAP_WIDTH; x++)
@@ -3006,6 +3026,7 @@ void far Set_Square_Movement_Costs(int plane)
 int far Is_Shore_Without_River_Mouth(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile >= 0x62 && tile <= TERRAIN_LAST_SHORE)
         return 1;
     return 0;
@@ -3140,6 +3161,7 @@ int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
 int far Node_At_Square(int x, int y, int plane)
 {
     int i;
+
     for (i = 0; i < NUM_NODES; i++)
         if (magic_nodes[i].x == x && magic_nodes[i].y == y && magic_nodes[i].plane == plane)
             return 1;
@@ -3150,6 +3172,7 @@ int far Node_At_Square(int x, int y, int plane)
 int far Tower_At_Square(int x, int y)
 {
     int i;
+
     for (i = 0; i < NUM_TOWERS; i++)
         if (tower_sites[i].x == x && tower_sites[i].y == y)
             return 1;
@@ -3161,6 +3184,7 @@ int far Tower_At_Square(int x, int y)
 int far Is_Forest_Square(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile == TERRAIN_FOREST || tile == TERRAIN_FOREST_2 || tile == TERRAIN_FOREST_3)
         return 1;
     return 0;
@@ -3172,6 +3196,7 @@ int far Is_Forest_Square(int x, int y, int plane)
 int far Is_River_Square(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile > TERRAIN_FOREST_3 && tile < TERRAIN_LAKE_MOUTH_NORTH)
         return 1;
     if (tile > TERRAIN_LAST_RIVER_MOUTH && tile < TERRAIN_FIRST_MOUNTAIN_EDGE)
@@ -3188,6 +3213,7 @@ int far Is_River_Square(int x, int y, int plane)
 int far Unused_Shore_Test(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile > TERRAIN_LAKE_MOUTH_SOUTH && tile < TERRAIN_FIRST_RIVER_2)
         return 1;
     if (tile > TERRAIN_LAST_DESERT_EDGE && tile < TERRAIN_FIRST_RIVER_3)
@@ -3202,6 +3228,7 @@ int far Unused_Shore_Test(int x, int y, int plane)
 int far Unused_Ocean_Or_Shore_Test(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile > 1 && tile < TERRAIN_GRASSLANDS)
         return 1;
     if (tile > TERRAIN_LAKE_MOUTH_SOUTH && tile < TERRAIN_FIRST_RIVER_2)
@@ -3218,6 +3245,7 @@ int far Unused_Ocean_Or_Shore_Test(int x, int y, int plane)
 int far Is_Mountain_Square(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile == TERRAIN_MOUNTAIN || (tile > TERRAIN_LAST_RIVER_2 && tile < TERRAIN_FIRST_HILLS_EDGE))
         return 1;
     return 0;
@@ -3227,6 +3255,7 @@ int far Is_Mountain_Square(int x, int y, int plane)
 int far Is_Hills_Square(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile == TERRAIN_HILLS || (tile > TERRAIN_LAST_MOUNTAIN_EDGE && tile < TERRAIN_FIRST_DESERT_EDGE))
         return 1;
     return 0;
@@ -3236,6 +3265,7 @@ int far Is_Hills_Square(int x, int y, int plane)
 int far Is_Swamp_Square(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile == TERRAIN_SWAMP_2 || tile == TERRAIN_SWAMP_3 || tile == TERRAIN_SWAMP)
         return 1;
     return 0;
@@ -3245,6 +3275,7 @@ int far Is_Swamp_Square(int x, int y, int plane)
 int far Is_Desert_Square(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile == TERRAIN_DESERT || tile == TERRAIN_DESERT_2 || tile == TERRAIN_DESERT_3
         || tile == TERRAIN_DESERT_4 || (tile > TERRAIN_LAST_HILLS_EDGE && tile < TERRAIN_FIRST_RIVER_MOUTH_2))
         return 1;
@@ -3256,6 +3287,7 @@ int far Is_Desert_Square(int x, int y, int plane)
 int far Is_Grasslands_Square(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % NUM_TERRAINS;
+
     if (tile == TERRAIN_GRASSLANDS || tile == TERRAIN_GRASSLANDS_2 || tile == TERRAIN_GRASSLANDS_3
         || tile == TERRAIN_GRASSLANDS_4 || tile == TERRAIN_GRASSLANDS_5)
         return 1;
@@ -3269,6 +3301,7 @@ int far Square_Food_In_Halves(int x, int y, int plane)
 {
     int half_food;
     int tile;
+
     half_food = 0;
     tile = square_terrain[plane][y][x];
     if (tile == TERRAIN_OCEAN)
@@ -3338,6 +3371,7 @@ int far Get_City_Area_Food(int x, int y, int plane)
 {
     int num_squares, xs[MAX_AREA_SQUARES], ys[MAX_AREA_SQUARES];
     int half_food, i;
+
     num_squares = Get_City_Area_Squares(x, y, plane, xs, ys);
     half_food = 0;
     for (i = 0; i < num_squares; i++)
@@ -3351,6 +3385,7 @@ int far Get_City_Area_Squares(int x, int y, int unused_plane, int *xs, int *ys)
 {
     int first_dx, last_dx, row;
     int num_squares, dx, dy, col;
+
     num_squares = 0;
     for (dy = -2; dy <= 2; dy++) {
         row = y + dy;

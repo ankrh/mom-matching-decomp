@@ -124,7 +124,7 @@ void far Run_City_View_Screen(void)
                     Remove_City_Spell(cur_city, city_spell_list[first_shown_city_spell + i]);
                     List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
-                    if (num_city_spells > 6) {
+                    if (num_city_spells > CITY_SPELL_ROWS) {
                         city_spells_scroll = 1;
                     } else {
                         first_shown_city_spell = 0;
@@ -141,15 +141,15 @@ void far Run_City_View_Screen(void)
         }
         if (input == city_spells_up_control) {
             Play_Click_Sound();
-            first_shown_city_spell -= 6;
+            first_shown_city_spell -= CITY_SPELL_ROWS;
             if (first_shown_city_spell < 0) {
-                first_shown_city_spell = (num_city_spells / 6) * 6;
+                first_shown_city_spell = (num_city_spells / CITY_SPELL_ROWS) * CITY_SPELL_ROWS;
             }
             redraw = 1;
         }
         if (input == city_spells_down_control) {
             Play_Click_Sound();
-            first_shown_city_spell += 6;
+            first_shown_city_spell += CITY_SPELL_ROWS;
             if (first_shown_city_spell >= num_city_spells) {
                 first_shown_city_spell = 0;
             }
@@ -1147,7 +1147,7 @@ void far Fill_City_Spell_List(void)
     List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
     first_shown_city_spell = 0;
     city_spells_scroll = 0;
-    if (num_city_spells > 6) {
+    if (num_city_spells > CITY_SPELL_ROWS) {
         city_spells_scroll = 1;
     }
 }
@@ -1212,14 +1212,14 @@ void far Add_City_Spell_List_Controls(int left, int top)
     }
     num_shown_city_spells = 0;
     num_shown_city_spells = num_city_spells - first_shown_city_spell;
-    if (num_shown_city_spells > 6) {
-        num_shown_city_spells = 6;
+    if (num_shown_city_spells > CITY_SPELL_ROWS) {
+        num_shown_city_spells = CITY_SPELL_ROWS;
     }
     if (num_shown_city_spells <= 0) {
         first_shown_city_spell = 0;
         num_shown_city_spells = num_city_spells - first_shown_city_spell;
-        if (num_shown_city_spells > 6) {
-            num_shown_city_spells = 6;
+        if (num_shown_city_spells > CITY_SPELL_ROWS) {
+            num_shown_city_spells = CITY_SPELL_ROWS;
         }
     }
     for (i = 0; i < num_shown_city_spells; i++) {

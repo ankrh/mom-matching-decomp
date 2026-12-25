@@ -11,6 +11,7 @@ int report_view_height;
 int report_text_top;
 int report_text_height;
 int report_scroll_y;
+
 /*
  * The event report's redraw routine: copies the shown page to the back page and draws the scroll's
  * up arrow if the report can scroll up and its down arrow if it can scroll down.
@@ -42,6 +43,7 @@ int far Run_Chancellor_Screen(int from_advisor)
     int j, num_lines, input, done, close_area, scroll_up_area, scroll_down_area, num_random_events;
     char city_name[20];
     int i, num_sections;
+
     num_sections = 0;
     num_lines = 0;
     num_random_events = 0;

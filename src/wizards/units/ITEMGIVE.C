@@ -3,6 +3,7 @@
  */
 #include "GLOBALS.H"
 char message_buffer[154];
+
 /* Gives a player new items (item_list indices): those of heroes slain in combat, by a spell or by
    an earthquake, or a computer wizard's item made by Enchant Item or Create Artifact. The human
    player is told so and places them on the hero item screen, a computer wizard hands them out. */

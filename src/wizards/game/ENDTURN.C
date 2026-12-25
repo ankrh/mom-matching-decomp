@@ -17,6 +17,7 @@ void far Process_End_Of_Turn(void)
 {
     int i;
     int choose;
+
     Set_Random_Seed(turn_random_seed);
     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
     Update_All_City_Economies();
@@ -118,6 +119,7 @@ void far Update_All_Cities(void)
 {
     int min_farmers;
     int i;
+
     for (i = 0; i < city_count; i++) {
         Update_City_Economy(i);
         min_farmers = City_Minimum_Farmers(i);
@@ -135,6 +137,7 @@ void far Unused_Update_Wizard_Cities(int wizard)
 {
     int min_farmers;
     int i;
+
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == wizard) {
             Update_City_Economy(i);

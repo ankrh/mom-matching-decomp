@@ -12,6 +12,7 @@ int raise_near_layer_picture;
 int raise_far_layer_picture;
 int raise_rise_overlay_picture;
 int raise_background_picture;
+
 /*
  * Sets up the screen of the human player's loss to another wizard's Spell of Mastery: draws its
  * background, loads the familiar of the player's realm, the effect the wizard is drawn into

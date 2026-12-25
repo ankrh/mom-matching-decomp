@@ -825,6 +825,7 @@ void far Exchange_Spells(void)
                 num_exchange_choices += 1;
             }
         }
+        /* the player picks the spell to get, then the one to give for it */
         Set_Redraw_Routine(Draw_Diplomacy_Menu_Screen, 3);
         if (num_exchange_choices > 0) {
             Lower_Diplomacy_Interest(PLAYER_HUMAN, diplomacy_wizard);
@@ -861,6 +862,7 @@ void far Exchange_Spells(void)
                     offered_spell = exchange_offers[wanted_choice][choice];
                     Learn_Diplomacy_Spell(human_player, wanted_spell);
                     Learn_Diplomacy_Spell(diplomacy_wizard, offered_spell);
+                    /* the wizard is pleased to get the dearer spell */
                     if (spell_data[wanted_spell].research_cost < spell_data[offered_spell].research_cost) {
                         Lower_Diplomacy_Interest(PLAYER_HUMAN, diplomacy_wizard);
                         Lower_Diplomacy_Interest(PLAYER_HUMAN, diplomacy_wizard);

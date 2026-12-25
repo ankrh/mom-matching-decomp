@@ -27,6 +27,7 @@ int color_cycle_dir = -1; /* -1 restart at first color, 0 toward second end, 1 b
 void far Load_Palette(int palette, int first, int last)
 {
     int count, start;
+
     /* Load the entry and point the tables that follow its colors. */
     palette_data_seg = Load_LBX_Entry_Into_Space(font_file_name, palette + 2, palette_buffer_seg);
     color_sets_seg = palette_data_seg + 0x30;
@@ -145,6 +146,7 @@ void far Build_Remap_Table_Range(int first, int last)
 void far Flag_Palette_Range(int first, int last)
 {
     int entry;
+
     for (entry = first; entry <= last; entry++)
         Far_Poke_Byte(palette_flags_seg, entry, 1);
 }
@@ -156,6 +158,7 @@ void far Flag_Palette_Range(int first, int last)
 void far Unflag_Palette_Range(int first, int last)
 {
     int entry;
+
     for (entry = first; entry <= last; entry++)
         Far_Poke_Byte(palette_flags_seg, entry, 0);
 }
@@ -164,6 +167,7 @@ void far Unflag_Palette_Range(int first, int last)
 void far Unused_Blacken_Palette_Range(int first, int last)
 {
     int count;
+
     count = last - first + 1;
     /* Assembly: a string move (ASSEMBLY.md). */
     asm push es
@@ -205,6 +209,7 @@ void far Unused_Restore_Palette(void)
 void far Unused_Set_Palette_Colors(int first, int count, unsigned char *colors)
 {
     int data_seg;
+
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
@@ -339,6 +344,7 @@ void far Unused_Fill_Palette_Gradient(int first, int count, int r1, int g1, int 
     int red, green, blue;
     int offset; /* the entry's first color byte */
     int i;
+
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov unused_data_seg, ax

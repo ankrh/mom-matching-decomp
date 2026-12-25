@@ -36,6 +36,7 @@ int build_choice_idx;  /* index into build_choices */
 char unused_C02E[12];
 int build_screen_y;
 int build_screen_x;
+
 /* Runs the build screen for city cur_city: lists what it can build, shows the chosen choice, and
    sets the city's producing on Ok or on a second click of the chosen choice.
    Changed in CP 1.60 (W040FIX): a city that already holds 9 units may still choose a unit to build,
@@ -74,6 +75,7 @@ void far Run_Build_Screen(void)
        place chosen on the last build screen or an entry past this city's list, and Ok sets the
        city producing that. build_choice_idx is set only when the city's producing is found in
        build_choices, and otherwise keeps its last value. */
+    /* a click on a choice shows it, a second click on it builds it */
     for (i = 0; i < num_build_choices; i++) {
         if (build_choices[i] == choice) {
             build_choice_idx = i;
@@ -221,6 +223,7 @@ void far Add_Build_Screen_Controls(void)
 {
     int x, y, right, bottom, unused, unit_row;
     register int i, building_row;
+
     unused = 0;
     building_row = 0;
     unit_row = 0;
@@ -561,6 +564,7 @@ int far City_Production_Left(int producing, int city)
 {
     int saved_producing;
     int left;
+
     left = 0;  /* never read, but in the original */
     saved_producing = city_list[city].producing;
     city_list[city].producing = producing;
@@ -577,6 +581,7 @@ int far City_Production_Left(int producing, int city)
 int far City_Production_Turns(int left, int city)
 {
     int turns;
+
     turns = 0;  /* never read, but in the original */
     if (city_list[city].production > 0) {
         turns = left / city_list[city].production;

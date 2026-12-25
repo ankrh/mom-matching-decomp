@@ -21,6 +21,7 @@ int casting_cycle_down; /* counts down 3..0 each draw */
 int casting_cycle_up; /* counts up 0..3 each draw */
 int spell_target_cancel_control;
 int spell_target_cursor_frame = 0; /* 0..4, added to the first target cursor */
+
 /* Runs the map view's spell target screen, where the human player picks a target of the kind (as
    spell_target_kind) for spell_name; returns 1 with the target (*target_y, *target_plane -1 unless a
    square) and its cell's screen position, or 0 if cancelled. */
@@ -512,6 +513,7 @@ void far Set_Spell_Target_Node(int node_idx)
 int far Set_Spell_Target_Square(int col, int row)
 {
     int result = 0;
+
     spell_target_col = col;
     spell_target_row = row;
     if (spell_target_col == 0) spell_target_col++;

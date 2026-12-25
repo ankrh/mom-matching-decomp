@@ -1151,6 +1151,7 @@ int far AI_Pick_Enchantment(int player)
     spell_status = wizard_records[player].spell_status[0] - 1;
     for (i = 0; i < NUM_AI_PICKS; i++)
         ai_spell_weights[i] = 0;
+    /* each one known and not yet in force weighs a tenth of its casting cost, Planar Seal a twentieth */
     if (spell_status[SPELL_HERB_MASTERY] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_HERB_MASTERY] == 0)
         ai_spell_weights[AI_PICK_HERB_MASTERY] = spell_data[SPELL_HERB_MASTERY].cost / 10;
@@ -1208,6 +1209,7 @@ int far AI_Pick_Enchantment(int player)
     if (spell_status[SPELL_AWARENESS] == SPELL_STATUS_KNOWN
         && wizard_records[player].enchantments[GLOBAL_AWARENESS] == 0)
         ai_spell_weights[AI_PICK_AWARENESS] = spell_data[SPELL_AWARENESS].cost / 10;
+    /* Enchantments in force that hinder a realm's spells lower the weights of that realm */
     if (AI_Life_Spells_Opposed() == 1)
         for (i = AI_PICK_JUST_CAUSE; i <= AI_PICK_CRUSADE; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;

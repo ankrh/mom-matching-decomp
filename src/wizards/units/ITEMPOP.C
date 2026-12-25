@@ -8,12 +8,14 @@ int item_popup_y;
 int item_popup_x;
 int item_popup_item;  /* item_list index */
 int item_popup_picture;  /* picture buffer the popup is drawn into */
+
 /* Shows the popup of item (an item_list index), growing out of the clicked item at (x, y), until a
    click anywhere or Esc closes it; from the hero items screen and the unit view. */
 void far Show_Item_Popup(int item, int x, int y)
 {
     int input, close_area;
     int done;
+
     item_popup_item = item;
     item_popup_x = x;
     item_popup_y = y;
@@ -47,6 +49,7 @@ void far Show_Item_Popup(int item, int x, int y)
 void far Draw_Growing_Item_Popup(void)
 {
     int draw_x, draw_y;
+
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_3();
     Draw_Item_Popup(item_popup_item, item_popup_picture, hero_items_picture_buf);
@@ -109,6 +112,7 @@ void far Show_Pending_Item_Popup(void)
 {
     int input, close_area;
     int done;
+
     Save_Back_Page_To_Page_2();
     Load_Picture_Base_Palette(hero_items_background_picture);
     Build_Shade_Remap_Table();
@@ -150,6 +154,7 @@ void far Draw_Glowing_Item(int item, unsigned bitmap)
 {
     unsigned long powers;
     int realm;   /* a GLOW_ constant */
+
     Draw_Picture_To_Bitmap(item_pictures[item_list[item].picture], work_picture_buf);
     Create_Blank_Bitmap(19, 19, bitmap);
     Draw_Bitmap_To_Bitmap(2, 2, bitmap, work_picture_buf);

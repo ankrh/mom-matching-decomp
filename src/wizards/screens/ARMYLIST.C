@@ -31,6 +31,7 @@ signed char *army_row_unit_counts;
 char *army_group_y;
 char *army_group_x;
 char unused_C11A[2];
+
 /* Runs the Army List screen: clicking a unit or hero selects its group and, like OK or Esc, goes
    back to the main screen; Items goes to the hero items screen; a right-click shows a unit's view. */
 void far Run_Army_List_Screen(void)
@@ -38,6 +39,7 @@ void far Run_Army_List_Screen(void)
     int done, hovered, up_right, down_right, up_left, down_left, up_key, down_key, ok_button, items_button, skip_draw;
     int x1, y1, x2, y2, no_group_selected, esc_key;
     int i, input;
+
     Army_List_Allocate_And_Load();
     army_grid_left = 77;
     army_grid_top = 24;
@@ -83,7 +85,7 @@ void far Run_Army_List_Screen(void)
             up_right = Add_Button(250, 26, "", army_list_up_arrow_picture, "", -1);
             up_left = Add_Button(60, 26, "", army_list_up_arrow_picture, "", -1);
         }
-        if (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups) {
+        if (first_shown_row + ARMY_LIST_ROWS == army_num_groups || num_shown_rows == army_num_groups) {
             down_key = NO_CONTROL;
             down_right = NO_CONTROL;
             down_left = NO_CONTROL;
@@ -121,12 +123,13 @@ void far Run_Army_List_Screen(void)
         }
         if (input == down_right || input == down_left || input == down_key) {
             Play_Click_Sound();
-            if (first_shown_row + 6 < army_num_groups) {
+            if (first_shown_row + ARMY_LIST_ROWS < army_num_groups) {
                 first_shown_row++;
                 Army_List_Fill_Rows();
                 skip_draw = 1;
             }
         }
+        /* a click on a unit selects its group on the main screen */
         for (i = 0; i < num_army_unit_controls; i++) {
             if (army_unit_controls[i] == input) {
                 Play_Click_Sound();
@@ -143,6 +146,7 @@ void far Run_Army_List_Screen(void)
                 break;
             }
         }
+        /* a right-click shows the unit's view, which takes the screen's memory: load it all again */
         for (i = 0; i < num_army_unit_controls; i++) {
             if (-army_unit_controls[i] == input) {
                 Clear_Help_Regions();
@@ -164,6 +168,7 @@ void far Run_Army_List_Screen(void)
                 break;
             }
         }
+        /* the unit or hero under the pointer is framed and described */
         for (i = 0; i < num_army_unit_controls; i++) {
             if (army_unit_controls[i] == hovered) {
                 army_list_selected = i;
@@ -176,6 +181,7 @@ void far Run_Army_List_Screen(void)
                 break;
             }
         }
+        /* the same clicks on the heroes' portraits */
         for (i = 0; i < num_army_hero_controls; i++) {
             if (army_hero_controls[i] == input) {
                 Play_Click_Sound();
@@ -238,6 +244,7 @@ void far Army_List_Draw(void)
     int column, x1, y1, x2, y2, position, unit_type, num_enchantments, unit, hero_unit, race;
     char colors[6], shadow_colors[6];
     int i, n; /* n: the unit's hero, then how many enchantments are listed */
+
     Army_List_Set_Shown_Rows();
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
@@ -278,7 +285,7 @@ void far Army_List_Draw(void)
     Draw_String_Centered(30, 162, "UPKEEP");
     /* each arrow pair: the right one drawn, the same frame set again (the original's redundant
        call), the left one drawn */
-    if (first_shown_row == 0 && army_num_groups > 6) {
+    if (first_shown_row == 0 && army_num_groups > ARMY_LIST_ROWS) {
         Set_Picture_Frame(army_list_up_arrow_picture, 1);
         Draw_Picture(250, 26, army_list_up_arrow_picture);
         Set_Picture_Frame(army_list_up_arrow_picture, 1);
@@ -288,7 +295,8 @@ void far Army_List_Draw(void)
         Set_Picture_Frame(army_list_up_arrow_picture, 0);
     }
     Draw_Picture(60, 26, army_list_up_arrow_picture);
-    if (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) {
+    if (army_num_groups > ARMY_LIST_ROWS && (first_shown_row + ARMY_LIST_ROWS == army_num_groups ||
+        num_shown_rows == army_num_groups)) {
         Set_Picture_Frame(army_list_down_arrow_picture, 1);
         Draw_Picture(250, 139, army_list_down_arrow_picture);
         Set_Picture_Frame(army_list_down_arrow_picture, 1);
@@ -300,7 +308,7 @@ void far Army_List_Draw(void)
     Draw_Picture(60, 139, army_list_down_arrow_picture);
     Draw_Picture(273, 163, army_list_info_button_picture);
     Draw_Picture(273, 182, army_list_ok_button_picture);
-    if (army_num_groups <= 6) { /* the list cannot scroll: no help for the four arrows */
+    if (army_num_groups <= ARMY_LIST_ROWS) { /* the list cannot scroll: no help for the four arrows */
         help_regions[12].help_entry = HELP_NONE;
         help_regions[13].help_entry = HELP_NONE;
         help_regions[14].help_entry = HELP_NONE;
@@ -389,6 +397,7 @@ void far Army_List_Add_Controls(void)
 {
     int x1, y1, x2, y2, unit;
     int i, column; /* i: the row, then the hero slot */
+
     num_army_unit_controls = 0;
     Army_List_Set_Shown_Rows();
     for (i = 0; i < num_shown_rows; i++) {
@@ -429,6 +438,7 @@ void far Army_List_Unit_Rect(int position, int *x1, int *y1, int *x2, int *y2)
 {
     int done, column;
     int total, row;
+
     row = 0;
     total = army_row_unit_counts[row];
     done = 0;
@@ -453,6 +463,7 @@ void far Army_List_Unit_Rect(int position, int *x1, int *y1, int *x2, int *y2)
 void far Army_List_Draw_Minimap(void)
 {
     int x, y, plane;
+
     x = unit_list[army_list_units[army_list_selected]].x;
     y = unit_list[army_list_units[army_list_selected]].y;
     plane = unit_list[army_list_units[army_list_selected]].plane;
@@ -465,6 +476,7 @@ int far Army_List_Scroll_To_Unit(int unit)
 {
     int position, started;
     int i, found;
+
     started = 0;
     found = 0;
     while (!found) {
@@ -499,6 +511,7 @@ int far Army_List_Scroll_To_Unit(int unit)
 void far Army_List_Find_Groups(void)
 {
     int group, found, unit;
+
     unused_army_num_units = 0;
     army_num_groups = 0;
     for (unit = 0; unit < unit_count; unit++) {
@@ -528,6 +541,7 @@ void far Army_List_Fill_Rows(void)
 {
     int position;
     int row, unit;
+
     Army_List_Set_Shown_Rows();
     position = 0;
     for (row = 0; row < num_shown_rows; row++) {
@@ -553,9 +567,9 @@ void far Army_List_Fill_Rows(void)
 /* Sets how many rows the Army List shows: six at most, and no more than there are groups. */
 void far Army_List_Set_Shown_Rows(void)
 {
-    num_shown_rows = first_shown_row + 6;
-    if (num_shown_rows > 6)
-        num_shown_rows = 6;
+    num_shown_rows = first_shown_row + ARMY_LIST_ROWS;
+    if (num_shown_rows > ARMY_LIST_ROWS)
+        num_shown_rows = ARMY_LIST_ROWS;
     if (num_shown_rows > army_num_groups)
         num_shown_rows = army_num_groups;
 }
@@ -566,6 +580,7 @@ void far Army_List_Set_Shown_Rows(void)
 void far Army_List_Allocate_And_Load(void)
 {
     int i, hero_unit;
+
     army_group_x = Near_Allocate_First(1000);
     army_group_y = Near_Allocate_Next(1000);
     army_group_plane = Near_Allocate_Next(1000);
@@ -602,6 +617,7 @@ void far Unused_Draw_Hyphenated_Text(int x, int y, int width, int line_height, i
     int text_width, second_len;
     char part[12];
     int i, first_len;
+
     text_width = Get_Wrapped_Text_Width(width, text, align);
     if (text_width < 1) {
         /* LATENT BUG: a text of more than 21 characters would overrun the buffer. Its first

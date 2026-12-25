@@ -2,6 +2,7 @@
 #include "GLOBALS.H"
 /* frames shown of each INTRO.LBX scene of the opening animation */
 int intro_scene_frame_counts[13] = {15, 12, 30, 18, 25, 32, 24, 32, 30, 37, 30, 11, 32};
+
 /* Plays the opening animation, INTRO.LBX's 13 scenes with their music and sound effects and the
    copyright line; a click anywhere or Esc skips the rest. */
 void far Play_Intro_Animation(void)

@@ -5,6 +5,7 @@
  */
 #include "GLOBALS.H"
 int completed_building;
+
 /* Deletes from unit_list every dead unit (owner not a player 0..5; Remove_Unit sets -1),
    lowering by one each wizard's hero unit index above it. */
 void far Delete_Dead_Units(void)
@@ -13,6 +14,7 @@ void far Delete_Dead_Units(void)
     int player;
     int hero;
     int unused_unit_type;
+
     unit = 0;
     while (unit < unit_count) {
         unused_unit_type = unit_list[unit].unit_type;
@@ -38,6 +40,7 @@ int far Group_Scouting_Range(int player, int x, int y, int plane)
 {
     int i;
     char range = 1;
+
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player &&
             (unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
@@ -69,6 +72,7 @@ void far Run_Next_Turn(void)
     int item;  /* a building index, or a unit type + 100 */
     char building_name[20];
     int saved_plane;
+
     Delete_Dead_Units();
     Update_Units_In_Towers();
     Set_Unit_Draw_Priorities();
@@ -140,6 +144,7 @@ void far Run_Next_Turn(void)
 void far Reset_Computer_Unit_Turns(void)
 {
     int unit;
+
     for (unit = 0; unit < unit_count; unit++) {
         if (unit_list[unit].owner != human_player) {
             unit_list[unit].finished = 0;
@@ -165,6 +170,7 @@ void far Reset_Computer_Unit_Turns(void)
 void far Reset_Unit_Turns(void)
 {
     int unit;
+
     for (unit = 0; unit < unit_count; unit++) {
         unit_list[unit].finished = 0;
         /* patrol, build road and casting go on: the unit stays finished */
@@ -189,6 +195,7 @@ void far Reset_Unit_Turns(void)
 void far Update_Wizard_Contacts(void)
 {
     int player, unit;
+
     for (player = 0; player < num_players; player++) {
         wizard_records[player].contacted[player] = 1;
         if (wizard_records[player].enchantments[GLOBAL_NATURE_AWARENESS] != 0) {

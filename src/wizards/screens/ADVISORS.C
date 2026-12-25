@@ -11,6 +11,7 @@ int astrologer_screen_y;
 int astrologer_screen_x;
 int astrologer_background;
 int historian_background;
+
 /*
  * Opens advisor, or for ADVISOR_ASK first asks for one in the
  * "Select An Advisor" list (Grand Vizier starred when on); then returns to the main screen.
@@ -287,10 +288,12 @@ void far Draw_Historian_Screen(void)
                 Draw_Number((turn / 12) * 12 + 10, 186, first_year + turn / 12 + 1400);
         }
     }
+    /* the graph: a line for each wizard, the player's last, on top */
     for (i = 1; i < num_players; i++)
         if (wizard_fortresses[i].active == 1 && wizard_records[human_player].contacted[i] == 1)
             Draw_Historian_Graph_Line(i, num_turns, first_turn);
     Draw_Historian_Graph_Line(human_player, num_turns, first_turn);
+    /* the wizards' names in the colors of their lines */
     font_colors[0] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
     font_colors[1] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
     font_colors[2] = banner_colors[wizard_records[PLAYER_HUMAN].banner];

@@ -7,6 +7,7 @@ int unused_C2A6;
 int outpost_just_founded; /* 1 just founded (no unit controls), 0 viewing an existing outpost */
 int num_outpost_units;
 int outpost_units[10]; /* unit_list indices */
+
 /* Create Outpost: founds an outpost of race for owner on square x, y of plane in place of the
    settlers unit, which is removed, showing the human player's new outpost and letting them name it;
    returns 1 if founded, 0 if the site or the city count forbids. */
@@ -86,6 +87,7 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
     Copy_Shown_Page_To_Back_Page();
     Show_Back_Page();
     Save_Back_Page_To_Page_2();
+    /* where the outpost window stands */
     x = 30;
     y = 50;
     outpost_just_founded = just_founded;
@@ -104,6 +106,7 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
         Mark_Time();
         Clear_Controls();
         for (i = 0; i < MAX_STACK_UNITS; i++) group_unit_controls[i] = -100;
+        /* the units can be clicked only when the screen was opened by the player */
         if (outpost_just_founded == 0) {
             for (i = 0; i < num_outpost_units; i++) {
                 Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
@@ -117,6 +120,7 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
             Play_Click_Sound();
             done = -1;
         }
+        /* a click on one of the player's own city spells offers to turn it off */
         for (i = 0; i < num_shown_city_spells; i++) {
             if (city_spell_controls[i] == input && city_spell_owners[first_shown_city_spell + i] == human_player) {
                 Play_Click_Sound();
@@ -128,7 +132,7 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
                     Remove_City_Spell(cur_city, city_spell_list[first_shown_city_spell + i]);
                     List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
-                    if (num_city_spells > 6)
+                    if (num_city_spells > CITY_SPELL_ROWS)
                         city_spells_scroll = 1;
                     else
                         first_shown_city_spell = 0;
@@ -142,23 +146,26 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
                 break;
             }
         }
+        /* the spell list turns a page of 6 at a time */
         if (input == city_spells_up_control) {
             Play_Click_Sound();
-            first_shown_city_spell -= 6;
+            first_shown_city_spell -= CITY_SPELL_ROWS;
             /* BUG: with 12 city spells (any multiple of 6), the up arrow on the first page leaves
                the list on the first page instead of turning to the last. Below 0,
                first_shown_city_spell becomes num_city_spells / 6 * 6, one page past the end,
                which Add_City_Spell_List_Controls puts back to 0 before the list is drawn; the
                copy in CITYSCR.C steps back to the last full page. Fixed in CP 1.60. */
-            if (first_shown_city_spell < 0) first_shown_city_spell = num_city_spells / 6 * 6;
+            if (first_shown_city_spell < 0)
+                first_shown_city_spell = num_city_spells / CITY_SPELL_ROWS * CITY_SPELL_ROWS;
             redraw = 1;
         }
         if (input == city_spells_down_control) {
             Play_Click_Sound();
-            first_shown_city_spell += 6;
+            first_shown_city_spell += CITY_SPELL_ROWS;
             if (first_shown_city_spell >= num_city_spells) first_shown_city_spell = 0;
             redraw = 1;
         }
+        /* a click on a unit selects the outpost's units on the map, a right-click shows its view */
         for (i = 0; i < num_outpost_units; i++) {
             if (group_unit_controls[i] == input) {
                 Play_Click_Sound();
@@ -269,6 +276,7 @@ void far Allocate_Outpost_Screen_Buffers(void)
 void far Get_Outpost_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)
 {
     int x, y;
+
     x = 30;
     y = 50;
     *x1 = x + (idx % 5) * 20 + 6;
@@ -331,6 +339,7 @@ void far Name_New_Outpost(int city, int unused_owner)
 void far Draw_New_Outpost_Dialog(void)
 {
     int x, y;
+
     x = 85;
     y = 100;
     Draw_Picture(x, y, name_dialog_picture);
@@ -344,6 +353,7 @@ int far City_Site_Problem(int x, int y, int plane)
 {
     int distance;
     int i;
+
     if (Square_Is_Sailable(x, y, plane) == 1) return 1;
     for (i = 0; i < NUM_TOWERS; i++)
         if (tower_sites[i].x == x && tower_sites[i].y == y) return 3;
@@ -367,6 +377,7 @@ int far City_Site_Problem(int x, int y, int plane)
 void far Awareness_Reveal_Cities(int wizard)
 {
     int city;
+
     for (city = 0; city < city_count; city++) {
         if (wizard == human_player)
             Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 1);

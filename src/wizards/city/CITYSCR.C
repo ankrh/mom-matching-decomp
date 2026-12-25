@@ -34,6 +34,7 @@ int production_turns_left;    /* turns to finish it; 999 when it never will */
 int city_screen_new_building;    /* building_data index just completed, which the city screen dissolves in; -1 none */
 int build_screen_caller;    /* BUILD_SCREEN_FROM_ constants */
 char unused_BFB8[2];
+
 /*
  * Runs the city screen of city cur_city until the player leaves it for the main screen,
  * by OK, Esc or a click on one of the units in the city: resource breakdowns, the
@@ -70,6 +71,7 @@ void far Run_City_Screen(void)
     Reset_Map_Draw();
     Set_Buildings_Sellable(cur_city);
     Fill_City_Spell_List();
+    /* enough farmers to feed the city, but no more than are not rebels */
     min_farmers = City_Minimum_Farmers(cur_city);
     if (city_list[cur_city].farmers < min_farmers)
         city_list[cur_city].farmers = min_farmers;
@@ -105,6 +107,7 @@ void far Run_City_Screen(void)
         debug_hotkey = Add_Hotkey("X");
         input = Get_Input();
         hovered_city_control = Get_Hovered_Control();
+        /* a click on a resource row shows where it comes from */
         for (i = 0; i < NUM_BREAKDOWNS; i++) {
             if (city_resource_controls[i] == input) {
                 Run_Resource_Breakdown(i);
@@ -157,18 +160,19 @@ void far Run_City_Screen(void)
             getch();
             Reset_Map_Draw();
         }
+        /* the spell list turns a page at a time, round from either end */
         if (input == city_spells_up_control) {
             Play_Click_Sound();
-            first_shown_city_spell -= 6;
+            first_shown_city_spell -= CITY_SPELL_ROWS;
             if (first_shown_city_spell < 0)
-                first_shown_city_spell = num_city_spells / 6 * 6;
+                first_shown_city_spell = num_city_spells / CITY_SPELL_ROWS * CITY_SPELL_ROWS;
             if (first_shown_city_spell >= num_city_spells)
-                first_shown_city_spell = num_city_spells - 6;
+                first_shown_city_spell = num_city_spells - CITY_SPELL_ROWS;
             redraw = 1;
         }
         if (input == city_spells_down_control) {
             Play_Click_Sound();
-            first_shown_city_spell += 6;
+            first_shown_city_spell += CITY_SPELL_ROWS;
             if (first_shown_city_spell >= num_city_spells)
                 first_shown_city_spell = 0;
             redraw = 1;
@@ -241,6 +245,7 @@ void far Run_City_Screen(void)
             Clear_Help_Regions();
             Set_City_Screen_Help();
         }
+        /* a click on one of the player's own spells offers to turn it off */
         for (i = 0; i < num_shown_city_spells; i++) {
             if (city_spell_controls[i] == input && city_spell_owners[first_shown_city_spell + i] == human_player) {
                 Play_Click_Sound();
@@ -252,7 +257,7 @@ void far Run_City_Screen(void)
                     Remove_City_Spell(cur_city, city_spell_list[first_shown_city_spell + i]);
                     List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
-                    if (num_city_spells > 6)
+                    if (num_city_spells > CITY_SPELL_ROWS)
                         city_spells_scroll = 1;
                     else
                         first_shown_city_spell = 0;
@@ -269,6 +274,7 @@ void far Run_City_Screen(void)
                 break;
             }
         }
+        /* a click on a building in the city view offers to sell it back, once a turn */
         for (i = 0; i < num_city_view_area_controls; i++) {
             if (city_view_area_controls[i] == input) {
                 Play_Click_Sound();
@@ -346,6 +352,7 @@ void far Run_City_Screen(void)
                 break;
             }
         }
+        /* a click on a unit goes to the main screen with the group selected, a right-click shows its view */
         for (i = 0; i < num_cur_group_units; i++) {
             if (group_unit_controls[i] == input) {
                 Play_Click_Sound();
@@ -848,6 +855,7 @@ int far Draw_City_Units(int unused_left, int unused_top)
 void far Allocate_City_Screen_Buffers(void)
 {
     int max_view_areas;
+
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     producing_name = Near_Allocate_Next(40);
@@ -996,6 +1004,7 @@ void far Draw_City_Map_Overlays(void)
 {
     int x, y, map_x, map_y, plane, corner;
     register int col, row;
+
     plane = map_plane;
     map_y = city_map_y;
     y = 4;

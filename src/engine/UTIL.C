@@ -70,6 +70,7 @@ void far Set_Random_Seed(unsigned long seed)
 long far Get_Random_Seed(void)
 {
     long seed;
+
     seed = ((unsigned long)random_seed_high << 16) + random_seed_low;
     return seed;
 }
@@ -81,6 +82,7 @@ long far Get_Random_Seed(void)
 void far Seed_Random_From_Timer(void)
 {
     unsigned ticks_low, ticks_high;
+
     /* Assembly: ES saved around a far access (ASSEMBLY.md). */
     asm push es
     /* Point ES at the BIOS data area and read the 32-bit tick count. */
@@ -106,6 +108,7 @@ int far Roll_Die(int faces)
 {
     int value;
     int bits;
+
     if (faces == 0)
         Quit_With_Message("RND no 0's");
     bits = 0;
@@ -165,6 +168,7 @@ store:
 void far String_To_Upper(char *str)
 {
     int i;
+
     for (i = 0; str[i] != 0; i++)
         if (str[i] >= 'a' && str[i] <= 'z')
             str[i] += 'A' - 'a';
@@ -174,6 +178,7 @@ void far String_To_Upper(char *str)
 void far Unused_String_To_Lower(char *str)
 {
     int i;
+
     for (i = 0; str[i] != 0; i++)
         if (str[i] >= 'A' && str[i] <= 'Z')
             str[i] += 'a' - 'A';
@@ -286,6 +291,7 @@ int far Near_Delete_Record(int idx, void *table, int record_size, int count)
 {
     int record_offset;
     int bytes_after;
+
     record_offset = record_size * idx;
     bytes_after = (count - idx - 1) * record_size;
     if (bytes_after < 0)
@@ -343,6 +349,7 @@ int far Far_Delete_Record(int idx, unsigned table_offset, unsigned table_segment
 {
     int record_offset;
     int bytes_after;
+
     _BX = idx;  /* idx is kept in BX in the original */
     if (table_segment == 0)
     {
@@ -500,6 +507,7 @@ int far Far_Fill(unsigned dst_offset, unsigned dst_segment, int n, int value)
 void far Swap_Ints(int *a, int *b)
 {
     int temp;
+
     temp = *a;
     *a = *b;
     *b = temp;
@@ -618,6 +626,7 @@ int far Far_Test_Bit(int bit, char far *bits)
 void far Far_Set_Bit(int bit, char far *bits)
 {
     int index = bit >> 3;
+
     bits[index] = bits[index] | bit_masks[bit & 7];
 }
 
@@ -627,6 +636,7 @@ void far Far_Clear_Bit(int bit_number, char far *bits)
     /* A register copy, not a register parameter: the game has bit in SI and index in DI. */
     register int bit = bit_number;
     int index = bit >> 3;
+
     bits[index] = bits[index] & (255 - bit_masks[bit & 7]);
 }
 
@@ -637,6 +647,7 @@ void far Far_Clear_Bit(int bit_number, char far *bits)
 int far Near_Test_Bit(unsigned bit, char *bits)
 {
     int is_set;
+
     /* Assembly: a string move, here a bit read with lodsb (ASSEMBLY.md). */
     asm push si
     asm mov si, bits
@@ -799,6 +810,7 @@ void far Zoom_To_Back_Page(int x, int y, int steps, unsigned work_seg)
     int left, top, right, bottom, percent;
     register unsigned picture_seg;
     register int frame;
+
     Clear_Controls();
     picture_seg = work_seg + 1;
     Create_Blank_Bitmap(320, 200, picture_seg);

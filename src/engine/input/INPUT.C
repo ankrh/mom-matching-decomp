@@ -3968,6 +3968,7 @@ void far Unused_Reset_Controls(void)
 void far Draw_Controls_And_Flip(void)
 {
     int x, y;
+
     Hold_Cursor_Drawing();
     x = Get_Pointer_X();
     y = Get_Pointer_Y();

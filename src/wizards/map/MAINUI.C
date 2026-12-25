@@ -5,6 +5,7 @@
 #include "GLOBALS.H"
 int background_music_track; /* the background music last played, a MUSIC_ constant */
 int music_check_turns = 0; /* turns since the last check, 0..4 */
+
 /* Draws each unit of the current group in the main screen's group window, on its backdrop, with its
    banner, damage, level and weapon, then steps the glow and weapon icon animations. Returns 0 when
    there is no group, else nothing. Draw_Main_Screen passes the window's corner, group_grid_left and
@@ -13,6 +14,7 @@ int far Draw_Group_Units(int unused_grid_left, int unused_grid_top)
 {
     int left, top, right, bottom;
     int i, unit;
+
     if (cur_unit == -1 || num_cur_group_units == 0)
         return 0;
     for (i = 0; i < num_cur_group_units; i++) {
@@ -52,6 +54,7 @@ void far Unused_Rearm_Group_Move_Hook(void)
 void far Check_Background_Music(void)
 {
     int track;
+
     if (music_check_turns > 3) {
         music_check_turns = 0;
         track = Pick_Background_Music_Track();
@@ -69,6 +72,7 @@ int far Pick_Background_Music_Track(void)
 {
     int track, highest;
     int i, lowest, turn;
+
     track = MUSIC_BACKGROUND_NEUTRAL;
     if (game_turn < HISTORIAN_TURNS)
         turn = game_turn - 1;
@@ -99,6 +103,7 @@ void far Play_Background_Music(void)
 {
     int music;
     int track;
+
     /* the fade written in both branches: the game's bytes call it twice */
     if (settings.background_music == 1) {
         Fade_Music_And_Stop_Sound();

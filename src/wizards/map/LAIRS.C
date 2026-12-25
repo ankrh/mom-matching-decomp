@@ -17,6 +17,7 @@ int far Find_Lair_At(int x, int y, int plane)
 {
     int lair_idx = -1;
     register int i;
+
     for (i = 0; i < NUM_LAIR_SITES && lair_idx == -1; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1 &&
             lair_sites[i].y == y && lair_sites[i].x == x)
@@ -32,6 +33,7 @@ void far Clear_Lair(int lair)
     register int lair_idx = lair;   /* copied: a register parameter takes another register */
     int twin_found;
     register int i;
+
     lair_sites[lair_idx].active = 0;
     if (lair_sites[lair_idx].type == LAIR_TOWER) {
         twin_found = -1;
@@ -51,6 +53,7 @@ int far Unused_Enter_Lair_At(int x, int y, int plane, int player)
 {
     register int lair_idx = Find_Lair_At(x, y, plane);
     int result = 1;
+
     if (lair_idx != -1)
         result = Enter_Lair(lair_idx, player);
     return result;
@@ -362,6 +365,7 @@ void far Add_List_Separator(int *listed_count, int total, char *list_text)
 {
     register int *listed = listed_count;
     char *text = list_text;
+
     *listed = *listed + 1;
     if (*listed == total) {
         if (*listed > 1)
@@ -377,6 +381,7 @@ char *far Indefinite_Article(char *name)
 {
     char *first = name;
     char *articles[3];  /* the third is never used, but the original's frame has it */
+
     articles[0] = "an";
     articles[1] = "a";
     if (*first == 'A' || *first == 'a' || *first == 'E' || *first == 'e' ||
@@ -700,6 +705,7 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
 int far Lair_Spell_Book_Realm(int lair)
 {
     int realm;
+
     switch (lair_sites[lair].type) {
     case LAIR_CHAOS_NODE: realm = REALM_CHAOS; break;
     case LAIR_NATURE_NODE: realm = REALM_NATURE; break;

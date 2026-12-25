@@ -44,6 +44,7 @@ struct Mouse_Region main_menu_mouse_region[1] = {{CURSOR_HAND, 0, 0, 0, 319, 199
 int unused_M206A = 0;
 int main_menu_frame = 0; /* steps 0-19 with each main menu redraw; nothing reads it */
 unsigned _ovrbuffer = 0x1000;
+
 /* MAGIC.EXE's start: reads CONFIG.MOM and MAGIC.SET, starts the sound drivers, plays the intro unless
    WIZARDS.EXE ran it with "JENNY", and runs the main menu; on Quit saves SAVE9.GAM. */
 void far main(int unused_argc, char **argv)

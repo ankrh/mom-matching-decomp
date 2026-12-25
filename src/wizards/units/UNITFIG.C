@@ -43,6 +43,7 @@ void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)
     char file_number[6];
     char file_name[20];
     int unit_type;
+
     if (is_unit_type == 1)
         unit_type = unit_or_type;
     else
@@ -66,6 +67,7 @@ void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
     long enchantments;
     signed char mutations;
     int i, n;
+
     enchantments = unit_list[unit].enchantments;
     n = 0;
     for (i = 0; i < NUM_UNIT_ENCHANTMENTS; i++) {
@@ -92,6 +94,7 @@ void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
 {
     int figure, figures, unused_last_figure, unit_type, owner, banner, figure_x, figure_y;
     register int unit, i;
+
     unit = unit_or_type;
     if (is_unit == 0) {
         unit_type = unit;
@@ -131,6 +134,7 @@ void far Get_Figure_Position(int figures, int figure, int *x_out, int *y_out)
 {
     int x;
     int y;
+
     switch (figures) {
     case 1:
         x = 1; y = 8;
@@ -205,6 +209,7 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
     int group_dies;
     int group[MAX_STACK_UNITS];
     int i;
+
     spell_idx = -1;
     for (i = 0; i < NUM_UNIT_ENCHANTMENTS; i++) {
         if (unit_enchantment_table[i].flag == enchantment) {

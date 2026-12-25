@@ -7,6 +7,7 @@ void far Clear_Visible_Squares(int plane)
 {
     int size = MAP_WIDTH * MAP_HEIGHT;  /* one bit a square */
     register int i;
+
     size = size / 8;
     if (plane == PLANE_ARCANUS) {
         for (i = 0; i < size; i++)
@@ -21,6 +22,7 @@ void far Clear_Visible_Squares(int plane)
 int far Square_Is_Visible(int x, int y, int plane)
 {
     int in_sight, explored, bit;
+
     bit = y * MAP_WIDTH + x;
     if (plane == PLANE_ARCANUS)
         in_sight = Far_Test_Bit(bit, square_visible_arcanus);
@@ -37,6 +39,7 @@ int far Square_Is_Visible(int x, int y, int plane)
 void far Set_Square_Visible(int x, int y, int plane)
 {
     int bit = y * MAP_WIDTH + x;
+
     if (plane == PLANE_ARCANUS)
         Far_Set_Bit(bit, square_visible_arcanus);
     else
@@ -47,6 +50,7 @@ void far Set_Square_Visible(int x, int y, int plane)
 void far Unused_Clear_Square_Visible(int x, int y, int plane)
 {
     int bit = y * MAP_WIDTH + x;
+
     if (plane == PLANE_ARCANUS)
         Far_Clear_Bit(bit, square_visible_arcanus);
     else
@@ -62,6 +66,7 @@ void far Update_Visible_Squares(void)
 {
     int y, pass, range;
     int i, plane;  /* i is the square's column, then the unit or city */
+
     plane = PLANE_ARCANUS;
     for (pass = 0; pass < 2; pass++) {
         Clear_Visible_Squares(plane);
@@ -129,6 +134,7 @@ int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)
 {
     int square_x, wrapped_x, left, top;
     register int square_y, width;  /* width holds the range until it becomes 2 * range + 1 */
+
     width = range;
     if (width == 0)
         return 0;

@@ -198,6 +198,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
 
     unused_owner = battle_units[unit].owner;
     Load_Combat_Move_Costs(unit);
+    /* no path leads through units, vortexes, a city's fortress or other structure, or its walls */
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == BATTLE_ACTIVE)
             combat_move_costs[battle_units[i].y * COMBAT_MAP_WIDTH + battle_units[i].x] = COST_IMPASSABLE;
@@ -226,6 +227,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
     if (!teleports_or_merges) {
         battle_units[unit].facing_x = x;
         battle_units[unit].facing_y = y;
+        /* walk the path, eight steps of animation to a square */
         for (step = 0; step < combat_path_length; step++) {
             battle_units[unit].facing_x = combat_path_x[step];
             battle_units[unit].facing_y = combat_path_y[step];
@@ -258,6 +260,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
     }
     battle_units[unit].move_step = 0;
     battle_units[unit].moving = 0;
+    /* the direction of its last step, in which it goes on facing */
     if (combat_path_length > 1) {
         prev_x = combat_path_x[combat_path_length - 2];
         prev_y = combat_path_y[combat_path_length - 2];
@@ -267,6 +270,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
         last_x = x;
         last_y = y;
     }
+    /* Teleporting and Merging cost one move (2 half moves) however far */
     dx = last_x - prev_x;
     dy = last_y - prev_y;
     if (!teleports_or_merges) {

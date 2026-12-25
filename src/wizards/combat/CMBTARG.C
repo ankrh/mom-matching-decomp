@@ -564,7 +564,8 @@ int far Pick_Dispel_Magic_Target(int player)
         enchantments = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
         /* player's own unit under a curse */
         if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player
-            && (battle_units[i].combat_spells & 0x87FF)) {
+            && (battle_units[i].combat_spells & ~(COMBAT_SPELL_HASTE | COMBAT_SPELL_WEB | COMBAT_SPELL_CREATURE_BINDING
+                | COMBAT_SPELL_POSSESSION))) {
             score = Battle_Unit_Rating(i);
             if (battle_units[i].combat_spells & COMBAT_SPELL_VERTIGO) score += 20;
             if ((battle_units[i].combat_spells & COMBAT_SPELL_CONFUSION)

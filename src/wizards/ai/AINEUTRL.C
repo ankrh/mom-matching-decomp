@@ -61,6 +61,7 @@ int far AI_Spawn_Rampaging_Monsters(void)
     int attempts, candidate, race, num_monsters, near_computer_fortress;
     int monster_types[10];
     int i;
+
     num_lairs = 0;
     for (i = 0; i < NUM_LAIR_SITES; i++)
         if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 &&
@@ -137,6 +138,7 @@ int far AI_Spawn_Raiders(void)
     int done, attempts, city, near_wizard_city, unit_type, num_sent, near_computer_fortress;
     int units[MAX_STACK_UNITS];
     int j;
+
     have_neutral_city = 0;
     for (i = 0; i < city_count; i++)
         if (city_list[i].owner == PLAYER_NEUTRAL) have_neutral_city = 1;

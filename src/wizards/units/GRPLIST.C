@@ -14,6 +14,7 @@ int group_list_rows_left;   /* pixels right of the window's left */
 int group_list_top;   /* screen y */
 int group_list_left;   /* screen x */
 char unused_C2D6[2];
+
 /* Shows the units of unit's owner on its square (at most 9, another player's invisible ones left
    out) in a window zoomed out of that square, which is at screen (square_x, square_y); when pick_unit
    is 1 returns the unit clicked as a spell's target, else, or when Esc or a click outside closes it, -1. */
@@ -21,6 +22,7 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
 {
     int input, unused_hovered, skip_draw, chosen_unit, unused_block, unused_x_hotkey;
     int i, done;   /* done: 1 on Esc, -1 when a unit is picked */
+
     Load_Pictures_For_Group_List();
     Load_Picture_Base_Palette(group_list_top_picture);
     Apply_Palette();

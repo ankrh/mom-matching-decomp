@@ -8,6 +8,7 @@ int minimap_width; /* in map squares */
 int minimap_y; /* map square of the minimap's top row */
 int minimap_x; /* map square of the minimap's left column */
 char unused_C124[2];
+
 /* Scrolls the map view (*view_x, *view_y) one square toward (target_x, target_y), the short way round
    the 60 columns, then rebuilds its minimap and draws it, width x height squares at (left, top),
    with the active group's blink when it did not move; the human player's view is also kept in
@@ -121,6 +122,7 @@ void far Clamp_Map_View_Target(void)
 int far Unused_Copy_Argument(int value)
 {
     int unused_copy;
+
     unused_copy = value;
 }
 
@@ -209,6 +211,7 @@ void far Draw_Minimap(int left, int top, int width, int height)
 {
     int color;
     int x, y;
+
     color = 13;
     Reset_Window();
     Draw_Bitmap(left, top, minimap_picture);
@@ -320,6 +323,7 @@ void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)
 {
     int y, in_view;
     int node, x;
+
     for (node = 0; node < NUM_NODES; node++) {
         if (magic_nodes[node].plane != plane)
             continue;
@@ -354,6 +358,7 @@ void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int vie
 {
     int left, top, map_x, width;
     int height, map_y;
+
     width = 3;
     height = 3;
     left = screen_x - 20;
@@ -393,6 +398,7 @@ void far Set_Unit_Draw_Priorities(void)
 {
     int i;
     int priority;
+
     for (i = 0; i < unit_count; i++) {
         priority = unit_types[unit_list[i].unit_type].melee + unit_types[unit_list[i].unit_type].range;
         if (priority == 0)
@@ -412,6 +418,7 @@ void far Clear_Group_Draw_Priority(void)
 {
     int i;
     int unit;
+
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         unit_list[unit].draw_priority = 0;
@@ -423,6 +430,7 @@ void far Clear_Group_Draw_Priority(void)
 int far Unsealed_Tower_At_Square(int x, int y, int unused_plane)
 {
     int tower, found;
+
     found = 0;
     for (tower = 0; tower < NUM_TOWERS && found == 0; tower++) {
         if (tower_sites[tower].x == x && tower_sites[tower].y == y)

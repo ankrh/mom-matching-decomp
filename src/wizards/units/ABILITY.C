@@ -171,6 +171,7 @@ struct Unit_Spell item_enchantment_table[21] = {
 char *unit_level_names[NUM_LEVELS] = {"Recruit", "Regular", "Veteran", "Elite", "Ultra Elite", "Champion"};
 char *hero_level_names[NUM_HERO_LEVELS] = {"Hero", "Myrmidon", "Captain", "Commander", "Champion", "Lord", "Grand Lord",
     "Super Hero", "Demi-God"}; /* by level: Hero to Demi-God */
+
 /* Fills list with unit unit's experience level, a hero's items, abilities and enchantments for the
    unit view and the offers to hire a hero or mercenaries, and stores how many in *count.
    Its stats, movement and abilities come from battle_unit, which the caller loads with unit.

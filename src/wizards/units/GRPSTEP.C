@@ -14,6 +14,7 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
         cost, keep, attack_cancelled, path_len, ward_bars, capacity, found_passengers,
         passengers, found_units[9];
     int j, i;
+
     /* the original sets these twice, and repeats stores below (and keeps unused flags); the
        compiler emits every store, so they stay */
     target = -1;
@@ -180,6 +181,7 @@ int far Unused_Find_Enemy_City_At(int x, int y, int plane, int player)
 {
     int city = -1;
     int i;
+
     for (i = 0; i < city_count && city == -1; i++) {
         if (city_list[i].owner != player && city_list[i].plane == plane &&
             city_list[i].x == x && city_list[i].y == y)
@@ -194,6 +196,7 @@ int far Find_City_On_Square(int x, int y, int plane)
 {
     int city = -1;
     int i;
+
     for (i = 0; i < city_count && city == -1; i++) {
         if (city_list[i].plane == plane && city_list[i].x == x &&
             city_list[i].y == y)
@@ -209,6 +212,7 @@ int far Listed_Units_Moves(int *units, int num_units)
     register int moves = 1000;
     int i;
     int unit;
+
     for (i = 0; i < num_units; i++) {
         unit = units[i];
         if (unit_list[unit].moves < moves)
@@ -234,6 +238,7 @@ int far Listed_Units_Moves(int *units, int num_units)
 int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
 {
     int unused_owner, count, unused, barred, ward_bars, unused_list[MAX_STACK_UNITS];
+
     barred = 0;
     unused_owner = unit_list[*units].owner;
     count = *num_units;
@@ -254,6 +259,7 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unus
 {
     int count, barred, mutations;
     int i;
+
     for (i = 0; i < 5; i++)
         path_x[180 + i] = 0;
     count = *num_units;
@@ -333,6 +339,7 @@ void far Show_Spell_Ward_Warning(void)
 {
     int i, num_wards;
     int listed;
+
     num_wards = 0;
     for (i = 0; i < 5; i++)
         if (path_x[180 + i])
@@ -355,6 +362,7 @@ void far Draw_Half_Moves(int x, int y, int half_moves, int align)
 {
     char text[8], number[8];
     int moves = half_moves, whole;
+
     if (moves >= 0)
         whole = moves / 2;
     else

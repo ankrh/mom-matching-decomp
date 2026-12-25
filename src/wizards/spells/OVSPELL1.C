@@ -280,6 +280,7 @@ int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_mes
 {
     int passes;
     int chance;
+
     passes = 1;
     if (city_list[city].city_spells[CITY_SPELL_CONSECRATION] > 0 &&
         (spell_data[spell].realm == REALM_DEATH || spell_data[spell].realm == REALM_CHAOS)) {

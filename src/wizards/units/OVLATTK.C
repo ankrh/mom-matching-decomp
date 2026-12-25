@@ -238,6 +238,7 @@ void far Create_Lair_Guards(int lair)
 {
     int num_created, num_guards;
     int i;
+
     num_guards = lair_sites[lair].guard1_count & 15;
     num_created = 0;
     for (i = 0; i < num_guards && num_created < MAX_STACK_UNITS; i++) {
@@ -317,6 +318,7 @@ void far Provoke_Hostility(int attacker, int defender)
 void far Unused_Show_Combat_Square(void)
 {
     int saved_view_x, saved_view_y, view_x, view_y;
+
     saved_view_x = map_view_x;
     saved_view_y = map_view_y;
     /* LATENT BUG: the combat's square would be shown in a view picked by stack garbage: where the
