@@ -948,7 +948,7 @@ void far Deploy_Battle_Units(int side)
             if (num_front < 4) {  /* checked again in the original */
                 front_units[num_front] = back_units[best_idx];
                 num_front++;
-                Near_Delete_Record(best_idx, back_units, 2, num_back);
+                Near_Delete_Record(best_idx, back_units, sizeof(int), num_back);
                 num_back--;
             }
         }
@@ -1020,7 +1020,7 @@ void far Use_Summon_Demons(int unit)
         y = Roll_Die(3) + 8;
     } while (combat_grid[y][x] >= 0);
     Add_Summoned_Battle_Unit(battle_units[unit].owner, unit_count - 1, x, y);
-    Animate_Unit_Appearing(num_battle_units - 1, x, y, 0, unit);
+    Animate_Unit_Appearing(num_battle_units - 1, x, y, SPELL_NONE, unit);
 }
 
 /* Returns 1 if an attacker may melee a target next to it, 0 if the City Walls stand between

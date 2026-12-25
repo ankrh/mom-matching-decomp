@@ -453,8 +453,8 @@ void far Build_Diplomacy_Message(int message, int wizard)
             message_variant = Roll_Die(message_header.num_variants) - 1;
         if (message_variant < 0)
             message_variant = 0;
-        Load_LBX_Records_To_Buffer("DIPLOMSG", 1, message_cache, message_variant + entry * 15, 1, 200);
-        for (i = 0; i < 200 && message_cache[i] != 0; i++) {
+        Load_LBX_Records_To_Buffer("DIPLOMSG", 1, message_cache, message_variant + entry * 15, 1, TEXT_RECORD_SIZE);
+        for (i = 0; i < TEXT_RECORD_SIZE && message_cache[i] != 0; i++) {
             message_text[pos] = message_cache[i];
             switch (message_text[pos]) {
             case DIPLOMSG_PLAYER:

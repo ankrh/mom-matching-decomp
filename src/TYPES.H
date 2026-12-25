@@ -792,6 +792,7 @@ struct Preset_Wizard {
 #define SECTION_CITY        3
 #define SECTION_UNIT        4
 #define SECTION_COMBAT      5
+#define SECTION_ANY         (-1)  /* any section or realm */
 /* Where a spell may be cast. The first three both overland, at five times the cost, and in combat. */
 #define ELIGIBILITY_COMBAT_ONLY   (-1)  /* and -2 */
 #define ELIGIBILITY_BOTH          0
@@ -805,6 +806,7 @@ struct Preset_Wizard {
 #define SHAPE_3X2 1
 #define SHAPE_2X3 2
 #define SHAPE_3X3 3
+#define SHAPE_FORTRESS 4
 /* What Call Chaos does to a unit. */
 #define CHAOS_EFFECT_NONE           0
 #define CHAOS_EFFECT_HEALING        1
@@ -1101,6 +1103,9 @@ struct Preset_Wizard {
 #define TEXT_ABILITY_ALREADY              87
 #define TEXT_INVISIBLE_UNIT_THERE         88
 #define MESSAGE_RECORD_SIZE 150
+#define TEXT_RECORD_SIZE    200     /* a text of BUILDESC, LISTDAT, EVENTMSG or DIPLOMSG */
+#define SPELL_DESCRIPTION_SIZE 110  /* a text of DESC */
+#define HERO_NAME_SIZE      13      /* a name of NAMES */
 /* Help texts: records of HELP.LBX entry 2, whose first 213 are the spells', by SPELL_ constant. */
 #define HELP_NONE                    (-1)
 #define HELP_ON_DONE                 223
@@ -3277,8 +3282,7 @@ struct Lair_Site {
     int gold;
     int mana;
     char spell_or_special;                          /* see LAIR_VERY_RARE_SPELL */
-    char flags;                          /* bit 0 prisoner, bits 1-2 first and second guards
-                                           scouted */
+    char flags;                          /* LAIR_BIT_ constants */
     char num_items;
     int item_value_1;            /* the item values are indexed from here */
     int item_value_2;
@@ -3286,6 +3290,10 @@ struct Lair_Site {
 };
 /* Bits of a lair's flags. */
 #define LAIR_PRISONER 0x01  /* a hero held prisoner, who asks to join */
+/* The same flags by bit number, for Far_Set_Bit and Far_Test_Bit. */
+#define LAIR_BIT_PRISONER       0
+#define LAIR_BIT_GUARD1_SCOUTED 1  /* the player came to the lair */
+#define LAIR_BIT_GUARD2_SCOUTED 2  /* the player fought there */
 struct Tower_Site {
     signed char x, y;
     signed char owner;  /* wizard who cleared it, or PLAYER_NONE */

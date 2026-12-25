@@ -97,7 +97,7 @@ void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items,
     battle_units->front_figure_damage = total_damage % battle_units->hit_points;
     if (battle_units->figures <= 0) {
         if (unit_list[unit].hero_idx > -1) {
-            for (j = 0; j < 3; j++) {
+            for (j = 0; j < NUM_HERO_ITEMS; j++) {
                 if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] > -1) {
                     items[*num_items] = wizard_records[unit_list[unit].owner]
                         .heroes[unit_list[unit].hero_idx].items[j];
@@ -154,7 +154,7 @@ void far Apply_Black_Wind(int x, int y, int plane, int spell)
         unit_list[i].damage += damage[DAMAGE_NORMAL];
         if (battle_units->status <= BATTLE_ACTIVE) continue;  /* still alive */
         if (unit_list[i].hero_idx > -1) {
-            for (j = 0; j < 3; j++) {
+            for (j = 0; j < NUM_HERO_ITEMS; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
                     items[num_items] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
                     num_items++;
@@ -736,7 +736,7 @@ int far Apply_Earthquake(int city, int *item_count, int *items)
         if (Roll_Die(4) == 1) {
             unit = garrison[i];
             if (unit_list[unit].hero_idx > -1) {
-                for (j = 0; j < 3; j++) {
+                for (j = 0; j < NUM_HERO_ITEMS; j++) {
                     if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] > -1) {
                         items[*item_count] = wizard_records[unit_list[unit].owner]
                             .heroes[unit_list[unit].hero_idx].items[j];
@@ -833,7 +833,7 @@ void far Apply_Natures_Wrath(int caster)
                     continue;
                 if (Roll_Die(100) > 15) continue;
                 if (unit_list[garrison[k]].hero_idx > -1) {
-                    for (j = 0; j < 3; j++) {
+                    for (j = 0; j < NUM_HERO_ITEMS; j++) {
                         if (wizard_records[unit_list[garrison[k]].owner]
                             .heroes[unit_list[garrison[k]].hero_idx].items[j] > -1) {
                             items[num_items] = wizard_records[unit_list[garrison[k]].owner]

@@ -111,11 +111,11 @@ void far Load_Hire_Screen(register int unit_type)
     hire_background = Append_LBX_Entry_To_Space("HIRE", 0, screen_space);
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 30);
     unused_hire_name_box_picture = Append_LBX_Entry_To_Space("HIRE", 4, screen_space);
-    hero_name = Near_Allocate_Next(13);
+    hero_name = Near_Allocate_Next(HERO_NAME_SIZE);
     if (unit_type > UNIT_HERO_CHOSEN)
         Load_Unit_Figure_Picture(unit_type, 1);
     else
-        Load_LBX_Records_To_Buffer("NAMES", 0, hero_name, unit_type, 1, 13);
+        Load_LBX_Records_To_Buffer("NAMES", 0, hero_name, unit_type, 1, HERO_NAME_SIZE);
 }
 
 /* Draws the hero offer: the hero's unit view on the HIRE panel and its title (for hire with the price

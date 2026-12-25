@@ -2591,7 +2591,7 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
        and never win. Fixed in CP 1.60 (W238FIX). */
     char weights[NUM_PLAYERS][NUM_GLOBAL_ENCHANTMENTS + 1];
 
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < NUM_PLAYERS; i++)
         for (j = 0; j < NUM_GLOBAL_ENCHANTMENTS + 1; j++)
             weights[i][j] = 0;
     other = 0;

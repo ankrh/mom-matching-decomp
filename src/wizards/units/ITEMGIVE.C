@@ -59,7 +59,7 @@ void far AI_Distribute_Hero_Items(int player, int num_items, int *items)
         if (wizard_records[player].heroes[i].unit_idx > -1) {
             hero_units[num_heroes] = wizard_records[player].heroes[i].unit_idx;
             num_heroes++;
-            for (k = 0; k < 3; k++) {
+            for (k = 0; k < NUM_HERO_ITEMS; k++) {
                 if (wizard_records[player].heroes[i].items[k] > -1) {
                     pool[pool_count] = wizard_records[player].heroes[i].items[k];
                     pool_count++;
@@ -212,7 +212,7 @@ void far AI_Equip_Hero_Best_Items(int player, int hero_idx, int *pool, int *pool
         }
         if (best > -1) {
             wizard_records[player].heroes[hero_idx].items[slot] = pool[best];
-            Near_Delete_Record(best, pool, 2, count);
+            Near_Delete_Record(best, pool, sizeof(int), count);
             count--;
         }
     }
@@ -322,7 +322,7 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
             }
             if (best > -1) {
                 wizard_records[player].heroes[hero_idx].items[slot] = pool[best];
-                Near_Delete_Record(best, pool, 2, count);
+                Near_Delete_Record(best, pool, sizeof(int), count);
                 count--;
             }
         }

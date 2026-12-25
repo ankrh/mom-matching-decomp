@@ -145,7 +145,7 @@ int far Random_Treasure_Spell(int player, int rarity)
        i == 6 never holds (i == 5, Arcane, was surely meant), so Arcane counts only if
        spell_books[REALM_ARCANE], the bytes past the array (alchemy and warlord), is positive. Fixed in
        CP 1.60 (W507FIX, W329FIX). */
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_REALMS; i++) {
         if (i == 6 || wizard_records[player].spell_books[i] > 0) {
             num_realms++;
             skip[i] = 0;
@@ -489,7 +489,7 @@ void far Add_Spell_Book(int wizard, int realm)
             while (num_unknown > 0 && new_spells[num_books][rarity] > 0) {
                 pick = Roll_Die(num_unknown) - 1;
                 wizard_records[wizard].spell_status[realm][unknown[pick]] = SPELL_STATUS_LEARNABLE;
-                Near_Delete_Record(pick, unknown, 2, num_unknown);
+                Near_Delete_Record(pick, unknown, sizeof(int), num_unknown);
                 num_unknown--;
                 new_spells[num_books][rarity]--;
             }

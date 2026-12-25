@@ -87,7 +87,8 @@ void far Run_Build_Screen(void)
         Load_Battle_Unit_From_Unit_Type(choice, battle_unit);
         List_Unit_Type_Abilities(choice, build_abilities, &num_abilities);
     } else {
-        Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, build_choices[build_choice_idx], 1, 200);
+        Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, build_choices[build_choice_idx], 1,
+            TEXT_RECORD_SIZE);
     }
     first_shown_ability = 0;
     abilities_scroll = 0;
@@ -145,7 +146,7 @@ void far Run_Build_Screen(void)
                         Load_Build_Choice_Figure();
                         if (chosen < PRODUCING_UNIT)
                             Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description,
-                                build_choices[build_choice_idx], 1, 200);
+                                build_choices[build_choice_idx], 1, TEXT_RECORD_SIZE);
                     }
                 } else {
                     strcpy(text_buf, "There is not enough population to support new construction.");
@@ -198,7 +199,7 @@ void far Allocate_Build_Screen_Buffers(void)
     unused_build_unused_buf = Near_Allocate_Next(110);
     build_choices = Near_Allocate_Next(40);
     build_choice_controls = Near_Allocate_Next(50);
-    building_description = Near_Allocate_Next(200);
+    building_description = Near_Allocate_Next(TEXT_RECORD_SIZE);
 }
 
 /* Empties screen_space down to a fresh build_item_picture_buf block and, when the build screen's

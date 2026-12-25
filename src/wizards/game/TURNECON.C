@@ -999,7 +999,7 @@ void far Learn_Spell(int player, int spell, int notify)
         was_researched = 1;
         for (i = 0; i < NUM_RESEARCH_CHOICES; i++) {
             if (wizard_records[player].research_spells[i] == wizard_records[player].researching_spell) {
-                Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
+                Near_Delete_Record(i, wizard_records[player].research_spells, sizeof(int), NUM_RESEARCH_CHOICES);
                 wizard_records[player].research_spells[7] = 0;
             }
         }
@@ -1014,7 +1014,7 @@ void far Learn_Spell(int player, int spell, int notify)
     } else {
         for (i = 0; i < NUM_RESEARCH_CHOICES; i++) {
             if (wizard_records[player].research_spells[i] == spell) {
-                Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
+                Near_Delete_Record(i, wizard_records[player].research_spells, sizeof(int), NUM_RESEARCH_CHOICES);
                 wizard_records[player].research_spells[7] = 0;
                 Update_Research_Spells(player);
             }

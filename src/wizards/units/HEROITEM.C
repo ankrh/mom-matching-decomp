@@ -95,7 +95,7 @@ void far Run_Hero_Items_Screen(void)
         }
         /* right-click on an item: its item view */
         for (i = 0; i < MAX_HIRED_HEROES; i++) {
-            for (j = 0; j < 3; j++) {
+            for (j = 0; j < NUM_HERO_ITEMS; j++) {
                 if (-hero_item_slot_fields[i][j] == input && wizard_records[human_player].heroes[i].items[j] > -1) {
                     Clear_Help_Regions();
                     Play_Click_Sound_2();
@@ -210,7 +210,7 @@ void far Hero_Items_Draw(void)
             Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
             Set_Text_Shadow_Color(0);
             Draw_String(x1 + 37, y1, hero->name);
-            for (j = 0; j < 3; j++) {
+            for (j = 0; j < NUM_HERO_ITEMS; j++) {
                 if (hero->items[j] > -1) {
                     Draw_Glowing_Item(hero->items[j], hero_items_picture_buf);
                     Draw_Bitmap(x1 + j * 29 + 40, y1 + 15, hero_items_picture_buf);
@@ -558,7 +558,7 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
     }
     /* nor if another of its items gives Water Walking or Flight */
     if (stranded == 1) {
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < NUM_HERO_ITEMS; i++) {
             other_item = wizard_records[human_player].heroes[hero].items[i];
             if (other_item > -1 && other_item != item) {
                 powers = item_list[other_item].powers;

@@ -18,7 +18,7 @@ int city_wall_spell_frame = 0; /* 0 .. 3 */
 int new_building_percent = 100; /* percent of new_building shown, rising by 10 each draw */
 int road_columns[4] = {4, 9, 13, 18};
 int road_rows[4] = {0, 5, 9, 14};
-/* per building_data shape (4 the fortress): three boxes x1, y1, x2, y2 from the lot's spot */
+/* per SHAPE_: three boxes x1, y1, x2, y2 from the lot's spot */
 int city_view_area_boxes[5][3][4] = {
     {{0, -12, 18, 0}, {5, -20, 24, -13}, {19, -13, 24, -7}},
     {{0, -14, 29, 0}, {4, -17, 31, -4}, {7, -21, 35, -6}},
@@ -902,7 +902,7 @@ void far Draw_City_View_Grid(int city, int x, int y, int reserved_building)
                 if (cell == new_building) Dissolve_Bitmap(work_picture_buf, new_building_percent);
                 Set_Bitmap_Remap_Flag(work_picture_buf);
                 Draw_Bitmap(screen_x, screen_y - 47, work_picture_buf);
-                Add_City_View_Areas(screen_x, screen_y, FEATURE_FORTRESS, 4);
+                Add_City_View_Areas(screen_x, screen_y, FEATURE_FORTRESS, SHAPE_FORTRESS);
             }
             if (cell == FEATURE_ALTAR_OF_BATTLE && reserved_building != FEATURE_ALTAR_OF_BATTLE) {
                 Set_Picture_Frame(altar_of_battle_picture, city_view_frame);

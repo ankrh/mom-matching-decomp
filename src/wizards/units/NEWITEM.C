@@ -551,7 +551,7 @@ again:
                             if (chosen_item_powers[k] == listed_item_powers[j]) {
                                 item_list[DESIGNED_ITEM].powers = item_list[DESIGNED_ITEM].powers
                                     ^ itempow_records[listed_item_powers[j]].power_bit;
-                                Near_Delete_Record(k, chosen_item_powers, 2, 4);
+                                Near_Delete_Record(k, chosen_item_powers, sizeof(int), MAX_ITEM_POWERS);
                                 chosen_item_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                             }
                         }
@@ -570,7 +570,7 @@ again:
                        CP 1.60. */
                     item_list[DESIGNED_ITEM].powers = item_list[DESIGNED_ITEM].powers
                         ^ itempow_records[listed_item_powers[i]].power_bit;
-                    Near_Delete_Record(k, chosen_item_powers, 2, 4);
+                    Near_Delete_Record(k, chosen_item_powers, sizeof(int), MAX_ITEM_POWERS);
                     chosen_item_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                     num_chosen_item_powers--;
                     listed_power_chosen[i] = 1 - listed_power_chosen[i];
@@ -646,7 +646,7 @@ again:
                         }
                         item_list[DESIGNED_ITEM].powers = item_list[DESIGNED_ITEM].powers
                             ^ itempow_records[chosen_item_powers[k]].power_bit;
-                        Near_Delete_Record(k, chosen_item_powers, 2, 4);
+                        Near_Delete_Record(k, chosen_item_powers, sizeof(int), MAX_ITEM_POWERS);
                         k--;
                         chosen_item_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                         num_chosen_item_powers--;

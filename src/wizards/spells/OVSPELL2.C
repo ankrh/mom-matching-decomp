@@ -67,7 +67,7 @@ int far Cast_Death_Wish(int player)
         owner = unit_list[i].owner;
         if (Roll_Resist(*battle_unit, 0, REALM_DEATH) <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
-            for (j = 0; j < 3; j++) {
+            for (j = 0; j < NUM_HERO_ITEMS; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
                     items[num_items] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
                     num_items++;
@@ -129,7 +129,7 @@ int far Cast_Great_Unsummoning(int player)
         owner = unit_list[i].owner;
         if (Roll_Resist(*battle_unit, -3, REALM_SORCERY) <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
-            for (j = 0; j < 3; j++) {
+            for (j = 0; j < NUM_HERO_ITEMS; j++) {
                 if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
                     items[num_items] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
                     num_items++;

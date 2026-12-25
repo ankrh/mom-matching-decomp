@@ -480,7 +480,7 @@ void far Load_Terrain_Move_Costs(void)
 /* Loads the 215 spell records (36 bytes each) of SPELLDAT.LBX entry 0 into spell_data. */
 void far Load_Spell_Data(void)
 {
-    spell_data = Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT", 0, 0, 215, 36));
+    spell_data = Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT", 0, 0, NUM_SPELLS, sizeof(struct Spell_Data)));
 }
 
 /* Sets the main menu's help from HLPENTRY.LBX entry 25: 4 regions, most likely an older menu's Continue,

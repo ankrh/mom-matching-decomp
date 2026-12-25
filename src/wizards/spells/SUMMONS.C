@@ -309,7 +309,7 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
     unit_list[unit_count - 1].hero_idx = hero_slot;
     wizard_records[player].heroes[hero_slot].unit_idx = unit_count - 1;
     Set_Hero_Item_Slots(unit_type, wizard_records[player].heroes[hero_slot].item_slots);
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < NUM_HERO_ITEMS; i++)
         wizard_records[player].heroes[hero_slot].items[i] = -1;
     if (resurrected == 1) {
         if (player == PLAYER_HUMAN) {
@@ -319,14 +319,14 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
             unit_list[unit_count - 1].level = Calc_Unit_Level(unit_count - 1);
         } else {
             Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[player].heroes[hero_slot].name,
-                player * 35 + unit_type, 1, 13);
+                player * NUM_HERO_TYPES + unit_type, 1, HERO_NAME_SIZE);
             /* a dead hero's level is stored as -(level + 1) */
             unit_list[unit_count - 1].level = abs(hero_stats[player][unit_type].level) - 1;
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
     } else {
         Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[player].heroes[hero_slot].name,
-            player * 35 + unit_type, 1, 13);
+            player * NUM_HERO_TYPES + unit_type, 1, HERO_NAME_SIZE);
         if (hero_stats[player][unit_type].level > 6)
             hero_stats[player][unit_type].level = 6;
         unit_list[unit_count - 1].level = hero_stats[player][unit_type].level;

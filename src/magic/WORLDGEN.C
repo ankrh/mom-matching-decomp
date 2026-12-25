@@ -22,7 +22,7 @@ void far Build_The_Worlds(void)
 {
     int pass, tries;
     building_data =
-        Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT", 0, 0, 36, 52));
+        Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT", 0, 0, NUM_BUILDINGS, sizeof(struct Building_Type)));
     Set_Mouse_Regions(1, &building_worlds_mouse_region);
     Copy_Shown_Page_To_Back_Page();
     Set_Draw_To_Back_Page();

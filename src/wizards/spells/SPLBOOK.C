@@ -216,7 +216,7 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
             else
                 j++;
         }
-        Add_Spell_Book_Pages(4 - j, -1, "Research", spells_per_page);
+        Add_Spell_Book_Pages(4 - j, SECTION_ANY, "Research", spells_per_page);
         j = 0;
         for (i = 0; i < 4; i++) {
             if (wizard_records[PLAYER_HUMAN].research_spells[i + 4] > SPELL_NONE)
@@ -224,7 +224,7 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
             else
                 j++;
         }
-        Add_Spell_Book_Pages(4 - j, -1, "Spells", spells_per_page);
+        Add_Spell_Book_Pages(4 - j, SECTION_ANY, "Spells", spells_per_page);
     }
 }
 
@@ -254,7 +254,7 @@ int far Unused_Turns_To_Cast_Spell(int player, int spell)
         return cost / per_turn;
 }
 
-/* Builds the combat spell book of caster (a battle unit below 20, else player caster - 20), 6 spells to a page:
+/* Builds the combat spell book of caster (a battle unit, or CASTER_WIZARD + the player), 6 spells to a page:
    a creature's realm spells, or the wizard's with a hero's own and its item's; returns 1 if it can cast any now. */
 int far Build_Combat_Spell_Book(int caster)
 {
@@ -482,7 +482,7 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
     }
 }
 
-/* Draws a page of the combat spell book of caster (a battle unit below 20, else player caster - 20) into bitmap:
+/* Draws a page of the combat spell book of caster (a battle unit, or CASTER_WIZARD + the player) into bitmap:
    for each spell its name, its cost in MP ("Item" for an item's charges) and a bar of how often it may be cast now,
    none (and a grayed name) where it cannot. */
 void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, int caster)
@@ -631,7 +631,7 @@ void far Draw_Overland_Spell_Book(int x, int y)
     Undo_Space_To_Mark(screen_space);
 }
 
-/* Draws at (x, y) the open combat spell book of caster (a battle unit below 20, else player caster - 20):
+/* Draws at (x, y) the open combat spell book of caster (a battle unit, or CASTER_WIZARD + the player):
    its page-turn corners and its two current pages, drawn by Draw_Combat_Spell_Book_Page in
    work_picture_buf1, with their titles. */
 void far Draw_Combat_Spell_Book(int x, int y, int caster)
@@ -831,10 +831,10 @@ void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_
     for (entry = 0; count > 0; entry++) {
         in_group = 0;
         if (settings.spell_book_ordering == 1) {
-            if (spell_data[abs(spell_list[entry])].section == group || group == -1)
+            if (spell_data[abs(spell_list[entry])].section == group || group == SECTION_ANY)
                 in_group = 1;
         } else {
-            if (spell_data[abs(spell_list[entry])].realm == group || group == -1)
+            if (spell_data[abs(spell_list[entry])].realm == group || group == SECTION_ANY)
                 in_group = 1;
         }
         if (in_group == 1) {

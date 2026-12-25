@@ -84,7 +84,7 @@ int far Enter_Lair(int lair, int player)
             Play_Music_Or_Sound(music);
         }
         result = Ask_Enter_Lair(lair);
-        Far_Set_Bit(1, &lair_sites[lair].flags);
+        Far_Set_Bit(LAIR_BIT_GUARD1_SCOUTED, &lair_sites[lair].flags);
         Play_Background_Music();
         if (result == 0)
             return LAIR_NOT_ENTERED;
@@ -102,7 +102,7 @@ int far Enter_Lair(int lair, int player)
         notice_draw_mode = NOTICE_WAITS;
         result = Attack_Lair(lair, player);
         if (player == human_player)
-            Far_Set_Bit(2, &lair_sites[lair].flags);
+            Far_Set_Bit(LAIR_BIT_GUARD2_SCOUTED, &lair_sites[lair].flags);
     }
     if (result == 1 && player == human_player) {
         notice_top = 60;
@@ -409,7 +409,7 @@ void far Roll_Lair_Treasure(int player, int lair, int *items, int *spell, int *p
     gold = lair_sites[lair_idx].gold;
     mana = lair_sites[lair_idx].mana;
     special = lair_sites[lair_idx].spell_or_special;
-    has_prisoner = Far_Test_Bit(0, &lair_sites[lair_idx].flags);
+    has_prisoner = Far_Test_Bit(LAIR_BIT_PRISONER, &lair_sites[lair_idx].flags);
     num_items = lair_sites[lair_idx].num_items;
     /* BUG: a lair's items are of any cost, whatever value the lair holds for them. The item's
        value goes in as Create_Random_Item's mode and 0 as its budget, the two swapped (as the calls
@@ -661,7 +661,7 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
                 retort = Roll_Die(NUM_RETORTS) - 1;
                 if (retorts[retort] != 0) continue;
                 ok = 0;
-                for (j = 0; j < 5 && ok == 0; j++)
+                for (j = 0; j < NUM_TWO_PICK_RETORTS && ok == 0; j++)
                     if (two_pick_retorts[j] == retort) ok = 1;
                 if (retort == RETORT_MYRRAN) ok = 0;   
                 if (ok == 1) {

@@ -228,7 +228,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
     int notice_picture;
     char spell_name[20];
     char colors[16];
-    char description[110];
+    char description[SPELL_DESCRIPTION_SIZE];
     register int i, j;
 
     cur_spell = spell;
@@ -476,14 +476,15 @@ void far Draw_Learned_Spell_Frame(void)
 void far Load_Spell_Descriptions(int turn_to_page)
 {
     register int page, row;
-    char description[110];
+    char description[SPELL_DESCRIPTION_SIZE];
     for (page = 0; page < 16; page++) /* page serves as the row index here */
         Far_String_Copy(spell_descriptions[page], "", 0);
     for (page = cur_spell_book_page; page <= cur_spell_book_page + 1; page++) {
         if (page >= 0 && page < num_spell_book_pages) {
             for (row = 0; row < 4; row++) {
                 if (row < spell_book_pages[page].num_spells) {
-                    Load_LBX_Records_To_Buffer("Desc", 0, description, abs(spell_book_pages[page].spells[row]), 1, 110);
+                    Load_LBX_Records_To_Buffer("Desc", 0, description,
+                        abs(spell_book_pages[page].spells[row]), 1, SPELL_DESCRIPTION_SIZE);
                     Far_String_Copy(spell_descriptions[(page - cur_spell_book_page) * 4 + row], description, 0);
                 } else
                     Far_String_Copy(spell_descriptions[(page - cur_spell_book_page) * 4 + row], "", 0);
@@ -497,7 +498,8 @@ void far Load_Spell_Descriptions(int turn_to_page)
         if (page >= 0 && page < num_spell_book_pages) {
             for (row = 0; row < 4; row++) {
                 if (row < spell_book_pages[page].num_spells) {
-                    Load_LBX_Records_To_Buffer("Desc", 0, description, abs(spell_book_pages[page].spells[row]), 1, 110);
+                    Load_LBX_Records_To_Buffer("Desc", 0, description,
+                        abs(spell_book_pages[page].spells[row]), 1, SPELL_DESCRIPTION_SIZE);
                     Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * 4 + row], description, 0);
                 } else
                     Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * 4 + row], "", 0);

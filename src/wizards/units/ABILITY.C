@@ -235,7 +235,7 @@ void far List_Unit_Abilities(int unit, struct Ability_List *list, int *count)
     if (unit_list[unit].hero_idx != -1) {
         owner = unit_list[unit].owner;
         hero = unit_list[unit].hero_idx;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < NUM_HERO_ITEMS; i++) {
             item = wizard_records[owner].heroes[hero].items[i];
             if (item > -1) {
                 Far_String_Copy(list->names[n], 0, item_list[item].name);

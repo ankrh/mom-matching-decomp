@@ -265,13 +265,14 @@ void far Empty_Load_Step_8(void)
 /* Loads the 215 spell records (36 bytes each) of SPELLDAT.LBX entry 0 into spell_data. */
 void far Load_Spell_Data(void)
 {
-    spell_data = Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX", 0, 0, 215, 36));
+    spell_data = Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX", 0, 0, NUM_SPELLS, sizeof(struct Spell_Data)));
 }
 
 /* Loads the 36 building records (52 bytes each) of BUILDDAT.LBX entry 0 into building_data. */
 void far Load_Building_Data(void)
 {
-    building_data = Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT.LBX", 0, 0, 36, 52));
+    building_data = Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT.LBX", 0, 0, NUM_BUILDINGS,
+        sizeof(struct Building_Type)));
 }
 
 /* Empty: one of Load_Game_Resources's loading steps, left with no body. */

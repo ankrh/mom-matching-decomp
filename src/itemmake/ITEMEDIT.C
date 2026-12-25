@@ -646,7 +646,7 @@ int far Run_Item_Editor(void)
                                     if (chosen_powers[j] == listed_powers[value]) {
                                         item_data[cur_item].powers = item_data[cur_item].powers
                                             & ~item_power_records[listed_powers[value]].power_bit;
-                                        Near_Delete_Record(j, chosen_powers, 2, 4);
+                                        Near_Delete_Record(j, chosen_powers, sizeof(int), MAX_ITEM_POWERS);
                                         chosen_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                                     }
                                 }
@@ -666,7 +666,7 @@ int far Run_Item_Editor(void)
                         item_data[cur_item].powers =
                             item_data[cur_item].powers & ~item_power_records[listed_powers[i +
                             scroll]].power_bit;
-                        Near_Delete_Record(j, chosen_powers, 2, 4);
+                        Near_Delete_Record(j, chosen_powers, sizeof(int), MAX_ITEM_POWERS);
                         chosen_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                         num_chosen_powers--;
                         value = 1 - listed_power_selected[i + scroll];
@@ -736,7 +736,7 @@ int far Run_Item_Editor(void)
                         if (chosen_powers[j] > -1) {
                             item_data[cur_item].powers =
                                 item_data[cur_item].powers & ~item_power_records[chosen_powers[j]].power_bit;
-                            Near_Delete_Record(j, chosen_powers, 2, 4);
+                            Near_Delete_Record(j, chosen_powers, sizeof(int), MAX_ITEM_POWERS);
                             j--;
                             chosen_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                             num_chosen_powers--;

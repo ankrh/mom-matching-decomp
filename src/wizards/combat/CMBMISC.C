@@ -474,7 +474,7 @@ int far Calculate_Battle_Unit_Movement(int unit)
            owner. Fixed in CP 1.60 (W724FIX). */
         items = wizard_records[battle_units[unit].owner]
             .heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < NUM_HERO_ITEMS; i++) {
             if (items[i] > -1) {
                 if ((item_list[items[i]].powers & POWER_ENDURANCE) > 0) {
                     item_endurance = 1;

@@ -54,7 +54,7 @@ void far Run_City_View_Screen(void)
     i = 0;
     while (i < num_city_view_units) {
         if (Unit_Has_Invisibility(city_view_units[i]) == 1) {
-            Near_Delete_Record(i, city_view_units, 2, num_city_view_units);
+            Near_Delete_Record(i, city_view_units, sizeof(int), num_city_view_units);
             num_city_view_units--;
         } else {
             i++;
@@ -1511,7 +1511,7 @@ void far Run_Resource_Breakdown(int page)
     case BREAKDOWN_FOOD_SURPLUS:  /* food surplus */
         first_label = 0;
         for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, TEXT_RECORD_SIZE);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Food_Breakdown(cur_city, breakdown_amounts);
@@ -1524,7 +1524,7 @@ void far Run_Resource_Breakdown(int page)
     case BREAKDOWN_PRODUCTION:  /* production */
         first_label = NUM_BREAKDOWN_ROWS;
         for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, TEXT_RECORD_SIZE);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Production_Breakdown(cur_city, breakdown_amounts);
@@ -1537,7 +1537,7 @@ void far Run_Resource_Breakdown(int page)
     case BREAKDOWN_GOLD:  /* gold */
         first_label = 2 * NUM_BREAKDOWN_ROWS;
         for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, TEXT_RECORD_SIZE);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Gold_Breakdown(cur_city, breakdown_amounts);
@@ -1550,7 +1550,7 @@ void far Run_Resource_Breakdown(int page)
     case BREAKDOWN_POWER:  /* power */
         first_label = 3 * NUM_BREAKDOWN_ROWS;
         for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, TEXT_RECORD_SIZE);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Power_Breakdown(cur_city, breakdown_amounts);
@@ -1563,7 +1563,7 @@ void far Run_Resource_Breakdown(int page)
     case BREAKDOWN_RESEARCH:  /* research */
         first_label = 4 * NUM_BREAKDOWN_ROWS;
         for (i = 0; i < NUM_BREAKDOWN_ROWS; i++) {
-            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, first_label + i, 1, TEXT_RECORD_SIZE);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Research_Breakdown(cur_city, breakdown_amounts);

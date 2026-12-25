@@ -21,7 +21,7 @@ void far Draw_Combat_Spell_Book_Screen(void)
     Restore_Back_Page_From_Page_2();
     Draw_Combat_Spell_Book(16, 10, combat_caster);
 }
-/* Casts a combat spell for caster (a battle unit below 20, else wizard caster - 20): the player's from the
+/* Casts a combat spell for caster (a battle unit, or CASTER_WIZARD + the wizard): the player's from the
    spell book, or the computer's choice; prices it with any additional power, lets Counter Magic and a node try to
    fizzle it, then aims and casts it and charges its mana; the player's unit with Summon Demons summons instead.
    Returns CAST_IMPOSSIBLE (also if the unit list is full), CAST_DONE or CAST_NOTHING.

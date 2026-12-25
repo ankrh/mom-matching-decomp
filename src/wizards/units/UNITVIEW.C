@@ -149,7 +149,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         if (input == debug_hotkey) {}  /* the X debug hotkey does nothing here */
         Scroll_Unit_Abilities(input, &num_shown);
         /* a hero's item slot, right-clicked (Get_Input gives the control negated): its item's popup */
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < NUM_HERO_ITEMS; i++) {
             if (-item_picture_controls[i] == input || -item_name_controls[i] == input) {
                 Play_Click_Sound();
                 item = wizard_records[unit_list[unit_view_unit].owner]

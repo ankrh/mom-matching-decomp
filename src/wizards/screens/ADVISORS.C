@@ -623,7 +623,7 @@ void far Draw_Cartographer_Map(int plane)
     Draw_Picture(0, 0, background);
     cartographer_map_picture = Allocate_First_Space_Block(screen_space, 0x9C4);
     /* RELOAD 3-8: the legend's swatch for each banner, then Neutral's */
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < NUM_PLAYERS; i++)
         legend_pictures[i] = Append_LBX_Entry_To_Space("RELOAD", i + 3, screen_space);
     Build_Cartographer_Map(plane, cartographer_map_picture);
     Draw_Bitmap(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 16);

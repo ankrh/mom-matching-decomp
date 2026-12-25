@@ -254,7 +254,7 @@ void far Propose_Treaty(void)
     int selectable[10];
     int result, i;  /* result: an ANSWER_ constant */
     choice = 0;
-    for (i = 0; i < 6; i++) selectable[i] = 1;
+    for (i = 0; i < NUM_PLAYERS; i++) selectable[i] = 1;
     strcpy(message_text, propose_treaty_prompt);
     if (wizard_records[PLAYER_HUMAN].treaty[diplomacy_wizard] != TREATY_NONE) selectable[PROPOSE_WIZARD_PACT] = 0;
     if (wizard_records[PLAYER_HUMAN].treaty[diplomacy_wizard] >= TREATY_ALLIANCE) selectable[PROPOSE_ALLIANCE] = 0;
